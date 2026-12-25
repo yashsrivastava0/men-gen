@@ -16,6 +16,9 @@ personal-data filtering and left validator RV-11 reserved; RV-11 now runs again 
 (``engine/worker.py``, so a model's variants, follow-ups and extra topics are all covered); ``GuardedSearch`` repeats the
 check just before the provider as a second line. A found term makes the query fail with reason ``private_term``.
 
+The research book adds the name of the app itself (``name_terms``): the bare name and each word of it that is no ordinary
+word. A name that is one ordinary word is only refused where a text uses it as the name.
+
 The words that make an address or a sensitive fact live in ``data/privacy.yaml``. Nothing here names a company or place.
 Terms are never logged or shown: callers count them.
 """
@@ -23,17 +26,20 @@ Terms are never logged or shown: callers count them.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+import unicodedata
+from collections.abc import Callable, Iterable, Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+import regex
 import yaml
 
 from mde_research_agent.core.text import tokens
 from mde_research_agent.domain.input import PrivateTerm, PrivateTerms
 
 PRIVACY_FILE = Path(__file__).resolve().parent.parent / "data" / "privacy.yaml"
+WORDS_FILE = PRIVACY_FILE.parent / "book" / "words.yaml"
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _PHONE = re.compile(r"(?<![\w+])\+?\d[\d\s().-]{6,}\d(?!\w)")
 _DATEISH = re.compile(r"^\s*(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})\s*$")
@@ -182,6 +188,96 @@ def build_private_terms(
     return PrivateTerms(terms=tuple(found.values())[:cap])
 
 
+# --- the name of the app -----------------------------------------------------------------------------------
+_BESIDE_NAME = regex.compile(r"[(\[{][^)\]}]*(?:[)\]}]|$)")
+_AFTER_DASH = regex.compile(r"\s+[-\N{EN DASH}]+\s.*|\s*\N{EM DASH}.*", regex.S)
+_ACCENT = regex.compile(r"(?<=[\p{Latin}\p{Greek}\p{Cyrillic}]\p{M}*)\p{M}")
+_WORD = regex.compile(r"[\p{L}\p{M}\p{N}]+")
+# Scripts that write no spaces between words: a name is looked for inside a run of letters there.
+_NO_SPACES = regex.compile(r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}]")
+_SENTENCE_END = regex.compile(r"[.!?\n\N{DEVANAGARI DANDA}\N{IDEOGRAPHIC FULL STOP}]")
+# The kinds of the name. The last two are one ordinary word, refused only where it is used as the name; in a language that
+# writes every noun with a capital (COMMON_NOUN) a capital does not show that.
+NAME, COMMON_NAME, COMMON_NOUN = "name", "common_name", "common_noun"
+
+
+def fold(text: str) -> str:
+    """Small letters without accents. The vowel signs of other scripts are no accents and stay."""
+    plain = unicodedata.normalize("NFD", unicodedata.normalize("NFKC", text).casefold())
+    return unicodedata.normalize("NFC", _ACCENT.sub("", plain))
+
+
+def bare_name(name: str) -> str:
+    """The name without what stands in brackets or after a dash ("Tubwash (working name)" is "Tubwash")."""
+    text = unicodedata.normalize("NFKC", name)
+    bare = " ".join(_AFTER_DASH.sub("", _BESIDE_NAME.sub(" ", text)).split())
+    return bare if tokens(bare) else " ".join(name.split())
+
+
+@lru_cache(maxsize=1)
+def app_words() -> frozenset[str]:
+    """The word "app" in the languages of ``data/book/words.yaml``."""
+    raw = yaml.safe_load(WORDS_FILE.read_text(encoding="utf-8"))
+    return frozenset(fold(str(w)) for w in raw["app_words"])
+
+
+def name_terms(
+    name: str, ordinary: Callable[[str], bool], *, capitals: bool = True
+) -> tuple[PrivateTerm, ...]:
+    """What is private about the name of the app: the bare name as a whole and each word of it that is no ordinary word.
+    ``ordinary`` says whether a word is one. ``capitals``: a capital inside a sentence shows a name in this language."""
+    bare = bare_name(name)
+    words = tokens(bare)
+    least = int(_config().get("min_term_chars") or 3)
+
+    def tells(word: str) -> bool:
+        long = len(word) >= (2 if _NO_SPACES.search(word) else least)
+        return long and not word.isdigit() and not ordinary(word)
+
+    if not words:
+        return ()
+    if len(words) == 1 and not tells(words[0]):
+        return (PrivateTerm(kind=COMMON_NAME if capitals else COMMON_NOUN, text=bare),)
+    # "(no name yet)" is no name of three words
+    several = len(words) > 1 and not _BESIDE_NAME.search(bare)
+    parts = [w for w in dict.fromkeys(words) if several and tells(w)]
+    return tuple(PrivateTerm(kind=NAME, text=t) for t in (bare, *parts))
+
+
+def _holds_name(query: str, name: str) -> bool:
+    want, have = tokens(fold(name)), tokens(fold(query))
+    whole = "".join(want)
+    if _NO_SPACES.search(whole):
+        return whole in "".join(have)
+    return whole in have or f" {' '.join(want)} " in f" {' '.join(have)} "
+
+
+def _used_as_name(text: str, name: str, *, capitals: bool) -> bool:
+    """Is this ordinary word the name here: beside the word "app", with a capital inside a sentence, or all of a line?"""
+    want, apps = fold(name), app_words()
+    if any(bare_name(line) == name for line in text.splitlines()):
+        return True
+    if _NO_SPACES.search(want):
+        flat = "".join(tokens(fold(text)))
+        return any(f"{want}{a}" in flat or f"{a}{want}" in flat for a in apps)
+    text = unicodedata.normalize("NFKC", text)
+    words = list(_WORD.finditer(text))
+
+    def together(i: int) -> bool:
+        """Word ``i`` and the one before it stand in one sentence."""
+        return not _SENTENCE_END.search(text, words[i - 1].end(), words[i].start())
+
+    for i, word in enumerate(words):
+        if fold(word[0]) != want:
+            continue
+        inside = i > 0 and together(i)
+        if inside and (fold(words[i - 1][0]) in apps or (capitals and word[0][0].isupper())):
+            return True
+        if i + 1 < len(words) and together(i + 1) and fold(words[i + 1][0]) in apps:
+            return True
+    return False
+
+
 # --- checking a query --------------------------------------------------------------------------------------
 
 
@@ -212,6 +308,10 @@ def find_private(query: str, terms: PrivateTerms | Iterable[PrivateTerm]) -> lis
                 runs = _digit_runs(query)
             want = _digits(term.text)
             hit = bool(want) and any(want in run or (len(run) >= 8 and run in want) for run in runs)
+        elif term.kind == NAME:
+            hit = _holds_name(query, term.text)
+        elif term.kind in (COMMON_NAME, COMMON_NOUN):
+            hit = _used_as_name(query, term.text, capitals=term.kind == COMMON_NAME)
         else:
             words = tokens(term.text)
             hit = bool(words) and f" {' '.join(words)} " in joined

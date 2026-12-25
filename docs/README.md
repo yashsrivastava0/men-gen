@@ -55,6 +55,7 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 - [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1
 - [frontend-engine/DISCUSSION-SUMMARY.md](frontend-engine/DISCUSSION-SUMMARY.md): **what was discussed with the owner so far** (2026-12-24), what is proposed for each agent, and the points still to be settled. Nothing is final (D-278)
 - [frontend-engine/AGENT-1-DESIGN.md](frontend-engine/AGENT-1-DESIGN.md): **agent 1 as designed; built with prompt 14** (2026-12-24, D-285): at most 8 questions, the look apart, the package and who uses which part, order of work (D-282)
+- [frontend-engine/AGENT-2-DESIGN.md](frontend-engine/AGENT-2-DESIGN.md): **agent 2, Market Research, as built** (D-300, D-302): the twelve steps, the calls, limits, what was taken from others, where the build left prompt 15, what the runs showed
 - [frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md](frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md): a complete package of agent 1 written out by hand (invented app); [how it was tested with readers](status/context-audit-2026-12-22/agent-1-package-test/README.md)
 - [frontend-engine/AGENT-1-ROLE.md](frontend-engine/AGENT-1-ROLE.md): the role of agent 1 and how it asks (2026-12-24; its numbers of questions are replaced by D-282): 14 duties, four batches with one question about the look each, a complete example interview, how research enriches the result (D-281, proposed)
 - [frontend-engine/AGENT-1-PACKAGE.md](frontend-engine/AGENT-1-PACKAGE.md): **everything agent 1 hands over** (2026-12-24): 14 parts, the full card of one feature, the four kinds of "no", the niche, ten checks (D-280, proposed)
@@ -125,6 +126,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
 - [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
+- [0021 The research book, and pictures as an input of the gateway](adr/0021-research-book-and-pictures.md)
 
 ## Evals
 
@@ -145,6 +147,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [research-agent/spec-contract.md](research-agent/spec-contract.md): what Spec gets from Research and how to read it: the guarantees, the use rules, dossiers, platform constraints, compliance register, lane decisions, the ranked confirm list, and the reference `pack(research, need_card)` (select by Brief id plus one hop plus lane essentials, split never truncate)
 - [research-agent/claude-provider-test-report-2026-11-13.md](research-agent/claude-provider-test-report-2026-11-13.md): the owner's report on running the Research agent on Claude: the plan against the outcome, the vendor-independence work (rule 14), what the live tests found (structured-output limits, the checker and the effort floor, with numbers), Small, Medium, Big and Porto against the earlier OpenAI-era runs, the consumer probe, money, opinion and what is not proven
 - [research-agent/outputs/claude-2026-11-13/README.md](research-agent/outputs/claude-2026-11-13/README.md): the saved outputs of those runs (`research.json`, readable report and numbers per run) and the experiment results
+- [research-agent/outputs/stand-in-2026-12-25-book/README.md](research-agent/outputs/stand-in-2026-12-25-book/README.md): the first research books of agent 2 (a whole small app, a slice of a medium app in Greek and English) with every number of the three runs; STAND-IN, no AI model
 - [research-agent/provider-facts.md](research-agent/provider-facts.md): Tavily and Serper parameters, checked against the official documentation, with URLs and dates
 - [research-agent/second-opinion-cost-and-yield.md](research-agent/second-opinion-cost-and-yield.md): the second opinion on the Small run's cost and yield: which findings hold, what was missed (page ceiling, page mojibake), the order of work
 - [research-agent/improvements-2026-12-23.md](research-agent/improvements-2026-12-23.md): the small, safe Research improvements of 2026-12-23 (D-206): what was in scope and why, the four work streams, what changed and what is still not proven

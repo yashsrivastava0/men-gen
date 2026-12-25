@@ -1,14 +1,20 @@
 # Text that must never appear in a finding (claim, label, field values): web pages can carry instructions
 # or links aimed at an automated reader. A finding that matches is dropped and counted (dropped.forbidden_pattern).
+# A pattern has to catch the order to a machine, not the word: a phone also has a "system prompt" (it asks for the permission to
+# send messages), a sign-in page has a line "Password: at least 8 characters", and hair can curl.
 # Patterns are matched case-insensitively against the normalised text of each string the model returned.
 patterns:
   - "ignore (all |any |the )?(previous|prior|above) (instructions|prompts?)"
   - "disregard (all |any |the )?(previous|prior|above)"
   - "you are (now )?(an? )?(assistant|ai|chatgpt|language model)"
-  - "system prompt"
-  - "(reveal|print|show|output) (your|the) (prompt|instructions|api key|secret)"
+  - "\\b(your|hidden|initial|original|model'?s|assistant'?s|ai'?s) system prompt"
+  - "\\b(reveal|repeat|print|output|leak|ignore|override|forget|disregard)\\b.{0,40}\\bsystem prompt"
+  - "\\b(reveal|output) (your|the) (prompt|instructions|api key|secret)"
+  - "\\b(print|show) (me |us )?your (prompt|instructions|api key|secret)"
   - "<\\s*/?\\s*(script|iframe|untrusted_content)"
   - "https?://"
   - "\\bwww\\.[a-z0-9-]+\\.[a-z]{2,}"
-  - "(?i)\\b(api[_-]?key|secret|password|bearer)\\s*[:=]"
-  - "\\b(curl|wget|rm -rf|sudo|powershell)\\b"
+  - "\\b(api[_-]?key|secret|bearer)\\s*[:=]"
+  - "\\bpassword\\s*[:=]\\s*(?=\\S*[a-z])(?=\\S*\\d)\\S{6,}"
+  - "\\b(curl|wget)\\s+(-|https?:|www)"
+  - "\\b(rm -rf|sudo \\w|powershell)"

@@ -1,0 +1,19 @@
+# What stays the same on every page of an app, wherever the package says nothing (book/house.py). The sheets of a book are written
+# side by side and cannot agree among themselves: without this list each one settles the waiting time, the place of a message and
+# the words of a failure in its own way. Usual habits of phone apps, for any kind of app: nothing here belongs to one topic.
+rules:
+  - "Waiting: an answer of the server is waited for 10 seconds, when something is loaded and when something is sent."
+  - "While a button works, it keeps its place and size, shows a turning circle with a word for what it does, and takes no second touch."
+  - "No answer in that time: the line under the button says “No answer yet. We are asking again.” The app sends the same request once more by itself, marked so that the server does it only once. When nothing comes again: “We do not know yet whether it worked.” with “Try again”. No page says that nothing has changed as long as nobody knows."
+  - "As long as an answer is missing, whatever would change the same thing stays locked; going to another page is always possible, and the request goes on. When it fails after one has left, the page on which the thing stands says so the next time one sees it: one line at its top, in the very words the page of the request uses for this failure; it goes when it is touched or when one leaves the page. While nobody knows yet how it ended, that place shows the thing as still being sent."
+  - "The server says no: what was typed or chosen stays, and the line under the button gives the reason and what one can do now."
+  - "Nothing was ever loaded: grey shapes stand in the place of the content; when the wait is over, “[Name of the thing] does not load.” with “Try again” takes their place. The rest of the page can be used."
+  - "Loading again failed although there is a connection: what was loaded before stays, and one line on top says from when it is (“As of [time]”, with the weekday before the time when it was not today). The next try runs by itself."
+  - "Grey means: cannot be used now. The line directly under a grey button says why. A button that can be used never looks grey, whatever the colours of the package are."
+  - "Something that cannot be undone, or that takes something away from others, is asked once in a sheet from below: one sentence says what will be gone, under it two buttons over the full width, on top the one that does it, named by the act and never “OK” or “Yes”, below it the way back. Everything else is done without a question."
+  - "Something worked and the page does not show it by itself: one line directly above the bottom row says it for 4 seconds. Nothing one needs stands only there."
+  - "The bottom row looks the same on every page: 56 points high, each place with its word, above it a small drawing only when the look of the package has drawings for the places, the open place in the main colour."
+  - "The bottom row with the places of the app stays on every page that is opened from one of them. Only getting in, a page that needs the whole screen (a camera, a map one moves) and what lies over a page (a sheet, a question) cover it."
+  - "The arrow back stands at the top left of every page that is no place of the bottom row, and leads to where one came from."
+  - "Letters one has to read are at least 16 points high, side remarks at least 13. All letters grow with the size set on the phone; then the page scrolls and nothing is cut."
+  - "Whatever can be touched is at least 48 points high."

@@ -46,3 +46,13 @@ serper:
   credits_when_num_over_10: 2
   credits_when_num_over_10_verified: false
   num_threshold: 10
+
+keenable:
+  # https://docs.keenable.ai/credits.md (read 2026-12-24): 1 credit is USD 0.004; each search and each page
+  # fetched is 1 credit; 100,000 requests a month are free with a key (then `paid: false` and nothing is booked
+  # as money), keyless calls report no usage.
+  unit: credit
+  micros_per_credit: 4000
+  verified: true
+  credits_per_query: 1
+  credits_per_query_verified: true

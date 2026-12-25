@@ -16,6 +16,40 @@ uv run python scripts/research_app.py restart
 
 The app always runs in live mode: no switches are needed, and money is spent only when you click Run and confirm. Search keys (`TAVILY_API_KEY`, and `SERPER_API_KEY` for the bake-off and failover) are read from your environment or `.env` as before (`uv run mde doctor` shows which exist, never the values). If a search key is missing the app still starts and its front end says exactly what to set; it never runs on made-up content. Plain `just research-dev` runs the same server in the foreground.
 
+## The research book (agent 2, D-300)
+
+An export with a complete package gets a **research book** instead of the older result: `research_book.json` and `research_book.md`. How it works: [AGENT-2-DESIGN](../frontend-engine/AGENT-2-DESIGN.md). In the app nothing changes: choose the export, press Run. `RESEARCH_BOOK=off` brings the older way back. From the command line, one folder for each run:
+
+```bash
+uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-run --search-only
+```
+
+`--search-only` searches and reads for real and calls no model: it shows what the web gives, costs no model money and writes a plain book. Without it a model writes the book, and `LLM_MODE=live` with a model key is needed:
+
+```bash
+LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run
+```
+
+**What a live run will probably cost.** Not measured, only calculated from run A of 2026-12-25 (241 calls, about 2.9 million tokens in and 0.8 million out, without what a model thinks to itself). With the small default model, or `MODEL_ROUTES=claude-haiku-5-5`, that is about USD 0.70, with its thinking perhaps 1.20. A bigger model for the writing route costs many times that: about USD 9 for `deep` at USD 2 in and 10 out. `LLM_BUDGET_USD` is the limit that holds for everything together. A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
+
+| Wish | How |
+| --- | --- |
+| Go on after a stop | The same command on the same folder |
+| Only some sheets | `--only F02,P01,S03,look` |
+| Change a limit | `--set pages=80 --set pictures=30` |
+| Stop after a step, or do one again | `--until finds`, `--redo-from drafts` |
+| One thing changed in the package | `--from-run data/book-runs/my-run`: unchanged orders keep their sheets |
+| What did the run do? | `uv run python -m mde_research_agent.book trace data/book-runs/my-run` |
+| Where does this line come from? | `uv run python -m mde_research_agent.book why data/book-runs/my-run S03` (a number, or `S03 states[2]`) |
+| Print the text again | `uv run python -m mde_research_agent.book print data/book-runs/my-run` |
+| Measure a book | `uv run python -m evals.research_book.report data/book-runs/my-run` |
+
+**Search key.** Keenable is used first, under the name `KEENABLE_API_KEY` or `keenable` (the first wins). Without a key, or when it is refused, its open address is used, slower. Tavily and Serper are the reserve. The Apple store search needs no key.
+
+**Without a model key** a run can be written by hand or by subagents (STAND-IN): `uv run python -m evals.research_book.stand_in run --work data/stand-in/my-run --export <file>` writes the open requests; put the answers beside them and run it again. Such a book is labelled STAND-IN.
+
+**What is stored where.** The run folder holds the pages and pictures that were read. It is git-ignored and must stay so: pages and pictures belong to others.
+
 ## Money
 
 USD 5.00 in total for the app, every cent recorded, never exceeded. There is no per-run cap and no call-count cap.

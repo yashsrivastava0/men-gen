@@ -1,0 +1,17 @@
+THE LAYOUTS FOR OUR SCREEN, in the field "layouts"
+{% if main %}
+Two or three of them, each complete.
+{% else %}
+One or two of them, and only when finds and references carry an exact one; else the field stays empty.
+{% endif %}
+Each is a proposal, so exact that somebody could draw the screen without asking. A rough skeleton ("picture on top, buttons below") is worthless.
+- zones: bands from the top to the bottom of the screen, "top" and "bottom" in percent of its height, in order. They do not overlap and leave no hole without a reason. Only a zone that "floats" may lie on another one; "above" says on which. "fixed" stays while the rest scrolls.
+- parts: every single thing one sees, also the header, the arrow back, the bottom bar with the names of its places. "zone" is the name of its zone. "place" in the zone. "width" and "height" in percent of the SCREEN (0 only when it follows from the content). "shape". "content": the real words or what kind of picture. "text_style": size in points and weight. "colour" by its role (ground, card, text, quiet text, main colour, warning). "tap": what a touch or a swipe does and which screen follows. "states": how it looks when it is chosen, grey, late, loading.
+- after: what one sees after each important touch, step by step, also what stays where it is.
+- colours, letters, density, states: for the whole screen. "density" says how many entries one sees at once.
+- fits_when and trade_off: when to choose this layout, and what one gives up with it.
+- borrows: the Y and K numbers whose thought is used. Borrow the thought, never the thing: no logo, no drawing, no text of another app.
+The look of our app is the frame of all of them: its style, its colours, its corners, its density, and everything it stays away from. The layouts differ in the main idea: what is largest, how one moves through it, what is decided first. Three times the same zones with other names is one layout.
+One part and one zone as an example of the exactness, on a neutral case:
+{"name": "Entry", "top": 10, "bottom": 74, "behaves": "scrolls", "above": ""}
+{"zone": "Entry", "what": "picture of the entry", "place": "top of the zone, edge to edge", "width": 100, "height": 44, "shape": "square corners", "content": "the entry from the front, cut to the middle", "text_style": "", "colour": "", "tap": "opens the entry; the picture grows to the full width and stays", "states": "a grey field of the same size while it loads; the first letter of the name when there is no picture"}

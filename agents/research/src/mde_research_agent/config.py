@@ -14,11 +14,12 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
 from mde_llm_gateway import BudgetConfig, GatewayConfig
+from mde_research_agent.adapters.services import book_user_agent, engine_services, services
 
 SearchProviderName = Literal["auto", "tavily", "serper"]
 StoreName = Literal["file", "postgres"]
@@ -35,6 +36,12 @@ class ResearchSettings(BaseSettings):
 
     tavily_api_key: SecretStr | None = None
     serper_api_key: SecretStr | None = None
+    # Two accepted names: ``KEENABLE_API_KEY`` first, then ``keenable``. ``keenable`` below only takes the second
+    # name in; after validation the key is always in ``keenable_api_key``.
+    keenable_api_key: SecretStr | None = None
+    keenable: SecretStr | None = Field(default=None, repr=False)
+    # Which engine an export with a package gets: the research book, or ``off`` for the older engine.
+    research_book: str = "on"
     research_search_provider: SearchProviderName = "auto"
     # The total live budget for the app (every cent is recorded; never exceeded) and the tripwire: at or above it
     # the run in progress finishes and no new run starts.
@@ -52,17 +59,44 @@ class ResearchSettings(BaseSettings):
     )
     research_user_agent: str = USER_AGENT
 
+    @model_validator(mode="after")
+    def _one_key_field(self) -> ResearchSettings:
+        """Spaces and quotes around a key are removed; an empty one is none. The first name wins."""
+        found = _clean_key(self.keenable_api_key) or _clean_key(self.keenable)
+        object.__setattr__(self, "keenable_api_key", found)
+        object.__setattr__(self, "keenable", None)
+        return self
+
+    @property
+    def book_enabled(self) -> bool:
+        return self.research_book.strip().lower() != "off"
+
+    @property
+    def book_agent(self) -> str:
+        """The name a book run gives to the sites it reads: the one that was set, else a neutral one."""
+        chosen = self.research_user_agent
+        return chosen if chosen != USER_AGENT else book_user_agent()
+
+    def key_of(self, field: str) -> str:
+        """The key in a settings field as text, "" when there is none. Never log it."""
+        secret = getattr(self, field, None)
+        return secret.get_secret_value() if isinstance(secret, SecretStr) else ""
+
     def secret_values(self) -> list[str]:
         """Secret values for log scrubbing. Never log the return value."""
-        out = []
-        for s in (self.tavily_api_key, self.serper_api_key, self.research_dev_token):
-            if s is not None and s.get_secret_value():
-                out.append(s.get_secret_value())
-        return out
+        fields = [s.key_field for s in services()] + ["research_dev_token"]
+        return [value for f in fields if (value := self.key_of(f))]
 
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.research_cors_origins.split(",") if o.strip()]
+
+
+def _clean_key(secret: SecretStr | None) -> SecretStr | None:
+    if secret is None:
+        return None
+    value = secret.get_secret_value().strip().strip("\"'").strip()
+    return SecretStr(value) if value else None
 
 
 def load_research_settings(**overrides: object) -> ResearchSettings:
@@ -74,10 +108,13 @@ def load_research_settings(**overrides: object) -> ResearchSettings:
 def keys_present(settings: ResearchSettings | None = None) -> dict[str, bool]:
     """Which search keys are set. Booleans only, never values."""
     s = settings or load_research_settings()
-    return {
-        "tavily": bool(s.tavily_api_key and s.tavily_api_key.get_secret_value()),
-        "serper": bool(s.serper_api_key and s.serper_api_key.get_secret_value()),
-    }
+    return {x.name: bool(s.key_of(x.key_field)) for x in services()}
+
+
+def engine_key_present(settings: ResearchSettings | None = None) -> bool:
+    """True when at least one service of the older engine has a key."""
+    keys = keys_present(settings)
+    return any(keys[x.name] for x in engine_services())
 
 
 def model_route_problems() -> list[str]:
@@ -94,14 +131,13 @@ def model_route_problems() -> list[str]:
 def choose_provider(settings: ResearchSettings, default: str = "tavily") -> str:
     """The search provider for a run: an explicit choice, else the measured default if its key is set, else the other."""
     want = settings.research_search_provider
-    if want in ("tavily", "serper"):
+    names = [x.name for x in engine_services()]
+    if want in names:
         return want
     keys = keys_present(settings)
-    other = "serper" if default == "tavily" else "tavily"
-    if keys.get(default):
-        return default
-    if keys.get(other):
-        return other
+    for name in sorted(names, key=lambda n: n != default):
+        if keys.get(name):
+            return name
     return "none"
 
 

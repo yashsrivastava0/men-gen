@@ -1,0 +1,82 @@
+# What the writing half of a book run needs to know besides its prompts (book/writing.py, answers.py, look.py, summary.py):
+# which finds go to which sheet first, how much of everything, and the few sentences that code itself writes into a book.
+
+# Which kinds of finds a sheet needs most, best first. Kinds that are not named come last.
+find_kinds:
+  feature: [how, rule, state, wrong, figure, praise, words, design]
+  path: [how, wrong, state, praise, rule, words, figure, design]
+  screen: [design, state, how, words, wrong, praise, rule, content]
+  look: [design, praise, words, how]
+  content: [content, words, figure, design, wrong]
+  hints: [build, how, wrong]
+  look_up: [figure, rule, how, content]
+
+# Pages, best first: who knows it at first hand.
+page_rank: {help: 0, docs: 0, store: 1, maker: 1, experience: 1, reviews: 1, design: 1, list: 2, other: 3, agency: 5}
+
+# When a sheet cannot get all finds that fit it (book/choosing.py): what a find gains and loses. The order by kind and page
+# above is worth `place` from the first to the last one.
+choice:
+  place: 3.0
+  exact: 1.5                   # it holds a figure or the words of the app
+  asked: 2.0                   # it answers a question that was asked for this sheet
+  first: 1.5                   # this sheet is what it helps most
+  thin: 3.0                    # the second reader called it true, but not exact
+  same_source: 0.5             # for each find of the same app or page that is in already
+  same_words: 6.0              # times the share of words it has in common with one that is in
+  alike_from: 0.4
+  same_figure: 4.0             # its figures were given as an answer to the same question already
+
+most:
+  finds_of_neighbours: 12      # finds that were made for a neighbour, when a sheet has room for them
+  layouts: 5                   # layout references for one screen
+  screens_look: 8              # main screens whose content the look call gets
+  layouts_look: 8              # layout references for the look, in short
+  ways: 4                      # how many apps are described one by one
+  things_per_call: 6           # things of the content in one call
+  line_chars: 700              # a longer line is cut at a sentence
+  screen_facts: 150            # states, buttons and words of its finished screens that a feature or path gets
+  screen_facts_of_things: 150  # the same for the real content and for the build hints
+  screen_fact_chars: 480      # an app in two languages gives each sentence twice
+  neighbour_chars: 420         # a neighbour in short
+  profile_finds: 60
+  reviews: 120                 # reviews one profile call reads, the newest first
+  review_chars: 400
+  directions: 4
+  summary: 5
+
+texts:
+  not_known: No page says anything about it.
+  no_evidence: No page was found that says anything about this.
+  one_app: Only one app of the cast showed this screen.
+  no_app: No page and no picture showed this screen in another app.
+  frame_open: The user said nothing about colours; they are open.
+  frame_free: The user said nothing about the look.
+  sample_day: "Every sample is told on one and the same day: today is {day}. Other parts of the content are written beside this one from the same day."
+  no_rival_line: No direct rival was found; neighbours and general patterns carry this book.
+
+# The user refused a dark look when one of these stands in the look of the package or among what was refused. A colour word
+# after "dark" ("no dark green") speaks of a colour, not of a dark look.
+dark:
+  refused:
+    - "\\b(?:no|not|never|nothing|without|none|avoid|instead of)\\b[^.;:]{0,24}\\b(?:dark|black)\\b"
+    - "\\b(?:kein|keine|keinen|nichts|nie|ohne)\\b[^.;:]{0,24}\\b(?:dunkl\\w*|dark|schwarz\\w*)\\b"
+    - "\\b(?:pas|rien|jamais|sans|aucun)\\b[^.;:]{0,24}\\b(?:sombre|noir|foncé)\\b"
+    - "\\b(?:no|nada|nunca|sin)\\b[^.;:]{0,24}\\b(?:oscuro|oscura|negro)\\b"
+    - "\\b(?:não|nada|nunca|sem)\\b[^.;:]{0,24}\\b(?:escuro|escura|preto)\\b"
+    - "\\b(?:always|only) (?:light|bright)\\b"
+  names: [dark mode, dark theme, dark look, dark design, night mode]
+  but_a_colour: "^\\W*(?:red|green|blue|brown|grey|gray|yellow|orange|purple|pink|grün\\w*|rot\\w*|blau\\w*|vert\\w*|rouge\\w*|bleu\\w*|verde\\w*|rojo\\w*|azul\\w*|letters|text|words)"
+
+# How far the main colour of a direction may lie from the colours the user chose, in degrees of the colour circle.
+colour_frame_degrees: 35
+
+# What a profile says about an app when no page of it showed this part ("not seen", never "not there").
+not_seen:
+  menu: which places stand in its bottom row or menu
+  screens: what its screens show
+  main_path: the way from the first start to the main thing
+  states: what it shows when something is empty, taken, closed or without a connection
+  look: how it looks
+  words: which words it uses for its things and buttons
+  limits: which limits it has

@@ -1,0 +1,90 @@
+# Query cases: a query as our agent would write it, a bad counterpart where there is one (those pairs stand first), and what a
+# good hit is, so that code can count "good hits of ten". Eval data only: it may name apps and places, the agent's code and
+# data may not. A hit is good when its host is in `hosts`, or when at least `min_words` of `words` stand in its title,
+# snippet or address and (if `kinds` is given) the page is of one of these kinds.
+cases:
+  - id: rule-before-class
+    family: rule
+    query: yoga studio late cancellation policy class pack credit returned hours before class
+    bad: cancellations rules fees limits bengaluru india
+    good: {words: [cancel, class, credit, hours, studio, pass], min_words: 3, kinds: [help, maker, experience, other]}
+  - id: class-page-states
+    family: help
+    query: class details page shows instructor spots left book now join waitlist help
+    bad: yoga studio app booking screen sections components states
+    good: {words: [waitlist, class, book, spots, instructor], min_words: 2, kinds: [help]}
+  - id: pass-left
+    family: help
+    query: where do I see how many classes are left on my pass help
+    bad: yoga studio software payment object fields status requirements
+    good: {words: [classes, pass, remaining, left, credits, balance], min_words: 2, kinds: [help]}
+  - id: named-app-feed
+    family: help
+    query: Hinge help Discover feed skip a profile undo like a photo
+    bad: dating app features requirements screens user flow
+    good: {hosts: [help.hinge.co], words: [skip, undo, profile, like], min_words: 2, kinds: [help]}
+  - id: cast-shared-laundry
+    family: names
+    query: laundry room booking app shared building residents book machine slot
+    bad: laundry app development company features cost
+    good: {words: [laundry, booking, residents, machine, building], min_words: 2, kinds: [store, maker, other, help, experience]}
+  - id: tool-lending
+    family: names
+    query: tool library app members borrow tools due date
+    good: {words: [tool, library, borrow, lending, members], min_words: 2, kinds: [store, maker, other, help, experience]}
+  - id: surplus-food-mexico
+    family: names
+    query: app para comprar comida sobrante de restaurantes a bajo precio Mexico
+    good: {words: [comida, sobrante, restaurantes, desperdicio, pedido], min_words: 2}
+  - id: order-pickup-late
+    family: goes_wrong
+    query: Too Good To Go order collection missed refund help
+    good: {words: [collect, refund, missed, order, cancel], min_words: 2, kinds: [help, experience]}
+  - id: dog-sitting-germany
+    family: help
+    query: Hundesitter App Buchung stornieren Hilfe
+    good: {words: [buchung, stornier, hund, sitter], min_words: 2, kinds: [help]}
+  - id: tutoring-kenya
+    family: rule
+    query: online tutoring lesson cancellation policy hours notice missed lesson charged
+    good: {words: [lesson, cancel, notice, tutor, charged], min_words: 3, kinds: [help, experience, maker, other]}
+  - id: parking-japan
+    family: help
+    query: 駐車場予約アプリ キャンセル 方法 ヘルプ
+    good: {words: [駐車場, 予約, キャンセル], min_words: 2}
+  - id: clinic-brazil
+    family: help
+    query: ajuda como remarcar consulta no aplicativo da clínica
+    good: {words: [consulta, remarcar, agendamento, ajuda], min_words: 2, kinds: [help, maker, other]}
+  - id: carpool-france
+    family: goes_wrong
+    query: covoiturage conducteur ne vient pas que faire aide
+    good: {words: [conducteur, covoiturage, annul, remboursement, absent], min_words: 2, kinds: [help, experience]}
+  - id: book-swap-egypt
+    family: names
+    query: تطبيق تبادل الكتب المستعملة
+    good: {words: [كتب, تبادل, مستعملة, تطبيق], min_words: 2}
+  - id: split-costs
+    family: picture
+    query: add an expense split unequally button save help
+    good: {words: [split, expense, unequal, shares, save], min_words: 2, kinds: [help, store]}
+  - id: empty-list
+    family: goes_wrong
+    query: saved list is empty no results found clear filters help
+    good: {words: [empty, results, filter, clear, saved], min_words: 2, kinds: [help, design, experience]}
+  - id: redesign-story
+    family: design
+    query: booking screen redesign why we moved the calendar case study
+    good: {words: [redesign, calendar, booking, case, study], min_words: 2, kinds: [design, maker, experience, other]}
+  - id: review-complaints
+    family: reviews
+    query: habit tracker app reviews streak lost complaint
+    good: {words: [streak, habit, lost, review], min_words: 2, kinds: [reviews, store, experience]}
+  - id: content-plants
+    family: content
+    query: list of common houseplants names how often to water days
+    good: {words: [plant, water, days, common, indoor], min_words: 3, kinds: [list, experience, other, help]}
+  - id: official-camera
+    family: docs
+    query: expo camera scan qr code documentation
+    good: {hosts: [docs.expo.dev], words: [expo, camera, scan], min_words: 3, kinds: [docs]}

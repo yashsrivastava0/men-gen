@@ -1,0 +1,137 @@
+{
+ "schema": "research.book.metrics.v1",
+ "label": "STAND-IN",
+ "status": "partial",
+ "orders": {
+  "orders": 10,
+  "with_sheet": 10,
+  "not_found": 0,
+  "neither": []
+ },
+ "main_screens": {
+  "main_screens": 2,
+  "with_two_apps": 1,
+  "say_why_not": 1,
+  "silent": []
+ },
+ "layouts": {
+  "seen": {
+   "count": 19,
+   "share": 1.0
+  },
+  "described": {
+   "count": 0,
+   "share": 0.0
+  },
+  "basic": {
+   "count": 0,
+   "share": 0.0
+  }
+ },
+ "finds": {
+  "kept": 432,
+  "dropped": 136,
+  "reasons": {
+   "double": 77,
+   "fact_not_in_quote": 47,
+   "number_not_in_quote": 4,
+   "other_question": 5,
+   "quote_not_on_page": 3
+  }
+ },
+ "quotes": {
+  "checked": 432,
+  "not_on_page": [],
+  "page_not_stored": []
+ },
+ "searches": {
+  "searches": 163,
+  "useful_pages_per_search": 1.21,
+  "per_family": {
+   "content": {
+    "searches": 5,
+    "useful_pages_per_search": 0.4
+   },
+   "design": {
+    "searches": 15,
+    "useful_pages_per_search": 0.93
+   },
+   "docs": {
+    "searches": 15,
+    "useful_pages_per_search": 1.4
+   },
+   "goes_wrong": {
+    "searches": 15,
+    "useful_pages_per_search": 1.0
+   },
+   "help": {
+    "searches": 62,
+    "useful_pages_per_search": 1.84
+   },
+   "names": {
+    "searches": 11,
+    "useful_pages_per_search": 0.18
+   },
+   "picture": {
+    "searches": 6,
+    "useful_pages_per_search": 1.17
+   },
+   "reviews": {
+    "searches": 1,
+    "useful_pages_per_search": 1.0
+   },
+   "rule": {
+    "searches": 10,
+    "useful_pages_per_search": 1.3
+   },
+   "store": {
+    "searches": 23,
+    "useful_pages_per_search": 0.35
+   }
+  },
+  "hits": 1561,
+  "agency_hits": 0,
+  "agency_pages": 0
+ },
+ "wording": {
+  "sentences": 1594,
+  "repeated_share": 0.037,
+  "own_sentences": 1408,
+  "own_repeated_share": 0.016,
+  "generic_share": 0.221,
+  "generic_examples": [
+   "No page was found that says anything about this.",
+   "The clock of the server decides whether an offer is still free and whether the window is long enough.",
+   "The remaining information is broken down, so that nobody is overwhelmed with choices.",
+   "Who plans ahead selects and deselects the available pick-up dates on a calendar.",
+   "Who needs flexible times selects a prefilled message, “please message me to arrange times”.",
+   "The donor creates a donation with photos, time and location and says whether they deliver it or need a pick-up.",
+   "The donor assigns the donation to one chosen nonprofit or posts it for any local nonprofit to discover.",
+   "A nonprofit that cannot take everything claims a portion, and the rest stays open for another one.",
+   "The donor is notified whether the donation was approved, declined or modified.",
+   "With DonorLink a staff member rings up the donation in the restaurant's own inventory or point of sale system, and it reaches the platform instantly."
+  ]
+ },
+ "loose": {
+  "figures": [],
+  "names": []
+ },
+ "builder_questions": {
+  "before": 51,
+  "after": 44,
+  "answerable_before": 6,
+  "answerable_after": 4
+ },
+ "book_pages": 246.2,
+ "counts": {
+  "searches": 163,
+  "pages": 130,
+  "pictures": 40,
+  "calls": 170,
+  "fallbacks": 0,
+  "gap_rounds": 2,
+  "finds_kept": 432,
+  "finds_dropped": 136,
+  "cost_micros": 0
+ }
+}

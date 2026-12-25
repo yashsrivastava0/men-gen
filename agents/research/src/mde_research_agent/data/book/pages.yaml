@@ -1,0 +1,56 @@
+# What kind of page an address is, and what each kind is worth (book/page_kinds.py). The first rule that fits decides.
+# host: the host ends with it. host_starts: the first label of the host. path_has: a part of the path. title_has: these words
+# stand in the title, written small here, just so or with a plural s. A rule fits when one of its lists fits (`all: true`:
+# every list it names must fit).
+rules:
+  - {kind: reviews, path_has: [/customerreviews/, /reviews/]}
+  - {kind: store, host: [apps.apple.com, itunes.apple.com, play.google.com, apps.microsoft.com, galaxystore.samsung.com, appgallery.huawei.com, f-droid.org]}
+  - {kind: store, host_starts: [apps], path_has: [/app/], all: true}
+  - {kind: docs, host: [docs.expo.dev, expo.dev, reactnative.dev, docs.swmansion.com, reactnavigation.org, developer.android.com, developer.apple.com, m3.material.io]}
+  - {kind: agency, title_has: [how to build an app like, how to make an app like, how to create an app like, app like, app development cost, cost to build, cost to develop, app development company, development company, development companies, app development guide, clone script, clone app, white label app, white label solution, hire app developers, mvp development, ui kit, app template, website template, landing page template, free quote]}
+  - {kind: agency, path_has: [/how-to-build-, /how-to-develop-, /build-an-app-like, /app-development, /clone-script, /clone-app, /ui-kit, /app-templates]}
+  - {kind: agency, host: [themeforest.net, codecanyon.net, ui8.net, templatemonster.com, clutch.co, goodfirms.co, designrush.com]}
+  - {kind: help, host_starts: [help, support, helpcenter, helpcentre, faq, hilfe, ayuda, aide, ajuda, kb, knowledge], host: [zendesk.com, intercom.help, freshdesk.com, helpscoutdocs.com, helpjuice.com, tawk.help, crisp.help]}
+  - {kind: help, path_has: [/help/, /help-center, /help-centre, /helpcenter, /support/, /hc/, /faq, /knowledge-base, /knowledgebase, /hilfe/, /ayuda/, /aide/, /ajuda/, /how-to-use]}
+  - {kind: experience, host: [reddit.com, quora.com, stackexchange.com, tripadvisor.com, trustpilot.com, news.ycombinator.com, producthunt.com]}
+  - {kind: experience, host_starts: [community, forum, forums, discuss, discussions, boards], path_has: [/forum/, /forums/, /community/, /threads/, /discussion/]}
+  - {kind: design, host: [behance.net, dribbble.com, mobbin.com, pageflows.com, uxdesign.cc, bootcamp.uxdesign.cc, smashingmagazine.com, growth.design, nngroup.com, baymard.com, lawsofux.com]}
+  - {kind: design, host_starts: [design, ux], title_has: [case study, redesign, redesigning, design story, ux review, ux teardown, usability test, how we designed, why we moved, why we redesigned, behind the design]}
+  - {kind: agency, title_has: [top 5, top 7, top 10, top 12, top 15, top 20, 5 best, 7 best, 10 best, 12 best, 15 best, 20 best, best apps, best free apps, apps in 2023, apps in 2024, apps in 2025, apps in 2026, apps in 2027, alternatives to]}
+  - {kind: list, host: [wikipedia.org, wikidata.org], title_has: [list of, names of, glossary, dictionary]}
+# What a hit is worth before its words count. The last ones are opened only when nothing else is there.
+worth: {help: 5, store: 4, maker: 4, experience: 4, docs: 4, design: 4, reviews: 3, list: 3, other: 2, agency: 0}
+wanted: 3                     # added when the search family wants this kind of page
+last: [agency]
+again: 3                      # what a second page of the same search loses against the first one of another search
+gone_title: "^\\W*(?:deleted|removed) by (?:the )?(?:user|author|moderators?)\\b|^(?:page not found|404\\b|access denied|just a moment)"
+same_title: 0.75              # two hits whose titles share so many words are the same page
+never_open: [youtube.com, youtu.be, facebook.com, instagram.com, tiktok.com, pinterest.com, linkedin.com, x.com, twitter.com, vimeo.com, slideshare.net, scribd.com]
+# A manual that keeps its old versions is read in the current one: a search finds the page for v43 as easily as the one for today.
+current:
+  - {host: docs.expo.dev, old: "/versions/(?!latest/)[^/]+/", now: "/versions/latest/"}
+  - {host: reactnative.dev, old: "/docs/(?:\\d+\\.\\d+|next)/", now: "/docs/"}
+  - {host: reactnavigation.org, old: "/docs/\\d+\\.x/", now: "/docs/"}
+  - {host: docs.swmansion.com, old: "/docs/(?P<of>(?:[a-z][^/]*/)*)\\d+\\.[\\dx.]+/", now: "/docs/\\g<of>"}
+# Hosts on which everybody can have a page: a page there belongs to an app, its host and the pages beside it do not. A name counts
+# with everything in front of it ("name.wixsite.com"). The hosts of the rules above, except the docs, count as well.
+shared_hosts:
+  builders: [sites.google.com, business.site, wixsite.com, wixstudio.com, wixstudio.io, editorx.io, weebly.com, weeblysite.com, squarespace.com, square.site, webflow.io, framer.website, framer.app, framer.ai, framer.media, framer.photos, carrd.co, crd.co, ju.mp, strikingly.com, mystrikingly.com, jimdosite.com, jimdofree.com, jimdo.com, webnode.com, webnode.page, site123.me, yolasite.com, ucraft.site, tilda.ws, mozello.com, simdif.com, simplesite.com, webador.com, godaddysites.com, hostingersite.com, zyrosite.com, myshopify.com, bigcartel.com, mailchimpsites.com, hubspotpagebuilder.com, hs-sites.com, unbouncepages.com, lpages.co, leadpages.co, clickfunnels.com, systeme.io, typedream.app, super.site, softr.app, glide.page, glideapp.io, bubbleapps.io, lovable.app, lovableproject.com, base44.app, bolt.host, v0.app, durable.co, odoo.com, e-monsite.com, page4.com, canva.site, tiiny.site, neocities.org, altervista.org, tripod.com, angelfire.com, 000webhostapp.com, free.fr, ucoz.com, ucoz.ru]
+  hosting: [netlify.app, vercel.app, now.sh, pages.dev, workers.dev, web.app, firebaseapp.com, appspot.com, run.app, herokuapp.com, onrender.com, fly.dev, railway.app, surge.sh, azurewebsites.net, azurestaticapps.net, windows.net, cloudfront.net, amazonaws.com, amplifyapp.com, ondigitalocean.app, digitaloceanspaces.com, deno.dev, ngrok.io, ngrok.app, ngrok-free.app, pantheonsite.io, wpengine.com, wpcomstaging.com, streamlit.app, replit.app, replit.dev, repl.co, hf.space, huggingface.co, expo.app]
+  social: [facebook.com, fb.com, fb.me, m.me, instagram.com, threads.net, threads.com, tiktok.com, x.com, twitter.com, linkedin.com, pinterest.com, snapchat.com, youtube.com, youtu.be, vimeo.com, dailymotion.com, twitch.tv, t.me, telegram.me, wa.me, whatsapp.com, discord.com, discord.gg, vk.com, ok.ru, weibo.com, line.me, kakao.com, naver.com, bsky.app, mastodon.social, nextdoor.com, meetup.com, eventbrite.com, groups.google.com, groups.io, patreon.com, ko-fi.com, buymeacoffee.com, kickstarter.com, indiegogo.com, gofundme.com, opencollective.com, crunchbase.com, angel.co, wellfound.com]
+  code: [github.com, github.io, githubusercontent.com, gitlab.com, gitlab.io, bitbucket.org, bitbucket.io, codeberg.org, codeberg.page, sourceforge.net, sourceforge.io, sr.ht, launchpad.net, gitee.com, gitee.io, npmjs.com, pypi.org, codepen.io, codesandbox.io, stackblitz.com, jsfiddle.net, glitch.com, glitch.me]
+  stores: [apple.co, testflight.apple.com, chromewebstore.google.com, chrome.google.com, addons.mozilla.org, microsoftedge.microsoft.com, amazon.com, apps.shopify.com, apkpure.com, apkpure.net, apkcombo.com, apkmirror.com, aptoide.com, uptodown.com, softonic.com, appbrain.com, appadvice.com, justuseapp.com, setapp.com, itch.io, steampowered.com, gumroad.com, etsy.com, ebay.com, alternativeto.net, capterra.com, g2.com, getapp.com, softwareadvice.com]
+  blogs: [medium.com, substack.com, wordpress.com, blogspot.com, blogger.com, tumblr.com, ghost.io, livejournal.com, hashnode.dev, hashnode.com, dev.to, beehiiv.com, buttondown.email, write.as, telegra.ph, over-blog.com, canalblog.com, hatenablog.com, note.com, ameblo.jp, tistory.com, velog.io, typepad.com]
+  link_pages: [linktr.ee, beacons.ai, bio.link, bio.site, lnk.bio, lnk.to, campsite.bio, about.me, taplink.cc, taplink.at, solo.to, allmylinks.com, linkin.bio, linkpop.com, msha.ke, hoo.be, stan.store, contactin.bio, flow.page, onelink.me, app.link, page.link, goo.gl, bit.ly, tinyurl.com]
+  documents: [docs.google.com, drive.google.com, forms.gle, forms.office.com, onedrive.live.com, 1drv.ms, sharepoint.com, dropbox.com, box.com, typeform.com, jotform.com, surveymonkey.com, tally.so, airtable.com, trello.com, notion.site, notion.so, coda.io, evernote.com, padlet.com, miro.com, figma.com, canva.com, prezi.com, issuu.com, scribd.com, slideshare.net, calameo.com, gitbook.io, readme.io, readthedocs.io, atlassian.net, termly.io, iubenda.com, termsfeed.com, privacypolicies.com, privacypolicygenerator.info, freeprivacypolicy.com, app-privacy-policy.com]
+  help_services: [uservoice.com, groovehq.com, kayako.com, helpdocs.io, helpsite.com, gorgias.help, zohodesk.com, zohodesk.eu, document360.io, knowledgeowl.com, happyfox.com, reamaze.com, featurebase.app, canny.io, frill.co, nolt.io, statuspage.io]
+# Where a help centre starts when only one of its articles was found: the host itself, or these parts of the path.
+help_roots: [/hc, /help, /support, /faq, /help-center, /help-centre, /knowledge-base]
+help_shelves: [/collections/, /collection/, /sections/, /section/, /categories/, /category/, /topics/]   # pages of a help centre that only list articles
+# Words in the address of a maker's page that say nothing about how the app works.
+site_skip: [privacy, terms, login, signin, signup, sign, register, pricing, prices, preise, jobs, careers, press, legal, imprint, impressum, contact, kontakt, cookie, cookies, agb, datenschutz, api, status, partner, partners, investors, demo, developers, affiliate]
+title_marks: [" | ", " - ", " – ", " — ", ": ", " · ", " • "]   # what stands between a name and the rest of a title
+title_tails: [on the app store, apps on google play, app store, google play, official site, home, homepage]
+
+# Words a maker puts before or behind the name in its domain ("getname.com", "name-app.com").
+home_words: [app, apps, get, try, use, my, the, go, hq, inc, help, support, software, team, online, mobile, web, official]

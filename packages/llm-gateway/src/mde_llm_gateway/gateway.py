@@ -54,7 +54,13 @@ from mde_contracts.gateway import (
     Usage,
 )
 from mde_core.clock import Clock, SystemClock
-from mde_core.errors import ConfigError, MdeError, ProviderError, StructuredOutputError
+from mde_core.errors import (
+    ConfigError,
+    MdeError,
+    ProviderError,
+    StructuredOutputError,
+    UntrustedWithTools,
+)
 from mde_core.hashing import canonical_json, hash_json
 from mde_core.ids import new_id
 from mde_core.logging import get_logger, register_secrets
@@ -64,6 +70,7 @@ from mde_llm_gateway.budget import BudgetGuard, Reservation, usage_is_invalid
 from mde_llm_gateway.circuit import CircuitBreaker, breaker_key
 from mde_llm_gateway.errors import DeadlineExceeded
 from mde_llm_gateway.limits import RouteLimits
+from mde_llm_gateway.pictures import check_pictures
 from mde_llm_gateway.providers.base import (
     CallKind,
     Provider,
@@ -239,6 +246,11 @@ class Gateway:
         validated = self._renderer.validate_input(spec, input)
         self._price_check(spec, state.model)
         rendered = self._renderer.render(spec, validated)
+        if rendered.pictures and spec.tools:  # a picture is untrusted data, like a web page
+            raise UntrustedWithTools(f"{spec.id}: pictures must not be combined with tools")
+        pictures = check_pictures(rendered.pictures)  # before anything is reserved or sent
+        for p in pictures:  # a model whose vendor has no price for pictures is refused here
+            self.guard.pricing.picture_tokens(state.model, p.width, p.height)
         state.prompt_hash = rendered.prompt_hash
         if self.settings.log_prompts:  # opt-in, dev only, always redacted
             state.prompt_text = self._safe(f"[system]\n{rendered.system}\n[user]\n{rendered.user}")[
@@ -250,10 +262,13 @@ class Gateway:
         if spec.cacheable:
             # The tenant is part of the key: one tenant must never get a cache hit (a signal, and a
             # shared result) from another tenant's identical input (security review 2, D-071).
-            cache_key = hash_json(
-                [ctx.tenant_id or "", spec.id, spec.version, state.model, rendered.system,
-                 rendered.user, s_hash, spec.reasoning_effort]
-            )  # fmt: skip
+            parts: list[object] = [
+                ctx.tenant_id or "", spec.id, spec.version, state.model, rendered.system,
+                rendered.user, s_hash, spec.reasoning_effort,
+            ]  # fmt: skip
+            if pictures:
+                parts.append([p.sha256 for p in pictures])
+            cache_key = hash_json(parts)
             hit = self._cache.get(cache_key)
             if hit is not None:
                 self._cache.move_to_end(cache_key)
@@ -287,6 +302,7 @@ class Gateway:
                 schema_hash=s_hash,
                 timeout_s=self._timeout_for(spec, ctx),
                 kind=kind,
+                pictures=pictures,
             )
 
         response = await self._call(
@@ -453,9 +469,12 @@ class Gateway:
         if req.schema is not None:
             chars += len(canonical_json(req.schema))
         tool_calls = sum(t.max_tool_calls for t in req.tools) * TOOL_CALL_RESERVE_FACTOR
+        picture_tokens = sum(
+            self.guard.pricing.picture_tokens(req.model, p.width, p.height) for p in req.pictures
+        )
         worst = self.guard.estimate_worst_case(
             req.model, prompt_chars=chars, max_output_tokens=req.max_output_tokens,
-            max_tool_calls=tool_calls,
+            max_tool_calls=tool_calls, picture_tokens=picture_tokens,
         )  # fmt: skip
         reservation = self.guard.reserve(
             ctx.scopes,
@@ -509,7 +528,9 @@ class Gateway:
                 error_type=type(exc).__name__,
             )
             return self._book_worst_case(held, reason="commit_failed")
-        if self.guard.bills and usage.tool_calls == 0 and not usage_is_invalid(usage):
+        # A call with pictures says nothing about characters per token: it would skew the estimate.
+        plain = usage.tool_calls == 0 and not req.pictures
+        if self.guard.bills and plain and not usage_is_invalid(usage):
             self.guard.estimator.observe(len(req.system) + len(req.user), usage.input_tokens)
         return recorded
 

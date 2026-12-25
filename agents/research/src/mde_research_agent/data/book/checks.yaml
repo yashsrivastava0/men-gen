@@ -1,0 +1,68 @@
+# The final checks of a book (book/checks.py, loose.py, mending.py): each code with the words the repairing call reads
+# ("says") and the words that stand in the gaps of the book when a line had to be taken out ("taken").
+codes:
+  found_without_find: {says: "is marked found but names no find. Name the find that says it, or make it usual without figures and app names, or leave it out.", taken: marked as found without a find}
+  unknown_number: {says: "names a number that does not exist.", taken: rested on a number that does not exist}
+  loose_figure: {says: "states a figure that stands in none of its finds and not in the package. Name the find that says it or take the figure out.", taken: a figure that no find carries}
+  loose_name: {says: "names an app that stands in none of its finds and was not looked at. Take the name out.", taken: named an app that nobody looked at}
+  refused: {says: "names something the user refused. It may not appear, not even as a comparison or a warning.", taken: named something the user refused}
+  private: {says: "holds a private word of the user. Take it out.", taken: held a private word}
+  quote: {says: "its words do not stand on the stored page.", taken: its words do not stand on the stored page}
+  zones: {says: "its zones are not in order, overlap or have no height. Only a zone that floats may lie on another.", taken: a layout whose zones do not fit together}
+  few_layouts: {says: "is a main screen and needs two or three complete layouts that really differ.", taken: has fewer than two layouts}
+  thin_layout: {says: "a layout with so few parts that nobody can build from it.", taken: a layout with too few parts}
+  same_layout: {says: "is drawn exactly like another layout of this screen. Draw one whose main idea differs, or leave it out.", taken: a layout that was the same as another}
+  seen_without_picture: {says: "is marked seen, but no picture was read for it.", taken: marked as seen without a picture}
+  contrast: {says: "text that cannot be read, its contrast is below 4.5.", taken: a text colour that cannot be read}
+  colour_form: {says: "is no colour of the form #RRGGBB.", taken: a palette with a broken colour}
+  typeface: {says: "names a typeface that is not in the list of free typefaces for the scripts of this app.", taken: a typeface that cannot write the languages of the app}
+  few_directions: {says: "at least three complete directions are needed.", taken: fewer than three directions}
+  dark: {says: "has a dark look although the user refused one.", taken: a dark look the user refused}
+  repeated: {says: "repeats a sentence of this book word for word. Say what is special here, or leave it out.", taken: a repeated sentence}
+  empty_words: {says: "praises without saying anything one can build. Name the exact thing or leave the line out.", taken: said nothing one can build}
+  missing_step: {says: "a step of the path has no line. Write one row for each step of the package.", taken: steps without a line}
+  no_sheet: {says: "has no sheet, and nothing says that it was looked for.", taken: nothing was found or written}
+
+# A figure counts from its digits. A number word counts only before one of these words: "seven days" is a figure, "one of the
+# two sides" is not.
+units: [second, seconds, minute, minutes, hour, hours, day, days, night, nights, week, weeks, month, months, year, years, percent, times, metres, meters, kilometres, kilometers, miles, dollars, euros, pounds, rupees, people, photos, pictures, characters, letters, words, attempts, tries]
+
+# Sizes of a design that are ours to choose, in layouts and advice.
+design_sizes:
+  - "\\b\\d+(?:[.,]\\d+)?(?: ?(?:to|-|–|x|by) ?\\d+(?:[.,]\\d+)?)?[ -]?(?:points?|pt|pts|px|dp|milliseconds|ms)\\b"
+  - "\\b\\d+(?: ?(?:to|-|–|x|by) ?\\d+)? ?(?:%|percent)(?= (?:of the )?(?:screen|width|height|wide|high|line|row|zone))"
+  - "\\b\\d+ ?(?:%|percent)(?= (?:on|over) (?:white|black)\\b| (?:opacity|opaque|transparent|black|white|grey)\\b)"  # a tint
+  - "\\b\\d+(?:[.,]\\d+)?(?= (?:wide|high|tall)\\b)"  # "47 points wide and 56 high"
+  - "\\b(?:strip|map|screen|sheet|height|width)(?: (?:of|up|to|by|at|about|the|its|is|map)){1,4} \\d+ ?(?:%|percent)"  # "a strip of map of 12 percent"
+  - "\\b\\d+ ?(?:%|percent)(?= of (?:the )?(?:map|sheet|list|page|photo|picture|card)\\b)"
+  - "\\b(?:words|text|letters|type) (?:of|in) \\d{1,2}\\b(?! ?(?:%|percent|words|letters|characters|languages))"  # "a drawing of 24 points and words of 17"
+
+# How the text of a layout reference begins when its picture shows no phone, or more than one. There columns stand side by side.
+wide_screens: [on a computer, on a tablet, on a wall screen, two phone screens, three phone screens, two screens, three screens]
+
+# Names of months, their beginnings: "Friday, 15 May" in quotation marks is an example of a date, no figure.
+months: [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, mär, mai, okt, dez, janv, févr, avr, juin, juil, août, déc, ene, abr, ago, dic, fev, set, out, dez, gen, mag, giu, lug, ott, mrt, mei, ιαν, φεβ, μαρ, απρ, μαΐ, μαι, μάι, ιουν, ιούν, ιουλ, ιούλ, αυγ, αύγ, σεπ, οκτ, νοε, δεκ, जन, फ़र, फर, मार्च, अप्रै, मई, जून, जुल, अग, सित, अक्तू, नव, दिस]
+
+# What an app name looks like in a sentence: a word with a capital letter beside one of these.
+before_a_name: [like, like in, as in, than in, as with, unlike, unlike in, similar to, known from, seen in, compared to, app]
+after_a_name: [shows, asks, uses, lets, allows, sends, puts, offers, calls, does, keeps, hides, opens, gives, warns, limits, requires, app]
+# Names that are no apps of the cast and may stand anywhere: phones, systems, building blocks, days.
+no_app_names: [i, ios, android, iphone, ipad, expo, react, native, go, wi-fi, wifi, bluetooth, gps, qr, pdf, sms, url, app, store, play, apple, google, monday, tuesday, wednesday, thursday, friday, saturday, sunday, january, february, march, april, may, june, july, august, september, october, november, december]
+
+# A sentence with one of these and with nothing one could build says nothing.
+empty_words: [easy, easily, simple, simply, modern, intuitive, intuitively, seamless, seamlessly, user-friendly, friendly, clean, sleek, nice, beautiful, smooth, smoothly, engaging, delightful, best, great, good, clear, clearly, fast, quick, quickly, effortless, elegant, professional, attractive, convenient, appealing, state-of-the-art, frictionless]
+# Words that name nothing either.
+general_words: [ours, yours, theirs, another, others, app, apps, design, look, looks, feel, feels, experience, user, users, person, people, interface, screen, screens, everything, everyone, everybody, thing, things, should, must, make, makes, made, keep, keeps, provide, provides, offer, offers, give, gives, ensure, ensures, be, is, are, very, really, always, way, navigation, usability, use, using, feature, features, layout, style, overall, whole, helps, help, important, need, needs, want, wants]
+
+sentence_words: 6      # shorter sentences may stand twice
+# Fields that name a case, a person or a part. The same case may be named in the same words wherever it comes up.
+labels: [to, when, state, states, case, name, what, topic, screen, place, part, option, follows]
+least_parts: 3         # a layout reference with fewer parts is too thin
+main_layouts: 2
+least_directions: 3
+
+# A sheet with only these goes to no second writing: taking the line out gives the same result for free. A private word never
+# goes into another call. Everything else in a full sheet is written again once.
+by_code_alone: [repeated, empty_words, private, unknown_number, seen_without_picture]
+# With one of these left at the end the book is only partial.
+holes: [no_sheet, few_layouts, few_directions]

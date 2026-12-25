@@ -477,13 +477,19 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [ ] The package is long (small app about 16,000 words, medium about 19,700; the hand-written example 9,249): shorten it once a real model has written one
 - [ ] Known limits: `docs/packages/compass.md`, section "The complete package"
 
-## Agent 2, Market Research: design and build prompt (2026-12-25, D-300; docs only, no code changed)
+## Agent 2, Market Research: design and build prompt (2026-12-25, D-300; built the same day)
 
 - [x] The role settled with the owner: how the best apps solve each feature, path and screen; one book; agent 5 is the reader that counts most
 - [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
-- [ ] Build it with prompt 15: the owner sends it
-- [ ] A live run with a real model: needs a model key
+- [x] **Built with prompt 15** on `claude/festive-dijkstra-88xua2` (start `10fa349`; D-302 to D-309, D-312, D-314, D-315, [ADR 0021](../adr/0021-research-book-and-pictures.md)): twelve steps and twelve calls in `agents/research/src/mde_research_agent/book/`, Keenable and the Apple store as search services, pictures through the gateway for two vendors, a trace with `why`, the book view in the app, the reader for Spec
+- [x] Real searches, no model (`--search-only`): run C (trek partners, medium) 248 web searches, 304 pages, 38 pictures
+- [x] Two STAND-IN runs, labelled as such: run A (laundry room, the whole package) and run B (food rescue in Thessaloniki, a slice). Books and numbers: `docs/research-agent/outputs/stand-in-2026-12-25-book/`
+- [x] Fresh eyes: a bug hunt (12 findings, all fixed, D-312), four screens built with and without the book (21 against 41 things made up), 50 random finds judged (33 useful)
+- [x] Everything offline on the final code, in parts: Research, gateway, readers, measures, security and contract 3,892 (1 skipped: it needs a `.env`); Compass 4,032; Spec, Verify, spec-core and contracts 2,733 with 3 failures when the tests are spread over processes (an old test in `lanes/screens/test_scrn.py` emptied a pack that other tests share; the same three fail on `10fa349`; mended after the merge, D-316); the other packages 3,325; apps and evals 792; edge, scenarios and web console 440; Research app's front end 39. With a private PostgreSQL: integration 527, end-to-end 218. ruff, 11 import layers, docs check clean; pyright on every changed file: 2 errors, both older (`agents/spec` `service.py`, `critic_vendor`)
+- [x] One more real search run on the final code: 71 searches, 34 pages, 10 pictures, no error
+- [ ] **A live run with a real model** (needs a model key, small app, limit USD 1.50): `LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run`; then read the book and compare it with run A
+- [ ] Known limits: `docs/frontend-engine/AGENT-2-DESIGN.md`, section 8
 
 ## Repairs carried over from the other build of agent 1 (2026-12-25, D-310, branch `claude/compass-fixes-on-main`)
 

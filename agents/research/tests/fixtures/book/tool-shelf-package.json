@@ -1,0 +1,1355 @@
+{
+ "export": {
+  "format": 2
+ },
+ "brief": {
+  "program_id": "prg_tool_shelf",
+  "package": {
+   "format_version": 1,
+   "written": true,
+   "language": "en",
+   "size": "small",
+   "size_from": "features",
+   "app": {
+    "name": {
+     "text": "Corner Shed",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "sentence": {
+     "text": "An app in which the people of one street borrow tools from a shared shed.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "problem": {
+     "text": "Nobody knows which tool is in the shed and who has the rest.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "goal": {
+     "text": "Every tool that is out has a name and a day on which it comes back.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "place": {
+     "text": "One street in [town and country].",
+     "mark": "open",
+     "words": [],
+     "reason": ""
+    },
+    "languages": {
+     "text": "English only.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "money": {
+     "text": "Nobody pays anything.",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": ""
+    },
+    "devices": {
+     "text": "iPhones and Android phones, held upright.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "apps": {
+     "text": "One app for everybody.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   },
+   "niche": {
+    "who": {
+     "text": "About 30 households of one street and one person who looks after the shed.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "situation": {
+     "text": "They stand in the shed with one hand free and want to be gone in a minute.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "gap": {
+     "text": "Rental apps ask for money and an account; here neighbours trust each other.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "consequences": [
+     {
+      "text": "The shelf says who has a tool, not only that it is out.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": "",
+      "points": [
+       "F01",
+       "S01"
+      ]
+     }
+    ]
+   },
+   "people": [
+    {
+     "id": "W01",
+     "ref": "ROL-001",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Neighbour",
+     "who": {
+      "text": "Somebody from the street",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "wants": {
+      "text": "A tool today, without asking around.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With the code of the street.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S01",
+     "may_see": {
+      "text": "The shelf and all loans.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "The own loans.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W02",
+     "ref": "ROL-002",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Shed keeper",
+     "who": {
+      "text": "The person who looks after the shed",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "wants": {
+      "text": "To know what is missing or broken.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With the code of the keeper.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S01",
+     "may_see": {
+      "text": "Everything.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "The list of tools.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "groups": [
+    {
+     "id": "G01",
+     "name": "Borrowing",
+     "area": "core"
+    },
+    {
+     "id": "G02",
+     "name": "Around it",
+     "area": "settings"
+    }
+   ],
+   "areas": [],
+   "features": [
+    {
+     "id": "F01",
+     "ref": "FTR-001",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "See what is in the shed",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "The shelf shows every tool with a picture and says whether it is there or who has it.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Nobody walks to the shed for nothing.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The app opens on it (S01).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One scrolls, searches by name or shows only what is there.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "A touch opens the tool (S02).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Whoever has a tool is shown by name to all neighbours.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Nothing fits the search: the shelf says so and offers to clear the search.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "One sees within 10 seconds whether a tool is there.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R03"
+     ],
+     "screens": [
+      "S01"
+     ],
+     "remembers": [
+      "T01"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F02"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F02",
+     "ref": "FTR-002",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Borrow a tool",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "A neighbour takes a tool and says when it comes back.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Then everybody knows where it is.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The button Borrow on S02.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One chooses the day of return and taps Borrow.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The tool stands under My tools (S03) and the shelf shows the name.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The others see the name and the day.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Two people tap at the same moment: the later one reads who was faster.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The person already has the most tools allowed: the button says so.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [
+      {
+       "text": "Paying for a tool.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "No tool can be borrowed twice at the same time.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R01",
+      "R02"
+     ],
+     "screens": [
+      "S02",
+      "S03"
+     ],
+     "remembers": [
+      "T01",
+      "T02"
+     ],
+     "needs": [
+      "F01"
+     ],
+     "leads_to": [
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F03",
+     "ref": "FTR-003",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Bring it back",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "One tap says that the tool hangs in its place again.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "The next one can take it.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The button Brought back on S03.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One taps Brought back and may say that something is broken.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The shelf shows the tool as there.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Whoever waited sees it at once.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The tool is late: the app says so in a friendly way.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "The tool can be borrowed again at once.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R02"
+     ],
+     "screens": [
+      "S03"
+     ],
+     "remembers": [
+      "T02"
+     ],
+     "needs": [
+      "F02"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F04",
+     "ref": "FTR-004",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Be reminded",
+     "group": "G02",
+     "must": false,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "The phone reminds one the day before a tool is due.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Most people simply forget.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "By itself.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One reads the message and brings the tool back.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The message opens My tools (S03).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Messages are switched off: My tools shows the day in a strong colour.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "The message comes once.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R02"
+     ],
+     "screens": [
+      "S03",
+      "S04"
+     ],
+     "remembers": [],
+     "needs": [
+      "F02"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    }
+   ],
+   "not_included": [
+    {
+     "id": "N01",
+     "ref": "FTR-020",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Ratings of people",
+     "kind": "refused",
+     "why": "We are neighbours, nobody gets stars.",
+     "instead": "",
+     "falls_away": [
+      "a score on the profile"
+     ],
+     "also_called": [
+      "Stars for neighbours",
+      "Reviews of members"
+     ]
+    },
+    {
+     "id": "N02",
+     "ref": "FTR-021",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Rental fees",
+     "kind": "refused",
+     "why": "",
+     "instead": "",
+     "falls_away": [],
+     "also_called": [
+      "Deposit"
+     ]
+    },
+    {
+     "id": "N03",
+     "ref": "FTR-022",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "what": "Photos of damage",
+     "kind": "later",
+     "why": "",
+     "instead": "One writes a line to the keeper.",
+     "falls_away": [],
+     "also_called": []
+    }
+   ],
+   "paths": [
+    {
+     "id": "P01",
+     "ref": "FLW-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "The first tool",
+     "people": [
+      "W01"
+     ],
+     "screens": [
+      "S01",
+      "S02",
+      "S03"
+     ],
+     "steps": [
+      {
+       "text": "The person opens the shelf and looks for a drill.",
+       "screen": "S01"
+      },
+      {
+       "text": "The person opens the drill and chooses the day of return.",
+       "screen": "S02"
+      },
+      {
+       "text": "The person taps Borrow and sees the drill under My tools.",
+       "screen": "S03"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "The drill is out: the person sees who has it and until when.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The shelf shows the name of the person.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P02",
+     "ref": "FLW-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Late with a tool",
+     "people": [
+      "W01"
+     ],
+     "screens": [
+      "S03"
+     ],
+     "steps": [
+      {
+       "text": "The day before, a message reminds the person.",
+       "screen": ""
+      },
+      {
+       "text": "The person brings the tool two days late and taps Brought back.",
+       "screen": "S03"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Somebody waits for it: the reminder says so.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The tool is there again.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "rules": [
+    {
+     "id": "R01",
+     "ref": "RUL-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A neighbour may have at most 3 tools at a time.",
+     "applies_to": [
+      "W01"
+     ],
+     "figures": [
+      {
+       "value": "3",
+       "unit": "tools",
+       "of": "loans at a time"
+      }
+     ],
+     "features": [
+      "F02"
+     ],
+     "screens": [
+      "S02"
+     ]
+    },
+    {
+     "id": "R02",
+     "ref": "RUL-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A tool is lent for at most 7 days.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "7",
+       "unit": "days",
+       "of": "one loan"
+      }
+     ],
+     "features": [
+      "F02",
+      "F03",
+      "F04"
+     ],
+     "screens": [
+      "S02",
+      "S03"
+     ]
+    },
+    {
+     "id": "R03",
+     "ref": "RUL-003",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The shelf shows the state of a tool within 10 seconds on every phone.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "10",
+       "unit": "seconds",
+       "of": "delay"
+      }
+     ],
+     "features": [
+      "F01"
+     ],
+     "screens": [
+      "S01"
+     ]
+    }
+   ],
+   "messages": [
+    {
+     "id": "M01",
+     "ref": "MSG-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "The day before a tool is due",
+     "to": "Whoever has it",
+     "text": "The drill is due tomorrow.",
+     "opens": "S03",
+     "switch": "Reminders"
+    }
+   ],
+   "things": [
+    {
+     "id": "T01",
+     "ref": "ENT-001",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Tool",
+     "details": [
+      "name",
+      "picture",
+      "place on the wall",
+      "there or out"
+     ],
+     "how_many": {
+      "text": "About 80 tools.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": [
+      {
+       "name": "there",
+       "how": "hangs in its place",
+       "others": "",
+       "message": "",
+       "mark": "usual"
+      },
+      {
+       "name": "out",
+       "how": "somebody borrowed it",
+       "others": "the name is shown",
+       "message": "",
+       "mark": "usual"
+      },
+      {
+       "name": "broken",
+       "how": "the keeper says so",
+       "others": "nobody can borrow it",
+       "message": "",
+       "mark": "guess"
+      }
+     ]
+    },
+    {
+     "id": "T02",
+     "ref": "ENT-002",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Loan",
+     "details": [
+      "tool",
+      "neighbour",
+      "day of return"
+     ],
+     "how_many": {
+      "text": "About 20 at a time.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    }
+   ],
+   "pretend_world": {
+    "text": "Eighty tools, twelve of them out.",
+    "mark": "guess",
+    "words": [],
+    "reason": ""
+   },
+   "services": [],
+   "offline": [
+    {
+     "text": "The shelf shows what was loaded last; borrowing needs a connection.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "look": {
+    "style": {
+     "label": "Workshop wall",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    "style_look": {
+     "round": 1,
+     "density": "balanced",
+     "letters": "strong",
+     "dark": false
+    },
+    "colours": {
+     "label": "Your colours",
+     "own_words": "dark green and cream",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    "palette": {
+     "name": "Your colours",
+     "ground": "#FBF6EA",
+     "card": "#FFFFFF",
+     "text": "#1E2A22",
+     "quiet_text": "#55635A",
+     "main": "#1F6F4A",
+     "text_on_main": "#FFFFFF",
+     "second": "#E8DFC8",
+     "text_on_second": "#1E2A22"
+    },
+    "main_screen": {
+     "label": "Tools as tiles",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    "main_layout": "grid",
+    "liked_app": {
+     "label": "",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "open",
+     "words": [],
+     "reason": ""
+    },
+    "first_sight": {
+     "text": "The tool you may need, large.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "letters": {
+     "text": "Strong, like stencilled labels.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "tone": {
+     "text": "Short and friendly.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "pictures": {
+     "text": "A photo of every tool on the wall.",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    "avoid": [
+     {
+      "text": "Nothing that looks like a shop.",
+      "mark": "said",
+      "words": [
+       "U02"
+      ],
+      "reason": ""
+     }
+    ],
+    "sketch": {
+     "title": "In the shed",
+     "layout": "grid",
+     "items": [
+      {
+       "title": "Cordless drill",
+       "line": "there",
+       "badge": ""
+      }
+     ],
+     "main_action": "Borrow",
+     "places": [
+      "Shelf",
+      "My tools"
+     ]
+    }
+   },
+   "screens": [
+    {
+     "id": "S01",
+     "ref": "SCR-001",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Shelf",
+     "group": "G01",
+     "main_place": 1,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Is the tool there, and if not, who has it?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F01"
+     ],
+     "rules": [
+      "R03"
+     ],
+     "shows": [
+      {
+       "text": "A field to search by name.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The tools as tiles: picture, name, there or the name of who has it.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The two places at the bottom.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch a tool",
+       "follows": "The tool opens.",
+       "to": "S02"
+      },
+      {
+       "text": "Touch Only what is there",
+       "follows": "The tiles that are out disappear.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Nothing fits: No tool with this name.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "No connection: the last state with the time.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S02",
+     "ref": "SCR-002",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "One tool",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Can I have it, and until when?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01"
+     ],
+     "features": [
+      "F02"
+     ],
+     "rules": [
+      "R01",
+      "R02"
+     ],
+     "shows": [
+      {
+       "text": "The picture, large.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "There, or who has it until when.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The choice of the day of return.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Borrow",
+       "follows": "The tool is yours.",
+       "to": "S03"
+      }
+     ],
+     "special": [
+      {
+       "text": "The person already has the most tools allowed.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S03",
+     "ref": "SCR-003",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "My tools",
+     "group": "G01",
+     "main_place": 2,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "What do I have, and when must it go back?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S02",
+      "M01"
+     ],
+     "features": [
+      "F03",
+      "F04"
+     ],
+     "rules": [
+      "R02"
+     ],
+     "shows": [
+      {
+       "text": "The borrowed tools, the next due first.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The day of return, late ones strong.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Brought back",
+       "follows": "The tool leaves the list.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Nothing borrowed: a friendly line and the way to the shelf.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S04",
+     "ref": "SCR-004",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Settings",
+     "group": "G02",
+     "main_place": 0,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "Switch reminders on or off.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S03"
+     ],
+     "features": [
+      "F04"
+     ],
+     "rules": [],
+     "shows": [
+      {
+       "text": "The switch for reminders.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The name of the household.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch the switch",
+       "follows": "Reminders are on or off.",
+       "to": ""
+      }
+     ],
+     "special": []
+    }
+   ],
+   "assumed": [
+    {
+     "id": "A01",
+     "ref": "ASM-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A neighbour may have at most 3 tools at a time.",
+     "about": [
+      "R01"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A02",
+     "ref": "ASM-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A tool is lent for at most 7 days.",
+     "about": [
+      "R02"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A03",
+     "ref": "ASM-003",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The keeper is a neighbour too.",
+     "about": [
+      "W02"
+     ],
+     "figure": false,
+     "state": "shown"
+    }
+   ],
+   "please_check": [],
+   "open_points": [
+    {
+     "id": "O01",
+     "ref": "OPQ-001",
+     "mark": "open",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "In which town is the street?",
+     "stand_in": "",
+     "about": [
+      "A03"
+     ]
+    }
+   ],
+   "look_ups": [
+    {
+     "id": "L01",
+     "ref": "RR-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "For how many days do tool libraries lend, and how many tools at a time?",
+     "helps": [
+      "R01",
+      "R02"
+     ],
+     "here": "any country"
+    }
+   ],
+   "words": [
+    {
+     "id": "U01",
+     "asked": "",
+     "text": "we have a shed with tools for the whole street and nobody ever knows who has the big drill right now",
+     "origin": "message",
+     "source": "t1",
+     "no_place": ""
+    },
+    {
+     "id": "U02",
+     "asked": "",
+     "text": "no money and please no stars for people, we are neighbours and not a shop",
+     "origin": "message",
+     "source": "t2",
+     "no_place": ""
+    },
+    {
+     "id": "U03",
+     "asked": "",
+     "text": "dark green and cream, like the wall in my grandfather's workshop",
+     "origin": "message",
+     "source": "t3",
+     "no_place": ""
+    }
+   ],
+   "reading": null,
+   "last": {}
+  }
+ }
+}

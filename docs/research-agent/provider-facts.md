@@ -1,4 +1,7 @@
-# Search provider facts: Tavily and Serper
+# Search provider facts: Tavily, Serper, Keenable and the app store
+
+Tavily and Serper serve the older engine. Keenable (search and page reader) and the app store search serve the research
+book (D-300); their facts stand in a [section of their own](#keenable) at the end.
 
 What was checked for the two `SearchPort` adapters (`agents/research/src/mde_research_agent/adapters/search/tavily.py`
 and `serper.py`), where, and what could not be confirmed. Opened on **2026-11-11**. No live call was made and no key was
@@ -188,3 +191,34 @@ or a date more than a day in the future, is `None`.
 2. Serper: with a deliberately wrong key and, if possible, an empty balance, record the real statuses and bodies.
 3. Tavily: compare the credits reported (`include_usage`) for `basic` with and without `include_raw_content: "text"`.
 4. Tavily: confirm that `country` plus `language` plus `include_domains_mode: prefer` is accepted together.
+
+## Keenable
+
+Read on **2026-12-25** at <https://docs.keenable.ai> and measured with real calls the same day (`agents/research`, book
+runs). Adapters: `adapters/search/keenable.py` (search and the shared client) and `adapters/fetch/keenable.py` (reader).
+
+| Fact | Value | Tag | How the agent uses it |
+| --- | --- | --- | --- |
+| Search | `POST /v1/search`, JSON, only `query` required | O, measured | one plain query for each call; the optional `objective` is never sent, so nothing about the package leaves |
+| Read pages | `POST /v1/fetch`, up to 20 addresses with a key, 10 without | O | calls that come within about 30 ms are sent as one |
+| Key | header `X-API-Key`; the variables `KEENABLE_API_KEY` and `keenable` are both read, the first one wins | measured | one `SecretStr`, hidden in logs |
+| Without a key | the same paths with `/public`, header `X-Keenable-Title` with a neutral name | O | used when there is no key or after a `401` |
+| Country and language | no setting exists | O | a place or a language stands in the words of the query, only when the package names it |
+| Sites | `site:a OR site:b` inside the query works | O, measured | help pages of one app |
+| Price | 1 credit for each search and each page, USD 0.004; 100,000 credits a month are free; links (up to 1,000 a page) and picture addresses cost nothing extra | O | `usage` of every answer is written into the spend record |
+| Errors | `401 invalid_api_key`; `402` credits used up; `429` with `Retry-After`; a fetch of several pages answers 200 with a status for each page; when all pages fail in the same way the whole call fails (`403 target_blocked`) | O, partly measured | 401: keyless from then on. 402: the next service. 429: wait at most 30 s, at most 3 tries |
+| Speed | a search about 0.5 to 1 s, a page about 0.7 s | measured | |
+
+Not verified: what the keyless address allows for each hour (it was not needed), and `402` (made up in tests only).
+
+## The app store search (Apple)
+
+| Fact | Value | Tag | How the agent uses it |
+| --- | --- | --- | --- |
+| Search | `GET https://itunes.apple.com/search?entity=software&term=…&country=…`, no key | O, measured | the cast of apps, their store texts and pictures |
+| How often | about 20 calls a minute | O | a brake in the adapter |
+| Country | always one country's shelf; there is no worldwide search | O | the country of the package; when it names none, the shelf `us` of `providers.yaml` |
+| Reviews | the feed `/{country}/rss/customerreviews/id=…/sortBy=mostRecent/json`: up to 50 of the newest; empty when the app has none on that shelf | measured | one page of lines for the profile of the app |
+| Pictures | the thumbnails can be asked for larger with the same address (`600x1300bb` gives 598 × 1300) | measured | looked at once, never stored in git, never handed on |
+
+Apple's terms for its pictures were not checked again (D-300): the agent looks at them and hands on words only.

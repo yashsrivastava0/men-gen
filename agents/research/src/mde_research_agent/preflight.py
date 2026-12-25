@@ -12,6 +12,7 @@ from typing import Any
 
 from mde_core.money import micros_to_usd
 from mde_core.settings import Settings
+from mde_research_agent.adapters.services import book_services, missing_engine_key, services
 from mde_research_agent.config import (
     ResearchSettings,
     data_dir,
@@ -72,23 +73,40 @@ def run_preflight(
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     keys = keys_present(cfg)
-    for provider, env in (("tavily", "TAVILY_API_KEY"), ("serper", "SERPER_API_KEY")):
-        checks.append(
-            _check(
-                f"key:{provider}",
-                f"Search key: {provider.title()}",
-                keys[provider],
-                "present" if keys[provider] else "missing",
-                f"Set {env} in the app's environment (at least one search key is needed).",
+    books = service.book_ports is not None and cfg.book_enabled
+    for x in services():
+        if x.keyless:  # a key is welcome, not needed
+            detail = "present" if keys[x.name] else "missing: the keyless address is used"
+            said = [n for n in service.service_notes if keys[x.name]]
+            checks.append(
+                _check(
+                    f"key:{x.name}",
+                    f"Search key: {x.label}",
+                    True,
+                    "; ".join([detail, *said]),
+                )
             )
-        )
+        else:
+            checks.append(
+                _check(
+                    f"key:{x.name}",
+                    f"Search key: {x.label}",
+                    keys[x.name],
+                    "present" if keys[x.name] else "missing",
+                    f"Set {x.variable} in the app's environment (at least one search key is needed).",
+                )
+            )
+    keyless_books = books and any(x.keyless for x in book_services())
+    name = service.search.name if service.search else "none"
+    if service.search is None and keyless_books:
+        name = f"research books only; other inputs need {missing_engine_key()}"
     checks.append(
         _check(
             "search",
             "A search provider is ready",
-            service.search is not None,
-            service.search.name if service.search else "none",
-            "Set TAVILY_API_KEY or SERPER_API_KEY.",
+            service.search is not None or keyless_books,
+            name,
+            f"Set {missing_engine_key()}.",
         )
     )
     folder = inputs_dir(cfg)
@@ -153,7 +171,7 @@ def run_preflight(
     )
     # What the model routes still need (a vendor key, a price) is decided by the gateway when the app is composed
     # and kept in ``service.missing``; the search-key line is already shown by the checks above.
-    model_missing = [m for m in service.missing if "SERPER_API_KEY" not in m]
+    model_missing = [m for m in service.missing if m != missing_engine_key()]
     checks.append(
         _check(
             "models",
@@ -165,11 +183,7 @@ def run_preflight(
     )
     checks.extend(_credit_checks(service, keys))
     # Credits are information only: whatever they say, they are not part of "ready".
-    ready = all(
-        c["ok"]
-        for c in checks
-        if c["id"] not in ("key:tavily", "key:serper") and not c["id"].startswith("credits:")
-    )
+    ready = all(c["ok"] for c in checks if not c["id"].startswith(("key:", "credits:")))
     return {
         "ready": ready and service.ready,
         "checks": checks,

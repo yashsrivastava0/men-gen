@@ -113,6 +113,7 @@ def test_could_is_open_capped_based_and_has_a_non_motion_alternative(finished, k
         assert n <= CFG.profiles.could_cap_per_app[g.meta.profile]
     # COULD lives outside the G2 hash
     h = g.content_hash()
+    g = g.model_copy(deep=True)  # the finished run is shared by all tests of this process
     for s in g.screens.values():
         s.could = []
     assert g.content_hash() == h

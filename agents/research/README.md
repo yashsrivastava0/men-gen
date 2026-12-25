@@ -1,6 +1,38 @@
 # Research agent (`mde_research_agent`)
 
-The second agent of the Context Engine, now also a **standalone app**: one process, one address (`http://127.0.0.1:8120/`), its own front end (`apps/research-console/`), live models and the live web only. It does not call Compass and is not inside the Compass console. It reads approved Compass exports from a folder (`docs/compass/research-inputs/`, found automatically), searches the web, reads pages, extracts facts that **code** verifies against the page text, has a second model check every fact, and writes one playbook: `research.json` (`research.v5`), indexed by the Brief's ids, with evidence levels, norms (how common, how recent), suggestions, a confirm list, gaps, conflicts, lane quality and one digest per Spec lane; plus an evidence file (pages, quotes, offsets) and a readable Markdown report.
+The second agent of the Context Engine. It writes one of two results, and code picks which:
+
+| The export carries | The run writes | Read by |
+| --- | --- | --- |
+| a complete package (`brief.package`, D-285) | the **research book**: `research_book.json` (`research.book.v1`) and `research_book.md`, how the best apps already solve each feature, path and screen (D-300, [ADR 0021](../../docs/adr/0021-research-book-and-pictures.md)) | agents 3, 4 and 5 |
+| no package, or `RESEARCH_BOOK=off` | the older `research.json` (`research.v5`) | the Spec agent |
+
+## The research book (`book/`)
+
+Twelve steps in plain code, with fixed limits: orders, cast, take each app apart, must-have check, questions, search and read, check each find, first draft, play agent 5, gap round, enhance, final checks. How each works, what was taken from others and what the runs taught: [AGENT-2-DESIGN](../../docs/frontend-engine/AGENT-2-DESIGN.md). Commands: [runbook](../../docs/runbooks/research-agent.md#the-research-book-agent-2-d-300).
+
+```bash
+uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-run --search-only
+```
+
+| Part | What is there |
+| --- | --- |
+| `book/steps.py`, `director.py`, `earlier.py`, `guard.py` | the steps in order; each is saved when it is done, so a stopped run goes on and a changed package writes only its changed sheets |
+| `book/orders.py`, `cast.py`, `apps.py`, `must_haves.py`, `questions.py`, `reading.py`, `finds.py`, `gaps.py` | from the package to checked finds |
+| `book/layouts.py` | what stands on the screens of other apps, as text, from pictures and help pages |
+| `book/writing.py`, `sheets.py`, `look.py`, `summary.py` | the sheets, the look and the first page |
+| `book/checks.py`, `loose.py`, `finishing.py`, `mending.py` | the checks by code, one repair, and what is taken out when it is still wrong |
+| `book/pool.py`, `trace.py`, `why.py` | every page once; every step in `trace.jsonl`; the way back from a line to its search |
+| `book/assemble.py`, `printer*.py` | the JSON, and the text printed from it |
+| `calls/book/`, `calls/templates/book_*.jinja` | the twelve model calls |
+| `domain/book.py`, `intake/pack*.py`, `data/book/*.yaml` | the shape of the book, the reader of the package, and all limits, words and patterns |
+| `adapters/search/keenable.py`, `adapters/search/app_store.py`, `data/providers.yaml` | the search services of the book |
+
+Other agents read a book only through `packages/compass-intake` (`sheet_for`, `ideas_for`). Its measures and the STAND-IN tool are in `evals/research_book/`.
+
+## The older engine
+
+It is also a **standalone app**: one process, one address (`http://127.0.0.1:8120/`), its own front end (`apps/research-console/`), live models and the live web only. It does not call Compass and is not inside the Compass console. It reads approved Compass exports from a folder (`docs/compass/research-inputs/`, found automatically), searches the web, reads pages, extracts facts that **code** verifies against the page text, has a second model check every fact, and writes one playbook: `research.json` (`research.v5`), indexed by the Brief's ids, with evidence levels, norms (how common, how recent), suggestions, a confirm list, gaps, conflicts, lane quality and one digest per Spec lane; plus an evidence file (pages, quotes, offsets) and a readable Markdown report.
 
 Design: `docs/architecture-v3/13-research-agent-design.md` (v5) and `14-research-proof-plan.md`. Build prompts: `docs/build-prompts/`. HTTP contract: `docs/api/research-agent.md`. Package page: `docs/packages/research-agent.md`. Runbook (how the owner tests it): `docs/runbooks/research-agent.md`. Decisions: ADR 0018 and its addendum, `docs/implementation/DECISIONS.md`.
 
@@ -59,7 +91,7 @@ The test doubles (fake search and fetch, the in-memory store, a scripted gateway
 
 ## Configuration (environment, never code)
 
-`TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `tavily`, `serper`), `RESEARCH_LIVE_BUDGET_USD` (5.00), `RESEARCH_TRIPWIRE_USD` (4.50), `RESEARCH_DATA_DIR`, `RESEARCH_INPUTS_DIR`, `RESEARCH_UI_DIR`, `RESEARCH_STORE` (`file` or `postgres`), `RESEARCH_MAX_CONCURRENT_RUNS` (1), `RESEARCH_STALE_AFTER_S` (600), `RESEARCH_DEV_TOKEN`, `MDE_ENV_FILE`. The gateway cap is raised by the app to at least USD 6.50 (see the runbook); the repo ceiling stays 8.00 (D-125).
+`KEENABLE_API_KEY` or `keenable` (the first wins), `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_BOOK` (`on`, `off`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `tavily`, `serper`), `RESEARCH_LIVE_BUDGET_USD` (5.00), `RESEARCH_TRIPWIRE_USD` (4.50), `RESEARCH_DATA_DIR`, `RESEARCH_INPUTS_DIR`, `RESEARCH_UI_DIR`, `RESEARCH_STORE` (`file` or `postgres`), `RESEARCH_MAX_CONCURRENT_RUNS` (1), `RESEARCH_STALE_AFTER_S` (600), `RESEARCH_DEV_TOKEN`, `MDE_ENV_FILE`. The gateway cap is raised by the app to at least USD 6.50 (see the runbook); the repo ceiling stays 8.00 (D-125).
 
 ## Validators
 

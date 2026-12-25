@@ -14,7 +14,7 @@ Rules that make this safe:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from importlib import resources
 from pathlib import Path
 from typing import cast
@@ -40,6 +40,16 @@ class ModelPrice:
     # The lowest reasoning effort worth sending to this model (neutral scale none/low/medium/high), "" for none.
     # Measured, not assumed: see the row's comment in pricing.yaml.
     effort_floor: str = ""
+
+
+@dataclass(frozen=True)
+class PictureRule:
+    """An upper bound for the input tokens of one picture at one vendor (see ``pricing.yaml``)."""
+
+    patch_px: int
+    multiplier: Decimal
+    overhead_tokens: int
+    max_tokens: int  # 0: no ceiling
 
 
 @dataclass(frozen=True)
@@ -69,10 +79,14 @@ class Pricing:
     """Price list. Build with :meth:`load` (package default) or :meth:`from_dict` (tests)."""
 
     def __init__(
-        self, models: dict[str, ModelPrice] | None = None, tools: dict[str, ToolPrice] | None = None
+        self,
+        models: dict[str, ModelPrice] | None = None,
+        tools: dict[str, ToolPrice] | None = None,
+        pictures: dict[str, PictureRule] | None = None,
     ) -> None:
         self._models = dict(models or {})
         self._tools = dict(tools or {})
+        self._pictures = dict(pictures or {})
 
     # ------------------------------------------------------------------ loading
     @classmethod
@@ -131,7 +145,26 @@ class Pricing:
                 per_call_micros=per_call,
                 assumed_content_tokens=int(cast("int", body.get("assumed_content_tokens", 0))),
             )
-        return cls(models, tools)
+        pictures: dict[str, PictureRule] = {}
+        for name, raw in _as_dict(data.get("pictures", {}), "pictures").items():
+            body = _as_dict(raw, f"pictures.{name}")
+            try:
+                rule = PictureRule(
+                    patch_px=int(cast("int", body["patch_px"])),
+                    multiplier=_decimal(body["multiplier"], f"pictures.{name}.multiplier"),
+                    overhead_tokens=int(cast("int", body.get("overhead_tokens", 0))),
+                    max_tokens=int(cast("int", body.get("max_tokens", 0))),
+                )
+            except KeyError as exc:
+                raise ConfigError(f"pricing for pictures of {name}: missing {exc.args[0]}") from exc
+            if (
+                rule.patch_px <= 0
+                or rule.multiplier < 1
+                or min(rule.overhead_tokens, rule.max_tokens) < 0
+            ):
+                raise ConfigError(f"pricing for pictures of {name}: a number is out of range")
+            pictures[name] = rule
+        return cls(models, tools, pictures)
 
     # ------------------------------------------------------------------ lookup
     def price_for(self, model: str) -> ModelPrice:
@@ -154,6 +187,22 @@ class Pricing:
             raise UnknownModelPrice(
                 f"no price on file for tool {tool!r}; the call is refused", details={"tool": tool}
             ) from None
+
+    def picture_tokens(self, model: str, width: int, height: int) -> int:
+        """At most so many input tokens does one picture cost this model. A vendor without a rule is refused."""
+        vendor = self.price_for(model).vendor
+        rule = self._pictures.get(vendor)
+        if rule is None:
+            raise UnknownModelPrice(
+                f"no token rule for pictures on file for model {model!r}; the call is refused",
+                details={"model": model},
+            )
+        across = -(-max(width, 1) // rule.patch_px)
+        down = -(-max(height, 1) // rule.patch_px)
+        tokens = int((Decimal(across * down) * rule.multiplier).to_integral_value(ROUND_CEILING))
+        if rule.max_tokens:
+            tokens = min(tokens, rule.max_tokens)
+        return tokens + rule.overhead_tokens
 
     def known_models(self) -> list[str]:
         return sorted(self._models)

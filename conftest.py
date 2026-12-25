@@ -43,6 +43,9 @@ def _llm_live_guard(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("LLM_MODE", "mock")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    # Search keys too, under every name the Research agent accepts: an offline test must never find one.
+    for name in ("KEENABLE_API_KEY", "keenable", "TAVILY_API_KEY", "SERPER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.delenv(
         "MODEL_ROUTES", raising=False
     )  # a route set in the outer shell must not leak in

@@ -16,9 +16,17 @@ from pydantic import BaseModel, ValidationError
 from mde_contracts.gateway import BudgetStatus, CallContext, CallResult, CallSpec, I, O
 from mde_core.errors import GatewayError
 from mde_llm_gateway.errors import GatewayAuthError
+from mde_llm_gateway.pictures import PictureError, pictures_of
 from mde_llm_gateway.wire import ErrorEnvelope, RunRequest, context_to_wire, error_from_wire
 
 DEFAULT_TIMEOUT_S = 300.0
+
+
+def _plain(input: BaseModel) -> dict[str, object]:
+    """The input as JSON. Pictures have no wire form, so a call with one is refused here."""
+    if pictures_of(input):
+        raise PictureError("pictures are not sent over the HTTP gateway; use the in-process client")
+    return input.model_dump(mode="json")
 
 
 class HttpGatewayClient:
@@ -47,7 +55,7 @@ class HttpGatewayClient:
         request = RunRequest(
             call_id=spec.id,
             version=spec.version,
-            input=cast("dict[str, object]", input.model_dump(mode="json")),
+            input=_plain(input),
             context=context_to_wire(ctx),
         )
         response = await self._send(

@@ -1,7 +1,8 @@
 """Discover what the Spec Bench can run on: Compass exports and Research runs (doc 19 4.3).
 
 Both discoveries read files only and never raise on a bad file: a file that cannot be used is listed with a plain
-reason. Research is read as plain JSON (``runs/<run_id>/{run.json, research.json}``); no Research code is imported.
+reason. Research is read as plain JSON (``runs/<run_id>/{run.json, research.json or research_book.json}``); no Research
+code is imported.
 
 What Research records, and how a Compass export is matched to it: ``run.json`` holds ``export_sha256`` (the canonical
 JSON hash of the PARSED export, ``mde_core.hashing.hash_json``, not the hash of the file's bytes), ``program_id`` (the
@@ -87,9 +88,9 @@ class ResearchEntry(_Model):
     brief_hash: str = ""
     brief_version: int = 0
     created_at: str = ""
-    has_research: bool = False  # research.json exists next to run.json
+    has_research: bool = False  # a research file (or book) exists next to run.json
     research_path: str = ""  # the file to hand to Spec ("" when it does not exist)
-    usable: bool = False  # a finished run (complete, partial, skipped) whose research.json exists
+    usable: bool = False  # a finished run (complete, partial, skipped) whose research file exists
     note: str = ""  # why the entry is odd (missing run.json, unreadable file)
 
 
@@ -125,6 +126,8 @@ def _int(v: object) -> int:
 def _research_entry(folder: Path) -> ResearchEntry | None:
     run = _read_json(folder / "run.json")
     research_file = folder / "research.json"
+    if not research_file.is_file() and (folder / "research_book.json").is_file():
+        research_file = folder / "research_book.json"  # a run that wrote a research book
     has_research = research_file.is_file()
     result = _read_json(research_file) if has_research else None
     if run is None and result is None:

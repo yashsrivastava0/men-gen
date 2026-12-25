@@ -5,6 +5,7 @@ Layout under the data folder (``RESEARCH_DATA_DIR``)::
     runs/<run_id>/run.json          the run row (atomic temp-file + rename on every change)
     runs/<run_id>/events.jsonl      append-only events, one JSON object per line, contiguous ``seq``
     runs/<run_id>/research.json     the committed, hashed result (written once; immutable)
+    runs/<run_id>/research_book.json   the result of a book run instead (chosen by its ``schema``)
     runs/<run_id>/evidence.json.gz  the evidence file (written with the result)
     runs/<run_id>/decisions.jsonl   the owner's rejections (an overlay; append-only)
 
@@ -27,15 +28,22 @@ from typing import Any
 
 from mde_core.errors import Conflict, NotFound
 from mde_core.filelock import FileLock, LockTimeout
+from mde_research_agent.domain.book import BOOK_FILE, BOOK_SCHEMA
 from mde_research_agent.domain.events import Event
 from mde_research_agent.store.ports import ACTIVE_STATUSES, Decision, RunActive, RunRow
 
 INTERRUPTED_REASON = "server restarted"
+RESULT_FILE = "research.json"
 KEEP_EVENT_LISTS = 12  # finished runs whose events stay cached in memory
 
 
 class StoreLocked(Conflict):
     """Another process already owns this data folder."""
+
+
+def _result_file(result: dict[str, Any]) -> str:
+    """A research book and the older result lie under their own names."""
+    return BOOK_FILE if result.get("schema") == BOOK_SCHEMA else RESULT_FILE
 
 
 def _atomic_write(path: Path, data: bytes) -> None:
@@ -83,7 +91,7 @@ class FileStore:
             except ValueError:
                 continue  # a torn row from a crash: the atomic rename makes this unreachable, be safe anyway
             self._rows[row.run_id] = row
-            if (d / "research.json").is_file():
+            if (d / RESULT_FILE).is_file() or (d / BOOK_FILE).is_file():
                 self._has_result.add(row.run_id)
 
     def _dir(self, run_id: str) -> Path:
@@ -263,7 +271,7 @@ class FileStore:
                 gzip.compress(json.dumps(evidence, ensure_ascii=False).encode("utf-8"), 5),
             )
             _atomic_write(
-                d / "research.json",
+                d / _result_file(research),
                 (json.dumps(research, ensure_ascii=False, indent=1) + "\n").encode("utf-8"),
             )
             self._has_result.add(run_id)
@@ -274,7 +282,9 @@ class FileStore:
     async def get_result(self, run_id: str) -> dict[str, Any] | None:
         if run_id not in self._has_result:
             return None
-        data = json.loads((self._dir(run_id) / "research.json").read_text(encoding="utf-8"))
+        folder = self._dir(run_id)
+        name = BOOK_FILE if (folder / BOOK_FILE).is_file() else RESULT_FILE
+        data = json.loads((folder / name).read_text(encoding="utf-8"))
         return data  # type: ignore[no-any-return]
 
     async def get_evidence(self, run_id: str) -> dict[str, Any] | None:

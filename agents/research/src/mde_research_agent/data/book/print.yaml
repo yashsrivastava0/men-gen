@@ -1,0 +1,269 @@
+# Words of the printed book (research_book.md). Nothing about any kind of app belongs here.
+title: Research book
+labels:
+  "": Live run.
+  STAND-IN: "STAND-IN: the model calls were answered by a stand-in from the requests only. It shows that the agent works and what it asks for."
+  MOCK: "MOCK: made-up model answers over made-up pages. Nothing in it is true about the world."
+  SEARCH-ONLY: "SEARCH-ONLY: real searches and pages, no model call. Nothing was judged or written by a model."
+status:
+  complete: complete
+  partial: partial (see the gaps)
+country_open: left open by the package (searched worldwide)
+head:
+  label: Label
+  date: Date
+  status: Status
+  size: Size
+  languages: Languages
+  country: Country
+  gaps: Gaps
+  counts: "Counted: {searches} searches, {pages} pages, {pictures} pictures, {calls} model calls ({fallbacks} without an answer), {gap_rounds} gap rounds, {finds_kept} finds kept, {finds_dropped} dropped, cost USD {cost}."
+how_to_read:
+  - "Every statement carries one mark: [Found K..] was read on a page, the K numbers are the finds in part 11."
+  - "[Usual] is well known for this kind of app but no page was found. [Advice K..] is our conclusion and names the finds it rests on."
+  - "A layout is Seen (from a picture), Described (from text) or Basic structure (our own thinking, nobody's app)."
+  - "Sizes of a layout are percent of the screen's height or width. All layouts are text; no picture is kept."
+contents: Contents
+parts:
+  summary: 1. Summary
+  apps: 2. App profiles
+  must_haves: 3. Must-haves
+  everywhere: The same on every page, wherever the package says nothing else
+  features: 4. Feature sheets
+  journeys: 5. Journey sheets
+  screens: 6. Screen sheets
+  refs: Layout references of real apps
+  look: 7. The look
+  content: 8. Real content
+  hints: 9. Build hints
+  offers: 10. Offers, warnings and look-ups
+  sources: 11. Sources
+  finds: Finds
+  pages: Pages read
+marks:
+  found: Found
+  usual: Usual
+  advice: Advice
+layout_marks:
+  seen: Seen
+  described: Described
+  basic: Basic structure
+app_kinds:
+  rival: direct rival
+  leader: leader of the category
+  neighbour: neighbour from another kind of app
+levels:
+  must_have: must-have
+  common: common
+  special: special
+ours:
+  there: there
+  refused: refused
+  later: later
+  missing: missing
+verdicts:
+  fits: fits
+  differs: differs
+  no_evidence: no evidence
+belongs_to:
+  spec: the spec agent
+  user: the user
+runs_in:
+  expo_go: runs in Expo Go
+  development_build: needs a development build
+  not_sure: not sure whether Expo Go is enough
+behaves:
+  fixed: fixed
+  scrolls: scrolls
+  floats: floats
+page_kinds:
+  help: help
+  store: store
+  reviews: reviews
+  maker: maker
+  experience: experience
+  docs: docs
+  design: design
+  list: list
+  other: other
+  agency: agency
+find_kinds:
+  how: how
+  rule: rule
+  figure: figure
+  state: state
+  wrong: what goes wrong
+  praise: praise or complaint
+  words: words
+  content: content
+  design: design
+  build: build
+words:
+  kind: Kind
+  why: Why chosen
+  platforms: Platforms
+  site: Site
+  store: Store
+  help: Help centre
+  in_short: In short
+  menu: Main menu
+  screens: Main screens
+  main_path: Main path, step by step
+  app_states: States and messages
+  look: Look
+  words_used: Words it uses
+  praise: People praise
+  hate: People dislike
+  reviews_word: reviews that say it
+  limits: Limits and figures
+  features_seen: Features seen
+  review_stats: "Reviews read: {read} ({low} with one or two stars, {high} with four or five), from {first} to {last}; store rating {rating} from {ratings} ratings."
+  not_seen: Not seen on any page (this does not mean it is missing)
+  no_rival: No direct rival
+  no_apps: No app was taken apart.
+  table_feature: Feature
+  table_seen: Seen in
+  table_level: Level
+  table_ours: In our package
+  table_numbers: Belongs to
+  table_finds: Finds
+  of: of
+  depth_short: short sheet
+  main_screen: main screen
+  next_to: Next to
+  ways: How other apps do it
+  good: good
+  weak: weak
+  steps: Steps
+  states: States
+  way_out: Way out
+  special: Special cases
+  goes_wrong: What goes wrong
+  other_side: What the other side sees
+  open_points: Left open
+  until_then: Until then
+  for_whom: to be decided by
+  guesses: Guesses of the package
+  guess: Guess
+  against_user: Against what the user said (the user wins)
+  advice: Our advice
+  not_found: Not found
+  searches_tried: searches tried
+  journey_step: Step
+  journey_screen: screen
+  does: does
+  wants: wants
+  fears: fears
+  gives_up: Where people give up
+  what_if: What if
+  messages: Messages
+  to: to
+  stories: Proposed user stories
+  story: "{who} wants {wants}, so that {so_that}."
+  done_when: Done when
+  first_question: The first question
+  content: Content, most important first
+  buttons: Buttons
+  follows: then
+  filter_sort: Filter and sort
+  components: Component options
+  fits_when: fits when
+  references: Look at
+  no_reference: Why fewer than two apps
+  proposals: Layouts for our screen (our advice)
+  borrows: Takes from
+  trade_off: Trade-off
+  idea: Idea
+  page: Page
+  helps: Helps
+  zones: Zones from top to bottom
+  zone: "{name}, {top} to {bottom}% of the height, {behaves}"
+  zone_without_height: "{name}, {behaves}"  # a page described it, nobody saw it
+  above: lies above
+  place: place
+  wide: wide
+  high: high
+  shape: shape
+  shows: shows
+  text_style: text
+  colour: colour
+  tap: tap
+  part_states: states
+  after: After a tap or swipe
+  colours: Colours by role
+  letters: Letters
+  density: Density
+  visible_states: States
+  good_here: Good about it
+  not_to_take: Do not take
+  from_finds: From finds
+  frame: The frame every direction keeps
+  colours_open: The colours are open too
+  colours_fixed: The colours are the user's
+  first_direction: "Until one direction is chosen, build with {first}. A direction decides colours, letters, shapes, pictures, icons and motion. Where a thing stands, in which order, and what it says is decided by the sheet of its screen; where the two differ, the sheet wins."
+  all_do: What all of them do
+  nobody_does: What nobody does
+  direction: Direction
+  fits: How it fits
+  role: Role
+  light: Light
+  dark: Dark
+  no_dark: none
+  one_by_one: "one by one"
+  typefaces: Typefaces
+  scripts: scripts
+  shapes: Shapes
+  pictures: Pictures
+  icons: Icons
+  parts_list: Components
+  motion: Motion
+  moment: The moment people remember
+  keep_away: Keep away from
+  about: About
+  language: language
+  entries: Real entries
+  samples: Samples to fill the app with, made up by us from the package
+  figures: Usual figures
+  sources_n: sources
+  longest: Longest texts
+  hard_cases: Hard cases
+  words_people: Words people use
+  offers_line: What Expo or React Native offers
+  runs: Running it
+  problems: Known problems
+  link: Official page
+  date_read: read
+  offers: Features the user may add
+  offered_seen: seen in
+  contradictions: Contradictions between sources
+  side: side
+  look_ups: Looked up
+  question: Question
+  answer: Answer
+  wrong_guesses: Guesses that look wrong
+  warnings: Not found anywhere
+  app: app
+  published: published
+  read: read
+  gone: no longer opens
+  words_n: words
+  search: search
+  query: query
+  quote: Quote
+  question_id: question
+  orders: serves
+  against: speaks against
+  note: note
+  table_page: Page
+  table_title: Title
+  table_link: Link
+  table_kind: Kind
+  table_app: App
+  table_dates: Published / read
+  table_search: Found by
+
+# How an open point names an entry of a sheet: its kind, and the first of these fields that says something.
+pointers:
+  kinds: {ways: way of an app, steps: step, states: state, limits: limit, special: special case, goes_wrong: what goes wrong, other_side: other side, gives_up: reason to give up, what_if: case, messages: message, stories: user story, content: part, buttons: button, filter_sort: filter, components: component, layouts: layout, open_points: open point, advice: advice, guesses: guess, against_user: note against the user}
+  names: [state, case, when, step, part, button, idea, question, guess, name, wants, text]
+  longest: 90
