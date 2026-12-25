@@ -76,8 +76,9 @@ def summary_of(
     records = _json(run_dir / "book" / "records.json")
     cost = sum(r["cost_micros"] for r in trace["calls"].values())
     book = [p for p in (run_dir / "book").rglob("*") if p.is_file()]
+    # the portions say the same once more, in the parts each worker reads
     text = sum(len(p.read_text(encoding="utf-8")) for p in book
-               if p.suffix not in (".svg", ".json"))  # fmt: skip
+               if p.suffix not in (".svg", ".json") and p.parent.name != "portions")  # fmt: skip
     return {
         "schema": schema,
         "kind": "book",
@@ -116,7 +117,7 @@ def readme_of(summary: dict[str, Any]) -> str:
         ("Status", summary["status"]),
         ("Chosen look", summary["chosen_look"] or "none yet"),
         ("Screens written", summary["screens"]),
-        ("Files and pages", f"{summary['files']} files, about {summary['pages_of_text']} pages of text"),
+        ("Files and pages", f"{summary['files']} files, about {summary['pages_of_text']} pages of text without the portions"),
         ("Workers", f"{len(summary['workers'])}, the largest reads {largest:,} tokens"),
         ("Model calls", summary["calls"]),
         ("Cost", f"USD {summary['cost_usd']}"),

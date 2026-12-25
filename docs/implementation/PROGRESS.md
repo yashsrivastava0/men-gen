@@ -476,11 +476,13 @@ Decisions D-285 to D-303. How it works: `docs/packages/compass.md`, "The package
 
 ## Agent 3, the build book (prompt 16, 2026-12-24, branch `claude/sweet-shannon-8baen7`)
 
-The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: ADR 0022. How it works: `docs/packages/spec-agent.md`, `spec-core.md`; how to run it: `docs/runbooks/spec-agent.md`. Decisions D-320 to D-383. Safe point: commit `877229c0` (the tag `pre/spec-book-20261224-2244` could not be pushed from the cloud session, D-338). `SPEC_BOOK=off` brings the old lane back.
+The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: ADR 0022. How it works: `docs/packages/spec-agent.md`, `spec-core.md`; how to run it: `docs/runbooks/spec-agent.md`. Decisions D-320 to D-433. Safe point: commit `877229c0` (the tag `pre/spec-book-20261224-2244` could not be pushed from the cloud session, D-338). `SPEC_BOOK=off` brings the old lane back.
 
 - [x] Wave 0, the shapes: records, store, keys, trail, empty lane, new optional fields of the package, made-up inputs (c5fa1b17, 8b0292c2)
-- [x] Wave 1: the calls of the backbone and the looks, both halves of every screen, the side works, 19 checks, the printed book and its portions, the second yes, API, test console and website, evals (454219f6 to 569a0f8f)
-- [ ] Wave 2, stand-in runs with subagents as the model: C (five characters, looks, layouts) finished and judged; A (the whole small app) and B (the backbone of the medium app and its main path) running
-- [ ] Wave 3, fresh eyes: a bug hunter (done, repaired), 15 planted faults (done, all found by the checks), builders and a blind judge (open)
-- [ ] Finish: books and looks saved under `docs/spec-agent/outputs/`, numbers, full test run, report
+- [x] Wave 1: the calls of the backbone and the looks, both halves of every screen, the side works, 20 checks, the printed book and its portions, the second yes, API, test console and website, evals (454219f6 to 569a0f8f)
+- [x] Wave 2, stand-in runs with subagents as the model: A (the whole small app, 20 screens), B (the backbone of the medium app and its main path, 7 of 30 screens) and C (five characters, looks, layouts) finished and approved. The branch of agent 1 had not moved since `877229c0`
+- [x] Wave 3, fresh eyes: a bug hunter, 16 planted faults (all found), three builders twice, two builders on one portion, a blind judge of the free half three times, a judge of both whole books, a comparison with Appendix A. What was real is repaired (D-384 to D-433)
+- [x] Finish: books A and B and the looks of C under `docs/spec-agent/outputs/stand-in-2026-12-25/`; every number, the bad ones too, in `docs/evals/reports/spec-book-stand-in-2026-12-25.md`
+- [ ] **Not reached, measured and said:** two builders arrange a screen alike (0 of 4 clearly different, asked: 2); the version with the free half was preferred in 1 of 8 pairs in the last round (asked: most); builders make up more than 3 facts on three of four screens; the judge of whole books fails both books on "true to the package" and "useful to the developer"; the sheets are longer than the order expected
+- [ ] **Agent 3 is on no other branch yet.** The owner's decision D-311 on `feat/combined-work` takes agent 1 as it is on `main`; agent 3's own commits (those after `877229c0`) still have to be brought there. Tried in a throwaway copy: ten files collide, all solved by keeping both sides. Decision numbers D-300 to D-316 and ADR 0022 exist twice
 - [ ] **Live proof, not run:** the cloud session has no key. Command and expected cost: `docs/runbooks/spec-agent.md`

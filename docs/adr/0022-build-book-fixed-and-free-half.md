@@ -1,6 +1,6 @@
 # ADR 0022: Spec writes a build book with a fixed and a free half
 
-- **Status:** accepted (owner's prompt 16, D-320 to D-322; built in D-330 to D-345)
+- **Status:** accepted (owner's prompt 16, D-320 to D-322; built and tried in D-330 to D-433)
 - **Date:** 2026-12-24
 - **Deciders:** owner, lead
 
@@ -18,7 +18,7 @@ The owner's measure: two engines get the same document. Their apps work the same
 4. **Names before screens.** Things, fields, states, routes, server calls, error codes, shared state and components get their names before the first screen is written, and code freezes them. A writer that misses a name asks for it (`needs_names`); between two waves one call answers all requests together.
 5. **An answer is saved under its own input** (`mde_spec_core.book.keys`): call, prompt, schema, route, offline or not, and what the call was given. One mechanism serves a stopped run, an offer taken, an answered point and a changed package, also across runs (`--from-run`). Examples and "names that must stay" do not count for the key. A record whose package lines did not change is kept from the book before, byte for byte.
 6. **Depth is counted in answered questions** (`data/book-questions.yaml`), never in pages. One finished screen per family sets the level; every later order carries finished sheets as examples; a critic that plays the engine asks at most six questions per screen, then the screen is written once more. Screen 60 gets the same portion size, examples and questions as screen 1.
-7. **The judge is never the writer.** Six ideas from two starting points, a judge keeps three; looks, layouts of main screens and touches are judged with fixed tests (would it fit any other app as well? do the options differ in structure?). Code measures contrast, typefaces, places, zones and the distance between looks, also to looks given out before.
+7. **The judge is never the writer.** Six ideas from two starting points, a judge keeps three; looks, layouts of main screens and touches are judged with fixed tests (would it fit any other app as well? do the options differ in structure?). Code measures contrast, typefaces, places, zones and the distance between looks, also to looks given out before. One of the three looks shows exactly the colours the person picked, whatever the judge would like better.
 8. **A flagged hole is honest, a hidden one is a bug.** Twenty checks by code; bookkeeping is repaired by code; one re-ask with the exact message; then a flag that the user sees at the second yes.
 9. **The second yes picks the look.** A change (offer, answer) goes through the same pipeline and gives a new hash; the yes carries the hash and the number of the look; then code prints the final book with that look only. There is no gate in the middle: the user approved features and screens with agent 1.
 
@@ -38,3 +38,4 @@ The owner's measure: two engines get the same document. Their apps work the same
 - More calls than before; the estimate before a run counts them (`views/book_estimate.py`). The money limit per run (USD 5.00) is unchanged.
 - Apps above 60 screens are refused before a run starts; "area by area" has one marked place in the code (`lanes/book/sorting.py`).
 - The front-end engine writes its choices to `build/chosen.json`.
+- **The free half does not by itself make two builds of one book look different.** Two builders who read the same text arrange a screen the same way, whatever the text asks of them (measured three times, `docs/evals/reports/spec-book-stand-in-2026-12-25.md`). It makes apps look different from each other and from the average. Whoever wants a second face for the same app has to choose another look or other layouts for that build.

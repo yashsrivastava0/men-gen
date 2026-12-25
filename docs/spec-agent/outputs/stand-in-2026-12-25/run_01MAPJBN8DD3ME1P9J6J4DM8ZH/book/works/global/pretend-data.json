@@ -1,0 +1,736 @@
+{
+ "typical": {
+  "Box": [
+   {
+    "id": "box-1",
+    "state": "packed",
+    "move": "move-1",
+    "number": 1,
+    "room": "kitchen",
+    "own_room_name": null,
+    "own_room_added_at": null,
+    "contents": "Kettle, mugs, coffee, two pans",
+    "open_first": true,
+    "saved_by": "parent-1",
+    "saved_at": "2027-01-03T21:40:00+01:00",
+    "unpacked_by": null,
+    "unpacked_at": null,
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000001"
+   },
+   {
+    "id": "box-2",
+    "state": "packed",
+    "move": "move-1",
+    "number": 2,
+    "room": "childs_room",
+    "own_room_name": null,
+    "own_room_added_at": null,
+    "contents": "Bedding, night light, the grey rabbit",
+    "open_first": true,
+    "saved_by": "parent-2",
+    "saved_at": "2027-01-04T20:15:00+01:00",
+    "unpacked_by": null,
+    "unpacked_at": null,
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000002"
+   },
+   {
+    "id": "box-3",
+    "state": "unpacked",
+    "move": "move-1",
+    "number": 3,
+    "room": "study",
+    "own_room_name": null,
+    "own_room_added_at": null,
+    "contents": "Folders with school reports and passports",
+    "open_first": false,
+    "saved_by": "parent-1",
+    "saved_at": "2027-01-02T16:05:00+01:00",
+    "unpacked_by": "parent-2",
+    "unpacked_at": "2027-01-04T19:30:00+01:00",
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000003"
+   }
+  ],
+  "Child": [
+   {
+    "id": "child-1",
+    "state": "coming_along",
+    "move": "move-1",
+    "first_name": "Mia",
+    "tasks": [
+     "task-3"
+    ],
+    "added_by": "parent-1",
+    "added_at": "2027-01-02T20:30:00+01:00",
+    "save_key": "b3f8d210-5a6c-4e19-8d27-000000000001"
+   },
+   {
+    "id": "child-2",
+    "state": "coming_along",
+    "move": "move-1",
+    "first_name": "Ben",
+    "tasks": [],
+    "added_by": "parent-2",
+    "added_at": "2027-01-03T18:10:00+01:00",
+    "save_key": "b3f8d210-5a6c-4e19-8d27-000000000002"
+   },
+   {
+    "id": "child-3",
+    "state": "taken_out",
+    "move": "move-1",
+    "first_name": "Lotte",
+    "tasks": [],
+    "added_by": "parent-1",
+    "added_at": "2027-01-02T20:35:00+01:00",
+    "save_key": "b3f8d210-5a6c-4e19-8d27-000000000003"
+   }
+  ],
+  "Invitation": [
+   {
+    "id": "invitation-1",
+    "state": "accepted",
+    "move": "move-1",
+    "sent_by": "parent-1",
+    "shared_at": "2027-01-02T20:40:00+01:00",
+    "counts_until": "2027-01-09",
+    "ends_at": "2027-01-10T00:00:00+01:00",
+    "link_key": "q7RkT2mZ9xLbV4nHs8WcJd",
+    "answered_by": "parent-2",
+    "answered_at": "2027-01-02T21:15:00+01:00"
+   },
+   {
+    "id": "invitation-2",
+    "state": "sent",
+    "move": "move-2",
+    "sent_by": "parent-3",
+    "shared_at": "2027-01-04T22:20:00+01:00",
+    "counts_until": "2027-01-11",
+    "ends_at": "2027-01-12T00:00:00+01:00",
+    "link_key": "Hs4pYw8NcA2eFg6TzKu1Rm",
+    "answered_by": null,
+    "answered_at": null
+   },
+   {
+    "id": "invitation-3",
+    "state": "taken_back",
+    "move": "move-3",
+    "sent_by": "parent-5",
+    "shared_at": "2026-09-20T18:05:00+02:00",
+    "counts_until": "2026-09-27",
+    "ends_at": "2026-09-28T00:00:00+02:00",
+    "link_key": "b9XoE3vQj5MtPa7LrD1yCn",
+    "answered_by": null,
+    "answered_at": null
+   }
+  ],
+  "Move": [
+   {
+    "id": "move-1",
+    "state": "active",
+    "old_city": "Hamburg",
+    "new_city": "Leipzig",
+    "moving_day": "2027-02-27",
+    "last_moving_day": "2027-02-27",
+    "moving_day_changed_by": "parent-1",
+    "moving_day_changed_at": "2027-01-02T20:00:00+01:00",
+    "parents": [
+     "parent-1",
+     "parent-2"
+    ],
+    "starter": "parent-1",
+    "children": [
+     "child-1",
+     "child-2"
+    ]
+   },
+   {
+    "id": "move-2",
+    "state": "active",
+    "old_city": "Gent",
+    "new_city": "Utrecht",
+    "moving_day": null,
+    "last_moving_day": null,
+    "moving_day_changed_by": null,
+    "moving_day_changed_at": null,
+    "parents": [
+     "parent-3"
+    ],
+    "starter": "parent-3",
+    "children": []
+   },
+   {
+    "id": "move-3",
+    "state": "deleted",
+    "old_city": "Basel",
+    "new_city": "Freiburg",
+    "moving_day": "2026-11-14",
+    "last_moving_day": "2026-11-14",
+    "moving_day_changed_by": "parent-5",
+    "moving_day_changed_at": "2026-09-20T18:00:00+02:00",
+    "parents": [
+     "parent-5"
+    ],
+    "starter": "parent-5",
+    "children": []
+   }
+  ],
+  "Parent": [
+   {
+    "id": "parent-1",
+    "state": "in_a_move",
+    "name": "Sofia",
+    "email": "sofia@example.com",
+    "move": "move-1",
+    "joined_move_at": "2027-01-02T20:00:00+01:00",
+    "last_move_city": null,
+    "reminders_on": true,
+    "late_tasks_on": true,
+    "other_parent_on": true,
+    "time_zone": "Europe/Berlin",
+    "message_phones": [
+     "ExponentPushToken[pretend-phone-1]"
+    ]
+   },
+   {
+    "id": "parent-2",
+    "state": "in_a_move",
+    "name": "Jonas",
+    "email": "jonas@example.com",
+    "move": "move-1",
+    "joined_move_at": "2027-01-02T21:15:00+01:00",
+    "last_move_city": null,
+    "reminders_on": false,
+    "late_tasks_on": true,
+    "other_parent_on": true,
+    "time_zone": "Europe/Berlin",
+    "message_phones": [
+     "ExponentPushToken[pretend-phone-2]"
+    ]
+   },
+   {
+    "id": "parent-3",
+    "state": "in_a_move",
+    "name": "Femke",
+    "email": "femke@example.com",
+    "move": "move-2",
+    "joined_move_at": "2027-01-04T22:10:00+01:00",
+    "last_move_city": null,
+    "reminders_on": true,
+    "late_tasks_on": true,
+    "other_parent_on": true,
+    "time_zone": "Europe/Amsterdam",
+    "message_phones": [
+     "ExponentPushToken[pretend-phone-3]"
+    ]
+   }
+  ],
+  "ReadyTask": [
+   {
+    "id": "ready_task-1",
+    "position": 8,
+    "title": "Cancel the electricity",
+    "advice": "Note the meter reading on the day you hand over the old flat.",
+    "weeks_from_moving_day": -4,
+    "given_to": "every_move",
+    "child_part": null
+   },
+   {
+    "id": "ready_task-2",
+    "position": 2,
+    "title": "Book a van or movers",
+    "advice": "Ask early. The last days of a month fill up first.",
+    "weeks_from_moving_day": -8,
+    "given_to": "every_move",
+    "child_part": null
+   },
+   {
+    "id": "ready_task-3",
+    "position": 5,
+    "title": "Ask for a place at the new school or day care",
+    "advice": "Call first and ask which papers they want to see.",
+    "weeks_from_moving_day": -6,
+    "given_to": "each_child",
+    "child_part": "find_in_new_city"
+   }
+  ],
+  "SignInCode": [
+   {
+    "id": "sign_in_code-1",
+    "state": "used",
+    "email": "sofia@example.com",
+    "digits": "482913",
+    "sent_at": "2027-01-02T19:55:00+01:00",
+    "works_until": "2027-01-02T20:10:00+01:00",
+    "new_code_from": "2027-01-02T19:56:00+01:00",
+    "wrong_tries": 0,
+    "used_on_phone": "5e2a9c14-7d36-4b0f-a981-000000000001"
+   },
+   {
+    "id": "sign_in_code-2",
+    "state": "sent",
+    "email": "jonas@example.com",
+    "digits": "730261",
+    "sent_at": "2027-01-05T09:58:00+01:00",
+    "works_until": "2027-01-05T10:13:00+01:00",
+    "new_code_from": "2027-01-05T09:59:00+01:00",
+    "wrong_tries": 0,
+    "used_on_phone": null
+   },
+   {
+    "id": "sign_in_code-3",
+    "state": "run_out",
+    "email": "femke@example.com",
+    "digits": "195804",
+    "sent_at": "2027-01-04T21:50:00+01:00",
+    "works_until": "2027-01-04T22:05:00+01:00",
+    "new_code_from": "2027-01-04T21:51:00+01:00",
+    "wrong_tries": 1,
+    "used_on_phone": null
+   }
+  ],
+  "Task": [
+   {
+    "id": "task-1",
+    "state": "open",
+    "move": "move-1",
+    "title": "Cancel the electricity",
+    "note": "Note the meter reading on the day you hand over the old flat.",
+    "due_on": "2027-01-30",
+    "distance_days": -28,
+    "counted_date": "2027-01-30",
+    "doer": "parent-1",
+    "doer_since": "2027-01-04T21:05:00+01:00",
+    "given_by": "parent-2",
+    "given_message_at": null,
+    "child": null,
+    "former_child_name": null,
+    "ready_task": "ready_task-1",
+    "do_now_since": null,
+    "late_after": "2027-01-30",
+    "remind_on": "2027-01-27",
+    "late_told_for": null,
+    "done_by": null,
+    "done_at": null,
+    "changed_by": "parent-2",
+    "changed_at": "2027-01-04T21:05:00+01:00",
+    "changed_how": "at_the_task",
+    "save_key": null,
+    "created_at": "2027-01-02T20:00:00+01:00",
+    "booked": false
+   },
+   {
+    "id": "task-2",
+    "state": "done",
+    "move": "move-1",
+    "title": "Book a van or movers",
+    "note": "Ask early. The last days of a month fill up first.",
+    "due_on": "2027-01-02",
+    "distance_days": -56,
+    "counted_date": "2027-01-02",
+    "doer": "parent-2",
+    "doer_since": "2027-01-02T21:30:00+01:00",
+    "given_by": null,
+    "given_message_at": null,
+    "child": null,
+    "former_child_name": null,
+    "ready_task": "ready_task-2",
+    "do_now_since": null,
+    "late_after": "2027-01-02",
+    "remind_on": null,
+    "late_told_for": null,
+    "done_by": "parent-2",
+    "done_at": "2027-01-02T22:00:00+01:00",
+    "changed_by": "parent-2",
+    "changed_at": "2027-01-02T22:00:00+01:00",
+    "changed_how": "at_the_task",
+    "save_key": null,
+    "created_at": "2027-01-02T20:00:00+01:00",
+    "booked": true
+   },
+   {
+    "id": "task-3",
+    "state": "open",
+    "move": "move-1",
+    "title": "Ask for a place at the new school or day care",
+    "note": "Call first and ask which papers they want to see.",
+    "due_on": "2027-01-16",
+    "distance_days": -42,
+    "counted_date": "2027-01-16",
+    "doer": null,
+    "doer_since": null,
+    "given_by": null,
+    "given_message_at": null,
+    "child": "child-1",
+    "former_child_name": null,
+    "ready_task": "ready_task-3",
+    "do_now_since": null,
+    "late_after": "2027-01-16",
+    "remind_on": "2027-01-13",
+    "late_told_for": null,
+    "done_by": null,
+    "done_at": null,
+    "changed_by": null,
+    "changed_at": null,
+    "changed_how": null,
+    "save_key": null,
+    "created_at": "2027-01-02T20:30:00+01:00",
+    "booked": false
+   }
+  ]
+ },
+ "full": {
+  "Box": [
+   {
+    "id": "box-4",
+    "state": "packed",
+    "move": "move-1",
+    "number": 300,
+    "room": "own_room",
+    "own_room_name": "Upstairs sewing and music room",
+    "own_room_added_at": "2027-01-04T22:05:00+01:00",
+    "contents": "Winter coats, snow boots, board games, the sewing machine, spare cables, lampshades and photo albums",
+    "open_first": true,
+    "saved_by": "parent-2",
+    "saved_at": "2027-01-04T22:05:00+01:00",
+    "unpacked_by": null,
+    "unpacked_at": null,
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000004"
+   }
+  ],
+  "Child": [
+   {
+    "id": "child-4",
+    "state": "coming_along",
+    "move": "move-1",
+    "first_name": "Maximiliana-Theodora Annabelle",
+    "tasks": [
+     "task-4"
+    ],
+    "added_by": "parent-2",
+    "added_at": "2027-01-02T20:30:00+01:00",
+    "save_key": "b3f8d210-5a6c-4e19-8d27-000000000004"
+   }
+  ],
+  "Invitation": [
+   {
+    "id": "invitation-4",
+    "state": "accepted",
+    "move": "move-1",
+    "sent_by": "parent-1",
+    "shared_at": "2027-01-02T20:40:00+01:00",
+    "counts_until": "2027-01-09",
+    "ends_at": "2027-01-10T00:00:00+01:00",
+    "link_key": "WWWWWWWWWWMMMMMMMMMM88",
+    "answered_by": "parent-4",
+    "answered_at": "2027-01-02T21:15:00+01:00"
+   }
+  ],
+  "Move": [
+   {
+    "id": "move-4",
+    "state": "active",
+    "old_city": "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch W",
+    "new_city": "Sankt Margarethen an der Raab bei Feldbach in der Steiermark",
+    "moving_day": "2029-01-05",
+    "last_moving_day": "2029-01-05",
+    "moving_day_changed_by": "parent-4",
+    "moving_day_changed_at": "2027-01-05T09:30:00+01:00",
+    "parents": [
+     "parent-4"
+    ],
+    "starter": "parent-4",
+    "children": []
+   }
+  ],
+  "Parent": [
+   {
+    "id": "parent-4",
+    "state": "in_a_move",
+    "name": "Alexandra-Marie Oluwaseun-Berg",
+    "email": "alexandra.marie.oluwaseun.berg.family.move.address.for.everythin@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example.com",
+    "move": "move-4",
+    "joined_move_at": "2027-01-02T21:15:00+01:00",
+    "last_move_city": "Sankt Margarethen an der Raab bei Feldbach in der Steiermark",
+    "reminders_on": true,
+    "late_tasks_on": true,
+    "other_parent_on": true,
+    "time_zone": "America/Argentina/ComodRivadavia",
+    "message_phones": [
+     "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+     "ExponentPushToken[pretend-tablet-4]"
+    ]
+   }
+  ],
+  "ReadyTask": [
+   {
+    "id": "ready_task-4",
+    "position": 30,
+    "title": "Say goodbye at clubs and lessons, give back borrowed things and ask each teacher for a short note on what your child did",
+    "advice": "Some clubs need notice weeks before, so look at the dates early. Ask each teacher for a few lines your child can show at the next place. Return keys, costumes, instruments and library books, and let your child choose one friend to stay in touch with, with an address or number written down on a card.",
+    "weeks_from_moving_day": 2,
+    "given_to": "each_child",
+    "child_part": "leave_in_old_city"
+   }
+  ],
+  "SignInCode": [
+   {
+    "id": "sign_in_code-4",
+    "state": "sent",
+    "email": "alexandra.marie.oluwaseun.berg.family.move.address.for.everythin@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example.com",
+    "digits": "888888",
+    "sent_at": "2027-01-05T09:55:00+01:00",
+    "works_until": "2027-01-05T10:10:00+01:00",
+    "new_code_from": "2027-01-05T09:56:00+01:00",
+    "wrong_tries": 4,
+    "used_on_phone": null
+   }
+  ],
+  "Task": [
+   {
+    "id": "task-4",
+    "state": "open",
+    "move": "move-1",
+    "title": "Say goodbye at clubs and lessons, give back borrowed things and ask each teacher for a short note on what your child did",
+    "note": "Ring each club and lesson in turn and ask how much notice they need. Write the name of every teacher on one sheet, so that either of us can ask them for the short note. The swimming badge card and the music book are still at the pool and at the lesson room; pick both up in the last week. Return the borrowed cello with its bow, case and stand, and ask for a receipt. Let the children pick a day to say goodbye to friends, and keep that afternoon free of packing. Bring a small card for each teacher ",
+    "due_on": "2027-03-13",
+    "distance_days": 14,
+    "counted_date": "2027-03-13",
+    "doer": "parent-2",
+    "doer_since": "2027-01-04T21:10:00+01:00",
+    "given_by": null,
+    "given_message_at": null,
+    "child": "child-4",
+    "former_child_name": null,
+    "ready_task": "ready_task-4",
+    "do_now_since": null,
+    "late_after": "2027-03-13",
+    "remind_on": "2027-03-10",
+    "late_told_for": null,
+    "done_by": null,
+    "done_at": null,
+    "changed_by": "parent-2",
+    "changed_at": "2027-01-04T21:10:00+01:00",
+    "changed_how": "at_the_task",
+    "save_key": null,
+    "created_at": "2027-01-02T20:30:00+01:00",
+    "booked": true
+   }
+  ]
+ },
+ "broken": {
+  "Box": [
+   {
+    "id": "box-5",
+    "state": "packed",
+    "move": "move-1",
+    "number": 4,
+    "room": "hall",
+    "own_room_name": null,
+    "own_room_added_at": null,
+    "contents": null,
+    "open_first": false,
+    "saved_by": "parent-1",
+    "saved_at": "2027-01-05T09:59:00+01:00",
+    "unpacked_by": null,
+    "unpacked_at": null,
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000005"
+   },
+   {
+    "id": "box-6",
+    "state": "unpacked",
+    "move": "move-1",
+    "number": 5,
+    "room": "bathroom",
+    "own_room_name": null,
+    "own_room_added_at": null,
+    "contents": "Towels and toothbrushes",
+    "open_first": true,
+    "saved_by": "parent-1",
+    "saved_at": "2027-01-03T11:20:00+01:00",
+    "unpacked_by": "parent-1",
+    "unpacked_at": "2027-01-05T09:58:00+01:00",
+    "save_key": "7c1e4a52-9b0d-4f36-a1c8-000000000006"
+   }
+  ],
+  "Child": [
+   {
+    "id": "child-5",
+    "state": "coming_along",
+    "move": "move-1",
+    "first_name": "Jo",
+    "tasks": [],
+    "added_by": "parent-1",
+    "added_at": "2027-01-05T09:59:00+01:00",
+    "save_key": "b3f8d210-5a6c-4e19-8d27-000000000005"
+   }
+  ],
+  "Invitation": [
+   {
+    "id": "invitation-5",
+    "state": "sent",
+    "move": "move-2",
+    "sent_by": "parent-3",
+    "shared_at": null,
+    "counts_until": null,
+    "ends_at": null,
+    "link_key": "m2KfZ8sGh4VbN6qXt3JpUe",
+    "answered_by": null,
+    "answered_at": null
+   }
+  ],
+  "Move": [
+   {
+    "id": "move-5",
+    "state": "active",
+    "old_city": "Hamburg",
+    "new_city": "Leipzig",
+    "moving_day": null,
+    "last_moving_day": "2027-02-27",
+    "moving_day_changed_by": "parent-2",
+    "moving_day_changed_at": "2027-01-05T09:58:00+01:00",
+    "parents": [
+     "parent-1",
+     "parent-2"
+    ],
+    "starter": "parent-1",
+    "children": [
+     "child-1",
+     "child-2"
+    ]
+   }
+  ],
+  "Parent": [
+   {
+    "id": "parent-5",
+    "state": "without_a_move",
+    "name": null,
+    "email": "new.parent@example.com",
+    "move": null,
+    "joined_move_at": null,
+    "last_move_city": "Freiburg",
+    "reminders_on": true,
+    "late_tasks_on": true,
+    "other_parent_on": true,
+    "time_zone": "Europe/Berlin",
+    "message_phones": []
+   }
+  ],
+  "ReadyTask": [
+   {
+    "id": "ready_task-5",
+    "position": 1,
+    "title": "Sort",
+    "advice": "Start in the cellar.",
+    "weeks_from_moving_day": -8,
+    "given_to": "every_move",
+    "child_part": null
+   }
+  ],
+  "SignInCode": [
+   {
+    "id": "sign_in_code-5",
+    "state": "run_out",
+    "email": "new.parent@example.com",
+    "digits": "000042",
+    "sent_at": "2027-01-05T09:57:00+01:00",
+    "works_until": "2027-01-05T10:12:00+01:00",
+    "new_code_from": "2027-01-05T09:58:00+01:00",
+    "wrong_tries": 5,
+    "used_on_phone": null
+   }
+  ],
+  "Task": [
+   {
+    "id": "task-5",
+    "state": "open",
+    "move": "move-1",
+    "title": "Sort",
+    "note": "Start in the cellar.",
+    "due_on": "2027-01-02",
+    "distance_days": -56,
+    "counted_date": "2027-01-02",
+    "doer": null,
+    "doer_since": null,
+    "given_by": null,
+    "given_message_at": null,
+    "child": null,
+    "former_child_name": null,
+    "ready_task": "ready_task-5",
+    "do_now_since": "2027-01-02",
+    "late_after": "2027-01-09",
+    "remind_on": null,
+    "late_told_for": null,
+    "done_by": null,
+    "done_at": null,
+    "changed_by": null,
+    "changed_at": null,
+    "changed_how": null,
+    "save_key": null,
+    "created_at": "2027-01-02T20:00:00+01:00",
+    "booked": false
+   },
+   {
+    "id": "task-6",
+    "state": "open",
+    "move": "move-1",
+    "title": "Read the water meter",
+    "note": null,
+    "due_on": "2027-01-04",
+    "distance_days": -54,
+    "counted_date": "2027-01-04",
+    "doer": null,
+    "doer_since": null,
+    "given_by": null,
+    "given_message_at": null,
+    "child": null,
+    "former_child_name": null,
+    "ready_task": null,
+    "do_now_since": null,
+    "late_after": "2027-01-04",
+    "remind_on": null,
+    "late_told_for": "2027-01-04",
+    "done_by": null,
+    "done_at": null,
+    "changed_by": null,
+    "changed_at": null,
+    "changed_how": null,
+    "save_key": "d94a6c1e-2f57-4b8a-9c03-000000000006",
+    "created_at": "2027-01-03T19:00:00+01:00",
+    "booked": false
+   }
+  ]
+ },
+ "recipes": {
+  "Box": {
+   "more": "Take the next unused number, pick a room, write a few household words and a saved moment before today; give some the mark Open first and a few the state unpacked with who and when.",
+   "empty": "Boxes shows no box yet and offers Add box."
+  },
+  "Child": {
+   "more": "Give a first name only, move-1, one of the two parents as who added it and a moment before today; at most 8 coming along.",
+   "empty": "Children shows no child yet and offers Add child."
+  },
+  "Invitation": {
+   "more": "Give a move with one parent, that parent as sender and 22 random letters and digits; when shared, count 7 days and end at the midnight after the last one, with at most one sent invitation for a move.",
+   "empty": "Invite the other parent has no link yet or says Not shared yet."
+  },
+  "Move": {
+   "more": "Name two cities, a moving day from today to 24 months ahead or none, one or two parents and one of them as starter.",
+   "empty": "Without a move the app shows No move yet, with Start our move and I have an invitation."
+  },
+  "Parent": {
+   "more": "Give a first name, an example.com address and a time zone; put at most two parents with different names into one move, and leave move empty for one without a move.",
+   "empty": "Before signing in there is no parent: Welcome stands there; a parent without a move sees No move yet."
+  },
+  "ReadyTask": {
+   "more": "Add one everyday moving step with a short title, one or two sentences of advice, a free position from 1 to 30 and a week from -8 to 2; keep 24 lines for every move and 6 for each child, 3 leaving and 3 finding.",
+   "empty": "The list is never empty in use; without it a new move and a new child would start with no usual tasks."
+  },
+  "SignInCode": {
+   "more": "Take an example.com address and six digits, let it work 15 minutes from sending, and mark it sent, used with a phone mark, or run out.",
+   "empty": "No code was asked for: Welcome asks for the address."
+  },
+  "Task": {
+   "more": "Take an everyday moving step, count its date from moving day or give it its own, and leave it open with or without a name, or done with who and when.",
+   "empty": "Tasks shows no open task and still offers Add task."
+  }
+ }
+}

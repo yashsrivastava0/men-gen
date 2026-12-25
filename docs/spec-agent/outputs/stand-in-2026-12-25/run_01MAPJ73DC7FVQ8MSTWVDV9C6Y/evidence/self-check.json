@@ -1,0 +1,138 @@
+{
+ "book": true,
+ "errors": [
+  {
+   "code": "B-09",
+   "severity": "warning",
+   "where": "SCR-005.layout.A",
+   "why": "The layout shows something that stands nowhere else (1 555 555): “We sent the code to +1 555 555 0123.”",
+   "fix": "Take the content from the sheet, a rule's example or the pretend data."
+  },
+  {
+   "code": "B-09",
+   "severity": "warning",
+   "where": "SCR-005.layout.B",
+   "why": "The layout shows something that stands nowhere else (1 555 555): “We sent the code to +1 555 555 0123.”",
+   "fix": "Take the content from the sheet, a rule's example or the pretend data."
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-001",
+   "why": "111 of 127 questions are answered. Open: SCR-001.arrival_sentence.longest, SCR-001.already_ordered.format, SCR-001.already_ordered.missing, SCR-001.bread_price.longest, SCR-001.total.longest, SCR-001.loaded_when.longest, SCR-001.cancel_question.missing, SCR-001.ordering_closed_only.format",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-002",
+   "why": "67 of 83 questions are answered. Open: SCR-002.can_order_for.missing, SCR-002.not_baked.format, SCR-002.slicing.format, SCR-002.loaded_when.longest, SCR-002.nothing_new.format, SCR-002.no_morning.format, SCR-002.not_ready.format, SCR-002.next_time.format",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-003",
+   "why": "127 of 153 questions are answered. Open: SCR-003.morning.longest, SCR-003.sending_state.format, SCR-003.takes_place.format, SCR-003.takes_place.longest, SCR-003.total.longest, SCR-003.sent_total.longest, SCR-003.question_closed_earlier.format, SCR-003.question_day_closed.format",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-007",
+   "why": "87 of 109 questions are answered. Open: SCR-007.what_comes_next.missing, SCR-007.newer_order.format, SCR-007.state_baking.format, SCR-007.state_today.format, SCR-007.state_closed_early.format, SCR-007.state_collected.format, SCR-007.state_not_collected.format, SCR-007.state_cancelled_by_you.format",
+   "fix": ""
+  },
+  {
+   "code": "B-18",
+   "severity": "warning",
+   "where": "records.json",
+   "why": "9% of the longer sentences are repeated (allowed: 3%).",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-001 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-001 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-003 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-003 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-001 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-001 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-003 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-003 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out paths.",
+   "fix": ""
+  }
+ ]
+}

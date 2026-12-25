@@ -1,0 +1,145 @@
+{
+ "book": true,
+ "errors": [
+  {
+   "code": "B-02",
+   "severity": "warning",
+   "where": "SCR-008.save_new.not_in_move",
+   "why": "The failure not_in_move of “Save task” does not say: says.",
+   "fix": "Add it, or say in not_needed (save_new.not_in_move.says) why there is none."
+  },
+  {
+   "code": "B-02",
+   "severity": "warning",
+   "where": "SCR-008.save_change.not_in_move",
+   "why": "The failure not_in_move of “Save task” does not say: says.",
+   "fix": "Add it, or say in not_needed (save_change.not_in_move.says) why there is none."
+  },
+  {
+   "code": "B-02",
+   "severity": "warning",
+   "where": "SCR-008.delete_task.not_in_move",
+   "why": "The failure not_in_move of “Delete task” does not say: says.",
+   "fix": "Add it, or say in not_needed (delete_task.not_in_move.says) why there is none."
+  },
+  {
+   "code": "B-02",
+   "severity": "warning",
+   "where": "SCR-009.save_changes.not_in_move",
+   "why": "The failure not_in_move of “Save changes” does not say: says.",
+   "fix": "Add it, or say in not_needed (save_changes.not_in_move.says) why there is none."
+  },
+  {
+   "code": "B-02",
+   "severity": "warning",
+   "where": "SCR-010.unpacked.not_in_move",
+   "why": "The failure not_in_move of “Unpacked” does not say: says.",
+   "fix": "Add it, or say in not_needed (unpacked.not_in_move.says) why there is none."
+  },
+  {
+   "code": "B-09",
+   "severity": "warning",
+   "where": "SCR-013.layout.A",
+   "why": "The layout shows something that stands nowhere else (Emil): “Register Emil at school”",
+   "fix": "Take the content from the sheet, a rule's example or the pretend data."
+  },
+  {
+   "code": "B-09",
+   "severity": "warning",
+   "where": "SCR-013.layout.C",
+   "why": "The layout shows something that stands nowhere else (Emil): “Register Emil at school”",
+   "fix": "Take the content from the sheet, a rule's example or the pretend data."
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-005",
+   "why": "71 of 72 questions are answered. Open: SCR-005.leave_alone.missing",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-006",
+   "why": "126 of 127 questions are answered. Open: SCR-006.done_row_left.longest",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-007",
+   "why": "143 of 145 questions are answered. Open: SCR-007.done_line_left.longest, SCR-007.last_change_left.longest",
+   "fix": ""
+  },
+  {
+   "code": "B-17",
+   "severity": "warning",
+   "where": "SCR-012",
+   "why": "74 of 75 questions are answered. Open: SCR-012.last_saved_line.longest",
+   "fix": ""
+  },
+  {
+   "code": "B-18",
+   "severity": "warning",
+   "where": "records.json",
+   "why": "9% of the longer sentences are repeated (allowed: 3%).",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-006 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-006 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-016 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-006 is too big for one portion: left out other layouts.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-006 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-016 is too big for one portion: left out paths.",
+   "fix": ""
+  },
+  {
+   "code": "B-19",
+   "severity": "warning",
+   "where": "build/plan.json",
+   "why": "SCR-007 is too big for one portion: left out paths.",
+   "fix": ""
+  }
+ ]
+}

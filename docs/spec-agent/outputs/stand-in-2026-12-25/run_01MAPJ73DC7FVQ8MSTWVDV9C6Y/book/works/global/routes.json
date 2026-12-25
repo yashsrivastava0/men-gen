@@ -1,0 +1,683 @@
+{
+ "version": 1,
+ "people": [
+  {
+   "id": "ROL-004",
+   "name": "Customer",
+   "first_screen": "SCR-001",
+   "main_places": [
+    "SCR-001",
+    "SCR-008",
+    "SCR-009"
+   ]
+  },
+  {
+   "id": "ROL-001",
+   "name": "helper",
+   "first_screen": "SCR-014",
+   "main_places": [
+    "SCR-014",
+    "SCR-015",
+    "SCR-009"
+   ]
+  },
+  {
+   "id": "ROL-005",
+   "name": "Owner",
+   "first_screen": "SCR-014",
+   "main_places": [
+    "SCR-014",
+    "SCR-015",
+    "SCR-020",
+    "SCR-023"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "screen": "SCR-001",
+   "name": "bread_for_tomorrow",
+   "path": "/breads",
+   "params": [],
+   "works_on": [
+    "chosen_breads",
+    "order_change"
+   ],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Owner and helper: SCR-014 opens.",
+   "when_missing": "It needs no value. When order_change is empty, it shows the next morning that can be ordered, with the numbers of chosen_breads, or with those of the order already sent for that morning. When a change was dropped, it shows the order as it stands at the bakery. When nothing was ever loaded and there is no internet, it stays, says that it needs the internet once, and loads by itself later.",
+   "back": "Leaves the app; chosen_breads stay on the phone. After “Change order” back leads to SCR-007, and the changed numbers stay in order_change.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-002",
+   "name": "one_bread",
+   "path": "/breads/:bread_id",
+   "params": [
+    {
+     "name": "bread_id",
+     "type": "id",
+     "means": "The bread one wants to read about.",
+     "required": true
+    }
+   ],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "Owner and helper: SCR-014 opens.",
+   "when_missing": "When the bread was removed or the link is old, SCR-001 opens and says that the bakery no longer has this bread. A bread that is only sold out, taken off or not baked for this morning stays open and says so.",
+   "back": "SCR-001, at the same place in the list, with all chosen numbers.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-003",
+   "name": "check_my_order",
+   "path": "/check-my-order",
+   "params": [],
+   "works_on": [
+    "chosen_breads",
+    "order_change"
+   ],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Owner and helper: SCR-014 opens.",
+   "when_missing": "When both chosen_breads and order_change are empty, SCR-001 opens; an order already sent for that morning stands there with its numbers. When a try has no answer yet, it stays and asks the server with the same send_key; if the order arrived, SCR-007 opens. When ordering has closed or the day was closed for chosen_breads, it stays and asks whether these breads are wanted for the next open morning; after a no SCR-001 opens with all numbers at none. When this happens to order_change, SCR-007 opens and says how the order stands.",
+   "back": "SCR-001, with all chosen breads and each choice of sliced or whole. An order already sent stays as it is.",
+   "after_leaving": "After “Send order” was taken, back from SCR-007 leads to SCR-008, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-004",
+   "name": "my_phone_number",
+   "path": "/phone-number",
+   "params": [],
+   "works_on": [
+    "code_request"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Somebody who is signed in and did not touch “Change number”: owner and helper get SCR-014, a customer gets SCR-009.",
+   "when_missing": "When code_request is empty, the field is empty and it is an ordinary sign-in. An old link from the message about the access opens the same field; whoever was only added and whose access was taken away since then signs in as a customer.",
+   "back": "The screen before: SCR-001, SCR-003 or SCR-009 with the chosen breads, or SCR-010 with the typed name when the number is being changed. Opened from a message, after going back from SCR-006, or in place of a screen that needs signing in: SCR-001.",
+   "after_leaving": "After the right code was typed, back never leads here.",
+   "opened_by_messages": [
+    {
+     "message": "MSG-008",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-005",
+   "name": "type_the_code",
+   "path": "/phone-number/code",
+   "params": [],
+   "works_on": [
+    "code_request"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Somebody who is signed in and is not changing the number: owner and helper get SCR-014, a customer gets SCR-008.",
+   "when_missing": "When code_request holds no number, because none was sent, the code was used or the link is old, SCR-004 opens with an empty field.",
+   "back": "SCR-004, the number stands in the field. The code already sent still counts.",
+   "after_leaving": "After “Confirm” the first that fits opens: SCR-010 after a changed number; SCR-006 for an owner without a name, else SCR-014 for owner and helper; SCR-006 for a customer without a name; SCR-003 with chosen breads; else SCR-008. From there back never leads to SCR-004 or here.",
+   "opened_by_messages": [
+    {
+     "message": "MSG-001",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-006",
+   "name": "name_on_the_bag",
+   "path": "/name-on-the-bag",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens, because a helper is not asked for a name.",
+   "when_missing": "When a name is already saved, also on a second opening after “Save name”: the owner gets SCR-014, a customer with chosen breads SCR-003, every other customer SCR-001.",
+   "back": "SCR-004 with an empty field. The number is signed out and nothing of it is kept; the chosen breads stay.",
+   "after_leaving": "After “Save name” back never leads here: from SCR-003 it leads to SCR-001, from SCR-001 and SCR-014 it leaves the app.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-007",
+   "name": "my_order",
+   "path": "/orders/:order_id",
+   "params": [
+    {
+     "name": "order_id",
+     "type": "id",
+     "means": "The customer's own order that is shown.",
+     "required": true
+    }
+   ],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens, and after signing in the order stands on SCR-008. Owner and helper: SCR-014 opens.",
+   "when_missing": "When there is no such order, or it belongs to another customer, SCR-008 opens and says that this order cannot be shown; it does not say whose it is. A cancelled, failed, collected or not collected order stays open here and says what became of it, also when it is opened from an old message.",
+   "back": "The screen before: SCR-008 or SCR-001, as they were. After sending and from a message: SCR-008.",
+   "after_leaving": "",
+   "opened_by_messages": [
+    {
+     "message": "MSG-002",
+     "values": {
+      "order_id": "Order.id"
+     }
+    },
+    {
+     "message": "MSG-003",
+     "values": {
+      "order_id": "Order.id"
+     }
+    },
+    {
+     "message": "MSG-004",
+     "values": {
+      "order_id": "Order.id"
+     }
+    },
+    {
+     "message": "MSG-005",
+     "values": {
+      "order_id": "Order.id"
+     }
+    },
+    {
+     "message": "MSG-009",
+     "values": {
+      "order_id": "Order.id"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "SCR-008",
+   "name": "my_orders",
+   "path": "/orders",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Owner and helper: SCR-014 opens.",
+   "when_missing": "It needs no value. Signed out it says that one's orders stand here after signing in, and “Order bread” leads to SCR-001, where “Sign in” stands. Signed in without any order it says that nothing is ordered yet, with the same button.",
+   "back": "SCR-001, with all chosen breads.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-009",
+   "name": "me",
+   "path": "/me",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001"
+   ],
+   "sign_in": "either",
+   "not_allowed": "The owner: SCR-023 opens.",
+   "when_missing": "When me is empty, it stays open and shows “Sign in” and “The bakery”.",
+   "back": "A customer and somebody signed out: SCR-001, with all chosen breads. A helper: SCR-014.",
+   "after_leaving": "After “Sign out” SCR-001 opens as for anybody. Back from there leaves the app and never shows the signed-in person again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-010",
+   "name": "my_name_and_phone_number",
+   "path": "/me/name-and-phone-number",
+   "params": [],
+   "works_on": [
+    "me",
+    "code_request"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens.",
+   "when_missing": "It needs no value. When code_request holds no typed_name, the saved name stands in the field. When no name was ever saved, a customer and the owner get SCR-006.",
+   "back": "SCR-009 for customer and helper, SCR-023 for the owner. A typed name that was not saved is dropped; a new number that was confirmed counts all the same.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-011",
+   "name": "messages_to_my_phone",
+   "path": "/me/messages",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens.",
+   "when_missing": "It needs no value. The switches come from the server each time it opens; until they are there, none of them is shown as on or off.",
+   "back": "The screen before: SCR-009 for customer and helper, SCR-023 for the owner. Every switch the server has confirmed is already saved.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-012",
+   "name": "delete_my_account",
+   "path": "/me/delete-account",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-004",
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. The owner: SCR-023 opens.",
+   "when_missing": "On a second opening after “Delete for good” nobody is signed in any more, so SCR-001 opens.",
+   "back": "SCR-009, nothing was deleted.",
+   "after_leaving": "After “Delete for good” SCR-001 opens as for anybody; back from there leaves the app, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-013",
+   "name": "the_bakery",
+   "path": "/bakery",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-004",
+    "ROL-001"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "The owner: SCR-023 opens, where the same details are changed.",
+   "when_missing": "It needs no value. As long as the owner has saved no address or no number, it stays open and says that the bakery has not written them down yet.",
+   "back": "The screen before: SCR-007 with the same order, or SCR-009.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-014",
+   "name": "baking_list",
+   "path": "/baking-list",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001.",
+   "when_missing": "It needs no value. From an old message too it shows the list as it is now. When nobody has ordered or the day is closed, it stays open and says so.",
+   "back": "Leaves the app.",
+   "after_leaving": "",
+   "opened_by_messages": [
+    {
+     "message": "MSG-006",
+     "values": {}
+    },
+    {
+     "message": "MSG-007",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-015",
+   "name": "morning_list",
+   "path": "/morning-list",
+   "params": [],
+   "works_on": [
+    "waiting_ticks"
+   ],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001.",
+   "when_missing": "It needs no value. When waiting_ticks is empty, the list stands as the server has it. When there is no order for the morning, it stays open and says so.",
+   "back": "SCR-014.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-016",
+   "name": "order_of_a_customer",
+   "path": "/customer-orders/:order_id",
+   "params": [
+    {
+     "name": "order_id",
+     "type": "id",
+     "means": "The order of the customer who stands at the counter or is looked up.",
+     "required": true
+    }
+   ],
+   "works_on": [
+    "waiting_ticks"
+   ],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001.",
+   "when_missing": "When there is no such order, SCR-015 opens and says so. When waiting_ticks is empty, the order stands as the server has it. A cancelled, failed or collected order stays open and says what became of it; the order of somebody who left stands there as “Deleted account”.",
+   "back": "The screen before: SCR-015 with the typed name and the place in the list, or SCR-029 at the same place.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-017",
+   "name": "bread_failed",
+   "path": "/bread-failed",
+   "params": [
+    {
+     "name": "came_from",
+     "type": "choice",
+     "means": "The route name of the screen where “A bread failed” was touched: baking_list or morning_list. SCR-017 writes it into missing_report. Without it baking_list counts.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "missing_report"
+   ],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001.",
+   "when_missing": "When missing_report is empty, the choice starts with no bread and no number. Outside the time from 8 in the evening until 12 noon SCR-014 opens and says from when a bread can be reported. Without came_from, SCR-014 counts as the screen before.",
+   "back": "The screen in came_from: SCR-014 or SCR-015. The choice is dropped and nobody was told.",
+   "after_leaving": "After “Tell them now” back from SCR-019 leads to SCR-014 or SCR-015, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-018",
+   "name": "who_will_be_told",
+   "path": "/who-will-be-told",
+   "params": [],
+   "works_on": [
+    "missing_report"
+   ],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001. A helper with a bread that is taken off or removed: SCR-014 opens, because only the owner does this.",
+   "when_missing": "When missing_report is empty, also on a second opening after sending, SCR-014 opens; the line to those who still have to be called stands there. When the other one has reported the same bread first, or 12 noon has passed, it stays open, says so, and sends nothing.",
+   "back": "SCR-017 with the bread and the number still chosen. For a bread that is taken off or removed: SCR-021, where nothing has changed yet.",
+   "after_leaving": "After “Tell them now” SCR-019 opens. Back from there leads to the screen in came_from, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-019",
+   "name": "who_was_told",
+   "path": "/who-was-told",
+   "params": [
+    {
+     "name": "bread_id",
+     "type": "id",
+     "means": "Shows only who was told about this bread. Empty for everybody who still has to be called, and for a closing.",
+     "required": false
+    },
+    {
+     "name": "morning",
+     "type": "date",
+     "means": "The morning for which this bread is missing. Always comes together with bread_id when the list is about one bread.",
+     "required": false
+    },
+    {
+     "name": "closed_period_id",
+     "type": "id",
+     "means": "Shows only who was told about this closing. Only the owner; never together with morning.",
+     "required": false
+    },
+    {
+     "name": "came_from",
+     "type": "choice",
+     "means": "The route name of the screen that “Done” and back open: baking_list, morning_list, my_breads, bread_in_my_bakery (with bread_id) or closed_days. After SCR-018 it is came_from of missing_report. Without it baking_list counts.",
+     "required": false
+    }
+   ],
+   "works_on": [],
+   "who": [
+    "ROL-001",
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A customer: SCR-001 opens. A helper whose access has ended: SCR-030 opens once, after that SCR-001. A helper with a closed_period_id: SCR-014 opens, because only the owner sees who was told about a closed day.",
+   "when_missing": "Without bread_id and without closed_period_id it shows everybody who still has to be called. After the end of the last day it is about, the screen in came_from opens and says that this list is over. Without came_from it is SCR-014.",
+   "back": "The same as “Done”: the screen in came_from (SCR-014, SCR-015, SCR-020, SCR-021 or SCR-024), which counts anew who still has to be called. Without came_from: SCR-014. Never SCR-017 or SCR-018.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-020",
+   "name": "my_breads",
+   "path": "/my-breads",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. As long as there is no bread, it stays open and says that the first one comes in through “New bread”.",
+   "back": "SCR-014.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-021",
+   "name": "bread_in_my_bakery",
+   "path": "/my-breads/:bread_id",
+   "params": [
+    {
+     "name": "bread_id",
+     "type": "id",
+     "means": "The bread the owner wants to see or change.",
+     "required": true
+    }
+   ],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "When the bread was removed or the link is old, SCR-020 opens and says that this bread is no longer on offer.",
+   "back": "SCR-020, at the same place in the list.",
+   "after_leaving": "After “Remove bread” SCR-020 opens, or SCR-018 when customers have to be told; once it is removed, back never leads to this bread again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-022",
+   "name": "change_bread",
+   "path": "/change-bread",
+   "params": [
+    {
+     "name": "bread_id",
+     "type": "id",
+     "means": "The bread that is changed. Empty for a new bread.",
+     "required": false
+    }
+   ],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "Without bread_id it is an empty form for a new bread. When the bread with this bread_id was removed, SCR-020 opens and says so.",
+   "back": "SCR-021 of this bread, or SCR-020 for a new one. When something was typed and not saved, it asks once whether to throw it away.",
+   "after_leaving": "After “Save bread” SCR-020 opens; back from there leads to SCR-014, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-023",
+   "name": "my_bakery",
+   "path": "/my-bakery",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. As long as address, phone number, money or hours are missing, it stays open and leads to SCR-026.",
+   "back": "SCR-014.",
+   "after_leaving": "After “Sign out” SCR-001 opens as for anybody; back from there leaves the app.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-024",
+   "name": "closed_days",
+   "path": "/my-bakery/closed-days",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. Without any closed day it stays open and says so, with “Add closed days”.",
+   "back": "SCR-023.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-025",
+   "name": "add_closed_days",
+   "path": "/my-bakery/closed-days/add",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value and always opens with no day chosen. A second opening after “Close these days” shows the days closed before as closed and closes nothing twice.",
+   "back": "SCR-024, the chosen days are dropped and nothing is closed.",
+   "after_leaving": "After “Close these days” SCR-024 opens; back from there leads to SCR-023, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-026",
+   "name": "bakery_details",
+   "path": "/my-bakery/details",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. Details that were never saved are empty fields.",
+   "back": "SCR-023. When something was typed and not saved, it asks once whether to throw it away.",
+   "after_leaving": "After “Save details” SCR-023 or SCR-020 opens; back from there leads to SCR-014, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-027",
+   "name": "helpers",
+   "path": "/my-bakery/helpers",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. Without any helper it stays open and says so, with “Add a helper”.",
+   "back": "SCR-023.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-028",
+   "name": "add_helper",
+   "path": "/my-bakery/helpers/add",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-014 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. When there are already 5 helpers who are added or active, SCR-027 opens and says that one access has to be taken away first.",
+   "back": "SCR-027, the typed name and number are dropped and nobody was let in.",
+   "after_leaving": "After “Add helper” SCR-027 opens with the new row; back from there leads to SCR-023, never here again.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-029",
+   "name": "not_collected",
+   "path": "/not-collected",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-005"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-004 opens. A helper: SCR-015 opens. A customer: SCR-001 opens.",
+   "when_missing": "It needs no value. When everybody has collected, it stays open and says so.",
+   "back": "SCR-015, with the typed name and the place in the list.",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-030",
+   "name": "access_ended",
+   "path": "/access-ended",
+   "params": [],
+   "works_on": [],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "either",
+   "not_allowed": "Owner, and a helper whose access counts: SCR-014 opens.",
+   "when_missing": "When no access of this person has ended, or this end was already shown once, SCR-001 opens.",
+   "back": "SCR-001, the same as “Go to the breads”. No list, name or number is left on the phone.",
+   "after_leaving": "Once it was shown, it does not open again until another access of this person ends.",
+   "opened_by_messages": []
+  }
+ ]
+}
