@@ -57,7 +57,7 @@ def page_key(url: str) -> str:
         number = found.group(1) if found else next(iter(query.get("id", [])), "")
         if number:
             return f"{host_of(url)}/{number}{'/reviews' if 'reviews' in parts.query else ''}"
-    return canonical_url(url)
+    return re.sub(r"^http://", "https://", canonical_url(url))
 
 
 def kind_of(url: str, title: str = "", *, own_site: bool = False) -> SourceKind:
@@ -113,7 +113,10 @@ def app_of(cast_: Sequence[CastApp], url: str, title: str = "") -> CastApp | Non
     Another site with the same name in front of another ending is another company, when the app's own site is known."""
     domain, host = site_of(url), host_of(url)
     first = next((p for p in urlsplit(url).path.split("/") if p), "")
-    labels = {squeeze(host.split(".")[0])} if host.split(".")[0] != label_of(url) else set[str]()
+    part = squeeze(
+        host.split(".")[0]
+    )  # "the-shed.example" is a site of its own, "shed.desk.example" is not
+    labels = {part} if part != squeeze(label_of(url)) else set[str]()
     if kind_of(url, title) == "help":
         labels.add(squeeze(first))
     for app in cast_:

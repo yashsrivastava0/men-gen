@@ -25,6 +25,7 @@ apps:
   story_searches: 1
   pages_share: 45        # per cent of the page limit this step may use
   pictures_per_app: 8
+  pictures_later: 4      # more of one app from the pages that later rounds find
   picture_waves: 3       # when pictures of an app do not open, its next ones are tried
   near_chars: 320        # text around a picture that is kept with it
 questions:

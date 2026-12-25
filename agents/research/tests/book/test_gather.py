@@ -267,6 +267,7 @@ def test_whose_page_it_is_also_on_the_site_of_a_help_service() -> None:
         assert app_of([app], url) is app, url
     for other in (
         "https://toolnest.dev/contact",  # another firm with this name
+        "https://tool-nest.shop/",  # the same with a hyphen
         "https://solutions.example/toolnest",  # and a page of its builder
     ):
         assert app_of([app], other) is None, other

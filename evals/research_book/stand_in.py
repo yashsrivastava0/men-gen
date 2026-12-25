@@ -209,6 +209,10 @@ async def run_round(
             label="stand-in",
             clock=clock,
         )
+        if only:  # what the slice leaves out is still part of our app: no table may call it missing
+            whole = read_export_file(package, ())["brief"]["package"]
+            names = {str(r["id"]): str(r.get("name") or "") for r in whole.get("features") or ()}
+            run.ctx.work.package_numbers = names | run.ctx.work.package_numbers
         if pages:
             run.ctx.limits = run.ctx.limits.model_copy(update={"pages": pages})
         try:

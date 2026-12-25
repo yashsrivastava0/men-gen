@@ -7,15 +7,19 @@ limit is shared between the apps, so that one app with fifty pictures does not t
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Literal
 
+from mde_research_agent.book.cast import store_of_chosen
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.data_files import book_data, meaning, patterns, shared, step_number
+from mde_research_agent.book.layout_image import sniff
 from mde_research_agent.book.pages import picture_bytes, save_picture
 from mde_research_agent.book.pool import Pool, Shot, saved_ids
 from mde_research_agent.book.run_folder import key_of
+from mde_research_agent.book.searching import desk_of
 from mde_research_agent.core.markdown import plain
 from mde_research_agent.core.urls import host_of
 from mde_research_agent.domain.book_work import CastApp, Order, PageNote, PictureNote
@@ -80,7 +84,11 @@ def _candidates(ctx: BookContext, pool: Pool, pages: Sequence[PageNote]) -> list
 
 
 def _from_store(ctx: BookContext, app: CastApp, page: PageNote | None) -> list[PictureNote]:
-    shots = app.store.screenshots if app.store else []
+    larger = book_data("pictures")["larger"]
+    shots = [
+        re.sub(larger["find"], larger["put"], url)
+        for url in (app.store.screenshots if app.store else ())
+    ]
     return [
         PictureNote(
             id="",
@@ -118,19 +126,22 @@ async def keep_pictures(
     """Choose, fetch and save new pictures of these pages (and stores); adds them to ``ev.pictures``."""
     if ctx.ask.stopped:  # nobody could look at them
         return []
-    known = {p.url for p in ev.pictures}
+    known = {_address(p.url) for p in ev.pictures}
     found = _candidates(ctx, pool, pages)
     for app, page in stores:
         found += _from_store(ctx, app, page)
     fresh: dict[str, PictureNote] = {}
     for note in found:
-        if note.url not in known:
-            fresh.setdefault(note.url, note)
+        if _address(note.url) not in known:
+            fresh.setdefault(_address(note.url), note)
     adverts = [n for n in fresh.values() if n.state == "advert"]
     ctx.numbers.seen(saved_ids(ctx.folder, FOLDER))
     out = [_known(ctx, note) for note in adverts]
     waiting = _without_twins([n for n in fresh.values() if n.state == "new"])
-    opened: Counter[str] = Counter()
+    opened = Counter(p.app for p in ev.pictures if p.state in ("saved", "read"))
+    per_app = int(step_number("apps", "pictures_per_app"))
+    if ev.pictures:  # a later round: the pages found for one screen may bring a few more
+        per_app += int(step_number("apps", "pictures_later"))
     closed: set[str] = (
         set()
     )  # hosts that let nobody in: their places go to the other pictures of the app
@@ -139,7 +150,7 @@ async def keep_pictures(
         room = ctx.limits.pictures - sum(p.state == "saved" for p in [*ev.pictures, *out])
         wanted = _in_turn(
             [n for n in waiting if host_of(n.url) not in closed],
-            int(step_number("apps", "pictures_per_app")),
+            per_app,
             opened,
         )[: max(0, room)]
         if not wanted:
@@ -168,6 +179,20 @@ def _without_twins(notes: Sequence[PictureNote]) -> list[PictureNote]:
     return kept
 
 
+def _address(url: str) -> str:
+    return url.partition("://")[2] or url
+
+
+async def pictures_for_bare_apps(ctx: BookContext, ev: Evidence) -> None:
+    """An app without one picture so far gets those of its store page, also when only a later search found that page."""
+    have = {p.app for p in ev.pictures if p.state in ("saved", "read")}
+    bare = [a for a in ev.cast if a.id not in have]
+    if not bare or ctx.ask.stopped:
+        return
+    await store_of_chosen(ctx, desk_of(ctx), bare)
+    await keep_pictures(ctx, ev, Pool(ctx, ev), [], stores=[(a, None) for a in bare if a.store])
+
+
 def _file(note: PictureNote) -> str:
     return f"{key_of('picture', note.url)}.json"
 
@@ -189,7 +214,11 @@ async def _open(ctx: BookContext, note: PictureNote, gate: asyncio.Semaphore) ->
     async with gate:
         with ctx.trace.span("picture", note.kind, orders=note.helps, takes=note.url) as line:
             page = await ctx.ports.fetch.fetch(note.url)
-            if page.picture:
+            found = sniff(page.picture) if page.picture else None
+            if page.picture and found and min(found[1:]) < book_data("pictures")["shortest_side"]:
+                note.state = "not_opened"
+                note.reason = f"too small to show a screen: {found[1]} x {found[2]}"
+            elif page.picture:
                 save_picture(ctx.folder, note, page.picture, page.content_type.split(";")[0])
                 ctx.folder.write_json(note, FOLDER, _file(note))
             else:

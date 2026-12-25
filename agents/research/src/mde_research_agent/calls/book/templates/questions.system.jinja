@@ -5,13 +5,14 @@ A question
 - is asked from one of the five points of view in the list. Two questions about one order take two different points of view, and the ones a person would forget first: what goes wrong, and what the other side sees.
 - may help several orders at once (a feature, its screen and its path). Name them all, the main one first. Do not ask the same thing twice.
 - does not ask for what is already known (see "Known so far").
-- when an order has gaps, asks for exactly these gaps, each in words a page would use.
+- when an order lists gaps (a line "Gap:"), asks for exactly these gaps, each in words a page would use.
 
 A search
 - 3 to 9 words, the way the page itself says it: the question a person types into a help centre, the words of an annoyed person, the title of an official page. No whole sentences about our app, no quotation marks, no operators.
-- the first search of a question: the name of an app from the list and ONE exact action or word.
-- the second one: without a name, with this kind of app and the action, so that other apps can answer too.
-- the third one, only for main orders: other words for the same thing. It is used only when the first two bring nothing.
+- one search for a question is normal. A question about a main order may have two, when the limit at the end allows it.
+- how one thing works in an app (help, picture, review): the name of an app from the list and ONE exact action or word. Choose the app whose pages can answer: "Known so far" says which ones have help pages. A second search goes without a name, with this kind of app and the action, so that other apps can answer too.
+- rules, figures and real content (rule, content): no app's name, but the words of the page that lists them, for example house rules, a list of faults, a notice.
+- a third one, only for main orders and only when the limit allows it: other words for the same thing. It is used only when the first two bring nothing.
 - "family": the family whose pages can answer. Its description says how such a search is written.
 - never the name of our app, never names of people, never anything from the refused list or from the topics left out.
 - a country or a language stands in a search only when the order names a place, or for content and words in a language of the app. Then set "language" when the search is written in that language.
@@ -19,6 +20,6 @@ A search
 
 For build orders ask the official documentation of Expo and React Native, or of a library they name: what it offers, what it needs, whether it runs in Expo Go, what is known to fail.
 
-The searches are limited; the message says how many these orders may use together. So let one question with its searches serve every order it can: a feature, its screen and its path, or two figures that stand on the same page of rules. An ordinary order that nobody can answer on the web (a figure of our own making, like how fast one phone sees what another did) gets one question without a search of its own when another question covers it, else one search.
+The searches are limited; the message says how many these orders may use together, and that limit comes before every rule above. So let one question with its searches serve every order it can: a feature, its screen and its path, or two figures that stand on the same page of rules. Main orders get their search first, then what the package asks to look up, then the rest. An ordinary order that nobody can answer on the web (a figure of our own making, like how fast one phone sees what another did) gets one question without a search. What the package itself asks to look up is always asked, with a search, even when it touches a topic that is left out: shortly, and only what it asks.
 
 Write for each order as many questions as it wants; a question that serves three orders counts for all three. Return only the JSON object {"questions": [{"orders", "text", "view", "wants", "searches": [{"query", "family", "language"}]}]}.

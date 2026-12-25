@@ -10,6 +10,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from mde_research_agent.book.context import BookContext, Evidence, short_line
+from mde_research_agent.book.repeats import once
 from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.book.sheet_text import layout_text
 from mde_research_agent.calls.book.wire import (
@@ -152,12 +153,12 @@ def fit(rows: Sequence[FindRow], first: Sequence[str], room: int) -> list[FindRo
     return [rows[n] for n in sorted(kept)]
 
 
-def _near_rows(ctx: BookContext, ev: Evidence, order: Order, own: set[str]) -> list[FindRow]:
+def _near_rows(ctx: BookContext, ev: Evidence, order: Order, own: Sequence[Find]) -> list[FindRow]:
     """A few finds of the features next to a screen or a path: what they say about steps and states belongs on it too."""
     if order.kind not in ("screen", "path"):
         return []
-    rows: list[FindRow] = []
-    seen = set(own)
+    found: dict[str, tuple[Find, str]] = {}
+    seen = {f.id for f in own}
     for near in order.neighbours:
         other = ctx.work.order(near)
         if other is None or other.kind != "feature":
@@ -165,7 +166,9 @@ def _near_rows(ctx: BookContext, ev: Evidence, order: Order, own: set[str]) -> l
         for find in ev.finds_for(near, NEAR_KINDS):
             if find.id not in seen:
                 seen.add(find.id)
-                rows.append(find_row(ev, find, near=near))
+                found[find.id] = find, near
+    fresh = once([*own, *(f for f, _ in found.values())])[len(own) :]
+    rows = [find_row(ev, f, near=found[f.id][1]) for f in fresh]
     return fit(rows, FIRST[KIND_OF[order.kind]], 10**9)[: writing().neighbour_finds]
 
 
@@ -175,7 +178,13 @@ def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
         return []
     count: dict[str, int] = {}
     turns: list[tuple[int, int, LayoutReference]] = []
+    shown: set[tuple[str, str]] = set()
     for n, y in enumerate(ev.layouts_for(order.id)):
+        if (
+            y.in_short and (y.app, y.in_short) in shown
+        ):  # the same screen again, in dark or in another language
+            continue
+        shown.add((y.app, y.in_short))
         count[y.app] = count.get(y.app, 0) + 1
         turns.append((count[y.app], n, y))
     chosen = [y for _, _, y in sorted(turns, key=lambda t: t[:2])][: writing().layouts_per_screen]
@@ -210,11 +219,11 @@ def make_job(
     second: Second | None = None,
 ) -> SheetJob:
     """Everything one sheet is written from. ``near``: what the neighbours' sheets say by now, by number."""
-    own = ev.finds_for(order.id)
+    own = once(ev.finds_for(order.id))
     rows = [
         find_row(ev, f, new=bool(second) and f.round >= 2 and f.id not in second.used) for f in own
     ]
-    rows += _near_rows(ctx, ev, order, {f.id for f in own})
+    rows += _near_rows(ctx, ev, order, own)
     others = [ctx.work.order(i) for i in order.neighbours]
     job = SheetJob(
         id=order.id,

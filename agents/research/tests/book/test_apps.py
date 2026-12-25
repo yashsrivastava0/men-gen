@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import struct
 from dataclasses import replace
 from pathlib import Path
 
 from support.book_run import open_world, titles, with_cast
-from support.book_world import BookWorld
+from support.book_world import BookWorld, picture
 
 from mde_research_agent.book.apps import _help_centre, gather_apps
+from mde_research_agent.book.layouts import read_pictures
 from mde_research_agent.book.pages import picture_bytes
 from mde_research_agent.book.pool import Pool
+from mde_research_agent.book.pool_pictures import pictures_for_bare_apps
 from mde_research_agent.book.question_store import known_questions
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.book.tracing import read_trace
@@ -173,6 +176,31 @@ async def test_pictures_that_do_not_open_make_room_for_the_next_ones(tmp_path: P
     assert shut[8] not in web.fetcher.fetched, "a host that lets nobody in is not asked again"
 
 
+async def test_a_logo_is_no_screen_and_store_pictures_come_large(tmp_path: Path) -> None:
+    web = BookWorld()
+    small = "https://img.store.example/a/320x480bb.jpg"
+    large = "https://img.store.example/a/660x1434bb.jpg"
+    logo = "https://img.store.example/sign.png"
+    web.raw["stores"][0]["screenshots"] = [small, logo]
+    world = open_world(tmp_path, web=web)
+    fetch = web.fetcher.fetch
+
+    async def with_logo(url: str) -> FetchedPage:
+        if url not in (large, logo):
+            return await fetch(url)
+        web.fetcher.fetched.append(url)
+        raw = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + struct.pack(">II", 300, 40)
+        raw = raw + bytes(60) if url == logo else picture("list")
+        return FetchedPage(url=url, final_url=url, picture=raw, content_type="image/png")
+
+    web.fetcher.fetch = with_logo  # type: ignore[method-assign]
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    by_url = {p.url: p for p in ev.pictures}
+    assert by_url[large].state == "saved" and small not in web.fetcher.fetched
+    assert by_url[logo].state == "not_opened" and "300 x 40" in by_url[logo].reason
+
+
 async def test_one_reading_of_each_page_for_all_orders(tmp_path: Path) -> None:
     world = open_world(tmp_path)
     ev = with_cast(world, "Toolnest")
@@ -208,3 +236,25 @@ async def test_no_cast_no_work(tmp_path: Path) -> None:
     ev = with_cast(world)
     await gather_apps(world.ctx, ev)
     assert world.searches == [] and ev.pages == []
+
+
+async def test_an_app_without_a_picture_gets_those_of_its_store_page_later(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest", "Borrowbarn")
+    ev.cast[0].store = None  # known from the web only
+    await pictures_for_bare_apps(world.ctx, ev)
+    assert {p.app for p in ev.pictures if p.state == "saved"} == {"X01", "X02"}
+    asked = len(world.web.store.requests)
+    await pictures_for_bare_apps(world.ctx, ev)
+    assert len(world.web.store.requests) == asked, "an app that has pictures is left alone"
+
+
+async def test_a_file_seen_under_another_address_is_not_looked_at_again(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest")
+    await pictures_for_bare_apps(world.ctx, ev)
+    await read_pictures(world.ctx, ev)
+    old = ev.pictures[0]
+    ev.pictures.append(old.model_copy(update={"id": "I099", "state": "saved"}))
+    assert await read_pictures(world.ctx, ev) == []
+    assert ev.pictures[-1].state == old.state and old.id in ev.pictures[-1].reason

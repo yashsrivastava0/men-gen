@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mde_llm_gateway.pictures import MAX_PICTURE_BYTES, Picture
-from mde_research_agent.book.context import BookContext, Evidence
+from mde_research_agent.book.context import BookContext, Evidence, with_gist
 from mde_research_agent.book.layout_basic import basic_layout
 from mde_research_agent.book.layout_check import cleaned
 from mde_research_agent.book.layout_image import sniff
@@ -37,6 +37,10 @@ NEAR_KINDS = ("layout", "steps")
 
 async def read_pictures(ctx: BookContext, ev: Evidence) -> list[LayoutReference]:
     """One reference for each picture in ``ev.pictures`` that shows a screen; adverts are skipped. Sets their state."""
+    seen = {p.sha: p for p in ev.pictures if p.sha and p.state in ("read", "advert")}
+    for picture in ev.pictures:  # an earlier round looked at this file under another address
+        if picture.state == "saved" and (old := seen.get(picture.sha)):
+            _close(picture, old.state, f"the same picture as {old.id}")
     waiting = [p for p in ev.pictures if p.state == "saved"]
     if not waiting:
         return []
@@ -119,7 +123,7 @@ def _see_input(ctx: BookContext, ev: Evidence, picture: PictureNote) -> SeeIn | 
 def _ours(ctx: BookContext, picture: PictureNote) -> list[Ours]:
     """Our screens and features, the ones this picture was collected for first."""
     orders = sorted(ctx.work.of("screen", "feature"), key=lambda o: o.id not in picture.helps)
-    return [Ours(number=o.id, name=o.name) for o in orders[:MAX_OURS]]
+    return [Ours(number=o.id, name=with_gist(o)) for o in orders[:MAX_OURS]]
 
 
 def _seen(

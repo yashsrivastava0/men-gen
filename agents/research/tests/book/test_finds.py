@@ -10,7 +10,7 @@ import pytest
 from support.book_run import World, open_world, question, with_cast
 
 from mde_research_agent.book.context import Evidence
-from mde_research_agent.book.finds import check_finds, speaks_to_reader
+from mde_research_agent.book.finds import _explained, check_finds, speaks_to_reader
 from mde_research_agent.book.pages import save_page_text
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.question_store import remember
@@ -252,6 +252,16 @@ async def test_nothing_in_nothing_out(tmp_path: Path) -> None:
 
 def test_a_short_stem_is_no_proof_that_a_thing_was_refused() -> None:
     assert not names_refused("A reminder comes 30 minutes before", ["Comments"])
+    assert not names_refused("No message is coming through", ["Comments"])
     assert names_refused("People can comment on it", ["Comments"])
     assert names_refused("One pays with a card", ["Payments"])
     assert names_refused("Late fees apply", ["Fee"])
+
+
+def test_a_number_in_a_name_or_a_count_of_quoted_words_needs_no_proof() -> None:
+    assert _explained(
+        "two", "The page has two tabs: 'Active' for the next ones and 'Past' for the old."
+    )
+    assert not _explained("three", "The page has three tabs, 'Active' and 'Past' among them.")
+    assert _explained("7", "In the Shed7 house a tool is given back at noon.")
+    assert not _explained("7", "In the Shed7 house a tool is kept for 7 days.")

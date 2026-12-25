@@ -10,7 +10,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from mde_research_agent.book.context import BookContext, Evidence
+from mde_research_agent.book.context import BookContext, Evidence, with_gist
 from mde_research_agent.book.pages import page_text
 from mde_research_agent.book.sheet_build import ids
 from mde_research_agent.book.sheet_data import writing
@@ -109,7 +109,7 @@ def _input(ctx: BookContext, ev: Evidence, app: CastApp, reviews: Sequence[Revie
         store=said,
         finds=rows,
         reviews=[ReviewRow(n=r.n, stars=r.stars, date=r.date, text=r.text) for r in reviews],
-        ours=[OurRow(id=o.id, name=o.name) for o in ctx.work.of(*OURS)],
+        ours=[OurRow(id=o.id, name=with_gist(o)) for o in ctx.work.of(*OURS)],
     )
 
 

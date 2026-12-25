@@ -41,12 +41,13 @@ def _words(text: str) -> set[str]:
 
 
 def picture(kind: str) -> bytes:
-    """A small phone-shaped PNG (90 x 180), made of plain blocks: enough to be a real picture file."""
-    w, h = (180, 60) if kind == "banner" else (90, 180)
+    """A small phone-shaped PNG (180 x 360), made of plain blocks: enough to be a real picture file."""
+    w, h = (360, 120) if kind == "banner" else (180, 360)
     rows = bytearray()
-    for y in range(h):
+    for row in range(h):
         rows.append(0)
-        for x in range(w):
+        y = row // 2
+        for x in (n // 2 for n in range(w)):
             if kind == "list" and 30 < y < 160 and y % 26 < 20:
                 rows += (
                     b"\xc9\x8a\x3b" if x < 26 else b"\x1f\x5a\x3a" if x > 74 else b"\xff\xff\xff"

@@ -10,6 +10,7 @@ Layout::
     <run>/pictures/<id>.<ext>      a picture, for reading only: never in the book, never in git
     <run>/trace.jsonl              one line per step, search, page, picture and model call
     <run>/research_book.json|.md   the book
+    <run>/previous-*.json          only when an older book is brought up to date: that book and its work list
 
 Writes are atomic (a temporary file, then a rename), so a run that is killed leaves whole files only. The folder holds text of
 other people's pages: it lives under the git-ignored data folder.
@@ -25,6 +26,8 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
+
+OLD_BOOK, OLD_ORDERS = "previous-book.json", "previous-orders.json"
 
 T = TypeVar("T")
 _NAME = re.compile(r"[^A-Za-z0-9._-]+")

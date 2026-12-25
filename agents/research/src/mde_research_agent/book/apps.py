@@ -201,7 +201,7 @@ def _foreign(ctx: BookContext, url: str) -> bool:
 
 
 def _language_part(url: str) -> str:
-    """ "es" of "https://opus.example/es/faq"; "" when no part of the address is a language."""
+    """ "es" of "https://choir.example/es/faq"; "" when no part of the address is a language."""
     known = known_languages()
     for part in urlsplit(url).path.split("/"):
         code = part.casefold().replace("_", "-").split("-")[0]

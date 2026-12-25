@@ -15,6 +15,7 @@ from mde_research_agent.book import (
     layouts,
     look,
     must_have,
+    pool_pictures,
     profiles,
     questions,
     sheets,
@@ -76,7 +77,7 @@ async def research(run: Run) -> int:
     Returns how many gap rounds were made."""
     await run.step(5, "questions", lambda: _questions(run), "questions")
     await run.step(6, "search", lambda: _search(run), *FOUND, "new_finds")
-    await run.step(7, "layouts", lambda: _layouts(run, fill=True), "layouts", "pictures")
+    await run.step(7, "layouts", lambda: _layouts(run, fill=True), "cast", "layouts", "pictures")
     await run.step(8, "draft", lambda: _draft(run), "sheets")
     await run.step(9, "builder", lambda: _builder(run), "gaps")
     rounds = await _gap_rounds(run)
@@ -114,6 +115,8 @@ async def _take_apart(run: Run) -> None:
 
 async def _layouts(run: Run, *, fill: bool) -> None:
     """Look at every picture nobody has looked at; ``fill`` closes holes of main screens from words."""
+    if fill:
+        await pool_pictures.pictures_for_bare_apps(run.ctx, run.ev)
     run.ev.layouts.extend(await layouts.read_pictures(run.ctx, run.ev))
     if fill:
         run.ev.layouts.extend(await layouts.fill_layouts(run.ctx, run.ev))

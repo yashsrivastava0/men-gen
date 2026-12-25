@@ -8,7 +8,7 @@ import pytest
 from support.book_run import open_world
 from support.book_world import BookWorld
 
-from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, _same_app, _store_of_chosen, choose_cast
+from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, _same_app, choose_cast, store_of_chosen
 from mde_research_agent.book.cast_candidates import names_in_list, web_name
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.calls.book.cast import (
@@ -167,7 +167,7 @@ async def test_a_chosen_app_that_only_the_web_knew_gets_its_store_page(tmp_path:
     other = CastApp(
         id="X02", name="Borrowbarn", kind="rival", why="", home="https://another-firm.example/"
     )
-    await _store_of_chosen(world.ctx, desk_of(world.ctx), [app, other])
+    await store_of_chosen(world.ctx, desk_of(world.ctx), [app, other])
     assert app.store and app.store.store_id == "9001"
     assert other.store is None, "another firm with the same name"
 

@@ -80,7 +80,7 @@ async def choose_cast(ctx: BookContext) -> list[CastApp]:
     lists_say = await _from_lists(ctx, desk, found, lists)
     await _store_facts(ctx, desk, found)
     cast = await _choose(ctx, desk, found, lists_say)
-    await _store_of_chosen(ctx, desk, cast)
+    await store_of_chosen(ctx, desk, cast)
     desk.save()
     return cast
 
@@ -228,7 +228,7 @@ async def _store_facts(ctx: BookContext, desk: SearchDesk, found: Candidates) ->
                 break
 
 
-async def _store_of_chosen(ctx: BookContext, desk: SearchDesk, cast: Sequence[CastApp]) -> None:
+async def store_of_chosen(ctx: BookContext, desk: SearchDesk, cast: Sequence[CastApp]) -> None:
     """The store page of a chosen app that only the web knew: it holds the pictures, the reviews and the full text."""
     bare = [a for a in cast if a.store is None]
     answers = await _ask(ctx, desk, [Asked(a.name, True) for a in bare])

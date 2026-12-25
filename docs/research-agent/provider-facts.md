@@ -1,4 +1,4 @@
-# Search provider facts: Tavily and Serper
+# Search provider facts: Keenable, the app store, Tavily and Serper
 
 What was checked for the two `SearchPort` adapters (`agents/research/src/mde_research_agent/adapters/search/tavily.py`
 and `serper.py`), where, and what could not be confirmed. Opened on **2026-11-11**. No live call was made and no key was
@@ -188,3 +188,46 @@ or a date more than a day in the future, is `None`.
 2. Serper: with a deliberately wrong key and, if possible, an empty balance, record the real statuses and bodies.
 3. Tavily: compare the credits reported (`include_usage`) for `basic` with and without `include_raw_content: "text"`.
 4. Tavily: confirm that `country` plus `language` plus `include_domains_mode: prefer` is accepted together.
+
+## Keenable (search and page reader of the research book)
+
+Used by `adapters/keenable.py` (one client with the brake and the state of the key), `adapters/search/keenable.py` and
+`adapters/fetch/keenable.py`. Read in <https://docs.keenable.ai/llms.txt> and tried with real calls on **2026-12-24 and
+2026-12-25**. Tag **[R]**: seen in our own real calls.
+
+| Fact | Value | Tag |
+| --- | --- | --- |
+| Search | `POST https://api.keenable.ai/v1/search`: `query`, `max_results` 1 to 50, `site`, `exclude_domains`, `published_after`, `snippet_max_length` 180 to 10,000, `objective` up to 1,000 characters (helps the ranking: we send the question) | O, R |
+| Answer | `results[]` with `title`, `url`, `snippet`, `published_at`. No score | O, R |
+| Country, language | no setting; the words of the query do that work, so the adapter answers `locale_weak` | O |
+| Reader | `POST /v1/fetch`: up to 20 `urls`, `content.max_chars` 50,000, `images` and `links` are **numbers**, at most 25 each | O, R |
+| Answer of the reader | `content` (markdown), `title`, `published_at`, `images[]` (`url`, `alt`), `links[]`, or an `error` for this address | O, R |
+| More than 25 links | the others stand in the markdown; `links_in` (`core/markdown.py`) takes them from there | R |
+| Key | header `X-API-Key`; from `KEENABLE_API_KEY` or `keenable` (the first wins), a `SecretStr`, part of `secret_values()` | R |
+| Rejected key | `401 invalid_api_key`: the key is not sent again in this process, the keyless address is used | O, tested offline |
+| Without a key | the same paths with `/public` and `X-Keenable-Title` (a neutral word, never our name), 10 pages a call, limited per address | O |
+| Pace | 10 calls a second for each key. A burst at 9 a second still got `429` for some, so we leave 0.15 s between calls, and after a `429` everybody who shares the client waits | O, R |
+| No credits left | `402`: not tried again; the reserve service, else a partial book with named gaps | O, tested offline |
+| Price | booked from `data/provider_prices.yaml` | O |
+
+What it reads well: help centres of the big help services, makers' sites, both app stores, forums, official documents of
+Expo. What it does not do: pages behind a sign-in. A page in many languages may come in any of them, so the agent asks for
+the English address when the found one says it is in a language that is neither English nor one of the app.
+
+Pictures are not fetched by Keenable but by our own fetcher, which obeys `robots.txt`. Pictures of help articles that lie on
+the servers of one large help service are closed to robots, so they are never opened; the steps in the text of the
+article are used, and the pictures of the app's store page come in their place.
+
+## The app store's own search (names, store pages, reviews)
+
+`adapters/search/store.py` and `adapters/fetch/reviews.py`; no key, no price.
+
+| Fact | Value | Tag |
+| --- | --- | --- |
+| Search | `GET https://itunes.apple.com/search?term=...&entity=software&country=..`: name, maker, text, rating, number of ratings, category, languages, addresses of the screenshots, the maker's site | O, R |
+| Pace | about 20 calls a minute for each address, else `403` or `429`; we leave 3.1 s and hold everybody for 20 s and longer after a refusal | O, R |
+| Screenshots | the addresses given are small (for example 320 x 480). The same address with `660x1434bb` as its size gives a picture in which words can be read | R |
+| Reviews | the newest 50 for a country as JSON, with stars, date and words; small apps often have none | R |
+| Same name | several apps may have one name: a store page counts for an app from the web only when the maker's site or the subject fits | R |
+
+An app store search brings names, not explanations, so it is counted apart from the searches of the web.

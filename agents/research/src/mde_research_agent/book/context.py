@@ -65,12 +65,14 @@ class Numbers:
 @dataclass(frozen=True)
 class BookPorts:
     """The outside world. ``store`` searches an app store (its hits carry ``SearchHit.store``); ``reserve`` answers when
-    ``search`` cannot; ``fetch`` reads pages, review lists and pictures."""
+    ``search`` cannot; ``fetch`` reads pages, review lists and pictures; ``trouble`` says in plain sentences what is wrong
+    with a service by now (its key was refused, its credits are used up)."""
 
     search: SearchPort | None
     store: SearchPort | None
     fetch: FetchPort
     reserve: SearchPort | None = None
+    trouble: Callable[[], Sequence[str]] = tuple
 
 
 @dataclass
@@ -163,6 +165,33 @@ class Sheets:
             self.figure_checks,
         )
         return [s.id for part in parts for s in part]
+
+
+def in_parts(text: str, chars: int, *, without: str = "") -> str:
+    """A long text cut to a size so that every line of it keeps its beginning: the "what if" at the end of a path says
+    more than the tenth thing on its list. ``without``: lines that begin so are left out."""
+    lines = [x.strip() for x in text.splitlines() if x.strip()]
+    lines = [x for x in lines if not (without and x.startswith(without))]
+    most = max(map(len, lines), default=0)
+    while lines and sum(min(len(x), most) for x in lines) > chars and most > 60:
+        most -= 20
+    return "\n".join(x if len(x) <= most else _cut(x, most) for x in lines)
+
+
+def _cut(line: str, most: int) -> str:
+    """At the end of a sentence or of an entry of a list when there is one in the second half, else after a word."""
+    part = line[:most]
+    ends = max(part.rfind("; "), part.rfind(". "))
+    return (part[:ends] if ends > most // 2 else part.rsplit(" ", 1)[0]) + " ..."
+
+
+def with_gist(order: Order, chars: int = 110) -> str:
+    """The name and, in a few words, what it is for: a name alone ("House") tells an outsider nothing."""
+    first = next((x.strip() for x in order.text.splitlines() if x.strip()), "")
+    head, colon, rest = first.partition(": ")
+    gist = rest if colon and len(head) < 40 else first
+    gist = gist if len(gist) <= chars else gist[:chars].rsplit(" ", 1)[0] + " ..."
+    return f"{order.name} ({gist})" if gist and gist != order.name else order.name
 
 
 def short_line(order: Order) -> str:

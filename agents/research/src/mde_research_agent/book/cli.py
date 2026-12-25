@@ -7,6 +7,7 @@
 
 ``run`` uses the model mode of the environment (``LLM_MODE``: mock or live) and the real web. ``--search-only`` asks no model:
 it searches and reads for real and makes a book without sheets. The same ``--out`` folder goes on where a run stopped.
+``--previous <run folder>`` brings the book of an older run up to date: only what changed in the package runs again.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ from mde_research_agent.book.compose import (
     load_book,
     open_run,
     save_book,
+    take_previous,
 )
 from mde_research_agent.book.ports import real_ports
 from mde_research_agent.book.run_folder import RunFolder
@@ -40,7 +42,11 @@ from mde_research_agent.ids import UlidIds
 
 
 async def run(
-    export: Mapping[str, Any], out: Path | None, *, search_only: bool
+    export: Mapping[str, Any],
+    out: Path | None,
+    *,
+    search_only: bool = False,
+    previous: Path | None = None,
 ) -> tuple[ResearchBook, Path]:
     from mde_research_agent.compose import build_gateway
 
@@ -69,6 +75,8 @@ async def run(
             clock=clock,
             search_only=search_only,
         )
+        if previous is not None:
+            take_previous(opened, previous)
         return await finish_book(opened), folder
     finally:
         for close in closers:
@@ -84,6 +92,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--package", required=True, type=Path, help="agent 1's export (JSON)")
     p.add_argument("--out", type=Path, default=None, help="the run folder")
     p.add_argument("--search-only", action="store_true", help="search and read for real, no model")
+    p.add_argument(
+        "--previous",
+        type=Path,
+        default=None,
+        help="the folder of an older run of this app: only what changed in the package is researched again",
+    )
     p = sub.add_parser("trace", help="the run as a tree")
     p.add_argument("run", type=Path)
     p = sub.add_parser("why", help="where a line of the book comes from")
@@ -95,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "run":
             export = json.loads(args.package.read_text(encoding="utf-8"))
-            book, folder = asyncio.run(run(export, args.out, search_only=args.search_only))
+            book, folder = asyncio.run(
+                run(export, args.out, search_only=args.search_only, previous=args.previous)
+            )
             c = book.about.counts
             sys.stdout.write(
                 f"{book.about.status} ({book.about.label}): {len(book.finds)} finds from {len(book.sources)} pages, "

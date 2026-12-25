@@ -7,15 +7,16 @@ checks, in the order of the drafts, so the same answers always give the same num
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
 
-from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.data_files import meaning, patterns, step_number
+from mde_research_agent.book.context import BookContext, Evidence, with_gist
+from mde_research_agent.book.data_files import patterns, step_number
 from mde_research_agent.book.pages import page_text
 from mde_research_agent.book.query_guard import Guard
 from mde_research_agent.book.question_store import known_questions
+from mde_research_agent.book.repeats import known, same
 from mde_research_agent.calls.book.check_finds import (
     SPEC,
     CheckFindsIn,
@@ -25,7 +26,6 @@ from mde_research_agent.calls.book.check_finds import (
 )
 from mde_research_agent.core.markdown import locate, plain
 from mde_research_agent.core.numbers import figures, missing_figures
-from mde_research_agent.core.text import jaccard
 from mde_research_agent.domain.book_work import DroppedFind, DropReason, FindNote
 
 Problem = tuple[DropReason, str]
@@ -104,8 +104,9 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
         return "quote_not_on_page", ""
     raw = text[place[0] : place[1]]
     quote = plain(raw) if "](" in raw else " ".join(raw.split())
-    if missing := missing_figures(figures(find.fact, claim_side=True), figures(quote)):
-        return "number_not_in_quote", ", ".join(f.raw for f in missing)
+    missing = missing_figures(figures(find.fact, claim_side=True), figures(quote))
+    if missing := [f.raw for f in missing if not _explained(f.raw, find.fact)]:
+        return "number_not_in_quote", ", ".join(missing)
     topic = page.title if page.kind in ("help", "docs") else ""  # such a page has one subject
     if refused := guard.refused_in(both) or guard.refused_in(topic):
         return "refused", refused
@@ -114,6 +115,20 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
         return "left_out_topic", left_out
     note.find = find.model_copy(update={"quote": quote})
     return None
+
+
+_QUOTED = re.compile(r"[\"“„«]([^\"“”„«»]{1,60})[\"”“»]|(?<!\w)['‘]([^'‘’]{1,60})['’](?!\w)")
+_SMALL = {"two": 2, "three": 3, "four": 4, "five": 5, "2": 2, "3": 3, "4": 4, "5": 5}
+
+
+def _explained(number: str, fact: str) -> bool:
+    """A number that states nothing of its own: it is glued to a name ("Shed7"), or it counts the words in quotation
+    marks that follow in the same fact ("two tabs: 'Active' and 'Past'")."""
+    glued = re.search(rf"[^\W\d_]{re.escape(number)}(?!\w)", fact)
+    if glued and not re.search(rf"(?<!\w){re.escape(number)}(?!\w)", fact):
+        return True
+    n = _SMALL.get(number.casefold().strip(), 0)
+    return bool(n) and len(_QUOTED.findall(fact)) == n
 
 
 def speaks_to_reader(text: str) -> str:
@@ -125,41 +140,19 @@ def speaks_to_reader(text: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ 2. said before
-@dataclass
-class _Known:
-    note: FindNote
-    words: frozenset[str]
-    numbers: frozenset[str]
-
-
-def _known(note: FindNote) -> _Known:
-    fact = note.find.fact
-    return _Known(note, frozenset(meaning(fact)), frozenset(f.key for f in figures(fact)))
-
-
-def _same(a: _Known, b: _Known) -> bool:
-    """The same fact about the same app: the same figures and nearly the same words."""
-    if a.note.find.app != b.note.find.app or a.numbers != b.numbers:
-        return False
-    one_quote = a.note.page == b.note.page and a.note.find.quote == b.note.find.quote
-    return jaccard(a.words, b.words) >= float(
-        step_number("check", "same_quote" if one_quote else "same_fact")
-    )
-
-
 def _once(ev: Evidence, notes: Sequence[FindNote], dropped: list[DroppedFind]) -> list[FindNote]:
-    known = [_known(n) for n in ev.finds]
+    before = [(n, known(n.find)) for n in ev.finds]
     fresh = []
     for note in notes:
-        new = _known(note)
-        old = None if note.find.id else next((k for k in known if _same(k, new)), None)
+        new = known(note.find)
+        old = None if note.find.id else next((n for n, k in before if same(k, new)), None)
         if old is None:
-            known.append(new)
+            before.append((note, new))
             fresh.append(note)
             continue
-        about = list(dict.fromkeys([*old.note.find.about, *note.find.about]))
-        old.note.find = old.note.find.model_copy(update={"about": about})
-        dropped.append(drop(note, "repeated", old.note.find.id))
+        about = list(dict.fromkeys([*old.find.about, *note.find.about]))
+        old.find = old.find.model_copy(update={"about": about})
+        dropped.append(drop(note, "repeated", old.find.id))
     return fresh
 
 
@@ -224,7 +217,7 @@ def _input(ctx: BookContext, ev: Evidence, group: Sequence[FindNote]) -> CheckFi
         apps=[f"{a.name} ({a.kind}): {a.why}" for a in ev.cast],
         refused=work.stop,
         left_out=work.left_out,
-        numbers=[f"{o.id} {o.name}" for o in work.orders],
+        numbers=[f"{o.id} {with_gist(o, 200)}" for o in work.orders],
         finds=finds,
         text=block(finds),
     )

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 
-from mde_research_agent.book.context import BookContext, Evidence
+from mde_research_agent.book.context import BookContext, Evidence, in_parts
 from mde_research_agent.book.data_files import book_data, step_number
 from mde_research_agent.book.fill import planned, with_place
+from mde_research_agent.book.order_text import PREVIEW
 from mde_research_agent.book.question_plain import plain_gap, plain_questions, wanted
 from mde_research_agent.book.question_store import remember
 from mde_research_agent.book.searching import SearchDesk, desk_of
@@ -20,7 +21,7 @@ from mde_research_agent.calls.book.questions import (
 )
 from mde_research_agent.domain.book_work import GapQuestion, Order, PlannedSearch, Question
 
-SAYS_CHARS = 700
+SAYS_CHARS = 1100
 KNOWN_CHARS = 9000
 
 
@@ -115,7 +116,7 @@ def _input(
                 kind=o.kind,
                 name=o.name,
                 main=o.main,
-                says=" ".join(o.text.split())[:SAYS_CHARS],
+                says=in_parts(o.text, SAYS_CHARS, without=PREVIEW),
                 questions=len(mine) or wanted(o),
                 place=(o.here or app.place) if o.place_matters else "",
                 gaps=mine,
@@ -159,7 +160,7 @@ def _plain(
 
 def known_so_far(ev: Evidence, orders: Iterable[Order]) -> str:
     """The apps, their own words, and what is known about these orders: so nobody asks for it again."""
-    lines = [f"App {a.name} ({a.kind}): {a.why}" for a in ev.cast]
+    lines = [f"App {a.name} ({a.kind}; {_help_of(ev, a.id)}): {a.why}" for a in ev.cast]
     for p in ev.apps:
         if p.words:
             lines.append(f"Words of {p.name}: {'; '.join(w.text for w in p.words[:6])}")
@@ -169,6 +170,12 @@ def known_so_far(ev: Evidence, orders: Iterable[Order]) -> str:
             lines.append(f"{o.id}: {f.fact}" + (f" ({name})" if name else ""))
     out = "\n".join(lines)
     return out[:KNOWN_CHARS]
+
+
+def _help_of(ev: Evidence, app: str) -> str:
+    """A search with an app's name brings something only when the app has pages that say how it works."""
+    n = sum(p.app == app and p.kind == "help" and bool(p.file) for p in ev.pages)
+    return f"{n} help pages read" if n else "no help pages found"
 
 
 # ------------------------------------------------------------------------------------------------- checked by code

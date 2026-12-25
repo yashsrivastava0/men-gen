@@ -122,3 +122,12 @@ async def test_later_things_refused_things_and_rules_have_numbers_too(tmp_path: 
         "D": "missing",
     }
     assert asked[0].later[0].startswith("later1 ") and asked[0].refused[0].startswith("refused1 ")
+
+
+async def test_an_app_nobody_could_read_is_not_counted(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = seen(world)
+    ev.finds = [n for n in ev.finds if n.find.app in ("X01", "X02")]
+    rows = await must_have_table(world.ctx, ev)
+    assert rows and {r.of for r in rows} == {2}
+    assert not {x for r in rows for x in r.not_seen_in} & {"X03", "X04"}

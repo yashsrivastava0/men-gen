@@ -24,7 +24,7 @@ from mde_research_agent.book.director import run_book
 from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.orders import read_work
 from mde_research_agent.book.printer import print_book
-from mde_research_agent.book.run_folder import RunFolder
+from mde_research_agent.book.run_folder import OLD_BOOK, OLD_ORDERS, RunFolder
 from mde_research_agent.book.tracing import Trace
 from mde_research_agent.calls.base import CallRunner
 from mde_research_agent.core.privacy import build_private_terms, find_private
@@ -123,8 +123,22 @@ def open_run(
     return BookRun(ctx=ctx, about=about)
 
 
+def take_previous(run: BookRun, older: Path) -> None:
+    """Make this run an update of the finished run in ``older``: its book and its work list are copied into the folder, so
+    a restart needs nothing but the folder. Only what changed in the package is then researched again."""
+    folder, old = run.ctx.folder, RunFolder(older)
+    if folder.read_json(OLD_BOOK) is not None:
+        return
+    book = load_book(older)
+    if orders := old.read_json("steps", "01-orders.json"):
+        folder.write_json(orders, OLD_ORDERS)
+    folder.write_json(book, OLD_BOOK)
+
+
 async def make_book(run: BookRun, *, previous: ResearchBook | None = None) -> ResearchBook:
     """Run it to the end and write ``research_book.json`` and ``research_book.md`` into the folder."""
+    if previous is None and (raw := run.ctx.folder.read_json(OLD_BOOK)):
+        previous = ResearchBook.model_validate(raw)
     book = await run_book(run.ctx, search_only=run.about.search_only, previous=previous)
     save_book(run.ctx.folder, book)
     return book

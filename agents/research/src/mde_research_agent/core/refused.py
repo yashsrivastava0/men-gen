@@ -25,8 +25,12 @@ def _words(text: str) -> list[str]:
 
 
 def _same(a: str, b: str) -> bool:
-    """The same stem. A stem of three letters is weak: "comes" and "comments" share one and mean nothing alike, while
-    "pay" and "payments" do. What tells them apart is the "e" that belongs to one word only."""
+    """The same stem. A stem of three letters is weak: "comes", "coming" and "comments" share one and mean nothing
+    alike, while "pay" and "payments" do."""
     if stem(a) != stem(b):
         return False
-    return len(stem(a)) > 3 or a.rstrip("s").endswith("e") == b.rstrip("s").endswith("e")
+    if len(stem(a)) > 3:
+        return True
+    if ("ment" in a) != ("ment" in b):  # only a word like "pay" lives on in front of "ment"
+        return stem(a).endswith("y")
+    return a.rstrip("s").endswith("e") == b.rstrip("s").endswith("e")

@@ -105,10 +105,18 @@ class Run:
             return
         with self.ctx.trace.span("step", f"{number:02d} {name}") as line:
             await work()
+            self._trouble()
             line.note(gives=", ".join(f"{p}: {_size(self._part(p))}" for p in parts))
         if not self.ctx.ask.stopped:
             # a step that had to do without its model is not finished: with new money the same folder does it again
             self.ctx.folder.save_step(number, name, self._take(parts), Kept)
+
+    def _trouble(self) -> None:
+        """A service that failed for good is named in the trace and in the book, once."""
+        for text in self.ctx.ports.trouble():
+            if text not in self.ctx.notes:
+                self.ctx.notes.append(text)
+                self.ctx.trace.note("service", text)
 
     def _part(self, name: str) -> Any:
         return getattr(self.ev if name in OF_EVIDENCE else self, name)

@@ -43,6 +43,28 @@ async def test_which_services_are_connected(
         await close()
 
 
+async def test_a_refused_key_is_named_and_never_shown(tmp_path: Path) -> None:
+    key = "made-up-key-that-is-refused"
+
+    def answer(r: httpx.Request) -> httpx.Response:
+        if any(key in v for v in r.headers.values()):
+            return httpx.Response(401, json={"error": "invalid_api_key"})
+        return httpx.Response(200, json={"results": []})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
+    ports, closers = real_ports(
+        settings(keenable_api_key=key),
+        client=client,
+        credits=CreditLedger(tmp_path / "credits.json"),
+    )
+    assert ports.search is not None and list(ports.trouble()) == []
+    await ports.search.search(SearchRequest(query="lend a drill", max_results=3))
+    (said,) = ports.trouble()
+    assert "refused" in said and key not in said
+    for close in closers:
+        await close()
+
+
 @pytest.mark.live
 async def test_the_real_services_answer(tmp_path: Path) -> None:
     """A few real calls (search, store, reviews, a picture, a page). Uses the key of the environment when there is one."""

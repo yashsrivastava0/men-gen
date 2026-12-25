@@ -5,8 +5,8 @@ page and the offers. New records get numbers after the old ones. The new part is
 the apps, finds and pages of the older book as what is known already.
 
 Which orders changed is seen from their fingerprints. The book does not hold them, so the older run's work list is read
-from ``previous-orders.json`` in the run folder (a copy of ``steps/01-orders.json`` of the older run). Without it only new
-orders and those with a new name can be told, and the book says so.
+from ``previous-orders.json`` in the run folder (``compose.take_previous`` puts a copy of the older run's step 1 there).
+Without it only new orders and those with a new name can be told, and the book says so.
 """
 
 from __future__ import annotations
@@ -15,12 +15,13 @@ from collections.abc import Iterable
 from dataclasses import replace
 
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.data_files import meaning
 from mde_research_agent.book.director import checked, research
 from mde_research_agent.book.director_book import SHEET_PLACES, about, put_together
 from mde_research_agent.book.director_state import Kept, Run
+from mde_research_agent.book.must_have import is_later
 from mde_research_agent.book.orders import keep_numbers
 from mde_research_agent.book.query_guard import Guard
+from mde_research_agent.book.run_folder import OLD_ORDERS
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import same_thing
@@ -36,7 +37,6 @@ from mde_research_agent.domain.book_work import (
     WorkList,
 )
 
-OLD_ORDERS = "previous-orders.json"
 NO_FINGERPRINTS = (
     "The work list of the older book was not there: only new and renamed orders were researched again. A change inside "
     "an order that kept its name could not be seen."
@@ -212,14 +212,18 @@ def _with_new[T](old: list[T], new: list[T]) -> list[T]:
 
 def _row(ctx: BookContext, row: MustHaveRow) -> MustHaveRow | None:
     """A row of the table against the package of today: the counts stay, only the column "ours" may change."""
-    features = {o.id: o.name for o in ctx.work.of("feature")}
-    ids = [i for i in row.ours_ids if i in features]
-    ids += [i for i, name in features.items() if i not in ids and same_thing(name, row.feature)]
+    numbers = ctx.work.package_numbers  # features, and rules that say how a thing is handled here
+    ids = [i for i in row.ours_ids if i in numbers]
+    ids += [
+        i
+        for i, name in numbers.items()
+        if i.startswith("F") and i not in ids and same_thing(name, row.feature)
+    ]
     if Guard(ctx.work, ctx.private).refused_in(row.feature):
         ours = "refused"
     elif ids:
         ours = "there"
-    elif any(meaning(x) and same_thing(x, row.feature) for x in ctx.work.later):
+    elif is_later(row.feature, ctx.work.later):
         ours = "later"
     else:
         ours = "missing" if row.ours in ("there", "refused") else row.ours

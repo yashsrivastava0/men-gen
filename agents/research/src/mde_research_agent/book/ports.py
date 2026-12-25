@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from http.cookiejar import DefaultCookiePolicy
 
 import httpx
@@ -11,7 +11,12 @@ from mde_research_agent.adapters.fetch.combined import CombinedFetch
 from mde_research_agent.adapters.fetch.keenable import KeenableReader
 from mde_research_agent.adapters.fetch.pictures import PageFetcher
 from mde_research_agent.adapters.fetch.reviews import ReviewReader
-from mde_research_agent.adapters.keenable import NEUTRAL_USER_AGENT, KeenableClient
+from mde_research_agent.adapters.keenable import (
+    NEUTRAL_USER_AGENT,
+    KeenableClient,
+    key_is_used_up,
+    key_was_rejected,
+)
 from mde_research_agent.adapters.search.metered import MeteredSearch
 from mde_research_agent.adapters.search.store import StoreSearch
 from mde_research_agent.adapters.services import Service, build_search, services
@@ -68,8 +73,23 @@ def real_ports(
         reserve=found[1] if len(found) > 1 else None,
         store=StoreSearch(client=client),
         fetch=CombinedFetch(pages=pages, reader=reader, reviews=ReviewReader(client=client)),
+        trouble=lambda: key_trouble(settings, usable),
     )
     return ports, closers
+
+
+def key_trouble(settings: ResearchSettings, used: Sequence[Service]) -> list[str]:
+    """What is wrong with the keys of these services by now. Never the key itself."""
+    out = []
+    for entry in used:
+        key = key_of(settings, entry.name)
+        if key and key_was_rejected(key):
+            out.append(
+                f"The key of {entry.label} was refused; its free address without a key was used."
+            )
+        if key and key_is_used_up(key):
+            out.append(f"The credits of {entry.label} are used up.")
+    return out
 
 
 def _reader(

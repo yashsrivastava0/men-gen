@@ -15,6 +15,10 @@ from mde_research_agent.intake.tolerant import m, rows, s, strs
 Name = Callable[[str], str]  # number -> "F02 Borrow a tool", "" when the package has no such record
 
 
+PREVIEW = "What the preview shows"
+"""How the line begins that says what the preview pretends: the same for every thing an app keeps."""
+
+
 def tell(value: Said) -> str:
     """A sentence, with the remark that it is only a guess."""
     return f"{value.text} (our guess)" if value.text and value.mark == "guess" else value.text
@@ -117,7 +121,7 @@ def thing_text(r: Mapping[str, Any], pretend: Said, languages: str) -> str:
             ("Keeps", _list(strs(r.get("details")))),
             ("How many", tell(said(r.get("how_many")))),
             ("States", _list(states)),
-            ("What the preview shows", tell(pretend)),
+            (PREVIEW, tell(pretend)),
             ("Languages of the app", languages),
         ]
     )

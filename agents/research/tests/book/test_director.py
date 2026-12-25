@@ -15,11 +15,12 @@ from support.book_world import BookWorld
 
 from mde_core.errors import BudgetExceeded, CassetteMissing
 from mde_research_agent.book import profiles
-from mde_research_agent.book.compose import BOOK_JSON, finish_book, make_book
-from mde_research_agent.book.director_update import NO_FINGERPRINTS, OLD_ORDERS
+from mde_research_agent.book.compose import BOOK_JSON, finish_book, make_book, take_previous
+from mde_research_agent.book.director_update import NO_FINGERPRINTS, _row
 from mde_research_agent.book.gather import DOWN
+from mde_research_agent.book.run_folder import OLD_ORDERS
 from mde_research_agent.book.tracing import read_trace
-from mde_research_agent.domain.book import ResearchBook
+from mde_research_agent.domain.book import MustHaveRow, ResearchBook
 from mde_research_agent.domain.book_lines import records
 from mde_research_agent.domain.book_work import LOOK_ORDER
 from mde_research_agent.ports.search import SearchError
@@ -264,9 +265,8 @@ async def test_one_more_feature_leaves_everything_else_byte_for_byte(
 ) -> None:
     old_world, old = whole
     world = open_world(tmp_path, raw=with_one_more(export()))
-    steps = old_world.ctx.folder
-    world.ctx.folder.write_json(steps.read_json("steps", "01-orders.json"), OLD_ORDERS)
-    book = await make_book(world.run, previous=old)
+    take_previous(world.run, old_world.ctx.folder.root)
+    book = await make_book(world.run)
 
     assert [f.id for f in book.features if f.id not in {x.id for x in old.features}] == ["F05"]
     for place in (*SHEETS, "layouts", "finds", "sources", "must_have", "apps"):
@@ -283,6 +283,26 @@ async def test_one_more_feature_leaves_everything_else_byte_for_byte(
     assert sum(spent.values()) < len(old_world.gateway.calls) / 2, spent
     assert not spent["rsch.book.cast"] and not spent["rsch.book.look"]
     assert any("F05" in n for n in book.about.notes)
+
+    again = open_world(tmp_path, raw=with_one_more(export()))  # the folder alone is enough to go on
+    assert await make_book(again.run) == book
+    assert again.searches == [] and again.gateway.calls == []
+
+
+def test_a_rule_that_answers_a_row_stays_ours_in_an_update(tmp_path: Path) -> None:
+    ctx = open_world(tmp_path).ctx
+    rule = next(n for n in ctx.work.package_numbers if n.startswith("R"))
+    row = MustHaveRow(
+        feature="Give a thing back in time",
+        level="special",
+        seen_in=["X01"],
+        of=2,
+        ours="there",
+        ours_ids=[rule, "F99"],
+    )
+    assert _row(ctx, row) == row.model_copy(update={"ours_ids": [rule]})
+    gone = _row(ctx, row.model_copy(update={"ours_ids": ["F99"]}))
+    assert gone is not None and gone.ours == "missing"
 
 
 async def test_nothing_changed_gives_the_old_book_back(

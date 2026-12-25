@@ -7,3 +7,7 @@ advert:     # noted as an advert, not opened
   - "^https?://(ads?|adserver|adservice|banners?|pagead\\d*)\\."
   - "/(ads?|adserver|banners?)/"
 order: [help, story, store, other]
+larger:     # a store hands out small copies; the same address with another size gives the picture sharp enough to read
+  find: "/\\d+x\\d+bb(\\.[a-z]+)$"
+  put: "/660x1434bb\\1"
+shortest_side: 150     # pixels; a smaller picture is a logo or a sign, never a screen

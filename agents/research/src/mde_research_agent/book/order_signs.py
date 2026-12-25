@@ -17,6 +17,8 @@ from mde_research_agent.intake.tolerant import s, strs
 
 _LOOKED_AT = ("services", "messages", "features", "screens", "paths")
 _MOST_SHOWN = 6
+_SAYS_MOST = "SFPVM"
+"""Screens and features first: a message that names a day does not say much about choosing a day."""
 
 
 @dataclass
@@ -45,6 +47,9 @@ def _reads_from_right(pack: Package) -> bool:
 
 def _wanted_by_part(pack: Package, sign: dict[str, Any]) -> list[str]:
     out = [f"part {p!r} of the package" for p in sign.get("parts", ()) if pack.raw.get(p)]
+    if out and "messages" in sign["parts"]:
+        whens = [f"{r['id']} {s(r.get('when'))[:90]}" for r in pack.list("messages")]
+        out += whens[:_MOST_SHOWN]
     if s(pack.part("look").get("main_layout")) in sign.get("layouts", ()):
         out.append("the main screen the user chose")
     if "rtl" in sign.get("scripts", ()) and _reads_from_right(pack):
@@ -70,6 +75,7 @@ def signs_of(pack: Package) -> list[Sign]:
             for number, name, words in places
             if any(has_phrase(words, w) for w in sign.get("words", ()))
         ]
+        hits.sort(key=lambda h: _SAYS_MOST.find(h[0][:1]))
         by_part = _wanted_by_part(pack, sign)
         if not hits and not by_part:
             continue
