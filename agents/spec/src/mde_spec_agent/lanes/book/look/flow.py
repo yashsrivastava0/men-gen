@@ -54,7 +54,11 @@ def look_in(run: BookRun, wishes: Wishes, number: int, ideas: Mapping[int, LookI
         advice=idea.verdict if idea.kept else "",
         screens=screens_text(book),
         places=places_text(book),
-        others="\n\n".join(f"“{i.name}”: {i.idea}\nFirst sight: {i.shows_in}\nLetters: {i.letters}" for n, i in sorted(ideas.items()) if n != number),  # fmt: skip
+        others="\n\n".join(
+            f"“{i.name}”: {i.idea}\nFirst sight: {i.shows_in}\nLetters: {i.letters}"
+            for n, i in sorted(ideas.items())
+            if n != number
+        ),  # fmt: skip
         palette=", ".join(f"{r} {c}" for r, c in wishes.palette.items()),
         languages="\n".join(_language(x) for x in book.meta.languages),
         letters=letters_text(wishes.scripts, number),
@@ -107,7 +111,12 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
     asks, before = await _write(run, wishes, ideas, given, round=1)
     verdicts = await _judged(run, ideas, round=1)
     why = _reasons(run, asks, verdicts)
-    for n, v in verdicts.items():  # a small fault is mended in the look itself, or its numbers would contradict the note
+    for (
+        n,
+        v,
+    ) in (
+        verdicts.items()
+    ):  # a small fault is mended in the look itself, or its numbers would contradict the note
         if v.keep and v.mend:
             why.setdefault(n, []).append(f"The look is good and stays as it is. Mend only this, and what follows from it: {v.mend}")  # fmt: skip
     if why:

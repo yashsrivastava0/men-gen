@@ -143,7 +143,9 @@ def test_a_look_that_came_back_may_leave_the_palette(open_book: Open) -> None:
         return out
 
     first = write(open_book(package("small-moving"), answers={"spec.book.look": browner}))
-    assert light(first.book.looks[0], "ground") != "#DFCBA8"  # nobody asked for it: the palette holds
+    assert (
+        light(first.book.looks[0], "ground") != "#DFCBA8"
+    )  # nobody asked for it: the palette holds
     answers = {"spec.book.look": browner, "spec.book.judge": strict}
     run = write(open_book(package("small-moving"), answers=answers))
     assert light(run.book.looks[0], "ground") == "#DFCBA8"

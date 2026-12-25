@@ -11,7 +11,7 @@ from typing import Any
 from mde_spec_agent.lanes.book import blocks
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_core.book import Book, Line, PackageLine
-from mde_spec_core.book.looks import COLOUR_ROLES, TEXT_ROLES
+from mde_spec_core.book.looks import COLOUR_ROLES, TEXT_ROLES, PatternOption
 from mde_spec_core.book.questions import button_questions, screen_questions
 from mde_spec_core.book.screens import ScreenLooks, ScreenWorks
 
@@ -45,8 +45,14 @@ def places_text(book: Book, screens: Sequence[str]) -> str:
     """The row of main places these people have, in order: a layout has to draw it, not to guess it."""
     people = {p for s in screens for p in book.brief(s).people}
     name = {b.id: b.name for b in book.briefs}
-    rows = [(p.name, [f"{name.get(s, s)} ({s})" for s in p.main_places]) for p in book.people if p.id in people]
-    return "\n".join(f"Main places of {who}, in this order: {', '.join(row)}" for who, row in rows if row)
+    rows = [
+        (p.name, [f"{name.get(s, s)} ({s})" for s in p.main_places])
+        for p in book.people
+        if p.id in people
+    ]
+    return "\n".join(
+        f"Main places of {who}, in this order: {', '.join(row)}" for who, row in rows if row
+    )
 
 
 def _numbers(line: Line) -> str:
@@ -240,15 +246,33 @@ def looks_text(book: Book) -> str:
 
 
 def patterns_text(book: Book) -> str:
-    return "\n".join(f"{p.id} {p.topic}, “{p.name}”: {p.how}" for p in book.patterns)
+    def used(p: PatternOption) -> str:
+        looks = [str(x.number) for x in book.looks if p.id in x.patterns]
+        return f" (look {' and '.join(looks)})" if looks else ""
+
+    return "\n".join(f"{p.id} {p.topic}, “{p.name}”{used(p)}: {p.how}" for p in book.patterns)
 
 
 def components_list(book: Book) -> list[str]:
     return [f"{c.name}: {c.job}" + (f" States: {', '.join(c.states)}" if c.states else "") for c in book.components]  # fmt: skip
 
 
-def roles_text() -> str:
-    return f"Colour roles: {', '.join(COLOUR_ROLES)}.\nText roles: {', '.join(TEXT_ROLES)}."
+def _sizes(book: Book, role: str) -> str:
+    """ "body 18 to 20 (up to 28 from line to line)": what a role measures in the first font pair of the looks."""
+    uses = [u for x in book.looks for u in (x.fonts[0].uses if x.fonts else []) if u.role == role]
+    if not uses:
+        return role
+    small, large = min(u.points for u in uses), max(u.points for u in uses)
+    line = max(round(u.points * u.line_height) for u in uses)
+    return f"{role} {small if small == large else f'{small} to {large}'} (up to {line} from line to line)"
+
+
+def roles_text(book: Book) -> str:
+    edges = sorted({x.spacing_points for x in book.looks})
+    out = [f"Colour roles: {', '.join(COLOUR_ROLES)}."]
+    out += [f"Text roles, in points: {', '.join(_sizes(book, r) for r in TEXT_ROLES)}."]
+    out += [f"Usual distance from the edge: {' to '.join(str(n) for n in dict.fromkeys((edges[0], edges[-1])))}."] if edges else []  # fmt: skip
+    return "\n".join(out)
 
 
 def _real(row: dict[str, Any], kind: str) -> str:

@@ -31,7 +31,9 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
     sheets = [book.work(s) for s in screens]
     looks = [x for s in screens if (x := find(book.screen_looks, s))]
     return ScreenLayoutsIn(
-        order="\n".join(x for x in (g.order_text(book, screens), *many, g.places_text(book, screens)) if x),
+        order="\n".join(
+            x for x in (g.order_text(book, screens), *many, g.places_text(book, screens)) if x
+        ),
         screens=screens,
         counts=counts,
         pieces=["\n".join(g.pieces(x)) for x in sheets],
@@ -42,7 +44,7 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
         looks=g.looks_text(book),
         patterns=g.patterns_text(book),
         components="\n".join(g.components_list(book)),
-        roles=g.roles_text(),
+        roles=g.roles_text(book),
         touch=touch_height(book, run.limits),
         research=g.layouts_text(run, screens),
         standing="\n\n".join(g.looks_sheet(x) for x in looks) if rows else "",
@@ -78,8 +80,14 @@ def _changed(before: ScreenLooks | None, after: ScreenLooks) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------------------ the judge
 def _head(w: Writer, screen: str) -> str:
-    b, looks = w.book.brief(screen), w.book.looks_of(screen)
-    return f"{screen} “{b.name}”. The person came for: {looks.came_for or w.book.work(screen).job}"
+    """What holds for every layout of a screen: what the person came for, the fixed words of its buttons and what keeps
+    them safe, and how many there are of what it shows. No layout is to blame for any of it."""
+    book = w.book
+    b, looks, works = book.brief(screen), book.looks_of(screen), book.work(screen)
+    out = [f"{screen} “{b.name}”. The person came for: {looks.came_for or works.job}"]
+    out += [f"Fixed for all of them: “{a.label}”" + (f", safe because: {a.danger}" if a.danger else "") for a in works.actions if a.label]  # fmt: skip
+    out += [f"How many: {t.name}, {t.how_many}" for t in book.things if screen in t.screens and t.how_many]  # fmt: skip
+    return "\n".join(out)
 
 
 def _layout_words(x: Layout) -> str:
@@ -108,9 +116,10 @@ async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, li
             for s in part:
                 for x in getattr(w.book.looks_of(s), kind):
                     words = _layout_words(x) if isinstance(x, Layout) else f"{x.idea} Without it: {x.without}"  # fmt: skip
-                    cards.append(Candidate(id=x.id, text=f"{_head(w, s)}\n{words}"))
+                    cards.append(Candidate(id=x.id, text=words))
                     items[x.id] = (s, x)
-            for v in await judge(w.run, kind, cards, about=about, round=round) if cards else []:
+            heads = {s: _head(w, s) for s in part}
+            for v in await judge(w.run, kind, cards, about=about, round=round, heads=heads) if cards else []:  # fmt: skip
                 if v.keep and isinstance(items[v.id][1], Layout):
                     items[v.id][1].mend = v.mend  # type: ignore[union-attr]
                 if not v.keep:

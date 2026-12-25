@@ -202,7 +202,9 @@ def _brings(book: Book) -> dict[str, list[str]]:
     """``{thing: the reading calls whose answer holds it}``"""
     out: dict[str, list[str]] = {}
     for o in book.operations:
-        for name in dict.fromkeys(v.ref.partition(".")[0] for v in o.outs) if o.method == "GET" else ():
+        for name in (
+            dict.fromkeys(v.ref.partition(".")[0] for v in o.outs) if o.method == "GET" else ()
+        ):
             out.setdefault(name, []).append(o.name)
     return out
 

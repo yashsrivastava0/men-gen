@@ -109,7 +109,10 @@ class ActionRow(BookOut):
     danger: str = Field(default="", description="how nothing is lost by accident")
     changes: str = Field(default="", description="success: what is different now")
     says: str = Field(default="", description="success: what is said")
-    leads_to: str = Field(default="", description="SCR-###, the usual case; other cases stand in other_ways; empty = one stays here")
+    leads_to: str = Field(
+        default="",
+        description="SCR-###, the usual case; other cases stand in other_ways; empty = one stays here",
+    )
     hands_over: list[str] = Field(default=[], description="route or shared value = source: item_id=listItems.id")  # fmt: skip
     back_from_there: str = ""
     reloads: list[str] = Field(default=[], description="server calls whose data is old now")

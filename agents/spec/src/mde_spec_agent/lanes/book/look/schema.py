@@ -70,7 +70,9 @@ class ColourRow(BookOut):
 
 
 class OwnColourRow(BookOut):
-    name: str = Field(description="a word that says what it is for, for example the family it belongs to")
+    name: str = Field(
+        description="a word that says what it is for, for example the family it belongs to"
+    )
     hex: str = Field(description="#RRGGBB as seen by day")
     used_for: str
 
@@ -120,7 +122,8 @@ class LookOut(BookOut):
         description="for each set: ground, text, main, second, and card when it is not white; code computes all other roles"
     )
     own_colours: list[OwnColourRow] = Field(
-        default_factory=list, description="colours the idea cannot do without and no role holds, at most eight; mostly empty"
+        default_factory=list,
+        description="colours the idea cannot do without and no role holds, at most eight; mostly empty",
     )
     shares: str = Field(description="how much of a screen each colour takes, in percent")
     other_name: str = Field(description="the name of the other set of colours")

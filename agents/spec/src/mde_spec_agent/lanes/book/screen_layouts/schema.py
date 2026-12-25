@@ -89,7 +89,9 @@ class PlaceRow(BookOut):
     height_points: int = Field(description="height in points; 0 only for what is not touched")
     text_role: str
     colour_role: str = Field(description="of the letters; of a button or a card its area")
-    content: str = Field(description="the real words and values that stand there; empty for a picture: what it shows goes into place")
+    content: str = Field(
+        description="the real words and values that stand there; empty for a picture: what it shows goes into place"
+    )
     touch: str = Field(default="", description="what happens under the finger")
     drawn_as: DrawnAs = Field(default="", description="what it is to the eye, for the drawing: rows = entries of a list, sentence = part of a running sentence, tag = a small label")  # fmt: skip
     only_when: str = Field(default="", description="when it stands there at all, and instead of what; empty = always")  # fmt: skip

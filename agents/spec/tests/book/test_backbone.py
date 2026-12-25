@@ -397,7 +397,9 @@ def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open
 
 def test_only_one_order_writes_the_calls_for_accounts_and_the_others_know(open_book):
     """Two writers each invented a call that tells the server whether this phone lets messages through."""
-    export = json.loads((OUTPUTS / "stand-in-package-medium-bakery.json").read_text(encoding="utf-8"))
+    export = json.loads(
+        (OUTPUTS / "stand-in-package-medium-bakery.json").read_text(encoding="utf-8")
+    )
     run = go(open_book(export))
     asked = [g for g in run.ctx.runner.given if type(g).__name__ == "OperationsIn"]
     assert len(asked) > 2

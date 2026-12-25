@@ -14,7 +14,9 @@ from mde_spec_core.book.alike import likeness, words_of
 from mde_spec_core.book.works import Decision, Rule
 
 Settled = Decision | Rule
-LINES_COUNT = 0.5  # the same lines say less than the same words: one line can raise several questions
+LINES_COUNT = (
+    0.5  # the same lines say less than the same words: one line can raise several questions
+)
 
 
 def _text(x: Settled) -> str:

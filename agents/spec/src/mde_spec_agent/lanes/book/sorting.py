@@ -11,6 +11,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, TypeVar
 
 from mde_compass_intake.package import Package, ScreenSheet
+from mde_spec_agent.lanes.book.backbone_text import SMALL_WORDS
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_core.book import Book, Line, PackageLine, Refused, limits
 from mde_spec_core.book.base import ORIGIN_OF_MARK
@@ -40,6 +41,15 @@ def check_size(screens: int) -> None:
         # AREA BY AREA comes here later: cut the package into areas of at most ``screens_max`` screens, one backbone and
         # one set of looks for all, one book per area. Until then nothing is written for a bigger app.
         raise TooManyScreens(f"This app has {screens} screens; one build book holds at most {top}.")
+
+
+def whole_figure(text: str) -> str:
+    """A figure of the package. When its unit was cut in the middle of a sentence ("8 in the", "2 3 and"), only the
+    number stays: the sentence of the rule stands right above it and says the rest."""
+    value, _, unit = text.strip().partition(" ")
+    words = unit.split()
+    cut = bool(words) and words[-1].casefold() in SMALL_WORDS
+    return value if cut else text.strip()
 
 
 def chunks(items: Sequence[T], size: int) -> list[list[T]]:
@@ -109,7 +119,7 @@ def fill_from_package(book: Book, p: Package) -> None:
             id=x.id,
             text=x.text,
             exceptions=x.exceptions,
-            figures=list(x.figures),
+            figures=[whole_figure(f) for f in x.figures],
             screens=list(x.screens),
             people=list(x.people),
             **_source(by_id[x.id]),

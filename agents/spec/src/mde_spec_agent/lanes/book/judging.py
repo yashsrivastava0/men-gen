@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -34,10 +34,10 @@ class Verdict:
 
 
 async def judge(
-    run: BookRun, kind: Kind, candidates: Sequence[Candidate], *, about: str, keep: int = 0, round: int = 1
+    run: BookRun, kind: Kind, candidates: Sequence[Candidate], *, about: str, keep: int = 0, round: int = 1, heads: Mapping[str, str] | None = None
 ) -> list[Verdict]:  # fmt: skip
     """One verdict for each candidate, in their order. ``about`` says whose they are ("whole app", "SCR-003"). ``keep``: how
-    many may stay; 0 = each is judged for itself."""
+    many may stay; 0 = each is judged for itself. ``heads``: what holds for every candidate of a screen, said once."""
     groups: dict[str, list[Candidate]] = {}
     for c in candidates:
         groups.setdefault(_group(c.id, about), []).append(c)
@@ -50,7 +50,8 @@ async def judge(
         labels = _labels(batch)
         shown = []
         for n, (name, them) in enumerate(batch, 1):
-            shown.append(f"=== G{n}" + (f", {name}" if name.startswith("SCR-") else ""))
+            head = (heads or {}).get(name) or (name if name.startswith("SCR-") else "")
+            shown.append(f"=== G{n}" + (f", {head}" if head else ""))
             shown += [f"--- {label}\n{_nameless(c)}" for label, c in labels.items() if c in them]
         return JudgeIn(
             kind=kind,

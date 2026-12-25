@@ -83,7 +83,14 @@ def test_a_small_fault_of_something_that_stays_reaches_whoever_works_with_it(sma
     advice = [x.advice for x in given_to(run) if isinstance(x, LookIn)]
     assert advice and all("To mend: The plate for ideas is too low" in x for x in advice)
     looks = [x for x in given_to(run) if isinstance(x, LookIn)]
-    assert [x.number for x in looks] == [1, 2, 3, 1, 2, 3]  # each comes back once, to be mended by its writer
+    assert [x.number for x in looks] == [
+        1,
+        2,
+        3,
+        1,
+        2,
+        3,
+    ]  # each comes back once, to be mended by its writer
     assert all("stays as it is. Mend only this" in x.questions and x.before for x in looks[3:])
     assert all(x.mend == "The plate for looks is too low for its word." for x in run.book.looks)
     text = "\n".join(look_md(run.book, run.book.looks[0]).splitlines())
@@ -105,13 +112,17 @@ def test_several_screens_are_judged_in_groups_and_ordinary_ones_need_no_swap_tes
         for s in range(1, 7)
         for x in "ABC"
     ]
-    got = {v.id: v for v in asyncio.run(judge(run, "layouts", them, about="main screens"))}
+    heads = {
+        "SCR-004": "SCR-004 “A thing”. The person came for: taking it.\nFixed for all of them: “Take it”"
+    }
+    got = {v.id: v for v in asyncio.run(judge(run, "layouts", them, about="main screens", heads=heads))}  # fmt: skip
     assert len(got) == 18
     assert not got["SCR-001.layout.A"].keep and got["SCR-001.layout.A"].failed == ("swap",)
     assert got["SCR-006.layout.B"].keep and got["SCR-006.layout.B"].failed == ()
     assert sorted(v.place for i, v in got.items() if i.startswith("SCR-002")) == [1, 2, 3]
     first, second = given_to(run)
     assert "=== G1, SCR-001" in first.items and "=== G4, SCR-004" in first.items
+    assert first.items.count("Fixed for all of them: “Take it”") == 1
     assert second.ordinary == ["G2-A", "G2-B", "G2-C"]
     assert first.character == second.character
 
@@ -205,7 +216,10 @@ def test_the_lines_of_a_wish_are_read_back() -> None:
         ("Letters are never smaller than 18 pt", 18),
         ("No letters below 20 points. The button is 56 points high.", 20),
         ("A row is 56 points high.", 0),
-        ("No text is smaller than 18 points, all text grows with the phone, and every button is at least 48 points high.", 18),
+        (
+            "No text is smaller than 18 points, all text grows with the phone, and every button is at least 48 points high.",
+            18,
+        ),
         ("Every button is at least 48 points high, and no letters are below 17 points", 17),
         ("At most 12 people may book.", 0),
     ],

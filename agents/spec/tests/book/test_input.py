@@ -12,7 +12,12 @@ from evals.spec_book import mock_inputs
 from mde_compass_intake.package import read_package
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_agent.lanes.book.research_in import ResearchIn, short_number
-from mde_spec_agent.lanes.book.sorting import families, fill_from_package, main_screen
+from mde_spec_agent.lanes.book.sorting import (
+    families,
+    fill_from_package,
+    main_screen,
+    whole_figure,
+)
 from mde_spec_core.book import Book, dumps
 from mde_spec_core.book.works import Offer
 
@@ -154,3 +159,18 @@ def test_the_languages_of_the_app_come_from_its_own_line(small, text: str, want:
     book = Book()
     fill_from_package(book, p)
     assert (book.meta.language, book.meta.languages) == (want[0], want)
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"),
+    [
+        ("8 in the", "8"),
+        ("2 3 and", "2"),
+        ("8 o'clock in the evening", "8 o'clock in the evening"),
+        ("90 days", "90 days"),
+        ("40", "40"),
+        ("1 piece at least", "1 piece at least"),
+    ],
+)
+def test_a_figure_whose_unit_was_cut_off_keeps_only_its_number(given: str, kept: str) -> None:
+    assert whole_figure(given) == kept

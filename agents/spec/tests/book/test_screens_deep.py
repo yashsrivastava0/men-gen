@@ -13,7 +13,7 @@ import pytest
 
 from mde_llm_gateway.render import PromptRenderer
 from mde_spec_agent.lanes import book as lane
-from mde_spec_agent.lanes.book import screen_layout_write, screen_names, step_screens
+from mde_spec_agent.lanes.book import screen_given, screen_layout_write, screen_names, step_screens
 from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
@@ -193,8 +193,11 @@ def test_a_button_that_comes_later_gets_its_place(small, written):
 def test_what_the_judge_sends_back_is_written_once_more_then_said(small, written, monkeypatch):
     rounds: list[int] = []
 
-    async def judge(run: Any, kind: str, cards: Any, *, about: str, keep: int = 0, round: int = 1) -> list[Verdict]:  # fmt: skip
-        assert all(c.text.startswith("SCR-") and "came for" in c.text for c in cards)
+    async def judge(run: Any, kind: str, cards: Any, *, about: str, keep: int = 0, round: int = 1, heads: Any = None) -> list[Verdict]:  # fmt: skip
+        for c in cards:  # said once for all layouts of a screen: what it is for and what no layout is to blame for
+            head = heads[c.id[:7]]
+            assert head.startswith(c.id[:7]) and "came for" in head and "came for" not in c.text
+            assert "Fixed for all of them: “" in head
         if kind == "layouts":
             rounds.append(round)
         bad = {".B"} if round == 1 else {".B", ".C", ".A"}
@@ -347,3 +350,16 @@ def test_blocks_without_content_have_no_headline():
         assert title not in text
     again = shown(WORKS, ws.ScreenWorksIn(screens=["SCR-001"], asked=["Q1"], questions="Q1 x"))  # fmt: skip
     assert "STILL OPEN" in again.user and "THIS IS THE SECOND WRITING" in again.system
+
+
+def test_whoever_lays_out_a_screen_knows_the_letter_sizes_and_which_look_uses_which_pattern(small, written):  # fmt: skip
+    """Heights have to add up to one screen: without sizes three writers guessed three different ones."""
+    run = written(small, "book_anchors")
+    book = run.book
+    text = screen_given.roles_text(book)
+    points = [u.points for x in book.looks for u in x.fonts[0].uses if u.role == "body"]
+    assert f"body {min(points)}" in text and "from line to line" in text
+    assert "Usual distance from the edge" in text
+    chosen = {n for x in book.looks for n in x.patterns}
+    for line in screen_given.patterns_text(book).splitlines():
+        assert ("(look " in line) == (line.split()[0] in chosen)

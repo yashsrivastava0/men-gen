@@ -121,4 +121,6 @@ class OperationsOut(BookOut):
     new_fields: list[NewFieldRow] = Field(default=[], description="only for requests")
     new_states: list[NewStateRow] = Field(default=[], description="only for requests")
     new_names: list[NewNameRow] = Field(default=[], description="only for requests")
-    not_needed: list[DropRow] = Field(default=[], description="lines of this order that need nothing from the server")
+    not_needed: list[DropRow] = Field(
+        default=[], description="lines of this order that need nothing from the server"
+    )

@@ -35,7 +35,6 @@ class VerdictRow(BookOut):
         description="when it stays: what makes it strong, in one sentence. When it goes: what to change, so that its writer can act on it"
     )
 
-
     mend: str = Field(
         default="",
         description="only when it stays: its small faults, at most three, each in half a sentence with what to change; whoever builds it reads this. Empty when there is none",
