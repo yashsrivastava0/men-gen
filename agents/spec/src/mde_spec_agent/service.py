@@ -22,18 +22,21 @@ import hashlib
 import json
 import os
 import re
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from mde_compass_intake import intake as read_intake
 from mde_compass_intake import read_research
+from mde_compass_intake.book_package import Package, package_of_export
+from mde_compass_intake.book_package_short import long_number
 from mde_core.clock import Clock, SystemClock
 from mde_core.errors import CircuitOpen
 from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
 from mde_llm_gateway.factory import route_problems, routes_share_vendor
+from mde_spec_agent import service_book
 from mde_spec_agent.bench.autoselect import SIZES, auto_select, research_matches
 from mde_spec_agent.bench.inputs import (
     CompassEntry,
@@ -65,15 +68,18 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.refused import strip_input, strip_research
+from mde_spec_agent.lanes.book.sorting import TooManyScreens, check_size
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.handover import verify_brief
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
-from mde_spec_agent.run.pipeline import build_pipeline
+from mde_spec_agent.run.pipeline import build_book_pipeline, build_pipeline
 from mde_spec_agent.run.store import ACTIVE, RunStore
 from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.run.store import RunActive as StoreRunActive
-from mde_spec_agent.spend import SpendRecord, StopRequested
+from mde_spec_agent.spend import SpendRecord, SpendRefused, StopRequested
+from mde_spec_agent.views.book_estimate import book_preview
 from mde_spec_agent.views.load import LoadedRun, load_run
+from mde_spec_agent.views.names import usd_text
 from mde_spec_agent.views.preview import preview as build_preview
 from mde_spec_core.config import SpecConfig, default_config
 from mde_spec_core.graph import SpecGraph
@@ -82,6 +88,7 @@ from mde_spec_core.synth import PRESETS, make_graph
 from mde_spec_core.verify_port import (
     CallOutcome,
     CanaryResult,
+    CriticVendor,
     FinalInput,
     PortCallSpec,
     VerifyPort,
@@ -481,6 +488,8 @@ class SpecService:
         research_path: Path | None = None,
         consumer_profile: str | None = None,
         offline: bool = True,
+        from_run: str | None = None,
+        only: Sequence[str] = (),
     ) -> Plan:
         entry, path, synth = self._resolve_compass(compass_id, compass_path, synth)
         self.consumer(consumer_profile)  # validates the id
@@ -511,13 +520,27 @@ class SpecService:
                     "Finish the interview in Compass, then export again.",
                 )
             compass_bytes = path.read_bytes()
-            got = read_intake(json.loads(compass_bytes))
+            export = json.loads(compass_bytes)
+            got = read_intake(export)
             if got.spec_input is None:
                 raise BadRequest(
                     "That export has no Brief Spec can read.", "Export it again from Compass."
                 )
             research_view = None
             rid, rpath = self._resolve_research(research_id, research_path)
+            if package := self.book_package(export):
+                return self._plan_book(
+                    entry,
+                    path,
+                    package,
+                    rid,
+                    rpath,
+                    compass_bytes=compass_bytes,
+                    consumer_profile=consumer_profile,
+                    offline=offline,
+                    from_run=from_run,
+                    only=only,
+                )
             if rpath is not None:
                 research_view = read_research(json.loads(rpath.read_text(encoding="utf-8")))
             dec = derive_graph(got.spec_input, research_view, self.cfg)
@@ -570,8 +593,88 @@ class SpecService:
         return Plan(program, input_hash, profile, preview, est, fields, compass_bytes)
 
     # ------------------------------------------------------------------------------------ refusals
-    def _live_gate(self, preview: dict[str, Any] | None) -> None:
-        """The three refusals of a live run, in the order the owner would fix them: money state, estimate, keys."""
+    # ------------------------------------------------------------------------------------ the build book (prompt 16)
+    def book_package(self, export: Mapping[str, Any]) -> Package | None:
+        """The package a build book is written from; None without one, or with SPEC_BOOK=off: the run goes the old way."""
+        return package_of_export(export) if self.settings.spec_book == "on" else None
+
+    def _plan_book(
+        self,
+        entry: CompassEntry,
+        path: Path,
+        package: Package,
+        research_id: str | None,
+        research_path: Path | None,
+        *,
+        compass_bytes: bytes,
+        consumer_profile: str | None,
+        offline: bool,
+        from_run: str | None,
+        only: Sequence[str],
+    ) -> Plan:
+        if from_run is not None:
+            self._check_id(from_run)
+            if not self.get_record(from_run).get("book"):
+                raise BadRequest(
+                    f"{from_run} wrote no build book, so nothing of it can be used again.",
+                    "Name a run that wrote a book, or start without one.",
+                )
+        only = [long_number(x) for x in only]  # the document of agent 1 may call SCR-003 "S03"
+        try:
+            check_size(len(package.screens))
+        except TooManyScreens as exc:
+            raise BadRequest(str(exc), "Split it into two versions with agent 1.") from exc
+        unknown = sorted(set(only) - {s.id for s in package.screens})
+        if unknown:
+            raise BadRequest(
+                f"The package has no screen {', '.join(unknown)}.",
+                "Name screens of the package, or none for the whole app.",
+            )
+        remaining = self.record.snapshot()["remaining_micros"]
+        profile = self.profiles.get("weak-default")
+        preview = book_preview(package, profile, remaining, only=only)
+        preview["research"] = research_path is not None
+        if offline:
+            preview["refused"] = False
+            preview.pop("refusal_message", None)
+        research_sha = _sha(research_path.read_bytes()) if research_path else None
+        consumer = consumer_profile or "weak-default"
+        what = [
+            "book",
+            _sha(compass_bytes),
+            research_sha,
+            consumer,
+            bool(offline),
+            from_run,
+            sorted(only),
+        ]
+        fields = {
+            "compass_id": entry.id,
+            "compass_path": str(path),
+            "research_id": research_id,
+            "research_path": str(research_path) if research_path else None,
+            "book": True,
+            "from_run": from_run,
+            "only": sorted(only),
+            "offline": bool(offline),
+            "consumer_profile": consumer,
+            "profile": preview["profile"]["id"],
+            "estimate": preview["estimate"],
+            "preview": preview,
+        }
+        return Plan(
+            entry.brief_id or f"prog-{entry.id}",
+            _sha(json.dumps(what).encode()),
+            str(fields["profile"]),
+            preview,
+            preview["estimate"],
+            fields,
+            compass_bytes,
+        )
+
+    def _live_gate(self, preview: dict[str, Any] | None, run_id: str = "") -> None:
+        """The refusals of a live run, in the order the owner would fix them: money state, estimate, keys. ``run_id``: a
+        run that goes on also has its own limit, the same sum as the period's."""
         snap = self.record.snapshot()
         if snap["state"] in ("tripwire", "exhausted"):
             raise BudgetBlocked(
@@ -580,6 +683,12 @@ class SpecService:
                 + ": no new live run starts.",
                 "Run offline, or ask the owner to start a new budget period.",
             )
+        left = self.record.left_for(run_id) if run_id else snap["remaining_micros"]
+        if not left:
+            raise BudgetBlocked(
+                f"This run has used the {usd_text(self.record.cap_micros)} that one run may spend.",
+                "Start a new run from this one (from_run): it takes over what is written and pays only the rest.",
+            )
         if preview is not None and preview.get("refused"):
             high = int(preview["estimate"]["high_micros"])
             raise RefusedEstimate(
@@ -587,9 +696,10 @@ class SpecService:
                     preview.get("refusal_message")
                     or "This run was not started: its highest estimated cost is more than the money that is left."
                 ),
-                "Run offline, or ask the owner to raise SPEC_LIVE_BUDGET_USD and restart the app.",
+                str(preview.get("refusal_fix") or "")
+                or "Run offline, or ask the owner to raise SPEC_LIVE_BUDGET_USD and restart the app.",
                 high_micros=high,
-                remaining_micros=snap["remaining_micros"],
+                remaining_micros=left,
             )
         problems = self.readiness_problems()
         if problems:
@@ -598,6 +708,15 @@ class SpecService:
                 "Set the missing settings (names above) in the launch environment, or run offline.",
                 missing=problems,
             )
+
+    def live_says(self, preview: dict[str, Any], run_id: str = "") -> dict[str, Any]:
+        """The same refusals, told and not raised."""
+        try:
+            self._live_gate(preview, run_id)
+        except SpecServiceError as exc:
+            said = {"code": exc.code, "message": exc.message, "fix": exc.fix, **exc.extra}
+            return {"allowed": False, "blocked": said}
+        return {"allowed": True, "blocked": None}
 
     # ------------------------------------------------------------------------------------ the preview BEFORE a run
     def preview_input(
@@ -622,14 +741,7 @@ class SpecService:
             consumer_profile=consumer_profile,
             offline=offline,
         )
-        live: dict[str, Any] = {"allowed": True, "blocked": None}
-        try:
-            self._live_gate(plan.preview)
-        except SpecServiceError as exc:
-            live = {
-                "allowed": False,
-                "blocked": {"code": exc.code, "message": exc.message, "fix": exc.fix, **exc.extra},
-            }
+        live = self.live_says(plan.preview)
         snap = self.record.snapshot()
         out = dict(plan.preview)
         out.setdefault("estimate", plan.estimate)
@@ -655,6 +767,8 @@ class SpecService:
         research_path: Path | None = None,
         consumer_profile: str | None = None,
         offline: bool = True,
+        from_run: str | None = None,
+        only: Sequence[str] = (),
     ) -> StartResult:
         plan = self.plan_input(
             compass_id=compass_id,
@@ -664,6 +778,8 @@ class SpecService:
             research_path=research_path,
             consumer_profile=consumer_profile,
             offline=offline,
+            from_run=from_run,
+            only=only,
         )
         if not offline:
             self._live_gate(plan.preview)
@@ -703,15 +819,9 @@ class SpecService:
 
     def _spend_by_run(self) -> dict[str, int]:
         try:
-            data = json.loads(self.record.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            return self.record.by_run()
+        except SpendRefused:  # an unreadable record: the money meter says so
             return {}
-        out: dict[str, int] = {}
-        for e in data.get("entries", []):
-            rid = e.get("run_id")
-            if rid:
-                out[rid] = out.get(rid, 0) + int(e.get("actual_micros", 0))
-        return out
 
     def _snapshot_of(self, rec: dict[str, Any], spend: dict[str, int]) -> dict[str, Any]:
         status = rec["status"]
@@ -746,6 +856,15 @@ class SpecService:
             "research_id": rec.get("research_id"),
             "consumer_profile": rec.get("consumer_profile"),
             "approved_hash": rec.get("approved_hash"),
+            **(
+                {
+                    "book": True,
+                    "chosen_look": rec.get("chosen_look", 0),
+                    "can_take_back": service_book.can_take_back(self, rec),
+                }
+                if rec.get("book")
+                else {}
+            ),
         }
 
     def _last_seq(self, run_id: str) -> int:
@@ -847,6 +966,10 @@ class SpecService:
             clock=self.clock,
         )
         profile = rec.get("profile") or "standard"
+        if rec.get(
+            "book"
+        ):  # the pack's verification does not know the book; agent 4 is designed next
+            return ctx
         if ctx.runner is not None and verify_enabled(self.cfg, profile):
             ctx.verify = load_verify_port(
                 _RunnerCall(ctx.runner),
@@ -861,7 +984,7 @@ class SpecService:
     CRITIC_ROUTES = ("standard",)
     WRITER_ROUTES = ("deep", "standard", "fast")
 
-    def critic_vendor(self) -> str:
+    def critic_vendor(self) -> CriticVendor:
         """``different`` only when NO writer route shares a vendor with a critic route; otherwise ``same``. Independence
         is never claimed falsely (a bigger or dearer route is not assumed to be a better critic, D-172). With the
         calls as built, the critic and the module writers both use the ``standard`` route, so this is ``same`` by
@@ -890,12 +1013,15 @@ class SpecService:
             return
         export = json.loads(Path(rec["compass_path"]).read_text(encoding="utf-8"))
         got = read_intake(export)
+        assert got.spec_input is not None, "a started run has a readable export"
+        ctx.spec_input = strip_input(got.spec_input)  # refused things reach no prompt (SPC-32)
+        ctx.package = package_of_export(export)
+        if rec.get("book"):
+            return  # the lane reads the package and the research book itself; nothing is derived from the old sections
         rpath = rec.get("research_path")
         research = (
             read_research(json.loads(Path(rpath).read_text(encoding="utf-8"))) if rpath else None
         )
-        assert got.spec_input is not None, "a started run has a readable export"
-        ctx.spec_input = strip_input(got.spec_input)  # refused things reach no prompt (SPC-32)
         ctx.research = strip_research(ctx.spec_input, research)
         ctx.derived = derive_graph(
             ctx.spec_input,
@@ -920,6 +1046,8 @@ class SpecService:
         """A hook before every step (a subclass may pace a run so it can be watched). Does nothing here."""
 
     def _pipeline(self, ctx: RunContext) -> list[Stage]:
+        if self.store.get_run(ctx.run_id).get("book"):
+            return self._guard_all(build_book_pipeline())
         profile = ctx.graph.meta.profile if ctx.graph.screens else None
         profile = profile or self.store.get_run(ctx.run_id).get("profile") or "standard"
         wants_verify = verify_enabled(self.cfg, profile)
@@ -928,6 +1056,9 @@ class SpecService:
             if wants_verify
             else None
         )
+        return self._guard_all(stages)
+
+    def _guard_all(self, stages: list[Stage]) -> list[Stage]:
         return [
             Stage(
                 tuple(StepDef(s.name, self._guarded(s.name, s.fn)) for s in st.steps),
@@ -945,7 +1076,7 @@ class SpecService:
             try:
                 ctx = self._make_ctx(run_id, rec)
                 self._ctx[run_id] = ctx
-                if rec.get("done_steps"):
+                if rec.get("done_steps") or rec.get("book"):
                     self._rehydrate(ctx, rec)
                 orch = Orchestrator(self.store, self._pipeline(ctx))
                 out = await orch.run(ctx)
@@ -1133,7 +1264,7 @@ class SpecService:
                 "Start a new run instead." if rec["status"] in ("failed", "approved") else "",
             )
         if not rec.get("offline", True):
-            self._live_gate(None)
+            self._live_gate(None, run_id)
         self.store.update_run(run_id, status="queued", partial_reason=None)
         self.store.append_event(run_id, "run.queued", data={"resume": True})
         self._ctx.pop(run_id, None)
@@ -1296,6 +1427,8 @@ class SpecService:
         self, run_id: str, content_hash: str, payload: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         rec = self.get_record(run_id)
+        if rec.get("book"):
+            return service_book.approve(self, run_id, content_hash, payload or {})
         if rec["status"] == "paused_g15":
             raise GateRequired(
                 "The structure (G1.5) has not been approved yet.",
@@ -1496,9 +1629,16 @@ async def _run_to_end(
     synth: str | None,
     research_path: Path | None,
     offline: bool,
+    from_run: str | None = None,
+    only: Sequence[str] = (),
 ) -> dict[str, Any]:
     started = await service.start_run(
-        compass_path=compass_path, synth=synth, research_path=research_path, offline=offline
+        compass_path=compass_path,
+        synth=synth,
+        research_path=research_path,
+        offline=offline,
+        from_run=from_run,
+        only=only,
     )
     rid = started.run_id
     gates: dict[str, str] = {}
@@ -1517,7 +1657,7 @@ async def _run_to_end(
             # the terminal helper is a test harness, not a person: it approves, and when some checks failed as blockers
             # it acknowledges them OUT LOUD (recorded in the gate record and said in the gates it prints)
             failed = service.blocking_checks(rid)
-            service.approve_g2(
+            said = service.approve_g2(
                 rid,
                 str(rec.get("content_hash")),
                 {"acknowledge_blockers": bool(failed), "acknowledged_by": "headless helper"},
@@ -1525,6 +1665,8 @@ async def _run_to_end(
             gates["g2"] = "approved (headless)" + (
                 f", {len(failed)} blocker check(s) acknowledged" if failed else ""
             )
+            if said.get("look_chosen_by") == "recommended":
+                gates["g2"] += f", look {said['look']} taken as recommended"
             continue
         break
     rec = service.store.get_run(rid)
@@ -1544,6 +1686,8 @@ def run_to_end(
     synth: str | None = None,
     research_path: Path | None = None,
     offline: bool = True,
+    from_run: str | None = None,
+    only: Sequence[str] = (),
 ) -> dict[str, Any]:
     """The whole flow, synchronously, for ``bench run``. Prints nothing and returns
     ``{run_id, run_dir, status, gates, pack_hash}``. A live run is refused like in the app (budget, estimate, keys)."""
@@ -1558,6 +1702,8 @@ def run_to_end(
                 synth=synth,
                 research_path=research_path,
                 offline=offline,
+                from_run=from_run,
+                only=only,
             )
         finally:
             await service.aclose()

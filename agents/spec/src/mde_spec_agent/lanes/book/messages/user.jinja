@@ -1,0 +1,31 @@
+{% include "shared/data.jinja" %}
+
+MESSAGES OF THE PACKAGE (one per line)
+{{ messages }}
+
+THE APP
+{{ app }}
+
+PEOPLE
+{{ people }}
+
+SCREENS AND WHAT ONE DOES THERE
+{{ screens }}
+
+NAMES THE CODE USES
+{{ names }}
+
+ABILITIES THE TOOLBOX HAS (tier A works as it is, B needs an own build, C cannot be built)
+{{ abilities }}
+
+BUILD HINTS FROM THE RESEARCH
+{{ hints }}
+
+THE USER DOES NOT WANT
+{{ refused }}
+{% if questions|striptags|trim %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

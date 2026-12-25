@@ -1,0 +1,14 @@
+{% include "shared/data.jinja" %}
+
+
+THE TEXTS
+{{ texts }}
+
+THE PAIRS THAT SOUND ALIKE (each with the labels of its two texts)
+{{ pairs | join("; ") }}
+{% if lines|striptags|trim %}
+
+THE LINES OF THE PACKAGE THEY REST ON
+{{ lines }}
+{% endif %}
+{% include "shared/reask.jinja" %}

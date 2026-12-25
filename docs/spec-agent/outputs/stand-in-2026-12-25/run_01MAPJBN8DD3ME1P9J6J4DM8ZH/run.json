@@ -1,0 +1,125 @@
+{
+ "approved_hash": "091f72eca6d79510de887f1c056170d48fb87911d6d5cce3c9ca3b966085471d",
+ "banners": [],
+ "book": true,
+ "book_version": "fdf4e9559e08",
+ "checked_by": [
+  "self_check"
+ ],
+ "chosen_look": 1,
+ "compass_id": "stand-in-package-small-moving",
+ "compass_path": "docs/compass/outputs/stand-in-package-small-moving.json",
+ "consumer_profile": "weak-default",
+ "content_hash": "091f72eca6d79510de887f1c056170d48fb87911d6d5cce3c9ca3b966085471d",
+ "created_at": "2026-12-25T12:21:07.469997+00:00",
+ "critic_vendor": null,
+ "done_steps": [
+  "book_sort",
+  "book_loosen",
+  "book_backbone+book_looks",
+  "book_freeze",
+  "book_anchors",
+  "book_screens+book_side",
+  "book_connect",
+  "book_deepen",
+  "book_family",
+  "book_words",
+  "book_check",
+  "book_page",
+  "book_print"
+ ],
+ "estimate": {
+  "high_micros": 1858525,
+  "low_micros": 1048350,
+  "minutes_high": 51,
+  "minutes_low": 12,
+  "priced": true
+ },
+ "flags": [],
+ "from_run": "run_01MAPHX24YF62NEQBTQHWFV2TK",
+ "gates": {
+  "g15": null,
+  "g2": {
+   "at": "2026-12-25T12:22:00.275699+00:00",
+   "content_hash": "091f72eca6d79510de887f1c056170d48fb87911d6d5cce3c9ca3b966085471d",
+   "decision": "approved",
+   "final_hash": "e6a9b22bc24c09b8f718272874453729075d53c4f2658ac9349b1892f6a7e0b0",
+   "look": 1,
+   "look_chosen_by": "recommended"
+  }
+ },
+ "id": "run_01MAPJBN8DD3ME1P9J6J4DM8ZH",
+ "input_hash": "f08123e876b029d6dcf901dc75b41b36f9b150be1339dbb18b8153a5838ecef1",
+ "offline": true,
+ "only": [],
+ "package_hash": "e6a9b22bc24c09b8f718272874453729075d53c4f2658ac9349b1892f6a7e0b0",
+ "partial_reason": null,
+ "preview": {
+  "book": true,
+  "calls_by_step": {
+   "builder_check": 10,
+   "character": 1,
+   "family_check": 3,
+   "judge": 11,
+   "layouts_again": 6,
+   "layouts_repaired": 4,
+   "look": 3,
+   "look_ideas": 2,
+   "looks_again": 3,
+   "loosen": 4,
+   "messages": 1,
+   "name_requests": 6,
+   "operations": 3,
+   "paths": 5,
+   "patterns": 1,
+   "pretend_data": 3,
+   "reasks": 7,
+   "screen_layouts": 14,
+   "screen_works": 14,
+   "settle": 4,
+   "settle_join": 1,
+   "shared_repaired": 4,
+   "things": 2,
+   "user_page": 1,
+   "ways": 1,
+   "words": 2,
+   "works_again": 7,
+   "works_deepened": 14,
+   "works_repaired": 9
+  },
+  "consent_required": false,
+  "consents": [],
+  "estimate": {
+   "high_micros": 1858525,
+   "low_micros": 1048350,
+   "minutes_high": 51,
+   "minutes_low": 12,
+   "priced": true
+  },
+  "inventory_count": 20,
+  "phases": [
+   {
+    "name": "First version",
+    "note": "everything you approved",
+    "screens": 20
+   }
+  ],
+  "profile": {
+   "id": "compact",
+   "label": "Small app",
+   "why": "The package has 26 features and 20 screens."
+  },
+  "refused": false,
+  "release_screens": 20,
+  "research": false,
+  "thin_input": false
+ },
+ "profile": "compact",
+ "program_id": "ses_01MAMXT87XSEFQHHHAN4QF4BV7",
+ "research_id": null,
+ "research_path": null,
+ "spend_micros": 0,
+ "status": "approved",
+ "step": "done",
+ "updated_at": "2026-12-25T12:22:00.277093+00:00"
+}

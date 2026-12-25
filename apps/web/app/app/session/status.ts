@@ -57,6 +57,7 @@ export function statusLine(s: ProjectState): string {
   if (s.build?.look) return "Your app's look is waiting for you";
   if (s.approvals.plan) return s.build ? "Building your app" : "Plan approved and saved";
   if (s.plan?.releases && !s.plan.releases.chosen) return "Choose what waits for a later version";
+  if ((s.plan?.doc?.book?.looks.length ?? 0) > 1) return "Choose how your app looks";
   if (s.plan?.doc) return "Your plan is waiting for you";
   if (s.research?.result) {
     const open = s.research.result.changes.filter((c) => !c.decision).length;

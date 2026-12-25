@@ -1,4 +1,5 @@
 import type { PreviewModel } from "~/components/phone/types";
+import type { SecondYes } from "./second-yes";
 
 /**
  * The shared language of a project's page (docs/frontend/WEBSITE-V5.md, "One event log").
@@ -641,6 +642,8 @@ export interface PlanDoc extends PlanOutline {
   look: { words: string[]; accent: string; note?: string };
   check: PlanCheck;
   files: PlanFile[];
+  /** A plan written as a build book: the person chooses its look before saying yes. */
+  book?: SecondYes;
 }
 
 /** What Spec is doing. The order is the order of the work. */
@@ -796,7 +799,8 @@ export type StudioEventBody =
   | { type: "research.finished"; result: ResearchResult; partial: boolean; facts?: Fact[] }
   | { type: "research.decided"; id: string; decision: "add" | "leave" }
   // the plan
-  | { type: "plan.phase"; phase: PlanPhase }
+  /** `doing`: what is being done now, more exactly than the phase says it. */
+  | { type: "plan.phase"; phase: PlanPhase; doing?: string }
   | { type: "plan.outline"; outline: PlanOutline }
   /** Only for big apps: which features wait for a later version. */
   | {
@@ -840,7 +844,17 @@ export type StudioCommand =
   | { type: "decide_assumption"; id: string; decision: "keep" | "change"; value?: string }
   | { type: "decide_change"; id: string; decision: "add" | "leave" }
   | { type: "choose_releases"; later: string[] }
-  | { type: "approve"; gate: Gate; version: number; hash: string; acceptBlockers?: boolean }
+  | { type: "approve"; gate: Gate; version: number; hash: string; acceptBlockers?: boolean; look?: number }
+  /** The second yes, before the yes: offers taken or left, questions answered, a look picked. */
+  | {
+      type: "change_plan";
+      hash: string;
+      offers: Record<string, boolean>;
+      answers: Record<string, string>;
+      look?: number;
+    }
+  /** A change of the plan that stopped half way: the plan from before it, and its yes, again. */
+  | { type: "take_back" }
   /** From the finished research to the plan. */
   | { type: "write_plan" }
   | { type: "stop" }
@@ -851,6 +865,13 @@ export type StudioCommand =
   | { type: "skip" };
 
 export type CommandType = StudioCommand["type"];
+export type ChangePlan = Extract<StudioCommand, { type: "change_plan" }>;
+
+/** What a change of the plan would cost, said before it starts. `fits`: false when it would be refused. */
+export interface ChangeCost {
+  fits: boolean;
+  text: string;
+}
 
 /** A command with the moment it was given; an example project is nothing more than a list of these. */
 export interface TimedCommand {
@@ -899,6 +920,7 @@ export interface ResearchState {
 
 export interface PlanState {
   phase: PlanPhase;
+  doing?: string;
   startedAt: number;
   outline: PlanOutline | null;
   /** Ids of the screens already written. */
@@ -989,6 +1011,8 @@ export interface Transport {
   file?(path: string): Promise<string | null>;
   /** The long document of the complete package (markdown), asked for when someone opens it. */
   document?(): Promise<string | null>;
+  /** What a change of the plan would cost. Null: it costs nothing, or nobody can say. */
+  cost?(change: ChangePlan): Promise<ChangeCost | null>;
 }
 
 /** What the phone and the map need to draw this project, whatever step it is in. */

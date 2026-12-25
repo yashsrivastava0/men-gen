@@ -1,4 +1,4 @@
-import type { Link, SendResult, StudioCommand, StudioEventBody } from "../types";
+import type { ChangeCost, ChangePlan, Link, SendResult, StudioCommand, StudioEventBody } from "../types";
 
 /*
  * What the live connection (index.ts) and the parts for each agent (compass.ts, research.ts, spec.ts)
@@ -21,6 +21,8 @@ export interface AgentPart {
   send: (command: StudioCommand) => Promise<SendResult> | null;
   /** The text of one file the agent wrote, or null when it cannot be had. */
   file?: (path: string) => Promise<string | null>;
+  /** What a change would cost, or null when there is nothing to say about it. */
+  cost?: (change: ChangePlan) => Promise<ChangeCost | null>;
   close: () => void;
 }
 

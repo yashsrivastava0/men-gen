@@ -17,6 +17,7 @@ REQUIRED = [
     "style.css",
     "package.json",
     "lib/api.js",
+    "lib/book.js",
     "lib/dom.js",
     "lib/eventtext.js",
     "lib/format.js",
@@ -44,6 +45,9 @@ REQUIRED = [
     "views/handoff_data.js",
     "views/handoff_needs.js",
     "views/handoff_pack.js",
+    "views/book.js",
+    "views/book_looks.js",
+    "views/book_trail.js",
     "views/runs.js",
     "views/budget.js",
 ]
@@ -291,7 +295,7 @@ def test_the_module_graph_resolves_and_every_file_is_used() -> None:
 def test_every_view_exports_the_mount_the_shell_calls() -> None:
     for f in (ROOT / "views").glob("*.js"):
         code = code_only(f.read_text(encoding="utf-8"))
-        if f.name in {"shared.js", "contentmap.js"}:
+        if f.name in {"shared.js", "contentmap.js"} or f.name.startswith("book"):
             continue
         if f.name.startswith("handoff_"):
             assert "export function mountTab(" in code, f.name

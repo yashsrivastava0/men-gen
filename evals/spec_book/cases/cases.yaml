@@ -1,0 +1,163 @@
+# About 20 small cases (prompt 16, section 10.2): one screen, thing or path each, from very different apps and countries.
+# A case gives the lines of a tiny package and what a good answer must hold and must not hold. Code checks names, numbers,
+# answered questions (keys of data/book-questions.yaml) and forbidden words. Case c01 is Appendix A.
+version: 1
+cases:
+  - id: c01
+    from: bread order, one shop (Appendix A)
+    kind: screen
+    target: SCR-003
+    package: evals/spec_book/packages/medium-bakery.json
+    must:
+      words: [order_check, sendOrder, Send order, basket, price_changed]
+      numbers: ["26.80", "31.60"]
+      answers: [first_question]
+    must_not: [delivery, subscription, pay online]
+
+  - id: c02
+    from: seed library in a village, Peru
+    kind: screen
+    screen: {name: Borrow a seed, people: [Grower], purpose: Choose a packet of seed to take home, shows: [Name of the plant, How many packets are left, Until when seed must be given back], actions: [[Take one packet, Keeps the packet for the grower]], special: [[no packets left, The row says that none are left]]}
+    rules: [["A grower holds at most 3 packets at a time.", ["3 packets"]]]
+    refused: [Selling seed]
+    must: {words: [Take one packet], numbers: ["3"], answers: [empty, same_moment]}
+    must_not: [sell, price]
+
+  - id: c03
+    from: tool shed of a housing block, Norway
+    kind: screen
+    screen: {name: Give it back, people: [Neighbour], purpose: Say that a borrowed tool is back, shows: [Which tool, Who has it, Since when], actions: [[It is back, Marks the tool as free]], special: [[the tool is damaged, A note can be added]]}
+    rules: [["A tool is lent for at most 7 days.", ["7 days"]]]
+    must: {words: [It is back], numbers: ["7"], answers: [back, no_internet]}
+    must_not: [deposit, payment]
+
+  - id: c04
+    from: dance school timetable, Georgia
+    kind: screen
+    screen: {name: Tonight, people: [Dancer], purpose: See what is danced tonight and say that one comes, shows: [Time of the class, Room, How many are coming], actions: [[I come, Adds the dancer to the list]], special: [[the room is full, The button says why it does not work]]}
+    rules: [["A class takes at most 24 dancers.", ["24 dancers"]]]
+    must: {words: [I come], numbers: ["24"], answers: [very_full, same_moment]}
+    must_not: [chat]
+
+  - id: c05
+    from: water point rota, Kenya
+    kind: screen
+    screen: {name: My turn, people: [Household], purpose: See when it is the household's turn for water, shows: [Day and hour of the turn, Which tap, Who is before], actions: [[I cannot come, Frees the turn for others]], special: [[no internet, The last loaded rota stays with its time]]}
+    rules: [["A turn lasts 30 minutes.", ["30 minutes"]]]
+    must: {words: [I cannot come], numbers: ["30"], answers: [no_internet, others_see]}
+    must_not: [fee]
+
+  - id: c06
+    from: clinic visit notes for a midwife, Nepal
+    kind: screen
+    screen: {name: Note after a visit, people: [Midwife], purpose: Write what was seen at a home visit, shows: [Name of the mother, Date of the visit, Notes written before], actions: [[Keep the note, Stores the note]], special: [[no signal in the village, The note is kept on the phone and sent later]]}
+    rules: [["A note is at most 1000 characters.", ["1000 characters"]]]
+    must: {words: [Keep the note], numbers: ["1000"], answers: [no_internet, closed_half_way]}
+    must_not: [share publicly]
+
+  - id: c07
+    from: cycling club ride list, Netherlands
+    kind: screen
+    screen: {name: Rides, people: [Member], purpose: Pick a ride to join, shows: [Start time, Meeting place, Distance], actions: [[Join, Adds the member]], special: [[the ride was called off, It is struck through with the reason]]}
+    rules: [["A ride shows its distance in kilometres.", ["1 kilometres"]]]
+    must: {words: [Join], answers: [empty, too_late]}
+    must_not: [ranking]
+
+  - id: c08
+    from: exam practice for drivers, Japan
+    kind: screen
+    screen: {name: One question, people: [Learner], purpose: Answer one question and learn why, shows: [The question, Three answers, How many are left], actions: [[Check my answer, Shows right or wrong]], special: [[closed in the middle, The same question comes again]]}
+    rules: [["A round has 20 questions.", ["20 questions"]]]
+    must: {words: [Check my answer], numbers: ["20"], answers: [closed_half_way, screen_reader]}
+    must_not: [advert]
+
+  - id: c09
+    from: allotment watering, Germany
+    kind: screen
+    screen: {name: The beds, people: [Gardener], purpose: See which bed needs water today, shows: [Bed number, Last watered, Who waters next], actions: [[Watered, Notes the time]], special: [[it rained, Somebody can say that rain was enough]]}
+    must: {words: [Watered], answers: [first_time, others_see]}
+    must_not: [weather forecast]
+
+  - id: c10
+    from: phone repair ticket, Senegal
+    kind: thing
+    thing: {name: Repair, details: [which phone, what is broken, price agreed, when it is ready], states: [[waiting for a part, The shop says a part is missing], [ready, The shop says it can be fetched], [fetched, The customer has it]]}
+    rules: [["A price is agreed before work begins.", []]]
+    must: {words: [ready, fetched], answers: []}
+    must_not: [warranty payment]
+
+  - id: c11
+    from: lost and found at a school, Chile
+    kind: thing
+    thing: {name: Found object, details: [what it is, where it was found, picture, on which day], states: [[waiting, A teacher adds it], [claimed, A parent says it is theirs], [given back, The teacher hands it over]]}
+    rules: [["Objects nobody claims are given away after 60 days.", ["60 days"]]]
+    must: {words: [claimed, given back], numbers: ["60"]}
+    must_not: [sale]
+
+  - id: c12
+    from: community choir rehearsals, Philippines
+    kind: thing
+    thing: {name: Song, details: [title, voice parts, sound file, page of the book], states: [[planned, The leader adds it], [being learned, Rehearsal began], [ready, The leader says so]]}
+    must: {words: [being learned]}
+    must_not: [streaming]
+
+  - id: c13
+    from: beekeeping log, Slovenia
+    kind: thing
+    thing: {name: Hive, details: [number, place, queen seen, honey taken in kilograms], states: [[healthy, The keeper notes it], [needs care, The keeper marks a problem], [empty, The bees are gone]]}
+    must: {words: [needs care, empty]}
+    must_not: [shop]
+
+  - id: c14
+    from: repair of village lamps, Morocco
+    kind: path
+    path: {name: A lamp is reported, people: [Neighbour], steps: [[Lamps, Touches the dark lamp], [One lamp, Touches Report], [Thank you, Reads that it was noted]], what_if: [[it was reported already, Nothing more is sent and it says so]]}
+    must: {words: [reported already]}
+    must_not: [rating]
+
+  - id: c15
+    from: swapping children's clothes, Ireland
+    kind: path
+    path: {name: Offering a coat, people: [Parent], steps: [[My things, Touches Add], [New thing, Takes a picture], [New thing, Touches Put it up]], what_if: [[no picture was taken, It asks for one before it can be put up], [the app is closed half way, What was typed stays]]}
+    must: {words: [picture]}
+    must_not: [sell]
+
+  - id: c16
+    from: boat mooring slots, Croatia
+    kind: path
+    path: {name: Booking a mooring, people: [Skipper], steps: [[Places, Picks a place], [One place, Picks the nights], [One place, Touches Ask for it]], what_if: [[the place was taken meanwhile, Other free places are shown]]}
+    rules: [["A place is held for 2 hours.", ["2 hours"]]]
+    must: {words: [taken], numbers: ["2"]}
+    must_not: [discount]
+
+  - id: c17
+    from: kitchen duty in a student house, Belgium
+    kind: path
+    path: {name: Swapping a duty, people: [Tenant], steps: [[My week, Touches the duty], [One duty, Touches Swap], [Who can, Picks a person]], what_if: [[nobody can, It stays with the person and others see that help is wanted]]}
+    must: {words: [help]}
+    must_not: [fine]
+
+  - id: c18
+    from: blood donor reminders, Ghana
+    kind: screen
+    screen: {name: When may I give again, people: [Donor], purpose: See the next day one may give blood, shows: [Date of the next possible donation, Place of the last one], actions: [[Remind me, Sets a message for that day]], special: [[messages are not allowed, The date is shown at the top instead]]}
+    rules: [["Between two donations lie at least 12 weeks.", ["12 weeks"]]]
+    must: {words: [Remind me], numbers: ["12"], answers: [two_phones]}
+    must_not: [points, reward]
+
+  - id: c19
+    from: shared well maintenance fund, Bolivia
+    kind: screen
+    screen: {name: Who has given, people: [Treasurer], purpose: See who has paid this month into the common box, shows: [Name of the house, Amount given, Month], actions: [[Note a gift, Writes what was given]], special: [[a mistake, A wrong entry can be taken back the same day]]}
+    rules: [["Amounts are written by the treasurer only.", []]]
+    refused: [Paying in the app]
+    must: {words: [Note a gift], answers: [not_allowed]}
+    must_not: [credit card, pay now]
+
+  - id: c20
+    from: night-shift handover at a care home, Finland
+    kind: screen
+    screen: {name: Tonight, people: [Nurse], purpose: Read what the day shift left, shows: [What happened, Which room, When it was written], actions: [[I have read it, Marks it as read]], special: [[a new note arrives while open, It appears at the top]]}
+    rules: [["A note is kept for 30 days.", ["30 days"]]]
+    must: {words: [I have read it], numbers: ["30"], answers: [too_late, others_see]}
+    must_not: [diagnosis]

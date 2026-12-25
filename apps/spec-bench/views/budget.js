@@ -59,7 +59,7 @@ export function mount(root, ctx) {
       h("p", { class: "big money-" + level }, moneyText(b)),
       mb ? banner(mb.text, mb.level === "exhausted" ? "bad" : "warn") : null,
       h("div", { class: "tiles" }, tile("Cap", usd(b.cap_micros)), tile("Tripwire", usd(b.tripwire_micros)), tile("Spent", usd(b.spent_micros)), tile("Held for calls in progress", usd(b.reserved_micros)), tile("Left", usd(Math.max(0, b.remaining_micros || 0)))),
-      card("State", h("p", null, h("strong", null, level === "unknown" ? "Unknown" : level), ": ", LEVEL_WORDS[level]), facts([["Period", textOf(b.period_id)], ["Used so far", Math.round(p.used) + "% of the cap"]])),
+      card("State", h("p", null, h("strong", null, level === "unknown" ? "Unknown" : level), ": ", LEVEL_WORDS[level]), facts([["Period", textOf(b.period_id)], ["The cap counts", "all runs of this period together. One run may never spend more than the same sum either, also over several periods."], ["Used so far", Math.round(p.used) + "% of the cap"]])),
       card("Spent by run", runsTable(runs.filter((r) => r.spendMicros !== null).slice().sort((a, c) => (a.at < c.at ? 1 : -1)))),
       card("Stop everything", h("p", null, "Asks every running run to save its work and end as partial. It costs nothing and can be resumed later."), h("button", { type: "button", class: "btn btn-danger", "data-fk": "stop-all", onclick: stopAll }, "Stop all runs"), stopNote),
       card("Numbers in force (read only)", cfg ? genericTable(flattenConfig(cfg), { cols: ["name", "value"] }) : h("p", { class: "muted" }, "The app did not give its settings.")),

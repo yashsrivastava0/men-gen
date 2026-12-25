@@ -1,8 +1,9 @@
-import type { SendResult } from "../types";
+import type { ChangeCost, ChangePlan, SendResult } from "../types";
 import type { AgentPart, AgentSink, LiveEvent, RunAgent } from "./agent";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, object, rows, text } from "./json";
 import { followRun } from "./run-feed";
+import { costOf, secondYesOf, whyNoChange } from "./spec-book";
 import { filesToRead, NO_VIEWS, type SpecViews, screensWithoutKind } from "./spec-plan";
 import { isLast, needsOf, type SpecEvent, SpecStory, specEvent } from "./spec-story";
 
@@ -56,16 +57,25 @@ function answersOf(run: string) {
     const [g15, graph] = await Promise.all([view("views/g15"), view("views/graph")]);
     return g15 && graph ? { ...NO_VIEWS, g15, graph } : null;
   };
-  const askPlan = async (): Promise<SpecViews | null> => {
-    const [shape, g2, data, tree] = await Promise.all([
+  const askPlan = async (book: boolean): Promise<SpecViews | null> => {
+    const [shape, g2, data, tree, looks] = await Promise.all([
       outline(),
       view("views/g2"),
       view("views/data"),
       view("pack/tree"),
+      book ? view("views/looks") : undefined,
     ]);
     // a plan with something missing would be approved without having been seen
-    if (!shape || !g2 || !data || !tree) return null;
-    const views: SpecViews = { ...shape, g2, data, tree, journeys: {}, files: {} };
+    if (!shape || !g2 || !data || !tree || (book && !secondYesOf(looks))) return null;
+    const views: SpecViews = {
+      ...shape,
+      g2,
+      data,
+      tree,
+      journeys: {},
+      files: {},
+      ...(book ? { looks } : {}),
+    };
     const keep = async (name: string) => {
       const words = await file(name);
       if (words) views.files[name] = words;
@@ -90,8 +100,8 @@ function answersOf(run: string) {
   };
   return {
     outline,
-    plan: () => {
-      plan ??= askPlan();
+    plan: (book: boolean) => {
+      plan ??= askPlan(book);
       return plan;
     },
   };
@@ -112,7 +122,12 @@ function follow(run: string, sink: AgentSink): AgentPart {
       const told: LiveEvent[] = [];
       for (const [i, e] of events.entries()) {
         const needs = needsOf(e);
-        const views = needs && (await answers[needs]());
+        // which kind of run this is decides what it is asked for and how it is told
+        if (story.book === null) {
+          const run = await look();
+          if (run) story.book = run.book === true;
+        }
+        const views = needs && (await answers[needs](story.book === true));
         // a plan that could not be read is not offered; its event waits until the person tries again
         if (needs === "plan" && !views && e.type === "gate.opened") {
           told.push({
@@ -149,9 +164,14 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return OK;
   }
 
-  async function approve(hash: string, acceptBlockers: boolean): Promise<SendResult> {
+  async function approve(hash: string, acceptBlockers: boolean, picked?: number): Promise<SendResult> {
     const reply = await ask("POST", `${path}/g2`, {
-      body: { decision: "approve", content_hash: hash, acknowledge_blockers: acceptBlockers },
+      body: {
+        decision: "approve",
+        content_hash: hash,
+        acknowledge_blockers: acceptBlockers,
+        ...(picked ? { look: picked } : {}),
+      },
       timeoutMs: MINUTE,
     });
     if (reply.ok) {
@@ -170,6 +190,41 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return refused(object(object(reply.data).error), text(now?.content_hash), hash);
   }
 
+  const bodyOf = ({ hash, offers, answers, look: picked }: ChangePlan) => ({
+    content_hash: hash,
+    offers,
+    answers,
+    ...(picked ? { look: picked } : {}),
+  });
+
+  async function cost(command: ChangePlan): Promise<ChangeCost | null> {
+    const reply = await ask("POST", `${path}/changes/preview`, { body: bodyOf(command) });
+    return reply.ok ? costOf(reply.data) : null;
+  }
+
+  /** Offers, answers and a look for a build book. Spec writes again what they touch, and then asks again. */
+  async function change(command: ChangePlan): Promise<SendResult> {
+    const { hash } = command;
+    const reply = await ask("POST", `${path}/changes`, { body: bodyOf(command), timeoutMs: MINUTE });
+    if (reply.ok) {
+      feed.wake();
+      return OK;
+    }
+    const now = await look();
+    feed.wake();
+    // it is writing already: the choices did arrive
+    if (reply.unsure)
+      return ["queued", "running"].includes(text(now?.status))
+        ? OK
+        : no(reply, now ? "Your choices did not arrive. Please send them again." : UNKNOWN);
+    const error = object(object(reply.data).error);
+    const why = whyNoChange(error);
+    if (why) return no(reply, why);
+    if ((text(error.content_hash) || text(now?.content_hash)) !== hash)
+      return refused(error, text(now?.content_hash), hash);
+    return no(reply);
+  }
+
   /** Spec said no. The page shows why, and the newest plan when it was an older one. */
   async function refused(error: Json, latest: string, hash: string): Promise<SendResult> {
     const newest = text(error.content_hash) || latest;
@@ -178,7 +233,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
       return OK;
     };
     if (newest && newest !== hash) {
-      const views = await answersOf(run).plan();
+      const views = await answersOf(run).plan(story.book === true);
       if (views) say(story.renew(Date.now(), views));
       const version = story.offered?.hash === hash ? null : story.offered?.version;
       return refusal(
@@ -210,6 +265,24 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return OK;
   }
 
+  /** The change that ended half way goes; the plan from before it waits for the yes again. */
+  async function takeBack(): Promise<SendResult> {
+    const reply = await ask("POST", `${path}/take-back`, { body: {}, timeoutMs: MINUTE });
+    if (!reply.ok) {
+      const now = await look();
+      const status = text(now?.status);
+      if (["queued", "running"].includes(status))
+        return no(
+          reply,
+          "Your choices are still being written in. Stop that first, then take the change back.",
+        );
+      // another window may have done it already
+      if (status !== "awaiting_g2") return no(reply, reply.unsure && !now ? UNKNOWN : reply.text);
+    }
+    feed.wake();
+    return OK;
+  }
+
   async function stop(): Promise<SendResult> {
     const reply = await ask("POST", `${path}/stop`, { body: {}, timeoutMs: MINUTE });
     return reply.ok ? OK : no(reply);
@@ -232,8 +305,16 @@ function follow(run: string, sink: AgentSink): AgentPart {
           return story.parts ? once(() => choose(command.later)) : null;
         case "approve":
           return command.gate === "plan" && story.offered
-            ? once(() => approve(command.hash, command.acceptBlockers === true))
+            ? once(() => approve(command.hash, command.acceptBlockers === true, command.look))
             : null;
+        case "change_plan":
+          if (!story.book || !story.offered) return null;
+          // a look alone needs no writing, and must not stand in the way of what is sent after it
+          return Object.keys({ ...command.offers, ...command.answers }).length > 0
+            ? once(() => change(command))
+            : change(command);
+        case "take_back":
+          return story.canTakeBack ? once(takeBack) : null;
         case "stop":
           return story.running ? once(stop) : null;
         case "resume":
@@ -254,6 +335,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
       texts.set(name, asked);
       return asked;
     },
+    cost,
     close: feed.close,
   };
 }

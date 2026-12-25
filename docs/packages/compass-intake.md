@@ -20,4 +20,9 @@ Compass now hands over `brief.package`. `SpecInput.package` (`package.py`, `Pack
 - **Template origin** (`marks.py`, `data/structure_marks.yaml`): screens, entities and flows carry `origin` (`user`, `model`, `template`). Template means Compass's provenance ref `structure:floor` (prompt 13 fix 1), or, in an older export whose structure source is `mixed` or `fallback`, the floor's own purpose or acceptance words for that record's own feature, or an entity with only `name` and `details`.
 - **The person's priorities**: `scope.priority:must_have` and `can_wait` facts (aspects on the interview facts, feature ids in `refs`) set `must` and `later` with scope kept `in`; the later statement wins and a hand edit wins over both; screen phases touched by a change are recomputed with Compass's `phase_of` rule. An export where Compass already applied them reads the same. This is a deliberate difference from Research's copy of the reader, which the parity test allows.
 
+## Changes of 2026-12-25 (the build book of agent 3, D-411)
+
+- **The whole package for the build book** (`book_package.py`: `package_of_export`, `read_book_package`): every line with its number, words, mark and reason. `package.py` stays the short reader of the older way; the two do not import each other.
+- **Two shapes of a package** (`book_package_short.py`): the other build of agent 1 (kept in git history, not in use, D-434) writes long numbers (`SCR-005`) and lists of lines; the agent 1 in this repository writes short ones (`S05`) and a field per line (`format_version: 1`). The second is brought into the first, also the numbers inside sentences. `long_number("S05")` is `SCR-005`.
+
 Test: `uv run pytest packages/compass-intake tests/contract`.

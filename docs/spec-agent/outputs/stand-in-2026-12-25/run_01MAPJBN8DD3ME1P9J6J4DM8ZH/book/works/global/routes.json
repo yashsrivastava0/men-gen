@@ -1,0 +1,549 @@
+{
+ "version": 1,
+ "people": [
+  {
+   "id": "ROL-001",
+   "name": "parent",
+   "first_screen": "SCR-006",
+   "main_places": [
+    "SCR-006",
+    "SCR-010",
+    "SCR-013",
+    "SCR-016"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "screen": "SCR-001",
+   "name": "welcome",
+   "path": "/welcome",
+   "params": [],
+   "works_on": [
+    "sign_in_code",
+    "arrival_note"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "Whoever is signed in does not see it: SCR-006 opens for a parent in a move, SCR-003 for a parent without one.",
+   "when_missing": "Nothing has to be there. Without a stored address the field is empty. While a code sent to this phone still counts, the app opens at SCR-002 instead.",
+   "back": "leaves the app",
+   "after_leaving": "After “Come in” on SCR-002, back never leads here. It opens again only after signing out, after the account was deleted, or when the sign-in no longer holds.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-002",
+   "name": "code_enter",
+   "path": "/code",
+   "params": [],
+   "works_on": [
+    "sign_in_code",
+    "invitation_link",
+    "this_phone",
+    "help_address",
+    "arrival_note"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "Whoever is signed in does not see it: SCR-006 opens for a parent in a move, SCR-003 for a parent without one.",
+   "when_missing": "When no code was asked for on this phone, or the app is opened after the code has run out, SCR-001 opens; the last address stands in its field, and when a code has run out arrival_note says so. When the code runs out while the page is open, the page stays, says so, and “Send a new code” goes on. When “Come in” already counted and only the answer got lost, the same code lets this phone in.",
+   "back": "SCR-001, the address still stands in its field and can be mended",
+   "after_leaving": "After “Come in” this page and SCR-001 are gone from the way back. SCR-005 opens when an invitation link is remembered, else SCR-006 for a parent in a move, else SCR-003.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-003",
+   "name": "no_move",
+   "path": "/no-move",
+   "params": [],
+   "works_on": [
+    "me",
+    "invitation_link",
+    "arrival_note"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens, or SCR-002 while a code still counts. Already in a move: SCR-006 opens. Whoever comes here because the move was left or one was removed reads why from last_move_city in me.",
+   "when_missing": "Nothing has to be there. An old message “You are no longer in the move” that is touched after one has started or joined another move opens SCR-006.",
+   "back": "leaves the app",
+   "after_leaving": "After “Make our plan” on SCR-004 or “Join this move” on SCR-005, back from SCR-006 leaves the app and never leads here.",
+   "opened_by_messages": [
+    {
+     "message": "MSG-001",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-004",
+   "name": "move_new",
+   "path": "/move/new",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. Already in a move, also one made or joined on another phone: SCR-006 opens, and arrival_note says “You already have a plan”.",
+   "when_missing": "Nothing has to be there. When the first touch on “Make our plan” already made the move and only the answer got lost, SCR-006 opens with that same move.",
+   "back": "SCR-003, nothing is made and what was typed is not kept",
+   "after_leaving": "After “Make our plan” SCR-006 is the first place. Back from there leaves the app, never into this form.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-005",
+   "name": "invitation_answer",
+   "path": "/invitation",
+   "params": [
+    {
+     "name": "link_key",
+     "type": "text",
+     "means": "The key out of the invitation link. It comes only with a link from outside and is written into invitation_link at once; inside the app the page is opened without it.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "invitation_link",
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens, or SCR-002 while a code still counts. The link stays remembered, arrival_note says that one has to come in first, and this page opens after “Come in”. A parent already in this move stays on the page, reads that, and “To our tasks” leads to SCR-006.",
+   "when_missing": "Without a remembered link the page stays and lets one paste it. When the invitation was used, taken back, turned down or has run out, or its move was deleted, the page says “This invitation no longer works. Ask for a new link.” and leads on to SCR-006 for a parent in a move, else to SCR-003. Without internet it says “No internet. The invitation opens when you are connected.”, and the link stays remembered.",
+   "back": "The screen before. When there is none, because the link opened the app: SCR-006 for a parent in a move, else SCR-003. Nothing is answered and the link stays remembered.",
+   "after_leaving": "After “Join this move” SCR-006 is the first place, and no page of an earlier move lies on the way back. After a confirmed no, back from SCR-003 or SCR-006 does not lead here. After “Sign out” only SCR-001 is there.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-006",
+   "name": "task_list",
+   "path": "/tasks",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan",
+    "arrival_note",
+    "this_phone"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens, or SCR-002 while a code still counts. In no move: SCR-003 opens.",
+   "when_missing": "Nothing has to be there. A message about several tasks opens the list as it is now, also when some of them are done or deleted by then.",
+   "back": "leaves the app",
+   "after_leaving": "",
+   "opened_by_messages": [
+    {
+     "message": "MSG-004",
+     "values": {}
+    },
+    {
+     "message": "MSG-006",
+     "values": {}
+    },
+    {
+     "message": "MSG-008",
+     "values": {}
+    },
+    {
+     "message": "MSG-010",
+     "values": {}
+    },
+    {
+     "message": "MSG-011",
+     "values": {}
+    },
+    {
+     "message": "MSG-014",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-007",
+   "name": "task_show",
+   "path": "/tasks/:task_id",
+   "params": [
+    {
+     "name": "task_id",
+     "type": "id",
+     "means": "the task one looks at",
+     "required": true
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens, or SCR-002 while a code still counts. In no move: SCR-003 opens. A task of another move counts as gone.",
+   "when_missing": "When the task was deleted, the page says “This task is no longer there.” and leads on to SCR-006. An old message opens the task as it is now, also when it is already done.",
+   "back": "The screen before: SCR-006 or SCR-014, at the same place in the list and with the same lines open. When there is none, because a message opened the app: SCR-006.",
+   "after_leaving": "After “Delete task” on SCR-008 the page of this task is gone from the way back.",
+   "opened_by_messages": [
+    {
+     "message": "MSG-002",
+     "values": {
+      "task_id": "Task.id"
+     }
+    },
+    {
+     "message": "MSG-003",
+     "values": {
+      "task_id": "Task.id"
+     }
+    },
+    {
+     "message": "MSG-005",
+     "values": {
+      "task_id": "Task.id"
+     }
+    },
+    {
+     "message": "MSG-007",
+     "values": {
+      "task_id": "Task.id"
+     }
+    },
+    {
+     "message": "MSG-009",
+     "values": {
+      "task_id": "Task.id"
+     }
+    },
+    {
+     "message": "MSG-015",
+     "values": {
+      "task_id": "Task.id"
+     }
+    }
+   ]
+  },
+  {
+   "screen": "SCR-008",
+   "name": "task_write",
+   "path": "/tasks/write",
+   "params": [
+    {
+     "name": "task_id",
+     "type": "id",
+     "means": "The task that is changed, handed over by “Change task” on SCR-007. Missing means: a new task.",
+     "required": false
+    },
+    {
+     "name": "child_id",
+     "type": "id",
+     "means": "The child that is already chosen when the form opens for a new task, handed over by “Add task for this child” on SCR-014. It can be changed in the form. It counts only when task_id is missing.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan",
+    "task_draft"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "Without task_id it is a new task. When the task of task_id was deleted meanwhile, nothing is saved, the page says “This task is no longer there.” and leads on to SCR-006. When the chosen child or parent is gone, the page stays, says so, chooses “no child” or “nobody yet”, and everything typed stays.",
+   "back": "The screen before: SCR-006, SCR-007 or SCR-014. What was typed and not saved stays in task_draft and stands there again at the next opening.",
+   "after_leaving": "After “Save task” SCR-007 stands in place of this form. For a new task, back from there leads to where “Add task” or “Add task for this child” was touched (SCR-006 or SCR-014). For a changed task it is the same page of the task as before, not a second one. After “Delete task” SCR-006 opens, and neither this form nor the page of the deleted task lies on the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-009",
+   "name": "move_change",
+   "path": "/move/change",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "It always works on the one own move, so no value is needed. When that move is gone or one is no longer in it, SCR-003 opens. When the other parent has just changed moving day, the page stays, shows the new day and who set it, counts anew, and the next “Save changes” counts.",
+   "back": "The screen before: SCR-006 or SCR-016. Nothing is changed and what was typed is not kept.",
+   "after_leaving": "After “Save changes” SCR-006 opens as the first place. Back from there leaves the app, never into this form.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-010",
+   "name": "box_list",
+   "path": "/boxes",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "Nothing has to be there. Without any box the page stays and “Add box” leads to SCR-012.",
+   "back": "SCR-006, the first place of the bottom row, as it was left",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-011",
+   "name": "box_show",
+   "path": "/boxes/:box_id",
+   "params": [
+    {
+     "name": "box_id",
+     "type": "id",
+     "means": "The box one looks at. It is the id, not the number written on the box.",
+     "required": true
+    },
+    {
+     "name": "just_saved",
+     "type": "yes_no",
+     "means": "Yes when this box was saved as a new one a moment ago: only then \"Write this on the box.\" stands with the number. Missing in every other case, also after changing a box and when it is opened from the list.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens. A box of another move counts as gone.",
+   "when_missing": "When the box was deleted, the page says “This box is no longer in the list.” and leads on to SCR-010.",
+   "back": "SCR-010, at the same place in the list, and unpacked boxes stay shown when they were shown",
+   "after_leaving": "After “Next box” and “Save box” the page of the new box stands in place of the one before, so back always leads to SCR-010 and not through every box written before. After “Delete box” the page of this box is gone from the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-012",
+   "name": "box_write",
+   "path": "/boxes/write",
+   "params": [
+    {
+     "name": "box_id",
+     "type": "id",
+     "means": "The box that is changed, handed over by “Change box” on SCR-011. Missing, as with “Add box” and “Next box”, means: a new box.",
+     "required": false
+    },
+    {
+     "name": "room_from_box_id",
+     "type": "id",
+     "means": "The box whose room is already chosen when the empty page for a new box opens: room and own_room_name of this box in loaded_plan.boxes. It never comes together with box_id, which means changing a box. When this box is no longer there, no room is chosen.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan",
+    "box_draft"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "The value may be missing: without box_id it is a new box; its number stands there only after the server has given it. When the box of box_id was deleted meanwhile, nothing is saved, the page says “This box is no longer in the list.” and leads on to SCR-010.",
+   "back": "The screen before: SCR-010 or SCR-011. What was typed and not saved stays in box_draft and stands there again at the next opening.",
+   "after_leaving": "After “Save box” SCR-011 stands in place of this form, and back from there leads to SCR-010. After “Delete box” SCR-010 opens, and neither this form nor the page of the deleted box lies on the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-013",
+   "name": "child_list",
+   "path": "/children",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "Nothing has to be there. Without any child the page stays and “Add child” leads to SCR-015.",
+   "back": "SCR-006, the first place of the bottom row, as it was left",
+   "after_leaving": "",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-014",
+   "name": "child_show",
+   "path": "/children/:child_id",
+   "params": [
+    {
+     "name": "child_id",
+     "type": "id",
+     "means": "the child whose tasks one looks at",
+     "required": true
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens. A child of another move counts as gone.",
+   "when_missing": "When the child was taken out, the page says so with the name when the phone still knows it (“Mia was taken out of the plan.”) and leads on to SCR-013. A child added again under the same name is a new one with its own page.",
+   "back": "SCR-013, at the same place in the list",
+   "after_leaving": "After “Take child out” on SCR-015 the page of this child is gone from the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-015",
+   "name": "child_write",
+   "path": "/children/write",
+   "params": [
+    {
+     "name": "child_id",
+     "type": "id",
+     "means": "The child whose name is changed or who is taken out, handed over by “Change child” on SCR-014. Missing means: a new child.",
+     "required": false
+    }
+   ],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "The value may be missing: without child_id it is a new child. When the child of child_id was taken out meanwhile, the name is not saved, the page says “Mia was taken out of the plan.” with the name of that child and leads on to SCR-013.",
+   "back": "The screen before: SCR-013 or SCR-014. Nothing is saved and the typed name is not kept.",
+   "after_leaving": "After “Save child” SCR-014 stands in place of this form, and back from there leads to SCR-013. The same holds when one says no to a second child of the same name: SCR-014 of the child already there opens. After “Take child out” SCR-013 opens, and neither this form nor the page of that child lies on the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-016",
+   "name": "move_show",
+   "path": "/move",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens. “Remove the other parent” is there only for whoever started the move and only while there is another parent.",
+   "when_missing": "It always shows the one own move, so no value is needed. When one is no longer in it, because of a removal or a yes on another phone, SCR-003 opens without asking again.",
+   "back": "SCR-006, the first place of the bottom row, as it was left",
+   "after_leaving": "After a yes to “Leave our move” only SCR-003 is there; no page of the move lies on the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-017",
+   "name": "invitation_send",
+   "path": "/move/invitation",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. In no move: SCR-003 opens.",
+   "when_missing": "The page always shows the last invitation of the own move, so no value is needed. When it was taken back, turned down or has run out, the page says so and offers “Make a new invitation”. When the other parent is already in the move, the page says who has joined, offers no invitation, and back leads to SCR-016.",
+   "back": "SCR-016, also when a message opened this page. Breaking off the sharing window of the phone leads back to this page.",
+   "after_leaving": "",
+   "opened_by_messages": [
+    {
+     "message": "MSG-012",
+     "values": {}
+    },
+    {
+     "message": "MSG-013",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "screen": "SCR-018",
+   "name": "me_show",
+   "path": "/me",
+   "params": [],
+   "works_on": [
+    "me",
+    "this_phone",
+    "help_address"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. It is open with and without a move.",
+   "when_missing": "It always shows the signed-in parent, so no value is needed. When the account was deleted on another phone, SCR-001 opens.",
+   "back": "The screen before: SCR-016 or SCR-003. When that no longer fits, because one has joined or left a move meanwhile: SCR-006 for a parent in a move, else SCR-003.",
+   "after_leaving": "After “Sign out” only SCR-001 is there; no page of before lies on the way back.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-019",
+   "name": "me_name",
+   "path": "/me/name",
+   "params": [],
+   "works_on": [
+    "me"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. It is open with and without a move, and always for the own name only.",
+   "when_missing": "It always works on the own name, so no value is needed. When the other parent has the same name by now, the page stays, says so, and the typed name stays.",
+   "back": "SCR-018, the name stays as it was and what was typed is not kept",
+   "after_leaving": "After “Save my name” SCR-018 is shown with the new name, and back from there does not lead into this form.",
+   "opened_by_messages": []
+  },
+  {
+   "screen": "SCR-020",
+   "name": "me_delete",
+   "path": "/me/delete",
+   "params": [],
+   "works_on": [
+    "me",
+    "loaded_plan"
+   ],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "Signed out: SCR-001 opens. It is open with and without a move.",
+   "when_missing": "When the account is already deleted, on another phone or by a first touch whose answer got lost, SCR-001 opens. When the move or the people in it have changed since the page was opened, nothing is deleted and the page stands there again with the text that is true now.",
+   "back": "SCR-018, nothing is deleted",
+   "after_leaving": "After “Delete for good” only SCR-001 is there; no page of before lies on the way back.",
+   "opened_by_messages": []
+  }
+ ]
+}

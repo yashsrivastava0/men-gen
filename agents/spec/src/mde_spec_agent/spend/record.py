@@ -2,7 +2,8 @@
 
 * Integer micro-USD only. A cross-process file lock (``mde_core.FileLock``) guards every read-modify-write, so two
   processes cannot both spend the last dollar.
-* ``reserve`` is atomic: if ``spent + reserved + this call > cap`` the call is REFUSED before it leaves.
+* ``reserve`` is atomic: if ``spent + reserved + this call > cap`` the call is REFUSED before it leaves. The same cap holds
+  twice: for the period over all runs, and for each run over all periods (a new period gives no run a second budget).
 * ``commit`` books the actual cost; a call that failed after the request left books the WORST CASE (fail closed);
   ``release`` is only for a call that never left.
 * A reservation left behind by a dead process counts as SPENT at its worst case (``recover_orphans``), never as free.
@@ -83,6 +84,7 @@ class SpendRecord:
             "spent_micros": 0,
             "reservations": {},
             "entries": [],
+            "runs": {},  # what each run spent in the periods before this one
             "history": [],
         }
 
@@ -116,6 +118,18 @@ class SpendRecord:
     def _reserved(data: dict[str, Any]) -> int:
         return sum(int(r["micros"]) for r in data["reservations"].values())
 
+    @staticmethod
+    def _by_run(data: dict[str, Any]) -> dict[str, int]:
+        out = {str(k): int(v) for k, v in data.get("runs", {}).items()}
+        for e in data["entries"]:
+            if e.get("run_id"):
+                out[e["run_id"]] = out.get(e["run_id"], 0) + int(e["actual_micros"])
+        return out
+
+    def _run_left(self, data: dict[str, Any], run_id: str) -> int:
+        held = sum(int(r["micros"]) for r in data["reservations"].values() if r["run_id"] == run_id)
+        return max(0, self.cap_micros - self._by_run(data).get(run_id, 0) - held)
+
     # ---- operations ----------------------------------------------------------------------------------------
     def reserve(
         self, micros: int, *, label: str, run_id: str = "", pid: int | None = None
@@ -131,6 +145,12 @@ class SpendRecord:
                     "budget_cap",
                     f"this call could cost up to {micros} micro-USD but only "
                     f"{max(0, self.cap_micros - spent - reserved)} remain of the cap",
+                )
+            if run_id and micros > self._run_left(data, run_id):
+                raise SpendRefused(
+                    "budget_cap",
+                    f"this call could cost up to {micros} micro-USD but only "
+                    f"{self._run_left(data, run_id)} remain of what one run may spend",
                 )
             res = Reservation(f"rsv_{new_ulid()}", micros, label, run_id)
             data["reservations"][res.id] = {
@@ -224,6 +244,18 @@ class SpendRecord:
             return "tripwire"
         return "ok"
 
+    def by_run(self) -> dict[str, int]:
+        """What each run spent, in every period since runs are counted."""
+        with self._lock():
+            return self._by_run(self._load())
+
+    def left_for(self, run_id: str) -> int:
+        """What this run can still spend: the smaller rest of the two, its own and the period's."""
+        with self._lock():
+            data = self._load()
+        period = self.cap_micros - int(data["spent_micros"]) - self._reserved(data)
+        return max(0, min(period, self._run_left(data, run_id)))
+
     def spent_micros(self) -> int:
         return int(self.snapshot()["spent_micros"])
 
@@ -249,6 +281,7 @@ class SpendRecord:
                 "spent_micros": data["spent_micros"],
             }
             fresh = self._empty()
+            fresh["runs"] = self._by_run(data)
             fresh["history"] = [*data.get("history", []), closed]
             self._save(fresh)
             return fresh["period"]

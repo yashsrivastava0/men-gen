@@ -1,0 +1,15 @@
+# The looks of five apps (run C of prompt 16, STAND-IN)
+
+Five small packages, written for this and made up, went through the same program: only the character, the ideas, the three looks and the layouts of one main screen were written, by subagents in the place of a model. The question was whether five apps get five faces. Numbers: [report](../../../../evals/reports/spec-book-stand-in-2026-12-25.md).
+
+Two looks of different apps are 0.77 apart on average, never less than 0.44 (0 = the same, 1 = nothing in common; the program sends back what is nearer than 0.30 inside one app). Each folder: `character.md`, three looks with their colours and type as `.tokens.json`, the patterns, and `screens/` with the layouts of the main screen, drawn in the look taken as recommended.
+
+| App | What it is | Its character in one line | The three looks (taken: bold) |
+| --- | --- | --- | --- |
+| [Seven Steps Down](cellar-table/character.md) | a cellar restaurant in Tbilisi: book one of eleven tables | Dark at every hour, one single light, red like saperavi. | **[Shadows on the wall](cellar-table/look-1.md)**, [Eleven letters](cellar-table/look-2.md), [The candle stays put](cellar-table/look-3.md) |
+| [Nudo](loom-shop/character.md) | a shop for iPhone: hammocks knotted by families in Yucatán, no two alike | Slow and light: so near that one sees the knot, and how large it really is. | [Between two hooks](loom-shop/look-1.md), [In front of their wall](loom-shop/look-2.md), **[As big as it is](loom-shop/look-3.md)** |
+| [بيت الليلة](one-verse/character.md) | one old Arabic verse a night, right to left, for this phone alone | Almost empty: the letters are the picture, and the light goes out. | **[Turn the lamp down](one-verse/look-1.md)**, [House of two rooms](one-verse/look-2.md), [Only the marks stay](one-verse/look-3.md) |
+| [Same Song](same-song/character.md) | a dating app for young people in Lagos, Android | Loud and yellow like a danfo: one line of a song across the whole phone. | **[The torn corner](same-song/look-1.md)**, [Again and again](same-song/look-2.md), [The print slips](same-song/look-3.md) |
+| [Taulag](rope-crew/character.md) | a tool for a crew on the ropes of bridges near Bergen | Blunt and calm like a stencil on steel: one number, two answers, gloves on. | **[The answer sprays it](rope-crew/look-1.md)**, [Above the edge](rope-crew/look-2.md), [Hold it up](rope-crew/look-3.md) |
+
+Drawings of the main screens: Seven Steps Down [A](cellar-table/screens/SCR-001.A.svg), [B](cellar-table/screens/SCR-001.B.svg), [C](cellar-table/screens/SCR-001.C.svg), Nudo [A](loom-shop/screens/SCR-001.A.svg), [B](loom-shop/screens/SCR-001.B.svg), [C](loom-shop/screens/SCR-001.C.svg), بيت الليلة [A](one-verse/screens/SCR-001.A.svg), [B](one-verse/screens/SCR-001.B.svg), [C](one-verse/screens/SCR-001.C.svg), Same Song [A](same-song/screens/SCR-001.A.svg), [B](same-song/screens/SCR-001.B.svg), [C](same-song/screens/SCR-001.C.svg), Taulag [A](rope-crew/screens/SCR-001.A.svg), [B](rope-crew/screens/SCR-001.B.svg), [C](rope-crew/screens/SCR-001.C.svg).

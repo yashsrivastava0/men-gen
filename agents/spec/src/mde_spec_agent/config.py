@@ -11,6 +11,7 @@ import os
 from dataclasses import replace
 from decimal import ROUND_UP, Decimal
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,12 @@ class SpecSettings(BaseSettings):
     spec_ui_dir: Path | None = None
     spec_port: int = Field(default=DEFAULT_PORT, ge=1024, le=65535)
     spec_max_concurrent_runs: int = Field(default=1, ge=1, le=8)
+    spec_book: Literal["on", "off"] = (
+        "on"  # SPEC_BOOK=off: an export with a package runs the old way
+    )
+    spec_looks_memory: Literal["auto", "on"] = (
+        "auto"  # SPEC_LOOKS_MEMORY=on: offline runs add their looks to the memory too
+    )
 
     @property
     def cap_micros(self) -> int:

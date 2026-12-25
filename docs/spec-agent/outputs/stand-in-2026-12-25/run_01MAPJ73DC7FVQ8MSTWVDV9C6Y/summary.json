@@ -1,0 +1,240 @@
+{
+ "calls": 23,
+ "checks": {
+  "1": {
+   "holes": 0,
+   "notes": 0
+  },
+  "10": {
+   "holes": 0,
+   "notes": 0
+  },
+  "11": {
+   "holes": 0,
+   "notes": 0
+  },
+  "12": {
+   "holes": 0,
+   "notes": 0
+  },
+  "13": {
+   "holes": 0,
+   "notes": 0
+  },
+  "14": {
+   "holes": 0,
+   "notes": 0
+  },
+  "15": {
+   "holes": 0,
+   "notes": 0
+  },
+  "16": {
+   "holes": 0,
+   "notes": 0
+  },
+  "17": {
+   "holes": 0,
+   "notes": 4
+  },
+  "18": {
+   "holes": 0,
+   "notes": 1
+  },
+  "19": {
+   "holes": 6,
+   "notes": 0
+  },
+  "2": {
+   "holes": 0,
+   "notes": 0
+  },
+  "20": {
+   "holes": 0,
+   "notes": 0
+  },
+  "3": {
+   "holes": 0,
+   "notes": 0
+  },
+  "4": {
+   "holes": 0,
+   "notes": 0
+  },
+  "5": {
+   "holes": 0,
+   "notes": 0
+  },
+  "6": {
+   "holes": 0,
+   "notes": 0
+  },
+  "7": {
+   "holes": 0,
+   "notes": 0
+  },
+  "8": {
+   "holes": 0,
+   "notes": 0
+  },
+  "9": {
+   "holes": 0,
+   "notes": 2
+  }
+ },
+ "chosen_look": 1,
+ "compass_id": "stand-in-package-medium-bakery",
+ "content_hash": "6554bdda8e17a0c977f63cb4e31717ebb6231e3288cb0b392ef4955941ad9a20",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-12-25T12:18:38.124292+00:00",
+ "files": 103,
+ "flags": 6,
+ "input": "Morning Bread, bakery, 30 screens: backbone, looks, path SCR-001 to SCR-007",
+ "kind": "book",
+ "mode": "stand-in",
+ "not_copied": [],
+ "offline": true,
+ "pages_of_text": 465,
+ "plan_findings": [
+  "SCR-001 is too big for one portion: left out other layouts.",
+  "SCR-001 is too big for one portion: left out paths.",
+  "SCR-003 is too big for one portion: left out other layouts.",
+  "SCR-003 is too big for one portion: left out paths.",
+  "SCR-007 is too big for one portion: left out other layouts.",
+  "SCR-007 is too big for one portion: left out paths."
+ ],
+ "profile": "standard",
+ "run_id": "run_01MAPJ73DC7FVQ8MSTWVDV9C6Y",
+ "schema": "spec.export.summary.v1",
+ "screens": 7,
+ "status": "approved",
+ "trace": {
+  "calls": {
+   "spec.book.look": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.loosen": {
+    "asked_again": 0,
+    "calls": 5,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 5,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.messages": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.operations": {
+    "asked_again": 0,
+    "calls": 5,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 5,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.patterns": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.settle": {
+    "asked_again": 0,
+    "calls": 5,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 5,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.settle_join": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.things": {
+    "asked_again": 0,
+    "calls": 2,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 2,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.user_page": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.ways": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   }
+  },
+  "repairs": 1
+ },
+ "updated_at": "2026-12-25T12:19:17.371807+00:00",
+ "workers": [
+  23134,
+  23788,
+  15457,
+  24462,
+  25055,
+  25411,
+  25664,
+  13909,
+  22637,
+  27415,
+  15641,
+  19625,
+  21305,
+  27290,
+  26801,
+  9274,
+  21299,
+  22813,
+  20594,
+  25459,
+  18928,
+  20933,
+  27161,
+  27451,
+  22971,
+  25063,
+  27006,
+  27714,
+  26683,
+  26688
+ ]
+}

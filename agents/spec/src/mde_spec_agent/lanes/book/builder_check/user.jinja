@@ -1,0 +1,33 @@
+{% include "shared/data.jinja" %}
+
+
+BEHAVIOUR EVERYWHERE
+{{ everywhere }}
+
+THE NAME BOOK, as far as these screens need it
+{{ names }}
+
+THE RULES THAT COUNT HERE
+{{ rules }}
+{% if decisions|striptags|trim %}
+
+ALREADY DECIDED
+{{ decisions }}
+{% endif %}
+
+THE SCREENS
+{{ order }}
+
+THE SHEETS
+{{ sheets }}
+{% if already_found|striptags|trim %}
+
+WHAT CODE HAS FOUND ALREADY (it is being closed)
+{{ already_found }}
+{% endif %}
+{% if asked %}
+
+YOUR QUESTIONS
+{{ before }}
+{% endif %}
+{% include "shared/reask.jinja" %}

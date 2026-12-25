@@ -1,0 +1,54 @@
+{% include "shared/data.jinja" %}
+
+
+THE IDEA OF YOUR LOOK
+{{ idea }}
+
+{% if advice|striptags|trim %}
+WHAT SOMEBODY SAID WHO CHOSE THIS IDEA OUT OF MANY (keep what is praised, solve what is named as a fault)
+{{ advice }}
+
+{% endif %}
+THE MOST IMPORTANT SCREEN, WITH WHAT STANDS ON IT, AND THE OTHERS (every one of them gets this look)
+{{ screens }}
+
+{% if places|striptags|trim %}
+THE MAIN PLACES THE BAR LEADS TO, in this order (it stands on each of these screens)
+{{ places }}
+
+{% endif %}
+THE IDEAS OF THE TWO OTHER LOOKS (stay away from them: other letters, other corners, another first sight)
+{{ others }}
+
+THE CHARACTER OF THE APP
+{{ character }}
+
+WHAT THE PERSON CHOSE AND SAID ABOUT THE LOOK
+{{ chosen }}
+{% if palette|striptags|trim %}
+
+THE COLOURS THAT GO WITH THEIR CHOICE
+{{ palette }}
+{% endif %}
+
+THE LANGUAGES OF THE APP AND THEIR SCRIPTS
+{{ languages }}
+
+THE TYPEFACES (name, kind, weights: character)
+{{ letters }}
+{% if stay_away|striptags|trim %}
+
+LOOKS THAT WERE GIVEN TO OTHER APPS ALREADY (yours must be clearly different from each: other kinds of letters, other corners, another ground)
+{{ stay_away }}
+{% endif %}
+{% if before|striptags|trim %}
+
+THIS LOOK AS IT WAS WRITTEN THE FIRST TIME
+{{ before }}
+{% endif %}
+{% if questions|striptags|trim %}
+
+WHY IT CAME BACK (settle each; keep what was good)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

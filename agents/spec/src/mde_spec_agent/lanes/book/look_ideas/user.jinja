@@ -1,0 +1,38 @@
+{% include "shared/data.jinja" %}
+
+
+THE CHARACTER OF THE APP
+{{ character }}
+{% if screens|striptags|trim %}
+
+THE MOST IMPORTANT SCREEN, WITH WHAT STANDS ON IT, AND THE OTHERS (what has to be there; how it stands is yours)
+{{ screens }}
+{% endif %}
+{% if chosen|striptags|trim %}
+
+WHAT THE PERSON CHOSE AND SAID ABOUT THE LOOK
+{{ chosen }}
+{% endif %}
+{% if research|striptags|trim %}
+
+WHAT RESEARCH FOUND ABOUT HOW OTHERS LOOK (to know what everybody does already; not to be copied)
+{{ research }}
+{% endif %}
+{% if rejected|striptags|trim %}
+
+IDEAS THAT WERE REJECTED, AND WHY (do not bring them back in other words)
+{{ rejected }}
+{% endif %}
+{% if kept|striptags|trim %}
+
+IDEAS THAT STAY ALREADY (yours must be far from them)
+{{ kept }}
+{% endif %}
+{% if others_have|striptags|trim %}
+
+IDEAS THAT OTHER APPS ABOUT THE SAME THINGS HAVE ALREADY (two of a kind must not get the same app: start from another thing, another moment, another arrangement)
+{{ others_have }}
+{% endif %}
+
+Give {{ want }} ideas. Start from {% if start == "world" %}the world of this app{% else %}the moment in which it is used{% endif %}.
+{% include "shared/reask.jinja" %}

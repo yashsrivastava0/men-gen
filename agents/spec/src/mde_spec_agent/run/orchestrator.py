@@ -128,6 +128,7 @@ class Orchestrator:
         return Outcome("awaiting_g2")
 
     async def _run_stage(self, ctx: RunContext, stage: Stage) -> Outcome | None:
+        ctx.stage_steps = tuple(s.name for s in stage.steps)
         for s in stage.steps:
             ctx.emit("step.started", step=s.name)
         results = await asyncio.gather(*(s.fn(ctx) for s in stage.steps), return_exceptions=True)

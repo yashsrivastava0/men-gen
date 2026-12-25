@@ -10,8 +10,44 @@ Package `mde_spec_agent` (`agents/spec/`). The third engine: it turns an approve
 
 ## The complete package (D-285, SPC-30, SPC-32)
 
+This is the older way. With `SPEC_BOOK=on` (the default) a Brief with a package takes the build book below instead.
+
 - **Screens get their rules.** The screen step gets the decided rules of each screen with their marks (`lanes/screens/rules.py`): from the screen's sheet and the "please check" answers, or for an older export the rule facts linked to its features. Code checks that each rule's figures arrive; one repair, and if one is still missing code adds the line and lists it. A rule without a figure ("everything is free") is looked for by its words, and code writes it on its screen when no text there says it. A standard screen (the code, the settings) gets its rules when the package has a sheet for it.
 - **Refused things are not built** (`derive/refused.py`): they are stripped from the input, named in the prompts, asked again when they come back, and swept from the finished graph (the sentence that brings them, not the whole feature). A thing the person chose stays, whatever refused word is inside its name; such a name is listed as `needs_decision`. An option nobody picked is only not a feature: it is not looked for. "Later" is named as not built now.
+
+## The build book (2026-12-25, prompt 16, [ADR 0022](../adr/0022-build-book-fixed-and-free-half.md))
+
+A Brief with a complete package (`Brief.package`) becomes a **build book**: a fixed half ("works": what must hold) and a free half ("looks": three complete looks, two or three layouts for each screen, from which the builder chooses). A Brief without a package takes the way above, unchanged. `SPEC_BOOK=off` sends every Brief the old way.
+
+- **Lane** (`lanes/book/`): one folder for each call (prompt, answer schema, mock handler, validators), `backbone_*.py` (the brief loosened line by line, decisions, things, ways, server calls), `screen_*.py` (sheets, layouts, second writing), `side_*.py` (paths, messages, words, test data, the page for the person), `judging.py`, `step_*.py` (the order of the run). Every step is code; a call is one question with one checked answer.
+- **What it reads**: the package in either shape of agent 1 (`mde_compass_intake.book_package`, D-411) and the research book of agent 2 (`research_in.py`), whose short numbers are written the long way, quotes and links excepted.
+- **Engine** (`lanes/book/engine.py`): asks, checks, keeps. An answer is kept under a key made of the prompt, the answer schema and what it was given (`book_key`). A run that starts from an older one (`from_run`) asks only what changed; what nobody touched stays byte for byte. Within one run (a change at the second yes, a stopped run that goes on) an answer to the very same material counts also when a prompt has changed since (D-432).
+- **What writers know of each other**: names come from one name book, and a second writing also reads what the finished sheets of other screens say about its screen (`blocks.arrives_text`): who opens it, what is handed over, which sentence it has to show. This does not count for the key of an answer.
+- **Checks and repair**: 20 checks of `mde_spec_core.book` name the order that can close a hole; that order is asked once more with the exact hole. What stays open is flagged and said, never hidden.
+- **Server calls without overlap** (`backbone_operations.py`, `backbone_once.py`, `backbone_join.py`): several orders write at the same time, so code says who writes what. A change of state belongs to the order that has the screen with its button; the ready-made calls for accounts and files are written once and named to the others; "load again whatever brings this thing" is filled in by code when all calls are there (D-348, D-350).
+- **The judge** (`judging.py`, `judge/`) never wrote what it judges, sees no names, and puts every idea, look and layout to four tests: does it fit any app, is it like another one, does it feel at home on a phone, does it fit this app. What fails goes back once with a reason; what stays may carry small faults (`mend`), which also go back once and are then printed for the builder (D-346, D-354).
+- **Second yes** (`views/book_looks.py`, `service_book.py`): the person sees the plan in plain words, three looks and the layouts of the most important screens. The yes binds the hash of the whole book and the chosen look; an approved book does not change.
+- **Reading a run**: `uv run python -m mde_spec_agent book show|why|trace <run>`; the same over HTTP in [api/spec-agent](../api/spec-agent.md).
+- **Quality without a model**: `evals/spec_book` holds 16 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
+
+### What agent 4 has to check in the new book
+
+`agents/verify` reads the old Spec Pack only; a book run skips it. The book checks itself before the second yes (20 checks of code, the critic, the judge), so agent 4 checks two other things: that the app that was built holds the fixed half, and that it did not simply ignore the free half. Everything it needs is a record in `records.json`; the printed files say the same.
+
+| What | Where it stands | How |
+| --- | --- | --- |
+| The approved book is the one that was built from | `book_hash` in the run, bound to the second yes | compare the hash; a change goes back to agent 3 and through the second yes again |
+| Names, addresses, fields | `works/global/names.md`, `contract.yaml`, `routes.json` | exact comparison with the code: nothing renamed, nothing invented |
+| Every button | `works/screens/SCR-###.md`, "Buttons" | conditions in their order, what is sent and what never is, second press, lock, answer lost, every failure with its sentence |
+| Special cases and tests | the same sheet, "States and special cases" and "Done when"; `tests.md` for whole paths | each test is given, when, then, with numbers: play it with `works/global/pretend-data.json` |
+| Words | `words/<language>.json` | the text on the glass is the text under this key; nothing else is spoken or shown |
+| Rules | `works/global/rules.md` | each has an example code can calculate again |
+| Who may see what | `works/global/data.md`, `app.md` | ask the server as every kind of person, also for the records of somebody else |
+| What was refused | `works/global/app.md` | appears nowhere in the app |
+| The free half, only as far as it binds | `looks/look-N.tokens.json`, “What holds in every call and on every screen” in `START.md`, `build/chosen.json` of the builder | contrast by day and night, sizes that grow, touch areas, one look kept on all screens; **never** mark an arrangement as wrong because it differs from ours |
+| What the book itself knows to be open | "Still open" on the sheets, `flags` in the records | these are questions for the person or agent 3, not faults of the builder |
+
+A place where two builders decided differently because the book was silent belongs back to agent 3 as a finding with the number of the record. That list is the best measure of the book ([how it was counted](../evals/reports/spec-book-stand-in-2026-12-25.md)).
 
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 

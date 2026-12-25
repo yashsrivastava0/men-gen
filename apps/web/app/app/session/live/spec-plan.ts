@@ -14,6 +14,7 @@ import type {
 import { SCREEN_PATTERNS } from "../types";
 import { count } from "../wording";
 import { capital, type Json, number, object, rows, text, texts } from "./json";
+import { secondYesOf } from "./spec-book";
 import {
   checksInWords,
   differencesInWords,
@@ -38,6 +39,8 @@ export interface SpecViews {
   /** By the journey's id. */
   journeys: Record<string, unknown>;
   tree: unknown;
+  /** The second yes of a build book (views/looks); absent for other plans. */
+  looks?: unknown;
   /** The texts of a few files, by path. */
   files: Record<string, string>;
 }
@@ -339,6 +342,13 @@ const DOUBT: Record<string, string> = {
 };
 
 export function planOf(views: SpecViews, version: number): PlanDoc {
+  const doc = planFrom(views, version);
+  const book = secondYesOf(views.looks);
+  // what is open and what could not be finished stands on the page of the second yes
+  return book ? { ...doc, book, confirm: [], risks: [] } : doc;
+}
+
+function planFrom(views: SpecViews, version: number): PlanDoc {
   const g15 = object(views.g15);
   const g2 = object(views.g2);
   const outline = outlineOf(views);

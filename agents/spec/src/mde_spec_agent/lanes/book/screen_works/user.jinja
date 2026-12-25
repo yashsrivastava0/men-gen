@@ -1,0 +1,76 @@
+{% include "shared/data.jinja" %}
+
+
+QUESTIONS FOR EVERY BUTTON (a button that calls no server only needs those for every button)
+{% for q in buttons %}
+- {{ q }}
+{% endfor %}
+
+QUESTIONS FOR EVERY SCREEN (the word before the colon is the key)
+{% for q in asks %}
+- {{ q }}
+{% endfor %}
+
+BEHAVIOUR EVERYWHERE
+{{ everywhere }}
+{% if examples|striptags|trim %}
+
+FINISHED SHEETS OF THIS APP. Write yours with the same depth, not with the same content.
+{{ examples }}
+{% endif %}
+{% if research|striptags|trim %}
+
+WHAT OTHER APPS DO ON SUCH SCREENS (research; it never overrules the package)
+{{ research }}
+{% endif %}
+{% if refused|striptags|trim %}
+
+WHAT THE USER DOES NOT WANT
+{{ refused }}
+{% endif %}
+
+THE NAME BOOK, as far as these screens need it
+{{ names }}
+{% if other_calls|striptags|trim %}
+
+SERVER CALLS OF OTHER SCREENS (use one if it fits, before you ask for a new one)
+{{ other_calls }}
+{% endif %}
+{% if neighbours|striptags|trim %}
+
+THE SCREENS BEFORE AND AFTER
+{{ neighbours }}
+{% endif %}
+{% if decisions|striptags|trim %}
+
+ALREADY DECIDED
+{{ decisions }}
+{% endif %}
+
+WHAT THEIR FEATURES PROMISE, and what else may matter here
+{{ features }}
+
+THE PACKAGE LINES OF THESE SCREENS, their rules in full and the user's own words
+{{ lines }}
+{% if facts|striptags|trim %}
+
+THE SAME LINES, freed of place and form: what must be there and possible
+{{ facts }}
+{% endif %}
+
+THE SCREENS YOU WRITE
+{{ order }}
+{% if asked %}
+
+THE SHEETS AS THEY STAND
+{{ sheet }}
+{% if arrives|striptags|trim %}
+
+WHAT THE SHEETS OF OTHER SCREENS SAY ABOUT THESE
+{{ arrives }}
+{% endif %}
+
+QUESTIONS THAT ARE STILL OPEN
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

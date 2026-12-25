@@ -4,6 +4,7 @@ import { h, setKids, untrusted, navLink, put, keepFocus } from "../lib/dom.js";
 import { arr, textOf, texts, rankConfirm, normalizeScreen } from "../lib/model.js";
 import { severityTone, capitalize, humanize } from "../lib/format.js";
 import { renderContentMap, ILLUSTRATIVE } from "./contentmap.js";
+import { mountBook } from "./book.js";
 import { chip, statusChip, problemBanner, problemOf, loading, pageHead, card, facts, bullets, genericTable } from "./shared.js";
 
 const SHOW_FIRST = 25;
@@ -12,6 +13,7 @@ const money = (c) => (c === "money" ? "Money" : c === "legal" ? "Legal" : c === 
 export function mount(root, ctx, route) {
   const id = route.id;
   let gone = false;
+  let book = null; // a run that wrote a build book is reviewed in its own view
   const body = h("div", null, loading());
   put(root, pageHead("5. Spec review (G2)", "Read the summary first. If it matches what you want, approve. Your approval is tied to the exact content shown here (its hash), so a later change needs a new approval."), body);
   let snap = {};
@@ -27,6 +29,10 @@ export function mount(root, ctx, route) {
       const [s, v] = await Promise.all([ctx.api.get(ctx.api.runPath(id)), ctx.api.get(ctx.api.runPath(id) + "/views/g2")]);
       snap = s || {};
       view = v || {};
+      if (snap.book) {
+        if (!gone) book = mountBook(root, ctx, route);
+        return;
+      }
       for (const sg of arr(view.suggestions)) {
         const sid = suggestionId(sg);
         if (!choice.has(sid)) choice.set(sid, !(sg && sg.included === false));
@@ -159,5 +165,5 @@ export function mount(root, ctx, route) {
     keepFocus(body, () => setKids(body, kids));
   }
   load();
-  return { unmount() { gone = true; } };
+  return { unmount() { gone = true; if (book) book.stop(); } };
 }

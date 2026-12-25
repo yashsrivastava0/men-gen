@@ -14,6 +14,8 @@ export function Waiting({ phase }: { phase: PlanPhase }) {
   const { narrow } = usePage();
   const working = useStudio((s) => s.work?.kind === "planning" && !s.work.stopped);
   const now = PLAN_PHASES.indexOf(phase);
+  // said by a run that writes a build book: its screens come all together, at the end
+  const doing = useStudio((s) => s.plan?.doing);
   return (
     <div className="paper sheet flex h-full items-center justify-center gap-[clamp(28px,6%,84px)] overflow-hidden px-6 py-5">
       <PhoneSlot tilt className={narrow ? "my-auto h-[88%] shrink-0" : "h-[min(620px,92%)] shrink-0"} />
@@ -21,8 +23,14 @@ export function Waiting({ phase }: { phase: PlanPhase }) {
         <h1 className={narrow ? "t-head" : "t-page"}>Your plan is being written</h1>
         {!narrow && (
           <p className="t-body mt-2 text-ink-soft">
-            Every screen appears here as soon as it is decided. You can open each one while the others are
-            still being written.
+            {doing
+              ? "Every screen is written in full before you see the plan. At the end you choose how your app looks."
+              : "Every screen appears here as soon as it is decided. You can open each one while the others are still being written."}
+          </p>
+        )}
+        {doing && (
+          <p role="status" className="t-body mt-3 font-[600] text-tone-ink">
+            {doing}
           </p>
         )}
         <ol className={cn("mt-5", narrow ? "space-y-2.5" : "space-y-3.5")}>

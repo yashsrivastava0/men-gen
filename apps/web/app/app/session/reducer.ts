@@ -352,7 +352,10 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
 
     // ---- the plan ----------------------------------------------------------------------------
     case "plan.phase":
-      return { ...plan((p) => ({ ...p, phase: e.phase })), step: further(s.step, "plan") };
+      return {
+        ...plan(({ doing: _, ...p }) => ({ ...p, phase: e.phase, ...(e.doing ? { doing: e.doing } : {}) })),
+        step: further(s.step, "plan"),
+      };
     case "plan.outline":
       return plan((p) => ({ ...p, outline: drawnAsBefore(e.outline, s.brief) }));
     case "plan.releases.asked":

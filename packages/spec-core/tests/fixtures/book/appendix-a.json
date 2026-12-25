@@ -1,0 +1,7749 @@
+{
+ "schema": "spec.book.v1",
+ "meta": {
+  "name": "Morning Bread",
+  "language": "en",
+  "languages": [
+   "en"
+  ],
+  "size": "medium",
+  "research": "none",
+  "only": [],
+  "label": "",
+  "research_sheets": {},
+  "chosen_look": 0,
+  "look_chosen_by": ""
+ },
+ "lines": [
+  {
+   "id": "APP.name",
+   "record": "APP",
+   "kind": "name",
+   "text": "Morning Bread",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "APP.sentence.1",
+   "record": "APP",
+   "kind": "sentence",
+   "text": "People order bread from one bakery for the next morning.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "APP.problem.1",
+   "record": "APP",
+   "kind": "problem",
+   "text": "In the evening the owner does not know how much bread will be wanted, and in the morning the customer does not know whether the loaf they want is still there.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "a bakery that starts the dough at 9 has to know the number before that",
+   "about": []
+  },
+  {
+   "id": "APP.place.1",
+   "record": "APP",
+   "kind": "place",
+   "text": "One bakery, one shop. The address is not known yet: until the owner writes it down, the app says that the address follows. All hours follow the time at the bakery, which is taken from the owner's phone and can be corrected.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "only the owner knows the address",
+   "about": []
+  },
+  {
+   "id": "APP.money.1",
+   "record": "APP",
+   "kind": "money",
+   "text": "The customer pays the bakery for the bread in the morning, when they get it.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-006"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "APP.languages.1",
+   "record": "APP",
+   "kind": "languages",
+   "text": "English.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the talk was in English",
+   "about": []
+  },
+  {
+   "id": "APP.goal.1",
+   "record": "APP",
+   "kind": "goal",
+   "text": "The owner bakes what was ordered, and nobody comes for a loaf that is not there.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "it is what both sides get out of ordering the evening before",
+   "about": []
+  },
+  {
+   "id": "APP.measure.1",
+   "record": "APP",
+   "kind": "measure",
+   "text": "How many of the ordered loaves are collected before 12 noon, week by week. It works when at least 9 out of 10 are collected.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "both numbers are in the app anyway, from the ticks on the morning list",
+   "about": []
+  },
+  {
+   "id": "APP.devices.1",
+   "record": "APP",
+   "kind": "devices",
+   "text": "Phones, held upright, both common kinds.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "APP.how_many.1",
+   "record": "APP",
+   "kind": "how_many",
+   "text": "One app for everybody. The phone number somebody signs in with decides whether they see the side of the customer, of the helper or of the owner.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "there are only two people in the bakery, and a second app would have to be looked after as well",
+   "about": []
+  },
+  {
+   "id": "ROL-004",
+   "record": "ROL-004",
+   "kind": "person",
+   "text": "Customer",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-001",
+    "WRD-012"
+   ],
+   "reason": "",
+   "about": [
+    "SCR-001"
+   ]
+  },
+  {
+   "id": "ROL-004.who.1",
+   "record": "ROL-004",
+   "kind": "who",
+   "text": "People who buy bread at this bakery, among them many old customers.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-012"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ROL-004.wants.1",
+   "record": "ROL-004",
+   "kind": "wants",
+   "text": "Wants to be sure in the evening that their bread is there tomorrow, without calling. Wants big letters.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [
+    "WRD-012"
+   ],
+   "reason": "order in the evening, collect in the morning",
+   "about": []
+  },
+  {
+   "id": "ROL-004.signs_in.1",
+   "record": "ROL-004",
+   "kind": "signs_in",
+   "text": "Phone number, a code from a message, and a name; on a new phone only number and code.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ROL-004.may_see.1",
+   "record": "ROL-004",
+   "kind": "may_see",
+   "text": "All breads with prices, the details of the bakery, and their own orders.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ROL-004.may_change.1",
+   "record": "ROL-004",
+   "kind": "may_change",
+   "text": "Their own order until ordering closes, their name, number and messages, and their account.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ROL-004.never_sees.1",
+   "record": "ROL-004",
+   "kind": "never_sees",
+   "text": "Names, numbers and orders of other customers, the two lists, and who often does not collect.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004",
+   "record": "FTR-004",
+   "kind": "feature",
+   "text": "Order bread for tomorrow",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-002",
+    "WRD-001"
+   ],
+   "reason": "",
+   "about": [
+    "ROL-004",
+    "FTR-005",
+    "FTR-002",
+    "FTR-017",
+    "FTR-006",
+    "FTR-007",
+    "FTR-014",
+    "FTR-009",
+    "FTR-010",
+    "ENT-001",
+    "ENT-002"
+   ]
+  },
+  {
+   "id": "FTR-004.sentence.1",
+   "record": "FTR-004",
+   "kind": "sentence",
+   "text": "People order bread for the next morning.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.steps.1",
+   "record": "FTR-004",
+   "kind": "steps",
+   "text": "Plus → Order for tomorrow → Choose sliced or whole → Send order",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.follows.1",
+   "record": "FTR-004",
+   "kind": "follows",
+   "text": "The order stands under My orders, and its loaves are no longer free for others.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.other_side.1",
+   "record": "FTR-004",
+   "kind": "other_side",
+   "text": "They do not have to say yes; My breads counts it at once, both lists as soon as they show that morning.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.not_part.1",
+   "record": "FTR-004",
+   "kind": "not_part",
+   "text": "No choosing of another morning, no order that comes back every week, no bringing to the door.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.why.1",
+   "record": "FTR-004",
+   "kind": "why",
+   "text": "Without it people come in the morning and their bread is gone.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the owner bakes only once, at night",
+   "about": []
+  },
+  {
+   "id": "FTR-004.starts.1",
+   "record": "FTR-004",
+   "kind": "starts",
+   "text": "Bread for tomorrow, Plus at a bread",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.sees.1",
+   "record": "FTR-004",
+   "kind": "sees",
+   "text": "For which morning it is, and the total",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.does.1",
+   "record": "FTR-004",
+   "kind": "does",
+   "text": "Chooses breads and how many of each",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.what_if.1",
+   "record": "FTR-004",
+   "kind": "what_if",
+   "text": "Check my order marks the bread that is gone. The rest stays, and Send order has to be touched again.",
+   "case": "the last loaf was ordered by somebody else in the meantime",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.what_if.2",
+   "record": "FTR-004",
+   "kind": "what_if",
+   "text": "The app says that nothing was ordered, and keeps the breads. Touching Send order again never makes two orders.",
+   "case": "the connection breaks while the order is being sent",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.what_if.3",
+   "record": "FTR-004",
+   "kind": "what_if",
+   "text": "Their numbers already stand at the breads. Sending again changes the order they have.",
+   "case": "somebody orders a second time for the same morning",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-004.what_if.4",
+   "record": "FTR-004",
+   "kind": "what_if",
+   "text": "They can order as many as are left. For more they have to call the bakery.",
+   "case": "somebody needs forty rolls for a party",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the most of each bread is limit enough",
+   "about": []
+  },
+  {
+   "id": "FTR-004.done_when.1",
+   "record": "FTR-004",
+   "kind": "done_when",
+   "text": "Between noon and 8 in the evening a tester sends an order; the Baking list on another phone counts it.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012",
+   "record": "FTR-012",
+   "kind": "feature",
+   "text": "Sliced or whole",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "about": [
+    "ROL-004",
+    "FTR-004",
+    "FTR-017",
+    "FTR-009",
+    "FTR-010",
+    "ENT-002"
+   ]
+  },
+  {
+   "id": "FTR-012.sentence.1",
+   "record": "FTR-012",
+   "kind": "sentence",
+   "text": "The customer chooses sliced or whole for the bread they order.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.steps.1",
+   "record": "FTR-012",
+   "kind": "steps",
+   "text": "Order for tomorrow → Choose sliced or whole → Send order",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.follows.1",
+   "record": "FTR-012",
+   "kind": "follows",
+   "text": "The choice stands on My order and can be changed as long as the order can be changed.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.other_side.1",
+   "record": "FTR-012",
+   "kind": "other_side",
+   "text": "Owner and helper read on both lists how many are sliced, and for whom.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.not_part.1",
+   "record": "FTR-012",
+   "kind": "not_part",
+   "text": "No thickness of the slices and no other wishes for a loaf.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.why.1",
+   "record": "FTR-012",
+   "kind": "why",
+   "text": "Asking everybody at the counter holds up the whole line in the morning.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "slicing takes time at the counter",
+   "about": []
+  },
+  {
+   "id": "FTR-012.starts.1",
+   "record": "FTR-012",
+   "kind": "starts",
+   "text": "Check my order, Choose sliced or whole",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.sees.1",
+   "record": "FTR-012",
+   "kind": "sees",
+   "text": "Each loaf with sliced or whole beside it",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.does.1",
+   "record": "FTR-012",
+   "kind": "does",
+   "text": "Touches sliced or whole at a loaf",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.what_if.1",
+   "record": "FTR-012",
+   "kind": "what_if",
+   "text": "The choice is missing there. The owner says for each bread whether it can be sliced.",
+   "case": "rolls or a bread that cannot be sliced",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.what_if.2",
+   "record": "FTR-012",
+   "kind": "what_if",
+   "text": "They say it at the counter or call before. The order in the app stays as it was sent.",
+   "case": "somebody wants it the other way after ordering has closed",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "at the counter nobody needs the app",
+   "about": []
+  },
+  {
+   "id": "FTR-012.what_if.3",
+   "record": "FTR-012",
+   "kind": "what_if",
+   "text": "Nothing has to be chosen: the loaf stays whole, and Check my order says so before sending.",
+   "case": "somebody overlooks the choice",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-012.done_when.1",
+   "record": "FTR-012",
+   "kind": "done_when",
+   "text": "A tester orders two loaves, one sliced; the Baking list shows two loaves, one of them sliced.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015",
+   "record": "FTR-015",
+   "kind": "feature",
+   "text": "What the order costs",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005",
+    "FTR-017",
+    "FTR-004",
+    "FTR-007",
+    "FTR-010",
+    "ENT-002",
+    "ENT-001"
+   ]
+  },
+  {
+   "id": "FTR-015.sentence.1",
+   "record": "FTR-015",
+   "kind": "sentence",
+   "text": "The customer sees the total before sending; the owner and the helper see it on the morning list.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.steps.1",
+   "record": "FTR-015",
+   "kind": "steps",
+   "text": "Plus → Order for tomorrow → Send order",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.follows.1",
+   "record": "FTR-015",
+   "kind": "follows",
+   "text": "The same total stands on My order and at the bakery until the bread is handed over.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.other_side.1",
+   "record": "FTR-015",
+   "kind": "other_side",
+   "text": "Owner and helper read the total and take the money by hand, as they do now.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.not_part.1",
+   "record": "FTR-015",
+   "kind": "not_part",
+   "text": "No paying in the app, no invoice, no change to give, no list of who still owes money.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.why.1",
+   "record": "FTR-015",
+   "kind": "why",
+   "text": "With a line at the counter nobody has time to add up prices.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "mornings are busy",
+   "about": []
+  },
+  {
+   "id": "FTR-015.starts.1",
+   "record": "FTR-015",
+   "kind": "starts",
+   "text": "by itself",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.sees.1",
+   "record": "FTR-015",
+   "kind": "sees",
+   "text": "The total, and the price of each bread",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.does.1",
+   "record": "FTR-015",
+   "kind": "does",
+   "text": "Nothing; the total follows Plus and Minus",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.what_if.1",
+   "record": "FTR-015",
+   "kind": "what_if",
+   "text": "Check my order shows the new price and says that it has changed. Nothing is sent before the customer has seen it.",
+   "case": "the owner changes a price while somebody is choosing",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.what_if.2",
+   "record": "FTR-015",
+   "kind": "what_if",
+   "text": "Both open the order on their own phone. Each bread stands there with its number and price.",
+   "case": "customer and helper do not agree on the total",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FTR-015.what_if.3",
+   "record": "FTR-015",
+   "kind": "what_if",
+   "text": "They settle it at the counter. Collected ticks off the whole order, the total in the app stays.",
+   "case": "somebody takes only a part of the order",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the app counts no money",
+   "about": []
+  },
+  {
+   "id": "FTR-015.done_when.1",
+   "record": "FTR-015",
+   "kind": "done_when",
+   "text": "A tester orders two kinds of bread, adds up by hand and finds the same total on the Morning list.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "NIN-001",
+   "record": "NIN-001",
+   "kind": "later",
+   "text": "The same order every week Instead: The customer sends an order for each morning.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "FTR-020"
+   ]
+  },
+  {
+   "id": "NIN-002",
+   "record": "NIN-002",
+   "kind": "refused",
+   "text": "Stop somebody from ordering Instead: The owner sees who often does not collect and calls them.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "about": [
+    "FTR-022"
+   ]
+  },
+  {
+   "id": "NIN-003",
+   "record": "NIN-003",
+   "kind": "later",
+   "text": "Reminder in the morning Instead: The customer looks at the order in My orders.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "about": [
+    "FTR-021"
+   ]
+  },
+  {
+   "id": "NIN-004",
+   "record": "NIN-004",
+   "kind": "offered",
+   "text": "Paying in the app Instead: The customer pays at the counter when they get the bread.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the person chose paying in the morning",
+   "about": []
+  },
+  {
+   "id": "NIN-005",
+   "record": "NIN-005",
+   "kind": "offered",
+   "text": "Bringing the bread to the door Instead: The customer comes to the bakery and collects it.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the person chose that people collect it",
+   "about": []
+  },
+  {
+   "id": "NIN-006",
+   "record": "NIN-006",
+   "kind": "offered",
+   "text": "Ordering several days ahead Instead: The customer orders for the next open morning only.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the person speaks only of the next morning",
+   "about": []
+  },
+  {
+   "id": "NIN-007",
+   "record": "NIN-007",
+   "kind": "offered",
+   "text": "An order written down for somebody who calls Instead: The owner writes such loaves down next to the baking list and leaves room for them in the most of that bread.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "nobody asked for it, but old customers may still call",
+   "about": []
+  },
+  {
+   "id": "NIN-008",
+   "record": "NIN-008",
+   "kind": "offered",
+   "text": "Writing to each other Instead: Customer and bakery call each other with one touch.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "a call is quicker while baking",
+   "about": []
+  },
+  {
+   "id": "NIN-009",
+   "record": "NIN-009",
+   "kind": "offered",
+   "text": "Printing the lists Instead: The lists stay readable on the phone, also without internet.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "a phone with flour on it may make somebody ask for paper",
+   "about": []
+  },
+  {
+   "id": "NIN-010",
+   "record": "NIN-010",
+   "kind": "offered",
+   "text": "Handing the bakery to another owner Instead: The people who look after the app set another phone number as the owner's.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "it happens once in years",
+   "about": []
+  },
+  {
+   "id": "FLW-002",
+   "record": "FLW-002",
+   "kind": "path",
+   "text": "The first order",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "about": [
+    "ROL-004",
+    "FTR-001",
+    "FTR-005",
+    "FTR-004",
+    "FTR-012",
+    "FTR-015",
+    "FTR-002",
+    "FTR-003",
+    "FTR-014"
+   ]
+  },
+  {
+   "id": "FLW-002.step.1",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches a bread to read about it",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-001"
+   ]
+  },
+  {
+   "id": "FLW-002.step.2",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Add to my order",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-002"
+   ]
+  },
+  {
+   "id": "FLW-002.step.3",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Plus at a second bread",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-001"
+   ]
+  },
+  {
+   "id": "FLW-002.step.4",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Order for tomorrow",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-001"
+   ]
+  },
+  {
+   "id": "FLW-002.step.5",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Sets one loaf to sliced",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-003"
+   ]
+  },
+  {
+   "id": "FLW-002.step.6",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Sign in to order",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-003"
+   ]
+  },
+  {
+   "id": "FLW-002.step.7",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Types their phone number",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-004"
+   ]
+  },
+  {
+   "id": "FLW-002.step.8",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Send code",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-004"
+   ]
+  },
+  {
+   "id": "FLW-002.step.9",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Types the code from the message",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-005"
+   ]
+  },
+  {
+   "id": "FLW-002.step.10",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Confirm",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-005"
+   ]
+  },
+  {
+   "id": "FLW-002.step.11",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Types the name for the bag",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-006"
+   ]
+  },
+  {
+   "id": "FLW-002.step.12",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Save name",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-006"
+   ]
+  },
+  {
+   "id": "FLW-002.step.13",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Touches Send order",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-003"
+   ]
+  },
+  {
+   "id": "FLW-002.step.14",
+   "record": "FLW-002",
+   "kind": "step",
+   "text": "Reads that the order has arrived, for which morning and what it costs",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-007"
+   ]
+  },
+  {
+   "id": "FLW-002.what_if.1",
+   "record": "FLW-002",
+   "kind": "what_if",
+   "text": "Back on Check my order the bread is marked as gone. They send the rest or go back for another bread.",
+   "case": "a chosen bread is sold out while they sign in",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FLW-002.what_if.2",
+   "record": "FLW-002",
+   "kind": "what_if",
+   "text": "Send a new code brings another one, and going back shows the typed number. The chosen breads stay.",
+   "case": "the code does not arrive",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "FLW-002.done_when.1",
+   "record": "FLW-002",
+   "kind": "done_when",
+   "text": "My order reads Ordered with morning and total, and the Baking list counts the breads.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "RUL-001",
+   "record": "RUL-001",
+   "kind": "rule",
+   "text": "Ordering for tomorrow is closed at 8 in the evening.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-005"
+   ],
+   "reason": "",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-026",
+    "SCR-014",
+    "FTR-025",
+    "FTR-004",
+    "FTR-006",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-003",
+   "record": "RUL-003",
+   "kind": "rule",
+   "text": "At every moment exactly one morning can be ordered: the next open one whose closing hour has not passed. From 8 in the evening on that is the morning after tomorrow. Exception: Closed days are skipped.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the baking list stays simple when nobody can order weeks ahead",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-002",
+    "FTR-004",
+    "FTR-025",
+    "FTR-018",
+    "FTR-005",
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-005",
+   "record": "RUL-005",
+   "kind": "rule",
+   "text": "One customer has one order for one morning. Sending again replaces it.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "one bag with one name is easier to hand over",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-015",
+    "FTR-004",
+    "FTR-006",
+    "FTR-010",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-007",
+   "record": "RUL-007",
+   "kind": "rule",
+   "text": "When the most is reached, the bread is sold out for that morning. If two people want the last loaf, the order that is sent first gets it. Loaves of a changed or cancelled order can be ordered by others as soon as the change or the cancellation is sent. Exception: Whoever changes an order keeps their own loaves until then, also when the bread is sold out.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "first come, first served",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "FTR-031",
+    "FTR-004",
+    "FTR-006",
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-017",
+   "record": "RUL-017",
+   "kind": "rule",
+   "text": "The price at the moment of sending counts for that order, also when the owner changes it afterwards. Exception: Sending the order again takes the prices of that moment.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "nobody should pay another amount than the one they saw",
+   "about": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-016",
+    "SCR-022",
+    "FTR-015",
+    "FTR-017",
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-026",
+   "record": "RUL-026",
+   "kind": "rule",
+   "text": "No text is smaller than 18 points, it grows with the letter size set on the phone, and every button is at least 48 points high.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [
+    "WRD-012"
+   ],
+   "reason": "the person asked for big letters because of the old customers",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-015",
+    "SCR-026",
+    "SCR-023",
+    "SCR-024",
+    "SCR-025",
+    "SCR-027",
+    "SCR-028",
+    "SCR-020",
+    "SCR-021",
+    "SCR-022",
+    "SCR-009",
+    "SCR-011",
+    "SCR-012",
+    "SCR-030",
+    "SCR-029",
+    "SCR-016",
+    "SCR-019",
+    "SCR-013",
+    "SCR-017",
+    "SCR-018",
+    "SCR-008",
+    "SCR-002",
+    "SCR-010",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006",
+    "FTR-004",
+    "FTR-005",
+    "FTR-010",
+    "FTR-036",
+    "FTR-018",
+    "FTR-019",
+    "FTR-017",
+    "FTR-035",
+    "FTR-034",
+    "FTR-015",
+    "FTR-016",
+    "FTR-032",
+    "FTR-014",
+    "FTR-033",
+    "FTR-011",
+    "FTR-012",
+    "FTR-031",
+    "FTR-013",
+    "FTR-009",
+    "FTR-027",
+    "FTR-028",
+    "FTR-029",
+    "FTR-030",
+    "FTR-026",
+    "FTR-008",
+    "FTR-006",
+    "FTR-007",
+    "FTR-025",
+    "FTR-024",
+    "FTR-003",
+    "FTR-001",
+    "FTR-002",
+    "FTR-023",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-031",
+   "record": "RUL-031",
+   "kind": "rule",
+   "text": "Breads chosen for a new order stay chosen on this phone, also while signing in. When ordering closes, they count for the next morning that can be ordered, and what is not baked or sold out then is marked. Exception: Numbers of a change that was not sent are dropped when ordering closes or the customer leaves.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "whoever chose breads still wants bread",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006",
+    "FTR-001",
+    "FTR-002",
+    "FTR-004",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-036",
+   "record": "RUL-036",
+   "kind": "rule",
+   "text": "One customer can order as many of a bread as are still left; there is no smaller limit for one person.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the limit is set for each bread, not for each person",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "FTR-004",
+    "FTR-031",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-037",
+   "record": "RUL-037",
+   "kind": "rule",
+   "text": "Chosen breads are not kept for anybody; only an order that was sent takes loaves away from the others.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "otherwise somebody blocks bread without buying it",
+   "about": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "FTR-004",
+    "FTR-031",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-038",
+   "record": "RUL-038",
+   "kind": "rule",
+   "text": "An order needs at least 1 piece of bread.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "FTR-004",
+    "FTR-006",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-039",
+   "record": "RUL-039",
+   "kind": "rule",
+   "text": "While somebody changes an order, the order that was sent counts until the changed one is sent. When ordering closes or the customer leaves before that, the changed numbers are dropped.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "nobody should lose bread by looking",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "FTR-006",
+    "FTR-004",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-040",
+   "record": "RUL-040",
+   "kind": "rule",
+   "text": "An order, a change or a cancellation counts only when it has reached the bakery before 8 in the evening by the time at the bakery.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the bread is baked at one place",
+   "about": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-026",
+    "FTR-025",
+    "FTR-004",
+    "FTR-006",
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-052",
+   "record": "RUL-052",
+   "kind": "rule",
+   "text": "A morning for which no bread is baked is skipped like a closed day. Exception: A morning that already has sent orders stays open for them: it takes no new orders, stands on both lists, and its customers can still change or cancel until ordering closes.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "a morning without bread is of no use",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-014",
+    "SCR-015",
+    "FTR-011",
+    "FTR-004",
+    "FTR-025",
+    "FTR-018",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-053",
+   "record": "RUL-053",
+   "kind": "rule",
+   "text": "Sliced or whole is chosen for each loaf by itself, and every loaf is whole until somebody chooses sliced. Exception: A bread the owner has marked as not to be sliced has no choice.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "couples often want one of each",
+   "about": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-016",
+    "FTR-012",
+    "FTR-004",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-054",
+   "record": "RUL-054",
+   "kind": "rule",
+   "text": "Sliced bread costs the same as whole bread.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "only the person knows whether slicing costs something",
+   "about": [
+    "SCR-003",
+    "SCR-007",
+    "FTR-012",
+    "FTR-015",
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-055",
+   "record": "RUL-055",
+   "kind": "rule",
+   "text": "When 5 or fewer of a bread are left for a morning, customers see how many.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "a small number helps to decide, a large one only disturbs",
+   "about": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "FTR-031",
+    "FTR-005",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-057",
+   "record": "RUL-057",
+   "kind": "rule",
+   "text": "Order confirmed comes only when the order has arrived at the bakery, and again each time it is sent anew.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-007",
+    "SCR-003",
+    "FTR-014",
+    "FTR-004",
+    "FTR-006",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-061",
+   "record": "RUL-061",
+   "kind": "rule",
+   "text": "The total is the number of each bread times its price, added up; nothing else is added.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "no other cost was mentioned",
+   "about": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-015",
+    "SCR-016",
+    "FTR-015",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "RUL-071",
+   "record": "RUL-071",
+   "kind": "rule",
+   "text": "No order can be sent before the owner has saved the address, the phone number, the money and the hours of at least 1 day of the week.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003",
+    "FTR-036",
+    "FTR-004",
+    "ROL-005",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-072",
+   "record": "RUL-072",
+   "kind": "rule",
+   "text": "A day of the week that is set to closed or has no hours is skipped in ordering like a closed day. Exception: A morning that already has sent orders stays open for them: it takes no new orders, stands on both lists, and its customers can change or cancel until 8 in the evening. The day is closed from the following week on.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "one entry for every rest day is enough",
+   "about": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003",
+    "SCR-014",
+    "SCR-015",
+    "SCR-013",
+    "FTR-036",
+    "FTR-018",
+    "FTR-004",
+    "FTR-025",
+    "ROL-005",
+    "ROL-004"
+   ]
+  },
+  {
+   "id": "RUL-074",
+   "record": "RUL-074",
+   "kind": "rule",
+   "text": "All closing hours, messages, noon and midnight follow the time at the bakery. It is taken from the owner's phone when the details are saved for the first time, and the owner can correct it.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the app cannot tell the place from the address",
+   "about": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-015",
+    "FTR-036",
+    "FTR-025",
+    "FTR-033",
+    "FTR-013",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "id": "MSG-001",
+   "record": "MSG-001",
+   "kind": "message",
+   "text": "directly after Send code or Send a new code, as a text message: “482 916 is your code for Morning Bread. Please do not pass it on to anybody.”",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-005",
+    "ROL-004",
+    "ROL-001",
+    "ROL-005",
+    "FTR-002",
+    "FTR-023",
+    "FTR-024",
+    "FTR-003"
+   ]
+  },
+  {
+   "id": "MSG-005",
+   "record": "MSG-005",
+   "kind": "message",
+   "text": "directly after an order has arrived, also when it was changed and sent again: “Thank you, Anna. Your order for Saturday has arrived: 2 rye loaves, 4 rolls. Your bakery”",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "SCR-007",
+    "ROL-004",
+    "FTR-014"
+   ]
+  },
+  {
+   "id": "MSG-005.switch",
+   "record": "MSG-005",
+   "kind": "switch",
+   "text": "Order confirmed",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001",
+   "record": "ENT-001",
+   "kind": "thing",
+   "text": "Order",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "what is needed to bake, pack and hand over",
+   "about": [
+    "FTR-004",
+    "FTR-006",
+    "FTR-007",
+    "FTR-009",
+    "FTR-010",
+    "FTR-013",
+    "FTR-014",
+    "FTR-015",
+    "FTR-023",
+    "FTR-025",
+    "FTR-028",
+    "FTR-018"
+   ]
+  },
+  {
+   "id": "ENT-001.detail.1",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "who ordered, and the name for the bag",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.2",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "for which morning",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.3",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "when it was sent for the first time: this decides who loses loaves first, a later change does not alter it",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.4",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "when it was changed last",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.5",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "the breads in it",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.6",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "the total",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.7",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "who handed it over and when",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.detail.8",
+   "record": "ENT-001",
+   "kind": "detail",
+   "text": "whether something is missing in it: set by owner or helper with Tell them now, not taken away again",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.how_many",
+   "record": "ENT-001",
+   "kind": "how_many",
+   "text": "about 20 to 80 for one morning",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.1",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "The customer touches Send order, and it reaches the bakery. Others see: The number ordered on My breads goes up at once. The Baking list and the Morning list show it as soon as they show its morning. Then: The customer can change or cancel it until ordering closes. A message goes out that it has arrived.",
+   "case": "Ordered",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.2",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "Ordering for that morning closes. Others see: On the evening before, the customer reads “Your bread is being baked”, on the day itself “Collect today, until 12 noon”. Owner and helper see the final numbers. Then: The customer can no longer change it. Next it is Collected or Not collected; a failed bread or a closed day can still change it.",
+   "case": "Being baked",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.3",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "Owner or helper touches Collected when the bread is handed over and paid. Others see: The customer reads Collected. On the Morning list it moves to those handed over. Then: It is finished: a failed bread or a closed day no longer touches it, and no message goes out for it. On the same day owner or helper can take the tick back: before noon it waits again, after noon it is Not collected.",
+   "case": "Collected",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.4",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "It becomes so by itself when the bread has stopped waiting and nobody has ticked it off, or when a tick is taken back after noon. Others see: The customer reads that the bread may have been sold. The owner sees it in the list of those who did not come. Then: Nobody owes anything. If the customer still comes that day, owner or helper can touch Collected.",
+   "case": "Not collected",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.5",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "The customer touches Cancel order and says yes, the owner closes that day while the order still waits, or the customer deletes the account in time. Others see: It is gone from the Baking list. The customer reads who cancelled it, they or the bakery. Then: Its loaves can be ordered by others. When the bakery closed the day, a message goes out. The customer can order anew.",
+   "case": "Cancelled",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "ENT-001.state.6",
+   "record": "ENT-001",
+   "kind": "state",
+   "text": "The last bread in it has failed or was taken off. Others see: The customer reads that nothing is left; after ordering has closed also that they need not come. On the Morning list there is nothing to hand over. Then: There is nothing to pay. A message goes out. As long as that morning can still be ordered, the customer can send a new order, which reads Ordered. If the customer deletes the account, “Deleted account” stands where the name was, here and in all finished orders.",
+   "case": "Failed",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "OFFLINE.way.1",
+   "record": "OFFLINE",
+   "kind": "way",
+   "text": "A button that cannot be used now stays where it is, in grey, and can still be touched. A touch says in one sentence why, for example that ordering for tomorrow closed at 8 in the evening, that there is no internet, or that only the owner can do this. What was loaded last stays readable, with the time it was loaded.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "old customers should be told why something does not work instead of wondering",
+   "about": []
+  },
+  {
+   "id": "OFFLINE.offline.1",
+   "record": "OFFLINE",
+   "kind": "offline",
+   "text": "The breads, their own orders, the two lists and the bakery's details, as loaded last, can be read; calling works.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "OFFLINE.offline.2",
+   "record": "OFFLINE",
+   "kind": "offline",
+   "text": "Collected and Take back are kept on the phone and sent with the next connection.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "mornings at the counter cannot wait",
+   "about": []
+  },
+  {
+   "id": "OFFLINE.offline.3",
+   "record": "OFFLINE",
+   "kind": "offline",
+   "text": "Sending, changing or cancelling an order, telling customers and changing breads do not work; nothing of it is sent later.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "two people could want the last loaf",
+   "about": []
+  },
+  {
+   "id": "LOOK.style",
+   "record": "LOOK",
+   "kind": "style",
+   "text": "Shop counter: Friendly and tidy, like bread laid out in rows behind the glass (wish) Not chosen: Chalkboard at the door, Warm roll, Order pad.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "you left this to us",
+   "about": []
+  },
+  {
+   "id": "LOOK.colours",
+   "record": "LOOK",
+   "kind": "colours",
+   "text": "Rye crust: but the button dark green, like my shop door (wish) Not chosen: Blue apron, Oven at night, Raspberry jam.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-010"
+   ],
+   "reason": "The colours you named are kept as you said them; the colours round them are our guess.",
+   "about": []
+  },
+  {
+   "id": "LOOK.main_screen",
+   "record": "LOOK",
+   "kind": "main_screen",
+   "text": "Order list with plus and minus: All breads for tomorrow in short rows; you add loaves right there and see the total below (wish) Not chosen: Breads with big pictures, My bread for tomorrow first.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-011"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "LOOK.liked_app",
+   "record": "LOOK",
+   "kind": "liked_app",
+   "text": "WhatsApp, my old customers can use it too, big letters please (wish)",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-012"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "LOOK.palette",
+   "record": "LOOK",
+   "kind": "palette",
+   "text": "Rye crust: ground #FAF5EC, card #FFFFFF, text #2B2018, quiet_text #67574A, main #134925, text_on_main #FFFFFF, second #874619, text_on_second #FFFFFF",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-010"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "LOOK.shape",
+   "record": "LOOK",
+   "kind": "shape",
+   "text": "main screen as list, balanced, corners softly rounded, light",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "LOOK.thought.1",
+   "record": "LOOK",
+   "kind": "thought",
+   "text": "It is like standing at the counter: point at the bread, say how many, done.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "they know the counter, not apps",
+   "about": []
+  },
+  {
+   "id": "LOOK.pictures.1",
+   "record": "LOOK",
+   "kind": "pictures",
+   "text": "A small picture stands in each row and a large one on One bread; without one, the first letter.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "people recognise bread by its look",
+   "about": []
+  },
+  {
+   "id": "LOOK.words.1",
+   "record": "LOOK",
+   "kind": "words",
+   "text": "Says “your bread” and “collect”, never “checkout” or “error”; a refusal says why: “Closed for Saturday, these are for Sunday.”",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "the bakery talks to neighbours",
+   "about": []
+  },
+  {
+   "id": "LOOK.must_work_for.1",
+   "record": "LOOK",
+   "kind": "must_work_for",
+   "text": "Old customers must be able to use it too, with big letters.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [
+    "WRD-012"
+   ],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "LOOK.must_not_look_like.1",
+   "record": "LOOK",
+   "kind": "must_not_look_like",
+   "text": "A big online shop with offers, stars, moving pictures and a basket sign in the corner.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "nobody here is looking for a bargain",
+   "about": []
+  },
+  {
+   "id": "SCR-003",
+   "record": "SCR-003",
+   "kind": "screen",
+   "text": "Check my order",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": [
+    "ROL-004",
+    "FTR-004",
+    "FTR-012",
+    "FTR-015",
+    "FTR-002",
+    "FTR-025",
+    "FTR-031"
+   ]
+  },
+  {
+   "id": "SCR-003.purpose.1",
+   "record": "SCR-003",
+   "kind": "purpose",
+   "text": "Is everything right before I send it?",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.shows.1",
+   "record": "SCR-003",
+   "kind": "shows",
+   "text": "At the top the morning, such as “For Saturday morning”.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.shows.2",
+   "record": "SCR-003",
+   "kind": "shows",
+   "text": "A bread that can be sliced has a row for each loaf: name, price, and sliced or whole beside it.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.shows.3",
+   "record": "SCR-003",
+   "kind": "shows",
+   "text": "The total, with “You pay when you collect it”.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.shows.4",
+   "record": "SCR-003",
+   "kind": "shows",
+   "text": "The name for the bag, once somebody is signed in.",
+   "case": "",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.shows.5",
+   "record": "SCR-003",
+   "kind": "shows",
+   "text": "Any other bread has one row: “40 rolls”, the price for one and the price for all.",
+   "case": "",
+   "to": [],
+   "mark": "guess",
+   "words": [],
+   "reason": "forty rolls would be forty rows",
+   "about": []
+  },
+  {
+   "id": "SCR-003.action.1",
+   "record": "SCR-003",
+   "kind": "action",
+   "text": "Changes this one loaf from whole to sliced and back.",
+   "case": "Choose sliced or whole",
+   "to": [
+    "SCR-003"
+   ],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.action.2",
+   "record": "SCR-003",
+   "kind": "action",
+   "text": "Sends the order; as soon as it has arrived, My order opens.",
+   "case": "Send order",
+   "to": [
+    "SCR-007",
+    "SCR-003"
+   ],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.action.3",
+   "record": "SCR-003",
+   "kind": "action",
+   "text": "Stands in place of Send order for somebody who is not signed in; leads to the phone number.",
+   "case": "Sign in to order",
+   "to": [
+    "SCR-004"
+   ],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.special.1",
+   "record": "SCR-003",
+   "kind": "special",
+   "text": "“The rye loaf is gone, 1 of your 2 is left.” The row is marked, and the total is new.",
+   "case": "a chosen bread was sold out in the meantime",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.special.2",
+   "record": "SCR-003",
+   "kind": "special",
+   "text": "“Ordering for Saturday has just closed. Do you want these breads for Sunday?” Yes changes only the morning and marks what is missing then; the order goes out with Send order.",
+   "case": "ordering has closed while a new order was being chosen",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.special.3",
+   "record": "SCR-003",
+   "kind": "special",
+   "text": "“Your order did not arrive. Nothing is ordered yet.” The breads stay, and Send order can be touched again.",
+   "case": "sending did not work",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.special.4",
+   "record": "SCR-003",
+   "kind": "special",
+   "text": "“This takes the place of your order for Saturday.” The old and the new total stand below each other.",
+   "case": "an order is being changed",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "SCR-003.special.5",
+   "record": "SCR-003",
+   "kind": "special",
+   "text": "My order opens as it was sent and says that ordering has just closed. Nobody is asked about Sunday.",
+   "case": "ordering has closed while an order was being changed",
+   "to": [],
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "CHK-001",
+   "record": "CHK-001",
+   "kind": "open_point",
+   "text": "From when in the morning can ordered bread be collected? Until then: Every order says: in the morning, until 12 noon. The owner can add the hour under Address, phone and hours.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "the person only named the end, 12 noon",
+   "about": [
+    "FTR-026",
+    "FTR-010",
+    "FTR-036",
+    "SCR-013"
+   ]
+  },
+  {
+   "id": "CHK-002",
+   "record": "CHK-002",
+   "kind": "open_point",
+   "text": "Do you also sell half loaves? Until then: Only whole loaves and whole rolls can be ordered.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "it changes how everything is counted",
+   "about": [
+    "FTR-004",
+    "FTR-009",
+    "FTR-031",
+    "FTR-017"
+   ]
+  },
+  {
+   "id": "CHK-003",
+   "record": "CHK-003",
+   "kind": "open_point",
+   "text": "In which country is the bakery, and in which money are the prices? Until then: Texts are in English. Prices are shown as amounts, and the owner chooses the money under Address, phone and hours.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "it was not said and cannot be seen from the talk",
+   "about": [
+    "FTR-005",
+    "FTR-015",
+    "FTR-036"
+   ]
+  },
+  {
+   "id": "CHK-004",
+   "record": "CHK-004",
+   "kind": "open_point",
+   "text": "Do you already have a written list of your breads with contents and prices? Until then: The app starts without breads and the owner adds them one by one.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "only the person knows what is written down",
+   "about": [
+    "FTR-017"
+   ]
+  },
+  {
+   "id": "CHK-005",
+   "record": "CHK-005",
+   "kind": "open_point",
+   "text": "What are the address and the phone number of the bakery? Until then: The app says that the address follows, and Call the bakery stays grey until a number is there.",
+   "case": "",
+   "to": [],
+   "mark": "open",
+   "words": [],
+   "reason": "a fact about the bakery that was not said",
+   "about": [
+    "FTR-026",
+    "FTR-029",
+    "FTR-036"
+   ]
+  },
+  {
+   "id": "WRD-001",
+   "record": "WRD-001",
+   "kind": "words",
+   "text": "I want an app for my bakery so people can order bread for the next morning.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-002",
+   "record": "WRD-002",
+   "kind": "words",
+   "text": "You want people to order bread for the next morning. What belongs in the first version? → In the first version: Look before signing in, Sign in to order, My name and phone number, Order bread for tomorrow, List of breads, Change or cancel an order, My orders, Tell customers a bread failed, Baking list for tonight, Morning list by name, Which bread on which day, Sliced or whole, Bread that was not collected, Order confirmed, What the order costs, Delete my account, Change the breads and prices, Closed days, Own access for helpers. For later: The same order every week, Reminder in the morning. Not in the app: Stop somebody from ordering. I have one helper, he needs the lists too.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-003",
+   "record": "WRD-003",
+   "kind": "words",
+   "text": "I have one helper, he needs the lists too.",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-004",
+   "record": "WRD-004",
+   "kind": "words",
+   "text": "It is early morning and the ordered bread is out of the oven. How does it get to the person who ordered it? → They come to the bakery and collect it",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-005",
+   "record": "WRD-005",
+   "kind": "words",
+   "text": "Late in the evening, after you have worked out what to bake, somebody wants two more loaves for tomorrow. What happens? → Too late, ordering for tomorrow is closed | closed at 8 in the evening, I start the dough at 9",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-006",
+   "record": "WRD-006",
+   "kind": "words",
+   "text": "Somebody orders three loaves tonight and gets them tomorrow. At which moment do they pay you? → In the morning, when they get the bread",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-007",
+   "record": "WRD-007",
+   "kind": "words",
+   "text": "Anna ordered two loaves and pays when she collects them. The morning is over and she has not come. What happens? → I sell them, and that is the end of it | from 12 noon on I sell them",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-008",
+   "record": "WRD-008",
+   "kind": "words",
+   "text": "Shortly before 8 in the evening somebody orders forty rolls for a party the next morning. What should happen? → Each bread has a most I can bake",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-009",
+   "record": "WRD-009",
+   "kind": "words",
+   "text": "Your helper hands out the bags alone one morning while you sleep. What may he do in the app without you? → Also tell customers that a bread failed",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-010",
+   "record": "WRD-010",
+   "kind": "words",
+   "text": "Which colours should lie behind your breads and on the order button? → Rye crust | but the button dark green, like my shop door",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-011",
+   "record": "WRD-011",
+   "kind": "words",
+   "text": "How should the breads for tomorrow be laid out when somebody opens the app? → Order list with plus and minus",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  },
+  {
+   "id": "WRD-012",
+   "record": "WRD-012",
+   "kind": "words",
+   "text": "Which app do you like to use yourself, and what do you like about it? → WhatsApp, my old customers can use it too, big letters please",
+   "case": "",
+   "to": [],
+   "mark": "said",
+   "words": [],
+   "reason": "",
+   "about": []
+  }
+ ],
+ "not_needed": [],
+ "refused": [
+  {
+   "id": "NIN-001",
+   "what": "The same order every week",
+   "kind": "later",
+   "also_called": [
+    "Standing order",
+    "Weekly order",
+    "Repeat every week",
+    "Order every Saturday",
+    "Bread subscription",
+    "Fixed order"
+   ],
+   "quote": "",
+   "falls_away": [
+    "skipping a single day of a weekly order"
+   ]
+  },
+  {
+   "id": "NIN-002",
+   "what": "Stop somebody from ordering",
+   "kind": "refused",
+   "also_called": [
+    "Block customer",
+    "Ban customer",
+    "Blacklist",
+    "Lock out",
+    "Suspend",
+    "Bar from ordering",
+    "Block"
+   ],
+   "quote": "",
+   "falls_away": [
+    "a list of customers who are not allowed to order",
+    "a message that somebody may not order"
+   ]
+  },
+  {
+   "id": "NIN-003",
+   "what": "Reminder in the morning",
+   "kind": "later",
+   "also_called": [
+    "Remind me",
+    "Do not forget your bread",
+    "Pick-up reminder",
+    "Morning message",
+    "Wake-up message",
+    "Alarm"
+   ],
+   "quote": "",
+   "falls_away": [
+    "a switch for this message",
+    "a time at which it comes"
+   ]
+  },
+  {
+   "id": "NIN-004",
+   "what": "Paying in the app",
+   "kind": "offered",
+   "also_called": [
+    "Pay now",
+    "Pay online",
+    "Pay by card in the app",
+    "Prepay",
+    "Checkout",
+    "Deposit"
+   ],
+   "quote": "",
+   "falls_away": [
+    "deposits",
+    "giving money back"
+   ]
+  },
+  {
+   "id": "NIN-005",
+   "what": "Bringing the bread to the door",
+   "kind": "offered",
+   "also_called": [
+    "Delivery",
+    "Bring it to me",
+    "Home delivery",
+    "Delivery address",
+    "Courier"
+   ],
+   "quote": "",
+   "falls_away": [
+    "addresses of customers",
+    "a list of doors"
+   ]
+  },
+  {
+   "id": "NIN-006",
+   "what": "Ordering several days ahead",
+   "kind": "offered",
+   "also_called": [
+    "Choose a day",
+    "Order for next week",
+    "Pre-order for a date",
+    "Party order for later",
+    "Pick another morning"
+   ],
+   "quote": "",
+   "falls_away": [
+    "a calendar when ordering"
+   ]
+  },
+  {
+   "id": "NIN-007",
+   "what": "An order written down for somebody who calls",
+   "kind": "offered",
+   "also_called": [
+    "Add an order by hand",
+    "Phone order",
+    "Order for somebody else",
+    "Order at the counter",
+    "New order for a customer"
+   ],
+   "quote": "",
+   "falls_away": [
+    "orders without a phone number"
+   ]
+  },
+  {
+   "id": "NIN-008",
+   "what": "Writing to each other",
+   "kind": "offered",
+   "also_called": [
+    "Chat",
+    "Message the bakery",
+    "Send a message",
+    "Write to us",
+    "Reply",
+    "Inbox"
+   ],
+   "quote": "",
+   "falls_away": [
+    "unread messages",
+    "sending pictures"
+   ]
+  },
+  {
+   "id": "NIN-009",
+   "what": "Printing the lists",
+   "kind": "offered",
+   "also_called": [
+    "Print",
+    "Print list",
+    "Paper list",
+    "Export",
+    "Save as a file"
+   ],
+   "quote": "",
+   "falls_away": [
+    "a printer"
+   ]
+  },
+  {
+   "id": "NIN-010",
+   "what": "Handing the bakery to another owner",
+   "kind": "offered",
+   "also_called": [
+    "Change owner",
+    "New owner",
+    "Second owner",
+    "Transfer the bakery",
+    "Give up my bakery"
+   ],
+   "quote": "",
+   "falls_away": [
+    "two owners at once"
+   ]
+  }
+ ],
+ "app": [
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.name"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.APP.name",
+   "text": "Morning Bread",
+   "topic": "name"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "APP.sentence.1",
+    "WRD-001"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.APP.sentence.1",
+   "text": "People order bread from one bakery for the next morning.",
+   "topic": "sentence"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.problem.1"
+   ],
+   "reason": "a bakery that starts the dough at 9 has to know the number before that",
+   "stand_in": "",
+   "id": "L.APP.problem.1",
+   "text": "In the evening the owner does not know how much bread will be wanted, and in the morning the customer does not know whether the loaf they want is still there.",
+   "topic": "problem"
+  },
+  {
+   "origin": "open",
+   "mark": "",
+   "from_lines": [
+    "APP.place.1"
+   ],
+   "reason": "only the owner knows the address",
+   "stand_in": "One bakery, one shop. The address is not known yet: until the owner writes it down, the app says that the address follows. All hours follow the time at the bakery, which is taken from the owner's phone and can be corrected.",
+   "id": "L.APP.place.1",
+   "text": "One bakery, one shop. The address is not known yet: until the owner writes it down, the app says that the address follows. All hours follow the time at the bakery, which is taken from the owner's phone and can be corrected.",
+   "topic": "place"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "APP.money.1",
+    "WRD-006"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.APP.money.1",
+   "text": "The customer pays the bakery for the bread in the morning, when they get it.",
+   "topic": "money"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.languages.1"
+   ],
+   "reason": "the talk was in English",
+   "stand_in": "",
+   "id": "L.APP.languages.1",
+   "text": "English.",
+   "topic": "languages"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.goal.1"
+   ],
+   "reason": "it is what both sides get out of ordering the evening before",
+   "stand_in": "",
+   "id": "L.APP.goal.1",
+   "text": "The owner bakes what was ordered, and nobody comes for a loaf that is not there.",
+   "topic": "goal"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.measure.1"
+   ],
+   "reason": "both numbers are in the app anyway, from the ticks on the morning list",
+   "stand_in": "",
+   "id": "L.APP.measure.1",
+   "text": "How many of the ordered loaves are collected before 12 noon, week by week. It works when at least 9 out of 10 are collected.",
+   "topic": "measure"
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "APP.devices.1"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.APP.devices.1",
+   "text": "Phones, held upright, both common kinds.",
+   "topic": "devices"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "APP.how_many.1"
+   ],
+   "reason": "there are only two people in the bakery, and a second app would have to be looked after as well",
+   "stand_in": "",
+   "id": "L.APP.how_many.1",
+   "text": "One app for everybody. The phone number somebody signs in with decides whether they see the side of the customer, of the helper or of the owner.",
+   "topic": "how_many"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.who.1",
+    "WRD-001",
+    "WRD-012"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.who.1",
+   "text": "Customers of one bakery who want bread for the next morning, old people among them.",
+   "topic": "who"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "NICHE.situation.1"
+   ],
+   "reason": "ordering ends at 8 in the evening and bread is collected in the morning",
+   "stand_in": "",
+   "id": "L.NICHE.situation.1",
+   "text": "In the evening at home, on the sofa, shortly before 8, they decide what is on the table tomorrow. In the morning they stand in the shop with a bag in one hand. The owner has flour on the hands when looking at the list at 9 in the evening.",
+   "topic": "situation"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "NICHE.wrong_today.1"
+   ],
+   "reason": "it follows from ordering bread the evening before",
+   "stand_in": "",
+   "id": "L.NICHE.wrong_today.1",
+   "text": "Who comes late in the morning may find their bread gone, and the owner bakes by feeling: too much of one bread, too little of another.",
+   "topic": "wrong_today"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.1",
+    "WRD-005"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.1",
+   "text": "Ordering for tomorrow is closed at 8 in the evening, because the dough is started at 9.",
+   "topic": "follows"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.2",
+    "WRD-006"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.2",
+   "text": "Nobody pays in advance: the customer pays when they get the bread.",
+   "topic": "follows"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.3",
+    "WRD-007"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.3",
+   "text": "Ordered bread that nobody collected is sold from 12 noon on, and that is the end of it.",
+   "topic": "follows"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.4",
+    "WRD-008"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.4",
+   "text": "Each bread has a most that can be baked, so a bread can be sold out before it exists.",
+   "topic": "follows"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "NICHE.follows.5"
+   ],
+   "reason": "the loaf is in the oven for one certain person who sets out in the morning",
+   "stand_in": "",
+   "id": "L.NICHE.follows.5",
+   "text": "When a bread fails, the app knows by name who set their mind on it, tells them, and shows whom one still has to call.",
+   "topic": "follows"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.6",
+    "WRD-003",
+    "WRD-009"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.6",
+   "text": "The helper has the lists too and may tell customers that a bread failed.",
+   "topic": "follows"
+  },
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "NICHE.follows.7",
+    "WRD-012"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.NICHE.follows.7",
+   "text": "Big letters, because old customers use it too.",
+   "topic": "follows"
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SERVICE.1"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.SERVICE.1",
+   "text": "Codes by text message: Sends the code for signing in and tells a new helper that the access is ready. In the preview: No message is sent; the code is shown on the screen where it has to be typed.",
+   "topic": "service"
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SERVICE.2"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.SERVICE.2",
+   "text": "Messages to the phone: Brings order confirmed, a failed bread, a closed day and the finished baking list to a phone that is not looking at the app. In the preview: The message appears inside the app as a line at the top.",
+   "topic": "service"
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SERVICE.3"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.SERVICE.3",
+   "text": "Shared store for breads, orders and pictures: Keeps breads, pictures, orders and names so that customers, helper and owner see the same at the same time. In the preview: Example breads and example orders stand on the phone itself and start afresh at every opening.",
+   "topic": "service"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "OFFLINE.way.1"
+   ],
+   "reason": "old customers should be told why something does not work instead of wondering",
+   "stand_in": "",
+   "id": "L.OFFLINE.way.1",
+   "text": "A button that cannot be used now stays where it is, in grey, and can still be touched. A touch says in one sentence why, for example that ordering for tomorrow closed at 8 in the evening, that there is no internet, or that only the owner can do this. What was loaded last stays readable, with the time it was loaded.",
+   "topic": "way"
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "OFFLINE.offline.1"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "L.OFFLINE.offline.1",
+   "text": "The breads, their own orders, the two lists and the bakery's details, as loaded last, can be read; calling works.",
+   "topic": "offline"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "OFFLINE.offline.2"
+   ],
+   "reason": "mornings at the counter cannot wait",
+   "stand_in": "",
+   "id": "L.OFFLINE.offline.2",
+   "text": "Collected and Take back are kept on the phone and sent with the next connection.",
+   "topic": "offline"
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "OFFLINE.offline.3"
+   ],
+   "reason": "two people could want the last loaf",
+   "stand_in": "",
+   "id": "L.OFFLINE.offline.3",
+   "text": "Sending, changing or cancelling an order, telling customers and changing breads do not work; nothing of it is sent later.",
+   "topic": "offline"
+  }
+ ],
+ "people": [
+  {
+   "id": "ROL-004",
+   "name": "Customer",
+   "first_screen": "SCR-001",
+   "main_places": [
+    "SCR-001",
+    "SCR-008",
+    "SCR-009"
+   ],
+   "lines": [
+    {
+     "origin": "said",
+     "mark": "",
+     "from_lines": [
+      "ROL-004.who.1",
+      "WRD-012"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-004.who.1",
+     "text": "People who buy bread at this bakery, among them many old customers.",
+     "topic": "who"
+    },
+    {
+     "origin": "approved",
+     "mark": "guess",
+     "from_lines": [
+      "ROL-004.wants.1",
+      "WRD-012"
+     ],
+     "reason": "order in the evening, collect in the morning",
+     "stand_in": "",
+     "id": "L.ROL-004.wants.1",
+     "text": "Wants to be sure in the evening that their bread is there tomorrow, without calling. Wants big letters.",
+     "topic": "wants"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-004.signs_in.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-004.signs_in.1",
+     "text": "Phone number, a code from a message, and a name; on a new phone only number and code.",
+     "topic": "signs_in"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-004.may_see.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-004.may_see.1",
+     "text": "All breads with prices, the details of the bakery, and their own orders.",
+     "topic": "may_see"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-004.may_change.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-004.may_change.1",
+     "text": "Their own order until ordering closes, their name, number and messages, and their account.",
+     "topic": "may_change"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-004.never_sees.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-004.never_sees.1",
+     "text": "Names, numbers and orders of other customers, the two lists, and who often does not collect.",
+     "topic": "never_sees"
+    }
+   ]
+  },
+  {
+   "id": "ROL-001",
+   "name": "helper",
+   "first_screen": "SCR-014",
+   "main_places": [
+    "SCR-014",
+    "SCR-015",
+    "SCR-009"
+   ],
+   "lines": [
+    {
+     "origin": "approved",
+     "mark": "guess",
+     "from_lines": [
+      "ROL-001.who.1",
+      "WRD-003"
+     ],
+     "reason": "the owner may be asleep then",
+     "stand_in": "",
+     "id": "L.ROL-001.who.1",
+     "text": "The one helper of the bakery, who needs the lists too. Hands out the bags in the early morning, often alone, with flour on the hands and people waiting.",
+     "topic": "who"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-001.wants.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-001.wants.1",
+     "text": "Wants to find the right bag quickly and to know what to say when a bread is missing.",
+     "topic": "wants"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-001.signs_in.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-001.signs_in.1",
+     "text": "The phone number the owner has added, and a code; the same on a new phone.",
+     "topic": "signs_in"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-001.may_see.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-001.may_see.1",
+     "text": "Baking list, Morning list, and name, number and total of each order.",
+     "topic": "may_see"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-001.may_change.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-001.may_change.1",
+     "text": "Ticks off orders and takes ticks back, reports failed bread, marks calls, changes their own name and number.",
+     "topic": "may_change"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-001.never_sees.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-001.never_sees.1",
+     "text": "My breads, My bakery, the other helpers, and the list of customers who often do not come.",
+     "topic": "never_sees"
+    }
+   ]
+  },
+  {
+   "id": "ROL-005",
+   "name": "Owner",
+   "first_screen": "SCR-014",
+   "main_places": [
+    "SCR-014",
+    "SCR-015",
+    "SCR-020",
+    "SCR-023"
+   ],
+   "lines": [
+    {
+     "origin": "said",
+     "mark": "",
+     "from_lines": [
+      "ROL-005.who.1",
+      "WRD-001",
+      "WRD-005"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.who.1",
+     "text": "The baker who owns the bakery and starts the dough late in the evening.",
+     "topic": "who"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-005.wants.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.wants.1",
+     "text": "Wants to know in the evening exactly what to bake, and to sleep while the helper hands it out.",
+     "topic": "wants"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-005.signs_in.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.signs_in.1",
+     "text": "The phone number set up for the bakery, and a code; the same on a new phone.",
+     "topic": "signs_in"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-005.may_see.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.may_see.1",
+     "text": "Everything about breads, orders, customers and helpers.",
+     "topic": "may_see"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-005.may_change.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.may_change.1",
+     "text": "Breads, prices, the most of each bread, closed days, hours, helpers, and the ticks on orders.",
+     "topic": "may_change"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ROL-005.never_sees.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "L.ROL-005.never_sees.1",
+     "text": "What customers have chosen but not sent, and the codes with which others sign in.",
+     "topic": "never_sees"
+    }
+   ]
+  }
+ ],
+ "decisions": [
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [
+    "SCR-003.special.3"
+   ],
+   "reason": "“Nothing is ordered yet” can be wrong, and then somebody orders twice by phone.",
+   "stand_in": "",
+   "id": "DEC-001",
+   "kind": "cannot_work",
+   "question": "What is said when the answer to Send order got lost?",
+   "decision": "The app asks once more and only then says whether something is ordered.",
+   "about": [
+    "SCR-003",
+    "SCR-003.special.3"
+   ],
+   "was": "“Your order did not arrive. Nothing is ordered yet.”",
+   "show": true,
+   "decided_in": "",
+   "holds_on": []
+  },
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [
+    "RUL-030",
+    "SCR-003.special.4"
+   ],
+   "reason": "The package has the sentence for a change, but not for this case.",
+   "stand_in": "",
+   "id": "DEC-002",
+   "kind": "gap",
+   "question": "What if this person already ordered from another phone?",
+   "decision": "After the sign-in the mode becomes change, and both totals are shown.",
+   "about": [
+    "SCR-003",
+    "RUL-030"
+   ],
+   "was": "",
+   "show": false,
+   "decided_in": "",
+   "holds_on": []
+  }
+ ],
+ "open_points": [
+  {
+   "id": "CHK-001",
+   "question": "From when in the morning can ordered bread be collected?",
+   "options": [
+    {
+     "text": "When the shop opens",
+     "changes": "the opening hour stands on every order"
+    },
+    {
+     "text": "The customer picks a time when ordering",
+     "changes": "one more step when ordering, and the morning list is sorted by time"
+    },
+    {
+     "text": "From a fixed hour only for ordered bread",
+     "changes": "that hour stands on every order"
+    }
+   ],
+   "stand_in": "Every order says: in the morning, until 12 noon. The owner can add the hour under Address, phone and hours.",
+   "expensive": true,
+   "about": [
+    "FTR-026",
+    "FTR-010",
+    "FTR-036",
+    "SCR-013"
+   ],
+   "answer": ""
+  },
+  {
+   "id": "CHK-002",
+   "question": "Do you also sell half loaves?",
+   "options": [
+    {
+     "text": "No, only whole ones",
+     "changes": "Plus and Minus count whole loaves"
+    },
+    {
+     "text": "Yes, of some breads",
+     "changes": "these breads count in halves, with a price for half a loaf, and the baking list adds the halves up"
+    }
+   ],
+   "stand_in": "Only whole loaves and whole rolls can be ordered.",
+   "expensive": true,
+   "about": [
+    "FTR-004",
+    "FTR-009",
+    "FTR-031",
+    "FTR-017"
+   ],
+   "answer": ""
+  },
+  {
+   "id": "CHK-003",
+   "question": "In which country is the bakery, and in which money are the prices?",
+   "options": [
+    {
+     "text": "One country, one language",
+     "changes": "the money is set once and all texts stay English"
+    },
+    {
+     "text": "A place with several languages",
+     "changes": "every text exists in each of them"
+    }
+   ],
+   "stand_in": "Texts are in English. Prices are shown as amounts, and the owner chooses the money under Address, phone and hours.",
+   "expensive": true,
+   "about": [
+    "FTR-005",
+    "FTR-015",
+    "FTR-036"
+   ],
+   "answer": ""
+  },
+  {
+   "id": "CHK-004",
+   "question": "Do you already have a written list of your breads with contents and prices?",
+   "options": [
+    {
+     "text": "Yes",
+     "changes": "it is typed in once before the start"
+    },
+    {
+     "text": "No",
+     "changes": "the owner adds the breads one by one"
+    }
+   ],
+   "stand_in": "The app starts without breads and the owner adds them one by one.",
+   "expensive": false,
+   "about": [
+    "FTR-017"
+   ],
+   "answer": ""
+  },
+  {
+   "id": "CHK-005",
+   "question": "What are the address and the phone number of the bakery?",
+   "options": [
+    {
+     "text": "The owner writes them down in the app",
+     "changes": "they stand on every order at once"
+    },
+    {
+     "text": "They are filled in before the start",
+     "changes": "the owner only checks them"
+    }
+   ],
+   "stand_in": "The app says that the address follows, and Call the bakery stays grey until a number is there.",
+   "expensive": false,
+   "about": [
+    "FTR-026",
+    "FTR-029",
+    "FTR-036"
+   ],
+   "answer": ""
+  }
+ ],
+ "offers": [],
+ "names": [
+  {
+   "kind": "thing",
+   "name": "Order",
+   "owner": "ENT-001",
+   "meaning": "what one customer ordered for one morning",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.id",
+   "owner": "ENT-001",
+   "meaning": "number of the order",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.morning",
+   "owner": "ENT-001",
+   "meaning": "for which morning",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.customer",
+   "owner": "ENT-001",
+   "meaning": "who ordered",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.bag_name",
+   "owner": "ENT-001",
+   "meaning": "the name on the bag",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.lines",
+   "owner": "ENT-001",
+   "meaning": "the breads in it, each with number, choice and price",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.total",
+   "owner": "ENT-001",
+   "meaning": "sum of number times price",
+   "added": ""
+  },
+  {
+   "kind": "field",
+   "name": "Order.send_id",
+   "owner": "ENT-001",
+   "meaning": "made once per try to order, so that a second try is recognised",
+   "added": ""
+  },
+  {
+   "kind": "state",
+   "name": "Order.ordered",
+   "owner": "ENT-001",
+   "meaning": "it has reached the bakery",
+   "added": ""
+  },
+  {
+   "kind": "state",
+   "name": "Order.collected",
+   "owner": "ENT-001",
+   "meaning": "it was handed over",
+   "added": ""
+  },
+  {
+   "kind": "state",
+   "name": "Order.cancelled",
+   "owner": "ENT-001",
+   "meaning": "the customer took it back in time",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "breads",
+   "owner": "SCR-001",
+   "meaning": "/breads",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "bread",
+   "owner": "SCR-002",
+   "meaning": "/breads/:bread_id",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "order_check",
+   "owner": "SCR-003",
+   "meaning": "/order/check",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "sign_in_phone",
+   "owner": "SCR-004",
+   "meaning": "/sign-in/phone",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "sign_in_code",
+   "owner": "SCR-005",
+   "meaning": "/sign-in/code",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "sign_in_name",
+   "owner": "SCR-006",
+   "meaning": "/sign-in/name",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "my_order",
+   "owner": "SCR-007",
+   "meaning": "/my-orders/:morning",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "my_orders",
+   "owner": "SCR-008",
+   "meaning": "/my-orders",
+   "added": ""
+  },
+  {
+   "kind": "route",
+   "name": "my_details",
+   "owner": "SCR-010",
+   "meaning": "/me/details",
+   "added": ""
+  },
+  {
+   "kind": "operation",
+   "name": "checkOrder",
+   "owner": "OP-01",
+   "meaning": "says what of the chosen breads is possible now, and what it costs",
+   "added": ""
+  },
+  {
+   "kind": "operation",
+   "name": "sendOrder",
+   "owner": "OP-02",
+   "meaning": "stores the order for this morning, in place of an earlier one",
+   "added": ""
+  },
+  {
+   "kind": "operation",
+   "name": "getMyOrder",
+   "owner": "OP-03",
+   "meaning": "the order with its last send_id, or none",
+   "added": ""
+  },
+  {
+   "kind": "operation",
+   "name": "listBreads",
+   "owner": "OP-04",
+   "meaning": "breads with price and how many are left",
+   "added": ""
+  },
+  {
+   "kind": "operation",
+   "name": "listMyOrders",
+   "owner": "OP-05",
+   "meaning": "all orders of the person",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "closed",
+   "owner": "OP-01",
+   "meaning": "ordering for this morning is over",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "bread_gone",
+   "owner": "OP-02",
+   "meaning": "less of a bread is left than was chosen",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "price_changed",
+   "owner": "OP-02",
+   "meaning": "a price is another one than in this check",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "closed",
+   "owner": "OP-02",
+   "meaning": "ordering for this morning is over",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "day_closed",
+   "owner": "OP-02",
+   "meaning": "the owner has closed this day",
+   "added": ""
+  },
+  {
+   "kind": "error",
+   "name": "signed_out",
+   "owner": "OP-02",
+   "meaning": "the person is not signed in any more",
+   "added": ""
+  },
+  {
+   "kind": "shared",
+   "name": "basket",
+   "owner": "SHD-01",
+   "meaning": "the breads chosen and not sent yet",
+   "added": ""
+  },
+  {
+   "kind": "shared_field",
+   "name": "basket.morning",
+   "owner": "SHD-01",
+   "meaning": "the morning the breads are for",
+   "added": ""
+  },
+  {
+   "kind": "shared_field",
+   "name": "basket.mode",
+   "owner": "SHD-01",
+   "meaning": "new, or change when an order for this morning was already sent",
+   "added": ""
+  },
+  {
+   "kind": "shared_field",
+   "name": "basket.lines",
+   "owner": "SHD-01",
+   "meaning": "bread_id, quantity, sliced, shown_price",
+   "added": ""
+  },
+  {
+   "kind": "shared_field",
+   "name": "basket.send_id",
+   "owner": "SHD-01",
+   "meaning": "made once per try to order",
+   "added": ""
+  },
+  {
+   "kind": "action",
+   "name": "SCR-003.send_order",
+   "owner": "SCR-003",
+   "meaning": "sends the order for this morning",
+   "added": ""
+  },
+  {
+   "kind": "action",
+   "name": "SCR-003.sign_in",
+   "owner": "SCR-003",
+   "meaning": "leads to the phone number, with the way back here",
+   "added": ""
+  },
+  {
+   "kind": "action",
+   "name": "SCR-003.choose_sliced",
+   "owner": "SCR-003",
+   "meaning": "changes only this loaf in the basket",
+   "added": ""
+  },
+  {
+   "kind": "action",
+   "name": "SCR-003.choose_other",
+   "owner": "SCR-003",
+   "meaning": "leads to the breads",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "BackArrow",
+   "owner": "CMP-01",
+   "meaning": "goes back",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "ScreenTitle",
+   "owner": "CMP-02",
+   "meaning": "says where one is",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "BreadLine",
+   "owner": "CMP-03",
+   "meaning": "one bread with number, choice and price",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "TwoPartSwitch",
+   "owner": "CMP-04",
+   "meaning": "chooses one of two",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "TotalLine",
+   "owner": "CMP-05",
+   "meaning": "the total with what it means",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "NameTag",
+   "owner": "CMP-06",
+   "meaning": "the name on the bag",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "MainButton",
+   "owner": "CMP-07",
+   "meaning": "the one thing to do here",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "BreadPicture",
+   "owner": "CMP-08",
+   "meaning": "a bread as a picture with its number",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "CounterSheet",
+   "owner": "CMP-09",
+   "meaning": "changes how many are sliced",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "SpokenOrder",
+   "owner": "CMP-10",
+   "meaning": "the order as one sentence",
+   "added": ""
+  },
+  {
+   "kind": "component",
+   "name": "TextButton",
+   "owner": "CMP-11",
+   "meaning": "a quiet way to something else",
+   "added": ""
+  }
+ ],
+ "name_requests": [],
+ "things": [
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "ENT-001"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "ENT-001",
+   "name": "Order",
+   "label": "Order",
+   "means": "what one customer ordered for one morning",
+   "how_many": "about 20 to 80 for one morning",
+   "fields": [
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "every record needs one",
+     "stand_in": "",
+     "id": "ENT-001.id",
+     "name": "id",
+     "type": "id",
+     "means": "number of the order",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "",
+     "unit": "",
+     "limits": "",
+     "written_by": "server",
+     "seen_by": "",
+     "formula": "",
+     "example": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.detail.2"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.morning",
+     "name": "morning",
+     "type": "date",
+     "means": "for which morning",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "",
+     "unit": "",
+     "limits": "",
+     "written_by": "customer when sending",
+     "seen_by": "",
+     "formula": "",
+     "example": "2027-01-02"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.detail.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.customer",
+     "name": "customer",
+     "type": "reference",
+     "means": "who ordered",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "Person",
+     "unit": "",
+     "limits": "",
+     "written_by": "server",
+     "seen_by": "",
+     "formula": "",
+     "example": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.detail.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.bag_name",
+     "name": "bag_name",
+     "type": "text",
+     "means": "the name on the bag",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "",
+     "unit": "",
+     "limits": "1 to 40 characters",
+     "written_by": "server, from the person",
+     "seen_by": "",
+     "formula": "",
+     "example": "Anna"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.detail.5"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.lines",
+     "name": "lines",
+     "type": "list",
+     "means": "the breads in it, each with number, choice and price",
+     "required": true,
+     "many": true,
+     "choices": [],
+     "refers_to": "",
+     "unit": "",
+     "limits": "",
+     "written_by": "customer when sending",
+     "seen_by": "",
+     "formula": "",
+     "example": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.detail.6"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.total",
+     "name": "total",
+     "type": "money",
+     "means": "sum of number times price",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "",
+     "unit": "smallest unit",
+     "limits": "",
+     "written_by": "server",
+     "seen_by": "",
+     "formula": "sum(lines.quantity * lines.price)",
+     "example": "3160"
+    },
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "without it a lost answer could make a second order",
+     "stand_in": "",
+     "id": "ENT-001.send_id",
+     "name": "send_id",
+     "type": "id",
+     "means": "made once per try to order, so that a second try is recognised",
+     "required": true,
+     "many": false,
+     "choices": [],
+     "refers_to": "",
+     "unit": "",
+     "limits": "",
+     "written_by": "the app",
+     "seen_by": "",
+     "formula": "",
+     "example": ""
+    }
+   ],
+   "states": [
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.sent",
+     "name": "ordered",
+     "label": "Ordered",
+     "means": "it has reached the bakery",
+     "start": true,
+     "final": false
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.2"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.collected",
+     "name": "collected",
+     "label": "Collected",
+     "means": "it was handed over",
+     "start": false,
+     "final": true
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.3"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.cancelled",
+     "name": "cancelled",
+     "label": "Cancelled",
+     "means": "the customer took it back in time",
+     "start": false,
+     "final": true
+    }
+   ],
+   "moves": [
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.move.1",
+     "frm": "",
+     "to": "ordered",
+     "who": "customer",
+     "by": "SCR-003.send_order",
+     "others_see": "My breads counts it at once; both lists show it",
+     "message": "MSG-005"
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.2"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.move.2",
+     "frm": "ordered",
+     "to": "collected",
+     "who": "owner or helper",
+     "by": "SCR-016.collected",
+     "others_see": "",
+     "message": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "ENT-001.state.3"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "ENT-001.move.3",
+     "frm": "ordered",
+     "to": "cancelled",
+     "who": "customer",
+     "by": "SCR-007.cancel_order",
+     "others_see": "",
+     "message": ""
+    }
+   ],
+   "whose": "a customer sees only their own; owner and helper see all of the bakery",
+   "screens": []
+  }
+ ],
+ "routes": [
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-001"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-001",
+   "name": "breads",
+   "path": "/breads",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [
+    "first opening"
+   ],
+   "main_place": 1,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-002"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-002",
+   "name": "bread",
+   "path": "/breads/:bread_id",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-003",
+    "FLW-002"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-003",
+   "name": "order_check",
+   "path": "/order/check",
+   "needs": [],
+   "works_on": [
+    "basket"
+   ],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "either",
+   "not_allowed": "",
+   "when_missing": "When the basket is empty (old link, already sent), SCR-001 opens in its place.",
+   "back": "SCR-001; all breads stay chosen.",
+   "after_leaving": "After sending, this screen is taken out of the way back: back from SCR-007 leads to SCR-001, never into a sent order.",
+   "opened_from": [
+    "SCR-001.order_for_day",
+    "SCR-005",
+    "SCR-006"
+   ],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-004"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-004",
+   "name": "sign_in_phone",
+   "path": "/sign-in/phone",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-005"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-005",
+   "name": "sign_in_code",
+   "path": "/sign-in/code",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "not_needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-006"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-006",
+   "name": "sign_in_name",
+   "path": "/sign-in/name",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-007"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-007",
+   "name": "my_order",
+   "path": "/my-orders/:morning",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [
+    "MSG-005"
+   ],
+   "main_place": 0,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-008"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-008",
+   "name": "my_orders",
+   "path": "/my-orders",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 2,
+   "main_for": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "SCR-010"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SCR-010",
+   "name": "my_details",
+   "path": "/me/details",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-004"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  }
+ ],
+ "shared": [
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "RUL-031"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "SHD-01",
+   "name": "basket",
+   "means": "the breads chosen and not sent yet",
+   "fields": [
+    {
+     "name": "morning",
+     "type": "date",
+     "many": false,
+     "means": "the morning the breads are for",
+     "refers_to": "",
+     "choices": []
+    },
+    {
+     "name": "mode",
+     "type": "choice",
+     "many": false,
+     "means": "new, or change when an order for this morning was already sent",
+     "refers_to": "",
+     "choices": []
+    },
+    {
+     "name": "lines",
+     "type": "list",
+     "many": true,
+     "means": "bread_id, quantity, sliced, shown_price",
+     "refers_to": "",
+     "choices": []
+    },
+    {
+     "name": "send_id",
+     "type": "id",
+     "many": false,
+     "means": "made once per try to order",
+     "refers_to": "",
+     "choices": []
+    }
+   ],
+   "kept": "on this phone, also when the app is closed",
+   "written_by": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003"
+   ],
+   "read_by": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003"
+   ],
+   "emptied_when": [
+    "the order was sent",
+    "in change mode also when ordering closes or the person leaves the change"
+   ],
+   "reload_after": []
+  }
+ ],
+ "operations": [
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [
+    "RUL-007",
+    "RUL-040"
+   ],
+   "reason": "one answer for everything that must be right before sending",
+   "stand_in": "",
+   "id": "OP-01",
+   "name": "checkOrder",
+   "method": "POST",
+   "path": "/orders/check",
+   "does": "says what of the chosen breads is possible now, and what it costs",
+   "sign_in": false,
+   "who": [
+    "ROL-004"
+   ],
+   "whose": "the chosen breads; the person's own order for this morning when signed in",
+   "ins": [
+    {
+     "name": "morning",
+     "type": "date",
+     "many": false,
+     "required": true,
+     "ref": "Order.morning",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "lines",
+     "type": "list",
+     "many": true,
+     "required": true,
+     "ref": "Order.lines",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    }
+   ],
+   "outs": [
+    {
+     "name": "check_id",
+     "type": "id",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "stands for exactly what the person sees",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "morning",
+     "type": "date",
+     "many": false,
+     "required": true,
+     "ref": "Order.morning",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "closes_at",
+     "type": "moment",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "when ordering for this morning closes",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "server_time",
+     "type": "moment",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "lines",
+     "type": "list",
+     "many": true,
+     "required": true,
+     "ref": "Order.lines",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "",
+     "of": "lines",
+     "with_error": ""
+    },
+    {
+     "name": "price",
+     "type": "money",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "",
+     "of": "lines",
+     "with_error": ""
+    },
+    {
+     "name": "possible",
+     "type": "whole_number",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "how many can still be had; in a change the own loaves count as free (RUL-007)",
+     "of": "lines",
+     "with_error": ""
+    },
+    {
+     "name": "can_be_sliced",
+     "type": "yes_no",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "",
+     "of": "lines",
+     "with_error": ""
+    },
+    {
+     "name": "why_missing",
+     "type": "text",
+     "many": false,
+     "required": false,
+     "ref": "",
+     "means": "",
+     "of": "lines",
+     "with_error": ""
+    },
+    {
+     "name": "total",
+     "type": "money",
+     "many": false,
+     "required": true,
+     "ref": "Order.total",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "existing_order",
+     "type": "reference",
+     "many": false,
+     "required": false,
+     "ref": "Order.id",
+     "means": "with its total; only when signed in",
+     "of": "",
+     "with_error": ""
+    }
+   ],
+   "errors": [
+    {
+     "code": "closed",
+     "when": "ordering for this morning is over",
+     "status": 409
+    },
+    {
+     "code": "day_closed",
+     "when": "the owner has closed this day",
+     "status": 409
+    }
+   ],
+   "second_call": "gives a new check; nothing is stored",
+   "all_or_nothing": "",
+   "paging": "",
+   "live": "at closes_at the screen asks again by itself",
+   "reloads": [],
+   "screens": []
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "FTR-004",
+    "RUL-005",
+    "RUL-040"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "OP-02",
+   "name": "sendOrder",
+   "method": "PUT",
+   "path": "/mornings/{morning}/my-order",
+   "does": "stores the order for this morning, in place of an earlier one",
+   "sign_in": true,
+   "who": [
+    "ROL-004"
+   ],
+   "whose": "the person's own order",
+   "ins": [
+    {
+     "name": "check_id",
+     "type": "id",
+     "many": false,
+     "required": true,
+     "ref": "",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "lines",
+     "type": "list",
+     "many": true,
+     "required": true,
+     "ref": "Order.lines",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    },
+    {
+     "name": "send_id",
+     "type": "id",
+     "many": false,
+     "required": true,
+     "ref": "Order.send_id",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    }
+   ],
+   "outs": [
+    {
+     "name": "order",
+     "type": "reference",
+     "many": false,
+     "required": true,
+     "ref": "Order.id",
+     "means": "as stored: state, lines, total",
+     "of": "",
+     "with_error": ""
+    }
+   ],
+   "errors": [
+    {
+     "code": "bread_gone",
+     "when": "less of a bread is left than was chosen",
+     "status": 409
+    },
+    {
+     "code": "price_changed",
+     "when": "a price is another one than in this check",
+     "status": 409
+    },
+    {
+     "code": "closed",
+     "when": "ordering for this morning is over",
+     "status": 409
+    },
+    {
+     "code": "day_closed",
+     "when": "the owner has closed this day",
+     "status": 409
+    },
+    {
+     "code": "signed_out",
+     "when": "the person is not signed in any more",
+     "status": 401
+    }
+   ],
+   "second_call": "the same send_id gives the stored order back: no second order, no second message",
+   "all_or_nothing": "if one bread is no longer possible, nothing is stored (FTR-004)",
+   "paging": "",
+   "live": "",
+   "reloads": [
+    "getMyOrder",
+    "listMyOrders",
+    "listBreads"
+   ],
+   "screens": []
+  },
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [],
+   "reason": "needed to find out whether a lost answer had arrived",
+   "stand_in": "",
+   "id": "OP-03",
+   "name": "getMyOrder",
+   "method": "GET",
+   "path": "/mornings/{morning}/my-order",
+   "does": "the order with its last send_id, or none",
+   "sign_in": true,
+   "who": [
+    "ROL-004"
+   ],
+   "whose": "the person's own order",
+   "ins": [],
+   "outs": [
+    {
+     "name": "order",
+     "type": "reference",
+     "many": false,
+     "required": false,
+     "ref": "Order.id",
+     "means": "",
+     "of": "",
+     "with_error": ""
+    }
+   ],
+   "errors": [
+    {
+     "code": "signed_out",
+     "when": "the person is not signed in any more",
+     "status": 401
+    }
+   ],
+   "second_call": "the same answer",
+   "all_or_nothing": "",
+   "paging": "",
+   "live": "",
+   "reloads": [],
+   "screens": []
+  },
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [],
+   "reason": "the screens before and after need it",
+   "stand_in": "",
+   "id": "OP-04",
+   "name": "listBreads",
+   "method": "GET",
+   "path": "/mornings/{morning}/breads",
+   "does": "breads with price and how many are left",
+   "sign_in": false,
+   "who": [],
+   "whose": "",
+   "ins": [],
+   "outs": [],
+   "errors": [],
+   "second_call": "the same answer",
+   "all_or_nothing": "",
+   "paging": "",
+   "live": "",
+   "reloads": [],
+   "screens": []
+  },
+  {
+   "origin": "decided",
+   "mark": "",
+   "from_lines": [],
+   "reason": "the screens before and after need it",
+   "stand_in": "",
+   "id": "OP-05",
+   "name": "listMyOrders",
+   "method": "GET",
+   "path": "/my-orders",
+   "does": "all orders of the person",
+   "sign_in": true,
+   "who": [],
+   "whose": "",
+   "ins": [],
+   "outs": [],
+   "errors": [],
+   "second_call": "the same answer",
+   "all_or_nothing": "",
+   "paging": "",
+   "live": "",
+   "reloads": [],
+   "screens": []
+  }
+ ],
+ "rules": [
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "RUL-001",
+    "WRD-005"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "RUL-001",
+   "text": "Ordering for tomorrow is closed at 8 in the evening.",
+   "exceptions": "",
+   "figures": [
+    "8 o'clock in the evening"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": "At 19:59 one can order for the next morning, at 20:00 not any more."
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-026",
+    "SCR-014"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-003"
+   ],
+   "reason": "the baking list stays simple when nobody can order weeks ahead",
+   "stand_in": "",
+   "id": "RUL-003",
+   "text": "At every moment exactly one morning can be ordered: the next open one whose closing hour has not passed. From 8 in the evening on that is the morning after tomorrow.",
+   "exceptions": "Closed days are skipped.",
+   "figures": [
+    "1 morning at a time",
+    "8"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-002"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-005"
+   ],
+   "reason": "one bag with one name is easier to hand over",
+   "stand_in": "",
+   "id": "RUL-005",
+   "text": "One customer has one order for one morning. Sending again replaces it.",
+   "exceptions": "",
+   "figures": [
+    "1 order per customer and morning"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-015"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-007"
+   ],
+   "reason": "first come, first served",
+   "stand_in": "",
+   "id": "RUL-007",
+   "text": "When the most is reached, the bread is sold out for that morning. If two people want the last loaf, the order that is sent first gets it. Loaves of a changed or cancelled order can be ordered by others as soon as the change or the cancellation is sent.",
+   "exceptions": "Whoever changes an order keeps their own loaves until then, also when the bread is sold out.",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-017"
+   ],
+   "reason": "nobody should pay another amount than the one they saw",
+   "stand_in": "",
+   "id": "RUL-017",
+   "text": "The price at the moment of sending counts for that order, also when the owner changes it afterwards.",
+   "exceptions": "Sending the order again takes the prices of that moment.",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-016",
+    "SCR-022"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-026",
+    "WRD-012"
+   ],
+   "reason": "the person asked for big letters because of the old customers",
+   "stand_in": "",
+   "id": "RUL-026",
+   "text": "No text is smaller than 18 points, it grows with the letter size set on the phone, and every button is at least 48 points high.",
+   "exceptions": "",
+   "figures": [
+    "18 points",
+    "48 points"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-015",
+    "SCR-026",
+    "SCR-023",
+    "SCR-024",
+    "SCR-025",
+    "SCR-027",
+    "SCR-028",
+    "SCR-020",
+    "SCR-021",
+    "SCR-022",
+    "SCR-009",
+    "SCR-011",
+    "SCR-012",
+    "SCR-030",
+    "SCR-029",
+    "SCR-016",
+    "SCR-019",
+    "SCR-013",
+    "SCR-017",
+    "SCR-018",
+    "SCR-008",
+    "SCR-002",
+    "SCR-010",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-031"
+   ],
+   "reason": "whoever chose breads still wants bread",
+   "stand_in": "",
+   "id": "RUL-031",
+   "text": "Breads chosen for a new order stay chosen on this phone, also while signing in. When ordering closes, they count for the next morning that can be ordered, and what is not baked or sold out then is marked.",
+   "exceptions": "Numbers of a change that was not sent are dropped when ordering closes or the customer leaves.",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-036"
+   ],
+   "reason": "the limit is set for each bread, not for each person",
+   "stand_in": "",
+   "id": "RUL-036",
+   "text": "One customer can order as many of a bread as are still left; there is no smaller limit for one person.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-037"
+   ],
+   "reason": "otherwise somebody blocks bread without buying it",
+   "stand_in": "",
+   "id": "RUL-037",
+   "text": "Chosen breads are not kept for anybody; only an order that was sent takes loaves away from the others.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "RUL-038"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "RUL-038",
+   "text": "An order needs at least 1 piece of bread.",
+   "exceptions": "",
+   "figures": [
+    "1 piece at least"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-039"
+   ],
+   "reason": "nobody should lose bread by looking",
+   "stand_in": "",
+   "id": "RUL-039",
+   "text": "While somebody changes an order, the order that was sent counts until the changed one is sent. When ordering closes or the customer leaves before that, the changed numbers are dropped.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-040"
+   ],
+   "reason": "the bread is baked at one place",
+   "stand_in": "",
+   "id": "RUL-040",
+   "text": "An order, a change or a cancellation counts only when it has reached the bakery before 8 in the evening by the time at the bakery.",
+   "exceptions": "",
+   "figures": [
+    "8 o'clock in the evening"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-026"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-052"
+   ],
+   "reason": "a morning without bread is of no use",
+   "stand_in": "",
+   "id": "RUL-052",
+   "text": "A morning for which no bread is baked is skipped like a closed day.",
+   "exceptions": "A morning that already has sent orders stays open for them: it takes no new orders, stands on both lists, and its customers can still change or cancel until ordering closes.",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-014",
+    "SCR-015"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-053"
+   ],
+   "reason": "couples often want one of each",
+   "stand_in": "",
+   "id": "RUL-053",
+   "text": "Sliced or whole is chosen for each loaf by itself, and every loaf is whole until somebody chooses sliced.",
+   "exceptions": "A bread the owner has marked as not to be sliced has no choice.",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-016"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "open",
+   "mark": "",
+   "from_lines": [
+    "RUL-054"
+   ],
+   "reason": "only the person knows whether slicing costs something",
+   "stand_in": "Sliced bread costs the same as whole bread.",
+   "id": "RUL-054",
+   "text": "Sliced bread costs the same as whole bread.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-003",
+    "SCR-007"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-055"
+   ],
+   "reason": "a small number helps to decide, a large one only disturbs",
+   "stand_in": "",
+   "id": "RUL-055",
+   "text": "When 5 or fewer of a bread are left for a morning, customers see how many.",
+   "exceptions": "",
+   "figures": [
+    "5 pieces left"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "RUL-057"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "RUL-057",
+   "text": "Order confirmed comes only when the order has arrived at the bakery, and again each time it is sent anew.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-007",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-061"
+   ],
+   "reason": "no other cost was mentioned",
+   "stand_in": "",
+   "id": "RUL-061",
+   "text": "The total is the number of each bread times its price, added up; nothing else is added.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "2 * 480 + 40 * 55",
+    "inputs": [
+     "rye loaves=2 at 480",
+     "rolls=40 at 55"
+    ],
+    "expected": "3160",
+    "text": "2 rye loaves at 4.80 and 40 rolls at 0.55: 9.60 + 22.00 = 31.60"
+   },
+   "screens": [
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-015",
+    "SCR-016"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "RUL-071"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "RUL-071",
+   "text": "No order can be sent before the owner has saved the address, the phone number, the money and the hours of at least 1 day of the week.",
+   "exceptions": "",
+   "figures": [
+    "1 day of the week at least"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-005",
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-072"
+   ],
+   "reason": "one entry for every rest day is enough",
+   "stand_in": "",
+   "id": "RUL-072",
+   "text": "A day of the week that is set to closed or has no hours is skipped in ordering like a closed day.",
+   "exceptions": "A morning that already has sent orders stays open for them: it takes no new orders, stands on both lists, and its customers can change or cancel until 8 in the evening. The day is closed from the following week on.",
+   "figures": [
+    "8 o'clock in the evening"
+   ],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003",
+    "SCR-014",
+    "SCR-015",
+    "SCR-013"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-005",
+    "ROL-004"
+   ]
+  },
+  {
+   "origin": "approved",
+   "mark": "guess",
+   "from_lines": [
+    "RUL-074"
+   ],
+   "reason": "the app cannot tell the place from the address",
+   "stand_in": "",
+   "id": "RUL-074",
+   "text": "All closing hours, messages, noon and midnight follow the time at the bakery. It is taken from the owner's phone when the details are saved for the first time, and the owner can correct it.",
+   "exceptions": "",
+   "figures": [],
+   "example": {
+    "formula": "",
+    "inputs": [],
+    "expected": "",
+    "text": ""
+   },
+   "screens": [
+    "SCR-026",
+    "SCR-001",
+    "SCR-003",
+    "SCR-007",
+    "SCR-014",
+    "SCR-015"
+   ],
+   "operations": [],
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ]
+  }
+ ],
+ "everywhere": [],
+ "phone": [],
+ "messages": [
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "MSG-001"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "MSG-001",
+   "when": "directly after Send code or Send a new code, as a text message",
+   "to": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "to_whom": "the one who typed the number",
+   "channel": "push",
+   "text_key": "",
+   "text": "482 916 is your code for Morning Bread. Please do not pass it on to anybody.",
+   "opens": "SCR-005",
+   "with_values": [],
+   "switch": "",
+   "if_refused": ""
+  },
+  {
+   "origin": "approved",
+   "mark": "usual",
+   "from_lines": [
+    "MSG-005",
+    "MSG-005.switch"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "MSG-005",
+   "when": "directly after an order has arrived, also when it was changed and sent again",
+   "to": [
+    "ROL-004"
+   ],
+   "to_whom": "the one who sent the order",
+   "channel": "push",
+   "text_key": "",
+   "text": "Thank you, Anna. Your order for Saturday has arrived: 2 rye loaves, 4 rolls. Your bakery",
+   "opens": "SCR-007",
+   "with_values": [],
+   "switch": "Order confirmed",
+   "if_refused": ""
+  }
+ ],
+ "paths": [
+  {
+   "origin": "said",
+   "mark": "",
+   "from_lines": [
+    "FLW-002",
+    "FLW-002.step.1",
+    "FLW-002.step.2",
+    "FLW-002.step.3",
+    "FLW-002.step.4",
+    "FLW-002.step.5",
+    "FLW-002.step.6",
+    "FLW-002.step.7",
+    "FLW-002.step.8",
+    "FLW-002.step.9",
+    "FLW-002.step.10",
+    "FLW-002.step.11",
+    "FLW-002.step.12",
+    "FLW-002.step.13",
+    "FLW-002.step.14",
+    "WRD-001"
+   ],
+   "reason": "",
+   "stand_in": "",
+   "id": "FLW-002",
+   "name": "The first order",
+   "who": [
+    "ROL-004"
+   ],
+   "starts": "",
+   "steps": [
+    {
+     "screen": "SCR-001",
+     "action": "",
+     "does": "Touches a bread to read about it",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-002",
+     "action": "",
+     "does": "Touches Add to my order",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-001",
+     "action": "",
+     "does": "Touches Plus at a second bread",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-001",
+     "action": "",
+     "does": "Touches Order for tomorrow",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-003",
+     "action": "",
+     "does": "Sets one loaf to sliced",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-003",
+     "action": "",
+     "does": "Touches Sign in to order",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-004",
+     "action": "",
+     "does": "Types their phone number",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-004",
+     "action": "",
+     "does": "Touches Send code",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-005",
+     "action": "",
+     "does": "Types the code from the message",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-005",
+     "action": "",
+     "does": "Touches Confirm",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-006",
+     "action": "",
+     "does": "Types the name for the bag",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-006",
+     "action": "",
+     "does": "Touches Save name",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-003",
+     "action": "",
+     "does": "Touches Send order",
+     "hands_over": "",
+     "worries": ""
+    },
+    {
+     "screen": "SCR-007",
+     "action": "",
+     "does": "Reads that the order has arrived, for which morning and what it costs",
+     "hands_over": "",
+     "worries": ""
+    }
+   ],
+   "branches": [],
+   "left_half_way": "",
+   "others_see": "",
+   "done_when": []
+  }
+ ],
+ "briefs": [
+  {
+   "id": "SCR-001",
+   "name": "Bread for tomorrow",
+   "main": true,
+   "main_because": "main place 1",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004"
+   ],
+   "features": [
+    "FTR-001",
+    "FTR-004",
+    "FTR-005",
+    "FTR-011",
+    "FTR-015",
+    "FTR-018",
+    "FTR-025",
+    "FTR-031"
+   ],
+   "main_place": 1,
+   "main_for": [
+    "ROL-004"
+   ],
+   "start": "first opening",
+   "lines": [
+    "SCR-001",
+    "SCR-001.start",
+    "SCR-001.purpose.1",
+    "SCR-001.shows.1",
+    "SCR-001.shows.2",
+    "SCR-001.shows.3",
+    "SCR-001.shows.4",
+    "SCR-001.shows.5",
+    "SCR-001.action.1",
+    "SCR-001.action.2",
+    "SCR-001.action.3",
+    "SCR-001.action.4",
+    "SCR-001.action.5",
+    "SCR-001.special.1",
+    "SCR-001.special.2",
+    "SCR-001.special.3",
+    "SCR-001.special.4",
+    "SCR-001.special.5",
+    "SCR-001.special.6"
+   ],
+   "rules": [
+    "RUL-001",
+    "RUL-003",
+    "RUL-005",
+    "RUL-006",
+    "RUL-007",
+    "RUL-019",
+    "RUL-026",
+    "RUL-031",
+    "RUL-036",
+    "RUL-037",
+    "RUL-038",
+    "RUL-039",
+    "RUL-050",
+    "RUL-052",
+    "RUL-055",
+    "RUL-061",
+    "RUL-063",
+    "RUL-066",
+    "RUL-067",
+    "RUL-069",
+    "RUL-071",
+    "RUL-072",
+    "RUL-074"
+   ],
+   "words": [
+    "WRD-005",
+    "WRD-008",
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-002",
+   "name": "One bread",
+   "main": false,
+   "main_because": "",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004"
+   ],
+   "features": [
+    "FTR-001",
+    "FTR-005",
+    "FTR-011",
+    "FTR-004"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "",
+   "lines": [
+    "SCR-002",
+    "SCR-002.purpose.1",
+    "SCR-002.shows.1",
+    "SCR-002.shows.2",
+    "SCR-002.shows.3",
+    "SCR-002.action.1",
+    "SCR-002.special.1",
+    "SCR-002.special.2",
+    "SCR-002.special.3"
+   ],
+   "rules": [
+    "RUL-003",
+    "RUL-026",
+    "RUL-037",
+    "RUL-050",
+    "RUL-055",
+    "RUL-066",
+    "RUL-067"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-003",
+   "name": "Check my order",
+   "main": true,
+   "main_because": "“Send order” makes Order Ordered",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004"
+   ],
+   "features": [
+    "FTR-004",
+    "FTR-012",
+    "FTR-015",
+    "FTR-002",
+    "FTR-025",
+    "FTR-031"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "",
+   "lines": [
+    "SCR-003",
+    "SCR-003.purpose.1",
+    "SCR-003.shows.1",
+    "SCR-003.shows.2",
+    "SCR-003.shows.3",
+    "SCR-003.shows.4",
+    "SCR-003.shows.5",
+    "SCR-003.action.1",
+    "SCR-003.action.2",
+    "SCR-003.action.3",
+    "SCR-003.special.1",
+    "SCR-003.special.2",
+    "SCR-003.special.3",
+    "SCR-003.special.4",
+    "SCR-003.special.5"
+   ],
+   "rules": [
+    "RUL-001",
+    "RUL-003",
+    "RUL-005",
+    "RUL-007",
+    "RUL-017",
+    "RUL-026",
+    "RUL-031",
+    "RUL-036",
+    "RUL-037",
+    "RUL-038",
+    "RUL-039",
+    "RUL-040",
+    "RUL-052",
+    "RUL-053",
+    "RUL-054",
+    "RUL-055",
+    "RUL-057",
+    "RUL-061",
+    "RUL-071",
+    "RUL-072",
+    "RUL-074"
+   ],
+   "words": [
+    "WRD-005",
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-004",
+   "name": "My phone number",
+   "main": false,
+   "main_because": "",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "features": [
+    "FTR-002",
+    "FTR-023",
+    "FTR-024",
+    "FTR-019",
+    "FTR-003"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "a message that the access to the bakery is ready",
+   "lines": [
+    "SCR-004",
+    "SCR-004.start",
+    "SCR-004.purpose.1",
+    "SCR-004.shows.1",
+    "SCR-004.shows.2",
+    "SCR-004.shows.3",
+    "SCR-004.shows.4",
+    "SCR-004.action.1",
+    "SCR-004.special.1",
+    "SCR-004.special.2",
+    "SCR-004.special.3",
+    "SCR-004.special.4",
+    "SCR-004.special.5"
+   ],
+   "rules": [
+    "RUL-022",
+    "RUL-025",
+    "RUL-026",
+    "RUL-028",
+    "RUL-031",
+    "RUL-032",
+    "RUL-070"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-005",
+   "name": "Type the code",
+   "main": false,
+   "main_because": "",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "features": [
+    "FTR-002",
+    "FTR-023",
+    "FTR-024",
+    "FTR-003"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "",
+   "lines": [
+    "SCR-005",
+    "SCR-005.purpose.1",
+    "SCR-005.shows.1",
+    "SCR-005.shows.2",
+    "SCR-005.shows.3",
+    "SCR-005.action.1",
+    "SCR-005.action.2",
+    "SCR-005.special.1",
+    "SCR-005.special.2",
+    "SCR-005.special.3"
+   ],
+   "rules": [
+    "RUL-022",
+    "RUL-026",
+    "RUL-027",
+    "RUL-028",
+    "RUL-029",
+    "RUL-030",
+    "RUL-031",
+    "RUL-032",
+    "RUL-035",
+    "RUL-062"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-006",
+   "name": "Name on the bag",
+   "main": false,
+   "main_because": "",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "features": [
+    "FTR-002",
+    "FTR-003"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "",
+   "lines": [
+    "SCR-006",
+    "SCR-006.purpose.1",
+    "SCR-006.shows.1",
+    "SCR-006.shows.2",
+    "SCR-006.shows.3",
+    "SCR-006.action.1",
+    "SCR-006.special.1",
+    "SCR-006.special.2",
+    "SCR-006.special.3"
+   ],
+   "rules": [
+    "RUL-025",
+    "RUL-026",
+    "RUL-031",
+    "RUL-033"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-007",
+   "name": "My order",
+   "main": true,
+   "main_because": "“Cancel order” makes Order Cancelled",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004"
+   ],
+   "features": [
+    "FTR-006",
+    "FTR-007",
+    "FTR-014",
+    "FTR-015",
+    "FTR-008",
+    "FTR-028",
+    "FTR-029",
+    "FTR-025",
+    "FTR-013"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "a message",
+   "lines": [
+    "SCR-007",
+    "SCR-007.start",
+    "SCR-007.purpose.1",
+    "SCR-007.shows.1",
+    "SCR-007.shows.2",
+    "SCR-007.shows.3",
+    "SCR-007.shows.4",
+    "SCR-007.shows.5",
+    "SCR-007.action.1",
+    "SCR-007.action.2",
+    "SCR-007.action.3",
+    "SCR-007.action.4",
+    "SCR-007.action.5",
+    "SCR-007.special.1",
+    "SCR-007.special.2",
+    "SCR-007.special.3",
+    "SCR-007.special.4",
+    "SCR-007.special.5",
+    "SCR-007.special.6"
+   ],
+   "rules": [
+    "RUL-001",
+    "RUL-004",
+    "RUL-005",
+    "RUL-008",
+    "RUL-010",
+    "RUL-011",
+    "RUL-016",
+    "RUL-017",
+    "RUL-019",
+    "RUL-026",
+    "RUL-039",
+    "RUL-040",
+    "RUL-043",
+    "RUL-053",
+    "RUL-054",
+    "RUL-057",
+    "RUL-060",
+    "RUL-061",
+    "RUL-069",
+    "RUL-074"
+   ],
+   "words": [
+    "WRD-005",
+    "WRD-006",
+    "WRD-007",
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-008",
+   "name": "My orders",
+   "main": true,
+   "main_because": "main place 2",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004"
+   ],
+   "features": [
+    "FTR-007",
+    "FTR-023"
+   ],
+   "main_place": 2,
+   "main_for": [
+    "ROL-004"
+   ],
+   "start": "",
+   "lines": [
+    "SCR-008",
+    "SCR-008.purpose.1",
+    "SCR-008.shows.1",
+    "SCR-008.shows.2",
+    "SCR-008.shows.3",
+    "SCR-008.action.1",
+    "SCR-008.action.2",
+    "SCR-008.special.1",
+    "SCR-008.special.2",
+    "SCR-008.special.3"
+   ],
+   "rules": [
+    "RUL-026",
+    "RUL-041"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  },
+  {
+   "id": "SCR-010",
+   "name": "My name and phone number",
+   "main": false,
+   "main_because": "",
+   "kind": "",
+   "kind_because": "",
+   "family": "",
+   "wave": 0,
+   "people": [
+    "ROL-004",
+    "ROL-001",
+    "ROL-005"
+   ],
+   "features": [
+    "FTR-003"
+   ],
+   "main_place": 0,
+   "main_for": [],
+   "start": "",
+   "lines": [
+    "SCR-010",
+    "SCR-010.purpose.1",
+    "SCR-010.shows.1",
+    "SCR-010.shows.2",
+    "SCR-010.shows.3",
+    "SCR-010.action.1",
+    "SCR-010.action.2",
+    "SCR-010.special.1",
+    "SCR-010.special.2",
+    "SCR-010.special.3"
+   ],
+   "rules": [
+    "RUL-022",
+    "RUL-026",
+    "RUL-032",
+    "RUL-033",
+    "RUL-034",
+    "RUL-035"
+   ],
+   "words": [
+    "WRD-012"
+   ],
+   "facts": [],
+   "forms": []
+  }
+ ],
+ "works": [
+  {
+   "id": "SCR-003",
+   "job": "See everything once before it is sent, and send it.",
+   "first_question": "Is everything right before I send it?",
+   "kind": "review",
+   "main": true,
+   "modes": [
+    {
+     "name": "new",
+     "when": "no order for this morning was sent yet"
+    },
+    {
+     "name": "change",
+     "when": "the person already has a sent order for this morning"
+    }
+   ],
+   "parts": [
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [
+      "SCR-003.shows.1"
+     ],
+     "reason": "a weekday alone can mislead when closed days are skipped",
+     "stand_in": "",
+     "id": "SCR-003.morning",
+     "what": "for which morning",
+     "says": "",
+     "sources": [
+      "basket.morning"
+     ],
+     "format": "“For Saturday morning”; with the date when it is not tomorrow: “For Tuesday morning, 5 January”",
+     "missing": "cannot be missing: without a morning SCR-001 opens",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "origin": "said",
+     "mark": "",
+     "from_lines": [
+      "FTR-012",
+      "SCR-003.shows.2",
+      "SCR-003.shows.5",
+      "RUL-053"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.breads",
+     "what": "each bread with number, price for one and price for all; sliced or whole can be chosen for each loaf by itself, whole until somebody chooses sliced, and the screen says so before sending; breads that cannot be sliced are counted together",
+     "says": "",
+     "sources": [
+      "checkOrder.lines",
+      "basket.lines"
+     ],
+     "format": "40 rolls, price for one and for all",
+     "missing": "a bread without a price is not offered",
+     "longest": "30 kinds, 20 loaves that can be sliced: total and Send order can be found without a search",
+     "modes": [],
+     "in_place_of": "",
+     "rules": [
+      "RUL-053"
+     ]
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.shows.3",
+      "RUL-061"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.total",
+     "what": "the total, with “You pay when you collect it”",
+     "says": "",
+     "sources": [
+      "checkOrder.total"
+     ],
+     "format": "money as a whole number in the smallest unit with the number of decimals; without a sign until the owner sets the money (CHK-003)",
+     "missing": "says that it is being checked",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": [
+      "RUL-061"
+     ]
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.shows.4"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.bag_name",
+     "what": "the name on the bag, only when signed in; it is changed on SCR-010",
+     "says": "",
+     "sources": [
+      "me.name"
+     ],
+     "format": "",
+     "missing": "not there without a sign-in",
+     "longest": "40 characters",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.special.4"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.old_total",
+     "what": "the total of the order that is replaced; one sees which is the old and which the new one",
+     "says": "",
+     "sources": [
+      "checkOrder.existing_order"
+     ],
+     "format": "",
+     "missing": "not there in mode new",
+     "longest": "",
+     "modes": [
+      "change"
+     ],
+     "in_place_of": "",
+     "rules": []
+    }
+   ],
+   "inputs": [],
+   "actions": [
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.action.2",
+      "FTR-004",
+      "RUL-005",
+      "RUL-057"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.send_order",
+     "label": "Send order",
+     "does": "sends the order for this morning",
+     "stands": "when the person is signed in",
+     "works_when": [
+      {
+       "condition": "the check has answered",
+       "says_otherwise": "We are still checking your breads."
+      },
+      {
+       "condition": "at least 1 piece is possible (RUL-038)",
+       "says_otherwise": "All your breads are sold out for {day}."
+      },
+      {
+       "condition": "there is internet",
+       "says_otherwise": "There is no internet. The order can only be sent with internet."
+      }
+     ],
+     "operation": "sendOrder",
+     "sends": [
+      {
+       "name": "check_id",
+       "comes_from": "checkOrder.check_id of the check that is on the screen"
+      },
+      {
+       "name": "lines",
+       "comes_from": "basket.lines"
+      },
+      {
+       "name": "send_id",
+       "comes_from": "basket.send_id"
+      }
+     ],
+     "never": [
+      "prices or the total: the server knows from check_id what the person has seen, so nobody orders at a price they did not see (FTR-015)"
+     ],
+     "second_press": "locked while waiting; the same send_id never makes a second order and never a second “Thank you” message",
+     "locked": "Send order, the choice of slices and back",
+     "danger": "Nothing is lost: an earlier order is replaced only after both totals were shown.",
+     "changes": "the basket is emptied; the order is stored as Ordered",
+     "says": "SCR-007 says that the order has arrived",
+     "leads_to": "SCR-007",
+     "hands_over": [
+      "morning=basket.morning"
+     ],
+     "back_from_there": "SCR-001",
+     "reloads": [
+      "listMyOrders",
+      "listBreads"
+     ],
+     "empties": [
+      "basket"
+     ],
+     "failures": [
+      {
+       "origin": "approved",
+       "mark": "usual",
+       "from_lines": [
+        "SCR-003.special.1"
+       ],
+       "reason": "",
+       "stand_in": "",
+       "id": "SCR-003.send_order.bread_gone",
+       "code": "bread_gone",
+       "mode": "",
+       "kept": "everything else",
+       "says": "The rye loaf is gone, 1 of your 2 is left.",
+       "next": "The affected bread is recognisable, the total is new; Send order has to be touched again.",
+       "leads_to": ""
+      },
+      {
+       "origin": "approved",
+       "mark": "usual",
+       "from_lines": [
+        "FTR-015"
+       ],
+       "reason": "",
+       "stand_in": "",
+       "id": "SCR-003.send_order.price_changed",
+       "code": "price_changed",
+       "mode": "",
+       "kept": "everything",
+       "says": "The new price, and that it has changed.",
+       "next": "Send again.",
+       "leads_to": ""
+      },
+      {
+       "origin": "approved",
+       "mark": "usual",
+       "from_lines": [
+        "SCR-003.special.2",
+        "RUL-031"
+       ],
+       "reason": "",
+       "stand_in": "",
+       "id": "SCR-003.send_order.closed_new",
+       "code": "closed",
+       "mode": "new",
+       "kept": "the breads",
+       "says": "Ordering for {day} has just closed. Do you want these breads for {next_day}?",
+       "next": "Yes changes only the morning, checks again and marks what is not baked or is sold out then; nothing is sent yet. No leads to SCR-001, the breads stay chosen.",
+       "leads_to": "SCR-001"
+      },
+      {
+       "origin": "approved",
+       "mark": "usual",
+       "from_lines": [
+        "SCR-003.special.5"
+       ],
+       "reason": "",
+       "stand_in": "",
+       "id": "SCR-003.send_order.closed_change",
+       "code": "closed",
+       "mode": "change",
+       "kept": "the order as it was sent",
+       "says": "SCR-007 says that ordering has just closed.",
+       "next": "Nobody is asked about the next morning.",
+       "leads_to": "SCR-007"
+      },
+      {
+       "origin": "decided",
+       "mark": "",
+       "from_lines": [],
+       "reason": "missing in the package: the owner can close a day while somebody orders",
+       "stand_in": "",
+       "id": "SCR-003.send_order.day_closed",
+       "code": "day_closed",
+       "mode": "",
+       "kept": "the breads",
+       "says": "The bakery is closed on {day}.",
+       "next": "The same question for the next morning.",
+       "leads_to": ""
+      },
+      {
+       "origin": "decided",
+       "mark": "",
+       "from_lines": [
+        "RUL-030"
+       ],
+       "reason": "a session can end at any moment",
+       "stand_in": "",
+       "id": "SCR-003.send_order.signed_out",
+       "code": "signed_out",
+       "mode": "",
+       "kept": "the breads",
+       "says": "Please sign in once more.",
+       "next": "To SCR-004 and back here.",
+       "leads_to": "SCR-004"
+      }
+     ],
+     "no_internet": "“There is no internet. Nothing has been sent.” The breads stay; nothing is sent later by itself.",
+     "answer_lost": "The app does not know whether the order arrived. It asks getMyOrder and compares send_id: arrived, then success; not arrived, then “Your order did not arrive. Nothing is ordered yet.”; still no answer: “We cannot see yet whether your order has arrived. Please look under My orders when you have internet.”",
+     "others_see": "My breads counts it at once; both lists show it.",
+     "not_needed": [],
+     "other_ways": []
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.action.3",
+      "RUL-030"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.sign_in",
+     "label": "Sign in to order",
+     "does": "leads to the phone number, with the way back here",
+     "stands": "in place of Send order when the person is not signed in",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "",
+     "locked": "",
+     "danger": "",
+     "changes": "Afterwards the check runs again. When this person already sent an order for this morning from another phone, the mode becomes change and the screen says: “This takes the place of your order for {day}.”",
+     "says": "",
+     "leads_to": "SCR-004",
+     "hands_over": [],
+     "back_from_there": "SCR-003",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "",
+     "others_see": "",
+     "not_needed": [],
+     "other_ways": []
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.action.1",
+      "RUL-053",
+      "RUL-054"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.choose_sliced",
+     "label": "Sliced or whole",
+     "does": "changes only this loaf in the basket",
+     "stands": "",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "",
+     "locked": "",
+     "danger": "",
+     "changes": "basket.lines; the total stays the same (open, RUL-054)",
+     "says": "",
+     "leads_to": "",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "works",
+     "answer_lost": "",
+     "others_see": "",
+     "not_needed": [],
+     "other_ways": []
+    },
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "without it the screen would be a dead end",
+     "stand_in": "",
+     "id": "SCR-003.choose_other",
+     "label": "Choose other breads",
+     "does": "leads to the breads",
+     "stands": "only when nothing is left",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "",
+     "locked": "",
+     "danger": "",
+     "changes": "",
+     "says": "",
+     "leads_to": "SCR-001",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "",
+     "others_see": "",
+     "not_needed": [],
+     "other_ways": []
+    }
+   ],
+   "moments": [
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "nobody waits for what the phone already knows",
+     "stand_in": "",
+     "id": "SCR-003.m.opening",
+     "moment": "opening",
+     "happens": "Breads, numbers and the last known prices stand there at once from the phone; the total says that it is being checked; Send order waits for the check.",
+     "says": "",
+     "can_do": "",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "guess",
+     "from_lines": [
+      "OFFLINE.way.1"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.m.opening_offline",
+     "moment": "opening without internet",
+     "happens": "the same with “as of 19:42”; Send order says why it does not work",
+     "says": "",
+     "can_do": "",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "a way out",
+     "stand_in": "",
+     "id": "SCR-003.m.check_fails",
+     "moment": "the check fails",
+     "happens": "the breads stay",
+     "says": "",
+     "can_do": "Try again",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [],
+     "reason": "the package has no case for it",
+     "stand_in": "",
+     "id": "SCR-003.m.nothing_left",
+     "moment": "nothing is left",
+     "happens": "“All your breads are sold out for {day}.”",
+     "says": "",
+     "can_do": "Choose other breads",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "decided",
+     "mark": "",
+     "from_lines": [
+      "RUL-001"
+     ],
+     "reason": "one should not find out by failing",
+     "stand_in": "",
+     "id": "SCR-003.m.closing_time",
+     "moment": "closing time passes while the screen is open",
+     "happens": "at closes_at the check runs again by itself; no waiting for a failed sending",
+     "says": "",
+     "can_do": "",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "RUL-031"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.m.reopened",
+     "moment": "the app was closed and opened again",
+     "happens": "same breads, new check",
+     "says": "",
+     "can_do": "",
+     "question": "",
+     "leads_to": ""
+    },
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "RUL-030"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.m.other_phone",
+     "moment": "signed in on another phone meanwhile",
+     "happens": "this phone is signed out (RUL-030): the breads stay chosen, Sign in to order stands there again",
+     "says": "",
+     "can_do": "",
+     "question": "",
+     "leads_to": ""
+    }
+   ],
+   "rules": [
+    "RUL-001",
+    "RUL-003",
+    "RUL-005",
+    "RUL-007",
+    "RUL-017",
+    "RUL-026",
+    "RUL-031",
+    "RUL-036",
+    "RUL-037",
+    "RUL-038",
+    "RUL-039",
+    "RUL-040",
+    "RUL-052",
+    "RUL-053",
+    "RUL-054",
+    "RUL-055",
+    "RUL-057",
+    "RUL-061",
+    "RUL-071",
+    "RUL-072",
+    "RUL-074"
+   ],
+   "handover": [
+    {
+     "origin": "approved",
+     "mark": "usual",
+     "from_lines": [
+      "SCR-003.action.2"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.h.1",
+     "text": "to SCR-007: the morning",
+     "topic": ""
+    }
+   ],
+   "reader_order": [
+    "morning",
+    "each bread with number, choice and price in one sentence",
+    "total",
+    "name",
+    "button"
+   ],
+   "for_everybody": [
+    {
+     "origin": "said",
+     "mark": "",
+     "from_lines": [
+      "RUL-026",
+      "WRD-012"
+     ],
+     "reason": "",
+     "stand_in": "",
+     "id": "SCR-003.e.1",
+     "text": "No text under 18 points, buttons at least 48 points high, text grows with the setting of the phone. A change of the total is spoken.",
+     "topic": ""
+    }
+   ],
+   "tests": [
+    {
+     "id": "SCR-003.t1",
+     "given": "2 rye loaves and one is sold meanwhile",
+     "when": "the order is sent",
+     "then": "nothing is stored, the bread is marked and the total is 26.80",
+     "rules": []
+    },
+    {
+     "id": "SCR-003.t2",
+     "given": "the connection breaks after Send order and the order has arrived",
+     "when": "the app asks again",
+     "then": "My order opens and there is one order and one message",
+     "rules": []
+    },
+    {
+     "id": "SCR-003.t3",
+     "given": "an order from another phone",
+     "when": "the person signs in here",
+     "then": "both totals are shown before anything is replaced",
+     "rules": [
+      "RUL-005"
+     ]
+    },
+    {
+     "id": "SCR-003.t4",
+     "given": "it is 19:59:58 on the phone and 20:00:01 at the bakery",
+     "when": "the order is sent",
+     "then": "ordering is closed",
+     "rules": [
+      "RUL-001",
+      "RUL-040"
+     ]
+    }
+   ],
+   "answered": [],
+   "still_open": [],
+   "written": 1
+  }
+ ],
+ "pretend": [],
+ "recipes": [],
+ "character": {
+  "in_short": "",
+  "answers": [],
+  "world": [],
+  "must_hold": [],
+  "must_not": []
+ },
+ "ideas": [],
+ "looks": [
+  {
+   "number": 1,
+   "name": "Behind the glass",
+   "idea": "The shop at six in the morning: warm light on the shelf, everything else calm; the door is green.",
+   "relation": "inside",
+   "from_idea": "",
+   "recommended": true,
+   "colours": [
+    {
+     "role": "ground",
+     "light": "#FAF5EC",
+     "dark": "#1B1510",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "card",
+     "light": "#FFFFFF",
+     "dark": "#272019",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "text",
+     "light": "#2B2018",
+     "dark": "#F6EDE0",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "quiet_text",
+     "light": "#67574A",
+     "dark": "#C3B29F",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "main",
+     "light": "#134925",
+     "dark": "#8FCB9F",
+     "used_for": "only for what one can touch now; one filled area per screen",
+     "said": true
+    },
+    {
+     "role": "text_on_main",
+     "light": "#FFFFFF",
+     "dark": "#0C2A15",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "second",
+     "light": "#874619",
+     "dark": "#E0A36F",
+     "used_for": "numbers, first letters, never a button",
+     "said": false
+    },
+    {
+     "role": "text_on_second",
+     "light": "#FFFFFF",
+     "dark": "#2B1507",
+     "used_for": "",
+     "said": false
+    },
+    {
+     "role": "warning",
+     "light": "#FBE7C6",
+     "dark": "#3E2C12",
+     "used_for": "something is missing",
+     "said": false
+    },
+    {
+     "role": "text_on_warning",
+     "light": "#6B3A05",
+     "dark": "#F7CF8E",
+     "used_for": "",
+     "said": false
+    }
+   ],
+   "shares": "ground and card about 85% of every screen",
+   "mend": "",
+   "first_sight": "",
+   "other_colours": [],
+   "other_name": "",
+   "own_colours": [],
+   "fonts": [
+    {
+     "name": "Shop sign and price list",
+     "why": "titles with the voice of a sign, everything else for people who see badly",
+     "uses": [
+      {
+       "role": "title",
+       "family": "Young Serif",
+       "points": 30,
+       "weight": 400,
+       "line_height": 1.3,
+       "note": "only its one weight"
+      },
+      {
+       "role": "body",
+       "family": "Atkinson Hyperlegible Next",
+       "points": 20,
+       "weight": 400,
+       "line_height": 1.3,
+       "note": ""
+      },
+      {
+       "role": "number",
+       "family": "Atkinson Hyperlegible Next",
+       "points": 20,
+       "weight": 600,
+       "line_height": 1.3,
+       "note": "numbers in one width"
+      }
+     ]
+    },
+    {
+     "name": "The phone's own",
+     "why": "",
+     "uses": [
+      {
+       "role": "title",
+       "family": "Young Serif",
+       "points": 30,
+       "weight": 400,
+       "line_height": 1.3,
+       "note": ""
+      },
+      {
+       "role": "body",
+       "family": "system",
+       "points": 20,
+       "weight": 400,
+       "line_height": 1.3,
+       "note": ""
+      }
+     ]
+    }
+   ],
+   "shapes": "corners 6 points, like a loaf tin",
+   "corner_points": 6,
+   "spacing": "",
+   "spacing_points": 16,
+   "depth": "lines instead of shadows; one card per screen at most",
+   "icons": "",
+   "pictures": "the owner's own photos on the ground colour; no drawn ears of wheat",
+   "touch_feedback": "",
+   "sound": "",
+   "motion": [
+    {
+     "what": "things settle",
+     "why": "short and heavy, like putting a loaf down",
+     "how_fast": "180 to 240 milliseconds",
+     "without_motion": "they stand there at once"
+    }
+   ],
+   "parts": [],
+   "spoilers": [
+    {
+     "would_spoil": "chalk lettering and craft paper",
+     "better": "every bakery has that; the green door is only here"
+    },
+    {
+     "would_spoil": "a card around every bread",
+     "better": "rows with a line are calmer and larger"
+    },
+    {
+     "would_spoil": "the green on titles and icons too",
+     "better": "keep it for the button, or nobody finds it"
+    }
+   ],
+   "patterns": [],
+   "near": []
+  }
+ ],
+ "patterns": [],
+ "components": [
+  {
+   "id": "CMP-01",
+   "name": "BackArrow",
+   "job": "goes back",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-02",
+   "name": "ScreenTitle",
+   "job": "says where one is",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-03",
+   "name": "BreadLine",
+   "job": "one bread with number, choice and price",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-04",
+   "name": "TwoPartSwitch",
+   "job": "chooses one of two",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-05",
+   "name": "TotalLine",
+   "job": "the total with what it means",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-06",
+   "name": "NameTag",
+   "job": "the name on the bag",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-07",
+   "name": "MainButton",
+   "job": "the one thing to do here",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-08",
+   "name": "BreadPicture",
+   "job": "a bread as a picture with its number",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-09",
+   "name": "CounterSheet",
+   "job": "changes how many are sliced",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-10",
+   "name": "SpokenOrder",
+   "job": "the order as one sentence",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  },
+  {
+   "id": "CMP-11",
+   "name": "TextButton",
+   "job": "a quiet way to something else",
+   "holds": "",
+   "states": [],
+   "used_on": [
+    "SCR-003"
+   ],
+   "reader": ""
+  }
+ ],
+ "screen_looks": [
+  {
+   "id": "SCR-003",
+   "came_for": "to be sure; the eye must find the morning, then the total",
+   "layouts": [
+    {
+     "id": "SCR-003.layout.A",
+     "name": "The receipt",
+     "idea": "The order as a slip of paper that one checks from top to bottom with the finger.",
+     "recommended": true,
+     "takes_from": [],
+     "not_taken": "",
+     "leads": "the list of breads",
+     "grouping": "one sheet, a line per loaf",
+     "action_place": "fixed at the foot",
+     "open_or_folded": "everything open",
+     "zones": [
+      {
+       "name": "head",
+       "from_percent": 0,
+       "to_percent": 14,
+       "stays": true,
+       "parts": [
+        {
+         "part": "",
+         "component": "BackArrow",
+         "place": "left",
+         "width_percent": 12,
+         "height_points": 48,
+         "text_role": "",
+         "colour_role": "text",
+         "content": "",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.morning",
+         "component": "ScreenTitle",
+         "place": "left edge at 5%",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "title",
+         "colour_role": "text",
+         "content": "For Saturday morning",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "sheet",
+       "from_percent": 14,
+       "to_percent": 70,
+       "stays": false,
+       "parts": [
+        {
+         "part": "SCR-003.breads",
+         "component": "BreadLine",
+         "place": "one below the other",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "body",
+         "colour_role": "text",
+         "content": "2 rye loaves 4.80 9.60; 40 rolls 0.55 22.00",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_sliced",
+         "component": "TwoPartSwitch",
+         "place": "under the loaf, left",
+         "width_percent": 56,
+         "height_points": 48,
+         "text_role": "label",
+         "colour_role": "second",
+         "content": "Whole / Sliced",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.old_total",
+         "component": "TotalLine",
+         "place": "above the new total, struck through",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "body",
+         "colour_role": "quiet_text",
+         "content": "26.40",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.total",
+         "component": "TotalLine",
+         "place": "last on the sheet, amount right",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "display",
+         "colour_role": "text",
+         "content": "Total 31.60, You pay when you collect it",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "tag",
+       "from_percent": 70,
+       "to_percent": 80,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.bag_name",
+         "component": "NameTag",
+         "place": "left",
+         "width_percent": 50,
+         "height_points": 0,
+         "text_role": "label",
+         "colour_role": "text",
+         "content": "On the bag: Anna",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "foot",
+       "from_percent": 80,
+       "to_percent": 100,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.send_order",
+         "component": "MainButton",
+         "place": "centre",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Send order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.sign_in",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Sign in to order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_other",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Choose other breads",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      }
+     ],
+     "bar": "",
+     "thumb": "",
+     "opens": "",
+     "moves": [
+      {
+       "what": "after sending, the sheet folds once and slips down",
+       "why": "one sees that it has gone",
+       "without_motion": "a tick stands in its place"
+      }
+     ],
+     "moments": [
+      {
+       "moment": "bread gone",
+       "looks": "its line is struck through, below it “1 of your 2 is left” on the warning ground; the total counts down once"
+      },
+      {
+       "moment": "checking",
+       "looks": "the amount is a quiet grey bar of the same width"
+      },
+      {
+       "moment": "change",
+       "looks": "the old total in quiet text, struck through, above the new one"
+      }
+     ],
+     "small_phone": "",
+     "large_text": "price goes below the name",
+     "good_when": "1 to 10 breads, people who check with care",
+     "weak_when": "many loaves to slice: then B or C",
+     "remembered_for": "the torn edge",
+     "only_a_phone": "",
+     "mend": "",
+     "drawing": ""
+    },
+    {
+     "id": "SCR-003.layout.B",
+     "name": "On the counter",
+     "idea": "One sees the bread, not a list.",
+     "recommended": false,
+     "takes_from": [],
+     "not_taken": "",
+     "leads": "the pictures of the breads",
+     "grouping": "two columns of pictures",
+     "action_place": "fixed at the foot, total beside the name",
+     "open_or_folded": "slices are chosen in a sheet from below",
+     "zones": [
+      {
+       "name": "head",
+       "from_percent": 0,
+       "to_percent": 12,
+       "stays": true,
+       "parts": [
+        {
+         "part": "",
+         "component": "BackArrow",
+         "place": "left",
+         "width_percent": 12,
+         "height_points": 48,
+         "text_role": "",
+         "colour_role": "text",
+         "content": "",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.morning",
+         "component": "ScreenTitle",
+         "place": "centre",
+         "width_percent": 70,
+         "height_points": 0,
+         "text_role": "heading",
+         "colour_role": "text",
+         "content": "For Saturday morning",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "counter",
+       "from_percent": 12,
+       "to_percent": 74,
+       "stays": false,
+       "parts": [
+        {
+         "part": "SCR-003.breads",
+         "component": "BreadPicture",
+         "place": "two columns",
+         "width_percent": 43,
+         "height_points": 0,
+         "text_role": "body",
+         "colour_role": "text",
+         "content": "rye loaf, 2, 9.60",
+         "touch": "opens the sheet with the counter",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_sliced",
+         "component": "CounterSheet",
+         "place": "sheet from below, 45% high",
+         "width_percent": 100,
+         "height_points": 48,
+         "text_role": "label",
+         "colour_role": "second",
+         "content": "Sliced: 1 of 2",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "sum",
+       "from_percent": 74,
+       "to_percent": 84,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.bag_name",
+         "component": "NameTag",
+         "place": "left",
+         "width_percent": 45,
+         "height_points": 0,
+         "text_role": "label",
+         "colour_role": "text",
+         "content": "On the bag: Anna",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.old_total",
+         "component": "TotalLine",
+         "place": "above the new total, struck through",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "body",
+         "colour_role": "quiet_text",
+         "content": "26.40",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.total",
+         "component": "TotalLine",
+         "place": "right",
+         "width_percent": 45,
+         "height_points": 0,
+         "text_role": "title",
+         "colour_role": "text",
+         "content": "31.60, You pay when you collect it",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "foot",
+       "from_percent": 84,
+       "to_percent": 100,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.send_order",
+         "component": "MainButton",
+         "place": "centre",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Send order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.sign_in",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Sign in to order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_other",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Choose other breads",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      }
+     ],
+     "bar": "",
+     "thumb": "",
+     "opens": "",
+     "moves": [
+      {
+       "what": "the picture grows a little into its sheet and goes back",
+       "why": "one keeps sight of which bread it is",
+       "without_motion": "the sheet stands there at once"
+      }
+     ],
+     "moments": [
+      {
+       "moment": "bread gone",
+       "looks": "the picture turns grey, the number shows what is left"
+      }
+     ],
+     "small_phone": "",
+     "large_text": "",
+     "good_when": "few breads and good photos",
+     "weak_when": "without photos and with more than 8 kinds",
+     "remembered_for": "the bread itself",
+     "only_a_phone": "",
+     "mend": "",
+     "drawing": ""
+    },
+    {
+     "id": "SCR-003.layout.C",
+     "name": "One sentence",
+     "idea": "The order is read like something said at the counter.",
+     "recommended": false,
+     "takes_from": [],
+     "not_taken": "",
+     "leads": "one sentence in large type",
+     "grouping": "running text",
+     "action_place": "fixed at the foot",
+     "open_or_folded": "single prices open on a touch",
+     "zones": [
+      {
+       "name": "head",
+       "from_percent": 0,
+       "to_percent": 10,
+       "stays": true,
+       "parts": [
+        {
+         "part": "",
+         "component": "BackArrow",
+         "place": "left",
+         "width_percent": 12,
+         "height_points": 48,
+         "text_role": "",
+         "colour_role": "text",
+         "content": "",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "sentence",
+       "from_percent": 10,
+       "to_percent": 72,
+       "stays": false,
+       "parts": [
+        {
+         "part": "SCR-003.morning",
+         "component": "SpokenOrder",
+         "place": "in the sentence",
+         "width_percent": 88,
+         "height_points": 0,
+         "text_role": "display",
+         "colour_role": "text",
+         "content": "For Saturday morning",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.breads",
+         "component": "SpokenOrder",
+         "place": "in the sentence",
+         "width_percent": 88,
+         "height_points": 0,
+         "text_role": "display",
+         "colour_role": "text",
+         "content": "Anna takes 2 rye loaves, 1 of them sliced, and 40 rolls.",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_sliced",
+         "component": "CounterSheet",
+         "place": "right under the line",
+         "width_percent": 88,
+         "height_points": 48,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "1 of them sliced",
+         "touch": "opens a counter under the line",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.old_total",
+         "component": "TotalLine",
+         "place": "above the new total, struck through",
+         "width_percent": 90,
+         "height_points": 0,
+         "text_role": "body",
+         "colour_role": "quiet_text",
+         "content": "26.40",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.total",
+         "component": "SpokenOrder",
+         "place": "in the sentence",
+         "width_percent": 88,
+         "height_points": 0,
+         "text_role": "display",
+         "colour_role": "text",
+         "content": "That makes 31.60, and she pays when she collects it.",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.bag_name",
+         "component": "SpokenOrder",
+         "place": "in the sentence",
+         "width_percent": 30,
+         "height_points": 0,
+         "text_role": "display",
+         "colour_role": "text",
+         "content": "Anna",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "list",
+       "from_percent": 72,
+       "to_percent": 82,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.breads",
+         "component": "TextButton",
+         "place": "left",
+         "width_percent": 60,
+         "height_points": 48,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Show as a list",
+         "touch": "opens in place",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      },
+      {
+       "name": "foot",
+       "from_percent": 82,
+       "to_percent": 100,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-003.send_order",
+         "component": "MainButton",
+         "place": "centre",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Send order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.sign_in",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Sign in to order",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        },
+        {
+         "part": "SCR-003.choose_other",
+         "component": "MainButton",
+         "place": "in place of Send order",
+         "width_percent": 90,
+         "height_points": 56,
+         "text_role": "label",
+         "colour_role": "main",
+         "content": "Choose other breads",
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
+        }
+       ]
+      }
+     ],
+     "bar": "",
+     "thumb": "",
+     "opens": "",
+     "moves": [],
+     "moments": [
+      {
+       "moment": "bread gone",
+       "looks": "the words are struck through and the new ones stand behind them"
+      }
+     ],
+     "small_phone": "",
+     "large_text": "the best of the three",
+     "good_when": "up to 5 breads and older people",
+     "weak_when": "more breads: then A",
+     "remembered_for": "no other shop speaks like this",
+     "only_a_phone": "",
+     "mend": "",
+     "drawing": ""
+    }
+   ],
+   "same_in_all": [
+    "Sign in to order and Choose other breads stand in the place of Send order.",
+    "Without a sign-in there is no name; C says “you take”.",
+    "In a change, the old total stands struck through before or above the new one, with the words “takes the place of your order for Saturday”.",
+    "The question after closing slides up over the lower third with Yes and No side by side, each 43% wide; the breads stay visible above it.",
+    "Failures stand directly above the button, in warning colours, until the next touch; “Try again” stands beside them, 48 points high.",
+    "“As of 19:42” stands in quiet text under the morning."
+   ],
+   "touches": [
+    {
+     "id": "SCR-003.touch.1",
+     "idea": "a short tick under the finger when a loaf changes to sliced",
+     "without": "nothing",
+     "needs": "nothing special; switched off with the phone's setting"
+    },
+    {
+     "id": "SCR-003.touch.2",
+     "idea": "in the last ten minutes before closing the time stands beside the button, quietly, without a countdown",
+     "without": "",
+     "needs": ""
+    }
+   ],
+   "rejected": []
+  }
+ ],
+ "research": [],
+ "words": [],
+ "page": {
+  "in_short": "",
+  "will_be_built": [],
+  "differs": [],
+  "looks": [],
+  "research_note": ""
+ },
+ "flags": []
+}

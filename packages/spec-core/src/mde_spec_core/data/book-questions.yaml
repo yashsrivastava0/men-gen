@@ -1,0 +1,149 @@
+# The questions every sheet answers (prompt 16, sections 7 and 8.1). Each is answered, or "not needed, because". Depth is
+# counted in answers, never in pages. A question is asked of the screen writer word for word, so write it as a sentence
+# somebody can answer. `covers` names what the older data of a kind asks for (vocab/screen_types.yaml, `adds`).
+version: 1
+
+# asked of every screen
+screen:
+  - {key: first_question, ask: "What does the person ask themself in the moment this screen opens?"}
+  - {key: first_time, ask: "What is different the very first time, before anything was chosen, typed or stored?"}
+  - {key: loading, ask: "What stands there at once from the phone, what is still loading, and what cannot be used until it has loaded?"}
+  - {key: empty, ask: "What is said when there is nothing to show, and what can one do then?"}
+  - {key: very_full, ask: "How much can there be at most, and what must still be found without a search then?"}
+  - {key: failed, ask: "Loading or checking fails: what stays, what is said, what can one do next?"}
+  - {key: no_internet, ask: "Without internet: what can still be read, from when is it, and what does not work and says why?"}
+  - {key: too_late, ask: "A time limit passes, or what is shown changes elsewhere, while the screen is open: when is it noticed, what is said, what is kept?"}
+  - {key: not_allowed, ask: "Somebody opens it who is not signed in or may not see it: what do they see, and how do they come back here afterwards?"}
+  - {key: same_moment, ask: "Two people do the same thing at the same moment: who wins, and what does the other one see?"}
+  - {key: two_phones, ask: "The same person uses two phones: what happens here when they did something on the other one?"}
+  - {key: old_link, ask: "It is opened from an old link, an old message, or after its thing is gone: what opens instead?"}
+  - {key: closed_half_way, ask: "The app is closed half way and opened again: what is still there, and what is checked again?"}
+  - {key: back, ask: "Where does back lead, what is kept then, and when is this screen no longer in the way back?"}
+  - {key: others_see, ask: "What do other people see of what happens here, and when?"}
+  - {key: large_text, ask: "With very large text: what must stay complete, what may be said more shortly, and what must be found without looking for it?"}
+  - {key: screen_reader, ask: "What does a screen reader say, in which order, and which change does it speak by itself?"}
+  - {key: iphone_android, ask: "What is different on iPhone and on Android here?"}
+
+# asked of every value that is shown; `field` is where the answer stands in the part
+value:
+  - {key: source, field: sources, ask: "Where does it come from?"}
+  - {key: format, field: format, ask: "How is it written, with one real example?"}
+  - {key: missing, field: missing, ask: "What stands there when it is not there?"}
+  - {key: longest, field: longest, ask: "What is the longest or largest case, and what happens then?"}
+
+# asked of every button; `of`: always, call (it calls the server), change (the call changes something there)
+button:
+  - {key: works_when, of: call, fields: [works_when], ask: "When does it work, and what is said when it does not?"}
+  - {key: sends, of: call, fields: [sends], ask: "What is sent, and where does each value come from?"}
+  - {key: never, of: change, fields: [never], ask: "What is never sent, because the server decides it (totals, prices, rights)?"}
+  - {key: second_press, of: change, fields: [second_press], ask: "What does a second press do?"}
+  - {key: locked, of: change, fields: [locked], ask: "What is locked while waiting?"}
+  - {key: success, of: always, fields: [changes, says, leads_to], ask: "Success: what is different, what is said, where does it lead, and where does back lead from there?"}
+  - {key: reloads, of: change, fields: [reloads, empties], ask: "What is loaded again or emptied afterwards?"}
+  - {key: failures, of: call, fields: [failures], ask: "Every way to fail: what is kept, what is said, what can one do next?"}
+  - {key: no_internet, of: call, fields: [no_internet], ask: "What happens without internet?"}
+  - {key: answer_lost, of: change, fields: [answer_lost], ask: "The answer got lost and the app does not know whether it worked: how does it find out, and what does it say in each case?"}
+  - {key: others_see, of: change, fields: [others_see], ask: "What do other people see, and when?"}
+
+# what each kind of screen adds (the kinds of vocab/screen_types.yaml)
+kinds:
+  auth:
+    - {key: ways_in, covers: [methods], ask: "Which ways in are there, and what happens to somebody who is new and to somebody who is known?"}
+    - {key: code, covers: [code_length, code_timeout], ask: "How long is the code, how long does it count, and when can a new one be asked for?"}
+    - {key: wrong_too_often, covers: [lockout], ask: "After how many wrong tries is one stopped, for how long, and what is said without telling whether an account exists?"}
+    - {key: cannot_get_in, covers: [recovery_path], ask: "What can somebody do who has lost the number, the address or the phone?"}
+    - {key: after_signing_in, ask: "Where does one land afterwards when one came from the middle of something?"}
+  onboarding:
+    - {key: what_it_says, covers: [messages], ask: "Which few things must be understood here, in which order?"}
+    - {key: asks_for, covers: [permissions_asked], ask: "Which permission is asked here, and why not later?"}
+    - {key: skipping, covers: [skip_rules], ask: "Can it be skipped, does it come again, and where can it be read later?"}
+  list:
+    - {key: order, covers: [sort_fields], ask: "In which order do the entries stand, can one change it, and is that remembered?"}
+    - {key: more, covers: [source_operation, paging, expected_count], ask: "How many entries come at once, how do more come, and what is said at the end?"}
+    - {key: finding, covers: [filter_fields, search_fields], ask: "How does one find one entry among many, and what is said when nothing fits?"}
+    - {key: on_an_entry, covers: [selection, row_actions], ask: "What can be done with one entry from here, and what happens to it alone when that fails?"}
+    - {key: place_kept, ask: "Coming back from an entry: is one at the same place, and is a changed entry already new?"}
+  detail:
+    - {key: gone_meanwhile, ask: "The thing is deleted or changed by somebody else while one looks at it: what does one see?"}
+    - {key: fresh, ask: "When does it load again by itself, and does one see how old it is?"}
+    - {key: states_differ, ask: "What is different here for each state the thing can be in: what is shown, which buttons are there?"}
+  form:
+    - {key: starts_filled, covers: [inputs], ask: "What stands in each input at the start, and which are required?"}
+    - {key: checked_when, covers: [validation_timing], ask: "When is each input checked, by the phone or the server, and what exactly is said?"}
+    - {key: sending, covers: [submission_states], ask: "What can still be changed while it is being sent, and what is there after a failure?"}
+    - {key: leaving, covers: [unsaved_input_rule, draft_persistence], ask: "One leaves with something typed: is it asked, kept or lost, and for how long?"}
+    - {key: changed_elsewhere, ask: "What was loaded has been changed by somebody else before one saves: whose version counts?"}
+  wizard:
+    - {key: steps, covers: [steps], ask: "Which steps are there, which can be left out, and how does one know how many are left?"}
+    - {key: progress, covers: [progress_persistence], ask: "What is kept between the steps, where, and for how long?"}
+    - {key: step_back, covers: [back_rules], ask: "One goes back and changes an earlier answer: what happens to the later ones?"}
+    - {key: stopping, covers: [exit_behaviour], ask: "One stops before the end: what is asked, what is kept, how does one go on later?"}
+  search:
+    - {key: before_typing, covers: [suggestions_and_history], ask: "What stands there before anything is typed, and can a kept search be removed?"}
+    - {key: searches_in, covers: [query_sources, result_entity_kinds], ask: "What is searched, by which fields, from how many letters on, and with spelling mistakes?"}
+    - {key: nothing_found, covers: [no_results_state], ask: "Nothing is found: what is said, and what is offered?"}
+    - {key: late_answers, ask: "Answers arrive in another order than the letters were typed: which one stays?"}
+  dashboard:
+    - {key: figures, covers: [metrics], ask: "What does each figure count exactly, from when to when, and what stands there when there is no data (never a zero that is none)?"}
+    - {key: span, covers: [range_options], ask: "Which spans of time can be chosen, and which one stands there first?"}
+    - {key: behind_a_figure, covers: [drill_down_targets], ask: "What does one see behind each figure, and does it add up to it?"}
+    - {key: fresh, ask: "How old may the figures be, and does one failed figure hide the others?"}
+  calendar:
+    - {key: span, covers: [range_kinds], ask: "Which span is shown, how far back and ahead can one go?"}
+    - {key: choosing, covers: [selection_kinds], ask: "What can be chosen (a day, a time, a span), and what happens to the choice when one looks at another day?"}
+    - {key: what_is_free, covers: [availability_source], ask: "Where does it come from what is free, and what is said about what is not?"}
+    - {key: clock, covers: [time_zone_rule], ask: "Whose clock counts, and what if the phone stands in another time zone or the hour changes?"}
+  map:
+    - {key: which_places, covers: [places_source], ask: "Which places are shown, how many at most, and what happens when many lie close together?"}
+    - {key: where_am_i, covers: [location_needed], ask: "When is the position asked for, and how does it work without it?"}
+    - {key: choosing, covers: [selection_result, route_needed], ask: "What does one see when a place is chosen, and how does one get there?"}
+    - {key: offline_places, covers: [offline_behaviour], ask: "What is left of it without internet?"}
+  chat:
+    - {key: who_with, covers: [thread_source], ask: "Who can write with whom here, since when, and what starts it?"}
+    - {key: on_its_way, covers: [message_states], ask: "What does one see of a message on its way, arrived, read, failed, and in which order do late ones stand?"}
+    - {key: attachments, covers: [attachment_kinds_and_limits], ask: "What can be sent besides text, how large, and what is said when it does not fit?"}
+    - {key: unread, covers: [unread_rules], ask: "What counts as read, and where does it open when many are unread?"}
+    - {key: trouble, covers: [report_and_moderation], ask: "How does one report or block somebody, and what does the other one notice?"}
+  media:
+    - {key: which_files, covers: [media_kinds, limits], ask: "Which files, how large, how many, and what is said when one does not fit?"}
+    - {key: taken_or_chosen, covers: [capture_or_pick_sources], ask: "Can it be taken here or only chosen, and what when the camera or the photos were refused?"}
+    - {key: uploading, covers: [upload_states_and_resume], ask: "What can one do while it uploads, and what happens when the app is closed or the connection breaks?"}
+    - {key: no_picture, ask: "What stands there while a file is slow or missing?"}
+  checkout:
+    - {key: what_is_paid, covers: [order_summary], ask: "What is it made of, who works it out, and what if a price or a number has changed since?"}
+    - {key: paying, covers: [payment_methods], ask: "How can one pay, and what happens with a refused or an unknown payment?"}
+    - {key: after_paying, covers: [confirmation_target], ask: "Where does one land, and what does one hold in hand as proof?"}
+    - {key: never_twice, ask: "How is it made sure that nothing is ordered or paid twice?"}
+  confirmation:
+    - {key: what_is_done, covers: [confirmed_entity], ask: "What exactly has been done, and with which number or words does one find it again?"}
+    - {key: what_next, covers: [next_actions], ask: "What does the person have to do now, and what can they do?"}
+    - {key: again_later, ask: "Opened again later: does it show the thing as it is now, and can nothing be sent a second time?"}
+  status:
+    - {key: stages, covers: [stages], ask: "Which stages are there, which one is now, and which comes next?"}
+    - {key: what_it_means, covers: [stage_messages], ask: "What is said at each stage, and what can the person do then?"}
+    - {key: how_fresh, covers: [live_or_polled], ask: "How does a change get here while it is open, and does one see how old it is?"}
+    - {key: takes_longer, ask: "It takes longer than expected, or it has ended: what is said?"}
+  notifications:
+    - {key: which_ones, covers: [list_source, grouping_rules], ask: "Which messages stand here, how long, in which order or groups?"}
+    - {key: read_or_not, covers: [read_and_unread], ask: "When does one count as read, and what counts them where?"}
+    - {key: leads_to, covers: [deep_link_targets], ask: "Where does each lead, and what if its thing is gone?"}
+    - {key: switched_off, ask: "Messages to the phone are switched off: what is said here?"}
+  profile:
+    - {key: can_be_changed, covers: [editable_fields], ask: "What can be changed, by whom, and who sees it afterwards?"}
+    - {key: for_good, covers: [destructive_actions], ask: "What cannot be taken back, what is lost with it, and how is an accident prevented?"}
+    - {key: agreed_to, covers: [consent_switches], ask: "What can one agree to or take back here, and what changes at once?"}
+  settings:
+    - {key: can_be_changed, covers: [editable_fields], ask: "What stands at the start, when does a change count, and what if it cannot be saved?"}
+    - {key: for_good, covers: [destructive_actions], ask: "What cannot be taken back, what is lost with it, and how is an accident prevented?"}
+    - {key: agreed_to, covers: [consent_switches], ask: "What can one agree to or take back here, and what if the phone itself forbids it?"}
+  report:
+    - {key: narrowing, covers: [filters], ask: "By what can it be narrowed, what stands there first, and what if nothing fits?"}
+    - {key: means_exactly, covers: [figure_definitions], ask: "What does each figure mean exactly, and up to when are the data?"}
+    - {key: taking_it_out, covers: [export_formats], ask: "How does one get it out of the app, in which form, and what if that takes long?"}
+  permission:
+    - {key: what_for, covers: [permission, why_needed], ask: "Which ability of the phone is needed, for what, and in which moment is it asked?"}
+    - {key: refused, covers: [denied_path], ask: "It is refused: what still works, and what stands in for it?"}
+    - {key: refused_for_good, covers: [system_settings_path], ask: "The phone does not ask again: how does one still switch it on, and what is here when one comes back?"}
+  legal:
+    - {key: which_version, covers: [document_ids_and_versions], ask: "Which version is shown, from when, in which language?"}
+    - {key: agreeing, covers: [acceptance_required], ask: "Must one agree, when again, and what happens to somebody who does not?"}

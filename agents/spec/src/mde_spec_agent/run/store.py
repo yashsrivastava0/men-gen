@@ -218,6 +218,12 @@ class RunStore:
         p = self.run_dir(run_id) / "checkpoints" / f"{key}.json"
         return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
+    def checkpoints(self, run_id: str) -> list[dict[str, Any]]:
+        """Every saved answer of a run, oldest first."""
+        files = (self.run_dir(run_id) / "checkpoints").glob("*.json")
+        ordered = sorted(files, key=lambda p: (p.stat().st_mtime_ns, p.name))
+        return [json.loads(p.read_text(encoding="utf-8")) for p in ordered]
+
     def write_text(self, run_id: str, rel: str, text: str) -> None:
         if ".." in Path(rel).parts or Path(rel).is_absolute():
             raise ValueError("bad artifact path")

@@ -1,0 +1,25 @@
+{% include "shared/data.jinja" %}
+
+THE PATHS
+{{ paths }}
+
+THE SCREENS THEY WALK
+{{ screens }}
+
+RULES THAT COUNT THERE
+{{ rules }}
+
+NAMES THE CODE USES
+{{ names }}
+
+OPEN POINTS, MESSAGES AND THE USER'S WORDS
+{{ around }}
+
+THE USER DOES NOT WANT
+{{ refused }}
+{% if questions|striptags|trim %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

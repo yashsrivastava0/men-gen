@@ -1,0 +1,12 @@
+{% include "shared/data.jinja" %}
+
+
+THE CHARACTER OF THE APP
+{{ character }}
+
+WHAT YOU JUDGE (a group is a set to choose from; its members carry the same G number)
+{{ items }}
+{# PICTURES COME HERE: the drawing of each layout (mde_spec_core.book.drawing.draw_layout), once the gateway takes pictures #}
+
+The labels: {{ labels | join(", ") }}
+{% include "shared/reask.jinja" %}

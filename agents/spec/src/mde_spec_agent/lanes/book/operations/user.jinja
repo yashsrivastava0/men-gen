@@ -1,0 +1,98 @@
+{% include "shared/data.jinja" %}
+
+{% if task == "requests" %}
+THE REQUESTS
+{{ requests }}
+
+{% if things|striptags|trim %}
+
+THINGS NEAR THEM
+{{ things }}
+{% endif %}
+{% if components|striptags|trim %}
+
+COMPONENTS THAT EXIST
+{{ components }}
+{% endif %}
+{% else %}
+THE THINGS OF THIS ORDER
+{{ things }}
+{% endif %}
+{% if moves|striptags|trim %}
+
+CHANGES OF OTHER THINGS THAT BUTTONS OF THIS ORDER SET OFF. They belong to your calls: name them in moves
+{{ moves }}
+{% endif %}
+{% if others|striptags|trim %}
+
+THE OTHER THINGS OF THE APP. A call may bring their values; calls that change them are written elsewhere, except when a screen below needs one
+{{ others }}
+{% endif %}
+{% if screens|striptags|trim %}
+
+THE SCREENS OF THIS ORDER: what must be there and possible
+{{ screens }}
+{% endif %}
+{% if buttons|striptags|trim %}
+
+THEIR BUTTONS, AND WHERE THEY LEAD
+{{ buttons }}
+{% endif %}
+{% if routes|striptags|trim %}
+
+ADDRESSES AND THEIR VALUES
+{{ routes }}
+{% endif %}
+{% if shared|striptags|trim %}
+
+SHARED STATE ON THE PHONE
+{{ shared }}
+{% endif %}
+{% if people|striptags|trim %}
+
+PEOPLE
+{{ people }}
+{% endif %}
+{% if rules|striptags|trim %}
+
+RULES
+{{ rules }}
+{% endif %}
+{% if settled|striptags|trim %}
+
+WHAT WAS DECIDED
+{{ settled }}
+{% endif %}
+{% if calls|striptags|trim %}
+
+SERVER CALLS THAT EXIST
+{{ calls }}
+{% endif %}
+{% if codes|striptags|trim %}
+
+ERROR CODES THAT EXIST
+{{ codes }}
+{% endif %}
+{% if standard|striptags|trim %}
+
+READY-MADE CALLS FOR SIGNING IN AND ACCOUNTS
+{{ standard }}
+{% endif %}
+{% if taken|striptags|trim %}
+
+READY-MADE CALLS THAT ANOTHER WRITER TAKES OVER. Do not write them, or others for the same; what a screen of yours needs of them is there
+{{ taken }}
+{% endif %}
+{% if faults %}
+
+WHAT IS WRONG WITH WHAT STANDS NOW. Write every call these sentences speak about once more, complete, and add what is missing. Leave out the calls nothing is said about:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% if now|striptags|trim %}
+
+THESE CALLS AS THEY STAND. Your answer takes their place, so give everything back that is still right, word for word, also each value with required, ref, of and means, and each error with when and status. Change only what the sentences above ask for:
+{{ now }}
+{% endif %}
+{% endif %}
+{% include "shared/reask.jinja" %}

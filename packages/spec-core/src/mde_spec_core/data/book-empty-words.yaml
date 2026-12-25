@@ -1,0 +1,12 @@
+# Check 18: praise without content, and sentences that would fit any app. Whole words, any case; a trailing * matches any ending.
+version: 1
+phrases:
+  en: [user-friendly, user friendly, "intuitive*", "seamless*", "effortless*", cutting-edge, state-of-the-art,
+       world-class, best-in-class, next-level, game-changing, delightful experience, modern and clean,
+       clean and modern, sleek and modern, enhance the user experience, enhances the user experience,
+       smooth experience, provides a great]
+  de: ["benutzerfreundlich*", "intuitiv*", "nahtlos*", "erstklassig*", modern und übersichtlich]
+  es: [fácil de usar, "intuitivo*", experiencia fluida, de última generación]
+  fr: ["convivial*", "intuitif*", expérience fluide, de pointe]
+  pt: [fácil de usar, "intuitivo*", experiência fluida]
+  ar: [سهل الاستخدام, تجربة سلسة]

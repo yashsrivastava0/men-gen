@@ -69,3 +69,28 @@ def build_pipeline(
         stage("g2summary"),
     ]
     return [s for s in layout if s is not None]
+
+
+# the steps of a run that writes a build book (prompt 16, section 4), in order; the ones on one line run side by side
+BOOK_LAYOUT: tuple[tuple[str, ...], ...] = (
+    ("book_sort",),
+    ("book_loosen",),
+    ("book_backbone", "book_looks"),
+    ("book_freeze",),
+    ("book_anchors",),
+    ("book_screens", "book_side"),
+    ("book_connect",),
+    ("book_deepen",),
+    ("book_family",),
+    ("book_words",),
+    ("book_check",),
+    ("book_page",),
+    ("book_print",),
+)
+
+
+def build_book_pipeline() -> list[Stage]:
+    """The pipeline of an export with a package. No gate in the middle: the user approved features and screens with
+    agent 1. None of the older lanes runs, so nothing is paid twice."""
+    steps = all_steps()
+    return [Stage(tuple(StepDef(n, steps[n]) for n in names)) for names in BOOK_LAYOUT]

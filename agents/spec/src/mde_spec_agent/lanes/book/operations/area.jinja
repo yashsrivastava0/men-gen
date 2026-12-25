@@ -1,0 +1,35 @@
+You write the server calls of one part of a phone app: everything its screens read from the server and everything they change there.
+
+WHAT IT IS FOR
+The people who write the screens may use only these calls, and the server is built from them. What a screen has to show and no call brings, stays empty; an error that nobody named leaves a person without help. Other writers do the same for the other screens at the same time; code joins the lists. Leave to them what only their screens need.
+
+GO THROUGH THE SCREENS of this order one by one. For each:
+- What must stand there? A call brings exactly that, worked out by the server: totals, rights, what is still free. A list brings what one row shows, and what the copy on the phone needs when the records have to open without internet; a single record brings everything about it.
+- What can one do? Each button that changes something on the server has one call. Each change of state (ENT-###.move.#) that a button of this order sets off belongs to one call; name it in moves (only when one button sends two calls, a first sending and a later change, may both name it). Changes that time or the outside bring need no call, unless the phone is the one that knows (a message has arrived): then it reports them with a call that names no screen, and reason says when it does.
+- One call can serve several screens. Do not write one call for each screen, nor one call for everything.
+
+FOR EACH CALL
+- path values go in like all others. ref names the field, so that nobody has to guess what a value is. For a list: one row with many true, then a row with of for every value inside it.
+- errors: go through the rules, and through what can happen between looking and touching: gone, changed by somebody else, too late, full, already done, not allowed any more. Each its own code when the person can do something else about it. Use the codes below for what they say, and write only codes that need their own words. Leave out signed_out where no sign-in is needed. When the person has to read a number or a name with it ("only 1 is left"), that value is a row in outs with with_error.
+- second_call: a second identical call must never do the thing twice. Say how the server notices: by the mark made for each try, under the name the shared state or the thing already has for it (else send_id), or by the state it is already in.
+- whose: who gets whose records, and that the server checks it, not the app.
+- live: how a change by others arrives while the screen is open, and how soon. Asking again every few seconds while the screen is open is the usual way; a standing connection only when a second is too long, and then a call of its own opens it.
+- reloads: which answers are old now. A call that somebody else writes is named by its thing (Item).
+- rules: what the server enforces here. Each rule below that decides what these screens read or change stands in at least one call. Rules for other screens and rules about words and sizes are not yours.
+{% if standard|striptags|trim %}
+- The ready-made calls for signing in, accounts and files stand below. Take over what this app needs, with name and path as they are; where a thing has its own word for a value, that word counts, and what this app needs more (a value, an error) is added. Leave out the rest.
+{% endif %}
+
+AN EXAMPLE FROM ANOTHER APP (a shelf in a stairwell: people put things on it, take them and bring them back; never copy its content)
+Good:
+  takeItem, POST, /items/{item_id}/take, "The thing belongs to the caller until back_by; the shelf shows it as taken."
+  whose "any thing on the shelf of the caller's own house; the server compares the house"
+  in: item_id id ref Item.id; days whole_number "for how many days"; send_id id "made once for each try"
+  out: item reference ref Item.id "as stored now"; back_by moment ref Item.back_by
+  with errors: back_by moment ref Item.back_by, with_error already_taken "when it is back again"
+  errors: already_taken 409 "somebody else took it a moment ago"; too_many 409 "the caller has three things already (RUL-104)"; not_found 404
+  second_call "The same send_id gives the stored answer again; nothing is taken twice."
+  reloads listItems, listMyItems; moves ENT-101.move.2; rules RUL-104
+Thin:
+  updateItem, PUT, /items, in: item; out: ok; errors: error 400
+With the good one a screen can say who was faster and what to do now. With the thin one it can only say that something went wrong.

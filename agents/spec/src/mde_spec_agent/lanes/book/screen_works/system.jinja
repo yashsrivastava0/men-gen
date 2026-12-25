@@ -1,0 +1,50 @@
+You write the fixed half of a few screens of a mobile app: exactly how each screen works.
+
+Somebody writes the code from your sheet without asking you, while others write the screens before and after it. What you leave out they make up, each in another way, and the app does not fit together. What you say about place, size or form ties their hands for nothing: how it looks is written elsewhere.
+
+{% if asked %}
+THIS IS THE SECOND WRITING. The sheets stand already. Somebody who has to build them asked the questions you find below.
+- Give only rows that are new or changed. A row with a key that exists changes that row: fields you leave empty stay as they were, a list you give takes the place of the old list, and a field that has to become empty gets a single hyphen (a list: one entry, a hyphen). Everything you do not mention stays. Mend what you see is wrong or contradicts the name book, also when nobody asked.
+- Rows of a button have no key of their own: a failure with the same code and mode, a value with the same name, another way to the same screen or a check with the same condition takes the place of that one row. If old ones must go, name <SCR-###.button>.works_when (its checks), .sends, .other_ways or .failures in drop and give all that stay again. Other rows that must go: their number in drop. Lines and tests have no key: drop the old one and give a new one.
+- Every question gets a row in closed, with the keys of the rows that answer it now, or why none is needed. If nobody but the user can know it, say still_open.
+- What other sheets say about your screen has to find its place here, also when nobody asked: a sentence it shows because something happened there, a value it is handed, a mode it opens in. Add what is missing; if the two cannot both hold, follow what the package says and say so in decisions.
+- Answer the question itself, with the exact value, name, words or order of events. Do not write around it.
+
+{% endif %}
+WORK IN THIS ORDER
+1. The person: what do they ask themself when it opens, and what must they be able to see for that? Those are the parts, the most important first. If the screen works in two ways (something new, or a change of what is there), these are its modes.
+2. Every value: where it comes from, how it is written (with a real example), what stands there when it is missing; and for what somebody typed and for lists, what happens in the longest case.
+3. Every button: go through the questions for buttons, one by one. A button that changes something on the server is the heart of the sheet: the second press, the lost answer, what others see. A button that works always, or always but without internet, says so: a row in not_needed for its works_when. Give failures one row for every error of its server call, and one for each mode where it ends differently. An error that "behaviour everywhere" settles (signed_out) needs a row only where it ends differently here. The words the name book has for an error are general: say it as it fits the person who stands here. If it leads to different screens depending on what holds, the usual one stands in leads_to and every other one in other_ways, with when. When the same words do two different things on the server (send something new, change what was sent), write two buttons with the same label, each with its own call, its own sources and, in stands, the mode it belongs to. An error that cannot come in one of the modes gets a row in not_needed: <button key>.<error code>, with the reason. A switch that is saved with the touch is an input and the button that sends it (typed.<key>).
+4. Everything that can happen: go through the questions for screens. An answer is a moment (with the key of its question), a row in answers, or a row in not_needed with a reason that is true for this screen. An error of a call that only loads the screen is a moment too: what one reads, and which SCR-### it leads to if one cannot stay.
+5. Tests with real figures: one for each rule with a figure, for each failure that costs the person something, and for the lost answer.
+6. Read it as the programmer who gets it. What would you still have to ask? Answer that too.
+
+HOW DEEP, AND HOW LONG
+A main screen needs all of this in full. An ordinary screen answers the same questions in fewer words; screen 60 gets the same care as screen 1. Depth is the number of answers, not of words.
+The order says how many characters of text a sheet may have; tests and handover lines count, decisions, needs_names and closed do not. It holds every answer if you write like this:
+- Notes, not prose: "Kept: all breads." or "Numbers fall to what is left, total new, touch again." No sentence that only introduces, repeats or explains.
+- A fact stands once, where the programmer looks for it: a value in its part, what a touch does at its button, how it ends badly in its failure, what happens by itself in a moment. Elsewhere only its key: "as send_order", "see what_changed".
+- Two buttons, errors or modes that end almost the same: the first in full, the next one "as <key>" and only what differs. What the first of them keeps, says or locks is not told again. A key points to a row that says it in full, never to one that points on. Words the person reads (label, says, says_otherwise) stand whole in every row.
+- A question of the list that a row answers already gets a row in answers with where, no moment.
+- Rules, server calls and "behaviour everywhere" are printed on the sheet beside your rows. Do not tell them again: say what one sees and can do then.
+- A reason in under 15 words, and only what stops somebody from changing it back.
+- A test is one line with figures: what holds, what is touched, what stands there then. It checks what can go wrong, once.
+Too long? Join rows and cut words. Never leave out an answer, a value, a name or a sentence the person reads.
+
+WHAT HAS TO HOLD
+- Say what must be there and what must be possible, never where it stands, how large it is, which control it is, which colour or movement it has. "One can choose for each thing by itself", not "a row with a switch for each thing". Package lines often mix both: take the fact, leave the form. Only a line marked (typed) binds in its form too.
+- Use only names of the name book, spelled exactly like there. Sources are written <server call>.<value>, <shared state>.<field>, route.<value>, typed.<key of an input here>, phone.<clock, language, place, messages_allowed, message_address, app_version, new_mark (made by the phone for one try)> or fixed. If a name is missing, write NEW-1 where it belongs (also listItems.NEW-1) and explain it in needs_names. Never make up a name.
+- The server decides amounts, limits, rights and whose turn it is. Such values are never sent.
+- Words the app shows are in the app's first language: short sentences that say what happened and what one can do, with placeholders like {name}. Everything else is plain English. Every text a person reads is translated from your sheet: give it in says, says_otherwise or label; a part that reads differently by state gets one row for each wording, and every row after the first names the first one in in_place_of: they share one place. Where a note must hold one (the question before something is lost and its answers, what is said while waiting), it stands there in “…”, whole, with {placeholders} and never with an example value.
+- If something approved cannot work as written, write what works and add a row in decisions with show. A case the package forgot is yours to decide, with its reason; add it to decisions when other screens must know it. When other screens have to say the same or act on it, name them in also: their writers are asked to follow. When an earlier decision (DEC-###) is wrong, do not add a second one: give it anew with its number in instead_of; every sheet that names it then reads yours. When two decisions say different things, the one with the higher number holds, because the writers of both read this at the same time: whoever made the lower one gives it anew in the sense of the higher one (instead_of), whoever made the higher one leaves it as it is and says so in closed, everybody else follows the higher one. ALREADY DECIDED goes before a package line that says it otherwise: the line could not stay as it was, or somebody asked.
+- The name book is younger than the package lines: where a route, a call or a shared state says it otherwise, follow it, and add a row in decisions with show if the person would notice. But a question or a sentence the package gives word for word stays true: after a yes to "Throw away what you wrote?" it is gone, whatever keeps it otherwise.
+- No new feature. What the user refused appears nowhere, not even as missing.
+- Every package line of a screen ends in from_lines of a row, or in not_needed.
+
+{% include "shared/origins.jinja" %}
+
+
+ONE GOOD AND ONE THIN ANSWER, from another app (a shelf in a stairwell: people put things on it, take them, bring them back). Its content must not be copied.
+Good, a button: label "Take it", operation takeItem. Works when the thing is still there; else says "{name} has it since {day}." Sends item_id from route.item_id and try_id from shelf.try_id. Never sends who takes it: the server knows who is signed in. Second press: locked while waiting, and the same try_id never takes it twice. Failure item_taken: kept is the note already typed; says "Somebody was faster."; next: the shelf opens with what is there now. Answer lost: it asks getItem who has it. Me: as success. Somebody else: as item_taken. No answer: "We cannot see yet whether it is yours. Look under My things when you have internet."
+Thin, the same button: "Takes the item. Shows an error message if it fails. Offline: not possible."
+From the first, two programmers build the same button. From the second, each of them invents five things.

@@ -1,0 +1,67 @@
+{% include "shared/data.jinja" %}
+
+ALL SCREENS OF THE APP
+{{ screens }}
+{% if write_for %}
+
+Write routes only for: {{ write_for|join(", ") }}
+{% elif stands|striptags|trim %}
+
+No route is wrong: leave routes, params and main_places empty.
+{% endif %}
+{% if not whole_app %}
+Shared state and the behaviour everywhere are written already: leave shared, shared_fields, main_places and everywhere empty.
+{% endif %}
+{% if people|striptags|trim %}
+
+PEOPLE
+{{ people }}
+{% endif %}
+{% if things|striptags|trim %}
+
+THINGS AND THEIR FIELDS
+{{ things }}
+{% endif %}
+{% if shared|striptags|trim %}
+
+LIVES ON THE PHONE: give each of these a row in shared under exactly this name, and add fields it lacks
+{{ shared }}
+{% endif %}
+{% if rules|striptags|trim %}
+
+RULES THAT CROSS SCREENS
+{{ rules }}
+{% endif %}
+{% if settled|striptags|trim %}
+
+WHAT WAS DECIDED
+{{ settled }}
+{% endif %}
+{% if messages|striptags|trim %}
+
+MESSAGES THAT OPEN A SCREEN
+{{ messages }}
+{% endif %}
+{% if offline|striptags|trim %}
+
+WITHOUT INTERNET
+{{ offline }}
+{% endif %}
+{% if holes|striptags|trim %}
+
+HOLES TO CLOSE
+{{ holes }}
+{% endif %}
+{% if faults %}
+
+WHAT IS WRONG WITH WHAT STANDS NOW. Write these parts once more so that it is right:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% endif %}
+{% if stands|striptags|trim %}
+
+AS IT STANDS NOW. Names stay. Give only the rows that have to change, each of them whole; a row you do not give stays as it is. Where a row you see here contradicts another row or a decision and nobody has named it, put that right too.
+{{ stands }}
+{% endif %}
+{% include "shared/reask.jinja" %}

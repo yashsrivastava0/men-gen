@@ -9,6 +9,7 @@ to select a test double here). A service is passed in only by tests. Runs orphan
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,7 +17,13 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import (
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    Response,
+    StreamingResponse,
+)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -24,11 +31,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
-from mde_spec_agent import views
+from mde_spec_agent import bookcli, service_book, views
 from mde_spec_agent.api.packdata import PackFolder, simulate
 from mde_spec_agent.api.security import SameOrigin
 from mde_spec_agent.api.sse import event_stream
 from mde_spec_agent.config import SpecSettings, load_spec_settings, ui_dir
+from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.service import (
     BadRequest,
     Conflict,
@@ -37,7 +45,7 @@ from mde_spec_agent.service import (
     SpecServiceError,
     build_service,
 )
-from mde_spec_agent.views import packview
+from mde_spec_agent.views import book_load, book_looks, book_old, packview
 from mde_spec_agent.views.load import LoadedRun
 
 MAX_UPLOAD_BODY = 8 * 1024 * 1024 + 1024
@@ -63,6 +71,11 @@ def view_call(fn: Any, *args: Any, **kwargs: Any) -> Any:
 
 
 MAX_BODY = 256 * 1024
+# a drawing is a picture: opened as a page by itself it can run nothing and load nothing
+SVG_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    "X-Content-Type-Options": "nosniff",
+}
 log = get_logger(__name__)
 
 
@@ -90,6 +103,18 @@ class G2Body(BaseModel):
     content_hash: str = ""
     suggestion_choices: dict[str, bool] | None = None
     acknowledge_blockers: bool = False  # approve although some checks failed as blockers (recorded)
+    look: int | None = None  # a book run: the chosen look, 1 to 3
+
+
+class ChangeBody(BaseModel):
+    """The second yes of a book run: offers taken or left, open points answered, a look picked."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    offers: dict[str, bool] = {}
+    answers: dict[str, str] = {}
+    look: int | None = None
+    content_hash: str = ""
 
 
 class ProbeBody(BaseModel):
@@ -295,6 +320,71 @@ def _make_router() -> APIRouter:
             raise BadRequest("decision must be 'approve'.")
         return _svc(request).approve_g2(run_id, body.content_hash, body.model_dump())
 
+    # ---- a book run: its own addresses and the old ones, answered from its records ---------------------------
+    def is_book(request: Request, run_id: str) -> bool:
+        return bool(_svc(request).get_record(run_id).get("book"))
+
+    def book_of(request: Request, run_id: str) -> Any:
+        return service_book.book_of(_svc(request), run_id)
+
+    def book_texts(request: Request, run_id: str) -> dict[str, str]:
+        store = _svc(request).store
+        return {
+            p: store.read_text(run_id, f"book/{p}") for p in book_load.book_files(store, run_id)
+        }
+
+    @r.get("/runs/{run_id}/views/looks")
+    async def view_looks(run_id: str, request: Request) -> Any:
+        return service_book.view_looks(_svc(request), run_id)
+
+    @r.post("/runs/{run_id}/changes", status_code=202)
+    async def changes(run_id: str, body: ChangeBody, request: Request) -> dict[str, Any]:
+        return service_book.change(_svc(request), run_id, body.model_dump())
+
+    @r.post("/runs/{run_id}/changes/preview")
+    async def preview_change(run_id: str, body: ChangeBody, request: Request) -> dict[str, Any]:
+        return service_book.preview_change(_svc(request), run_id, body.model_dump())
+
+    @r.post("/runs/{run_id}/take-back")
+    async def take_back(run_id: str, request: Request) -> dict[str, Any]:
+        return await service_book.take_back(_svc(request), run_id)
+
+    @r.get("/runs/{run_id}/drawings/{name}")
+    async def drawing(
+        run_id: str, name: str, request: Request, look: int = 0, dark: bool = False
+    ) -> Response:
+        _, book = book_of(request, run_id)
+        svg = view_call(book_looks.drawing, book, name, look, dark)
+        return Response(svg, media_type="image/svg+xml", headers=SVG_HEADERS)
+
+    @r.get("/runs/{run_id}/views/progress")
+    async def view_progress(run_id: str, request: Request) -> Any:
+        rec, book = service_book.book_of(_svc(request), run_id, being_written=True)
+        return book_old.progress(book, rec["status"], str(rec.get("step") or ""))
+
+    @r.get("/runs/{run_id}/views/plan")
+    async def view_plan(run_id: str, request: Request) -> Any:
+        book_of(request, run_id)
+        try:
+            return json.loads(_svc(request).store.read_text(run_id, book_load.PLAN))
+        except StoreNotFound:
+            raise Conflict("The plan is not written yet.", "Wait for the run to finish.") from None
+
+    @r.get("/runs/{run_id}/views/trace")
+    async def view_trace(run_id: str, request: Request) -> Any:
+        if not is_book(request, run_id):
+            raise Conflict("This run wrote no build book, so it has no trail.")
+        run_dir = _svc(request).store.run_dir(run_id)  # also while the run goes on
+        return {"text": await asyncio.to_thread(bookcli.trace_text, run_dir)}
+
+    @r.get("/runs/{run_id}/views/why")
+    async def view_why(
+        run_id: str, request: Request, number: Annotated[str, Query(min_length=1, max_length=200)]
+    ) -> Any:
+        _, book = book_of(request, run_id)
+        run_dir = _svc(request).store.run_dir(run_id)
+        return {"text": await asyncio.to_thread(bookcli.why_text, run_dir, number, book)}
+
     # ---- the pack -----------------------------------------------------------------------------------------
     def folder(request: Request, run_id: str) -> PackFolder:
         service = _svc(request)
@@ -306,12 +396,22 @@ def _make_router() -> APIRouter:
 
     @r.get("/runs/{run_id}/pack/tree")
     async def pack_tree(run_id: str, request: Request) -> dict[str, Any]:
+        if is_book(request, run_id):
+            _, book = book_of(request, run_id)
+            files = book_texts(request, run_id)
+            plan = json.loads(files.get("build/plan.json", "{}"))
+            return book_old.tree(book, files, plan)
         pf = folder(request, run_id)
         return await asyncio.to_thread(lambda: packview.pack_tree(pf.pack()))
 
     @r.get("/runs/{run_id}/pack/file")
     async def pack_file(run_id: str, request: Request, path: str = "") -> PlainTextResponse:
-        text = folder(request, run_id).read_file(path)
+        if is_book(request, run_id):
+            store = _svc(request).store
+            known = path in book_load.book_files(store, run_id)  # never a path that was not listed
+            text = store.read_text(run_id, f"book/{path}") if known else None
+        else:
+            text = folder(request, run_id).read_file(path)
         if text is None:
             raise NotFound("That file is not part of this pack.")
         return PlainTextResponse(
@@ -369,11 +469,16 @@ def _make_router() -> APIRouter:
 
     @r.get("/runs/{run_id}/views/g15")
     async def view_g15(run_id: str, request: Request) -> Any:
+        if is_book(request, run_id):
+            return book_old.g15(book_of(request, run_id)[1])
         m = await loaded(request, run_id)
         return view_call(views.g15, m.graph, m.derived)
 
     @r.get("/runs/{run_id}/views/g2")
     async def view_g2(run_id: str, request: Request) -> Any:
+        if is_book(request, run_id):
+            rec, book = book_of(request, run_id)
+            return book_old.g2(book, run_id, rec.get("content_hash") or "")
         m = await loaded(request, run_id, need_pack=True)
         rec = _svc(request).get_record(run_id)
         out = view_call(
@@ -398,6 +503,8 @@ def _make_router() -> APIRouter:
 
     @r.get("/runs/{run_id}/views/screen/{sid}")
     async def view_screen(run_id: str, sid: str, request: Request, profile: str = "typical") -> Any:
+        if is_book(request, run_id):
+            return view_call(book_old.screen, book_of(request, run_id)[1], sid)
         m = await loaded(request, run_id)
         return view_call(views.screen_view, m.graph, sid, profile or "typical")
 
@@ -409,16 +516,22 @@ def _make_router() -> APIRouter:
         role: str | None = None,
         profile: str = "typical",
     ) -> Any:
+        if is_book(request, run_id):
+            return view_call(book_old.journey, book_of(request, run_id)[1], flow_id)
         m = await loaded(request, run_id)
         return view_call(views.journey_view, m.graph, flow_id, role, profile or "typical")
 
     @r.get("/runs/{run_id}/views/graph")
     async def view_graph(run_id: str, request: Request, role: str | None = None) -> Any:
+        if is_book(request, run_id):
+            return book_old.graph(book_of(request, run_id)[1], role)
         m = await loaded(request, run_id)
         return view_call(views.nav_graph, m.graph, role, m.derived)
 
     @r.get("/runs/{run_id}/views/data")
     async def view_data(run_id: str, request: Request) -> Any:
+        if is_book(request, run_id):
+            return book_old.data(book_of(request, run_id)[1])
         m = await loaded(request, run_id)
         return view_call(views.data_view, m.graph)
 

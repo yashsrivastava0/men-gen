@@ -1,0 +1,32 @@
+{% include "shared/data.jinja" %}
+
+
+THE LOOKS OF THIS APP
+{{ looks }}
+
+THE CHARACTER OF THE APP
+{{ character }}
+
+WHAT EVERY SCREEN SHOWS AND DOES
+{{ facts }}
+{% if places|striptags|trim %}
+
+THE MAIN PLACES
+{{ places }}
+{% endif %}
+{% if everywhere|striptags|trim %}
+
+WHAT IS SETTLED FOR EVERY SCREEN (the patterns carry it out; they do not decide it again)
+{{ everywhere }}
+{% endif %}
+{% if research|striptags|trim %}
+
+WHAT RESEARCH FOUND ABOUT HOW OTHERS DO IT
+{{ research }}
+{% endif %}
+{% if questions|striptags|trim %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

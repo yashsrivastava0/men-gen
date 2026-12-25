@@ -1,0 +1,272 @@
+{
+ "calls": 22,
+ "checks": {
+  "1": {
+   "holes": 0,
+   "notes": 0
+  },
+  "10": {
+   "holes": 0,
+   "notes": 0
+  },
+  "11": {
+   "holes": 0,
+   "notes": 0
+  },
+  "12": {
+   "holes": 0,
+   "notes": 0
+  },
+  "13": {
+   "holes": 0,
+   "notes": 0
+  },
+  "14": {
+   "holes": 0,
+   "notes": 0
+  },
+  "15": {
+   "holes": 0,
+   "notes": 0
+  },
+  "16": {
+   "holes": 0,
+   "notes": 0
+  },
+  "17": {
+   "holes": 0,
+   "notes": 4
+  },
+  "18": {
+   "holes": 0,
+   "notes": 1
+  },
+  "19": {
+   "holes": 4,
+   "notes": 0
+  },
+  "2": {
+   "holes": 5,
+   "notes": 0
+  },
+  "20": {
+   "holes": 0,
+   "notes": 0
+  },
+  "3": {
+   "holes": 0,
+   "notes": 0
+  },
+  "4": {
+   "holes": 0,
+   "notes": 0
+  },
+  "5": {
+   "holes": 0,
+   "notes": 0
+  },
+  "6": {
+   "holes": 0,
+   "notes": 0
+  },
+  "7": {
+   "holes": 0,
+   "notes": 0
+  },
+  "8": {
+   "holes": 0,
+   "notes": 0
+  },
+  "9": {
+   "holes": 0,
+   "notes": 2
+  }
+ },
+ "chosen_look": 1,
+ "compass_id": "stand-in-package-small-moving",
+ "content_hash": "091f72eca6d79510de887f1c056170d48fb87911d6d5cce3c9ca3b966085471d",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-12-25T12:21:07.469997+00:00",
+ "files": 172,
+ "flags": 13,
+ "input": "Box by Box, family move, 20 screens: the whole app",
+ "kind": "book",
+ "mode": "stand-in",
+ "not_copied": [],
+ "offline": true,
+ "pages_of_text": 691,
+ "plan_findings": [
+  "SCR-001 is too big for one portion: left out paths.",
+  "SCR-002 is too big for one portion: left out paths.",
+  "SCR-006 is too big for one portion: left out other layouts, patterns.",
+  "SCR-006 is too big for one portion: left out paths, what stands there.",
+  "SCR-016 is too big for one portion: left out paths.",
+  "SCR-007 is too big for one portion: left out other layouts.",
+  "SCR-007 is too big for one portion: left out paths."
+ ],
+ "profile": "compact",
+ "run_id": "run_01MAPJBN8DD3ME1P9J6J4DM8ZH",
+ "schema": "spec.export.summary.v1",
+ "screens": 20,
+ "status": "approved",
+ "trace": {
+  "calls": {
+   "spec.book.look": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.loosen": {
+    "asked_again": 0,
+    "calls": 4,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 4,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.messages": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.operations": {
+    "asked_again": 0,
+    "calls": 3,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 3,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.patterns": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.pretend_data": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 0,
+    "tokens_in": 4630,
+    "tokens_out": 2816
+   },
+   "spec.book.settle": {
+    "asked_again": 0,
+    "calls": 4,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 4,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.settle_join": {
+    "asked_again": 0,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.things": {
+    "asked_again": 0,
+    "calls": 3,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 3,
+    "tokens_in": 0,
+    "tokens_out": 0
+   },
+   "spec.book.user_page": {
+    "asked_again": 1,
+    "calls": 1,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 0,
+    "tokens_in": 11694,
+    "tokens_out": 4488
+   },
+   "spec.book.ways": {
+    "asked_again": 0,
+    "calls": 2,
+    "cost_micros": 0,
+    "flagged": 0,
+    "saved": 1,
+    "tokens_in": 26876,
+    "tokens_out": 4727
+   }
+  },
+  "repairs": 3
+ },
+ "updated_at": "2026-12-25T12:22:00.277093+00:00",
+ "workers": [
+  24174,
+  23076,
+  15347,
+  17769,
+  21238,
+  18751,
+  22620,
+  16052,
+  18859,
+  18185,
+  20044,
+  27068,
+  9541,
+  21093,
+  16439,
+  24439,
+  19649,
+  21617,
+  27573,
+  24322,
+  26474,
+  25177,
+  25472,
+  24983,
+  22217,
+  26002,
+  23716,
+  25672,
+  24108,
+  24373,
+  24722,
+  24675,
+  25455,
+  24855,
+  21717,
+  26532,
+  23292,
+  26748,
+  25461,
+  25989,
+  22662,
+  23573,
+  20435,
+  22384,
+  23573,
+  25638,
+  21202,
+  24578,
+  22144,
+  24799,
+  20929,
+  17377
+ ]
+}

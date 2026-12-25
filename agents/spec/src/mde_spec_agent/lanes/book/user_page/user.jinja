@@ -1,0 +1,42 @@
+{% include "shared/data.jinja" %}
+
+THEIR LANGUAGE
+{{ language }}
+
+THE APP
+{{ app }}
+
+WHAT PEOPLE CAN DO
+{{ features }}
+
+SCREENS
+{{ screens }}
+
+DECISIONS TO SHOW
+{{ decisions }}
+
+THE LOOKS
+{{ looks }}
+
+RESEARCH BOOK
+{{ research }}
+{% if research_gaps|striptags|trim %}
+
+WHAT THE RESEARCH COULD NOT ANSWER
+{{ research_gaps }}
+{% endif %}
+
+FINDS THAT COULD BE OFFERS
+{{ offers }}
+
+OFFERS THAT EXIST ALREADY (do not give them again)
+{{ made_before }}
+
+THE USER DOES NOT WANT
+{{ refused }}
+{% if questions|striptags|trim %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

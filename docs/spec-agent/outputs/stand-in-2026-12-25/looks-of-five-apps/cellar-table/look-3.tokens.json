@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#10181B"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#7C5D45"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#8E2436"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#F3DBD3"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#2E170F"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#293134"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#C1EBB7"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#F6DCC4"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4E1D20"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F7D9D9"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#2B2F31"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#959595"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#10181B"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#7C5D45"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#F7A0A5"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#390911"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#F3DBD3"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#2E170F"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#293134"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#C1EBB7"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#F6DCC4"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4E1D20"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F7D9D9"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#2B2F31"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#959595"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Georgian",
+     "fontSize": {
+      "value": 32,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.2
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Georgian",
+     "fontSize": {
+      "value": 22,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.3
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Georgian",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.3
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.5
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Georgian",
+     "fontSize": {
+      "value": 19,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 16,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.4
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Georgian",
+     "fontSize": {
+      "value": 30,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.1
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 32,
+      "unit": "px"
+     },
+     "fontWeight": 800,
+     "lineHeight": 1.2
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 22,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.3
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.3
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.5
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 19,
+      "unit": "px"
+     },
+     "fontWeight": 800,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 16,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.4
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Serif Georgian",
+     "fontSize": {
+      "value": 30,
+      "unit": "px"
+     },
+     "fontWeight": 800,
+     "lineHeight": 1.1
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 4,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   }
+  }
+ }
+}

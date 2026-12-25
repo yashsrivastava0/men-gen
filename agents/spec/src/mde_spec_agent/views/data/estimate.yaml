@@ -55,3 +55,51 @@ time:
   call_seconds_high: 60
   workers_cap_low: 8                # the optimistic number of parallel calls
   serial_tail_seconds: 120          # the structure critic, the final critic and the summary after the last screen
+
+# A run that writes a build book (prompt 16): tokens per call. Every number is [J] until a live run is measured. They are
+# the averages of the prompts and answers of STAND-IN runs A and B, 2026-12-25 (3.5 characters counted as a token; no model
+# wrote them). `out` is the answer as it is read: what a model thinks before it answers is not in it, the high end (twice
+# the answer) has to cover that. The share of the calls made again is what those runs did.
+book:
+  loosen:         {in: 4500, out: 4500}
+  settle:         {in: 18500, out: 6500}
+  settle_join:    {in: 11500, out: 2500}
+  things:         {in: 18000, out: 14000}
+  ways:           {in: 21000, out: 12000}
+  operations:     {in: 24000, out: 8500}
+  character:      {in: 6500, out: 2600}
+  look_ideas:     {in: 4500, out: 2300}
+  look:           {in: 13500, out: 5800}
+  patterns:       {in: 18500, out: 16500}
+  judge:          {in: 10000, out: 1300}
+  screen_works:   {in: 40000, out: 11000}
+  screen_layouts: {in: 23500, out: 9000}
+  name_requests:  {in: 10000, out: 2000}
+  builder_check:  {in: 53000, out: 1300}
+  family_check:   {in: 12000, out: 1000}
+  paths:          {in: 31000, out: 8500}
+  messages:       {in: 14000, out: 2500}
+  words:          {in: 12000, out: 6000}
+  pretend_data:   {in: 5000, out: 2000}
+  user_page:      {in: 7500, out: 2500}
+  # the work that is done a second time: a row of its own; `like` takes the numbers of another row
+  looks_again:    {like: look}
+  works_again:    {in: 47000, out: 4000}    # reads its first writing and what is wrong with it; gives only what changes
+  works_deepened: {like: works_again}
+  works_repaired: {like: works_again}
+  layouts_again:  {in: 32500, out: 6000}
+  layouts_repaired: {like: layouts_again}
+  shared_repaired: {like: operations}
+  reasks:         {like: works_again}
+  # shares and counts behind the number of calls [J]: from what mock runs and STAND-IN runs did
+  works_again_percent: 50           # orders written once more because a sheet is thin beside its anchor
+  works_deepened_percent: 100       # orders written once more with the builder's questions answered
+  works_repaired_percent: 60        # orders sent back by the checks at the end
+  layouts_again_percent: 40         # orders with layouts that are too alike or that the judge sends back
+  layouts_repaired_percent: 25      # orders with layouts that the checks at the end send back
+  shared_repaired_percent: 20       # orders of things, ways, server calls, patterns, paths, texts sent back by the checks
+  judge_again_percent: 50           # choices looked at once more after a second writing
+  judge_screens: 4                  # main screens in one look of the judge at layouts and touches
+  texts_per_screen: 42              # 1132 texts on 27 screens (run A: 36, seven screens of run B: 59)
+  families_percent: 15              # families of two screens or more, per 100 screens
+  families_min: 3

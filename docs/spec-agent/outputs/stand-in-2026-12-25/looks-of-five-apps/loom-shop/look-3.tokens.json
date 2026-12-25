@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#E6DDCB"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#F1EADC"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#17223A"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#3F5483"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#24427A"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#4F6078"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#C3BEB4"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#BDF7D1"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#25593B"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#FBE2CB"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#6A4318"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#FBDFDF"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#822A32"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#C4C2BC"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#3A4E7B"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#141B29"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#1F283A"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#EBEFF8"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#B9BFCE"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#82A6E7"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#0C1C3A"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#95A8C1"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#171E28"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#2D3442"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#193725"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#9AE2B5"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4E1D20"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F2C1C1"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#313337"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#939BAE"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 60,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.0
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.25
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.25
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.45
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.35
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.25
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Familjen Grotesk",
+     "fontSize": {
+      "value": 62,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.0
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Familjen Grotesk",
+     "fontSize": {
+      "value": 25,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.25
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Familjen Grotesk",
+     "fontSize": {
+      "value": 25,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.25
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.45
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Familjen Grotesk",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.35
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Familjen Grotesk",
+     "fontSize": {
+      "value": 25,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.25
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 12,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   }
+  }
+ }
+}

@@ -321,3 +321,29 @@ fieldset.choices { border: 1px solid var(--border); border-radius: var(--radius)
 .confirm li { margin-bottom: 6px; }
 .suggestions { list-style: none; padding: 0; }
 .suggestions li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+
+/* A build book: sheets, the sheet, the trail. */
+.book { display: grid; grid-template-columns: 1fr; gap: var(--gap); align-items: start; }
+@media (min-width: 1000px) {
+  .book { grid-template-columns: 190px minmax(0, 1fr) minmax(220px, 320px); }
+  .book-nav, .book-trail { position: sticky; top: var(--gap); max-height: calc(100vh - 2 * var(--gap)); overflow: auto; }
+}
+.shell:has(.book) { max-width: 1680px; }
+.book-item { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 5px 8px; color: inherit; font: inherit; cursor: pointer; }
+.book-item[aria-current="true"] { background: var(--info-bg); font-weight: 600; }
+.book-item:hover, .book-line:hover { background: var(--surface-2); }
+.book-sheet, .book-trail, .book-nav { min-width: 0; overflow-wrap: anywhere; }
+.book-lines { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; margin-top: 8px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.book-line, .book-blank { display: block; width: 100%; text-align: left; white-space: pre-wrap; background: none; border: 0; color: inherit; font: inherit; padding: 1px 4px; min-height: 1.3em; }
+.book-line { cursor: pointer; }
+.book-pre { white-space: pre-wrap; font-size: 0.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; }
+.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--gap); margin: 8px 0 var(--gap); }
+.look { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px; min-width: 0; }
+.look-picked { border: 2px solid var(--primary); padding: 9px; }
+.look-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.look-drawing { display: block; width: 100%; max-width: 260px; margin: 0 auto; border: 1px solid var(--border); border-radius: 18px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; }
+.plain-list { list-style: none; padding: 0; }
+.choice { display: block; padding: 2px 0; }
+.book fieldset { border: 1px solid var(--border); border-radius: var(--radius); margin: 0 0 8px; min-width: 0; }
+.book input[type="text"] { width: 100%; }

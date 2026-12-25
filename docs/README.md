@@ -83,6 +83,9 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 - [api/compass.md](api/compass.md): the Compass HTTP API (`/v1/compass`): auth, events, Brief, Gate 1, SSE replay, errors, curl walk-through
 - [spec-agent/README.md](spec-agent/README.md): the Spec agent in one page and where everything is
 - [packages/spec-core.md](packages/spec-core.md), [packages/compass-intake.md](packages/compass-intake.md), [packages/spec-agent.md](packages/spec-agent.md), [packages/verify-agent.md](packages/verify-agent.md): the Spec engine's package pages
+- [adr/0022-build-book-fixed-and-free-half.md](adr/0022-build-book-fixed-and-free-half.md): the build book: what works is fixed, how it looks is free; how it is written, checked and approved
+- [evals/reports/spec-book-stand-in-2026-12-25.md](evals/reports/spec-book-stand-in-2026-12-25.md): what the first build books were measured with: stand-in runs, builders, blind judges, planted faults, cost
+- [build-prompts/16-spec-agent-prompt.md](build-prompts/16-spec-agent-prompt.md): the owner's order for it (prompt 16), with the example screen the runs are compared with
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
 - [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors

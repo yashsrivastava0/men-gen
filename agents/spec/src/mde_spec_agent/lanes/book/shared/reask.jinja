@@ -1,0 +1,14 @@
+{% if already|striptags|trim %}
+
+THIS WAS WRITTEN ONCE BEFORE, AND OTHER PARTS HOLD ON TO THESE NAMES. Give your whole answer; where you mean one of these things, use exactly the name it has here, and a new name only for a new thing.
+{{ already }}
+{% endif %}
+{% if reask %}
+
+Your last answer failed these checks. Fix exactly these and give the whole answer again:
+{% for e in reask %}
+- {{ e }}
+{% endfor %}
+{% endif %}
+
+Return ONE JSON object that matches the schema, no other text

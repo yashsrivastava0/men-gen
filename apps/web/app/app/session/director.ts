@@ -209,6 +209,9 @@ class Director {
           source: { id: c.url, kind: "link", name: c.url, state: "read" },
         });
       case "retry":
+      // a recorded example has no looks to choose from
+      case "change_plan":
+      case "take_back":
         return;
     }
   }

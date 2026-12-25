@@ -9,6 +9,8 @@ import { isNotable } from "./since";
 import { nameOf } from "./standing";
 import type {
   Answer,
+  ChangeCost,
+  ChangePlan,
   Drawing,
   Link,
   Mode,
@@ -30,7 +32,7 @@ export interface SessionData {
 
 /** Where these are given there is no room to say what went wrong; the page says it in one place (Strip). */
 const saysNothing = (c: StudioCommand): boolean =>
-  ["decide_change", "write_plan", "stop", "resume", "retry", "skip", "undo"].includes(c.type) ||
+  ["decide_change", "write_plan", "stop", "resume", "retry", "skip", "undo", "take_back"].includes(c.type) ||
   (c.type === "decide_assumption" && c.decision === "keep");
 
 /**
@@ -123,6 +125,10 @@ export class Session {
 
   /** The text of a file of the plan. Null when there is none to be had. */
   readonly file = async (path: string): Promise<string | null> => (await this.transport.file?.(path)) ?? null;
+
+  /** What a change of the plan would cost. Null when there is nothing to say about it. */
+  readonly cost = async (change: ChangePlan): Promise<ChangeCost | null> =>
+    (await this.transport.cost?.(change)) ?? null;
 
   /** Events as they happen while the page is open; not the ones from before. */
   onEvents(listener: (events: StudioEvent[]) => void): () => void {

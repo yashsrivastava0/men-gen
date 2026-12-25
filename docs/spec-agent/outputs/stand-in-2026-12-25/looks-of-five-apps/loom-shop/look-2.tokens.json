@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#EBCFBE"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#FBF6E9"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#35211A"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#6B473B"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#4A2A1B"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#6C5928"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#CDB2A3"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#CAF5C0"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#32582A"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#FBE2CB"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#6A4318"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#FBE0D9"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#7C3321"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#BFB8B4"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#634236"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#3A261F"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#4A3229"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#F6EDEA"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#DFD3CF"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#E3AE97"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#2D170D"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#D3B66C"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#241D08"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#4E3B34"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#ABE09F"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4B2117"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F1C3B7"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#474240"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#C0ACA5"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Young Serif",
+     "fontSize": {
+      "value": 52,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.05
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 28,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.2
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 22,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.3
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.5
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 19,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 15,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.4
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Golos Text",
+     "fontSize": {
+      "value": 40,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.1
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Bricolage Grotesque",
+     "fontSize": {
+      "value": 56,
+      "unit": "px"
+     },
+     "fontWeight": 800,
+     "lineHeight": 1.0
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 28,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.2
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 22,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.3
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.5
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 19,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.2
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 15,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.4
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 40,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.1
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 14,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 20,
+    "unit": "px"
+   }
+  }
+ }
+}

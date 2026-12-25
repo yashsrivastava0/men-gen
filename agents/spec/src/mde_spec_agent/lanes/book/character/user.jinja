@@ -1,0 +1,43 @@
+{% include "shared/data.jinja" %}
+
+
+WHAT THE PERSON WANTS FOR THE LOOK (one line each)
+{{ look }}
+{% if look_words|striptags|trim %}
+
+THEIR OWN SENTENCES BEHIND THESE LINES
+{{ look_words }}
+{% endif %}
+
+THE APP, ITS SITUATION, ITS PEOPLE
+{{ about }}
+
+ITS SCREENS
+{{ screens }}
+
+THE THINGS IT KEEPS
+{{ things }}
+
+EVERYTHING THE PERSON SAID
+{{ words }}
+{% if rules|striptags|trim %}
+
+RULES ABOUT LETTERS OR COLOURS
+{{ rules }}
+{% endif %}
+{% if points|striptags|trim %}
+
+OPEN POINTS AND THEIR ANSWERS
+{{ points }}
+{% endif %}
+{% if refused|striptags|trim %}
+
+THE PERSON DOES NOT WANT THIS IN THE APP (do not mention it anywhere)
+{{ refused }}
+{% endif %}
+{% if questions|striptags|trim %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
+{% include "shared/reask.jinja" %}

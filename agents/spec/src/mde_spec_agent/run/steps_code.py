@@ -13,6 +13,7 @@ from typing import Any
 
 from mde_compass_intake import intake as read_intake
 from mde_compass_intake import read_research
+from mde_compass_intake.book_package import package_of_export
 from mde_spec_agent.derive.choices import (
     consents_in_force,
     everything_in_one_release,
@@ -66,6 +67,7 @@ async def intake(ctx: RunContext) -> None:
         raise MissingNeed(list(got.readiness.missing))
     assert got.spec_input is not None, "a started run has a readable export"
     ctx.spec_input = strip_input(got.spec_input)  # refused things reach no prompt (SPC-32)
+    ctx.package = package_of_export(export)
     rpath = rec.get("research_path")
     ctx.research = (
         read_research(json.loads(await asyncio.to_thread(Path(rpath).read_text, "utf-8")))

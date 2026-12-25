@@ -28,6 +28,8 @@ export function mount(root, ctx, route) {
       if (r.applied) {
         ctx.refreshBudget();
         if (state.status !== snap.status) ctx.announce(statusWord(state.status));
+        // whether a change can be taken back stands in the snapshot alone
+        if (snap.book && snap.status !== state.status && (state.status === "partial" || state.status === "failed")) loadSnapshot().then(draw, () => null);
       }
       schedule(draw);
     },
@@ -78,6 +80,7 @@ export function mount(root, ctx, route) {
     draw();
   }
   const stop = () => act("/stop", null);
+  const takeBack = () => act("/take-back", () => { feed.reset(state.lastSeq); feed.start(); });
   const resume = () => act("/resume", () => { feed.reset(state.lastSeq); feed.start(); });
 
   function draw() {
@@ -91,6 +94,9 @@ export function mount(root, ctx, route) {
       kids.push(banner("The run stopped early because " + reasonWord(state.partial && state.partial.reason) + ". Everything done so far is saved. " + (acts.resume ? "You can continue from the last saved point; the result will be the same as an uninterrupted run." : ""), "warn"));
     }
     if (state.status === "failed") kids.push(banner("The run failed. " + (state.failure && state.failure.reason ? state.failure.reason : "No reason was given.") + " Your money record is safe.", "bad"));
+    if (snap.can_take_back && (state.status === "partial" || state.status === "failed")) {
+      kids.push(h("div", { class: "banner banner-info", role: "status" }, h("p", null, "The plan from before the change is still there. Take the change back, and it waits for your yes again. It costs nothing."), h("button", { type: "button", class: "btn", "data-fk": "take-back", disabled: busy, onclick: takeBack }, "Take the change back")));
+    }
     if (acts.openG15) kids.push(h("div", { class: "banner banner-info", role: "status" }, h("p", null, "The structure is ready and waiting for your OK."), navLink("#/g15/" + id, "Review the structure (G1.5)", "btn btn-primary")));
     if (acts.openG2) kids.push(h("div", { class: "banner banner-info", role: "status" }, h("p", null, "The spec is ready and waiting for your OK."), navLink("#/g2/" + id, "Review the spec (G2)", "btn btn-primary")));
     if (state.status === "approved") kids.push(h("div", { class: "banner banner-ok" }, h("p", null, "Approved. The pack is ready to hand off."), navLink("#/handoff/" + id + "/sim", "Open the hand-off (mock front end)", "btn btn-primary")));

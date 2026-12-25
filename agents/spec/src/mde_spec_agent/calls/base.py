@@ -98,6 +98,7 @@ class SpecCallSpec(Generic[I, O]):
     timeout_s: float
     fallback: Callable[[I], O]
     validators: tuple[Validator, ...] = ()
+    split_reask: bool = False  # a re-ask that is cut off says so, and the caller halves the order
 
     @property
     def id(self) -> str:
@@ -251,6 +252,8 @@ class CallRunner:
                 raise
             except (GatewayError, TimeoutError) as exc2:
                 stop_on_provider_refusal(exc2)
+                if cs.split_reask and is_truncation(exc2):
+                    raise Truncated(str(exc2)) from exc2
         live = getattr(result, "mode", "") == "live"
         if out is None or errors:
             res: RunResult[O] = RunResult(

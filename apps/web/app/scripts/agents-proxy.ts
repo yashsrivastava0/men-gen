@@ -48,6 +48,13 @@ const RUN_OF = { spec: "(run_[0-9A-Za-z]{1,40})", research: "(rrn_[0-9A-Za-z]{1,
 const NUMBER = /^\d{1,9}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const isHash = (x: unknown): x is string => typeof x === "string" && HASH.test(x);
+const isLook = (x: unknown) => x === undefined || x === 1 || x === 2 || x === 3;
+/** What was chosen at the second yes: numbers of the page, and a yes, a no or a short answer for each. */
+const isChoice = (x: unknown, name: RegExp, good: (value: unknown) => boolean) =>
+  isObject(x) &&
+  Object.keys(x).length <= 20 &&
+  Object.entries(x).every(([key, value]) => name.test(key) && good(value));
+const CHANGE = ["content_hash", "offers", "answers", "look"];
 const isVersion = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) > 0;
 const at = (path: string) => new RegExp(`^${path}$`);
 
@@ -127,7 +134,11 @@ const RULES: Rule[] = [
   }),
   spec("GET", ""),
   spec("GET", "/events", STREAM),
-  spec("GET", "/views/(g15|g2|graph|data)", { patience: 2 * MINUTE }),
+  spec("GET", "/views/(g15|g2|graph|data|looks)", { patience: 2 * MINUTE }),
+  // the drawn screen of a look: a picture, shown as one
+  spec("GET", "/drawings/(SCR-[0-9]{1,4}\\.[A-Z]\\.svg)", {
+    query: { look: /^[1-3]$/, dark: /^(true|false)$/ },
+  }),
   spec("GET", "/views/journey/([A-Za-z0-9_-]{1,40})"),
   spec("GET", "/pack/tree"),
   spec("GET", "/pack/file", { query: { path: /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$/ } }),
@@ -135,9 +146,20 @@ const RULES: Rule[] = [
   spec("POST", "/(g2)", {
     largest: 2 * KB,
     patience: MINUTE,
-    says: (b) => b.decision === "approve" && isHash(b.content_hash),
+    says: (b) => b.decision === "approve" && isHash(b.content_hash) && isLook(b.look),
   }),
-  spec("POST", "/(stop|resume)", { largest: KB, patience: MINUTE }),
+  // offers, answers and a look before the yes: about one book, named by its fingerprint
+  spec("POST", "/(changes|changes/preview)", {
+    largest: 64 * KB,
+    patience: MINUTE,
+    says: (b) =>
+      Object.keys(b).every((key) => CHANGE.includes(key)) &&
+      isHash(b.content_hash) &&
+      isLook(b.look) &&
+      isChoice(b.offers ?? {}, /^OFF-[0-9]{1,4}$/, (v) => typeof v === "boolean") &&
+      isChoice(b.answers ?? {}, /^CHK-[0-9]{1,4}$/, (v) => typeof v === "string" && v.length <= 2000),
+  }),
+  spec("POST", "/(stop|resume|take-back)", { largest: KB, patience: MINUTE }),
   research("GET", ""),
   research("GET", "/events", STREAM),
   research("GET", "/result", { patience: MINUTE }),

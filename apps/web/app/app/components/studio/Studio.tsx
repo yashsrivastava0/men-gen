@@ -434,7 +434,11 @@ function Announcer(): ReactNode {
         else if (e.type === "questions.asked") setText("New questions are ready.");
         else if (e.type === "brief.ready") setText("Your Brief is ready to read.");
         else if (e.type === "research.finished") setText("Research is finished.");
-        else if (e.type === "plan.ready") setText("Your plan is ready to read.");
+        else if (e.type === "plan.ready")
+          setText(
+            e.plan.book ? "Your plan is ready. Choose how your app looks." : "Your plan is ready to read.",
+          );
+        else if (e.type === "plan.changed" && e.plan.book) setText(e.summary);
         else if (e.type === "gate.opened") setText("The screens are built. Please look at them.");
         else if (e.type === "build.finished") setText(e.text);
       }
