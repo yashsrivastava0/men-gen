@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -42,6 +42,9 @@ class Trace:
         self._path = folder.path(FILE)
         self._clock = clock or SystemClock()
         self._n = len(read_trace(folder))
+        self.on_line: Callable[[TraceLine], None] | None = (
+            None  # for whoever shows the run while it goes on
+        )
 
     def _new(self, kind: TraceKind, name: str, orders: Sequence[str], takes: object) -> TraceLine:
         self._n += 1
@@ -59,6 +62,8 @@ class Trace:
         line.at = self._clock.now().isoformat()
         with self._path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(line.model_dump(mode="json"), ensure_ascii=False) + "\n")
+        if self.on_line is not None:
+            self.on_line(line)
 
     @contextmanager
     def span(

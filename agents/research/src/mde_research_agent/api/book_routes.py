@@ -20,6 +20,7 @@ from mde_research_agent.api.deps import Auth
 from mde_research_agent.book.trail_notes import load_notes
 from mde_research_agent.book.trail_why import BOOK_JSON, Unknown, read_book, trail_of
 from mde_research_agent.config import data_dir
+from mde_research_agent.service_book import FOLDER
 
 _RUN_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 MAX_LISTED = 200
@@ -34,11 +35,12 @@ def run_folder(root: Path, run_id: str) -> Path:
     """The folder of a run that has a book; ``NotFound`` for everything else, also for a way out of the folder."""
     if not _RUN_ID.fullmatch(run_id):
         raise NotFound(f"book {run_id[:80]}")
-    folder = root / run_id
-    file = folder / BOOK_JSON
-    if not file.is_file() or not file.resolve().is_relative_to(root.resolve()):
-        raise NotFound(f"book {run_id}")
-    return folder
+    # A run of the service keeps its book in a folder of its own, next to the row of the store.
+    for folder in (root / run_id, root / run_id / FOLDER):
+        file = folder / BOOK_JSON
+        if file.is_file() and file.resolve().is_relative_to(root.resolve()):
+            return folder
+    raise NotFound(f"book {run_id}")
 
 
 def _listed(root: Path) -> list[dict[str, Any]]:

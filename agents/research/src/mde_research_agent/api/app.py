@@ -28,6 +28,7 @@ from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
 from mde_research_agent import API_PREFIX
 from mde_research_agent.api.app_routes import make_api_router
+from mde_research_agent.api.book_routes import make_book_router
 from mde_research_agent.api.deps import Auth, Svc
 from mde_research_agent.api.errors import install_error_handlers
 from mde_research_agent.api.results_routes import make_results_router
@@ -273,6 +274,7 @@ def create_app(
     app.include_router(router)
     app.include_router(make_api_router())
     app.include_router(make_results_router())
+    app.include_router(make_book_router())
 
     @app.get("/healthz")
     async def healthz() -> dict[str, bool]:

@@ -145,22 +145,27 @@ def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str
     )
 
 
-def gateway_config(*, offline: bool, lanes_extract: int = 16) -> GatewayConfig:
-    """Concurrency for the extraction lanes; offline (mock) the rate limits are lifted."""
-    concurrency = {"fast": max(8, lanes_extract), "standard": 8, "deep": 4}
+BOOK_TIMEOUTS = {"fast": 90.0, "standard": 150.0, "deep": 300.0}
+"""Seconds one answer of the research book may take: a sheet of a main screen is a long text. The older engine keeps the
+gateway's own, shorter times."""
+
+
+def gateway_config(
+    *, offline: bool, lanes_extract: int = 16, for_book: bool = False
+) -> GatewayConfig:
+    """Concurrency for the extraction lanes; offline (mock) the rate limits are lifted. ``for_book``: long answers get their
+    time, and as many deep calls run at once as the book asks side by side."""
+    concurrency = {"fast": max(8, lanes_extract), "standard": 8, "deep": 8 if for_book else 4}
     # The gateway cuts every untrusted field at 20,000 characters by default; a checker batch (15 items with their passages
     # and data) is longer, and a silent cut would drop the LAST items of the batch. 120,000 keeps a whole batch.
-    if offline:
-        return GatewayConfig(
-            concurrency=concurrency,
-            rpm={"fast": 60_000, "standard": 60_000, "deep": 60_000},
-            max_untrusted_chars=UNTRUSTED_CHARS,
-        )
-    return GatewayConfig(
+    config = GatewayConfig(
         concurrency=concurrency,
-        rpm={"fast": 600, "standard": 240, "deep": 120},
+        rpm={"fast": 60_000, "standard": 60_000, "deep": 60_000}
+        if offline
+        else {"fast": 600, "standard": 240, "deep": 120},
         max_untrusted_chars=UNTRUSTED_CHARS,
     )
+    return replace(config, timeout_s=BOOK_TIMEOUTS) if for_book else config
 
 
 def repo_root() -> Path:

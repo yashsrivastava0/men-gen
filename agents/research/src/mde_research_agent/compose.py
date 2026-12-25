@@ -22,6 +22,7 @@ from mde_core.settings import Settings, load_settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 from mde_llm_gateway.factory import route_problems, routes_share_vendor
 from mde_research_agent.adapters import services as catalogue
+from mde_research_agent.book.ports import real_ports
 from mde_research_agent.calls.registry import all_specs
 from mde_research_agent.catalog import load_catalog
 from mde_research_agent.config import (
@@ -116,6 +117,7 @@ def build_gateway(
     *,
     offline: bool = False,
     cassette_dir: Path | None = None,
+    for_book: bool = False,
 ) -> InProcessGatewayClient:
     """The in-process gateway with Research's own budget scope (one scope for a run, capped at the total budget)."""
     return InProcessGatewayClient(
@@ -123,7 +125,7 @@ def build_gateway(
             core,
             StaticRegistry([cs.spec for cs in all_specs()]),
             clock=clock,
-            config=gateway_config(offline=offline),
+            config=gateway_config(offline=offline, for_book=for_book),
             budget_config=research_budget_config(core.llm_budget_usd, cfg.research_live_budget_usd),
             **({"record_cassettes": True, "cassette_dir": cassette_dir} if cassette_dir else {}),
         )
@@ -233,6 +235,7 @@ def build_live_service(
         ledger_path=ledger_path,
         live_budget_micros=live_budget_micros,
         credits=credits,
+        book_ports=lambda: real_ports(cfg, credits=credits),
     )
 
 
@@ -310,14 +313,14 @@ def compose_app(
     cap = guard_cap_usd(core, cfg.research_live_budget_usd)
 
     def make_gateway(
-        ctl: BudgetControl, cassette_dir: Path | None = None
+        ctl: BudgetControl, cassette_dir: Path | None = None, for_book: bool = False
     ) -> InProcessGatewayClient:
         # Research's own ledger file for the period; the shared ledger is never touched. A run passes its folder
         # so its model calls are recorded as cassettes next to its search results and pages (always on).
         scoped = core.model_copy(
             update={"llm_budget_ledger": ctl.ledger_path, "llm_budget_usd": cap}
         )
-        return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir)
+        return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir, for_book=for_book)
 
     missing = readiness(cfg, core)
     primary_pref = _saved_provider(data) or cfg.research_search_provider
@@ -365,6 +368,7 @@ def compose_app(
         own_store=own_store,
         credits=credits,
         credits_http=http,
+        book_ports=lambda: real_ports(cfg, credits=credits),
         second_search=second,  # the other provider: one extra query on `engines: both` topics
     )
 

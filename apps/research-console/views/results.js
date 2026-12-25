@@ -31,7 +31,14 @@ async function loadRun(ctx, runId) {
   }
   if (overview) return { overview: overview, snapshot: null };
   const snap = await ctx.api.get(base);
-  return { overview: null, snapshot: applySnapshot(snap, Date.now()), snap: snap };
+  let book = false;
+  try {
+    const list = await ctx.api.get("/api/books");
+    book = (list.books || []).some((b) => b.run_id === runId);
+  } catch (e) {
+    if (!(e instanceof ApiError)) throw e; // the page still says what it knows
+  }
+  return { overview: null, snapshot: applySnapshot(snap, Date.now()), snap: snap, book: book };
 }
 
 function header(run) {
@@ -80,6 +87,8 @@ function header(run) {
       box.appendChild(h("div", { class: "banner banner-bad", role: "status" }, h("p", null, h("strong", null, st.status === "interrupted" ? "This run was interrupted. " : st.status === "cancelled" ? "This run was cancelled. " : "This run could not finish. "), failureText(st)), h("p", null, "Nothing was saved from it, so there are no results to read.")));
     } else if (isActiveStatus(st.status)) {
       box.appendChild(h("div", { class: "banner banner-info" }, h("p", null, "This run is still going. "), h("p", null, navLink("#/run/" + st.runId, "Watch it live", "btn btn-primary"))));
+    } else if (run.book) {
+      box.appendChild(h("div", { class: "banner banner-info" }, h("p", null, "This run made a research book. "), h("p", null, navLink("#/books/" + st.runId, "Open the book", "btn btn-primary"))));
     } else {
       box.appendChild(h("p", { class: "muted" }, "No results were saved for this run."));
     }

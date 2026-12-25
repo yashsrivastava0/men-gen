@@ -21,6 +21,7 @@ from mde_research_agent.config import ResearchSettings, choose_provider, load_re
 from mde_research_agent.ids import Ids
 from mde_research_agent.service import ResearchService
 from mde_research_agent.store.ports import Store
+from support.book_world import BookWorld
 from support.fakes import FakeFetch, FakeSearch, FakeWorld
 from support.memory_store import InMemoryStore
 
@@ -91,6 +92,8 @@ def build_app_test_service(
     tripwire_usd: str = "4.50",
     as_of: date | None = None,
     cost_micros: int = 8000,
+    book_world: BookWorld | None = None,
+    settings: ResearchSettings | None = None,
 ) -> ResearchService:
     """The app's service shape (file store, period spend record, inputs folder, queue) over fake search and fetch.
 
@@ -105,7 +108,7 @@ def build_app_test_service(
     from mde_research_agent.store.files import FileStore
 
     core = load_settings(llm_mode="mock")
-    cfg = ResearchSettings()
+    cfg = settings or ResearchSettings()
     clock = SystemClock()
     data = tmp_path / "data"
     data.mkdir(parents=True, exist_ok=True)
@@ -125,7 +128,9 @@ def build_app_test_service(
         repo_root=root,
     )
 
-    def make_gateway(_ctl: BudgetControl, cassette_dir: Path | None = None) -> Any:
+    def make_gateway(
+        _ctl: BudgetControl, cassette_dir: Path | None = None, for_book: bool = False
+    ) -> Any:
         return build_gateway(core, cfg, clock, offline=True)
 
     estimates = Estimates()
@@ -152,6 +157,7 @@ def build_app_test_service(
         estimates=estimates,
         max_concurrent=max_concurrent,
         gateway_factory=make_gateway,
+        book_ports=(lambda: (book_world.ports(), [])) if book_world is not None else None,
         own_store=True,
         ledger_path=control.ledger_path,
         live_budget_micros=usd_to_micros(total_usd),

@@ -26,8 +26,8 @@ from mde_research_agent.book.compose import (
     BOOK_MD,
     NoPackage,
     OtherRun,
+    finish_book,
     load_book,
-    make_book,
     open_run,
     save_book,
 )
@@ -54,7 +54,9 @@ async def run(
     runner = (
         None
         if search_only
-        else CallRunner(build_gateway(core, cfg, clock), run_id=run_id, ids=ids, clock=clock)
+        else CallRunner(
+            build_gateway(core, cfg, clock, for_book=True), run_id=run_id, ids=ids, clock=clock
+        )
     )
     try:
         opened = open_run(
@@ -67,7 +69,7 @@ async def run(
             clock=clock,
             search_only=search_only,
         )
-        return await make_book(opened), folder
+        return await finish_book(opened), folder
     finally:
         for close in closers:
             await close()

@@ -16,6 +16,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from mde_core.clock import Clock, SystemClock
+from mde_core.errors import BudgetExceeded
 from mde_core.hashing import hash_json
 from mde_research_agent.book.ask import Asker
 from mde_research_agent.book.context import BookContext, BookPorts
@@ -31,6 +32,7 @@ from mde_research_agent.domain.book import ResearchBook, RunLabel
 
 BOOK_JSON = "research_book.json"
 BOOK_MD = "research_book.md"
+NO_MONEY = "the budget for model calls is used up"
 
 
 class NoPackage(ValueError):
@@ -126,6 +128,16 @@ async def make_book(run: BookRun, *, previous: ResearchBook | None = None) -> Re
     book = await run_book(run.ctx, search_only=run.about.search_only, previous=previous)
     save_book(run.ctx.folder, book)
     return book
+
+
+async def finish_book(run: BookRun) -> ResearchBook:
+    """``make_book``, and when the money for model calls runs out on the way, a partial book from what is there. The steps made
+    without a model are not saved as finished: the same folder goes on with them when there is money again."""
+    try:
+        return await make_book(run)
+    except BudgetExceeded:
+        run.ctx.ask.stop(NO_MONEY)
+        return await make_book(run)
 
 
 def save_book(folder: RunFolder, book: ResearchBook) -> tuple[Path, Path]:

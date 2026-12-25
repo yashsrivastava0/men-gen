@@ -30,7 +30,8 @@ def runner(gateway: Any) -> CallRunner:
 
 def test_every_spec_is_registered_versioned_and_strict_schema_safe() -> None:
     ids = [s.id for s in SPECS]
-    assert len(ids) == len(set(ids)) == 18 and all(i.startswith("rsch.") for i in ids)
+    assert len(ids) == len(set(ids)) and all(i.startswith("rsch.") for i in ids)
+    assert len([i for i in ids if not i.startswith("rsch.book.")]) == 18, "the older engine's calls"
     for s in SPECS:
         to_strict_schema(s.spec.output_model)  # pyright: ignore[reportArgumentType]
         assert s.spec.version >= 1 and s.spec.mock_handler and s.fallback
@@ -39,7 +40,8 @@ def test_every_spec_is_registered_versioned_and_strict_schema_safe() -> None:
 
 
 def test_the_checker_has_its_own_route_and_writers_do_not_use_it() -> None:
-    assert [s.id for s in SPECS if s.spec.route == "standard"] == ["rsch.check"]
+    older = [s for s in SPECS if not s.id.startswith("rsch.book.")]
+    assert [s.id for s in older if s.spec.route == "standard"] == ["rsch.check"]
     assert check.SPEC.checker and not any(s.checker for s in SPECS if s.id != "rsch.check")
 
 

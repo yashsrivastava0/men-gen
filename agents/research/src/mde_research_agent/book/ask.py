@@ -4,6 +4,8 @@
   stop never asks it again. A fallback is not saved: the call is tried again next time.
 * ``all`` runs many calls side by side and waits for ALL of them before it lets a stop through. So a run that waits for its
   answers in files (STAND-IN) writes every request of a round at once, and a budget stop loses no finished answer.
+* After ``stop`` (the money is used up, the user skips the rest) every further call gives its saved answer or its fallback: the
+  run comes to its end with what it has, and the book says that it is partial.
 * Without a runner (``--search-only``, no model key) every call gives its deterministic fallback, which never invents.
 """
 
@@ -34,10 +36,17 @@ class Asker:
         self._gate = asyncio.Semaphore(max(1, side_by_side))
         self.calls = 0  # calls that a model really answered in this process
         self.cost_micros = 0
+        self.stopped = ""  # why no model is asked any more; "" while the run goes on
 
     @property
     def has_model(self) -> bool:
-        return self._runner is not None
+        return self._runner is not None and not self.stopped
+
+    def stop(self, why: str) -> None:
+        """Ask no model from now on. The first reason stays."""
+        if not self.stopped:
+            self.stopped = why
+            self._trace.note("no more model calls", why)
 
     async def ask(
         self, cs: ResearchCallSpec[I, O], inp: I, *, orders: Sequence[str] = (), takes: str = ""
@@ -52,6 +61,11 @@ class Asker:
                 if saved is not None:
                     line.note(saved=True, gives="saved answer")
                     return RunResult(output=saved, cache_hit=True)
+                if self.stopped:
+                    line.note(error=self.stopped)
+                    return RunResult(
+                        output=cs.fallback(inp), used_fallback=True, reason=self.stopped
+                    )
                 result = await self._runner.run(cs, inp)
                 line.note(
                     tokens_in=result.tokens_in,

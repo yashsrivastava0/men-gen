@@ -38,6 +38,7 @@ from mde_core.money import micros_to_usd
 from mde_research_agent.adapters.services import key_names
 from mde_research_agent.assemble.output import assemble_output
 from mde_research_agent.assemble.store import compact_view
+from mde_research_agent.book.compose import BookRun
 from mde_research_agent.calls import assemble as asm_call
 from mde_research_agent.catalog.models import Catalog
 from mde_research_agent.config import ResearchSettings, keys_present
@@ -57,6 +58,7 @@ from mde_research_agent.ports.fetch import FetchPort
 from mde_research_agent.ports.search import SearchPort
 from mde_research_agent.report import render_report
 from mde_research_agent.review import ReviewIndex, build_index, overview, review_page, sources_page
+from mde_research_agent.service_book import PortMaker, is_book, not_a_book, run_book_for, wants_book
 from mde_research_agent.spend import BudgetControl, SpendRecord, ledger_run_spend
 from mde_research_agent.spend import credits as credit_ledger_module
 from mde_research_agent.spend.credits import (
@@ -113,6 +115,8 @@ class LiveRun:
     task: asyncio.Task[None] | None = None
     ctx: RunContext | None = None
     director: Director | None = None
+    export: dict[str, Any] | None = None  # set when this run makes a research book
+    book: BookRun | None = None
     pending_skip: bool = False
     pending_cancels: list[str] = field(default_factory=list)
 
@@ -150,6 +154,7 @@ class ResearchService:
         credits: CreditLedger | None = None,
         credits_http: Any = None,
         second_search: SearchPort | None = None,
+        book_ports: PortMaker | None = None,
     ) -> None:
         self.store = store
         self.catalog = catalog
@@ -159,6 +164,8 @@ class ResearchService:
         # the other configured provider: one extra query on `engines: both` topics (engine/worker.py search_second)
         self.second_search = second_search
         self.fetch = fetch
+        # the outside world of a research book, made fresh for each run; without it every export goes the older way
+        self.book_ports = book_ports
         self.clock = clock or SystemClock()
         self.ids = ids or UlidIds()
         self.as_of = as_of
@@ -205,10 +212,12 @@ class ResearchService:
     def ready(self) -> bool:
         return self.gateway is not None and not self.missing
 
-    def _require_ready(self) -> None:
-        if not self.ready:
-            raise NotReady(self.missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
-        if self.search is None:
+    def _require_ready(self, *, for_book: bool = False) -> None:
+        """A book needs no search key: its search service also answers without one."""
+        missing = [m for m in self.missing if not (for_book and m == key_names())]
+        if self.gateway is None or missing:
+            raise NotReady(missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
+        if self.search is None and not for_book:
             raise NotReady([key_names()])
         self._require_budget()
 
@@ -229,8 +238,9 @@ class ResearchService:
         input_name: str | None = None,
         raw: bytes | None = None,
     ) -> RunRow:
+        for_book = wants_book(export, self.settings.research_book, self.book_ports)
         if self.mode == "live" or self.gateway is None:
-            self._require_ready()
+            self._require_ready(for_book=for_book)
         else:
             self._require_budget()
         inp = read_export(
@@ -260,12 +270,19 @@ class ResearchService:
                 "input_name": input_name,
                 "size_class": size,
                 "idea": inp.idea.summary[:200],
+                **({"book": True} if for_book else {}),
             },
             created_at=now,
         )
         await self.store.create_run(row)  # RunActive -> 409
         self._save_input_copy(row.run_id, raw)
-        live = LiveRun(run_id=row.run_id, tenant_id=tenant_id, program_id=pid, inp=inp)
+        live = LiveRun(
+            run_id=row.run_id,
+            tenant_id=tenant_id,
+            program_id=pid,
+            inp=inp,
+            export=export if for_book else None,
+        )
         self.live[row.run_id] = live
         self.queue.append(row.run_id)
         await self._pump()
@@ -364,7 +381,12 @@ class ResearchService:
             search: Any = self.search or cast("SearchPort", _NoSearch())
             second: Any = self.second_search if self.search is not None else None
             fetch: Any = self.fetch
-            if self.data_dir is not None and self.search is not None and self.mode == "live":
+            if (
+                self.data_dir is not None
+                and self.search is not None
+                and self.mode == "live"
+                and live.export is None  # a book run keeps its own pages, searches and answers
+            ):
                 from mde_research_agent.adapters.recording import RecordingFetch, RecordingSearch
 
                 cassettes = self.data_dir / "runs" / rid / "cassettes"
@@ -379,8 +401,13 @@ class ResearchService:
                 and self.data_dir is not None
                 and self.mode == "live"
             ):
-                run_gateway = self.gateway_factory(
-                    self.control, cassette_dir=self.data_dir / "runs" / rid / "cassettes" / "llm"
+                run_gateway = (
+                    self.gateway_factory(self.control, for_book=True)
+                    if live.export is not None
+                    else self.gateway_factory(
+                        self.control,
+                        cassette_dir=self.data_dir / "runs" / rid / "cassettes" / "llm",
+                    )
                 )
             ctx = new_context(
                 inp=live.inp,
@@ -421,7 +448,7 @@ class ResearchService:
             if self.mode == "live" and guard is not None:
                 ctx.budget.on_search_cost = GuardSpendBook(guard, rid, self.ids, period_scope)
             director = Director(ctx)
-            live.director = director
+            live.director = director if live.export is None else None
             load = live.inp.load
             klass = load.load_class if load else "standard"
             await ctx.events.emit(
@@ -440,6 +467,9 @@ class ResearchService:
                     "depth_word": ctx.events.labels.depth_word(klass),
                 },
             )
+            if live.export is not None:
+                status_for_record = await run_book_for(self, live, ctx, run_gateway, started)
+                return
             no_search = self.search is None
             if no_search or (row_cap is not None and row_cap <= 0):
                 await ctx.warn("no_keys" if no_search else "budget_stop")
@@ -470,7 +500,7 @@ class ResearchService:
         if entry_id is None or self.record is None:
             return
         try:
-            credits = self._run_credits(run_id)
+            credits = self.run_credits(run_id)
             if credits:
                 self.record.update_meta(entry_id, {"credits": credits})
         except Exception:  # the record must never break a run
@@ -543,7 +573,7 @@ class ResearchService:
         ]
         evidence["events"] = [e.model_dump(mode="json") for e in events]
         # Credits the providers billed this run (advisory): beside the result (evidence), never inside research.json.
-        run_credits = self._run_credits(rid)
+        run_credits = self.run_credits(rid)
         if run_credits:
             evidence["credits"] = run_credits
         digest = content_hash(dumped)
@@ -641,6 +671,8 @@ class ResearchService:
         if live is not None:
             if live.director is not None:
                 live.director.skip()
+            elif live.book is not None:
+                live.book.ctx.ask.stop("skipped at the user's request")
             else:
                 live.pending_skip = True
         await self.store.update_run(tenant_id, run_id, skip_requested=True)
@@ -661,6 +693,7 @@ class ResearchService:
     ) -> None:
         await self.get_row(tenant_id, run_id)
         result = await self.store.get_result(run_id)
+        not_a_book(result or {}, run_id)
         if result is None or not any(i["id"] == item_id for i in result.get("items", [])):
             raise NotFound(f"item {item_id}")
         await self.store.add_decision(
@@ -718,6 +751,7 @@ class ResearchService:
         res = await self.store.get_result(run_id)
         if res is None:
             raise NotFound("result not committed yet")
+        not_a_book(res, run_id)
         return row, res
 
     async def _rejected(self, run_id: str) -> set[str]:
@@ -769,8 +803,9 @@ class ResearchService:
         return run_metrics(res, await self.store.get_evidence(run_id) or {})
 
     async def compact(self, tenant_id: str, program_id: str) -> dict[str, Any]:
+        """What Spec reads. A research book is already made to be read part by part, so it is given whole."""
         res = await self.latest(tenant_id, program_id)
-        return compact_view(res, asm_call.default_notes())
+        return res if is_book(res) else compact_view(res, asm_call.default_notes())
 
     async def decisions(self, tenant_id: str, program_id: str) -> list[dict[str, Any]]:
         row = await self.store.latest_committed(tenant_id, program_id)
@@ -857,6 +892,7 @@ class ResearchService:
         res = await self.store.get_result(row.run_id) if row else None
         if row is None or res is None:
             raise NotFound(f"research for program {program_id}")
+        not_a_book(res, row.run_id)
         rejected = {
             d.item_id for d in await self.store.list_decisions(row.run_id) if d.kind == "reject"
         }
@@ -1000,6 +1036,7 @@ class ResearchService:
                     "input_name": (r.meta or {}).get("input_name"),
                     "size_class": (r.meta or {}).get("size_class"),
                     "idea": (r.meta or {}).get("idea"),
+                    "book": bool((r.meta or {}).get("book")),
                     "created_at": r.created_at.isoformat(),
                     "started_at": r.started_at.isoformat() if r.started_at else None,
                     "finished_at": r.finished_at.isoformat() if r.finished_at else None,
@@ -1069,7 +1106,7 @@ class ResearchService:
         return out
 
     # --- provider credits (advisory: they warn, they never block) -------------------------------------------------------
-    def _run_credits(self, run_id: str) -> dict[str, int]:
+    def run_credits(self, run_id: str) -> dict[str, int]:
         """What the providers billed one run, per provider (empty without a ledger or without searches)."""
         if self.credits is None:
             return {}
