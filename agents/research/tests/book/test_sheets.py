@@ -17,6 +17,7 @@ from mde_research_agent.calls.book import write_sheet
 from mde_research_agent.calls.book.writing import WriteIn, blocks_of
 from mde_research_agent.domain.book import Find, lines_of
 from mde_research_agent.domain.book_run import BookState, Order, Question, SheetSet
+from mde_research_agent.intake.pack_cards import rules_named
 
 EMPTY = a.Row(text="", mark="usual")
 
@@ -358,3 +359,25 @@ def test_a_path_is_checked_together_with_its_screens(tmp_path: Path) -> None:
     first = ctx.pack.find("P01")
     with_path = next(g for g in groups if "P01" in g)
     assert set(with_path) & set(first.screens)  # type: ignore[union-attr]
+
+
+async def test_the_final_sheet_still_sees_every_find_its_draft_rests_on(tmp_path: Path) -> None:
+    ctx, state = await run_with(tmp_path, Scripted())
+    order = next(o for o in state.orders if o.kind == "screen" and o.main)
+    ranked = [f.id for f, _ in choose_finds(ctx, state, order, 500)]
+    last = ranked[-1]
+    short = [f.id for f, _ in choose_finds(ctx, state, order, 3)]
+    assert last not in short and len(short) == 3
+    kept = [f.id for f, _ in choose_finds(ctx, state, order, 3, keep={last, "K9999"})]
+    assert last in kept and len(kept) == 3
+    many = set(ranked[-5:])
+    assert many <= {f.id for f, _ in choose_finds(ctx, state, order, 3, keep=many)}
+
+
+def test_a_rule_named_only_by_its_number_comes_with_its_words(tmp_path: Path) -> None:
+    pack = open_run(tmp_path).pack
+    rule = next(r for r in pack.rules if r.id)
+    text = f"Nobody can do it twice ({rule.id})."
+    got = rules_named(pack, text)
+    assert len(got) == 1 and got[0].startswith(f"{rule.id}: ") and len(got[0]) > 10
+    assert rules_named(pack, text, known=f"- {got[0]}") == [] and rules_named(pack, "R999") == []

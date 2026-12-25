@@ -21,6 +21,7 @@ from mde_research_agent.intake.pack import (
     PThing,
 )
 
+_RULE = re.compile(r"\b(R\d{2,})(:?)")
 _QUOTED = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 
 
@@ -150,7 +151,19 @@ def card(pack: Pack, number: str) -> str:
     rec = pack.find(number)
     if rec is None:
         return ""
-    return "\n".join(_PRINT.get(type(rec), _other)(pack, rec))
+    lines = _PRINT.get(type(rec), _other)(pack, rec)
+    _list(lines, "Rules named above", rules_named(pack, "\n".join(lines)))
+    return "\n".join(lines)
+
+
+def rules_named(pack: Pack, text: str, known: str = "") -> list[str]:
+    """The rules a text names only by their number, in words. ``known``: a text that was already shown."""
+    told = {n for n, colon in _RULE.findall(f"{known}\n{text}") if colon}
+    return _refs(
+        pack,
+        (n for n in dict.fromkeys(n for n, _ in _RULE.findall(text)) if n not in told),
+        full=True,
+    )
 
 
 def fixed_words(pack: Pack, number: str, others: Iterable[str]) -> list[str]:

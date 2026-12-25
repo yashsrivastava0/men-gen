@@ -3,10 +3,12 @@
 # A picture whose address or alt text holds one of these words is decoration, not a screen.
 skip_words: [icon, icons, logo, favicon, avatar, badge, sprite, emoji, flag]
 
-# Words that tell a passage is about what is on a screen (used to choose passages when no picture shows a screen).
+# Words that tell a passage is about what is on a screen (used to choose passages when no picture shows a screen). Words that
+# every advertising text has (see, open, choose, list, page) are not here: they brought lists of features, not screens.
 screen_words:
-  [tap, button, screen, top, bottom, swipe, list, tab, menu, field, page, shows, see, select, choose, press, open,
-   header, card, search, switch, filter, empty]
+  [tap, taps, tapping, click, press, swipe, scroll, button, buttons, screen, tab, tabs, menu, field, icon, header, card,
+   toggle, checkbox, dropdown, popup, "pop", corner, top, bottom, left, right, below, above, grey, greyed, highlighted]
+screen_words_least: 4   # so many different ones in one stretch of text
 
 # Which pages give passages, the best first.
 text_page_kinds: [help, design, maker, experience, other]

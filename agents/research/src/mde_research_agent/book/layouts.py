@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -30,9 +31,8 @@ from mde_research_agent.calls.book.see_screen import (
     ScreenOut,
     Source,
 )
-from mde_research_agent.core.passages import render, select_passages
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.core.text import stem_set, tokens
+from mde_research_agent.core.text import jaccard, stem_set, tokens
 from mde_research_agent.core.urls import canonical_url
 from mde_research_agent.domain.book import ColourUse, LayoutMark, LayoutRef, Part, Zone
 from mde_research_agent.domain.book_run import BookState, CastApp, PageRecord, PictureRecord
@@ -374,16 +374,25 @@ async def _see_pictures(
 
 # ----------------------------------------------------------------------------------------------------------------- text
 def _passage(ctx: BookContext, page: PageRecord, terms: Sequence[str]) -> tuple[int, str]:
-    """The part of a page that describes a screen like ours, with how well it fits (0: not at all)."""
-    text = render(
-        select_passages(ctx.pool.text(page.id), terms, max_chars=_rules()["passage_chars"])
-    )[: _rules()["passage_chars"]]
-    words = set(tokens(text))
-    telling = len(words & set(_rules()["screen_words"]))
-    shared = len(stem_set(f"{page.title} {text}") & stem_set(" ".join(terms)))
-    if not shared or not telling:
-        return 0, ""
-    return shared * 2 + min(telling, 5), text
+    """The one stretch of a page that describes a screen like ours, with how well it fits (0: not at all). It is never put
+    together from several places: that would give one layout out of parts of three screens."""
+    rules, wanted = _rules(), stem_set(" ".join(terms))
+    telling = set(rules["screen_words"])
+    blocks = [b for b in re.split(r"\n\s*\n", ctx.pool.text(page.id)) if b.strip()]
+    best: tuple[int, str] = (0, "")
+    for at in range(len(blocks)):
+        text = blocks[at][: rules["passage_chars"]]
+        for block in blocks[at + 1 :]:
+            if len(text) + len(block) + 2 > rules["passage_chars"]:
+                break
+            text = f"{text}\n\n{block}"
+        told = len(telling & set(tokens(text)))
+        if told < rules["screen_words_least"]:
+            continue
+        shared = len(stem_set(f"{page.title} {text}") & wanted)
+        if shared and shared + 2 * told > best[0]:
+            best = shared + 2 * told, text
+    return best
 
 
 async def _read_text(
@@ -414,6 +423,9 @@ async def _read_text(
                 found.append((score, at, app, page, text))
         for _, _, app, page, text in sorted(found, key=lambda f: f[:2])[:missing]:
             key = hashlib.sha256(f"{page.url}|{text}".encode()).hexdigest()[:24]
+            same = [t for a, p, t, _ in asked.values() if p.id == page.id]
+            if any(jaccard(stem_set(t), stem_set(text)) > 0.5 for t in same):
+                continue  # one passage, asked once, says itself which of our screens it helps
             if key not in book.passages:  # only a new or better page is asked in a later round
                 asked.setdefault(key, (app, page, text, screen.id))
     todo = list(asked.items())[: ctx.limits.pictures]

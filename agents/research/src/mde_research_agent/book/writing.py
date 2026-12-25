@@ -6,7 +6,7 @@ The same state gives the same input word for word: everything is sorted by plain
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from functools import lru_cache
 from typing import Any
 
@@ -30,7 +30,13 @@ from mde_research_agent.calls.book.writing import (
 from mde_research_agent.domain.book import Find, LayoutRef
 from mde_research_agent.domain.book_run import BookState, CastApp, Order, PageRecord, SheetSet
 from mde_research_agent.intake.pack import PFeature, PPath, PScreen
-from mde_research_agent.intake.pack_cards import app_card, card, fixed_words, look_card
+from mde_research_agent.intake.pack_cards import (
+    app_card,
+    card,
+    fixed_words,
+    look_card,
+    rules_named,
+)
 
 SHEETS = ("feature", "path", "screen")
 
@@ -89,17 +95,28 @@ def helpers(state: BookState, ctx: BookContext, order: Order) -> set[str]:
 
 
 def choose_finds(
-    ctx: BookContext, state: BookState, order: Order, limit: int
+    ctx: BookContext, state: BookState, order: Order, limit: int, keep: Collection[str] = ()
 ) -> list[tuple[Find, str]]:
-    """At most ``limit`` finds, best first, each with the number of the neighbour it was made for ("" for the order's own)."""
+    """At most ``limit`` finds, best first, each with the number of the neighbour it was made for ("" for the order's own).
+    ``keep``: finds the draft rests on; they come along whatever turned up since, for a line whose find is gone would have to
+    be thrown away."""
     key = ranking(ctx, state, order.kind)
     mine = {order.id, *helpers(state, ctx, order)}
     own = in_order_of_use(state, order, [f for f in state.finds if mine & set(f.orders)], key)
-    own = own[:limit]
+    kept = {f.id for f in state.finds if f.id in keep}
+    room = max(limit - len(kept), 0)
+    fresh = {f.id for f in [f for f in own if f.id not in kept][:room]}
+    own = [f for f in own if f.id in kept | fresh]
     out = [(f, "") for f in own]
+    left = kept - {f.id for f in own}
+    out += [
+        (f, next((n for n in f.orders if n in order.neighbours), ""))
+        for f in state.finds
+        if f.id in left
+    ]
     room = min(limit - len(out), most("finds_of_neighbours")) if order.kind in SHEETS else 0
     if room > 0:
-        have = {f.id for f in own}
+        have = {f.id for f, _ in out}
         near = [n for n in order.neighbours if n != order.id]
         more = sorted(
             (f for f in state.finds if f.id not in have and set(near) & set(f.orders)), key=key
@@ -199,6 +216,7 @@ def _around(ctx: BookContext, order: Order) -> list[str]:
     return [n for n in dict.fromkeys(near) if n != order.id]
 
 
+_FIND = re.compile(r"\bK\d+\b")
 _SAID = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 _WITH_WORDS = ("buttons", "states", "content")  # the parts of a screen's sheet that fix words
 
@@ -242,6 +260,8 @@ def order_in(
 ) -> OrderIn:
     """``sheets`` is what was written before: the draft of this order and, in short, its neighbours."""
     pack, rec = ctx.pack, ctx.pack.find(order.id)
+    old = sheets.sheet(order.id) if final else None
+    draft = sheet_text(old) if old else ""
     out = OrderIn(
         number=order.id,
         kind=order.kind,
@@ -251,7 +271,9 @@ def order_in(
         card=card(pack, order.id),
         finds=[
             find_in(ctx, state, f, of)
-            for f, of in choose_finds(ctx, state, order, finds_for(ctx, order))
+            for f, of in choose_finds(
+                ctx, state, order, finds_for(ctx, order), keep=set(_FIND.findall(draft))
+            )
         ],
         guesses=[GuessIn(number=g.number, text=g.text) for g in order.guesses],
         not_found=[z.question for z in state.not_found if order.id in z.about],
@@ -277,8 +299,10 @@ def order_in(
             for q in state.builder_first
             if q.order == order.id
         ]
-        if old := sheets.sheet(order.id):
-            out.draft = sheet_text(old)
+        out.draft = draft
+        asked = "\n".join(q.question for q in out.asked)
+        if more := rules_named(pack, asked, known=out.card):
+            out.card += "\nRules named in the questions:\n" + "\n".join(f"- {x}" for x in more)
         if order.kind in ("feature", "path"):
             out.screen_words = _screen_words(sheets, rec, out.card)
     return OrderIn.model_validate(out.model_dump())

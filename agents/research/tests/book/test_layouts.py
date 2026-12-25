@@ -10,7 +10,7 @@ from support.book_run import open_run
 from support.book_world import BookWorld, WorldReader, png
 
 from mde_research_agent.book.context import BookContext
-from mde_research_agent.book.layouts import SEEN_FILE, read_layouts
+from mde_research_agent.book.layouts import SEEN_FILE, _passage, read_layouts
 from mde_research_agent.calls.book import see_screen as s
 from mde_research_agent.domain.book import LayoutRef
 from mde_research_agent.domain.book_run import BookState, CastApp, Order
@@ -20,6 +20,18 @@ SHED = "https://help.shedshare.example/"
 STORE = "https://img.store.example/"
 BEE = "https://help.borrowbee.example/loans"
 MARK = "https://help.shelfmark.example/renew"
+
+
+SCREEN_TEXT = """The tab My loans is the third one in the menu at the bottom.
+
+At the top of the screen a header shows how many tools you have. Below it each tool is a card with its picture on the left.
+Tap a card to see the day it has to be back. The button Give back stands at the bottom right and is grey until somebody is
+at home."""
+FEATURE_LIST = """Borrowbee keeps every loan of your street in one place.
+
+See who has which tool, open a loan, choose a day and select a neighbour from the list on any page.
+
+Loans are grouped by tool, so you can see its whole story. There is no fee per tool."""
 
 
 class Distinct(WorldReader):
@@ -204,7 +216,9 @@ async def test_a_main_screen_gets_a_second_app_first(tmp_path: Path) -> None:
 async def test_without_a_picture_reader_only_text_and_nothing_is_called_seen(
     tmp_path: Path,
 ) -> None:
-    ctx, _ = await _open(tmp_path)
+    world = BookWorld.made_up()
+    world.add_page(BEE, SCREEN_TEXT, title="Your loans | Borrowbee help")
+    ctx, _ = await _open(tmp_path, world=world)
     ctx.pool.ports.pictures = None
     layouts = await read_layouts(ctx, _state())
     assert layouts and {x.mark for x in layouts} == {"described"}
@@ -213,6 +227,23 @@ async def test_without_a_picture_reader_only_text_and_nothing_is_called_seen(
         assert x.page and {z.top for z in x.zones} == {0}
         assert all(p.width == p.height == 0 for z in x.zones for p in z.parts)
     assert len({x.app for x in layouts}) >= 2
+
+
+async def test_a_list_of_features_is_no_screen_and_nothing_is_put_together_from_two_places(
+    tmp_path: Path,
+) -> None:
+    world = BookWorld.made_up()
+    world.add_page(BEE, FEATURE_LIST, title="Loans | Borrowbee")
+    ctx, _ = await _open(tmp_path / "a", world=world)
+    ctx.pool.ports.pictures = None
+    assert "X02" not in {x.app for x in await read_layouts(ctx, _state())}
+    far = "\n\n".join(f"A paragraph about something else, number {n}. " * 12 for n in range(9))
+    top, rest = SCREEN_TEXT.split("\n\n")
+    world.add_page(BEE, f"{top}\n\n{far}\n\n{rest}", title="Your loans | Borrowbee help")
+    ctx, _ = await _open(tmp_path / "b", world=world)
+    page = next(p for p in ctx.pool.pages(app="X02") if p.url == BEE)
+    score, text = _passage(ctx, page, ["My tools", "the tools somebody has at home"])
+    assert score and "Give back" in text and "third one in the menu" not in text
 
 
 async def test_when_every_picture_is_gone_the_text_form_takes_over(tmp_path: Path) -> None:
