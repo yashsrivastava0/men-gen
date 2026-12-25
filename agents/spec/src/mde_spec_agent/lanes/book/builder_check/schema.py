@@ -25,7 +25,9 @@ class BuilderCheckIn(BookIn):
 
 class QuestionRow(BookOut):
     screen: str
-    about: str = Field(description="number of the row it is about: SCR-003.send_order")
+    about: str = Field(
+        description="number of the row it is about: SCR-003.send_order; in a second look also DEC-###, a shared state or a server call, when that is what is wrong"
+    )
     kind: Literal["make_up", "ties_hands"] = Field(
         description="make_up: I have to invent something. ties_hands: this forbids a better way for no reason"
     )

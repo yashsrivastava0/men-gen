@@ -5,6 +5,9 @@ ALL SCREENS OF THE APP
 {% if write_for %}
 
 Write routes only for: {{ write_for|join(", ") }}
+{% elif stands|striptags|trim %}
+
+No route is wrong: leave routes, params and main_places empty.
 {% endif %}
 {% if not whole_app %}
 Shared state and the behaviour everywhere are written already: leave shared, shared_fields, main_places and everywhere empty.
@@ -55,5 +58,10 @@ WHAT IS WRONG WITH WHAT STANDS NOW. Write these parts once more so that it is ri
 {% for f in faults %}
 {{ f }}
 {% endfor %}
+{% endif %}
+{% if stands|striptags|trim %}
+
+AS IT STANDS NOW. Names stay. Give only the rows that have to change, each of them whole; a row you do not give stays as it is.
+{{ stands }}
 {% endif %}
 {% include "shared/reask.jinja" %}

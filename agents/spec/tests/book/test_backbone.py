@@ -48,6 +48,7 @@ from mde_spec_agent.lanes.book.ways.schema import (  # fmt: skip
     RouteRow,
     SharedFieldRow,
     SharedRow,
+    WaysOut,
 )
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
 from mde_spec_agent.lanes.book.ways.spec import every_screen
@@ -230,7 +231,7 @@ def test_a_lost_detail_comes_back_and_many_are_asked_again(small, open_book):
 
 def good_ways(given):
     asked = given.write_for
-    out = ways_baseline(given.model_copy(update={"write_for": []}))
+    out = ways_baseline(given.model_copy(update={"write_for": [], "stands": ""}))
     rows = {r.screen: r for r in out.routes}
     rows["SCR-002"] = RouteRow(screen="SCR-002", name="timeShow", path="/times/{machineId}/:begins_at", sign_in="needed", works_on=["me", "nothing"], when_missing="SCR-001 opens.", back="SCR-001, the day stays.", from_lines=["SCR-002"])  # fmt: skip
     rows["SCR-006"].path = rows["SCR-005"].path  # two screens at one address
@@ -622,3 +623,32 @@ def test_what_a_check_found_wrong_is_written_again_and_nothing_else(small, open_
     now = run.book.operation("giveBack")
     assert now is not None and now.id == "OP-03" and now.errors[0].when == "an hour before"
     assert len(run.book.operations) == len(before.operations)
+
+
+def test_a_wrong_shared_state_is_mended_alone(small, open_book):
+    """The critic found that the name book says something else than a decision: only that row is written again, the writer
+    sees it as it stands, no route is asked for, and fields nobody spoke of stay."""
+    run = go(open_book(small, answers=GOOD))
+    before = run.book.model_copy(deep=True)
+    seen: list[Any] = []
+
+    def mended(given):
+        seen.append(given)
+        return WaysOut(
+            shared=[SharedRow(name="day", means="the day one looks at", kept="on this phone, also when the app is closed", written_by=[], read_by=[], emptied_when=["the day is over"], from_lines=["SCR-001.shows.1"])],
+            shared_fields=[SharedFieldRow(shared="day", name="seen_at", type="moment", means="when it was chosen")],
+        )  # fmt: skip
+
+    run.ctx.runner.answers = {WAYS.id: mended}  # type: ignore[attr-defined]
+    two = Finding(check=7, where="day", what="Is day kept when the app is closed, as DEC-801 says?", order="ways:day")  # fmt: skip
+    asyncio.run(REPAIRS["ways"](run, [two]))
+    given = seen[0]
+    assert given.write_for == [] and given.whole_app and "- name: day" in given.stands
+    assert "- name: me" not in given.stands and every_screen(given, mended(given)) == []
+    assert every_screen(given, WaysOut(routes=good_ways(given).routes[:1])) != []
+    assert run.book.routes == before.routes and run.book.everywhere == before.everywhere
+    old, new = (next(s for s in b.shared if s.name == "day") for b in (before, run.book))
+    assert (new.id, new.kept) == (old.id, "on this phone, also when the app is closed")
+    assert [f.name for f in new.fields] == [*(f.name for f in old.fields), "seen_at"]
+    assert (new.written_by, new.read_by) == (old.written_by, old.read_by)
+    assert [s for s in run.book.shared if s.name != "day"] == [s for s in before.shared if s.name != "day"]  # fmt: skip

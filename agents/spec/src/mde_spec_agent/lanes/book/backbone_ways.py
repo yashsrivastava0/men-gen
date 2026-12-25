@@ -3,6 +3,7 @@ everywhere is said once."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping, Sequence
 
 from mde_spec_agent.lanes.book.backbone_brief import REPAIR_ROUND, drop, said
@@ -15,11 +16,11 @@ from mde_spec_agent.lanes.book.backbone_text import (
     unique,
     words_of,
 )
-from mde_spec_agent.lanes.book.blocks import lines_text, rules_text
+from mde_spec_agent.lanes.book.blocks import HIDDEN, lines_text, rules_text, yaml_text
 from mde_spec_agent.lanes.book.deciding import decide
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
-from mde_spec_agent.lanes.book.ways.schema import RouteRow, WaysIn, WaysOut
+from mde_spec_agent.lanes.book.ways.schema import RouteRow, SharedFieldRow, WaysIn, WaysOut
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
 from mde_spec_core.book import Book, Finding, Line, put
 from mde_spec_core.book.screens import ScreenBrief
@@ -136,14 +137,30 @@ def names_that_exist(run: BookRun) -> str:
     return "\n".join(out)
 
 
+def _stands(book: Book, screens: Sequence[str], whole: bool, faults: Sequence[str]) -> str:
+    """What a repair may change, as it stands: the routes asked for, and the shared states and lines about every screen
+    that a fault names (all of them when it names none)."""
+    said = "\n".join(faults)
+    once = [*book.shared, *book.everywhere] if whole else []
+    named = [x for x in once if any(re.search(rf"(?<![\w.]){re.escape(n)}(?!\w)", said) for n in (x.id, getattr(x, "name", "")) if n)]  # fmt: skip
+    named = named or once
+    parts = [
+        ("routes", [r for r in book.routes if r.id in screens], HIDDEN),
+        ("shared", [x for x in named if isinstance(x, SharedState)], (*HIDDEN, "id")),
+        ("everywhere", [x for x in named if isinstance(x, Line)], (*HIDDEN, "id")),
+    ]
+    return "\n".join(f"{name}\n{yaml_text(rows, drop=drop)}" for name, rows, drop in parts if rows)
+
+
 def _ways_in(run: BookRun, screens: list[str], *, whole: bool, faults: list[str]) -> WaysIn:
     book = run.book
+    screens = [s for s in screens if s]
     everything = [b.id for b in book.briefs]
     crossing = [r.id for r in book.rules if len(r.screens) != 1]
     gaps = [d.id for d in book.decisions if d.kind != "gap"]
     return WaysIn(
         screens="\n".join(screen_line(book, b) for b in book.briefs),
-        write_for=[] if screens == everything else screens,
+        write_for=[] if screens == everything and not faults else screens,
         whole_app=whole,
         people=_people(run),
         things=things_short(book),
@@ -156,6 +173,7 @@ def _ways_in(run: BookRun, screens: list[str], *, whole: bool, faults: list[str]
         offline=lines_text(book, records=["OFFLINE"]) if whole else "",
         holes="\n".join(find_holes(run)) if whole and not faults else "",
         faults=faults,
+        stands=_stands(book, screens, whole, faults) if faults else "",
         already=names_that_exist(run),
     )
 
@@ -175,7 +193,7 @@ async def write_ways(run: BookRun, only: Sequence[str] = (), *, faults: Mapping[
     if not book.briefs:
         return
     whole = not only or "" in only
-    screens = screens or [b.id for b in book.briefs]
+    screens = screens or [""]  # only what is said once is wrong: no route is asked for
     texts = [t for part in wrong.values() for t in part]
     parts = await run.ask_all(
         WAYS,
@@ -201,8 +219,17 @@ async def write_ways(run: BookRun, only: Sequence[str] = (), *, faults: Mapping[
     for part, got in parts:
         numbers = [s for s in part if s in again]
         if whole and got is parts[0][1]:
-            numbers += [*(s.id for s in book.shared), *(e.id for e in book.everywhere)]
+            numbers += _said_once(run, first.output) if only else [*(s.id for s in book.shared), *(e.id for e in book.everywhere)]  # fmt: skip
         run.made(got, numbers)
+
+
+def _said_once(run: BookRun, out: WaysOut) -> list[str]:
+    """The shared states and lines about every screen that a repair wrote anew."""
+    names = {
+        snake(n) for n in (*(r.name for r in out.shared), *(f.shared for f in out.shared_fields))
+    }
+    topics = {f"EVW.{r.topic}" for r in out.everywhere}
+    return [*(s.id for s in run.book.shared if s.name in names), *(e.id for e in run.book.everywhere if e.id in topics)]  # fmt: skip
 
 
 def _route(run: BookRun, b: ScreenBrief, row: RouteRow, got: Answer[WaysOut], *, anew: bool) -> None:  # fmt: skip
@@ -288,8 +315,62 @@ def _closed_by(book: Book, screen: str) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------- shared, everywhere
+def _field(row: SharedFieldRow, things: Mapping[str, str]) -> SharedField:
+    return SharedField(
+        name=snake(row.name),
+        type=row.type,
+        many=row.many,
+        means=row.means.strip(),
+        refers_to=things.get(row.refers_to.strip(), ""),
+        choices=[snake(c) for c in row.choices] if row.type == "choice" else [],
+    )
+
+
+def _mend_shared(run: BookRun, out: WaysOut) -> None:
+    """A repair changes the rows it gives, in their place; the other states and fields stay, and so does every name."""
+    book = run.book
+    screens = {b.id for b in book.briefs}
+    things = {t.id: t.name for t in book.things} | {t.name: t.name for t in book.things}
+    rows = {s.name: s for s in book.shared}
+    for row in out.shared:
+        name = snake(row.name)
+        if not name:
+            continue
+        old = rows.get(name) or SharedState(id="", name=name, means="")
+        lines = dict.fromkeys([*old.from_lines, *row.from_lines])
+        rows[name] = SharedState(
+            id=old.id,
+            name=name,
+            means=row.means.strip() or old.means,
+            fields=old.fields,
+            kept=row.kept.strip() or old.kept,
+            written_by=[s for s in dict.fromkeys(row.written_by) if s in screens] or old.written_by,
+            read_by=[s for s in dict.fromkeys(row.read_by) if s in screens] or old.read_by,
+            emptied_when=row.emptied_when or old.emptied_when,
+            reload_after=row.reload_after or old.reload_after,
+            **sourced(run, lines, origin=row.origin, reason=row.reason),
+        )
+    for row in out.shared_fields:
+        if (state := rows.get(snake(row.shared))) is not None and snake(row.name):
+            put_named(state.fields, _field(row, things))
+    last = run.final.shared if run.final else []
+    book.shared = give_ids(list(rows.values()), last, lambda n: f"SHD-{n:02d}", same=lambda a, b: a.name == b.name)  # fmt: skip
+
+
+def put_named(rows: list[SharedField], new: SharedField) -> None:
+    """The field of this name is changed where it stands; a new one comes last."""
+    for n, old in enumerate(rows):
+        if old.name == new.name:
+            rows[n] = new
+            return
+    rows.append(new)
+
+
 def _shared(run: BookRun, got: Answer[WaysOut], *, anew: bool) -> None:
     book, out = run.book, got.output
+    if anew:
+        _mend_shared(run, out)
+        return
     screens = {b.id for b in book.briefs}
     named = {t.id: t.name for t in book.things} | {t.name: t.name for t in book.things}
     mine = {s.name: s for s in book.shared}  # what the things call put on the phone
@@ -299,7 +380,7 @@ def _shared(run: BookRun, got: Answer[WaysOut], *, anew: bool) -> None:
         if not name or any(s.name == name for s in new):
             continue
         fields = [
-            SharedField(name=snake(f.name), type=f.type, many=f.many, means=f.means.strip(), refers_to=named.get(f.refers_to.strip(), ""), choices=[snake(c) for c in f.choices] if f.type == "choice" else [])
+            _field(f, named)
             for f in out.shared_fields
             if snake(f.shared) == name and snake(f.name)
         ]  # fmt: skip
@@ -323,7 +404,7 @@ def _shared(run: BookRun, got: Answer[WaysOut], *, anew: bool) -> None:
         )
     before = run.previous.shared if run.previous else []
     rows = [*new, *mine.values()]
-    if before and not anew:
+    if before:
         rows = joined(run, before, rows, got, owner=["OFFLINE"], call=WAYS.id)
     if signs_in(run) and not any(s.name == "me" for s in rows):
         rows.append(_me())

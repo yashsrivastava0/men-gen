@@ -11,6 +11,8 @@ from mde_spec_agent.lanes.book.ways.schema import TOPICS, WaysIn, WaysOut
 
 
 def asked_screens(given: WaysIn) -> list[str]:
+    if given.stands and not given.write_for:
+        return []
     return given.write_for or re.findall(r"^(SCR-\d+) “", given.screens, re.M)
 
 
@@ -22,6 +24,12 @@ def every_screen(given: WaysIn, out: WaysOut) -> list[str]:
     errors += [f"{r.screen}: back says nothing" for r in out.routes if not r.back.strip()]
     if not given.whole_app:
         return errors
+    if given.stands:
+        named = {*re.findall(r"^- name: (\S+)", given.stands, re.M), *(s.name for s in out.shared)}
+        lost = sorted({f.shared for f in out.shared_fields} - named)
+        return errors + (
+            [f"shared_fields belong to no shared state: {', '.join(lost)}"] if lost else []
+        )
     said = {e.topic for e in out.everywhere if e.text.strip()}
     errors += [f"everywhere: the topic {t} is missing" for t in TOPICS if t not in said]
     named = {s.name for s in out.shared}
@@ -51,6 +59,7 @@ CALL = make(
         "offline",
         "holes",
         "faults",
+        "stands",
     ),
     fallback=handle,
     validators=(every_screen, sources_hold),

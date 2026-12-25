@@ -248,6 +248,7 @@ class DecisionRow(BookOut):
     was: str = Field(default="", description="what the package says, if it cannot work like that")
     show: bool = Field(default=False, description="true when something approved is built differently")  # fmt: skip
     also: list[str] = Field(default=[], description="other screens whose sheets must say the same or act on it, SCR-###; empty when it stays on this screen")  # fmt: skip
+    instead_of: str = Field(default="", description="only when an earlier decision is wrong: its number, DEC-###. This row takes its place and its number, for every sheet that names it")  # fmt: skip
     from_lines: From
 
 

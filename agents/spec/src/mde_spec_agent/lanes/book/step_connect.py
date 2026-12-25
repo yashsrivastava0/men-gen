@@ -90,7 +90,10 @@ def checked(
 async def check_step(run: BookRun) -> None:
     """All checks, one repair, then what is still open is flagged: a flagged hole is honest, a hidden one is a bug."""
     connect(run.book)
-    await repair(run, [*checked(run), *step_screens.told_by_others(run)])
+    told = step_screens.told_by_others(run)
+    stood = step_screens.in_name_book(run, told)
+    await repair(run, [*checked(run), *told])
+    step_screens.mended_names(run, stood)
     connect(run.book)
     flag_holes(run, checked(run))
 

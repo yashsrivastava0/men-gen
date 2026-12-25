@@ -48,6 +48,9 @@ class WaysIn(BookIn):
     offline: str = ""
     holes: str = ""  # found by code: a screen nobody opens, a button without a target
     faults: list[str] = []
+    stands: str = (
+        ""  # a repair: the rows as they stand now; the answer holds only those that change
+    )
 
 
 class RouteRow(BookOut):

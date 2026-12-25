@@ -252,12 +252,15 @@ class Writer:
             if r.screen != screen or not r.decision.strip() or (r.question, r.decision) in have:  # fmt: skip
                 continue
             source = sourced(self.run, r.from_lines, origin="decided", reason=r.reason)
-            also = [s for s in dict.fromkeys(r.also) if s != r.screen and find(self.book.briefs, s)]
+            old = find(self.book.decisions, r.instead_of.strip())
+            old = old if old and old.decided_in == "screens" else None
+            others = [*(old.about[:1] + old.holds_on if old else []), *r.also]
+            also = [s for s in dict.fromkeys(others) if s != r.screen and find(self.book.briefs, s)]
             about = [r.screen, *also, *(n.partition(".")[0] for n in source["from_lines"])]
             about = [n for n in dict.fromkeys(about) if not n.startswith("WRD-")]
             new.append(
                 Decision(
-                    id="",
+                    id=old.id if old else "",
                     kind="cannot_work" if r.show or r.was.strip() else "gap",
                     question=r.question,
                     decision=r.decision,

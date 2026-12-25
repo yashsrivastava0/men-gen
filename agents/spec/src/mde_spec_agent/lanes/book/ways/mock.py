@@ -33,6 +33,10 @@ def handle(given: WaysIn) -> WaysOut:
     out = WaysOut()
     signs_in = "signs in:" in given.people
     wanted = given.write_for
+    if (
+        given.stands and not wanted
+    ):  # a repair of what is said once: what stands is the best there is
+        return out
     names: list[str] = []
     paths: list[str] = []
     for screen, name, about in _SCREEN.findall(given.screens):
@@ -52,7 +56,7 @@ def handle(given: WaysIn) -> WaysOut:
                 from_lines=[screen],
             )
         )
-    if not given.whole_app:
+    if not given.whole_app or given.stands:
         return out
     if signs_in:
         out.shared.append(

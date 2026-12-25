@@ -42,6 +42,7 @@ from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.print_screens import screen_sheet
 from mde_spec_core.book.screens import Moment, Touch
 from mde_spec_core.book.trace import read_trace
+from mde_spec_core.book.works import Decision
 
 ROOT = Path(__file__).resolve().parents[4]
 OUTPUTS = ROOT / "docs/compass/outputs"
@@ -400,6 +401,52 @@ def test_a_decision_for_two_screens_and_a_contradiction_reach_the_other_sheet_in
     assert len(seen) == 1 and "Nothing was lost today." in seen[0] and "Here it is left" in seen[0]
     assert not [q for q in run.book.work(there).still_open if "Here it is left" in q]
     assert not [f for f in run.book.flags if f.code == "critic" and f.where == there]
+
+
+def test_what_the_critic_calls_wrong_goes_to_whoever_wrote_it(small, written):
+    """Two sheets were right and the name book was not; and of two decisions that contradict each other one is replaced, so
+    that no third one stands beside them."""
+    here, there = "SCR-001", "SCR-002"
+    run = written(small, "book_anchors", "book_screens")
+    book = run.book
+    state, call = book.shared[0], book.operations[0]
+    book.decisions += [
+        Decision(id="DEC-901", question="Where does it wait?", decision="Here.", about=[here], holds_on=[there], decided_in="screens", reason="x"),
+        Decision(id="DEC-902", question="Which one?", decision="This one.", about=["SCR-003"], decided_in="settle", reason="x"),
+    ]  # fmt: skip
+    for about in (state.name, call.name, "DEC-901", "DEC-902", f"{there}.y"):
+        run.flag(step_screens.CRITIC, there, f"{step_screens.STILL}{about}: Which holds?", f"screen_works:{there}")  # fmt: skip
+    told = [f for f in step_screens.told_by_others(run) if f.what == "Which holds?"]
+    assert [f.order for f in told] == [
+        f"ways:{state.name}",
+        f"operations:{call.name}",
+        f"screen_works:{here}",
+        f"screen_works:{there}",
+        f"screen_works:{there}",
+    ]
+    stood = step_screens.in_name_book(run, told)
+    assert set(stood) == {state.name, call.name}
+    state.kept = "on this phone, also when the app is closed"
+    step_screens.mended_names(run, stood)
+    left = [f.text for f in book.flags if f.code == step_screens.CRITIC]
+    assert len(left) == 4 and not any(state.name in x for x in left)
+
+    def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = handle(given)
+        if "DEC-901: Which holds?" in given.questions:
+            out.decisions = [
+                ws.DecisionRow(screen=here, question="Where does it wait?", decision="In the shared state.", reason="One place.", instead_of="DEC-901", from_lines=[]),
+                ws.DecisionRow(screen=here, question="And this?", decision="Mine.", reason="Not mine to replace.", instead_of="DEC-902", from_lines=[]),
+            ]  # fmt: skip
+        return out
+
+    run.ctx.runner.answers[W] = script  # type: ignore[union-attr]
+    asyncio.run(step_screens.repair_works(run, told))
+    now = {d.id: d for d in book.decisions}
+    assert now["DEC-901"].decision == "In the shared state." and now["DEC-901"].holds_on == [there]
+    assert now["DEC-902"].decision == "This one."
+    assert [d.decision for d in book.decisions].count("Mine.") == 1
+    assert any(f.code == "decided_elsewhere" and f.where == there for f in book.flags)
 
 
 def test_a_small_fault_of_a_layout_that_stays_is_mended_by_its_writer(small, written):

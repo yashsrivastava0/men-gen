@@ -8,7 +8,7 @@ from typing import Any
 from mde_spec_agent.lanes.book.engine import BookRun, book_step
 from mde_spec_agent.lanes.book.screen_critic import first_look, second_look
 from mde_spec_agent.lanes.book.screen_family import check_families
-from mde_spec_agent.lanes.book.screen_keep import Keep
+from mde_spec_agent.lanes.book.screen_keep import Keep, find
 from mde_spec_agent.lanes.book.screen_layout_write import (
     layouts,
     layouts_of_wave,
@@ -169,14 +169,44 @@ def told_by_others(run: BookRun) -> list[Finding]:
     for text, s in left.items():
         if s in written and not keep.untouched(s):
             where, _, what = text.partition(": ")
-            out.append(Finding(check=7, where=where, what=what, fix="", order=f"screen_works:{s}"))
+            out.append(Finding(check=7, where=where, what=what, fix="", order=_to_mend(run, where, s)))  # fmt: skip
     return out
 
 
-def _closed(run: BookRun, closed: dict[str, list[str]]) -> None:
+def _to_mend(run: BookRun, where: str, screen: str) -> str:
+    """Who writes the thing the critic calls wrong: a row of the name book goes to the call that made it, a decision to
+    the sheet it was made with, everything else to the sheet itself."""
+    head = where.partition(".")[0]
+    if any(head in (s.id, s.name) for s in run.book.shared):
+        return f"ways:{head}"
+    if any(head in (o.id, o.name) for o in run.book.operations):
+        return f"operations:{head}"
+    d = find(run.book.decisions, head)
+    if d is not None and d.decided_in == "screens" and d.about and find(run.book.works, d.about[0]):
+        return f"screen_works:{d.about[0]}"
+    return f"screen_works:{screen}"
+
+
+def in_name_book(run: BookRun, findings: Sequence[Finding]) -> dict[str, str]:
+    """The rows of the name book that these findings are about, as they stand."""
+    heads = {f.where.partition(".")[0] for f in findings if f.order.startswith(("ways:", "operations:"))}  # fmt: skip
+    rows = [*run.book.shared, *run.book.operations]
+    return {n: x.model_dump_json() for x in rows for n in (x.id, x.name) if n in heads}
+
+
+def mended_names(run: BookRun, before: dict[str, str]) -> None:
+    """A question of the critic about the name book is open no more once its row was written anew."""
+    now = in_name_book(run, [Finding(check=7, where=n, what="", order="ways:") for n in before])
+    changed = {n for n, text in before.items() if now.get(n) != text}
+    texts = [f.text.removeprefix(STILL) for f in run.book.flags if f.code == CRITIC]
+    _closed(run, [t for t in texts if t.partition(": ")[0].partition(".")[0] in changed])
+
+
+def _closed(run: BookRun, texts: Sequence[str]) -> None:
     """A question of the critic that the last writing closed is open no more; the note says that nobody looked again."""
-    for s, texts in closed.items():
-        mine = [f for f in run.book.flags if f.code == CRITIC and f.where == s and f.text.removeprefix(STILL) in texts]  # fmt: skip
+    done = [f for f in run.book.flags if f.code == CRITIC and f.text.removeprefix(STILL) in texts]
+    for s in dict.fromkeys(f.where for f in done):
+        mine = [f for f in done if f.where == s]
         if mine:
             run.book.flags = [f for f in run.book.flags if f not in mine]
             works = run.book.work(s)
@@ -191,7 +221,13 @@ async def repair_works(run: BookRun, findings: list[Finding]) -> None:
     orders = with_questions(portions(run, w.written()), asked)
     if not orders:
         return
-    _closed(run, await w.works(orders, round=REPAIR, wave="repair", questions=asked))
+    before = {d.id: d.decision for d in run.book.decisions}
+    closed = await w.works(orders, round=REPAIR, wave="repair", questions=asked)
+    _closed(run, [t for texts in closed.values() for t in texts])
+    for d in run.book.decisions:  # there is no writing after this one: what is not compared is said
+        for s in d.holds_on if before.get(d.id) != d.decision else ():
+            if s in w.written():
+                run.flag("decided_elsewhere", s, f"{d.id}, decided with {d.about[0]} in the last writing, was not compared with this sheet.")  # fmt: skip
     await _places(w, list(asked), PLACES, checks=(10,))
 
 
