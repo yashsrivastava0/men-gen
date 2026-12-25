@@ -9,18 +9,23 @@ from mde_spec_agent.lanes.book.settle.mock import handle
 from mde_spec_agent.lanes.book.settle.schema import SettleIn, SettleOut
 
 
+def _counts(kind: str) -> bool:
+    """Code says of the lines that only name the reason of a feature that nothing is built for them."""
+    return kind not in ("", "why")
+
+
 def left_out(given: SettleIn, out: SettleOut) -> list[str]:
     """The lines of the features that no row rests on and that are not called not needed."""
     used = {n.strip() for d in out.not_needed for n in d.lines}
     for row in (*out.decisions, *out.rules, *out.facts):
         used.update(n.strip() for n in row.from_lines)
-    return [x.id for x in given_lines(given.features) if x.kind and x.id not in used]
+    return [x.id for x in given_lines(given.features) if _counts(x.kind) and x.id not in used]
 
 
 def every_line(given: SettleIn, out: SettleOut) -> list[str]:
     """A few forgotten lines are found by check 1 and asked for alone; when many are missing, the order is asked again."""
     missing = left_out(given, out)
-    lines = sum(bool(x.kind) for x in given_lines(given.features))
+    lines = sum(_counts(x.kind) for x in given_lines(given.features))
     if len(missing) <= max(3, lines // 10):
         return []
     shown = ", ".join(missing[:60])
@@ -49,6 +54,8 @@ CALL = make(
         "features",
         "screens",
         "rules",
+        "beside",
+        "other_rules",
         "things",
         "points",
         "offline",

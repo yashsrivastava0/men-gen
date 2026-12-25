@@ -30,8 +30,6 @@ from mde_spec_core.book.works import (
     SharedState,
 )
 
-PLACES_MOST = 5  # a bottom row holds no more
-
 
 # ------------------------------------------------------------------------------------------------------ what it is given
 def _job(b: ScreenBrief) -> str:
@@ -259,7 +257,7 @@ def _main_places(run: BookRun, out: WaysOut) -> None:
         if p.main_places:
             continue
         chosen = before.get(p.id) or rows.get(p.id, [])
-        p.main_places = [s for s in dict.fromkeys(chosen) if s in screens and p.id in screens[s].people][:PLACES_MOST]  # fmt: skip
+        p.main_places = [s for s in dict.fromkeys(chosen) if s in screens and p.id in screens[s].people][: run.limits.main_places_max]  # fmt: skip
 
 
 def _fill_routes(run: BookRun) -> None:

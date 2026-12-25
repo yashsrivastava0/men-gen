@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from mde_spec_agent.lanes.book import screen_given, screen_write
+from mde_spec_agent.lanes.book.character.text import character_text
 from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
 from mde_spec_agent.lanes.book.screen_keep import find, put
 from mde_spec_agent.lanes.book.screen_layout_build import build_looks, one_recommended
@@ -37,7 +38,7 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
         moments="\n\n".join(g.moments_text(x) for x in sheets),
         content=g.content_text(run, screens),
         forms=g.forms_text(book, screens),
-        character=g.character_text(book),
+        character=character_text(book.character, wishes=True),
         looks=g.looks_text(book),
         patterns=g.patterns_text(book),
         components="\n".join(g.components_list(book)),

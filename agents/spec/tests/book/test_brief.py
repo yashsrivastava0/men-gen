@@ -243,6 +243,21 @@ def worded_anew(call_baseline, word: str):
     return answer
 
 
+def test_every_order_sees_all_rules_and_every_screen_is_settled_once(open_book):
+    """An order that could not see a rule decided against it; a screen shown to three orders was corrected three times."""
+    run = open_book(real("medium-bakery"))
+    links = Links(run)
+    size = even(len(links.features), run.limits.portions.settle_features)
+    parts = [links.features[n : n + size] for n in range(0, len(links.features), size)]
+    given = [step._settle_in(run, links, part, {}, []) for part in parts]
+    rules = {x.id for x in run.book.lines if x.kind == "rule"}
+    for g in given:
+        shown = {x.record for t in (g.rules, g.beside, g.other_rules) for x in given_lines(t)}
+        assert rules <= shown
+    heads = [line.split()[1] for g in given for line in g.screens.splitlines() if line[:3] == "== "]
+    assert sorted(heads) == sorted(set(heads)) and len(heads) == len(links.screens)
+
+
 def test_what_a_change_does_not_touch_stays_byte_for_byte(small, open_book):
     first = open_book(small, answers={LOOSEN.id: worded_anew(loosened, "Once:"), SETTLE.id: worded_anew(settled, "Once:")})  # fmt: skip
     go(step.both(first))

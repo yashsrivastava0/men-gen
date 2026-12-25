@@ -3,11 +3,15 @@
     uv run python -m evals.spec_book.stand_in round --work <dir> --compass <export.json> [--research <book.json>]
         [--only SCR-001,SCR-002] [--mock-calls spec.book.things,...]
     uv run python -m evals.spec_book.stand_in check --work <dir>
+    uv run python -m evals.spec_book.stand_in carry --work <dir>
 
 One ``round`` goes as far as the answers allow and lists the requests that still need one (``requests/<name>.md``, the
 answer goes to ``answers/<name>.json``). It is built on ``evals.spec.stand_in`` without a change there. The difference: each
 round starts from the round before (``--from-run`` of the agent), so nothing that was answered is asked again, not even when
 an example sheet changed. The book says STAND-IN.
+
+``carry``: a prompt was sharpened after its question had been answered. When the same call was given the same material, the
+answer to the earlier wording is taken over and noted in ``carried.txt``; one that no longer fits the schema is not.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import shutil
 import sys
 from collections.abc import Collection, Sequence
 from pathlib import Path
@@ -76,6 +81,35 @@ async def round_of(
     return {**out, "answered": p.answered, "mocked": p.mocked, "pending": pending}
 
 
+def _material(request: Path) -> str:
+    """What a call was given, without the prompt around it."""
+    text = request.read_text(encoding="utf-8")
+    return text.partition("\n# USER\n")[2].partition("\n# OUTPUT JSON SCHEMA\n")[0]
+
+
+def carry(work: Path) -> list[str]:
+    """The latest of several earlier answers wins."""
+    answers, requests = work / "answers", sorted((work / "requests").glob("*.md"))
+    done = {
+        (r.stem.rsplit("-", 1)[0], _material(r)): answers / f"{r.stem}.json"
+        for r in sorted(requests, key=lambda r: r.stat().st_mtime)
+        if (answers / f"{r.stem}.json").is_file()
+    }
+    out: list[str] = []
+    for r in requests:
+        to, was = answers / f"{r.stem}.json", done.get((r.stem.rsplit("-", 1)[0], _material(r)))
+        if was is None or to.is_file():
+            continue
+        shutil.copyfile(was, to)
+        if any(p.startswith(to.name) for p in check_answers(work)):
+            to.unlink()
+        else:
+            out.append(f"{to.stem} takes the answer of {was.stem}")
+    with (work / "carried.txt").open("a", encoding="utf-8") as f:
+        f.writelines(f"{x}\n" for x in out)
+    return out
+
+
 def _csv(value: str) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
@@ -91,7 +125,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--mock-calls", type=_csv, default=[])
     c = sub.add_parser("check", help="check the answer files against their schemas")
     c.add_argument("--work", type=Path, required=True)
+    k = sub.add_parser("carry", help="take over answers to an earlier wording of the same question")
+    k.add_argument("--work", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "carry":
+        sys.stdout.write("\n".join(carry(args.work) or ["nothing to take over"]) + "\n")
+        return 0
     if args.cmd == "check":
         problems = check_answers(args.work)
         sys.stdout.write("\n".join(problems or ["ok"]) + "\n")

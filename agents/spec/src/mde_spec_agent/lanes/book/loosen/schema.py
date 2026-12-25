@@ -21,7 +21,7 @@ class FactRow(BookOut):
     screen: str = Field(description="SCR-###")
     topic: Topic = Field(
         description="job: what the screen is for. shows: something one must find here. action: something one can do. "
-        "moment: a special case. rule: something that always holds here."
+        "moment: a special case. rule: something that always holds here, such as how entries are sorted or what is left out."
     )
     text: str = Field(description="the whole fact in plain English, readable without the package")
     from_lines: list[str] = Field(description="the numbers of the lines it rests on")

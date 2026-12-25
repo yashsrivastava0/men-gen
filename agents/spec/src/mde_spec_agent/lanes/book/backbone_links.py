@@ -12,9 +12,9 @@ from mde_spec_agent.lanes.book.blocks import line_text, lines_text
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_core.book import Book, PackageLine
+from mde_spec_core.book.limits import limits
 from mde_spec_core.book.works import Decision, Rule
 
-AREA_SCREENS = 12  # more screens than this make one order of server calls too long to be good
 NOTHING = "does not apply"  # how a line of the package looks that agent 1 ruled out
 
 
@@ -109,11 +109,11 @@ class Links:
     def areas(self, size: int) -> list[tuple[list[str], list[str]]]:
         """``(things, screens)`` for each order of server calls. Every screen belongs to exactly one area: the one with
         most of the things its features remember, so that no call is written twice. An area with more than
-        ``AREA_SCREENS`` screens is cut in two between its things."""
+        ``area_screens_max`` screens is cut in two between its things."""
         parts: list[list[str]] = chunks(self.things, size) or [[]]
         while True:
             areas = self._areas(parts)
-            big = next((n for n, (things, screens) in enumerate(areas) if len(screens) > AREA_SCREENS and len(things) > 1), None)  # fmt: skip
+            big = next((n for n, (things, screens) in enumerate(areas) if len(screens) > limits().area_screens_max and len(things) > 1), None)  # fmt: skip
             if big is None:
                 return areas
             half = (len(parts[big]) + 1) // 2

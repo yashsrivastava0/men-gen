@@ -93,3 +93,24 @@ def test_the_planted_faults_that_have_their_check_are_found():
     assert len(planted.FAULTS) == 15
     for check in (3, 8, 10, 11, 12, 14, 15, 17):
         assert rows[check], check
+
+
+def test_an_answer_to_an_earlier_wording_is_taken_over_and_noted(tmp_path: Path) -> None:
+    """The same call, the same material, another prompt: the answer stays. Other material: it does not."""
+    from evals.spec_book.stand_in import carry
+
+    requests, answers = tmp_path / "requests", tmp_path / "answers"
+    requests.mkdir(), answers.mkdir()
+
+    def ask(stem: str, prompt: str, material: str) -> None:
+        text = f"# SYSTEM\n\n{prompt}\n\n# USER\n\n{material}\n\n# OUTPUT JSON SCHEMA\n\n{{}}\n"
+        (requests / f"{stem}.md").write_text(text, encoding="utf-8")
+
+    ask("spec.book.loosen-main-1", "old", "the lines of SCR-001")
+    ask("spec.book.loosen-main-2", "new", "the lines of SCR-001")
+    ask("spec.book.loosen-main-3", "new", "the lines of SCR-002")
+    empty = '{"kinds": [], "facts": [], "forms": [], "not_needed": []}'
+    (answers / "spec.book.loosen-main-1.json").write_text(empty, encoding="utf-8")
+    assert len(carry(tmp_path)) == 1 and carry(tmp_path) == []
+    assert {p.stem[-1] for p in answers.glob("*.json")} == {"1", "2"}
+    assert "loosen-main-2 takes the answer of" in (tmp_path / "carried.txt").read_text()

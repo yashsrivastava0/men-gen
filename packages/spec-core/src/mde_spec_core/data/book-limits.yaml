@@ -15,6 +15,8 @@ portions:
   pretend_things: 3
 
 screens_max: 60                 # above it a clear message; "area by area" comes later
+area_screens_max: 12            # more screens than this make one order of server calls too long to be good
+main_places_max: 5              # what a row at the foot of a screen can hold
 field_chars_max: 110000         # one input field of a call; more is a named error, never a silent cut
 wave_orders: 8                  # orders written side by side before the asked names are answered together
 examples_per_order: 3           # finished screens that go along as examples of depth

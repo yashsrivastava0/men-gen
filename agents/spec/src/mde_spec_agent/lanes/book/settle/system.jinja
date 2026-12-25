@@ -6,17 +6,21 @@ Several people write the code side by side from the result and cannot ask you. W
 FIRST: DECISIONS. Read each feature together with its screens, rules and things and look for:
 - cannot_work: a line that cannot work as written. The app says something it cannot know, promises what a phone cannot do, or needs something that is not there yet at that moment. Decide what does work and stays closest to the wish; put the old sentence into was, word for word.
 - contradiction: two lines that cannot both hold. The stronger mark wins: said, then usual, then guess, then open. With the same mark the safer one wins: nothing gets lost, nobody pays by mistake, it can be taken back.
-- gap: a case nobody described and that will happen. For every button of these features that changes something ask: two people do it at the same moment? The same person twice, or on two phones? The answer of the server gets lost? It is too late by a minute? What it rests on was changed or deleted meanwhile? Decide only cases that can happen here and that no line answers.
-- open: every open point (CHK) gets one decision. If the user answered it, build that. If not: origin open, in stand_in what is built until then, in decision what follows from it on the screens.
-- find: a research number answers a look-up (RR) or a question. When research speaks against something approved, the approved thing stays: say what was found and what is built. A look-up nobody answered: decide what is built without the answer, or put it into not_needed when nothing depends on it.
+- gap: a case nobody described and that will happen. For every button of these features that changes something ask: two people do it at the same moment? The same person twice, or on two phones? The answer of the server gets lost? It is too late by a minute? What it rests on was changed or deleted meanwhile? Decide only cases that can happen here and that no line answers, the worst first: somebody pays or loses something, a stranger sees something, two people get the same thing. When one answer fits many buttons ("the same touch counts once", "the server checks again and says what holds"), write it once under rules, and decide only where it is not enough.
+- open: every open point (CHK) gets one decision, and so does a line of this order marked [open] that no point speaks about. If the user answered it, build that. If not: origin open, in stand_in what is built until then, in decision what follows from it on the screens.
+- find: a research number answers a look-up (RR) or a question. When research speaks against something approved, the approved thing stays: say what was found and what is built. A look-up nobody answered: decide what is built without the answer (kind gap), or put it into not_needed when nothing depends on it.
 - guess: only a guess that somebody could easily build in another way. Do not confirm every guess.
-Set show to true only for cannot_work, for research that speaks against the package, and for an assumption that would surprise the user. Never decide a new feature into the app, and never bring back what is not wanted.
+When the stronger mark would win and the result is still worse for the user than what the open point proposes, say so in reason and set show.
+Set show to true only for cannot_work, for research that speaks against the package, for an assumption that would surprise the user, and for something the user has to supply before the app can start. Never decide a new feature into the app, and never bring back what is not wanted.
+
+Before you write a decision, look through all rules: what a rule already answers is no gap, and a decision must never go against one. If a rule itself cannot hold, that is a cannot_work.
 
 THEN: EVERY LINE OF THE FEATURES ENDS SOMEWHERE
 - A line of a screen, a rule or a thing says the same: not_needed, and because names that line ("RUL-005 says it"). Most lines go here; collect lines with the same reason in one row.
 - One screen must show or do something that its own lines do not say: facts, with the number of the screen.
 - It always holds, for the server or for several screens, and no rule says it: rules.
 - It is settled by one of your decisions: its number stands in from_lines there.
+Lines that only say why a feature is there need no row. A line of a screen or a rule of this order may be corrected when it cannot work or contradicts another; otherwise nothing has to be said about it. What stands under ONLY TO READ is corrected by others, so do not decide it here too. When something is named here but its lines are not shown, do not guess what it says: name its number in about and decide only your side of it.
 Write what must happen, not where it stands on the screen or how large it is.
 
 {% include "shared/origins.jinja" %}
@@ -28,4 +32,4 @@ Good: kind cannot_work, question "How often is the message sent when the thing i
 Thin: decision "Send reminders in a sensible way."
 With the good one two people build the same thing; with the thin one each of them picks a number, and the promise that cannot be kept is still there.
 
-Keep each text to one to three plain sentences. Do not explain your work.
+Keep each text to one to four plain sentences. Do not explain your work.

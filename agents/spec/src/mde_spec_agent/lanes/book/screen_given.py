@@ -227,16 +227,6 @@ def moments_text(works: ScreenWorks) -> str:
 
 
 # --------------------------------------------------------------------------------------------------- for the layouts
-def character_text(book: Book) -> str:
-    c = book.character
-    out = [c.in_short] if c.in_short else []
-    out += [f"{a.question} {a.answer} It pulls towards: {a.pulls_towards}" for a in c.answers]
-    out += [f"The world of this app: {', '.join(c.world)}"] if c.world else []
-    out += [f"Must hold in every look: {x}" for x in c.must_hold]
-    out += [f"Must not be: {x}" for x in c.must_not]
-    return "\n".join(out)
-
-
 def looks_text(book: Book) -> str:
     return "\n".join(f"Look {x.number} “{x.name}”: {x.idea}" for x in book.looks)
 

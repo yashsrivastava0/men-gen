@@ -10,6 +10,16 @@ THEIR SCREENS
 RULES ABOUT THEM
 {{ rules }}
 {% endif %}
+{% if beside|striptags|trim %}
+
+ONLY TO READ: rules and screens of these features that another order settles
+{{ beside }}
+{% endif %}
+{% if other_rules|striptags|trim %}
+
+ALL OTHER RULES OF THE APP: they hold, also where nothing else here mentions them
+{{ other_rules }}
+{% endif %}
 {% if things|striptags|trim %}
 
 WHAT IS REMEMBERED

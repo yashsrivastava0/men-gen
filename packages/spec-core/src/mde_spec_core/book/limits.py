@@ -66,6 +66,8 @@ class BookLimits(Rec):
     version: int
     portions: Portions
     screens_max: int
+    area_screens_max: int
+    main_places_max: int
     field_chars_max: int
     wave_orders: int
     examples_per_order: int

@@ -229,12 +229,20 @@ def _settle_in(run: BookRun, links: Links, features: list[str], owned: dict[str,
     rules = links.rules_of_features(features)
     rules = [r for r in rules if number(r) < SPEC_RULES]  # not what this very call wrote before
     points = [i for f in features for i in owned.get(f, [])]
+    # each screen and rule is settled once, by the order of its first feature: two orders would word it in two ways
+    mine = [s for s in screens if links.feature_of(s) in features]
+    own = [r for r in rules if links.feature_of(r) in features]
+    near = [rules_text(book, [r for r in rules if r not in own])]
+    near.append(screens_text(book, [s for s in screens if s not in mine]))
+    others = [x.record for x in book.lines if x.kind == "rule" and x.record not in rules]
     records = {*features, *screens, *rules, *things, *points}
     said = [w for x in book.lines if x.record in records for w in x.words]
     return SettleIn(
         features=feature_text(book, features),
-        screens=screens_text(book, screens),
-        rules=rules_text(book, rules),
+        screens=screens_text(book, mine),
+        rules=rules_text(book, own),
+        beside="\n\n".join(x for x in near if x),
+        other_rules=lines_text(book, records=others),
         things=things_lines(book, things),
         points=_points(run, points),
         offline=lines_text(book, records=["OFFLINE"]),
@@ -410,6 +418,8 @@ async def repair_settle(run: BookRun, findings: list[Finding]) -> None:
 
 
 def mark_ruled_out(run: BookRun) -> None:
+    whys = [x.id for x in run.book.lines if x.kind == "why" and x.record[:3] == "FTR"]
+    drop(run, [DropRow(lines=whys, because="It says why the feature is there; nothing is built for it.")])  # fmt: skip
     drop(run, [DropRow(lines=[x.id], because="Agent 1 says it does not apply here.") for x in ruled_out(run.book)])  # fmt: skip
 
 

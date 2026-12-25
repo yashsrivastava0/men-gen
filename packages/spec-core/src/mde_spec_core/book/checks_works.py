@@ -13,11 +13,11 @@ from .book import Book
 from .calculator import wrong_example
 from .checking import Check, CheckInput, Finding
 from .checks_works_names import only_known_names
+from .limits import limits
 from .screens import ScreenWorks
 from .spelling import shape_of
 from .works import Move, PathSheet, Route, Rule, Thing
 
-PLACES_MOST = 5
 _ON_SCREEN = re.compile(r"^(SCR-\d+)\s*[:.]\s*(.+)$")
 _BY_ITSELF = re.compile(r"^(?:time|outside)\s*:\s*\S")
 _BY_CALL = re.compile(r"^operation\s*:\s*(\w+)")
@@ -46,8 +46,8 @@ def every_way(ci: CheckInput) -> list[Finding]:
             out += _route(book, routes[b.id])
     out += _same_address(book)
     for p in book.people:
-        if len(p.main_places) > PLACES_MOST:
-            what = f"{p.name} has {len(p.main_places)} main places; a bottom row holds {PLACES_MOST}."  # fmt: skip
+        if len(p.main_places) > limits().main_places_max:
+            what = f"{p.name} has {len(p.main_places)} main places; a bottom row holds {limits().main_places_max}."  # fmt: skip
             out.append(_hole(4, p.id, what, "Keep the most used ones.", "ways:"))
     out += _targets(book)
     for path in book.paths:

@@ -17,8 +17,10 @@ ORIGIN = Field(
 
 class SettleIn(BookIn):
     features: str = ""  # each feature with its lines
-    screens: str = ""  # the lines of the screens these features show
+    screens: str = ""  # the lines of the screens these features show and this order settles
     rules: str = ""
+    beside: str = ""  # screens and rules of these features that another order settles: only to read
+    other_rules: str = ""  # every other rule of the app; not in the key of the answer
     things: str = ""
     points: str = ""  # open points and look-ups this order has to settle
     offline: str = ""  # what works without internet
