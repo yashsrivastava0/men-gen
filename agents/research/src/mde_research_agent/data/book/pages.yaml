@@ -33,3 +33,6 @@ help_shelves: [/collections/, /collection/, /sections/, /section/, /categories/,
 site_skip: [privacy, terms, login, signin, signup, sign, register, pricing, prices, preise, jobs, careers, press, legal, imprint, impressum, contact, kontakt, cookie, cookies, agb, datenschutz, api, status, partner, partners, investors, demo, developers, affiliate]
 title_marks: [" | ", " - ", " – ", " — ", ": ", " · ", " • "]   # what stands between a name and the rest of a title
 title_tails: [on the app store, apps on google play, app store, google play, official site, home, homepage]
+
+# Words a maker puts before or behind the name in its domain ("getname.com", "name-app.com").
+home_words: [app, apps, get, try, use, my, the, go, hq, inc, help, support, software, team, online, mobile, web, official]

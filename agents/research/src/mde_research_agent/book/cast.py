@@ -9,6 +9,7 @@ ever taken from what a store or a search returned.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -19,6 +20,8 @@ from mde_research_agent.book.page_kinds import (
     domain_of,
     ends_with,
     help_root,
+    is_home,
+    is_name,
     is_shared_host,
     kind_of,
     name_in_title,
@@ -42,7 +45,6 @@ from mde_research_agent.calls.book.cast import (
     MomentWords,
 )
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.core.sources import own_site
 from mde_research_agent.core.text import stem_set, tokens
 from mde_research_agent.core.urls import host_of
 from mde_research_agent.domain.book_run import BookState, Candidate, CastApp, Order, SearchRecord
@@ -397,17 +399,15 @@ def _with_neighbours(
 def _own_help(app: CastApp, hits: Sequence[SearchHit]) -> tuple[str, str]:
     """The help centre and the site of an app among the hits of "<name> help"."""
     name = "".join(tokens(app.name))
-    first = tokens(app.name)[0] if tokens(app.name) else ""
     domain = domain_of(host_of(app.site)) if app.site else ""
     help_, site = "", ""
     for hit in hits:
         host = host_of(hit.url)
         shared = is_shared_host(host)
-        flat = "".join(tokens(f"{host} {hit.url.split('//', 1)[-1]}"))
         mine = (
-            (len(first) >= 4 and first in flat)
+            any(is_name(app.name, part) for part in re.split(r"[./]", hit.url.split("//", 1)[-1]))
             if shared
-            else domain_of(host) == domain or own_site(app.name, domain_of(host))
+            else domain_of(host) == domain or is_home(app.name, domain_of(host), app.site)
         )
         if not mine or not name:
             continue

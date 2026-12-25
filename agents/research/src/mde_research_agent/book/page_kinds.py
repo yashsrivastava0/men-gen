@@ -18,7 +18,6 @@ from mde_research_agent.book.quoting import plain
 from mde_research_agent.book.steering import load
 from mde_research_agent.core.passages import render, select_passages, windows
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.core.sources import own_site
 from mde_research_agent.core.text import jaccard, stem_set, tokens
 from mde_research_agent.core.urls import host_of, is_public_url, registrable_domain
 from mde_research_agent.domain.book import PageKind
@@ -80,7 +79,7 @@ def kind_of(url: str, title: str = "", app: str = "") -> PageKind:
     for rule in load("pages")["rules"]:
         if _fits(rule, host, path, title):
             return rule["kind"]  # type: ignore[no-any-return]
-    return "maker" if app and own_site(app, domain_of(host)) else "other"
+    return "maker" if app and is_home(app, domain_of(host)) else "other"
 
 
 def app_of(url: str, cast: Sequence[CastApp]) -> CastApp | None:
@@ -93,7 +92,44 @@ def app_of(url: str, cast: Sequence[CastApp]) -> CastApp | None:
             return app
         if domain in homes and not is_shared_host(host):
             return app
-    return next((a for a in cast if own_site(a.name, domain) and not is_shared_host(host)), None)
+    if is_shared_host(host):
+        return None
+    return next((a for a in cast if is_home(a.name, domain, a.site)), None)
+
+
+def _bare(label: str) -> str:
+    """``gethinge`` and ``hingeapp`` are both ``hinge``."""
+    flat = re.sub(r"[^a-z0-9]", "", label.casefold())
+    for word in load("pages")["home_words"]:
+        for rest in (flat.removeprefix(word), flat.removesuffix(word)):
+            if rest != flat and len(rest) >= 4:
+                return rest
+    return flat
+
+
+def is_home(name: str, domain: str, site: str = "") -> bool:
+    """Is this the maker's own domain? The label is the name, with or without a word such as "app" or "get", or the first
+    words of a longer name. Part of another word is not enough: ``sentenote.com`` is not the home of Tenote. When the
+    site of the app is known, another domain counts only under the same label (``name.com`` beside ``name.co.uk``): two
+    firms can have the same name."""
+    label = domain.split(".")[0]
+    if site and not is_shared_host(host_of(site)):
+        home = domain_of(host_of(site))
+        return domain == home or _bare(label) == _bare(home.split(".")[0])
+    return is_name(name, label)
+
+
+def is_name(name: str, label: str) -> bool:
+    """Is a part of an address (a label of the host, a folder of the path) this name?"""
+    words = tokens(name)
+    whole = "".join(words)
+    written = {re.sub(r"[^a-z0-9]", "", label.casefold()), _bare(label)}
+    starts = {"".join(words[:i]) for i in range(1, len(words))}
+    if len(whole) < 4:
+        return False
+    return bool(written & {whole, _bare(whole)}) or any(
+        len(x) >= 5 and x in starts for x in written
+    )
 
 
 def is_shared_host(host: str) -> bool:
@@ -273,7 +309,7 @@ def name_in_title(title: str, host: str) -> str:
         for part in (p.strip() for p in parts)
         if part.casefold() not in data["title_tails"]
         and 0 < len(tokens(part)) <= 4
-        and own_site(part, domain)
+        and is_home(part, domain)
     ]
     # "Table booking system | Tablebook": the part that is the address beats one that only shares words with it
     return min(fits, key=lambda x: ("".join(tokens(x)) != label, len(tokens(x))), default="")
