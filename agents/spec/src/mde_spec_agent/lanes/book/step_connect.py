@@ -86,6 +86,8 @@ def checked(
     data = {"numbers": numbers(found), "findings": [f.model_dump(mode="json") for f in found]}
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     run.ctx.store.write_text(run.ctx.run_id, CHECKS_FILE, text)
+    holes = sum(1 for f in found if f.severity == "hole")
+    run.ctx.emit("validators.done", step=run.step or None, gate="the book", blockers=holes, warnings=len(found) - holes)  # fmt: skip
     return found
 
 

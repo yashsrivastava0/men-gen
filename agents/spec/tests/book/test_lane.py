@@ -87,7 +87,11 @@ def test_an_offline_run_goes_from_start_to_approval(small, whole_run, research_f
     assert not (folder / "pack").exists()
     steps = [x.name for x in read_trace(folder) if x.kind == "step"]
     assert sorted(steps) == sorted(lane.STEPS)
-    assert json.loads((folder / "book-checks.json").read_text(encoding="utf-8"))["numbers"]
+    numbers = json.loads((folder / "book-checks.json").read_text(encoding="utf-8"))["numbers"]
+    events = [json.loads(x) for x in (folder / "events.jsonl").read_text(encoding="utf-8").splitlines()]  # fmt: skip
+    told = [e["data"] for e in events if e["type"] == "validators.done"]
+    assert told[-1]["blockers"] == sum(n["holes"] for n in numbers.values())
+    assert told[-1]["warnings"] == sum(n["notes"] for n in numbers.values())
 
 
 def test_the_same_input_gives_the_same_bytes(small, whole_run):

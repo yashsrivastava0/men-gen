@@ -19,7 +19,7 @@ from evals.spec_book import mock_inputs
 from mde_spec_agent import service_book
 from mde_spec_agent.calls import base
 from mde_spec_agent.calls.base import RunResult, Truncated
-from mde_spec_agent.lanes.book import blocks
+from mde_spec_agent.lanes.book import blocks, engine
 from mde_spec_agent.lanes.book.engine import WHOLE
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.paths.schema import DecisionRow as PathDecision
@@ -113,7 +113,9 @@ def approved(s: SpecService, run_id: str, rec: Rec) -> str:
     return run_id
 
 
-async def test_one_answer_runs_only_what_rests_on_it(calls: Calls, service: Any) -> None:
+@pytest.mark.parametrize("updated", [False, True])
+async def test_one_answer_runs_only_what_rests_on_it(calls: Calls, service: Any, monkeypatch: pytest.MonkeyPatch, updated: bool) -> None:  # fmt: skip
+    """Also when the prompts became better while the person was looking at the three looks: they picked one of these."""
     s = service()
     run_id, rec, first = await started(s, mock_inputs.big(24))
     paid, sheets = len(calls.asked), calls.count("screen_works")
@@ -121,6 +123,9 @@ async def test_one_answer_runs_only_what_rests_on_it(calls: Calls, service: Any)
     assert near == {"SCR-001", "RUL-001"}
     near.add("ENT-001")  # the thing of the features this rule belongs to
     calls.asked.clear()
+    if updated:
+        monkeypatch.setattr(engine, "prompt_version", lambda call: "newer")
+        monkeypatch.setattr(engine, "lane_version", lambda: "newer")
     body = {"answers": {"CHK-001": "Only for tomorrow."}, "content_hash": rec["content_hash"]}
     service_book.change(s, run_id, body)
     rec, second = await ended(s, run_id)
@@ -129,6 +134,7 @@ async def test_one_answer_runs_only_what_rests_on_it(calls: Calls, service: Any)
     assert len(calls.asked) * 4 < paid and calls.count("screen_works") * 4 < sheets
     told = {d["id"] for d in second["decisions"] if "Only for tomorrow" in d["decision"]}
     assert told, "the answer is a decision of the book"
+    assert second["looks"] == first["looks"] and not calls.count("look")
     for part in ("works", "things", "operations", "messages", "paths"):
         was = {x["id"]: x for x in first[part]}
         other = [x for x in second[part] if not near & {x["id"], *x.get("from_lines", [])}]

@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 from functools import wraps
 from typing import Any, Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from mde_compass_intake.book_package import Package
 from mde_spec_agent.calls.base import CallInput, RunResult, SpecCallSpec, Truncated
@@ -79,7 +79,8 @@ class BookRun:
         None  # the earlier book as it ended: every name and number that was ever given
     )
     frozen: Book | None = None
-    same_version: bool = True  # were the previous records written with today's prompts and schemas?
+    # were the previous records written with today's prompts and schemas? A change at the second yes keeps them anyway
+    same_version: bool = True
     changes: dict[str, Any] = field(
         default_factory=dict
     )  # what the user answered and took at the second yes
@@ -116,14 +117,14 @@ class BookRun:
         assert model is not None
         offline = self.ctx.offline
         prompt, schema = prompt_version(call), schema_version(model)
-        key = book_key(
-            call=call.id,
-            prompt=f"{call.spec.version}.{prompt}",
-            schema=schema,
-            route=call.spec.route,
-            offline=offline,
-            given=given.model_dump(mode="json"),
-        )
+        asked: dict[str, Any] = {
+            "call": call.id,
+            "route": call.spec.route,
+            "offline": offline,
+            "given": given.model_dump(mode="json"),
+        }
+        key = book_key(prompt=f"{call.spec.version}.{prompt}", schema=schema, **asked)
+        material = book_key(prompt="", schema="", **asked)
         said: dict[str, Any] = {
             "parent": parent or f"step:{self.step}",
             "orders": [order, *[a for a in about if a != order]],
@@ -132,7 +133,7 @@ class BookRun:
             "round": round,
             "went_in": _sizes(given),
         }
-        hit = self._saved(key, one=not splits)
+        hit = self._saved(key, one=not splits) or self._saved_before_an_update(material, model)
         if hit is not None and hit.get("cut"):
             self.trace.line("call", call.id, cached=True, error=f"cut off: {hit['reason']}", **said)
             raise Truncated(str(hit["reason"]))
@@ -155,7 +156,7 @@ class BookRun:
                 reason=str(hit.get("reason", "")),
             )
         else:
-            paid = {"call": call.id, "order": order, "round": round, "round_of": self.round_of}
+            paid = {"call": call.id, "order": order, "round": round, "round_of": self.round_of, "material": material}  # fmt: skip
             try:
                 res = await self._pay(call, given, f"{call.id}:{order}:{round}", said)
             except Truncated as exc:  # paid for as well: a resumed run halves at once
@@ -280,6 +281,26 @@ class BookRun:
             return None
         if taken:
             store.put_checkpoint(run, key, hit)
+        return hit
+
+    def _saved_before_an_update(self, material: str, model: type[BaseModel]) -> dict[str, Any] | None:  # fmt: skip
+        """A prompt may become better while somebody looks at the plan of this run. What the run was told before about the
+        very same material still counts, as long as the answer has today's shape: nobody who picked a look and answers one
+        question gets three other looks. A new run starts with today's prompts."""
+        if "materials" not in self.memo:
+            saved = self.ctx.store.checkpoints(self.ctx.run_id)
+            self.memo["materials"] = {
+                x["material"]: x
+                for x in saved
+                if x.get("material") and not x.get("flagged") and not x.get("cut")
+            }
+        hit = self.memo["materials"].get(material)
+        if hit is None:
+            return None
+        try:
+            model.model_validate(hit["output"])
+        except ValidationError:
+            return None
         return hit
 
     @property
@@ -490,6 +511,7 @@ def open_run(ctx: RunContext) -> BookRun:
     from_run = str(rec.get("from_run") or "")
     records = read(ctx.run_id, RECORDS) if rec.get("done_steps") else ""
     before, version = read(ctx.run_id, PREVIOUS), rec.get("book_version")
+    changing = bool(before)
     then = read(ctx.run_id, FROZEN) if before else ""
     if not before and from_run:
         before, version = read(from_run, RECORDS), store.get_run(from_run).get("book_version")
@@ -510,7 +532,7 @@ def open_run(ctx: RunContext) -> BookRun:
         previous=final,
         final=final,
         frozen=loads(then) if final and then else None,
-        same_version=version == now,
+        same_version=changing or version == now,
         changes=json.loads(read(ctx.run_id, CHANGES) or "{}"),
         trace=Trace(store.run_dir(ctx.run_id), clock=store.clock),
         from_run=from_run,
