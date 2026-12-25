@@ -6,7 +6,7 @@ sheet stay, taken from the apps in turn, so that one app with a large help centr
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from mde_research_agent.book.context import BookContext, Evidence, short_line
@@ -131,19 +131,22 @@ def _size(row: FindRow) -> int:
     return sum(len(line) + 1 for line in row.lines())
 
 
-def fit(rows: Sequence[FindRow], first: Sequence[str], room: int) -> list[FindRow]:
-    """The best rows that fit: new ones before old ones, own ones before a neighbour's, good kinds first, apps in turn.
-    They come back in their own order."""
+def fit(
+    rows: Sequence[FindRow], first: Sequence[str], room: int, used: Collection[str] = ()
+) -> list[FindRow]:
+    """The best rows that fit: those a draft rests on, new ones before old ones, own ones before a neighbour's, good kinds
+    first, apps in turn. They come back in their own order."""
 
-    def rank(row: FindRow) -> tuple[bool, bool, int]:
+    def rank(row: FindRow) -> tuple[bool, bool, bool, int]:
         return (
+            row.id not in used,
             bool(row.near),
             not row.new,
             first.index(row.kind) if row.kind in first else len(first),
         )
 
     turn: dict[tuple[object, ...], int] = {}
-    ranked: list[tuple[tuple[bool, bool, int, int], int]] = []
+    ranked: list[tuple[tuple[bool, bool, bool, int, int], int]] = []
     for n, row in enumerate(rows):
         key = (*rank(row), row.app)
         turn[key] = turn.get(key, 0) + 1
@@ -210,8 +213,9 @@ def _layout_row(ev: Evidence, y: LayoutReference, text: str) -> LayoutRow:
     )
 
 
-def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
-    """The references of a screen in full: seen before described before basic, one of each app before a second one."""
+def layout_rows(ev: Evidence, order: Order, used: Collection[str] = ()) -> list[LayoutRow]:
+    """The references of a screen in full: those a draft rests on, then seen before described before basic, one of each app
+    before a second one."""
     different: list[LayoutReference] = []
     shown: set[tuple[str, str]] = set()
     for y in ev.layouts_for(order.id):
@@ -221,7 +225,8 @@ def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
             continue
         shown.add((y.app, y.in_short))
         different.append(y)
-    chosen = _in_turns(different)[: writing().layouts_per_screen]
+    turns = sorted(_in_turns(different), key=lambda y: y.id not in used)
+    chosen = turns[: writing().layouts_per_screen]
     return [_layout_row(ev, y, layout_text(y)) for y in chosen]
 
 
@@ -242,12 +247,16 @@ def make_job(
     near: Mapping[str, str],
     second: Second | None = None,
 ) -> SheetJob:
-    """Everything one sheet is written from. ``near``: what the neighbours' sheets say by now, by number."""
+    """Everything one sheet is written from. ``near``: what the neighbours' sheets say by now, by number.
+
+    A second writing sees at least what the first one saw: every find and layout its draft rests on is there, and the draft
+    takes no room away from them."""
+    used = second.used if second else frozenset[str]()
     own = once(ev.finds_for(order.id))
-    rows = [
-        find_row(ev, f, new=bool(second) and f.round >= 2 and f.id not in second.used) for f in own
-    ]
+    rows = [find_row(ev, f, new=bool(second) and f.round >= 2 and f.id not in used) for f in own]
     rows += _near_rows(ctx, ev, order, own)
+    there = {r.id for r in rows}
+    rows += [find_row(ev, n.find) for n in ev.finds if n.find.id in used - there]
     others = [ctx.work.order(i) for i in order.neighbours]
     job = SheetJob(
         id=order.id,
@@ -260,7 +269,7 @@ def make_job(
             near.get(o.id) or short_line(o) for o in others if o is not None and o.kind != "look"
         ],
         must_have=must_rows(ev, order),
-        layouts=layout_rows(ev, order)
+        layouts=layout_rows(ev, order, used)
         if order.kind == "screen"
         else short_layout_rows(ctx, ev, order)
         if order.kind in ("feature", "path")
@@ -269,11 +278,11 @@ def make_job(
         asked=second.asked if second else [],
         wrong=second.wrong if second else [],
     )
-    whole = writing().sheet_chars
-    while job.layouts and len(job.block()) > whole * 2 // 3:  # the finds need room too
+    whole, draft = writing().sheet_chars, len(job.draft)
+    while job.layouts and len(job.block()) - draft > whole * 2 // 3:  # the finds need room too
         job = job.model_copy(update={"layouts": job.layouts[:-1]})
-    room = whole - len(job.block())
-    fitting = fit(rows, FIRST[KIND_OF[order.kind]], room)
+    room = whole + draft - len(job.block())
+    fitting = fit(rows, FIRST[KIND_OF[order.kind]], room, used)
     if len(fitting) < len(rows):
         ctx.trace.note(
             "finds left out of a call",

@@ -25,7 +25,7 @@ from mde_research_agent.calls.book.wire import (
     SheetsIn,
 )
 from mde_research_agent.config import UNTRUSTED_CHARS
-from mde_research_agent.domain.book import MUST_STATES
+from mde_research_agent.domain.book import MUST_STATES, Line
 from mde_research_agent.domain.book_lines import lines_of
 from mde_research_agent.domain.book_work import GapQuestion, WorkList
 
@@ -219,6 +219,31 @@ async def test_the_second_call_sees_the_draft_and_which_finds_are_new(tmp_path: 
     jobs = {j.id: j for i in _inputs(gateway, "rsch.book.enhance_sheet.") for j in i.jobs}
     assert [f.id for f in jobs["R02"].finds if f.new] == ["K022"]
     assert jobs["R02"].draft == sheet_text(by_id(draft)["R02"])
+
+
+async def test_the_second_call_sees_everything_the_draft_rests_on(tmp_path: Path) -> None:
+    """A long draft must not push out its own proof: the finds and layouts it names are there again."""
+    ctx, ev, gateway = await _world(tmp_path, late=True)
+    draft = await draft_sheets(ctx, ev)
+    far = next(n.find for n in ev.finds if "S01" not in n.find.about)
+    first = draft.screens[0]
+    shown = ev.layouts_for(first.id)[-1].id
+    long = [
+        Line(text=f"{'A long line of the draft. ' * 60}{n}", mark="found", rests_on=[far.id, shown])
+        for n in range(30)
+    ]
+    draft.screens[0] = first.model_copy(update={"advice": long})
+    _come_late(ev)
+    await enhance_sheets(ctx, ev, draft, [])
+    job = next(
+        j
+        for i in _inputs(gateway, "rsch.book.enhance_sheet.screen")
+        for j in i.jobs
+        if j.id == first.id
+    )
+    assert len(job.draft) > 40_000
+    assert far.id in {f.id for f in job.finds}
+    assert shown in {y.id for y in job.layouts}
 
 
 async def test_what_code_found_wrong_in_the_draft_is_told(tmp_path: Path) -> None:

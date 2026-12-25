@@ -162,6 +162,8 @@ def strange_names(known: Known, text: str) -> list[str]:
                 continue
             name = match.group(0).removesuffix("'s")
             low = name.casefold()
+            if known.has(name):  # "as K157 shows": a number of this book, not somebody's name
+                continue
             if low in w.ordinary or low in known.vocabulary or set(tokens(name)) <= known.names:
                 continue
             before = words[n - 1].casefold().strip(",") if n else ""

@@ -243,16 +243,23 @@ class _Reader:
         names = {o.id: o.name for o in out if o.kind in ("feature", "path", "screen")}
         for o in out:
             o.neighbours = [n for n in dict.fromkeys(o.neighbours) if n in known and n != o.id]
-            o.named = self._named_in(o.text)
+            o.named = self._named_in(o.text, self._opening(o))
             o.fingerprint = fingerprint(o, names)
         return out
 
-    def _named_in(self, text: str) -> str:
+    def _opening(self, order: Order) -> list[str]:
+        """The messages that open this screen, or a screen this path goes through: their words belong there."""
+        screens = {order.id} if order.kind == "screen" else set[str]()
+        if order.kind == "path":
+            screens = {n for n in order.neighbours if any(x["id"] == n for x in self.screens)}
+        return [n for n, r in self.messages.items() if s(r.get("opens")) in screens]
+
+    def _named_in(self, text: str, more: Iterable[str] = ()) -> str:
         """The rules and messages a text points to ("as in R24", "M02 comes") without saying what they say."""
         lines = {n: tell.rule_line(r) for n, r in self.rules.items()}
         lines |= {n: tell.message_line(r) for n, r in self.messages.items()}
         cited = dict.fromkeys(
-            n for n in re.findall(r"(?<!\w)[A-Z]{1,3}\d+(?!\w)", text) if n in lines
+            n for n in (*re.findall(r"(?<!\w)[A-Z]{1,3}\d+(?!\w)", text), *more) if n in lines
         )
         return "\n".join(lines[n] for n in cited if lines[n] not in text and f"{n} (" not in text)
 

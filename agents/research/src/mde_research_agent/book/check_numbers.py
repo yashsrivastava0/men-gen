@@ -19,6 +19,7 @@ RECORD = re.compile(r"\b[A-Za-z]{1,4}-?\d+\b")
 _CLAUSE = re.compile(r"[:;.!?()]")
 _ITEM = re.compile(r",\s*(?:and\s+|or\s+)?|\s+(?:and|or)\s+")
 _JOINING = frozenset({"or", "and", "to", "up"})
+_DATE = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b")
 WINDOW = 3
 """How many words after a number may hold its unit ("14 full working days")."""
 
@@ -62,8 +63,8 @@ Counted = tuple[Figure, tuple[str, ...]]
 
 
 def counted(text: str) -> list[Counted]:
-    """Every number with the words that follow it; "1, 3 or 7 days" gives all three the same word."""
-    words = tokens(text)
+    """Every number with the words that follow it; "1, 3 or 7 days" gives all three the same word. A date counts nothing."""
+    words = tokens(_DATE.sub(" ; ", text))
     numbers = [_number(w) for w in words]
     out: list[Counted] = []
     for n, figure in enumerate(numbers):

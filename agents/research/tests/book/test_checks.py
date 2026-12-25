@@ -13,7 +13,8 @@ from support.testing import OverrideGateway
 
 from mde_research_agent.book.builder import builder_check
 from mde_research_agent.book.check_known import Known
-from mde_research_agent.book.check_lines import refused_in
+from mde_research_agent.book.check_lines import refused_in, strange_names
+from mde_research_agent.book.check_numbers import counted, other_units
 from mde_research_agent.book.check_parts import repeats, sentences, zone_faults
 from mde_research_agent.book.checks import Problem, check_book, repair_book
 from mde_research_agent.book.context import BookContext, Evidence
@@ -353,3 +354,12 @@ def test_a_line_speaks_of_a_refused_thing_only_with_the_same_word(tmp_path: Path
     assert refused_in(known, "Neighbours comment on a booking.") == "Comments"
     assert refused_in(known, "The person pays with a card.") == "Payment"
     assert refused_in(known, "There is no payment in this app.") == ""
+
+
+def test_a_date_counts_nothing_and_a_record_number_is_no_name(tmp_path: Path) -> None:
+    ctx, _, book = _world(tmp_path)
+    known = Known.of_book(ctx, book)
+    assert not other_units(["Seen there (2026-12-25); times stand on the left."], [])
+    assert counted("Published 2026-12-25, 3 days later") == counted("Published ; 3 days later")
+    assert strange_names(known, "It is done like K001 shows.") == []
+    assert strange_names(known, "It is done like Zorbello shows.") == ["Zorbello"]
