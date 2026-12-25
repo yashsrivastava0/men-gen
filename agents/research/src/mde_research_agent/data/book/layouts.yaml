@@ -8,6 +8,9 @@ skip_words: [icon, icons, logo, favicon, avatar, badge, sprite, emoji, flag]
 screen_words:
   [tap, taps, tapping, click, press, swipe, scroll, button, buttons, screen, tab, tabs, menu, field, icon, header, card,
    toggle, checkbox, dropdown, popup, "pop", corner, top, bottom, left, right, below, above, grey, greyed, highlighted]
+# Words beside a picture that tell it shows a screen, besides the ones above.
+picture_words: [screenshot, screenshots, open, opens, select, choose, shows, app, phone, mobile, calendar, form, map, dialog, view, page, list, settings]
+picture_score: 2     # or so many words shared with one of our main screens
 screen_words_least: 4   # so many different ones in one stretch of text
 
 # Which pages give passages, the best first.

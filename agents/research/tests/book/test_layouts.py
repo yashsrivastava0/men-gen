@@ -328,3 +328,15 @@ async def test_the_first_step_leaves_pictures_for_the_pages_of_the_questions(
     assert ctx.pool.pictures_read == 3
     await read_layouts(ctx, state)
     assert ctx.pool.pictures_read == 5
+
+
+async def test_a_picture_without_a_word_about_a_screen_waits_behind_the_store(
+    tmp_path: Path,
+) -> None:
+    ctx, world = await _open(tmp_path)
+    people = "https://img.shedshare.example/family.png"
+    world.add_page(f"{SHED}about", "# About us", images=[(people, "Nina is happy at last", "")])
+    world.pictures |= {people: "screen"}
+    assert await ctx.pool.page(f"{SHED}about", app="X01", kind="maker")
+    await read_layouts(ctx, _state())
+    assert world.loaded[-1] == people

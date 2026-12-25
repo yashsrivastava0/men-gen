@@ -130,7 +130,8 @@ def _candidates(ctx: BookContext, state: BookState, mains: Sequence[PScreen]) ->
 def _ordered(
     candidates: Sequence[Candidate], layouts: Sequence[LayoutRef], wanted: int
 ) -> list[Candidate]:
-    """Pictures that may give a main screen its second app first, then the apps in turns, help pages before the store."""
+    """Pictures that may give a main screen its second app first, then the apps in turns, help pages before the store. What
+    stands on a page without a word about a screen beside it is mostly a photo of people: it waits behind the store."""
     lacking = {s for c in candidates for s in c.screens if len(_covered(layouts, s)) < wanted}
 
     def need(c: Candidate) -> bool:
@@ -140,8 +141,13 @@ def _ordered(
     turn: dict[str, int] = {}
     nth: dict[int, int] = {}
 
-    def late(c: Candidate) -> bool:
-        return _photo(c.url, c.source)
+    told = set(_rules()["screen_words"]) | set(_rules()["picture_words"])
+
+    def late(c: Candidate) -> int:
+        if c.source == "store_page":
+            return 0
+        silent = c.score < _rules()["picture_score"] and not told & set(tokens(c.words))
+        return 2 * _photo(c.url, c.source) + silent
 
     for c in sorted(
         candidates, key=lambda c: (late(c), not need(c), rank[c.source], -c.score, c.at)
