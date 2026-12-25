@@ -414,22 +414,23 @@ def test_what_the_critic_calls_wrong_goes_to_whoever_wrote_it(small, written):
         Decision(id="DEC-901", question="Where does it wait?", decision="Here.", about=[here], holds_on=[there], decided_in="screens", reason="x"),
         Decision(id="DEC-902", question="Which one?", decision="This one.", about=["SCR-003"], decided_in="settle", reason="x"),
     ]  # fmt: skip
-    for about in (state.name, call.name, "DEC-901", "DEC-902", f"{there}.y"):
+    for about in (state.name, call.name, "EVW.no_internet", "DEC-901", "DEC-902", f"{there}.y"):
         run.flag(step_screens.CRITIC, there, f"{step_screens.STILL}{about}: Which holds?", f"screen_works:{there}")  # fmt: skip
     told = [f for f in step_screens.told_by_others(run) if f.what == "Which holds?"]
     assert [f.order for f in told] == [
         f"ways:{state.name}",
         f"operations:{call.name}",
+        "ways:EVW.no_internet",
         f"screen_works:{here}",
         f"screen_works:{there}",
         f"screen_works:{there}",
     ]
     stood = step_screens.in_name_book(run, told)
-    assert set(stood) == {state.name, call.name}
+    assert set(stood) == {state.name, call.name, "EVW.no_internet"}
     state.kept = "on this phone, also when the app is closed"
     step_screens.mended_names(run, stood)
     left = [f.text for f in book.flags if f.code == step_screens.CRITIC]
-    assert len(left) == 4 and not any(state.name in x for x in left)
+    assert len(left) == 5 and not any(state.name in x for x in left)
 
     def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
         out = handle(given)

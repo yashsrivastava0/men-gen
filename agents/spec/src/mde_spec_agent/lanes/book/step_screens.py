@@ -173,11 +173,16 @@ def told_by_others(run: BookRun) -> list[Finding]:
     return out
 
 
+def _head(where: str) -> str:
+    """The record a question is about: ``order_change`` of ``order_change.kept``; a line about every screen is its own."""
+    return where if where.startswith("EVW.") else where.partition(".")[0]
+
+
 def _to_mend(run: BookRun, where: str, screen: str) -> str:
     """Who writes the thing the critic calls wrong: a row of the name book goes to the call that made it, a decision to
     the sheet it was made with, everything else to the sheet itself."""
-    head = where.partition(".")[0]
-    if any(head in (s.id, s.name) for s in run.book.shared):
+    head = _head(where)
+    if head.startswith("EVW.") or any(head in (s.id, s.name) for s in run.book.shared):
         return f"ways:{head}"
     if any(head in (o.id, o.name) for o in run.book.operations):
         return f"operations:{head}"
@@ -189,9 +194,11 @@ def _to_mend(run: BookRun, where: str, screen: str) -> str:
 
 def in_name_book(run: BookRun, findings: Sequence[Finding]) -> dict[str, str]:
     """The rows of the name book that these findings are about, as they stand."""
-    heads = {f.where.partition(".")[0] for f in findings if f.order.startswith(("ways:", "operations:"))}  # fmt: skip
-    rows = [*run.book.shared, *run.book.operations]
-    return {n: x.model_dump_json() for x in rows for n in (x.id, x.name) if n in heads}
+    heads = {_head(f.where) for f in findings if f.order.startswith(("ways:", "operations:"))}  # fmt: skip
+    rows = [*run.book.shared, *run.book.operations, *run.book.everywhere]
+    return {
+        n: x.model_dump_json() for x in rows for n in (x.id, getattr(x, "name", "")) if n in heads
+    }
 
 
 def mended_names(run: BookRun, before: dict[str, str]) -> None:
@@ -199,7 +206,7 @@ def mended_names(run: BookRun, before: dict[str, str]) -> None:
     now = in_name_book(run, [Finding(check=7, where=n, what="", order="ways:") for n in before])
     changed = {n for n, text in before.items() if now.get(n) != text}
     texts = [f.text.removeprefix(STILL) for f in run.book.flags if f.code == CRITIC]
-    _closed(run, [t for t in texts if t.partition(": ")[0].partition(".")[0] in changed])
+    _closed(run, [t for t in texts if _head(t.partition(": ")[0]) in changed])
 
 
 def _closed(run: BookRun, texts: Sequence[str]) -> None:
