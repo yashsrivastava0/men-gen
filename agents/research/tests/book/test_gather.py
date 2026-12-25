@@ -19,7 +19,7 @@ from mde_research_agent.book.page_kind import (
     page_key,
 )
 from mde_research_agent.book.pool import Pool
-from mde_research_agent.book.reading import passages
+from mde_research_agent.book.reading import passages, question_words
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.book.tracing import read_trace
 from mde_research_agent.calls.book.read_page import ReadPageIn, ReadPageOut, handle
@@ -145,6 +145,15 @@ async def test_a_page_of_the_pool_is_asked_when_its_kind_and_a_passage_fit(tmp_p
     )
     await search_and_read(world.ctx, ev, [far])
     assert world.gateway.count("rsch.book.read_page") == 0, "no passage speaks of it"
+
+
+def test_a_question_in_another_language_is_known_by_its_searches(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    greek = question("q001", ["F02"], "Πόσα εργαλεία μπορεί να δανειστεί κάποιος;")
+    query = "maximum tools borrowed at a time limit"
+    searched = greek.model_copy(update={"searches": [PlannedSearch(query=query, family="help")]})
+    more = question_words(world.ctx, searched) - question_words(world.ctx, greek)
+    assert more, "an English page shares these words, and none of the question's own"
 
 
 async def test_the_extra_searches_are_for_holes_in_main_orders_only(tmp_path: Path) -> None:

@@ -33,10 +33,12 @@ class Reading:
 
 
 def question_words(ctx: BookContext, question: Question) -> frozenset[str]:
-    """The words that say what a question is about: its own and those of its orders, not those of the kind of app."""
+    """The words that say what a question is about: its own, those of its orders and those it was searched with. A question
+    in the language of the package shares no word with an English help page; its searches do. Not those of the kind of app."""
     names = [o.name for i in question.orders if (o := ctx.work.order(i))]
     words = [w for i in question.orders if (o := ctx.work.order(i)) for w in o.search_words]
-    return frozenset(meaning(" ".join([question.text, *names, *words])))
+    asked = [s.query for s in question.searches]
+    return frozenset(meaning(" ".join([question.text, *names, *words, *asked])))
 
 
 def fitting(
