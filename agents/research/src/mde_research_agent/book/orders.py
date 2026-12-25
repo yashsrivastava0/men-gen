@@ -20,7 +20,7 @@ from typing import Any, Literal, cast
 from mde_core.hashing import hash_json
 from mde_research_agent.book import order_text as tell
 from mde_research_agent.book.data_files import book_data, first_phrase, word_set
-from mde_research_agent.book.order_app import read_app
+from mde_research_agent.book.order_app import countries_in, read_app
 from mde_research_agent.book.order_signs import signs_of
 from mde_research_agent.book.order_words import (
     first_question,
@@ -29,7 +29,6 @@ from mde_research_agent.book.order_words import (
     short_name,
     without_private,
 )
-from mde_research_agent.core.countries import parse_countries
 from mde_research_agent.core.privacy import build_private_terms
 from mde_research_agent.domain.book_work import LOOK_ORDER, WHOLE_APP, Order, OrderKind, WorkList
 from mde_research_agent.domain.input import PrivateTerms
@@ -422,7 +421,7 @@ class _Reader:
                 continue
             helps = list(strs(r.get("helps")))
             open_place = bool(first_phrase(here, word_set("any_place")))
-            country = {c.code for c in parse_countries(without_private(here, self.terms)) if c.code}
+            country = set(countries_in(without_private(here, self.terms)))
             matters = bool(country & set(self.countries)) or (
                 not open_place and ("[" in here or self._place_matters("look_up", question))
             )

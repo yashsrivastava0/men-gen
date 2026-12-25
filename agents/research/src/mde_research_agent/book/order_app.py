@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
-from mde_research_agent.book.data_files import first_phrase, known_languages, word_set
+from mde_research_agent.book.data_files import book_data, first_phrase, known_languages, word_set
 from mde_research_agent.core.countries import countries
 from mde_research_agent.core.text import tokens
 from mde_research_agent.domain.book_work import AppBrief, LookFrame
 from mde_research_agent.intake.package import Package, said, sayings
 from mde_research_agent.intake.tolerant import m, s
+
+_NO_BLANKS = re.compile("[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]")
 
 
 def languages_in(text: str, fallback: str) -> list[str]:
@@ -20,17 +23,27 @@ def languages_in(text: str, fallback: str) -> list[str]:
 
 
 def countries_in(text: str) -> list[str]:
-    """The countries a sentence names (their full names, never a code), in their order."""
-    words = tokens(text)
-    found: list[tuple[int, str]] = []
+    """The countries a sentence names (their full names, never a code), in their order: in English, or as the people who
+    live there write it."""
+    words, found = tokens(text), dict[str, int]()
+    own = book_data("country_names")
     for code, info in countries().items():
-        name = tokens(info["label"])
-        at = next(
-            (i for i in range(len(words) - len(name) + 1) if words[i : i + len(name)] == name), -1
-        )
-        if name and at >= 0:
-            found.append((at, code))
-    return [code for _, code in sorted(found)]
+        places = [_at(words, tokens(name)) for name in (info["label"], *own.get(code, ()))]
+        # scripts without blanks: the name stands somewhere inside a run of characters
+        places += [
+            _at(words, [w for w in words if name in w][:1])
+            for name in own.get(code, ())
+            if _NO_BLANKS.match(name)
+        ]
+        if there := [at for at in places if at >= 0]:
+            found[code] = min(there)
+    return sorted(found, key=lambda code: (found[code], code))
+
+
+def _at(words: list[str], name: list[str]) -> int:
+    """Where the words of a name stand together; -1 when they do not."""
+    n = len(name)
+    return next((i for i in range(len(words) - n + 1) if words[i : i + n] == name), -1) if n else -1
 
 
 def read_app(pack: Package) -> AppBrief:
