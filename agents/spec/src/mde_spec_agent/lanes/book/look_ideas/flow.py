@@ -10,6 +10,7 @@ from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
 from mde_spec_agent.lanes.book.look.build import Wishes
 from mde_spec_agent.lanes.book.look_ideas.schema import LookIdeasIn
 from mde_spec_agent.lanes.book.look_ideas.spec import CALL
+from mde_spec_core.book import Book
 from mde_spec_core.book.looks import LookIdea
 
 STARTS = ("world", "moment")
@@ -17,13 +18,28 @@ WHOLE = "whole app"
 
 
 def idea_text(i: LookIdea) -> str:
-    rows = (("", f"“{i.name}”: {i.idea}"), ("First sight: ", i.shows_in), ("Colours: ", i.colours), ("Letters: ", i.letters))  # fmt: skip
+    rows = (("", f"“{i.name}”: {i.idea}"), ("First sight: ", i.shows_in), ("On other screens: ", i.elsewhere), ("Colours: ", i.colours), ("Letters: ", i.letters))  # fmt: skip
     return "\n".join(f"{k}{v}" for k, v in rows if v.strip())
+
+
+def screens_text(book: Book) -> str:
+    """The main screen with most to say, line by line; of the others what one comes for."""
+    main = [b for b in book.briefs if b.main] or book.briefs[:1]
+    first = min(main, key=lambda b: (-len(b.lines), b.id), default=None)
+
+    def lines(screen: str, kinds: Sequence[str]) -> list[str]:
+        return [x.text for x in book.lines if x.record == screen and x.kind in kinds]
+
+    out = [f"{first.name}: {' '.join(lines(first.id, ('purpose',)))}"] if first else []
+    out += [f"  {t}" for t in lines(first.id, ("shows", "action"))] if first else []
+    out += [f"{b.name}: {' '.join(lines(b.id, ('purpose',)))}" for b in main if b is not first]
+    return "\n".join(out)
 
 
 async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: str) -> dict[int, LookIdea]:  # fmt: skip
     """The three ideas that stay, by the number of the look each one becomes."""
     book, limit = run.book, run.limits.looks
+    screens = screens_text(book)
     near: dict[str, str] = {}
     verdicts: dict[str, Verdict] = {}
     book.ideas = []
@@ -39,6 +55,7 @@ async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: st
             rule=wishes.rule,
             left_open=wishes.left_open,
             character=character_text(book.character),
+            screens=screens,
             chosen=chosen,
             research=research,
             rejected=gone,
@@ -49,7 +66,7 @@ async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: st
         rows = []
         for n, r in enumerate(got.output.ideas[:want], first):
             near[f"IDEA-{n}"] = r.nearness
-            rows.append(LookIdea(id=f"IDEA-{n}", start=start, name=r.name, idea=r.idea, shows_in=r.shows_in, colours=r.colours, letters=r.letters))  # type: ignore[arg-type]  # fmt: skip
+            rows.append(LookIdea(id=f"IDEA-{n}", start=start, name=r.name, idea=r.idea, shows_in=r.shows_in, elsewhere=r.elsewhere, colours=r.colours, letters=r.letters))  # type: ignore[arg-type]  # fmt: skip
         run.made(got, [i.id for i in rows])
         return rows
 

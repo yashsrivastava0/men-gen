@@ -69,6 +69,7 @@ class LookIdea(Rec):
     name: str
     idea: str
     shows_in: str = ""  # what one would see of it first
+    elsewhere: str = ""  # how it goes on, on two other screens
     colours: str = ""
     letters: str = ""
     kept: bool = False

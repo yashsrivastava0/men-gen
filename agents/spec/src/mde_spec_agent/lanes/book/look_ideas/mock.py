@@ -48,5 +48,5 @@ def handle(given: LookIdeasIn) -> LookIdeasOut:
     out: list[IdeaRow] = []
     for n, (name, text) in enumerate(list(found.items())[: given.want]):
         near = "inside" if given.rule else _NEAR[n % 3]
-        out.append(IdeaRow(grows_from=text, name=name, idea=text, shows_in=name, colours="as the person chose them", letters="", nearness=near))  # type: ignore[arg-type]  # fmt: skip
+        out.append(IdeaRow(grows_from=text, name=name, idea=text, shows_in=name, elsewhere="", colours="as the person chose them", letters="", nearness=near))  # type: ignore[arg-type]  # fmt: skip
     return LookIdeasOut(special=list(found.values())[: given.want], ideas=out)

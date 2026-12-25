@@ -3,6 +3,11 @@
 
 THE CHARACTER OF THE APP
 {{ character }}
+{% if screens|striptags|trim %}
+
+THE MOST IMPORTANT SCREEN, WITH WHAT STANDS ON IT, AND THE OTHERS
+{{ screens }}
+{% endif %}
 {% if chosen|striptags|trim %}
 
 WHAT THE PERSON CHOSE AND SAID ABOUT THE LOOK
