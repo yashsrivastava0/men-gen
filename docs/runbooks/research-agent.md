@@ -30,6 +30,8 @@ uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand
 LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run
 ```
 
+**What a live run will probably cost.** Not measured, only calculated from run A of 2026-12-25 (241 calls, about 2.9 million tokens in and 0.8 million out, without what a model thinks to itself). With the small default model, or `MODEL_ROUTES=claude-haiku-5-5`, that is about USD 0.70, with its thinking perhaps 1.20. A bigger model for the writing route costs many times that: about USD 9 for `deep` at USD 2 in and 10 out. `LLM_BUDGET_USD` is the limit that holds for everything together. A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
+
 | Wish | How |
 | --- | --- |
 | Go on after a stop | The same command on the same folder |
