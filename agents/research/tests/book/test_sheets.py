@@ -451,3 +451,17 @@ def test_the_record_behind_a_message_may_stand_beside_its_words() -> None:
 
     assert mark("One hour before (R21)") == "advice"
     assert mark("One hour before") == "usual"
+
+
+def test_a_text_is_never_cut_inside_the_words_of_the_app() -> None:
+    from mde_research_agent.book.sheet_text import cut
+
+    text = "Nothing is booked. The message says “Somebody was faster. Another one is free.” The page stays."
+    assert cut(text, 60) == "Nothing is booked."
+    assert (
+        cut(text, 85)
+        == "Nothing is booked. The message says “Somebody was faster. Another one is free.”"
+    )
+    assert cut(text, 500) == text
+    assert cut("It says “never closed. The rest goes on here.", 30) == "It says “never closed."
+    assert cut("One long sentence without any end at all", 20) == "One long ..."

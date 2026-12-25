@@ -21,20 +21,36 @@ from mde_research_agent.domain.book import (
     SheetBase,
 )
 
-_END = re.compile(r"(?<=[.!?])\s+")
+_END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][”“»\"]))\s+")
+
+
+_CLOSES = {"“": "”", "„": "“”", "«": "»", '"': '"'}
+
+
+def _in_quotes(text: str) -> set[int]:
+    """The places inside quotation marks that are closed again."""
+    inside: set[int] = set()
+    start, ends = -1, ""
+    for i, c in enumerate(text):
+        if ends and c in ends:
+            inside.update(range(start, i + 1))
+            ends = ""
+        elif not ends and c in _CLOSES:
+            start, ends = i, _CLOSES[c]
+    return inside
 
 
 def cut(text: str, limit: int) -> str:
-    """At most ``limit`` characters, cut after a sentence when there is one, else after a word."""
+    """At most ``limit`` characters, cut after a sentence when there is one, else after a word. Never after a sentence inside
+    quotation marks: half of a text of the app is a wrong text."""
     text = " ".join(text.split())
     if len(text) <= limit:
         return text
-    out = ""
-    for piece in _END.split(text):
-        if len(out) + len(piece) + 1 > limit:
-            break
-        out = f"{out} {piece}".strip()
-    return out or text[: limit - 4].rsplit(" ", 1)[0] + " ..."
+    inside = _in_quotes(text)
+    ends = [
+        m.start() for m in _END.finditer(text) if m.start() <= limit and m.start() not in inside
+    ]
+    return text[: ends[-1]] if ends else text[: limit - 4].rsplit(" ", 1)[0] + " ..."
 
 
 def _marked(line: Line) -> str:
