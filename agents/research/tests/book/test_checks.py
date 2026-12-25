@@ -497,8 +497,10 @@ async def test_what_the_developer_still_asks_at_the_end_is_an_open_point_of_its_
 ) -> None:
     ctx, state, _ = await _book(tmp_path)
     number = state.sheets.screens[0].number
-    for by, text in (("spec", "What stands there while it loads?"), ("user", "Who may see it?")):
-        state.builder_last.append(BuilderQuestion(order=number, text=text, answer_by=by))
+    state.builder_last += [
+        BuilderQuestion(order=number, text="What stands there while it loads?", answer_by="spec"),
+        BuilderQuestion(order=number, text="Who may see it?", answer_by="user"),
+    ]
     book = await finish(ctx, state)
     points = {p.question: p for s in book.screens if s.number == number for p in s.open_points}
     assert points["What stands there while it loads?"].belongs_to == "spec"
@@ -554,3 +556,23 @@ async def test_a_page_may_be_named_by_its_year(tmp_path: Path) -> None:
     line = advice(f"A page of {year:%Y} says it too.", find.id)
     _sheet(book, "S01").advice += [line]
     assert not [p for p in check_book(ctx, book) if p.code == "loose_figure"]
+
+
+def test_a_size_may_be_written_with_a_hyphen() -> None:
+    assert not figures_missing("In 28-point letters, 44 points high.", [""], design=True)
+    assert figures_missing("In 28-point letters.", [""])
+
+
+async def test_sentences_that_differ_only_in_the_texts_of_the_app_are_two(tmp_path: Path) -> None:
+    ctx, _, book = await _book(tmp_path)
+    for number, text in (("F01", "Take it back"), ("S01", "Send it off")):
+        line = f"A touch opens the question “{text}?” with the two answers below."
+        _sheet(book, number).advice += [advice(line)]
+    assert "repeated" not in {p.code for p in check_book(ctx, book)}
+
+
+async def test_what_one_builds_with_is_no_app(tmp_path: Path) -> None:
+    ctx, _, book = await _book(tmp_path)
+    book.finds[0].app_name = "Expo Go"
+    _sheet(book, "S01").advice += [advice("This map does not run in Expo Go.")]
+    assert "loose_name" not in {p.code for p in check_book(ctx, book)}

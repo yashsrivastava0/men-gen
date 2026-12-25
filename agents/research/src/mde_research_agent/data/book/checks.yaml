@@ -29,7 +29,7 @@ units: [second, seconds, minute, minutes, hour, hours, day, days, night, nights,
 
 # Sizes of a design that are ours to choose, in layouts and advice.
 design_sizes:
-  - "\\b\\d+(?:[.,]\\d+)?(?: ?(?:to|-|–|x|by) ?\\d+(?:[.,]\\d+)?)? ?(?:points?|pt|pts|px|dp|milliseconds|ms)\\b"
+  - "\\b\\d+(?:[.,]\\d+)?(?: ?(?:to|-|–|x|by) ?\\d+(?:[.,]\\d+)?)?[ -]?(?:points?|pt|pts|px|dp|milliseconds|ms)\\b"
   - "\\b\\d+(?: ?(?:to|-|–|x|by) ?\\d+)? ?(?:%|percent)(?= (?:of the )?(?:screen|width|height|wide|high|line|row|zone))"
 
 # Names of months, their beginnings: "Friday, 15 May" in quotation marks is an example of a date, no figure.
@@ -48,7 +48,7 @@ general_words: [app, apps, design, look, looks, feel, feels, experience, user, u
 
 sentence_words: 6      # shorter sentences may stand twice
 # Fields that name a case, a person or a part. The same case may be named in the same words wherever it comes up.
-labels: [to, when, state, states, case, name, what, topic, screen, place]
+labels: [to, when, state, states, case, name, what, topic, screen, place, part, option, follows]
 least_parts: 3         # a layout reference with fewer parts is too thin
 main_layouts: 2
 least_directions: 3

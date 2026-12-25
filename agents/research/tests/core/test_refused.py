@@ -43,3 +43,8 @@ def test_words_that_only_look_alike_are_not_refused(text: str) -> None:
 
 def test_a_word_is_always_the_same_as_itself() -> None:
     assert names_refused("What it is used for: use", ("use",)) and names_refused("Fees", ("Fee",))
+
+
+def test_who_wrote_on_a_page_is_not_the_refused_thing() -> None:
+    assert not names_refused("A commenter advises to name the file", ["Comments"])
+    assert names_refused("Commenters see the comments of others", ["Comments"])

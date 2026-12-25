@@ -18,10 +18,10 @@ from mde_research_agent.book.loose import (
     checks,
     figures_missing,
     names_missing,
+    quoted_as_one_word,
     same,
     says_nothing,
     sentences,
-    without_quoted,
 )
 from mde_research_agent.book.package_text import package_text
 from mde_research_agent.book.quoting import quote_on_page
@@ -29,6 +29,7 @@ from mde_research_agent.book.trace import read_trace
 from mde_research_agent.book.writing import text_of
 from mde_research_agent.core.privacy import find_private
 from mde_research_agent.core.refused import names_refused
+from mde_research_agent.core.text import tokens
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain.book import Book
 from mde_research_agent.domain.book_run import BookState
@@ -200,7 +201,10 @@ def loose_names(book: Book, package_text: str) -> list[Problem]:
     backing, out = Backing(book), []
     cast = [a.name for a in book.apps]
     turned_up = [x.app_name for x in (*book.finds, *book.layouts) if x.app_name]
-    others = [n for n in dict.fromkeys(turned_up) if n not in cast]
+    none = set(checks()["no_app_names"])  # "Expo Go" is what one builds with
+    others = [
+        n for n in dict.fromkeys(turned_up) if n not in cast and not none.issuperset(tokens(n))
+    ]
     for root, rec in roots(book):
         if isinstance(rec, _NO_NAMES):
             continue
@@ -264,7 +268,7 @@ def repeated(book: Book) -> Iterator[tuple[Problem, bool]]:
         for t in texts(root, rec):
             if t.layout or t.field in labels or isinstance(t.record, (b.UserStory, b.MessageNote)):
                 continue
-            for s in sentences(without_quoted(t.text)):
+            for s in sentences(quoted_as_one_word(t.text)):
                 key = same(s)
                 if not key or key in ours:
                     continue

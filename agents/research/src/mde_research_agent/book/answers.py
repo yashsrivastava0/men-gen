@@ -62,9 +62,9 @@ class Shown:
         return list(dict.fromkeys(k.strip() for k in ids if k.strip() in self.finds))
 
     def names_a_record(self, text: str) -> bool:
-        return any(
-            re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text) for n in self.numbers if n in text
-        )
+        """A number of the package, or a layout that was read: both can be looked up."""
+        known = (*self.numbers, *self.layouts)
+        return any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text) for n in known if n in text)
 
     def line(self, row: a.Row, *, app: str = "") -> b.Line | None:
         """The line, or None when nothing is left of it. ``app``: finds of another app do not carry a line about this one.

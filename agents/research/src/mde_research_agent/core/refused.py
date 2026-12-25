@@ -14,6 +14,8 @@ _ENDINGS = frozenset(["", "s", "ing", "ings", "ed", "er", "ers", "ment", "ments"
 # What is left of these is no word of its own: "comment" is not something one does to a "com", so "the coming slot" is not
 # about comments. They are the same only as whole words ("comments", "commented").
 _NO_ROOT = frozenset(["com", "mom"])
+# Somebody who wrote on a page we read: where a find comes from, not something an app has.
+_WHO_SAID_IT = frozenset(["commenter", "commenters", "commentator", "commentators"])
 
 
 _ADDRESS_END = re.compile(
@@ -22,7 +24,11 @@ _ADDRESS_END = re.compile(
 
 
 def _words(text: str) -> list[tuple[str, str]]:
-    return [(t, stem(t)) for t in tokens(_ADDRESS_END.sub(" ", text)) if t not in STOP_WORDS]
+    return [
+        (t, stem(t))
+        for t in tokens(_ADDRESS_END.sub(" ", text))
+        if t not in STOP_WORDS and t not in _WHO_SAID_IT
+    ]
 
 
 def _same(a: tuple[str, str], b: tuple[str, str]) -> bool:

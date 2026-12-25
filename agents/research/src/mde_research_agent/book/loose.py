@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any
+from zlib import crc32
 
 from mde_research_agent.book.steering import load
 from mde_research_agent.core.numbers import Figure, figures, missing_figures
@@ -46,9 +47,10 @@ def _example_dates() -> re.Pattern[str]:
     )
 
 
-def without_quoted(text: str) -> str:
-    """The text without what stands in quotation marks or square brackets."""
-    return _QUOTED.sub(" ", text)
+def quoted_as_one_word(text: str) -> str:
+    """The text with each text of the app in quotation marks as one word of its own, so that "It asks “A?”" and "It asks “B?”"
+    stay different and a dialogue of three sentences is no sentence of the book."""
+    return _QUOTED.sub(lambda m: f" shown{crc32(m[0].encode())} ", text)
 
 
 def without_numbers(text: str, numbers: Iterable[str] = ()) -> str:
