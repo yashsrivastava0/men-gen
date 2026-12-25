@@ -76,13 +76,13 @@ Distance between two looks: 0 is the same, 1 has nothing in common; it counts gr
 
 ## Size, calls and cost (proof 14)
 
-Estimated by `mde_spec_agent bench plan` with the price table of the gateway, for a live run. The lower number: nothing comes back for a second writing except what usually does; the higher one: everything that may come back does.
+The estimate the program shows before a run (`views/book_estimate.py`), with the price table of the gateway, for a live run. The lower number: nothing comes back for a second writing except what usually does; the higher one: everything that may come back does.
 
 | Screens | Calls | USD | Minutes |
 | --- | --- | --- | --- |
-| 20 (A) | 147 | 0.84 to 1.37 | 25 to 45 |
-| 30 (B, all screens) | 202 | 1.19 to 1.94 | |
-| 60 | 364 to 368 | 2.21 to 3.64 | up to 125 |
+| 20 (A) | 147 | 0.84 to 1.37 | 12 to 51 |
+| 30 (B, all screens) | 202 | 1.19 to 1.94 | 15 to 70 |
+| 60 | 364 to 368 | 2.21 to 3.64 | 25 to 125 |
 
 Below the limit of USD 5.00 for one run. Every portion of B stays under 28,000 tokens (largest: 27,946, counted with 3 characters per token, which is careful for English).
 

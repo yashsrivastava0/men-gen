@@ -54,6 +54,7 @@ _BESIDE = re.compile(
 )  # with the heading above it
 LAST = "last-run.txt"
 OPEN = "pending.txt"  # the requests the last round could not answer
+DONE = ("approved", "awaiting_g2")
 
 
 class BookStandIn(StandInService):
@@ -74,6 +75,11 @@ class Ahead(FileProvider):
             self._write_request(stem, request)
         self.mocked += 1
         return await self._mock.complete(request)
+
+
+def _decided(work: Path, run_id: str) -> int:
+    records = work / "data" / "runs" / run_id / "book" / "records.json"
+    return len(json.loads(records.read_text(encoding="utf-8"))["decisions"]) if records.is_file() else 0  # fmt: skip
 
 
 async def round_of(
@@ -112,7 +118,8 @@ async def round_of(
             await asyncio.wait(rest, timeout=DRAIN_S)
     finally:
         await service.aclose()
-    last.write_text(out["run_id"], encoding="utf-8")
+    if before is None or out["status"] in DONE or _decided(work, out["run_id"]) > _decided(work, before):  # fmt: skip
+        last.write_text(out["run_id"], encoding="utf-8")
     p = service.provider
     pending = sorted({r["stem"]: r for r in p.pending}.values(), key=lambda r: r["stem"])
     (work / OPEN).write_text("".join(f"{r['stem']}\n" for r in pending), encoding="utf-8")

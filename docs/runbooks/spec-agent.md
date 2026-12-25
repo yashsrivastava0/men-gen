@@ -96,7 +96,7 @@ Nothing starts until you press a second, explicit button. This is the order:
 
 If the highest possible cost is more than the money left, the app refuses to start the run and says why. An Offline run costs nothing, so it is always the fallback.
 
-The estimate of a build book counts the first writing of every sheet and what is written a second time: thin sheets, the builder's questions, layouts that are too alike, and what the checks at the end send back. Its numbers (`agents/spec/src/mde_spec_agent/views/data/estimate.yaml`) are judgements until a live run is measured. For the example packages it says USD 1.05 to 1.86 (20 screens) and USD 1.50 to 2.66 (30 screens). An app of 60 screens comes to USD 2.48 to 4.41. With many main screens the high end passes USD 5.00, and the run is then refused.
+The estimate of a build book counts the first writing of every sheet and what is written a second time: thin sheets, the builder's questions, layouts that are too alike, and what the checks at the end send back. Its numbers (`agents/spec/src/mde_spec_agent/views/data/estimate.yaml`) are judgements until a live run is measured. With the price table of 2026-12-25 (the same for both models in it) it says for the example packages USD 0.84 to 1.37 (20 screens, 147 calls, 12 to 51 minutes) and USD 1.19 to 1.94 (30 screens, 202 calls, 15 to 70 minutes); an app of 60 screens comes to USD 2.2 to 3.6 (about 366 calls, 25 to 125 minutes). When the high end passes what is left of USD 5.00, the run is refused.
 
 From the terminal, one run with no model and no money is:
 
@@ -131,6 +131,12 @@ An export of agent 1 that holds a `package` becomes a **build book** (what it is
 
 ```
 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-medium-bakery.json --offline
+```
+
+**The same with a real model** (never run so far: the session that built it had no key). Set the launch shell as in "Offline or Live", then leave out `--offline`; expected cost: USD 1.19 to 1.94 for this package, USD 0.84 to 1.37 for the small one (`stand-in-package-small-moving.json`). Start with the small one:
+
+```
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-moving.json
 ```
 
 Useful additions: `--research <book.json>` (the research book of agent 2), `--only SCR-001,SCR-003` (the backbone and the looks of the whole app, but only these screens), `--from-run <run_id>` (start from an earlier run: only what changed is written again).

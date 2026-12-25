@@ -195,6 +195,30 @@ def test_a_look_ahead_lists_every_question_and_still_ends_in_a_book(tmp_path: Pa
     assert second["answered"] >= 1 and stem not in {r["stem"] for r in second["pending"]}
 
 
+def test_a_round_starts_from_the_fullest_book_not_from_the_one_that_stopped_early(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A round that stops early holds few decisions. Taken as the earlier book, it gave the others new numbers, every
+    question came back with them, and the run went round in circles."""
+    from evals.spec_book import stand_in
+
+    began: list[str | None] = []
+    rounds = iter([("run_1", 5, "failed"), ("run_2", 9, "failed"), ("run_3", 4, "failed"), ("run_4", 9, "failed"), ("run_5", 7, "approved"), ("run_6", 7, "failed")])  # fmt: skip
+
+    async def one(*_: object, from_run: str | None = None, **__: object) -> dict[str, object]:
+        began.append(from_run)
+        run_id, decisions, status = next(rounds)
+        book = tmp_path / "data" / "runs" / run_id / "book"
+        book.mkdir(parents=True)
+        (book / "records.json").write_text(json.dumps({"decisions": [{}] * decisions}))
+        return {"run_id": run_id, "status": status}
+
+    monkeypatch.setattr(stand_in, "_run_to_end", one)
+    for _ in range(6):
+        asyncio.run(stand_in.round_of(tmp_path, tmp_path / "none.json"))
+    assert began == [None, "run_1", "run_2", "run_2", "run_2", "run_5"]
+
+
 def test_the_check_tells_how_long_an_answer_is_and_what_is_too_long(tmp_path: Path) -> None:
     from evals.spec_book.stand_in import lengths
 
