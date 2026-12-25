@@ -323,6 +323,11 @@ def take(state: BookState, got: Checked) -> None:
     """The state with the new finds, the changed ones and what was dropped. The gaps say how many finds nobody checked."""
     state.finds = [*(got.changed.get(f.id, f) for f in state.finds), *got.finds]
     state.dropped = [*state.dropped, *got.dropped]
+    count_unchecked(state)
+
+
+def count_unchecked(state: BookState) -> None:
+    """How many finds of the state no second reader saw, as one line of its gaps."""
     text = load("steering")["texts"]["unchecked"]
     before = text.split("{n}")[0]
     state.gaps = [g for g in state.gaps if not g.startswith(before)]

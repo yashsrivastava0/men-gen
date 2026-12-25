@@ -147,6 +147,16 @@ def test_links_are_ranked_by_our_orders_and_stay_in_the_centre() -> None:
     ]  # fmt: skip
 
 
+def test_on_a_host_for_everybody_only_the_pages_below_the_own_one_are_the_makers() -> None:
+    mine = "https://sites.google.com/view/shed"
+    links = [
+        (f"{mine}/borrow", "Borrow"),
+        ("https://sites.google.com/view/stranger/borrow", "Borrow"),
+    ]
+    words = [(frozenset({"borrow"}), 1)]
+    assert apps.rank_site(links, mine, words) == [f"{mine}/borrow"]
+
+
 async def test_without_a_model_pages_and_pictures_are_only_brought_in(tmp_path: Path) -> None:
     world = BookWorld.made_up()
     ctx, state = await taken_apart(tmp_path, world, model=False)

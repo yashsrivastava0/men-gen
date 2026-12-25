@@ -44,7 +44,7 @@ reading:
   passes: 2                   # searching, reading and checking for the same questions, then the gap round
   snippet_chars: 400
   down: {failed: 3, share: 0.5, waves: 2}  # the service is down: at least so many searches of a wave failed and more than this
-                              # share of it, or so many waves in a row failed as a whole
+                              # share of it, or so many of whole waves in a row
 finds:
   same_fact: 0.85
   fact_words: 55

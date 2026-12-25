@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.finds import count_unchecked
 from mde_research_agent.book.orders import make_orders, stamp_of_today
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.pool_files import LOOKED_AT, looked_at
@@ -200,6 +201,7 @@ def take_over(ctx: BookContext, store: StepStore) -> LaterRun | None:
         )
         if _moved(orders, old):
             state = _without_old_place(state, changed)
+        count_unchecked(state)
         state.drafts = state.sheets
         for name in KEPT:
             store.save(name, state)

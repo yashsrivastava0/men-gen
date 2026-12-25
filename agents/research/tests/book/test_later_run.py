@@ -17,6 +17,7 @@ from mde_core.errors import BudgetExceeded
 from mde_research_agent.book.cli import write_book
 from mde_research_agent.book.director import _in_place, run_book
 from mde_research_agent.book.earlier import starting_state, take_over
+from mde_research_agent.book.finds import UNCHECKED
 from mde_research_agent.book.layouts import SEEN_FILE
 from mde_research_agent.book.pool_files import LOOKED_AT, looked_at
 from mde_research_agent.book.steps import StepStore
@@ -239,6 +240,20 @@ def test_what_is_gone_takes_its_questions_and_contradictions_along(
     got = starting_state(tmp_path / "new")
     assert [c.topic for c in got.sheets.contradictions] == ["Two"]
     assert [q.order for q in got.builder_last] == ["F03"]
+
+
+def test_finds_nobody_checked_are_still_counted_in_a_later_run(
+    tmp_path: Path, norway: Path
+) -> None:
+    earlier = shutil.copytree(norway, tmp_path / "old")
+    store = StepStore(earlier)
+    state = store.load_all()
+    state.finds = [
+        f.model_copy(update={"note": UNCHECKED}) if i < 2 else f for i, f in enumerate(state.finds)
+    ]
+    store.save("gaps", state)
+    changed(tmp_path / "new", earlier, package())
+    assert [g for g in starting_state(tmp_path / "new").gaps if "no second reader saw: 2." in g]
 
 
 # --- pictures ------------------------------------------------------------------------------------------------------------------

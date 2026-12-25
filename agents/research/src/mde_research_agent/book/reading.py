@@ -245,7 +245,7 @@ class Reader:
         self.asked: set[tuple[str, str]] = set()  # (address, question)
         self.dead: set[str] = set()
         self.outcome = Outcome(asked=len(self.questions))
-        self.lost = 0  # so many waves in a row failed as a whole
+        self.lost: list[int] = []  # the last waves failed as a whole: how many searches in each
         self.touched: set[str] = set()
 
     def _text(self, page: PageRecord) -> str:
@@ -365,11 +365,12 @@ class Reader:
         return len(plan)
 
     def _judge(self, asked: int, failed: Sequence[str]) -> None:
-        """Is the service down? One search that fails says nothing; most of a wave does, and so do whole waves in a row."""
+        """Is the service down? One search that fails says nothing, also when it fails twice; most of a wave does, and so do
+        whole waves in a row."""
         rule = self.rule["down"]
-        self.lost = self.lost + 1 if len(failed) == asked else 0
+        self.lost = [*self.lost, len(failed)] if len(failed) == asked else []
         most = len(failed) >= rule["failed"] and len(failed) > rule["share"] * asked
-        if most or self.lost >= rule["waves"]:
+        if most or (len(self.lost) >= rule["waves"] and sum(self.lost) >= rule["failed"]):
             self.outcome.down = max(sorted(set(failed)), key=failed.count)
 
     def _enough(self, w: Work) -> bool:

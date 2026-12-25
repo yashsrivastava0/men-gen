@@ -16,7 +16,7 @@ from mde_research_agent.book import layouts, sheets
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.finds import Raw, check, take
 from mde_research_agent.book.guard import guarded
-from mde_research_agent.book.page_kinds import domain_of, is_locale, kind_of, rank_hits
+from mde_research_agent.book.page_kinds import is_locale, kind_of, rank_hits, same_home
 from mde_research_agent.book.reading import ToRead, page_language, read
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.wording import words_of
@@ -88,14 +88,14 @@ def rank_site(
     links: Sequence[tuple[str, str]], site: str, words: Sequence[tuple[frozenset[str], int]]
 ) -> list[str]:
     """The pages of the maker's own site that say most about our orders; sign-up, law and price pages are left out."""
-    home, skip = domain_of(host_of(site)), set(load("pages")["site_skip"])
+    skip = set(load("pages")["site_skip"])
     links = _one_language(links)
     best: dict[str, tuple[float, int, str]] = {}
     for i, (url, text) in enumerate(links):
         clean = url.split("#", 1)[0]
         path = _path_words(clean)
         key = "/".join(path).casefold() or host_of(clean)
-        if domain_of(host_of(clean)) != home or canonical_url(clean) == canonical_url(site):
+        if not same_home(site, clean) or canonical_url(clean) == canonical_url(site):
             continue
         if key in best or skip & set(tokens(f"{host_of(clean)} {' '.join(path)}")):
             continue
@@ -207,13 +207,12 @@ async def _design_stories(ctx: BookContext, app: CastApp, most: int) -> list[Pag
         SearchRequest(query=query, max_results=ctx.limits.hits_per_search), family="design"
     )
     name = f" {' '.join(tokens(app.name))} "  # the whole name: one word of it is often an ordinary word
-    own = domain_of(host_of(app.site)) if app.site else ""
     about = [
         h
         for h in hits
         if name in f" {' '.join(tokens(f'{h.title} {h.snippet}'))} "
         # on the maker's own site a "case study" tells about a customer, not about the design
-        and not (domain_of(host_of(h.url)) == own and "case-stud" in h.url.casefold())
+        and not (same_home(app.site, h.url) and "case-stud" in h.url.casefold())
     ]
     ranked = rank_hits(about, stem_set(query), family="design", refused=ctx.pack.refused())
     good = [r for r in ranked if r.kind == "design"][:most]

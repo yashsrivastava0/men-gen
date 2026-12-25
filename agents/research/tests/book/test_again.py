@@ -262,7 +262,7 @@ WORDS = ("one", "two", "three", "four", "five", "six")
         (3, 2, False, 0),  # more than half, but only two
         (3, 3, True, 1),
         (2, 2, True, 2),  # the whole wave, twice in a row
-        (1, 1, True, 2),
+        (1, 1, False, 0),  # one search that fails twice is no outage: the next one goes out
     ],
 )
 async def test_when_the_service_counts_as_down(
