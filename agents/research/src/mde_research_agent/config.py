@@ -18,7 +18,7 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
-from mde_llm_gateway import BudgetConfig, GatewayConfig
+from mde_llm_gateway import BudgetConfig, GatewayConfig, RetryPolicy
 from mde_research_agent.adapters.services import book_user_agent, engine_services, services
 
 SearchProviderName = Literal["auto", "tavily", "serper"]
@@ -156,7 +156,15 @@ def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str
     )
 
 
-def gateway_config(*, offline: bool, lanes_extract: int = 16) -> GatewayConfig:
+BOOK_RETRY = RetryPolicy(
+    max_attempts=5, max_delay=40.0, max_total_seconds=330.0, wait_out_limits=True
+)
+"""A book asks many calls side by side: a limit per minute is waited out, because a call that is given up leaves a hole."""
+
+
+def gateway_config(
+    *, offline: bool, lanes_extract: int = 16, for_book: bool = False
+) -> GatewayConfig:
     """Concurrency for the extraction lanes; offline (mock) the rate limits are lifted."""
     concurrency = {"fast": max(8, lanes_extract), "standard": 8, "deep": 4}
     # The gateway cuts every untrusted field at 20,000 characters by default; a checker batch (15 items with their passages
@@ -167,11 +175,12 @@ def gateway_config(*, offline: bool, lanes_extract: int = 16) -> GatewayConfig:
             rpm={"fast": 60_000, "standard": 60_000, "deep": 60_000},
             max_untrusted_chars=UNTRUSTED_CHARS,
         )
-    return GatewayConfig(
+    config = GatewayConfig(
         concurrency=concurrency,
         rpm={"fast": 600, "standard": 240, "deep": 120},
         max_untrusted_chars=UNTRUSTED_CHARS,
     )
+    return replace(config, retry=BOOK_RETRY) if for_book else config
 
 
 def repo_root() -> Path:

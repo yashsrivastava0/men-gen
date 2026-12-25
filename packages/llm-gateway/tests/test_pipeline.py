@@ -683,6 +683,35 @@ async def test_retry_after_is_honoured(clock: FakeClock) -> None:
     assert clock.sleeps == [7.0]  # longer than the 1.0 backoff
 
 
+async def test_a_limit_per_minute_is_waited_out_and_is_no_outage(clock: FakeClock) -> None:
+    """Many calls side by side meet the limit of a small tier again and again. That opens no circuit breaker, and where the
+    policy says so it uses up no attempt; the total time still ends it."""
+    limit = ProviderCallError("15 a minute", status=429, retryable=True, retry_after=20.0)
+    down = ProviderCallError("down", status=503, retryable=True)
+    policy = RetryPolicy(max_attempts=2, jitter=0.0, max_total_seconds=200.0, wait_out_limits=True)
+    config = GatewayConfig(retry=policy, breaker_failures=2)
+    provider = _scripted(clock).queue("T1.echo", *[limit] * 5, down, limit, GOOD)
+    gw = build_test_gateway(provider, clock=clock, config=config)
+    assert (await gw.run(ECHO_SPEC, Q, make_ctx())).status == "ok"
+    assert len(provider.calls) == 8 and gw.breaker("fast").state == "closed"
+    assert all(20.0 <= s <= 24.0 for s in clock.sleeps[:5]), (
+        "at the time that was named, spread a little"
+    )
+
+    provider = _scripted(clock).set_default("T1.echo", limit)
+    gw = build_test_gateway(provider, clock=clock, config=config)
+    with pytest.raises(ProviderError, match="15 a minute"):
+        await gw.run(ECHO_SPEC, Q, make_ctx())
+    assert 8 <= len(provider.calls) <= 10, "200 seconds, not longer"
+
+    plain = GatewayConfig(retry=RetryPolicy(max_attempts=3, jitter=0.0), breaker_failures=2)
+    provider = _scripted(clock).set_default("T1.echo", limit)
+    gw = build_test_gateway(provider, clock=clock, config=plain)
+    with pytest.raises(ProviderError):
+        await gw.run(ECHO_SPEC, Q, make_ctx())
+    assert len(provider.calls) == 3 and gw.breaker("fast").state == "closed"
+
+
 async def test_jitter_stays_within_bounds_and_is_seeded(clock: FakeClock) -> None:
     config = GatewayConfig(retry=RetryPolicy(base_delay=4.0, jitter=0.25, max_attempts=3))
     provider = _scripted(clock).queue(

@@ -125,7 +125,9 @@ def build_app_test_service(
         repo_root=root,
     )
 
-    def make_gateway(_ctl: BudgetControl, cassette_dir: Path | None = None) -> Any:
+    def make_gateway(
+        _ctl: BudgetControl, cassette_dir: Path | None = None, for_book: bool = False
+    ) -> Any:
         return build_gateway(core, cfg, clock, offline=True)
 
     estimates = Estimates()

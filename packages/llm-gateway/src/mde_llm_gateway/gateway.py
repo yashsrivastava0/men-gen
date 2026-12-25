@@ -94,6 +94,7 @@ MAX_JSON_CANDIDATES = 8  # how many texts one answer may offer through ``json_ca
 _PREVIOUS_OUTPUT_CHARS = 8_000
 # 402 is a spent balance: every following call would fail the same way, so it opens the breaker.
 _STATUS_COUNTS_FOR_BREAKER = frozenset({401, 402, 403})
+LIMIT_REACHED = 429
 
 
 def escalate_cap(cap: int, ceiling: int = MAX_ESCALATED_OUTPUT_TOKENS) -> int:
@@ -383,7 +384,7 @@ class Gateway:
         policy = self.config.retry
         route = ctx.route_override or req.spec.route
         began = self.clock.monotonic()
-        failed = 0
+        failed = limited = 0  # ``limited``: how many of the failures were only a limit of requests
         while True:
             ctx.cancel.check()
             self._check_deadline(ctx)
@@ -405,7 +406,8 @@ class Gateway:
                     breaker.record_neutral()
                 self._observe_provider_error(exc)
                 failed += 1
-                if not exc.retryable or failed >= policy.max_attempts:
+                limited += exc.status == LIMIT_REACHED and policy.wait_out_limits
+                if not exc.retryable or failed - limited >= policy.max_attempts:
                     raise self._scrub_error(exc) from None
                 delay = policy.delay(failed, retry_after=exc.retry_after, rng=self._rng)
                 spent = self.clock.monotonic() - began
@@ -667,6 +669,9 @@ class Gateway:
         return (ctx.deadline - self.clock.now()).total_seconds() <= delay
 
     def _counts_for_breaker(self, exc: ProviderError) -> bool:
+        """A limit of requests is no outage: the service is there and says when to come back."""
+        if exc.status == LIMIT_REACHED:
+            return False
         return exc.retryable or exc.status in _STATUS_COUNTS_FOR_BREAKER
 
     def _elapsed_ms(self, started: float) -> int:

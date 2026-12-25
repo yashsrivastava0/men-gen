@@ -89,7 +89,11 @@ async def _run(args: argparse.Namespace) -> int:
         say(f"forgotten: {', '.join(gone) or 'nothing'}")
     settings, clock = load_research_settings(), SystemClock()
     ports = book_ports_offline() if args.mock else build_book_ports(settings, clock=clock)
-    gateway = None if args.search_only else build_gateway(core, settings, clock, offline=args.mock)
+    gateway = (
+        None
+        if args.search_only
+        else build_gateway(core, settings, clock, offline=args.mock, for_book=True)
+    )
     label = "SEARCH-ONLY" if args.search_only else "MOCK" if args.mock else ""
     try:
         ctx = open_book_run(

@@ -226,14 +226,16 @@ def build_gateway(
     *,
     offline: bool = False,
     cassette_dir: Path | None = None,
+    for_book: bool = False,
 ) -> InProcessGatewayClient:
-    """The in-process gateway with Research's own budget scope (one scope for a run, capped at the total budget)."""
+    """The in-process gateway with Research's own budget scope (one scope for a run, capped at the total budget).
+    ``for_book``: a research book waits out limits of requests per minute."""
     return InProcessGatewayClient(
         create_gateway(
             core,
             StaticRegistry([cs.spec for cs in all_specs()]),
             clock=clock,
-            config=gateway_config(offline=offline),
+            config=gateway_config(offline=offline, for_book=for_book),
             budget_config=research_budget_config(core.llm_budget_usd, cfg.research_live_budget_usd),
             **({"record_cassettes": True, "cassette_dir": cassette_dir} if cassette_dir else {}),
         )
@@ -419,14 +421,14 @@ def compose_app(
     cap = guard_cap_usd(core, cfg.research_live_budget_usd)
 
     def make_gateway(
-        ctl: BudgetControl, cassette_dir: Path | None = None
+        ctl: BudgetControl, cassette_dir: Path | None = None, for_book: bool = False
     ) -> InProcessGatewayClient:
         # Research's own ledger file for the period; the shared ledger is never touched. A run passes its folder
         # so its model calls are recorded as cassettes next to its search results and pages (always on).
         scoped = core.model_copy(
             update={"llm_budget_ledger": ctl.ledger_path, "llm_budget_usd": cap}
         )
-        return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir)
+        return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir, for_book=for_book)
 
     missing = readiness(cfg, core)
     if cfg.book_enabled:  # a book run needs no search key; an older export without one is refused

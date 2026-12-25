@@ -613,7 +613,7 @@ class ResearchService:
                 and self.mode == "live"
             ):
                 run_gateway = self.gateway_factory(
-                    self.control, cassette_dir=folder / "cassettes" / "llm"
+                    self.control, cassette_dir=folder / "cassettes" / "llm", for_book=True
                 )
             ctx: BookContext | None = None
 
