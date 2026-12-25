@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from mde_research_agent.book.cast_candidates import (
@@ -38,7 +39,12 @@ NO_RIVAL = (
 NO_APPS = (
     "No app was found to look at: the search brought none. The book rests on other pages only."
 )
-Asked = tuple[str, bool]  # (query, in the store?)
+
+
+class Asked(NamedTuple):
+    query: str
+    in_store: bool = False
+    moment: str = ""  # a search for apps of another kind: which of our moments it is for
 
 
 def moments_of(ctx: BookContext) -> list[Order]:
@@ -55,14 +61,14 @@ async def choose_cast(ctx: BookContext) -> list[CastApp]:
     asked = await _searches(ctx)
     answers = await _ask(ctx, desk, asked)
     lists: list[tuple[str, str]] = []
-    for (_, in_store), answer in zip(asked, answers, strict=True):
+    for x, answer in zip(asked, answers, strict=True):
         if answer is None:
             continue
         for hit in answer.hits:
-            if in_store:
-                found.add_store(hit, answer.note.id, liked=liked)
+            if x.in_store:
+                found.add_store(hit, answer.note.id, liked=liked, moment=x.moment)
             else:
-                found.add_web(hit, answer.note.id, liked=liked)
+                found.add_web(hit, answer.note.id, liked=liked, moment=x.moment)
                 if kind_of(hit.url, hit.title) == "list":
                     lists.append((hit.url, answer.note.id))
     lists_say = await _from_lists(ctx, desk, found, lists)
@@ -94,28 +100,31 @@ async def _searches(ctx: BookContext) -> list[Asked]:
     app.kind_words = list(dict.fromkeys([*names[:3], *single]))
     slots = {"kind": kind_phrase(app, 4), "liked": app.look.liked_app}
     slots |= {f"word{n}": w for n, w in enumerate(single, 1)}
-    near = _without_our_thing(ctx, moments)
+    ideas = words.output.neighbours
+    near = [] if ideas else _without_our_thing(ctx, moments)  # the model's own words are better
     web = [
         *([fill(data["liked_web"], slots)] if app.look.liked_app else []),
         *words.output.web,
-        *(n.query for n in words.output.neighbours),
-        *(fill(p, slots) for p in data["web"]),
-        *(fill(data["moment_web"], {"moment": m}) for m in near),
+        *([] if words.output.web else [fill(p, slots) for p in data["web"]]),
     ]
     store = [
         *([fill(data["liked_store"], slots)] if app.look.liked_app else []),
         *words.output.store,
         *(fill(p, slots) for p in data["store"]),
-        *(fill(data["moment_store"], {"moment": m}) for m in near),
     ]
-    if words.output.web:  # the model's own words are better than ours: fewer patterns are needed
-        web = web[: max(4, len(words.output.web) + len(words.output.neighbours) + 2)]
+    other_web = {n.query: n.moment for n in ideas}
+    other_web |= {fill(data["moment_web"], {"moment": m}): m for m in near}
+    other_store = {n.store: n.moment for n in ideas} | {
+        fill(data["moment_store"], {"moment": m}): m for m in near
+    }
+    moment = other_web | other_store
+    web = _once([*web, *other_web], int(step_number("cast", "web_searches")), last=len(other_web))
+    store = _once(
+        [*store, *other_store], int(step_number("cast", "store_searches")), last=len(other_store)
+    )
     return [
-        *((q, False) for q in _once(web, int(step_number("cast", "web_searches")), last=len(near))),
-        *(
-            (q, True)
-            for q in _once(store, int(step_number("cast", "store_searches")), last=len(near))
-        ),
+        *(Asked(q, False, moment.get(q, "")) for q in web),
+        *(Asked(q, True, moment.get(q, "")) for q in store),
     ]
 
 
@@ -154,11 +163,11 @@ async def _ask(
     return await asyncio.gather(
         *(
             desk.ask(
-                planned(query, "names", country=country if in_store else ""),
-                store=in_store,
+                planned(x.query, "names", country=country if x.in_store else ""),
+                store=x.in_store,
                 round=0,
             )
-            for query, in_store in asked
+            for x in asked
         )
     )
 
@@ -185,7 +194,7 @@ async def _from_lists(
     known = {squeeze(c.name) for c in found.all}
     new = [n for n in dict.fromkeys(names) if squeeze(n) not in known]
     new = new[: int(step_number("cast", "names_from_lists"))]
-    for name, answer in zip(new, await _ask(ctx, desk, [(n, True) for n in new]), strict=True):
+    for name, answer in zip(new, await _ask(ctx, desk, [Asked(n, True) for n in new]), strict=True):
         for hit in answer.hits if answer else ():
             if hit.store and squeeze(name) in squeeze(hit.store.name):
                 found.add_store(hit, answer.note.id if answer else "")
@@ -198,7 +207,9 @@ async def _store_facts(ctx: BookContext, desk: SearchDesk, found: Candidates) ->
     bare = [c for c in found.all if c.store is None]
     bare.sort(key=lambda c: (not c.liked, -c.times_seen, c.id))
     bare = bare[: int(step_number("cast", "look_up_in_store"))]
-    for c, answer in zip(bare, await _ask(ctx, desk, [(c.name, True) for c in bare]), strict=True):
+    for c, answer in zip(
+        bare, await _ask(ctx, desk, [Asked(c.name, True) for c in bare]), strict=True
+    ):
         for hit in answer.hits if answer else ():
             if hit.store and squeeze(hit.store.name).startswith(squeeze(c.name)):
                 found.add_store(hit, answer.note.id if answer else "")
@@ -214,7 +225,7 @@ async def _choose(
     for c in found.all:
         if c not in usable:
             ctx.trace.note("app left out", f"{c.name}: built around something the user refused")
-    lines = lines_for(usable, app.kind_words, moments)
+    lines = lines_for(usable, app.kind_words, moments, found.help_urls)
     if not lines:
         if not ctx.ask.stopped:  # else nobody searched, and the book says why
             ctx.notes.append(NO_APPS)
@@ -226,6 +237,7 @@ async def _choose(
         kind_words=app.kind_words,
         moments=[o.name for o in moments[:14]],
         refused=ctx.work.stop,
+        liked=app.look.liked_app,
         candidates=lines,
         lists_say=list(lists_say),
         most=ctx.limits.apps,

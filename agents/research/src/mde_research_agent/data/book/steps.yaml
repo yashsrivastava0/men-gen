@@ -3,14 +3,15 @@ orders:
   phrase_words: 9        # longest short name of a thing in a search
   kind_words: 6          # words that say what kind of app this is
 cast:
-  web_searches: 8
-  store_searches: 8
+  web_searches: 9
+  store_searches: 9
   look_up_in_store: 3    # apps found on the web only, looked up by name in the store
   neighbour_moments: 4   # our own moments an app from another category may solve best
   list_pages: 2          # pages of the kind "the ten best" that are read for names
   names_from_lists: 6
   candidates: 26         # how many the model sees
-  says_chars: 320
+  neighbour_places: 9    # of these, for apps of another kind that were searched for one of our moments
+  says_chars: 700
   leader_ratings: 10000  # without a model: so many ratings make a leader
   built_on_refused: 2    # so many refused things in the first lines of a store text: the app is built around them
   first_lines_chars: 260

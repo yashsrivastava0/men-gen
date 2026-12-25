@@ -145,6 +145,7 @@ class Candidate(W):
     times_seen: int = 1
     store: StoreFacts | None = None
     liked: bool = False  # the app the user named
+    near: str = ""  # found by a search for apps of another kind: the moment of ours it was for
 
 
 class CastApp(W):

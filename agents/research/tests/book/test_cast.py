@@ -64,7 +64,11 @@ async def test_the_words_of_the_model_are_checked_before_they_are_sent(tmp_path:
             kind_names=["tool library app", "messenger for tools"],
             web=[f"apps like {app}", "app for sharing tools between households"],
             store=["tool library", "direct messages"],
-            neighbours=[NeighbourIdea(moment="give back", query="report a broken city bike app")],
+            neighbours=[
+                NeighbourIdea(
+                    moment="give back", query="report a broken city bike app", store="city bike"
+                )
+            ],
         )
 
     world = open_world(tmp_path / "b", overrides={"rsch.book.cast_words": words})

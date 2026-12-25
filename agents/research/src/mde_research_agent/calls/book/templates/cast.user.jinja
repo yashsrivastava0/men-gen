@@ -12,6 +12,7 @@ Our moments:
 {% if refused %}
 Refused by the person: {{ refused | join("; ") }}
 {% endif %}
+The app the person likes: {{ liked or "none named" }}
 
 The candidates:
 {{ text }}

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from urllib.parse import urlsplit
 
 from mde_research_agent.book.data_files import meaning, shared, step_number
@@ -74,25 +74,35 @@ class Candidates:
             found.times_seen = len(found.found_by)
         return found
 
-    def add_store(self, hit: Hit, search_id: str, *, liked: str = "") -> Candidate | None:
+    def add_store(
+        self, hit: Hit, search_id: str, *, liked: str = "", moment: str = ""
+    ) -> Candidate | None:
         facts = hit.store
         if facts is None or not facts.name.strip():
             return None
         name = name_in_title(facts.name)
         keys = [squeeze(name)] + ([label_of(facts.site)] if facts.site else [])
         c = self._put([k for k in keys if k], name, search_id)
+        c.near = c.near or moment
         if c.store is None:
             c.store, c.url = facts, facts.url
             c.says = _short(facts.description or hit.snippet)
         c.liked = c.liked or (bool(liked) and squeeze(liked) == squeeze(name))
         return c
 
-    def add_web(self, hit: Hit, search_id: str, *, liked: str = "") -> Candidate | None:
+    def add_web(
+        self, hit: Hit, search_id: str, *, liked: str = "", moment: str = ""
+    ) -> Candidate | None:
+        """``moment``: this search looked for apps of another kind. There a help page often answers whose title does not
+        name the app; then the name of its site stands for it."""
         kind = kind_of(hit.url, hit.title)
         name = web_name(hit.url, hit.title) if kind in _APP_PAGES else ""
+        if not name and moment and kind == "help":
+            name = label_of(hit.url).capitalize()
         if not name:
             return None
         c = self._put([label_of(hit.url)], name, search_id)
+        c.near = c.near or moment
         c.url = c.url or hit.url
         c.says = c.says or _short(hit.snippet)
         c.liked = c.liked or (bool(liked) and squeeze(liked) == squeeze(name))
@@ -123,7 +133,10 @@ def _speaks(text: str, name: str) -> bool:
 
 
 def lines_for(
-    candidates: Sequence[Candidate], kind_words: Sequence[str], moments: Sequence[Order]
+    candidates: Sequence[Candidate],
+    kind_words: Sequence[str],
+    moments: Sequence[Order],
+    help_urls: Collection[str] = (),
 ) -> list[CandidateLine]:
     """The candidates as the call sees them, the best first. ``fit`` counts shared words; the two strongest count twice."""
     kind = meaning(" ".join(kind_words))
@@ -146,8 +159,26 @@ def lines_for(
                 times_seen=c.times_seen,
                 liked=c.liked,
                 fit=shared(words, kind) + shared(words, strongest),
-                moment=best[2] if best[0] else "",
+                moment=c.near or (best[2] if best[0] else ""),
+                near=bool(c.near),
+                has_help=c.id in help_urls,
+                pictures=len(c.store.screenshots) if c.store else 0,
             )
         )
     out.sort(key=lambda x: (not x.liked, -x.fit, not x.moment, -x.times_seen, -x.ratings, x.id))
-    return out[: int(step_number("cast", "candidates"))]
+    most = int(step_number("cast", "candidates"))
+    # an app of another kind shares few words with ours: some places are kept for those
+    first = out[: most - int(step_number("cast", "neighbour_places"))]
+    others = [x for x in out if x not in first]
+    kept = _in_turns([x for x in others if x.near]) + [x for x in others if not x.near]
+    return [*first, *kept][:most]
+
+
+def _in_turns(lines: Sequence[CandidateLine]) -> list[CandidateLine]:
+    """One for each moment, then the second of each, so that one moment does not take all the places."""
+    turn: Counter[str] = Counter()
+    placed = []
+    for x in lines:
+        placed.append((turn[x.moment], x))
+        turn[x.moment] += 1
+    return [x for _, x in sorted(placed, key=lambda t: t[0])]

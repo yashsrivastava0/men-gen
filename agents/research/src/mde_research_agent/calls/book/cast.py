@@ -36,7 +36,10 @@ class CastWordsIn(W):
 
 class NeighbourIdea(W):
     moment: str = Field(description="The moment of our app, in a few words.")
-    query: str = Field(description="A search for apps of another kind that live from this moment.")
+    query: str = Field(
+        description="A web search for apps of another kind that live from this moment."
+    )
+    store: str = Field(description="The same for the search field of an app store: 1 to 3 words.")
 
 
 class CastWordsOut(W):
@@ -77,7 +80,10 @@ class CandidateLine(W):
     times_seen: int = 1
     liked: bool = False
     fit: int = 0  # words it shares with this kind of app (counted by code)
-    moment: str = ""  # which of our moments its text fits best (by words)
+    moment: str = ""  # the moment it was searched for, else the one its text fits best (by words)
+    near: bool = False  # found by a search for apps of another kind
+    has_help: bool = False  # a page of its help was among the hits
+    pictures: int = 0  # screens in the store
 
 
 class CastIn(W):
@@ -87,6 +93,7 @@ class CastIn(W):
     kind_words: list[str] = Field(default_factory=list)
     moments: list[str]
     refused: list[str] = Field(default_factory=list)
+    liked: str = ""  # the app the person named
     candidates: list[CandidateLine]
     lists_say: list[str] = Field(default_factory=list)
     most: int = 5
@@ -113,7 +120,10 @@ def block(candidates: list[CandidateLine], lists_say: list[str]) -> str:
         facts = [
             c.category,
             f"{c.rating} of 5 from {c.ratings} ratings" if c.rating else "",
-            f"found by {c.times_seen} searches",
+            f"found by {c.times_seen} search{'es' if c.times_seen != 1 else ''}",
+            "help pages found" if c.has_help else "",
+            f"{c.pictures} pictures in the store" if c.pictures else "",
+            f"found when we looked for: {c.moment}" if c.near else "",
             "the person likes this app" if c.liked else "",
         ]
         lines += [f"[{c.id}] {c.name} ({', '.join(x for x in facts if x)})", f"    {c.says}"]

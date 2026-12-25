@@ -36,4 +36,4 @@ app_store:
   review_url: https://itunes.apple.com/rss/customerreviews/id={id}/sortBy=mostRecent/json
   review_url_country: https://itunes.apple.com/{country}/rss/customerreviews/id={id}/sortBy=mostRecent/json
   review_url_pattern: '^https://itunes\.apple\.com/(?:[a-z]{2}/)?rss/customerreviews/id=\d+/'
-  min_seconds_between_calls: 2.0  # its documentation asks for about 20 calls a minute
+  min_seconds_between_calls: 3.1  # its documentation asks for about 20 calls a minute

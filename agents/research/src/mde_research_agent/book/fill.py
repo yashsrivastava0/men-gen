@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 
-from mde_research_agent.book.data_files import empty_words, step_number
+from mde_research_agent.book.data_files import empty_words, step_number, word_set
 from mde_research_agent.core.countries import country_name
 from mde_research_agent.core.text import STOP_WORDS, stem
 from mde_research_agent.domain.book_work import AppBrief, Order, PlannedSearch
@@ -34,8 +34,9 @@ def strong_words(text: str, most: int) -> str:
     """The words of a phrase without small ones, each once and in their order. When there are too many, words that say
     little ("see", "back") go first."""
     kept: dict[str, str] = {}
+    small = STOP_WORDS | word_set("empty_other")
     for word in text.split():
-        if word.casefold() not in STOP_WORDS and len(word) > 2:
+        if word.casefold() not in small and len(word) > 2:
             kept.setdefault(stem(word.casefold()), word)
     while len(kept) > most:
         weak = [k for k, w in kept.items() if w.casefold() in empty_words()]

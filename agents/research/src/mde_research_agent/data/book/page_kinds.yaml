@@ -22,7 +22,7 @@ rules:
   - kind: store
     url: ["^https?://(apps?|play|store|galaxystore|appgallery)\\.[^/]+/.*(app|apps|details|id)"]
   - kind: docs
-    url: ["^https?://(docs|developers?|devdocs|reference|api)\\.", "/(docs|documentation|reference|api-reference)(/|$)", "readthedocs\\."]
+    url: ["^https?://(docs|developers?|devdocs|reference|api)\\.", "^https?://(www\\.)?(github|gitlab|bitbucket)\\.", "/(docs|documentation|reference|api-reference)(/|$)", "readthedocs\\."]
     title: ["\\b(documentation|api reference|developer guide)\\b"]
   - kind: help
     url:
