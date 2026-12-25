@@ -72,6 +72,18 @@ def _find(items: Sequence[R], number: str) -> R | None:
     return next((x for x in items if getattr(x, "id", "") == number), None)
 
 
+def _one_place(works: ScreenWorks) -> None:
+    """Parts of which only one is there at a time name the one that has the place; a name that leads nowhere goes."""
+    to = {p.id: p.in_place_of for p in works.parts}
+    for p in works.parts:
+        seen = [p.id]
+        while to.get(seen[-1]):
+            seen.append(to[seen[-1]])
+            if seen[-1] in seen[:-1] or seen[-1] not in to:
+                seen = [""]
+        p.in_place_of = seen[-1] if len(seen) > 1 else ""
+
+
 def build(run: BookRun, brief: ScreenBrief, out: ScreenWorksOut, base: ScreenWorks | None = None) -> ScreenWorks:  # fmt: skip
     """The sheet of one screen from the rows that name it; ``base`` is the sheet a second writing works on."""
     s = brief.id
@@ -97,11 +109,15 @@ def build(run: BookRun, brief: ScreenBrief, out: ScreenWorksOut, base: ScreenWor
             missing=r.missing,
             longest=r.longest,
             modes=[snake(m) or m for m in r.modes],
+            in_place_of=f"{s}.{key_of(r.in_place_of)}"
+            if r.in_place_of.strip(" -")
+            else r.in_place_of.strip(),
             rules=[x for x in r.rules if x in rules],
             **_source(run, r, old),
         )
-        fields = ("what", "says", "sources", "format", "missing", "longest", "modes", "rules")
+        fields = ("what", "says", "sources", "format", "missing", "longest", "modes", "in_place_of", "rules")  # fmt: skip
         _put(works.parts, _over(old, new, fields), lambda p: p.id)
+    _one_place(works)
     for r in mine(out.inputs):
         number = f"{s}.{key_of(r.key)}"
         old = _find(works.inputs, number)

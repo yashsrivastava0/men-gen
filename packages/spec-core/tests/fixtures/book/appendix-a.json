@@ -6179,6 +6179,7 @@
      "missing": "cannot be missing: without a morning SCR-001 opens",
      "longest": "",
      "modes": [],
+     "in_place_of": "",
      "rules": []
     },
     {
@@ -6203,6 +6204,7 @@
      "missing": "a bread without a price is not offered",
      "longest": "30 kinds, 20 loaves that can be sliced: total and Send order can be found without a search",
      "modes": [],
+     "in_place_of": "",
      "rules": [
       "RUL-053"
      ]
@@ -6226,6 +6228,7 @@
      "missing": "says that it is being checked",
      "longest": "",
      "modes": [],
+     "in_place_of": "",
      "rules": [
       "RUL-061"
      ]
@@ -6248,6 +6251,7 @@
      "missing": "not there without a sign-in",
      "longest": "40 characters",
      "modes": [],
+     "in_place_of": "",
      "rules": []
     },
     {
@@ -6270,6 +6274,7 @@
      "modes": [
       "change"
      ],
+     "in_place_of": "",
      "rules": []
     }
    ],

@@ -14,7 +14,7 @@ import pytest
 from evals.spec_book import mock_inputs
 from mde_spec_agent.calls.base import RunResult, Truncated
 from mde_spec_agent.lanes import book as lane
-from mde_spec_agent.lanes.book import screen_names, step_screens
+from mde_spec_agent.lanes.book import screen_given, screen_names, step_screens
 from mde_spec_agent.lanes.book.blocks import names_text
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.screen_works import schema as ws
@@ -23,7 +23,10 @@ from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer, portions
 from mde_spec_agent.lanes.book.why import why
 from mde_spec_core.book import Finding, Line, dumps, loads
+from mde_spec_core.book.checks_screens import unplaced
 from mde_spec_core.book.depth import depth_of
+from mde_spec_core.book.screens import ScreenLooks
+from mde_spec_core.book.print_screens import screen_sheet
 from mde_spec_core.book.trace import read_trace
 from mde_spec_core.book.works import SharedField, SharedState, Value
 
@@ -255,6 +258,31 @@ def test_what_a_writer_decides_becomes_a_decision_with_a_steady_number(small, wr
     assert made.kind == "cannot_work" and made.show and made.about[0] == "SCR-001"
     assert made.origin == "decided" and made.reason == "It is safe."
     assert len({d.id for d in run.book.decisions}) == len(run.book.decisions)
+
+
+def test_wordings_of_one_text_share_its_place(small, written):
+    """Each wording of a text became a part, and three layouts were asked for a place for each of forty."""
+
+    def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = full(given)
+        first = next((p for p in out.parts if p.screen == "SCR-001"), None)
+        for key, place in (("one_left", first.key), ("two_left", "one_left"), ("lost", "nowhere"), ("own", "own")) if first else ():  # fmt: skip
+            out.parts.append(first.model_copy(update={"key": key, "what": f"when {key}", "says": f"It says {key}.", "in_place_of": place}))  # fmt: skip
+        return out
+
+    run = written(small, answers={W: script})
+    works = run.book.work("SCR-001")
+    first, *more = [p for p in works.parts if p.id == works.parts[0].id or p.what.startswith("when ")]  # fmt: skip
+    assert [p.in_place_of for p in more] == [first.id, first.id, "", ""]
+    rows = screen_given.pieces(works)
+    assert "“It says one_left.”; “It says two_left.”" in next(r for r in rows if r.startswith(first.id))  # fmt: skip
+    assert not any(r.startswith(more[0].id) for r in rows) and any(r.startswith(more[2].id) for r in rows)  # fmt: skip
+    layout = run.book.looks_of("SCR-001").layouts[0].model_copy(deep=True)
+    for z in layout.zones:
+        z.parts = []
+    lost = {n for n, _ in unplaced(works, ScreenLooks(id="SCR-001"), layout)}
+    assert first.id in lost and more[2].id in lost and not lost & {more[0].id, more[1].id}
+    assert f"In place of `{first.id.rpartition('.')[2]}`: when one_left" in screen_sheet(run.book, "SCR-001")  # fmt: skip
 
 
 def test_a_call_that_failed_is_flagged_until_a_second_writing_answers_everything(small, written):

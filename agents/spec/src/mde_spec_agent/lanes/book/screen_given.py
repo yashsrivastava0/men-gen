@@ -217,11 +217,17 @@ def pieces(works: ScreenWorks) -> list[str]:
         out.append(" | ".join([number, sort, *(b.replace("|", "/") for b in bits if b)]))
 
     for p in works.parts:
+        if p.in_place_of:
+            continue
+        others = [x for x in works.parts if x.in_place_of == p.id]
         row(
             p.id,
             "part",
             p.what,
             f"says “{p.says}”" if p.says else "",
+            f"in the same place by state: {'; '.join(f'“{x.says}”' if x.says else x.what for x in others)}"
+            if others
+            else "",
             f"written: {p.format}" if p.format else "",
             f"missing: {p.missing}" if p.missing else "",
             f"longest: {p.longest}" if p.longest else "",

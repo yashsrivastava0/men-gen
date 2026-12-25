@@ -61,6 +61,9 @@ class Part(Sourced):
     missing: str = ""  # what stands there when the value is not there
     longest: str = ""  # the longest or largest case and what happens then
     modes: list[str] = Field(default_factory=list)  # [] = always
+    in_place_of: str = (
+        ""  # SCR-007.state_now: only one of the two is there at a time, in the same place
+    )
     rules: list[str] = Field(default_factory=list)
 
 

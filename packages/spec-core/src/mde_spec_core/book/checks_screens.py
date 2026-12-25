@@ -201,10 +201,10 @@ def _mentioned(texts: Iterable[str], number: str, label: str) -> bool:
 
 def unplaced(works: ScreenWorks, looks: ScreenLooks, layout: Layout) -> list[tuple[str, str]]:
     """``(number, words)`` of every part, input and button that has no place in this layout, also not in what is the same
-    in all layouts or in a moment the layout describes."""
+    in all layouts or in a moment the layout describes. What stands in place of another part has the place of that one."""
     placed = {p.part for z in layout.zones for p in z.parts}
     told = [*looks.same_in_all, *(m.looks for m in layout.moments)]
-    everything = [(p.id, "", p.what) for p in works.parts]
+    everything = [(p.id, "", p.what) for p in works.parts if not p.in_place_of]
     everything += [(i.id, "", i.what) for i in works.inputs]
     everything += [(a.id, a.label, a.label) for a in works.actions]
     return [(n, w) for n, label, w in everything if n not in placed and not _mentioned(told, n, label)]  # fmt: skip

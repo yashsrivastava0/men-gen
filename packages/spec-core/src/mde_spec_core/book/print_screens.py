@@ -150,7 +150,8 @@ def _parts(w: ScreenWorks) -> list[str]:
     rows = [
         (
             f"`{p.id.rpartition('.')[2]}`",
-            p.what,
+            (f"In place of `{p.in_place_of.rpartition('.')[2]}`: " if p.in_place_of else "")
+            + p.what,
             f"“{p.says}”" if p.says else "",
             joined(p.sources),
             p.format,

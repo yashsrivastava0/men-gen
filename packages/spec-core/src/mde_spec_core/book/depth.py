@@ -79,6 +79,8 @@ def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
         k for s in own or shown for k in _types(book, works, s)
     }  # the shared copy says the same
     left_out = {"longest"} if kinds and kinds <= _SHORT else set[str]()
+    if part.in_place_of:  # the part whose place it takes answers these
+        left_out |= {"missing", "longest"}
     if kinds == {"picture"}:
         left_out.add("format")
     if (
