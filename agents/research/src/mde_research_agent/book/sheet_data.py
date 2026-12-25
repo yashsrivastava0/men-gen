@@ -31,6 +31,7 @@ class Writing(BaseModel):
     group: dict[str, int]
     builder_chars: int
     together_chars: int
+    together_calls: int
     contradictions: int
     least_of_draft: float
     least_layouts: int

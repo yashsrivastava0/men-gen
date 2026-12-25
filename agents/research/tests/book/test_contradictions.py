@@ -5,13 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+import pytest
 from support.book_writing import IN_EXAMPLE, context, evidence, example, work_list
 
+from mde_research_agent.book.builder import BUILT_FROM
 from mde_research_agent.book.checks import Problem, repair_book
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.contradictions import RULE, contradictions, first_words
+from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.book.sheet_text import sheet_text
 from mde_research_agent.book.sheets import PLACES
+from mde_research_agent.book.tracing import read_trace
 from mde_research_agent.calls.book.builder_check import BuilderIn, BuilderOut, BuilderRec
 from mde_research_agent.domain.book import ResearchBook, Sheet
 
@@ -40,16 +44,35 @@ def _a_line(sheet: Sheet) -> str:
     return " ".join(line.partition("] ")[2].split()[:6])
 
 
-async def test_a_path_is_read_together_with_its_screens_and_features(tmp_path: Path) -> None:
+def _pairs(ctx: BookContext, there: dict[str, Sheet]) -> set[frozenset[str]]:
+    orders = [o for o in ctx.work.orders if o.kind in BUILT_FROM and o.id in there]
+    known = {o.id for o in orders}
+    return {frozenset((o.id, n)) for o in orders for n in o.neighbours if n in known}
+
+
+async def test_sheets_that_touch_each_other_are_read_together(tmp_path: Path) -> None:
     ctx, _, book, gateway = _world(tmp_path)
     assert await contradictions(ctx, _sheets(book)) == []
     asked: list[BuilderIn] = [i for c, i in gateway.calls if c == "rsch.book.builder_check"]
     assert asked and all(i.together for i in asked)
-    ways = ctx.work.of("path")
-    for way in ways:
-        there = [{s.id for s in i.sheets} for i in asked]
-        near = {n for n in way.neighbours if n in _sheets(book) and n[0] in "FS"}
-        assert any({way.id, *near} <= ids for ids in there)
+    groups = [{s.id for s in i.sheets} for i in asked]
+    pairs = _pairs(ctx, _sheets(book))
+    assert pairs and all(any(p <= g for g in groups) for p in pairs)
+    shown = "\n".join(s.sheet for i in asked for s in i.sheets)
+    assert shown and ".app_ways" not in shown and "[found" not in shown, "only our own app"
+
+
+async def test_the_calls_are_limited_and_the_rest_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, _, book, gateway = _world(tmp_path)
+    small = writing().model_copy(update={"together_chars": 1_500, "together_calls": 1})
+    monkeypatch.setattr("mde_research_agent.book.contradictions.writing", lambda: small)
+    await contradictions(ctx, _sheets(book))
+    asked: list[BuilderIn] = [i for c, i in gateway.calls if c == "rsch.book.builder_check"]
+    assert len(asked) == 1
+    assert all(sum(len(s.says) + len(s.sheet) for s in i.sheets) <= 1_500 for i in asked)
+    assert any(t.name == "not read together" for t in read_trace(ctx.folder))
 
 
 async def test_only_words_that_stand_on_the_sheet_count(tmp_path: Path) -> None:

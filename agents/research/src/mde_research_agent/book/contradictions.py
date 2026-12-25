@@ -1,7 +1,7 @@
 """Before the book is printed: do its sheets fit together?
 
 Every sheet is written on its own, so two of them can say different things about one thing: a message in two wordings, a button
-that is pale here and gone there. The developer of the builder check reads the sheets that are used together, path by path, and
+that is pale here and gone there. The developer of the builder check reads the sheets that touch each other together and
 names what does not fit. Each contradiction goes to the one repair every book gets (``checks.py``); what a repair does not solve
 stays on the sheet as an open point.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from mde_research_agent.book.builder import BUILT_FROM
 from mde_research_agent.book.check_known import Problem
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.sheet_build import ids
@@ -21,9 +22,17 @@ from mde_research_agent.domain.book import OpenPoint, Sheet
 from mde_research_agent.domain.book_work import Order
 
 RULE = "contradiction"
+_NOT_OURS = (
+    ".app_ways",
+    ".goes_wrong",
+    ".reviews",
+    ".our_layouts",
+    ".components",
+    ".advice",
+    ".left_open",
+)
+"""What other apps do, the drawings, the reasons and the open questions: none of it is built as it stands."""
 _QUOTED = re.compile('[“"„«]([^”"“»]{2,})[”"“»]')
-_ON_THE_WAY = ("path", "screen", "feature")
-"""In this order a path that is too long for one call is cut: the features it uses go last."""
 
 
 async def contradictions(ctx: BookContext, sheets: dict[str, Sheet]) -> list[Problem]:
@@ -87,43 +96,46 @@ def _flat(text: str) -> str:
 
 # ------------------------------------------------------------------------------------------------------ what is read together
 def _groups(ctx: BookContext, sheets: dict[str, Sheet]) -> list[list[BuildSheet]]:
-    """The sheets of a path together; short paths that follow each other share a call, so a common sheet is read once."""
-    room = writing().together_chars
-    rows = {o.id: _row(o, sheets[o.id]) for o in ctx.work.orders if o.id in sheets}
+    """Every two sheets that touch each other (a path and its screens, a screen and its features, a record and the screens
+    that show it) shall be read together once. A group takes in, one by one, the sheet that brings most new pairs for its
+    length, until the call is full; the number of calls is limited, and the richest groups come first."""
+    w = writing()
+    orders = [o for o in ctx.work.orders if o.id in sheets and o.kind in BUILT_FROM]
+    rows = {o.id: _row(o, sheets[o.id]) for o in orders}
     size = {i: len(r.says) + len(r.sheet) for i, r in rows.items()}
-    groups: list[list[str]] = []
-    for way in ctx.work.of("path"):
-        mine = _fits([i for i in _on_the_way(ctx, way) if i in rows], size, room)
-        if len(mine) < 2:
+    todo = {frozenset((o.id, n)) for o in orders for n in o.neighbours if n in rows}
+    out: list[list[BuildSheet]] = []
+    never = 0  # pairs that are too long for one call
+    while todo and len(out) < w.together_calls:
+        group = _group(todo, size, w.together_chars)
+        if len(group) < 2:
+            alone = {pair for pair in todo if group and group[0] in pair} or set(todo)
+            never += len(alone)
+            todo -= alone
             continue
-        last = groups[-1] if groups else []
-        joined = [*last, *(i for i in mine if i not in last)]
-        if groups and sum(size[i] for i in joined) <= room:
-            groups[-1] = joined
-        else:
-            groups.append(mine)
-    for o in ctx.work.of("content", "build"):  # with the group that uses it most, if there is room
-        if o.id in rows and groups:
-            best = max(groups, key=lambda g: len(set(g) & set(o.neighbours)))
-            if set(best) & set(o.neighbours) and sum(size[i] for i in best) + size[o.id] <= room:
-                best.append(o.id)
-    order = list(rows)
-    return [[rows[i] for i in sorted(g, key=order.index)] for g in groups]
-
-
-def _on_the_way(ctx: BookContext, way: Order) -> list[str]:
-    kinds = {o.id: o.kind for o in ctx.work.orders}
-    near = [n for n in way.neighbours if kinds.get(n) in _ON_THE_WAY]
-    return [way.id, *sorted(near, key=lambda n: _ON_THE_WAY.index(kinds[n]))]
-
-
-def _fits(found: list[str], size: dict[str, int], room: int) -> list[str]:
-    out: list[str] = []
-    for i in found:
-        if size[i] <= room:
-            out.append(i)
-            room -= size[i]
+        todo -= {frozenset((a, b)) for a in group for b in group}
+        out.append([rows[i] for i in rows if i in group])
+    if left := never + len(todo):
+        ctx.trace.note("not read together", f"{left} pairs of sheets that touch each other")
     return out
+
+
+def _group(todo: set[frozenset[str]], size: dict[str, int], room: int) -> list[str]:
+    """One call: first the sheet with most open pairs for its length, then whatever closes most of them."""
+    group: list[str] = []
+    while True:
+        gain = {
+            i: sum(frozenset((i, g)) in todo for g in group)
+            if group
+            else sum(i in pair for pair in todo)
+            for i in size
+            if i not in group and size[i] <= room
+        }
+        best = max(gain, key=lambda i: gain[i] / (size[i] + 1000), default=None)
+        if best is None or not gain[best]:
+            return group
+        group.append(best)
+        room -= size[best]
 
 
 def _row(order: Order, sheet: Sheet) -> BuildSheet:
@@ -132,6 +144,19 @@ def _row(order: Order, sheet: Sheet) -> BuildSheet:
         name=order.name,
         kind=order.kind,
         main=order.main,
-        says="\n".join(x for x in (order.text, order.named) if x),
-        sheet=sheet_text(sheet),
+        says=order.text,
+        sheet=our_text(sheet),
     )
+
+
+def our_text(sheet: Sheet) -> str:
+    """The lines that say how OUR app works. What other apps do and the drawings of a screen contradict nothing."""
+    out: list[str] = []
+    ours = False
+    for line in sheet_text(sheet).splitlines():
+        if not line.startswith(" "):  # zones and touches stand indented under their line
+            head = line.partition("] ")[0]
+            ours = "[found" not in head and not any(part in head for part in _NOT_OURS)
+        if ours:
+            out.append(line)
+    return "\n".join(out)
