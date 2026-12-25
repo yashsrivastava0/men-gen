@@ -17,6 +17,7 @@ from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.house import house_rules
 from mde_research_agent.book.layouts import made_from_pictures
 from mde_research_agent.book.loose import (
+    NUMBERED,
     as_written,
     checks,
     figures_missing,
@@ -157,6 +158,8 @@ class Backing:
             y.id: " ".join(t.text for t in texts(y.id, y)) + f" {y.app_name}" for y in book.layouts
         }
         self._under: dict[str, list[str]] = {}
+        self._sheets: dict[str, BaseModel] = {s.number: s for s in b.sheets_of(book)}
+        self._said: dict[str, str] = {}
 
     def of(self, t: Text, rec: BaseModel) -> list[str]:
         if t.line is not None and t.field in ("text", "low", "high"):
@@ -164,6 +167,16 @@ class Backing:
         if t.root not in self._under:
             self._under[t.root] = finds_under(rec)
         return self.words(self._under[t.root])
+
+    def sheets(self, *numbers: str) -> list[str]:
+        """The other lines of these sheets: an open point quotes what two of them say."""
+        out = []
+        for n in dict.fromkeys(numbers):
+            if n in self._sheets and n not in self._said:
+                rec = self._sheets[n].model_copy(update={"open_points": []})
+                self._said[n] = " ".join(t.text for t in texts(n, rec))
+            out.append(self._said.get(n, ""))
+        return out
 
     def words(self, ids: Iterable[str]) -> list[str]:
         return [w for k in ids if (w := self.finds.get(k) or self.layouts.get(k))]
@@ -196,6 +209,8 @@ def loose_figures(
                 continue  # a made-up booking has a made-up date, and says that it is made up
             free = t.layout or t.line is None or t.line.mark == "advice"
             words = [*behind, *backing.of(t, rec)]
+            if isinstance(t.record, b.OpenPoint):
+                words += backing.sheets(root, *NUMBERED.findall(t.text))
             if missing := figures_missing(t.text, words, numbers=numbers, design=free):
                 out.append(problem("loose_figure", t.where, t.text, ", ".join(missing)))
     return out

@@ -231,8 +231,10 @@ def _look(out: Writer, book: b.Book) -> None:
             )
         for key in ("shapes", "density", "pictures", "icons"):
             out.field(w[key], esc(getattr(d, key)), at)
-        out.field(w["parts_list"], joined(d.components), f"{at} components")
-        out.field(w["motion"], joined(d.motion), f"{at} motion")
+        for key, rows in (("parts_list", "components"), ("motion", "motion")):
+            out.field(w[key], w["one_by_one"] if getattr(d, rows) else "", f"{at} {rows}")
+            for i, text in enumerate(getattr(d, rows)):
+                out.item(esc(text), f"{at} {rows}[{i}]", indent=1)
         out.field(w["moment"], esc(d.moment), f"{at} moment")
         out.field(w["borrows"], ids(d.borrows), f"{at} borrows")
         out.field(w["keep_away"], joined(d.keep_away), f"{at} keep_away")

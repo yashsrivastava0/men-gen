@@ -122,4 +122,6 @@ def ids(values: Sequence[str]) -> str:
 
 
 def joined(values: Sequence[str]) -> str:
-    return "; ".join(esc(v) for v in values)
+    """Values one after the other: a semicolon between names, nothing more after a whole sentence."""
+    out = "; ".join(esc(v) for v in values)
+    return re.sub(r"(?<=[.!?]);(?= )", "", out)

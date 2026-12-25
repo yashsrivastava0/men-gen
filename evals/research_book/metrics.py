@@ -121,11 +121,14 @@ def searches(src: Sources) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def sheet_sentences(book: b.Book) -> list[str]:
-    """The sentences of the sheets: marked lines, in the order of the book."""
+def sheet_sentences(book: b.Book, *, messages: bool = True) -> list[str]:
+    """The sentences of the sheets: marked lines, in the order of the book. ``messages``: also the proposed wording of the
+    messages of the app, which has to be the same on every page."""
     out = []
     for sheet in b.sheets_of(book):
         for _, line in b.lines_of(sheet):
+            if isinstance(line, b.MessageNote) and not messages:
+                continue
             out += [x.strip() for x in _SENTENCE.split(line.text) if x.strip()]
     return out
 
@@ -141,10 +144,15 @@ def vocabulary(src: Sources, book: b.Book) -> tuple[set[str], list[str]]:
     return {w for t in texts for w in stem_set(t)} - skip, names
 
 
+def _repeated(sentences: list[str]) -> float:
+    seen = Counter(" ".join(s.casefold().split()) for s in sentences)
+    again = sum(n - 1 for n in seen.values() if n > 1)
+    return round(again / len(sentences), 3) if sentences else 0.0
+
+
 def wording(src: Sources, book: b.Book) -> dict[str, Any]:
     sentences = sheet_sentences(book)
-    seen = Counter(" ".join(s.casefold().split()) for s in sentences)
-    repeated = sum(n - 1 for n in seen.values() if n > 1)
+    own = sheet_sentences(book, messages=False)
     words, names = vocabulary(src, book)
     generic = [
         s for s in sentences
@@ -153,7 +161,9 @@ def wording(src: Sources, book: b.Book) -> dict[str, Any]:
     total = len(sentences)
     return {
         "sentences": total,
-        "repeated_share": round(repeated / total, 3) if total else 0.0,
+        "repeated_share": _repeated(sentences),
+        "own_sentences": len(own),
+        "own_repeated_share": _repeated(own),
         "generic_share": round(len(generic) / total, 3) if total else 0.0,
         "generic_examples": generic[:10],
     }

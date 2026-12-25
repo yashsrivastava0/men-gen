@@ -208,6 +208,7 @@ words:
   light: Light
   dark: Dark
   no_dark: none
+  one_by_one: "one by one"
   typefaces: Typefaces
   scripts: scripts
   shapes: Shapes
@@ -259,3 +260,9 @@ words:
   table_app: App
   table_dates: Published / read
   table_search: Found by
+
+# How an open point names an entry of a sheet: its kind, and the first of these fields that says something.
+pointers:
+  kinds: {ways: way of an app, steps: step, states: state, limits: limit, special: special case, goes_wrong: what goes wrong, other_side: other side, gives_up: reason to give up, what_if: case, messages: message, stories: user story, content: part, buttons: button, filter_sort: filter, components: component, layouts: layout, open_points: open point, advice: advice, guesses: guess, against_user: note against the user}
+  names: [state, case, when, step, part, button, idea, question, guess, name, wants, text]
+  longest: 90
