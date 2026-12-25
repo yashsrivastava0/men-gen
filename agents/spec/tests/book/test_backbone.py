@@ -395,6 +395,24 @@ def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open
     assert sorted(asked) == sorted(made) and len(asked) > 5
 
 
+def test_what_is_old_afterwards_also_names_the_calls_of_other_writers(small, open_book):
+    """Two orders of server calls are written at the same time and do not see each other."""
+
+    def one_thing(given):
+        out = good_calls(given)
+        for c in out.calls:
+            c.reloads = ["Booking", "listNothing"] if c.name == "book_time" else []
+        out.calls.append(out.calls[0].model_copy(update={"name": "listOthers", "path": "/others", "from_lines": ["ENT-001"]}))  # fmt: skip
+        out.outs.append(OutRow(call="listOthers", name="people", type="reference", many=True, ref="Neighbour.id"))  # fmt: skip
+        return out
+
+    run = go(open_book(small, answers={THINGS.id: good_things, OPERATIONS.id: one_thing}))
+    calls = {o.name: o for o in run.book.operations}
+    assert "listTimes" in calls["bookTime"].reloads and "listTimes" in calls["giveBack"].reloads
+    assert not {"listOthers", "listNothing", "Booking"} & {*calls["bookTime"].reloads, *calls["giveBack"].reloads}  # fmt: skip
+    every_name_holds(run.book)
+
+
 def _op(name: str, method: str, path: str, **more: Any) -> Operation:
     return Operation(id="", name=name, method=method, path=path, does=name, **more)  # type: ignore[arg-type]
 

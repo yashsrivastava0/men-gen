@@ -44,7 +44,7 @@ class CallRow(BookOut):
     all_or_nothing: str = Field(default="", description="when it changes more than one record: what happens when a part fails")  # fmt: skip
     paging: str = Field(default="", description="for a list that can grow long: how many at once, in which order, how one asks for more")  # fmt: skip
     live: str = Field(default="", description="when others change it while a screen is open: how the change arrives")  # fmt: skip
-    reloads: list[str] = Field(default=[], description="names of server calls whose answer is old afterwards")  # fmt: skip
+    reloads: list[str] = Field(default=[], description="names of server calls whose answer is old afterwards; for calls you do not see the name of the thing that changed (Item): code puts in every call that brings it")  # fmt: skip
     screens: list[str] = Field(description="SCR-### of every screen that needs it")
     rules: list[str] = Field(default=[], description="RUL-### that the server enforces here")
     moves: list[str] = Field(default=[], description="ENT-###.move.# of the changes it carries out")

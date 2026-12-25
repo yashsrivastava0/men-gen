@@ -5,7 +5,7 @@ The people who write the screens may use only these calls, and the server is bui
 
 GO THROUGH THE SCREENS of this order one by one. For each:
 - What must stand there? A call brings exactly that, worked out by the server: totals, rights, what is still free. A list brings what one row shows, and what the copy on the phone needs when the records have to open without internet; a single record brings everything about it.
-- What can one do? Each button that changes something on the server has one call. Each change of state (ENT-###.move.#) that a button of this order sets off belongs to exactly one call; name it in moves. Changes that time or the outside bring need no call, unless the phone is the one that knows (a message has arrived): then it reports them with a call that names no screen, and reason says when it does.
+- What can one do? Each button that changes something on the server has one call. Each change of state (ENT-###.move.#) that a button of this order sets off belongs to one call; name it in moves (only when one button sends two calls, a first sending and a later change, may both name it). Changes that time or the outside bring need no call, unless the phone is the one that knows (a message has arrived): then it reports them with a call that names no screen, and reason says when it does.
 - One call can serve several screens. Do not write one call for each screen, nor one call for everything.
 
 FOR EACH CALL
@@ -13,8 +13,8 @@ FOR EACH CALL
 - errors: go through the rules, and through what can happen between looking and touching: gone, changed by somebody else, too late, full, already done, not allowed any more. Each its own code when the person can do something else about it. Use the codes below for what they say, and write only codes that need their own words. Leave out signed_out where no sign-in is needed. When the person has to read a number or a name with it ("only 1 is left"), that value is a row in outs with with_error.
 - second_call: a second identical call must never do the thing twice. Say how the server notices: by the mark made for each try, under the name the shared state or the thing already has for it (else send_id), or by the state it is already in.
 - whose: who gets whose records, and that the server checks it, not the app.
-- live: how a change by others arrives while the screen is open, and how soon.
-- reloads: which answers are old now.
+- live: how a change by others arrives while the screen is open, and how soon. Asking again every few seconds while the screen is open is the usual way; a standing connection only when a second is too long, and then a call of its own opens it.
+- reloads: which answers are old now. A call that somebody else writes is named by its thing (Item).
 - rules: what the server enforces here. Each rule below that decides what these screens read or change stands in at least one call. Rules for other screens and rules about words and sizes are not yours.
 {% if standard|striptags|trim %}
 - The ready-made calls for signing in, accounts and files stand below. Take over what this app needs, with name and path as they are; where a thing has its own word for a value, that word counts, and what this app needs more (a value, an error) is added. Leave out the rest.

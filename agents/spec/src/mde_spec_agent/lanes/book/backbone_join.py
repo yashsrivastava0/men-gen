@@ -91,12 +91,22 @@ def as_calls(run: BookRun, out: OperationsOut) -> list[Operation]:
                 all_or_nothing=c.all_or_nothing.strip(),
                 paging=c.paging.strip(),
                 live=c.live.strip(),
-                reloads=[camel(r) for r in c.reloads if camel(r)],
+                reloads=_reloads(run, c),
                 screens=[s for s in dict.fromkeys(c.screens) if s in screens],
                 **_source(run, c, mine),
             )
         )
     return calls
+
+
+def _reloads(run: BookRun, c: CallRow) -> list[str]:
+    """Calls by name, and things: those it names and those whose state it changes. ``tidy`` puts the calls that bring them in
+    their place, also those another writer wrote at the same time."""
+    things = {t.id: t.name for t in run.book.things}
+    known = set(things.values())
+    named = [r if (r := x.strip()) in known else camel(x) for x in c.reloads]
+    changed = [things[t] for m in c.moves if (t := m.strip().partition(".")[0]) in things]
+    return [r for r in dict.fromkeys([*named, *(changed if c.method != "GET" else [])]) if r]
 
 
 def _source(run: BookRun, c: CallRow, rules: Sequence[str]) -> dict[str, Any]:
@@ -166,8 +176,10 @@ def tidy(book: Book) -> None:
     calls = {o.name for o in book.operations}
     meanings: dict[str, OpError] = {}
     addresses: dict[str, str] = {}
+    brings = _brings(book)
     for o in book.operations:
         _one_address(o, addresses)
+        o.reloads = [x for r in o.reloads for x in ([r] if r in calls else brings.get(r, []))]
         o.reloads = [r for r in dict.fromkeys(o.reloads) if r in calls and r != o.name]
         o.screens = sorted(dict.fromkeys(o.screens))
         for v in (*o.ins, *o.outs):
@@ -184,6 +196,15 @@ def tidy(book: Book) -> None:
             same_meaning(e, meanings)
     for r in book.rules:
         r.operations = [o.name for o in book.operations if r.id in o.from_lines]
+
+
+def _brings(book: Book) -> dict[str, list[str]]:
+    """``{thing: the reading calls whose answer holds it}``"""
+    out: dict[str, list[str]] = {}
+    for o in book.operations:
+        for name in dict.fromkeys(v.ref.partition(".")[0] for v in o.outs) if o.method == "GET" else ():
+            out.setdefault(name, []).append(o.name)
+    return out
 
 
 def _one_address(o: Operation, addresses: dict[str, str]) -> None:
