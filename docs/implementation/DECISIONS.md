@@ -392,3 +392,8 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-308 What the app itself makes gets samples, marked as ours (2026-12-25, lead). No web page shows a booking, a code or a closed day of this app. The content part now has complete sample rows that fit each other and hold to the rules of the package. They are the only place of a book where a date or a figure may be made up, and they are named so.
 
 - D-309 Facts are checked for orders and secrets, not for words (2026-12-25, lead). The older pattern list threw away true facts because they held "system prompt" (the question an iPhone asks) or "password: at least 8 characters". The patterns now match an order to the reader and the shape of a secret (`data/forbidden_patterns.yaml`, `tests/core/test_safety.py`).
+
+- D-310 Every open point of a sheet has an answer to build with, and names entries by their words (2026-12-25, lead). The developer who checks the final sheets writes a safe answer with each question; code replaces places like "F05 states[6]" by "F05 state “The server refuses to cancel”". Before, the last check took the 6 for an invented figure and cut the sentence out of 13 of 112 open points. An open point may repeat a figure of the sheets it speaks about; a new figure still goes.
+
+- D-311 Content and build hints are written after the final screens, and one look counts until the owner has chosen (2026-12-25, lead). In the test with agent 5 three of five contradictions came from content and hints written before the screens, and four looks stood side by side without a rule. The sheet of a screen wins over a look where place, order or words differ. The books of runs A and B were written before this change; they are kept as they are.
+

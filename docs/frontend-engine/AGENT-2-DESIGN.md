@@ -92,7 +92,26 @@ All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run
 | Help pages of apps outside the cast | Give a layout reference where a main screen lacks a second app | In the laundry run one rival showed everything, the others nearly nothing |
 | Pictures | Only 60 percent are used when the apps are taken apart | The pages of the exact questions show better screens |
 | Screens first | The final screen sheets are written before the features and paths, which then take over what the screens do and say | Most of the developer's last questions were contradictions between the two |
-| Last questions | What the developer still asks after the last pass stands in the sheet as an open point | Agent 3 decides them; hiding them would help nobody |
+| Last questions | What the developer still asks after the last pass stands in the sheet as an open point, with a safe answer to build with until agent 3 has decided. Code replaces a place like `F05 states[6]` by the name of that entry | Hiding them would help nobody, and a question without an answer stops the developer |
+| Content and hints | Written after the final screens, with what those do and say beside them | Three of the five contradictions agent 5 still met in book A came from there |
+| Which look counts | The first direction, until the owner has chosen; where a look and the sheet of a screen differ in place, order or words, the sheet wins | Agent 5 stood before four looks and none chosen |
 | House rules | `data/book/house.yaml`: what is usual on every page of any app (how long it waits, what it says when no answer comes, when a button is grey). They hold where the package is silent; every writer gets them, and they stand in the book and with every screen a later agent reads | The sheets are written side by side. Without the list four writers settled the same thing in four ways or left it open |
 | Samples | Next to real entries the book has complete sample rows made by us and marked so (a booking, a code, a closed day) | No web page shows what the app itself makes, and a developer needs something to fill the first version with |
 | Links | A page that its own site no longer has is not used, also when the reader still holds a copy. At the end every link is opened once and a dead one is named | 2 of 20 random links of the first book were dead |
+
+## 8. What the runs showed
+
+The books and every number are in [the outputs of 2026-12-25](../research-agent/outputs/stand-in-2026-12-25-book/README.md). In short:
+
+| Question | Answer |
+| --- | --- |
+| Are the finds useful? | 33 of 50 random ones, 66% (the old agent: 19%), judged by somebody who had written none of it |
+| Do "found" lines say what their source says? | 58 of 60; the other two add one detail or drop one condition |
+| Can agent 5 build from it? | It planned four main screens of the small app twice. Without the book it had to make up 41 things, 6 of them big; with the book 21, 1 of them big |
+| Does the second search pay? | In A the developer had 10 questions the web can answer, then 2. In B 6, then 4: not the half that was the goal. Most questions are not for the web but for whoever writes the specification |
+| Does it stop and go on? | A real run was killed after 40 searches and 12 pages and went on without repeating one |
+| Does the place matter only where it should? | The same package for Greece and for Brazil: 38 of 50 searches were the same |
+
+What it taught, and what was changed for it: sheets written side by side cannot agree among themselves (house rules, screens first); a reviewer with fresh eyes found twelve faults that 3,700 green tests had not (D-312); the last check is as dangerous as useful, because it takes lines out (it had cut good layouts, open points and names, all found by reading what it removed).
+
+**Still weak:** two parallel sheets can still name one moment in two ways; what the developer finds of it stands as an open point. A layout reference shows a second app only where help pages or stores have pictures of it (3 of 6 main screens in A). Texts in other languages are proposals that a native speaker has to read. Colours, sizes and safe answers are the agent's own proposals. No real model has answered one of the twelve calls yet.

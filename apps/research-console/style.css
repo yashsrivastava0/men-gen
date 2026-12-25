@@ -382,6 +382,7 @@ kbd { font: 700 0.85rem ui-monospace, Menlo, Consolas, monospace; border: 1px so
 /* the research book */
 .book-cols { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .book-sheets { position: sticky; top: var(--gap); max-height: 90vh; overflow: auto; display: flex; flex-direction: column; align-items: flex-start; }
+.book-sheets .linkish { text-align: start; flex: none; }
 .book-text { overflow-x: auto; overflow-wrap: anywhere; }
 .book-text td { border: 1px solid var(--muted); padding: 2px 6px; vertical-align: top; }
 .book-li { margin: 2px 0 2px 1rem; }
