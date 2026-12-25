@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#0D1019"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#151A28"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#F7F2E7"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#B8B09F"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#6D82B1"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#000000"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#E0A458"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#2A1A05"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#292C33"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#193725"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#9AE2B5"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4E1D20"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F2C1C1"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#28292C"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#978F7C"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#0D1019"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#151A28"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#F7F2E7"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#B8B09F"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#6D82B1"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#000000"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#E0A458"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#2A1A05"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#292C33"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#193725"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#9AE2B5"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4E1D20"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F2C1C1"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#28292C"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#978F7C"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 46,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.8
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 34,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.8
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 26,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.6
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.7
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.4
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.5
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 26,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.4
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Aref Ruqaa",
+     "fontSize": {
+      "value": 48,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.8
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Aref Ruqaa",
+     "fontSize": {
+      "value": 36,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.8
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Aref Ruqaa",
+     "fontSize": {
+      "value": 28,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.6
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.7
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Aref Ruqaa",
+     "fontSize": {
+      "value": 26,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.4
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Naskh Arabic",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.5
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Aref Ruqaa",
+     "fontSize": {
+      "value": 28,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.4
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 28,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   }
+  }
+ }
+}

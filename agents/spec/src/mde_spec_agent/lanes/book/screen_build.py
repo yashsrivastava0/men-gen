@@ -244,11 +244,12 @@ def _answers(run: BookRun, works: ScreenWorks, rows: Sequence[Any], reasons: Seq
     lines = {x.id for x in run.book.lines}
     done = {n.what for n in run.book.not_needed}
     asked = [q.key for q in screen_questions(works.kind)]
-    found = {a.question: a for a in works.answered}
+    found, now = {a.question: a for a in works.answered}, set[str]()
     for r in rows:
         if r.question in asked and (r.answer.strip() or r.where):
             where = [w if w in _PLAIN else _number(works, w) for w in r.where]
             found[r.question] = Answered(question=r.question, answer=r.answer.strip(), where=where)
+            now.add(r.question)
     for r in reasons:
         what, because = r.what.strip(), r.because.strip()
         if not because:
@@ -260,7 +261,8 @@ def _answers(run: BookRun, works: ScreenWorks, rows: Sequence[Any], reasons: Seq
             continue
         head, _, rest = key_of(what).partition(".")
         if what in asked:
-            found.setdefault(what, Answered(question=what, not_needed=because))
+            if what not in now:  # the last word counts, also over an earlier reason
+                found[what] = Answered(question=what, not_needed=because)
         elif rest and (action := _find(works.actions, f"{works.id}.{head}")):
             _put(action.not_needed, NotNeeded(what=rest, because=because), lambda n: n.what)
     for m in works.moments:  # a moment that names its question answers it

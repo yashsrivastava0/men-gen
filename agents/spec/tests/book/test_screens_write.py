@@ -236,6 +236,24 @@ def test_the_second_writing_changes_its_rows_and_leaves_every_other_byte(small, 
     assert rest == {k: v for k, v in before.items() if k != old.id}
 
 
+def test_the_last_reason_why_something_is_not_needed_counts(small, written):
+    """A writer said "only the bottom row leads here", learned better, said so, and the sheet kept the first reason."""
+    run = written(small, "book_anchors", "book_screens", answers={W: full})
+    old = run.book.works[0]
+    question = next(a.question for a in old.answered if a.question != "first_question")
+
+    def reason(text: str) -> Callable[[ws.ScreenWorksIn], ws.ScreenWorksOut]:
+        row = ws.NotNeededRow(screen=old.id, what=question, because=text)
+        return lambda given: ws.ScreenWorksOut(not_needed=[row], closed=[ws.ClosedRow(question=q, where=[question]) for q in given.asked])  # fmt: skip
+
+    for text in ("Nobody comes here.", "Only one screen leads here."):
+        run.ctx.runner.answers[W] = reason(text)  # type: ignore[union-attr]
+        found = [Finding(check=2, where=old.id, what=text, order=f"screen_works:{old.id}")]
+        asyncio.run(step_screens.repair_works(run, found))
+        now = next(a for a in run.book.work(old.id).answered if a.question == question)
+        assert now.not_needed == text
+
+
 def test_a_cut_off_answer_is_asked_again_in_halves(written):
     def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
         if len(given.screens) > 1:

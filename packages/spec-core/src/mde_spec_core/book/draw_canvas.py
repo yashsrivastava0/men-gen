@@ -177,6 +177,7 @@ class Sheet:
     dark: bool = False
     rtl: bool = False
     corner: float = 8
+    name: str = ""  # goes into every id: two drawings inside one page would cut each other off
     out: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:

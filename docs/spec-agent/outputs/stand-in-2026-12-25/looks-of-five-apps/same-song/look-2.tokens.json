@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#F6F6F6"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#0C0B10"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#656175"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#FFC800"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#261C03"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#1D2FD0"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#DDDDDE"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#CAF5C0"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#32582A"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#F9E4BF"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#614918"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#FBE0D9"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#7C3321"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#E5E1E2"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#656175"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#0C0B10"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#1B1921"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#EFEFF3"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#AFAFC0"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#FFC800"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#261C03"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#7797E9"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#0D1A41"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#2B2A30"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#ABE09F"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#3B2D11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EACA92"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4B2117"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F1C3B7"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#252528"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#8B8B9F"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 64,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.0
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 32,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.1
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.2
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 17,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.4
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.1
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 15,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.2
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Dela Gothic One",
+     "fontSize": {
+      "value": 40,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.0
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Unbounded",
+     "fontSize": {
+      "value": 52,
+      "unit": "px"
+     },
+     "fontWeight": 900,
+     "lineHeight": 1.0
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Unbounded",
+     "fontSize": {
+      "value": 28,
+      "unit": "px"
+     },
+     "fontWeight": 900,
+     "lineHeight": 1.15
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Unbounded",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 900,
+     "lineHeight": 1.2
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 17,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.4
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Unbounded",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 900,
+     "lineHeight": 1.1
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Radio Canada",
+     "fontSize": {
+      "value": 15,
+      "unit": "px"
+     },
+     "fontWeight": 700,
+     "lineHeight": 1.2
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Unbounded",
+     "fontSize": {
+      "value": 36,
+      "unit": "px"
+     },
+     "fontWeight": 900,
+     "lineHeight": 1.0
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 0,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 16,
+    "unit": "px"
+   }
+  }
+ }
+}

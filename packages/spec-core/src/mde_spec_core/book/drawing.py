@@ -294,7 +294,8 @@ def _places(book: Book, screen: str, layout: Layout) -> list[str]:
 
 def draw_layout(book: Book, screen: str, layout: Layout, look: Look | None, *, dark: bool = False) -> str:  # fmt: skip
     """One screen of a phone. Without a look: greys. Every text of the app is escaped; no script, no outside address."""
-    s = Sheet(look, dark=dark, rtl=language(book.meta.language).direction == "rtl")
+    name = f"{layout.id.replace('.', '-')}-{look.number if look else 0}{'n' if dark else ''}-"
+    s = Sheet(look, dark=dark, rtl=language(book.meta.language).direction == "rtl", name=name)
     reader, hidden = _Reader(book, screen, s), []
     margin = _margin(layout, look)
     places = _places(book, screen, layout)
@@ -315,7 +316,7 @@ def draw_layout(book: Book, screen: str, layout: Layout, look: Look | None, *, d
     for i, z in enumerate(zones):
         z.top = top
         last = i == len(zones) - 1
-        _paint(s, z, i == 0, last, margin, margin + 16 if z.surface else margin, f"z{i}")
+        _paint(s, z, i == 0, last, margin, margin + 16 if z.surface else margin, f"{name}z{i}")
         top += z.high
     if places:
         bar(s, places).paint(s, 0, HIGH - FOOT - foot, WIDE, foot)

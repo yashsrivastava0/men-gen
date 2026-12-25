@@ -129,3 +129,12 @@ def test_the_writer_says_what_a_piece_looks_like_and_when_it_stands_there() -> N
     away = drawn(only_when="nobody is signed in; instead of Take it")
     assert "Bring it back" in away and "Bring it back" not in words(away)
     assert "Bring it back" in words(drawn())
+
+
+def test_two_drawings_in_one_page_do_not_cut_each_other_off() -> None:
+    """A name inside a drawing counts for the whole page it is put into."""
+    layouts, look = EXAMPLE.screen_looks[0].layouts, EXAMPLE.looks[0]
+    drawn = [draw_layout(EXAMPLE, "SCR-003", x, y, dark=d) for x in layouts for y in (look, None) for d in (False, True)]  # fmt: skip
+    ids = [set(re.findall(r'<clipPath id="([^"]+)"', x)) for x in drawn]
+    assert any(ids) and sum(map(len, ids)) == len(set().union(*ids))
+    assert all(set(re.findall(r"url\(#([^)]+)\)", x)) == y for x, y in zip(drawn, ids, strict=True))

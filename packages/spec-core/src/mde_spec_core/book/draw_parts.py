@@ -94,7 +94,7 @@ def options_of(content: str) -> list[str]:
 def picture(s: Sheet, x: float, y: float, w: float, h: float, *, r: float | None = None) -> None:
     """A calm shape that says "here is a picture": ground, hill and light, no icon."""
     r = s.corner if r is None else r
-    key = f"p{len(s.out)}"
+    key = f"{s.name}p{len(s.out)}"
     # a pale second colour would leave an empty place
     role = "second" if contrast(s["second"], s["ground"]) >= 1.6 else "quiet_text"
     x0 = WIDE - x - w if s.rtl else x

@@ -1,0 +1,336 @@
+{
+ "color": {
+  "light": {
+   "ground": {
+    "$type": "color",
+    "$value": "#241A13"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#131C34"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#EFE6D6"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#BCB3A2"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#B3764A"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#2C180A"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#8C9CC4"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#171D2E"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#3C322A"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#ABE09F"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4B2117"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F1C3B7"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#373330"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#A59A88"
+   }
+  },
+  "dark": {
+   "ground": {
+    "$type": "color",
+    "$value": "#241A13"
+   },
+   "card": {
+    "$type": "color",
+    "$value": "#131C34"
+   },
+   "text": {
+    "$type": "color",
+    "$value": "#EFE6D6"
+   },
+   "quiet_text": {
+    "$type": "color",
+    "$value": "#BCB3A2"
+   },
+   "main": {
+    "$type": "color",
+    "$value": "#B3764A"
+   },
+   "text_on_main": {
+    "$type": "color",
+    "$value": "#2C180A"
+   },
+   "second": {
+    "$type": "color",
+    "$value": "#8C9CC4"
+   },
+   "text_on_second": {
+    "$type": "color",
+    "$value": "#171D2E"
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#3C322A"
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#20361B"
+   },
+   "text_on_success": {
+    "$type": "color",
+    "$value": "#ABE09F"
+   },
+   "warning": {
+    "$type": "color",
+    "$value": "#412A11"
+   },
+   "text_on_warning": {
+    "$type": "color",
+    "$value": "#EFC7A0"
+   },
+   "error": {
+    "$type": "color",
+    "$value": "#4B2117"
+   },
+   "text_on_error": {
+    "$type": "color",
+    "$value": "#F1C3B7"
+   },
+   "disabled": {
+    "$type": "color",
+    "$value": "#373330"
+   },
+   "text_on_disabled": {
+    "$type": "color",
+    "$value": "#A59A88"
+   }
+  }
+ },
+ "typography": {
+  "pair_1": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Kufi Arabic",
+     "fontSize": {
+      "value": 42,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.8
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Kufi Arabic",
+     "fontSize": {
+      "value": 32,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.8
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Kufi Arabic",
+     "fontSize": {
+      "value": 24,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.6
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.7
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Kufi Arabic",
+     "fontSize": {
+      "value": 22,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.5
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.6
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Kufi Arabic",
+     "fontSize": {
+      "value": 30,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.4
+    }
+   }
+  },
+  "pair_2": {
+   "display": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 46,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.8
+    }
+   },
+   "title": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 34,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.8
+    }
+   },
+   "heading": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 25,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.6
+    }
+   },
+   "body": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 20,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.7
+    }
+   },
+   "label": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 23,
+      "unit": "px"
+     },
+     "fontWeight": 600,
+     "lineHeight": 1.5
+    }
+   },
+   "small": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "system",
+     "fontSize": {
+      "value": 18,
+      "unit": "px"
+     },
+     "fontWeight": 500,
+     "lineHeight": 1.6
+    }
+   },
+   "number": {
+    "$type": "typography",
+    "$value": {
+     "fontFamily": "Noto Sans Arabic",
+     "fontSize": {
+      "value": 30,
+      "unit": "px"
+     },
+     "fontWeight": 400,
+     "lineHeight": 1.4
+    }
+   }
+  }
+ },
+ "radius": {
+  "corner": {
+   "$type": "dimension",
+   "$value": {
+    "value": 24,
+    "unit": "px"
+   }
+  }
+ },
+ "space": {
+  "edge": {
+   "$type": "dimension",
+   "$value": {
+    "value": 28,
+    "unit": "px"
+   }
+  }
+ }
+}
