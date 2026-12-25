@@ -34,6 +34,7 @@ most:
   ways: 4                      # how many apps are described one by one
   things_per_call: 6           # things of the content in one call
   line_chars: 700              # a longer line is cut at a sentence
+  screen_words: 60             # lines with the words of its screens that a feature or path gets
   neighbour_chars: 420         # a neighbour in short
   profile_finds: 60
   reviews: 120                 # reviews one profile call reads, the newest first

@@ -39,19 +39,37 @@ async def draft(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> 
 
 async def enhance(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> SheetSet:
     """The final sheets of these orders: ``state.drafts`` written again with everything found, neighbours beside them.
-    Content, hints and look-ups are written again by the same call as before; without new finds that costs nothing."""
-    return await write_sheets(ctx, state, orders, final=True)
+    Content, hints and look-ups are written again by the same call as before; without new finds that costs nothing.
+
+    The words on a screen are decided in the sheet of that screen. So the screens come first, and features and paths are
+    written with the final screens beside them."""
+    later = [o for o in orders if o.kind in ("feature", "path")]
+    first = [o for o in orders if o not in later]
+    screens = await write_sheets(ctx, state, first, final=True)
+    before = state.drafts.merged(screens)
+    rest = await write_sheets(ctx, state, later, final=True, before=before)
+    return in_order(orders, [screens, rest])
 
 
 async def write_sheets(
-    ctx: BookContext, state: BookState, orders: Sequence[Order], *, final: bool = False
+    ctx: BookContext,
+    state: BookState,
+    orders: Sequence[Order],
+    *,
+    final: bool = False,
+    before: SheetSet | None = None,
 ) -> SheetSet:
+    """``before``: what was written before, the drafts and the neighbours (else ``state.drafts``)."""
+    before = before if before is not None else state.drafts
     work: list[Awaitable[SheetSet]] = []
     short = [o for o in orders if o.kind in ("feature", "screen") and o.depth == "short"]
     for order in orders:
         if order.kind in SHEETS and order not in short:
-            work.append(write_one(ctx, state, order, final=final))
-    work += [_short(ctx, state, g, final) for g in batched(short, ctx.limits.short_sheets_per_call)]
+            work.append(write_one(ctx, state, order, final=final, before=before))
+    work += [
+        _short(ctx, state, g, final, before)
+        for g in batched(short, ctx.limits.short_sheets_per_call)
+    ]
     if any(o.kind == "content" for o in orders):
         things = [t.id for t in ctx.pack.things]
         work += [_content(ctx, state, g) for g in batched(things, most("things_per_call"))]
@@ -118,9 +136,9 @@ def _set_of(sheet: FeatureSheet | JourneySheet | ScreenSheet) -> SheetSet:
 
 
 async def _short(
-    ctx: BookContext, state: BookState, orders: Sequence[Order], final: bool
+    ctx: BookContext, state: BookState, orders: Sequence[Order], final: bool, before: SheetSet
 ) -> SheetSet:
-    many = [order_in(ctx, state, o, sheets=state.drafts, final=final) for o in orders]
+    many = [order_in(ctx, state, o, sheets=before, final=final) for o in orders]
     spec = enhance_sheet.SHORT if final else write_sheet.SHORT
     res = await ctx.call(
         spec,
@@ -128,7 +146,7 @@ async def _short(
         orders=[o.id for o in orders],
         note="final" if final else "draft",
     )
-    old = [s for o in orders if (s := state.drafts.sheet(o.id))]
+    old = [s for o in orders if (s := before.sheet(o.id))]
     if res.used_fallback and len(old) == len(orders):
         return SheetSet(
             features=[s for s in old if isinstance(s, FeatureSheet)],
@@ -218,12 +236,40 @@ async def _look_ups(ctx: BookContext, state: BookState, orders: Sequence[Order])
 async def ask_builder(
     ctx: BookContext, state: BookState, sheets: SheetSet, orders: Sequence[Order]
 ) -> list[BuilderQuestion]:
-    """Step 9: the reader who must write the screens asks what they would still have to make up. Sheets of the same kind of
-    work lie together in a call, so that the seams between them are seen."""
-    have = [(o, s) for o in orders if o.kind in SHEETS and (s := sheets.sheet(o.id))]
-    groups = list(batched(have, ctx.limits.sheets_per_check))
+    """Step 9: the reader who must write the screens asks what they would still have to make up. A path lies in a call with
+    its screens and features, so that the seams between them are seen."""
+    have = {o.id: (o, s) for o in orders if o.kind in SHEETS and (s := sheets.sheet(o.id))}
+    groups = [[have[n] for n in g] for g in _groups(ctx, have, ctx.limits.sheets_per_check)]
     asked = await ctx.together(_ask(ctx, state, g) for g in groups)
     return [q for part in asked for q in part]
+
+
+def _groups(ctx: BookContext, have: Iterable[str], size: int) -> list[list[str]]:
+    """Paths first, each with the screens and features it needs that are still free; then features with their screens."""
+    left = list(have)
+    rank = {"P": 0, "F": 1, "S": 2}
+    out: list[list[str]] = []
+    for n in sorted(left, key=lambda n: rank.get(n[:1], 3)):
+        if n not in left:
+            continue
+        rec = ctx.pack.find(n)
+        near = [*getattr(rec, "screens", ()), *getattr(rec, "features", ())]
+        group = list(dict.fromkeys(x for x in (n, *near) if x in left))[:size]
+        out.append(group)
+        left = [x for x in left if x not in group]
+    return _filled(out, size)
+
+
+def _filled(groups: list[list[str]], size: int) -> list[list[str]]:
+    """Small groups share a call: a call for one sheet alone sees no seam and costs as much."""
+    out: list[list[str]] = []
+    for g in sorted(groups, key=len, reverse=True):
+        room = next((x for x in out if len(x) + len(g) <= size), None)
+        if room is None:
+            out.append(list(g))
+        else:
+            room += g
+    return out
 
 
 async def _ask(

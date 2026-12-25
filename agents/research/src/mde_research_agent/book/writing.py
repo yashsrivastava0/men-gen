@@ -199,6 +199,27 @@ def _around(ctx: BookContext, order: Order) -> list[str]:
     return [n for n in dict.fromkeys(near) if n != order.id]
 
 
+_SAID = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
+_WITH_WORDS = ("buttons", "states", "content")  # the parts of a screen's sheet that fix words
+
+
+def _screen_words(sheets: SheetSet, rec: Any, card: str) -> list[str]:
+    """What the sheets of its screens let the app say, each text once, with the line it stands in cut short."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for n in getattr(rec, "screens", ()):
+        sheet = sheets.sheet(n)
+        for line in sheet_text(sheet).splitlines() if sheet is not None else ():
+            if not line.startswith(_WITH_WORDS):
+                continue
+            new = [w for w in _SAID.findall(line) if w not in seen and w not in card]
+            seen.update(new)
+            if new:
+                where = line.split("] ", 1)[-1].split(":", 1)[0]
+                out.append(f"{n}, {cut(where, 80)}: " + ", ".join(f'"{w}"' for w in new))
+    return out[: most("screen_words")]
+
+
 def cast_line(a: CastApp) -> str:
     moment = f" It answers best: {a.moment}" if a.moment else ""
     return f"{a.id} {a.name} ({a.kind}): {a.why}{moment}"
@@ -258,6 +279,8 @@ def order_in(
         ]
         if old := sheets.sheet(order.id):
             out.draft = sheet_text(old)
+        if order.kind in ("feature", "path"):
+            out.screen_words = _screen_words(sheets, rec, out.card)
     return OrderIn.model_validate(out.model_dump())
 
 

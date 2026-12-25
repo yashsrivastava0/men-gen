@@ -7,8 +7,9 @@ from typing import Any
 
 import pytest
 from book.test_sheets_doubles import Scripted, run_with
+from support.book_run import open_run
 
-from mde_research_agent.book.sheets import draft
+from mde_research_agent.book.sheets import _groups, draft, enhance
 from mde_research_agent.book.writing import choose_finds, choose_layouts, order_in, words
 from mde_research_agent.calls.book import sheet_answers as a
 from mde_research_agent.calls.book import sheet_mocks as mocks
@@ -326,3 +327,34 @@ async def test_a_phone_comes_before_a_computer(tmp_path: Path) -> None:
         ),
     ]
     assert [y.id for y in choose_layouts(state, order, 5)] == ["Y02", "Y01"]
+
+
+async def test_paths_and_features_take_the_words_of_the_final_screens(tmp_path: Path) -> None:
+    runner = Scripted()
+    ctx, state = await run_with(tmp_path, runner)
+    orders = [o for o in state.orders if o.id == "P01" or o.kind == "screen"]
+    state.drafts = await draft(ctx, _clean(state), orders)
+    where = next(st.screen for st in ctx.pack.find("P01").steps if st.screen)  # type: ignore[union-attr]
+    state.drafts.sheet(where).states[0].text = 'The line says "Nobody has it."'  # type: ignore[union-attr]
+    path = next(o for o in orders if o.id == "P01")
+    first, last = (order_in(ctx, state, path, sheets=state.drafts, final=f) for f in (False, True))
+    assert first.screen_words == []  # beside a first draft no screen is written yet
+    assert any(w.startswith(f"{where}, ") and '"Nobody has it."' in w for w in last.screen_words)
+    await enhance(ctx, state, orders)
+    [sent] = runner.inputs("enhance_sheet.journey")
+    final = state.drafts.merged(SheetSet())  # the drafts are untouched
+    assert final.sheet(where).states[0].text == 'The line says "Nobody has it."'  # type: ignore[union-attr]
+    assert "Nobody has it." not in "\n".join(
+        sent.orders[0].screen_words
+    )  # it got the final screen, not the draft
+
+
+def test_a_path_is_checked_together_with_its_screens(tmp_path: Path) -> None:
+    ctx = open_run(tmp_path)
+    ids = [x.id for x in (*ctx.pack.features, *ctx.pack.paths, *ctx.pack.screens)]
+    groups = _groups(ctx, ids, 4)
+    assert sorted(x for g in groups for x in g) == sorted(ids)
+    assert max(map(len, groups)) <= 4
+    first = ctx.pack.find("P01")
+    with_path = next(g for g in groups if "P01" in g)
+    assert set(with_path) & set(first.screens)  # type: ignore[union-attr]
