@@ -473,13 +473,15 @@ async def test_samples_are_ours_and_may_have_made_up_dates(tmp_path: Path) -> No
     from mde_research_agent.book.sheet_text import content_text
 
     def answer(inp: WriteIn) -> a.ContentOut:
-        rows = [
-            ("sample", "“Ladder, lent to Ines until Thursday 17 July 2031”"),
-            ("word", "a loan for 4711 days"),
-        ]
-        return a.ContentOut(
-            rows=[a.EntryRow(thing="T02", language="en", part=p, text=x, mark="usual") for p, x in rows]
-        )  # fmt: skip
+        row = a.EntryRow(
+            thing="T02",
+            language="en",
+            part="sample",
+            text="“Ladder, lent to Ines until Thursday 17 July 2031”",
+            mark="usual",
+        )
+        word = row.model_copy(update={"part": "word", "text": "a loan for 4711 days"})
+        return a.ContentOut(rows=[row, word])
 
     ctx, state = await run_with(tmp_path, Scripted(write_sheet__content=answer))
     out = await draft(ctx, _clean(state), _orders(state, "content"))
