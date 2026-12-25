@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 
 from mde_research_agent.book.page_kinds import kind_of
+from mde_research_agent.book.steering import load
 from mde_research_agent.ports.search import SearchError, SearchHit, SearchPort, SearchRequest
 
 CASES_FILE = Path(__file__).parent / "queries.yaml"
@@ -36,9 +37,18 @@ def good(hit: SearchHit, want: dict[str, Any]) -> bool:
     return kind != "agency" and (not want.get("kinds") or kind in want["kinds"])
 
 
-async def one(port: SearchPort, query: str, want: dict[str, Any]) -> dict[str, Any]:
+async def one(
+    port: SearchPort, query: str, want: dict[str, Any], sites: Sequence[str] = ()
+) -> dict[str, Any]:
+    """``sites``: the family searches only these addresses, as in a run (``families.yaml``)."""
+    asked = SearchRequest(
+        query=query,
+        max_results=TOP,
+        domain_mode="restrict" if sites else "none",
+        domains=tuple(sites),
+    )
     try:
-        hits = (await port.search(SearchRequest(query=query, max_results=TOP))).hits[:TOP]
+        hits = (await port.search(asked)).hits[:TOP]
     except SearchError as exc:
         return {"query": query, "error": exc.kind, "hits": 0, "good": 0, "agency": 0}
     return {
@@ -52,10 +62,12 @@ async def one(port: SearchPort, query: str, want: dict[str, Any]) -> dict[str, A
 async def run(port: SearchPort, cases: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for case in cases:  # one after the other: the service counts calls a second
+        family = load("families")["families"].get(case["family"], {})
+        sites = family.get("sites", ()) if port.capabilities.domain_restrict else ()
         row = {
             "id": case["id"],
             "family": case["family"],
-            **await one(port, case["query"], case["good"]),
+            **await one(port, case["query"], case["good"], sites),
         }
         if case.get("bad"):
             row["bad"] = await one(port, case["bad"], case["good"])
