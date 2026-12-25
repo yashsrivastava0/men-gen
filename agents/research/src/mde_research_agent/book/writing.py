@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.facts import decision
 from mde_research_agent.book.limits import DATA
 from mde_research_agent.book.places import known_languages
 from mde_research_agent.book.sheet_text import cut, in_short, layout_text, sheet_text
@@ -126,7 +127,8 @@ def find_in(ctx: BookContext, state: BookState, find: Find, of: str = "") -> Fin
     page = pages_by_id(ctx).get(find.page)
     notes = [find.note]
     if find.against:
-        notes.append(f"speaks against {', '.join(find.against)}")
+        said = "; ".join(decision(ctx, n) for n in find.against)
+        notes.append(f"speaks against what our owner decided: {said}")
     return FindIn(
         id=find.id,
         fact=find.fact,

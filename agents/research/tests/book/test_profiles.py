@@ -80,7 +80,7 @@ async def test_an_app_nobody_could_read_gets_a_profile_without_a_call(tmp_path: 
     state.cast = [state.cast[0].model_copy(update={"id": "X09", "name": "Nowhere"})]
     [only] = await write_profiles(ctx, state)
     assert runner.asked == []
-    assert only.reviews.read == 0 and len(only.not_seen) == 6
+    assert only.reviews.read == 0 and len(only.not_seen) == 7
 
 
 async def test_the_prompt_numbers_the_reviews_and_the_fallback_invents_nothing(

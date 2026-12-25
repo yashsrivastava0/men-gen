@@ -4,7 +4,9 @@ best" and template shops are opened only when nothing else is there."""
 
 from __future__ import annotations
 
+import math
 import re
+from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -14,10 +16,10 @@ import tld
 
 from mde_research_agent.book.quoting import plain
 from mde_research_agent.book.steering import load
-from mde_research_agent.core.passages import render, select_passages
+from mde_research_agent.core.passages import render, select_passages, windows
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.sources import own_site
-from mde_research_agent.core.text import stem_set, tokens
+from mde_research_agent.core.text import jaccard, stem_set, tokens
 from mde_research_agent.core.urls import host_of, is_public_url, registrable_domain
 from mde_research_agent.domain.book import PageKind
 from mde_research_agent.domain.book_run import CastApp
@@ -126,6 +128,7 @@ class RankedHit:
     fit: float  # share of the wanted words that title, address and snippet hold
     score: float
     last: bool  # opened only when nothing else is there
+    query: str = ""  # the search that brought it
 
 
 def rank_hits(
@@ -133,6 +136,7 @@ def rank_hits(
     words: frozenset[str],
     *,
     family: str = "",
+    query: str = "",
     cast: Sequence[CastApp] = (),
     refused: Collection[str] = (),
 ) -> list[RankedHit]:
@@ -152,26 +156,47 @@ def rank_hits(
         have = stem_set(f"{hit.title} {address} {hit.snippet[:600]}")
         fit = len(words & have) / max(1, len(words))
         score = data["worth"][kind] + (data["wanted"] if kind in wants else 0) + 6 * fit - 0.2 * i
-        out.append(RankedHit(hit, kind, fit, score, kind in data["last"]))
+        out.append(RankedHit(hit, kind, fit, score, kind in data["last"], query))
     return sorted(out, key=lambda r: (r.last, -r.score, r.hit.url))
+
+
+def _front_page(r: RankedHit) -> bool:
+    """The front page of a site answers no exact question; that of a maker tells what the app is."""
+    return r.kind not in ("maker", "store") and not [
+        x for x in urlsplit(r.hit.url).path.split("/") if x and not is_locale(x)
+    ]
 
 
 def choose(
     ranked: Sequence[RankedHit], most: int, per_site: int, taken: Collection[str] = ()
 ) -> list[RankedHit]:
-    """Up to ``most`` hits, not more than ``per_site`` of one site. A page of the last kinds only when there is no other."""
-    first = [r for r in ranked if not r.last] or list(ranked)
-    sites: dict[str, int] = {}
+    """Up to ``most`` hits, not more than ``per_site`` of one site. A page of the last kinds only when there is no other. The
+    searches of a question look from different sides, so a second page of the same search has to be clearly better."""
+    data = load("pages")
+    sites: Counter[str] = Counter()
+    searches: Counter[str] = Counter(r.query for r in ranked if r.hit.url in taken)
+    titles = [_title(r) for r in ranked if r.hit.url in taken]
+    left = [r for r in ranked if not r.last] or list(ranked)
+    left = [r for r in left if r.hit.url not in taken and not _front_page(r)]
     out: list[RankedHit] = []
-    for r in first:
-        site = domain_of(host_of(r.hit.url))
-        if r.hit.url in taken or sites.get(site, 0) >= per_site:
-            continue
-        sites[site] = sites.get(site, 0) + 1
+    while left and len(out) < most:
+        r = min(left, key=lambda r: (data["again"] * searches[r.query] - r.score, r.hit.url))
+        left.remove(r)
+        site, title = domain_of(host_of(r.hit.url)), _title(r)
+        if sites[site] >= per_site or any(jaccard(title, t) >= data["same_title"] for t in titles):
+            continue  # enough of this site, or the same page in an archive or at a mirror
+        titles.append(title)
+        sites[site] += 1
+        searches[r.query] += 1
         out.append(r)
-        if len(out) >= most:
-            break
     return out
+
+
+def _title(r: RankedHit) -> frozenset[str]:
+    """The words of a title without the name of the site. One word alone does not tell two pages apart: then the address."""
+    site = set(tokens(re.sub(r"[.\-]", " ", host_of(r.hit.url))))
+    own = [x for x in tokens(r.hit.title) if x not in site]
+    return frozenset(own or [r.hit.url])
 
 
 # --- a page as a call reads it -------------------------------------------------------------------------------------------
@@ -198,9 +223,41 @@ def _words_in(text: str) -> frozenset[str]:
     return stem_set(plain(text))
 
 
-def share_of(words: frozenset[str], text: str) -> float:
-    """Which share of these words a text holds."""
-    return len(words & _words_in(text)) / len(words) if words else 0.0
+@lru_cache(maxsize=1024)
+def _passages(text: str, near: int) -> tuple[frozenset[str], ...]:
+    """The words of each two neighbouring windows, so that no passage is cut in the middle."""
+    parts = [text[a:b] for a, b in windows(text, window_chars=near // 2)]
+    return tuple(_words_in(" ".join(parts[i : i + 2])) for i in range(max(1, len(parts) - 1)))
+
+
+class Rarity:
+    """How much a word says: a word that stands on nearly every page ("booking" in a booking app) says little about whether a
+    page answers a question, a word that stands on few of them says much."""
+
+    def __init__(self, texts: Iterable[str]) -> None:
+        self.pages = 0
+        self.on: Counter[str] = Counter()
+        for text in texts:
+            self.pages += 1
+            self.on.update(_words_in(text))
+
+    def _of(self, word: str) -> float:
+        return math.log(1 + (self.pages + 1) / (self.on[word] + 1))
+
+    def share(self, words: Iterable[str], text: str, near: int) -> float:
+        """Which share of what these words say one passage of about ``near`` characters holds, from 0 to 1. Words that are
+        scattered over a long page have nothing to do with each other."""
+        every = {w: self._of(w) for w in words}
+        whole = sum(every.values())
+        if whole <= 0:
+            return 0.0
+        return max(
+            (
+                sum(v for w, v in every.items() if w in have) / whole
+                for have in _passages(text, near)
+            ),
+            default=0.0,
+        )
 
 
 def name_in_title(title: str, host: str) -> str:

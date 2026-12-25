@@ -223,6 +223,7 @@ PROFILES = [
         words=[found("Borrow, Returned, Join the queue, Something is broken.", "K01", "K03", "K04")],
         praise=[b.ReviewPoint(text="One sees who has a tool before walking to the shed.", mark="found", finds=["K24"], reviews=1)],
         hate=[b.ReviewPoint(text="The reminder comes too late.", mark="found", finds=["K25"], reviews=1)],
+        states=[found("When somebody has a tool, its tile is grey and shows that name.", "K01")],
         limits=[found("At most 4 tools at the same time.", "K02"), found("New loans stop when a tool is 3 days late.", "K06")],
         features=[b.AppFeature(name="Shelf with names", finds=["K07"]), b.AppFeature(name="Queue for a tool", finds=["K03"]), b.AppFeature(name="Reminders", finds=["K05"]), b.AppFeature(name="Scan the code on the hook", finds=["K04"])],
         reviews=b.ReviewStats(read=4, low=2, high=2, first="2025-03-11", last="2026-11-02", rating="4.6", ratings=812),  # type: ignore[arg-type]

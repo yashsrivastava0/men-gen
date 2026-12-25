@@ -71,11 +71,25 @@ def _is_shelf(url: str) -> bool:
     return any(x in path for x in load("pages")["help_shelves"])
 
 
+def _one_language(links: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    """A site that has a part in the language the book is written in is read there: its other languages say the same again,
+    under addresses that do not tell which page is the twin of which."""
+    ours = load("steering")["apps"]["site_language"]
+    mine = [
+        (u, t)
+        for u, t in links
+        if ours in [x.casefold() for x in urlsplit(u).path.split("/") if is_locale(x)]
+    ]
+    front = [x for x in mine if not _path_words(x[0])]
+    return mine if len(mine) > len(front) else [*front, *(x for x in links if x not in front)]
+
+
 def rank_site(
     links: Sequence[tuple[str, str]], site: str, words: Sequence[tuple[frozenset[str], int]]
 ) -> list[str]:
     """The pages of the maker's own site that say most about our orders; sign-up, law and price pages are left out."""
     home, skip = domain_of(host_of(site)), set(load("pages")["site_skip"])
+    links = _one_language(links)
     best: dict[str, tuple[float, int, str]] = {}
     for i, (url, text) in enumerate(links):
         clean = url.split("#", 1)[0]
@@ -236,6 +250,23 @@ def _own_pages(ctx: BookContext, app: CastApp) -> list[PageRecord]:
     return sorted(pages, key=lambda p: (rank.get(p.kind, 4), p.url))
 
 
+def _worth_reading(ctx: BookContext, app: CastApp) -> list[PageRecord]:
+    """The pages of an app that go to a reading call. A shelf of a help centre is only followed, and a front page in another
+    language says what the front page in ours says."""
+    ours = load("steering")["apps"]["site_language"]
+    pages = [
+        page_language(ctx, p)
+        for p in _own_pages(ctx, app)
+        if p.kind not in NO_READING
+        and p.words >= THIN_PAGE
+        and not (p.kind == "help" and _is_shelf(p.url))
+    ]
+    fronts = [p for p in pages if p.kind == "maker" and not _path_words(p.url)]
+    if any(p.language == ours for p in fronts):
+        return [p for p in pages if p not in fronts or p.language == ours]
+    return pages
+
+
 async def _pictures(ctx: BookContext, state: BookState) -> None:
     """A run without a model still loads the pictures a later run will look at."""
     jobs = []
@@ -262,11 +293,7 @@ async def take_apart(ctx: BookContext, state: BookState) -> None:
     ids = [o.id for o in orders]
     jobs = []
     for app in state.cast:
-        pages = [
-            ToRead(page_language(ctx, p))
-            for p in _own_pages(ctx, app)
-            if p.kind not in NO_READING and p.words >= THIN_PAGE
-        ]
+        pages = [ToRead(p) for p in _worth_reading(ctx, app)]
         jobs.append(
             guarded(ctx, state, f"reading {app.name}", read(ctx, state, pages, app=app, order_ids=ids))
         )  # fmt: skip

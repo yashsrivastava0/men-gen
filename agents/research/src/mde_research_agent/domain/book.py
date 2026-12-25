@@ -141,6 +141,7 @@ class AppProfile(Rec):
     menu: list[Line] = Field(default_factory=list)
     screens: list[Line] = Field(default_factory=list)
     main_path: list[Line] = Field(default_factory=list)  # step by step
+    states: list[Line] = Field(default_factory=list)  # empty, taken, closed, offline; messages
     look: list[Line] = Field(default_factory=list)
     words: list[Line] = Field(default_factory=list)  # the words it uses for things and buttons
     praise: list[ReviewPoint] = Field(default_factory=list)

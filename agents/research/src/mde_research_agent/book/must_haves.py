@@ -4,10 +4,11 @@ seen, sets the level from that and says what our package makes of it."""
 from __future__ import annotations
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.sheet_text import cut
 from mde_research_agent.book.steering import load
 from mde_research_agent.calls.book.features import SPEC, FeaturesIn, GroupOut, NameIn
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.domain.book import MustHave
+from mde_research_agent.domain.book import AppFeature, MustHave
 from mde_research_agent.domain.book_run import BookState
 from mde_research_agent.intake.pack import Pack
 
@@ -42,6 +43,12 @@ def ours_of(pack: Pack, group: GroupOut, names: list[str]) -> tuple[str, list[st
     return "missing", []
 
 
+def _says(state: BookState, app: str, feature: AppFeature) -> str:
+    """The first find of a feature in few words, without the name of the app that already stands beside it."""
+    fact = next((f.fact for f in state.finds if f.id in feature.finds), "")
+    return cut(fact.removeprefix(f"In {app}, ").removeprefix(f"{app} "), 110)
+
+
 async def count_must_haves(ctx: BookContext, state: BookState) -> None:
     """Fills ``must_haves``, what most apps have first."""
     pack = ctx.pack
@@ -50,10 +57,14 @@ async def count_must_haves(ctx: BookContext, state: BookState) -> None:
     if not rows:
         return
     inp = FeaturesIn(
-        names=[NameIn(n=i, app=p.name, name=f.name) for i, (p, f) in enumerate(rows, 1)],
+        names=[
+            NameIn(n=i, app=p.name, name=f.name, says=_says(state, p.name, f))
+            for i, (p, f) in enumerate(rows, 1)
+        ],
         ours=[
             *(f"{f.id} {f.name}: {f.sentence.text}" for f in pack.features),
             *(f"{sc.id} {sc.name}: {sc.purpose.text}" for sc in pack.screens),
+            *(f"{r.id} rule: {cut(r.text, 160)}" for r in pack.rules),
         ],
         outside=[f"{x.id} {x.kind.replace('_', ' ')}: {x.what}" for x in pack.not_included],
     )

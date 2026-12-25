@@ -8,6 +8,7 @@ given last, in the order the finds came, so the same answers always give the sam
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -17,7 +18,7 @@ from mde_research_agent.book.numbers import last_number, number
 from mde_research_agent.book.page_kinds import readable
 from mde_research_agent.book.quoting import plain, quote_on_page
 from mde_research_agent.book.steering import knob
-from mde_research_agent.book.wording import left_out_words
+from mde_research_agent.book.wording import language_of, left_out_words
 from mde_research_agent.calls.book.check_finds import SPEC, CheckFindsIn, ItemIn, VerdictOut
 from mde_research_agent.calls.book.read_page import FindOut
 from mde_research_agent.core.numbers import figures, missing_figures
@@ -28,6 +29,7 @@ from mde_research_agent.domain.book import Find
 from mde_research_agent.domain.book_run import BookState, CastApp, DroppedFind, PageRecord, Question
 
 UNCHECKED = "no second reader saw this find"
+_NAME_WITH_FIGURE = re.compile(r"\b[A-Z][a-z]+[ ]\d{1,4}\b")
 AROUND = 300  # characters of the page on each side of the quote, for the second reader
 
 
@@ -71,10 +73,15 @@ def _around(page_text: str, quote: str) -> str:
     return text[max(0, at - AROUND) : at + len(want) + AROUND].strip()
 
 
-def _numbers_missing(fact: str, quote: str, names: Sequence[str]) -> bool:
+def numbers_missing(fact: str, quote: str, names: Sequence[str], language: str = "") -> bool:
+    """A figure of the fact that the quote does not hold. Number words are only known in English: for a quote in another
+    language ("drei bis vier") the second reader compares them, and code only the digits."""
     for name in sorted((n for n in names if n), key=len, reverse=True):
         fact = fact.replace(name, " ")  # a digit in the name of an app is no figure
-    return bool(missing_figures(figures(fact, claim_side=True), figures(quote)))
+    missing = missing_figures(figures(fact, claim_side=True), figures(quote))
+    if (language or language_of(quote)) not in ("en", ""):
+        missing = [f for f in missing if any(c.isdigit() for c in f.raw)]
+    return bool(missing)
 
 
 class _Known:
@@ -94,7 +101,8 @@ class _Known:
         return " ".join(tokens(plain(quote)))
 
     def same(self, page: str, quote: str, app: str, fact: str) -> str:
-        place, words = f"{page}|{self._flat(quote)}", stem_set(fact)
+        said = self._flat(quote)
+        place, words = f"{page}|{said}", stem_set(fact)
         nums = frozenset(x.key for x in figures(fact, claim_side=True))
         limit = knob("finds", "same_fact")
         for key, where, who, have, have_nums in self.rows:
@@ -102,7 +110,16 @@ class _Known:
                 return key
             if who == app.casefold() and nums == have_nums and jaccard(words, have) >= limit:
                 return key
+            # The store page of an app repeats the sentences of its site.
+            repeated = app and who == app.casefold() and self._inside(said, where.split("|", 1)[1])
+            if repeated and nums <= have_nums and jaccard(words, have) >= 0.5:
+                return key
         return ""
+
+    @staticmethod
+    def _inside(said: str, have: str) -> bool:
+        """These words, five at least, stand in the other quote."""
+        return said.count(" ") >= 4 and f" {said} " in f" {have} "
 
 
 @dataclass
@@ -123,7 +140,11 @@ def _code_check(ctx: BookContext, state: BookState, raw: Raw) -> str:
         return "quote_not_on_page"
     if forbidden_in(fact) or forbidden_in(quote):
         return "instruction"
-    if _numbers_missing(fact, quote, [out.app, raw.page.app, *(a.name for a in state.cast)]):
+    names = [out.app, raw.page.app, *(a.name for a in state.cast)]
+    names += [
+        n for n in _NAME_WITH_FIGURE.findall(fact) if n in text
+    ]  # "Windows 7" counts no windows
+    if numbers_missing(fact, quote, names, raw.page.language):
         return "number_not_in_quote"
     if names_refused(fact, ctx.pack.refused()) or names_refused(quote, ctx.pack.refused()):
         return "refused"

@@ -108,6 +108,7 @@ words:
   menu: Main menu
   screens: Main screens
   main_path: Main path, step by step
+  app_states: States and messages
   look: Look
   words_used: Words it uses
   praise: People praise

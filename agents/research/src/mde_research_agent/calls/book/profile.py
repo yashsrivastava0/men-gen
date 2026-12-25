@@ -20,8 +20,8 @@ from mde_research_agent.calls.book.writing import (
 
 CALL_ID = "rsch.book.profile"
 VERSION = 1
-SECTIONS = ("menu", "screens", "main_path", "look", "words", "limits")
-Section = Literal["menu", "screens", "main_path", "look", "words", "limits"]
+SECTIONS = ("menu", "screens", "main_path", "states", "look", "words", "limits")
+Section = Literal["menu", "screens", "main_path", "states", "look", "words", "limits"]
 
 
 class ReviewIn(W):
@@ -82,7 +82,7 @@ _SECTION: dict[str, Section] = {
     "words": "words",
     "rule": "limits",
     "figure": "limits",
-    "state": "screens",
+    "state": "states",
 }
 
 

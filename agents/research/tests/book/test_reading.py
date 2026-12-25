@@ -11,10 +11,11 @@ from support.book_run import open_run
 from support.book_world import BookWorld
 
 from mde_research_agent.book.context import BookContext
-from mde_research_agent.book.finds import Raw, check, take
+from mde_research_agent.book.finds import Raw, check, numbers_missing, take
 from mde_research_agent.book.gaps import never_searched, note_down, one_round
 from mde_research_agent.book.orders import make_orders
 from mde_research_agent.book.page_kinds import (
+    Rarity,
     choose,
     cut,
     help_root,
@@ -110,6 +111,34 @@ async def test_code_drops_a_find_and_says_why(
     assert got.dropped[0].page == p.id
 
 
+async def test_the_store_page_that_repeats_the_site_is_one_find(tmp_path: Path) -> None:
+    ctx, state = begin(tmp_path)
+    p = await page(ctx)
+    text = next(x for x in ctx.pool.text(p.id).splitlines() if len(x.split()) >= 12)
+    words = text.split()
+    long, short = " ".join(words[:12]), " ".join(words[:8])
+    got = await check(
+        ctx,
+        state,
+        [
+            raw(p, "In Shedshare, one borrows a tool and brings it back.", long),
+            raw(p, "In Shedshare, one borrows a tool.", short, orders=("F02", "S02")),
+            raw(p, "In Shedshare, the shelf shows who has a drill.", short),
+        ],
+    )
+    facts = [f.fact for f in got.finds]
+    assert "In Shedshare, one borrows a tool." not in facts and len(facts) == 2
+    assert got.finds[0].orders == ["F02", "S02"]
+
+
+def test_number_words_of_another_language_are_left_to_the_second_reader() -> None:
+    said = "Es empfiehlt sich ein Limit: maximal drei bis vier Werkzeuge pro Woche und Haushalt, und nicht mehr als 5 im Monat."
+    good, wrong = "At most three to four tools a week.", "At most 6 tools a month."
+    assert not numbers_missing(good, said, (), "de")
+    assert numbers_missing(wrong, said, (), "de")
+    assert numbers_missing(good, "At most two tools a week, says the maker of the app.", (), "en")
+
+
 @pytest.mark.parametrize(
     ("verdict", "reason"),
     [
@@ -198,7 +227,7 @@ async def test_pages_of_the_pool_are_asked_before_anything_is_searched(tmp_path:
     ctx, state = begin(tmp_path, world)
     await page(ctx)
     await page(ctx, "bring-back")
-    text = "borrow tools time button"
+    text = "borrow a tool, choose the day, bring back"
     state.questions = [question(1, "F02", text, text)]
     reader = Reader(ctx, state, state.questions)
     plan = reader.from_pool()
@@ -411,6 +440,43 @@ def test_agencies_come_last_and_refused_things_never() -> None:
     assert ranked[0].hit.url == "https://help.thing.com/hc/articles/1"
     assert len(ranked) == 2
     assert [r.hit.url for r in choose(ranked, 3, 2)] == ["https://help.thing.com/hc/articles/1"]
+
+
+def _hit(title: str, url: str, snippet: str = "borrow tools") -> SearchHit:
+    return SearchHit(url=url, title=title, snippet=snippet)
+
+
+def test_the_pages_of_a_question_come_from_different_searches() -> None:
+    words = frozenset({"borrow", "tool"})
+    docs = [
+        _hit("Borrow tools · Shelf Docs", "https://shelf.dev/docs/borrow"),
+        _hit("Borrow tools · Shelf Docs Archive", "https://archive.shelf.dev/docs/borrow"),
+        _hit("Return tools · Shelf Docs", "https://shelf.dev/docs/return"),
+    ]
+    other = [
+        _hit("Shelf", "https://www.toolmakers.org/"),
+        _hit("How people borrow tools", "https://www.toolmakers.org/borrow-tools"),
+    ]
+    ranked = [
+        *rank_hits(docs, words, family="docs", query="one"),
+        *rank_hits(other, words, family="design", query="two"),
+    ]
+    got = [r.hit.url for r in choose(ranked, 3, 2)]
+    assert got[:2] == [docs[0].url, other[1].url]  # not the copy, and no front page
+    assert docs[1].url not in got and other[0].url not in got
+    later = choose(ranked, 3, 2, taken={docs[0].url})
+    assert docs[1].url not in [r.hit.url for r in later]  # the copy of a page it was read on
+
+
+def test_scattered_words_and_words_of_every_page_do_not_make_a_page_fit() -> None:
+    pages = [f"Borrow a tool on day {i}. The shelf of the street." for i in range(8)]
+    rarity = Rarity([*pages, "How long a deposit is kept after the return."])
+    wanted = frozenset({"borrow", "deposit", "return"})
+    near = "Borrow a drill. The deposit comes back after the return."
+    far = "Deposit.\n\n" + "Nothing to see here at all. " * 200 + "The return."
+    assert rarity.share(wanted, near, 600) == 1.0
+    assert rarity.share(wanted, far, 600) < 0.6
+    assert rarity.share(wanted, pages[0], 600) < 0.2
 
 
 def test_a_page_is_read_without_addresses_but_with_its_words() -> None:

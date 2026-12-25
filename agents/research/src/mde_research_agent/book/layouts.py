@@ -84,6 +84,12 @@ def _decoration(url: str, alt: str) -> bool:
     return bool(set(_rules()["skip_words"]) & set(tokens(f"{name} {alt}")))
 
 
+def _photo(url: str, source: Source) -> bool:
+    """Makers save screens as png or webp and photos of happy people as jpg; the store turns everything into jpg."""
+    name = url.split("?")[0].casefold()
+    return source != "store_page" and name.endswith(tuple(_rules()["photo_endings"]))
+
+
 def _candidates(ctx: BookContext, state: BookState, mains: Sequence[PScreen]) -> list[Candidate]:
     """Every picture of every app of the cast, once, the best of each app first."""
     wanted = {s.id: stem_set(" ".join(_terms(ctx, s))) for s in mains}
@@ -133,10 +139,18 @@ def _ordered(
     rank = {"help_page": 0, "other_page": 1, "store_page": 2}
     turn: dict[str, int] = {}
     nth: dict[int, int] = {}
-    for c in sorted(candidates, key=lambda c: (not need(c), rank[c.source], -c.score, c.at)):
+
+    def late(c: Candidate) -> bool:
+        return _photo(c.url, c.source)
+
+    for c in sorted(
+        candidates, key=lambda c: (late(c), not need(c), rank[c.source], -c.score, c.at)
+    ):
         nth[c.at] = turn.get(c.app.id, 0)
         turn[c.app.id] = nth[c.at] + 1
-    return sorted(candidates, key=lambda c: (not need(c), nth[c.at], rank[c.source], c.app.id))
+    return sorted(
+        candidates, key=lambda c: (late(c), not need(c), nth[c.at], rank[c.source], c.app.id)
+    )
 
 
 async def _load(
@@ -174,6 +188,8 @@ async def _load(
                 _note(ctx, f"{c.app.id}: the same picture twice")
             elif 0 < max(rec.width, rec.height) < _rules()["min_side"]:
                 _note(ctx, f"{c.app.id}: a picture too small to be a screen")
+            elif rec.height and rec.width / rec.height >= _rules()["strip"]:
+                _note(ctx, f"{c.app.id}: a flat strip of a page, not a screen")
             else:
                 hashes.add(rec.sha256)
                 per_app[c.app.id] = per_app.get(c.app.id, 0) + 1

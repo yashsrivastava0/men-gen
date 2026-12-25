@@ -17,19 +17,19 @@ from mde_research_agent.book.finds import Raw, check, take
 from mde_research_agent.book.numbers import last_number, number
 from mde_research_agent.book.page_kinds import (
     RankedHit,
+    Rarity,
     app_of,
     choose,
     cut,
     kind_of,
     rank_hits,
     readable,
-    share_of,
 )
 from mde_research_agent.book.questions import searches_before
 from mde_research_agent.book.steering import load
-from mde_research_agent.book.wording import language_of
+from mde_research_agent.book.wording import content_words, language_of
 from mde_research_agent.calls.book.read_page import SPEC, PageIn, QuestionIn, ReadIn
-from mde_research_agent.core.text import stem_set
+from mde_research_agent.core.text import stem, stem_set
 from mde_research_agent.core.urls import canonical_url, host_of
 from mde_research_agent.domain.book import NotFound
 from mde_research_agent.domain.book_run import (
@@ -233,6 +233,7 @@ class Reader:
 
         self.old_pages = [p for p in ctx.pool.pages() if before(p)]
         self.old_urls = {canonical_url(p.url) for p in self.old_pages}
+        self.rarity = Rarity(self._text(p) for p in self.old_pages if p.words >= 30)
         used = searches_before(ctx, known, mine)
         self.searches = int(max(0, ctx.limits.searches - used) * share)
         self.extra = self.searches + (ctx.limits.extra_searches if hole else 0)
@@ -243,24 +244,33 @@ class Reader:
         self.outcome = Outcome(asked=len(self.questions))
         self.touched: set[str] = set()
 
+    def _text(self, page: PageRecord) -> str:
+        return f"{page.title} {readable(self.ctx.pool.text(page.id))}"
+
+    def _fit(self, q: Question, text: str) -> float:
+        """How well a page fits a question: the best of its own content words and those of each of its searches. The names of
+        the apps do not count, they stand on every page of the app."""
+        names = stem_set(" ".join(a.name for a in self.state.cast))
+        near = self.rule["passage_chars"]
+        ways = [
+            {stem(x) for x in content_words(t, self.ctx.pack.language or "en")} - names
+            for t in (q.text, *_queries([q]))
+        ]
+        return max((self.rarity.share(x, text, near) for x in ways if len(x) >= 3), default=0.0)
+
     # --- the pool first ---------------------------------------------------------------------------------------------
     def from_pool(self) -> dict[str, ToRead]:
         """Pages that were read before and hold most words of a question nobody asked them yet."""
         texts = {
-            p.url: stem_set(f"{p.title} {readable(self.ctx.pool.text(p.id))}")
+            p.url: self._text(p)
             for p in self.old_pages
             if p.kind not in ("reviews", "agency") and p.words >= 30
         }
         by_url = {p.url: p for p in self.old_pages}
         plan: dict[str, ToRead] = {}
-        names = stem_set(" ".join(a.name for a in self.state.cast))
         for w in self.work.values():
-            ways = [x for t in (w.q.text, *_queries([w.q])) if (x := stem_set(t) - names)]
             fits = sorted(
-                (
-                    (max((len(x & have) / len(x) for x in ways), default=0.0), url)
-                    for url, have in texts.items()
-                ),
+                ((self._fit(w.q, text), url) for url, text in texts.items()),
                 key=lambda r: (-r[0], r[1]),
             )
             for fit, url in fits[: self.rule["pool_pages"]]:
@@ -339,7 +349,7 @@ class Reader:
                 fresh = [h for h in fresh if host_of(h.url).endswith(s.site)]
             words = w.words | stem_set(s.query)
             w.ranked = sorted(
-                [*w.ranked, *rank_hits(fresh, words, family=s.family, cast=self.state.cast, refused=refused)],
+                [*w.ranked, *rank_hits(fresh, words, family=s.family, query=s.query, cast=self.state.cast, refused=refused)],
                 key=lambda r: (r.last, -r.score, r.hit.url),
             )  # fmt: skip
         down = [e for e in failed if e in DOWN]
@@ -441,13 +451,13 @@ class Reader:
         """A page that was opened for one question is also asked the others it holds most words of."""
         most = self.rule["questions_per_call"]
         for item in plan.values():
-            text = self.ctx.pool.text(item.page.id)
+            text = self._text(item.page)
             have = {q.id for q in item.questions}
             fits = []
             for w in rows:
                 if w.q.id in have or (canonical_url(item.page.url), w.q.id) in self.asked:
                     continue
-                share = share_of(stem_set(w.q.text), text)
+                share = self._fit(w.q, text)
                 if share >= self.rule["pool_fit"]:
                     fits.append((-share, w.q.id))
             for _, qid in sorted(fits)[: max(0, most - len(have))]:

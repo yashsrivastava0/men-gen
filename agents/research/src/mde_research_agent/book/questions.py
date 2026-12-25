@@ -7,6 +7,7 @@ a question) is filled from the family patterns.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 
@@ -34,8 +35,11 @@ from mde_research_agent.calls.book.questions import (
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import tokens
 from mde_research_agent.core.urls import host_of
+from mde_research_agent.domain.book import AppProfile
 from mde_research_agent.domain.book_run import BookState, Order, PlannedSearch, Question
 from mde_research_agent.intake.pack_cards import card, look_card
+
+_QUOTED = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,60})[\"”“»]")
 
 ALONE = ("look", "content", "hints")  # each of them gets a call of its own
 GUESSES_PER_ORDER = 3
@@ -157,10 +161,17 @@ def _apps(state: BookState) -> list[AppIn]:
     out = []
     for a in state.cast:
         p = profiles.get(a.id)
-        uses = [f.name for f in p.features[:10]] if p else []
-        uses += [" ".join(x.text.split()[:8]) for x in p.words[:5]] if p else []
+        uses = _its_words(p) if p else []
         out.append(AppIn(id=a.id, name=a.name, kind=a.kind, help=bool(a.help), uses=uses))
     return out
+
+
+def _its_words(p: AppProfile, most: int = 12) -> list[str]:
+    """What stands in the app, in its own words: only what its pages were quoted with. A search needs the real word."""
+    lines = [x.text for x in (*p.words, *p.menu, *p.main_path, *p.screens) if x.mark == "found"]
+    said = [w.strip(" .,") for t in lines for w in _QUOTED.findall(t)]
+    short = [w for w in said if 1 <= len(w.split()) <= 5]
+    return list(dict.fromkeys(short))[:most] or [f.name for f in p.features[:most]]
 
 
 def _families() -> list[str]:
@@ -190,7 +201,7 @@ def _group(
         app=our_app(ctx, place=place),
         orders=[_order_in(ctx, o, most.get(o.id, 1)) for o in orders],
         apps=_apps(state),
-        must_haves=must_have_lines(state.must_haves),
+        must_haves=must_have_lines([m for m in state.must_haves if len(m.seen_in) >= 2]),
         known=find_lines(state.finds_for(*ids)),
         missing=list(missing),
         tried=list(dict.fromkeys(tried))[:30] if missing else [],

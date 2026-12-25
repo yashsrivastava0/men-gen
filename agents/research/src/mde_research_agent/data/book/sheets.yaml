@@ -58,6 +58,7 @@ not_seen:
   menu: which places stand in its bottom row or menu
   screens: what its screens show
   main_path: the way from the first start to the main thing
+  states: what it shows when something is empty, taken, closed or without a connection
   look: how it looks
   words: which words it uses for its things and buttons
   limits: which limits it has

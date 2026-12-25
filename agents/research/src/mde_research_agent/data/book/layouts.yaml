@@ -13,6 +13,8 @@ text_page_kinds: [help, design, maker, experience, other]
 
 passage_chars: 1800
 min_parts: 3        # a layout with fewer parts is too thin to keep
+strip: 3.5          # a picture so many times wider than high is a strip cut out of a page
+photo_endings: [.jpg, .jpeg]   # outside the store such a picture is mostly a photo: looked at last
 min_side: 100       # a picture whose longer side is smaller than this is decoration
 words_chars: 600    # how much of the text beside a picture a call gets
 apps_wanted: 2      # a main screen should have references from so many apps

@@ -29,7 +29,7 @@ class Distinct(WorldReader):
         got = await super().fetch_picture(url)
         if not got.ok or got.width < 20:
             return got
-        width = 90 + zlib.crc32(url.encode()) % 900
+        width = 90 + zlib.crc32(url.encode()) % 500
         data = png(self.world.pictures[url], width=width)
         return FetchedPicture(url, data=data, media_type="image/png", width=width, height=195)
 
@@ -114,6 +114,33 @@ async def test_help_pictures_of_every_app_come_before_the_store(tmp_path: Path) 
     assert {u.split("/")[2] for u in first} == {
         f"img.{name}.example" for name in ("shedshare", "borrowbee", "shelfmark")
     }
+
+
+async def test_photos_come_last_and_strips_of_a_page_never(tmp_path: Path) -> None:
+    ctx, world = await _open(tmp_path)
+    photo, strip = (
+        "https://img.shedshare.example/street.jpg",
+        "https://img.shedshare.example/bar.png",
+    )
+    world.add_page(
+        f"{SHED}new", "# New\n\nThe shelf.", images=[(photo, "Borrow", ""), (strip, "Borrow", "")]
+    )
+    world.pictures |= {photo: "screen", strip: "screen"}
+    real = ctx.pool.ports.pictures
+    assert real is not None
+
+    class Flat(Distinct):
+        async def fetch_picture(self, url: str) -> FetchedPicture:
+            if url != strip:
+                return await super().fetch_picture(url)
+            data = png("screen", width=900, height=200)
+            return FetchedPicture(url, data=data, media_type="image/png", width=900, height=200)
+
+    ctx.pool.ports.pictures = Flat(world)
+    assert await ctx.pool.page(f"{SHED}new", app="X01", kind="help")
+    await read_layouts(ctx, _state())
+    assert world.loaded[-1] == photo
+    assert "a flat strip of a page" in _notes(ctx)
 
 
 async def test_a_second_run_looks_at_nothing_twice(tmp_path: Path) -> None:

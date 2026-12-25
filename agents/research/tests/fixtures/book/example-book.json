@@ -116,6 +116,15 @@
      ]
     }
    ],
+   "states": [
+    {
+     "text": "When somebody has a tool, its tile is grey and shows that name.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ]
+    }
+   ],
    "look": [],
    "words": [
     {
@@ -225,6 +234,7 @@
    "menu": [],
    "screens": [],
    "main_path": [],
+   "states": [],
    "look": [
     {
      "text": "Dark green on cream, with a large photo.",
@@ -319,6 +329,7 @@
    "menu": [],
    "screens": [],
    "main_path": [],
+   "states": [],
    "look": [],
    "words": [],
    "praise": [],

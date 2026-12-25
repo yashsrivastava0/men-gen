@@ -72,6 +72,15 @@ def what_the_user_decided(ctx: BookContext, orders: Iterable[Order], most: int =
     return list(out.values())[:most]
 
 
+def decision(ctx: BookContext, number: str, most: int = 160) -> str:
+    """``R04 (its words)``: a find that speaks against a record says nothing to a reader who cannot see the record."""
+    rec = ctx.pack.find(number)
+    said = getattr(rec, "sentence", None) or getattr(rec, "purpose", None)
+    text = str(getattr(said, "text", "") or getattr(rec, "text", "") or "")
+    short = text if len(text) <= most else text[:most].rsplit(" ", 1)[0] + " ..."
+    return f"{number} ({short})" if short else number
+
+
 def _rules_of(ctx: BookContext, screen: str) -> Sequence[str]:
     rec = ctx.pack.find(screen)
     return rec.rules if isinstance(rec, PScreen) else ()

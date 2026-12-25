@@ -19,6 +19,11 @@ class NameIn(W):
     n: int
     app: str
     name: str
+    says: str = ""  # what its first find says; a name of three words can be read in two ways
+
+
+def _row(x: NameIn) -> str:
+    return f"{x.n}. {x.name} ({x.app}){f': {x.says}' if x.says else ''}"
 
 
 class FeaturesIn(W):
@@ -30,7 +35,7 @@ class FeaturesIn(W):
     @model_validator(mode="after")
     def _build(self) -> FeaturesIn:
         self.text = [
-            *block("FEATURES OF THE APPS", [f"{x.n}. {x.name} ({x.app})" for x in self.names]),
+            *block("FEATURES OF THE APPS", [_row(x) for x in self.names]),
             *block("OUR PACKAGE", self.ours),
             *block("NOT IN OUR PACKAGE", self.outside),
         ]

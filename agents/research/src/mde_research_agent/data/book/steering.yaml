@@ -13,6 +13,7 @@ apps:
   design_stories: 2
   few_links: 5                # an index with fewer fitting links gets searches inside the help centre as well
   help_shelves: 4             # of a help centre sorted into collections: so many are opened for their articles
+  site_language: en           # a site with pages in this language is read in it, not in two
   site_pages: 7               # pages of the maker's own site, for an app without a help centre
   help_searches: 2
 must_have_from: 0.7           # seen in at least this share of the apps: a must-have; two or more: common; one: special
@@ -26,7 +27,8 @@ reading:
   pages_per_call: 4
   questions_per_call: 8
   block_chars: 19000          # one page in one call; longer ones are cut to their best passages
-  pool_fit: 0.6               # share of the words of a question a page must hold to be read again for it
+  pool_fit: 0.6               # share of the words of a question one passage of a page must hold to be read again for it
+  passage_chars: 1200         # so long is that passage
   pool_pages: 2
   enough_pages: 2             # so many good pages end the searching for a question
   good_hit: 0.34              # share of the words of a question in title, address and snippet

@@ -119,6 +119,7 @@ def _apps(out: Writer, book: b.Book) -> None:
             ("menu", w["menu"]),
             ("screens", w["screens"]),
             ("main_path", w["main_path"]),
+            ("states", w["app_states"]),
             ("look", w["look"]),
             ("words", w["words_used"]),
             ("limits", w["limits"]),
