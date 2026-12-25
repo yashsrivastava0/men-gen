@@ -190,9 +190,15 @@ def _look(p: Package) -> Iterator[PackageLine]:
             mark=_m(look.colours.mark),
             words=list(look.colours.words),
         )
-    if look.density or look.round or look.dark:
+    if look.layout or look.density or look.round or look.dark:
         corners = {0: "square", 1: "softly rounded", 2: "very round"}.get(look.round, "")
-        bits = (look.density, corners and f"corners {corners}", "dark" if look.dark else "light")
+        main = look.layout and f"main screen as {look.layout}"
+        bits = (
+            main,
+            look.density,
+            corners and f"corners {corners}",
+            "dark" if look.dark else "light",
+        )
         yield PackageLine(
             id="LOOK.shape",
             record="LOOK",

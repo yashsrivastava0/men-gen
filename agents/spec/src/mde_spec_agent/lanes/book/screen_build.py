@@ -124,9 +124,10 @@ def build(run: BookRun, brief: ScreenBrief, out: ScreenWorksOut, base: ScreenWor
             says=r.says,
             can_do=r.can_do,
             question=r.question.strip(),
+            leads_to="" if r.leads_to.strip() == s else r.leads_to.strip(),
             **_source(run, r, old),
         )
-        fields = ("moment", "happens", "says", "can_do", "question")
+        fields = ("moment", "happens", "says", "can_do", "question", "leads_to")
         _put(works.moments, _over(old, new, fields), lambda m: m.id)
     for r in mine(out.screens):  # after the rows it names
         works.job = r.job.strip() or works.job

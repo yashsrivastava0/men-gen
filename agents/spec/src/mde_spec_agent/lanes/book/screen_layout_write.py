@@ -35,7 +35,12 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
     return ScreenLayoutsIn(
         order="\n".join(
             x
-            for x in (g.order_text(book, screens), *many, length, g.places_text(book, screens))
+            for x in (
+                g.order_text(book, screens),
+                *many,
+                length,
+                g.places_text(book, screens, back=True),
+            )
             if x
         ),
         most=most,

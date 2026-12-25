@@ -120,7 +120,7 @@ def test_an_empty_input_shows_no_block_about_earlier_names(call):
     ``text|striptags|trim``."""
     render = PromptRenderer(max_untrusted_chars=120_000).render
     given = call.spec.input_model()
-    assert "THAT EXIST ALREADY AND MUST STAY" not in render(call.spec, given).user
+    assert "OTHER PARTS HOLD ON TO THESE NAMES" not in render(call.spec, given).user
     kept = given.model_copy(update={"already": "Item.taken_at"})
     prompt = render(call.spec, kept).user
-    assert "THAT EXIST ALREADY AND MUST STAY" in prompt and "Item.taken_at" in prompt
+    assert "OTHER PARTS HOLD ON TO THESE NAMES" in prompt and "Item.taken_at" in prompt

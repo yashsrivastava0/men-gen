@@ -41,8 +41,9 @@ def order_text(book: Book, screens: Sequence[str]) -> str:
     return "\n".join(out)
 
 
-def places_text(book: Book, screens: Sequence[str]) -> str:
-    """The row of main places these people have, in order: a layout has to draw it, not to guess it."""
+def places_text(book: Book, screens: Sequence[str], *, back: bool = False) -> str:
+    """The row of main places these people have, in order, and with ``back`` where the way back leads, by the names of the
+    screens: a layout has to draw both, not to guess them."""
     people = {p for s in screens for p in book.brief(s).people}
     name = {b.id: b.name for b in book.briefs}
     rows = [
@@ -50,9 +51,12 @@ def places_text(book: Book, screens: Sequence[str]) -> str:
         for p in book.people
         if p.id in people
     ]
-    return "\n".join(
-        f"Main places of {who}, in this order: {', '.join(row)}" for who, row in rows if row
-    )
+    out = [f"Main places of {who}, in this order: {', '.join(row)}" for who, row in rows if row]
+    for r in book.routes:
+        if back and r.id in screens and r.back and re.search(r"SCR-\d+", r.back):
+            leads = re.sub(r"SCR-\d+", lambda m: f"{m[0]} “{name.get(m[0], '')}”", r.back)
+            out.append(f"{r.id}, the way back: {leads}")
+    return "\n".join(out)
 
 
 def _numbers(line: Line) -> str:

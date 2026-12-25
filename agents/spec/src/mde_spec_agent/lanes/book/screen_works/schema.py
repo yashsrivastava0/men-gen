@@ -188,6 +188,7 @@ class MomentRow(BookOut):
     happens: str
     says: str = ""
     can_do: str = ""
+    leads_to: str = Field(default="", description="SCR-### when the app itself opens another screen at this moment; empty = one stays")  # fmt: skip
     from_lines: From
     origin: Orig = ""
     reason: Why = ""

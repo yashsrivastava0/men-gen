@@ -31,7 +31,11 @@ def screens_text(book: Book) -> str:
     first = next((b for b in main if b.id == wanted), None)
 
     def lines(screen: str, kinds: Sequence[str]) -> list[str]:
-        return [x.text for x in book.lines if x.record == screen and x.kind in kinds]
+        return [
+            f"{x.case}: {x.text}" if x.kind == "action" and x.case else x.text
+            for x in book.lines
+            if x.record == screen and x.kind in kinds
+        ]
 
     out = [f"{first.name}: {' '.join(lines(first.id, ('purpose',)))}"] if first else []
     out += [f"  {t}" for t in lines(first.id, ("shows", "action"))] if first else []

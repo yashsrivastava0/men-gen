@@ -361,7 +361,7 @@ def _moments(w: ScreenWorks) -> list[str]:
     rows = [
         (
             f"`{m.id.partition('.')[2]}` {m.moment}",
-            m.happens,
+            m.happens if m.leads_to in m.happens else f"{m.happens} {m.leads_to} opens.",
             f"“{m.says}”" if m.says else "",
             m.can_do,
             tag(m),

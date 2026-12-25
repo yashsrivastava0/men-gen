@@ -44,7 +44,9 @@ def words_text(book: Book, ids: Iterable[str]) -> str:
 def refused_text(book: Book) -> str:
     """What must appear nowhere."""
     return "\n".join(
-        f"{r.what}" + (f" (also called: {', '.join(r.also_called)})" if r.also_called else "")
+        f"{r.what}"
+        + (f" (also called: {', '.join(r.also_called)})" if r.also_called else "")
+        + (f". Goes with it: {'; '.join(r.falls_away)}" if r.falls_away else "")
         for r in book.refused
     )
 
@@ -126,7 +128,8 @@ def _steps(book: Book, screen: str) -> str:
 
 
 def neighbours_text(book: Book, screens: Sequence[str]) -> str:
-    """One line for each screen these lead to or are reached from: its number, name and job."""
+    """One line for each screen these lead to or are reached from: its number, name and job; below it the buttons there
+    that open one of these, because what they promise ("with the same room chosen") has to be kept here."""
     mine = set(screens)
     near: set[str] = set()
     for x in book.lines:
@@ -142,6 +145,11 @@ def neighbours_text(book: Book, screens: Sequence[str]) -> str:
                 (x.text for x in book.lines if x.record == b.id and x.kind == "purpose"), ""
             )
             out.append(f"{b.id} {b.name}: {job}")
+            out += [
+                f"  {x.case or x.id} leads to {' or '.join(t for t in x.to if t in mine)}: {x.text}"
+                for x in book.lines
+                if x.record == b.id and x.kind == "action" and mine & set(x.to)
+            ]
     return "\n".join(out)
 
 
@@ -165,7 +173,7 @@ def arrives_text(book: Book, screens: Sequence[str]) -> str:
                 )
             out += [f"{a.id} opens {x.leads_to} when {x.when}" + (f"; hands over {', '.join(x.hands_over)}" if x.hands_over else "") for x in a.other_ways if x.leads_to in mine]  # fmt: skip
             out += [f"{f.id} opens {f.leads_to} and says “{f.says}”" for f in a.failures if f.leads_to in mine]  # fmt: skip
-        out += [f"{m.id} {m.moment} {m.happens}" + (f" “{m.says}”" if m.says else "") for m in w.moments if names(m.happens, m.can_do)]  # fmt: skip
+        out += [f"{m.id} {m.moment} {m.happens}" + (f" “{m.says}”" if m.says else "") for m in w.moments if names(m.happens, m.can_do, m.leads_to)]  # fmt: skip
         out += [f"{w.id} hands over: {x.text}" for x in w.handover if names(x.text)]
     return "\n".join(out)
 

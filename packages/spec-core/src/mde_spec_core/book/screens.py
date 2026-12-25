@@ -158,6 +158,7 @@ class Moment(Sourced):
     says: str = ""  # the words on the screen at this moment, placeholders as {name}
     can_do: str = ""
     question: str = ""
+    leads_to: str = ""  # SCR-### when it takes the person to another screen
 
 
 class Answered(Rec):

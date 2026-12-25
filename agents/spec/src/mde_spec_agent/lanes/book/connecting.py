@@ -74,6 +74,9 @@ def _routes(book: Book) -> None:
             for to in a.targets:
                 if to and to != w.id and a.id not in opened.setdefault(to, []):
                     opened[to].append(a.id)
+        for m in w.moments:
+            if m.leads_to and m.id not in opened.setdefault(m.leads_to, []):
+                opened[m.leads_to].append(m.id)
     written = {w.id for w in book.works}
     for r in book.routes:
         # what the backbone expected stays only where the other screen has no sheet yet (a partial book)

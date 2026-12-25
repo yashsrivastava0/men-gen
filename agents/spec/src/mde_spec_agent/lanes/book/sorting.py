@@ -90,7 +90,14 @@ def fill_from_package(book: Book, p: Package) -> None:
     book.meta.size = p.size_band
     book.app = [as_line(x) for x in book.lines if x.record in APP_RECORDS]
     book.refused = [
-        Refused(id=x.id, what=x.what, kind=x.kind, also_called=list(x.also_called), quote=x.quote)
+        Refused(
+            id=x.id,
+            what=x.what,
+            kind=x.kind,
+            also_called=list(x.also_called),
+            quote=x.quote,
+            falls_away=list(x.falls_away),
+        )
         for x in p.not_included
     ]
     places = sorted((s for s in p.screens if s.main_place), key=lambda s: (s.main_place, s.id))

@@ -109,6 +109,10 @@ def _targets(book: Book) -> list[Finding]:
                 if to and to not in screens:
                     what = f"“{a.label}” leads to {to}, which is no screen of this app."
                     out.append(_hole(4, where, what, "Name a screen that exists, or stay.", f"screen_works:{w.id}"))  # fmt: skip
+        for m in w.moments:
+            if m.leads_to and m.leads_to not in screens:
+                what = f"“{m.moment}” leads to {m.leads_to}, which is no screen of this app."
+                out.append(_hole(4, m.id, what, "Name a screen that exists, or stay.", f"screen_works:{w.id}"))  # fmt: skip
     return out
 
 
@@ -119,7 +123,7 @@ def _promised(book: Book) -> list[Finding]:
     names = {b.id: b.name for b in book.briefs}
     for w in book.works:
         told = "\n".join(f"{m.happens} {m.can_do}" for m in w.moments)
-        reached = {to for a in w.actions for to in a.targets}
+        reached = {to for a in w.actions for to in a.targets} | {m.leads_to for m in w.moments}
         for x in book.lines:
             if x.record != w.id or len(x.to) < 2 or x.id in {n.what for n in book.not_needed}:
                 continue

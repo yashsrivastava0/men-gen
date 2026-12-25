@@ -81,6 +81,7 @@ class Refused(Rec):
     kind: str = "refused"
     also_called: list[str] = Field(default_factory=list)
     quote: str = ""
+    falls_away: list[str] = Field(default_factory=list)  # what only made sense together with it
 
 
 class Flag(Rec):

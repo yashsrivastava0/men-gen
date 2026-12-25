@@ -21,10 +21,12 @@ from mde_spec_agent.lanes.book import (
     step_screens,
 )
 from mde_spec_agent.lanes.book.builder_check import schema as bc
+from mde_spec_agent.lanes.book.connecting import connect
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
 from mde_spec_agent.lanes.book.judge.schema import JudgeOut
 from mde_spec_agent.lanes.book.judging import Verdict
+from mde_spec_agent.lanes.book.screen_given import places_text
 from mde_spec_agent.lanes.book.screen_layout_build import OF_COURSE, build_looks
 from mde_spec_agent.lanes.book.screen_layouts import mock as layouts_mock
 from mde_spec_agent.lanes.book.screen_layouts import schema as ls
@@ -33,10 +35,11 @@ from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer
-from mde_spec_core.book import CheckInput, Finding, Line
+from mde_spec_core.book import CheckInput, Finding, Line, Refused
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.keys import NOT_IN_KEY
+from mde_spec_core.book.print_screens import screen_sheet
 from mde_spec_core.book.screens import Moment, Touch
 from mde_spec_core.book.trace import read_trace
 
@@ -144,6 +147,47 @@ def test_a_second_writing_hears_what_other_sheets_say_about_the_screen(small, wr
     assert "“It is deleted.”" in given.arrives
     assert Writer(run)._given([there], {}, later=True).arrives == ""
     assert "arrives" in NOT_IN_KEY  # another word there is no reason to write this screen again
+
+
+def test_a_moment_can_open_another_screen_and_the_route_and_the_checks_know_it(small, written):
+    """ "You are no longer in the group" sends one away without a touch; no list of what opens a screen knew it."""
+    run = written(small, "book_anchors", "book_screens")
+    book, one = run.book, run.book.works[0]
+    away = next(b.id for b in book.briefs if b.id != one.id)
+    m = Moment(
+        id=f"{one.id}.m.out", moment="Out of the group.", happens="The page closes.", leads_to=away
+    )
+    one.moments.append(m)
+    connect(book)
+    assert m.id in next(r for r in book.routes if r.id == away).opened_from
+    assert f"The page closes. {away} opens." in screen_sheet(book, one.id)
+    assert m.id in blocks.arrives_text(book, [away])
+    assert not [f for f in run_checks(CheckInput(book=book), [4]) if f.where == m.id]
+    m.leads_to = "SCR-999"
+    assert [f for f in run_checks(CheckInput(book=book), [4]) if f.where == m.id]
+
+
+def test_a_first_writing_sees_the_buttons_that_lead_here_and_the_way_back(small, written):
+    """ "Next box" keeps the room, said the sheet before; the form that opens did not know of it."""
+    book = written(small, "book_anchors").book
+    line = next(x for x in book.lines if x.kind == "action" and [t for t in x.to if t != x.record])
+    here = next(t for t in line.to if t != line.record)
+    assert f"{line.case or line.id} leads to {here}" in blocks.neighbours_text(book, [here])
+    route = next(r for r in book.routes if r.id == here)
+    route.back = f"{line.record}, as it was."
+    name = book.brief(line.record).name
+    assert f"the way back: {line.record} “{name}”, as it was." in places_text(
+        book, [here], back=True
+    )
+    assert "the way back" not in places_text(book, [here])
+
+
+def test_what_goes_with_a_refused_thing_is_said_with_it(small, open_book):
+    book = open_book(small).book
+    book.refused = [Refused(id="NIN-001", what="Reminder", also_called=["Nudge"], falls_away=["a switch for it"])]  # fmt: skip
+    assert (
+        blocks.refused_text(book) == "Reminder (also called: Nudge). Goes with it: a switch for it"
+    )
 
 
 def test_a_request_points_at_another_one_by_its_number(small, open_book):
