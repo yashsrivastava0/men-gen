@@ -525,6 +525,9 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Restore tags made (local only: this cloud session may not push tags); branch tips written into D-434
 - [x] Merged: `feat/combined-work`, the web test fix, agent 3; recorded without files: the other builds of agents 1 and 2 (d60f2a86, 86cd0f8d, a7c4d468, c3e7839c, 8aa117e0)
 - [x] Brought over from the other agent 2: Gemini vendor (9268d802), limit fix (3759b657), books and report (df26f063)
+- [x] Published to `main` and `feat/combined-work` (61de5957). The owner had `main` updated before the last test run ended; it passed afterwards
+- [x] Offline checks of 61de5957: 16,046 Python tests passed, none failed (agents 8,374; packages, apps, tests and evals 6,908; integration and end-to-end 764). Website: two tests fail, as they did on both branches before the merge
+- [ ] CI on `main` is red at the type check, as before the merge: 249 errors now, 255 before. CI stops there, so it runs no tests
 
 
 ## Agent 5, the build harness: research (2026-12-26, D-435)
