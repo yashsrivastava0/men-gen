@@ -14,6 +14,7 @@ from evals.spec_book.cases.__main__ import main as cases_main
 from evals.spec_book.judge_book.run import judge, sample
 from evals.spec_book.judge_book.schema import CRITERIA
 from evals.spec_book.measure import measure, table
+from evals.spec_book.save_looks import looks_files
 from mde_compass_intake.book_package import read_book_package
 from mde_spec_agent.service import run_to_end
 from mde_spec_core.book import loads
@@ -42,6 +43,13 @@ def test_two_offline_books_are_measured(runs):
     assert one["label"] == "MOCK" and one["calls"]["calls"] > 0
     assert 0.99 < sum(one["origin_share"].values()) < 1.01
     assert "answered_first_five" in table(two) and one["pages"] > 0
+
+
+def test_all_looks_of_a_finished_run_can_be_saved(runs):
+    """The book of an approved run shows one look; whoever compares apps wants to see all of them."""
+    files = looks_files(runs(mock_inputs.small(), "one"))
+    assert {"character.md", "look-1.md", "look-2.md", "look-3.md"} <= set(files)
+    assert not any(name.startswith("looks/") for name in files)
 
 
 def test_the_judge_reads_a_sample_and_takes_its_answer_from_a_file(tmp_path: Path):

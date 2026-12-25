@@ -28,6 +28,7 @@ from mde_spec_agent.lanes.book.look.spec import can_be_built
 from mde_spec_agent.lanes.book.look_ideas.mock import handle as ideas_mock
 from mde_spec_agent.lanes.book.look_ideas.schema import LookIdeasIn
 from mde_spec_agent.lanes.book.look_ideas.spec import as_many_as_asked
+from mde_spec_agent.lanes.book.patterns.build import patterns_in
 from mde_spec_agent.lanes.book.patterns.mock import handle as patterns_mock
 from mde_spec_agent.lanes.book.patterns.schema import PatternsIn
 from mde_spec_agent.lanes.book.patterns.spec import enough_options, names_of_components
@@ -286,3 +287,22 @@ def test_the_patterns_know_what_is_settled_for_every_screen(
     [asked] = [x for x in given_to(run) if isinstance(x, PatternsIn)]
     assert asked.everywhere == "no_internet: Every button that changes something is grey."
     assert f"({run.book.briefs[1].id})" in asked.places
+
+
+def test_the_patterns_see_the_finished_look_and_not_the_idea_it_came_from(
+    small: dict[str, Any], open_book: Open
+) -> None:
+    """A look written a second time keeps its idea, but no longer looks like it: the writer of patterns was shown a strip
+    of paper on the right that had moved to the foot long ago."""
+    run = open_book(small)
+    write(run)
+    look = run.book.looks[0]
+    next(i for i in run.book.ideas if i.id == look.from_idea).shows_in = "A strip on the right."
+    assert (
+        "First sight: A strip on the right." in patterns_in(run, "").looks
+    )  # nothing else is known yet
+    look.first_sight = "The bag lies across the foot."
+    text = patterns_in(run, "").looks
+    assert (
+        "First sight: The bag lies across the foot." in text and "A strip on the right." not in text
+    )

@@ -45,7 +45,7 @@ def patterns_in(run: BookRun, research: str, questions: str = "") -> PatternsIn:
     book = run.book
     sight = {i.id: i.shows_in for i in book.ideas}
     looks = [
-        f"Look {x.number}, “{x.name}”: {x.idea}\nFirst sight: {sight.get(x.from_idea, '')}\nShapes: {x.shapes}\nMotion: {'; '.join(m.what for m in x.motion)}"
+        f"Look {x.number}, “{x.name}”: {x.idea}\nFirst sight: {x.first_sight or sight.get(x.from_idea, '')}\nShapes: {x.shapes}\nMotion: {'; '.join(m.what for m in x.motion)}"
         for x in book.looks
     ]  # fmt: skip
     old = run.final

@@ -23,7 +23,7 @@ def clean(text: object) -> str:
 def bare(text: object) -> str:
     """Without its full stop, to stand inside a list or a bracket."""
     line = clean(text)
-    return line if line.endswith("...") else line.rstrip(".")
+    return line if line.endswith("...") else line.rstrip(".;, ")
 
 
 def ended(text: object) -> str:
