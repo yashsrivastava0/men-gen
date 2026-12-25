@@ -33,6 +33,7 @@ common:
   finds_per_page: 12
   finds_per_check: 20
   finds_per_sheet: 40
+  finds_per_main_sheet: 60
   builder_questions: 6
   sheets_per_check: 4
   short_sheets_per_call: 4

@@ -37,6 +37,7 @@ class Limits(BaseModel):
     finds_per_page: int
     finds_per_check: int
     finds_per_sheet: int
+    finds_per_main_sheet: int
     builder_questions: int
     sheets_per_check: int
     short_sheets_per_call: int

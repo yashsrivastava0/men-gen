@@ -5,12 +5,14 @@ The same state gives the same input word for word: everything is sorted by plain
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable, Sequence
 from functools import lru_cache
 from typing import Any
 
 import yaml
 
+from mde_research_agent.book.choosing import in_order_of_use
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.facts import decision
 from mde_research_agent.book.limits import DATA
@@ -28,7 +30,7 @@ from mde_research_agent.calls.book.writing import (
 from mde_research_agent.domain.book import Find, LayoutRef
 from mde_research_agent.domain.book_run import BookState, CastApp, Order, PageRecord, SheetSet
 from mde_research_agent.intake.pack import PFeature, PPath, PScreen
-from mde_research_agent.intake.pack_cards import app_card, card, look_card
+from mde_research_agent.intake.pack_cards import app_card, card, fixed_words, look_card
 
 SHEETS = ("feature", "path", "screen")
 
@@ -89,13 +91,11 @@ def helpers(state: BookState, ctx: BookContext, order: Order) -> set[str]:
 def choose_finds(
     ctx: BookContext, state: BookState, order: Order, limit: int
 ) -> list[tuple[Find, str]]:
-    """At most ``limit`` finds, best first, each with the number of the neighbour it was made for ("" for the order's own).
-    When there are too many, the apps take turns, so that a sheet can compare."""
+    """At most ``limit`` finds, best first, each with the number of the neighbour it was made for ("" for the order's own)."""
     key = ranking(ctx, state, order.kind)
     mine = {order.id, *helpers(state, ctx, order)}
-    own = sorted((f for f in state.finds if mine & set(f.orders)), key=key)
-    if len(own) > limit:
-        own = _in_turns(own)[:limit]
+    own = in_order_of_use(state, order, [f for f in state.finds if mine & set(f.orders)], key)
+    own = own[:limit]
     out = [(f, "") for f in own]
     room = min(limit - len(out), most("finds_of_neighbours")) if order.kind in SHEETS else 0
     if room > 0:
@@ -108,14 +108,10 @@ def choose_finds(
     return out
 
 
-def _in_turns(finds: Sequence[Find]) -> list[Find]:
-    groups: dict[str, list[Find]] = {}
-    for f in finds:
-        groups.setdefault(f.app, []).append(f)
-    out: list[Find] = []
-    while any(groups.values()):
-        out += [g.pop(0) for g in groups.values() if g]
-    return out
+def finds_for(ctx: BookContext, order: Order) -> int:
+    """How many finds a sheet gets: a main one more than the others."""
+    more = order.kind in SHEETS and (order.main or order.must) and order.depth != "short"
+    return ctx.limits.finds_per_main_sheet if more else ctx.limits.finds_per_sheet
 
 
 def app_label(state: BookState, find: Find) -> str:
@@ -142,12 +138,23 @@ def find_in(ctx: BookContext, state: BookState, find: Find, of: str = "") -> Fin
 
 
 # ------------------------------------------------------------------------------------------- layouts and neighbours
+_NO_PHONE = re.compile(
+    r"^on an? (?:computer|tablet|wall screen)\b", re.I
+)  # book_see_screen writes so
+
+
 def choose_layouts(state: BookState, order: Order, limit: int) -> list[LayoutRef]:
-    """References that help this screen, seen ones first, the apps in turns."""
+    """References that help this screen, the apps in turns: seen before described, a phone before a computer. A computer
+    comes in only when the phones leave room."""
     marks = {"seen": 0, "described": 1, "basic": 2}
     fit = sorted(
         (y for y in state.layouts if order.id in y.helps),
-        key=lambda y: (marks[y.mark], -sum(len(z.parts) for z in y.zones), _count(y.id)),
+        key=lambda y: (
+            marks[y.mark],
+            bool(_NO_PHONE.match(y.idea)),
+            -sum(len(z.parts) for z in y.zones),
+            _count(y.id),
+        ),
     )
     groups: dict[str, list[LayoutRef]] = {}
     for y in fit:
@@ -155,6 +162,7 @@ def choose_layouts(state: BookState, order: Order, limit: int) -> list[LayoutRef
     out: list[LayoutRef] = []
     while any(groups.values()):
         out += [g.pop(0) for g in groups.values() if g]
+    out.sort(key=lambda y: bool(_NO_PHONE.match(y.idea)))
     return out[:limit]
 
 
@@ -182,6 +190,13 @@ def neighbours(ctx: BookContext, state: BookState, order: Order, sheets: SheetSe
             text = f"{n} {ctx.pack.name_of(n)}".strip()
         out.append(cut(text, most("neighbour_chars")))
     return [t for t in out if t]
+
+
+def _around(ctx: BookContext, order: Order) -> list[str]:
+    """The records whose words this sheet may need: its screens and features, then its neighbours."""
+    rec = ctx.pack.find(order.id)
+    near = [*getattr(rec, "screens", ()), *getattr(rec, "features", ()), *order.neighbours]
+    return [n for n in dict.fromkeys(near) if n != order.id]
 
 
 def cast_line(a: CastApp) -> str:
@@ -215,7 +230,7 @@ def order_in(
         card=card(pack, order.id),
         finds=[
             find_in(ctx, state, f, of)
-            for f, of in choose_finds(ctx, state, order, ctx.limits.finds_per_sheet)
+            for f, of in choose_finds(ctx, state, order, finds_for(ctx, order))
         ],
         guesses=[GuessIn(number=g.number, text=g.text) for g in order.guesses],
         not_found=[z.question for z in state.not_found if order.id in z.about],
@@ -223,6 +238,7 @@ def order_in(
     )
     if order.kind in SHEETS:
         out.neighbours = neighbours(ctx, state, order, sheets)
+        out.words = fixed_words(pack, order.id, _around(ctx, order))
     if order.kind == "screen":
         out.layouts = [layout_in(y) for y in choose_layouts(state, order, most("layouts"))]
     if isinstance(rec, PPath):

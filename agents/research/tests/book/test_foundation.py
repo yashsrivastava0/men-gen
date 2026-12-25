@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import socket
 from dataclasses import replace
 from pathlib import Path
@@ -25,7 +26,7 @@ from mde_research_agent.book.steps import NAMES, STEPS, StepStore
 from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls.base import ResearchCallSpec, RunResult
 from mde_research_agent.domain.book_run import BookState, SheetSet
-from mde_research_agent.intake.pack_cards import app_card, card, look_card
+from mde_research_agent.intake.pack_cards import app_card, card, fixed_words, look_card
 from mde_research_agent.ports.search import SearchError, SearchRequest
 
 REPO = Path(__file__).resolve().parents[4]
@@ -91,6 +92,17 @@ def test_the_real_packages_are_read(name: str) -> None:
     assert given is not None
     assert len(given.pack.features) > 10
     assert all(card(given.pack, s.id) for s in given.pack.screens)
+
+
+def test_the_words_fixed_by_other_records_are_handed_on_once() -> None:
+    path = REPO / "docs/compass/outputs/stand-in-package-small-laundry-room.json"
+    given = read_book_input(json.loads(path.read_text(encoding="utf-8")))
+    assert given is not None
+    lines = fixed_words(given.pack, "P02", ["S02", "S03", "S05"])
+    assert any(line.startswith("S03 Book a slot: ") and "Booking …" in line for line in lines)
+    words = [w for line in lines for w in re.findall(r'"([^"]+)"', line)]
+    assert len(words) == len(set(words)) and "Booked" not in words  # that one stands in P02 itself
+    assert "Rules that hold on its screens" in card(given.pack, "P02")
 
 
 def test_places_and_languages_come_from_the_words_of_the_package() -> None:
@@ -201,6 +213,13 @@ async def test_a_page_that_cannot_be_read_is_none_and_said_in_the_trace(
     ctx = open_run(tmp_path)
     assert await ctx.pool.page(url) is None
     assert read_trace(tmp_path)[-1].error
+
+
+async def test_a_page_whose_text_was_taken_down_counts_as_gone(tmp_path: Path) -> None:
+    world = BookWorld.made_up()
+    url = "https://talk.example/r/1"
+    world.add_page(url, title="[deleted by user]", text="Join the talk. Log in to answer.")
+    assert await open_run(tmp_path, world=world).pool.page(url) is None
 
 
 async def test_pictures_are_loaded_once_icons_never_and_forgotten_after_use(tmp_path: Path) -> None:

@@ -9,13 +9,13 @@ import pytest
 from book.test_sheets_doubles import Scripted, run_with
 
 from mde_research_agent.book.sheets import draft
-from mde_research_agent.book.writing import choose_finds, words
+from mde_research_agent.book.writing import choose_finds, choose_layouts, order_in, words
 from mde_research_agent.calls.book import sheet_answers as a
 from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book import write_sheet
 from mde_research_agent.calls.book.writing import WriteIn, blocks_of
 from mde_research_agent.domain.book import Find, lines_of
-from mde_research_agent.domain.book_run import BookState, Order, SheetSet
+from mde_research_agent.domain.book_run import BookState, Order, Question, SheetSet
 
 EMPTY = a.Row(text="", mark="usual")
 
@@ -234,7 +234,32 @@ async def test_too_many_finds_let_the_apps_take_turns(tmp_path: Path) -> None:
     state.finds = many
     chosen = choose_finds(ctx, state, order, 10)
     assert len(chosen) == 10
-    assert sum(f.app == "X02" for f, _ in chosen) == 5
+    assert 3 <= sum(f.app == "X02" for f, _ in chosen) <= 5
+
+
+async def test_exact_and_different_finds_come_before_repeats_and_thin_ones(tmp_path: Path) -> None:
+    ctx, state = await run_with(tmp_path)
+    order = _orders(state, "F02")[0]
+    state.questions = [Question(id="q1", orders=["F02"], view="designer", text="How large?")]
+
+    def one(n: int, fact: str, **more: Any) -> Find:
+        row = {"id": f"K{n}", "fact": fact, "quote": "q", "page": f"Q{n}", "orders": ["F02"]}
+        return Find.model_validate(row | more)
+
+    state.finds = [
+        one(100, "One can borrow a tool.", app="X01", thin=True),
+        one(101, "In Shedshare, the tile turns grey and shows the name after Borrow.", app="X01"),
+        one(102, "The tile turns grey in Shedshare and shows the name after Borrow.", app="X01"),
+        one(103, "A maker asks for buttons of at least 44 points.", question="q1"),
+        one(104, "Another guide wants touch areas 44 high.", question="q1"),
+        one(
+            105, 'In Borrowbee, the button says "Bring one back first" when all is lent.', app="X02"
+        ),
+    ]
+    got = [f.id for f, _ in choose_finds(ctx, state, order, 6)]
+    assert set(got[:3]) == {"K101", "K103", "K105"} or set(got[:3]) == {"K102", "K103", "K105"}
+    assert "K100" in got[-2:] and {"K101", "K102"} & set(got[-2:])  # the thin one and the repeat
+    assert len(choose_finds(ctx, state, order, 3)) == 3
 
 
 @pytest.mark.parametrize("spec", write_sheet.SPECS, ids=lambda s: s.id)
@@ -279,3 +304,25 @@ def test_a_sentence_of_the_package_is_split_into_case_and_way_out() -> None:
         "one reads why.",
     )
     assert mocks.split("The picture, large.") == ("The picture, large", "The picture, large.")
+
+
+async def test_a_sheet_knows_the_words_that_the_records_around_it_fix(tmp_path: Path) -> None:
+    ctx, state = await run_with(tmp_path)
+    [path] = _orders(state, "P01")
+    one = order_in(ctx, state, path, sheets=SheetSet())
+    assert "Rules that hold on its screens" in one.card
+    one.words = ['S02 The tool: "Bring it back"']
+    assert "words that other records fix" in "\n".join(one.blocks())
+
+
+async def test_a_phone_comes_before_a_computer(tmp_path: Path) -> None:
+    _, state = await run_with(tmp_path)
+    order = next(o for o in state.orders if o.kind == "screen" and o.main)
+    base = state.layouts[0].model_copy(update={"helps": [order.id], "mark": "seen", "app": "X01"})
+    state.layouts = [
+        base.model_copy(update={"id": "Y01", "idea": "On a computer: a week with many columns."}),
+        base.model_copy(
+            update={"id": "Y02", "app": "X02", "idea": "A list that scrolls.", "zones": []}
+        ),
+    ]
+    assert [y.id for y in choose_layouts(state, order, 5)] == ["Y02", "Y01"]

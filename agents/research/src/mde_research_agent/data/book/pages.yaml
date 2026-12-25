@@ -23,6 +23,7 @@ worth: {help: 5, store: 4, maker: 4, experience: 4, docs: 4, design: 4, reviews:
 wanted: 3                     # added when the search family wants this kind of page
 last: [agency]
 again: 3                      # what a second page of the same search loses against the first one of another search
+gone_title: "^\\W*(?:deleted|removed) by (?:the )?(?:user|author|moderators?)\\b|^(?:page not found|404\\b|access denied|just a moment)"
 same_title: 0.75              # two hits whose titles share so many words are the same page
 never_open: [youtube.com, youtu.be, facebook.com, instagram.com, tiktok.com, pinterest.com, linkedin.com, x.com, twitter.com, vimeo.com, slideshare.net, scribd.com]
 # Where a help centre starts when only one of its articles was found: the host itself, or these parts of the path.

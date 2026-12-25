@@ -6,6 +6,7 @@ sentences are not printed. Pure code; the same package always gives the same tex
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -19,6 +20,8 @@ from mde_research_agent.intake.pack import (
     PScreen,
     PThing,
 )
+
+_QUOTED = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 
 
 def _soft(line: PLine) -> str:
@@ -90,6 +93,9 @@ def _path(pack: Pack, p: PPath) -> list[str]:
         ]
     _list(out, "What if", p.what_if)
     _add(out, "Done when", p.done_when)
+    on_the_way = [pack.find(s) for s in p.screens]
+    rules = dict.fromkeys(r for s in on_the_way if isinstance(s, PScreen) for r in s.rules)
+    _list(out, "Rules that hold on its screens", _refs(pack, rules, full=True))
     return out
 
 
@@ -147,6 +153,19 @@ def card(pack: Pack, number: str) -> str:
     return "\n".join(_PRINT.get(type(rec), _other)(pack, rec))
 
 
+def fixed_words(pack: Pack, number: str, others: Iterable[str]) -> list[str]:
+    """The texts of buttons and messages that the records around this one fix in quotation marks, so that two sheets do not
+    word the same message in two ways. ``S03: “Booked”, “My bookings”``."""
+    said = set(_QUOTED.findall(card(pack, number)))
+    out: list[str] = []
+    for n in others:
+        new = [w for w in dict.fromkeys(_QUOTED.findall(card(pack, n))) if w not in said]
+        said.update(new)
+        if new:
+            out.append(f"{n} {pack.name_of(n)}: " + ", ".join(f'"{w}"' for w in new))
+    return out
+
+
 def app_card(pack: Pack) -> str:
     """The app as a whole: for every call that needs to know what kind of app this is. Without its name."""
     out: list[str] = []
@@ -159,6 +178,7 @@ def app_card(pack: Pack) -> str:
     _add(out, "Money", a.money)
     _add(out, "Phones", a.devices)
     _add(out, "How many apps", a.apps)
+    _add(out, "How the app speaks", pack.look.tone)
     _add(out, "For whom", n.who)
     _add(out, "Their situation", n.situation)
     _add(out, "What usual apps do wrong for them", n.gap)

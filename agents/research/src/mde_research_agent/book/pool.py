@@ -21,6 +21,7 @@ from typing import Any
 
 from mde_research_agent.adapters.recording import search_key
 from mde_research_agent.book.limits import Limits
+from mde_research_agent.book.steering import load
 from mde_research_agent.book.trace import Trace
 from mde_research_agent.core.privacy import find_private
 from mde_research_agent.core.refused import names_refused
@@ -101,6 +102,7 @@ class Pool:
         self.private = private or PrivateTerms()
         self.refused = tuple(refused)
         self._own = OwnWords(own_words)
+        self._gone = re.compile(str(load("pages")["gone_title"]), re.I)
         self._gate = asyncio.Semaphore(limits.side_by_side)
         self._busy: dict[str, asyncio.Lock] = {}
         self._searches: dict[str, tuple[SearchRecord, tuple[SearchHit, ...]]] = {}
@@ -331,6 +333,8 @@ class Pool:
             finally:
                 self._pages_open -= 1
             text = page.text[: self.limits.page_chars] if page.ok else ""
+            if self._gone.search(page.title or ""):
+                text = ""  # the site answered, but what stood here is gone
             reason = "" if text else (page.reason or "no_content")
             rec = PageRecord(
                 id=f"Q{len(self._pages) + 1:02d}",

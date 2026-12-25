@@ -231,6 +231,7 @@ async def check(
             question=raw.question,
             language=raw.page.language,
             against=_against(v.against if v else [], state, ctx),
+            thin=bool(v and v.answers == "partly" and not raw.question),
             note="" if v else UNCHECKED,
         )
         if raw.question:

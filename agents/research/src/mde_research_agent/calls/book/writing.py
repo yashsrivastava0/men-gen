@@ -107,6 +107,7 @@ class OrderIn(W):
     finds: list[FindIn] = Field(default_factory=list)
     layouts: list[LayoutIn] = Field(default_factory=list)
     neighbours: list[str] = Field(default_factory=list)
+    words: list[str] = Field(default_factory=list)  # texts that the records around it fix
     guesses: list[GuessIn] = Field(default_factory=list)
     not_found: list[str] = Field(default_factory=list)
     asked: list[AskedIn] = Field(default_factory=list)
@@ -124,6 +125,10 @@ class OrderIn(W):
         out += blocks_of(
             f"{n}: small decisions the package only guessed",
             [f"{g.number}: {g.text}" for g in self.guesses],
+        )
+        out += blocks_of(
+            f"{n}: words that other records fix; where you need them, take them letter by letter",
+            self.words,
         )
         out += blocks_of(f"{n}: finds", [f.text() for f in self.finds])
         out += blocks_of(

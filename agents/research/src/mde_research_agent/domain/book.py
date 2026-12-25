@@ -92,6 +92,7 @@ class Find(Rec):
     question: str = ""  # the id of the question it answers, "" for the first reading of an app
     language: str = ""
     against: list[str] = Field(default_factory=list)  # package numbers it speaks against
+    thin: bool = False  # true, and not exact: it goes into a sheet when there is room
     note: str = ""
 
 
