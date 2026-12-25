@@ -162,3 +162,23 @@ def test_colours() -> None:
     assert colour.hue_apart("#808080", ["#1F6F4A"]) is None
     near, far = colour.hue_apart("#2F8F5A", ["#1F6F4A"]), colour.hue_apart("#C2185B", ["#1F6F4A"])
     assert near is not None and far is not None and near < 10 < 90 < far
+
+
+async def test_the_look_is_made_of_what_our_screens_show_and_a_refused_thing_is_named(
+    tmp_path: Path,
+) -> None:
+    def names_it(inp: LookIn) -> LookOut:
+        out = mock_look(inp)
+        out.directions[0].components.append(f"A row for {refused[0]}")
+        return out
+
+    runner = Scripted(look=[names_it, mock_look])
+    ctx, state = await run_with(tmp_path, runner)
+    refused = ctx.pack.refused()
+    await write_look(ctx, state)
+    first, second = runner.inputs("look")
+    main = next(o for o in state.orders if o.main and o.kind == "screen")
+    shown = ctx.pack.find(main.id).shows[0].text  # type: ignore[union-attr]
+    assert main.name in first.screens and shown in first.screens
+    [problem] = second.problems
+    assert refused[0] in problem and "A row for" in problem

@@ -30,6 +30,7 @@ choice:
 most:
   finds_of_neighbours: 12      # finds that were made for a neighbour, when a sheet has room for them
   layouts: 5                   # layout references for one screen
+  screens_look: 8              # main screens whose content the look call gets
   layouts_look: 8              # layout references for the look, in short
   ways: 4                      # how many apps are described one by one
   things_per_call: 6           # things of the content in one call

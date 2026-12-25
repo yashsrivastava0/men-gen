@@ -30,6 +30,7 @@ class FaceIn(W):
 class LookIn(W):
     app: str
     look: str  # the user's look, in words
+    screens: str = ""  # what stands on our main screens
     palette: dict[str, str] = Field(default_factory=dict)  # role -> #RRGGBB
     colours_open: bool = False
     dark_refused: bool = False
@@ -49,6 +50,7 @@ class LookIn(W):
         self.text = [
             *blocks_of("OUR APP", self.app.splitlines()),
             *blocks_of("THE LOOK THE USER CHOSE", self.look.splitlines()),
+            *blocks_of("WHAT OUR MAIN SCREENS SHOW", self.screens.splitlines()),
             *blocks_of("THE APPS WE LOOKED AT", self.cast),
             *blocks_of("FINDS ABOUT LOOKS", [f.text() for f in self.finds]),
             *blocks_of("LAYOUT REFERENCES", ys),

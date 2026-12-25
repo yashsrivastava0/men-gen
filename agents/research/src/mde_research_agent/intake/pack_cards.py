@@ -118,6 +118,27 @@ def _screen(pack: Pack, sc: PScreen) -> list[str]:
     return out
 
 
+def screens_card(pack: Pack, numbers: Iterable[str]) -> str:
+    """What stands on these screens and what one can do there, with the rules behind it, each rule once. For somebody who
+    decides how the app looks and must not make up its things, figures and words."""
+    out: list[str] = []
+    rules: list[str] = []
+    for sc in (s for s in pack.screens if s.id in set(numbers)):
+        if out:
+            out.append("")
+        whole = _screen(pack, sc)
+        ends = [i for i, x in enumerate(whole) if x in ("Features on it:", "Rules:")]
+        skip = whole.index("One comes from:") if "One comes from:" in whole else -1
+        for i, x in enumerate(whole[: min(ends, default=len(whole))]):
+            if skip < 0 or i < skip or i > skip + len(sc.comes_from):
+                out.append(x)
+        rules += [r for r in sc.rules if r not in rules]
+    if rules:
+        out.append("")
+        _list(out, "Rules of these screens", _refs(pack, rules, full=True))
+    return "\n".join(out)
+
+
 def _thing(pack: Pack, t: PThing) -> list[str]:
     out = [f"{t.id} {t.name} (something the app keeps)"]
     _list(out, "Details", t.details)

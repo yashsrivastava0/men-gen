@@ -8,7 +8,7 @@ names it, mends a text colour or takes the direction out, and says so in the gap
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -34,7 +34,7 @@ from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import Direction, Find, LookPart, Palette, Typeface
 from mde_research_agent.domain.book_run import BookState, Order
 from mde_research_agent.intake.pack import Pack
-from mde_research_agent.intake.pack_cards import app_card, look_card
+from mde_research_agent.intake.pack_cards import app_card, look_card, screens_card
 
 __all__ = ["dark_refused", "typeface", "write_look", "write_summary"]
 KINDS = ("sans", "serif", "display", "mono", "handwriting")
@@ -118,6 +118,9 @@ def _input(ctx: BookContext, state: BookState, frame: Frame, finds: list[Find]) 
     return call.LookIn(
         app=app_card(ctx.pack),
         look=frame.text,
+        screens=screens_card(
+            ctx.pack, [s.id for s in ctx.pack.screens if s.id in screens][: most("screens_look")]
+        ),
         palette=frame.palette,
         colours_open=frame.colours_open,
         dark_refused=frame.dark_refused,
@@ -219,7 +222,7 @@ def palette_problems(p: Palette) -> list[str]:
     ]
 
 
-def problems(out: call.LookOut, frame: Frame, refused: Iterable[str] = ()) -> list[str]:
+def problems(out: call.LookOut, frame: Frame, refused: Sequence[str] = ()) -> list[str]:
     """Everything code can judge about an answer, in words the second try can use."""
     bad: list[str] = []
     least = load("checks")["least_directions"]
@@ -244,9 +247,10 @@ def problems(out: call.LookOut, frame: Frame, refused: Iterable[str] = ()) -> li
             apart = colour.hue_apart(light.main, chosen)
             if apart is not None and apart > limit:
                 bad.append(f"{d.name}: the main colour {light.main} leaves the user's colours {', '.join(chosen)}")  # fmt: skip
-        words_of = " ".join([d.name, d.idea, d.pictures, d.moment, *d.components, *d.motion])
-        if names_refused(words_of, refused):
-            bad.append(f"{d.name}: names something the user refused")
+        for part in [d.name, d.idea, d.pictures, d.moment, *d.components, *d.motion]:
+            named = [r for r in refused if names_refused(part, [r])]
+            if named:
+                bad.append(f'{d.name}: names what the user refused ({", ".join(named)}): "{cut(part, 160)}"')  # fmt: skip
         for empty in ("idea", "shapes", "density", "pictures", "icons", "moment"):
             if not getattr(d, empty).strip():
                 bad.append(f"{d.name}: {empty} is empty")
