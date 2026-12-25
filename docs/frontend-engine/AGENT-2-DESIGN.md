@@ -42,3 +42,54 @@ All paths are under `agents/research/src/mde_research_agent/`.
 | Reading back | `book/printer.py`, `why.py`, `cli.py` | The `.md`, the trail from a line back to its search, the commands |
 | Lists and texts | `data/book/*.yaml` | Limits, search families, kinds of pages, typefaces, checks, words of the printer |
 
+
+## 4. The twelve model calls
+
+Every call has a version, a schema, a mock for the tests and a fallback that leaves out instead of inventing. The engine names a strength, never a model.
+
+| Call `rsch.book.*` | Strength | What it decides | When it gives nothing |
+| --- | --- | --- | --- |
+| `cast` (plan, choose) | standard | Which apps to look at, and the reserves | The apps the package names, then what the store found |
+| `profile` | standard | What an app does well and badly, what its users praise and hate | The finds as they are |
+| `features` | standard | Which found functions are the same thing, and which of ours they match | Same words are the same thing |
+| `questions` | standard | What to ask for each order, from five points of view, and what to type | Questions from the package's own words |
+| `read_page` | fast | Which sentences of a page answer an open question, with the quote | No finds from this page |
+| `see_screen` | standard | What a picture or a passage shows, as a layout | No reference; the sheet says so |
+| `check_finds` | standard | Whether the quote really says the fact, and which order it helps | Everything unchecked is dropped |
+| `write_sheet` | deep | The first draft of a sheet | The finds, printed under their order |
+| `builder_check` | standard | What somebody who builds it would have to make up | No questions, no gap round for them |
+| `enhance_sheet` | deep | The final sheet, after the gap round | The draft stays |
+| `look` | deep | Three or four complete directions | No directions, and the book is marked partial |
+| `summary` | standard | One page to start with, and offers | Empty, and the gaps say so |
+
+Code judges every answer. A quote has to stand on the stored page, letter by letter. A figure or the name of an app in a "found" line has to stand in its finds or in the package. What the user refused appears nowhere. The contrast of every colour pair is calculated. A typeface has to be free and to write every script of the app. What breaks a rule goes back once, with the problem in words; what is still wrong is taken out and named in the book's gaps.
+
+## 5. Limits, a stop, and going on
+
+All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run. Small: 5 apps, 120 searches and 20 more for holes, 200 pages, 40 pictures, one gap round. Medium: 8 apps, 300 and 20 searches, 480 pages, 90 pictures, two gap rounds. A large app takes the medium limits and says so; `areas_of` in `book/orders.py` is the place where it will be cut into areas.
+
+- **Every search, page and picture is stored once,** under its address, before anything reads it. **Every finished call is stored** under the hash of its request. **Every step is stored** when it is complete.
+- The same command on the same folder goes on where it stopped: nothing is searched or paid for twice.
+- The day of the run is fixed at its start, so that a stored answer still fits its request on the next day.
+- **One thing changed in the package:** `--from-run` keeps every sheet whose order has the same stamp and runs only the new and changed ones.
+- **A service is down:** the next one takes over. When none is left, the run writes the book from what it has and names each question that no search went out for.
+- **No model key:** the run stops with a clear message; what was searched and read stays.
+
+## 6. Proof without a model key: STAND-IN
+
+`evals/research_book/stand_in.py` puts files in the place of the model. The run writes every request to `<work>/requests/`, ends, and goes on when the answers lie in `<work>/answers/`. Subagents wrote the answers. They saw only the request, had no web and no repository, and their answers went through the same schema and the same checks as a model's. What this shows: the steps, the prompts, the checks and the limits work on real searches and real pages. What it does not show: how well a cheap model writes, and what a run costs.
+
+## 7. Where the build left the prompt, or made it more exact
+
+| Point | What was done | Why |
+| --- | --- | --- |
+| Branch | Built on `claude/festive-dijkstra-88xua2` | The branch this session was given |
+| Spec | `kit/research.py` reads sheets through `sheet_for`; besides, Spec's file lookup knows the new file name | Without the second it never finds a book. Nothing else in Spec changed |
+| Main screens | Found by code: bottom bar, first screen, or on the path of a must-have | A rule that can be checked |
+| Guessed figures | Answered in the sheet they belong to | One place to read |
+| Sizes and colours of our own proposals | Need no source | They are design, not facts. Everything else is checked |
+| Reserves in the cast | The cast names up to three more apps. One takes the place of an app about which hardly a page can be read | The first real run chose two apps with one page each |
+| Help pages of apps outside the cast | Give a layout reference where a main screen lacks a second app | In the laundry run one rival showed everything, the others nearly nothing |
+| Pictures | Only 60 percent are used when the apps are taken apart | The pages of the exact questions show better screens |
+| Screens first | The final screen sheets are written before the features and paths, which then take over what the screens do and say | Most of the developer's last questions were contradictions between the two |
+| Last questions | What the developer still asks after the last pass stands in the sheet as an open point | Agent 3 decides them; hiding them would help nobody |
