@@ -1,0 +1,5397 @@
+{
+ "schema": "research.book.v1",
+ "about": {
+  "run_id": "rrn_01MANZGTFDXWE3WV5VEGSKPT4D",
+  "label": "live",
+  "status": "partial",
+  "made_on": "2026-12-25",
+  "app": "An app for the 14 flats of one house, in which a flat books a time to wash in the shared laundry room.",
+  "size": "small",
+  "place": "open",
+  "languages": [
+   "en"
+  ],
+  "package_hash": "d35a4241a5c24786614344a0c564b6deba8ad0bad3365fca6069e4c0e45c8440",
+  "notes": [
+   "Only a part of the package was researched: S02, S03, F01, F02, P02. The rest of the app is known by its words, and has no sheets.",
+   "Stopped early: the free tier's 500 requests of the day for the small model were used up on 2026-12-25 at 09:35 UTC. What was found stays; sheets after that point were put together by plain code.",
+   "1 of 54 searches got no answer from any search service. This book rests on the others, and what is missing is named as not found.",
+   "19 sheets were put together by plain code from the finds, because the model gave no usable answer: S02, S03, F01, F02, P02, L01, L02, L03, H02, J01, J02, J03, J04, R02, R04, R07, R14, R23, R25.",
+   "The look was not written: the model gave no usable answer."
+  ],
+  "counts": {
+   "searches": 53,
+   "pages_read": 57,
+   "pictures_read": 20,
+   "model_calls": 78,
+   "gap_rounds": 0,
+   "finds_kept": 30,
+   "finds_dropped": 8,
+   "cost_micros": 225060
+  }
+ },
+ "summary": [
+  {
+   "text": "See who washes when: Pull down on the Amenities page or an amenity's calendar on a phone to refresh it.",
+   "mark": "found",
+   "rests_on": [
+    "K007"
+   ]
+  },
+  {
+   "text": "Book a time to wash: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+   "mark": "found",
+   "rests_on": [
+    "K023"
+   ]
+  },
+  {
+   "text": "Book and give back: For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+   "mark": "found",
+   "rests_on": [
+    "K011"
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "id": "X01",
+   "name": "LaundryShare",
+   "kind": "rival",
+   "why": "It provides a simple booking calendar for shared laundry rooms using a QR poster and allows users to see washer or dryer status day by day.",
+   "category": "Lifestyle",
+   "store_url": "https://apps.apple.com/us/app/laundryshare-laundry-room/id6814963900?uo=4",
+   "help_url": "",
+   "sources": [
+    "Q001",
+    "Q002"
+   ],
+   "rating": "",
+   "reviews_from": "",
+   "reviews_to": "",
+   "reviews_read": 0,
+   "main_menu": [],
+   "main_screens": [],
+   "main_path": [
+    {
+     "text": "Book in two taps by seeing who has the washer or dryer and when, day by day, tapping a free slot, adjusting the time if you like, and you are done.",
+     "mark": "found",
+     "rests_on": [
+      "K001"
+     ]
+    }
+   ],
+   "look": [],
+   "words": [],
+   "limits": [],
+   "features": [
+    {
+     "text": "Wash and dry in one go by booking a dryer right after your wash.",
+     "mark": "found",
+     "rests_on": [
+      "K002"
+     ]
+    }
+   ],
+   "praised": [],
+   "hated": []
+  },
+  {
+   "id": "X02",
+   "name": "WashWash",
+   "kind": "rival",
+   "why": "It features a no-registration scheduler where users pick their flat and book laundry slots in seconds via a shared key.",
+   "category": "",
+   "store_url": "",
+   "help_url": "",
+   "sources": [
+    "Q003"
+   ],
+   "rating": "",
+   "reviews_from": "",
+   "reviews_to": "",
+   "reviews_read": 0,
+   "main_menu": [],
+   "main_screens": [],
+   "main_path": [
+    {
+     "text": "Step 1 open washwash.app and create a new project, Step 2 set number of flats and quiet hours, Step 3 share the key via WhatsApp, SMS or a link, Step 4 everyone picks their flat and books.",
+     "mark": "found",
+     "rests_on": [
+      "K004"
+     ]
+    }
+   ],
+   "look": [],
+   "words": [],
+   "limits": [],
+   "features": [
+    {
+     "text": "Appliances such as tumble dryers, drying rooms or extra washers can be added, each getting its own calendar with its own rules and quiet hours.",
+     "mark": "found",
+     "rests_on": [
+      "K003"
+     ]
+    }
+   ],
+   "praised": [],
+   "hated": []
+  },
+  {
+   "id": "X03",
+   "name": "Harmony Household",
+   "kind": "neighbour",
+   "why": "It organizes shared household calendars and schedules using a simple invite code for members, demonstrating how to align a group effortlessly.",
+   "category": "",
+   "store_url": "",
+   "help_url": "",
+   "sources": [
+    "Q004",
+    "Q008"
+   ],
+   "rating": "",
+   "reviews_from": "",
+   "reviews_to": "",
+   "reviews_read": 0,
+   "main_menu": [],
+   "main_screens": [],
+   "main_path": [],
+   "look": [],
+   "words": [],
+   "limits": [],
+   "features": [],
+   "praised": [],
+   "hated": []
+  },
+  {
+   "id": "X04",
+   "name": "Parkade",
+   "kind": "neighbour",
+   "why": "It digitizes shared building amenities and makes booking self-serve for tenants, offering a strong model for managing shared physical assets.",
+   "category": "Utilities",
+   "store_url": "https://apps.apple.com/us/app/parkade-park-at-your-building/id1450330924?uo=4",
+   "help_url": "https://help.parkade.com/",
+   "sources": [
+    "Q005",
+    "Q011",
+    "Q013",
+    "Q014",
+    "Q016",
+    "Q017",
+    "Q006",
+    "Q009",
+    "Q010"
+   ],
+   "rating": "4.0 of 5, 612 ratings",
+   "reviews_from": "",
+   "reviews_to": "",
+   "reviews_read": 0,
+   "main_menu": [],
+   "main_screens": [],
+   "main_path": [],
+   "look": [],
+   "words": [],
+   "limits": [],
+   "features": [],
+   "praised": [],
+   "hated": []
+  }
+ ],
+ "must_have": [
+  {
+   "feature": "Book washer and dryer together",
+   "level": "special",
+   "seen_in": [
+    "X01"
+   ],
+   "not_seen_in": [
+    "X02"
+   ],
+   "maybe_in": [],
+   "maybe_finds": [],
+   "of": 2,
+   "ours": "there",
+   "ours_ids": [
+    "F14"
+   ],
+   "finds": [
+    "K002",
+    "K001"
+   ]
+  },
+  {
+   "feature": "View day by day schedule",
+   "level": "special",
+   "seen_in": [
+    "X01"
+   ],
+   "not_seen_in": [
+    "X02"
+   ],
+   "maybe_in": [],
+   "maybe_finds": [],
+   "of": 2,
+   "ours": "there",
+   "ours_ids": [
+    "F01"
+   ],
+   "finds": [
+    "K001"
+   ]
+  },
+  {
+   "feature": "Add extra appliances and calendars",
+   "level": "special",
+   "seen_in": [
+    "X02"
+   ],
+   "not_seen_in": [
+    "X01"
+   ],
+   "maybe_in": [],
+   "maybe_finds": [],
+   "of": 2,
+   "ours": "missing",
+   "ours_ids": [],
+   "finds": [
+    "K003"
+   ]
+  },
+  {
+   "feature": "Share access key or link",
+   "level": "special",
+   "seen_in": [
+    "X02"
+   ],
+   "not_seen_in": [
+    "X01"
+   ],
+   "maybe_in": [],
+   "maybe_finds": [],
+   "of": 2,
+   "ours": "there",
+   "ours_ids": [
+    "F09",
+    "P06"
+   ],
+   "finds": [
+    "K004"
+   ]
+  },
+  {
+   "feature": "Book a free time slot",
+   "level": "special",
+   "seen_in": [
+    "X01"
+   ],
+   "not_seen_in": [
+    "X02"
+   ],
+   "maybe_in": [],
+   "maybe_finds": [],
+   "of": 2,
+   "ours": "there",
+   "ours_ids": [
+    "F02"
+   ],
+   "finds": [
+    "K001"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "id": "F01",
+   "name": "See who washes when",
+   "size": "full",
+   "neighbours": [
+    "F02",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "Pull down on the Amenities page or an amenity's calendar on a phone to refresh it.",
+    "mark": "found",
+    "rests_on": [
+     "K007"
+    ]
+   },
+   "app_ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "Book in two taps: see who has the washer or dryer and when, day by day, tap a free slot, adjust the time if you like, and you are done.",
+       "mark": "found",
+       "rests_on": [
+        "K001"
+       ]
+      }
+     ],
+     "details": [
+      {
+       "text": "Users can wash and dry in one go by booking a dryer right after the wash.",
+       "mark": "found",
+       "rests_on": [
+        "K002"
+       ]
+      }
+     ]
+    },
+    {
+     "app": "X02",
+     "steps": [
+      {
+       "text": "Set up steps: Step 1 open washwash.app and create a new project, Step 2 set number of flats and quiet hours, Step 3 share the key via WhatsApp, SMS or a link, Step 4 everyone picks their flat and books.",
+       "mark": "found",
+       "rests_on": [
+        "K004"
+       ]
+      }
+     ],
+     "details": []
+    }
+   ],
+   "steps": [],
+   "states": [
+    {
+     "text": "Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit.",
+     "mark": "found",
+     "rests_on": [
+      "K009"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it.",
+     "mark": "found",
+     "rests_on": [
+      "K010"
+     ],
+     "state": "other",
+     "name": ""
+    },
+    {
+     "text": "Time slots that are already full will be disabled and greyed out.",
+     "mark": "found",
+     "rests_on": [
+      "K014"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
+     "mark": "found",
+     "rests_on": [
+      "K021"
+     ],
+     "state": "other",
+     "name": ""
+    }
+   ],
+   "limits": [
+    {
+     "text": "The default booking limit is 60 days in advance.",
+     "mark": "found",
+     "rests_on": [
+      "K015"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
+     "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
+     "mark": "found",
+     "rests_on": [
+      "K022"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
+     ]
+    }
+   ],
+   "special_cases": [
+    {
+     "text": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+     "mark": "found",
+     "rests_on": [
+      "K028"
+     ]
+    }
+   ],
+   "goes_wrong": [],
+   "other_side": [],
+   "left_open": [],
+   "advice": []
+  },
+  {
+   "id": "F02",
+   "name": "Book a time to wash",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+    "mark": "found",
+    "rests_on": [
+     "K023"
+    ]
+   },
+   "app_ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "Book in two taps: see who has the washer or dryer and when, day by day, tap a free slot, adjust the time if you like, and you are done.",
+       "mark": "found",
+       "rests_on": [
+        "K001"
+       ]
+      }
+     ],
+     "details": []
+    }
+   ],
+   "steps": [],
+   "states": [],
+   "limits": [
+    {
+     "text": "The default booking limit is 60 days in advance.",
+     "mark": "found",
+     "rests_on": [
+      "K015"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
+     ]
+    }
+   ],
+   "special_cases": [
+    {
+     "text": "If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first.",
+     "mark": "found",
+     "rests_on": [
+      "K008"
+     ]
+    },
+    {
+     "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+     "mark": "found",
+     "rests_on": [
+      "K011"
+     ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
+    }
+   ],
+   "goes_wrong": [
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    }
+   ],
+   "other_side": [],
+   "left_open": [],
+   "advice": []
+  }
+ ],
+ "paths": [
+  {
+   "id": "P02",
+   "name": "Book and give back",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+    "mark": "found",
+    "rests_on": [
+     "K011"
+    ]
+   },
+   "steps": [],
+   "app_ways": [],
+   "gives_up": [
+    {
+     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "mark": "found",
+     "rests_on": [
+      "K018"
+     ]
+    }
+   ],
+   "what_ifs": [],
+   "messages": [],
+   "stories": [],
+   "left_open": [],
+   "advice": []
+  }
+ ],
+ "screens": [
+  {
+   "id": "S02",
+   "name": "Plan",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z08",
+    "Z09",
+    "Z10",
+    "Z11",
+    "Z12",
+    "Z13"
+   ],
+   "first_question": {
+    "text": "What the pages say about “Plan” stands below.",
+    "mark": "usual",
+    "rests_on": []
+   },
+   "content": [
+    {
+     "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+     "mark": "found",
+     "rests_on": [
+      "K011"
+     ]
+    },
+    {
+     "text": "The default booking limit is 60 days in advance.",
+     "mark": "found",
+     "rests_on": [
+      "K015"
+     ]
+    },
+    {
+     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "mark": "found",
+     "rests_on": [
+      "K018"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
+     "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
+     "mark": "found",
+     "rests_on": [
+      "K022"
+     ]
+    },
+    {
+     "text": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+     "mark": "found",
+     "rests_on": [
+      "K028"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
+     ]
+    }
+   ],
+   "buttons": [],
+   "states": [
+    {
+     "text": "Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit.",
+     "mark": "found",
+     "rests_on": [
+      "K009"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it.",
+     "mark": "found",
+     "rests_on": [
+      "K010"
+     ],
+     "state": "other",
+     "name": ""
+    },
+    {
+     "text": "Time slots that are already full will be disabled and greyed out.",
+     "mark": "found",
+     "rests_on": [
+      "K014"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
+     "mark": "found",
+     "rests_on": [
+      "K021"
+     ],
+     "state": "other",
+     "name": ""
+    }
+   ],
+   "filter_sort": [],
+   "components": [],
+   "app_ways": [],
+   "our_layouts": [],
+   "left_open": [],
+   "advice": [],
+   "main": true,
+   "layout_refs": [
+    "Y01",
+    "Y02",
+    "Y08",
+    "Y11"
+   ]
+  },
+  {
+   "id": "S03",
+   "name": "Book a slot",
+   "size": "full",
+   "neighbours": [
+    "F02",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z06",
+    "Z14",
+    "Z15",
+    "Z16",
+    "Z17",
+    "Z18",
+    "Z19"
+   ],
+   "first_question": {
+    "text": "What the pages say about “Book a slot” stands below.",
+    "mark": "usual",
+    "rests_on": []
+   },
+   "content": [
+    {
+     "text": "If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first.",
+     "mark": "found",
+     "rests_on": [
+      "K008"
+     ]
+    },
+    {
+     "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+     "mark": "found",
+     "rests_on": [
+      "K011"
+     ]
+    },
+    {
+     "text": "When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'.",
+     "mark": "found",
+     "rests_on": [
+      "K012"
+     ]
+    },
+    {
+     "text": "When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'.",
+     "mark": "found",
+     "rests_on": [
+      "K013"
+     ]
+    },
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
+    },
+    {
+     "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+     "mark": "found",
+     "rests_on": [
+      "K023"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
+     ]
+    }
+   ],
+   "buttons": [],
+   "states": [
+    {
+     "text": "Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit.",
+     "mark": "found",
+     "rests_on": [
+      "K009"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking.",
+     "mark": "found",
+     "rests_on": [
+      "K026"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'.",
+     "mark": "found",
+     "rests_on": [
+      "K030"
+     ],
+     "state": "full",
+     "name": ""
+    }
+   ],
+   "filter_sort": [],
+   "components": [],
+   "app_ways": [],
+   "our_layouts": [],
+   "left_open": [],
+   "advice": [],
+   "main": true,
+   "layout_refs": [
+    "Y03",
+    "Y08",
+    "Y12",
+    "Y21"
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "in_short": "A laundry room schedule view showing daily time slots, machine filters, and resident bookings.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 12,
+     "holds": [
+      {
+       "what": "back arrow icon",
+       "place": "top left",
+       "size": "about 8% of the width",
+       "shape": "round white button",
+       "content": "back navigation"
+      },
+      {
+       "what": "title text",
+       "place": "top center",
+       "size": "about 40% of the width",
+       "shape": "text line",
+       "content": "building name"
+      },
+      {
+       "what": "settings icon",
+       "place": "top right",
+       "size": "about 8% of the width",
+       "shape": "round white button",
+       "content": "settings gear"
+      }
+     ]
+    },
+    {
+     "name": "Date Picker",
+     "from_pct": 12,
+     "to_pct": 25,
+     "holds": [
+      {
+       "what": "date cards",
+       "place": "horizontal row across the zone",
+       "size": "spanning full width",
+       "shape": "rounded pill shapes for days of the week",
+       "content": "day names and dates, with one selected date highlighted"
+      }
+     ]
+    },
+    {
+     "name": "Machine Filters",
+     "from_pct": 25,
+     "to_pct": 32,
+     "holds": [
+      {
+       "what": "filter pills",
+       "place": "centered horizontal row",
+       "size": "spanning mid-width",
+       "shape": "outlined rounded pills with icons",
+       "content": "Washer 1, Washer 2, and Dryer options"
+      }
+     ]
+    },
+    {
+     "name": "Schedule Grid",
+     "from_pct": 32,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "time labels",
+       "place": "left column",
+       "size": "about 15% of the width",
+       "shape": "text labels stacked vertically",
+       "content": "hours from 07:00 to 16:00"
+      },
+      {
+       "what": "booking cards",
+       "place": "grid columns for machines",
+       "size": "spanning remaining width",
+       "shape": "colored rounded rectangles with name labels and small icons",
+       "content": "resident names and reservation time blocks"
+      }
+     ]
+    }
+   ],
+   "fixed": "Header, date picker, and machine filters stay fixed at the top.",
+   "scrolls": "The schedule grid scrolls vertically.",
+   "layers": "Booking cards lie on top of the schedule grid background.",
+   "touches": [
+    {
+     "on": "date pills",
+     "follows": "switches the schedule view to the selected day."
+    },
+    {
+     "on": "machine filters",
+     "follows": "filters the schedule by the selected machine type."
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white background"
+    },
+    {
+     "role": "action",
+     "colour": "pastel yellow, green, orange, blue, and purple for booking cards"
+    },
+    {
+     "role": "line",
+     "colour": "light grey grid lines"
+    }
+   ],
+   "letters": "Titles and dates are medium-bold, time labels and names are regular and smaller.",
+   "density": "Moderately crowded with clear separation between time slots and color-coded bookings.",
+   "states": [
+    "tomorrow's date selected with an indicator dot",
+    "active booking slots filled with user names and icons"
+   ],
+   "good": [
+    "Color-coded booking cards make it instantly clear who has reserved which machine.",
+    "Horizontal date picker allows quick navigation between days."
+   ],
+   "not_to_take": [
+    "LaundryShare branding and texts",
+    "Resident names",
+    "Specific building name"
+   ],
+   "id": "Y01",
+   "app": "X01",
+   "screen": "Laundry room schedule and booking screen",
+   "helps": [
+    "S02",
+    "F01"
+   ],
+   "mark": "seen",
+   "source": "Q001",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A phone screen showing a laundry calendar schedule with a floating reminder card over it, set against a peach background with a marketing headline.",
+   "zones": [
+    {
+     "name": "Headline",
+     "from_pct": 0,
+     "to_pct": 14,
+     "holds": [
+      {
+       "what": "heading",
+       "place": "centered in the top section",
+       "size": "about 80% of the width",
+       "shape": "bold text",
+       "content": "Headline text about laundry left in the machine"
+      }
+     ]
+    },
+    {
+     "name": "Phone Header",
+     "from_pct": 14,
+     "to_pct": 36,
+     "holds": [
+      {
+       "what": "status bar",
+       "place": "top of phone frame",
+       "size": "full width",
+       "shape": "slim line with time and icons",
+       "content": "Time and status icons"
+      },
+      {
+       "what": "navigation bar",
+       "place": "below status bar",
+       "size": "full width",
+       "shape": "plain white background with back arrow and title",
+       "content": "Back button and location title"
+      },
+      {
+       "what": "horizontal date picker",
+       "place": "below navigation bar",
+       "size": "full width",
+       "shape": "row of rounded date cards",
+       "content": "Days of the week with dates, today selected"
+      }
+     ]
+    },
+    {
+     "name": "Floating Reminder Card",
+     "from_pct": 36,
+     "to_pct": 54,
+     "holds": [
+      {
+       "what": "dialog card",
+       "place": "overlapping the center of the screen",
+       "size": "about 90% of the width",
+       "shape": "rounded rectangle with soft shadow, peach filling",
+       "content": "Mascot icon, reminder text, and white action button"
+      }
+     ]
+    },
+    {
+     "name": "Schedule Grid",
+     "from_pct": 54,
+     "to_pct": 82,
+     "holds": [
+      {
+       "what": "time table grid",
+       "place": "occupying the main lower screen area",
+       "size": "full width",
+       "shape": "grid with time labels on left and colored booking slots",
+       "content": "Times from 13:00 to 17:00 with colored user reservation blocks"
+      }
+     ]
+    },
+    {
+     "name": "Footer Decoration",
+     "from_pct": 82,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "mascot and bubbles",
+       "place": "bottom left over soap graphics",
+       "size": "about 30% of width",
+       "shape": "rounded character overlay",
+       "content": "Sad washing machine mascot and soap bubbles"
+      }
+     ]
+    }
+   ],
+   "fixed": "Phone status bar, navigation bar, and date picker stay fixed while scrolling.",
+   "scrolls": "Schedule grid scrolls vertically.",
+   "layers": "The floating reminder card and bottom mascot lie over the phone screen content.",
+   "touches": [
+    {
+     "on": "Send a friendly reminder button",
+     "follows": "Sends a notification to the person who left their laundry."
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "peach background outside phone, white inside phone"
+    },
+    {
+     "role": "action",
+     "colour": "white button on peach card, green checkmarks"
+    },
+    {
+     "role": "line",
+     "colour": "light grey grid lines"
+    }
+   ],
+   "letters": "Large bold headline, medium headers, small time labels and dates.",
+   "density": "Moderately dense layout with structured calendar grid and a prominent overlay card.",
+   "states": [
+    "Today date selected",
+    "Active reminder dialog popup"
+   ],
+   "good": [
+    "Clear reminder action available directly when a machine is blocked",
+    "Color-coded schedule makes it easy to see who booked which slot"
+   ],
+   "not_to_take": [
+    "App logo",
+    "Mascot character graphics",
+    "Specific names like Jonas, Marco, Emma, Sofia, Luca, Mia",
+    "Specific location title"
+   ],
+   "id": "Y02",
+   "app": "X01",
+   "screen": "Laundry schedule with reminder popup",
+   "helps": [
+    "S02",
+    "F01"
+   ],
+   "mark": "seen",
+   "source": "Q001",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A yellow marketing header above a phone screen showing a laundry calendar and a floating booking dialog.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 18,
+     "holds": [
+      {
+       "what": "title text",
+       "place": "centered in the header",
+       "size": "about 80% of the width",
+       "shape": "bold sans-serif font",
+       "content": "Book the washing machine in two taps"
+      }
+     ]
+    },
+    {
+     "name": "Phone and Dialog",
+     "from_pct": 18,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "phone screen",
+       "place": "centered inside the yellow background",
+       "size": "about 75% of the width",
+       "shape": "rounded phone frame",
+       "content": "calendar view with dates, machine tabs, and time slots"
+      },
+      {
+       "what": "floating dialog card",
+       "place": "centered over the phone screen",
+       "size": "about 85% of the screen width",
+       "shape": "rounded white card with soft shadow",
+       "content": "Book Washer 1, time range, start time controls, duration controls, and a Book button"
+      }
+     ]
+    }
+   ],
+   "fixed": "Phone status bar and top navigation in the background",
+   "scrolls": "Calendar grid scrolls vertically",
+   "layers": "The white booking dialog floats above the phone screen, which floats above the yellow background.",
+   "touches": [
+    {
+     "on": "Book button",
+     "follows": "Saves the booking and closes the dialog"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "yellow background and white card"
+    },
+    {
+     "role": "action",
+     "colour": "light blue for buttons and selection highlights"
+    }
+   ],
+   "letters": "Large bold heading, medium labels for time and controls, small auxiliary text",
+   "density": "Comfortable spacing with clear card separation",
+   "states": [
+    "dialog open",
+    "selected date"
+   ],
+   "good": [
+    "The floating dialog clearly focuses the user on the booking action.",
+    "Plus and minus buttons make adjusting time ranges quick and intuitive."
+   ],
+   "not_to_take": [
+    "App name",
+    "Specific mascot and illustrations"
+   ],
+   "id": "Y03",
+   "app": "X01",
+   "screen": "Booking a washing machine time slot",
+   "helps": [
+    "S03",
+    "F02"
+   ],
+   "mark": "seen",
+   "source": "Q001",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A parking map screen showing available spots on a level and a bottom card with details for the selected spot.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 12,
+     "holds": [
+      {
+       "what": "status bar",
+       "place": "top edge",
+       "size": "100% of width, about 4% of height",
+       "shape": "flat line",
+       "content": "time, wifi, battery icons"
+      },
+      {
+       "what": "navigation bar",
+       "place": "below status bar",
+       "size": "100% of width, about 8% of height",
+       "shape": "white background, straight line below",
+       "content": "back arrow, title text, subtitle with icon, filter icon"
+      }
+     ]
+    },
+    {
+     "name": "Map view",
+     "from_pct": 12,
+     "to_pct": 70,
+     "holds": [
+      {
+       "what": "map canvas",
+       "place": "filling the zone",
+       "size": "100% of width, 58% of height",
+       "shape": "light grey background with floor outline and grid of parking slots",
+       "content": "parking layout with grey and green marked spots"
+      },
+      {
+       "what": "dropdown pill",
+       "place": "top right over map",
+       "size": "about 30% of width, about 7% of height",
+       "shape": "white pill with rounded corners, subtle shadow",
+       "content": "level selector with dropdown arrow"
+      }
+     ]
+    },
+    {
+     "name": "Bottom sheet",
+     "from_pct": 70,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "drag handle",
+       "place": "top center of sheet",
+       "size": "about 10% of width",
+       "shape": "small dark rounded line",
+       "content": "none"
+      },
+      {
+       "what": "results counter",
+       "place": "top center below handle",
+       "size": "about 30% of width",
+       "shape": "text line",
+       "content": "result count text"
+      },
+      {
+       "what": "spot details",
+       "place": "bottom section",
+       "size": "100% of width",
+       "shape": "white card background",
+       "content": "(what stands on it is left out: our app does not have it)"
+      }
+     ]
+    }
+   ],
+   "fixed": "Header and bottom card stay fixed while the map area is viewed.",
+   "scrolls": "Map can be panned in multiple directions.",
+   "layers": "The level dropdown lies over the map; the bottom sheet lies over the lower part of the map.",
+   "touches": [
+    {
+     "on": "level dropdown",
+     "follows": "opens a menu to select different parking levels"
+    },
+    {
+     "on": "filter icon",
+     "follows": "opens filtering options for parking spots"
+    },
+    {
+     "on": "parking spots on map",
+     "follows": "updates the bottom card with details for the selected spot"
+    }
+   ],
+   "colours": [
+    {
+     "role": "action",
+     "colour": "green for available spots and promotional tag"
+    },
+    {
+     "role": "line",
+     "colour": "light grey outlines"
+    }
+   ],
+   "letters": "Titles are medium-bold and clear, metadata and tags are small and regular.",
+   "density": "Clean and spacious layout with clear distinction between map and details.",
+   "states": [
+    "selected spot",
+    "available spots highlighted in green"
+   ],
+   "good": [
+    "Visual map makes it very easy to locate and choose a specific parking spot."
+   ],
+   "not_to_take": [
+    "Parkade brand name",
+    "Specific spot numbers and pricing texts"
+   ],
+   "id": "Y04",
+   "app": "X04",
+   "screen": "Parking spot selection map",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q005",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A parking booking form with location, duration toggle, start/end times, and a promotional notice.",
+   "zones": [
+    {
+     "name": "Status bar",
+     "from_pct": 0,
+     "to_pct": 7,
+     "holds": [
+      {
+       "what": "time and status icons",
+       "place": "top edge across the screen",
+       "size": "about 5% of height",
+       "shape": "flat line",
+       "content": "time, cellular, wifi, and battery indicators"
+      }
+     ]
+    },
+    {
+     "name": "Header",
+     "from_pct": 7,
+     "to_pct": 18,
+     "holds": [
+      {
+       "what": "back link",
+       "place": "left",
+       "size": "about 15% of width",
+       "shape": "text link",
+       "content": "back navigation text"
+      },
+      {
+       "what": "title",
+       "place": "center",
+       "size": "about 40% of width",
+       "shape": "bold text",
+       "content": "page title"
+      }
+     ]
+    },
+    {
+     "name": "Parking lot section",
+     "from_pct": 18,
+     "to_pct": 30,
+     "holds": [
+      {
+       "what": "section label",
+       "place": "top left of the zone",
+       "size": "about 30% of width",
+       "shape": "small text",
+       "content": "parking lot label"
+      },
+      {
+       "what": "input box",
+       "place": "centered below label",
+       "size": "about 90% of width",
+       "shape": "rounded rectangle with white fill and subtle shadow",
+       "content": "location name"
+      }
+     ]
+    },
+    {
+     "name": "Duration section",
+     "from_pct": 30,
+     "to_pct": 42,
+     "holds": [
+      {
+       "what": "section label",
+       "place": "top left of the zone",
+       "size": "about 25% of width",
+       "shape": "small text",
+       "content": "duration label"
+      },
+      {
+       "what": "segmented control",
+       "place": "centered below label",
+       "size": "about 90% of width",
+       "shape": "rounded pill container with two options",
+       "content": "short-term selected, monthly unselected"
+      }
+     ]
+    },
+    {
+     "name": "Date and time inputs",
+     "from_pct": 42,
+     "to_pct": 65,
+     "holds": [
+      {
+       "what": "card container",
+       "place": "centered in zone",
+       "size": "about 90% of width",
+       "shape": "rounded white card with horizontal divider line",
+       "content": "starting and ending date/time fields"
+      }
+     ]
+    },
+    {
+     "name": "Promo notice",
+     "from_pct": 65,
+     "to_pct": 85,
+     "holds": [
+      {
+       "what": "notice card",
+       "place": "centered in zone",
+       "size": "about 90% of width",
+       "shape": "rounded rectangle with light green fill",
+       "content": "icon, promotion title, description text, and text link"
+      }
+     ]
+    },
+    {
+     "name": "Bottom space",
+     "from_pct": 85,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "blank space",
+       "place": "bottom",
+       "size": "100% of width",
+       "shape": "white background",
+       "content": "cut-off area"
+      }
+     ]
+    }
+   ],
+   "fixed": "Status bar and header remain fixed at the top.",
+   "scrolls": "Form content fields scroll vertically up and down.",
+   "layers": "Cards lie on top of the plain white app background.",
+   "touches": [
+    {
+     "on": "back button",
+     "follows": "returns to the previous screen"
+    },
+    {
+     "on": "segmented control pills",
+     "follows": "switches between short-term and monthly duration modes"
+    },
+    {
+     "on": "learn more link",
+     "follows": "opens additional discount details"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white for screen background, pale green for notice card background"
+    },
+    {
+     "role": "action",
+     "colour": "black for selected pill text, white for selected pill background"
+    },
+    {
+     "role": "line",
+     "colour": "light grey for card borders and dividers"
+    }
+   ],
+   "letters": "Medium-sized bold title, small bold section labels, regular text for input values and descriptions.",
+   "density": "Comfortable spacing with clear grouping of form controls inside rounded white cards.",
+   "states": [
+    "Short-term duration option is selected"
+   ],
+   "good": [
+    "Form fields are clearly grouped into distinct white cards against the background.",
+    "Segmented control makes duration switching clear and direct."
+   ],
+   "not_to_take": [
+    "Parkade brand name and specific parking location",
+    "Specific date values and discount terms"
+   ],
+   "id": "Y05",
+   "app": "X04",
+   "screen": "Find parking booking form",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q005",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A support options list with a back link at the top and one selected item.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 15,
+     "holds": [
+      {
+       "what": "status bar",
+       "place": "top edge",
+       "size": "100% of width",
+       "shape": "flat",
+       "content": "time, cellular, wifi, and battery icons"
+      },
+      {
+       "what": "text link",
+       "place": "left, below status bar",
+       "size": "about 15% of width",
+       "shape": "plain text",
+       "content": "Back"
+      }
+     ]
+    },
+    {
+     "name": "Header",
+     "from_pct": 15,
+     "to_pct": 30,
+     "holds": [
+      {
+       "what": "heading",
+       "place": "center",
+       "size": "about 60% of width",
+       "shape": "plain text",
+       "content": "How can we help?"
+      }
+     ]
+    },
+    {
+     "name": "Options list",
+     "from_pct": 30,
+     "to_pct": 75,
+     "holds": [
+      {
+       "what": "list row with checkmark",
+       "place": "top of the list",
+       "size": "100% of width, row height",
+       "shape": "white background with thin bottom border and a round green checkmark icon on the right",
+       "content": "Someone's in my spot"
+      },
+      {
+       "what": "list row",
+       "place": "second in list",
+       "size": "100% of width, row height",
+       "shape": "white background with thin bottom border",
+       "content": "I have a general parking problem"
+      },
+      {
+       "what": "list row",
+       "place": "third in list",
+       "size": "100% of width, row height",
+       "shape": "white background with thin bottom border",
+       "content": "I need to cancel a reservation"
+      },
+      {
+       "what": "list row",
+       "place": "fourth in list",
+       "size": "100% of width, row height",
+       "shape": "white background with thin bottom border",
+       "content": "I need something else"
+      }
+     ]
+    },
+    {
+     "name": "Blank space",
+     "from_pct": 75,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "empty background",
+       "place": "bottom of screen",
+       "size": "100% width, 25% height",
+       "shape": "plain white filling",
+       "content": "blank space"
+      }
+     ]
+    }
+   ],
+   "fixed": "Top bar and header remain fixed.",
+   "scrolls": "The options list can scroll vertically if content exceeds height.",
+   "layers": "The green checkmark icon lies over the first list row.",
+   "touches": [
+    {
+     "on": "Back link",
+     "follows": "returns to the previous screen"
+    },
+    {
+     "on": "list option",
+     "follows": "selects the issue and proceeds"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white"
+    },
+    {
+     "role": "text",
+     "colour": "black"
+    },
+    {
+     "role": "action",
+     "colour": "green for the checkmark icon"
+    },
+    {
+     "role": "line",
+     "colour": "light grey for row dividers"
+    }
+   ],
+   "letters": "Heading medium-large and regular, list items medium and regular, Back link small and regular.",
+   "density": "Spacious and clean with clear separating lines between options.",
+   "states": [
+    "selected state on the first option indicated by a green checkmark"
+   ],
+   "good": [
+    "Clear choices presented as a list.",
+    "Selected item is immediately obvious with a checkmark icon."
+   ],
+   "not_to_take": [
+    "Parkade branding",
+    "Specific parking issue option texts"
+   ],
+   "id": "Y06",
+   "app": "X04",
+   "screen": "Support issue selection screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q005",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A parking app screen showing an active reservation with gate opening buttons and upcoming reservations below.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 12,
+     "holds": [
+      {
+       "what": "status bar",
+       "place": "top edge",
+       "size": "100% of width, about 4% of height",
+       "shape": "flat line",
+       "content": "time 9:41, connectivity and battery icons"
+      },
+      {
+       "what": "navigation bar",
+       "place": "below status bar",
+       "size": "100% of width, about 8% of height",
+       "shape": "flat bar",
+       "content": "Back link, Park title, Help link"
+      }
+     ]
+    },
+    {
+     "name": "Active reservation section",
+     "from_pct": 12,
+     "to_pct": 62,
+     "holds": [
+      {
+       "what": "section title",
+       "place": "top left of zone",
+       "size": "about 40% of width",
+       "shape": "plain text",
+       "content": "Your reservations"
+      },
+      {
+       "what": "card",
+       "place": "center of zone",
+       "size": "about 90% of width, about 45% of screen height",
+       "shape": "rounded rectangle with soft shadow, white filling",
+       "content": "Spot name, location details, right arrow, and two green action buttons for opening gates"
+      }
+     ]
+    },
+    {
+     "name": "Upcoming reservations section",
+     "from_pct": 62,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "section title",
+       "place": "top left of zone",
+       "size": "about 45% of width",
+       "shape": "plain text",
+       "content": "Upcoming reservations"
+      },
+      {
+       "what": "list rows",
+       "place": "below section title",
+       "size": "100% of width",
+       "shape": "flat rows separated by thin lines",
+       "content": "(what stands on it is left out: our app does not have it)"
+      }
+     ]
+    }
+   ],
+   "fixed": "Status bar and navigation bar stay fixed at the top.",
+   "scrolls": "The list of reservations scrolls vertically.",
+   "layers": "The active reservation card floats above the background with a shadow.",
+   "touches": [
+    {
+     "on": "Open north gate button",
+     "follows": "Triggers the opening of the north gate."
+    },
+    {
+     "on": "Open south gate button",
+     "follows": "Triggers the opening of the south gate."
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white background for screen, light green for buttons"
+    },
+    {
+     "role": "action",
+     "colour": "light green"
+    }
+   ],
+   "letters": "Titles are bold and large, secondary text is medium grey, body text is small and regular.",
+   "density": "Clean and spacious layout with clear card groupings.",
+   "states": [],
+   "good": [
+    "Active reservation is prominently featured with direct action buttons.",
+    "Clear hierarchy separating current and upcoming reservations."
+   ],
+   "not_to_take": [
+    "Parkade brand and logo",
+    "Specific spot numbers like Spot 190 and Spot 45",
+    "Garage A and Parkade Apartments names"
+   ],
+   "id": "Y07",
+   "app": "X04",
+   "screen": "Parking reservation and gate control",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q005",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A calendar schedule showing laundry machine bookings across multiple columns for a selected day.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 8,
+     "holds": [
+      {
+       "what": "back button",
+       "place": "top left",
+       "size": "about 10% of the width",
+       "shape": "round, white filling",
+       "content": "arrow symbol"
+      },
+      {
+       "what": "title",
+       "place": "top center",
+       "size": "about 40% of the width",
+       "shape": "text",
+       "content": "Location name"
+      },
+      {
+       "what": "settings button",
+       "place": "top right",
+       "size": "about 10% of the width",
+       "shape": "round, white filling",
+       "content": "gear icon"
+      }
+     ]
+    },
+    {
+     "name": "Date selector row",
+     "from_pct": 8,
+     "to_pct": 18,
+     "holds": [
+      {
+       "what": "horizontal list of date pills",
+       "place": "spanning width",
+       "size": "100% of the width",
+       "shape": "rounded rectangular cards, one highlighted",
+       "content": "Days of the week and dates, with Friday 25 selected in blue"
+      }
+     ]
+    },
+    {
+     "name": "Machine headers",
+     "from_pct": 18,
+     "to_pct": 22,
+     "holds": [
+      {
+       "what": "column header labels",
+       "place": "across three columns",
+       "size": "100% of the width",
+       "shape": "text with icons",
+       "content": "Washer 1, Washer 2, and Dryer"
+      }
+     ]
+    },
+    {
+     "name": "Calendar grid",
+     "from_pct": 22,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "time scale and reservation blocks",
+       "place": "full grid area",
+       "size": "100% of the width and height",
+       "shape": "grid lines with colorful rounded booking blocks",
+       "content": "Hours from 07:00 to 19:00 on the left, with colored blocks representing bookings showing names and icons"
+      }
+     ]
+    }
+   ],
+   "fixed": "Top bar and date selector row",
+   "scrolls": "Calendar grid vertically up and down",
+   "layers": "Top bars and date headers float above the scrolling calendar grid",
+   "touches": [
+    {
+     "on": "date pills",
+     "follows": "switches the calendar view to the selected day"
+    },
+    {
+     "on": "empty time slots or booking blocks",
+     "follows": "opens booking details or options to book"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "light cream background"
+    },
+    {
+     "role": "action",
+     "colour": "light blue for selected date and slots"
+    },
+    {
+     "role": "line",
+     "colour": "light grey grid lines"
+    }
+   ],
+   "letters": "Medium bold for title and times, regular for dates and names",
+   "density": "Moderate, clearly separated columns and time rows",
+   "states": [
+    "Friday 25 is selected",
+    "Some slots show 'You' indicating user bookings",
+    "Various colored blocks indicate different users' bookings"
+   ],
+   "good": [
+    "Clear multi-column layout makes it easy to compare machine availability at the same time.",
+    "Color-coded booking cards with icons make identifying reservations quick."
+   ],
+   "not_to_take": [
+    "Specific names like Marco, Emma, Noah, Sofia, Jonas, Aylin, Mia, Luca",
+    "Location name Maple Court 12",
+    "App specific icons and styling"
+   ],
+   "id": "Y08",
+   "app": "X01",
+   "screen": "Laundry room schedule and booking calendar",
+   "helps": [
+    "S02",
+    "S03",
+    "F01",
+    "F02"
+   ],
+   "mark": "seen",
+   "source": "Q002",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A household management dashboard app screen displaying home health status, active trip, weekly summary, and today's chores.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 9,
+     "holds": [
+      {
+       "what": "app icon",
+       "place": "top left",
+       "size": "about 10% of width",
+       "shape": "rounded square, green gradient, white check icon inside",
+       "content": "app logo"
+      },
+      {
+       "what": "household selector",
+       "place": "top center",
+       "size": "about 40% of width",
+       "shape": "pill-shaped with icon, text, and dropdown arrow",
+       "content": "The Okafor home"
+      },
+      {
+       "what": "search button",
+       "place": "top right",
+       "size": "about 10% of width",
+       "shape": "round white button with thin border",
+       "content": "magnifying glass icon"
+      },
+      {
+       "what": "notifications button",
+       "place": "far top right",
+       "size": "about 10% of width",
+       "shape": "round white button with thin border",
+       "content": "bell with dot icon"
+      }
+     ]
+    },
+    {
+     "name": "Greeting",
+     "from_pct": 9,
+     "to_pct": 17,
+     "holds": [
+      {
+       "what": "date and greeting text",
+       "place": "left side",
+       "size": "about 60% of width",
+       "shape": "plain text",
+       "content": "TUESDAY, NOVEMBER 24 and Good evening, Alex"
+      },
+      {
+       "what": "user avatars",
+       "place": "right side",
+       "size": "about 35% of width",
+       "shape": "overlapping round colored badges with initials",
+       "content": "A, S, J, and +2 indicator"
+      }
+     ]
+    },
+    {
+     "name": "Home Health Card",
+     "from_pct": 17,
+     "to_pct": 32,
+     "holds": [
+      {
+       "what": "card container",
+       "place": "full width",
+       "size": "about 90% width",
+       "shape": "rounded rectangle, dark brown solid filling",
+       "content": "Circular progress ring (79), HOME HEALTH, Holding steady, 4 rooms due soon, and a right arrow"
+      }
+     ]
+    },
+    {
+     "name": "Quick Info Pills",
+     "from_pct": 32,
+     "to_pct": 40,
+     "holds": [
+      {
+       "what": "horizontal scrolling pill cards",
+       "place": "full width, side by side",
+       "size": "variable width per pill",
+       "shape": "rounded rectangles with light green tint and borders",
+       "content": "You're owed CA$220.00 and Tonight: Jollof rice"
+      }
+     ]
+    },
+    {
+     "name": "Trip Status Card",
+     "from_pct": 40,
+     "to_pct": 50,
+     "holds": [
+      {
+       "what": "card container",
+       "place": "full width",
+       "size": "about 90% width",
+       "shape": "rounded rectangle with light green border and filling",
+       "content": "Lake weekend, Day 2 of 4, Today: 10:00 Canoe to the is..."
+      }
+     ]
+    },
+    {
+     "name": "This Week Section",
+     "from_pct": 50,
+     "to_pct": 74,
+     "holds": [
+      {
+       "what": "section title and badge info",
+       "place": "top of section",
+       "size": "full width",
+       "shape": "plain text and pill badge",
+       "content": "This week and Next badge: Little helpers 36%"
+      },
+      {
+       "what": "2x2 grid of metric cards",
+       "place": "below title",
+       "size": "full width",
+       "shape": "four rounded white rectangles with thin borders",
+       "content": "5 chores done, 1-day streak, $63 spent on shopping, 2 to use soon"
+      }
+     ]
+    },
+    {
+     "name": "Today Section",
+     "from_pct": 74,
+     "to_pct": 89,
+     "holds": [
+      {
+       "what": "section header and toggle",
+       "place": "top of section",
+       "size": "full width",
+       "shape": "text, filter buttons and segmented control (Mine/Everyone)",
+       "content": "(what stands on it is left out: our app does not have it)"
+      },
+      {
+       "what": "chore item card",
+       "place": "below header",
+       "size": "full width",
+       "shape": "white rounded rectangle card with floating plus button over it",
+       "content": "Checkbox icon, Mop the bathroom, CLEANING, Today, floating brown plus button"
+      }
+     ]
+    },
+    {
+     "name": "Bottom Navigation Bar",
+     "from_pct": 89,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "navigation bar",
+       "place": "bottom pinned",
+       "size": "full width",
+       "shape": "white rectangle with top line",
+       "content": "Home (selected), Chores, Calendar, Kitchen, Hub with icons and labels"
+      }
+     ]
+    }
+   ],
+   "fixed": "Bottom navigation bar and top header",
+   "scrolls": "Vertical scrolling for the content area between header and bottom bar",
+   "layers": "Floating plus action button sits above the chore cards; top header and bottom nav bar sit above the scrolling content",
+   "touches": [
+    {
+     "on": "Bottom navigation icons",
+     "follows": "switches main app tab view"
+    },
+    {
+     "on": "Mine / Everyone toggle",
+     "follows": "filters chore list view"
+    }
+   ],
+   "colours": [
+    {
+     "role": "line",
+     "colour": "very light grey for borders and separators"
+    }
+   ],
+   "letters": "Headings are large and bold, section titles are medium bold, body text is small and regular",
+   "density": "Well-spaced with clear padding between distinct widget cards",
+   "states": [
+    "Home health status ring showing 79",
+    "Trip day progress indicator showing Day 2 of 4",
+    "Streak counter showing 1-day",
+    "Selected tab indicator on Home bottom nav"
+   ],
+   "good": [
+    "Clear visual hierarchy using different card background styles for key metrics",
+    "Important health score and active trip are prominently featured at the top",
+    "Quick stats grid gives an immediate overview of weekly performance"
+   ],
+   "not_to_take": [
+    "The Okafor home text and logo",
+    "Specific user names and avatars",
+    "Specific monetary amounts and chores"
+   ],
+   "id": "Y09",
+   "app": "X03",
+   "screen": "Main dashboard home screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A horizontal card featuring a cartoon washing machine icon, a text message, and a rounded action button.",
+   "zones": [
+    {
+     "name": "Card body",
+     "from_pct": 0,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "cartoon icon",
+       "place": "left side",
+       "size": "about 20% of the width",
+       "shape": "square with rounded corners",
+       "content": "a sad-faced washing machine character"
+      },
+      {
+       "what": "text message",
+       "place": "top right of the icon",
+       "size": "about 70% of the width",
+       "shape": "regular text line",
+       "content": "a notification about laundry still in the machine"
+      },
+      {
+       "what": "pill-shaped button",
+       "place": "below the text message",
+       "size": "about 55% of the width",
+       "shape": "fully rounded rectangle, white filling with subtle shadow",
+       "content": "call to action to send a friendly reminder"
+      }
+     ]
+    }
+   ],
+   "fixed": "",
+   "scrolls": "",
+   "layers": "The white button lies above the card background.",
+   "touches": [
+    {
+     "on": "the white action button",
+     "follows": "sends a friendly reminder"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "light peach"
+    },
+    {
+     "role": "action",
+     "colour": "white"
+    }
+   ],
+   "letters": "Medium-sized bold text for the message, medium text for the button.",
+   "density": "Spacious and clean layout with ample padding.",
+   "states": [],
+   "good": [
+    "The friendly tone and playful icon reduce friction for a potentially annoying situation.",
+    "Clear, prominent button makes the action obvious."
+   ],
+   "not_to_take": [
+    "The specific cartoon character",
+    "The exact brand and character name"
+   ],
+   "id": "Y10",
+   "app": "X01",
+   "screen": "Reminder card",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q002",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A monthly calendar screen featuring member filters, view toggles, and a detailed list for the selected date.",
+   "zones": [
+    {
+     "name": "Top Bar",
+     "from_pct": 0,
+     "to_pct": 8,
+     "holds": [
+      {
+       "what": "app icon and title",
+       "place": "top left",
+       "size": "about 35% of the width",
+       "shape": "rounded square icon with a checkmark, bold text next to it",
+       "content": "app logo and app name"
+      },
+      {
+       "what": "rounded icon buttons",
+       "place": "top right",
+       "size": "about 20% of the width combined",
+       "shape": "rounded rectangular buttons with thin borders",
+       "content": "search icon and notification icon with a red dot"
+      }
+     ]
+    },
+    {
+     "name": "Header and Controls",
+     "from_pct": 8,
+     "to_pct": 20,
+     "holds": [
+      {
+       "what": "screen title",
+       "place": "top left of the zone",
+       "size": "about 40% of the width",
+       "shape": "large bold text",
+       "content": "Calendar"
+      },
+      {
+       "what": "action button",
+       "place": "top right of the zone",
+       "size": "about 30% of the width",
+       "shape": "rounded pill with an icon and text",
+       "content": "AI import"
+      },
+      {
+       "what": "view switcher and navigation",
+       "place": "bottom of the zone",
+       "size": "full width",
+       "shape": "segmented picker control and date navigation arrows",
+       "content": "Month, Week, Day tabs and previous/today/next controls"
+      }
+     ]
+    },
+    {
+     "name": "Month and Filters",
+     "from_pct": 20,
+     "to_pct": 30,
+     "holds": [
+      {
+       "what": "month title",
+       "place": "top left",
+       "size": "about 50% of the width",
+       "shape": "medium bold text",
+       "content": "November 2026"
+      },
+      {
+       "what": "sync button",
+       "place": "top left below month",
+       "size": "about 40% of the width",
+       "shape": "outlined pill with sync icon",
+       "content": "Sync & birthdays"
+      },
+      {
+       "what": "member filter pills",
+       "place": "bottom row",
+       "size": "full width scrolling",
+       "shape": "rounded pills with colored dots and names",
+       "content": "Alex, Sam, Jordan, Mia, Leo"
+      }
+     ]
+    },
+    {
+     "name": "Calendar Grid",
+     "from_pct": 30,
+     "to_pct": 82,
+     "holds": [
+      {
+       "what": "calendar month matrix",
+       "place": "centered inside card",
+       "size": "95% of the width",
+       "shape": "rounded white container card with soft shadow, containing weekdays and date numbers with color-coded event dots",
+       "content": "Days of the week M-S and numbered dates with indicator dots"
+      }
+     ]
+    },
+    {
+     "name": "Selected Date Summary",
+     "from_pct": 82,
+     "to_pct": 90,
+     "holds": [
+      {
+       "what": "date summary text",
+       "place": "left",
+       "size": "60% of the width",
+       "shape": "regular text with item count",
+       "content": "Today, November 24, 11 items"
+      },
+      {
+       "what": "floating action button",
+       "place": "right",
+       "size": "about 15% of the width",
+       "shape": "round filled button with plus symbol",
+       "content": "plus icon"
+      }
+     ]
+    },
+    {
+     "name": "Bottom Navigation",
+     "from_pct": 90,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "tab bar",
+       "place": "bottom",
+       "size": "full width",
+       "shape": "horizontal bar with icons and text labels",
+       "content": "Home, Chores, Calendar, Kitchen, Hub"
+      }
+     ]
+    }
+   ],
+   "fixed": "Top header and bottom navigation bar remain fixed while the calendar and items list scroll.",
+   "scrolls": "The calendar grid and daily item details scroll vertically.",
+   "layers": "The floating action button lies above the date summary card and lower sections. The bottom navigation bar overlays the page content at the base.",
+   "touches": [
+    {
+     "on": "Member filter pills",
+     "follows": "Filters the calendar events by the selected member."
+    },
+    {
+     "on": "Date cells on the calendar grid",
+     "follows": "Selects the specific date and updates the summary view below."
+    },
+    {
+     "on": "Bottom navigation tabs",
+     "follows": "Switches between main app sections."
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "light cream / off-white"
+    },
+    {
+     "role": "card ground",
+     "colour": "white"
+    },
+    {
+     "role": "action",
+     "colour": "deep brown for selected states and primary buttons"
+    },
+    {
+     "role": "indicator",
+     "colour": "various member colors like green, orange, blue"
+    }
+   ],
+   "letters": "Large bold text for headers and titles, medium regular text for dates and navigation, small text for weekday labels and metadata.",
+   "density": "Well-organized with generous spacing, clear visual hierarchy, and distinct grouping in cards.",
+   "states": [
+    "Active member filters with colored icons",
+    "Notification badge on the top right icon"
+   ],
+   "good": [
+    "Color-coded dots make it easy to see multiple members' schedules at a glance.",
+    "Quick view toggles (Month, Week, Day) allow flexible planning."
+   ],
+   "not_to_take": [
+    "App logo",
+    "Specific member names (Alex, Sam, Jordan, etc.)",
+    "Exact dates and event contents",
+    "App brand name"
+   ],
+   "id": "Y11",
+   "app": "X03",
+   "screen": "Calendar screen",
+   "helps": [
+    "S02",
+    "F01"
+   ],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A card showing a booked washer slot with a prominent waitlist action button and explanation.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 20,
+     "holds": [
+      {
+       "what": "text",
+       "place": "top left",
+       "size": "large width",
+       "shape": "plain",
+       "content": "Washer 1 title"
+      }
+     ]
+    },
+    {
+     "name": "Details",
+     "from_pct": 20,
+     "to_pct": 50,
+     "holds": [
+      {
+       "what": "text",
+       "place": "left",
+       "size": "medium width",
+       "shape": "plain",
+       "content": "Time range, name, and booked status"
+      }
+     ]
+    },
+    {
+     "name": "Action",
+     "from_pct": 50,
+     "to_pct": 80,
+     "holds": [
+      {
+       "what": "pill button",
+       "place": "center",
+       "size": "about 90% of width",
+       "shape": "fully rounded pill, light blue filling",
+       "content": "Hourglass icon and Join the waitlist text"
+      }
+     ]
+    },
+    {
+     "name": "Footer",
+     "from_pct": 80,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "text",
+       "place": "center",
+       "size": "small",
+       "shape": "plain",
+       "content": "Explanatory text about automatic booking if cancelled"
+      }
+     ]
+    }
+   ],
+   "fixed": "",
+   "scrolls": "",
+   "layers": "",
+   "touches": [
+    {
+     "on": "Join the waitlist button",
+     "follows": "Enters the user into the waitlist for this slot"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "off-white"
+    },
+    {
+     "role": "action",
+     "colour": "light blue"
+    }
+   ],
+   "letters": "Title large and bold, details medium, button text medium bold, footer small and regular.",
+   "density": "Spacious and clean with clear separation.",
+   "states": [
+    "booked slot",
+    "waitlist available"
+   ],
+   "good": [
+    "Clear alternative action when a slot is already taken.",
+    "Helpful explanatory text explains how the waitlist works."
+   ],
+   "not_to_take": [
+    "Washer 1",
+    "Noah",
+    "LaundryShare texts"
+   ],
+   "id": "Y12",
+   "app": "X01",
+   "screen": "Washer slot booking and waitlist status",
+   "helps": [
+    "S03",
+    "F02"
+   ],
+   "mark": "seen",
+   "source": "Q002",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A wide dashboard layout on a computer screen featuring a sidebar navigation, top header, status cards, and a multi-column content area for household management.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 9,
+     "holds": [
+      {
+       "what": "title",
+       "place": "left",
+       "size": "about 10% of width",
+       "shape": "plain text",
+       "content": "Home"
+      },
+      {
+       "what": "status indicator",
+       "place": "center-left",
+       "size": "about 5% of width",
+       "shape": "dot and text",
+       "content": "Synced status"
+      },
+      {
+       "what": "search bar",
+       "place": "center-right",
+       "size": "about 25% of width",
+       "shape": "rounded pill with border",
+       "content": "Search or type a command..."
+      },
+      {
+       "what": "primary action button",
+       "place": "right",
+       "size": "about 8% of width",
+       "shape": "rounded rectangle with dark filling",
+       "content": "+ New"
+      }
+     ]
+    },
+    {
+     "name": "Greeting and quick info banner",
+     "from_pct": 9,
+     "to_pct": 30,
+     "holds": [
+      {
+       "what": "text greeting",
+       "place": "top left",
+       "size": "about 30% of width",
+       "shape": "plain text",
+       "content": "Date and good evening greeting with user name"
+      },
+      {
+       "what": "banner card",
+       "place": "top right",
+       "size": "about 40% of width",
+       "shape": "rounded rectangle with dark gradient filling",
+       "content": "Home health status with score and warning"
+      },
+      {
+       "what": "status chips",
+       "place": "bottom left",
+       "size": "about 50% of width",
+       "shape": "small rounded pills with icons",
+       "content": "Financial balance, dinner plan, check in"
+      }
+     ]
+    },
+    {
+     "name": "Main content area - upper section",
+     "from_pct": 30,
+     "to_pct": 40,
+     "holds": [
+      {
+       "what": "wide feature card",
+       "place": "full width",
+       "size": "about 95% of width",
+       "shape": "rounded rectangle with light green tint",
+       "content": "Event banner with date and schedule details"
+      }
+     ]
+    },
+    {
+     "name": "Main content area - middle metrics",
+     "from_pct": 40,
+     "to_pct": 52,
+     "holds": [
+      {
+       "what": "metrics row",
+       "place": "full width",
+       "size": "about 95% of width",
+       "shape": "four separate white rounded cards side by side",
+       "content": "Chores done, streak, spending, and items to use soon"
+      }
+     ]
+    },
+    {
+     "name": "Main content area - lower multi-column layout",
+     "from_pct": 52,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "left column",
+       "place": "left",
+       "size": "about 32% of width",
+       "shape": "stacked white cards",
+       "content": "(what stands on it is left out: our app does not have it)"
+      },
+      {
+       "what": "middle column",
+       "place": "center",
+       "size": "about 32% of width",
+       "shape": "stacked white cards with calendar row",
+       "content": "Coming up agenda with date selector, chores, and events"
+      },
+      {
+       "what": "right column",
+       "place": "right",
+       "size": "about 32% of width",
+       "shape": "stacked white cards with progress bars",
+       "content": "Streak stats, weekly report, and member completion bars"
+      }
+     ]
+    }
+   ],
+   "fixed": "Sidebar navigation and top header stay fixed while the main content area scrolls.",
+   "scrolls": "Main content area scrolls vertically.",
+   "layers": "Dropdowns and modals float above the base dashboard layout.",
+   "touches": [
+    {
+     "on": "Sidebar links",
+     "follows": "Navigates to the selected section"
+    },
+    {
+     "on": "+ New button",
+     "follows": "Opens creation menu"
+    },
+    {
+     "on": "Date chips in Coming up",
+     "follows": "Switches the agenda view to that day"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "light off-white and cream background"
+    },
+    {
+     "role": "sidebar ground",
+     "colour": "very light cream with subtle warm tint"
+    },
+    {
+     "role": "card ground",
+     "colour": "pure white with soft shadow"
+    },
+    {
+     "role": "accent",
+     "colour": "green, orange, blue for indicators and avatars"
+    }
+   ],
+   "letters": "Various sizes from large bold headers to small secondary metadata text, clean sans-serif typeface.",
+   "density": "Compact desktop dashboard layout with moderate padding and clean grid alignment.",
+   "states": [
+    "Synced state indicator",
+    "Active selection in sidebar",
+    "Notification badges on sidebar items",
+    "Paid bill status tag"
+   ],
+   "good": [
+    "Clear multi-column grid groups related household information effectively.",
+    "Prominent status cards highlight important household health metrics immediately."
+   ],
+   "not_to_take": [
+    "Harmony logo",
+    "Specific names like Alex, Sam, Jordan, Mia",
+    "Specific financial amounts and room names",
+    "App-specific icons and color schemes"
+   ],
+   "id": "Y13",
+   "app": "X03",
+   "screen": "Harmony household desktop dashboard home screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A centered card showing a mascot, a location title, a prominent QR code, and an alternative text code for joining.",
+   "zones": [
+    {
+     "name": "Header and mascot",
+     "from_pct": 0,
+     "to_pct": 35,
+     "holds": [
+      {
+       "what": "light blue decorative circle",
+       "place": "top left corner",
+       "size": "about 25% of the width",
+       "shape": "round shape, flat filling",
+       "content": "abstract blue circle shape"
+      },
+      {
+       "what": "mascot illustration",
+       "place": "centered",
+       "size": "about 25% of the width",
+       "shape": "cute cartoon washing machine character with arms, legs, and a smiling face",
+       "content": "mascot icon"
+      }
+     ]
+    },
+    {
+     "name": "Title",
+     "from_pct": 35,
+     "to_pct": 45,
+     "holds": [
+      {
+       "what": "location heading",
+       "place": "centered",
+       "size": "medium",
+       "shape": "bold text",
+       "content": "place name"
+      }
+     ]
+    },
+    {
+     "name": "QR Code",
+     "from_pct": 45,
+     "to_pct": 75,
+     "holds": [
+      {
+       "what": "QR code",
+       "place": "centered",
+       "size": "about 40% of the width",
+       "shape": "square black and white grid",
+       "content": "scannable QR code"
+      }
+     ]
+    },
+    {
+     "name": "Footer code and instruction",
+     "from_pct": 75,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "instruction text",
+       "place": "centered",
+       "size": "small",
+       "shape": "regular text",
+       "content": "instruction to scan"
+      },
+      {
+       "what": "alternative text label",
+       "place": "centered below instruction",
+       "size": "very small",
+       "shape": "uppercase spaced out text",
+       "content": "alternative text label"
+      },
+      {
+       "what": "join code",
+       "place": "centered at bottom",
+       "size": "medium",
+       "shape": "bold spaced out alphanumeric string with dashes",
+       "content": "alphanumeric code"
+      }
+     ]
+    }
+   ],
+   "fixed": "",
+   "scrolls": "",
+   "layers": "The blue decorative circle and the mascot illustration lie on top of the white card background.",
+   "touches": [],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white card background on a light cream outer background"
+    },
+    {
+     "role": "secondary ground",
+     "colour": "light blue for the mascot and background circle"
+    }
+   ],
+   "letters": "Location title is medium-large and bold; join code is bold with wide letter spacing; instructions are small.",
+   "density": "Clean with generous white space and a centered layout.",
+   "states": [],
+   "good": [
+    "Clear visual hierarchy featuring a friendly mascot, bold title, and prominent QR code.",
+    "Provides a text code alternative alongside the QR code for users who cannot scan."
+   ],
+   "not_to_take": [
+    "The specific mascot illustration",
+    "The QR code image",
+    "The specific text 'Maple Court 12' and 'WASH-L83R'"
+   ],
+   "id": "Y14",
+   "app": "X01",
+   "screen": "QR code invite poster",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q002",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A recipe box screen featuring tabs, a search header, an import box, filter pills, and a list of recipe cards.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 8,
+     "holds": [
+      {
+       "what": "back arrow",
+       "place": "left",
+       "size": "about 8% of the width",
+       "shape": "simple line",
+       "content": "back navigation icon"
+      },
+      {
+       "what": "title",
+       "place": "left-center",
+       "size": "about 30% of the width",
+       "shape": "text",
+       "content": "Recipe box"
+      },
+      {
+       "what": "round button with icon",
+       "place": "right",
+       "size": "about 10% of the width",
+       "shape": "round, outlined",
+       "content": "search icon"
+      },
+      {
+       "what": "round button with icon",
+       "place": "far right",
+       "size": "about 10% of the width",
+       "shape": "round, outlined",
+       "content": "notification/profile icon"
+      }
+     ]
+    },
+    {
+     "name": "Sub-navigation tabs",
+     "from_pct": 8,
+     "to_pct": 16,
+     "holds": [
+      {
+       "what": "horizontal pill tabs",
+       "place": "centered across width",
+       "size": "100% of the width",
+       "shape": "rounded pill container with one selected dark pill",
+       "content": "Meals, Menu, Recipes (selected), Shopping, Pantry"
+      }
+     ]
+    },
+    {
+     "name": "Description text",
+     "from_pct": 16,
+     "to_pct": 23,
+     "holds": [
+      {
+       "what": "paragraph",
+       "place": "centered",
+       "size": "about 90% of the width",
+       "shape": "text lines",
+       "content": "Explanation of what the recipe box is and does"
+      }
+     ]
+    },
+    {
+     "name": "Import section",
+     "from_pct": 23,
+     "to_pct": 35,
+     "holds": [
+      {
+       "what": "card container",
+       "place": "centered",
+       "size": "90% of the width",
+       "shape": "rounded rectangle with subtle border and shadow",
+       "content": "Paste a recipe link input, Import button, and type family recipe option"
+      }
+     ]
+    },
+    {
+     "name": "Filter chips",
+     "from_pct": 35,
+     "to_pct": 47,
+     "holds": [
+      {
+       "what": "horizontal scrolling filter pills",
+       "place": "left aligned, running off right",
+       "size": "overflowing width",
+       "shape": "pill shaped outline chips, one filled",
+       "content": "All, Suits everyone, Under 500 kcal, High protein, Meat-free"
+      }
+     ]
+    },
+    {
+     "name": "Recipe list",
+     "from_pct": 47,
+     "to_pct": 88,
+     "holds": [
+      {
+       "what": "recipe cards",
+       "place": "stacked vertically",
+       "size": "90% of the width each",
+       "shape": "rounded white cards with subtle shadow",
+       "content": "Two recipe items with title, ingredients count, time, calories, and thumbnail"
+      }
+     ]
+    },
+    {
+     "name": "Bottom navigation",
+     "from_pct": 88,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "tab bar",
+       "place": "bottom",
+       "size": "100% of the width",
+       "shape": "rounded floating bar with 5 icons and labels",
+       "content": "Home, Chores, Calendar, Kitchen, Hub"
+      }
+     ]
+    }
+   ],
+   "fixed": "Top bar, sub-navigation tabs, and bottom navigation bar.",
+   "scrolls": "Content between sub-navigation and bottom bar scrolls vertically.",
+   "layers": "Floating plus action button lies above the recipe list and bottom bar.",
+   "touches": [
+    {
+     "on": "Tab buttons",
+     "follows": "Switches between app sections"
+    },
+    {
+     "on": "Import button",
+     "follows": "Imports recipe from pasted link"
+    },
+    {
+     "on": "Filter pills",
+     "follows": "Filters recipe list by selected criteria"
+    },
+    {
+     "on": "Recipe cards",
+     "follows": "Opens individual recipe details"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "off-white pale cream background"
+    },
+    {
+     "role": "action",
+     "colour": "warm brown for selected elements and buttons"
+    },
+    {
+     "role": "line",
+     "colour": "light grey/brown borders"
+    }
+   ],
+   "letters": "Title large and bold, section headers medium bold, body text small regular.",
+   "density": "Clean layout with generous whitespace and clear card grouping.",
+   "states": [
+    "Selected recipe tab",
+    "Active filters",
+    "Floating action button present"
+   ],
+   "good": [
+    "Clear categorical tab structure at the top",
+    "Prominent import section makes adding recipes straightforward",
+    "Filter pills allow quick narrowing of recipe lists"
+   ],
+   "not_to_take": [
+    "Harmony Household branding and specific app icons",
+    "Specific recipe titles and images",
+    "Exact brand color palette"
+   ],
+   "id": "Y15",
+   "app": "X03",
+   "screen": "Recipe box screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A reporting screen with selectable issue pills, an optional text input, action buttons, and an out-of-order option.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 15,
+     "holds": [
+      {
+       "what": "title",
+       "place": "top left",
+       "size": "about 40% of width",
+       "shape": "plain text with an icon",
+       "content": "Washing machine title with basket icon"
+      },
+      {
+       "what": "description",
+       "place": "below title",
+       "size": "about 90% of width",
+       "shape": "plain text",
+       "content": "Status message regarding reports"
+      }
+     ]
+    },
+    {
+     "name": "Issue selection",
+     "from_pct": 15,
+     "to_pct": 45,
+     "holds": [
+      {
+       "what": "section title",
+       "place": "top left",
+       "size": "about 30% of width",
+       "shape": "plain text",
+       "content": "Question heading"
+      },
+      {
+       "what": "selectable pills",
+       "place": "grid layout below heading",
+       "size": "variable width per pill",
+       "shape": "rounded pill shapes, one selected with blue fill and checkmark",
+       "content": "Problem categories like won't start, leaking, etc."
+      }
+     ]
+    },
+    {
+     "name": "Optional note",
+     "from_pct": 45,
+     "to_pct": 60,
+     "holds": [
+      {
+       "what": "text input field",
+       "place": "full width",
+       "size": "about 90% of width",
+       "shape": "rounded rectangle with light border",
+       "content": "Placeholder text for adding a note"
+      }
+     ]
+    },
+    {
+     "name": "Actions",
+     "from_pct": 60,
+     "to_pct": 75,
+     "holds": [
+      {
+       "what": "cancel button",
+       "place": "left side",
+       "size": "about 42% of width",
+       "shape": "rounded pill with outline",
+       "content": "Cancel action"
+      },
+      {
+       "what": "submit button",
+       "place": "right side",
+       "size": "about 42% of width",
+       "shape": "solid light blue rounded pill",
+       "content": "Send report action"
+      }
+     ]
+    },
+    {
+     "name": "Admin action",
+     "from_pct": 75,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "danger button",
+       "place": "centered",
+       "size": "about 90% of width",
+       "shape": "solid light red rounded pill with icon",
+       "content": "Mark out of order action"
+      },
+      {
+       "what": "helper text",
+       "place": "bottom",
+       "size": "about 90% of width",
+       "shape": "small centered text",
+       "content": "Explanation of marking out of order"
+      }
+     ]
+    }
+   ],
+   "fixed": "",
+   "scrolls": "vertical scrolling if content overflows",
+   "layers": "flat components with rounded containers",
+   "touches": [
+    {
+     "on": "issue pill",
+     "follows": "selects the specific problem category"
+    },
+    {
+     "on": "send report button",
+     "follows": "submits the problem report"
+    },
+    {
+     "on": "mark out of order button",
+     "follows": "flags the machine as out of order"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "off-white"
+    },
+    {
+     "role": "action selected",
+     "colour": "light blue"
+    },
+    {
+     "role": "warning action",
+     "colour": "light red"
+    }
+   ],
+   "letters": "Medium bold titles, regular body text, small helper text",
+   "density": "Well-spaced with clear grouping and generous padding",
+   "states": [
+    "selected state on leaking pill",
+    "empty text input field"
+   ],
+   "good": [
+    "Common issues are provided as quick-tap pills to speed up reporting.",
+    "Clear distinction between regular reporting and admin-level out-of-order action."
+   ],
+   "not_to_take": [
+    "Washer 1",
+    "LaundryShare specific branding and text"
+   ],
+   "id": "Y16",
+   "app": "X01",
+   "screen": "Report machine problem screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q002",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A kid dashboard with a blue header profile section, an encouraging progress card, a job list, weekly star tracker, a savings goal card, and a bottom navigation bar.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 22,
+     "holds": [
+      {
+       "what": "avatar profile block",
+       "place": "top left",
+       "size": "about 20% of width",
+       "shape": "round frame with level indicator",
+       "content": "fox character and level number 4"
+      },
+      {
+       "what": "points and greeting",
+       "place": "top center",
+       "size": "about 40% of width",
+       "shape": "text block",
+       "content": "greeting, total points, streak count, and progress bar"
+      },
+      {
+       "what": "action buttons",
+       "place": "top right",
+       "size": "about 30% of width",
+       "shape": "three rounded rectangular buttons stacked vertically",
+       "content": "(what stands on it is left out: our app does not have it)"
+      }
+     ]
+    },
+    {
+     "name": "Encouragement card",
+     "from_pct": 22,
+     "to_pct": 33,
+     "holds": [
+      {
+       "what": "white card",
+       "place": "centered",
+       "size": "about 90% of width",
+       "shape": "rounded rectangle with subtle shadow",
+       "content": "flexed arm icon, encouraging text, and a circular progress indicator 1/3"
+      }
+     ]
+    },
+    {
+     "name": "My jobs section",
+     "from_pct": 33,
+     "to_pct": 58,
+     "holds": [
+      {
+       "what": "section header",
+       "place": "top of zone, left and right aligned",
+       "size": "about 90% of width",
+       "shape": "text labels",
+       "content": "title 'My jobs' and counter '2 to do'"
+      },
+      {
+       "what": "job card one",
+       "place": "below header",
+       "size": "about 90% of width",
+       "shape": "rounded white card with green checkmark action button",
+       "content": "job icon, title, reward points, due time, and sub-action"
+      },
+      {
+       "what": "job card two",
+       "place": "below job card one",
+       "size": "about 90% of width",
+       "shape": "rounded white card with dashed border, status warning, and green checkmark button",
+       "content": "job icon, title, points, status text 'DECLINED - WAITING FOR A GROWN-UP'"
+      },
+      {
+       "what": "completed job label",
+       "place": "bottom of zone",
+       "size": "about 60% of width",
+       "shape": "centered text",
+       "content": "Done today: Walk the dog"
+      }
+     ]
+    },
+    {
+     "name": "My week section",
+     "from_pct": 58,
+     "to_pct": 74,
+     "holds": [
+      {
+       "what": "white card container",
+       "place": "centered",
+       "size": "about 90% of width",
+       "shape": "rounded white card",
+       "content": "section title 'MY WEEK', star count '2 stars', and a row of day circles from M to S with stars for completed days"
+      }
+     ]
+    },
+    {
+     "name": "Saving for section",
+     "from_pct": 74,
+     "to_pct": 90,
+     "holds": [
+      {
+       "what": "saving goal card",
+       "place": "centered",
+       "size": "about 90% of width",
+       "shape": "rounded white card",
+       "content": "saving title, goal name 'Extra game time', progress bar, and points remaining"
+      }
+     ]
+    },
+    {
+     "name": "Navigation bar",
+     "from_pct": 90,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "bottom bar",
+       "place": "bottom edge",
+       "size": "100% of width",
+       "shape": "white bar with four tab items",
+       "content": "(what stands on it is left out: our app does not have it)"
+      }
+     ]
+    }
+   ],
+   "fixed": "Bottom navigation bar and blue header background",
+   "scrolls": "Content cards between header and navigation bar move up and down vertically",
+   "layers": "Header is at the back, cards scroll over the neutral background, bottom navigation floats at the very front",
+   "touches": [],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "rich blue for header, light grey/off-white for main background, pure white for cards"
+    },
+    {
+     "role": "action",
+     "colour": "green for completion checkmarks, yellow-orange for saving progress bar"
+    },
+    {
+     "role": "warning",
+     "colour": "light orange/tan for declined status background"
+    }
+   ],
+   "letters": "Large bold headers for section titles and points, medium weight for job titles, small regular text for dates and captions",
+   "density": "Well-spaced layout with distinct white cards providing clear visual separation",
+   "states": [
+    "Selected tab (My jobs)",
+    "Level 4 badge indicator",
+    "Declined job warning state",
+    "Completed daily stars"
+   ],
+   "good": [
+    "Points and streak status are prominently displayed at the top for immediate motivation",
+    "Clear separation of tasks and rewards using card containers",
+    "Status indicators clearly show when a task requires adult attention"
+   ],
+   "not_to_take": [
+    "App brand name Harmony Household",
+    "Specific fox avatar and character illustrations",
+    "Specific chore titles like 'Feed the dog' and 'Tidy your room'",
+    "Specific reward 'Extra game time'"
+   ],
+   "id": "Y17",
+   "app": "X03",
+   "screen": "Kid mode dashboard showing points, streak, active jobs, weekly progress, and savings goal",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A two-column layout with a left navigation sidebar, a trip list on the left, and a detailed trip view with an itinerary on the right.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 8,
+     "holds": [
+      {
+       "what": "breadcrumb and title",
+       "place": "left",
+       "size": "about 20% of width",
+       "shape": "plain text",
+       "content": "Hub > Trips"
+      },
+      {
+       "what": "action buttons",
+       "place": "right",
+       "size": "about 30% of width",
+       "shape": "rounded pills and icons",
+       "content": "(what stands on it is left out: our app does not have it)"
+      }
+     ]
+    },
+    {
+     "name": "Header and Action",
+     "from_pct": 8,
+     "to_pct": 18,
+     "holds": [
+      {
+       "what": "title and description",
+       "place": "top left",
+       "size": "about 40% of width",
+       "shape": "plain text",
+       "content": "Trips heading and subtitle"
+      },
+      {
+       "what": "action button",
+       "place": "top right",
+       "size": "about 15% of width",
+       "shape": "dark rounded pill",
+       "content": "+ Plan a trip button"
+      }
+     ]
+    },
+    {
+     "name": "Trip list and Trip details",
+     "from_pct": 18,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "trip cards",
+       "place": "left column",
+       "size": "about 35% of width",
+       "shape": "rounded white cards with borders",
+       "content": "List of trips with progress bars and member avatars"
+      },
+      {
+       "what": "trip details and itinerary",
+       "place": "right column",
+       "size": "about 60% of width",
+       "shape": "rounded white card containers",
+       "content": "Selected trip summary, tabs, add plan form, and daily itinerary list"
+      }
+     ]
+    }
+   ],
+   "fixed": "The left navigation sidebar and the top navigation bar stay fixed.",
+   "scrolls": "The trip list and trip details scroll vertically.",
+   "layers": "Sidebar and top bar lie above the main content area.",
+   "touches": [
+    {
+     "on": "+ Plan a trip button",
+     "follows": "Opens the trip creation flow"
+    },
+    {
+     "on": "Itinerary tab",
+     "follows": "Displays the itinerary view for the selected trip"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "off-white and white"
+    },
+    {
+     "role": "action",
+     "colour": "terracotta brown"
+    },
+    {
+     "role": "line",
+     "colour": "light grey"
+    }
+   ],
+   "letters": "Page titles are large and bold, section headers are medium bold, body text is small and regular.",
+   "density": "Spacious and cleanly organized with clear white space and cards.",
+   "states": [
+    "Active day highlighted with green badge",
+    "Selected trip card",
+    "Notification badge with count"
+   ],
+   "good": [
+    "Clear division between trip list and active trip details.",
+    "Visual progress indicators for days and tasks."
+   ],
+   "not_to_take": [
+    "Brand logo",
+    "Specific trip names and dates",
+    "User avatars"
+   ],
+   "id": "Y18",
+   "app": "X03",
+   "screen": "Trip planning and itinerary screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A sidebar navigation on the left and a detailed kid bank dashboard on the right with child balance cards and a transaction history table.",
+   "zones": [
+    {
+     "name": "Top bar",
+     "from_pct": 0,
+     "to_pct": 8,
+     "holds": [
+      {
+       "what": "breadcrumb and sync status",
+       "place": "left and center",
+       "size": "about 40% of the width",
+       "shape": "flat white bar",
+       "content": "Hub > Kid bank and synced indicator"
+      },
+      {
+       "what": "search bar and action buttons",
+       "place": "right",
+       "size": "about 40% of the width",
+       "shape": "rounded input field and buttons",
+       "content": "search input, new button, and profile menu"
+      }
+     ]
+    },
+    {
+     "name": "Header and Kid Cards",
+     "from_pct": 8,
+     "to_pct": 32,
+     "holds": [
+      {
+       "what": "page title and description",
+       "place": "top left",
+       "size": "about 50% of the width",
+       "shape": "plain text",
+       "content": "Kid bank title and points conversion rule"
+      },
+      {
+       "what": "allowance button",
+       "place": "top right",
+       "size": "about 12% of the width",
+       "shape": "outlined pill button",
+       "content": "Allowance action"
+      },
+      {
+       "what": "kid profile cards",
+       "place": "below the title, side by side",
+       "size": "about 70% of the width combined",
+       "shape": "rounded rectangle cards with soft shadow and colored borders",
+       "content": "Child name, avatar, points balance, cash value, and held points"
+      }
+     ]
+    },
+    {
+     "name": "Statement and Table Header",
+     "from_pct": 32,
+     "to_pct": 43,
+     "holds": [
+      {
+       "what": "statement summary",
+       "place": "left",
+       "size": "about 50% of the width",
+       "shape": "plain text with avatar",
+       "content": "Child statement overview and statistics"
+      },
+      {
+       "what": "table column headers",
+       "place": "bottom of the zone",
+       "size": "100% of the content width",
+       "shape": "thin dividing line and uppercase text",
+       "content": "Description, Date, Points, Balance"
+      }
+     ]
+    },
+    {
+     "name": "Transactions list",
+     "from_pct": 43,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "transaction rows",
+       "place": "stacked vertically",
+       "size": "100% of the content width",
+       "shape": "list items separated by thin lines",
+       "content": "Icon, chore or reward description, status, date, points, and running balance"
+      }
+     ]
+    }
+   ],
+   "fixed": "The left sidebar and top navigation bar stay fixed while the main content area scrolls.",
+   "scrolls": "The transaction history list scrolls vertically.",
+   "layers": "Top navigation bar and left sidebar lie above the scrolling main content area.",
+   "touches": [
+    {
+     "on": "sidebar menu items",
+     "follows": "navigates to the corresponding app section"
+    },
+    {
+     "on": "kid cards",
+     "follows": "switches the displayed statement to that child"
+    }
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white and very light off-white"
+    },
+    {
+     "role": "sidebar ground",
+     "colour": "very light beige"
+    },
+    {
+     "role": "line",
+     "colour": "light grey"
+    }
+   ],
+   "letters": "Large bold headers, medium subheadings and table labels, small regular text for dates and descriptions.",
+   "density": "Generous spacing and padding with a clean, structured table layout.",
+   "states": [
+    "selected sidebar item",
+    "held points badge",
+    "waiting for approval status"
+   ],
+   "good": [
+    "Kid balances and held points are clearly highlighted at the top.",
+    "The transaction table provides a clean history of earnings and payouts."
+   ],
+   "not_to_take": [
+    "Harmony logo and app name",
+    "Specific children names and avatars",
+    "Specific transaction texts and dates"
+   ],
+   "id": "Y19",
+   "app": "X03",
+   "screen": "Kid bank management screen",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A tablet dashboard divided into multiple cards showing household progress, next events, chores, and shopping lists across columns.",
+   "zones": [
+    {
+     "name": "Header",
+     "from_pct": 0,
+     "to_pct": 12,
+     "holds": [
+      {
+       "what": "text",
+       "place": "top left",
+       "size": "about 20% of width",
+       "shape": "plain text",
+       "content": "Greeting, large time display, and date"
+      },
+      {
+       "what": "buttons",
+       "place": "top right",
+       "size": "about 15% of width",
+       "shape": "round outlined icons",
+       "content": "Display, view, and close control icons"
+      }
+     ]
+    },
+    {
+     "name": "Progress",
+     "from_pct": 12,
+     "to_pct": 30,
+     "holds": [
+      {
+       "what": "card",
+       "place": "full width",
+       "size": "100% of width",
+       "shape": "rounded rectangle, white filling, soft shadow",
+       "content": "Today's progress section with member avatars, initials, names, and completion counter"
+      }
+     ]
+    },
+    {
+     "name": "Overview Cards",
+     "from_pct": 30,
+     "to_pct": 45,
+     "holds": [
+      {
+       "what": "cards",
+       "place": "three side-by-side columns",
+       "size": "divided across width",
+       "shape": "rounded rectangles, white and yellow-tinted fillings",
+       "content": "Next up event, star of the week, and upcoming reminder"
+      }
+     ]
+    },
+    {
+     "name": "Main Content",
+     "from_pct": 45,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "cards and lists",
+       "place": "three columns layout",
+       "size": "100% height of lower section",
+       "shape": "rounded rectangular cards with internal list items",
+       "content": "Today schedule, coming up events, chores list with checkboxes and assignees, meals today, and things to buy tags"
+      }
+     ]
+    }
+   ],
+   "fixed": "Top header and progress bar stay fixed.",
+   "scrolls": "Content columns scroll vertically if needed.",
+   "layers": "Cards float on top of the off-white background.",
+   "touches": [],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "off-white / cream"
+    },
+    {
+     "role": "card ground",
+     "colour": "white and pale yellow"
+    },
+    {
+     "role": "accent",
+     "colour": "blue, brown, red, orange"
+    }
+   ],
+   "letters": "Time is very large and bold, section headers are medium uppercase, list items are regular size.",
+   "density": "Clean and spacious, structured into well-defined cards.",
+   "states": [
+    "overdue tag on a chore",
+    "avatar progress rings"
+   ],
+   "good": [
+    "Information is categorized cleanly into distinct cards, making it easy to see schedules and chores at a glance."
+   ],
+   "not_to_take": [
+    "Specific family name 'The Okafor home'",
+    "Member names (Alex, Sam, Jordan, Mia, Leo)",
+    "Specific chore and meal items",
+    "App icons and logo"
+   ],
+   "id": "Y20",
+   "app": "X03",
+   "screen": "Household dashboard / tablet view",
+   "helps": [],
+   "mark": "seen",
+   "source": "Q004",
+   "seen_on": "2026-12-25",
+   "finds": []
+  },
+  {
+   "in_short": "A strip or grid of days at the top, what happens on the chosen day below.",
+   "zones": [
+    {
+     "name": "Days",
+     "from_pct": 0,
+     "to_pct": 22,
+     "holds": [
+      {
+       "what": "day cell",
+       "place": "in a row",
+       "size": "",
+       "shape": "",
+       "content": "weekday and number"
+      },
+      {
+       "what": "marker",
+       "place": "under a day with entries",
+       "size": "",
+       "shape": "",
+       "content": ""
+      }
+     ]
+    },
+    {
+     "name": "Entries",
+     "from_pct": 22,
+     "to_pct": 100,
+     "holds": [
+      {
+       "what": "entry row",
+       "place": "full width",
+       "size": "",
+       "shape": "",
+       "content": "time, name, state"
+      }
+     ]
+    }
+   ],
+   "fixed": "The days.",
+   "scrolls": "The entries of the day, up and down.",
+   "layers": "",
+   "touches": [],
+   "colours": [],
+   "letters": "",
+   "density": "",
+   "states": [],
+   "good": [
+    "The chosen day is always visible."
+   ],
+   "not_to_take": [],
+   "id": "Y21",
+   "app": "",
+   "screen": "Calendar (basic structure)",
+   "helps": [
+    "S03"
+   ],
+   "mark": "basic",
+   "source": "",
+   "seen_on": "",
+   "finds": []
+  }
+ ],
+ "look": {
+  "all_do": [],
+  "nobody_does": [],
+  "directions": []
+ },
+ "content": [
+  {
+   "id": "J01",
+   "name": "Flat",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z03"
+   ],
+   "values": [],
+   "figures": [],
+   "words": [],
+   "thing": "T02"
+  },
+  {
+   "id": "J02",
+   "name": "Machine",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z04"
+   ],
+   "values": [],
+   "figures": [],
+   "words": [],
+   "thing": "T04"
+  },
+  {
+   "id": "J03",
+   "name": "Booking",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "values": [
+    {
+     "text": "To cancel a reservation, tap on the Park tab, tap the reservation, tap Manage Reservation, and tap Cancel Reservation.",
+     "mark": "found",
+     "rests_on": [
+      "K006"
+     ],
+     "field": "Booking",
+     "kind": "usual",
+     "language": ""
+    },
+    {
+     "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+     "mark": "found",
+     "rests_on": [
+      "K023"
+     ],
+     "field": "Booking",
+     "kind": "usual",
+     "language": ""
+    }
+   ],
+   "figures": [],
+   "words": [],
+   "thing": "T05"
+  },
+  {
+   "id": "J04",
+   "name": "Closed day",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "values": [],
+   "figures": [
+    {
+     "text": "Bookings from the app are refused on a closed day, and the reason is shown.",
+     "mark": "found",
+     "rests_on": [
+      "K024"
+     ],
+     "what": "Closed day",
+     "low": "",
+     "high": ""
+    }
+   ],
+   "words": [],
+   "thing": "T07"
+  }
+ ],
+ "build_hints": [
+  {
+   "id": "H01",
+   "name": "Messages to the phone",
+   "size": "full",
+   "neighbours": [],
+   "open_points": [],
+   "not_found": [
+    "Z01"
+   ],
+   "offers": [],
+   "runs_in": "not_stated",
+   "problems": [],
+   "advice": [],
+   "helps": [],
+   "official": "",
+   "read_on": ""
+  },
+  {
+   "id": "H02",
+   "name": "Choosing a day or a time slot",
+   "size": "full",
+   "neighbours": [
+    "S02",
+    "S03",
+    "F01",
+    "F02",
+    "P02"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "offers": [
+    {
+     "text": "To cancel a reservation, tap on the Park tab, tap the reservation, tap Manage Reservation, and tap Cancel Reservation.",
+     "mark": "found",
+     "rests_on": [
+      "K006"
+     ]
+    },
+    {
+     "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+     "mark": "found",
+     "rests_on": [
+      "K023"
+     ]
+    }
+   ],
+   "runs_in": "not_stated",
+   "problems": [],
+   "advice": [],
+   "helps": [
+    "S02",
+    "S03",
+    "F01",
+    "F02",
+    "P02",
+    "M01",
+    "M02",
+    "M03"
+   ],
+   "official": "",
+   "read_on": ""
+  },
+  {
+   "id": "H03",
+   "name": "Keeping data on the phone",
+   "size": "full",
+   "neighbours": [
+    "S02",
+    "S03",
+    "F01"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z02"
+   ],
+   "offers": [],
+   "runs_in": "not_stated",
+   "problems": [],
+   "advice": [],
+   "helps": [
+    "S02",
+    "S03",
+    "F01"
+   ],
+   "official": "",
+   "read_on": ""
+  }
+ ],
+ "answers": [
+  {
+   "id": "L01",
+   "name": "How do 3 to 5 known apps for shared laundry rooms show free and booked times and how do they",
+   "size": "full",
+   "neighbours": [
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "Users can wash and dry in one go by booking a dryer right after the wash.",
+    "mark": "found",
+    "rests_on": [
+     "K002"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Appliances such as tumble dryers, drying rooms or extra washers can be added, each getting its own calendar with its own rules and quiet hours.",
+     "mark": "found",
+     "rests_on": [
+      "K003"
+     ]
+    }
+   ],
+   "question": "Please look up: How do 3 to 5 known apps for shared laundry rooms show free and booked times, and how do they handle a dryer? A good answer names each app, its main view and how many touches a booking takes.\nWhere: any country, apps with an English version\nHelps: S02 Plan; S03 Book a slot",
+   "helps": [
+    "S02",
+    "S03"
+   ]
+  },
+  {
+   "id": "L02",
+   "name": "How many days ahead and up to how long before the start do laundry rooms in shared houses usually allow",
+   "size": "full",
+   "neighbours": [
+    "R07"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "The default booking limit is 60 days in advance.",
+    "mark": "found",
+    "rests_on": [
+     "K015"
+    ]
+   },
+   "lines": [
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    }
+   ],
+   "question": "Please look up: How many days ahead, and up to how long before the start, do laundry rooms in shared houses usually allow booking and cancelling? A good answer gives the figures of at least 5 houses or apps.\nWhere: Europe\nHelps: R07 The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that",
+   "helps": [
+    "R07",
+    "R10"
+   ]
+  },
+  {
+   "id": "L03",
+   "name": "What must an app say and do about personal data when it shows neighbours which flat washes when without names",
+   "size": "full",
+   "neighbours": [
+    "R23"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "in_short": {
+    "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
+    "mark": "found",
+    "rests_on": [
+     "K021"
+    ]
+   },
+   "lines": [],
+   "question": "Please look up: What must an app say and do about personal data when it shows neighbours which flat washes when, without names? A good answer names the duty, the text needed and how long data may be kept.\nWhere: [country of the house]\nHelps: R09 Everybody in the house sees which flat has booked which washing machine and which flat has the dryer. Names of persons appear nowhere.; R23 The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at.",
+   "helps": [
+    "R09",
+    "R23"
+   ]
+  }
+ ],
+ "figure_checks": [
+  {
+   "id": "R01",
+   "name": "From Monday to Saturday there are five slots a day: 7 to 10, 10 to 13, 13 to 16, 16 to 19 and 19 to 22 o'clock",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [
+    "Z05"
+   ],
+   "ours": "Our guess: From Monday to Saturday there are five slots a day: 7 to 10, 10 to 13, 13 to 16, 16 to 19 and 19 to 22 o'clock. On Sundays there is no slot.\nFigures: 3 hours for one slot; 5 slots for one open day\nFeatures: F01 See who washes when; F02 Book a time to wash\nScreens: S02 Plan; S03 Book a slot",
+   "verdict": "not_found",
+   "lines": []
+  },
+  {
+   "id": "R02",
+   "name": "In one slot a washing machine belongs to at most one flat. When two flats tap at the same moment, the booking",
+   "size": "full",
+   "neighbours": [
+    "F02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: In one slot a washing machine belongs to at most one flat. When two flats tap at the same moment, the booking that arrives first counts, and the other flat reads on the screen that the slot has just been taken.\nFigures: 1 flat for one washing machine in one slot\nFeatures: F02 Book a time to wash\nScreens: S03 Book a slot",
+   "verdict": "not_found",
+   "lines": [
+    {
+     "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+     "mark": "found",
+     "rests_on": [
+      "K011"
+     ]
+    },
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R04",
+   "name": "A booking counts towards the 2 until its slot ends. One that is cancelled or has fallen away stops counting at",
+   "size": "full",
+   "neighbours": [
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: A booking counts towards the 2 until its slot ends. One that is cancelled or has fallen away stops counting at once. Both bookings may lie in the same slot, one on each washing machine.\nFigures: 2 bookings for one flat at a time, as in R03\nScreens: S03 Book a slot",
+   "verdict": "not_found",
+   "lines": [
+    {
+     "text": "Canceled, rejected, pending and past bookings do not count toward the active booking limit.",
+     "mark": "found",
+     "rests_on": [
+      "K025"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R07",
+   "name": "The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be b",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that slot ends.\nFigures: 14 days for shown and open for booking, today included\nFeatures: F01 See who washes when; F02 Book a time to wash\nScreens: S02 Plan; S03 Book a slot",
+   "verdict": "mixed",
+   "lines": [
+    {
+     "text": "The default booking limit is 60 days in advance.",
+     "mark": "found",
+     "rests_on": [
+      "K015"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R14",
+   "name": "The caretaker can close any day except Sundays, from today up to 365 days ahead, and open it again. On a close",
+   "size": "full",
+   "neighbours": [
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: The caretaker can close any day except Sundays, from today up to 365 days ahead, and open it again. On a closed day nothing can be booked. Bookings on it whose slot has not ended fall away, and the flats concerned get a message. Public holidays are open unless the caretaker closes them.\nFigures: 365 days for how far ahead a day can be closed\nScreens: S02 Plan",
+   "verdict": "not_found",
+   "lines": [
+    {
+     "text": "Bookings from the app are refused on a closed day, and the reason is shown.",
+     "mark": "found",
+     "rests_on": [
+      "K024"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R23",
+   "name": "The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at.",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "S02"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at.\nFigures: 0 o'clock for deletion of the day that ended\nFeatures: F01 See who washes when\nScreens: S02 Plan",
+   "verdict": "not_found",
+   "lines": [
+    {
+     "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
+     "mark": "found",
+     "rests_on": [
+      "K021"
+     ]
+    },
+    {
+     "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
+     "mark": "found",
+     "rests_on": [
+      "K022"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "R25",
+   "name": "A change made on one phone shows on every other phone that has the plan, a booking or a slot open within 10 se",
+   "size": "full",
+   "neighbours": [
+    "F01",
+    "F02",
+    "S02",
+    "S03"
+   ],
+   "open_points": [],
+   "not_found": [],
+   "ours": "Our guess: A change made on one phone shows on every other phone that has the plan, a booking or a slot open within 10 seconds.\nFigures: 10 seconds for until a change shows on other phones\nFeatures: F01 See who washes when; F02 Book a time to wash\nScreens: S02 Plan; S03 Book a slot",
+   "verdict": "fits",
+   "lines": [
+    {
+     "text": "Tasks, lists, meals, and alerts update live for everyone.",
+     "mark": "found",
+     "rests_on": [
+      "K005"
+     ]
+    },
+    {
+     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "mark": "found",
+     "rests_on": [
+      "K018"
+     ]
+    },
+    {
+     "text": "Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change.",
+     "mark": "found",
+     "rests_on": [
+      "K027"
+     ]
+    }
+   ]
+  }
+ ],
+ "offers": [],
+ "not_found": [
+  {
+   "id": "Z01",
+   "about": [
+    "H01"
+   ],
+   "what": "Nothing was found for: Messages to the phone.",
+   "tried": [
+    "react native push notification background handler",
+    "react native async storage offline data"
+   ]
+  },
+  {
+   "id": "Z02",
+   "about": [
+    "H03"
+   ],
+   "what": "Nothing was found for: Keeping data on the phone.",
+   "tried": [
+    "react native push notification background handler",
+    "react native async storage offline data"
+   ]
+  },
+  {
+   "id": "Z03",
+   "about": [
+    "J01"
+   ],
+   "what": "Nothing was found for: Flat.",
+   "tried": [
+    "tenant list and equipment status data fields"
+   ]
+  },
+  {
+   "id": "Z04",
+   "about": [
+    "J02"
+   ],
+   "what": "Nothing was found for: Machine.",
+   "tried": [
+    "tenant list and equipment status data fields"
+   ]
+  },
+  {
+   "id": "Z05",
+   "about": [
+    "R01"
+   ],
+   "what": "Nothing was found for: From Monday to Saturday there are five slots a day: 7 to 10, 10 to 13, 13 to 16, 16 to 19 and 19 to 22 o'clock.",
+   "tried": [
+    "daily time slots schedule hours"
+   ]
+  },
+  {
+   "id": "Z06",
+   "about": [
+    "S03"
+   ],
+   "what": "Two apps that show how they lay out a screen like “Book a slot”. One of the apps looked at: no other picture and no page that describes one was found.",
+   "tried": [
+    "booking conflict slot already taken message",
+    "selected amenity item visual indicator",
+    "maximum booking limit reached message",
+    "daily time slots schedule hours",
+    "how to cancel laundry booking",
+    "shared laundry room booking app dryer status"
+   ]
+  },
+  {
+   "id": "Z07",
+   "about": [
+    "LOOK"
+   ],
+   "what": "Everything about “The look”",
+   "tried": []
+  },
+  {
+   "id": "Z08",
+   "about": [
+    "S02"
+   ],
+   "what": "The screen when it is: empty",
+   "tried": []
+  },
+  {
+   "id": "Z09",
+   "about": [
+    "S02"
+   ],
+   "what": "The screen when it is: loading",
+   "tried": []
+  },
+  {
+   "id": "Z10",
+   "about": [
+    "S02"
+   ],
+   "what": "The screen when it is: loading has failed",
+   "tried": []
+  },
+  {
+   "id": "Z11",
+   "about": [
+    "S02"
+   ],
+   "what": "The screen when it is: without internet",
+   "tried": []
+  },
+  {
+   "id": "Z12",
+   "about": [
+    "S02"
+   ],
+   "what": "The screen when it is: too late, or somebody was faster",
+   "tried": []
+  },
+  {
+   "id": "Z13",
+   "about": [
+    "S02"
+   ],
+   "what": "Two layouts of our own for this screen",
+   "tried": []
+  },
+  {
+   "id": "Z14",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: empty",
+   "tried": []
+  },
+  {
+   "id": "Z15",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: loading",
+   "tried": []
+  },
+  {
+   "id": "Z16",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: loading has failed",
+   "tried": []
+  },
+  {
+   "id": "Z17",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: without internet",
+   "tried": []
+  },
+  {
+   "id": "Z18",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: too late, or somebody was faster",
+   "tried": []
+  },
+  {
+   "id": "Z19",
+   "about": [
+    "S03"
+   ],
+   "what": "Two layouts of our own for this screen",
+   "tried": []
+  }
+ ],
+ "finds": [
+  {
+   "id": "K001",
+   "fact": "Book in two taps: see who has the washer or dryer and when, day by day, tap a free slot, adjust the time if you like, and you are done.",
+   "quote": "BOOK IN TWO TAPS • See who has the washer or dryer and when, day by day • Tap a free slot, adjust the time if you like, done",
+   "source": "Q001",
+   "app": "X01",
+   "kind": "steps",
+   "about": [
+    "F01",
+    "F02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 0
+  },
+  {
+   "id": "K002",
+   "fact": "Users can wash and dry in one go by booking a dryer right after the wash.",
+   "quote": "Wash and dry in one go: book a dryer right after your wash",
+   "source": "Q001",
+   "app": "X01",
+   "kind": "feature",
+   "about": [
+    "F01",
+    "L01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 0
+  },
+  {
+   "id": "K003",
+   "fact": "Appliances such as tumble dryers, drying rooms or extra washers can be added, each getting its own calendar with its own rules and quiet hours.",
+   "quote": "add as many appliances as you need – tumble dryers, drying rooms or extra washers. Each one gets its own calendar with its own rules and quiet hours.",
+   "source": "Q003",
+   "app": "X02",
+   "kind": "feature",
+   "about": [
+    "L01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 0
+  },
+  {
+   "id": "K004",
+   "fact": "Set up steps: Step 1 open washwash.app and create a new project, Step 2 set number of flats and quiet hours, Step 3 share the key via WhatsApp, SMS or a link, Step 4 everyone picks their flat and books.",
+   "quote": "Step 1:** Open washwash.app and create a new project for your building. **Step 2:** Set the number of flats and quiet hours. **Step 3:** Share the key with your neighbours via WhatsApp, SMS or a link. **Step 4:** Everyone picks their flat and books laundry slots in the calendar. Done!",
+   "source": "Q003",
+   "app": "X02",
+   "kind": "steps",
+   "about": [
+    "F01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 0
+  },
+  {
+   "id": "K005",
+   "fact": "Tasks, lists, meals, and alerts update live for everyone.",
+   "quote": "Tasks, lists, meals, and alerts update live for everyone.",
+   "source": "Q004",
+   "app": "X03",
+   "kind": "state",
+   "about": [
+    "R25"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K006",
+   "fact": "To cancel a reservation, tap on the Park tab, tap the reservation, tap Manage Reservation, and tap Cancel Reservation.",
+   "quote": "1. Tap on the Park tab. 2. Tap the reservation. 3. Tap **Manage Reservation.** 4. Tap **Cancel Reservation**.",
+   "source": "Q011",
+   "app": "X04",
+   "kind": "steps",
+   "about": [
+    "H02",
+    "J03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-12-10",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K007",
+   "fact": "Pull down on the Amenities page or an amenity's calendar on a phone to refresh it.",
+   "quote": "Pull down on the Amenities page or an amenity's calendar on a phone to refresh it.",
+   "source": "Q019",
+   "app": "",
+   "kind": "steps",
+   "about": [
+    "F01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-05-27",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K008",
+   "fact": "If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first.",
+   "quote": "If something goes wrong when you click Reserve, a **Reservation Not Completed** dialog explains why. For example, your card was declined, someone booked the slot first, or there aren't enough spots left for your party.",
+   "source": "Q019",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "F02",
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-05-27",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K009",
+   "fact": "Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit.",
+   "quote": "Grayed-out slots can't be booked. The slot is taken, an event has blocked it, or your household has reached its limit.",
+   "source": "Q019",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "F01",
+    "S02",
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-05-27",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K010",
+   "fact": "When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it.",
+   "quote": "if a tenant from Building A is reserving an amenity for 1:00 pm, it will show this slot as booked for the tenants from Building B even before they attempt to make a reservation.",
+   "source": "Q021",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "F01",
+    "S02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K011",
+   "fact": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
+   "quote": "The error message will say: “Sorry! The slot that you've selected already got booked by someone else. Please book another slot.”",
+   "source": "Q023",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "R02",
+    "F02",
+    "S03",
+    "P02",
+    "S02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K012",
+   "fact": "When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'.",
+   "quote": "“Reached Max Bookings for the Year”",
+   "source": "Q026",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K013",
+   "fact": "When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'.",
+   "quote": "“Reached Max Booking Limit.”",
+   "source": "Q026",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K014",
+   "fact": "Time slots that are already full will be disabled and greyed out.",
+   "quote": "Time slots that are already full will be **disabled** (greyed out).",
+   "source": "Q026",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "F01",
+    "S02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K015",
+   "fact": "The default booking limit is 60 days in advance.",
+   "quote": "The default is 60 days.",
+   "source": "Q028",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "R07",
+    "S02",
+    "F01",
+    "F02",
+    "L02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-26",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K016",
+   "fact": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+   "quote": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+   "source": "Q029",
+   "app": "",
+   "kind": "problem",
+   "about": [
+    "F02",
+    "S03",
+    "R02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-11",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K017",
+   "fact": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+   "quote": "In the booking form, a warning “This overlaps another booking (…). Pick another time or specialist.” appears before saving, and the booking won’t save: “This time is already booked. Pick another time or specialist.”",
+   "source": "Q029",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "F02",
+    "S03",
+    "R02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-11",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K018",
+   "fact": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+   "quote": "The check and the save happen together, so even two saves for the same time at the same moment can’t both go through.",
+   "source": "Q029",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "P02",
+    "S02",
+    "R25"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-11",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K019",
+   "fact": "The typography style uses an oversized serif display with monospaced labels for a paper list appearance.",
+   "quote": "oversized serif display with monospaced labels, hairline grids, indexed sections, strict asymmetric composition.",
+   "source": "Q031",
+   "app": "",
+   "kind": "look",
+   "about": [
+    "LOOK"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K020",
+   "fact": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+   "quote": "Book ahead**: 7 or 14 days is plenty for laundry.",
+   "source": "Q032",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "L02",
+    "R07",
+    "S02",
+    "F01",
+    "F02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K021",
+   "fact": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
+   "quote": "other residents only see that a time slot is unavailable, while authorized staff and management see the unit and contact details needed for operations.",
+   "source": "Q033",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "L03",
+    "R23",
+    "F01",
+    "S02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K022",
+   "fact": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
+   "quote": "When enabled, the system runs a task every night at approximately midnight.",
+   "source": "Q034",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "R23",
+    "F01",
+    "S02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K023",
+   "fact": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+   "quote": "Choose a time slot under **Available Times**. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
+   "source": "Q036",
+   "app": "",
+   "kind": "steps",
+   "about": [
+    "H02",
+    "J03",
+    "S03",
+    "F02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K024",
+   "fact": "Bookings from the app are refused on a closed day, and the reason is shown.",
+   "quote": "Bookings from the app are refused on a closed day, and the reason is shown.",
+   "source": "Q038",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "J04",
+    "R14"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K025",
+   "fact": "Canceled, rejected, pending and past bookings do not count toward the active booking limit.",
+   "quote": "Canceled, rejected, pending and past bookings do not count.",
+   "source": "Q039",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "R04"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-10",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K026",
+   "fact": "When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking.",
+   "quote": "Without the reschedule option, someone who reaches the limit sees an error and cannot create another booking for that Link.",
+   "source": "Q039",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-10",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K027",
+   "fact": "Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change.",
+   "quote": "When you create, update, or delete an event on a source calendar, the corresponding change appears on the destination calendar almost immediately. How it works 1. You create or modify an event on a connected Google Calendar. 2. Google notifies 2calendars that a change occurred. 3. 2calendars reads the updated event details from the source calendar. 4. A mirrored block is created, updated, or removed on the destination calendar. This process typically completes within a few seconds of the original change.",
+   "source": "Q040",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "R25"
+   ],
+   "read_on": "2026-12-25",
+   "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K028",
+   "fact": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+   "quote": "On the booking page a day is grey and cannot be picked when it has no bookable times: a weekday without a shift, a day outside the shift's season, an exception that closes every shift, or a special period that closes the day or online booking.",
+   "source": "Q041",
+   "app": "",
+   "kind": "look",
+   "about": [
+    "S02",
+    "F01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-12-02",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K029",
+   "fact": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+   "quote": "Slots already booked at capacity (based on `max_colliding_bookings`) are disabled. URBI re-checks availability immediately before confirming so two members cannot grab the same slot.",
+   "source": "Q044",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "F01",
+    "S02",
+    "F02",
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K030",
+   "fact": "When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'.",
+   "quote": "Once you reach the maximum limit, no additional bookings can be made online and \"*You have reached the maximum number of booking allowed. No further bookings can be made at this time*\" is displayed.",
+   "source": "Q047",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2017-11-14",
+   "language": "en",
+   "round": 1
+  }
+ ],
+ "sources": [
+  {
+   "id": "Q001",
+   "url": "https://apps.apple.com/us/app/laundryshare-laundry-room/id6814963900?uo=4",
+   "title": "LaundryShare: Laundry Room",
+   "kind": "store",
+   "app": "X01",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q005",
+   "url": "https://apps.apple.com/us/app/parkade-park-at-your-building/id1450330924?uo=4",
+   "title": "Parkade: Park at your building",
+   "kind": "store",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q002",
+   "url": "https://laundryshare.fyi",
+   "title": "LaundryShare",
+   "kind": "maker",
+   "app": "X01",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q003",
+   "url": "https://washwash.app/en",
+   "title": "WashWash – The Free Laundry Room Scheduler for Your Apartment Building",
+   "kind": "maker",
+   "app": "X02",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q004",
+   "url": "https://harmonyhousehold.app/",
+   "title": "Harmony Household | Shared Household & Chore App",
+   "kind": "maker",
+   "app": "X03",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q006",
+   "url": "https://help.parkade.com/",
+   "title": "Home | ParkadeHQ Help Center",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q008",
+   "url": "https://harmonyhousehold.app/fair-effort-chore-calculator",
+   "title": "Free Chore Split Calculator: See Who Does More (No Sign-up)",
+   "kind": "maker",
+   "app": "X03",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q009",
+   "url": "https://help.parkade.com/en/collections/19769920-hosting",
+   "title": "Hosting | ParkadeHQ Help Center",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q010",
+   "url": "https://help.parkade.com/en/collections/19769917-getting-started",
+   "title": "Getting Started | ParkadeHQ Help Center",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q011",
+   "url": "https://help.parkade.com/en/articles/17314011-new-to-parkade-start-here",
+   "title": "New to Parkade? Start here!",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-10"
+  },
+  {
+   "id": "Q014",
+   "url": "https://help.parkade.com/en/articles/17316433-using-parkade-without-a-smartphone",
+   "title": "Using Parkade without a smartphone",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-17"
+  },
+  {
+   "id": "Q013",
+   "url": "https://help.parkade.com/en/articles/17331903-requiring-faceid-to-open-parkade",
+   "title": "Requiring FaceID to open Parkade | ParkadeHQ Help Center",
+   "kind": "help",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-10-04"
+  },
+  {
+   "id": "Q016",
+   "url": "https://parkade.com",
+   "title": "Parkade | #1 Multifamily Parking Management Software",
+   "kind": "maker",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q017",
+   "url": "https://hellotonic.com/assets/case-studies/parkade.pdf",
+   "title": "hellotonic.com/assets/case-studies/parkade.pdf",
+   "kind": "story",
+   "app": "X04",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q019",
+   "url": "https://support.communitrak.com/en/articles/16-browsing-and-reserving-amenities",
+   "title": "Browsing and Reserving Amenities",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-05-27"
+  },
+  {
+   "id": "Q020",
+   "url": "https://thezi.app/help/offline",
+   "title": "When the wifi drops — offline mode",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q021",
+   "url": "https://managego.com/help/concierge/how-to-use-shared-calendars-for-amenity-bookings",
+   "title": "How to use shared calendars for amenity bookings – ManageGo",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q022",
+   "url": "https://support-community.cubigo.com/hc/en-us/articles/32290868171932-Booking-Amenities-When-Scheduling-Activities",
+   "title": "Booking Amenities When Scheduling Activities",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-03"
+  },
+  {
+   "id": "Q023",
+   "url": "https://help.neetocal.com/articles/slot-taken-error",
+   "title": "What is slot taken error? | NeetoCal",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q024",
+   "url": "https://wander.com/help/collections/wander-cave-creek/how-to-use-the-washer-and-dryer-at-wander-cave-creek",
+   "title": "Wander | Find your happy place",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q025",
+   "url": "https://manual.bookingsync.com/hc/en-us/articles/360005323573-How-to-select-select-amenities-and-display-them-on-your-website",
+   "title": "How to select select amenities and display them on your website?",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2022-12-14"
+  },
+  {
+   "id": "Q026",
+   "url": "https://myurbi.co/help/urbi-app-and-portal/understanding-amenity-booking-rules-in-the-urbi-app-265",
+   "title": "Understanding Amenity Booking Rules in the URBI App",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-13"
+  },
+  {
+   "id": "Q027",
+   "url": "https://help.acuityscheduling.com/hc/en-us/articles/27016341585421-Setting-and-editing-your-basic-availability",
+   "title": "Setting and editing your basic availability",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2025-12-22"
+  },
+  {
+   "id": "Q028",
+   "url": "https://help.tidycal.com/article/766-how-far-in-advance-can-clients-book-me",
+   "title": "How far in advance can clients book me?",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-26"
+  },
+  {
+   "id": "Q029",
+   "url": "https://bookly.me/help/calendar/booking-conflicts-and-warnings",
+   "title": "Time conflicts, breaks and time off in the calendar | Bookly",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-11"
+  },
+  {
+   "id": "Q030",
+   "url": "https://support.2ulaundry.com/hc/en-us/articles/20110363169421-How-do-I-cancel-an-upcoming-pickup",
+   "title": "How do I cancel an upcoming pickup?",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-01"
+  },
+  {
+   "id": "Q031",
+   "url": "https://github.com/madebymustafa/design-taste/blob/main/skills/editorial-minimal/SKILL.md",
+   "title": "design-taste/skills/editorial-minimal/SKILL.md at main · madebymustafa/design-taste",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q032",
+   "url": "https://bookpoint.app/en/help/laundry-room-rules",
+   "title": "Fair rules for a shared laundry room",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q033",
+   "url": "https://mycondobase.com/features/amenity-booking",
+   "title": "Condo Amenity, Party Room & Elevator Booking Software | MyCondoBase",
+   "kind": "other",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q034",
+   "url": "https://help.mypcbooking.com/en/article/what-is-data-anonymisation",
+   "title": "What is Data Anonymisation",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q035",
+   "url": "https://tanstack.com/db/latest/docs/guides/offline-transactions",
+   "title": "Offline Transactions",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q036",
+   "url": "https://support.mybos.com/knowledge-base/resident-web-portal-creating-amenity-booking",
+   "title": "Resident Web Portal - Creating an Amenity Booking",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q037",
+   "url": "https://support.tenantcloud.com/en/articles/11934026-how-do-i-add-equipment",
+   "title": "How do I add equipment? | TenantCloud Help Center",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q038",
+   "url": "https://myurbi.co/help/amenities/how-to-edit-amenity-settings-208",
+   "title": "How to edit bookable resource settings",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-13"
+  },
+  {
+   "id": "Q039",
+   "url": "https://cal.com/help/event-types/booker-active-booking-limit",
+   "title": "Booker Active Booking Limit",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-10"
+  },
+  {
+   "id": "Q040",
+   "url": "https://2calendars.app/support/real-time-sync",
+   "title": "How real-time sync works",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q041",
+   "url": "https://vendion.com/en/support/knowledge-base/table-booking/exceptions-closed-days",
+   "title": "Manage Exceptions & Closed Days | Vendion",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-02"
+  },
+  {
+   "id": "Q042",
+   "url": "https://resdiary.freshdesk.com/en/support/solutions/articles/4000124027-resdiary-plus-ios-offline-mode",
+   "title": "ResDiary Plus IOS - Switching to Offline Mode",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q043",
+   "url": "https://managego.com/help/amenities/how-to-use-shared-calendars",
+   "title": "How do I use shared calendars for amenities? – ManageGo",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q044",
+   "url": "https://myurbi.co/help/amenities/amenity-bookings-on-urbi-mobile-269",
+   "title": "Amenity bookings on URBI mobile",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-13"
+  },
+  {
+   "id": "Q045",
+   "url": "https://samsung.com/us/support/answer/ANS10001027",
+   "title": "Install a stacking kit on your Samsung washer and dryer",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2024-04-10"
+  },
+  {
+   "id": "Q046",
+   "url": "https://support.holidayhero.com/the-basics/amenities/guest-app",
+   "title": "Guest App",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2025-02-25"
+  },
+  {
+   "id": "Q047",
+   "url": "https://patientservices.helpscoutdocs.com/article/129-why-do-i-have-a-message-about-maximum-booking-allowed",
+   "title": "Why do I have a message about Maximum Booking Allowed?",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2017-11-14"
+  },
+  {
+   "id": "Q048",
+   "url": "https://cal.com/help/availabilities/multiple-slots",
+   "title": "Multiple time slots per day",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-05"
+  },
+  {
+   "id": "Q049",
+   "url": "https://cal.com/help/event-types/limit-future-bookings",
+   "title": "Limit future bookings",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-05"
+  },
+  {
+   "id": "Q050",
+   "url": "https://nizamos.ca/help/facility-booking-conflict",
+   "title": "A facility booking conflicts with another booking",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-10-16"
+  },
+  {
+   "id": "Q051",
+   "url": "https://easydaylaundry.com/help/booking-scheduling/change-cancel",
+   "title": "Can I Change or Cancel My Booking? | Easy Day Laundry Help",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q052",
+   "url": "https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/themes/newsprint.md",
+   "title": "hallmark/skills/hallmark/references/themes/newsprint.md at main · Nutlope/hallmark",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q053",
+   "url": "https://bookpoint.app/en/help/share-common-rooms-fairly",
+   "title": "Sharing common rooms fairly in your building",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q054",
+   "url": "https://ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf",
+   "title": "ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf",
+   "kind": "other",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2024-11-07"
+  },
+  {
+   "id": "Q055",
+   "url": "https://help.simplybook.me/wiki/Clean_History_custom_feature/en",
+   "title": "Clean History custom feature - Clean History custom feature - SimplyBook.me",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q056",
+   "url": "https://reactnative.dev/docs/pushnotificationios.html",
+   "title": "React Native · Learn once, write anywhere",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-09"
+  },
+  {
+   "id": "Q057",
+   "url": "https://maxcondoclub.com/help/resident-portal/cancel-an-amenity-booking",
+   "title": "Cancel an amenity booking",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-19"
+  },
+  {
+   "id": "Q058",
+   "url": "https://help.storedge.com/storable-edge/edge-product-guides/business-intelligence/business-intelligence-facility-tenant-lifecycle-data-model-best-practices~7618304661636511795",
+   "title": "Business Intelligence Facility Tenant Lifecycle Data Model Best Practices",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q059",
+   "url": "https://help.officernd.com/en/articles/248514-flex-configure-your-space-s-closed-days",
+   "title": "Configure Your Space's Closed Days",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-06"
+  },
+  {
+   "id": "Q060",
+   "url": "https://help.tidycal.com/article/937-how-to-set-booking-limits-daily-weekly-monthly-caps",
+   "title": "How to Set Booking Limits (Per Day, Week, Month or Total)",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-26"
+  },
+  {
+   "id": "Q061",
+   "url": "https://calendhub.com/blog/real-time-calendar-synchronization-explained-2025",
+   "title": "Real-Time Calendar Synchronization Explained - 2025 Guide",
+   "kind": "other",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2025-02-10"
+  }
+ ]
+}

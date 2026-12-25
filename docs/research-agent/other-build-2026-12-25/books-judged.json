@@ -1,0 +1,71 @@
+{
+ "laundry-room-small": {
+  "scores": [
+   {
+    "criterion": "true_to_sources",
+    "score": 0.72,
+    "passed": true,
+    "reason": "Most lines marked Found stay narrow, with dates, counts and \"one source\" notes, and conflicts between pages are reported (F02.app_ways.2.details.1, F15.app_ways.1.details.3), but the finds and quotes themselves are cut off, so this rests on the book agreeing with itself. It does not always: F04.app_ways.3.details.2 says the own booking in X02 is found only by reading the names although the same picture Y01 marks it with \"You\" and a star, and the must-have table lists X03 and X05 as not seen for a limit of bookings against K028 and K092, and X03 as not seen for cancelling against K178."
+   },
+   {
+    "criterion": "right_sources",
+    "score": 0.76,
+    "passed": true,
+    "reason": "The sources are makers' own pages, help pages, store pages, 50 store reviews and platform guides, with no seller of app development in the part shown; X01, X02, X03 and X06 cover shared laundry rooms or shared rooms in a house. The only reviews read are of X05, an app for sports courts, so the laundry apps are known almost only from what their makers claim, and several outside sources stay unnamed (F01.limits.6, F06.limits.5, F09.limits.8)."
+   },
+   {
+    "criterion": "complete",
+    "score": 0.72,
+    "passed": true,
+    "reason": "All 16 feature sheets and 8 journey sheets are there, the full ones with states, rules, special cases and what goes wrong, but of the 12 promised screen sheets only S02 and most of S04 can be read before the text is cut, so S01, S03 and S05 to S12 cannot be confirmed. Small gaps are not named as gaps: F13 has no part on what goes wrong, and F16 does not say that none of the six apps showed this step."
+   },
+   {
+    "criterion": "deep",
+    "score": 0.88,
+    "passed": true,
+    "reason": "S02 and S04 give zones in percent of the height, widths, colour codes, exact words, the looks of each button and what follows each touch, and Y01 and Y07 describe real screens closely enough to draw. The feature sheets are as exact (F06.special_cases, F11.steps), with small holes such as the pale blue of other flats' fields, which has no code (S02.left_open.1)."
+   },
+   {
+    "criterion": "useful_to_developer",
+    "score": 0.68,
+    "passed": true,
+    "reason": "S02 and S04 could be built almost as written, but sheets give different orders for the same moment: on a closed day \"Pick a new time\" opens the next open day (F11.steps.11, S04.buttons.2) or today (P03.what_ifs.10, P07.steps.6), and the line about a lost booking stands above the next booking until the slot ends (F04.advice.6) or below it until touched (S02.buttons.6). Some open points also quote words the sheets no longer hold (P02.open_points.1 and 2, F07.open_points.4, S02.open_points.6), so a developer has to find out which text counts."
+   }
+  ]
+ },
+ "choir-medium-slice": {
+  "scores": [
+   {
+    "criterion": "true_to_sources",
+    "score": 0.7,
+    "passed": true,
+    "reason": "Lines marked Found stay the same wherever a find is reused (K189, K191, K116, K193) and say openly where two pages of one app disagree (F02.app_ways.3.details.1, S12.app_ways.2.details.1 of X02), but the finds and quotes of part 11 are cut from this text, so the wording could be checked only against other lines and the layout descriptions. The must-have table contradicts the book's own evidence: it says X02 and X06 do not show all own dates together although F01 (Y24, K119) says they do, X01 has no phone calendar although K102 says it has, and X01 and X02 have no own notes although Y16 and K206 show them; P01.gives_up.1 also rests a sign-in complaint on K092, which X07.praised.4 uses for praise of a reminder."
+   },
+   {
+    "criterion": "right_sources",
+    "score": 0.8,
+    "passed": true,
+    "reason": "The evidence comes from store pages, makers' help pages and user reviews of choir apps (X01, X02, X04, X08), close neighbours (X06, X07, X09, X10), Apple and Google guidance (K342, K434) and rules or notices of Greek choirs (K152, K241, K239); no seller of app development and no product list is visible, though the page list of part 12 is cut off. Weak spots: every complaint in F01.goes_wrong comes from a sports app (X06) or a shift app (X07), only 2 reviews of a choir app were read (X02), X03 has a profile without a single fact, and the ten cori pictures (Y34 to Y43) do not say on which page they were seen."
+   },
+   {
+    "criterion": "complete",
+    "score": 0.4,
+    "passed": false,
+    "reason": "Only F01, F02 and F05 have feature sheets; F03, F04 and F06 to F12 appear nowhere but in the must-have table, which itself calls F03, F06, F07 and F12 must-haves that are in the app, and the text here never says why they have no sheet, although practising with a recording (F06) is in the app's one-line description. Only S01, S02, S05 and S12 have screen sheets: the open score, the player of P02, “Παρουσίες” (S02.buttons.7), the settings (S12.open_points.1) and the third main place (S12.open_points.2) have none; the sheets that do exist cover states, rules and failures thoroughly."
+   },
+   {
+    "criterion": "deep",
+    "score": 0.85,
+    "passed": true,
+    "reason": "S01, S02, S05 and S12 give zones in percent, button widths, colour values, exact Greek words and the look of each button state, F01 and F02 carry 16 and 15 named states, and D01 to D03 add type sizes, line widths and motion in milliseconds, so these screens can be drawn from the text. It is thinner where it matters for practising: F05 and the listening bar of P02.steps.3 have no layout with positions or sizes, and the button line in the rows of S01 layout 1 has no height."
+   },
+   {
+    "criterion": "useful_to_developer",
+    "score": 0.65,
+    "passed": true,
+    "reason": "Each of S01, S02, S05 and S12 can be built largely from its own sheet, with words, states and results of every touch, but the parts disagree: S01.content.11 puts three buttons in every row while the rows of D01 and D03 show only the answer as a word and D02 removes the buttons after the answer; F05.advice.6 loads scores by itself while S05.advice.4 forbids it; without an end time a rehearsal leaves after two hours in F01.limits.6 but at the end of the day in S01.left_open.4 and S02.left_open.5. Several open points are out of date and contradict their own sheet (S01.open_points.1 and 3 against S01.buttons.4 and S01.states.18, S02.open_points.1 against S02.buttons.3), so a developer must decide which line holds."
+   }
+  ]
+ },
+ "note": "Judged before the last two corrections of the same day (the column 'Perhaps in' and the outdated open questions); each book was cut at 400,000 characters for this call."
+}

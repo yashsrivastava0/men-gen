@@ -1,0 +1,302 @@
+[
+ {
+  "n": 1,
+  "id": "A K457",
+  "verdict": "useful",
+  "why": "Builds the permission request differently for Android 13 and older, so the R29 question and S12 state are correct on both."
+ },
+ {
+  "n": 2,
+  "id": "A K202",
+  "verdict": "weak",
+  "why": "The plan already shows the own next booking on top, and the multi-club problem does not exist in one house."
+ },
+ {
+  "n": 3,
+  "id": "A K456",
+  "verdict": "useful",
+  "why": "Reads getNotificationSettings on opening S12 and S05 to show 'phone does not allow messages'."
+ },
+ {
+  "n": 4,
+  "id": "A K384",
+  "verdict": "weak",
+  "why": "An unofficial calendar component's Sunday default is at most a trivial setting and nothing shows the app would use it."
+ },
+ {
+  "n": 5,
+  "id": "A K046",
+  "verdict": "weak",
+  "why": "Closing the whole room for a day is already specified, so nothing changes."
+ },
+ {
+  "n": 6,
+  "id": "A K133",
+  "verdict": "noise",
+  "why": "A court-sport setting about players added to another's booking has no counterpart in this app."
+ },
+ {
+  "n": 7,
+  "id": "A K391",
+  "verdict": "useful",
+  "why": "Sets the minimum date of the S09 day picker to today."
+ },
+ {
+  "n": 8,
+  "id": "A K088",
+  "verdict": "weak",
+  "why": "Instant visibility without approval is already the design."
+ },
+ {
+  "n": 9,
+  "id": "A K158",
+  "verdict": "weak",
+  "why": "Codes made by any member contradict the caretaker-only design and teach nothing for it."
+ },
+ {
+  "n": 10,
+  "id": "A K087",
+  "verdict": "weak",
+  "why": "Free durations do not apply to fixed slots and tap-then-confirm is already specified."
+ },
+ {
+  "n": 11,
+  "id": "A K327",
+  "verdict": "weak",
+  "why": "Default keyboard button behaviour that changes hardly anything in the 6-sign field or the one-line report."
+ },
+ {
+  "n": 12,
+  "id": "A K041",
+  "verdict": "weak",
+  "why": "Booking, conflict check and push reminder are already all in the spec."
+ },
+ {
+  "n": 13,
+  "id": "A K179",
+  "verdict": "weak",
+  "why": "Per-machine durations and limits are not wanted with fixed slots and a per-flat limit."
+ },
+ {
+  "n": 14,
+  "id": "A K300",
+  "verdict": "useful",
+  "why": "Sets the notification handler so messages arriving while the app is open behave as F11 describes."
+ },
+ {
+  "n": 15,
+  "id": "A K131",
+  "verdict": "weak",
+  "why": "R04 already defines more precisely what counts towards the limit."
+ },
+ {
+  "n": 16,
+  "id": "A K322",
+  "verdict": "weak",
+  "why": "That a refusal blocks messages is already covered by the spec's special cases."
+ },
+ {
+  "n": 17,
+  "id": "A K001",
+  "verdict": "weak",
+  "why": "Free durations and weekly repeats were refused by the owner and tapping a free slot is already planned."
+ },
+ {
+  "n": 18,
+  "id": "A K216",
+  "verdict": "useful",
+  "why": "Compares the 60-minute reminder of R21 with the 24-hour and 2-hour figures."
+ },
+ {
+  "n": 19,
+  "id": "A K231",
+  "verdict": "weak",
+  "why": "General push-key troubleshooting that changes nothing in any feature."
+ },
+ {
+  "n": 20,
+  "id": "A K405",
+  "verdict": "weak",
+  "why": "Swiping a calendar app's date picker is generic and does not alter the S09 calendar."
+ },
+ {
+  "n": 21,
+  "id": "A K209",
+  "verdict": "weak",
+  "why": "The limit of 2 is set by the owner and showing the count is already specified."
+ },
+ {
+  "n": 22,
+  "id": "A K047",
+  "verdict": "noise",
+  "why": "Email notices do not exist in an app that keeps no addresses."
+ },
+ {
+  "n": 23,
+  "id": "A K125",
+  "verdict": "weak",
+  "why": "Delete-with-confirmation on another admin page does not change the specified 'Open again'."
+ },
+ {
+  "n": 24,
+  "id": "A K302",
+  "verdict": "weak",
+  "why": "A sample line with an importance level does not tell which channel setting these messages need."
+ },
+ {
+  "n": 25,
+  "id": "A K390",
+  "verdict": "useful",
+  "why": "Knows the system picker cannot do what S09 needs, such as blocking Sundays and closed days, and picks another calendar."
+ },
+ {
+  "n": 26,
+  "id": "B K392",
+  "verdict": "weak",
+  "why": "A basic library capability any Expo developer knows, with no decision for this app attached."
+ },
+ {
+  "n": 27,
+  "id": "B K361",
+  "verdict": "useful",
+  "why": "Decides whether F12's link joins without approval and treats the link like a key."
+ },
+ {
+  "n": 28,
+  "id": "B K101",
+  "verdict": "useful",
+  "why": "Gives S01 and F01 an empty state clearly different from a load failure."
+ },
+ {
+  "n": 29,
+  "id": "B K312",
+  "verdict": "useful",
+  "why": "Adds an 'invitation cannot be checked' state with Retry to S13."
+ },
+ {
+  "n": 30,
+  "id": "B K104",
+  "verdict": "weak",
+  "why": "Offline opening of downloaded scores is already required by F05."
+ },
+ {
+  "n": 31,
+  "id": "B K141",
+  "verdict": "weak",
+  "why": "Standard package setup from the first page of the docs, too general to change a decision."
+ },
+ {
+  "n": 32,
+  "id": "B K203",
+  "verdict": "useful",
+  "why": "Checks whether the work record and S05 card need an arranger beside title and composer."
+ },
+ {
+  "n": 33,
+  "id": "B K360",
+  "verdict": "weak",
+  "why": "Repeats the planned link-name-voice flow and adds nothing to it."
+ },
+ {
+  "n": 34,
+  "id": "B K177",
+  "verdict": "useful",
+  "why": "Shapes the three practice points of R09 around voice, bars and date."
+ },
+ {
+  "n": 35,
+  "id": "B K225",
+  "verdict": "useful",
+  "why": "Creates the Android notification channel before asking for permission."
+ },
+ {
+  "n": 36,
+  "id": "B K100",
+  "verdict": "weak",
+  "why": "The reason is already optional and seen only by the conductor."
+ },
+ {
+  "n": 37,
+  "id": "B K233",
+  "verdict": "useful",
+  "why": "Sets setNotificationHandler so the reminders are actually presented."
+ },
+ {
+  "n": 38,
+  "id": "B K393",
+  "verdict": "weak",
+  "why": "A one-line connection read that is trivial."
+ },
+ {
+  "n": 39,
+  "id": "B K456",
+  "verdict": "noise",
+  "why": "iCloud library sharing of another product has nothing to do with how these notes are stored."
+ },
+ {
+  "n": 40,
+  "id": "B K007",
+  "verdict": "useful",
+  "why": "Compares the S07 voice control, own part up and others down with lyrics, against Kordinert."
+ },
+ {
+  "n": 41,
+  "id": "B K303",
+  "verdict": "useful",
+  "why": "Sets up the deep link so the invitation opens the installed app on S13."
+ },
+ {
+  "n": 42,
+  "id": "B K095",
+  "verdict": "weak",
+  "why": "A vague complaint that pushes stop, with no cause or remedy to act on."
+ },
+ {
+  "n": 43,
+  "id": "B K403",
+  "verdict": "weak",
+  "why": "General large-text advice from a third-party summary."
+ },
+ {
+  "n": 44,
+  "id": "B K232",
+  "verdict": "useful",
+  "why": "Stores notification identifiers and cancels a scheduled reminder once the member has answered or the rehearsal changes."
+ },
+ {
+  "n": 45,
+  "id": "B K125",
+  "verdict": "useful",
+  "why": "Considers an offline banner and listing only downloaded pieces on S05."
+ },
+ {
+  "n": 46,
+  "id": "B K296",
+  "verdict": "weak",
+  "why": "The web version's lack of offline copies does not concern a phone app."
+ },
+ {
+  "n": 47,
+  "id": "B K463",
+  "verdict": "noise",
+  "why": "A school app's pending requests, while this app has no request or approval step."
+ },
+ {
+  "n": 48,
+  "id": "B K468",
+  "verdict": "weak",
+  "why": "Preset event lengths of a team tool do not change the S04 form as specified."
+ },
+ {
+  "n": 49,
+  "id": "B K147",
+  "verdict": "weak",
+  "why": "That expo-file-system downloads files is common knowledge and decides nothing."
+ },
+ {
+  "n": 50,
+  "id": "B K357",
+  "verdict": "weak",
+  "why": "Spotify's resume on Wi-Fi is a general behaviour that no feature or setting here asks for."
+ }
+]
