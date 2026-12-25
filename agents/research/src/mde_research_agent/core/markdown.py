@@ -114,3 +114,16 @@ def locate(page: str, quote: str) -> tuple[int, int] | None:
 def quote_on_page(page: str, quote: str) -> bool:
     """Do the words of the quote stand on the page? The one check everybody uses for a page that is markdown."""
     return locate(page, quote) is not None
+
+
+_LINK_TO = re.compile(
+    r"(?<!!)\[([^\[\]\n]{2,400})\]\((https?://[^\s()]+(?:\([^\s()]*\)[^\s()]*)?)[^)\n]*\)"
+)
+
+
+def links_in(text: str) -> list[tuple[str, str]]:
+    """``(address, words)`` of every link that stands in a markdown text, each address once, in their order."""
+    out: dict[str, str] = {}
+    for words, url in _LINK_TO.findall(text):
+        out.setdefault(url, " ".join(words.replace("#", " ").replace("*", " ").split()))
+    return [(u, w) for u, w in out.items() if w]

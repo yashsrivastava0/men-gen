@@ -79,9 +79,37 @@ def _kind_beside(app: AppBrief, said: str) -> str:
     return " ".join(left[:most]) or kind_phrase(app, most)
 
 
+_LABEL = re.compile(r"^(?:Our guess|Please look up|What one wants to know here|Steps):\s*")
+_REMARK = re.compile(
+    r"\s*\((?:our guess|chosen by the user)\)|\s*\[[A-Z]\d+[^\]]*\]|\s*\([A-Z]\d+\)", re.I
+)
+_NEXT_NUMBER = re.compile(r"\s+\d+\.$")
+
+
+def says(order: Order) -> str:
+    """What the package says about an order, one or two sentences, for a question a MODEL reads beside a page. It never
+    goes into a search. Paths begin with who walks them, so their first steps are taken."""
+    lines = [x for x in order.text.splitlines() if x.strip()]
+    if order.kind == "path":
+        lines = [x for x in lines if x.startswith("Steps:")]
+    if not lines:
+        return order.name
+    text = _REMARK.sub("", _LABEL.sub("", lines[0])).strip()
+    most = int(step_number("questions", "says_chars"))
+    if order.kind == "look_up" and "?" in text:
+        text = text[: text.index("?") + 1]
+    if len(text) <= most:
+        return text
+    cut = text[:most]
+    end = max(cut.rfind(". "), cut.rfind("? "))
+    return (
+        _NEXT_NUMBER.sub("", cut[: end + 1]) if end > most // 3 else cut.rsplit(" ", 1)[0] + " ..."
+    )
+
+
 def in_words(slots: Mapping[str, str], order: Order) -> dict[str, str]:
     """The same for the text of a question, which a person or a model reads: the full name."""
-    return {**slots, "do": order.name, "thing": order.name}
+    return {**slots, "do": order.name, "thing": order.name, "says": says(order)}
 
 
 def with_place(query: str, app: AppBrief, order: Order | None) -> tuple[str, str]:

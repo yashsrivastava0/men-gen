@@ -109,14 +109,18 @@ def name_in_title(title: str) -> str:
 def app_of(cast_: Sequence[CastApp], url: str, title: str = "") -> CastApp | None:
     """The app of the cast this page belongs to: its own site, its help centre, its page in a store.
 
-    Many help centres stand on the site of a help service: ``toolnest.desk.example`` or ``desk.example/toolnest/en``."""
+    Many help centres stand on the site of a help service: ``toolnest.desk.example`` or ``desk.example/toolnest/en``.
+    Another site with the same name in front of another ending is another company, when the app's own site is known."""
     domain, host = site_of(url), host_of(url)
     first = next((p for p in urlsplit(url).path.split("/") if p), "")
-    labels = {label_of(url), squeeze(host.split(".")[0]), squeeze(first)}
+    labels = {squeeze(host.split(".")[0])} if host.split(".")[0] != label_of(url) else set[str]()
+    if kind_of(url, title) == "help":
+        labels.add(squeeze(first))
     for app in cast_:
         store = app.store
         own = {site_of(x) for x in (app.home, store.site if store else "") if x}
-        if domain in own or (len(squeeze(app.name)) > 3 and squeeze(app.name) in labels):
+        names = labels if own else labels | {label_of(url)}
+        if domain in own or (len(squeeze(app.name)) > 3 and squeeze(app.name) in names):
             return app
         if store and store.url and host == host_of(store.url):
             by_id = bool(store.store_id) and store.store_id in url

@@ -262,9 +262,14 @@ def test_whose_page_it_is_also_on_the_site_of_a_help_service() -> None:
     for url in (
         "https://help.toolnest.example/a",
         "https://toolnest.desk.example/hc/articles/1",
-        "https://desk.example/tool-nest/en/a",
+        "https://support.desk.example/tool-nest/en/a",
     ):
         assert app_of([app], url) is app, url
+    for other in (
+        "https://toolnest.dev/contact",  # another firm with this name
+        "https://solutions.example/toolnest",  # and a page of its builder
+    ):
+        assert app_of([app], other) is None, other
     assert app_of([app], "https://desk.example/other/en/a", "A review of Tool Nest") is None
 
 

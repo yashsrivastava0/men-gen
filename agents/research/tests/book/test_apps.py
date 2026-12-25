@@ -49,6 +49,38 @@ async def test_links_are_followed_one_level_and_only_inside_the_help_centre(tmp_
     assert "/messenger" not in fetched, "a refused thing is not even opened"
 
 
+async def test_a_list_of_articles_belongs_to_the_index(tmp_path: Path) -> None:
+    web, site = BookWorld(), "https://help.toolnest.example"
+    article = web.pages[f"{site}/borrow"]
+    names = (
+        "Borrow a tool",
+        "Bring a tool back",
+        "Report damage",
+        "Reminders",
+        "Your loans",
+        "Codes",
+    )
+    links = [{"url": f"{site}/articles/{n}", "text": w} for n, w in enumerate(names)]
+    web.pages[f"{site}/"]["links"] = [
+        {"url": f"{site}/lists/{n}", "text": w} for n, w in enumerate(names)
+    ]
+    for n in range(len(names)):
+        text = "\n".join(f"- [{x['text']}]({x['url']})" for x in links)
+        web.pages[f"{site}/lists/{n}"] = article | {
+            "text": f"List {n} of our articles\n{text}",
+            "links": links,
+        }
+        web.pages[f"{site}/articles/{n}"] = article | {"text": f"{article['text']}\nArticle {n}."}
+    world = open_world(tmp_path, web=web)
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    fetched = [u for u in web.fetcher.fetched if u.startswith(site)]
+    assert sum("/articles/" in u for u in fetched) >= 5, "the articles behind the lists are read"
+    assert 0 < sum("/lists/" in u for u in fetched) <= 3, "only the first ones, they are all alike"
+    asked = {p.url for p in ev.pages if p.answered}
+    assert not any("/lists/" in u for u in asked), "nobody pays for reading a list of links"
+
+
 async def test_a_help_centre_that_moved_to_another_site_is_followed(tmp_path: Path) -> None:
     web = BookWorld()
     web.pages["https://help.toolnest.example/"]["links"] = [

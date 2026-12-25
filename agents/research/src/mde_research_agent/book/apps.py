@@ -8,6 +8,7 @@ and saved at once, because their addresses expire.
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from urllib.parse import urlsplit
@@ -51,9 +52,18 @@ async def gather_apps(ctx: BookContext, ev: Evidence) -> None:
     if not ev.cast:
         return
     desk, pool = desk_of(ctx), Pool(ctx, ev)
-    done = await asyncio.gather(*(_collect(ctx, ev, desk, pool, app) for app in ev.cast))
+    helps = await asyncio.gather(*(_find_help(ev, desk, app) for app in ev.cast))
+    # an app without a help centre leaves its places to those that have one
+    places = ctx.limits.pages * int(step_number("apps", "pages_share")) // 100
+    room = (places - BESIDES * len(ev.cast)) // max(1, sum(bool(a.help_url) for a in ev.cast))
+    done = await asyncio.gather(
+        *(
+            _collect(ctx, ev, desk, pool, app, hits, max(1, room))
+            for app, hits in zip(ev.cast, helps, strict=True)
+        )
+    )
     ev.material = list(done)
-    pages = [p for p in ev.pages if p.app and p.kind != "review"]
+    pages = [p for p in ev.pages if p.app and p.kind != "review" and not is_list_of_links(p)]
     stores = [
         (app, pool.find(app.store.url) if app.store and app.store.url else None) for app in ev.cast
     ]
@@ -67,15 +77,19 @@ async def gather_apps(ctx: BookContext, ev: Evidence) -> None:
 
 # ------------------------------------------------------------------------------------------- the pages of one app
 async def _collect(
-    ctx: BookContext, ev: Evidence, desk: SearchDesk, pool: Pool, app: CastApp
+    ctx: BookContext,
+    ev: Evidence,
+    desk: SearchDesk,
+    pool: Pool,
+    app: CastApp,
+    help_hits: Sequence[Hit],
+    room: int,
 ) -> AppMaterial:
-    room = ctx.limits.pages * int(step_number("apps", "pages_share")) // 100 // len(ev.cast)
     pages: list[PageNote | None] = [_store_text(desk, pool, app)]
-    pages += await _help_centre(ctx, ev, desk, pool, app, max(1, room - BESIDES))
+    if app.help_url:
+        pages += await _help_centre(ctx, desk, pool, app, help_hits, room)
     if app.home:
-        pages.append(
-            await pool.read(app.home, kind="maker", app=app.id, found_by=_found_by(desk, app.home))
-        )
+        pages += await _own_site(ctx, ev, desk, pool, app)
     pages.append(await _story(ctx, ev, desk, pool, app))
     reviews = [
         await pool.read(url, title=f"Reviews of {app.name}", kind="review", app=app.id)
@@ -119,18 +133,69 @@ def _hits_of(ev: Evidence, desk: SearchDesk, app: CastApp, kinds: Sequence[str])
     return list(out.values())
 
 
-async def _help_centre(
-    ctx: BookContext, ev: Evidence, desk: SearchDesk, pool: Pool, app: CastApp, room: int
+async def _own_site(
+    ctx: BookContext, ev: Evidence, desk: SearchDesk, pool: Pool, app: CastApp
 ) -> list[PageNote | None]:
-    """The first page of the help centre, and the pages it links to that stand in the same help centre: one level,
-    the ones that fit our orders best first."""
-    slots = {"app": app.name}
-    query = fill(book_data("search_families")["app"]["help"], slots)
+    """The maker's first page, in a language of our app when the searches brought it so. An app without a help centre
+    says on the other pages of its site how it works: the ones that fit our orders best."""
+    hits = {h.url: h.title for h in _hits_of(ev, desk, app, ("maker", "other"))}
+    host = host_of(app.home)
+    ours = [
+        u
+        for code in ctx.work.app.languages
+        for u in hits
+        if host_of(u) == host and urlsplit(u).path.strip("/").casefold() == code.casefold()
+    ]
+    first = ours[0] if ours else app.home
+    home = await pool.read(first, kind="maker", app=app.id, found_by=_found_by(desk, first))
+    if app.help_url or home is None:
+        return [home]
+    links = {u: words for u, words in home.links if host_of(u) == host and len(_path(u)) > 1}
+    links |= {u: words for u, words in hits.items() if len(_path(u)) > 1}
+    links = {u: words for u, words in links.items() if canonical_url(u) != canonical_url(first)}
+    best = _best_links(ctx, desk, links, least=1)[: int(step_number("apps", "site_pages"))]
+    more = await asyncio.gather(
+        *(
+            pool.read(
+                u,
+                title=links[u],
+                kind="maker",
+                app=app.id,
+                found_by=_found_by(desk, u) or home.found_by,
+            )
+            for u in best
+        )
+    )
+    return [home, *more]
+
+
+def _path(url: str) -> str:
+    """The path without a language at its beginning ("/en/tour" -> "tour"): the first page in another language is ""."""
+    parts = [p for p in urlsplit(url).path.split("/") if p]
+    if parts and re.fullmatch(r"[a-z]{2}(-[a-z]{2})?", parts[0], re.I):
+        parts = parts[1:]
+    return "/".join(parts)
+
+
+async def _find_help(ev: Evidence, desk: SearchDesk, app: CastApp) -> list[Hit]:
+    """One search for the help centre of an app; its address goes into ``app.help_url``."""
+    query = fill(book_data("search_families")["app"]["help"], {"app": app.name})
     await desk.ask(planned(query, "help"), round=0)
     hits = _hits_of(ev, desk, app, ("help",))
     app.help_url = app.help_url or (hits[0].url if hits else "")
-    if not app.help_url:
-        return []
+    return hits
+
+
+async def _help_centre(
+    ctx: BookContext,
+    desk: SearchDesk,
+    pool: Pool,
+    app: CastApp,
+    hits: Sequence[Hit],
+    room: int,
+) -> list[PageNote | None]:
+    """The first page of the help centre, and the pages it links to that stand in the same help centre, the ones that
+    fit our orders best first. One level; only a page that is itself a list of articles is followed once more."""
     start = _first_page(app.help_url)
     index = await pool.read(start, kind="help", app=app.id, found_by=_found_by(desk, app.help_url))
     links = dict[str, str]()
@@ -140,20 +205,52 @@ async def _help_centre(
         links |= {u: words for u, words in index.links if _inside(u, moved)}
     links |= {h.url: h.title for h in hits if canonical_url(h.url) != canonical_url(start)}
     most = min(room, int(step_number("apps", "help_pages")))
-    chosen = _best_links(ctx, desk, links)[:most]
-    pages = await asyncio.gather(
-        *(
-            pool.read(
-                url,
-                title=links[url],
-                kind="help",
-                app=app.id,
-                found_by=_found_by(desk, url) or (index.found_by if index else ()),
+    by = index.found_by if index else []
+
+    async def open_best(among: dict[str, str], n: int) -> list[PageNote]:
+        chosen = _best_links(ctx, desk, among)[: max(0, n)]
+        read = await asyncio.gather(
+            *(
+                pool.read(
+                    url,
+                    title=among[url],
+                    kind="help",
+                    app=app.id,
+                    found_by=_found_by(desk, url) or by,
+                )
+                for url in chosen
             )
-            for url in chosen
         )
+        return [p for p in read if p is not None]
+
+    pages = await open_best(links, min(most, int(step_number("apps", "help_first"))))
+    # Many help centres lead over lists of articles, one for each subject. Such a list is a part of the index.
+    lists = [p for p in pages if is_list_of_links(p)]
+    shapes = {_shape(p.url) for p in lists}
+    left = {u: w for u, w in links.items() if not lists or _shape(u) not in shapes}
+    for page in lists:
+        left |= {u: w for u, w in page.links if _inside(u, _site_start(u)) and u not in left}
+    left = {u: w for u, w in left.items() if pool.find(u) is None and _shape(u) not in shapes}
+    pages += await open_best(left, most - (len(pages) - len(lists)))
+    return [p for p in (index, *pages) if p is not None and not is_list_of_links(p)]
+
+
+def is_list_of_links(page: PageNote) -> bool:
+    """A page that holds little more than links to other pages of the same help centre: nothing to read there."""
+    inside = [u for u, _ in page.links if page.kind == "help" and _inside(u, _site_start(u))]
+    return len(inside) >= int(step_number("apps", "list_links")) and page.chars < len(inside) * int(
+        step_number("apps", "list_chars")
     )
-    return [index, *pages]
+
+
+def _site_start(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}/"
+
+
+def _shape(url: str) -> str:
+    """The address without its last part: the lists of one help centre share it ("/en/collections")."""
+    return host_of(url) + "/" + "/".join([p for p in urlsplit(url).path.split("/") if p][:-1])
 
 
 def _first_page(url: str) -> str:
@@ -185,8 +282,11 @@ def _inside(url: str, start: str) -> bool:
     return urlsplit(url).path.startswith(urlsplit(start).path.rstrip("/"))
 
 
-def _best_links(ctx: BookContext, desk: SearchDesk, links: dict[str, str]) -> list[str]:
-    """Links whose words fit what we need first; one that names a refused thing is not opened at all."""
+def _best_links(
+    ctx: BookContext, desk: SearchDesk, links: dict[str, str], *, least: int = 0
+) -> list[str]:
+    """Links whose words fit what we need first; one that names a refused thing is not opened at all. ``least``: so many
+    words must fit."""
     orders = [meaning(f"{o.name} {' '.join(o.search_words)}") for o in ctx.work.orders]
     ranked = []
     for n, (url, words) in enumerate(links.items()):
@@ -194,6 +294,8 @@ def _best_links(ctx: BookContext, desk: SearchDesk, links: dict[str, str]) -> li
             continue
         said = meaning(words)
         fits = [shared(said, o) for o in orders]
+        if max(fits, default=0) < least:
+            continue
         ranked.append((-max(fits, default=0), -sum(f > 0 for f in fits), n, url))
     return [r[3] for r in sorted(ranked)]
 

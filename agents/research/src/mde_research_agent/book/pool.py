@@ -20,6 +20,7 @@ from mde_research_agent.book.page_kind import app_of, kind_of, page_key, site_of
 from mde_research_agent.book.pages import page_text, save_page_text
 from mde_research_agent.book.run_folder import RunFolder, key_of
 from mde_research_agent.core.language import guess_language
+from mde_research_agent.core.markdown import links_in
 from mde_research_agent.core.urls import host_of, is_public_url
 from mde_research_agent.domain.book import SourceKind
 from mde_research_agent.domain.book_work import PageNote, W
@@ -164,11 +165,10 @@ class Pool:
             note.problem = page.reason or "no_content"
             return
         site = site_of(page.final_url or note.url)
-        note.links = [
-            (x.url, " ".join(x.text.split()))
-            for x in page.links
-            if site_of(x.url) == site and x.text.strip()
-        ][:MOST_LINKS]
+        # a reader lists only the first links; the others stand in the text itself
+        links = {x.url: " ".join(x.text.split()) for x in page.links if x.text.strip()}
+        links |= {u: words for u, words in links_in(text) if u not in links}
+        note.links = [(u, w) for u, w in links.items() if site_of(u) == site][:MOST_LINKS]
         note.language = guess_language(text, self._ctx.work.app.languages, known_languages())
         save_page_text(self._ctx.folder, note, page.text)
 

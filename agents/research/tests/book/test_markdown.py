@@ -3,7 +3,7 @@
 import pytest
 from support.book_world import EXAMPLE_BOOK, BookWorld
 
-from mde_research_agent.core.markdown import locate, plain, quote_on_page
+from mde_research_agent.core.markdown import links_in, locate, plain, quote_on_page
 from mde_research_agent.domain.book import ResearchBook
 
 PAGE = """# How to **book**
@@ -77,3 +77,16 @@ async def test_every_quote_of_the_example_book_is_found() -> None:
     for find in book.finds:
         assert quote_on_page(pages[find.source], find.quote), find.id
         assert quote_on_page(pages[find.source], plain(find.quote)), find.id
+
+
+def test_links_stand_in_the_text_of_a_page() -> None:
+    page = (
+        "# Help\n- [## Borrow a tool](https://help.toolnest.example/c/1 'title')\n"
+        "- [**Give it back**](https://help.toolnest.example/a_(new))\n"
+        "![a picture](https://help.toolnest.example/p.png) [mail us](mailto:a@toolnest.example)\n"
+        "[Borrow again](https://help.toolnest.example/c/1)"
+    )
+    assert links_in(page) == [
+        ("https://help.toolnest.example/c/1", "Borrow a tool"),
+        ("https://help.toolnest.example/a_(new)", "Give it back"),
+    ]

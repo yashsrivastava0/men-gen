@@ -7,6 +7,7 @@ from pathlib import Path
 from support.book_run import export, open_world, with_cast
 
 from mde_research_agent.book.data_files import book_data
+from mde_research_agent.book.fill import says
 from mde_research_agent.book.query_guard import Guard
 from mde_research_agent.book.question_store import known_questions
 from mde_research_agent.book.questions import make_questions
@@ -132,3 +133,13 @@ async def test_a_gap_round_asks_only_what_research_can_answer(tmp_path: Path) ->
     assert all(s.family == "build" and "Toolnest" not in s.query for s in camera.searches)
     assert set(known_questions(world.ctx)) == {q.id for q in questions}
     assert await make_questions(world.ctx, with_cast(world), round=2, gaps=gaps[1:2]) == []
+
+
+def test_a_model_reads_what_the_package_says_and_a_search_does_not(tmp_path: Path) -> None:
+    work = open_world(tmp_path).ctx.work
+    path = next(o for o in work.orders if o.kind == "path")
+    assert says(path).startswith("1. ") and not says(path).endswith(" 2.")
+    feature = next(o for o in work.orders if o.kind == "feature")
+    assert says(feature) == feature.text.splitlines()[0]
+    assert all(len(says(o)) <= 205 for o in work.orders)
+    assert all(says(o) not in w for o in work.of("feature", "path") for w in o.search_words)

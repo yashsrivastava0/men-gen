@@ -4,7 +4,8 @@
 #   {app}   the name of an app of the cast              {thing} a thing the app keeps
 #   {sign}  the words of a build sign                   {figure} what a guessed figure counts, with its unit
 #   {ask}   a "please look up" in its own words         {liked} the app the person likes
-#   {asked_words} its strongest words
+#   {asked_words} its strongest words                 {says}  one or two sentences of the package; only for a model that
+#                                                             reads a page, never in a search
 # A search with a placeholder that has no value is left out. Nothing here names an app, a place or a kind of app.
 families:
   names: {page: [store, maker], for: "finding apps by their names: what the app is for, said as its maker would say it"}
@@ -129,11 +130,11 @@ gap:
 
 # Step 3: what a page of an app is asked when the app is taken apart. One line for each kind of order.
 first_reading:
-  feature: "How this app does it: {do}. Steps, words on the buttons, limits, states."
-  path: "This way in this app: {do}."
-  screen: "A screen like this one: {do}. What stands where, what each button does, empty, failed, offline."
+  feature: "{do}: how does this app do it? Steps, words on the buttons, limits, what is shown when it fails. (Ours: {says})"
+  path: "{do}: how does this way go in this app? (Ours: {says})"
+  screen: "A screen like our {do}: what stands where, what does each button do, and what does it show when it is empty, failed or offline? (Ours answers: {says})"
   look: "How the app looks and why: ground, colours, letters, density, pictures."
   content: "Names, lists, usual figures and words for: {thing}."
   build: ""
-  figure: "A figure for: {figure}."
-  look_up: "{ask}"
+  figure: "What is the rule or the figure in this app? (Ours: {says})"
+  look_up: "{says}"

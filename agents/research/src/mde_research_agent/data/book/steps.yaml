@@ -17,12 +17,17 @@ cast:
   first_lines_chars: 260
 apps:
   help_pages: 8          # of one app, the index not counted
+  help_first: 3          # of them, opened first: they show whether the index leads to lists of articles
+  list_links: 6          # a page with so many links inside its help centre ...
+  list_chars: 330        # ... and fewer characters for each of them is a list, not an article
+  site_pages: 3          # more pages of the maker's own site when the app has no help centre
   story_searches: 1
   pages_share: 45        # per cent of the page limit this step may use
   pictures_per_app: 8
   near_chars: 320        # text around a picture that is kept with it
 questions:
   orders_in_call: 6
+  says_chars: 200        # of the package's own words beside a question a model reads
   do_words: 5            # words of a feature, path or screen in a search made by code
   kind_words: 3          # words for the kind of app in such a search
   figure_words: 6        # words of a figure in such a search
