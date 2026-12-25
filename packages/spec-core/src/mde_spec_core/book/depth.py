@@ -57,9 +57,20 @@ def _types(book: Book, works: ScreenWorks, source: str) -> set[str]:
     return {"list" if f.many else f.type for f in fields if f.name == name} or {""}
 
 
+def _always_there(book: Book, source: str) -> bool:
+    """A value its server call always brings back."""
+    head, _, path = (source.strip().split() or [""])[0].rstrip(".,;:").partition(".")
+    op = book.operation(head)
+    of, _, name = path.rpartition(".")
+    found = [v for v in op.outs if v.name == name and (not of or v.of == of)] if op else []
+    return bool(found) and all(v.required and not v.with_error for v in found)
+
+
 def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
     """The questions of one value. Fixed words have none. How long it can get is asked of what somebody typed and of
-    lists: a number, a day or one of three states shows it in its example. A picture is not written in any way."""
+    lists: a number, a day or one of three states shows it in its example. A picture is not written in any way. What
+    stands there when it is missing is not asked of a value its call always brings, nor of a fixed sentence whose mode
+    says when it stands there."""
     if not changes(part):
         return []
     shown = [s for s in part.sources if s.strip() != "fixed"]
@@ -70,6 +81,12 @@ def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
     left_out = {"longest"} if kinds and kinds <= _SHORT else set[str]()
     if kinds == {"picture"}:
         left_out.add("format")
+    if (
+        part.says.strip() and "{" not in part.says
+    ):  # its words are fixed, only when it stands there depends on something
+        left_out |= {"longest", *(["missing"] if part.modes else [])}
+    elif own and all(_always_there(book, s) for s in own):
+        left_out.add("missing")
     return [q for q in value_questions() if q.key not in left_out]
 
 

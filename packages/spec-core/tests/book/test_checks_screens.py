@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -314,8 +315,9 @@ def test_how_long_it_can_get_is_asked_only_of_what_can_get_long(book: Book):
     copy of a value says nothing else about it."""
     works, op = book.work(S), book.operation("checkOrder")
     assert op is not None
-    op.outs += [wk.Value(name="count_of_it", type="whole_number"), wk.Value(name="photo", type="picture"),
-                wk.Value(name="written", type="text"), wk.Value(name="rows", type="list", many=True)]  # fmt: skip
+    may_miss: dict[str, Any] = {"required": False}
+    op.outs += [wk.Value(name="count_of_it", type="whole_number", **may_miss), wk.Value(name="photo", type="picture", **may_miss),
+                wk.Value(name="written", type="text", **may_miss), wk.Value(name="rows", type="list", many=True, **may_miss)]  # fmt: skip
     copy = book.shared[0].name
 
     def asked(*sources: str) -> set[str]:
@@ -331,6 +333,24 @@ def test_how_long_it_can_get_is_asked_only_of_what_can_get_long(book: Book):
     assert (
         asked("checkOrder.count_of_it", "checkOrder.written") == every and asked("fixed") == set()
     )
+
+
+def test_what_cannot_be_missing_is_not_asked_about(book: Book):
+    """Six second writings of one run were asked what stands there when "Today is moving day." is missing."""
+    works, op = book.work(S), book.operation("checkOrder")
+    assert op is not None
+    op.outs += [wk.Value(name="title"), wk.Value(name="note", required=False), wk.Value(name="left", with_error="too_many")]  # fmt: skip
+
+    def asked(source: str, says: str = "", modes: tuple[str, ...] = ()) -> set[str]:
+        part = sc.Part(id=f"{S}.x", what="x", sources=[source], says=says, modes=list(modes))
+        return {q.key for q in asked_of(book, works, part)}
+
+    assert "missing" not in asked("checkOrder.title") and "longest" in asked("checkOrder.title")
+    for source in ("checkOrder.note", "checkOrder.left", f"{book.shared[0].name}.x", "typed.x"):
+        assert "missing" in asked(source)
+    assert "missing" in asked("checkOrder.note", "Gone.")  # when does it stand there?
+    assert asked("checkOrder.note", "Gone.", ("gone",)) == {"source", "format"}  # the mode says it
+    assert "missing" in asked("checkOrder.note", "Note: {note}", ("gone",))
 
 
 def test_every_kind_has_its_questions_and_nothing_older_is_lost():

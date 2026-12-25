@@ -21,7 +21,7 @@ settle_alike_min: 0.35          # two decisions of two orders that share so much
 settle_pairs_max: 40
 field_chars_max: 110000         # one input field of a call; more is a named error, never a silent cut
 wave_orders: 8                  # orders written side by side before the asked names are answered together
-examples_per_order: 3           # finished screens that go along as examples of depth
+examples_per_order: 1           # finished screens that go along as examples of depth: the anchor of the family
 
 looks:
   ideas_per_call: 3
