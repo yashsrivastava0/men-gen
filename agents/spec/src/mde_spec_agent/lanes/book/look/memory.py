@@ -7,6 +7,8 @@ its copy, so a run that is stopped and goes on, and one that starts from another
 from __future__ import annotations
 
 import json
+import re
+from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
@@ -20,6 +22,7 @@ from mde_spec_core.book.look_tables import tables
 
 FILE = "looks-memory.jsonl"
 NEAREST = 5
+IDEAS = 6  # ideas of other apps an idea writer is told about
 
 
 def _rows(text: str) -> list[dict[str, Any]]:
@@ -79,3 +82,17 @@ def nearest(run: BookRun, look: Mapping[str, Any], most: int = NEAREST) -> list[
     """The remembered looks that are nearest to this one, the nearest first."""
     found = [(distance(look, x), n, x) for n, x in enumerate(memory_of(run))]
     return [(d, x) for d, _, x in sorted(found, key=lambda f: (f[0], f[1]))[:most]]
+
+
+def _words(text: str) -> set[str]:
+    return set(re.findall(r"[^\W\d_]{4,}", text.casefold()))
+
+
+def ideas_alike(run: BookRun, about: str, most: int = IDEAS) -> list[str]:
+    """The ideas other apps got that speak of the same things as this one: a second shop of the same kind has to start from
+    somewhere else, not only from other colours. Words most remembered ideas share say nothing."""
+    rows, mine = memory_of(run), _words(about)
+    texts = [_words(f"{x.get('idea', '')} {x.get('structure', '')}") for x in rows]
+    seen = Counter(w for t in texts for w in t)
+    scored = [(sum(1 / seen[w] for w in t & mine), -n, str(x.get("idea", ""))) for n, (t, x) in enumerate(zip(texts, rows, strict=True))]  # fmt: skip
+    return list(dict.fromkeys(idea for score, _, idea in sorted(scored, reverse=True) if score > 0 and idea))[:most]  # fmt: skip

@@ -25,7 +25,7 @@ CALL = make(
     answer=LookIdeasOut,
     route="deep",
     effort="high",
-    untrusted=("character", "screens", "chosen", "research", "rejected", "kept"),
+    untrusted=("character", "screens", "chosen", "research", "rejected", "kept", "others_have"),
     fallback=handle,
     validators=(as_many_as_asked,),
 )

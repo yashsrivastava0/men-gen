@@ -28,6 +28,11 @@ IDEAS THAT WERE REJECTED, AND WHY (do not bring them back in other words)
 IDEAS THAT STAY ALREADY (yours must be far from them)
 {{ kept }}
 {% endif %}
+{% if others_have|striptags|trim %}
+
+IDEAS THAT OTHER APPS ABOUT THE SAME THINGS HAVE ALREADY (two of a kind must not get the same app: start from another thing, another moment, another arrangement)
+{{ others_have }}
+{% endif %}
 
 Give {{ want }} ideas. Start from {% if start == "world" %}the world of this app{% else %}the moment in which it is used{% endif %}.
 {% include "shared/reask.jinja" %}

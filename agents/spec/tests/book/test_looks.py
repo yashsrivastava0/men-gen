@@ -18,9 +18,10 @@ from evals.spec_book.five_apps import FIVE
 from mde_spec_agent.lanes.book import step_looks
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.judge.mock import handle as judge_mock
-from mde_spec_agent.lanes.book.look.memory import FILE
+from mde_spec_agent.lanes.book.look.memory import FILE, ideas_alike
 from mde_spec_agent.lanes.book.look.mock import handle as look_mock
 from mde_spec_agent.lanes.book.look_ideas.mock import handle as ideas_mock
+from mde_spec_agent.lanes.book.look_ideas.schema import LookIdeasIn
 from mde_spec_agent.lanes.book.patterns.mock import handle as patterns_mock
 from mde_spec_agent.lanes.book.step_connect import freeze_step
 from mde_spec_core.book import CheckInput, Finding, dumps
@@ -460,3 +461,24 @@ def test_a_look_may_fill_its_buttons_and_walls_with_colours_of_its_own(open_book
     assert tokens["color"]["dark"]["button"] and tokens["color"]["light"]["own"]["north_wall"]
     assert found(run, 12) == []
     assert "Colours only this look has" not in look_md(run.book, run.book.looks[1])
+
+
+def test_whoever_has_ideas_knows_what_apps_about_the_same_things_have_already(
+    open_book: Open,
+) -> None:
+    """The looks of a second bakery stayed away from the colours of the first and began with the same idea."""
+    run = open_book(package("medium-bakery"))
+    rows = [
+        {"idea": "The screen is a loaf, cut into slices", "structure": "bread, order and morning from top to bottom"},
+        {"idea": "The score of a band", "structure": "lines and notes"},
+        {"idea": "The screen is a loaf, cut into slices", "structure": "the same bread once more"},
+    ]  # fmt: skip
+    path = run.ctx.store.root / FILE
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    about = "People order bread in the evening. A loaf for the morning."
+    assert ideas_alike(run, about) == ["The screen is a loaf, cut into slices"]
+    assert ideas_alike(run, "Nothing of it") == []
+    write(run)
+    runner: Any = run.ctx.runner
+    asked = [x for x in runner.given if isinstance(x, LookIdeasIn)]
+    assert asked and all("cut into slices" in x.others_have for x in asked)

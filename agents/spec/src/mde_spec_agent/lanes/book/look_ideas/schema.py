@@ -24,6 +24,7 @@ class LookIdeasIn(BookIn):
     research: str = ""
     rejected: str = ""  # ideas of an earlier round and why they went back
     kept: str = ""  # ideas of an earlier round that stay
+    others_have: str = ""  # ideas that apps about the same things were given before
 
 
 class IdeaRow(BookOut):

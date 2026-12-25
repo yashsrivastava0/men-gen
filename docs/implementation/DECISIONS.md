@@ -460,3 +460,7 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-354 The judge of layouts is told once what no layout is to blame for (2026-12-25, lead): the words of the buttons, what keeps them safe, how many there are. A layout that lets a hand do harm by accident fails, however good it is otherwise.
 
 - D-355 In the STAND-IN runs a few answers were handed over by hand (2026-12-25, lead): when the material of a call changed only in a way that cannot change its answer (a line more in a list of other calls, for example), the earlier answer was copied and the case written down in `carried.txt` with its reason. No answer was edited.
+
+- D-356 Patterns and components are written after the shared half, as the first thing of `book_freeze` (2026-12-25, lead). Beside it they could not see what is settled for every screen, and both writers of the STAND-IN runs invented a second answer for "no connection". It costs one more call on the longest way of a run.
+
+- D-357 Whoever has ideas for a look is told which ideas apps about the same things have already (2026-12-25, lead; `ideas_alike`). Before that only the writer of a look knew the memory: a second bakery began with the ideas of the first and could only change the colours.

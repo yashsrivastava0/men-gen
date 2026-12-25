@@ -8,6 +8,7 @@ from mde_spec_agent.lanes.book.character.text import character_text
 from mde_spec_agent.lanes.book.engine import BookRun, side_by_side
 from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
 from mde_spec_agent.lanes.book.look.build import Wishes
+from mde_spec_agent.lanes.book.look.memory import ideas_alike
 from mde_spec_agent.lanes.book.look_ideas.schema import LookIdeasIn
 from mde_spec_agent.lanes.book.look_ideas.spec import CALL
 from mde_spec_core.book import Book
@@ -42,6 +43,8 @@ async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: st
     """The three ideas that stay, by the number of the look each one becomes."""
     book, limit = run.book, run.limits.looks
     screens = screens_text(book)
+    character = character_text(book.character)
+    others = "\n".join(ideas_alike(run, f"{character}\n{screens}"))
     near: dict[str, str] = {}
     verdicts: dict[str, Verdict] = {}
     book.ideas = []
@@ -56,12 +59,13 @@ async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: st
             want=want,
             rule=wishes.rule,
             left_open=wishes.left_open,
-            character=character_text(book.character),
+            character=character,
             screens=screens,
             chosen=chosen,
             research=research,
             rejected=gone,
             kept="\n\n".join(idea_text(i) for i in left(True)),
+            others_have=others,
         )
         got = await run.ask(CALL, given, order=f"ideas from the {start}", about=[WHOLE], round=round)  # fmt: skip
         first = 1 + (round - 1) * len(STARTS) * limit.ideas_per_call + STARTS.index(start) * want
