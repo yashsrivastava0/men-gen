@@ -229,20 +229,26 @@ def pieces(works: ScreenWorks) -> list[str]:
 
 
 def moments_text(works: ScreenWorks) -> str:
-    """What can happen on the screen, for the layouts: modes, moments, and the ways its buttons fail."""
+    """What can happen on the screen, for the layouts: what everybody must find, modes, moments, and what a button says
+    when it cannot be used or fails."""
     out = [f"{works.id} job: {works.job} First question: {works.first_question}"]
+    out += [f"for everybody: {x.text}" for x in works.for_everybody]
+    out += [f"read aloud in this order: {', '.join(works.reader_order)}"] if works.reader_order else []  # fmt: skip
     out += [f"mode {m.name}: {m.when}" for m in works.modes]
     out += [f"{m.id} {m.moment}: {m.happens}" + (f" Says “{m.says}”" if m.says else "") + (f" One can: {m.can_do}" if m.can_do else "") for m in works.moments]  # fmt: skip
     for a in works.actions:
+        out += [f"{a.id} cannot be used unless {c.condition} Says “{c.says_otherwise}”" for c in a.works_when if c.says_otherwise]  # fmt: skip
         out += [f"{f.id} fails: says “{f.says}” Then: {f.next}" for f in a.failures]
         out += [f"{a.id} waits: locked {a.locked}"] if a.locked else []
-    out += [f"for everybody: {x.text}" for x in works.for_everybody]
     return "\n".join(out)
 
 
 # --------------------------------------------------------------------------------------------------- for the layouts
 def looks_text(book: Book) -> str:
-    return "\n".join(f"Look {x.number} “{x.name}”: {x.idea}" for x in book.looks)
+    return "\n".join(
+        f"Look {x.number} “{x.name}”{' (recommended: your picture shows this one)' if x.recommended else ''}: {x.idea}"
+        for x in book.looks
+    )
 
 
 def patterns_text(book: Book) -> str:

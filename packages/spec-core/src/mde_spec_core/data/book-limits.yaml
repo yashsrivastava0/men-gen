@@ -49,7 +49,7 @@ page:
 # rules and server calls has to fit into the portion of one worker; answers go first, words are cut
 texts:
   sheet_main: 26000
-  sheet_ordinary: 10000
+  sheet_ordinary: 12000
   layouts_main: 18000           # three together
   layouts_ordinary: 8000        # two together
   again_share: 0.4              # a second writing brings only rows that are new or changed

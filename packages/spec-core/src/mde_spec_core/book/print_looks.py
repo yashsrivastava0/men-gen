@@ -67,6 +67,13 @@ def character_md(book: Book) -> str:
     )  # fmt: skip
 
 
+GROWTH = (
+    "",
+    "With the largest letters set on the phone, body, label, small and number grow to twice their size; display, title "
+    "and heading by about a third, or a long word no longer fits into a line.",
+)
+
+
 def _colours(uses: list[Any]) -> list[str]:
     return table(
         ("Role", "Light", "Dark", "Used for", "Named by the person"),
@@ -127,7 +134,7 @@ def look_md(book: Book, look: Look) -> str:
             "Colours only this look has",
             table(("Name", "Light", "Dark", "Letters on it, light", "Letters on it, dark", "Used for"), own),
         ),
-        section("Typefaces", fonts),
+        section("Typefaces", [*fonts, *GROWTH] if fonts else []),
         section("Shapes, depth, touch", rest),
         section("Motion", table(("What moves", "Why", "How fast", "With motion switched off"), motion)),
         section("The main components in this look", table(("Component", "Looks", "States"), parts)),
@@ -156,7 +163,7 @@ def look_use_md(book: Book, look: Look, components: Collection[str]) -> str:
             "Colours only this look has",
             table(("Name", "Used for"), [(c.name, c.used_for) for c in look.own_colours]),
         ),
-        section("Letters by role", table(("Role", "Points", "Note"), letters)),
+        section("Letters by role", [*table(("Role", "Points", "Note"), letters), *GROWTH]),
         section(
             "Shapes, depth, touch",
             pairs(
