@@ -43,7 +43,7 @@ Research also reads `brief.package` (`intake/package.py`; a broken record is lef
 
 ## Configuration (environment, never code)
 
-`KEENABLE_API_KEY` or `keenable` (the first wins), `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_BOOK` (`on`, `off`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `keenable`, `tavily`, `serper`, `fake`), `RESEARCH_LIVE_BUDGET_USD` (4.00, Research as a whole), `RESEARCH_RUN_CAP_USD` (2.50 per run; a `research_run` scope kind in the gateway's budget), `RESEARCH_DEV_TOKEN`, `RESEARCH_CORS_ORIGINS`, `MDE_ENV_FILE`. The repo-wide cap is `LLM_BUDGET_USD` (ceiling 8.00, D-125).
+`KEENABLE_API_KEY` or `keenable` (the first wins), `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_BOOK` (`on`, `off`), `RESEARCH_SEARCH_PROVIDER` (older engine only: `auto`, `tavily`, `serper`), `RESEARCH_LIVE_BUDGET_USD` (4.00, Research as a whole), `RESEARCH_RUN_CAP_USD` (2.50 per run; a `research_run` scope kind in the gateway's budget), `RESEARCH_DEV_TOKEN`, `RESEARCH_CORS_ORIGINS`, `MDE_ENV_FILE`. The repo-wide cap is `LLM_BUDGET_USD` (ceiling 8.00, D-125).
 
 ## Store
 

@@ -13,8 +13,10 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from mde_research_agent.book.answers import clean
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.facts import our_app
+from mde_research_agent.book.loose import sentences
 from mde_research_agent.book.numbers import number
 from mde_research_agent.book.page_kinds import (
     domain_of,
@@ -466,6 +468,11 @@ def _with_reserves(
     return out
 
 
+def _reason(text: str, refused: Sequence[str]) -> str:
+    """Why an app was chosen, without a sentence that praises what the user refused or that speaks to a machine."""
+    return clean(" ".join(s for s in sentences(clean(text)) if not names_refused(s, refused)))
+
+
 async def choose_cast(ctx: BookContext, state: BookState) -> None:
     """Fills ``candidates``, ``cast`` and ``no_rival``."""
     moments = moments_of(ctx, state)
@@ -480,6 +487,7 @@ async def choose_cast(ctx: BookContext, state: BookState) -> None:
         state.cast, state.no_rival = [], load("steering")["texts"]["no_app"]
         return
     chosen, no_rival = await _choose(ctx, rows, moments)
+    no_rival = _reason(no_rival, ctx.pack.refused())
     order = {"rival": 0, "leader": 1, "neighbour": 2}
     cast: list[CastApp] = []
     for i, (row, a) in enumerate(chosen, 1):
@@ -492,7 +500,7 @@ async def choose_cast(ctx: BookContext, state: BookState) -> None:
                 id=number("X", i),
                 name=c.name,
                 kind=a.kind,
-                why=a.why,
+                why=_reason(a.why, ctx.pack.refused()),
                 moment=moment.name if moment and a.kind == "neighbour" else "",
                 helps=[moment.id] if moment and a.kind == "neighbour" else [],
                 platforms=c.platforms or ([] if c.store else ["web"]),
