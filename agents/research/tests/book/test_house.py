@@ -11,6 +11,7 @@ from mde_research_agent.book.checks import check_book
 from mde_research_agent.book.house import TITLE, house_rules, whole_app
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.writing import write_in
+from mde_research_agent.calls.book.writing import OrderIn
 from mde_research_agent.domain.book import Line
 
 
@@ -18,7 +19,7 @@ async def test_every_writer_gets_the_rules_and_the_assumptions_of_the_whole_app(
     tmp_path: Path,
 ) -> None:
     ctx, state, _ = await _book(tmp_path)
-    inp = write_in(ctx, state, "screen", [])
+    inp = write_in(ctx, state, "screen", [OrderIn(number="S02", kind="screen", name="A page")])
     assert inp.app == whole_app(ctx.pack) and TITLE in inp.app
     assert all(rule in inp.app for rule in house_rules())
     for assumed in ctx.pack.assumed:
