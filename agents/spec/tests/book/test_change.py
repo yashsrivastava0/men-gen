@@ -29,6 +29,7 @@ from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_agent.service import SpecService, build_service
 from mde_spec_agent.spend import StopRequested
 from mde_spec_core.book.works import Decision, Line
+from mde_spec_core.book.works import Rule as BookRule
 
 Rec = dict[str, Any]
 WORDS = {"text", "does", "what", "decision", "means", "job", "when", "happens", "way_out", "empty_means"}  # fmt: skip
@@ -256,6 +257,17 @@ def test_a_line_may_rest_on_what_the_book_has_settled(small: Rec, open_book: Any
     line = run.book.lines[0].id
     assert sourced(run, [line, "DEC-040"])["origin"] != "decided"
     assert "does not say" in sourced(run, ["DEC-999"])["reason"]
+    own = {
+        "approved": [line],
+        "decided": [],
+    }  # a rule of this book stands for the package lines behind it
+    for origin, behind in own.items():
+        run.book.rules.append(
+            BookRule(id=f"RUL-90{len(behind)}", text="It stays.", from_lines=behind)
+        )
+        rests = sourced(run, [f"RUL-90{len(behind)}"])
+        assert rests["from_lines"] == [f"RUL-90{len(behind)}"], origin
+        assert (rests["origin"] == "decided") == (not behind)
 
 
 async def test_calls_of_other_screens_say_what_goes_in_and_how_they_fail(calls: Calls, service: Any) -> None:  # fmt: skip

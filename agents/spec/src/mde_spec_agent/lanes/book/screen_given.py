@@ -194,9 +194,11 @@ def button_asks() -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ sheets, read by others
 def sheet_text(works: ScreenWorks, *, sources: bool = False) -> str:
-    """One finished sheet as compact text. Without its sources it is what a builder reads. What is still open is no part of
-    it: an example must not teach that something may stay open."""
-    works = works.model_copy(update={"still_open": [], "rules": [], "written": 0})
+    """One finished sheet as compact text. Without its sources it is what a builder reads, and the list of what answers
+    which question is left out, too. What is still open is no part of it: an example must not teach that something may
+    stay open."""
+    answered = works.answered if sources else []
+    works = works.model_copy(update={"still_open": [], "rules": [], "written": 0, "answered": answered})  # fmt: skip
     text = blocks.yaml_text(works, drop=() if sources else SOURCE)
     return f"== {works.id}\n{text}"
 

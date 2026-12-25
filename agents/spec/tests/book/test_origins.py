@@ -50,6 +50,8 @@ def test_the_validator_names_what_is_wrong():
     given = In(lines="SCR-001.shows.1 [usual] The day.\nK01 a find\nSCR-001.shows.12 [usual] More")
     good = Out(rows=[Row(key="a", from_lines=["SCR-001.shows.1"]), Row(key="b", from_lines=["K01"], origin="found")])  # fmt: skip
     assert sources_hold(given, good) == []
+    emptied = Out(rows=[Row(key="a", from_lines=["SCR-001.shows.1"], origin="-", reason="-")])
+    assert sources_hold(given, emptied) == [] and emptied.rows[0].origin == ""
     bad = Out(
         rows=[
             Row(key="a", from_lines=["SCR-001.shows.2"]),

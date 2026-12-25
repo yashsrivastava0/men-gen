@@ -31,16 +31,19 @@ def sourced(
 
     * ``open`` needs a stand-in and ``decided`` a reason; without one the line says what it rests on instead.
     * ``said`` and ``approved`` are never taken from the model: they follow from the package lines.
-    * A line may rest on a decision of this book or on the behaviour everywhere: it is decided, and names where.
+    * A line may rest on a decision of this book, on the behaviour everywhere or on shared state: it is decided, and names
+      where. A rule this book has written stands for the package lines it was written from.
     * ``found`` holds only with a number of the research book this run has."""
     lines = {x.id: x for x in run.book.lines}
-    settled = {x.id for x in (*run.book.decisions, *run.book.everywhere)}
+    own = {x.id: x for x in run.book.rules if x.id not in lines}
+    settled = {x.id for x in (*run.book.decisions, *run.book.everywhere, *run.book.shared)} | {*own}
     known = [
         n
         for n in dict.fromkeys(s.strip() for s in from_lines)
         if n in lines or n in settled or _is_found(run, n)
     ]
     mine = [lines[n] for n in known if n in lines]
+    mine = mine or [lines[n] for r in known if r in own for n in own[r].from_lines if n in lines]
     found = [n for n in known if n not in lines and n not in settled]
     rules = [n for n in known if n in settled and n not in lines]
     base: dict[str, Any] = {"from_lines": known, "mark": "", "reason": "", "stand_in": ""}
@@ -99,6 +102,9 @@ def sources_hold(given: Any, out: Any) -> list[str]:
         fields = type(row).model_fields
         if "from_lines" not in fields:
             continue
+        for f in ("origin", "reason", "stand_in"):  # a second writing empties a field with a hyphen
+            if str(getattr(row, f, "")).strip() == "-":
+                setattr(row, f, "")
         numbers = [str(n).strip() for n in getattr(row, "from_lines", [])]
         name = next((str(getattr(row, f)) for f in ("id", "key", "screen", "name") if getattr(row, f, "")), "a row")  # fmt: skip
         origin = str(getattr(row, "origin", "") or "")
