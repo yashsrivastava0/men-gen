@@ -93,7 +93,12 @@ def _as_before(run: BookRun, t: Thing) -> bool:
     old = next((x for x in run.final.things if x.id == t.id), None) if run.final else None
     if old is None or not _before(run, t)[0] or not run.stays([t.id], call=PRETEND.id):
         return False
-    return (old.name, old.fields, old.states) == (t.name, t.fields, t.states)
+    return _shape(old) == _shape(t)
+
+
+def _shape(t: Thing) -> tuple[Any, ...]:
+    """What a record has to fit: name, fields and states, in whatever order they stand."""
+    return t.name, {f.name: f for f in t.fields}, {s.name: s for s in t.states}
 
 
 def _put(
