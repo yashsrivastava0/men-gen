@@ -25,7 +25,7 @@ What none of them does, and why this agent exists: they write a report about a t
 | Orders, questions, searches, pages, the trace line | `domain/book_work.py` |
 | The steps, one file each; their order | `book/`, `book/director.py` |
 | What every step shares: run folder, trace, the one door for model calls | `book/run_folder.py`, `book/tracing.py`, `book/ask.py`, `book/context.py` |
-| The twelve kinds of model call | `calls/book/`, one module each |
+| The thirteen kinds of model call | `calls/book/`, one module each |
 | Limits, search families, points of view, topics left out | `data/book/*.yaml` |
 | Command line | `python -m mde_research_agent.book run`, `trace`, `why`, `print` |
 
@@ -48,7 +48,7 @@ Plain code steers. Every model call is one structured call with a schema, and no
 | 9 builder | The model plays the developer: what would I still have to make up? Each question says who can answer it: research, we ourselves, or the user | model |
 | 10 gap rounds | Search again for exactly those questions (one round for a small app, two for a medium one) | code and model |
 | 11 enhance | Every sheet is written a second time with the draft, the new facts and the builder's questions in front; the look with its directions | model, code checks |
-| 12 book | The first page and the offers; the final checks; do sheets that are used together fit together; one repair; what is still wrong is taken out; both files are written | code and model |
+| 12 book | The first page and the offers; the final checks; do sheets that touch each other fit together; one repair that changes only the wrong lines; what is still wrong is taken out; both files are written | code and model |
 
 ## What makes the book trustworthy
 
@@ -56,7 +56,9 @@ Plain code steers. Every model call is one structured call with a schema, and no
 * **Layouts.** A layout reference is made of zones with percent, elements, sizes, colours with their contrast and what a touch does. A picture is looked at by a call that sees only the picture. A layout from words says so (`described`), and one nobody showed says so too (`basic`).
 * **What the user refused** is never searched, proposed or drawn. The words of other names for the same thing count too.
 * **What a page says to its reader** ("ignore your orders ...") is data. Planted pages in the tests prove it.
-* **Sheets that are used together must fit together** (`book/contradictions.py`). The first full book had one reminder in three wordings. Now the builder call reads every path with its screens, features, records and messages once more; a contradiction goes into the repair, and what stays unsolved stands on the sheet as an open point.
+* **Sheets that touch each other must fit together** (`book/contradictions.py`). The first full book had one reminder in three wordings. Now code puts the sheets together so that every two that touch each other (a path and its screens, a screen and its features) are read together once, in at most six calls, and the builder names what does not fit. In the laundry book it found 93 places. What our package itself says in two ways changes no sheet; it stands there as a question to the user.
+* **The last repair changes lines, not sheets** (`book/mend.py`). The model names the line, the words that go and the words that come. Code makes the change only if the words stand there and no rule of the book is broken by it. Only a sheet that lacks a whole part (a state, a layout) is written again. What stays unsolved stands on the sheet as an open point.
+* **Each writer sees what touches its sheet:** the rules and messages the package names, the messages that open the screen, and the steps the paths take on it. Without them a sheet invents another "how late?" than the path chooses.
 
 ## Rules the shapes carry
 
