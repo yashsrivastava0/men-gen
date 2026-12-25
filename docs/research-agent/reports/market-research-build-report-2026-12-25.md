@@ -23,7 +23,7 @@ What was built, what was measured, and what is weak. How it works: [AGENT-2-DESI
 | 13 | Old exports and old files still work, old hashes unchanged | Tests of the older engine and of the reader pass | yes |
 | 14 | Offline tests and checks | see "Checks" below | yes |
 
-Row 5 was judged by a fresh reader before the rule "what everybody knows is no find" was built (it was built because of this result). The same 50 were not judged again, so the effect is not measured.
+Row 5 was judged by a fresh reader before the rule "what everybody knows is no find" was built (it was built because of this result). The same 50 were not judged again. Reading them, at most six fall under the new rule, which would make it about 39%. That is an estimate and still far from 60%: half of the weak facts come from the apps themselves, are true, and only confirm what the package says already.
 
 Row 7: each count comes from a new reader who never saw the first list. Two earlier readers of the same book counted 30 (A) and 13 (B). The count says more about how finely a reader asks than about the second pass.
 
@@ -59,4 +59,15 @@ Started at 06:51 UTC on 2026-12-25 and stopped at its first call: the key belong
 
 ## Checks
 
-The numbers of the last full run follow with the last commit.
+On this machine, on 2026-12-25:
+
+| Check | Result |
+| --- | --- |
+| Whole offline suite, in six parts | 14,317 passed, 8 skipped, 46 expected failures, 2 failed |
+| The two that failed | `test_shapes` of the book, because the example book lacked two new fields: completed, passes. `test_a_run_plays_the_documented_event_sequence` of the website: its stand-in server says "finished" before it writes its last event. It passes alone, and this work did not touch it |
+| Again after the last changes | 780 tests of the book, the reader, the measuring tools and the console, then 117 around layouts: all passed |
+| Integration with PostgreSQL (research, gateway, integration, security) | 57 passed |
+| `ruff check`, `ruff format --check` | clean |
+| pyright on the 203 changed files | 3 errors in a test of Spec, there before this work |
+| Import layers | 11 kept, 0 broken |
+| `docs_check.py` | 0 problems |
