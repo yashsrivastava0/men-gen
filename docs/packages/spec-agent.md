@@ -23,6 +23,25 @@ A Brief with a complete package (`Brief.package`) becomes a **build book**: a fi
 - **Reading a run**: `uv run python -m mde_spec_agent book show|why|trace <run>`; the same over HTTP in [api/spec-agent](../api/spec-agent.md).
 - **Quality without a model**: `evals/spec_book` holds 16 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
 
+### What agent 4 has to check in the new book
+
+`agents/verify` reads the old Spec Pack only; a book run skips it. The book checks itself before the second yes (20 checks of code, the critic, the judge), so agent 4 checks two other things: that the app that was built holds the fixed half, and that it did not simply ignore the free half. Everything it needs is a record in `records.json`; the printed files say the same.
+
+| What | Where it stands | How |
+| --- | --- | --- |
+| The approved book is the one that was built from | `book_hash` in the run, bound to the second yes | compare the hash; a change goes back to agent 3 and through the second yes again |
+| Names, addresses, fields | `works/global/names.md`, `contract.yaml`, `routes.json` | exact comparison with the code: nothing renamed, nothing invented |
+| Every button | `works/screens/SCR-###.md`, "Buttons" | conditions in their order, what is sent and what never is, second press, lock, answer lost, every failure with its sentence |
+| Special cases and tests | the same sheet, "States and special cases" and "Done when"; `tests.md` for whole paths | each test is given, when, then, with numbers: play it with `works/global/pretend-data.json` |
+| Words | `words/<language>.json` | the text on the glass is the text under this key; nothing else is spoken or shown |
+| Rules | `works/global/rules.md` | each has an example code can calculate again |
+| Who may see what | `works/global/data.md`, `app.md` | ask the server as every kind of person, also for the records of somebody else |
+| What was refused | `works/global/app.md` | appears nowhere in the app |
+| The free half, only as far as it binds | `looks/look-N.tokens.json`, “What holds in every call and on every screen” in `START.md`, `build/chosen.json` of the builder | contrast by day and night, sizes that grow, touch areas, one look kept on all screens; **never** mark an arrangement as wrong because it differs from ours |
+| What the book itself knows to be open | "Still open" on the sheets, `flags` in the records | these are questions for the person or agent 3, not faults of the builder |
+
+A place where two builders decided differently because the book was silent belongs back to agent 3 as a finding with the number of the record. That list is the best measure of the book ([how it was counted](../evals/reports/spec-book-stand-in-2026-12-25.md)).
+
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
 - **Research in the product calls** (`lanes/product/kit/research.py`): every pack is read, not only the first, inside the existing share of 25% of a call's input cap; lines go in whole, most relevant first, and a `LEFT OUT n` line counts the rest. A partial run feeds its verified items and names its gaps. Typed data is shown in one short clause per item.

@@ -620,7 +620,8 @@ def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(sma
     now = next(x for x in after.layouts if x.id == layout.id)
     assert [p.place for z in now.zones for p in z.parts if p.part == piece] == ["left", "right", "last"]  # fmt: skip
     assert [(p.part, p.component, p.place) for z in now.zones for p in z.parts if p.part != piece] == names  # fmt: skip
-    assert after.same_in_all == ["The bar stays."]
+    assert after.same_in_all == ["The bar goes.", "The bar stays."]  # nothing named: it is new
+    after.same_in_all = ["The bar stays."]
     lines = [("The bar grows.", "the BAR"), ("The way back stays.", ""), ("Gone.", "")]
     one = [ls.SameRow(screen=looks.id, text=x, instead_of=y) for x, y in lines]
     same = build_looks(run, looks.id, out.model_copy(update={"same_in_all": one}), after)
@@ -661,7 +662,7 @@ def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(s
     [course] = [x for x in looks.same_in_all if x.startswith(OF_COURSE)]
     assert "The sound stops when the plug is pulled. Without it: It goes on." in course
     given = ls.ScreenLayoutsOut(screens=[], layouts=[], zones=[], places=[], motions=[], moments=[], same_in_all=[ls.SameRow(screen=looks.id, text="The bar stays.")], touches=[], needs_names=[], closed=[])  # fmt: skip
-    assert build_looks(run, looks.id, given, looks).same_in_all == ["The bar stays.", course]
+    assert build_looks(run, looks.id, given, looks).same_in_all == [course, "The bar stays."]
     assert (
         build_looks(run, looks.id, given, looks).touches == looks.touches
     )  # nothing given: nothing changes
@@ -669,6 +670,27 @@ def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(s
     assert (
         build_looks(run, looks.id, none, looks).touches == []
     )  # this screen is better without one
+
+
+def test_two_new_lines_do_not_push_out_the_twelve_that_stand(small, written):
+    """A writer mended one layout and added two lines; ten sentences about loading and failing were gone. Only a writer
+    who gives every layout anew gives the whole list anew."""
+    run = written(small, "book_anchors")
+    looks = run.book.screen_looks[0]
+    course = f"{OF_COURSE} The sound stops."
+    looks.same_in_all = ["Loading: grey rows.", "No internet: the line on top.", course]
+    letters = [x.id[-1] for x in looks.layouts]
+    assert len(letters) > 1
+    new = [ls.SameRow(screen=looks.id, text="Largest letters: two rows.")]
+
+    def given(of: list[str]) -> ls.ScreenLayoutsOut:
+        zones = [ls.ZoneRow(screen=looks.id, layout=x, name="Top", from_percent=0, to_percent=100, stays=False) for x in of]  # fmt: skip
+        return ls.ScreenLayoutsOut(screens=[], layouts=[], zones=zones, places=[], motions=[], moments=[], same_in_all=new, touches=[], needs_names=[], closed=[])  # fmt: skip
+
+    for few in ([], letters[:1]):
+        stays = build_looks(run, looks.id, given(few), looks).same_in_all
+        assert stays == [*looks.same_in_all, "Largest letters: two rows."]
+    assert build_looks(run, looks.id, given(letters), looks).same_in_all == [new[0].text, course]
 
 
 def test_what_is_built_anyway_keeps_the_limits_of_the_judge(small, written):

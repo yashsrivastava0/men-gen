@@ -177,13 +177,15 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
     one_recommended(looks)
     given = [r for r in out.same_in_all if r.screen == screen]
     same = list(dict.fromkeys(r.text for r in given if r.text.strip()))
-    if any(r.instead_of.strip() for r in given):
+    stood = {x.id.rpartition(".")[2] for x in base.layouts} if base else set[str]()
+    if stood <= {z.layout.strip().upper() for z in out.zones if z.screen == screen}:
+        if any(r.instead_of.strip() for r in given):
+            looks.same_in_all = _put_lines(looks.same_in_all, given)
+        elif same:  # every layout anew, and with it all of these; what the judge put there stays
+            course = [x for x in looks.same_in_all if x.startswith(OF_COURSE) and x not in same]
+            looks.same_in_all = [*same, *course]
+    else:  # a mended layout: what is given is new or stands in the place of one line, the others stay
         looks.same_in_all = _put_lines(looks.same_in_all, given)
-    elif (
-        same
-    ):  # all of them given again: they replace the old ones, but not what the judge put there
-        course = [x for x in looks.same_in_all if x.startswith(OF_COURSE) and x not in same]
-        looks.same_in_all = [*same, *course]
     rows = [t for t in out.touches if t.screen == screen]
     if rows:  # a row without an idea: this screen is better without one
         touches = [t for t in rows if t.idea.strip()]
