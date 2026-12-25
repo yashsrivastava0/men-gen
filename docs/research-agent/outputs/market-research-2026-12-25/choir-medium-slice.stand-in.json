@@ -4532,7 +4532,7 @@
     }
    ],
    "not_found": [
-    "Z01"
+    "Z02"
    ],
    "in_short": {
     "text": "A touch on a piece opens the PDF of the own voice at the page read last, over the full width; a touch on the right or left side turns the page, a touch in the middle shows the buttons, the pencil among them switches to writing (one finger writes, two fingers move the page), and what is downloaded opens without a connection.",
@@ -9046,7 +9046,9 @@
      "who": "spec"
     }
    ],
-   "not_found": [],
+   "not_found": [
+    "Z01"
+   ],
    "first_question": {
     "text": "“Πού ανήκω;”",
     "mark": "package",
@@ -21236,7 +21238,7 @@
     }
    ],
    "not_found": [
-    "Z02"
+    "Z03"
    ],
    "values": [
     {
@@ -22539,9 +22541,9 @@
     }
    ],
    "not_found": [
-    "Z03",
     "Z04",
-    "Z05"
+    "Z05",
+    "Z06"
    ],
    "offers": [
     {
@@ -23373,6 +23375,21 @@
   {
    "id": "Z01",
    "about": [
+    "S12"
+   ],
+   "what": "Two apps that show how they lay out a screen like “Τα σύνολά μου”. One of the apps looked at: no other picture and no page that describes one was found.",
+   "tried": [
+    "TeamTracky view all teams in one calendar",
+    "The Score Stack change my voice part",
+    "member of two choirs both schedules in one calendar",
+    "change voice section of a member choir app",
+    "cori invite new member to choir",
+    "join team request waiting for approval by coach app"
+   ]
+  },
+  {
+   "id": "Z02",
+   "about": [
     "F05"
    ],
    "what": "How wide are the areas at the left and the right that turn the page in apps for reading sheet music, and where does a touch bring the hidden buttons back?",
@@ -23394,7 +23411,7 @@
    ]
   },
   {
-   "id": "Z02",
+   "id": "Z03",
    "about": [
     "J04"
    ],
@@ -23405,7 +23422,7 @@
    ]
   },
   {
-   "id": "Z03",
+   "id": "Z04",
    "about": [
     "H02"
    ],
@@ -23416,7 +23433,7 @@
    ]
   },
   {
-   "id": "Z04",
+   "id": "Z05",
    "about": [
     "H02"
    ],
@@ -23433,7 +23450,7 @@
    ]
   },
   {
-   "id": "Z05",
+   "id": "Z06",
    "about": [
     "H02"
    ],

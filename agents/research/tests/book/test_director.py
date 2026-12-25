@@ -92,6 +92,20 @@ def test_no_search_and_no_page_twice(whole: tuple[World, ResearchBook]) -> None:
     assert world.ctx.work.app.name.casefold() not in " ".join(world.searches).casefold()
 
 
+def test_a_main_screen_with_layouts_of_fewer_than_two_apps_says_so(
+    whole: tuple[World, ResearchBook],
+) -> None:
+    world, book = whole
+    main = [o for o in world.ctx.work.of("screen") if o.main]
+    assert main
+    for o in main:
+        apps = {y.app for y in book.layouts if y.app and o.id in y.helps}
+        says = [z for z in book.not_found if z.about == [o.id] and "how they lay out" in z.what]
+        nothing = [z for z in book.not_found if z.about == [o.id] and "Nothing was found" in z.what]
+        assert bool(says or nothing) is (len(apps) < 2), o.id
+        assert all("{" not in z.what and o.name in z.what for z in says)
+
+
 # ---------------------------------------------------------------------------------------------------- stop and go on
 async def test_a_finished_run_only_reads_its_book(
     whole: tuple[World, ResearchBook], tmp_path: Path

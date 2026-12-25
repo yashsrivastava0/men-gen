@@ -34,7 +34,7 @@ Every line has an address: the number of the sheet, the word in `code` above its
 7. The look (directions: 3)
 8. Real content (sheets: 4)
 9. Build hints (hints: 2)
-10. Offers, checks and what was not found (offers: 6, figure checks: 4, answers: 1, not found: 5)
+10. Offers, checks and what was not found (offers: 6, figure checks: 4, answers: 1, not found: 6)
 11. Finds (finds: 471)
 12. Sources (pages: 98)
 
@@ -1012,7 +1012,7 @@ full sheet; next to S05.
 1. How wide are the areas at the left and the right that turn the page in apps for reading sheet music, and where does a touch bring the hidden buttons back? (for research)
 2. “The notes have stayed in the old version, and a line says so” stands in F05.states.12, from our package: ‘οι σημειώσεις μένουν στην παλιά, και μια γραμμή το λέει’ (F05, our guess). R07 in the same package says ‘οι παλιές φαίνονται μόνο στον μαέστρο’ (said by the user), so the member's own notes are kept in a version that the member can no longer open, and the conductor cannot read them either (F05.other_side.1). I would take R07, because the user said it and the other sentence is only our guess; then the line has to say that the old notes can no longer be opened. Which of the two holds? (for user)
 
-Not found: Z01 (see what was not found).
+Not found: Z02 (see what was not found).
 
 ## 5. Journey sheets
 
@@ -3170,6 +3170,8 @@ Good when: The person has another voice or an instrument in each ensemble.
 2. Which screen is the third of the four main places at the lower edge, and which word stands there? S01 is place 1, S05 place 2 and S12 place 4; no sheet here names the third. (for spec)
 3. What stands in the place of the voice when nobody has entered one for this member yet, and which score does a work open for this member then? (for spec)
 
+Not found: Z01 (see what was not found).
+
 ### S02 Μια πρόβα
 
 full sheet; main screen; next to F01, F02, S01.
@@ -4797,7 +4799,7 @@ full sheet; about T06; next to F05, S05.
 1. What counts as one note, a single stroke or everything drawn on one page, and what happens at the 51st when a work has 50? (for spec)
 2. Which colours and how many widths does the pen have in apps for marking sheet music, and which one is chosen at the start? (for research)
 
-Not found: Z02 (see what was not found).
+Not found: Z03 (see what was not found).
 
 ## 9. Build hints
 
@@ -4958,7 +4960,7 @@ A hint, not a fixed version: runs in Expo Go; official page Q049; read on 2026-1
 2. Does a download started with \`expo-file-system\` go on when the app goes to the background or the phone locks, on Android and on iOS? (for research)
 3. Do files in the document directory of an Expo app go into the iCloud backup of an iPhone, and how are large files such as scores and recordings kept out of it? (for research)
 
-Not found: Z03, Z04, Z05 (see what was not found).
+Not found: Z04, Z05, Z06 (see what was not found).
 
 ## 10. Offers, checks and what was not found
 
@@ -5035,11 +5037,12 @@ Helps T04, S12.
 
 ### Not found
 
-- **Z01** (F05): How wide are the areas at the left and the right that turn the page in apps for reading sheet music, and where does a touch bring the hidden buttons back? Searches tried: The Score Stack replace score new version annotations; The Score Stack draw notes on sheet music; new version of PDF score my annotations lost; sheet music app write with finger without turning page; The Score Stack zoom while drawing on score; The Score Stack turn pages tap screen edge; The Score Stack landscape two pages side by side; The Score Stack my markings on another device; The Score Stack Offline Music Wi-Fi or mobile data; annotation mode pinch zoom two fingers sheet music reader; sheet music reader tap zones page turn settings; sheet music app landscape half page turn two pages; sync sheet music annotations between phone and tablet; download over Wi-Fi only setting music app mobile data.
-- **Z02** (J04): Which colours and how many widths does the pen have in apps for marking sheet music, and which one is chosen at the start? Searches tried: The Score Stack pen colors and thickness; sheet music annotation pen colors line thickness default.
-- **Z03** (H02): Can an Expo app send a waiting answer while it is closed, as soon as the phone has a connection again, or only when the person opens it, on Android and on iOS? Searches tried: Expo background task library Android iOS network app closed; Choosing background strategies for your app Apple Developer.
-- **Z04** (H02): Does a download started with \`expo-file-system\` go on when the app goes to the background or the phone locks, on Android and on iOS? Searches tried: Expo FileSystem download file document directory cache deleted; Expo SQLite persist data offline Expo Go; Expo background task library Android iOS network app closed; Expo Network listen for network state changes; Expo FileSystem document directory iCloud backup exclude; Choosing background strategies for your app Apple Developer; React Native NetInfo detect connection restored internet reachable; Optimizing app data for iCloud backup excluded files.
-- **Z05** (H02): Do files in the document directory of an Expo app go into the iCloud backup of an iPhone, and how are large files such as scores and recordings kept out of it? Searches tried: Expo FileSystem document directory iCloud backup exclude; Optimizing app data for iCloud backup excluded files.
+- **Z01** (S12): Two apps that show how they lay out a screen like “Τα σύνολά μου”. One of the apps looked at: no other picture and no page that describes one was found. Searches tried: TeamTracky view all teams in one calendar; The Score Stack change my voice part; member of two choirs both schedules in one calendar; change voice section of a member choir app; cori invite new member to choir; join team request waiting for approval by coach app.
+- **Z02** (F05): How wide are the areas at the left and the right that turn the page in apps for reading sheet music, and where does a touch bring the hidden buttons back? Searches tried: The Score Stack replace score new version annotations; The Score Stack draw notes on sheet music; new version of PDF score my annotations lost; sheet music app write with finger without turning page; The Score Stack zoom while drawing on score; The Score Stack turn pages tap screen edge; The Score Stack landscape two pages side by side; The Score Stack my markings on another device; The Score Stack Offline Music Wi-Fi or mobile data; annotation mode pinch zoom two fingers sheet music reader; sheet music reader tap zones page turn settings; sheet music app landscape half page turn two pages; sync sheet music annotations between phone and tablet; download over Wi-Fi only setting music app mobile data.
+- **Z03** (J04): Which colours and how many widths does the pen have in apps for marking sheet music, and which one is chosen at the start? Searches tried: The Score Stack pen colors and thickness; sheet music annotation pen colors line thickness default.
+- **Z04** (H02): Can an Expo app send a waiting answer while it is closed, as soon as the phone has a connection again, or only when the person opens it, on Android and on iOS? Searches tried: Expo background task library Android iOS network app closed; Choosing background strategies for your app Apple Developer.
+- **Z05** (H02): Does a download started with \`expo-file-system\` go on when the app goes to the background or the phone locks, on Android and on iOS? Searches tried: Expo FileSystem download file document directory cache deleted; Expo SQLite persist data offline Expo Go; Expo background task library Android iOS network app closed; Expo Network listen for network state changes; Expo FileSystem document directory iCloud backup exclude; Choosing background strategies for your app Apple Developer; React Native NetInfo detect connection restored internet reachable; Optimizing app data for iCloud backup excluded files.
+- **Z06** (H02): Do files in the document directory of an Expo app go into the iCloud backup of an iPhone, and how are large files such as scores and recordings kept out of it? Searches tried: Expo FileSystem document directory iCloud backup exclude; Optimizing app data for iCloud backup excluded files.
 
 ## 11. Finds
 

@@ -30,7 +30,7 @@ Every line has an address: the number of the sheet, the word in `code` above its
 7. The look (directions: 4)
 8. Real content (sheets: 7)
 9. Build hints (hints: 5)
-10. Offers, checks and what was not found (offers: 4, figure checks: 16, answers: 5, not found: 9)
+10. Offers, checks and what was not found (offers: 4, figure checks: 16, answers: 5, not found: 11)
 11. Finds (finds: 460)
 12. Sources (pages: 105)
 
@@ -4071,6 +4071,8 @@ Good when: Nearly everybody only wants to know whether anything is broken, and r
 2. Within how many seconds does an open House show, without being pulled down, that a machine was blocked, opened again or reported on another phone? (for spec)
 3. How does House show many closed days in the next 14, for example ten days in a row: one line for each day, or one line from the first to the last? (for spec)
 
+Not found: Z06 (see what was not found).
+
 ### S01 Flat code
 
 full sheet; main screen; next to F06, F07, F09, F16, S02, S12.
@@ -4303,7 +4305,7 @@ Good when: When many people stand in front of the screen without a code: it answ
 4. Which keyboard do iPhone and Android offer for a code that mixes letters and digits, so that both can be typed without switching and nothing is corrected automatically? (for research)
 5. When does the message about a wrong code go away and the line about the caretaker come back: at the first sign that is changed, or only after the next touch on “Get in”? (for spec)
 
-Not found: Z06 (see what was not found).
+Not found: Z07, Z08 (see what was not found).
 
 ### S03 Book a slot
 
@@ -4905,7 +4907,7 @@ Good when: The person comes from the plan and should recognise the same line wit
 6. Which words stand as the reason under “This booking no longer exists” when the booking was cancelled on another phone of the same flat? (for spec)
 7. “The dryer is blocked” stands in S05.states.14 and S05.buttons.1 in place of the tick, with the drawing for blocked and no square. The package in F14 (F14.states.5) keeps the tick there, grey, with the words “Dryer blocked”. Here should stand the grey tick with “Dryer blocked” beside it, in both lines. (for spec)
 
-Not found: Z07 (see what was not found).
+Not found: Z09 (see what was not found).
 
 ### S08 One machine
 
@@ -6630,7 +6632,7 @@ A hint, not a fixed version: runs in Expo Go; official page Q090; read on 2026-1
 1. Does the \`DateTimePicker\` of \`@expo/ui\` run in Expo Go, or does it need a development build? (for research)
 2. Which time counts for the slots and for “today” when the phone is set to another time zone than the house: the time of the house or the time of the phone? (for spec)
 
-Not found: Z08 (see what was not found).
+Not found: Z10 (see what was not found).
 
 ### H03 Keeping data on the phone
 
@@ -6681,7 +6683,7 @@ A hint, not a fixed version: runs in Expo Go; official page Q057; read on 2026-1
 1. Which storage for larger data is included in Expo Go and can keep a plan of 14 days, and how much can it hold on Android and on iOS? (for research)
 2. What does the plan show at a start with a connection while the new plan is still loading: the stored one with its time, which is then replaced, or grey shapes? (for spec)
 
-Not found: Z09 (see what was not found).
+Not found: Z11 (see what was not found).
 
 ### H04 Getting in with a code
 
@@ -7024,10 +7026,12 @@ Helps R21, M01.
 - **Z03** (R20): Nothing was found for: All open reports about a machine close when the caretaker opens the machine again, or taps that it works. A cl. Searches tried: JoulesCloud resolve incident instrument back in service.
 - **Z04** (R23): Nothing was found for: The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at..
 - **Z05** (R26): Nothing was found for: The caretaker says once which flat is the own one; this counts for all phones with the caretaker code. It can.
-- **Z06** (S01): Which keyboard do iPhone and Android offer for a code that mixes letters and digits, so that both can be typed without switching and nothing is corrected automatically? Searches tried: invite code not working laundry app; LaundryShare laundry join with invite code screen; Specify the input method type keyboard letters digits suggestions; verification code input separate boxes screen reader accessibility.
-- **Z07** (S05): How often can an app bring up the phone's own question about messages on iPhone and on Android, and what happens at a further try after the person has refused? Searches tried: CourtReserve edit reservation details after booking; CourtReserve active reservations limit cancelled reservation counts; Asking permission to use notifications Apple Developer Documentation.
-- **Z08** (H02): Does the \`DateTimePicker\` of \`@expo/ui\` run in Expo Go, or does it need a development build? Searches tried: Expo DateTimePicker minimum date maximum date calendar; React Native calendar component disable specific dates Expo Go; Expo UI DateTimePicker Expo Go development build; date picker locale first day of week Monday Expo; Expo date picker minimum maximum date disable weekdays.
-- **Z09** (H03): Which storage for larger data is included in Expo Go and can keep a plan of 14 days, and how much can it hold on Android and on iOS? Searches tried: Expo store data SQLite AsyncStorage size limit.
+- **Z06** (S06): Two apps that show how they lay out a screen like “House”. One of the apps looked at: no other picture and no page that describes one was found. Searches tried: LaundryShare mark machine out of order; laundry room app washer status working out of order; LaundryShare report a broken washing machine; laundry booking machine out of order existing bookings cancelled.
+- **Z07** (S01): Two apps that show how they lay out a screen like “Flat code”. None of the apps looked at: no other picture and no page that describes one was found. Searches tried: invite code not working laundry app; LaundryShare laundry join with invite code screen; Specify the input method type keyboard letters digits suggestions; verification code input separate boxes screen reader accessibility.
+- **Z08** (S01): Which keyboard do iPhone and Android offer for a code that mixes letters and digits, so that both can be typed without switching and nothing is corrected automatically? Searches tried: invite code not working laundry app; LaundryShare laundry join with invite code screen; Specify the input method type keyboard letters digits suggestions; verification code input separate boxes screen reader accessibility.
+- **Z09** (S05): How often can an app bring up the phone's own question about messages on iPhone and on Android, and what happens at a further try after the person has refused? Searches tried: CourtReserve edit reservation details after booking; CourtReserve active reservations limit cancelled reservation counts; Asking permission to use notifications Apple Developer Documentation.
+- **Z10** (H02): Does the \`DateTimePicker\` of \`@expo/ui\` run in Expo Go, or does it need a development build? Searches tried: Expo DateTimePicker minimum date maximum date calendar; React Native calendar component disable specific dates Expo Go; Expo UI DateTimePicker Expo Go development build; date picker locale first day of week Monday Expo; Expo date picker minimum maximum date disable weekdays.
+- **Z11** (H03): Which storage for larger data is included in Expo Go and can keep a plan of 14 days, and how much can it hold on Android and on iOS? Searches tried: Expo store data SQLite AsyncStorage size limit.
 
 ## 11. Finds
 

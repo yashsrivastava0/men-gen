@@ -47,6 +47,11 @@ UNANSWERED = (
 )
 NOBODY_READ = "{name}: pages were looked for, and nobody has read them for facts yet."
 NOTHING = "Nothing was found for: {name}."
+TWO_APPS = 2  # so many apps should show how they lay out a main screen
+FEW_APPS = (
+    "Two apps that show how they lay out a screen like “{name}”. {n} of the apps looked at: no other picture and no page "
+    "that describes one was found."
+)
 
 
 # -------------------------------------------------------------------------------------------------- what stays empty
@@ -81,6 +86,9 @@ def holes_of(ctx: BookContext, ev: Evidence, sheets: Sheets) -> tuple[list[NotFo
         NOTHING,
     )
     empty = {z.about[0]: [z.id] for z in records}
+    for order, z in _few_layouts(ctx, ev, set(empty)):
+        records.append(z)
+        empty.setdefault(order.id, []).append(z.id)
     changed: dict[str, list[Sheet]] = {}
     for place in SHEET_PLACES:
         rows = []
@@ -100,6 +108,17 @@ def holes_of(ctx: BookContext, ev: Evidence, sheets: Sheets) -> tuple[list[NotFo
             rows.append(sheet.model_copy(update={"not_found": mine}) if mine else sheet)
         changed[place] = rows
     return records, Sheets(look=sheets.look, **changed)  # type: ignore[arg-type]
+
+
+def _few_layouts(ctx: BookContext, ev: Evidence, named: set[str]) -> list[tuple[Order, NotFound]]:
+    """The main screens for which fewer than two apps show a layout, each with the searches that were made for it."""
+    out = []
+    for o in ctx.work.of("screen"):
+        shown = {y.app for y in ev.layouts if y.app and o.id in y.helps}
+        if o.main and o.id not in named and len(shown) < TWO_APPS:
+            n = "One" if shown else "None"
+            out += [(o, z) for z in not_found(ctx, [o], FEW_APPS.replace("{n}", n))]
+    return out
 
 
 def _has_nothing(sheet: Sheet) -> bool:

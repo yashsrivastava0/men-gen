@@ -17627,7 +17627,9 @@
      "who": "spec"
     }
    ],
-   "not_found": [],
+   "not_found": [
+    "Z06"
+   ],
    "first_question": {
     "text": "“Do the machines work?”, and right after it: “Where do I find everything else?”",
     "mark": "package",
@@ -18755,7 +18757,8 @@
     }
    ],
    "not_found": [
-    "Z06"
+    "Z07",
+    "Z08"
    ],
    "first_question": {
     "text": "“How do I get in?”",
@@ -21246,7 +21249,7 @@
     }
    ],
    "not_found": [
-    "Z07"
+    "Z09"
    ],
    "first_question": {
     "text": "What exactly have I booked, and can I still change it?",
@@ -32567,7 +32570,7 @@
     }
    ],
    "not_found": [
-    "Z08"
+    "Z10"
    ],
    "offers": [
     {
@@ -32960,7 +32963,7 @@
     }
    ],
    "not_found": [
-    "Z09"
+    "Z11"
    ],
    "offers": [
     {
@@ -34920,6 +34923,32 @@
   {
    "id": "Z06",
    "about": [
+    "S06"
+   ],
+   "what": "Two apps that show how they lay out a screen like “House”. One of the apps looked at: no other picture and no page that describes one was found.",
+   "tried": [
+    "LaundryShare mark machine out of order",
+    "laundry room app washer status working out of order",
+    "LaundryShare report a broken washing machine",
+    "laundry booking machine out of order existing bookings cancelled"
+   ]
+  },
+  {
+   "id": "Z07",
+   "about": [
+    "S01"
+   ],
+   "what": "Two apps that show how they lay out a screen like “Flat code”. None of the apps looked at: no other picture and no page that describes one was found.",
+   "tried": [
+    "invite code not working laundry app",
+    "LaundryShare laundry join with invite code screen",
+    "Specify the input method type keyboard letters digits suggestions",
+    "verification code input separate boxes screen reader accessibility"
+   ]
+  },
+  {
+   "id": "Z08",
+   "about": [
     "S01"
    ],
    "what": "Which keyboard do iPhone and Android offer for a code that mixes letters and digits, so that both can be typed without switching and nothing is corrected automatically?",
@@ -34931,7 +34960,7 @@
    ]
   },
   {
-   "id": "Z07",
+   "id": "Z09",
    "about": [
     "S05"
    ],
@@ -34943,7 +34972,7 @@
    ]
   },
   {
-   "id": "Z08",
+   "id": "Z10",
    "about": [
     "H02"
    ],
@@ -34957,7 +34986,7 @@
    ]
   },
   {
-   "id": "Z09",
+   "id": "Z11",
    "about": [
     "H03"
    ],

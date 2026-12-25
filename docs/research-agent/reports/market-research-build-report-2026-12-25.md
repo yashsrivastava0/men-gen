@@ -11,7 +11,7 @@ What was built, what was measured, and what is weak. How it works: [AGENT-2-DESI
 | 1 | The agent's own code searched with Keenable | Search-only runs: A 120 searches and 183 pages, B 160 and 172, C 300 and 381; 32, 36 and 63 pictures saved. Whole books: A 137 searches, 105 pages, 24 pictures looked at; B 116, 98, 58 | yes |
 | 2 | Books A and B from start to end without a repair by hand | Both complete; no line changed by hand | yes |
 | 3 | Every feature, path and screen of A has a sheet | 36 of 36, none "not found" | yes |
-| 4 | Main screens with layouts of two apps; at least half of all Seen | A 5 of 7 main screens, B 3 of 4; the others say why. Seen: A 65%, B 98% | yes |
+| 4 | Main screens with layouts of two apps; at least half of all Seen | A 5 of 7 main screens, B 3 of 4. The other three (House, Flat code, and the choir's list of its groups) have a record under "not found" with the searches that were made. Seen: A 65%, B 98% | yes |
 | 5 | 60% of 50 random finds are useful | **34% useful**, 58% weak, 8% noise (the old agent: 19%, 30%, 51%) | **no** |
 | 6 | Every quote on its stored page; 20 links open | 460 of 460 and 471 of 471. 18 of 20 links open: one page is gone, one refuses this machine | yes, two links not |
 | 7 | At most half as many answerable builder questions after the second pass; nothing invented | **A 33 to 21, B 20 to 17.** Of the first questions only 4 of 33 and 5 of 20 are still open; the rest are new, finer ones. Invented: nothing found by code | **no** |
