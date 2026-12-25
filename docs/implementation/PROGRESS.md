@@ -500,3 +500,8 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [ ] Not proven with a real model: the new touch in the prompt of `cmp.package_text`
 - [x] Merged into `main` with `--no-ff` (owner: "Merge into main"); `main`'s agent 1 is the one that counts (D-311)
 - [ ] Agent 3 (`claude/sweet-shannon-8baen7`) is built on the other agent 1: its own commits move onto `main`, and its package reader learns `main`'s package
+
+## The fake Research server's last event (2026-12-25; tests only, no live call)
+
+- [x] A run of `apps/web/tests/fake_research_server.py` shows its final status and its last event together; `test_a_run_plays_the_documented_event_sequence` no longer fails under load (`746a87f`; 12 full runs of the file on a busy machine, 43 passed each)
+- [x] Known and left as it is (owner, 2026-12-25: "Leave it as is"): the real service has the same gap when a run ends well. `_commit` in `agents/research/src/mde_research_agent/service.py` sets the status and then writes `run.finished`. A snapshot in between lacks the last event, and the event stream can close without it; the test console recovers by asking for the status again

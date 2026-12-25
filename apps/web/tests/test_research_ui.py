@@ -21,6 +21,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -969,6 +970,43 @@ def test_a_run_plays_the_documented_event_sequence(fake_factory: Callable[..., A
     assert {"status", "facts", "pages", "searches", "usd", "elapsed_s"} <= set(end)
     assert snap["counters"]["targets_done"] == snap["counters"]["targets_total"] == 8
     assert set(snap) >= {"run_id", "program_id", "status", "phase", "round", "started_at", "finished_at", "load_class", "depth_word", "plan_source", "input_quality", "counters", "targets", "declined", "entities", "feed", "last_seq", "result_status", "content_hash", "reason"}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("scenario", "skip", "status", "last"),
+    [
+        ("complete", False, "complete", "run.finished"),
+        ("partial", False, "partial", "run.finished"),
+        ("complete", True, "skipped", "run.skipped"),
+        ("fail", False, "failed", "run.failed"),
+    ],
+)
+def test_the_final_status_and_the_last_event_become_visible_together(
+    monkeypatch: pytest.MonkeyPatch, scenario: str, skip: bool, status: str, last: str
+) -> None:
+    """A reader that comes in just before the last event is written must not see a finished run without it."""
+    run = FAKE.Run("rrn_end", "prg_end", scenario, 0.0)
+    run.skip_flag = skip
+    seen: list[dict[str, Any]] = []
+    readers: list[threading.Thread] = []
+    emit = run.emit
+
+    def emit_with_a_reader_in_between(type_: str, *args: Any, **kwargs: Any) -> Any:
+        if type_ == last:
+            reader = threading.Thread(target=lambda: seen.append(run.snapshot()), daemon=True)
+            readers.append(reader)
+            reader.start()
+            reader.join(timeout=0.2)  # time enough to read, unless the run holds its lock
+        return emit(type_, *args, **kwargs)
+
+    monkeypatch.setattr(run, "emit", emit_with_a_reader_in_between)
+    run._play()
+    for reader in readers:
+        reader.join(timeout=10)
+    assert len(seen) == 1, "the last event is written once and the reader got its answer"
+    snap = seen[0]
+    assert snap["status"] == status and snap["feed"][-1]["type"] == last
+    assert snap["last_seq"] == len(run.events) and run.finished
 
 
 def test_the_event_stream_resumes_from_last_event_id_or_after(
