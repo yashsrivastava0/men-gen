@@ -50,6 +50,7 @@ CALL = make(
     answer=SettleOut,
     route="deep",
     effort="high",
+    max_output_tokens=24000,
     untrusted=(
         "features",
         "screens",
