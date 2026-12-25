@@ -124,7 +124,8 @@ def _numbers(values: Mapping[str, Any]) -> dict[str, Given]:
     for key, v in values.items():
         if isinstance(v, list):
             rows = [x for x in v if isinstance(x, Mapping)]
-            out[key] = [1 for _ in rows] if rows else [str(x) for x in v if _is_number(x)]
+            numbers = [str(x) for x in v if _is_number(x)]
+            out[key] = numbers if numbers and not rows else [1 for _ in v]  # else it can be counted
             for sub in {k for x in rows for k in x}:
                 column = [str(x.get(sub)) for x in rows if _is_number(x.get(sub))]
                 if len(column) == len(rows):

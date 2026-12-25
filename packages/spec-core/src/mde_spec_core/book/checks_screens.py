@@ -221,7 +221,7 @@ def places_of(book: Book, works: ScreenWorks, looks: ScreenLooks, limits: BookLi
     for x in looks.layouts:
         for number, words in unplaced(works, looks, x):
             what = f"Layout “{x.name}” has no place for {number} (“{words[:60]}”)."
-            out.append(_hole(10, x.id, what, "Give it a place in a zone, or say in which moment it stands where.", order))  # fmt: skip
+            out.append(_hole(10, x.id, what, "Give it a place in a zone, or say in which moment it stands where; when it stands alike in every layout or is only heard, one line of same_in_all with its number.", order))  # fmt: skip
         out += [_hole(10, x.id, f"Layout “{x.name}”: {w}", "Zones fill 0 to 100 percent from top to bottom, each begins where the last one ends.", order) for w in _zone_faults(x)]  # fmt: skip
         placed: list[Placed] = [p for z in x.zones for p in z.parts]
         # the name of a field may have a row of its own above it: only the tallest row of a piece is what one touches

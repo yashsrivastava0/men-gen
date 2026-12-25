@@ -15,6 +15,12 @@ from mde_spec_core.book.pretend import worked_out
 from mde_spec_core.book.works import PretendRecipe, PretendRow, Thing
 
 
+def _with_sums(t: Thing) -> str:
+    """The fields of a thing, and which of them must come out of others."""
+    sums = [f"  {t.name}.{f.name} is worked out: {f.formula}" for f in t.fields if f.formula]
+    return "\n".join([thing_text(t), *sums])
+
+
 def in_scope(run: BookRun) -> list[Thing]:
     return [t for t in run.book.things if not run.book.meta.only or any(run.book.in_scope(s) for s in t.screens)]  # fmt: skip
 
@@ -30,7 +36,7 @@ def _given(run: BookRun, things: list[Thing], questions: str) -> PretendDataIn:
     code = run.book.meta.language
     others = sorted(t.name for t in run.book.things if t not in things)
     return PretendDataIn(
-        things="\n\n".join(thing_text(t) for t in things)
+        things="\n\n".join(_with_sums(t) for t in things)
         + (f"\n\nThe other things of the app: {', '.join(others)}" if others else ""),  # fmt: skip
         content="\n".join(content),
         app=app_text(run.book),

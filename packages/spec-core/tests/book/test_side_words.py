@@ -170,6 +170,10 @@ def test_pretend_data_that_fits_is_quiet_and_every_misfit_is_said(book):
     assert row_problems(THING, broken.values, {}) == ["photo: is needed and missing"]
     assert worked_out("sum(lines.quantity * lines.price)", _row().values) == 3160
     assert worked_out("__import__('os')", {}) is None
+    # orders another thing points at can be counted, a list of numbers is still added up
+    assert worked_out("count(missed)", {"missed": ["order-1", "order-2"]}) == 2
+    assert worked_out("count(missed)", {"missed": []}) == 0
+    assert worked_out("sum(steps)", {"steps": [2, 5]}) == 7
     exported = json.loads(pretend_json(book))
     assert exported["typical"]["ShelfItem"][0]["id"] == "shelf_item-1"
 
