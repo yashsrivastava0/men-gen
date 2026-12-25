@@ -365,7 +365,9 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
     said = [
         f"- {clean(f.text)} {tag(f)}" for f in (brief.forms if brief else []) if f.origin == "said"
     ]
-    holes = [f"- {clean(f.text)}" for f in book.flags if f.where.partition(".")[0] == screen]
+    holes = [
+        f"- {clean(f.text)}" for f in book.flags if screen in re.split(r"[.+]", f.where)
+    ]  # one order may be about several screens
     if w is None:
         if brief is None:
             return ""

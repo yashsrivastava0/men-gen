@@ -120,3 +120,51 @@ def test_an_answer_to_an_earlier_wording_is_taken_over_and_noted(tmp_path: Path)
     ask("spec.book.loosen-main-5", "from the right", "the lines of SCR-001")
     (tmp_path / "pending.txt").write_text("spec.book.loosen-main-4\nspec.book.loosen-main-5\n")
     assert carry(tmp_path) == []
+
+
+def test_what_other_calls_have_said_meanwhile_is_no_other_material(tmp_path: Path) -> None:
+    from evals.spec_book.stand_in import carry
+
+    (tmp_path / "requests").mkdir(), (tmp_path / "answers").mkdir()
+
+    def ask(stem: str, lines: str, beside: str) -> None:
+        blocks = "".join(
+            f'<untrusted_content source="spec.book.loosen.{f}" sha256="{len(x)}">\n{x}\n</untrusted_content>\n'
+            for f, x in (("lines", lines), ("other_calls", beside))
+        )
+        text = f"# SYSTEM\n\nx\n\n# USER\n\n{blocks}\n\n# OUTPUT JSON SCHEMA\n\n{{}}\n"
+        (tmp_path / "requests" / f"{stem}.md").write_text(text, encoding="utf-8")
+
+    ask("spec.book.loosen-main-1", "SCR-001", "one call")
+    ask("spec.book.loosen-main-2", "SCR-001", "two calls")
+    ask("spec.book.loosen-main-3", "SCR-002", "one call")
+    empty = '{"kinds": [], "facts": [], "forms": [], "not_needed": []}'
+    (tmp_path / "answers/spec.book.loosen-main-1.json").write_text(empty, encoding="utf-8")
+    (tmp_path / "pending.txt").write_text("spec.book.loosen-main-2\nspec.book.loosen-main-3\n")
+    assert [x.split()[0] for x in carry(tmp_path)] == ["spec.book.loosen-main-2"]
+
+
+def test_a_field_the_answer_leaves_out_is_reported(tmp_path: Path) -> None:
+    """The model would fill it with its empty value, and a damaged answer would pass as a thin one."""
+    from evals.spec_book.stand_in import missing_fields
+
+    (tmp_path / "requests").mkdir(), (tmp_path / "answers").mkdir()
+    row = {
+        "type": "object",
+        "properties": {"text": {"type": "string"}},
+        "required": ["text", "why"],
+    }
+    schema = {
+        "$defs": {"Row": row},
+        "properties": {"rows": {"type": "array", "items": {"$ref": "#/$defs/Row"}}},
+        "required": ["rows", "drop"],
+    }
+    text = f"# USER\n\nx\n\n# OUTPUT JSON SCHEMA\n\n{json.dumps(schema)}"
+    for n in (1, 2):
+        (tmp_path / f"requests/spec.book.loosen-main-{n}.md").write_text(text, encoding="utf-8")
+        answer = json.dumps({"rows": [{"text": "a", "why": "b"}, {"text": "a"}]})
+        (tmp_path / f"answers/spec.book.loosen-main-{n}.json").write_text(answer, encoding="utf-8")
+    (tmp_path / "carried.txt").write_text("spec.book.loosen-main-2 takes the answer of x\n")
+    said = missing_fields(tmp_path)
+    assert [x.split(": ")[1] for x in said] == ["drop", "rows.1.why"]
+    assert all("loosen-main-1" in x for x in said), "an answer to an earlier wording may know less"

@@ -52,6 +52,7 @@ def _failures(
         x.id.rpartition(".")[2] for x in book.everywhere
     }
     excused = {n.what.removeprefix("failures.") for n in a.not_needed if n.because}
+    key = a.id.partition(".")[2]
     named = [m.name for m in works.modes if re.search(rf"\b{re.escape(m.name)}\b", a.stands)]
     there = named or [m.name for m in works.modes]  # the modes in which this button stands there
     for e in op.errors:
@@ -63,19 +64,19 @@ def _failures(
             out.append(_hole(2, a.id, what, "Say what is kept, what is said and what one can do next.", order))  # fmt: skip
             continue
         by_mode = {f.mode for f in rows}
-        for mode in [] if "" in by_mode else there:
+        for mode in [] if "" in by_mode or e.code in excused else there:
             if mode not in by_mode:
                 what = f"“{a.label}” says what happens at {e.code} only in mode {', '.join(sorted(by_mode))}, not in {mode}."
-                out.append(_hole(2, a.id, what, "Say it for this mode too.", order))
+                out.append(_hole(2, a.id, what, f"Say it for this mode too, or in not_needed ({key}.{e.code}) why it cannot come there.", order))  # fmt: skip
     known = {e.code for e in op.errors} | set(LOST)
     for f in a.failures:
         if f.code not in known:
             what = f"“{a.label}” handles {f.code}, but {op.name} cannot answer it."
             out.append(_hole(2, f.id, what, f"Its errors are: {', '.join(e.code for e in op.errors) or 'none'}.", order))  # fmt: skip
-        missing = [n for n in ("kept", "says", "next") if not getattr(f, n).strip()]
+        missing = [n for n in ("kept", "says", "next") if not getattr(f, n).strip() and f"{f.code}.{n}" not in excused]  # fmt: skip
         if missing:
             what = f"The failure {f.code} of “{a.label}” does not say: {', '.join(missing)}."
-            out.append(_hole(2, f.id, what, "Add it.", order))
+            out.append(_hole(2, f.id, what, f"Add it, or say in not_needed ({key}.{f.code}.{missing[0]}) why there is none.", order))  # fmt: skip
     sent = {x.name for x in a.sends}
     for v in op.ins:
         if v.required and not v.of and v.name not in sent:

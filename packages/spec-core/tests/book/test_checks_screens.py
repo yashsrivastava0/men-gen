@@ -12,6 +12,8 @@ from mde_spec_core.book import Book, CheckInput, Finding, Line, dumps, limits, l
 from mde_spec_core.book import looks as lk
 from mde_spec_core.book import screens as sc
 from mde_spec_core.book import works as wk
+from mde_spec_core.book.base import Sourced
+from mde_spec_core.book.book import walk
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import source_problem, touch_height
 from mde_spec_core.book.depth import anchors, depth_of, first_and_last, written_order
@@ -283,3 +285,32 @@ def test_every_kind_has_its_questions_and_nothing_older_is_lost():
     fields = set(sc.Action.model_fields)
     assert all(set(q.fields) <= fields for q in button_questions())
     assert lk.Component  # the free half is read by the same package
+
+
+def test_an_error_that_cannot_come_may_be_excused_with_a_reason(book: Book):
+    _one_mode_only(book)
+    _failure_says_nothing(book)
+    a = button(book)
+    silent = f"{a.failures[0].code}.next"
+    assert len(holes(book, 2)) == 2
+    code = next(f.what for f in holes(book, 2) if "only in mode" in f.what)
+    code = code.partition("happens at ")[2].partition(" ")[0]
+    a.not_needed += [sc.NotNeeded(what=w, because="It cannot come here.") for w in (code, silent)]
+    assert holes(book, 2) == []
+
+
+def test_what_no_sheet_used_goes_back_to_the_screen_it_was_told_to(book: Book):
+    """A promise of a feature that the writer of a screen was told counts as used only when the sheet rests on it."""
+    from mde_spec_core.book.checks_base import homeless
+
+    line = "FTR-004.what_if.1"
+    for _, rec in walk(book):
+        if isinstance(rec, Sourced):
+            rec.from_lines = [n for n in rec.from_lines if n != line]
+    told = sc.Fact(id=f"{S}.told", topic="moment", text="told", from_lines=[line], origin="usual")
+    book.brief(S).facts.append(told)
+    assert homeless(book) == {S: [line]}
+    found = next(f for f in run_checks(CheckInput(book=book), [1]) if f.where == line)
+    assert found.order == f"screen_works:{S}"
+    book.work(S).moments[0].from_lines.append(line)
+    assert homeless(book) == {}

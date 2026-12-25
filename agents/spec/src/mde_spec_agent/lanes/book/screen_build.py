@@ -251,7 +251,8 @@ def _answers(run: BookRun, works: ScreenWorks, rows: Sequence[Any], reasons: Seq
 
 def _drop(works: ScreenWorks, wanted: Sequence[str]) -> None:
     """Rows the second writing takes away: ``SCR-003.note``, ``SCR-003.m.empty``, ``SCR-003.t2``,
-    ``SCR-003.send_order.works_when`` (all conditions of a button, before the new ones come)."""
+    ``SCR-003.send_order.works_when`` (all conditions of a button before the new ones come; so with ``sends``,
+    ``other_ways`` and ``failures``)."""
     for number in wanted:
         if not number.startswith(f"{works.id}."):
             continue
@@ -264,8 +265,9 @@ def _drop(works: ScreenWorks, wanted: Sequence[str]) -> None:
         works.for_everybody = [x for x in works.for_everybody if x.id != number]
         for a in works.actions:
             a.failures = [f for f in a.failures if f.id != number]
-            if number == f"{a.id}.works_when":
-                a.works_when = []
+            for rows in ("works_when", "sends", "other_ways", "failures"):
+                if number == f"{a.id}.{rows}":
+                    setattr(a, rows, [])
         works.reader_order = [x for x in works.reader_order if x != number]
         for row in works.answered:
             row.where = [w for w in row.where if w != number]
