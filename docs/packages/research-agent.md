@@ -9,6 +9,8 @@ An export with a complete package gets a **research book** instead: `research_bo
 - **Calls:** twelve, `rsch.book.*`: `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `check_finds`, `write_sheet`, `builder_check`, `enhance_sheet`, `look`, `summary`. Some have one spec for each kind of sheet. Reading uses `fast`, sorting and checking `standard`, writing `deep`.
 - **Pictures** go through the gateway (`ImagePart`); only `see_screen` sends any. They are read once and never leave the run folder.
 - **Search:** Keenable first, Tavily and Serper as reserve, the Apple store search without a key. Order and key names are data (`data/providers.yaml`).
+- **What the writers are told** is data and templates: `data/book/house.yaml` (the house list: hand and arm sizes, words, what every sheet must settle), `calls/templates/book_part_*.jinja` (shared rules) and one template for each call. A change there asks only the open writing requests again; finished steps stay.
+- **What code checks at the end** (`book/checks.py`, `loose.py`, `layouts.py`): quotes on their page, figures, app names, refused things, picture wording, sizes of drawn screens, a safe answer for every open point. What fails goes once to a repair, then it is cut and named in the gaps.
 - **Readers:** `mde_compass_intake.sheet_for` and `ideas_for`; Spec's `kit/research.py` uses `sheet_for`.
 - **Commands:** `python -m mde_research_agent.book run | trace | why | print`.
 - **Measures and STAND-IN:** `evals/research_book/` (`report`, `stand_in`, `queries`).
@@ -41,7 +43,7 @@ Research also reads `brief.package` (`intake/package.py`; a broken record is lef
 
 ## Configuration (environment, never code)
 
-`TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `tavily`, `serper`, `fake`), `RESEARCH_LIVE_BUDGET_USD` (4.00, Research as a whole), `RESEARCH_RUN_CAP_USD` (2.50 per run; a `research_run` scope kind in the gateway's budget), `RESEARCH_DEV_TOKEN`, `RESEARCH_CORS_ORIGINS`, `MDE_ENV_FILE`. The repo-wide cap is `LLM_BUDGET_USD` (ceiling 8.00, D-125).
+`KEENABLE_API_KEY` or `keenable` (the first wins), `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_BOOK` (`on`, `off`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `keenable`, `tavily`, `serper`, `fake`), `RESEARCH_LIVE_BUDGET_USD` (4.00, Research as a whole), `RESEARCH_RUN_CAP_USD` (2.50 per run; a `research_run` scope kind in the gateway's budget), `RESEARCH_DEV_TOKEN`, `RESEARCH_CORS_ORIGINS`, `MDE_ENV_FILE`. The repo-wide cap is `LLM_BUDGET_USD` (ceiling 8.00, D-125).
 
 ## Store
 

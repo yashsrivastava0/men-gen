@@ -477,10 +477,14 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [ ] The package is long (small app about 16,000 words, medium about 19,700; the hand-written example 9,249): shorten it once a real model has written one
 - [ ] Known limits: `docs/packages/compass.md`, section "The complete package"
 
-## Agent 2, Market Research: design and build prompt (2026-12-25, D-300; docs only, no code changed)
+## Agent 2, Market Research: design and build prompt (2026-12-25, D-300; built the same day)
 
 - [x] The role settled with the owner: how the best apps solve each feature, path and screen; one book; agent 5 is the reader that counts most
 - [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
-- [ ] Build it with prompt 15: the owner sends it
-- [ ] A live run with a real model: needs a model key
+- [x] **Built with prompt 15** on `claude/festive-dijkstra-88xua2` (start `10fa349`; D-302 to D-312, [ADR 0021](../adr/0021-research-book-and-pictures.md)): twelve steps and twelve calls in `agents/research/src/mde_research_agent/book/`, Keenable and the Apple store as search services, pictures through the gateway for two vendors, a trace with `why`, the book view in the app, the reader for Spec
+- [x] Real searches, no model (`--search-only`): run C (trek partners, medium) 248 web searches, 304 pages, 38 pictures
+- [x] Two STAND-IN runs, labelled as such: run A (laundry room, the whole package) and run B (food rescue in Thessaloniki, a slice). Books and numbers: `docs/research-agent/outputs/stand-in-2026-12-25-book/`
+- [x] Fresh eyes: a bug hunt (12 findings, all fixed, D-312), four screens built with and without the book (21 against 41 things made up), 50 random finds judged (33 useful)
+- [ ] **A live run with a real model** (needs a model key, small app, limit USD 1.50): `LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run`; then read the book and compare it with run A
+- [ ] Known limits: `docs/frontend-engine/AGENT-2-DESIGN.md`, section 8
