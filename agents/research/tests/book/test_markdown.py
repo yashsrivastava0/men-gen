@@ -57,6 +57,40 @@ def test_a_wrong_quote_is_not_found(quote: str) -> None:
     assert not quote_on_page(PAGE, quote)
 
 
+LISTS = """You have 3 options:
+
+- Show the *system* notification
+- Show a [dialog of your own](https://help.example/dialog)
+
+   = [ab] + nothing else
+"""
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "You have 3 options: - Show the system notification - Show a dialog of your own",
+        "You have 3 options: * Show the *system* notification * Show a [dialog of your own",
+        "dialog of your own](https://help.example/dialog) - = [ab] + nothing else",
+        "Show a [dialog of your own](https://help.exam",
+    ],
+)
+def test_a_list_quoted_on_one_line_or_cut_in_a_link_is_found(quote: str) -> None:
+    assert quote_on_page(LISTS, quote)
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "You have 4 options: - Show the system notification",
+        "You have 3 options: - Show a dialog of your own",
+        "- - -",
+    ],
+)
+def test_a_list_on_one_line_must_still_have_the_words_of_the_page(quote: str) -> None:
+    assert not quote_on_page(LISTS, quote)
+
+
 def test_the_place_of_a_quote_is_its_place_in_the_stored_page() -> None:
     span = locate(PAGE, "touch a free slot")
     assert span is not None

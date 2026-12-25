@@ -37,6 +37,7 @@ SHEET_PARTS = (
     "answers",
     "figure_checks",
 )
+_COLOUR = re.compile(r"#[0-9A-Fa-f]{3,8}\b")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?:[.,]\d+)*(?![A-Za-z0-9])")
 
@@ -172,20 +173,32 @@ def generic(book: ResearchBook, notes: Notes) -> dict[str, Any]:
 
 
 def unfounded(book: ResearchBook, notes: Notes) -> dict[str, Any]:
-    """Numbers and names of apps in a sheet that stand in none of its finds and not in the package."""
+    """Numbers and names of apps in a sheet that stand in none of its finds, in no layout it names and not in the package.
+
+    Codes of colours are no figures. The values of a content sheet are examples somebody made up on purpose ("today, 8:52"):
+    they are counted apart."""
     finds = {f.id: f for f in book.finds}
+    drawn = {y.id: y.model_dump_json() for y in book.layouts}
     numbers: list[str] = []
+    examples = 0
     names: list[str] = []
     for part in SHEET_PARTS:
         for sheet in getattr(book, part):
             lines = list(lines_of(sheet, sheet.id))
             own = [finds[n] for _, x in lines for n in x.rests_on if n in finds]
             own += [f for f in book.finds if sheet.id in f.about]
-            known = " ".join([*(f"{f.fact} {f.quote}" for f in own), notes.package_text])
+            dates = [d for f in own for d in (f.read_on, f.published)]
+            seen = [drawn[n] for _, x in lines for n in x.rests_on if n in drawn]
+            facts = [f"{f.fact} {f.quote}" for f in own]
+            known = " ".join([*facts, *seen, *dates, notes.package_text])
             have = set(_NUMBER.findall(known))
             named = {f.app for f in own if f.app}
             for address, line in lines:
-                numbers += [f"{address}: {n}" for n in _NUMBER.findall(line.text) if n not in have]
+                strange = [n for n in _NUMBER.findall(_COLOUR.sub(" ", line.text)) if n not in have]
+                if part == "content" and line.mark != "found":
+                    examples += len(strange)
+                else:
+                    numbers += [f"{address}: {n}" for n in strange]
                 names += [
                     f"{address}: {a.name}"
                     for a in book.apps
@@ -193,10 +206,17 @@ def unfounded(book: ResearchBook, notes: Notes) -> dict[str, Any]:
                     and a.id not in named
                     and a.name.lower() not in known.lower()
                 ]
-    return {"numbers": len(numbers), "app_names": len(names), "where": [*numbers, *names][:40]}
+    return {
+        "numbers": len(numbers),
+        "app_names": len(names),
+        "numbers_in_made_up_examples": examples,
+        "where": [*numbers, *names][:40],
+    }
 
 
-def engine_check(run: Path, book: ResearchBook, notes: Notes) -> dict[str, Any] | None:
+def engine_check(
+    run: Path, book: ResearchBook, notes: Notes, work: Any = None
+) -> dict[str, Any] | None:
     """The engine's own final checks (``book.checks.check_book``) on what the folder holds; ``None`` when they cannot run."""
     try:
         from mde_research_agent.book.ask import Asker
@@ -209,10 +229,14 @@ def engine_check(run: Path, book: ResearchBook, notes: Notes) -> dict[str, Any] 
 
         folder = RunFolder(run)
         trace = Trace(folder)
-        work = WorkList(
-            app=AppBrief(sentence=book.about.app, size=book.about.size),  # type: ignore[arg-type]
-            orders=list(notes.orders.values()),
-            package_text=notes.package_text,
+        work = (
+            work
+            or notes.work
+            or WorkList(
+                app=AppBrief(sentence=book.about.app, size=book.about.size),  # type: ignore[arg-type]
+                orders=list(notes.orders.values()),
+                package_text=notes.package_text,
+            )
         )
         ctx = BookContext(
             work=work,
@@ -262,7 +286,7 @@ def gaps(run: Path, notes: Notes) -> dict[str, Any]:
 # ------------------------------------------------------------------------------------------------ all
 
 
-def measure(run: Path, *, order_ids: Sequence[str] = ()) -> dict[str, Any]:
+def measure(run: Path, *, order_ids: Sequence[str] = (), work: Any = None) -> dict[str, Any]:
     book, notes = load_book(run), load_notes(run)
     text = print_book(book)
     dropped = Counter(d.reason for d in notes.dropped.values())
@@ -279,7 +303,7 @@ def measure(run: Path, *, order_ids: Sequence[str] = ()) -> dict[str, Any]:
         "repeated": repeated(book),
         "generic": generic(book, notes),
         "unfounded": unfounded(book, notes),
-        "engine_check": engine_check(run, book, notes),
+        "engine_check": engine_check(run, book, notes, work),
         "builder_questions": gaps(run, notes),
         "counts": book.about.counts.model_dump(),
     }
@@ -340,6 +364,14 @@ def order_ids_of(package: Path) -> list[str]:
     return [r["id"] for part in ("features", "paths", "screens") for r in pack.get(part, [])]
 
 
+def work_of(package: Path) -> Any:
+    """The work list the engine makes of the package: its rules and numbers are what a line may rest on."""
+    from mde_research_agent.book.orders import read_work
+
+    export = json.loads(package.read_text(encoding="utf-8"))
+    return read_work(export.get("brief", export))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Measure a research book run by code")
     ap.add_argument("run", type=Path)
@@ -347,7 +379,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         ids = order_ids_of(args.package) if args.package else []
-        result = measure(args.run, order_ids=ids)
+        work = work_of(args.package) if args.package else None
+        result = measure(args.run, order_ids=ids, work=work)
     except (OSError, ValueError, KeyError) as exc:
         sys.stderr.write(f"{exc}\n")
         return 2

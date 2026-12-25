@@ -48,6 +48,8 @@ def make_run(root: Path) -> Path:
     ]
     folder.write_json([search], "steps", "02-s.json")
     folder.write_json(gap, "steps", "03-g.json")
+    # the last step holds the book: its list of sources must not take the place of the notes about the pages
+    folder.write_json({"book": raw}, "steps", "12-the-book.json")
     return root
 
 

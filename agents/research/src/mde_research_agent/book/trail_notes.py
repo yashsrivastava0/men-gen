@@ -26,6 +26,7 @@ from mde_research_agent.domain.book_work import (
     Question,
     SearchNote,
     TraceLine,
+    WorkList,
 )
 
 M = TypeVar("M", bound=BaseModel)
@@ -55,6 +56,7 @@ class Notes:
     dropped: dict[tuple[str, str, str], DroppedFind] = field(default_factory=dict)
     gaps: dict[tuple[str, str, int], GapQuestion] = field(default_factory=dict)
     package_text: str = ""  # from the saved work list: what needs no find
+    work: WorkList | None = None  # the work list itself
 
 
 def _walk(node: Any) -> Iterator[dict[str, Any]]:
@@ -82,6 +84,7 @@ def _keep(notes: Notes, raw: dict[str, Any]) -> None:
     key = raw.get("id")
     if isinstance(raw.get("package_text"), str) and raw["package_text"]:
         notes.package_text = raw["package_text"]
+        notes.work = _as(WorkList, raw) or notes.work
     if "query" in raw and "family" in raw and _numbered(key, "s"):
         if s := _as(SearchNote, raw):
             notes.searches[s.id] = s
@@ -89,7 +92,8 @@ def _keep(notes: Notes, raw: dict[str, Any]) -> None:
         if f := _as(FindNote, raw):
             notes.finds[f.find.id] = f
     elif "url" in raw and _numbered(key, "Q"):
-        if p := _as(PageNote, raw):
+        # the list of sources in the finished book has the same numbers, but not where the page lies and what found it
+        if ("found_by" in raw or key not in notes.pages) and (p := _as(PageNote, raw)):
             notes.pages[p.id] = p
     elif "url" in raw and _numbered(key, "I"):
         if i := _as(PictureNote, raw):
