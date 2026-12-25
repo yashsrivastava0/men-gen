@@ -22,6 +22,8 @@ from mde_spec_core.book.checks import numbers, run_checks
 from mde_spec_core.book.names import collect, doubles
 
 CHECKS_FILE = "book-checks.json"
+# what others rest on is mended first: a sheet written before its name book would be written against the old one
+ORDER = ("loosen", "settle", "things", "ways", "operations", "character", "look", "patterns", "screen_works", "screen_layouts")  # fmt: skip
 Repair = Callable[[BookRun, list[Finding]], Awaitable[None]]
 
 
@@ -112,7 +114,7 @@ async def repair(run: BookRun, findings: Sequence[Finding]) -> None:
         if f.severity == "hole" and call:
             by_call.setdefault(call, []).append(f)
     can = repairs()
-    for call in sorted(by_call):
+    for call in sorted(by_call, key=lambda c: (ORDER.index(c) if c in ORDER else len(ORDER), c)):
         wheres = sorted({f.order.partition(":")[2] for f in by_call[call]})
         said = f"{len(by_call[call])} findings"
         run.trace.line("repair", call, parent=f"step:{run.step}", orders=wheres, came_out=said)

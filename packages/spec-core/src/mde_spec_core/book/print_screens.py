@@ -141,7 +141,7 @@ def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
         out.append(
             f"- `{s.name}`: {ended(s.means)} Kept: {ended(s.kept)}"
             + (f" Fields: {fields}." if fields else "")
-            + (f" Also in it, not needed here: {rest}." if rest else "")
+            + (f" Also in it, not named on this sheet: {rest}." if rest else "")
         )
     return out
 
@@ -256,7 +256,7 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
             ("In", _values(o.ins)),
             ("Back", _values(mine)),
             (
-                "Also back, not needed here",
+                "Also back, not named on this sheet",
                 joined(f"{v.of}.{v.name}" if v.of else v.name for v in others),
             ),
             *failed,
