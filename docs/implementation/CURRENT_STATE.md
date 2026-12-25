@@ -2,6 +2,8 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
+> **2026-12-26 (newest): agent 5, the build harness, was researched and discussed; nothing is built. The owner builds their own from open-source references (D-438). Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`.**
+
 > **2026-12-25 (newest, D-434): agents 1, 2 and 3 are together on `main`, and `feat/combined-work` is the branch to work on.** Every cloud-session branch was merged or recorded; the owner keeps the `claude/*` branches for now (they hold nothing that `main` lacks). Agent 1 (Compass, complete package), agent 2 (Market Research, research book) and agent 3 (Spec agent, build book) are built and tested offline; **no real model has run agents 1 or 3, and no real model has finished a research book here.** Next: research on the architecture of the frontend engine. Banners and sections below that name other branches describe earlier days.
 
 > **2026-12-25 (latest): the agent 1 on `main` is the one that counts (D-311),** with three repairs from the other build (D-310: colours said in words, the answer about the country, "no X" for something new). The other build, `claude/pensive-davinci-ux3tv0`, is a backup and is not merged. **Agent 3 is being built on that backup (prompt 16): its own commits have to move onto `main` and its package reader has to learn `main`'s package.** Agent 2 is built on `main`'s package. `feat/combined-work` does not have the repairs yet.
@@ -75,7 +77,7 @@ Three things live side by side here:
 
 ## 2. What we are working on right now: the frontend engine (research stage)
 
-Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. A first proposal waits for the owner: `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435; its section 19 lists the open decisions). Start there, then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
 
 ## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 
