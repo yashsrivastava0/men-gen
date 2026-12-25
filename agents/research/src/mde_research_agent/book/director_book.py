@@ -8,6 +8,8 @@ from collections.abc import Iterable
 from mde_research_agent.book.context import BookContext, Evidence, Sheets
 from mde_research_agent.book.director_state import Run
 from mde_research_agent.book.gather import DOWN
+from mde_research_agent.book.must_have import with_all_finds
+from mde_research_agent.book.part import ONLY
 from mde_research_agent.book.question_store import known_questions
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.book.tracing import read_trace
@@ -105,6 +107,9 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
     ctx, app = run.ctx, run.ctx.work.app
     raw = ctx.folder.read_json("run.json") or {}
     stopped = ctx.ask.stopped
+    work = ctx.work
+    here = ", ".join(o.id for o in work.of("feature", "path", "screen"))
+    part = [ONLY.format(ids=here)] if work.outside else []
     failed, made = failed_calls(ctx)
     n, of = failed.total(), made.total()
     thin = [FAILED.format(n=n, of=of, kinds=_by_kind(failed))] if n and not stopped else []
@@ -120,7 +125,14 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
         languages=app.languages,
         package_hash=str(raw.get("package_hash", "")),
         notes=list(
-            dict.fromkeys([*([STOPPED.format(why=stopped)] if stopped else []), *thin, *ctx.notes])
+            dict.fromkeys(
+                [
+                    *part,
+                    *([STOPPED.format(why=stopped)] if stopped else []),
+                    *thin,
+                    *ctx.notes,
+                ]
+            )
         ),
         counts=counts(ctx, run.ev, rounds),
     )
@@ -177,7 +189,7 @@ def put_together(run: Run, *, rounds: int) -> ResearchBook:
         about=about(run, rounds=rounds),
         summary=run.summary,
         apps=ev.apps,
-        must_have=ev.must_have,
+        must_have=with_all_finds(ev.must_have, (n.find for n in ev.finds)),
         features=sheets.features,
         paths=sheets.paths,
         screens=sheets.screens,

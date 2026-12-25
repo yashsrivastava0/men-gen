@@ -218,7 +218,8 @@ def offers_sound(ctx: BookContext, known: Known, book: ResearchBook) -> Iterator
 
 def table_sound(known: Known, book: ResearchBook) -> Iterator[Problem]:
     for n, row in enumerate(book.must_have, 1):
-        for number in (*row.seen_in, *row.not_seen_in, *row.finds, *row.ours_ids):
+        apps = (*row.seen_in, *row.not_seen_in, *row.maybe_in)
+        for number in (*apps, *row.finds, *row.maybe_finds, *row.ours_ids):
             if not known.has(number):
                 yield Problem(f"must_have.{n}", "unknown_number", f"there is no {number}")
         if (

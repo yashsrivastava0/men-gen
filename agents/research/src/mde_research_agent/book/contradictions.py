@@ -80,7 +80,8 @@ async def contradictions(ctx: BookContext, sheets: dict[str, Sheet]) -> list[Pro
 
 def still_open(sheet: Sheet, before: Sheet, problems: Iterable[Problem]) -> Sheet:
     """The sheet with what a repair has not solved, as open points: contradictions whose line stands on it as before, and
-    those of our own package, which only the user can decide."""
+    those of our own package, which only the user can decide. An older open question that quotes words of this sheet which
+    the repair has changed is out of date and goes."""
     now = {_line(x) for x in sheet_text(sheet).splitlines()}
     old = [_line(x) for x in sheet_text(before).splitlines()]
     mine = [p for p in problems if p.address == sheet.id]
@@ -93,9 +94,19 @@ def still_open(sheet: Sheet, before: Sheet, problems: Iterable[Problem]) -> Shee
     left = [p.note for p in mine if p.rule == RULE and stands(p.note)]
     points = [OpenPoint(question=n, who="spec") for n in left]
     points += [OpenPoint(question=p.note, who="user") for p in mine if p.rule == FOR_THE_USER]
-    return (
-        sheet.model_copy(update={"open_points": [*sheet.open_points, *points]}) if points else sheet
-    )
+    was, there = _flat(sheet_text(before)), _flat(sheet_text(sheet))
+    asked = [
+        p for p in sheet.open_points if p.who != "spec" or not _changed(p.question, was, there)
+    ]
+    if not points and len(asked) == len(sheet.open_points):
+        return sheet
+    return sheet.model_copy(update={"open_points": [*asked, *points]})
+
+
+def _changed(question: str, was: str, there: str) -> bool:
+    """Does the question quote words that stood on the sheet and stand there no more?"""
+    quoted = (_flat(q).strip(" .,;:") for q in _QUOTED.findall(question))
+    return any(q in was and q not in there for q in quoted if q)
 
 
 def first_words(note: str) -> str:

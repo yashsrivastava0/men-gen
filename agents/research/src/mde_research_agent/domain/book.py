@@ -519,6 +519,10 @@ class MustHaveRow(B):
     level: Literal["must", "common", "special"]
     seen_in: list[str]  # X ids
     not_seen_in: list[str] = Field(default_factory=list)  # "not seen", never "not there"
+    maybe_in: list[str] = Field(
+        default_factory=list
+    )  # a find on the same number speaks of this app
+    maybe_finds: list[str] = Field(default_factory=list)  # those finds
     of: int  # how many apps were looked at
     ours: Literal["there", "later", "refused", "missing"]
     ours_ids: list[str] = Field(default_factory=list)  # numbers of the package

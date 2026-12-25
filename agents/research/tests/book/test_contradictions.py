@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -11,14 +12,20 @@ from support.book_writing import IN_EXAMPLE, context, evidence, example, work_li
 from mde_research_agent.book.builder import BUILT_FROM
 from mde_research_agent.book.checks import Problem, repair_book
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.contradictions import FOR_THE_USER, RULE, contradictions, first_words
+from mde_research_agent.book.contradictions import (
+    FOR_THE_USER,
+    RULE,
+    contradictions,
+    first_words,
+    still_open,
+)
 from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.book.sheet_text import sheet_text
 from mde_research_agent.book.sheets import PLACES
 from mde_research_agent.book.tracing import read_trace
 from mde_research_agent.calls.book.builder_check import BuilderIn, BuilderOut, BuilderRec
 from mde_research_agent.calls.book.mend import ChangeRec, MendOut
-from mde_research_agent.domain.book import ResearchBook, Sheet
+from mde_research_agent.domain.book import OpenPoint, ResearchBook, Sheet
 
 
 def _sheets(book: ResearchBook) -> dict[str, Sheet]:
@@ -135,3 +142,24 @@ async def test_what_our_package_itself_says_twice_is_for_the_user(tmp_path: Path
 async def test_without_a_model_nobody_compares(tmp_path: Path) -> None:
     ctx, _, book, _ = _world(tmp_path, model=False)
     assert await contradictions(ctx, _sheets(book)) == []
+
+
+def test_a_question_about_words_that_were_changed_goes_away() -> None:
+    before = next(iter(_sheets(example()).values()))
+    line = next(x for x in sheet_text(before).splitlines() if len(x.partition("] ")[2].split()) > 6)
+    words = " ".join(line.partition("] ")[2].split()[:5])
+    asked = [
+        OpenPoint(question=f"Does \u201c{words}\u201d hold for everybody?", who="spec"),
+        OpenPoint(question=f"Does \u201c{words}\u201d hold for everybody, dear user?", who="user"),
+        OpenPoint(question="What stands in the \u201cempty corner\u201d of the page?", who="spec"),
+    ]
+    old = before.model_copy(update={"open_points": asked})
+    assert still_open(old, old, []).open_points == asked, "nothing has changed"
+    new = (
+        type(old)
+        .model_validate(
+            json.loads(old.model_dump_json().replace(json.dumps(words)[1:-1], "Something else"))
+        )
+        .model_copy(update={"open_points": asked})
+    )
+    assert still_open(new, old, []).open_points == asked[1:]

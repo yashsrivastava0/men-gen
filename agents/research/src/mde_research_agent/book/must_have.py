@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from typing import Literal
 
@@ -17,8 +18,8 @@ from mde_research_agent.calls.book.features import (
     SeenLine,
     block,
 )
-from mde_research_agent.core.text import same_thing
-from mde_research_agent.domain.book import MustHaveRow
+from mde_research_agent.core.text import same_thing, stem_set
+from mde_research_agent.domain.book import Find, MustHaveRow
 from mde_research_agent.domain.book_work import WHOLE_APP, CastApp
 
 _SHOWS = ("steps", "feature", "rule", "state", "other")
@@ -26,6 +27,8 @@ _SHOWS = ("steps", "feature", "rule", "state", "other")
 _TOLD = ("features", "main_path", "main_screens", "limits")
 """The parts of a profile that say what one can do in an app."""
 SAYS_CHARS = 900
+FEW_ROWS = 2  # a word in the names of more rows than this says nothing about one of them
+MAYBE_FINDS = 3  # for each app
 LATER, REFUSED = "later", "refused"
 """What we have only later and what was refused get numbers for the call: ``later1``, ``refused1``."""
 Level = Literal["must", "common", "special"]
@@ -71,6 +74,29 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
     return sorted(
         _merged(rows), key=lambda r: (("must", "common", "special").index(r.level), -len(r.seen_in))
     )
+
+
+def with_all_finds(rows: Sequence[MustHaveRow], finds: Iterable[Find]) -> list[MustHaveRow]:
+    """The table is made before the gap rounds, and a call can miss a line. An app with a find on the same number of our
+    package that uses a word of the row's name (one that few rows have) is not "not seen": the row names the find, and
+    whoever reads it decides. What was counted as seen stays as it is."""
+    shows = [f for f in finds if f.app and f.kind in _SHOWS]
+    names = Counter(w for row in rows for w in stem_set(row.feature))
+    out = []
+    for row in rows:
+        ours = {i for i in row.ours_ids if i[:1] in "FP"}
+        own = {w for w in stem_set(row.feature) if names[w] <= FEW_ROWS}
+        near: dict[str, list[str]] = {}
+        for f in shows:
+            if f.app in row.not_seen_in and ours & set(f.about) and own & stem_set(f.fact):
+                near.setdefault(f.app, []).append(f.id)
+        changed = {
+            "not_seen_in": [a for a in row.not_seen_in if a not in near],
+            "maybe_in": [a for a in row.not_seen_in if a in near],
+            "maybe_finds": [i for a in row.not_seen_in for i in near.get(a, [])[:MAYBE_FINDS]],
+        }
+        out.append(row.model_copy(update=changed) if near else row)
+    return out
 
 
 def _numbers(ctx: BookContext, letter: str) -> list[str]:

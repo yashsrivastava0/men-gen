@@ -23,7 +23,7 @@ from mde_research_agent.book.context import BookContext, BookPorts
 from mde_research_agent.book.director import run_book
 from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.orders import read_work
-from mde_research_agent.book.part import ONLY, part_of
+from mde_research_agent.book.part import part_of
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.run_folder import OLD_BOOK, OLD_ORDERS, RunFolder
 from mde_research_agent.book.tracing import Trace
@@ -125,14 +125,7 @@ def open_run(
         today=about.today,
         label=label,
         private=lambda query: bool(find_private(query, terms)),
-        notes=[
-            *([note] if note else []),
-            *(
-                [ONLY.format(ids=", ".join(o.id for o in work.of("feature", "path", "screen")))]
-                if only
-                else []
-            ),
-        ],
+        notes=[note] if note else [],
     )
     return BookRun(ctx=ctx, about=about)
 

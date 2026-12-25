@@ -8,9 +8,9 @@ import pytest
 from support.book_run import World, open_world, with_cast
 
 from mde_research_agent.book.context import Evidence
-from mde_research_agent.book.must_have import level_of, must_have_table
+from mde_research_agent.book.must_have import level_of, must_have_table, with_all_finds
 from mde_research_agent.calls.book.features import FeatureRow, FeaturesIn, FeaturesOut
-from mde_research_agent.domain.book import Find, FindKind
+from mde_research_agent.domain.book import Find, FindKind, MustHaveRow
 from mde_research_agent.domain.book_work import FindNote
 
 
@@ -156,3 +156,37 @@ async def test_the_paths_and_the_whole_app_can_already_have_it(tmp_path: Path) -
     path = world.ctx.work.of("path")[0]
     assert asked[0].paths[0].startswith(f"{path.id} {path.name}: ") and "1." in asked[0].paths[0]
     assert asked[0].whole == ["APP: Without internet the list opens as it was."]
+
+
+def test_an_app_with_a_fact_on_the_same_feature_is_not_called_not_seen() -> None:
+    """The table is older than the last facts. A fact that uses the words of the row takes its app out of "not seen"; a
+    fact on the same number about something else, and a complaint, do not."""
+
+    def row(feature: str, ours: list[str]) -> MustHaveRow:
+        return MustHaveRow(
+            feature=feature,
+            level="special",
+            seen_in=["X01"],
+            not_seen_in=["X02", "X03", "X04"],
+            of=4,
+            ours="there",
+            ours_ids=ours,
+        )
+
+    finds = [
+        find(7, "X02", "The app cancels a loan with one touch.", ["F02"]),
+        find(8, "X03", "The list shows who has the thing.", ["F02"]),
+        find(9, "X04", "I cannot cancel anything.", ["F02"], "problem"),
+        find(10, "X03", "Cancel the order in the shop.", ["F09"]),
+    ]
+    cancel, borrow = with_all_finds(
+        [row("Cancel a loan", ["F02"]), row("Borrow a thing", ["F02", "R01"])],
+        (n.find for n in finds),
+    )
+    assert (cancel.seen_in, cancel.maybe_in, cancel.not_seen_in) == (
+        ["X01"],
+        ["X02"],
+        ["X03", "X04"],
+    )
+    assert cancel.maybe_finds == ["K007"]
+    assert borrow.maybe_in == ["X03"], "the word thing stands in both"

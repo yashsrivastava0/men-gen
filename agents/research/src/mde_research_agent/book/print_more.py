@@ -88,19 +88,24 @@ def app(a: AppProfile) -> list[str]:
 
 
 def must_have(rows: list[MustHaveRow]) -> list[str]:
-    head = ["Feature", "Level", "Seen in", "Not seen in", "In our app", "Finds"]
+    head = ["Feature", "Level", "Seen in", "Perhaps in", "Not seen in", "In our app", "Finds"]
     body = [
         [
             esc(r.feature),
             LEVELS[r.level],
             f"{len(r.seen_in)} of {r.of} ({ids(r.seen_in)})",
+            f"{ids(r.maybe_in)}: {ids(r.maybe_finds)}" if r.maybe_in else "-",
             ids(r.not_seen_in) or "-",
             OURS[r.ours] + (f" ({ids(r.ours_ids)})" if r.ours_ids else ""),
             ids(r.finds) or "-",
         ]
         for r in rows
     ]
-    return ['"Not seen" never means "not there".', "", *table(head, body)]
+    says = [
+        '"Not seen" never means "not there".',
+        '"Perhaps": a fact on the same number of our package speaks of this app; read it before you count the app out.',
+    ]
+    return [*says, "", *table(head, body)]
 
 
 def _palette(light: Palette, dark: Palette | None) -> list[str]:

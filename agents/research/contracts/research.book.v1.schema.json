@@ -1596,6 +1596,20 @@
           "title": "Level",
           "type": "string"
         },
+        "maybe_finds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Maybe Finds",
+          "type": "array"
+        },
+        "maybe_in": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Maybe In",
+          "type": "array"
+        },
         "not_seen_in": {
           "items": {
             "type": "string"
