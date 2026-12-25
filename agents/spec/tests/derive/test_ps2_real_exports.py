@@ -154,12 +154,14 @@ def test_research_when_present_changes_nothing_that_is_unsafe() -> None:
 
 
 def test_byte_stable_across_locale_and_hash_seed() -> None:
-    names = [THREE[k] for k in THREE]
+    # with the second one, two features take a payment, and the one named as the source of "payments" came out of a set
+    names = [*THREE.values(), "synthetic-medium-school-parents-dakar"]
     outs = []
-    for lang, seed in (("C", "1"), ("en_US.UTF-8", "2")):
+    for lang, seed in (("C", "1"), ("en_US.UTF-8", "2"), ("C", "4")):
         env = {**os.environ, "LC_ALL": lang, "LANG": lang, "PYTHONHASHSEED": seed}
         proc = subprocess.run(
-            [sys.executable, "-I", str(HERE / "_ps2_probe.py"), str(EXPORTS), *names],
+            # not -I: isolated mode ignores PYTHONHASHSEED, and then the seeds would be chance
+            [sys.executable, "-P", "-s", str(HERE / "_ps2_probe.py"), str(EXPORTS), *names],
             env=env,
             capture_output=True,
             text=True,
@@ -168,7 +170,7 @@ def test_byte_stable_across_locale_and_hash_seed() -> None:
         )
         assert proc.returncode == 0, proc.stderr[-2000:]
         outs.append(json.loads(proc.stdout.strip().splitlines()[-1]))
-    assert outs[0] == outs[1]
+    assert outs[0] == outs[1] == outs[2]
 
 
 def test_a_second_consumer_changes_only_sharding_and_task_cards() -> None:

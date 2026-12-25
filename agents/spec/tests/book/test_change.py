@@ -28,7 +28,8 @@ from mde_spec_agent.lanes.book.screen_works.schema import DecisionRow as SheetDe
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_agent.service import SpecService, build_service
 from mde_spec_agent.spend import StopRequested
-from mde_spec_core.book.works import Decision, Line
+from mde_spec_core.book.base import Line
+from mde_spec_core.book.works import Decision
 from mde_spec_core.book.works import Rule as BookRule
 
 Rec = dict[str, Any]
@@ -100,7 +101,7 @@ async def ended(s: SpecService, run_id: str) -> tuple[Rec, Rec]:
 
 async def started(s: SpecService, export: Rec, **options: Any) -> tuple[str, Rec, Rec]:
     raw = json.dumps(export).encode()
-    path = s.settings.spec_data_dir / f"in-{hashlib.sha256(raw).hexdigest()[:8]}.json"
+    path = Path(s.settings.spec_data_dir or "") / f"in-{hashlib.sha256(raw).hexdigest()[:8]}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(raw)
     state = await s.start_run(compass_path=path, offline=True, **options)

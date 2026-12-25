@@ -73,7 +73,7 @@ def _is_found(run: BookRun, number: str) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------------- the validator
-def _rows(value: Any) -> Iterator[BaseModel]:
+def _rows(value: Any) -> Iterator[Any]:
     if isinstance(value, BaseModel):
         yield value
         for name in type(value).model_fields:
@@ -113,7 +113,8 @@ def sources_hold(given: Any, out: Any) -> list[str]:
             for n in wrong:
                 out_of.setdefault(n or "(empty)", []).append(name)
         elif wrong:
-            numbers = row.from_lines = [n for n in numbers if n not in wrong]
+            numbers = [n for n in numbers if n not in wrong]
+            row.from_lines = numbers
         if origin and origin not in ORIGINS:
             errors.append(f"{name}: origin {origin!r} is none of {', '.join(ORIGINS)}")
         if origin == "decided" and not getattr(row, "reason", ""):

@@ -186,9 +186,9 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
             looks.same_in_all = [*same, *course]
     else:  # a mended layout: what is given is new or stands in the place of one line, the others stay
         looks.same_in_all = _put_lines(looks.same_in_all, given)
-    rows = [t for t in out.touches if t.screen == screen]
-    if rows:  # a row without an idea: this screen is better without one
-        touches = [t for t in rows if t.idea.strip()]
+    extras = [t for t in out.touches if t.screen == screen]
+    if extras:  # a row without an idea: this screen is better without one
+        touches = [t for t in extras if t.idea.strip()]
         looks.touches = [
             Touch(id=f"{screen}.touch.{n}", idea=t.idea, without=t.without, needs=t.needs)
             for n, t in enumerate(touches[: run.limits.looks.touches_max], 1)

@@ -23,7 +23,7 @@ from mde_spec_core.book import (
 from mde_spec_core.book import looks as lk
 from mde_spec_core.book import screens as sc
 from mde_spec_core.book import works as wk
-from mde_spec_core.book.base import Sourced
+from mde_spec_core.book.base import NotNeeded, Sourced
 from mde_spec_core.book.book import walk
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import source_problem, touch_height
@@ -115,7 +115,7 @@ def test_a_reason_is_an_answer_and_a_small_button_needs_few(book: Book):
     a = button(book)
     a.others_see = ""
     assert holes(book, 2)
-    a.not_needed = [sc.NotNeeded(what="others_see", because="nobody else reads it")]
+    a.not_needed = [NotNeeded(what="others_see", because="nobody else reads it")]
     assert holes(book, 2) == []
     a.failures = [f for f in a.failures if f.code != "signed_out"]
     assert holes(book, 2)
@@ -415,7 +415,7 @@ def test_an_error_that_cannot_come_may_be_excused_with_a_reason(book: Book):
     assert len(holes(book, 2)) == 2
     code = next(f.what for f in holes(book, 2) if "only in mode" in f.what)
     code = code.partition("happens at ")[2].partition(" ")[0]
-    a.not_needed += [sc.NotNeeded(what=w, because="It cannot come here.") for w in (code, silent)]
+    a.not_needed += [NotNeeded(what=w, because="It cannot come here.") for w in (code, silent)]
     assert holes(book, 2) == []
 
 
@@ -425,11 +425,9 @@ def test_a_button_whose_errors_all_have_a_reason_has_no_way_to_fail_left(book: B
     assert op is not None
     a.failures = []
     assert "failures" in button_open(book, a)
-    a.not_needed += [
-        sc.NotNeeded(what=e.code, because="It cannot come here.") for e in op.errors[1:]
-    ]
+    a.not_needed += [NotNeeded(what=e.code, because="It cannot come here.") for e in op.errors[1:]]
     assert "failures" in button_open(book, a)
-    a.not_needed.append(sc.NotNeeded(what=op.errors[0].code, because="Neither can this."))
+    a.not_needed.append(NotNeeded(what=op.errors[0].code, because="Neither can this."))
     assert (
         "failures" not in button_open(book, a)
         and f"{a.id}.failures" not in depth_of(book, book.work(S)).open

@@ -621,7 +621,11 @@ def seed(
     have_needs = {r[1] for r in integ_rows}
     if "payments" in facts and not ({"payments", "payment"} & have_needs):
         pay_feat = next(
-            (f for f in in_ids if re.search(r"\bpay", f"{by_id[f].name} {by_id[f].intent}", re.I)),
+            (
+                f
+                for f in sorted(in_ids)
+                if re.search(r"\bpay", f"{by_id[f].name} {by_id[f].intent}", re.I)
+            ),
             None,
         )
         prov = [

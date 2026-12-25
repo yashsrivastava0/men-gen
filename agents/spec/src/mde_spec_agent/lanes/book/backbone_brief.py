@@ -129,7 +129,7 @@ def _kept_brief(run: BookRun, b: ScreenBrief) -> bool:
     return True
 
 
-def _added(f: Fact) -> bool:
+def _added(f: Fact | Form) -> bool:
     return f".{ADDED}" in f.id
 
 

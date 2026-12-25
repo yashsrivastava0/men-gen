@@ -286,7 +286,9 @@ def test_wordings_of_one_text_share_its_place(small, written):
     def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
         out = full(given)
         first = next((p for p in out.parts if p.screen == "SCR-001"), None)
-        for key, place in (("one_left", first.key), ("two_left", "one_left"), ("lost", "nowhere"), ("own", "own")) if first else ():  # fmt: skip
+        if first is None:
+            return out
+        for key, place in (("one_left", first.key), ("two_left", "one_left"), ("lost", "nowhere"), ("own", "own")):  # fmt: skip
             out.parts.append(first.model_copy(update={"key": key, "what": f"when {key}", "says": f"It says {key}.", "in_place_of": place}))  # fmt: skip
         return out
 
@@ -299,9 +301,8 @@ def test_wordings_of_one_text_share_its_place(small, written):
     assert shown in next(r for r in rows if r.startswith(first.id))
     place = sl.PlaceRow.model_construct(piece=more[0].id, screen="SCR-001", layout="A", zone="")
     given = sl.ScreenLayoutsIn.model_construct(screens=["SCR-001"], pieces=["\n".join(rows)])
-    answer = sl.ScreenLayoutsOut.model_construct(
-        **{n: [] for n in sl.ScreenLayoutsOut.model_fields}
-    )
+    nothing: dict[str, Any] = {n: [] for n in sl.ScreenLayoutsOut.model_fields}
+    answer = sl.ScreenLayoutsOut.model_construct(None, **nothing)
     answer.places = [place]
     assert not any(
         "is no part" in e for e in layouts_fit(given, answer)
