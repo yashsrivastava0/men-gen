@@ -18,7 +18,7 @@ from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
 from mde_spec_agent.lanes.book.judging import Verdict
-from mde_spec_agent.lanes.book.screen_layout_build import build_looks
+from mde_spec_agent.lanes.book.screen_layout_build import OF_COURSE, build_looks
 from mde_spec_agent.lanes.book.screen_layouts import mock as layouts_mock
 from mde_spec_agent.lanes.book.screen_layouts import schema as ls
 from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as LAYOUTS
@@ -29,7 +29,7 @@ from mde_spec_agent.lanes.book.screen_write import Writer
 from mde_spec_core.book import CheckInput, Finding
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.drawing import draw_layout
-from mde_spec_core.book.screens import Moment
+from mde_spec_core.book.screens import Moment, Touch
 from mde_spec_core.book.trace import read_trace
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -388,3 +388,19 @@ def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(sma
     assert [(p.part, p.component, p.place) for z in now.zones for p in z.parts if p.part != piece] == names  # fmt: skip
     assert after.same_in_all == ["The bar stays."]
     assert after.layouts[1:] == looks.layouts[1:]
+
+
+def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(small, written):
+    """The judge sent back "the sound stops when the plug is pulled": nothing special, and then nobody would have done it."""
+    run = written(small, "book_anchors")
+    looks = run.book.screen_looks[0]
+    plug = Touch(id=f"{looks.id}.touch.1", idea="The sound stops when the plug is pulled.", without="It goes on.")  # fmt: skip
+    looks.touches = [plug]
+    verdict = Verdict(id=plug.id, keep=False, reason="Every player does it.", do_anyway=True)
+    w = Writer(run)
+    screen_layout_write._send_back(w, looks.id, [(plug, verdict)])
+    screen_layout_write._send_back(w, looks.id, [(plug, verdict)])
+    [course] = [x for x in looks.same_in_all if x.startswith(OF_COURSE)]
+    assert "The sound stops when the plug is pulled. Without it: It goes on." in course
+    given = ls.ScreenLayoutsOut(screens=[], layouts=[], zones=[], places=[], motions=[], moments=[], same_in_all=[ls.SameRow(screen=looks.id, text="The bar stays.")], touches=[], needs_names=[], closed=[])  # fmt: skip
+    assert build_looks(run, looks.id, given, looks).same_in_all == ["The bar stays.", course]

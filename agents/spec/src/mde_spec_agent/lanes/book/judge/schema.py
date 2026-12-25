@@ -39,6 +39,10 @@ class VerdictRow(BookOut):
         default="",
         description="only when it stays: its small faults, at most three, each in half a sentence with what to change; whoever builds it reads this. Empty when there is none",
     )
+    do_anyway: bool = Field(
+        default=False,
+        description="only for a special touch that goes back: true when it helps the person and any good app would simply do it",
+    )
 
 
 class JudgeOut(BookOut):

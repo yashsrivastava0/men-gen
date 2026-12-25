@@ -72,6 +72,9 @@ def _zones(rows: Sequence[Any]) -> list[Zone]:
     return [*out, *below]
 
 
+OF_COURSE = "As a matter of course, in every layout:"  # a touch that is useful but nothing special
+
+
 def _put_places(layout: Layout, rows: Sequence[tuple[Zone, Placed]]) -> None:
     """Single places into a layout that stands. A piece that is placed again leaves all its old places and comes back
     where the rows say, in a zone it was in at its old position; what only looks is known by what it is and where."""
@@ -140,7 +143,9 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
     looks.layouts = [by_letter[k] for k in sorted(by_letter)]
     one_recommended(looks)
     same = list(dict.fromkeys(r.text for r in out.same_in_all if r.screen == screen))
-    looks.same_in_all = same or looks.same_in_all  # given again: they replace the old ones
+    if same:  # given again: they replace the old ones, but not what the judge put there
+        course = [x for x in looks.same_in_all if x.startswith(OF_COURSE) and x not in same]
+        looks.same_in_all = [*same, *course]
     touches = [t for t in out.touches if t.screen == screen and t.idea.strip()]
     if touches:
         looks.touches = [

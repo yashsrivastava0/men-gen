@@ -9,7 +9,7 @@ from mde_spec_agent.lanes.book import screen_given, screen_write
 from mde_spec_agent.lanes.book.character.text import character_text
 from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
 from mde_spec_agent.lanes.book.screen_keep import find, put
-from mde_spec_agent.lanes.book.screen_layout_build import build_looks, one_recommended
+from mde_spec_agent.lanes.book.screen_layout_build import OF_COURSE, build_looks, one_recommended
 from mde_spec_agent.lanes.book.screen_layouts.schema import ScreenLayoutsIn, ScreenLayoutsOut
 from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as LAYOUTS
 from mde_spec_agent.lanes.book.screen_names import ask_names, put_names
@@ -160,6 +160,9 @@ def _send_back(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verd
     for item, v in back:
         name = item.name if isinstance(item, Layout) else item.idea
         looks.rejected.append(f"{item.id} “{name}”: {v.reason}")
+        if v.do_anyway and isinstance(item, Touch):
+            course = f"{OF_COURSE} {item.idea} Without it: {item.without}"
+            looks.same_in_all += [course] if course not in looks.same_in_all else []
 
 
 def _let_go(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict]]) -> None:
