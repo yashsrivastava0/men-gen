@@ -117,6 +117,15 @@ def test_check_8_finds_a_refused_thing_under_its_other_name_and_not_when_it_is_s
     assert run_checks(CheckInput(book=book), [8]) == []
     files = {"looks/look-1.md": "A chat between neighbours opens from the left.\n"}
     assert [f.where for f in run_checks(CheckInput(book=book, files=files), [8])] == ["looks/look-1.md"]  # fmt: skip
+    # a printed line says nothing new when its record has the finding, and code's own words are no sentences
+    book.messages = [Message(id="MSG-001", when="now", text="Send a message to a neighbour, now!")]
+    files = {
+        "a.md": "| `m.1` | **Send a message** to a neighbour, now! | (D) |",
+        "b.md": "- The user does not want “Chat between neighbours”, but it stands here: “x”.",
+        "c.md": "- **Kind:** main screen, chat between neighbours",
+        "d.md": "| `send_a_message` To a neighbour: come in |",
+    }
+    assert [f.where for f in run_checks(CheckInput(book=book, files=files), [8])] == ["MSG-001"]
 
 
 def test_a_refused_name_that_was_approved_with_another_meaning_is_not_searched():

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 from pydantic import BaseModel
 
-from mde_spec_core.refused import Matcher, Refusal, unambiguous
+from mde_spec_core.refused import CLAUSE, Matcher, Refusal, unambiguous
 
 from .base import PackageLine, Refused, Sourced
 from .book import Book, dumps, loads, walk
@@ -169,24 +169,36 @@ def name_of(part: str, item: BaseModel) -> str:
 _MEASURE = re.compile(r"\b\d+(?:[.,]\d+)?[\s-]*(?:points?|percent)\b", re.IGNORECASE)
 
 
+# lines of the printed book that name a refused thing because they must: the list of what is not built, a known hole, and
+# the kind of a screen, which is a word of our own tables
+_PRINTED_BY_CODE = re.compile(r"NIN-|\bFLG-|The user does not want “|^- \*\*Kind:\*\*")
+_IN_CODE = re.compile(r"`[^`]*`")  # the key of a row and the words after it are no sentence
+
+
+def _letters(text: str) -> str:
+    return re.sub(r"[\W_]+", "", text.casefold())
+
+
 def nothing_refused(ci: CheckInput) -> list[Finding]:
     book, find = ci.book, matcher(ci.book)
     if not find:
         return []
     out: dict[tuple[str, str], Finding] = {}
+    told: dict[
+        str, str
+    ] = {}  # {thing: every sentence of a record that brings it back, letters only}
 
-    def look(where: str, text: str, order: str) -> None:
-        for what in find.hits(_MEASURE.sub(" ", text)):
-            out.setdefault(
-                (where, what),
-                Finding(
-                    check=8,
-                    where=where,
-                    what=f"The user does not want “{what}”, but it stands here: “{text[:200]}”.",
-                    fix="Write it without this thing. Do not mention it, not even as missing. If only the word is the same and you mean something else, take another word.",
-                    order=order,
-                ),
-            )
+    def look(where: str, text: str, order: str, *, printed: bool = False) -> None:
+        for sentence in CLAUSE.split(_MEASURE.sub(" ", text)):
+            letters = _letters(sentence)
+            for what in find.hits(sentence):
+                if printed and any(x in letters for x in told.get(what, "").split()):
+                    continue  # the line was printed from a record that has its finding
+                if not printed:
+                    told[what] = f"{told.get(what, '')} {letters}"
+                said = f"The user does not want “{what}”, but it stands here: “{text[:200]}”."
+                fix = "Write it without this thing. Do not mention it, not even as missing. If only the word is the same and you mean something else, take another word."  # fmt: skip
+                out.setdefault((where, what), Finding(check=8, where=where, what=said, fix=fix, order=order))  # fmt: skip
 
     for part in type(book).model_fields:
         if part in _QUOTES:
@@ -203,10 +215,8 @@ def nothing_refused(ci: CheckInput) -> list[Finding]:
         if path.endswith("records.json"):
             continue  # its records were searched above, one by one
         for line in text.splitlines():
-            if "NIN-" not in line and line.strip("-*| ") not in said_no:
-                look(
-                    path, line, ""
-                )  # all but the list of what is not built, printed for the engine
+            if not _PRINTED_BY_CODE.search(line) and line.strip("-*| ") not in said_no:
+                look(path, _IN_CODE.sub(", ", line), "", printed=True)
     return list(out.values())
 
 

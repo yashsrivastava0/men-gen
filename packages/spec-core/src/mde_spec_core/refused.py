@@ -85,7 +85,7 @@ _OPENS = re.compile(
 _PACK_NAMES = re.compile(
     r"\buse_block\b|\bblock blk-[\w@-]+|\b[a-z][\w-]*/[\w./-]+\.(?:md|json|yaml|css|ts|tsx)\b"
 )
-_CLAUSE = re.compile(r"(?<=[.!?;])\s+|\n+")
+CLAUSE = re.compile(r"(?<=[.!?;])\s+|\n+")
 
 
 def stem(word: str) -> str:
@@ -214,7 +214,7 @@ class Matcher:
         if not text or not self._terms:
             return []
         found: list[str] = []
-        for clause in _CLAUSE.split(_PACK_NAMES.sub(", ", text.casefold())):
+        for clause in CLAUSE.split(_PACK_NAMES.sub(", ", text.casefold())):
             words = _TOKEN.findall(_OPENS.sub(", ", clause))
             stems = [stem(w) for w in words]
             for what, term, joints in self._terms:
@@ -228,11 +228,12 @@ class Matcher:
         """``text`` without the sentences that bring a refused thing back."""
         if not self.hits(text):
             return text
-        return " ".join(c for c in _CLAUSE.split(text) if c and not self.hits(c))
+        return " ".join(c for c in CLAUSE.split(text) if c and not self.hits(c))
 
 
 __all__ = [
     "ABSENT_HEADS",
+    "CLAUSE",
     "NEGATIONS",
     "ORDINARY",
     "PACK_GENERAL_FILES",

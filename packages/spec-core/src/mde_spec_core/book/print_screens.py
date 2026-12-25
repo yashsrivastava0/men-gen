@@ -489,7 +489,7 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
             section("Holes", holes),
         )
     tests = [
-        f"- **{t.id}** given {clean(t.given)}, when {clean(t.when)}, then {clean(t.then)}"
+        f"- **{t.id}** given: {clean(t.given)} When: {clean(t.when)} Then: {clean(t.then)}"
         + (f" ({joined(t.rules)})" if t.rules else "")
         for t in w.tests
     ]
