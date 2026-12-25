@@ -205,8 +205,11 @@ async def test_one_planted_mistake_is_one_problem(
 
 
 async def test_a_private_word_is_found_and_not_repeated_in_the_problem(tmp_path: Path) -> None:
+    from mde_research_agent.core.privacy import PrivateTerm, PrivateTerms
+
     ctx, _, book = await _book(tmp_path)
-    name = ctx.pack.app.name.text
+    name = "Aunt Berta"  # stands in the user's own sentences only, not in a record of the package
+    ctx.pool.private = PrivateTerms(terms=(PrivateTerm(kind="person", text=name),))
     _sheet(book, "F01").steps.append(usual(f"The head line says {name}."))
     [hit] = [p for p in check_book(ctx, book) if p.code == "private"]
     assert name not in hit.text
@@ -501,3 +504,53 @@ async def test_what_the_developer_still_asks_at_the_end_is_an_open_point_of_its_
     assert points["What stands there while it loads?"].belongs_to == "spec"
     assert points["Who may see it?"].belongs_to == "user"
     assert points["Who may see it?"].until_then == ""  # nobody made up a safe answer
+
+
+# ------------------------------------------------------------------------------- what the first real book taught (no alarm)
+def test_a_colour_and_the_day_of_an_example_are_no_figures() -> None:
+    assert not figures_missing("Letters in #14263A on #DCE7FB", [""])
+    assert not figures_missing("Above it stands “Friday, 15 May”", ["Friday"], design=True)
+    assert not figures_missing("Πάνω γράφει «Παρασκευή, 15 Μαΐου»", [""], design=True)
+    assert figures_missing("“Friday, 15 May”", [""])  # in a found line the page has to say it
+    assert figures_missing("Free until 15 May", [""], design=True)
+    assert figures_missing("“Free up to 3 hours before”", [""], design=True)
+
+
+async def test_a_word_of_the_package_is_not_private_in_the_book(tmp_path: Path) -> None:
+    from mde_research_agent.core.privacy import PrivateTerm, PrivateTerms
+
+    ctx, _, book = await _book(tmp_path)
+    ours = ctx.pack.features[0].name
+    ctx.pool.private = PrivateTerms(
+        terms=(
+            PrivateTerm(kind="address", text=ours),
+            PrivateTerm(kind="address", text="Mill Lane"),
+        )
+    )
+    _sheet(book, "S01").advice += [
+        advice(f"Show {ours} first."),
+        advice("The door in Mill Lane."),
+    ]
+    assert [p.code for p in check_book(ctx, book)] == ["private"]
+
+
+async def test_the_same_label_and_the_same_app_text_may_stand_twice(tmp_path: Path) -> None:
+    ctx, _, book = await _book(tmp_path)
+    words = "The neighbour who asked for this tool"
+    for number in ("F01", "S01"):
+        sheet = _sheet(book, number)
+        sheet.advice += [advice(f"{number} shows “This tool is with somebody else right now.”")]
+    path = _sheet(book, "P01")
+    path.messages = [
+        b.MessageNote(text=f"Text {n}", mark="advice", to=words, when=words) for n in (1, 2)
+    ]
+    assert "repeated" not in {p.code for p in check_book(ctx, book)}
+
+
+async def test_a_page_may_be_named_by_its_year(tmp_path: Path) -> None:
+    ctx, _, book = await _book(tmp_path)
+    find = next(f for f in book.finds if any(q.id == f.page and q.published for q in book.sources))
+    year = next(q.published for q in book.sources if q.id == find.page and q.published)
+    line = advice(f"A page of {year:%Y} says it too.", find.id)
+    _sheet(book, "S01").advice += [line]
+    assert not [p for p in check_book(ctx, book) if p.code == "loose_figure"]

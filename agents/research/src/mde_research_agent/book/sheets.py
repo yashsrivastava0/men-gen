@@ -279,7 +279,7 @@ async def _ask(
 ) -> list[BuilderQuestion]:
     limit = ctx.limits.builder_questions
     inp = builder_check.BuilderIn(
-        app=app_card(ctx.pack),
+        app=app_card(ctx.pack, offline=True),
         sheets=[
             builder_check.SheetIn(
                 number=o.id,

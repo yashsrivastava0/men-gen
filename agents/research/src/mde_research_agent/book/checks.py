@@ -21,6 +21,7 @@ from mde_research_agent.book.loose import (
     same,
     says_nothing,
     sentences,
+    without_quoted,
 )
 from mde_research_agent.book.package_text import package_text
 from mde_research_agent.book.quoting import quote_on_page
@@ -140,7 +141,13 @@ class Backing:
     """The words behind a line: its finds, and for its smaller fields every find of the same record."""
 
     def __init__(self, book: Book) -> None:
-        self.finds = {f.id: "\n".join((f.fact, f.quote, f.note, f.app_name)) for f in book.finds}
+        dated = {
+            q.id: f"{q.published:%Y-%m-%d %Y}" for q in book.sources if q.published
+        }  # "a design page of 2013"
+        self.finds = {
+            f.id: "\n".join((f.fact, f.quote, f.note, f.app_name, dated.get(f.page, "")))
+            for f in book.finds
+        }
         # a layout that was read from a picture has no find: its own words stand behind what borrows it
         self.layouts = {
             y.id: " ".join(t.text for t in texts(y.id, y)) + f" {y.app_name}" for y in book.layouts
@@ -222,8 +229,11 @@ def _lines(book: Book) -> Iterator[Problem]:
 
 
 def _words(ctx: BookContext, book: Book) -> Iterator[Problem]:
-    """What may stand nowhere: what the user refused, private words, and praise that says nothing."""
+    """What may stand nowhere: what the user refused, private words, and praise that says nothing. A word of the package itself
+    ("Flat 5" on a field of the plan) is not private here: whoever reads the book has the package too."""
     refused = ctx.pack.refused()
+    known = package_text(ctx.pack)
+    private = [x for x in ctx.pool.private.terms if not find_private(known, [x])]
     for f in book.finds:
         if names_refused(f.fact, refused):
             yield problem("refused", f.id, f.fact)
@@ -231,7 +241,7 @@ def _words(ctx: BookContext, book: Book) -> Iterator[Problem]:
         for t in texts(root, rec):
             if names_refused(t.text, refused):
                 yield problem("refused", t.where, t.text)
-            if find_private(t.text, ctx.pool.private):
+            if find_private(t.text, private):
                 yield problem("private", t.where)
             ours = not isinstance(rec, (b.AppProfile, b.LayoutRef, b.ContentRecord))
             ours = ours and not isinstance(t.record, b.MessageNote) and not t.layout
@@ -243,16 +253,18 @@ def _words(ctx: BookContext, book: Book) -> Iterator[Problem]:
 
 def repeated(book: Book) -> Iterator[tuple[Problem, bool]]:
     """A sentence that stands in the book a second time, and whether it stands in the same sheet. Sentences that code itself
-    writes do not count, and a layout may use the same words as its sheet."""
+    writes do not count, nor do the texts of the app in quotation marks: they have to be the same wherever they are shown. A
+    layout may use the same words as its sheet."""
     ours = {same(text_of(k)) for k in ("not_known", "no_evidence", "one_app", "no_app")}
     seen: dict[str, str] = {}
+    labels = checks()["labels"]
     for root, rec in roots(book):
         if not isinstance(rec, (b.SheetBase, b.Offer)) and root != "look" and "summary" not in root:
             continue
         for t in texts(root, rec):
-            if t.layout or isinstance(t.record, b.UserStory):
+            if t.layout or t.field in labels or isinstance(t.record, (b.UserStory, b.MessageNote)):
                 continue
-            for s in sentences(t.text):
+            for s in sentences(without_quoted(t.text)):
                 key = same(s)
                 if not key or key in ours:
                     continue
@@ -286,7 +298,7 @@ def _drawing(y: b.LayoutBody) -> tuple[object, ...]:
 def _layouts(ctx: BookContext, book: Book) -> Iterator[Problem]:
     data = checks()
     pages = {p.id for p in ctx.pool.pages() if p.pictures}
-    seen = {r for x in read_trace(ctx.folder) if x.kind == "picture" and not x.error for r in (*x.refs, *x.orders)}  # fmt: skip
+    seen = {r for x in read_trace(ctx.folder) if x.kind == "picture" and not x.error for r in (*x.refs, *x.orders, x.parent) if r}  # fmt: skip
     for y in book.layouts:
         parts = sum(len(z.parts) for z in y.zones)
         if parts < data["least_parts"]:

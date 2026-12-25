@@ -319,7 +319,7 @@ def write_in(
     return WriteIn(
         kind=kind,
         stage="final" if final else "draft",
-        app=app_card(ctx.pack),
+        app=app_card(ctx.pack, offline=True),
         look=look_card(ctx.pack) if with_look else "",
         cast=[cast_line(a) for a in state.cast],
         languages=language_names(ctx.languages),

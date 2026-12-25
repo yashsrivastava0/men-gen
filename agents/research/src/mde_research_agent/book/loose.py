@@ -13,6 +13,7 @@ from mde_research_agent.core.text import STOP_WORDS, tokens
 
 NUMBERED = re.compile(r"(?<![\w#])[A-Z]{1,3}\d+(?!\w)")  # S02, K17: names of records, no figures
 _WORD = re.compile(r"[^\W\d_][\w'’+-]*")
+_COLOUR = re.compile(r"#[0-9A-Fa-f]{6}\b")
 _QUOTED = re.compile(r"[\"“„«][^\"“”„«»\n]*[\"”“»]|\[[^\]\n]*\]")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")  # fmt: skip
@@ -36,6 +37,20 @@ def _design_sizes() -> tuple[re.Pattern[str], ...]:
     return tuple(re.compile(p, re.IGNORECASE) for p in checks()["design_sizes"])
 
 
+@lru_cache(maxsize=1)
+def _example_dates() -> re.Pattern[str]:
+    months = "|".join(sorted(map(re.escape, checks()["months"]), key=len, reverse=True))
+    return re.compile(
+        rf"\b\d{{1,2}}(?:\.|st|nd|rd|th)?\s+(?:de |of )?(?:{months})\w*|\b(?:{months})\w*\s+\d{{1,2}}\b",
+        re.IGNORECASE,
+    )
+
+
+def without_quoted(text: str) -> str:
+    """The text without what stands in quotation marks or square brackets."""
+    return _QUOTED.sub(" ", text)
+
+
 def without_numbers(text: str, numbers: Iterable[str] = ()) -> str:
     """The text without the names of records, so that S02 is not read as a 2."""
     text = NUMBERED.sub(" ", text)
@@ -49,8 +64,11 @@ def figures_missing(
     text: str, backing: Iterable[str], *, numbers: Iterable[str] = (), design: bool = False
 ) -> list[str]:
     """The figures of ``text`` that stand in none of the texts behind it, as they are written. ``design``: sizes in points,
-    milliseconds or percent of the screen are free."""
+    milliseconds or percent of the screen are free, and so is the day in an example of what the app shows ("Friday, 15 May").
+    A colour is no figure."""
+    text = _COLOUR.sub(" ", text)
     if design:
+        text = _QUOTED.sub(lambda m: _example_dates().sub(" ", m[0]), text)
         for pattern in _design_sizes():
             text = pattern.sub(" ", text)
     said = figures(_bare_word().sub(" ", without_numbers(text, numbers)), claim_side=True)

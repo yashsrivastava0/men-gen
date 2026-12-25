@@ -381,3 +381,16 @@ def test_a_rule_named_only_by_its_number_comes_with_its_words(tmp_path: Path) ->
     got = rules_named(pack, text)
     assert len(got) == 1 and got[0].startswith(f"{rule.id}: ") and len(got[0]) > 10
     assert rules_named(pack, text, known=f"- {got[0]}") == [] and rules_named(pack, "R999") == []
+
+
+def test_an_entry_of_the_content_is_only_the_entry() -> None:
+    from mde_research_agent.book.record_answers import _entry
+    from mde_research_agent.domain.book import Line
+
+    def entry(text: str) -> str:
+        return _entry(Line(text=text, mark="advice")).text
+
+    assert entry("“7 to 10” (R01)") == "7 to 10"
+    assert entry("“Flat 1” (T02, R09)") == "Flat 1"
+    assert entry("Ladder, 3 steps (wood)") == "Ladder, 3 steps (wood)"
+    assert entry("“Yes” and “No”") == "“Yes” and “No”"

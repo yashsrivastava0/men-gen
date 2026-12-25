@@ -22,6 +22,7 @@ from mde_research_agent.intake.pack import (
 )
 
 _RULE = re.compile(r"\b(R\d{2,})(:?)")
+_MESSAGE = re.compile(r"\bM\d{2,}\b")
 _QUOTED = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 
 
@@ -173,8 +174,21 @@ def card(pack: Pack, number: str) -> str:
     if rec is None:
         return ""
     lines = _PRINT.get(type(rec), _other)(pack, rec)
+    _list(lines, "Messages that belong to it", _messages(pack, number, "\n".join(lines)))
     _list(lines, "Rules named above", rules_named(pack, "\n".join(lines)))
     return "\n".join(lines)
+
+
+def _messages(pack: Pack, number: str, text: str) -> list[str]:
+    """The messages a card names only by their number, and those that open this screen: when, to whom, word for word."""
+    named = set(_MESSAGE.findall(text))
+    out: list[str] = []
+    for m in pack.messages:
+        if m.id in named or (m.opens and m.opens == number):
+            to = f" to {pack.name_of(m.to)}" if pack.name_of(m.to) else ""
+            opens = f" It opens {m.opens} {pack.name_of(m.opens)}." if m.opens else ""
+            out.append(f"{m.id}{to}: “{m.text}” {m.when}{opens}".strip())
+    return out
 
 
 def rules_named(pack: Pack, text: str, known: str = "") -> list[str]:
@@ -200,8 +214,9 @@ def fixed_words(pack: Pack, number: str, others: Iterable[str]) -> list[str]:
     return out
 
 
-def app_card(pack: Pack) -> str:
-    """The app as a whole: for every call that needs to know what kind of app this is. Without its name."""
+def app_card(pack: Pack, *, offline: bool = False) -> str:
+    """The app as a whole: for every call that needs to know what kind of app this is. Without its name. ``offline``: also what
+    holds on every screen without a connection, for those who write or judge a sheet."""
     out: list[str] = []
     a, n = pack.app, pack.niche
     _add(out, "The app", a.sentence)
@@ -227,6 +242,8 @@ def app_card(pack: Pack) -> str:
         "The user said no to",
         [x.what for x in pack.not_included if x.kind != "later"],
     )
+    if offline:
+        _list(out, "Without a connection, everywhere in the app", pack.offline)
     return "\n".join(out)
 
 

@@ -96,6 +96,10 @@ async def _repair(
         return book
     alone = set(checks()["by_code_alone"])
     old = _sheets(book)
+    across = [
+        p for p, here in repeated(book) if not here
+    ]  # two sheets may say the same: each is read alone
+    problems = [p for p in problems if p not in across]
     work: list[tuple[Order, list[Problem]]] = []
     for order in state.orders:
         mine = _of(problems, order.id)

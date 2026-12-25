@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from datetime import date
 from urllib.parse import urlsplit
@@ -12,6 +13,17 @@ from mde_research_agent.calls.book import sheet_answers as a
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain.book_run import BookState, Order
 from mde_research_agent.intake.pack import PThing
+
+_BEHIND = re.compile(r"\s*\((?:[A-Z]{1,2}\d+(?:,\s*| and )?)+\)\s*$")
+_ALL_QUOTED = re.compile(r"[“\"„«]([^“”\"„«»]+)[”\"“»]")
+
+
+def _entry(line: b.Line) -> b.Line:
+    """An entry is put into the app as it stands: without the number of the record it comes from and without quotation marks."""
+    text = _BEHIND.sub("", line.text)
+    if m := _ALL_QUOTED.fullmatch(text):
+        text = m[1].strip()
+    return line.model_copy(update={"text": text or line.text})
 
 
 def content(
@@ -33,6 +45,8 @@ def content(
                 r for r in out.rows if r.thing == thing and (r.language or languages[0]) == code
             ]
             lists = {f: shown.lines(r for r in rows if r.part == p) for p, f in fields.items()}
+            for f in ("entries", "longest"):
+                lists[f] = [_entry(x) for x in lists[f]]
             figures = _figures(thing, out.figures, shown) if at == 0 else []
             if any(lists.values()) or figures:
                 number = every.index(thing) * len(languages) + at + 1

@@ -61,3 +61,23 @@ def test_reviews_go_through_a_page_and_come_back() -> None:
     back = parse("Customer reviews\n" + render(reviews))
     assert [(r.stars, r.when) for r in back] == [(5, date(2026, 11, 2)), (1, None)]
     assert back[1].text == "Lost. Gone"
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        "The screen has two tabs:\n\n- **Active**\n- **Cancelled**: what was given back",
+        "Courts are listed across the top.\n3. Find your start time\n4. Tap **Reserve**",
+        "Scales the letters.\n\n| Type | Default |\n|---|---|\n| boolean | `true` |",
+        "• Washers and dryers side by side\n• One tap",
+        "## Limits\n> Two at a time\n## Later\nmore",
+    ],
+)
+def test_a_quote_over_several_lines_may_be_kept_in_one(page: str) -> None:
+    assert quote_on_page(" ".join(page.split()), page)
+
+
+def test_a_number_at_the_end_of_a_sentence_still_counts() -> None:
+    assert not quote_on_page(
+        "One can hold at most 3. Then it is full.", "One can hold at most 5. Then it is full."
+    )
