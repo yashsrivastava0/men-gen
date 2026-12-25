@@ -26,6 +26,7 @@ class OperationsIn(BookIn):
     rules: str = ""
     settled: str = ""
     standard: str = ""  # server calls every app with accounts has
+    taken: str = ""  # the ready-made calls another order takes over
     calls: str = ""  # server calls that exist
     codes: str = ""  # error codes that exist
     requests: str = ""  # one line each: REQ-001 ...

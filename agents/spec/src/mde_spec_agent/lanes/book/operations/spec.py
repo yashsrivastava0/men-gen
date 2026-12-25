@@ -68,6 +68,7 @@ CALL = make(
         "rules",
         "settled",
         "standard",
+        "taken",
         "calls",
         "codes",
         "requests",

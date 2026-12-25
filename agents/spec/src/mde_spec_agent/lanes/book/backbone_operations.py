@@ -151,7 +151,7 @@ def names_that_exist(run: BookRun, wanted: Iterable[str] | None = None) -> str:
     return "\n".join(call_line(o) for n, o in rows.items() if n in names)
 
 
-def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequence[str], *, account: bool = False, faults: Sequence[str] = ()) -> OperationsIn:  # fmt: skip
+def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequence[str], *, account: bool = False, taken: str = "", faults: Sequence[str] = ()) -> OperationsIn:  # fmt: skip
     book = run.book
     mine = [t for t in book.things if t.id in things]
     features = {f for t in things for f in links.thing_features[t]}
@@ -172,6 +172,7 @@ def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequenc
         rules=rules_text(book, rules),
         settled=settled_text(book, [*things, *screens, *features, *rules]),
         standard=_standard(run, things, account),
+        taken=taken,
         codes=codes_text(Book(operations=[])),
         faults=list(faults),
         already=names_that_exist(run, [o.name for o in old if set(o.screens) & set(screens)]),
@@ -187,8 +188,11 @@ async def write_operations(run: BookRun) -> None:
         return
     accounts = areas[at] if (at := account_area(run, areas)) >= 0 else None
 
+    taken = _standard(run, (), True) if accounts else ""
+
     def given(part: Sequence[tuple[list[str], list[str]]]) -> OperationsIn:
-        return _area_in(run, links, *part[0], account=part[0] is accounts)
+        mine = part[0] is accounts
+        return _area_in(run, links, *part[0], account=mine, taken="" if mine else taken)
 
     parts = await run.ask_all(
         OPERATIONS,

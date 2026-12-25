@@ -395,6 +395,17 @@ def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open
     assert sorted(asked) == sorted(made) and len(asked) > 5
 
 
+def test_only_one_order_writes_the_calls_for_accounts_and_the_others_know(open_book):
+    """Two writers each invented a call that tells the server whether this phone lets messages through."""
+    export = json.loads((OUTPUTS / "stand-in-package-medium-bakery.json").read_text(encoding="utf-8"))
+    run = go(open_book(export))
+    asked = [g for g in run.ctx.runner.given if type(g).__name__ == "OperationsIn"]
+    assert len(asked) > 2
+    assert sum("registerDevice" in g.standard for g in asked) == 1
+    assert all(("registerDevice" in g.standard) != ("registerDevice" in g.taken) for g in asked)
+    assert [o.name for o in run.book.operations].count("registerDevice") == 1
+
+
 def test_what_is_old_afterwards_also_names_the_calls_of_other_writers(small, open_book):
     """Two orders of server calls are written at the same time and do not see each other."""
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import get_args
 
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES, FontRow, LookOut, PartKey
@@ -65,12 +65,16 @@ class Wishes:
 
 
 def look_record(
-    number: int, relation: str, idea: LookIdea, out: LookOut, wishes: Wishes, *, exact: bool
-) -> tuple[Look, list[str]]:
+    number: int, relation: str, idea: LookIdea, out: LookOut, wishes: Wishes, *, exact: bool, again: bool = False
+) -> tuple[Look, list[str]]:  # fmt: skip
     """The look, and what its writer should settle in a second writing. ``exact``: the colours of the person's palette as
-    they are."""
+    they are. ``again``: it came back, perhaps because of its colours; then the writer's own go before the palette."""
     asks: list[str] = []
     fonts = _fonts(out, wishes, asks)
+    if exact and again and not wishes.colours_rule:
+        new = {r.role: tidy(r.hex) for r in out.colours if r.set == "first" and tidy(r.hex)}
+        same = {r: c for r, c in wishes.palette.items() if new.get(r, tidy(c)) == tidy(c)}
+        wishes = replace(wishes, palette=same)
     colours = _colours(out, "first", wishes, exact, asks)
     own = [own_colour(c.name, c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]
     look = Look(

@@ -70,6 +70,11 @@ ERROR CODES THAT EXIST
 READY-MADE CALLS FOR SIGNING IN AND ACCOUNTS
 {{ standard }}
 {% endif %}
+{% if taken|striptags|trim %}
+
+READY-MADE CALLS THAT ANOTHER WRITER TAKES OVER. Do not write them, or others for the same; what a screen of yours needs of them is there
+{{ taken }}
+{% endif %}
 {% if faults %}
 
 WHAT IS WRONG WITH WHAT STANDS NOW. Write every call these sentences speak about once more, complete, and add what is missing. Leave out the calls nothing is said about:

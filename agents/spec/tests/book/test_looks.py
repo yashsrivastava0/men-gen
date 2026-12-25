@@ -126,6 +126,29 @@ def test_a_named_colour_that_cannot_be_read_is_kept_and_used_elsewhere_with_the_
             assert fill_only(main) and "to 1" in main.used_for and "text" in main.used_for
 
 
+def test_a_look_that_came_back_may_leave_the_palette(open_book: Open) -> None:
+    """The judge called the ground of the palette cream paper and asked for real brown; code put the palette back."""
+
+    def browner(given: Any) -> Any:
+        out = look_mock(given)
+        for c in out.colours:
+            if c.role == "ground" and given.number == 1 and c.set == "first":
+                c.hex = "#DFCBA8"
+        return out
+
+    def strict(given: Any) -> Any:
+        out = judge_mock(given)
+        for v in out.verdicts if given.kind == "looks" else []:
+            v.mend = "Take a real brown for the ground."
+        return out
+
+    first = write(open_book(package("small-moving"), answers={"spec.book.look": browner}))
+    assert light(first.book.looks[0], "ground") != "#DFCBA8"  # nobody asked for it: the palette holds
+    answers = {"spec.book.look": browner, "spec.book.judge": strict}
+    run = write(open_book(package("small-moving"), answers=answers))
+    assert light(run.book.looks[0], "ground") == "#DFCBA8"
+
+
 def test_a_rule_keeps_all_three_inside(open_book: Open) -> None:
     def too_light(given: Any) -> Any:
         out = look_mock(given)

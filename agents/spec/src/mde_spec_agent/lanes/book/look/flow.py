@@ -141,7 +141,7 @@ async def _write(
     before: dict[int, str] = {}
     by = {x.number: x for x in run.book.looks}
     for n, answer in zip(numbers, got, strict=True):
-        by[n], asks[n] = look_record(n, _relation(n, wishes), ideas[n], answer.output, wishes, exact=_exact(n, wishes))  # fmt: skip
+        by[n], asks[n] = look_record(n, _relation(n, wishes), ideas[n], answer.output, wishes, exact=_exact(n, wishes), again=round > 1)  # fmt: skip
         before[n] = yaml_text(answer.output)
         run.made(answer, [f"LOOK-{n}"])
     run.book.looks = [by[n] for n in sorted(by)]
