@@ -22,6 +22,8 @@ The owner's measure: two engines get the same document. Their apps work the same
 8. **A flagged hole is honest, a hidden one is a bug.** Twenty checks by code; bookkeeping is repaired by code; one re-ask with the exact message; then a flag that the user sees at the second yes.
 9. **The second yes picks the look.** A change (offer, answer) goes through the same pipeline and gives a new hash; the yes carries the hash and the number of the look; then code prints the final book with that look only. There is no gate in the middle: the user approved features and screens with agent 1.
 
+10. **A text has a length, an answer has none.** `book-limits.yaml` says how many characters of text a sheet and the layouts of a screen may have. The order says the number, code counts and sends back what is longer. What may go is what stands there twice; an answer, a value, a name or a sentence the person reads may not. A worker reads at most 28,000 tokens, and gets only what the foundation does not already hold: not the whole contract, state, texts or colour values a second time.
+
 ## Alternatives considered
 
 - **Extend the pack.** Its checks forbid exactly what the book needs (library names, words about form, unlisted files), and the graph behind it comes from agent 1's older sections, which turn sentences into fields. Two contracts side by side are clearer than one with exceptions.
