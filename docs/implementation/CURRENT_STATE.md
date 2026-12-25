@@ -2,6 +2,8 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
+> **2026-12-25 (newest, D-434): agents 1, 2 and 3 are together on `main`, and `feat/combined-work` is the branch to work on.** Every cloud-session branch was merged or recorded, so the `claude/*` branches can be removed (their tips are in D-434). Agent 1 (Compass, complete package), agent 2 (Market Research, research book) and agent 3 (Spec agent, build book) are built and tested offline; **no real model has run agents 1 or 3, and no real model has finished a research book here.** Next: research on the architecture of the frontend engine. Banners and sections below that name other branches describe earlier days.
+
 > **2026-12-25 (latest): the agent 1 on `main` is the one that counts (D-311),** with three repairs from the other build (D-310: colours said in words, the answer about the country, "no X" for something new). The other build, `claude/pensive-davinci-ux3tv0`, is a backup and is not merged. **Agent 3 is being built on that backup (prompt 16): its own commits have to move onto `main` and its package reader has to learn `main`'s package.** Agent 2 is built on `main`'s package. `feat/combined-work` does not have the repairs yet.
 
 > **2026-12-25: `main` holds everything of `feat/combined-work` again (D-301),** with agent 1's complete package and prompt 15. Work goes on on `feat/combined-work`.
@@ -71,7 +73,11 @@ Three things live side by side here:
 | **Spec agent** (`mde_spec_agent`: turns an approved Compass Brief and Research into the Spec Pack) | `agents/spec/`, `packages/spec-core/`, `packages/compass-intake/`, `agents/verify/`, `apps/spec-bench/`, `evals/spec/` | **the active work** (section 2). Built offline; live proof under way, none of it scored |
 | **Research agent** (`mde_research_agent`: plan, search, read pages, code-verified quotes, second-model check, `research.json`) | `agents/research/`, `apps/research-console/`, `scripts/research_app.py` | previous focus (section 2b). Offline-complete; live-tested on the Small example only |
 
-## 2. What we are working on right now: the Spec agent
+## 2. What we are working on right now: the frontend engine (research stage)
+
+Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. Start with `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+
+## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 
 Spec turns an approved Compass Brief plus Research into one static folder of files (the Spec Pack). It tells the front-end engine what the app is and does, never how it looks. Packages: `agents/spec/` (`mde_spec_agent`), `packages/spec-core/`, `packages/compass-intake/`, `agents/verify/` (the Verify agent for deep packs, injected through a port), `apps/spec-bench/` (the front end) and `evals/spec/` (the proof tools). Read in this order: `docs/spec-agent/README.md`; `docs/spec-agent/BUILD-PLAN.md` (phases, exit checks, proof-gate status); the design in `docs/architecture-v3/19-spec-big-apps-bench-and-result-first.md`, then 18, 17, 16, 15; the HTTP contract in `docs/api/spec-agent.md`. Decisions D-174 to D-188 are in `DECISIONS.md`; progress lines are in `PROGRESS.md`, section "Spec agent".
 
@@ -130,19 +136,7 @@ How it got here, in order (decisions in `DECISIONS.md`, progress in `PROGRESS.md
 
 ## 3. Branches and the remote
 
-`origin` is the GitHub remote. All branches are on **one line of history**: every other branch is an ancestor of `feat/research-yield`, so nothing diverges and there is nothing to reconcile. **Work on `feat/research-yield`** (or a branch cut from it).
-
-| Branch | Tip (what it adds on top of the one above) |
-| --- | --- |
-| **`feat/spec-agent`** | the Spec agent build (D-174 to D-188), cut from `main` 4f16ded; the tip is the newest commit on the branch (`git log -1`) |
-| `main` (`7dd4cb6`) | the Context Engine plus the first Compass; **no `agents/` directory at all**. Deliberately not advanced: nothing is merged into `main` without the owner's yes (`GLOBAL_RULES.md`, last entry) |
-| `feat/compass-fix-pipeline`, `feat/compass-fix-facts`, `feat/compass-v2-calls`, `feat/compass-v2-web`, `feat/compass-v2-brief` | the Compass v2 pieces, kept for history |
-| `feat/compass-ai-interview` = `backup/compass-v2-20261110-0036` (`51e0c60`) | Compass v2 complete offline (the checkpoint taken before the speed work) |
-| `feat/compass-speed-v3` (`bb39f2c`) | Compass size-aware Brief, speed work, and the three approved Compass runs that feed the research agent |
-| `feat/research-agent` (`adac885`) | the Research agent build (prompt 05) |
-| `review/research-cost-and-console` (`b26dd55`) | an outside review of cost and the console, with front-end requests |
-| `feat/research-agent-v5` (`3888a01`) | standalone live-only app, rule 13 |
-| **`feat/research-yield`** | **the tip: yield and cost work, this page, the commit-checkpoint policy** |
+`origin` is the GitHub remote. Two branches: **`main`** and **`feat/combined-work`**. After D-434 they held the same commit; new work goes on `feat/combined-work` and reaches `main` with the owner's yes. The tips of the `claude/*` branches of the cloud sessions are listed in D-434, and all of them are in the history of `main`.
 
 Tags: `pre/<task>-<yyyymmdd-hhmm>` are safe points taken before risky work (go back with `git switch -c recover/<name> <tag>`); `compass/*` and `research/*` mark finished phases; `checkpoint/*` are named restore points. `git tag -n1` prints each tag's description.
 

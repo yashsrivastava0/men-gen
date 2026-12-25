@@ -499,7 +499,7 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] Offline on `29e0d48f`, no failure: Compass, intake, contract and security 4,470 passed; Spec, Verify and spec-core 1,619; apps 949; evals and the other cross-package tests 342; Research 2,272; the other packages 4,144; database and end-to-end 764. Agent 2's code of 2026-12-24 reads `pt` out of the saved small package after its country question is answered; before, nothing
 - [ ] Not proven with a real model: the new touch in the prompt of `cmp.package_text`
 - [x] Merged into `main` with `--no-ff` (owner: "Merge into main"); `main`'s agent 1 is the one that counts (D-311)
-- [ ] Agent 3 (`claude/sweet-shannon-8baen7`) is built on the other agent 1: its own commits move onto `main`, and its package reader learns `main`'s package
+- [x] (done with D-434) Agent 3 (`claude/sweet-shannon-8baen7`) is built on the other agent 1: its own commits move onto `main`, and its package reader learns `main`'s package
 
 ## The fake Research server's last event (2026-12-25; tests only, no live call)
 
@@ -517,5 +517,12 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Finish: books A and B and the looks of C under `docs/spec-agent/outputs/stand-in-2026-12-25/`; every number, the bad ones too, in `docs/evals/reports/spec-book-stand-in-2026-12-25.md`
 - [x] Last full offline run, on `22b70356`: agents/spec and evals/spec_book 1,282 (1 skipped), spec-core and compass-intake 1,189, evals/spec, spec-bench, `tests/edge` and Verify 453 (39 expected failures, as before), contract, scenarios and security 260; import layers 11 kept; pyright on both packages 149 errors (151 before the work); the nine old exports give the same hashes. Website `pnpm check` 849 tests on `722e7775`, unchanged since. Not run: integration, end-to-end and the five security tests that need Postgres
 - [ ] **Not reached, measured and said:** two builders arrange a screen alike (0 of 4 clearly different, asked: 2); the version with the free half was preferred in 1 of 8 pairs in the last round (asked: most); builders make up more than 3 facts on three of four screens; the judge of whole books fails both books on "true to the package" and "useful to the developer"; the sheets are longer than the order expected
-- [ ] **Agent 3 is on no other branch yet.** The owner's decision D-311 on `feat/combined-work` takes agent 1 as it is on `main`; agent 3's own commits (those after `877229c0`) still have to be brought there. Tried in a throwaway copy: ten files collide, all solved by keeping both sides. Decision numbers D-300 to D-316 and ADR 0022 exist twice
+- [x] (done with D-434) **Agent 3 is on no other branch yet.** The owner's decision D-311 on `feat/combined-work` takes agent 1 as it is on `main`; agent 3's own commits (those after `877229c0`) still have to be brought there. Tried in a throwaway copy: ten files collide, all solved by keeping both sides. Decision numbers D-300 to D-316 and ADR 0022 exist twice
 - [ ] **Live proof, not run:** the cloud session has no key. Command and expected cost: `docs/runbooks/spec-agent.md`
+
+## Everything on one branch (2026-12-25, D-434)
+
+- [x] Restore tags made (local only: this cloud session may not push tags); branch tips written into D-434
+- [x] Merged: `feat/combined-work`, the web test fix, agent 3; recorded without files: the other builds of agents 1 and 2 (d60f2a86, 86cd0f8d, a7c4d468, c3e7839c, 8aa117e0)
+- [x] Brought over from the other agent 2: Gemini vendor (9268d802), limit fix (3759b657), books and report (df26f063)
+
