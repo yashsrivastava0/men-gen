@@ -12,6 +12,7 @@ from collections.abc import Iterable, Iterator
 from .book import Book
 from .calculator import wrong_example
 from .checking import Check, CheckInput, Finding
+from .checks_decided import lost_words
 from .checks_works_names import only_known_names
 from .limits import limits
 from .screens import ScreenWorks
@@ -309,7 +310,7 @@ def every_rule(ci: CheckInput) -> list[Finding]:
         if why := wrong_example(r.example):
             what = f"The example of {r.id} is not right: {why}"
             out.append(_hole(6, r.id, what, "Correct the inputs, the formula or the result.", f"things:{r.id}"))  # fmt: skip
-    return out
+    return out + lost_words(book)
 
 
 def _homeless(book: Book, r: Rule, sheets: dict[str, set[str]]) -> list[Finding]:
