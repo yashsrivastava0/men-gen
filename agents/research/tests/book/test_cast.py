@@ -8,8 +8,9 @@ import pytest
 from support.book_run import open_world
 from support.book_world import BookWorld
 
-from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, choose_cast
+from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, _store_of_chosen, choose_cast
 from mde_research_agent.book.cast_candidates import names_in_list, web_name
+from mde_research_agent.book.searching import desk_of
 from mde_research_agent.calls.book.cast import (
     CandidateLine,
     CastIn,
@@ -20,6 +21,7 @@ from mde_research_agent.calls.book.cast import (
     NeighbourIdea,
     plain_choice,
 )
+from mde_research_agent.domain.book_work import CastApp
 from mde_research_agent.ports.search import SearchError
 
 
@@ -157,3 +159,14 @@ def test_the_plain_choice_keeps_a_place_for_other_kinds(count: int, most: int) -
 def test_nobody_fits_nobody_is_chosen() -> None:
     out = plain_choice(CastIn(app="x", kind_words=["borrow"], moments=[], candidates=[line("C01")]))
     assert out.apps == [] and out.no_rival, "a fallback never invents a reason"
+
+
+async def test_a_chosen_app_that_only_the_web_knew_gets_its_store_page(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    app = CastApp(id="X01", name="Toolnest", kind="rival", why="", home="https://toolnest.example/")
+    other = CastApp(
+        id="X02", name="Borrowbarn", kind="rival", why="", home="https://another-firm.example/"
+    )
+    await _store_of_chosen(world.ctx, desk_of(world.ctx), [app, other])
+    assert app.store and app.store.store_id == "9001"
+    assert other.store is None, "another firm with the same name"

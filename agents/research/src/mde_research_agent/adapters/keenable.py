@@ -35,9 +35,10 @@ NEUTRAL_TITLE = "page-reader"
 NEUTRAL_USER_AGENT = "Mozilla/5.0 (compatible; page-reader/1.0)"
 MAX_URLS_KEYED = 20
 MAX_URLS_KEYLESS = 10
-MIN_GAP_S = 0.11  # about 9 calls a second
+MIN_GAP_S = 0.15  # the service takes 10 calls a second; at 9 it still refused some of a burst
 MAX_WAIT_S = 30.0  # a longer Retry-After is not waited for: the reserve service is quicker
 TRIES = 3
+TRIES_TOO_FAST = 7  # a 429 only asks to slow down: worth more patience than an error
 _RETRY_STATUS = frozenset({422, 500, 502, 503, 504, 529})
 
 
@@ -66,6 +67,11 @@ class Brake:
             self._next = slot + self.gap_s
         if slot > now:
             await self._sleep(slot - now)
+
+    def hold(self, seconds: float) -> None:
+        """Nobody calls for so long: when the service says "too fast" to one, the others would only be refused too."""
+        with self._lock:
+            self._next = max(self._next, self._clock() + seconds)
 
 
 @dataclass
@@ -210,9 +216,13 @@ class KeenableClient:
                     raise SearchError("quota", "Keenable credits are used up", status=402)
             elif status == 429:
                 asked = parse_retry_after(response.headers.get("retry-after"))
-                wait = asked if asked is not None else 2.0**attempt
-                if retryable is not False and attempt < TRIES + 1 and wait <= MAX_WAIT_S:
-                    await self._sleep(wait)
+                wait = max(asked or 0.0, min(2.0 ** (attempt - 1), MAX_WAIT_S))
+                if (
+                    retryable is not False
+                    and attempt < TRIES_TOO_FAST
+                    and (asked or 0) <= MAX_WAIT_S
+                ):
+                    self.brake.hold(wait)  # the next turn of the loop waits for it
                     continue
             elif status in _RETRY_STATUS and retryable is not False and attempt < TRIES:
                 asked = parse_retry_after(response.headers.get("retry-after"))

@@ -40,7 +40,9 @@ async def no_sleep(_: float) -> None:
 
 
 def store(reply: Any) -> StoreSearch:
-    return StoreSearch(client=client_for(reply), brake=Brake(gap_s=0), sleeper=no_sleep)
+    return StoreSearch(
+        client=client_for(reply), brake=Brake(gap_s=0, sleeper=no_sleep), sleeper=no_sleep
+    )
 
 
 async def test_a_store_hit_carries_what_the_store_knows() -> None:

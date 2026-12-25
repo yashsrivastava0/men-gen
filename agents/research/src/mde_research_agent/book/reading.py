@@ -59,8 +59,9 @@ def fitting(
             continue
         fit = shared(question_words(ctx, q), page_words)
         if q.id in found_for or fit >= score:
-            ranked.append((q.id not in found_for, -fit, n, q))
-    return [r[3] for r in sorted(ranked, key=lambda r: r[:3])[:most]]
+            # the first reading asks for every order: the main ones never fall behind a figure
+            ranked.append((q.id not in found_for, q.round == 0 and not q.must, -fit, n, q))
+    return [r[4] for r in sorted(ranked, key=lambda r: r[:4])[:most]]
 
 
 def passages(text: str, words: Iterable[str], *, chars: int, window: int) -> str:

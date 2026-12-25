@@ -4,14 +4,29 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from mde_research_agent.core.text import stems
+from mde_research_agent.core.text import STOP_WORDS, stem, tokens
 
 
 def names_refused(label: str, refused: Iterable[str]) -> bool:
     """Whole words in the same order; case and simple plurals do not matter."""
-    words = stems(label)
+    words = _words(label)
     for name in refused:
-        want = stems(name)
-        if want and any(words[i : i + len(want)] == want for i in range(len(words))):
+        want = _words(name)
+        if want and any(
+            all(map(_same, words[i : i + len(want)], want))
+            for i in range(len(words) - len(want) + 1)
+        ):
             return True
     return False
+
+
+def _words(text: str) -> list[str]:
+    return [t for t in tokens(text) if t not in STOP_WORDS]
+
+
+def _same(a: str, b: str) -> bool:
+    """The same stem. A stem of three letters is weak: "comes" and "comments" share one and mean nothing alike, while
+    "pay" and "payments" do. What tells them apart is the "e" that belongs to one word only."""
+    if stem(a) != stem(b):
+        return False
+    return len(stem(a)) > 3 or a.rstrip("s").endswith("e") == b.rstrip("s").endswith("e")

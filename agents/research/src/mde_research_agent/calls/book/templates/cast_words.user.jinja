@@ -1,6 +1,9 @@
 {{ text }}
 
 Place: {{ place or "not named; search worldwide" }}
+{% if languages %}
+Languages of our app besides English: {{ languages | join(", ") }}
+{% endif %}
 {% if refused %}
 Refused: {{ refused | join("; ") }}
 {% endif %}

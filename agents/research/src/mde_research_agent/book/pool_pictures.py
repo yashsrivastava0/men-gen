@@ -7,8 +7,8 @@ limit is shared between the apps, so that one app with fifty pictures does not t
 from __future__ import annotations
 
 import asyncio
-from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Literal
 
 from mde_research_agent.book.context import BookContext, Evidence
@@ -17,6 +17,7 @@ from mde_research_agent.book.pages import picture_bytes, save_picture
 from mde_research_agent.book.pool import Pool, Shot, saved_ids
 from mde_research_agent.book.run_folder import key_of
 from mde_research_agent.core.markdown import plain
+from mde_research_agent.core.urls import host_of
 from mde_research_agent.domain.book_work import CastApp, Order, PageNote, PictureNote
 
 FOLDER = "pictures"
@@ -93,13 +94,15 @@ def _from_store(ctx: BookContext, app: CastApp, page: PageNote | None) -> list[P
     ]
 
 
-def _in_turn(notes: Sequence[PictureNote], per_app: int) -> list[PictureNote]:
-    """The best picture of every app, then the second best of every app, and so on."""
+def _in_turn(
+    notes: Sequence[PictureNote], per_app: int, opened: Mapping[str, int]
+) -> list[PictureNote]:
+    """The best picture of every app, then the second best of every app, and so on, until each has its number."""
     order = list(book_data("pictures")["order"])
     by_app: dict[str, list[PictureNote]] = defaultdict(list)
     for note in sorted(notes, key=lambda n: order.index(n.kind)):
         by_app[note.app].append(note)
-    rows = [group[:per_app] for group in by_app.values()]
+    rows = [group[: max(0, per_app - opened.get(app, 0))] for app, group in by_app.items()]
     longest = max(map(len, rows), default=0)
     return [row[i] for i in range(longest) for row in rows if i < len(row)]
 
@@ -124,17 +127,45 @@ async def keep_pictures(
         if note.url not in known:
             fresh.setdefault(note.url, note)
     adverts = [n for n in fresh.values() if n.state == "advert"]
-    room = ctx.limits.pictures - sum(p.state != "advert" for p in ev.pictures)
-    wanted = _in_turn(
-        [n for n in fresh.values() if n.state == "new"],
-        int(step_number("apps", "pictures_per_app")),
-    )[: max(0, room)]
-    gate = asyncio.Semaphore(max(1, ctx.limits.side_by_side))
     ctx.numbers.seen(saved_ids(ctx.folder, FOLDER))
-    out = [_known(ctx, note) for note in [*wanted, *adverts]]
-    await asyncio.gather(*(_open(ctx, note, gate) for note in out if note.state == "new"))
+    out = [_known(ctx, note) for note in adverts]
+    waiting = _without_twins([n for n in fresh.values() if n.state == "new"])
+    opened: Counter[str] = Counter()
+    closed: set[str] = (
+        set()
+    )  # hosts that let nobody in: their places go to the other pictures of the app
+    gate = asyncio.Semaphore(max(1, ctx.limits.side_by_side))
+    for _ in range(int(step_number("apps", "picture_waves"))):
+        room = ctx.limits.pictures - sum(p.state == "saved" for p in [*ev.pictures, *out])
+        wanted = _in_turn(
+            [n for n in waiting if host_of(n.url) not in closed],
+            int(step_number("apps", "pictures_per_app")),
+            opened,
+        )[: max(0, room)]
+        if not wanted:
+            break
+        waiting = [n for n in waiting if n not in wanted]
+        wave = [_known(ctx, note) for note in wanted]
+        await asyncio.gather(*(_open(ctx, note, gate) for note in wave if note.state == "new"))
+        opened.update(n.app for n in wave if n.state == "saved")
+        closed |= {host_of(n.url) for n in wave if n.reason == "robots"}
+        out += wave
     ev.pictures.extend(out)
     return out
+
+
+def _without_twins(notes: Sequence[PictureNote]) -> list[PictureNote]:
+    """One picture for each caption of an app: many pages show the same screen twice, light and dark."""
+    seen: set[tuple[str, str]] = set()
+    kept = []
+    for n in notes:
+        caption = " ".join(n.alt.casefold().split())
+        if len(caption.split()) >= 3:
+            if (n.app, caption) in seen:
+                continue
+            seen.add((n.app, caption))
+        kept.append(n)
+    return kept
 
 
 def _file(note: PictureNote) -> str:

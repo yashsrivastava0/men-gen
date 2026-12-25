@@ -52,7 +52,7 @@ def make(reply: Any, key: str | None = KEY, **more: Any) -> tuple[KeenableClient
     client = KeenableClient(
         key,
         client=httpx.AsyncClient(transport=httpx.MockTransport(server)),
-        brake=Brake(gap_s=0),
+        brake=Brake(gap_s=0, sleeper=sleeps),
         state=more.get("state", KeyState()),
         sleeper=sleeps,
     )
@@ -167,7 +167,17 @@ async def test_429_waits_as_asked_a_few_times_then_gives_up() -> None:
     with pytest.raises(SearchError) as err:
         await KeenableSearch(client).search(SearchRequest(query="q"))
     assert err.value.kind == "rate_limited" and err.value.retry_after == 2
-    assert len(server.seen) == 4 and sleeps.asked == [2.0, 2.0, 2.0]
+    assert len(server.seen) == 7
+    assert [round(x) for x in sleeps.asked[:4]] == [2, 2, 4, 8], "as asked, then longer"
+
+
+async def test_when_one_is_too_fast_everyone_waits() -> None:
+    sleeps = Sleeps()
+    brake = Brake(gap_s=0, sleeper=sleeps)
+    brake.hold(5)
+    await brake.wait()
+    await brake.wait()
+    assert [round(x) for x in sleeps.asked] == [5, 5]
 
 
 async def test_a_very_long_retry_after_is_not_waited_for() -> None:

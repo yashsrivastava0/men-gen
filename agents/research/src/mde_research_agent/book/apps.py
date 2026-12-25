@@ -339,6 +339,7 @@ def first_questions(ctx: BookContext) -> list[Question]:
                     orders=[o.id],
                     text=text,
                     wants=_WANTS.get(o.kind, "other"),
+                    must=o.main,
                     round=0,
                 )
             )

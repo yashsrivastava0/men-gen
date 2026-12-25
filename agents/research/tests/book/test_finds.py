@@ -15,6 +15,7 @@ from mde_research_agent.book.pages import save_page_text
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.question_store import remember
 from mde_research_agent.calls.book.check_finds import CheckFindsIn, CheckFindsOut, Judged
+from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import Find
 from mde_research_agent.domain.book_work import FindNote, PageNote
 
@@ -247,3 +248,10 @@ async def test_nothing_in_nothing_out(tmp_path: Path) -> None:
     world = open_world(tmp_path)
     assert await check_finds(world.ctx, Evidence(), []) == ([], [])
     assert Counter(world.gateway.calls) == Counter()
+
+
+def test_a_short_stem_is_no_proof_that_a_thing_was_refused() -> None:
+    assert not names_refused("A reminder comes 30 minutes before", ["Comments"])
+    assert names_refused("People can comment on it", ["Comments"])
+    assert names_refused("One pays with a card", ["Payments"])
+    assert names_refused("Late fees apply", ["Fee"])

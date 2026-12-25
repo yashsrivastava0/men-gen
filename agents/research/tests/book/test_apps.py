@@ -123,6 +123,34 @@ async def test_the_limit_of_pictures_is_shared_by_the_apps(tmp_path: Path) -> No
     assert {p.app for p in ev.pictures if p.state == "saved"} == {"X01", "X02"}
 
 
+async def test_pictures_that_do_not_open_make_room_for_the_next_ones(tmp_path: Path) -> None:
+    web = BookWorld()
+    page = next(p for u, p in web.pages.items() if "help.toolnest" in u and p.get("images"))
+    good = page["images"][0]["url"]
+    shut = [f"https://pics.shut.example/{n}.png" for n in range(9)]
+    page["images"] = [
+        *({"url": u, "alt": f"Step number {n} of it"} for n, u in enumerate(shut)),
+        {"url": good, "alt": "The page of one tool"},
+        {"url": good + "?dark", "alt": "The page of one tool"},
+    ]
+    world = open_world(tmp_path, web=web)
+    fetch = web.fetcher.fetch
+
+    async def closed(url: str) -> FetchedPage:
+        if "shut.example" in url:
+            web.fetcher.fetched.append(url)
+            return FetchedPage(url=url, final_url=url, reason="robots")
+        return await fetch(url)
+
+    web.fetcher.fetch = closed  # type: ignore[method-assign]
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    saved = [p.url for p in ev.pictures if p.state == "saved"]
+    assert good in saved, "eight closed pictures did not take the place of this one"
+    assert good + "?dark" not in web.fetcher.fetched, "the same screen in dark is not looked at"
+    assert shut[8] not in web.fetcher.fetched, "a host that lets nobody in is not asked again"
+
+
 async def test_one_reading_of_each_page_for_all_orders(tmp_path: Path) -> None:
     world = open_world(tmp_path)
     ev = with_cast(world, "Toolnest")

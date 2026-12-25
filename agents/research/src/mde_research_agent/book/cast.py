@@ -14,10 +14,15 @@ from mde_research_agent.book.cast_candidates import (
     names_in_list,
 )
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.data_files import book_data, meaning, step_number
+from mde_research_agent.book.data_files import (
+    book_data,
+    known_languages,
+    meaning,
+    step_number,
+)
 from mde_research_agent.book.fill import fill, kind_phrase, planned, strong_words
 from mde_research_agent.book.order_words import key_words
-from mde_research_agent.book.page_kind import kind_of, squeeze
+from mde_research_agent.book.page_kind import kind_of, name_in_title, site_of, squeeze
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.searching import SavedSearch, SearchDesk, desk_of
 from mde_research_agent.calls.book.cast import (
@@ -74,6 +79,7 @@ async def choose_cast(ctx: BookContext) -> list[CastApp]:
     lists_say = await _from_lists(ctx, desk, found, lists)
     await _store_facts(ctx, desk, found)
     cast = await _choose(ctx, desk, found, lists_say)
+    await _store_of_chosen(ctx, desk, cast)
     desk.save()
     return cast
 
@@ -91,6 +97,11 @@ async def _searches(ctx: BookContext) -> list[Asked]:
             ),
             refused=ctx.work.stop,
             place="" if app.place_open else app.place,
+            languages=[
+                info.name
+                for code in app.languages
+                if code != "en" and (info := known_languages().get(code.split("-")[0]))
+            ],
         ),
         takes=f"{len(moments)} moments",
     )
@@ -214,6 +225,20 @@ async def _store_facts(ctx: BookContext, desk: SearchDesk, found: Candidates) ->
             if hit.store and squeeze(hit.store.name).startswith(squeeze(c.name)):
                 found.add_store(hit, answer.note.id if answer else "")
                 break
+
+
+async def _store_of_chosen(ctx: BookContext, desk: SearchDesk, cast: Sequence[CastApp]) -> None:
+    """The store page of a chosen app that only the web knew: it holds the pictures, the reviews and the full text."""
+    bare = [a for a in cast if a.store is None]
+    answers = await _ask(ctx, desk, [Asked(a.name, True) for a in bare])
+    for app, answer in zip(bare, answers, strict=True):
+        for hit in answer.hits if answer else ():
+            store = hit.store
+            if store and squeeze(name_in_title(store.name)) == squeeze(app.name):
+                other = bool(store.site and app.home) and site_of(store.site) != site_of(app.home)
+                if not other:  # another firm may have the same name
+                    app.store = store
+                    break
 
 
 # ---------------------------------------------------------------------------------------------------------- choosing

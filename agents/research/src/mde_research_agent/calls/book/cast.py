@@ -31,6 +31,7 @@ class CastWordsIn(W):
     text: str  # our app, its problem, its people and its moments, in the words of the package: untrusted
     refused: list[str] = Field(default_factory=list)
     place: str = ""
+    languages: list[str] = Field(default_factory=list)  # of our app, by name, English left out
     most: int = 5
 
 

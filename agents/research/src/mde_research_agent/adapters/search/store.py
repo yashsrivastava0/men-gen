@@ -74,8 +74,11 @@ async def get_json(
                 if response.status_code in (403, 429):
                     raise SearchError("rate_limited", "the app store asks to slow down")
                 raise error_from_response("app store", response, None)
-            if response.status_code in (403, 429):  # it counts by the minute
-                await sleeper(20.0 * attempt)
+            if response.status_code in (
+                403,
+                429,
+            ):  # it counts by the minute, and for everyone at this address
+                brake.hold(20.0 * attempt)
                 continue
         await sleeper(5.0 * attempt)
     raise AssertionError("unreachable")  # pragma: no cover
