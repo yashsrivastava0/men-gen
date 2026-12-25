@@ -17,10 +17,12 @@ from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.places import country_in, language_codes
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.trace import Trace
+from mde_research_agent.book.wording import capital_nouns, list_words, ordinary_beside_name
 from mde_research_agent.calls.base import CallRunner
 from mde_research_agent.core.countries import country_name
-from mde_research_agent.core.privacy import build_private_terms
-from mde_research_agent.domain.input import PrivateTerms
+from mde_research_agent.core.privacy import build_private_terms, name_terms
+from mde_research_agent.core.text import stem
+from mde_research_agent.domain.input import PrivateTerm, PrivateTerms
 from mde_research_agent.ids import Ids
 from mde_research_agent.intake.pack import Pack, read_pack
 from mde_research_agent.intake.tolerant import m, s
@@ -39,6 +41,18 @@ class BookInput:
     private: PrivateTerms = field(default_factory=PrivateTerms)
 
 
+def _name_of_the_app(pack: Pack) -> tuple[PrivateTerm, ...]:
+    """The name is private, but a name that is an ordinary word must not stop every search that needs the word."""
+    known, used = list_words(pack.language or "en"), ordinary_beside_name(pack)
+    name = pack.app.name
+    terms = name_terms(
+        name.text,
+        lambda word: word in known or stem(word) in used,
+        capitals=not capital_nouns(pack),
+    )
+    return terms[:1] if name.mark == "open" else terms  # an open name is often a sentence
+
+
 def read_book_input(
     export: Mapping[str, Any], private: PrivateTerms | None = None
 ) -> BookInput | None:
@@ -48,10 +62,8 @@ def read_book_input(
     if pack is None:
         return None
     if private is None:
-        name = pack.app.name.text
-        private = build_private_terms(
-            {"package": m(brief.get("package"))}, own_brand=[name] if name else []
-        )
+        said = build_private_terms({"package": m(brief.get("package"))})
+        private = PrivateTerms(terms=(*_name_of_the_app(pack), *said.terms))
     session = m(export.get("session"))
     return BookInput(
         pack=pack,

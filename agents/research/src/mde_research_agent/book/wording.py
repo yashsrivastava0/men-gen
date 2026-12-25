@@ -9,22 +9,28 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
+import regex
+
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.package_text import package_text
 from mde_research_agent.book.places import known_languages
 from mde_research_agent.book.steering import knob, load
+from mde_research_agent.core.countries import countries
 from mde_research_agent.core.language import dominant_script
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import jaccard, stem, stem_set, tokens
 from mde_research_agent.domain.book_run import Order
-from mde_research_agent.intake.pack import Pack, PLookUp
+from mde_research_agent.intake.pack import Pack, PLine, PLook, PLookUp
 from mde_research_agent.intake.pack_cards import card
 
 _IN_SENTENCE = re.compile(r"\b([a-zà-ÿ][\w'’-]*),? ([^\W\d_][\w-]+)")
 _BRACKETS = re.compile(r"\[[^\]]*\]")
-_CAPITAL = re.compile(r"\b[^\W\d_][\w'’-]*", re.UNICODE)
+# A word with its case, in every script; and one that does not begin a sentence.
+_WRITTEN = regex.compile(r"(?<![\p{L}\p{M}\p{N}])\p{L}[\p{L}\p{M}\p{N}'’-]*")
+_INSIDE = regex.compile(r"(?<=[\p{L}\p{M}\p{N},;)] )\p{L}[\p{L}\p{M}\p{N}'’-]*")
 
 
 @lru_cache(maxsize=16)
@@ -84,6 +90,83 @@ def _short(pack: Pack, number: str) -> bool:
     return hasattr(pack.find(number), "name")
 
 
+# --- ordinary words ---------------------------------------------------------------------------------------------------
+@lru_cache(maxsize=16)
+def list_words(language: str) -> frozenset[str]:
+    """The words of our lists that are never the name of an app or of a place, in English and in this language."""
+    data = load("words")
+    kinds = [w for key in ("en", language) for w in data["place_kinds"].get(key, ())]
+    rows = [*kinds, *data["versions"], *data["app_words"]]
+    return stop_words(language) | {t for w in rows for t in tokens(str(w))}
+
+
+def capital_nouns(pack: Pack) -> bool:
+    """Does the language of the package write every noun with a capital? Then a capital shows no name."""
+    return pack.language.split("-")[0].casefold() in load("words")["capital_nouns"]
+
+
+def _own_texts(pack: Pack) -> tuple[str, tuple[str, ...]]:
+    """What the package says, without the name of the app, its place and its look; and the names of its records."""
+    app = replace(pack.app, name=PLine(), place=PLine())
+    rows = (*pack.features, *pack.paths, *pack.screens, *pack.things, *pack.people)
+    text = package_text(replace(pack, app=app, look=PLook(), look_ups=()))
+    return text, tuple(x.name for x in rows)
+
+
+def ordinary_words(pack: Pack) -> frozenset[str]:
+    """The stems of the words the package uses as ordinary ones: written small in its texts, or in the name of a feature, a
+    path, a screen, a thing or a kind of people. Where capitals tell nothing, the words of its rules count too."""
+    text, names = _own_texts(pack)
+    return _ordinary(text, names, tuple(r.text for r in pack.rules), capital_nouns(pack))
+
+
+def ordinary_beside_name(pack: Pack) -> frozenset[str]:
+    """The same for the question whether the name of the app is an ordinary word. It is stricter, because a name may stand in
+    any sentence: only what the package writes small counts. Where that tells nothing (the name has no capital itself, or
+    every noun has one), the names of its records decide."""
+    text, names = _own_texts(pack)
+    name = pack.app.name.text
+    of_records = {w for n in names for w in _WRITTEN.findall(n)}
+    small = {w for w in _WRITTEN.findall(text) if w[0].islower()}
+    if name == name.lower():
+        picked = of_records
+    else:
+        picked = small | of_records if capital_nouns(pack) else small
+    return frozenset(stem(t) for w in picked for t in tokens(w))
+
+
+@lru_cache(maxsize=8)
+def _ordinary(
+    text: str, names: tuple[str, ...], rules: tuple[str, ...], nouns: bool
+) -> frozenset[str]:
+    small = {w for w in _WRITTEN.findall(text) if w[0].islower()}
+    known = set(names)
+    inside = {  # a capital in the middle of a sentence: a name, when the word is never written small
+        w.casefold()
+        for line in text.splitlines()
+        if line not in known
+        for w in _INSIDE.findall(line)
+        if w[0].isupper()
+    }
+    proper = inside - {w.casefold() for w in small}
+    picked = set(small)
+    for name in names:
+        words = _WRITTEN.findall(name)
+        titled = all(w[0].isupper() for w in words if len(w) > 3)  # Every Word Has a Capital
+        picked |= {
+            w
+            for i, w in enumerate(words)
+            if nouns or _no_case(w) or ((i == 0 or titled) and w.casefold() not in proper)
+        }
+    picked |= {w for r in rules for w in _WRITTEN.findall(r) if nouns or _no_case(w)}
+    return frozenset(stem(t) for w in picked for t in tokens(w))
+
+
+def _no_case(word: str) -> bool:
+    return word.lower() == word.upper()
+
+
+# --- search words -----------------------------------------------------------------------------------------------------
 def words_of(ctx: BookContext, order: Order, most: int = 4) -> str:
     """Up to ``most`` content words for an order: its name first, then its one line."""
     language = ctx.pack.language or "en"
@@ -160,18 +243,31 @@ def is_open_place(text: str) -> bool:
     return _open(text)
 
 
+@lru_cache(maxsize=1)
+def _country_words() -> frozenset[str]:
+    """Every country under its names, and what is of that country ("norwegian")."""
+    rows = [w for words in load("words")["country_words"].values() for w in words]
+    rows += [info["name"] for info in countries().values() if " " not in info.get("name", " ")]
+    return frozenset(t for w in rows for t in tokens(str(w)))
+
+
 def place_names(ctx: BookContext) -> frozenset[str]:
-    """The proper names of the app's place, as tokens: they stay out of a search unless the place matters."""
-    stop = stop_words(ctx.pack.language or "en")
-    text = _BRACKETS.sub(" ", ctx.pack.app.place.text) if ctx.pack.app.place.mark != "open" else ""
+    """The proper names of the app's place, as tokens: they stay out of a search unless the place matters. A word with a
+    capital is one when it stands in none of our lists and the package does not use it as an ordinary word; a country and what
+    is of it always are."""
+    pack = ctx.pack
+    text = _BRACKETS.sub(" ", pack.app.place.text) if pack.app.place.mark != "open" else ""
+    known, ordinary = list_words(pack.language or "en"), ordinary_words(pack)
     names = {
         t
-        for word in _CAPITAL.findall(text)
+        for word in _WRITTEN.findall(text)
         if word[:1].isupper()
         for t in tokens(word)
-        if t not in stop and len(t) > 2
+        if t not in known and len(t) > 2 and stem(t) not in ordinary
     }
-    return frozenset(names | {t for t in tokens(ctx.country_name) if t not in stop})
+    land = tokens(ctx.country_name)  # of "united states" only what is no ordinary word
+    names |= {t for t in land if len(land) == 1 or (t not in known and stem(t) not in ordinary)}
+    return frozenset(names | (set(tokens(text)) & _country_words()))
 
 
 # --- the gate -------------------------------------------------------------------------------------------------------
