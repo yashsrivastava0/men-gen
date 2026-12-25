@@ -65,6 +65,25 @@ def test_the_judge_reads_a_sample_and_takes_its_answer_from_a_file(tmp_path: Pat
     assert [v["criterion"] for v in second["verdicts"]] == list(CRITERIA) and not second["errors"]
 
 
+def test_the_judge_gets_one_of_every_kind_and_the_whole_text(runs, tmp_path: Path):
+    """One long sheet pushed calls, messages and looks out of the sample, and the gateway cut the rest without a word:
+    the judge then counted them as missing from the book."""
+    from mde_spec_core.book.works import Decision
+
+    book = loads((runs(mock_inputs.big(12), "two") / "book" / "records.json").read_text(encoding="utf-8"))  # fmt: skip
+    long = "What stands there. " * 60
+    many = [Decision(id=f"DEC-{900 + n}", question=long, decision=long, about=[book.works[0].id]) for n in range(10)]  # fmt: skip
+    book = book.model_copy(update={"decisions": many})
+    given = sample(book)
+    kinds = ("screen sheets", "rules", "server calls", "routes", "messages", "things", "paths", "character", "looks", "layouts")  # fmt: skip
+    assert [k for k in kinds if f"== {k}\n" not in given.sample] == [] and len(
+        given.sample
+    ) > 40_000
+    first = asyncio.run(judge(book, answers=tmp_path / "judge"))
+    asked = (tmp_path / "judge" / "requests" / f"{first['pending']}.md").read_text(encoding="utf-8")
+    assert "[truncated]" not in asked and given.sample.strip()[-200:] in asked
+
+
 def test_without_a_model_nothing_is_judged():
     book = loads(APPENDIX.read_text(encoding="utf-8"))
     got = asyncio.run(judge(book))

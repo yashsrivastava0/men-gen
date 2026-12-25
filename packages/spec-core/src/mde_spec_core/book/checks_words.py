@@ -184,6 +184,8 @@ def nothing_invented(ci: CheckInput) -> list[Finding]:
     signs = "|".join(re.escape(x) for x in data["money"])
     amount = re.compile(rf"(?<!\w)(?:(?:{signs})\s?\d[\d.,]*|\d[\d.,]*\s?(?:{signs}))(?!\w)")
     phone = re.compile(r"(?<![\w{])\+?\d[\d ()/-]{5,}\d(?![\w}])")
+    # a record id is no phone number, though its end can be twelve digits long
+    record_id = re.compile(r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", re.IGNORECASE)
     mail = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?://[^\s\"'<>)]+|\bwww\.[\w.-]+")
     streets = [re.compile(x, re.IGNORECASE) for x in data["address_patterns"]]
     corpus = _corpus(book)
@@ -210,7 +212,7 @@ def nothing_invented(ci: CheckInput) -> list[Finding]:
             host = m.split("@")[-1].split("//")[-1].split("/")[0].casefold().rstrip(".")
             if m.casefold() not in spoken and not any(host == d or host.endswith(d) for d in data["reserved_domains"]):  # fmt: skip
                 add(part, where, "address", m)
-        for m in phone.findall(text):
+        for m in phone.findall(record_id.sub(" ", text)):
             number = _digits(m)
             if len(number) < 7 or re.match(r"^\s*\d{4}-\d{2}-\d{2}", m) or number in digits:
                 continue

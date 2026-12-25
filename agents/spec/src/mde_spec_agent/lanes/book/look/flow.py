@@ -10,7 +10,7 @@ from mde_spec_agent.lanes.book.blocks import yaml_text
 from mde_spec_agent.lanes.book.character.text import character_text
 from mde_spec_agent.lanes.book.engine import BookRun, side_by_side
 from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
-from mde_spec_agent.lanes.book.look.build import Wishes, look_record, look_text
+from mde_spec_agent.lanes.book.look.build import Wishes, kept_colours, look_record, look_text, stays
 from mde_spec_agent.lanes.book.look.memory import memory_of, nearest
 from mde_spec_agent.lanes.book.look.schema import LookIn
 from mde_spec_agent.lanes.book.look.spec import CALL
@@ -109,7 +109,7 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
     book = run.book
     given = {n: look_in(run, wishes, n, ideas, chosen) for n in sorted(ideas)}
     asks, before = await _write(run, wishes, ideas, given, round=1)
-    verdicts = await _judged(run, ideas, round=1)
+    verdicts = await _judged(run, wishes, ideas, round=1)
     why = _reasons(run, asks, verdicts)
     for (
         n,
@@ -119,6 +119,9 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
     ):  # a small fault is mended in the look itself, or its numbers would contradict the note
         if v.keep and v.mend:
             why.setdefault(n, []).append(f"The look is good and stays as it is. Mend only this, and what follows from it: {v.mend}")  # fmt: skip
+    for n, reasons in why.items():
+        if _exact(n, wishes) and stays(wishes) not in " ".join(reasons):
+            reasons.append(f"Whatever is asked above: {stays(wishes)}")
     if why:
         run.note("looks", f"written once more: {', '.join(f'LOOK-{n}' for n in why)}")
         again = {
@@ -129,7 +132,7 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
         for n, texts in left.items():
             for text in texts:  # code has settled these already; the trail keeps what it changed
                 run.note("look", text, [f"LOOK-{n}"])
-        verdicts = await _judged(run, ideas, round=2)
+        verdicts = await _judged(run, wishes, ideas, round=2)
         for n, reasons in _reasons(run, {}, verdicts).items():
             run.flag("look", f"LOOK-{n}", " ".join(reasons), f"look:LOOK-{n}")
     for x in book.looks:
@@ -150,15 +153,18 @@ async def _write(
     before: dict[int, str] = {}
     by = {x.number: x for x in run.book.looks}
     for n, answer in zip(numbers, got, strict=True):
-        by[n], asks[n] = look_record(n, _relation(n, wishes), ideas[n], answer.output, wishes, exact=_exact(n, wishes), again=round > 1)  # fmt: skip
+        by[n], asks[n] = look_record(n, _relation(n, wishes), ideas[n], answer.output, wishes, exact=_exact(n, wishes))  # fmt: skip
         before[n] = yaml_text(answer.output)
         run.made(answer, [f"LOOK-{n}"])
     run.book.looks = [by[n] for n in sorted(by)]
     return asks, before
 
 
-async def _judged(run: BookRun, ideas: Mapping[int, LookIdea], *, round: int) -> dict[int, Verdict]:
-    them = [Candidate(f"LOOK-{x.number}", look_text(x, ideas[x.number].shows_in)) for x in run.book.looks if x.number in ideas]  # fmt: skip
+async def _judged(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea], *, round: int) -> dict[int, Verdict]:  # fmt: skip
+    def shown_as(x: Look) -> str:
+        return look_text(x, ideas[x.number].shows_in, kept_colours(wishes) if _exact(x.number, wishes) else "")  # fmt: skip
+
+    them = [Candidate(f"LOOK-{x.number}", shown_as(x)) for x in run.book.looks if x.number in ideas]
     found = await judge(run, "looks", them, about="whole app", round=round)
     return {int(v.id.rpartition("-")[2]): v for v in found}
 

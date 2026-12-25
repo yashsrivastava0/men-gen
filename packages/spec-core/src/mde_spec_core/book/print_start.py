@@ -52,7 +52,8 @@ ARRANGE = """\
   fewer touches. If your own way is not better, keep the layout and change nothing. Every part and every button keeps a
   place. Write what you decided in the first lines of the file.
 - **Seen at once** counts most, whatever the look: what the person came for fills at least half of the first view, what
-  stands above it a quarter at most, and no button is cut through at the edge.
+  stands above it a quarter at most, and no button is cut through at the edge. Between what one fills in and the button
+  that sends it stands no other button.
 """
 
 ARRANGED = """\

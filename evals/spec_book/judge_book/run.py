@@ -14,6 +14,7 @@ import asyncio
 import json
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -26,11 +27,15 @@ from mde_core.ids import new_id
 from mde_core.settings import Settings
 from mde_llm_gateway import create_gateway
 from mde_llm_gateway.registry import AnySpec, StaticRegistry
+from mde_spec_agent.compose import gateway_config
 from mde_spec_agent.lanes.book.blocks import line_text, yaml_text
 from mde_spec_core.book import Book, walk
 
-SAMPLE_CHARS = 90_000
+# Room for two whole main sheets with everything that belongs to them. The gateway cuts a longer text without a word, so
+# its own limit is set to the same number below and the package lines keep to it too.
+SAMPLE_CHARS = 240_000
 DROP = ("from_lines", "mark", "stand_in")
+ELSEWHERE = "Every other number that the sample names (DEC-, RUL-, EVW-, OP-, SCR- ...) stands in the book too, only not here."
 
 
 def _pick(items: Sequence[Any], count: int = 3) -> list[Any]:
@@ -44,43 +49,63 @@ def _pick(items: Sequence[Any], count: int = 3) -> list[Any]:
 
 
 def sample(book: Book) -> JudgeIn:
-    main = [w for w in book.works if w.main] or book.works
-    screens = _pick(main) + _pick([w for w in book.works if not w.main], 1)
+    """First one of every kind, all about one main screen; then further sheets and their records, as long as there is room.
+
+    One sheet with its layouts and calls is long. In the order "all sheets, then the rest" the calls, messages and looks
+    fell out, and the judge counted them as missing from the book.
+    """
+    main = _pick([w for w in book.works if w.main] or book.works)
+    screens = main + _pick([w for w in book.works if not w.main], 1)
     ids = [w.id for w in screens]
-    groups: list[tuple[str, list[Any]]] = [
-        ("rules", [r for r in book.rules if set(r.screens) & set(ids)][:12]),
-        ("screen sheets", screens),
-        ("layouts", [s for s in book.screen_looks if s.id in ids][:1]),
-        ("paths", _pick([p for p in book.paths if p.done_when or p.branches], 1)),
+
+    def of(items: Sequence[Any], about: Sequence[str], count: int) -> list[Any]:
+        return [x for x in items if set(getattr(x, "screens", None) or getattr(x, "about", ())) & set(about)][:count]  # fmt: skip
+
+    first = ids[:1]
+    paths = _pick([p for p in book.paths if p.done_when or p.branches], 1)
+    groups: list[tuple[str, Sequence[Any]]] = [
+        ("screen sheets", screens[:1]),
+        ("rules", of(book.rules, first, 12)),
+        ("server calls", of(book.operations, first, 6)),
         ("routes", [r for r in book.routes if r.id in ids]),
-        ("server calls", [o for o in book.operations if set(o.screens) & set(ids)][:8]),
-        ("things", _pick(book.things, 2)),
         ("messages", book.messages[:4]),
-        ("looks", _pick(book.looks, 1)),
+        ("behaviour everywhere", book.everywhere[:6]),
+        ("decisions", of(book.decisions, first, 10)),
+        ("things", _pick(book.things, 1)),
+        ("paths", paths),
         ("character", [book.character] if book.character.in_short else []),
-        ("decisions", book.decisions[:8]),
+        ("looks", _pick(book.looks, 1)),
+        ("layouts", [s for s in book.screen_looks if s.id in first]),
         ("page of the second yes", [book.page] if book.page.in_short else []),
         ("offers", book.offers),
+        ("screen sheets", list(reversed(screens[1:]))),
+        ("rules", of(book.rules, ids, 12)),
+        ("server calls", of(book.operations, ids, 10)),
+        ("things", _pick(book.things, 2)),
     ]
     parts: list[str] = []
     numbers: list[str] = []
     left: list[str] = []
+    seen: set[int] = set()
     size = 0
     for title, records in groups:
         for record in records:
+            if id(record) in seen:
+                continue
+            seen.add(id(record))
             text = f"== {title}\n{yaml_text(record, drop=DROP)}"
             number = str(getattr(record, "id", "") or title)
-            if size + len(text) > SAMPLE_CHARS:
+            if size + len(text) + 2 > SAMPLE_CHARS:
                 left.append(number)
                 continue
-            size += len(text)
+            size += len(text) + 2
             parts.append(text)
             numbers += [n for n, _ in walk(record)]
     package = [x for x in book.lines if x.record in ids or x.record in ("APP", "NICHE") or x.kind == "rule"]  # fmt: skip
     return JudgeIn(
         package="\n".join(line_text(x) for x in package)[:SAMPLE_CHARS],
         sample="\n\n".join(parts),
-        left_out=", ".join(left) or "nothing",
+        left_out=(", ".join(left) or "nothing") + ". " + ELSEWHERE,
         numbers=sorted({*numbers, *(x.id for x in package)}),
     )
 
@@ -99,6 +124,9 @@ async def judge(book: Book, *, answers: Path | None = None) -> dict[str, Any]:
         settings,
         StaticRegistry([cast(AnySpec, CALL.spec)]),
         provider=cast(Any, provider),  # the file provider of the stand-in runs
+        config=replace(
+            gateway_config(offline=provider is not None), max_untrusted_chars=SAMPLE_CHARS
+        ),
     )
 
     async def once(inp: JudgeIn) -> JudgeOut:

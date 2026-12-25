@@ -55,6 +55,17 @@ def test_a_named_colour_that_cannot_be_read_is_used_as_a_filled_area_and_says_wh
     assert not fill_only({c.role: c for c in grow(SETS["light"], keep=["main"])}["main"])
 
 
+def test_a_dark_colour_the_person_named_is_no_bright_one_at_night() -> None:
+    """ "The button dark green, like my shop door" became a light green by night."""
+    given = {"ground": "#FAF5EC", "text": "#2B2018", "main": "#134925", "second": "#874619"}
+    named = grow(given, keep=list(given), said=["main"])
+    free = {c.role: c for c in grow(given, keep=list(given))}
+    by = {c.role: c for c in named}
+    assert weak_pairs(named) == []
+    assert by["text_on_main"].dark == "#FFFFFF"  # still dark enough to carry white letters
+    assert contrast(by["main"].dark, "#000000") < contrast(free["main"].dark, "#000000")
+
+
 def test_a_colour_nobody_named_moves_in_lightness_only() -> None:
     by = {c.role: c for c in grow(SETS["loud"])}
     assert by["main"].light != "#FFC800"

@@ -116,6 +116,8 @@ def test_invented_facts_are_found(book, text):
         "482 916 is your code",  # stands in the package
         "Ordered on 2027-01-05",
         "Paid at {time}",
+        "b3f8d210-5a6c-4e19-8d27-000000000001",  # the number of a record
+        "12345678-1234-4000-8000-000000000001",
     ],
 )
 def test_examples_package_facts_and_dates_are_not_invented(book, text):

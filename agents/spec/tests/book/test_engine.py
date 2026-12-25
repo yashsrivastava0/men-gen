@@ -131,6 +131,8 @@ def test_the_trail_leads_from_a_record_to_the_users_words(small, open_book, rese
     text = why(run.book, "DEC-001", trace=trace, research=run.research)
     assert "two at most" in text and "help.tubtime.example" in text
     assert "made by: spec.book.things" in text and "fair" in text
+    run.book.decisions.append(Decision(id="DEC-002", question="And then?", decision="The same.", origin="decided", from_lines=["DEC-001"]))  # fmt: skip
+    assert "from this book DEC-001: Two times ahead." in why(run.book, "DEC-002", trace=trace)
     assert "used in: DEC-001" in why(run.book, "RUL-001", trace=trace) or "RUL-001" in text
     assert "no record" in why(run.book, "SCR-999")
     raw = (run.ctx.store.run_dir(run.ctx.run_id) / "trace.jsonl").read_text(encoding="utf-8")

@@ -3,6 +3,7 @@ far apart, also from those given out before."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from itertools import combinations
 
@@ -183,6 +184,35 @@ def _font_faults(family: str, weight: int, note: str, scripts: Sequence[str]) ->
 
 
 # ----------------------------------------------------------------------------------------------- 13 the looks are far apart
+_CHOSEN = ("ground", "card", "text", "main", "second")
+
+
+def _chosen_colours(book: Book) -> list[Finding]:
+    """The first look shows the palette the person picked as it is; the other two may move away from it."""
+    line = next((x.text for x in book.lines if x.id == "LOOK.palette"), "")
+    picked = {r: c.upper() for r, c in re.findall(r"\b(\w+) (#[0-9A-Fa-f]{6})\b", line)}
+    look = next((x for x in book.looks if x.number == 1 and x.relation == "inside"), None)
+    if look is None or not picked:
+        return []
+    has = {c.role: c for c in look.colours}
+    other = [
+        f"{r} is {has[r].light} and not {picked[r]}"
+        for r in _CHOSEN
+        if r in picked and r in has and not has[r].said and has[r].light.upper() != picked[r]
+    ]
+    if not other:
+        return []
+    return [
+        Finding(
+            check=13,
+            where="LOOK-1",
+            what=f"LOOK-1 does not show the colours the person chose: {', '.join(other)}.",
+            fix="Take the person's values as they are, and write every sentence of the look for them.",
+            order="look:LOOK-1",
+        )
+    ]
+
+
 def looks_far_apart(ci: CheckInput) -> list[Finding]:
     need = ci.limits.look_distance_min
     prints = fingerprints(ci.book)
@@ -204,6 +234,7 @@ def looks_far_apart(ci: CheckInput) -> list[Finding]:
             )
         )
 
+    out += _chosen_colours(ci.book)
     for (n, a), (m, b) in combinations(sorted(prints.items()), 2):
         near(m, f"LOOK-{n}", b, a)
     for n, a in sorted(prints.items()):

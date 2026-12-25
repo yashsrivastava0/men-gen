@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import get_args
 
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES, FontRow, LookOut, PartKey
@@ -65,16 +65,12 @@ class Wishes:
 
 
 def look_record(
-    number: int, relation: str, idea: LookIdea, out: LookOut, wishes: Wishes, *, exact: bool, again: bool = False
+    number: int, relation: str, idea: LookIdea, out: LookOut, wishes: Wishes, *, exact: bool
 ) -> tuple[Look, list[str]]:  # fmt: skip
     """The look, and what its writer should settle in a second writing. ``exact``: the colours of the person's palette as
-    they are. ``again``: it came back, perhaps because of its colours; then the writer's own go before the palette."""
+    they are, in every writing: one of the three looks shows what the person chose."""
     asks: list[str] = []
     fonts = _fonts(out, wishes, asks)
-    if exact and again and not wishes.colours_rule:
-        new = {r.role: tidy(r.hex) for r in out.colours if r.set == "first" and tidy(r.hex)}
-        same = {r: c for r, c in wishes.palette.items() if new.get(r, tidy(c)) == tidy(c)}
-        wishes = replace(wishes, palette=same)
     colours = _colours(out, "first", wishes, exact, asks)
     own = [own_colour(c.name, c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]
     look = Look(
@@ -112,6 +108,24 @@ def look_record(
 
 
 # ------------------------------------------------------------------------------------------------------------- colours
+def _kept(wishes: Wishes) -> dict[str, str]:
+    chosen = {**wishes.palette, **wishes.named}
+    return {r: tidy(chosen[r]) for r in EXACT if r in wishes.palette}
+
+
+def kept_colours(wishes: Wishes) -> str:
+    """The colours of the palette the person picked, as a look that keeps them has them."""
+    return ", ".join(f"{r} {c}" for r, c in _kept(wishes).items())
+
+
+def stays(wishes: Wishes) -> str:
+    return (
+        f"The person chose these colours and this look keeps them: {kept_colours(wishes)}. Write every sentence for them. "
+        "What another colour should have done comes from where each of these lies and how much room it gets, or from a "
+        "colour of the look's own for one single thing."
+    )
+
+
 def _colours(out: LookOut, which: str, wishes: Wishes, exact: bool, asks: list[str]) -> list[ColourUse]:  # fmt: skip
     rows = {r.role: r for r in out.colours if r.set == which}
     own = {role: tidy(r.hex) for role, r in rows.items() if tidy(r.hex)}
@@ -119,6 +133,9 @@ def _colours(out: LookOut, which: str, wishes: Wishes, exact: bool, asks: list[s
         if role not in own and not (exact and wishes.palette.get(role)):
             asks.append(f"The {which} set of colours has no usable value for {role}.")
     if exact:
+        other = [f"{r} {own[r]}" for r, c in _kept(wishes).items() if own.get(r, c) != c]
+        if other:
+            asks.append(f"You wrote {', '.join(other)}. {stays(wishes)}")
         given = {**own, **wishes.palette, **wishes.named}
         keep = [r for r in EXACT if r in wishes.palette]
     else:
@@ -221,8 +238,9 @@ def _contrasts(light: Mapping[str, str]) -> str:
     return ", ".join(f"{a} on {b} {contrast(light[a], light[b]):.1f}" for a, b in pairs if a in light and b in light)  # fmt: skip
 
 
-def look_text(look: Look, first_sight: str = "") -> str:
-    """A look for the judge: what one would see, without the tables."""
+def look_text(look: Look, first_sight: str = "", kept: str = "") -> str:
+    """A look for the judge: what one would see, without the tables. ``kept``: the colours the person chose, which this
+    look has to keep."""
     light = {c.role: c.light for c in look.colours}
     first = {u.role: u for u in look.fonts[0].uses} if look.fonts else {}
 
@@ -244,6 +262,7 @@ def look_text(look: Look, first_sight: str = "") -> str:
             look.first_sight or first_sight,
         ),
         ("Colours by day", ", ".join(f"{r} {light[r]}" for r in (*EXACT, "button") if r in light)),
+        ("The person chose these and they stay", kept),
         ("Colours only this look has", ", ".join(f"{c.name} {c.light}" for c in look.own_colours)),
         ("Contrast by day", _contrasts(light)),
         ("How much of each", look.shares),

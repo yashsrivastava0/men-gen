@@ -199,9 +199,11 @@ def _tint(light: Mapping[str, str]) -> tuple[float, float]:
     return 0.0, 0.0
 
 
-def dark_side(light: Mapping[str, str], dark_ground: str = "") -> dict[str, str]:
+def dark_side(light: Mapping[str, str], dark_ground: str = "", said: Collection[str] = ()) -> dict[str, str]:  # fmt: skip
     """The dark side of a finished light one: a night in the hue of its letters, the same main and second colour, lighter
-    until they can be read. A look whose own ground is dark stays as it is; only its kept fills get lighter."""
+    until they can be read. A look whose own ground is dark stays as it is; only its kept fills get lighter. A colour the
+    person named (``said``) gets only as much lighter as it must: "dark green, like my shop door" is no bright green at
+    night."""
     t = tables().colours
     if is_dark(light["ground"]):
         floors = {k: light[k] for k in ("ground", "card", "text", "quiet_text", "line")}
@@ -213,12 +215,14 @@ def dark_side(light: Mapping[str, str], dark_ground: str = "") -> dict[str, str]
         text = _hex(hue, min(strength, t.dark_text.strength), t.dark_text.lightness)
         floors = {"ground": ground, "card": _stepped(ground, t.dark_card_step), "text": text}
     on = [floors["ground"], floors["card"]]
-    fills = {fill: _at_night(light, fill, on) for fill in FILLS}
+    fills = {fill: _at_night(light, fill, on, named=fill in said) for fill in FILLS}
     return one_side({**floors, **fills}, keep=FILLS)
 
 
-def _at_night(light: Mapping[str, str], fill: str, on: Sequence[str]) -> str:
+def _at_night(light: Mapping[str, str], fill: str, on: Sequence[str], *, named: bool) -> str:
     t = tables().colours
+    if named:
+        return moved(light[fill], on, limits().contrast.controls)
     colour, own = light[fill], [light[f] for f in FLOORS]
     if holds(colour, on, t.aims_dark.controls) and (fill == "main" or holds(colour, own, t.aims.controls)):  # fmt: skip
         return colour
@@ -246,10 +250,10 @@ def grow(
     given: Mapping[str, str], *, keep: Collection[str] = (), said: Collection[str] = (), used_for: Mapping[str, str] | None = None
 ) -> list[ColourUse]:  # fmt: skip
     """All roles in light and dark. ``given``: role -> hex, also ``dark_ground``. ``said``: the roles whose colour the person
-    named (they are kept as well). ``used_for``: the writer's own words for a role."""
+    named (they are kept as well, and at night get only as much lighter as they must). ``used_for``: the writer's own words for a role."""
     kept = {*keep, *said}
     light = one_side({k: v for k, v in given.items() if k in COLOUR_ROLES}, keep=kept)
-    dark = dark_side(light, given.get("dark_ground", ""))
+    dark = dark_side(light, given.get("dark_ground", ""), said)
     told = {**tables().colours.used_for, **{k: v for k, v in (used_for or {}).items() if v}}
     out: list[ColourUse] = []
     for role in COLOUR_ROLES:

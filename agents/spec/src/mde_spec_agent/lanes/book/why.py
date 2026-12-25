@@ -81,10 +81,13 @@ def _one(
             out.append(f"  reason: {rec.reason}")
         if rec.stand_in:
             out.append(f"  until somebody decides: {rec.stand_in}")
+        own = book.ids()
         for source in rec.from_lines:
             if source in lines:
                 out.append(f"  from the package {source}: {text_of(lines[source])}")
                 out += _package_line(lines[source], lines, "    ")
+            elif source in own:
+                out.append(f"  from this book {source}: {text_of(own[source])}")
             else:
                 got = research.source_of(source) if research is not None else ""
                 out.append(f"  from research {got or source}")

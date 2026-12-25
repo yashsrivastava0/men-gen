@@ -129,8 +129,9 @@ def test_a_named_colour_that_cannot_be_read_is_kept_and_used_elsewhere_with_the_
             assert fill_only(main) and "to 1" in main.used_for and "text" in main.used_for
 
 
-def test_a_look_that_came_back_may_leave_the_palette(open_book: Open) -> None:
-    """The judge called the ground of the palette cream paper and asked for real brown; code put the palette back."""
+def test_one_look_shows_exactly_the_colours_the_person_picked(open_book: Open) -> None:
+    """The judge found the ground of the palette too tame and asked for a real brown, and the look left the palette; then
+    none of the three showed what the person had picked."""
 
     def browner(given: Any) -> Any:
         out = look_mock(given)
@@ -145,13 +146,18 @@ def test_a_look_that_came_back_may_leave_the_palette(open_book: Open) -> None:
             v.mend = "Take a real brown for the ground."
         return out
 
-    first = write(open_book(package("small-moving"), answers={"spec.book.look": browner}))
-    assert (
-        light(first.book.looks[0], "ground") != "#DFCBA8"
-    )  # nobody asked for it: the palette holds
     answers = {"spec.book.look": browner, "spec.book.judge": strict}
     run = write(open_book(package("small-moving"), answers=answers))
-    assert light(run.book.looks[0], "ground") == "#DFCBA8"
+    picked = next(x.text for x in run.book.lines if x.id == "LOOK.palette")
+    assert f"ground {light(run.book.looks[0], 'ground')}" in picked and found(run, 13) == []
+    again = [g for g in asked(run, "look") if g.questions]
+    told = {g.number: "The person chose these colours and this look keeps them" in g.questions for g in again}  # fmt: skip
+    assert told == {1: True, 2: False, 3: False}
+    assert "You wrote ground #DFCBA8" in again[0].questions
+    seen = next(g for g in asked(run, "judge") if g.kind == "looks")
+    assert seen.items.count("The person chose these and they stay: ground") == 1
+    run.book.looks[0].colours[0].light = "#DFCBA8"
+    assert "ground is #DFCBA8" in found(run, 13)[0].what
 
 
 def test_a_rule_keeps_all_three_inside(open_book: Open) -> None:
