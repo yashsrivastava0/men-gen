@@ -58,7 +58,10 @@ def _values(thing: Thing, n: int, *, broken: bool = False) -> dict[str, Any]:
         if f.name == "id" or f.formula or (broken and f.type in ("picture", "file")):
             continue
         value = _value(thing, f, n)
-        out[f.name] = [value] if f.many and f.type != "list" else value
+        if f.many and f.type != "list":  # an example of a list names several: "tuesday, saturday"
+            parts = [x.strip() for x in value.split(",")] if isinstance(value, str) else []
+            value = parts if f.choices and set(parts) <= set(f.choices) else [value]
+        out[f.name] = value
     if thing.states and not any(f.name == "state" for f in thing.fields):
         out["state"] = next((s.name for s in thing.states if s.start), thing.states[0].name)
     return out
