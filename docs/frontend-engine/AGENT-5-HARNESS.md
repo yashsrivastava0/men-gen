@@ -11,7 +11,7 @@
 3. **Build the shared parts once, then freeze them.** Only after that do screen workers run in parallel.
 4. **One worker per user path** (3 to 7 screens), writing one screen at a time and forgetting each finished one.
 5. **Nothing is "done" until checks pass:** types, house rules, every screen rendered in every state, path tests, a visual review.
-6. **Build our own harness** (the owner's decision, D-437), from a study of open-source ones, with a package for the model layer.
+6. **Build our own harness** (the owner's decision, D-438), from a study of open-source ones, with a package for the model layer.
 7. **One harness for frontend and backend**, with two rule packs. The backend starts only after the user approves the preview.
 
 ## 2. What the harness receives
@@ -191,7 +191,7 @@ The conductor, workers, context, tools, checks and history are shared. Only the 
 
 ## 13. Build from scratch, or on an open-source harness
 
-**Decided by the owner on 2026-12-26 (D-437):** we build our own. We study open-source harnesses (Pi, Cline, OpenCode and others) deeply, take what fits our needs and write the rest. We copy only code under an open licence and keep its notice. Closed or leaked code, the leaked Claude Code included, is not read or copied without its owner's written permission. The rest of this section is the lead's advice behind that decision.
+**Decided by the owner on 2026-12-26 (D-438):** we build our own. We study open-source harnesses (Pi, Cline, OpenCode and others) deeply, take what fits our needs and write the rest. We copy only code under an open licence and keep its notice. Closed or leaked code, the leaked Claude Code included, is not read or copied without its owner's written permission. The rest of this section is the lead's advice behind that decision.
 
 "From scratch" and "on top" are not the only choices. Most of the value is in parts that no open-source harness has: the compiler, the conductor, the gates, the motion kit. Those are ours either way. The question is only the inner loop.
 
