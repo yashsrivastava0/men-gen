@@ -94,7 +94,8 @@ async def write_ideas(run: BookRun, wishes: Wishes, *, chosen: str, research: st
     stays = {i.id for i in kept}
     for i in book.ideas:
         v = verdicts[i.id]
-        i.kept, i.verdict, i.failed = i.id in stays, v.reason, list(v.failed)
+        i.kept, i.failed = i.id in stays, list(v.failed)
+        i.verdict = f"{v.reason} To mend: {v.mend}" if v.mend else v.reason
     return _numbered(kept, near)
 
 

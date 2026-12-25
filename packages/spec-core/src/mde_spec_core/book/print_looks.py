@@ -94,6 +94,7 @@ def look_md(book: Book, look: Look) -> str:
         [
             ("Idea", look.idea),
             ("The main screen in it", look.first_sight),
+            ("To mend while building", look.mend),
             ("Against what the person chose", look.relation.replace("_", " ")),
             ("Recommended", "yes" if look.recommended else ""),
             ("Chosen", "yes" if book.meta.chosen_look == look.number else ""),
@@ -269,6 +270,7 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
                 ("Opens", x.opens),
                 ("Small phone", x.small_phone),
                 ("Large text", x.large_text),
+                ("To mend while building", x.mend),
                 ("Good when", x.good_when),
                 ("Weak when", x.weak_when),
                 ("Remembered for", x.remembered_for),

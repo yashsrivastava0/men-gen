@@ -12,6 +12,11 @@ WHAT SOMEBODY SAID WHO CHOSE THIS IDEA OUT OF MANY (keep what is praised, solve 
 THE MOST IMPORTANT SCREEN, WITH WHAT STANDS ON IT, AND THE OTHERS (every one of them gets this look)
 {{ screens }}
 
+{% if places|striptags|trim %}
+THE MAIN PLACES THE BAR LEADS TO, in this order (it stands on each of these screens)
+{{ places }}
+
+{% endif %}
 THE IDEAS OF THE TWO OTHER LOOKS (stay away from them: other letters, other corners, another first sight)
 {{ others }}
 

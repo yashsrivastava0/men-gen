@@ -35,6 +35,7 @@ CALL = make(
         "idea",
         "advice",
         "screens",
+        "places",
         "others",
         "palette",
         "languages",

@@ -15,7 +15,7 @@ from mde_spec_agent.lanes.book.look.memory import memory_of, nearest
 from mde_spec_agent.lanes.book.look.schema import LookIn
 from mde_spec_agent.lanes.book.look.spec import CALL
 from mde_spec_agent.lanes.book.look_ideas.flow import idea_text, screens_text
-from mde_spec_core.book import CheckInput
+from mde_spec_core.book import Book, CheckInput
 from mde_spec_core.book.checks_looks import looks_far_apart
 from mde_spec_core.book.distance import fingerprints
 from mde_spec_core.book.languages import language
@@ -53,6 +53,7 @@ def look_in(run: BookRun, wishes: Wishes, number: int, ideas: Mapping[int, LookI
         idea=idea_text(idea).replace("”: ", ": ", 1).replace("“", "", 1),
         advice=idea.verdict if idea.kept else "",
         screens=screens_text(book),
+        places=places_text(book),
         others="\n\n".join(f"“{i.name}”: {i.idea}\nFirst sight: {i.shows_in}\nLetters: {i.letters}" for n, i in sorted(ideas.items()) if n != number),  # fmt: skip
         palette=", ".join(f"{r} {c}" for r, c in wishes.palette.items()),
         languages="\n".join(_language(x) for x in book.meta.languages),
@@ -66,6 +67,17 @@ def look_in(run: BookRun, wishes: Wishes, number: int, ideas: Mapping[int, LookI
 def _language(code: str) -> str:
     x = language(code)
     return f"{x.name}, written from {'right to left' if x.direction == 'rtl' else 'left to right'}"
+
+
+def places_text(book: Book) -> str:
+    """The main places as the package has them. Not those of ``Person``: the ways are written at the same time and may
+    change these, and then the look would read something else each time."""
+    out: list[str] = []
+    for p in book.people:
+        mine = [b for b in book.briefs if b.main_place and p.id in (b.main_for or b.people)]
+        if len(mine) > 1:
+            out.append(f"{p.name}: {', '.join(b.name for b in sorted(mine, key=lambda b: b.main_place))}")  # fmt: skip
+    return "\n".join(out)
 
 
 def letters_text(scripts: Sequence[str], turn: int) -> str:
@@ -108,6 +120,8 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
         verdicts = await _judged(run, ideas, round=2)
         for n, reasons in _reasons(run, {}, verdicts).items():
             run.flag("look", f"LOOK-{n}", " ".join(reasons), f"look:LOOK-{n}")
+    for x in book.looks:
+        x.mend = v.mend if (v := verdicts.get(x.number)) else ""
     _recommend(book.looks, verdicts)
     for x in book.looks:
         mine = fingerprints(book)[x.number]
@@ -182,6 +196,7 @@ async def rewrite_looks(run: BookRun, wishes: Wishes, why: Mapping[int, Sequence
         if x.number in given:
             was = old[x.number]
             x.recommended, x.patterns, x.near = was.recommended, was.patterns, was.near
+            x.mend = was.mend
 
 
 __all__ = ["look_in", "rewrite_looks", "write_looks"]

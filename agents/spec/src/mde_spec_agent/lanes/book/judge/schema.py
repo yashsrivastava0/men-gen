@@ -36,5 +36,11 @@ class VerdictRow(BookOut):
     )
 
 
+    mend: str = Field(
+        default="",
+        description="only when it stays: its small faults, at most three, each in half a sentence with what to change; whoever builds it reads this. Empty when there is none",
+    )
+
+
 class JudgeOut(BookOut):
     verdicts: list[VerdictRow] = Field(description="exactly one for each label")

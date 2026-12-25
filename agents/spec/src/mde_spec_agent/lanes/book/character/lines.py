@@ -27,7 +27,10 @@ ABOUT_LOOKS = re.compile(
 _ROW = re.compile(r"^(?P<id>[A-Z]+(?:-\d+)?(?:\.\w+)*) \[(?P<mark>\w+)\] (?P<text>.*)$")
 _WORDS = re.compile(r"\s*\((?:WRD-\d+(?:, )?)+\)")
 _BECAUSE = re.compile(r"\s*\(guessed because .*\)$")
-_POINTS = re.compile(r"\b(?:no|not|never|at least|minimum)\b[^.]*?\b(\d{2})\s*(?:points?|pt|px)\b", re.I)  # fmt: skip
+_POINTS = re.compile(
+    r"\b(?:no|not|never|at least|minimum)\b.*?\b(\d{2})\s*(?:points?|pt|px)\b", re.I
+)
+_OTHER_SIZE = re.compile(r"\b(?:buttons?|rows?|fields?|touch\w*|targets?|keys?|cards?|pictures?|margins?|gaps?|corners?)\b", re.I)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -80,7 +83,10 @@ def palette_of(rows: Iterable[Row]) -> dict[str, str]:
 
 def smallest_points(text: str) -> int:
     """The smallest letters somebody asked for ("no text under 16 points"), or 0."""
-    return max((int(x) for x in _POINTS.findall(text)), default=0)
+    parts = re.split(
+        r"[.,;:\n]|\b(?:and|but|while)\b", text
+    )  # "..., and every button is at least 48 points high"
+    return max((int(x) for p in parts if not _OTHER_SIZE.search(p) for x in _POINTS.findall(p)), default=0)  # fmt: skip
 
 
 def typed(pick: Pick) -> bool:

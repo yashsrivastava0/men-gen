@@ -277,6 +277,7 @@ class Layout(Rec):
     only_a_phone: str = (
         ""  # what only a phone app can do here; "" when the character does not pull that way
     )
+    mend: str = ""  # small faults the judge found in a layout that stays; for whoever builds it
     drawing: str = ""  # the svg beside it: looks/screens/SCR-003.A.svg
 
 

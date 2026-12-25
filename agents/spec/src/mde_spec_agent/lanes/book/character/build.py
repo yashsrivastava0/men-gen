@@ -86,7 +86,8 @@ def _must_hold(run: BookRun, out: CharacterOut) -> list[str]:
         pick = pick_of(rows, line)
         if pick.strength == "rule" and pick.given and line not in told:
             hold.append(": ".join(x for x in (pick.name, pick.description) if x))
-    if 0 < (smallest := _smallest(run.book, out.smallest_text_points)) <= LARGEST_SMALLEST:
+    smallest = _smallest(run.book, out.smallest_text_points)
+    if smallest_points("\n".join(hold)) < smallest <= LARGEST_SMALLEST:
         hold = [*(x for x in hold if not smallest_points(x)), f"No letters below {smallest} points."]  # fmt: skip
     return list(dict.fromkeys(hold))
 
@@ -101,7 +102,7 @@ def wishes_of(run: BookRun) -> Wishes:
     book, look = run.book, run.package.look
     given = character_in(book)
     rows = rows_of(given.look)
-    palette, hold = palette_of(rows), " ".join(book.character.must_hold)
+    palette, hold = palette_of(rows), "\n".join(book.character.must_hold)
     colours_rule = look.colours.strength == "rule"
     rule = colours_rule or look.style.strength == "rule"
     dark = is_dark(palette["ground"]) if "ground" in palette else look.dark

@@ -31,6 +31,7 @@ from mde_spec_agent.lanes.book.look_ideas.spec import as_many_as_asked
 from mde_spec_agent.lanes.book.patterns.mock import handle as patterns_mock
 from mde_spec_agent.lanes.book.patterns.schema import PatternsIn
 from mde_spec_agent.lanes.book.patterns.spec import enough_options, names_of_components
+from mde_spec_core.book.print_looks import look_md
 
 Open = Callable[..., BookRun]
 MINE = ("character", "look_ideas", "look", "patterns", "judge")
@@ -66,6 +67,24 @@ def test_the_order_and_the_labels_do_not_tell_who_wrote_what(
         len(given_to(run)) == 1
     )  # whoever wrote what, the judge gets the same: the saved answer is taken
     assert re.findall(r"--- (\S+)", items) == ["G1-A", "G1-B", "G1-C", "G1-D"]
+
+
+def test_a_small_fault_of_something_that_stays_reaches_whoever_works_with_it(small: dict[str, Any], open_book: Open) -> None:  # fmt: skip
+    """The judge named small faults of ideas, looks and layouts it kept, and nobody ever read them."""
+
+    def finding(given: JudgeIn) -> Any:
+        out = judge_mock(given)
+        for v in out.verdicts:
+            v.mend = f"The plate for {given.kind} is too low for its word."
+        return out
+
+    run = open_book(small, answers={"spec.book.judge": finding})
+    write(run)
+    advice = [x.advice for x in given_to(run) if isinstance(x, LookIn)]
+    assert advice and all("To mend: The plate for ideas is too low" in x for x in advice)
+    assert all(x.mend == "The plate for looks is too low for its word." for x in run.book.looks)
+    text = "\n".join(look_md(run.book, run.book.looks[0]).splitlines())
+    assert "**To mend while building:** The plate for looks is too low" in text
 
 
 def test_several_screens_are_judged_in_groups_and_ordinary_ones_need_no_swap_test(
@@ -183,6 +202,8 @@ def test_the_lines_of_a_wish_are_read_back() -> None:
         ("Letters are never smaller than 18 pt", 18),
         ("No letters below 20 points. The button is 56 points high.", 20),
         ("A row is 56 points high.", 0),
+        ("No text is smaller than 18 points, all text grows with the phone, and every button is at least 48 points high.", 18),
+        ("Every button is at least 48 points high, and no letters are below 17 points", 17),
         ("At most 12 people may book.", 0),
     ],
 )

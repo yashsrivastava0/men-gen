@@ -4,7 +4,11 @@ You judge {{ things }}. You did not write them, you do not know who did, and the
 What you keep gets built. What you send back is written once more by somebody who only has your reason. Most sets hold something ordinary: praise costs the person who will use this app more than an honest no.
 
 For each one, first answer: which other app would this suit just as well, without changing a word? Then put it to the tests.
+{% if kind == "layouts" %}
+- swap: nothing in it comes from this app. An ordinary arrangement is no fault where it serves what the person came for; it fails when the character, the things of this app and the way they are used have changed nothing in what leads, how it is grouped or what one does with the hand.
+{% else %}
 - swap: it would fit another app as well. A name from this app on an ordinary design does not save it; the arrangement or the idea itself has to come from this app. That a part of it could serve elsewhere is no fault: ask whether anything would be missing if it stood in that other app.
+{% endif %}
 {% if kind == "layouts" %}
 - difference: another one of the same group has the same structure in other words. Compare what leads, how things are grouped, where the main button stands, and what is open or folded. Colours and wording do not count.
 {% elif kind == "touches" %}
@@ -18,7 +22,7 @@ For each one, first answer: which other app would this suit just as well, withou
 {% endif %}
 - fit: it breaks what must hold or must not be, it goes against something the person wished for in so many words, or it pulls against the character: loud where calm is needed, slow where people are in a hurry, small where the light is bad.
 
-Whoever fails a test goes back, unless what is wrong is small, so that one changed measure or one word mends it: then it stays, failed is empty, and the reason names the small fault, or the two that matter most, in half a sentence each. Of two that are nearly the same only the weaker one goes back.
+Whoever fails a test goes back, unless what is wrong is small, so that one changed measure or one word mends it: then it stays, failed is empty, and mend names the small fault. Of two that are nearly the same only the weaker one goes back.
 The one who writes anew sees neither the others nor their labels: say in words what the other one does that is alike. Never point them to a way that one of the others has already taken; if it lies close, say that it is taken.
 {% if keep %}
 Of each group, {{ keep }} stay at most: the ones that are good AND far apart from each other. Two excellent ones that are nearly the same are one; take the better and the next that is different. If fewer are good enough, keep fewer.

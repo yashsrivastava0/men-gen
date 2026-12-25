@@ -110,6 +110,8 @@ async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, li
                     cards.append(Candidate(id=x.id, text=f"{_head(w, s)}\n{words}"))
                     items[x.id] = (s, x)
             for v in await judge(w.run, kind, cards, about=about, round=round) if cards else []:
+                if v.keep and isinstance(items[v.id][1], Layout):
+                    items[v.id][1].mend = v.mend  # type: ignore[union-attr]
                 if not v.keep:
                     screen, item = items[v.id]
                     out.setdefault(screen, []).append((item, v))

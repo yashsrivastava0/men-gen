@@ -52,6 +52,7 @@ class LookIn(BookIn):
     idea: str = ""
     advice: str = ""  # what the judge said when it kept the idea: also its small faults
     screens: str = ""  # the most important screen with what stands on it, and the others by name
+    places: str = ""  # what the row at the foot leads to, for each person
     others: str = ""  # the ideas of the other looks of this app
     palette: str = ""  # the colours that go with the person's choice
     languages: str = ""
