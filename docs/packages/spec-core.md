@@ -13,6 +13,15 @@ Package `mde_spec_core` (`packages/spec-core/`). The shared heart of the Spec en
 - **Proof tools** (`planted.py`, `simulate.py`, `synth.py`): the 22 structural and 8 meaning planted defects, the consumption simulator (totals equal the packager's), seeded synthetic graphs (tiny to program and ERP).
 - **Call harness** (`callkit/`): tolerant JSON parse with array salvage, schema compile check against a profile's limits, the fusion rule, one re-ask per node, cache and checkpoint keys, prompt layout, the repair log and the `weak_route` banner. `verify_port.py` is the port Verify implements.
 
+## The build book (`book/`, 2026-12-25, [ADR 0022](../adr/0022-build-book-fixed-and-free-half.md))
+
+The records, the checks and the printing of the build book, without a model.
+
+- **Records**: `base.py`, `works.py` (things, ways, server calls, rules, messages), `screens.py` (the brief of a screen, its sheet, its layouts), `looks.py` (character, looks, patterns, components), `texts.py`, `book.py`. Each record says where it comes from: a package line, research, usual, decided with a reason, or open with a stand-in. `dumps` gives the same bytes for the same book.
+- **Checks 1 to 20** (`checks*.py`): nothing of the package lost, every screen question answered, one name for one thing, sums worked out again by `calculator.py`, a place for everything in every layout, contrast and touch sizes, looks that are far apart, no word that belongs to no language of the app, and the files themselves. `run_checks` returns findings with the order that can close each one.
+- **Data**: `data/book-limits.yaml` (every number), `data/book-questions.yaml` (what a sheet has to answer), `data/fonts/typefaces.yaml` (150 free families with their scripts), `data/look-tables.yaml`, `data/contract/book-errors.yaml`.
+- **Printing** (`printer.py`, `print_*.py`, `plan.py`): the folder a builder reads, one portion for each screen worker, with its size counted. **Drawing** (`drawing.py`, `draw_*.py`): every layout as an SVG from its zones, colours and texts.
+
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
 - **Graph**: optional `FieldDef.writer` (`client` or `server`), `Operation.kind` may be `standard`, `Screen.app_ids` with `Screen.apps()`, `App.consent_id`, `Direction.chosen` and `chosen_reason`. Older graphs load unchanged.

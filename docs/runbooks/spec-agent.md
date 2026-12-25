@@ -122,6 +122,41 @@ For a big app the run stops at **3. Structure check (G1.5)**, before the detail 
 
 After approval, the run page offers **Open the hand-off (mock front end)**. Step **6. Hand-off** has tabs that show what a front-end worker would read for one task, and what a screen must show. It is illustrative, never the final design.
 
+## The build book (an export with a complete package)
+
+An export of agent 1 that holds a `package` becomes a **build book** (what it is: [package page](../packages/spec-agent.md), why: [ADR 0022](../adr/0022-build-book-fixed-and-free-half.md)). Everything runs without a key; then the words are placeholders written by code.
+
+```
+uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-medium-bakery.json --offline
+```
+
+Useful additions: `--research <book.json>` (the research book of agent 2), `--only SCR-001,SCR-003` (the backbone and the looks of the whole app, but only these screens), `--from-run <run_id>` (start from an earlier run: only what changed is written again).
+
+```
+uv run python -m mde_spec_agent book show <run_id> SCR-003
+```
+
+```
+uv run python -m mde_spec_agent book why <run_id> SCR-003.send_order
+```
+
+```
+uv run python -m mde_spec_agent book trace <run_id>
+```
+
+`show` prints the book in short, or one sheet or record. `why` says where a line comes from: the package line, the research, or the decision with its reason, and which call wrote it. `trace` prints the run as a tree with times, tokens and cost.
+
+- **The second yes** is a page in the website and in the Bench: the plan in plain words, three looks, the layouts of the main screens, what is still open. From the terminal the run waits at `awaiting_g2`; `POST /api/runs/{id}/g2` with the hash and the look is the yes ([api/spec-agent](../api/spec-agent.md)).
+- **What a builder gets** lies in `<run>/book/`: `START.md` first, then `build/plan.json` with the portion of each worker.
+- **Settings:** `SPEC_BOOK=off` sends exports with a package the old way. `SPEC_LOOKS_MEMORY=on` also keeps the looks of offline runs in the memory that keeps two apps from looking alike (`auto`: only live runs).
+- **A run in which people play the model** (nothing is called, the prompts and checks are the real ones):
+
+```
+uv run python -m evals.spec_book.stand_in round --work <folder> --compass <export.json>
+```
+
+  It writes the open questions to `<folder>/requests/`, takes the answers from `<folder>/answers/`, and is started again until nothing is pending. `check` tells which answers do not fit; `carry` takes over answers when only the wording of a prompt changed. Such a book says STAND-IN on every page that a person reads first.
+
 ## Saving an output under docs/
 
 A finished run lives in `agents/spec/.runtime/runs/<run_id>/`, which is not in git. To keep a copy where it can be read, run:

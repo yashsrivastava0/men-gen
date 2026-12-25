@@ -8,6 +8,17 @@ Package `mde_spec_agent` (`agents/spec/`). The third engine: it turns an approve
 - **Derive** (`derive/`): facts, detail profile, R-INV inventory, release planner (pull-in rule, consent), seed graph.
 - **Bench** (`bench/`, `views/`, `service.py`, `api/`): input discovery and auto-select, view data, the HTTP API ([api/spec-agent](../api/spec-agent.md)), `scripts/spec_app.py`. Front end: `apps/spec-bench/`.
 
+## The build book (2026-12-25, prompt 16, [ADR 0022](../adr/0022-build-book-fixed-and-free-half.md))
+
+A Brief with a complete package (`Brief.package`) becomes a **build book**: a fixed half ("works": what must hold) and a free half ("looks": three complete looks, two or three layouts for each screen, from which the builder chooses). A Brief without a package takes the way above, unchanged. `SPEC_BOOK=off` sends every Brief the old way.
+
+- **Lane** (`lanes/book/`): one folder for each call (prompt, answer schema, mock handler, validators), `backbone_*.py` (the brief loosened line by line, decisions, things, ways, server calls), `screen_*.py` (sheets, layouts, second writing), `side_*.py` (paths, messages, words, test data, the page for the person), `judging.py`, `step_*.py` (the order of the run). Every step is code; a call is one question with one checked answer.
+- **Engine** (`lanes/book/engine.py`): asks, checks, keeps. An answer is kept under a key made of the prompt, the answer schema and what it was given (`book_key`). A run that starts from an older one (`from_run`) asks only what changed; what nobody touched stays byte for byte.
+- **Checks and repair**: 20 checks of `mde_spec_core.book` name the order that can close a hole; that order is asked once more with the exact hole. What stays open is flagged and said, never hidden.
+- **Second yes** (`views/book_looks.py`, `service_book.py`): the person sees the plan in plain words, three looks and the layouts of the most important screens. The yes binds the hash of the whole book and the chosen look; an approved book does not change.
+- **Reading a run**: `uv run python -m mde_spec_agent book show|why|trace <run>`; the same over HTTP in [api/spec-agent](../api/spec-agent.md).
+- **Quality without a model**: `evals/spec_book` holds 15 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
+
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
 - **Research in the product calls** (`lanes/product/kit/research.py`): every pack is read, not only the first, inside the existing share of 25% of a call's input cap; lines go in whole, most relevant first, and a `LEFT OUT n` line counts the rest. A partial run feeds its verified items and names its gaps. Typed data is shown in one short clause per item.
