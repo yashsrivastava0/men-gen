@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import get_args
 
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES, FontRow, LookOut, PartKey
-from mde_spec_core.book.look_colours import grow, is_dark, tidy
+from mde_spec_core.book.look_colours import grow, is_dark, own_colour, tidy
 from mde_spec_core.book.look_tables import empty_words_in
 from mde_spec_core.book.looks import (
     TEXT_ROLES,
@@ -45,6 +45,7 @@ _LIKE: dict[str, tuple[tuple[str, ...], float]] = {
     "number": (("body",), 1.1),
 }
 BODY_POINTS = 17
+OWN_MAX = 8  # more colours than this nobody keeps apart
 EMPTY_WORDS_MAX = 2  # in a whole look; one in the idea is one too many
 
 
@@ -70,13 +71,16 @@ def look_record(
     they are."""
     asks: list[str] = []
     fonts = _fonts(out, wishes, asks)
+    colours = _colours(out, "first", wishes, exact, asks)
+    own = [own_colour(c.name, c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]
     look = Look(
         number=number,
         name=out.name.strip() or idea.name,
         idea=out.idea.strip() or idea.idea,
         relation=relation,  # type: ignore[arg-type]
         from_idea=idea.id,
-        colours=_colours(out, "first", wishes, exact, asks),
+        colours=colours,
+        own_colours=[c for c in own if c],
         shares=out.shares,
         other_colours=_colours(out, "other", wishes, wishes.colours_rule, asks),
         other_name=out.other_name,
@@ -223,7 +227,8 @@ def look_text(look: Look, first_sight: str = "") -> str:
         ("Name", look.name),
         ("Idea", look.idea),
         ("What one sees first", first_sight),
-        ("Colours by day", ", ".join(f"{r} {light[r]}" for r in EXACT if r in light)),
+        ("Colours by day", ", ".join(f"{r} {light[r]}" for r in (*EXACT, "button") if r in light)),
+        ("Colours only this look has", ", ".join(f"{c.name} {c.light}" for c in look.own_colours)),
         ("How much of each", look.shares),
         ("Titles", letters("title")),
         ("Reading text", letters("body")),

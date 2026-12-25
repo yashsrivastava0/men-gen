@@ -85,3 +85,31 @@ def test_what_is_no_colour_is_no_colour(word: str) -> None:
 
 def test_the_same_colours_give_the_same_answer() -> None:
     assert grow(SETS["dark"]) == grow(dict(reversed(list(SETS["dark"].items()))))
+
+
+def test_a_button_of_its_own_can_be_read_day_and_night_and_is_only_there_when_asked_for() -> None:
+    from mde_spec_core.book.look_colours import contrast, grow, weak_pairs
+
+    given = {"ground": "#FFFFFF", "text": "#141414", "main": "#FFC800", "second": "#0B5FFF"}
+    assert not {"button", "text_on_button"} & {c.role for c in grow(given)}
+    look = grow({**given, "button": "#9CC4FF"}, keep=["main"])
+    by = {c.role: c for c in look}
+    assert contrast(by["button"].light, by["ground"].light) >= 3
+    assert contrast(by["button"].dark, by["ground"].dark) >= 3
+    assert contrast(by["text_on_button"].light, by["button"].light) >= 4.5
+    assert contrast(by["text_on_button"].dark, by["button"].dark) >= 4.5
+    assert not [w for w in weak_pairs(look) if "button" in (w.role, w.on)]
+
+
+def test_a_colour_only_this_look_has_gets_a_night_and_letters() -> None:
+    from mde_spec_core.book.look_colours import contrast, grow, is_dark, own_colour
+
+    day = grow({"ground": "#FFFFFF", "text": "#141414", "main": "#0B5FFF"})
+    wall = own_colour("the family with the blue door", "#CFE3EE", "the ground of its pieces", day)
+    assert wall and wall.light == "#CFE3EE" and is_dark(wall.dark)
+    assert contrast(wall.letters_light, wall.light) >= 4.5
+    assert contrast(wall.letters_dark, wall.dark) >= 4.5
+    assert own_colour("", "#CFE3EE", "", day) is None and own_colour("x", "blue", "", day) is None
+    always_dark = grow({"ground": "#101010", "text": "#F0F0F0", "main": "#0B5FFF"})
+    lamp = own_colour("lamp", "#F2B45A", "", always_dark)
+    assert lamp and lamp.dark == lamp.light

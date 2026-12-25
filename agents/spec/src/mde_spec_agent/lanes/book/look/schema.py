@@ -9,7 +9,7 @@ from pydantic import Field
 from mde_spec_agent.lanes.book.look_ideas.schema import Nearness
 from mde_spec_agent.lanes.book.maker import BookIn, BookOut
 
-ColourRole = Literal["ground", "card", "text", "main", "second", "dark_ground"]
+ColourRole = Literal["ground", "card", "text", "main", "second", "button", "dark_ground"]
 TextRole = Literal["display", "title", "heading", "body", "label", "small", "number"]
 PartKey = Literal[
     "main_button",
@@ -51,6 +51,7 @@ class LookIn(BookIn):
     chosen: str = ""  # the lines about the look as the person knows them
     idea: str = ""
     advice: str = ""  # what the judge said when it kept the idea: also its small faults
+    screens: str = ""  # the most important screen with what stands on it, and the others by name
     others: str = ""  # the ideas of the other looks of this app
     palette: str = ""  # the colours that go with the person's choice
     languages: str = ""
@@ -62,9 +63,15 @@ class LookIn(BookIn):
 
 class ColourRow(BookOut):
     set: Literal["first", "other"] = Field(description="first = the look; other = the second set to choose from")  # fmt: skip
-    role: ColourRole = Field(description="dark_ground: the ground at night, for a look that is light by day")  # fmt: skip
+    role: ColourRole = Field(description="button: the fill of the buttons, only when it is not main. dark_ground: the ground at night, for a look that is light by day")  # fmt: skip
     hex: str = Field(description="#RRGGBB as seen by day")
     used_for: str = Field(description="where it is used in this look and where never, in a few words")  # fmt: skip
+
+
+class OwnColourRow(BookOut):
+    name: str = Field(description="a word that says what it is for, for example the family it belongs to")
+    hex: str = Field(description="#RRGGBB as seen by day")
+    used_for: str
 
 
 class FontRow(BookOut):
@@ -92,8 +99,8 @@ class MotionRow(BookOut):
 
 class PartRow(BookOut):
     part: PartKey
-    looks: str = Field(description="its form in this look: ground, edge, letters, height in points, what stands where")  # fmt: skip
-    states: str = Field(description="touched, chosen, cannot be used now, waiting: how one sees it, each in a few words")  # fmt: skip
+    looks: str = Field(description="its form in this look: ground, edge, letters, height in points, what stands where. A part this look has no use for: 'not used', and what does its job")  # fmt: skip
+    states: str = Field(description="of touched, chosen, cannot be used now, waiting, missing only those this part can have: how one sees each; empty for a part that is not used")  # fmt: skip
 
 
 class SpoilerRow(BookOut):
@@ -106,6 +113,9 @@ class LookOut(BookOut):
     name: str
     colours: list[ColourRow] = Field(
         description="for each set: ground, text, main, second, and card when it is not white; code computes all other roles"
+    )
+    own_colours: list[OwnColourRow] = Field(
+        default_factory=list, description="colours the idea cannot do without and no role holds, at most eight; mostly empty"
     )
     shares: str = Field(description="how much of a screen each colour takes, in percent")
     other_name: str = Field(description="the name of the other set of colours")

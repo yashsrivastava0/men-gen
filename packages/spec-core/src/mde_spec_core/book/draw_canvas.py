@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, replace
 from xml.sax.saxutils import escape
 
 from .look_colours import contrast, fill_only
-from .looks import Look
+from .looks import BUTTON_ROLES, Look
 from .typefaces import SYSTEM, typeface
 
 WIDE, HIGH = 390, 844
@@ -185,7 +185,7 @@ class Sheet:
         self.colours = dict(greys)
         for role, c in given.items():
             value = c.dark if self.dark else c.light
-            if role in greys and re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+            if (role in greys or role in BUTTON_ROLES) and re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
                 self.colours[role] = value
         # kept for the person although it cannot be seen well as letters: only a filled area with an edge
         self.weak = {r for r, c in given.items() if fill_only(c) and not self.dark}
@@ -193,6 +193,11 @@ class Sheet:
             self.corner = max(0, min(self.look.corner_points, 32))
 
     # ---- colours
+    @property
+    def pressed(self) -> str:
+        """The role that fills a button: main, unless this look has a colour of its own for it."""
+        return "button" if "button" in self.colours else "main"
+
     def __getitem__(self, role: str) -> str:
         return self.colours.get(role, self.colours["text"])
 

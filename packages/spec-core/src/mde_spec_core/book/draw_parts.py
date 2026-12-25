@@ -136,7 +136,7 @@ def button(s: Sheet, p: Placed, wide: float) -> Block:
     quiet = bool(
         words & {"text", "link", "quiet", "ghost", "plain", "second", "secondary", "outline"}
     )
-    role = p.colour_role if p.colour_role in ("main", "second", "error", "disabled") else "main"
+    role = p.colour_role if p.colour_role in ("second", "error", "disabled") else s.pressed
 
     def paint(c: Sheet, x: float, y: float, w: float, h: float) -> None:
         text = shortened(told, label, w - 24)

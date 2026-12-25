@@ -31,7 +31,7 @@ class IdeaRow(BookOut):
     name: str = Field(description="two to four words, as one would call it in a conversation")
     idea: str = Field(description="the look in one sentence: a picture somebody can see before their eyes")  # fmt: skip
     shows_in: str = Field(
-        description="what one sees first on the most important screen, with its real content: what is large, where it stands, what is left out"
+        description="what one sees first on the most important screen on an ordinary day, with its real content: what is large, where it stands, what is left out; five to eight sentences, no list of every state"
     )
     elsewhere: str = Field(
         description="how the same idea goes on, on two other screens from the list; two or three sentences"

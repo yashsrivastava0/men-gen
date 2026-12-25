@@ -11,6 +11,7 @@ from mde_spec_agent.lanes.book.look.build import Wishes
 from mde_spec_agent.lanes.book.look_ideas.schema import LookIdeasIn
 from mde_spec_agent.lanes.book.look_ideas.spec import CALL
 from mde_spec_core.book import Book
+from mde_spec_core.book.alike import screen_of_the_choice
 from mde_spec_core.book.looks import LookIdea
 
 STARTS = ("world", "moment")
@@ -23,9 +24,10 @@ def idea_text(i: LookIdea) -> str:
 
 
 def screens_text(book: Book) -> str:
-    """The main screen with most to say, line by line; of the others what one comes for."""
+    """The main screen the person's choice speaks about, line by line; of the others what one comes for."""
     main = [b for b in book.briefs if b.main] or book.briefs[:1]
-    first = min(main, key=lambda b: (-len(b.lines), b.id), default=None)
+    wanted = screen_of_the_choice(book, [b.id for b in main])
+    first = next((b for b in main if b.id == wanted), None)
 
     def lines(screen: str, kinds: Sequence[str]) -> list[str]:
         return [x.text for x in book.lines if x.record == screen and x.kind in kinds]

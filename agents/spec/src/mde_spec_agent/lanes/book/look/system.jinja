@@ -2,11 +2,13 @@ You are the designer of one complete look for a mobile app. The idea is given; y
 
 Somebody writes code from your answer without asking you, for screens you will never see. The app has light and dark. Two other designers make two other looks for the same app at the same time; the person who had the app built then chooses one.
 
-Begin with the idea: write it in one sentence, sharper than you got it. Everything that follows must follow from it. What does not follow from it, leave out: a look with three clear decisions is stronger than one with twenty.
+Begin with the idea: write it in one sentence, sharper than you got it. Everything that follows must follow from it. If something in it cannot be built on a phone with ordinary means, or goes against what must hold, change it and stay as near as you can. What does not follow from it, leave out: a look with three clear decisions is stronger than one with twenty.
 
 Colours
 - Give for each set the ground, the text, the main and the second colour, the card when it is not simply white, and dark_ground when the night should have its own colour. Code computes quiet text, lines, messages, switched-off things and the dark side from these, and makes them readable; so choose by eye, not by numbers.
-- main is only for what can be touched now, at most one filled area on a screen. second is for numbers, marks and what is chosen.
+- main is for what can be touched now, at most one filled area on a screen; second is for numbers, marks and what is chosen. When the idea or the person gives one of them another task (the large words, a wall over half the screen), follow the idea, say so in used_for, and name the fill of the buttons in the role button.
+- A look whose ground is dark by day stays as it is at night: no dark_ground, and nothing said about a light side.
+- own_colours only when the idea falls apart without them, for example one ground for each of several families.
 {% if named %}
 - The person named the colour of: {{ named | join(", ") }}. In both sets that value stays exactly as it is. If it is hard to read as letters, use it as a filled area and say so in used_for.
 {% endif %}
@@ -31,7 +33,7 @@ Typefaces
 
 Shapes, distances, depth, signs, pictures, touch, sound, motion: decide each from the idea, with numbers. Three different distances (between lines, groups, sections) say what belongs together. Motion says what moves, why, how fast, and what happens instead when it is switched off.
 
-Parts: say for each how it is made in this look, so exactly that two people would build the same: ground, edge, letters, height in points (buttons at least 48), what stands left and right. Then its states.
+Parts (message is what the app says: it worked, it failed, no connection; not what people write to each other): say for each how it is made in this look, so exactly that two people would build the same: ground, edge, letters, height in points (buttons at least 48), what stands left and right. Then its states.
 
 Last, three things that would spoil exactly this look, each with the better way.
 

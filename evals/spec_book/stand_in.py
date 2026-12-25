@@ -21,6 +21,7 @@ import asyncio
 import json
 import shutil
 import sys
+from collections import Counter
 from collections.abc import Collection, Sequence
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,7 @@ from mde_spec_agent.service import _run_to_end
 from mde_spec_core.config import default_config
 
 LAST = "last-run.txt"
+OPEN = "pending.txt"  # the requests the last round could not answer
 
 
 class BookStandIn(StandInService):
@@ -78,6 +80,7 @@ async def round_of(
     last.write_text(out["run_id"], encoding="utf-8")
     p = service.provider
     pending = sorted({r["stem"]: r for r in p.pending}.values(), key=lambda r: r["stem"])
+    (work / OPEN).write_text("".join(f"{r['stem']}\n" for r in pending), encoding="utf-8")
     return {**out, "answered": p.answered, "mocked": p.mocked, "pending": pending}
 
 
@@ -87,18 +90,28 @@ def _material(request: Path) -> str:
     return text.partition("\n# USER\n")[2].partition("\n# OUTPUT JSON SCHEMA\n")[0]
 
 
+def _question(request: Path) -> tuple[str, str]:
+    return request.stem.rsplit("-", 1)[0], _material(request)
+
+
 def carry(work: Path) -> list[str]:
-    """The latest of several earlier answers wins."""
+    """The latest of several earlier answers wins. Two open requests with the same material differ only in what they are
+    told to do with it: nobody can say which of them an earlier answer belongs to, so neither gets one."""
     answers, requests = work / "answers", sorted((work / "requests").glob("*.md"))
     done = {
-        (r.stem.rsplit("-", 1)[0], _material(r)): answers / f"{r.stem}.json"
+        _question(r): answers / f"{r.stem}.json"
         for r in sorted(requests, key=lambda r: r.stat().st_mtime)
         if (answers / f"{r.stem}.json").is_file()
     }
     out: list[str] = []
-    for r in requests:
-        to, was = answers / f"{r.stem}.json", done.get((r.stem.rsplit("-", 1)[0], _material(r)))
-        if was is None or to.is_file():
+    last = set(
+        (work / OPEN).read_text(encoding="utf-8").split()
+    )  # what the last round could not answer
+    still = [r for r in requests if r.stem in last and not (answers / f"{r.stem}.json").is_file()]
+    same = Counter(_question(r) for r in still)
+    for r in still:
+        to, was = answers / f"{r.stem}.json", done.get(_question(r))
+        if was is None or same[_question(r)] > 1:
             continue
         shutil.copyfile(was, to)
         if any(p.startswith(to.name) for p in check_answers(work)):

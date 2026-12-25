@@ -28,6 +28,8 @@ colours:
     text_on_main: letters and signs on the main colour
     second: numbers, marks and what is chosen; never the main button
     text_on_second: letters and signs on the second colour
+    button: the fill of every button in this look, in place of main
+    text_on_button: the words on it
     line: thin lines between rows
     success: the ground of a message that something worked, always with words
     text_on_success: the words on it; can also be read on ground and card

@@ -14,7 +14,7 @@ from mde_spec_agent.lanes.book.look.build import Wishes, look_record, look_text
 from mde_spec_agent.lanes.book.look.memory import memory_of, nearest
 from mde_spec_agent.lanes.book.look.schema import LookIn
 from mde_spec_agent.lanes.book.look.spec import CALL
-from mde_spec_agent.lanes.book.look_ideas.flow import idea_text
+from mde_spec_agent.lanes.book.look_ideas.flow import idea_text, screens_text
 from mde_spec_core.book import CheckInput
 from mde_spec_core.book.checks_looks import looks_far_apart
 from mde_spec_core.book.distance import fingerprints
@@ -52,7 +52,8 @@ def look_in(run: BookRun, wishes: Wishes, number: int, ideas: Mapping[int, LookI
         chosen=chosen,
         idea=idea_text(idea).replace("”: ", ": ", 1).replace("“", "", 1),
         advice=idea.verdict if idea.kept else "",
-        others="\n\n".join(idea_text(i) for n, i in sorted(ideas.items()) if n != number),
+        screens=screens_text(book),
+        others="\n\n".join(f"“{i.name}”: {i.idea}\nFirst sight: {i.shows_in}\nLetters: {i.letters}" for n, i in sorted(ideas.items()) if n != number),  # fmt: skip
         palette=", ".join(f"{r} {c}" for r, c in wishes.palette.items()),
         languages="\n".join(_language(x) for x in book.meta.languages),
         letters=letters_text(wishes.scripts, number),

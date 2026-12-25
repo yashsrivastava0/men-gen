@@ -111,6 +111,12 @@ def test_an_answer_to_an_earlier_wording_is_taken_over_and_noted(tmp_path: Path)
     ask("spec.book.loosen-main-3", "new", "the lines of SCR-002")
     empty = '{"kinds": [], "facts": [], "forms": [], "not_needed": []}'
     (answers / "spec.book.loosen-main-1.json").write_text(empty, encoding="utf-8")
+    (tmp_path / "pending.txt").write_text("spec.book.loosen-main-2\nspec.book.loosen-main-3\n")
     assert len(carry(tmp_path)) == 1 and carry(tmp_path) == []
     assert {p.stem[-1] for p in answers.glob("*.json")} == {"1", "2"}
     assert "loosen-main-2 takes the answer of" in (tmp_path / "carried.txt").read_text()
+    # two open questions about the same material: nobody knows whose answer the old one is
+    ask("spec.book.loosen-main-4", "from the left", "the lines of SCR-001")
+    ask("spec.book.loosen-main-5", "from the right", "the lines of SCR-001")
+    (tmp_path / "pending.txt").write_text("spec.book.loosen-main-4\nspec.book.loosen-main-5\n")
+    assert carry(tmp_path) == []

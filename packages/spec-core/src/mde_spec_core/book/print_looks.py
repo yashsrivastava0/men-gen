@@ -4,6 +4,7 @@ of every screen with one drawing each, and the research sheets they refer to. Af
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from .book import Book
@@ -87,6 +88,7 @@ def look_md(book: Book, look: Look) -> str:
         )  # fmt: skip
     motion = [(m.what, m.why, m.how_fast, m.without_motion) for m in look.motion]
     parts = [(x.component, x.looks, x.states) for x in look.parts]
+    own = [(c.name, c.light, c.dark, c.letters_light, c.letters_dark, c.used_for) for c in look.own_colours]  # fmt: skip
     spoilers = [(x.would_spoil, x.better) for x in look.spoilers]
     head = pairs(
         [
@@ -118,12 +120,20 @@ def look_md(book: Book, look: Look) -> str:
             f"The tested other colours{': ' + clean(look.other_name) if look.other_name else ''}",
             _colours(look.other_colours),
         ),
+        section(
+            "Colours only this look has",
+            table(("Name", "Light", "Dark", "Letters on it, light", "Letters on it, dark", "Used for"), own),
+        ),
         section("Typefaces", fonts),
         section("Shapes, depth, touch", rest),
         section("Motion", table(("What moves", "Why", "How fast", "With motion switched off"), motion)),
         section("The main components in this look", table(("Component", "Looks", "States"), parts)),
         section("Three things that would spoil it", table(("Would spoil it", "Better"), spoilers)),
     )  # fmt: skip
+
+
+def _token(name: str) -> str:
+    return re.sub(r"\W+", "_", name.strip().lower()).strip("_") or "colour"
 
 
 def look_tokens(look: Look) -> str:
@@ -148,6 +158,10 @@ def look_tokens(look: Look) -> str:
         for i, pair in enumerate(look.fonts, 1)
     }
     size = lambda v: {"$type": "dimension", "$value": {"value": v, "unit": "px"}}  # noqa: E731
+    for mode, uses in colour.items():
+        own = {_token(c.name): {"$type": "color", "$value": getattr(c, mode), "$description": c.used_for} for c in look.own_colours}  # fmt: skip
+        if own:
+            uses["own"] = own
     data = {
         "color": colour,
         "typography": fonts,

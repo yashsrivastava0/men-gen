@@ -27,6 +27,8 @@ COLOUR_ROLES: tuple[str, ...] = (
     "disabled",
     "text_on_disabled",
 )
+# only when buttons are not filled with main, because main has another task in this look
+BUTTON_ROLES: tuple[str, ...] = ("button", "text_on_button")
 TEXT_ROLES: tuple[str, ...] = ("display", "title", "heading", "body", "label", "small", "number")
 PATTERN_TOPICS: tuple[str, ...] = (
     "bar",
@@ -78,11 +80,22 @@ class LookIdea(Rec):
 
 
 class ColourUse(Rec):
-    role: str  # one of COLOUR_ROLES
+    role: str  # one of COLOUR_ROLES or BUTTON_ROLES
     light: str  # #RRGGBB
     dark: str
     used_for: str = ""
     said: bool = False  # the person named it: exact in light
+
+
+class OwnColour(Rec):
+    """A colour the idea of a look needs beside the roles, for example one ground for each family of a shop."""
+
+    name: str
+    light: str
+    dark: str
+    letters_light: str  # what can be read on it
+    letters_dark: str
+    used_for: str = ""
 
 
 class FontUse(Rec):
@@ -131,6 +144,7 @@ class Look(Rec):
     shares: str = ""  # how much of each on a screen
     other_colours: list[ColourUse] = Field(default_factory=list)  # the tested alternative
     other_name: str = ""
+    own_colours: list[OwnColour] = Field(default_factory=list)  # only this look has them
     fonts: list[FontPair] = Field(
         default_factory=list
     )  # two pairs, the first is the recommended one

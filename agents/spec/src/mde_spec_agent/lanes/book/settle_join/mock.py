@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from mde_spec_agent.lanes.book.settle_join.schema import PairRow, SettleJoinIn, SettleJoinOut
+from mde_spec_agent.lanes.book.settle_join.schema import SettleJoinIn, SettleJoinOut
 
 
 def handle(given: SettleJoinIn) -> SettleJoinOut:
-    return SettleJoinOut(pairs=[PairRow(pair=x.split()[0], verdict="different") for x in given.names])  # fmt: skip
+    return SettleJoinOut(different=[x.split()[0] for x in given.pairs])

@@ -3,43 +3,39 @@ which of them are the same or cannot both hold, code joins them; everything else
 
 from __future__ import annotations
 
-import math
-import re
-from collections import Counter
 from collections.abc import Sequence
 from itertools import combinations
 
 from mde_spec_agent.lanes.book.blocks import lines_text
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
-from mde_spec_agent.lanes.book.settle_join.schema import SettleJoinIn, SettleJoinOut
+from mde_spec_agent.lanes.book.settle_join.schema import JoinRow, SettleJoinIn, SettleJoinOut
 from mde_spec_agent.lanes.book.settle_join.spec import CALL
+from mde_spec_core.book.alike import likeness, words_of
 from mde_spec_core.book.works import Decision, Rule
 
 Settled = Decision | Rule
-_WORD = re.compile(r"[^\W\d_]{3,}")
-_ENDING = re.compile(r"(?:ing|ed|es|s)$")
+LINES_COUNT = 0.5  # the same lines say less than the same words: one line can raise several questions
 
 
 def _text(x: Settled) -> str:
     if isinstance(x, Decision):
-        return f"{x.question} {x.decision}"
+        until = f" Until then: {x.stand_in}" if x.stand_in else ""
+        return f"Question: {x.question} Answer: {x.decision}{until}"
     return f"{x.text} {x.exceptions}".strip()
 
 
 def alike(orders: Sequence[Sequence[Settled]], least: float, most: int) -> list[tuple[Settled, Settled]]:  # fmt: skip
-    """Pairs out of two orders that share the words only few of the texts have, the most alike first."""
+    """Pairs out of two orders that share words only few of the texts have, or rest on the same lines of the package: two
+    short answers to one question often have few words in common. The most alike first."""
     rows = [(n, x) for n, order in enumerate(orders) for x in order]
-    words = [{_ENDING.sub("", w.lower()) for w in _WORD.findall(_text(x))} for _, x in rows]
-    seen = Counter(w for ws in words for w in ws)
-    # a word in every text weighs nothing, a word in two of them the most
-    weight = {w: math.log(len(rows) / n) ** 2 for w, n in seen.items()}
-    size = [sum(weight[w] for w in sorted(ws)) for ws in words]
+    words = likeness([words_of(_text(x)) for _, x in rows])
+    lines = likeness([x.from_lines for _, x in rows])
     found: list[tuple[float, int, int]] = []
     for a, b in combinations(range(len(rows)), 2):
-        if rows[a][0] == rows[b][0] or not size[a] or not size[b]:
+        if rows[a][0] == rows[b][0]:
             continue
-        shared = sum(weight[w] for w in sorted(words[a] & words[b]))
-        if (value := shared / math.sqrt(size[a] * size[b])) >= least:
+        value = words(a, b) + LINES_COUNT * lines(a, b)
+        if value >= least:
             found.append((-value, a, b))
     return [(rows[a][1], rows[b][1]) for _, a, b in sorted(found)[:most]]
 
@@ -52,55 +48,49 @@ async def settle_once(run: BookRun, orders: Sequence[Sequence[Settled]]) -> Answ
     label: dict[int, str] = {}
     for x in (x for pair in pairs for x in pair):
         label.setdefault(id(x), f"S{len(label) + 1}")
-    told: list[str] = []
-    for n, pair in enumerate(pairs, 1):
-        told.append(f"P{n}")
-        told += [f"  {label[id(x)]} (rests on {', '.join(x.from_lines) or 'nothing'}) {_text(x)}" for x in pair]  # fmt: skip
-    rests = {n for pair in pairs for x in pair for n in x.from_lines}
-    given = SettleJoinIn(
-        pairs="\n".join(told),
-        lines=lines_text(run.book, ids=rests),
-        names=[f"P{n} {label[id(a)]} {label[id(b)]}" for n, (a, b) in enumerate(pairs, 1)],
-    )
-    got = await run.ask(CALL, given, order="what two orders settled")
     record = {label[id(x)]: x for pair in pairs for x in pair}
-    into: dict[str, str] = {}
-
-    def home(name: str) -> str:
-        while name in into:
-            name = into[name]
-        return name
-
-    names = {p: rest for p, *rest in (x.split() for x in given.names)}
-    for row in got.output.pairs:
-        two = names.get(row.pair.strip())
-        if two is None or row.verdict == "different" or row.keep.strip() not in two:
+    given = SettleJoinIn(
+        texts="\n".join(f"{name} (rests on {', '.join(x.from_lines) or 'nothing'}) {_text(x)}" for name, x in record.items()),
+        lines=lines_text(run.book, ids={n for x in record.values() for n in x.from_lines}),
+        pairs=[f"P{n} {label[id(a)]} {label[id(b)]}" for n, (a, b) in enumerate(pairs, 1)],
+    )  # fmt: skip
+    got = await run.ask(CALL, given, order="what two orders settled")
+    done: set[str] = set()
+    for row in got.output.joins:
+        names = [x for x in dict.fromkeys(row.texts) if x in record and x not in done]
+        if row.keep not in names:
             continue
-        stays = home(row.keep.strip())
-        goes = home(next(x for x in two if x != row.keep.strip()))
-        if stays == goes:
-            continue
-        into[goes] = stays
-        _join(record[stays], record[goes], row.text.strip(), row.reason.strip())
-        run.note("settle", f"{row.verdict}: “{_text(record[goes])[:80]}” went into “{_text(record[stays])[:80]}”")  # fmt: skip
-        _empty(record[goes])
+        done.update(names)
+        stays = record[row.keep]
+        _reword(stays, row)
+        for goes in (record[x] for x in names if x != row.keep):
+            _join(stays, goes)
+            run.note("settle", f"{row.verdict}: “{_text(goes)[:80]}” went into “{_text(stays)[:80]}”")  # fmt: skip
+            _empty(goes)
     return got
 
 
-def _join(stays: Settled, goes: Settled, text: str, reason: str) -> None:
+def _reword(stays: Settled, row: JoinRow) -> None:
+    text = row.text.strip()
     if isinstance(stays, Decision):
+        stays.question = row.question.strip() or stays.question
         stays.decision = text or stays.decision
-        near = goes.about if isinstance(goes, Decision) else goes.screens
+    elif text:
+        stays.text, stays.exceptions = text, ""  # the new wording was made from both
+    stays.stand_in = row.until_then.strip() or stays.stand_in
+    stays.reason = row.reason.strip() or stays.reason
+
+
+def _join(stays: Settled, goes: Settled) -> None:
+    near = goes.about if isinstance(goes, Decision) else goes.screens
+    if isinstance(stays, Decision):
         stays.about = list(dict.fromkeys([*stays.about, *near]))
         if isinstance(goes, Decision):
             stays.show = stays.show or goes.show
             stays.was = stays.was or goes.was
     else:
-        stays.text = text or stays.text
-        near = goes.about if isinstance(goes, Decision) else goes.screens
         stays.screens = list(dict.fromkeys([*stays.screens, *(s for s in near if s[:4] == "SCR-")]))
     stays.from_lines = list(dict.fromkeys([*stays.from_lines, *goes.from_lines]))
-    stays.reason = reason or stays.reason
     stays.stand_in = stays.stand_in or goes.stand_in
 
 

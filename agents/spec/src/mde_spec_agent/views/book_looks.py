@@ -8,6 +8,7 @@ from typing import Any
 
 from mde_spec_agent.views.book_holes import holes
 from mde_spec_core.book import Book, limits
+from mde_spec_core.book.alike import screen_of_the_choice
 from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.print_looks import chosen_number, drawing_name, look_of
 from mde_spec_core.book.screens import Layout
@@ -28,12 +29,10 @@ def plain_text(book: Book, text: str) -> str:
 
 
 def main_screen(book: Book) -> str:
-    """The screen the looks are shown on: a person's first screen when it is main, else the first main screen, else the
-    first screen that has layouts."""
+    """The screen the looks are shown on: the drawn main screen the person's choice speaks about."""
     drawn = [s.id for s in book.screen_looks if s.layouts]
     main = [b.id for b in book.briefs if b.main and b.id in drawn]
-    first = [p.first_screen for p in book.people if p.first_screen in main]
-    return (first or main or drawn or [""])[0]
+    return screen_of_the_choice(book, main or drawn)
 
 
 def recommended_layout(layouts: list[Layout]) -> Layout | None:

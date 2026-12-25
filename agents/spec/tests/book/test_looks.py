@@ -409,3 +409,27 @@ def test_an_idea_call_that_fails_leaves_a_number_and_no_invention() -> None:
 
     out = ideas_mock(LookIdeasIn())
     assert len(out.ideas) == 3 and all("Nothing is said" in i.idea for i in out.ideas)
+
+
+def test_a_look_may_fill_its_buttons_and_walls_with_colours_of_its_own(open_book: Open) -> None:
+    from mde_spec_agent.lanes.book.look.schema import ColourRow, OwnColourRow
+    from mde_spec_core.book.print_looks import look_md, look_tokens
+
+    def painted(given: Any) -> Any:
+        out = look_mock(given)
+        if given.number == 1:
+            out.colours.append(ColourRow(set="first", role="button", hex="#5B2A86", used_for="what sends something"))  # fmt: skip
+            out.own_colours = [OwnColourRow(name="North wall", hex="#CFE3EE", used_for="behind what stands north")]  # fmt: skip
+            row = next(p for p in out.parts if p.part == "picture")
+            row.looks, row.states = "not used: the name in large letters does its job", ""
+        assert given.screens  # the writer knows the screens the look has to carry
+        return out
+
+    run = write(open_book(package("small"), answers={"spec.book.look": painted}))
+    look = run.book.looks[0]
+    assert next(c for c in look.colours if c.role == "button").used_for == "what sends something"
+    text, tokens = look_md(run.book, look), json.loads(look_tokens(look))
+    assert "Colours only this look has" in text and "North wall" in text and "not used:" in text
+    assert tokens["color"]["dark"]["button"] and tokens["color"]["light"]["own"]["north_wall"]
+    assert found(run, 12) == []
+    assert "Colours only this look has" not in look_md(run.book, run.book.looks[1])

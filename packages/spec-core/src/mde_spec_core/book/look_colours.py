@@ -23,7 +23,7 @@ from mde_spec_core.tokens import contrast_ratio, to_hex
 
 from .limits import Contrast, limits
 from .look_tables import MeaningTone, tables
-from .looks import COLOUR_ROLES, ColourUse
+from .looks import BUTTON_ROLES, COLOUR_ROLES, ColourUse, OwnColour
 
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 WHITE, BLACK = "#FFFFFF", "#000000"
@@ -220,6 +220,18 @@ def _at_night(light: Mapping[str, str], fill: str, on: Sequence[str]) -> str:
     colour, own = light[fill], [light[f] for f in FLOORS]
     if holds(colour, on, t.aims_dark.controls) and (fill == "main" or holds(colour, own, t.aims.controls)):  # fmt: skip
         return colour
+    return _fill_at_night(colour, light, on)
+
+
+def _strong_at_night(colour: str, light: Mapping[str, str], on: Sequence[str]) -> str:
+    """The same colour when it can be seen at night as it is."""
+    seen = holds(colour, on, tables().colours.aims_dark.controls)
+    return colour if seen else _fill_at_night(colour, light, on)
+
+
+def _fill_at_night(colour: str, light: Mapping[str, str], on: Sequence[str]) -> str:
+    t = tables().colours
+    own = [light[f] for f in FLOORS]
     if is_dark(own[0]):  # the look is dark by itself: only as much lighter as it must be
         return moved(colour, on, limits().contrast.controls)
     hue, strength, lightness = _okhsl(colour)
@@ -245,7 +257,33 @@ def grow(
             if low < limits().contrast.controls:
                 use = _fill_only(role, low, use)
         out.append(ColourUse(role=role, light=light[role], dark=dark[role], used_for=use, said=role in said))  # fmt: skip
+    if button := tidy(given.get("button", "")):
+        day = [light[f] for f in FLOORS]
+        if not holds(button, day, limits().contrast.controls):
+            button = moved(button, day, tables().colours.aims.controls)
+        night = _strong_at_night(button, light, [dark[f] for f in FLOORS])
+        fills = (button, night), (letters_on(button), letters_on(night))
+        out += [ColourUse(role=role, light=a, dark=b, used_for=told.get(role, "")) for role, (a, b) in zip(BUTTON_ROLES, fills, strict=True)]  # fmt: skip
     return out
+
+
+def own_colour(name: str, value: str, used_for: str, colours: Sequence[ColourUse]) -> OwnColour | None:  # fmt: skip
+    """A colour only this look has, with its night and the letters that can be read on it."""
+    day = tidy(value)
+    by = {c.role: c for c in colours}
+    if not day or not name.strip() or "ground" not in by:
+        return None
+    light = {role: c.light for role, c in by.items()}
+    night = day
+    if not is_dark(light["ground"]):
+        if is_dark(day):
+            night = _strong_at_night(day, light, [by[f].dark for f in FLOORS if f in by])
+        else:  # a pale area turns into a dark one of its own hue, a little above the ground of the night
+            t = tables().colours
+            hue, strength, _ = _okhsl(day)
+            most = max(t.dark_ground.strength, 0.35)
+            night = _hex(hue, min(strength, most), t.dark_ground.lightness + 2 * t.dark_card_step)
+    return OwnColour(name=name.strip(), light=day, dark=night, letters_light=letters_on(day, light.get("text", "")), letters_dark=letters_on(night, by["text"].dark if "text" in by else ""), used_for=used_for.strip())  # fmt: skip
 
 
 def _fill_only(role: str, low: float, use: str) -> str:
@@ -276,10 +314,10 @@ class Weak:
 
 def _pairs(need: Contrast) -> list[tuple[str, str, float]]:
     out = [(role, on, need.text) for role in ("text", "quiet_text") for on in FLOORS]
-    out += [(f"text_on_{x}", x, need.text) for x in (*FILLS, *MEANINGS)]
+    out += [(f"text_on_{x}", x, need.text) for x in (*FILLS, "button", *MEANINGS)]
     # nobody has to read a switched-off button to use the app, but it must be found: large text
     out.append(("text_on_disabled", "disabled", need.large_text))
-    return out + [(role, on, need.controls) for role in FILLS for on in FLOORS]
+    return out + [(role, on, need.controls) for role in (*FILLS, "button") for on in FLOORS]
 
 
 def weak_pairs(colours: Sequence[ColourUse], need: Contrast | None = None) -> list[Weak]:
