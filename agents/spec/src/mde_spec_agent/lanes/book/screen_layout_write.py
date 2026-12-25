@@ -143,6 +143,13 @@ def _layout_words(x: Layout) -> str:
     return "\n".join(out)
 
 
+def _by_name(text: str, layouts: Sequence[Layout]) -> str:
+    """The judge sees the layouts in an order and with letters of its own, so "as in A" would point to another one."""
+    names = {x.id.rsplit(".", 1)[-1]: x.name for x in layouts}
+    beside = re.compile(rf"\b(in|than|as|to|with|like|at|then) ([{''.join(names)}])\b(?=\s*(?:[.;:,)]|$))", re.M)  # fmt: skip
+    return beside.sub(lambda m: f"{m[1]} “{names[m[2]]}”", text) if names else text
+
+
 async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, list[tuple[Layout | Touch, Verdict]]]:  # fmt: skip
     """What the judge sends back, for each screen. Several screens share a call: layouts are compared with others."""
     out: dict[str, list[tuple[Layout | Touch, Verdict]]] = {}
@@ -153,7 +160,7 @@ async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, li
             cards: list[Candidate] = []
             for s in part:
                 for x in getattr(w.book.looks_of(s), kind):
-                    words = _layout_words(x) if isinstance(x, Layout) else f"{x.idea} Without it: {x.without}"  # fmt: skip
+                    words = _by_name(_layout_words(x), w.book.looks_of(s).layouts) if isinstance(x, Layout) else f"{x.idea} Without it: {x.without}"  # fmt: skip
                     cards.append(Candidate(id=x.id, text=words))
                     items[x.id] = (s, x)
             heads = {s: _head(w, s) for s in part}
@@ -203,6 +210,19 @@ def _send_back(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verd
             looks.same_in_all += [course] if course not in looks.same_in_all else []
 
 
+def _forget(layouts: Sequence[Layout], gone: Layout) -> None:
+    """The layouts that stay name the one that went: "then A" leads nowhere now, and "as in A" gets its name."""
+    letter = gone.id.rsplit(".", 1)[-1]
+    then = re.compile(rf"\s*[:;,.]?\s*\b[Tt]hen {letter}\b(?=\s*(?:[.;,]|$))")
+    beside = re.compile(rf"\b(in|than|as|to|with|like|at) {letter}\b(?=\s*(?:[.;:,)]|$))")
+    for x in layouts:
+        for field in ("good_when", "weak_when"):
+            text = beside.sub(
+                rf"\1 “{gone.name}” (not taken)", then.sub("", getattr(x, field))
+            ).strip()
+            setattr(x, field, text if not text or text[-1] in ".!?…" else f"{text}.")
+
+
 def _let_go(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict]]) -> None:
     """Sent back twice: a touch goes; a layout goes too while two others stand, else it stays and is flagged."""
     looks = w.book.looks_of(screen)
@@ -211,6 +231,7 @@ def _let_go(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict
             looks.touches = [t for t in looks.touches if t.id != item.id]
         elif len(looks.layouts) > LEAST:
             looks.layouts = [x for x in looks.layouts if x.id != item.id]
+            _forget(looks.layouts, item)
         else:
             w.run.flag("judge", item.id, f"The judge sent “{item.name}” back twice: {v.reason}", f"screen_layouts:{screen}")  # fmt: skip
     one_recommended(looks)
