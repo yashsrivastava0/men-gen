@@ -72,19 +72,28 @@ def _zones(rows: Sequence[Any]) -> list[Zone]:
     return [*out, *below]
 
 
-def _put_place(layout: Layout, zone: Zone, new: Placed) -> None:
-    """A single place into a layout that stands. What is placed again leaves its old place."""
+def _put_places(layout: Layout, rows: Sequence[tuple[Zone, Placed]]) -> None:
+    """Single places into a layout that stands. A piece that is placed again leaves all its old places and comes back
+    where the rows say, in a zone it was in at its old position; what only looks is known by what it is and where."""
 
-    def same(p: Placed) -> bool:
-        return p.part == new.part if new.part else (p.part, p.component, p.place) == ("", new.component, new.place)  # fmt: skip
+    def key(p: Placed) -> tuple[str, ...]:
+        return (p.part,) if p.part else ("", p.component, p.place)
 
-    for n, p in enumerate(zone.parts):
-        if same(p):
-            zone.parts[n] = new
-            return
-    for z in layout.zones if new.part else []:
-        z.parts = [p for p in z.parts if not same(p)]
-    zone.parts.append(new)
+    given = {key(p) for _, p in rows}
+    new: dict[tuple[str, tuple[str, ...]], list[Placed]] = {}
+    for zone, p in rows:
+        new.setdefault((zone.name, key(p)), []).append(p)
+    for zone in layout.zones:
+        parts: list[Placed] = []
+        for p in zone.parts:
+            here = (zone.name, key(p))
+            if here in new:
+                parts += new.pop(here)
+            elif key(p) not in given or not p.part:
+                parts.append(p)
+        zone.parts = parts
+    for (name, _), late in new.items():
+        next(z for z in layout.zones if z.name == name).parts.extend(late)
 
 
 def _fields(run: BookRun, row: LayoutRow) -> dict[str, Any]:
@@ -115,12 +124,12 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
         elif row is not None:
             layout = layout.model_copy(update=_fields(run, row))
         by_name = {z.name: z for z in layout.zones}
-        for p in rows(out.places, letter):
-            zone = by_name.get(p.zone)
-            if zone and zones:
-                zone.parts.append(_placed(p))
-            elif zone:
-                _put_place(layout, zone, _placed(p))
+        placed = [(z, _placed(p)) for p in rows(out.places, letter) if (z := by_name.get(p.zone))]
+        if zones:
+            for zone, p in placed:
+                zone.parts.append(p)
+        else:
+            _put_places(layout, placed)
         for m in rows(out.moments, letter):
             layout.moments = [x for x in layout.moments if x.moment != m.moment]
             layout.moments.append(LayoutMoment(moment=m.moment, looks=m.looks))
@@ -130,9 +139,8 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
         by_letter[letter] = layout
     looks.layouts = [by_letter[k] for k in sorted(by_letter)]
     one_recommended(looks)
-    for r in out.same_in_all:
-        if r.screen == screen and r.text not in looks.same_in_all:
-            looks.same_in_all.append(r.text)
+    same = list(dict.fromkeys(r.text for r in out.same_in_all if r.screen == screen))
+    looks.same_in_all = same or looks.same_in_all  # given again: they replace the old ones
     touches = [t for t in out.touches if t.screen == screen and t.idea.strip()]
     if touches:
         looks.touches = [

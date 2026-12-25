@@ -18,6 +18,7 @@ from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
 from mde_spec_agent.lanes.book.judging import Verdict
+from mde_spec_agent.lanes.book.screen_layout_build import build_looks
 from mde_spec_agent.lanes.book.screen_layouts import mock as layouts_mock
 from mde_spec_agent.lanes.book.screen_layouts import schema as ls
 from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as LAYOUTS
@@ -201,7 +202,7 @@ def test_what_the_judge_sends_back_is_written_once_more_then_said(small, written
         if kind == "layouts":
             rounds.append(round)
         bad = {".B"} if round == 1 else {".B", ".C", ".A"}
-        return [Verdict(id=c.id, keep=c.id[-2:] not in bad, reason="Fits any app.", place=n) for n, c in enumerate(cards, 1)]  # fmt: skip
+        return [Verdict(id=c.id, keep=c.id[-2:] not in bad, reason="Fits any app.", place=n, mend="" if round > 1 or c.id[-2:] in bad else "The row is too low.") for n, c in enumerate(cards, 1)]  # fmt: skip
 
     monkeypatch.setattr(screen_layout_write, "judge", judge)
     run = written(small, "book_anchors")
@@ -209,6 +210,8 @@ def test_what_the_judge_sends_back_is_written_once_more_then_said(small, written
     main = [w.id for w in run.book.works if run.book.brief(w.id).main]
     asked = inputs(run, L, 2)
     assert asked and all("Fits any app." in g.questions for g in asked)
+    # what the judge would mend in the ones that stay goes along in the same call
+    assert all("is good and stays. Mend only this: The row is too low." in g.questions for g in asked)  # fmt: skip
     for s in main:
         looks = run.book.looks_of(s)
         assert len(looks.layouts) == 2 and sum(x.recommended for x in looks.layouts) == 1
@@ -363,3 +366,25 @@ def test_whoever_lays_out_a_screen_knows_the_letter_sizes_and_which_look_uses_wh
     chosen = {n for x in book.looks for n in x.patterns}
     for line in screen_given.patterns_text(book).splitlines():
         assert ("(look " in line) == (line.split()[0] in chosen)
+
+
+def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(small, written):
+    """Two writers left a needed correction undone, because one corrected row might have deleted nine others."""
+    run = written(small, "book_anchors")
+    looks = run.book.screen_looks[0]
+    layout = looks.layouts[0]
+    letter, zone, other = layout.id[-1], layout.zones[0], layout.zones[-1]
+    piece = next(p.part for z in layout.zones for p in z.parts if p.part)
+    names = [(p.part, p.component, p.place) for z in layout.zones for p in z.parts if p.part != piece]  # fmt: skip
+
+    def row(where: str, place: str) -> ls.PlaceRow:
+        return ls.PlaceRow(screen=looks.id, layout=letter, zone=where, piece=piece, component="Row", place=place, width_percent=40, height_points=60, text_role="body", colour_role="text", content="x")  # fmt: skip
+
+    out = ls.ScreenLayoutsOut(screens=[], layouts=[], zones=[], places=[row(zone.name, "left"), row(zone.name, "right"), row(other.name, "last")], motions=[], moments=[], same_in_all=[ls.SameRow(screen=looks.id, text="The bar stays.")], touches=[], needs_names=[], closed=[])  # fmt: skip
+    looks.same_in_all = ["The bar goes."]
+    after = build_looks(run, looks.id, out, looks)
+    now = next(x for x in after.layouts if x.id == layout.id)
+    assert [p.place for z in now.zones for p in z.parts if p.part == piece] == ["left", "right", "last"]  # fmt: skip
+    assert [(p.part, p.component, p.place) for z in now.zones for p in z.parts if p.part != piece] == names  # fmt: skip
+    assert after.same_in_all == ["The bar stays."]
+    assert after.layouts[1:] == looks.layouts[1:]

@@ -3,7 +3,7 @@ any app or does not fit this one."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from mde_spec_agent.lanes.book import screen_given, screen_write
 from mde_spec_agent.lanes.book.character.text import character_text
@@ -134,6 +134,27 @@ def _as_question(item: Layout | Touch, v: Verdict) -> str:
     return f"{item.id} “{item.idea}” does not hold: {v.reason} Give all touches of this screen again, with a better one in its place or without it."  # fmt: skip
 
 
+def mends(w: Writer, screens: Sequence[str]) -> dict[str, list[str]]:
+    """What the judge would mend in the layouts it kept, as questions to their writer."""
+    out: dict[str, list[str]] = {}
+    for s in screens:
+        for x in w.book.looks_of(s).layouts:
+            if x.mend:
+                out.setdefault(s, []).append(f"{x.id} “{x.name}” is good and stays. Mend only this: {x.mend}")  # fmt: skip
+    return out
+
+
+def standing(w: Writer, screens: Sequence[str]) -> dict[str, Layout]:
+    return {x.id: x.model_copy(deep=True) for s in screens for x in w.book.looks_of(s).layouts}
+
+
+def mended(w: Writer, before: Mapping[str, Layout]) -> None:
+    """A remark whose layout was written again has done its work; the others stay for whoever builds it."""
+    for s in dict.fromkeys(i[:7] for i in before):
+        for x in w.book.looks_of(s).layouts:
+            x.mend = x.mend if x == before.get(x.id) else ""
+
+
 def _send_back(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict]]) -> None:
     looks = w.book.looks_of(screen)
     for item, v in back:
@@ -169,7 +190,11 @@ async def layouts_of_wave(w: Writer, orders: Orders, *, wave: str, careful: bool
             questions.setdefault(s, []).extend(found)
     if not questions:
         return
+    for s, rows in mends(w, list(questions)).items():
+        questions[s].extend(rows)
+    before = standing(w, list(questions))
     await layouts(w, [[s] for s in screens if s in questions], round=AGAIN, wave=f"{wave}, again", questions=questions)  # fmt: skip
+    mended(w, before)
     for s, rows in (await _judged(w, [s for s in main if s in back], AGAIN)).items():
         _send_back(w, s, rows)
         _let_go(w, s, rows)
