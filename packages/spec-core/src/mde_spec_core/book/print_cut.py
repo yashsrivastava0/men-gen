@@ -44,6 +44,8 @@ def keys_of(book: Book, path: str) -> list[str] | None:
             keys = [s.name for s in book.shared]
         case "works/global/rules.md":
             keys = [r.id for r in book.rules]
+        case "works/global/behaviour.md":
+            keys = [x.topic for x in book.everywhere]
         case "works/global/phone.md":
             keys = [p.id for p in book.phone]
         case "works/global/messages.md":
@@ -89,6 +91,8 @@ def _cut(book: Book, path: str, only: set[str]) -> Book:
             change = {"shared": keep(book.shared, "name")}
         case "works/global/rules.md":
             change = {"rules": keep(book.rules)}
+        case "works/global/behaviour.md":
+            change = {"everywhere": keep(book.everywhere, "topic")}
         case "works/global/phone.md":
             change = {"phone": keep(book.phone)}
         case "works/global/messages.md":
@@ -141,10 +145,8 @@ def render(
     if works:
         return shows_sheet(book, works[1])
     sheet = _SHEET.match(path)
-    if sheet:  # a layout sheet is cut to its recommended layout
-        looks = book.looks_of(sheet[1])
-        kept = [x for x in looks.layouts if x.id.rpartition(".")[2] in only]
-        return layouts_md(book, looks.model_copy(update={"layouts": kept}))
+    if sheet:  # in full only the layout a worker starts from
+        return layouts_md(book, book.looks_of(sheet[1]), only)
     cut = _cut(book, path, set(only))
     if path in GLOBAL:
         return patterns_md(cut) if path == "looks/patterns.md" else GLOBAL[path](cut)

@@ -158,6 +158,12 @@ def _shown(book: Book) -> Iterator[tuple[str, str, str]]:
     """``(part, number of the record, text)`` of every text a user could read."""
     for w in _words(book):
         yield "words", w.where or w.key, w.text
+    ready = {(w.key, w.draft) for w in book.words}
+    for w in (
+        texts_of(book) if book.words else ()
+    ):  # a sentence that has no words yet is shown as it is drafted
+        if (w.key, w.text) not in ready:
+            yield "words", w.where or w.key, w.text
     for o in book.offers:
         yield "offers", o.id, f"{o.what} {o.why}"
     page = book.page

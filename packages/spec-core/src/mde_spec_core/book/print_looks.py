@@ -384,12 +384,13 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
         *table(("Moment", "Looks"), [(m.moment, m.looks) for m in x.moments]),
     ]  # fmt: skip
     return section(
-        f"Layout {letter(x)}: {clean(x.name)}" + (" (recommended)" if x.recommended else ""),
+        f"Layout {letter(x)}: {clean(x.name)}",
         body,
     )
 
 
-def layouts_md(book: Book, s: ScreenLooks) -> str:
+def layouts_md(book: Book, s: ScreenLooks, only: Collection[str] = ()) -> str:
+    """The free half of a screen. ``only``: these layouts in full, the others by their idea."""
     brief = next((b for b in book.briefs if b.id == s.id), None)
     offered = [
         f"- {clean(f.text)} {tag(f)}" for f in (brief.forms if brief else []) if f.origin != "said"
@@ -404,7 +405,15 @@ def layouts_md(book: Book, s: ScreenLooks) -> str:
         f"{s.id} {clean(brief.name) if brief else ''}: how it can look",
         [LEVELS, "", *pairs([("The person came for", s.came_for)]), ""],
         section("The same in every layout", bullets(map(clean, s.same_in_all))),
-        [x for layout in s.layouts for x in _layout(book, s.id, layout)],
+        [x for layout in s.layouts if not only or letter(layout) in only for x in _layout(book, s.id, layout)],
+        section(
+            "Other ways to arrange it, told in short",
+            [
+                f"- **{clean(x.name)}** {clean(x.idea)} Leads: {ended(x.leads)} Grouped: {ended(x.grouping)}"
+                for x in s.layouts
+                if only and letter(x) not in only
+            ],
+        ),
         section("Special touches, free to ignore", touches),
         section("How the package described it (one offer among others)", offered),
         section("What the judge still minds", bullets(clean(f.text) for f in book.flags if f.code == "judge" and f.where.startswith(f"{s.id}."))),

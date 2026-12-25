@@ -182,7 +182,9 @@ class _Cutter:
         refs = {v.ref.partition(".")[0] for o in used for v in [*o.ins, *o.outs]}
         things = [t.name for t in book.things if t.name in refs or t.name in words]
         wanted: list[tuple[str, list[str] | None]] = []
-        wanted.append(("works/global/behaviour.md", None))
+        # who adds what a screen does gets the finished page: how it grows with large letters is built already
+        topics = [x.topic for x in book.everywhere if x.topic != "large_text"]
+        wanted.append(("works/global/behaviour.md", topics if step == "does" else None))
         wanted += [(p, [SHOWS] if step == "shows" else None) for p in sheets]
         if "paths" not in left_out and step != "shows":
             wanted += [(f"works/paths/{p}.md", None) for p in paths]

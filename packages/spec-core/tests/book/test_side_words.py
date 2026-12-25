@@ -331,3 +331,10 @@ def test_a_path_quotes_only_what_a_screen_says(book):
     holes = [f for f in found(book, 14) if f.order == "paths:FLW-1"]
     assert [f.where for f in holes] == ["FLW-1.b1"]  # SCR-999 is not written: nobody can know
     assert "SCR-003 says “Ordering for {day} has just closed." in holes[0].fix
+
+
+def test_an_invented_price_is_found_in_a_sentence_that_was_not_worded_yet(book):
+    _worded(book)
+    assert not found(book, 15)
+    book.work("SCR-003").parts[0].says = "Today only €7.90"
+    assert ["€7.90" in f.what for f in found(book, 15)] == [True]

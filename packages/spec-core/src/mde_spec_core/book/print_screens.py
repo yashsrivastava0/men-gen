@@ -17,6 +17,7 @@ from .print_common import (
     clean,
     doc,
     ended,
+    for_everybody,
     joined,
     listed,
     pairs,
@@ -26,7 +27,7 @@ from .print_common import (
     tag,
 )
 from .screens import Action, ScreenBrief, ScreenWorks
-from .works import Operation, PathSheet, Route, Rule, Value
+from .works import DataField, Decision, Operation, PathSheet, Route, Rule, SharedField, Value
 
 
 def uses(w: ScreenWorks) -> dict[str, list[str]]:
@@ -123,29 +124,44 @@ def _head(book: Book, w: ScreenWorks, brief: ScreenBrief | None) -> list[str]:
 
 
 def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
-    """What this sheet works on: the fields it names with their meaning, the others by name. Who writes a state and when
-    it is emptied is the business of the foundation (``global/shared-state.md``); the buttons here say what they do."""
+    """What this sheet works on: the fields it names with their meaning, the others with what they hold. Who writes a state
+    and when it is emptied is the business of the foundation (``global/shared-state.md``); the buttons here say what they
+    do."""
     r = _route(book, w.id)
     wanted = dict.fromkeys([*(r.works_on if r else []), *uses(w)["shared"]])
     named = set(re.findall(r"\w+", said))
     # a state named in a sentence only ("the sentence goes into arrival_note"); a name of one word may be a plain word
     wanted |= dict.fromkeys(s.name for s in book.shared if "_" in s.name and s.name in named)
+    rows: dict[str, None] = {}
     out: list[str] = []
     for s in book.shared:
         if s.name not in wanted:
             continue
         used = [f for f in s.fields if f.name in named]
-        fields = joined(
-            f"`{f.name}` ({f.type}{' list' if f.many and f.type != 'list' else ''}: {bare(f.means)})"
-            for f in used
+        rows |= dict.fromkeys(f.refers_to for f in used if f.type == "list" and f.refers_to)
+        fields = joined(f"`{f.name}` ({_holds(f)}: {bare(f.means)})" for f in used)
+        rest = joined(
+            f"`{f.name}` ({_holds(f)}{': ' + bare(f.means) if f.type == 'choice' else ''})"
+            for f in s.fields
+            if f not in used
         )
-        rest = joined(f"`{f.name}`" for f in s.fields if f not in used)
         out.append(
             f"- `{s.name}`: {ended(s.means)} Kept: {ended(s.kept)}"
             + (f" Fields: {fields}." if fields else "")
             + (f" Also in it, not named on this sheet: {rest}." if rest else "")
         )
+    for t in book.things:
+        if t.name in rows:
+            told = joined(f"`{f.name}`" for f in t.fields if f.name in named)
+            out.append(f"- Of a row of `{t.name}` this sheet needs: {told}.")
     return out
+
+
+def _holds(f: SharedField) -> str:
+    if f.type == "list":
+        return f"list of `{f.refers_to}`" if f.refers_to else "list"
+    kind = f"id of `{f.refers_to}`" if f.type == "reference" and f.refers_to else f.type
+    return f"{kind}, one for each" if f.many else kind
 
 
 def _parts(w: ScreenWorks) -> list[str]:
@@ -196,7 +212,27 @@ def _inputs(w: ScreenWorks) -> list[str]:
     )  # fmt: skip
 
 
-def _values(values: Sequence[Value]) -> str:
+_COUNTED = ("whole_number", "decimal", "choice")
+
+
+def _means(book: Book, v: Value) -> str:
+    """What a value means. One without a note of its own: what the number or the choice means where it is kept, and that
+    ``order`` is the id of an order and not the whole of it."""
+    if v.means:
+        return bare(v.means)
+    if v.type in ("id", "reference") and not v.name.endswith("_id"):
+        return f"id of {v.ref.partition('.')[0]}" if v.ref else "an id"
+    kept = _field_of(book, v.ref) if v.type in _COUNTED else None
+    return bare(re.split(r"(?<=[.;])\s", kept.means, maxsplit=1)[0]) if kept else ""
+
+
+def _field_of(book: Book, ref: str) -> DataField | None:
+    thing, _, name = ref.partition(".")
+    fields = next((t.fields for t in book.things if t.name == thing), [])
+    return next((f for f in fields if f.name == name), None)
+
+
+def _values(book: Book, values: Sequence[Value]) -> str:
     """``breads[] {bread, count (sliced and whole together), price?}``: what stands in a list or record stands in its
     brackets once, not each time with its whole name."""
     tops = {v.name for v in values if not v.of}
@@ -205,7 +241,7 @@ def _values(values: Sequence[Value]) -> str:
         inner = [one(x) for x in values if x.of == v.name and x is not v] if not v.of else []
         return (
             f"{v.name}{'[]' if v.many else ''}{'' if v.required else '?'}"
-            + (f" ({bare(v.means)})" if v.means else "")
+            + (f" ({means})" if (means := _means(book, v)) else "")
             + (f" {{{', '.join(inner)}}}" if inner else "")
         )
 
@@ -249,7 +285,7 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
         mine, others = _asked_for(o, back, said)
         failed: list[tuple[str, str]] = []
         for code, vs in with_error.items():  # two calls often refuse in the same words
-            text = _values(vs)
+            text = _values(book, vs)
             failed.append((f"Back with `{code}`", before.get(code + text, text)))
             before.setdefault(code + text, f"as with `{o.name}`")
         out.append(
@@ -257,8 +293,8 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
             f"{ended(o.does)}"
         )
         more = [
-            ("In", _values(o.ins)),
-            ("Back", _values(mine)),
+            ("In", _values(book, o.ins)),
+            ("Back", _values(book, mine)),
             (
                 "Also back, not named on this sheet",
                 joined(f"{v.of}.{v.name}" if v.of else v.name for v in others),
@@ -400,12 +436,28 @@ def _rules(rules: list[Rule], tested: Collection[str] = ()) -> list[str]:
     return out
 
 
+def _spoken_of(d: Decision) -> set[str]:
+    """What a decision is about. What it says of one certain other screen is not for everybody."""
+    elsewhere = re.search(r"\bSCR-\d+", d.decision)
+    return set(re.findall(r"\w+", d.question if elsewhere else f"{d.question} {d.decision}"))
+
+
 def _open_here(book: Book, w: ScreenWorks, mentioned: set[str]) -> list[str]:
-    """Decisions about this screen that no row of the sheet carries, and those a sentence names by number. A decision a
+    """Decisions about this screen that no row of the sheet carries, those a sentence names by number, and those made
+    for another screen about something the phone remembers and this sheet works with: both have to read it alike. A decision a
     row rests on is told by that row: it stands here by its number only, with question and reason in
     ``global/decisions.md``."""
     carried = _carried(w)
-    here = [d for d in book.decisions if _about(w.id, d.about) or d.id in mentioned]
+    said = set(re.findall(r"\w+", w.model_dump_json()))
+    names = {x for s in book.shared for x in (s.name, *(f.name for f in s.fields)) if "_" in x}
+    names &= said
+    here = [
+        d
+        for d in book.decisions
+        if d.id in mentioned
+        or _about(w.id, d.about)
+        or (d.decided_in == "screens" and not for_everybody(d) and names & _spoken_of(d))
+    ]
     full = [d for d in here if d.id in mentioned or d.id not in carried]
     out = [f"- **{d.id}** (D) {clean(d.question)} {ended(d.decision)}" for d in full]
     out += [

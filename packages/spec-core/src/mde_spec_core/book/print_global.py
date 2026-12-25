@@ -9,7 +9,19 @@ from .base import Line
 from .book import Book
 from .contract import openapi_yaml, routes_json
 from .pretend import pretend_json
-from .print_common import bare, bullets, clean, doc, joined, pairs, section, table, tag
+from .print_common import (
+    bare,
+    bullets,
+    clean,
+    doc,
+    ended,
+    for_everybody,
+    joined,
+    pairs,
+    section,
+    table,
+    tag,
+)
 from .texts import words_json
 from .works import Thing
 
@@ -263,7 +275,15 @@ def behaviour_md(book: Book) -> str:
         ["Holds on every screen. A sheet says only where it differs.", ""]
         if book.everywhere
         else [],
-        bullets(f"**{x.topic}** {clean(x.text)} {tag(x)}" for x in book.everywhere),
+        [*bullets(f"**{x.topic}** {clean(x.text)} {tag(x)}" for x in book.everywhere), ""],
+        section(
+            "Decided for every screen",
+            bullets(
+                f"**{d.id}** {clean(d.question)} {ended(d.decision)}"
+                for d in book.decisions
+                if for_everybody(d)
+            ),
+        ),
     )
 
 

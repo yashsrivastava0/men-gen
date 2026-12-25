@@ -9,9 +9,10 @@ from mde_spec_core.book import Book, CheckInput, PackageLine, dumps, limits, loa
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion, portion_files
 from mde_spec_core.book.print_common import cell, clean
+from mde_spec_core.book.print_looks import layouts_md
 from mde_spec_core.book.printer import print_book
 from mde_spec_core.book.texts import texts_of, with_words
-from mde_spec_core.book.works import Decision
+from mde_spec_core.book.works import Decision, SharedField
 from mde_spec_core.render import TokenCounter
 
 APPENDIX = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
@@ -321,3 +322,38 @@ def test_a_sheet_describes_a_state_it_names_only_in_a_sentence() -> None:
     assert "`arrival_note`" not in print_book(book)["works/screens/SCR-003.md"]
     book.work("SCR-003").actions[0].answer_lost = "The sentence goes into arrival_note."
     assert "- `arrival_note`: why one is here." in print_book(book)["works/screens/SCR-003.md"]
+
+
+def test_two_screens_read_one_remembered_value_alike() -> None:
+    """Two builders took one number for two things, because only one of the sheets said what it holds."""
+    book = appendix()
+    state = book.shared[0]
+    fields = [
+        SharedField(name="breads", type="list", many=True, refers_to="Order", means="one row each"),
+        SharedField(name="who_sent", type="choice", means="customer or helper"),
+        SharedField(name="tried_at", type="moment", means="when it was touched"),
+    ]  # fmt: skip
+    book.shared.append(state.model_copy(update={"name": "sent_copy", "fields": fields}))
+    book.work("SCR-003").actions[0].answer_lost = "sent_copy.tried_at stays, sent_copy.breads too."
+    told = Decision(id="DEC-901", question="When is tried_at emptied?", decision="After an answer.", about=["SCR-009"], decided_in="screens", origin="decided", reason="x")  # fmt: skip
+    other = told.model_copy(update={"id": "DEC-902", "question": "Who says it?", "decision": "SCR-009 writes tried_at."})  # fmt: skip
+    everybody = told.model_copy(update={"id": "DEC-903", "about": ["EVW"], "question": "Whose clock?"})  # fmt: skip
+    book.decisions += [told, other, everybody]
+    files = print_book(book)
+    sheet = files["works/screens/SCR-003.md"]
+    assert "`breads` (list of `Order`: one row each), `tried_at` (moment: when it was touched)" in sheet  # fmt: skip
+    assert "not named on this sheet: `who_sent` (choice: customer or helper)" in sheet
+    assert "Of a row of `Order` this sheet needs: " in sheet
+    assert "DEC-901" in sheet and "DEC-902" not in sheet and "DEC-903" not in sheet
+    assert "- **DEC-903** Whose clock? After an answer." in files["works/global/behaviour.md"]
+
+
+def test_no_layout_is_the_default_and_the_others_are_told_in_short() -> None:
+    book = appendix()
+    looks = book.looks_of("SCR-003")
+    first, other = looks.layouts[0], looks.layouts[1]
+    whole = layouts_md(book, looks)
+    assert "recommended" not in whole and "Other ways to arrange it" not in whole
+    short = layouts_md(book, looks, [first.id[-1]])
+    assert f"## Layout {first.id[-1]}: {first.name}" in short
+    assert f"## Layout {other.id[-1]}:" not in short and f"- **{other.name}** {other.idea}" in short

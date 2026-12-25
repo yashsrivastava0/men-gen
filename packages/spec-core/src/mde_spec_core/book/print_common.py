@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterable, Sequence
 
 from .base import Sourced
+from .works import Decision
 
 LETTERS = {"said": "S", "approved": "A", "found": "F", "usual": "U", "decided": "D", "open": "O"}
 ORIGIN_KEY = (
@@ -105,3 +106,8 @@ def doc(title: str, *blocks: Sequence[str]) -> str:
     while "\n\n\n" in text:
         text = text.replace("\n\n\n", "\n\n")
     return text + "\n"
+
+
+def for_everybody(d: Decision) -> bool:
+    """A decision about the behaviour everywhere: every screen has to know it."""
+    return any(x.startswith("EVW") for x in d.about)

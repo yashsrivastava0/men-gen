@@ -5,7 +5,13 @@ from __future__ import annotations
 from .book import Book
 from .print_common import ORIGIN_KEY, clean
 
-BODY = """\
+KEYS = """\
+`<route name>.<part or button>`, then `.done` (after success), `.not_1` (why it cannot be pressed), `.<error>`. A sentence
+in “…” inside a note has a key too: `.asks` (the question before something is lost, then its answers), `.waiting`, `.again`,
+`.answer_lost`, `.wrong`, `.missing`, `.then`; for a special case `<route name>.moment.<case>.also`.
+"""
+
+FOR_THE_LEAD = f"""\
 This book says what to build. It has two halves.
 
 ## Fixed: `works/` (the app must do this)
@@ -13,40 +19,59 @@ Every screen, button, state, failure, route, field, server call, rule and name. 
 - `works/screens/<SCR>.md`: one complete sheet per screen. `works/paths/<FLW>.md`: each path with its branches.
 - `works/global/`: app and people, names, navigation and `routes.json`, data and states, `contract.yaml` (server calls),
   shared state, rules, behaviour everywhere, phone, messages, pretend data, decisions and open points.
-- `words/<language>.json`: every text of the app by key; the sheets quote the same wording. A key is
-  `<route name>.<part or button>`, then `.done` (after success), `.not_1` (why it cannot be pressed), `.<error>`.
-  A sentence in “…” inside a note has a key too: `.asks` (the question before something is lost, then its answers),
-  `.waiting`, `.again`, `.answer_lost`, `.wrong`, `.missing`, `.then`; for a special case `<route name>.moment.<case>.also`.
+- `words/<language>.json`: every text of the app by key; the sheets quote the same wording. A key is {KEYS}\
 - `tests.md`: given, when, then.
 
 ## Free: `looks/` (offers, the engine may do better)
 Four levels. Choose once, then keep:
 1. **Look**, the whole app: colours, typefaces, shapes, motion (`looks/look-<n>.md`, tokens beside it).
 2. **Patterns**, the whole app: bar, list row, detail page, form, sheet, empty state, feedback, motion (`looks/patterns.md`).
-3. **Layout**, per screen: `looks/screens/<SCR>.md`, one drawing (`.svg`) per layout.
+3. **Layout**, per screen: `looks/screens/<SCR>.md`, one drawing (`.svg`) per layout. None is the default.
 4. **Special touches**, per screen: one to three ideas, none is fine.
 
 At every level the engine may make its own, as long as the fixed half holds. Each option is complete in itself:
 do not mix loose parts of two options.
 Write your choices into `build/chosen.json` before the first screen:
-`{"look": 1, "patterns": {"bar": "PAT.bar.1"}, "layouts": {"SCR-001": "A"}}`
+`{{"look": 1, "patterns": {{"bar": "PAT.bar.1"}}, "layouts": {{"SCR-001": "A"}}}}`
 
+"""
+
+FOR_A_SCREEN = f"""\
+You build screens of this app; others build the rest at the same time, from the same book. This text is all you need.
+- **Fixed** is all that comes from `works/`: every button, state, failure, route, field, server call, rule, name and word.
+  Two builders make screens that work the same.
+- **Free** is what comes from `looks/`. Look and patterns were chosen for the whole app: keep them. How this screen is
+  arranged is your work. The layouts are starting points, none is the default: think what the person comes for and what
+  shows the things of this app best, then change one or make a better one. Every part and every button keeps a place.
+- A key of a text is {KEYS}
+"""
+
+EVERYWHERE = """\
 ## What holds in every call and on every screen
 - In calls and in shared state alike: a moment is text in UTC (`2027-01-05T18:40:00Z`), a date `2027-01-05`, a clock time
   `18:40`, money a whole number in the smallest unit, with the three-letter code of its currency beside it. A list kept on
-  the phone has the rows and field names of the call it came from. A picture or a file is sent as the id its upload gave
-  and comes back as the address to load it from.
-- A server call ends in one of three ways: its answer, an error with its code, or no answer (too late, or the connection
-  broke). A code the sheet does not name is treated as **failed** in `works/global/behaviour.md`.
-- The foundation gives every screen these, under these names: `openedFrom()`, the name of the screen that opened this one,
-  or `message`, `link`, `start`; `awaySince(moment)`, the longest time in seconds the app was out of sight since then,
-  without end when it was closed; `onMessage(handler)`, a message that arrives while the app is open, with its number and
-  values; `atNextStart(job)`, what failed and is done again when the app opens; `signInEnded()`, what `signed_out` does.
+  the phone has the rows and field names of the call that brought it; one the app fills itself, those of the thing named
+  beside it. A picture or a file is sent as the id its upload gave and comes back as the address to load it from.
+- The mark against sending twice stays the same for the same try. After a clear answer, or when what is sent has changed,
+  a new one is made.
 - Where two places differ, the sheet counts, and on it the row counts before a test. A look, a pattern or a layout says
   where something stands and how it looks and moves, never what the app checks, does or says.
+
+The foundation gives every screen these, under these names:
+- `server.<call>(values)` never throws. It ends in one of three ways: `{ok: true, value}`; `{ok: false, code, value}`, an
+  error; `{ok: false, code: ""}`, no answer (too late, or the connection broke). A code the sheet does not name is treated
+  as **failed** in the behaviour everywhere. The sign-in is sent, renewed and emptied by the foundation, never by a screen.
+- `shared.<state>`: `get()` (`null` when empty), `set(part)` (changes only the fields it names), `empty()`; on a screen
+  `useShared("<state>")`.
+- `say(key, values)`: a text of `words/`. `loadAgain(call, ...)`: all that shows the answer of this call loads it again.
+- `openedFrom()`: the route name of the screen that opened this one, or `message`, `link`, `start`. `useInternet()`: yes or
+  no. `awaySince(moment)`: the longest time in seconds the app was out of sight since then, without end when it was closed.
+- `onMessage(handler)`: a message that arrives while the app is open, with its number and values. `newMark()`: a mark
+  against sending twice. `atNextStart(job)`: what failed and is done again when the app opens. `signInEnded()`: does what
+  **signed_out** says.
 """
 
-FOR_THE_LEAD = """
+ORDER = """
 ## Order of building
 `build/plan.json` says who builds what and exactly which files and parts each worker reads. The text of each worker lies
 ready in `build/portions/`: nobody has to read more than that one file. `short` in the plan means that a file is printed
@@ -62,7 +87,7 @@ the choice of outside companies. There is no server yet: the app first runs on t
 
 
 def start_md(book: Book, short: bool = False) -> str:
-    """``short`` is what somebody reads who builds screens: without the order of building."""
+    """``short`` is what somebody reads who builds screens and has this one text only."""
     m = book.meta
     head = [f"# Build book: {clean(m.name)}", ""]
     if m.label:
@@ -88,7 +113,7 @@ def start_md(book: Book, short: bool = False) -> str:
         "\n".join(
             [
                 *head,
-                BODY + ("" if short else FOR_THE_LEAD),
+                FOR_A_SCREEN + EVERYWHERE if short else FOR_THE_LEAD + EVERYWHERE + ORDER,
                 f"Letters behind a line say where it comes from: {ORIGIN_KEY}.",
             ]
         )
