@@ -12,6 +12,7 @@
 | ``write_sheet`` | deep | one sheet, or a group of ordinary ones (one spec per kind of sheet) |
 | ``builder_check`` | standard | what would I have to make up? |
 | ``enhance_sheet`` | deep | the final sheet (one spec per kind of sheet) |
+| ``mend`` | standard | put single lines of a finished sheet right |
 | ``look`` | deep | the directions |
 | ``summary`` | standard | the first page and the offers |
 """
@@ -28,6 +29,7 @@ from mde_research_agent.calls.book import (
     enhance_sheet,
     features,
     look,
+    mend,
     profile,
     questions,
     read_page,
@@ -47,6 +49,7 @@ MODULES = (
     write_sheet,
     builder_check,
     enhance_sheet,
+    mend,
     look,
     summary,
 )

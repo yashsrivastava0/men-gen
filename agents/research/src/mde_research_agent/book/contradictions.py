@@ -2,13 +2,14 @@
 
 Every sheet is written on its own, so two of them can say different things about one thing: a message in two wordings, a button
 that is pale here and gone there. The developer of the builder check reads the sheets that touch each other together and
-names what does not fit. Each contradiction goes to the one repair every book gets (``checks.py``); what a repair does not solve
-stays on the sheet as an open point.
+names what does not fit. Each contradiction goes to the one repair every book gets (``checks.py``, ``mend.py``); what a repair
+does not solve stays on the sheet as an open point.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 
 from mde_research_agent.book.builder import BUILT_FROM
 from mde_research_agent.book.check_known import Problem
@@ -22,6 +23,8 @@ from mde_research_agent.domain.book import OpenPoint, Sheet
 from mde_research_agent.domain.book_work import Order
 
 RULE = "contradiction"
+FOR_THE_USER = "package_says_both"
+"""Our package itself says two things: nobody but the user can decide it, so no sheet is changed for it."""
 _NOT_OURS = (
     ".app_ways",
     ".goes_wrong",
@@ -66,21 +69,29 @@ async def contradictions(ctx: BookContext, sheets: dict[str, Sheet]) -> list[Pro
                     "no contradiction", f"{sheet} does not say “{words}”", orders=[sheet]
                 )
                 continue
-            if count.get(sheet, 0) >= most:
+            if count.get(sheet, 0) >= 2 * most:  # two calls may have read the same sheet
+                ctx.trace.note("too many contradictions", note, orders=[sheet])
                 continue
             told.add((sheet, words or note))
             count[sheet] = count.get(sheet, 0) + 1
-            out.append(Problem(sheet, RULE, note))
+            out.append(Problem(sheet, FOR_THE_USER if q.who == "user" else RULE, note))
     return out
 
 
-def still_open(sheet: Sheet, before: Sheet, notes: list[str]) -> Sheet:
-    """The sheet with the contradictions a repair has not solved: the words named first still stand on it."""
+def still_open(sheet: Sheet, before: Sheet, problems: Iterable[Problem]) -> Sheet:
+    """The sheet with what a repair has not solved, as open points: contradictions whose words still stand on it, and those
+    of our own package, which only the user can decide."""
     text, same = _flat(sheet_text(sheet)), sheet_text(sheet) == sheet_text(before)
-    left = [n for n in notes if (words in text if (words := first_words(n)) else same)]
+    mine = [p for p in problems if p.address == sheet.id]
+    left = [
+        p.note
+        for p in mine
+        if p.rule == RULE and (words in text if (words := first_words(p.note)) else same)
+    ]
     points = [OpenPoint(question=n, who="spec") for n in left]
+    points += [OpenPoint(question=p.note, who="user") for p in mine if p.rule == FOR_THE_USER]
     return (
-        sheet.model_copy(update={"open_points": [*sheet.open_points, *points]}) if left else sheet
+        sheet.model_copy(update={"open_points": [*sheet.open_points, *points]}) if points else sheet
     )
 
 

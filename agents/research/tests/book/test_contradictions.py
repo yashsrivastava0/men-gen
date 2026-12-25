@@ -11,7 +11,7 @@ from support.book_writing import IN_EXAMPLE, context, evidence, example, work_li
 from mde_research_agent.book.builder import BUILT_FROM
 from mde_research_agent.book.checks import Problem, repair_book
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.contradictions import RULE, contradictions, first_words
+from mde_research_agent.book.contradictions import FOR_THE_USER, RULE, contradictions, first_words
 from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.book.sheet_text import sheet_text
 from mde_research_agent.book.sheets import PLACES
@@ -99,6 +99,23 @@ async def test_what_the_repair_does_not_solve_stays_as_an_open_point(tmp_path: P
     after = _sheets(fixed)[way]
     stands = first_words(note) in " ".join(sheet_text(after).split()).casefold()
     assert (note in [p.question for p in after.open_points]) is stands
+
+
+async def test_what_our_package_itself_says_twice_is_for_the_user(tmp_path: Path) -> None:
+    """No sheet is changed for it: the question stands on the sheet, and the user can answer it."""
+    book = example()
+    way = context(tmp_path / "x", work_list(IN_EXAMPLE))[0].work.of("path")[0].id
+    asked = _says(way, _a_line(_sheets(book)[way])).model_copy(update={"who": "user"})
+    ctx, ev, book, gateway = _world(tmp_path, lambda _: BuilderOut(questions=[asked]))
+    problems = await contradictions(ctx, _sheets(book))
+    assert [p.rule for p in problems] == [FOR_THE_USER]
+    fixed = await repair_book(ctx, ev, book, problems)
+    before, after = _sheets(book)[way], _sheets(fixed)[way]
+    assert sheet_text(after) == sheet_text(before)
+    assert [(p.question, p.who) for p in after.open_points[len(before.open_points) :]] == [
+        (asked.question, "user")
+    ]
+    assert not [c for c, _ in gateway.calls if c == "rsch.book.mend"]
 
 
 async def test_without_a_model_nobody_compares(tmp_path: Path) -> None:

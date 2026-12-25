@@ -59,6 +59,8 @@ HOLES = ("state_missing", "no_sheet", "few_layout_refs", "few_layouts")
 """Something is missing: there is no line to take out."""
 NOT_BY_WRITING = ("no_sheet", "few_layout_refs")
 """Writing the sheet again cannot help: only another search could."""
+BY_WRITING = ("state_missing", "few_layouts", "zones")
+"""A whole part is missing or does not hold together: the sheet has to be written again."""
 
 
 def orders_answered(ctx: BookContext, book: ResearchBook) -> Iterator[Problem]:

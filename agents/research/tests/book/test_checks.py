@@ -24,6 +24,7 @@ from mde_research_agent.book.sheets import draft_sheets, enhance_sheets
 from mde_research_agent.book.summary import write_summary
 from mde_research_agent.config import UNTRUSTED_CHARS
 from mde_research_agent.domain.book import (
+    MUST_STATES,
     BookAbout,
     Line,
     Offer,
@@ -266,19 +267,45 @@ def test_a_sentence_told_twice_is_found_but_a_must_state_is_not(tmp_path: Path) 
     del ctx, ev
 
 
-async def test_a_sheet_with_a_problem_is_written_again_once_with_the_problem_named(
-    tmp_path: Path,
-) -> None:
+async def test_a_wrong_line_is_put_right_and_its_sheet_is_not_written_again(tmp_path: Path) -> None:
     book = example()
     ctx, gateway = context(tmp_path, work_list(IN_EXAMPLE))
     ev = evidence(book)
     bad = _with_line(book, _found("A tool can be kept for up to 45 days.", "K007"))
     fixed = await repair_book(ctx, ev, bad, check_book(ctx, ev, bad))
-    asked = [i.jobs for c, i in gateway.calls if c.startswith("rsch.book.enhance_sheet.")]  # type: ignore[attr-defined]
-    assert [[j.id for j in jobs] for jobs in asked] == [["F01"]]
-    assert "45" in asked[0][0].wrong[0]
+    asked: list[Any] = [i for c, i in gateway.calls if c == "rsch.book.mend"]
+    assert [[s.id for s in i.sheets] for i in asked] == [["F01"]]
+    assert "45" in asked[0].sheets[0].wrong[0]
+    assert "K007" in [f.id for f in asked[0].sheets[0].finds], "what the wrong line rests on"
+    assert not [c for c, _ in gateway.calls if c.startswith("rsch.book.enhance_sheet.")]
     assert check_book(ctx, ev, fixed) == []
     assert fixed.screens == book.screens, "sheets without a problem are not touched"
+
+
+async def test_a_sheet_that_lacks_a_part_is_written_again_once_with_the_part_named(
+    tmp_path: Path,
+) -> None:
+    book = example()
+    ctx, gateway = context(tmp_path, work_list(IN_EXAMPLE))
+    ev = evidence(book)
+    screen = next(s for s in book.screens if s.main)
+    state = next(x.state for x in screen.states if x.state in MUST_STATES)
+    bad = book.model_copy(
+        update={
+            "screens": [
+                s.model_copy(update={"states": [x for x in s.states if x.state != state]})
+                if s.id == screen.id
+                else s
+                for s in book.screens
+            ]
+        }
+    )
+    fixed = await repair_book(ctx, ev, bad, check_book(ctx, ev, bad))
+    asked: list[Any] = [i for c, i in gateway.calls if c.startswith("rsch.book.enhance_sheet.")]
+    assert [[j.id for j in i.jobs] for i in asked] == [[screen.id]]
+    assert state in asked[0].jobs[0].wrong[0]
+    assert not [c for c, _ in gateway.calls if c == "rsch.book.mend"]
+    assert check_book(ctx, ev, fixed) == []
 
 
 # ---------------------------------------------------------------------------- the whole writing half on the mock package

@@ -1,7 +1,8 @@
 """Step 12: the final checks by code, and one repair.
 
 The rules stand in ``check_lines.py`` (one line) and ``check_parts.py`` (whole parts). Here is their order, and what happens with
-a problem: the sheet it stands on is written again once, with the problem named; what is still wrong is taken out by code.
+a problem: the line it stands in is put right once (a sheet that lacks a whole part is written again); what is still wrong is
+taken out by code.
 """
 
 from __future__ import annotations
@@ -13,7 +14,8 @@ from mde_research_agent.book.check_known import Known, Problem
 from mde_research_agent.book.check_lines import line_problems, record_problems, sheet_problems
 from mde_research_agent.book.check_remove import take_out, write_holes
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.contradictions import RULE, still_open
+from mde_research_agent.book.contradictions import FOR_THE_USER, still_open
+from mde_research_agent.book.mend import mend
 from mde_research_agent.book.sheets import PLACES, write_again
 from mde_research_agent.domain.book import ResearchBook, Sheet
 
@@ -65,7 +67,7 @@ def check_book(ctx: BookContext, ev: Evidence, book: ResearchBook) -> list[Probl
 async def repair_book(
     ctx: BookContext, ev: Evidence, book: ResearchBook, problems: list[Problem]
 ) -> ResearchBook:
-    """One repair: sheets with problems are written again once; what is still wrong is taken out by code, line by line."""
+    """One repair: what is wrong is put right once; what is still wrong is taken out by code, line by line."""
     book = await _written_again(ctx, ev, book, problems)
     ctx.numbers.seen(z.id for z in book.not_found)
     names = {o.id: o.name for o in ctx.work.orders}
@@ -86,18 +88,29 @@ async def repair_book(
 async def _written_again(
     ctx: BookContext, ev: Evidence, book: ResearchBook, problems: list[Problem]
 ) -> ResearchBook:
-    wrong: dict[str, list[str]] = {}
-    for p in (p for p in problems if p.rule not in parts.NOT_BY_WRITING):
-        wrong.setdefault(p.address.partition(".")[0], []).append(f"{p.address}: {p.note}")
-    sheets: dict[str, Sheet] = {
-        s.id: s for place in PLACES.values() for s in getattr(book, place) if s.id in wrong
-    }
-    if not sheets or not ctx.ask.has_model:
+    """A sheet that lacks a whole part (a state, a layout, a zone) is written again. For everything else single lines are
+    put right, and the rest of the sheet stays as it is."""
+    if not ctx.ask.has_model:
         return book
-    made = await write_again(ctx, ev, sheets, wrong=wrong)
-    for i, sheet in made.items():
-        notes = [p.note for p in problems if p.rule == RULE and p.address == i]
-        made[i] = still_open(sheet, sheets[i], notes)
+    wrong: dict[str, list[str]] = {}
+    whole: set[str] = set()
+    for p in problems:
+        i = p.address.partition(".")[0]
+        if p.rule in parts.NOT_BY_WRITING or p.rule == FOR_THE_USER:
+            continue
+        wrong.setdefault(i, []).append(f"{p.address}: {p.note}")
+        if p.rule in parts.BY_WRITING:
+            whole.add(i)
+    before: dict[str, Sheet] = {s.id: s for place in PLACES.values() for s in getattr(book, place)}
+    again = {i: before[i] for i in wrong if i in before and i in whole}
+    lines = {i: before[i] for i in wrong if i in before and i not in whole}
+    made: dict[str, Sheet] = {}
+    if again:
+        made |= await write_again(ctx, ev, again, wrong=wrong)
+    if lines:
+        made |= await mend(ctx, ev, Known.of_book(ctx, book), lines, wrong)
+    for i in dict.fromkeys(p.address for p in problems if p.address in before):
+        made[i] = still_open(made.get(i, before[i]), before[i], problems)
     return book.model_copy(
         update={
             place: [made.get(s.id, s) for s in getattr(book, place)] for place in PLACES.values()

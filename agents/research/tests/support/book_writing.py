@@ -269,6 +269,7 @@ def context(
         builder_check,
         enhance_sheet,
         look,
+        mend,
         profile,
         summary,
         write_sheet,
@@ -276,7 +277,7 @@ def context(
 
     specs = [
         s
-        for m in (profile, write_sheet, builder_check, enhance_sheet, look, summary)
+        for m in (profile, write_sheet, builder_check, enhance_sheet, mend, look, summary)
         for s in m.SPECS
     ]
     gateway = OverrideGateway(make_client(specs), overrides)
