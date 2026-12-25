@@ -157,11 +157,14 @@ def _takes(r: Route) -> set[str]:
 
 
 def _hand_over(book: Book, w: ScreenWorks, a: Action, order: str) -> Iterator[Finding]:
-    """What one screen hands over and the next one waits for are the same words."""
+    """What one screen hands over and the next one waits for are the same words. What goes into shared state is found there
+    by the next screen: no value of its address."""
+    fields = {f"{s.name}.{f.name}" for s in book.shared for f in s.fields}
     for to, rows in ((a.leads_to, a.hands_over), *((x.leads_to, x.hands_over) for x in a.other_ways)):
         target = next((r for r in book.routes if r.id == to), None)
         if target is not None and to != w.id:
-            yield from _fits(a, target, _handed(rows), order)
+            given = {k: v for k, v in _handed(rows).items() if k not in fields}
+            yield from _fits(a, target, given, order)
 
 
 def _fits(a: Action, target: Route, given: dict[str, str], order: str) -> Iterator[Finding]:

@@ -103,6 +103,7 @@ def test_the_memory_keeps_no_names() -> None:
     assert kept["idea"].startswith("The board of") and "seen at night" in kept["idea"]
     assert a["idea"] != kept["idea"]
     assert nameless("A list. Then Priya signs it.") == "A list. Then signs it."
+    assert nameless("It says “Bread for Saturday” and “until 8”.") == "It says “…” and “…”."
 
 
 def test_empty_words_are_found_unless_the_person_said_them() -> None:

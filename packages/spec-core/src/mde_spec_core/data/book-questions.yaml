@@ -20,7 +20,7 @@ screen:
   - {key: closed_half_way, ask: "The app is closed half way and opened again: what is still there, and what is checked again?"}
   - {key: back, ask: "Where does back lead, what is kept then, and when is this screen no longer in the way back?"}
   - {key: others_see, ask: "What do other people see of what happens here, and when?"}
-  - {key: large_text, ask: "With very large text: what must stay complete, and what may move to a line of its own?"}
+  - {key: large_text, ask: "With very large text: what must stay complete, what may be said more shortly, and what must be found without looking for it?"}
   - {key: screen_reader, ask: "What does a screen reader say, in which order, and which change does it speak by itself?"}
   - {key: iphone_android, ask: "What is different on iPhone and on Android here?"}
 

@@ -113,7 +113,7 @@ class ActionRow(BookOut):
         default="",
         description="SCR-###, the usual case; other cases stand in other_ways; empty = one stays here",
     )
-    hands_over: list[str] = Field(default=[], description="route or shared value = source: item_id=listItems.id")  # fmt: skip
+    hands_over: list[str] = Field(default=[], description="route or shared value = source: item_id=listItems.id; empty when one stays here")  # fmt: skip
     back_from_there: str = ""
     reloads: list[str] = Field(default=[], description="server calls whose data is old now")
     empties: list[str] = Field(default=[], description="shared state that is emptied")
@@ -158,11 +158,16 @@ class FailureRow(BookOut):
     screen: str
     action: str
     code: str = Field(description="error code of the server call")
-    mode: str = Field(default="", description="only when it differs by mode")
+    mode: str = Field(
+        default="",
+        description="the mode in which the button was touched; only when it ends differently there",
+    )
     kept: str
     says: str = Field(description="the words on the screen, placeholders as {name}")
     next: str = Field(description="what one can do then")
-    leads_to: str = ""
+    leads_to: str = Field(
+        default="", description="SCR-### when it leads away by itself; no row in other_ways for it"
+    )
     from_lines: From
     origin: Orig = ""
     reason: Why = ""

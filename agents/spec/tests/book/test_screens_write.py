@@ -15,15 +15,17 @@ from evals.spec_book import mock_inputs
 from mde_spec_agent.calls.base import RunResult, Truncated
 from mde_spec_agent.lanes import book as lane
 from mde_spec_agent.lanes.book import screen_names, step_screens
+from mde_spec_agent.lanes.book.blocks import names_text
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer, portions
 from mde_spec_agent.lanes.book.why import why
-from mde_spec_core.book import Finding, dumps, loads
+from mde_spec_core.book import Finding, Line, dumps, loads
 from mde_spec_core.book.depth import depth_of
 from mde_spec_core.book.trace import read_trace
+from mde_spec_core.book.works import SharedField, SharedState, Value
 
 BEFORE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
 MINE = ("book_anchors", "book_screens", "book_deepen", "book_family")
@@ -316,3 +318,17 @@ def test_an_empty_input_and_a_book_without_screens_do_no_harm(small, written):
     assert handle(ws.ScreenWorksIn()) == ws.ScreenWorksOut()
     run = written(small, only=("SCR-999",))
     assert run.book.works == [] and Writer(run).written() == []
+
+
+def test_a_value_of_a_calls_own_says_what_it_can_be_and_the_state_everywhere_speaks_of_is_shown(small, written):  # fmt: skip
+    """The writer of the first sheet of a bakery saw "wrong_because: choice" and had to word the failure around it."""
+    run = written(small, "book_freeze")
+    book = run.book
+    op = next(o for o in book.operations if o.screens)
+    screen = op.screens[0]
+    op.outs.append(Value(name="wrong_because", type="choice", means="too_short or too_long", with_error="not_valid"))  # fmt: skip
+    book.shared.append(SharedState(id="SHD-99", name="shop_clock", means="What time it is there.", kept="until closed", fields=[SharedField(name="now", type="moment", means="now")]))  # fmt: skip
+    book.everywhere.append(Line(id="EVW.too_late", topic="too_late", text="The time comes from shop_clock.", origin="decided", reason="r"))  # fmt: skip
+    text = names_text(book, [screen])
+    assert "wrong_because: choice (only with not_valid) [too_short or too_long]" in text
+    assert "shop_clock: What time it is there. Holds now (moment)." in text

@@ -6,6 +6,7 @@ put it into the template under ``shared/data.jinja``.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -172,6 +173,8 @@ def operation_text(o: Operation) -> str:
         shown = [
             f"{v.of + '.' if v.of else ''}{v.name}: {_type(v)}{'' if v.required else '?'}"
             + (f" (only with {v.with_error})" if v.with_error else "")
+            # a field says itself what it means and which values it has; a value of the call's own has only this
+            + (f" [{v.means}]" if v.means and not v.ref else "")
             for v in rows
         ]
         return ", ".join(shown) or "nothing"
@@ -212,6 +215,10 @@ def names_text(book: Book, screens: Sequence[str]) -> str:
         for x in book.shared
         if mine & {*x.written_by, *x.read_by} or any(x.name in r.works_on for r in book.routes if r.id in mine)
     ]  # fmt: skip
+    said = " ".join(x.text for x in book.everywhere)
+    beside = [
+        x for x in book.shared if x not in shared and re.search(rf"\b{re.escape(x.name)}\b", said)
+    ]
     own = [yaml_text([r for r in book.routes if r.id in mine], drop=HIDDEN)]
     parts = [
         ("Routes of these screens", "\n".join(own) if any(r.id in mine for r in book.routes) else ""),
@@ -219,6 +226,7 @@ def names_text(book: Book, screens: Sequence[str]) -> str:
         ("Server calls", "\n".join(operation_text(o) for o in ops)),
         ("Things", "\n".join(thing_text(t) for t in things)),
         ("Shared state on the phone", yaml_text(shared, drop=HIDDEN) if shared else ""),
+        ("Shared state that the behaviour everywhere speaks of", "\n".join(f"{x.name}: {x.means} Holds {', '.join(f'{f.name} ({f.type})' for f in x.fields)}." for x in beside)),
         ("Components", "\n".join(f"{c.name}: {c.job}" for c in book.components)),
     ]  # fmt: skip
     return "\n\n".join(f"{title}:\n{text}" for title, text in parts if text.strip())

@@ -130,7 +130,7 @@ async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, li
 
 def _as_question(item: Layout | Touch, v: Verdict) -> str:
     if isinstance(item, Layout):
-        return f"{item.id} “{item.name}” does not hold: {v.reason} Write this layout anew from another idea."
+        return f"{item.id} “{item.name}” does not hold: {v.reason} Write this layout anew; what the reason calls strong may stay."
     return f"{item.id} “{item.idea}” does not hold: {v.reason} Give all touches of this screen again, with a better one in its place or without it."  # fmt: skip
 
 

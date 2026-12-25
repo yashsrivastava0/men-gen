@@ -6,6 +6,7 @@ so that a worker can build from the sheet and the few global files of its portio
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 
 from .book import Book
 from .print_common import ORIGIN_KEY, bullets, clean, doc, joined, pairs, section, table, tag
@@ -183,7 +184,8 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
     for o in screen_operations(book, w):
         value = lambda v: (  # noqa: E731
             f"{v.of + '.' if v.of else ''}{v.name}{'[]' if v.many else ''}"
-            f"{'' if v.required else '?'}" + (f" ({v.means})" if v.means else "")
+            f"{'' if v.required else '?'}"
+            + (f" ({v.means})" if v.means else "")
             + (f" [only with {v.with_error}]" if v.with_error else "")
         )
         rows.append(
@@ -208,7 +210,12 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
     return table(("Server call", "Does", "In", "Back", "Errors", "More"), rows)
 
 
-def _button(a: Action) -> list[str]:
+def _errors(book: Book, a: Action) -> list[str]:
+    return [e.code for o in book.operations if o.name == a.operation for e in o.errors]
+
+
+def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
+    """``errors``: every code its server call can answer; one without a row of its own ends as everywhere."""
     works = [
         f"{clean(c.condition)}"
         + (f" (otherwise: “{clean(c.says_otherwise)}”)" if c.says_otherwise else "")
@@ -271,6 +278,9 @@ def _button(a: Action) -> list[str]:
     if failures:
         out += ["", "It fails:", ""]
         out += table(("Error", "Kept", "Says", "Next", "Leads to", "Origin"), failures)
+    rest = [e for e in errors if e not in {f.code for f in a.failures}]
+    if rest:
+        out += ["", f"As behaviour.md says for every screen: {', '.join(f'`{e}`' for e in rest)}."]
     return [*out, ""]
 
 
@@ -407,7 +417,7 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         section("What it shows, most important first", _parts(w)),
         section("What the person gives", _inputs(w)),
         section("Server calls", _calls(book, w)),
-        section("Buttons", [x for a in w.actions for x in _button(a)]),
+        section("Buttons", [x for a in w.actions for x in _button(a, _errors(book, a))]),
         section("States and special cases", _moments(w)),
         section("For everybody", everybody),
         section("Read aloud in this order", order),

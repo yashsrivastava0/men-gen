@@ -125,7 +125,9 @@ def shared(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
 
 # ----------------------------------------------------------------------------------------------------------- the memory
 def nameless(text: str, names: Collection[str] = ()) -> str:
-    """The line without the names in it: those given, and every word with a capital letter that begins no sentence."""
+    """The line without the names in it: those given, and every word with a capital letter that begins no sentence.
+    What stood in quotation marks were words of that app; a mark stays, so that the sentence can still be read."""
+    text = re.sub(r"“[^”]*”|\"[^\"]*\"", "“…”", text)
     for name in sorted((n for n in names if n.strip()), key=len, reverse=True):
         text = re.sub(rf"(?<!\w){re.escape(name.strip())}(?!\w)", "", text, flags=re.IGNORECASE)
     out: list[str] = []
