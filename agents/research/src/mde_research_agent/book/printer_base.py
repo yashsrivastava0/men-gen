@@ -16,9 +16,11 @@ from mde_research_agent.domain.book import Line
 _DATA = Path(__file__).resolve().parents[1] / "data" / "book" / "print.yaml"
 
 _AMP = re.compile(r"&(?=#?\w+;)")
-_MARKDOWN = re.compile(r"([\\`*\[\]|])")
+_MARKDOWN = re.compile(r"([\\`*|])")
+# only here a bracket makes a link or a picture; "[day]" in a text of the app stays as it is
+_LINK = re.compile(r"\](?=[(\[:]|$)|!(?=\[)")
 _UNDERSCORE = re.compile(r"(?<![^\W_])_|_(?![^\W_])")  # not inside a word
-_UNESCAPE = re.compile(r"\\([\\`*_\[\]|#+\-.=~])")
+_UNESCAPE = re.compile(r"\\([\\`*_\[\]!|#+\-.=~])")
 
 
 @lru_cache(maxsize=1)
@@ -32,6 +34,7 @@ def esc(text: object) -> str:
     flat = " ".join(str(text).split())
     flat = _AMP.sub("&amp;", flat)
     flat = _MARKDOWN.sub(r"\\\1", flat)
+    flat = _LINK.sub(r"\\\g<0>", flat)
     flat = _UNDERSCORE.sub(r"\\_", flat)
     flat = flat.replace("<", "&lt;").replace(">", "&gt;")
     return flat.replace("://", "&#58;//").replace("www.", "www&#46;")

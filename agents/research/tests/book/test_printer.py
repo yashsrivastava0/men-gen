@@ -113,3 +113,11 @@ def test_a_book_with_nothing_in_it_prints() -> None:
     printed = print_book(empty)
     assert "the search was down" in printed.text and "left open" in printed.text
     assert "## 4." not in printed.text and "## 11." not in printed.text
+
+
+def test_brackets_stay_readable_and_never_make_a_link() -> None:
+    from mde_research_agent.book.printer_base import esc, unesc
+
+    assert esc("“Your next time: [day], [hours]”") == "“Your next time: [day], [hours]”"
+    for text in ("[here](x)", "[a][b]", "[a]: x", "![pic](x)", "ends with [day]"):
+        assert "\\" in esc(text) and unesc(esc(text)) == text
