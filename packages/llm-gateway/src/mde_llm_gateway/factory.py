@@ -76,6 +76,24 @@ def _openai_provider(
     return OpenAIResponsesProvider(cast("OpenAIClientLike", client), settings=settings)
 
 
+def _meta_provider(
+    settings: Settings, client: object | None, needed_by: str, pricing: Pricing
+) -> Provider:
+    from mde_llm_gateway.providers.meta_responses import META_BASE_URL, MetaResponsesProvider
+    from mde_llm_gateway.providers.openai_responses import OpenAIClientLike
+
+    if client is None:
+        import openai  # Meta's API speaks the same protocol, so the same SDK reaches it
+
+        client = openai.AsyncOpenAI(
+            api_key=require_api_key(settings, "meta", needed_by=needed_by),
+            base_url=META_BASE_URL,
+            max_retries=0,  # the gateway owns retries: every attempt must be metered
+            timeout=CLIENT_TIMEOUT_S,
+        )
+    return MetaResponsesProvider(cast("OpenAIClientLike", client), settings=settings)
+
+
 def _anthropic_provider(
     settings: Settings, client: object | None, needed_by: str, pricing: Pricing
 ) -> Provider:
@@ -124,6 +142,7 @@ _VENDORS: dict[str, Callable[[Settings, object | None, str, Pricing], Provider]]
     "openai": _openai_provider,
     "anthropic": _anthropic_provider,
     "gemini": _gemini_provider,
+    "meta": _meta_provider,
 }
 
 
@@ -274,10 +293,11 @@ def create_gateway(
     record_cassettes: bool | None = None,
     openai_client: object | None = None,
     anthropic_client: object | None = None,
+    meta_client: object | None = None,
 ) -> Gateway:
     """Build the gateway for ``settings``. Pass ``provider`` to override the mode's default.
 
-    ``openai_client`` / ``anthropic_client`` inject a vendor's SDK client (tests); each is used only
+    ``openai_client`` / ``anthropic_client`` / ``meta_client`` inject a vendor's SDK client (tests); each is used only
     when a route needs that vendor.
     """
     the_clock: Clock = clock or SystemClock()
@@ -287,7 +307,11 @@ def create_gateway(
         the_pricing,
         cassette_dir=cassette_dir,
         record_cassettes=record_cassettes,
-        clients={"openai": openai_client, "anthropic": anthropic_client},
+        clients={
+            "openai": openai_client,
+            "anthropic": anthropic_client,
+            "meta": meta_client,
+        },
     )
     the_ledger = ledger
     if the_ledger is None:

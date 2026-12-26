@@ -32,7 +32,7 @@ vendor          ──► factory._VENDORS[vendor]  -> Provider  (key: gating.VE
 
 * `MODEL_ROUTES` accepts JSON, `fast=a,standard=b,deep=c` or one model id for all three routes. Switching Research from `gpt-6-luna` to Claude, or one route (say the checker) to another vendor, is that one variable.
 * `factory.vendors_in_use` computes the vendors the three routes need and refuses an unpriced model or a vendor with no provider at build time. One vendor -> that provider alone (so `gateway.provider.name` and the client are unchanged for single-vendor setups); several -> `RoutingProvider`, which makes no call and no retry of its own and refuses a model whose vendor has no provider before anything is billed.
-* A vendor's key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) is needed only when a route uses one of its models; the error names the route (`ANTHROPIC_API_KEY is not set; live mode needs it (route fast uses claude-haiku-5-5)`). A key is a credential, not a gate: `LLM_MODE=live` alone turns live calls on (rule 13).
+* A vendor's key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `META_API_KEY`) is needed only when a route uses one of its models; the error names the route (`ANTHROPIC_API_KEY is not set; live mode needs it (route fast uses claude-haiku-5-5)`). A key is a credential, not a gate: `LLM_MODE=live` alone turns live calls on (rule 13).
 * The vendor-specific parts live inside the provider and nowhere else:
 
 | | OpenAI (Responses) | Anthropic (Messages) |
@@ -48,6 +48,7 @@ vendor          ──► factory._VENDORS[vendor]  -> Provider  (key: gating.VE
 | Errors | 408, 429, 5xx retryable | 408, 429, 5xx incl. 529 overloaded retryable; `retry-after` honoured; a spent balance (402, or a 400 saying so) is non-retryable status 402 and counts toward the circuit breaker |
 | Tools (web search) | yes (`S1`) | not yet: a spec with tools is refused before any call |
 
+* Gemini and Meta are described in the [package page](../packages/llm-gateway.md); the table above compares the first two. Web search (tool calls) is served by the OpenAI and Meta providers only.
 * Cassette keys contain the model id, so a Claude cassette never replays for a GPT call and the reverse. The ledger records the model of every call.
 * Prices: `pricing.yaml`, one row per model with its `vendor`; Haiku 5.5 has the same long-context rule as a threshold (100,000 prompt tokens, x5 on the whole request).
 * Adding a vendor: a provider module, a builder in `factory._VENDORS`, its key in `gating.VENDOR_KEYS`, `vendor:` rows with prices, the provider tests (copy `tests/test_anthropic_provider.py`), and its SDK name in `.importlinter`, the ruff `banned-api` list and `MODEL_SDKS` in `tests/security/test_repo_hygiene.py`.

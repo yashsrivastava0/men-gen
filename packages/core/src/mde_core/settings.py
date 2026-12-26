@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    meta_api_key: SecretStr | None = None
     openai_model: str = DEFAULT_MODEL
     llm_mode: LlmMode = "mock"
     llm_budget_usd: Decimal = Decimal("6.00")
@@ -144,6 +145,7 @@ class Settings(BaseSettings):
             self.openai_api_key,
             self.anthropic_api_key,
             self.gemini_api_key,
+            self.meta_api_key,
             self.gateway_service_token,
             self.api_dev_token,
         ):
@@ -178,6 +180,7 @@ def describe_presence(settings: Settings) -> dict[str, str]:
         "openai_api_key",
         "anthropic_api_key",
         "gemini_api_key",
+        "meta_api_key",
         "gateway_service_token",
     ):
         report[name.upper()] = "present" if getattr(settings, name) is not None else "absent"
