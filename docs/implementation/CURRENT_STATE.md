@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-26 (latest): agent 5 has a proposed design and pipeline, from a full sweep of Pi, Cline and the OpenHands SDK (D-441 to D-443): `docs/frontend-engine/harness-study/README.md`.** Second version, after 22 flaws were found in the first (`flaws.md`). Proposals only: seven choices for the owner, then the look test and a test by hand of three screens. Nothing is built.
+> **2026-12-26 (latest): agent 5 has a proposed design and pipeline, from a full sweep of Pi, Cline and the OpenHands SDK (D-441 to D-444): `docs/frontend-engine/harness-study/README.md`.** Third version: 22 flaws were found in the first (`flaws.md`), and two outside reviews of the second were checked (`reviews.md`). Proposals only: seven choices for the owner, then the look test and a test by hand of three screens. Nothing is built.
 
 > **2026-12-26 (later): the requirements of agent 5 are complete, by the owner's word: `docs/frontend-engine/OWNER-REQUIREMENTS.md`.** Nothing is built. Next, on the owner's word: the look test and the architecture, both from that page.
 

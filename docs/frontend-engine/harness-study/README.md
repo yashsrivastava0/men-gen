@@ -17,6 +17,7 @@ Done 2026-12-26, in two passes: a first study, then a full sweep of every source
 | --- | --- |
 | [explainer.html](explainer.html) | **the whole thing on one visual page,** with your choices to click |
 | [flaws.md](flaws.md) | **what was wrong with the first design,** and what changed |
+| [reviews.md](reviews.md) | **two outside reviews, checked point by point:** what was right and what changed |
 | [architecture.md](architecture.md) | **the proposed design:** runtime, server, folders, publishing, tests, tasks, limits, models, cache, tools |
 | [pipeline.md](pipeline.md) | **how one build runs,** phase by phase; gaps in the build book; experiments; building order; [where it differs from your requirements](pipeline.md#12-where-this-differs-from-your-requirements) |
 | [sweep/README.md](sweep/README.md) | the full sweep of the three harnesses: 23 reports, how deep it went |
@@ -27,7 +28,7 @@ Each has my pick. You decide.
 
 | | Question | My pick | The other way, and its price |
 | --- | --- | --- | --- |
-| 1 | **Which base?** | Pi: copy the loop, install its model library | write our own loop and model layer: more to build and keep |
+| 1 | **Which base?** | Pi: install its loop and model library at pinned versions; copy only its file-editing code | copy the loop too: ours to change freely, but about 2,100 lines we keep up to date by hand |
 | 2 | **Where does the harness live?** | its own TypeScript project | inside this repository: its rules forbid agent loops, so rules would change |
 | 3 | **Where is the harness's state saved?** | plain files first | Postgres from day one: safer with many builds, more to set up |
 | 4 | **The base component library** | put both on one rich screen in the look test; if HeroUI fails on the web, use react-native-reusables | keep HeroUI whatever happens: the browser preview may be broken or wrong |

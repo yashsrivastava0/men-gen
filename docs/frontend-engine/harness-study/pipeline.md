@@ -1,4 +1,4 @@
-# Agent 5: the proposed pipeline, second version
+# Agent 5: the proposed pipeline, third version
 
 **Proposal only.** How one build runs, from the book to a working app. The parts are described in [architecture.md](architecture.md). It follows sections 4, 6, 11 and 13 of the [requirements](../OWNER-REQUIREMENTS.md); [section 12](#12-where-this-differs-from-your-requirements) lists where it differs.
 
@@ -68,9 +68,9 @@ Name, icon and splash screen are made here; until there is a picture model the i
 
 ## 5. Screens side by side (phase 4)
 
-Code splits screens into journeys from the data: one for each main place of the app, one for "getting in", each 3 to 7 screens; a larger group is cut along its paths. On the first sample's numbers this gives 5 journeys of 3 to 5 screens.
+Code splits screens into journeys from the data: one for each main place of the app, one for "getting in", each 3 to 7 screens; a larger group is cut along its paths. On the first sample's numbers this gives 5 journeys of 3 to 5 screens. **Each screen is in exactly one group, so it has one builder.**
 
-Just before a screen is built, the **test writer** turns that screen's sheet (not any code) into its starting states and tests. Each test must fail on the empty placeholder.
+Just before a screen is built, the **test writer** turns that screen's sheet (not any code) into its starting states and **the necessary tests only** ([architecture section 7](architecture.md#7-how-a-screen-is-proven)). Each test must fail on the empty placeholder.
 
 **First, one hard screen alone,** by the model that will build the rest. It has to pass before anyone else starts; otherwise the model, its context or the kit is changed. Then one builder starts, and the others follow once its cache is warm. **For each screen:**
 
@@ -80,7 +80,7 @@ fresh copy → read → write → check → try and look → fix → done → pu
 
 A screen is **done** when, on a trial build of the worker's own copy:
 
-- **its tests pass**, in each of its modes;
+- **its necessary tests pass**, and it opens in each of its modes;
 - it opens with data, empty and with a failing call;
 - every button has a visible effect and calls its operation **with the values the book names**;
 - each failure shows its own text;
@@ -89,7 +89,7 @@ A screen is **done** when, on a trial build of the worker's own copy:
 
 Only then is it published. A failure goes straight back to the same worker.
 
-A missing component, field or call: the worker calls `request` and waits while one reserved worker makes the change. No screen is parked. A shared fault seen on two screens stops new screens until it is fixed. **After any shared change, the screens that use it are checked again.**
+A missing component, field or call: the worker calls `request` and waits while one reserved worker makes the change; the answer names what changed. No screen is parked. A shared fault seen on two screens stops new screens until it is fixed. **After any shared change, the screens that use it are checked again.**
 
 You see each screen as waiting, building, checking, done or placeholder, and the count of tests passed, failed and not run. You can pause at any time; a build that stopped at screen 14 goes on from there.
 
@@ -97,20 +97,20 @@ You see each screen as waiting, building, checking, done or placeholder, and the
 
 1. Full type check, lint, web build, Android and iOS bundles.
 2. Every route opened in every state.
-3. **Journey tests** from the book, then every journey walked and every jump followed, and everything marked **not checked** looked at. Journeys with two people run as two users against one server; journeys that depend on time move the clock; timed messages are delivered.
+3. **Journey tests** from the book (each already ran once its screens were published), then every journey walked and every jump followed, and everything marked **not checked** looked at. Journeys with two people run as two users against one server; journeys that depend on time move the clock; timed messages are delivered.
 4. Phone conditions: small and large screens, dark mode, long and large text, contrast, keyboard open, no internet, permission refused, slow loading. Motion and the one special moment of each journey cannot be judged from a still picture: those are for your eye.
 5. A **reviewer** per journey with a fresh head: pictures and the app only, no code. It answers narrow yes-or-no questions, measured against your reference pictures and taste rules. It also tries to finish the user's task. Its findings are a list for the fixer, not a veto.
 6. Faults go to the fixer, at most 3 tries each. At most 2 review rounds; keep the better version.
 
 The preview comes with **an honest list**: what works, what is a placeholder, what is degraded, and what was **not** checked. If the tests passed are below the minimum you set, you are told before you look.
 
-**On the phone.** The web picture is the React Native app in a browser; it is not the phone. Android: a preview build you install by scanning a QR code. iPhone: our preview app on registered phones, which needs a paid Apple account. Both talk to the server on your computer. Real phone screenshots sit next to the browser ones. This needs Xcode and the Android SDK, so it comes after the first slice.
+**On the phone.** The web picture is the React Native app in a browser; it is not the phone. Android: a preview build you install by scanning a QR code. iPhone: our preview app on registered phones, which needs a paid Apple account. Both talk to the server on your computer. Real phone screenshots sit next to the browser ones. This needs Xcode and the Android SDK, so it comes after the first slice. A new library with native code needs a new phone build; a reload cannot add it.
 
 ## 7. Changes by chat (phase 6)
 
 1. You type a wish, or tap an element and comment.
 2. Unclear: **one** short question with 2 to 4 options. Big new feature: agent 3 writes an added piece of spec first, which joins `/spec` as a new file (agent 3 cannot do this yet).
-3. The editor changes the app model and `/shared` first. Code generates again, then lists every screen that uses what changed. The tests of those screens are updated by the test writer.
+3. The editor changes the app model and `/shared` first. Code generates again, then lists every screen, call, rule, demo value and journey that uses what changed, and runs the checks that go with them. The affected tests are updated by the test writer.
 4. Those screens are changed and checked in the editor's own copy, on trial builds.
 5. **The whole change is one commit:** edits, deleted files, generated files and the app model together. It is published all or nothing.
 6. One change, one version. Going back is a new version that restores the app as it was, with that version's copy of the data.
@@ -154,11 +154,11 @@ Each is small and can change the design.
 | # | Try | Decides |
 | --- | --- | --- |
 | 0 | **The look test:** about 10 animated pieces and 5 screens on a phone | whether the taste and the tools are there |
-| 0.5 | **The core test, by hand:** a second agent writes the tests of three form-heavy screens from the book; a coding agent with the intended screen model builds them, given the blocks the harness would send | whether the whole idea holds, before any harness code: tries, wrong tests, tokens, minutes and money per screen |
-| 1 | Trial builds: time and memory, one broken file, linked libraries in a copy, a screen that crashes while loading, phone bundles without an SDK | the gate, and how many workers one machine carries |
-| 2 | One rich screen on two base libraries, web beside phone | **HeroUI Native or react-native-reusables** |
+| 0.5 | **The core test, by hand:** a second agent writes the tests of three form-heavy screens from the book; a coding agent with the intended screen model builds them, given the blocks the harness would send | whether the whole idea holds, before any harness code: screens passing first time, tries, wrong tests, cache reads and writes, minutes and money per screen. Break one screen on purpose: do its tests fail? |
+| 1 | Trial builds: time and memory, one broken file, linked libraries in a copy, a screen that crashes while loading, phone bundles without an SDK; a seeded database (PGlite) for each test against the memory store (if quick enough, use the database from the first preview and drop the memory store) | the gate, and how many workers one machine carries |
+| 2 | One rich screen on two base libraries, web beside phone, with real taps (sheet, gesture, keyboard) | **HeroUI Native or react-native-reusables** |
 | 3 | Type check time and memory at 25 and 120 screens | how fast `check` is |
-| 4 | Warm-then-fan-out with the chosen vendor; read cached tokens | cache rules and cost |
+| 4 | Warm-then-fan-out with the chosen vendor; two workers in two folders (the second must read the tools and shared block from the cache); the cost of the first picture, against `look` answering in words; a wait over five minutes; resume with thinking blocks whole | cache rules and cost |
 | 5 | Playwright on web; agent-device and Argent on a simulator | the `look` and `tap` drivers |
 | 6 | One 20-screen book, shared parts, one example screen, **three workers**, against one worker | do the screens fit together, and what does a screen cost |
 
@@ -202,7 +202,7 @@ With the prices in this repository's `pricing.yaml`, a strong model for the shar
 | --- | --- |
 | One screen that goes well (about 12 model turns) | about USD 0.40 |
 | One screen that needs repairs (about 25 turns) | about USD 0.80 |
-| Its tests, written by the strong model | about USD 0.25 |
+| Its tests, written by the strong model | at most about USD 0.25 (it assumed all of the book's tests; fewer are written now) |
 | One build of 20 screens | about USD 30 to 45 |
 
 The turns and token counts behind this are **my assumptions**, so the real figure could easily be twice as high or half. Time for a build is **not estimated:** there is no measured speed to base it on. Experiment 0.5 measures both.

@@ -328,7 +328,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:18px;color:va
     <div class="sheet">
       <h3>The book's tests were unused</h3>
       <p>Your 20-screen book has 652 tests written in words. "Done" only meant that a screen opens and its buttons do something.</p>
-      <p><b>Now:</b> a separate model turns them into tests that run, before the screen is built.</p>
+      <p><b>Now:</b> code checks what the book spells out. A separate model writes only the necessary tests, before the screen is built.</p>
     </div>
     <div class="sheet">
       <h3>The foundation had no owner</h3>
@@ -396,7 +396,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:18px;color:va
 (function(){
   var W={c:["code","Code"],m:["model","Model"],y:["you","You"]};
   var S={
-    ok:[["m","Before the screen exists, a second model turns the book's tests for it into ones that can run."],
+    ok:[["m","Before the screen exists, a second model writes the necessary tests for it from the book."],
         ["c","A fresh copy of the app is made for this one task."],
         ["m","The worker reads this screen's sheet, its layout, its words and the approved example screens."],
         ["m","It writes only in its own screen folder, and checks often."],
@@ -439,7 +439,7 @@ footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:18px;color:va
   }
 
   var Q=[
-    ["base","Which base do we start from?",["Pi","Copy its worker loop and install its model library."],["Our own","Write the loop and model layer ourselves. More to build and keep."]],
+    ["base","Which base do we start from?",["Pi","Install its worker loop and model library, pinned."],["Our own","Write the loop and model layer ourselves. More to build and keep."]],
     ["home","Where does the harness live?",["Its own TypeScript project","Kept apart from this repository."],["Inside this repository","Its rules forbid agent loops, so the rules would change."]],
     ["state","Where is build state saved?",["Plain files first","Simple to read and fix."],["Postgres from day one","Safer with many builds. More to set up."]],
     ["ui","The base component library",["Test both first","Put HeroUI Native and react-native-reusables on one rich screen. Switch if HeroUI fails on the web."],["Keep HeroUI","Whatever happens. The browser preview may be broken or wrong."]],
