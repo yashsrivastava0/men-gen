@@ -106,7 +106,7 @@ export class ScreenScope {
   value(source: string, here: Here): Found | null {
     // the book may give the value itself: 3, true
     const plain = /^(-?\d+(?:\.\d+)?|true|false)$/.exec(source.trim())?.[1];
-    if (plain) return { code: plain, type: /\d/.test(plain) ? 'number' : 'yes_no', many: false };
+    if (plain) return { code: /\d/.test(plain) ? `Number(${plain})` : `Boolean(${plain})`, type: /\d/.test(plain) ? 'number' : 'yes_no', many: false };
     const [head = '', ...path] = source.trim().replace(/[^\w.]+.*$/, '').split('.');
     if (!path.length) return this.byName(head, here);
     if (here.answered === head) return this.inAnswer(head, path, 'value');
