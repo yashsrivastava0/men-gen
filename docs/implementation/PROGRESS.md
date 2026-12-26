@@ -545,5 +545,6 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Architecture proposal written from the build book, seven open-source code bases and current Expo pages: `docs/frontend-engine/AGENT-5-HARNESS.md`
 - [x] Owner: we build our own harness from open-source references (D-438)
 - [x] Handoff note for the next session: `docs/frontend-engine/HANDOFF-2026-12-26.md`
+- [x] The owner's three code bases to study are cloned next to the repository: Pi, Cline, OpenHands SDK (note: "The code to study")
 - [ ] Owner's answers to section 19 of that page
 - [ ] First experiment (section 18): not started
