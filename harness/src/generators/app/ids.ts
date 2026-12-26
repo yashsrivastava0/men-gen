@@ -31,7 +31,7 @@ function messagesOf(screen: ScreenModel, key: string): string[] {
   return [
     ...record.works_when.map((_reason, i) => `${action}.not_${i + 1}`),
     ...sortedKeys(record.failures).map((failure) => fullId(action, failure)),
-    ...(record.call ? ['failed', 'no_answer', 'no_internet'].map((end) => `${action}.${end}`) : []),
+    ...(record.call ? ['failed', 'answer_lost', 'no_internet'].map((end) => `${action}.${end}`) : []),
     `${action}.done`,
   ];
 }

@@ -9,6 +9,7 @@ export type By = string; // 'book' | 'harness' | 'art-director' | 'chg_…' | 'f
 export interface AppModel {
   model_schema: 'agent5.app.v1';
   model_version: number;
+  shape_version?: number; // rises by one when stored data changes shape; absent means 1
   source: { book_schema: string; book_hash: string; label: string };
   app: AppFacts;
   roles: Record<string, RoleRecord>; // ROL-001
