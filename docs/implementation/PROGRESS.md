@@ -561,5 +561,5 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 
 ## Meta as a model vendor (2026-12-26, D-441)
 
-- [x] Meta provider, prices, key, doctor probe, offline tests and docs
+- [x] Meta provider, prices, key, doctor probe, offline tests and docs; full offline unit run: 15,309 passed, 8 skipped, 46 xfailed, 0 failed
 - [ ] Live, not run: no call to Meta has been made
