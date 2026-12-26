@@ -1,0 +1,429 @@
+pi/packages/chord/README.md	R	2	Package overview, entry points, quick start, telemetry store limits, delta watches
+pi/packages/chord/vitest.config.ts	R	1	Test setup: shared workers, 120 s timeouts, prints stuck waits
+pi/packages/chord/vitest.isolated.config.ts	R	0	Runs module-mocking test files in fresh module graphs
+pi/packages/chord/docs/benchmarks.md	S	1	Hand-run hot-path benchmarks per slice, with method notes
+pi/packages/chord/docs/decisions.md	S	1	Owner decision log, searched by keyword only
+pi/packages/chord/docs/design.md	S	3	Target design: links, flow control, objects, jobs, input flows, telemetry, rejected ideas
+pi/packages/chord/docs/layer-1.md	N	0	Spec of data and contracts layer
+pi/packages/chord/docs/layer-2.md	N	0	Superseded spec of watchables and derives
+pi/packages/chord/docs/plugin-authoring.md	R	2	Self-contained guide for agents writing plugins: rules, refusals, checklist
+pi/packages/chord/docs/slice-1.md	N	0	Build spec: one host, local objects
+pi/packages/chord/docs/slice-10.md	N	1	Build spec: HTTP component and workers
+pi/packages/chord/docs/slice-11.md	N	0	Build spec: web and terminal surfaces
+pi/packages/chord/docs/slice-12.md	N	0	Build spec: plugin model
+pi/packages/chord/docs/slice-13.md	N	0	Build spec: app kit
+pi/packages/chord/docs/slice-14-design.md	N	0	Design changes made by slice 14
+pi/packages/chord/docs/slice-14.md	N	0	Build spec: admission, live queries, lists
+pi/packages/chord/docs/slice-15.md	N	0	Build spec: grantable members, denial messages, commit index
+pi/packages/chord/docs/slice-2.md	N	0	Build spec: failures and natives
+pi/packages/chord/docs/slice-3a.md	N	0	Build spec: remote objects over one link
+pi/packages/chord/docs/slice-3b.md	N	1	Build spec: surviving link drops
+pi/packages/chord/docs/slice-4.md	N	0	Draft scope of topology slice
+pi/packages/chord/docs/slice-4a.md	N	0	Build spec: links and relays
+pi/packages/chord/docs/slice-4b.md	N	0	Build spec: revocation, presence, limits
+pi/packages/chord/docs/slice-5.md	N	1	Build spec: routines and jobs
+pi/packages/chord/docs/slice-6a.md	N	0	Build spec: the store
+pi/packages/chord/docs/slice-6b.md	N	0	Build spec: persisted jobs and Durable on store
+pi/packages/chord/docs/slice-7a.md	N	0	Build spec: dependency model
+pi/packages/chord/docs/slice-7b.md	N	0	Build spec: reload in the kernel
+pi/packages/chord/docs/slice-7c.md	N	0	Build spec: plugins
+pi/packages/chord/docs/slice-8.md	N	0	Build spec: registries and root scopes
+pi/packages/chord/docs/slice-9.md	N	0	Build spec: telemetry
+pi/packages/chord/docs/slices.md	N	0	Slice plan, feature map and carry-over
+pi/packages/chord/docs/admission/design.md	N	0	Proposed design: admission before factory
+pi/packages/chord/docs/dependencies/book.md	N	0	Explainer: waiting on missing dependencies
+pi/packages/chord/docs/dependencies/model.md	N	0	Decided dependency resolution model
+pi/packages/chord/docs/durable-observers/book.md	N	0	Explainer: when Durable views change
+pi/packages/chord/docs/events/spec.md	N	1	Spec: fire-and-forget event members and call windows
+pi/packages/chord/docs/flow-control/book.md	S	2	Why acknowledged two-message window beats transport backpressure; measured numbers
+pi/packages/chord/docs/guide-plugins-hosts/book.md	N	0	Tutorial building a notes app
+pi/packages/chord/docs/host-keyed/spec.md	N	0	Spec: rows and documents belonging to a host
+pi/packages/chord/docs/http-workers/book.md	N	0	Explainer: HTTP serving and worker spawning
+pi/packages/chord/docs/p3-features/README.md	N	0	How the meeting book was built
+pi/packages/chord/docs/p3-features/book.md	N	0	Product feature planning for another app
+pi/packages/chord/docs/plugin-model/book.md	N	0	Proposal: plugin definition and versioning
+pi/packages/chord/docs/plugin-primer/book.md	N	0	Primer on plugin dependencies and mismatches
+pi/packages/chord/docs/shared-holds/design.md	N	0	Design: references sharing one wire hold
+pi/packages/chord/docs/slice-7b/book.md	N	0	Design brief: reloading plugins live
+pi/packages/chord/docs/store/book.md	N	0	Design book: one store per session
+pi/packages/chord/docs/store/walkthrough.md	N	0	Walkthrough of the store design
+pi/packages/chord/docs/theming/book.md	N	0	Proposal: themes and shared components
+pi/packages/chord/src/index.ts	N	0	Root export of every layer's API
+pi/packages/chord/src/json.ts	N	0	JSON value types and checked copy
+pi/packages/chord/src/lists.ts	N	0	Memory-thrifty short lists
+pi/packages/chord/src/output.ts	R	3	Sanitize, bound and buffer tool output; adaptive progress commit pacing
+pi/packages/chord/src/small-set.ts	N	0	Memory-thrifty one-member set
+pi/packages/chord/src/telemetry.ts	S	1	Typed schema of spans and metrics; 500-character error messages
+pi/packages/chord/src/watch.ts	R	2	Watch handles: one listener call at a time, changes fold while busy
+pi/packages/chord/src/context/abort-origin.ts	R	1	Remembers which linked signal aborted first
+pi/packages/chord/src/context/index.ts	R	1	Explicit context carrying abort signal and telemetry span
+pi/packages/chord/src/contracts/README.md	N	0	Declaring versioned object contracts
+pi/packages/chord/src/contracts/accepts.ts	N	0	Older contract versions a provider still serves
+pi/packages/chord/src/contracts/cache-forms.ts	N	0	Index forms for cached tables
+pi/packages/chord/src/contracts/cached.ts	N	0	Cached table members read across objects
+pi/packages/chord/src/contracts/contract.ts	N	0	Contract handle types
+pi/packages/chord/src/contracts/declare.ts	N	0	remote() and local() declarations and checks
+pi/packages/chord/src/contracts/evolve.ts	N	0	Structured edits making next contract version
+pi/packages/chord/src/contracts/fingerprint.ts	N	1	Stable hash of a contract or schema shape
+pi/packages/chord/src/contracts/history.ts	N	0	Type-level contract history
+pi/packages/chord/src/contracts/host-kind.ts	N	0	Addressable host kinds and addresses
+pi/packages/chord/src/contracts/images.ts	N	0	Permission tick mapping across versions
+pi/packages/chord/src/contracts/index.ts	N	0	Public exports
+pi/packages/chord/src/contracts/internal.ts	N	0	Internal exports
+pi/packages/chord/src/contracts/message.ts	N	0	Translatable message as data
+pi/packages/chord/src/contracts/names.ts	N	0	Allowed names for stored identities
+pi/packages/chord/src/contracts/ordered.ts	N	0	Ordered list members
+pi/packages/chord/src/contracts/params.ts	N	0	Closed params schema declarations
+pi/packages/chord/src/contracts/schema.ts	N	0	JSON Schema builder helpers
+pi/packages/chord/src/contracts/snapshot.ts	N	0	Checks and normalizes an app schema
+pi/packages/chord/src/contracts/ticks.ts	N	0	Grantable permission ticks
+pi/packages/chord/src/data/README.md	N	0	Argument checks, principals, errors
+pi/packages/chord/src/data/args.ts	N	0	Per-call argument validation
+pi/packages/chord/src/data/errors.ts	S	1	One error type with codes, reasons and protocol version
+pi/packages/chord/src/data/failure.ts	R	2	Failure classes: transient, broken, waiting, denied; stage decides
+pi/packages/chord/src/data/index.ts	N	0	Public exports
+pi/packages/chord/src/data/internal.ts	N	0	Internal exports
+pi/packages/chord/src/data/kept.ts	N	0	Keeping errors without retaining code
+pi/packages/chord/src/data/params.ts	N	0	Params identity key
+pi/packages/chord/src/data/plain-json.ts	N	0	JSON equality without serializing
+pi/packages/chord/src/data/principal.ts	N	0	Caller identities and keys
+pi/packages/chord/src/data/validator.ts	N	0	Compiled schema checks
+pi/packages/chord/src/delta/README.md	R	2	Change operations, slow consumers, appendText, limits and footguns
+pi/packages/chord/src/delta/apply-immutable-trusted.ts	N	0	Applies trusted ops without validation
+pi/packages/chord/src/delta/diff.ts	N	1	Computes ops between two revisions
+pi/packages/chord/src/delta/draft.ts	N	0	Draft type
+pi/packages/chord/src/delta/index.ts	S	1	Op tuple types, overlap search, apply and encoder exports
+pi/packages/chord/src/delta/pending.ts	R	2	Folds unsent ops; past 10,000 replaces whole value
+pi/packages/chord/src/delta/revision-validator.ts	N	0	Validates JSON revisions
+pi/packages/chord/src/delta/tracker.ts	S	1	Draft tracker; string append and head-trim detection
+pi/packages/chord/src/documents/README.md	R	1	In-memory and persisted documents, transactions
+pi/packages/chord/src/documents/address-source.ts	N	0	Watchable document address
+pi/packages/chord/src/documents/definition.ts	N	0	Document definitions and migration
+pi/packages/chord/src/documents/documents.ts	N	0	Object's document slots and transaction line
+pi/packages/chord/src/documents/fence.ts	N	1	Seal token refusing writes from dead attempts
+pi/packages/chord/src/documents/handles.ts	N	0	Per-attempt document handles
+pi/packages/chord/src/documents/index.ts	N	0	Public exports
+pi/packages/chord/src/documents/internal.ts	N	0	Internal exports
+pi/packages/chord/src/documents/keyed-slot.ts	N	0	Documents by key, loaded on demand
+pi/packages/chord/src/documents/line.ts	N	0	Serial queue of an object
+pi/packages/chord/src/documents/persistence.ts	S	0	Stored document loads with version and fingerprint check
+pi/packages/chord/src/documents/residency.ts	N	0	Evicts idle keyed documents
+pi/packages/chord/src/documents/slot.ts	N	0	Document slot across attempts
+pi/packages/chord/src/documents/transaction.ts	N	0	Drafted atomic changes
+pi/packages/chord/src/host/README.md	S	1	Host API, retries, timeouts, heartbeat, reports
+pi/packages/chord/src/host/activity.ts	R	1	Counts live references, calls, jobs for idle supervision
+pi/packages/chord/src/host/adapted.ts	N	0	Serves older contract versions by mapping
+pi/packages/chord/src/host/admission.ts	N	0	Allow or deny before building an object
+pi/packages/chord/src/host/attempt.ts	N	0	One activation of an object
+pi/packages/chord/src/host/backoff.ts	R	2	Retry delay 1 s doubling to 60 s per identity
+pi/packages/chord/src/host/cached-member.ts	N	0	Cached table member handles
+pi/packages/chord/src/host/cached-table.ts	N	0	Attempt's cached tables
+pi/packages/chord/src/host/call-chain.ts	N	0	Tracks nested method calls
+pi/packages/chord/src/host/creator-context.ts	N	0	Context an object was created under
+pi/packages/chord/src/host/ctx.ts	N	0	Method handler context
+pi/packages/chord/src/host/deadline.ts	N	1	Pausable activation timeout
+pi/packages/chord/src/host/dependencies.ts	N	0	Parks objects on missing dependencies
+pi/packages/chord/src/host/destination.ts	N	0	Routes a reference by address
+pi/packages/chord/src/host/events.ts	N	1	Lossy event delivery on one host
+pi/packages/chord/src/host/facet.ts	N	0	Plugin setup per host
+pi/packages/chord/src/host/follow-over.ts	N	0	Follow re-attaching over a changing source
+pi/packages/chord/src/host/follow.ts	N	0	Source backed by another runtime's observer
+pi/packages/chord/src/host/host-data.ts	N	0	Import and delete one address's data
+pi/packages/chord/src/host/host.ts	S	1	createHost; default timeouts, heartbeat and window numbers
+pi/packages/chord/src/host/index.ts	N	0	Public exports
+pi/packages/chord/src/host/internal.ts	N	0	Internal exports
+pi/packages/chord/src/host/list-lifecycle.ts	N	0	Paged list lifecycle
+pi/packages/chord/src/host/list-ops.ts	N	0	Splice ops for lists
+pi/packages/chord/src/host/list-requests.ts	N	0	Load-more requests
+pi/packages/chord/src/host/list-window.ts	N	0	List window over a query
+pi/packages/chord/src/host/list.ts	N	0	Named query lists
+pi/packages/chord/src/host/member-demand.ts	N	0	Counts who follows each member
+pi/packages/chord/src/host/member-reads.ts	N	0	Graph of what members read
+pi/packages/chord/src/host/members.ts	N	0	Checks implementation matches contract
+pi/packages/chord/src/host/named-query.ts	N	0	Named live queries
+pi/packages/chord/src/host/native.ts	S	1	Opened resources closed with reason under a timeout
+pi/packages/chord/src/host/object.ts	N	0	Object lifecycle across attempts
+pi/packages/chord/src/host/old-work.ts	N	0	Calls finishing on old code during reload
+pi/packages/chord/src/host/ordered-list.ts	N	0	Lists over ordered sources
+pi/packages/chord/src/host/ordered-member.ts	N	0	Reference's ordered member
+pi/packages/chord/src/host/ordered-source.ts	N	0	Ordered rows fed by another runtime
+pi/packages/chord/src/host/ordered-window.ts	N	0	Window over an ordered source
+pi/packages/chord/src/host/own-query.ts	N	0	Owner's live queries
+pi/packages/chord/src/host/parked.ts	N	1	Queues calls until reference is live, each with deadline
+pi/packages/chord/src/host/presence.ts	N	0	Who holds references
+pi/packages/chord/src/host/query-facade.ts	N	0	Re-exposed named queries
+pi/packages/chord/src/host/query-reader.ts	N	0	Shared reader logic
+pi/packages/chord/src/host/read-declarations.ts	N	0	Declaration checks for reads
+pi/packages/chord/src/host/readiness.ts	N	0	Restart readiness after reload
+pi/packages/chord/src/host/ref-state.ts	N	1	Reference states: loading, live, failed, ended
+pi/packages/chord/src/host/reference-events.ts	N	0	Event members on references
+pi/packages/chord/src/host/reference-keys.ts	N	0	Keys a reference holds
+pi/packages/chord/src/host/reference-source.ts	N	0	Member as consumers follow it
+pi/packages/chord/src/host/reference.ts	N	0	References and binding
+pi/packages/chord/src/host/reload-cycle.ts	N	0	Detects reload deadlock cycles
+pi/packages/chord/src/host/retry-on.ts	N	1	Wake a failed object when sources change
+pi/packages/chord/src/host/revocation.ts	N	0	Revocation keys
+pi/packages/chord/src/host/root.ts	N	0	Call scope outside objects
+pi/packages/chord/src/host/route-admission.ts	N	0	Admission before starting a host
+pi/packages/chord/src/host/route.ts	N	0	How to reach host kinds
+pi/packages/chord/src/host/routines.ts	N	1	Standing on/onLive behaviours with backoff
+pi/packages/chord/src/host/sleep.ts	R	1	Abortable sleep helpers
+pi/packages/chord/src/host/sorted-splices.ts	N	0	Diff of sorted rows
+pi/packages/chord/src/host/staging.ts	N	0	All-or-nothing plugin staging
+pi/packages/chord/src/host/unbound-clock.ts	N	0	Reports requests waiting too long
+pi/packages/chord/src/host/unbound.ts	N	0	Index of requests that cannot bind
+pi/packages/chord/src/host/uuid.ts	N	0	Time-ordered ids
+pi/packages/chord/src/jobs/README.md	R	3	Job model: intent, run, finish; dedupe, limits, abort, persistence
+pi/packages/chord/src/jobs/definition.ts	R	2	defineJob; persisted jobs must choose rerun or abandon
+pi/packages/chord/src/jobs/index.ts	N	0	Public exports
+pi/packages/chord/src/jobs/internal.ts	N	0	Internal exports
+pi/packages/chord/src/jobs/job.ts	S	2	Job handle, abort contract, finish retries, blocked after five
+pi/packages/chord/src/jobs/persisted.ts	N	1	Stored run records
+pi/packages/chord/src/jobs/records.ts	S	2	Start checks, restart counting and limit, abort, end
+pi/packages/chord/src/jobs/run-states.ts	S	1	Per-run progress documents, optional deferred persistence
+pi/packages/chord/src/jobs/run.ts	S	1	Run phases, blocked reasons, restart counter fields
+pi/packages/chord/src/jobs/running.ts	R	2	Watchable list of unfinished runs with per-run state
+pi/packages/chord/src/jobs/stored.ts	N	0	Stored record format
+pi/packages/chord/src/link/README.md	N	1	Link protocol overview
+pi/packages/chord/src/link/binary.ts	N	0	Binary message codec
+pi/packages/chord/src/link/channel.ts	S	1	Handshake, version check, heartbeat, ordered handling
+pi/packages/chord/src/link/errors.ts	N	0	Errors on wire without stacks
+pi/packages/chord/src/link/index.ts	N	0	Public exports
+pi/packages/chord/src/link/internal.ts	N	0	Internal exports
+pi/packages/chord/src/link/ipc.ts	N	0	Link over Node IPC
+pi/packages/chord/src/link/link.ts	N	0	Ordered channel and in-memory pair
+pi/packages/chord/src/link/message.ts	N	0	Message schema
+pi/packages/chord/src/link/part.ts	S	1	Payload limits 16 MiB and 64 MiB; compression above 16 KiB
+pi/packages/chord/src/link/telling.ts	N	0	Records which side closed a link
+pi/packages/chord/src/link/text.ts	N	0	Text codec and message printer
+pi/packages/chord/src/link/values.ts	N	0	Values with byte segments
+pi/packages/chord/src/link/websocket.ts	R	1	Link over a WebSocket
+pi/packages/chord/src/node/compression.ts	N	0	Node zlib compressor
+pi/packages/chord/src/node/esbuild.ts	R	1	Stops idle esbuild service after 2 s
+pi/packages/chord/src/node/files/README.md	R	2	Watcher: events only mean look again; compare content
+pi/packages/chord/src/node/files/content-reads.ts	S	1	Eight concurrent reads; out-of-descriptors is not deletion
+pi/packages/chord/src/node/files/file-scan.ts	S	2	Re-reads files modified within 5 s of hashing
+pi/packages/chord/src/node/files/file-snapshot.ts	S	1	Last seen disk state with content hashes
+pi/packages/chord/src/node/files/file-targets.ts	N	0	What watched trees cover
+pi/packages/chord/src/node/files/file-watcher.ts	S	1	50 ms debounce, 500 ms macOS settle rescan
+pi/packages/chord/src/node/files/flush-dir.ts	N	1	Flushes a directory to disk
+pi/packages/chord/src/node/files/index.ts	N	0	Public exports
+pi/packages/chord/src/node/http/README.md	S	2	Request admission, origin checks, security headers, limits
+pi/packages/chord/src/node/http/admission.ts	S	2	Local only with loopback address and Host; foreign origin checks
+pi/packages/chord/src/node/http/authenticate.ts	N	0	Authenticator registry
+pi/packages/chord/src/node/http/cookies.ts	N	1	Signed cookies with safe defaults
+pi/packages/chord/src/node/http/file.ts	N	0	File responses inside a root
+pi/packages/chord/src/node/http/headers.ts	N	1	Default security headers
+pi/packages/chord/src/node/http/http.ts	N	1	HTTP component assembly
+pi/packages/chord/src/node/http/incoming.ts	N	0	Request shape
+pi/packages/chord/src/node/http/index.ts	N	0	Public exports
+pi/packages/chord/src/node/http/node.ts	N	0	Node HTTP server
+pi/packages/chord/src/node/http/request.ts	N	0	Lazy body reading, 1 MiB default
+pi/packages/chord/src/node/http/response.ts	N	0	Response descriptions
+pi/packages/chord/src/node/http/router.ts	N	0	Route registry
+pi/packages/chord/src/node/http/upgrades.ts	S	1	Socket heartbeat 15 s; 4 MiB unsent cap
+pi/packages/chord/src/node/plugins/README.md	R	1	Plugin building, loading, watching, rollout
+pi/packages/chord/src/node/plugins/base-inputs.ts	N	0	Hashes of base build inputs
+pi/packages/chord/src/node/plugins/base-records.ts	N	0	Detects base code changes
+pi/packages/chord/src/node/plugins/build.ts	S	2	esbuild per facet; errors as file:line:column with hints
+pi/packages/chord/src/node/plugins/code-cache.ts	N	0	V8 compiled code cache
+pi/packages/chord/src/node/plugins/command.ts	R	2	Run command in process group; kill tree on abort; keep 64 KB tail
+pi/packages/chord/src/node/plugins/css-modules.ts	N	0	Scopes CSS class names
+pi/packages/chord/src/node/plugins/discover.ts	N	0	Finds plugin folders
+pi/packages/chord/src/node/plugins/evaluate.ts	N	0	Evaluates built scripts
+pi/packages/chord/src/node/plugins/facet-cache.ts	N	1	Build cache for test runs
+pi/packages/chord/src/node/plugins/host-exports.ts	R	2	Fails build when an imported name is not exported
+pi/packages/chord/src/node/plugins/index.ts	N	0	Public exports
+pi/packages/chord/src/node/plugins/install.ts	S	1	npm install with --ignore-scripts, git and tarball sources
+pi/packages/chord/src/node/plugins/package-records.ts	N	0	Detects when packages need install
+pi/packages/chord/src/node/plugins/plugins.ts	N	0	Discovery, build, install, rollout component
+pi/packages/chord/src/node/plugins/published-exports.ts	N	0	Resolves API package exports
+pi/packages/chord/src/node/plugins/running-records.ts	N	0	What runs versus what is on disk
+pi/packages/chord/src/node/plugins/runtime.ts	N	0	Loads shipped scripts without building
+pi/packages/chord/src/node/plugins/stack.ts	R	1	Maps script stack traces to sources
+pi/packages/chord/src/node/plugins/testing.ts	N	1	Tests one plugin on in-memory host
+pi/packages/chord/src/node/plugins/watcher.ts	N	0	What to rebuild or restart
+pi/packages/chord/src/node/surfaces/README.md	R	0	Server side of web and terminal surfaces
+pi/packages/chord/src/node/surfaces/base-child.ts	R	1	Child that builds a bundle and answers over IPC
+pi/packages/chord/src/node/surfaces/base-process.ts	R	1	One child process per build, killed on abort
+pi/packages/chord/src/node/surfaces/build-memo.ts	N	0	Build memo for tests
+pi/packages/chord/src/node/surfaces/bundle.ts	N	0	Base bundle build
+pi/packages/chord/src/node/surfaces/current.ts	N	0	Object publishing current scripts
+pi/packages/chord/src/node/surfaces/index.ts	N	0	Public exports
+pi/packages/chord/src/node/surfaces/node-base.ts	N	0	Records base source hashes
+pi/packages/chord/src/node/surfaces/published.ts	N	0	Published script files
+pi/packages/chord/src/node/surfaces/script-positions.ts	R	1	Maps page stack positions to sources
+pi/packages/chord/src/node/surfaces/served.ts	N	0	Content-named cached files
+pi/packages/chord/src/node/surfaces/surface-build.ts	N	0	Builds surface after server start
+pi/packages/chord/src/node/surfaces/tui.ts	N	0	Terminal surface server
+pi/packages/chord/src/node/surfaces/web.ts	N	0	Web surface server
+pi/packages/chord/src/node/tui/README.md	R	0	Trusted terminal launcher
+pi/packages/chord/src/node/tui/actions.ts	N	1	Sandbox requests confirmed by user
+pi/packages/chord/src/node/tui/credentials.ts	N	0	Launcher keeps device token
+pi/packages/chord/src/node/tui/filter.ts	S	1	Allows only safe terminal escape sequences
+pi/packages/chord/src/node/tui/index.ts	N	0	Public exports
+pi/packages/chord/src/node/tui/launcher.ts	N	0	Starts terminal client
+pi/packages/chord/src/node/tui/pipe.ts	N	0	Length-prefixed frames to sandbox
+pi/packages/chord/src/node/tui/sandbox.ts	R	1	Node permission-model child sandbox for downloaded UI code
+pi/packages/chord/src/node/workers/README.md	R	2	Chord forks and supervises no workers; the app does
+pi/packages/chord/src/node/workers/crossed.ts	R	1	Errors across processes without stacks
+pi/packages/chord/src/node/workers/index.ts	N	0	Public exports
+pi/packages/chord/src/node/workers/lock.ts	R	2	Kernel-held single-holder lock per name
+pi/packages/chord/src/node/workers/runs.ts	R	0	Compares worker's loaded set with rollout
+pi/packages/chord/src/react/README.md	N	0	React bindings summary
+pi/packages/chord/src/react/hooks.ts	R	1	React hooks over live values
+pi/packages/chord/src/react/index.ts	N	0	Public exports
+pi/packages/chord/src/react/stores.ts	R	1	useSyncExternalStore adapter for watchables
+pi/packages/chord/src/registries/README.md	N	0	Plugin extension registries
+pi/packages/chord/src/registries/contribution.ts	N	0	One registry contribution
+pi/packages/chord/src/registries/entries.ts	N	0	Table composition helpers
+pi/packages/chord/src/registries/index.ts	N	0	Public exports
+pi/packages/chord/src/registries/internal.ts	N	0	Internal exports
+pi/packages/chord/src/registries/record.ts	N	0	Registry record on host
+pi/packages/chord/src/registries/registry.ts	N	0	Registry token declaration
+pi/packages/chord/src/registries/value.ts	N	0	Composed registry value by version
+pi/packages/chord/src/remote/README.md	S	2	Flow-control window, events drop, recovery after link loss
+pi/packages/chord/src/remote/bindings.ts	N	0	References of a remote object
+pi/packages/chord/src/remote/calls.ts	N	1	In-flight call window
+pi/packages/chord/src/remote/consumer.ts	N	0	Consumer side of a link
+pi/packages/chord/src/remote/hold.ts	N	0	Served hold on a link
+pi/packages/chord/src/remote/host-link.ts	N	0	One link of a host
+pi/packages/chord/src/remote/internal.ts	N	0	Internal exports
+pi/packages/chord/src/remote/path.ts	N	0	Upstream paths and re-hold after drop
+pi/packages/chord/src/remote/provider.ts	S	1	Provider side: window of two, fold while waiting
+pi/packages/chord/src/remote/relay.ts	N	0	Relayed holds
+pi/packages/chord/src/remote/remote-object.ts	N	0	Object held over links
+pi/packages/chord/src/remote/replica.ts	N	0	Consumer copy built from snapshot and ops
+pi/packages/chord/src/sqlite/cloudflare.ts	N	0	Durable Object SQLite adapter
+pi/packages/chord/src/sqlite/database.ts	R	0	SQLite executor interface
+pi/packages/chord/src/sqlite/index.ts	N	0	Exports
+pi/packages/chord/src/sqlite/migrations.ts	N	0	Numbered SQLite migrations
+pi/packages/chord/src/sqlite/node.ts	R	0	node:sqlite adapter, WAL, synchronous NORMAL
+pi/packages/chord/src/sqlite/schema.ts	N	0	Schema prefix check
+pi/packages/chord/src/state/README.md	R	1	Watchables, derives, batch rules
+pi/packages/chord/src/state/batch.ts	N	0	One frame per batch
+pi/packages/chord/src/state/dependents.ts	N	0	Who reads a source
+pi/packages/chord/src/state/derive.ts	S	0	Computed values
+pi/packages/chord/src/state/first-outcomes.ts	N	0	Waits for sources' first results
+pi/packages/chord/src/state/follow.ts	N	0	Follow a watchable
+pi/packages/chord/src/state/framed.ts	N	0	Sources set whole or by ops
+pi/packages/chord/src/state/index.ts	N	0	Public exports
+pi/packages/chord/src/state/internal.ts	N	0	Internal exports
+pi/packages/chord/src/state/native-source.ts	N	0	In-process values compared by identity
+pi/packages/chord/src/state/watchable.ts	S	0	Sources and watches
+pi/packages/chord/src/state/writable.ts	N	0	Attempt-owned writable value
+pi/packages/chord/src/store/README.md	R	1	Store on SQLite only; one commit queue
+pi/packages/chord/src/store/adapter.ts	R	0	Store access for outside owners
+pi/packages/chord/src/store/allocator.ts	N	0	Id counter
+pi/packages/chord/src/store/applier.ts	N	0	Applies recorded writes with checks
+pi/packages/chord/src/store/apply-batch.ts	N	0	Replica applies commit range
+pi/packages/chord/src/store/archive.ts	N	0	Export archive format checks
+pi/packages/chord/src/store/backend.ts	R	1	Backend is a SQLite database; interface internal
+pi/packages/chord/src/store/cache-check.ts	N	0	Checks run inside commit
+pi/packages/chord/src/store/cache-commit.ts	N	0	Commit feed for caches
+pi/packages/chord/src/store/cache-index.ts	N	0	Cached table indexes
+pi/packages/chord/src/store/cache-ordered.ts	N	0	Ordered indexes
+pi/packages/chord/src/store/cache-overlay.ts	N	0	Pending cache changes
+pi/packages/chord/src/store/cache-step.ts	N	0	Caches in commit step
+pi/packages/chord/src/store/cache.ts	N	0	In-memory cached tables
+pi/packages/chord/src/store/caches.ts	N	0	Cache registry
+pi/packages/chord/src/store/catalog.ts	N	0	Recorded table definitions
+pi/packages/chord/src/store/claims.ts	N	0	Name collision claims
+pi/packages/chord/src/store/column-set.ts	N	0	Shared column sets
+pi/packages/chord/src/store/columns.ts	N	0	Column types
+pi/packages/chord/src/store/decoded-rows.ts	N	0	Reuses unchanged row objects
+pi/packages/chord/src/store/engine.ts	N	0	Documents engine with revisions
+pi/packages/chord/src/store/evaluate.ts	N	0	JS evaluation of where clauses
+pi/packages/chord/src/store/export.ts	N	0	Consistent export
+pi/packages/chord/src/store/expression.ts	N	0	Query expression language
+pi/packages/chord/src/store/host-column.ts	N	0	Host address column
+pi/packages/chord/src/store/host-data.ts	N	0	Data of one address
+pi/packages/chord/src/store/import-migration.ts	N	0	Migrates imported rows
+pi/packages/chord/src/store/import.ts	N	0	Import from archive
+pi/packages/chord/src/store/index.ts	N	0	Public exports
+pi/packages/chord/src/store/interner.ts	N	0	Interns row ids
+pi/packages/chord/src/store/json-column.ts	N	0	Versioned JSON column
+pi/packages/chord/src/store/jsonl.ts	N	0	JSONL archive encoding
+pi/packages/chord/src/store/live-query.ts	N	0	Live query rows
+pi/packages/chord/src/store/open-query.ts	N	0	Compiled query kept open
+pi/packages/chord/src/store/outbox.ts	N	1	Commit log read by sync
+pi/packages/chord/src/store/page.ts	N	0	Cursor pages
+pi/packages/chord/src/store/query.ts	N	0	Query builder
+pi/packages/chord/src/store/ranged.ts	N	0	Range read state
+pi/packages/chord/src/store/read-index.ts	N	0	Which reads a write affects
+pi/packages/chord/src/store/read-plan.ts	N	0	Query compilation
+pi/packages/chord/src/store/read.ts	N	0	Kept-current statement
+pi/packages/chord/src/store/reads.ts	N	0	Registry of reads
+pi/packages/chord/src/store/refusal.ts	N	0	Refused commit mapping
+pi/packages/chord/src/store/rows.ts	N	0	Row codecs
+pi/packages/chord/src/store/schema.ts	N	0	Store's own SQL schema
+pi/packages/chord/src/store/shared-read.ts	N	0	Shared identical reads
+pi/packages/chord/src/store/skip.ts	N	0	Skips unaffected reads
+pi/packages/chord/src/store/sql.ts	N	0	SQL generation
+pi/packages/chord/src/store/step.ts	N	0	Commit step state
+pi/packages/chord/src/store/store.ts	N	0	Store and commit queue
+pi/packages/chord/src/store/table-changes.ts	N	0	Staged table writes
+pi/packages/chord/src/store/table-evolve.ts	N	0	Table version edits
+pi/packages/chord/src/store/table-handle.ts	N	0	Table handles
+pi/packages/chord/src/store/table-history.ts	N	0	Table version history
+pi/packages/chord/src/store/table-migration.ts	N	0	Eager table migration
+pi/packages/chord/src/store/table-writes.ts	N	0	Recorded write forms
+pi/packages/chord/src/store/table.ts	N	0	Table definitions
+pi/packages/chord/src/store/text.ts	N	0	Code point text order
+pi/packages/chord/src/store/window-rows.ts	N	0	List window rows
+pi/packages/chord/src/store/window.ts	N	0	List window
+pi/packages/chord/src/store/writes.ts	N	0	Write vocabulary
+pi/packages/chord/src/surfaces/README.md	N	0	Client surfaces summary
+pi/packages/chord/src/surfaces/active-language.ts	N	0	Active language
+pi/packages/chord/src/surfaces/active-theme.ts	N	0	Active theme
+pi/packages/chord/src/surfaces/client.ts	N	1	Client host with plugins
+pi/packages/chord/src/surfaces/connection.ts	R	3	Reconnect loop: backoff, wake checks, stale socket detection
+pi/packages/chord/src/surfaces/format.ts	N	0	Locale date and number formatting
+pi/packages/chord/src/surfaces/index.ts	N	0	Public exports
+pi/packages/chord/src/surfaces/language.ts	N	0	Locale rendering
+pi/packages/chord/src/surfaces/live.ts	N	1	Keeps UI usable while reference reloads
+pi/packages/chord/src/surfaces/loaded.ts	N	0	Loaded plugin sets
+pi/packages/chord/src/surfaces/locale-choice.ts	N	0	User locale choice
+pi/packages/chord/src/surfaces/messages.ts	N	0	Message catalogs
+pi/packages/chord/src/surfaces/page-state.ts	N	0	State surviving component reload
+pi/packages/chord/src/surfaces/preference.ts	N	0	Server-kept preference
+pi/packages/chord/src/surfaces/registered.ts	N	0	Self-registering scripts
+pi/packages/chord/src/surfaces/reloads.ts	R	0	Client reload revision
+pi/packages/chord/src/surfaces/scripts.ts	N	0	Current plugin script set
+pi/packages/chord/src/surfaces/theme-choice.ts	N	0	User theme choice
+pi/packages/chord/src/surfaces/themes.ts	N	0	Theme tokens registry
+pi/packages/chord/src/surfaces/translations.ts	N	0	Translation registry
+pi/packages/chord/src/sync/batch.ts	N	0	Gzip JSON-lines sync bodies
+pi/packages/chord/src/sync/client.ts	N	1	Uploads and pulls store commits by sequence
+pi/packages/chord/src/sync/files.ts	N	0	File operations interface
+pi/packages/chord/src/sync/filesystem.ts	N	0	Directory-backed remote
+pi/packages/chord/src/sync/index.ts	N	0	Public exports, marked experimental
+pi/packages/chord/src/sync/lines.ts	N	0	One commit per JSON line
+pi/packages/chord/src/sync/remote.ts	N	0	Sync remote interfaces
+pi/packages/chord/src/sync/state.ts	N	0	Per-copy sync state file
+pi/packages/chord/src/telemetry-ingest/batch.ts	R	2	Strict bounds on spans sent by untrusted pages
+pi/packages/chord/src/telemetry-ingest/facet.ts	R	2	Page ingest: own ids only, per-minute cap, server stamps identity
+pi/packages/chord/src/telemetry-ingest/index.ts	N	0	Public exports
+pi/packages/chord/src/telemetry-ingest/recorder.ts	S	0	Bounded in-memory span and metric queue
+pi/packages/chord/src/telemetry-ingest/sender.ts	R	1	Best-effort batch sender
+pi/packages/chord/src/telemetry-sqlite/index.ts	R	1	SQLite span store, one-second flush, seven-day retention
+pi/packages/chord/src/telemetry-sqlite/node.ts	N	0	Read-only store opening
+pi/packages/chord/src/telemetry-sqlite/schema.ts	R	0	Telemetry tables and migrations
+pi/packages/chord/src/telemetry-sqlite/store.ts	S	0	Trace and metric reads
+pi/packages/chord/src/tui/README.md	N	0	Sandbox side of terminal client
+pi/packages/chord/src/tui/bridge.ts	N	0	Sandbox to launcher message types
+pi/packages/chord/src/tui/channel.ts	N	0	Sandbox message dispatcher
+pi/packages/chord/src/tui/frames.ts	N	0	Splits large terminal writes
+pi/packages/chord/src/tui/index.ts	N	0	Public exports
+pi/packages/chord/src/tui/runtime.ts	N	0	Terminal client runtime
+pi/packages/chord/src/tui/scope.ts	N	0	Component resource scope
+pi/packages/chord/src/tui/terminal.ts	N	0	Bridged terminal
+pi/packages/chord/src/tui/theme.ts	N	0	Terminal colour lookup
+pi/packages/chord/src/web/README.md	N	0	Browser start function
+pi/packages/chord/src/web/environment.ts	N	1	Wake events: visible, online, restored
+pi/packages/chord/src/web/index.ts	N	0	Public exports
+pi/packages/chord/src/web/language.ts	N	0	Page language
+pi/packages/chord/src/web/page.ts	S	1	startPage: load plugins, keep link, render
+pi/packages/chord/src/web/scripts.ts	N	0	Loads plugin script tags without eval
+pi/packages/chord/src/web/styles.ts	N	0	Plugin stylesheets
+pi/packages/chord/src/web/themes.ts	N	0	Theme CSS variables

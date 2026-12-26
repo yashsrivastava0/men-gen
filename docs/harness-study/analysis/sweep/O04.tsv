@@ -1,0 +1,147 @@
+openhands-sdk/openhands-tools/pyproject.toml	R	1	Dependencies: browser-use, libtmux, tree-sitter-bash, tom-swe
+openhands-sdk/openhands-tools/openhands/tools/AGENTS.md	R	0	Contributor rules for the tools package
+openhands-sdk/openhands-tools/openhands/tools/__init__.py	R	1	Package docstring and version export
+openhands-sdk/openhands-tools/openhands/tools/apply_patch/__init__.py	R	0	Exports ApplyPatchTool
+openhands-sdk/openhands-tools/openhands/tools/apply_patch/core.py	S	2	Patch parser, three-pass context matching, queued writes
+openhands-sdk/openhands-tools/openhands/tools/apply_patch/definition.py	S	2	GPT patch tool, workspace path check, bare patch schema
+openhands-sdk/openhands-tools/openhands/tools/ask_oracle/__init__.py	R	1	Exports the second-opinion tool
+openhands-sdk/openhands-tools/openhands/tools/ask_oracle/definition.py	R	2	Schema and description: consult a saved oracle model profile
+openhands-sdk/openhands-tools/openhands/tools/ask_oracle/impl.py	R	2	One stateless model call, no history, no tools
+openhands-sdk/openhands-tools/openhands/tools/ask_user/__init__.py	S	1	Exports the question tool
+openhands-sdk/openhands-tools/openhands/tools/ask_user/definition.py	S	3	One question with 2-4 options, recommendation, ends the turn
+openhands-sdk/openhands-tools/openhands/tools/browser_use/__init__.py	R	1	Lazy exports for browser tools
+openhands-sdk/openhands-tools/openhands/tools/browser_use/definition.py	S	2	Browser action schemas, screenshot saving, prompt guidance
+openhands-sdk/openhands-tools/openhands/tools/browser_use/event_storage.py	N	1	Stores recorded browser events on disk
+openhands-sdk/openhands-tools/openhands/tools/browser_use/impl.py	R	2	Executor: timeouts, reset after three, shared browser, profiles
+openhands-sdk/openhands-tools/openhands/tools/browser_use/logging_fix.py	S	0	Patches library logging noise
+openhands-sdk/openhands-tools/openhands/tools/browser_use/recording.py	S	1	rrweb session recording, script loaded from a public CDN
+openhands-sdk/openhands-tools/openhands/tools/browser_use/server.py	R	2	Page text capped at 30,000 with continuation; tab close wait
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/flush-events.js	R	0	Returns and clears recorded events
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/rrweb-loader.js	S	0	Injects the rrweb script tag
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/start-recording-simple.js	S	0	Starts recording inside the page
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/start-recording.js	R	0	Starts recording, reports load failure
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/stop-recording.js	R	0	Stops recording and returns events
+openhands-sdk/openhands-tools/openhands/tools/browser_use/js/wait-for-rrweb.js	S	0	Waits for the recording script to load
+openhands-sdk/openhands-tools/openhands/tools/child_conversation/__init__.py	N	0	Package exports, not opened
+openhands-sdk/openhands-tools/openhands/tools/child_conversation/definition.py	R	2	Start a child conversation, git worktree or shared folder
+openhands-sdk/openhands-tools/openhands/tools/child_conversation/impl.py	R	2	HTTP launch with 300 s timeout, warns against blind retry
+openhands-sdk/openhands-tools/openhands/tools/conversation_mentions/__init__.py	S	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/conversation_mentions/definition.py	S	1	Find and read other conversations, read-only
+openhands-sdk/openhands-tools/openhands/tools/conversation_mentions/impl.py	S	1	Reads saved conversations, cuts messages at 2,000 characters
+openhands-sdk/openhands-tools/openhands/tools/delegate/__init__.py	R	0	Old delegate exports
+openhands-sdk/openhands-tools/openhands/tools/delegate/definition.py	R	0	Deprecated data shapes kept for old events
+openhands-sdk/openhands-tools/openhands/tools/delegate/visualizer.py	R	0	Compatibility import
+openhands-sdk/openhands-tools/openhands/tools/file_editor/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/file_editor/definition.py	S	2	String-replace editor schema and model-facing rules
+openhands-sdk/openhands-tools/openhands/tools/file_editor/editor.py	S	2	Exact replace, view, atomic write, limits, undo
+openhands-sdk/openhands-tools/openhands/tools/file_editor/exceptions.py	R	1	Editor error types and their messages
+openhands-sdk/openhands-tools/openhands/tools/file_editor/impl.py	R	2	Wraps editor; optional list of files allowed to change
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/__init__.py	N	0	Empty
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/config.py	R	0	16,000 character view limit, 4 context lines
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/constants.py	R	2	Clipping notices that tell the model what to do next
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/diff.py	R	1	Diff groups for display only
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/encoding.py	S	1	Encoding detection with per-file modification-time cache
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/file_cache.py	S	1	JSON-file cache with size eviction
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/history.py	S	1	Keeps last N versions per file for undo
+openhands-sdk/openhands-tools/openhands/tools/file_editor/utils/shell.py	R	1	Run a command with timeout and clipped output
+openhands-sdk/openhands-tools/openhands/tools/gemini/__init__.py	S	1	Exports the four Gemini-style file tools
+openhands-sdk/openhands-tools/openhands/tools/gemini/file_change.py	R	1	Shared observation with diff for edits
+openhands-sdk/openhands-tools/openhands/tools/gemini/edit/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/gemini/edit/definition.py	S	2	old_string/new_string edit with expected replacement count
+openhands-sdk/openhands-tools/openhands/tools/gemini/edit/impl.py	R	2	Counted replace; plain non-atomic write
+openhands-sdk/openhands-tools/openhands/tools/gemini/list_directory/__init__.py	N	0	Package exports, not opened
+openhands-sdk/openhands-tools/openhands/tools/gemini/list_directory/definition.py	S	2	Listing observation; names kept in a field only
+openhands-sdk/openhands-tools/openhands/tools/gemini/list_directory/impl.py	S	2	Lists entries but model text holds only the count
+openhands-sdk/openhands-tools/openhands/tools/gemini/read_file/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/gemini/read_file/definition.py	S	2	Read with offset and limit, 1,000 lines
+openhands-sdk/openhands-tools/openhands/tools/gemini/read_file/impl.py	S	2	Numbered lines and the exact next call to read more
+openhands-sdk/openhands-tools/openhands/tools/gemini/write_file/__init__.py	N	0	Package exports, not opened
+openhands-sdk/openhands-tools/openhands/tools/gemini/write_file/definition.py	S	1	Whole-file write schema
+openhands-sdk/openhands-tools/openhands/tools/gemini/write_file/impl.py	R	2	Overwrites without reading first
+openhands-sdk/openhands-tools/openhands/tools/glob/__init__.py	N	0	Package exports, not opened
+openhands-sdk/openhands-tools/openhands/tools/glob/definition.py	S	2	Glob tool schema, newest first, 100 results
+openhands-sdk/openhands-tools/openhands/tools/glob/impl.py	R	2	ripgrep with fallback, brace expansion, 30 s timeout
+openhands-sdk/openhands-tools/openhands/tools/grep/__init__.py	N	0	Package exports, not opened
+openhands-sdk/openhands-tools/openhands/tools/grep/definition.py	S	2	Grep schema: returns file names only
+openhands-sdk/openhands-tools/openhands/tools/grep/impl.py	S	2	Case-insensitive search, 100 files, ripgrep with fallbacks
+openhands-sdk/openhands-tools/openhands/tools/message_edit/__init__.py	S	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/message_edit/definition.py	S	1	Edit an earlier chat message, strike old text
+openhands-sdk/openhands-tools/openhands/tools/message_edit/impl.py	R	1	Finds the unique text in earlier messages
+openhands-sdk/openhands-tools/openhands/tools/planning_file_editor/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/planning_file_editor/definition.py	S	1	Editor that may only change PLAN.md
+openhands-sdk/openhands-tools/openhands/tools/planning_file_editor/impl.py	R	1	Wraps file editor with one allowed file
+openhands-sdk/openhands-tools/openhands/tools/preset/__init__.py	R	1	Preset exports
+openhands-sdk/openhands-tools/openhands/tools/preset/default.py	R	2	Default tool set, sub-agents off, condenser setup
+openhands-sdk/openhands-tools/openhands/tools/preset/gemini.py	R	2	Gemini tool set and condenser 80/4
+openhands-sdk/openhands-tools/openhands/tools/preset/gpt5.py	R	2	GPT-5 tool set with apply_patch, condenser 80/4
+openhands-sdk/openhands-tools/openhands/tools/preset/planning.py	R	2	Read-only planner, fixed five-section plan, condenser 100/6
+openhands-sdk/openhands-tools/openhands/tools/preset/task_outcome.py	R	2	Structured outcome: success, partial, blocked, failed, unknown
+openhands-sdk/openhands-tools/openhands/tools/preset/subagents/bash_runner.md	R	3	Prompt: run commands, return distilled failures with file:line
+openhands-sdk/openhands-tools/openhands/tools/preset/subagents/code_explorer.md	R	2	Prompt: read-only explorer, shell only
+openhands-sdk/openhands-tools/openhands/tools/preset/subagents/default.md	R	2	Prompt: general worker, short final report
+openhands-sdk/openhands-tools/openhands/tools/preset/subagents/web_researcher.md	R	1	Prompt: web research with search, fetch, browser
+openhands-sdk/openhands-tools/openhands/tools/project/__init__.py	S	1	Project tool exports
+openhands-sdk/openhands-tools/openhands/tools/project/definition.py	S	2	Coordinator tools: workers, messages, shared memory, artifacts
+openhands-sdk/openhands-tools/openhands/tools/project/impl.py	S	2	Server calls, revision-checked memory writes, refusal to message waiting workers
+openhands-sdk/openhands-tools/openhands/tools/reaction/__init__.py	S	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/reaction/definition.py	S	0	Emoji reaction tool for chat UI
+openhands-sdk/openhands-tools/openhands/tools/reaction/impl.py	R	0	Records or removes a reaction
+openhands-sdk/openhands-tools/openhands/tools/task/__init__.py	R	1	Exports
+openhands-sdk/openhands-tools/openhands/tools/task/definition.py	S	2	Task tool description and result wrapping
+openhands-sdk/openhands-tools/openhands/tools/task/impl.py	R	1	Executor calls the task manager
+openhands-sdk/openhands-tools/openhands/tools/task/manager.py	S	2	Runs sub-agents: ids, resume, confirmation fail-closed, cost
+openhands-sdk/openhands-tools/openhands/tools/task/visualizer.py	S	0	Terminal display of delegation
+openhands-sdk/openhands-tools/openhands/tools/task_tracker/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/task_tracker/definition.py	R	2	Todo list with status aliases, saved to TASKS.json
+openhands-sdk/openhands-tools/openhands/tools/terminal/README.md	R	1	Shell tool guide, process priority note
+openhands-sdk/openhands-tools/openhands/tools/terminal/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/terminal/constants.py	R	2	Timeouts, output limit, timeout message text
+openhands-sdk/openhands-tools/openhands/tools/terminal/definition.py	R	2	Shell schema, literal-argument hint, output shaping
+openhands-sdk/openhands-tools/openhands/tools/terminal/descriptions.py	R	2	Model-facing shell descriptions
+openhands-sdk/openhands-tools/openhands/tools/terminal/env.py	R	1	Pager and locale environment
+openhands-sdk/openhands-tools/openhands/tools/terminal/impl.py	R	2	Executor: pane pool, interrupts, secrets, reset
+openhands-sdk/openhands-tools/openhands/tools/terminal/metadata.py	R	1	Prompt JSON parsing for exit code and folder
+openhands-sdk/openhands-tools/openhands/tools/terminal/timeout_policy.py	R	2	Refuse timeouts above 90% of host idle limit
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/factory.py	R	1	Picks tmux, PTY or Windows backend
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/interface.py	S	1	Backend interface
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/process_priority.py	R	3	Runs agent shells at lower CPU priority
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/subprocess_terminal.py	S	1	PTY backend without tmux
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/terminal_session.py	S	2	Command state machine, soft and hard timeouts, refusals
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/tmux_pane_pool.py	R	2	Up to four panes; checkout and replace
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/tmux_terminal.py	S	1	tmux backend, per-process sockets, stale cleanup, log redaction
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/windows_console.py	N	0	Windows console backend
+openhands-sdk/openhands-tools/openhands/tools/terminal/terminal/windows_terminal.py	N	0	Windows terminal backend
+openhands-sdk/openhands-tools/openhands/tools/terminal/utils/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/terminal/utils/command.py	R	2	Split commands with tree-sitter, escaping, heredoc check
+openhands-sdk/openhands-tools/openhands/tools/terminal/utils/escape_filter.py	S	1	Strips terminal query escape codes
+openhands-sdk/openhands-tools/openhands/tools/tom_consult/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/tom_consult/definition.py	S	0	Ask a user-model agent about intent
+openhands-sdk/openhands-tools/openhands/tools/tom_consult/executor.py	S	0	Calls tom-swe with conversation history
+openhands-sdk/openhands-tools/openhands/tools/tom_consult/llm_client.py	S	1	Structured call with one repair pass on a fallback model
+openhands-sdk/openhands-tools/openhands/tools/utils/__init__.py	R	1	Probe for ripgrep and grep
+openhands-sdk/openhands-tools/openhands/tools/utils/timeout.py	R	1	Thread-based function timeout wrapper
+openhands-sdk/openhands-tools/openhands/tools/workflow/__init__.py	R	0	Exports
+openhands-sdk/openhands-tools/openhands/tools/workflow/definition.py	R	2	Workflow tool schema, concurrency 8 default, 64 max
+openhands-sdk/openhands-tools/openhands/tools/workflow/impl.py	R	2	Runs model-written Python that fans out sub-agents
+openhands-sdk/openhands-workspace/pyproject.toml	R	1	Workspace package dependencies
+openhands-sdk/openhands-workspace/openhands/workspace/AGENTS.md	R	0	Contributor rules for workspaces
+openhands-sdk/openhands-workspace/openhands/workspace/__init__.py	R	0	Lazy exports
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/README.md	R	1	Kubernetes warm-pool sandbox guide
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/TESTING.md	N	0	Test walkthrough, headings only
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/__init__.py	N	0	Exports, not opened
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/workspace.py	S	1	Claim pod, port-forward retry, pause, cleanup on failure
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/deploy/sandboxtemplate.yaml	R	1	Pod template: limits, health probe, egress notes
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/deploy/sandboxwarmpool.yaml	R	0	Two pre-warmed pods
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/testing/agent_ollama_example.py	S	2	Notes small local models fail with many tools
+openhands-sdk/openhands-workspace/openhands/workspace/agent_sandbox/testing/ollama.yaml	S	0	Local model deployment
+openhands-sdk/openhands-workspace/openhands/workspace/apptainer/README.md	S	1	Apptainer use, auth and secrets
+openhands-sdk/openhands-workspace/openhands/workspace/apptainer/__init__.py	N	0	Exports, not opened
+openhands-sdk/openhands-workspace/openhands/workspace/apptainer/workspace.py	S	1	Start server with Apptainer, secrets off command line
+openhands-sdk/openhands-workspace/openhands/workspace/cloud/__init__.py	R	0	Exports
+openhands-sdk/openhands-workspace/openhands/workspace/cloud/workspace.py	S	1	Hosted sandbox client: retries, readiness, completion callback
+openhands-sdk/openhands-workspace/openhands/workspace/docker/__init__.py	R	0	Lazy exports
+openhands-sdk/openhands-workspace/openhands/workspace/docker/dev_workspace.py	R	1	Build image from base, then run it
+openhands-sdk/openhands-workspace/openhands/workspace/docker/workspace.py	S	2	Run container, random session key, verify it is enforced
+openhands-sdk/openhands-workspace/openhands/workspace/remote_api/__init__.py	N	0	Exports, not opened
+openhands-sdk/openhands-workspace/openhands/workspace/remote_api/workspace.py	S	1	Remote runtime client: start, resume, readiness states

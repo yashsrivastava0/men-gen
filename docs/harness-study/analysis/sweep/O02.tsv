@@ -1,0 +1,233 @@
+openhands-sdk/openhands-sdk/pyproject.toml	S	1	SDK package: Python 3.12+, pins litellm 1.108.x, fastmcp 4, tree-sitter-bash, pillow
+openhands-sdk/openhands-sdk/openhands/sdk/AGENTS.md	R	1	Contributor rules: versioned settings migrations, old events must always load, public API deprecation
+openhands-sdk/openhands-sdk/openhands/sdk/__init__.py	S	0	Public exports of the SDK
+openhands-sdk/openhands-sdk/openhands/sdk/banner.py	S	0	Prints a welcome banner on import
+openhands-sdk/openhands-sdk/openhands/sdk/credential.py	S	0	Versioned credential fetch and replace over HTTP
+openhands-sdk/openhands-sdk/openhands/sdk/errors.py	S	1	Small set of domain error types that transports map to responses
+openhands-sdk/openhands-sdk/openhands/sdk/automation/__init__.py	S	0	Tags and span metadata for automated conversation runs
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/__init__.py	N	0	Empty package file
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/fetch.py	S	0	Parses and downloads skill or plugin sources from git or local paths
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/README.md	S	0	How the generic extension installer is used
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/__init__.py	S	0	Exports of the installer
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/info.py	S	0	Record of one installed extension
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/interface.py	S	0	Interface an installable extension type implements
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/manager.py	S	0	Install, enable, disable, update extensions
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/metadata.py	S	0	Metadata file of installed extensions
+openhands-sdk/openhands-sdk/openhands/sdk/extensions/installation/utils.py	S	0	Checks extension names are kebab-case
+openhands-sdk/openhands-sdk/openhands/sdk/git/cached_repo.py	S	1	Clone and update cached git repositories under a lock
+openhands-sdk/openhands-sdk/openhands/sdk/git/exceptions.py	S	0	Git error types
+openhands-sdk/openhands-sdk/openhands/sdk/git/git_changes.py	S	2	Lists changed files against a base ref
+openhands-sdk/openhands-sdk/openhands/sdk/git/git_commits.py	S	2	Lists commits and per-commit file diffs for display
+openhands-sdk/openhands-sdk/openhands/sdk/git/git_diff.py	S	2	One file's old and new text, size capped at 1 MiB
+openhands-sdk/openhands-sdk/openhands/sdk/git/models.py	S	1	Data shapes for git changes, commits, pull requests
+openhands-sdk/openhands-sdk/openhands/sdk/git/utils.py	S	2	Safe git subprocess runner and base-ref detection
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/__init__.py	S	0	Exports of the hook system
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/config.py	S	1	Loads hook definitions and matchers
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/conversation_hooks.py	S	2	Runs hooks around events; records hook events
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/executor.py	S	2	Runs shell, prompt or agent hooks; fails open
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/manager.py	S	1	Calls hooks per lifecycle point
+openhands-sdk/openhands-sdk/openhands/sdk/hooks/types.py	S	1	Hook event types and decision values
+openhands-sdk/openhands-sdk/openhands/sdk/io/__init__.py	S	0	Exports of file stores
+openhands-sdk/openhands-sdk/openhands/sdk/io/base.py	S	1	File store interface with lock
+openhands-sdk/openhands-sdk/openhands/sdk/io/cache.py	S	0	LRU cache limited by count and bytes
+openhands-sdk/openhands-sdk/openhands/sdk/io/local.py	S	1	File store on local disk
+openhands-sdk/openhands-sdk/openhands/sdk/io/memory.py	S	0	In-memory file store
+openhands-sdk/openhands-sdk/openhands/sdk/launch/__init__.py	S	0	Two-stage agent launch: resolve references, then finalize
+openhands-sdk/openhands-sdk/openhands/sdk/launch/errors.py	S	0	Launch error types
+openhands-sdk/openhands-sdk/openhands/sdk/launch/finalize.py	S	1	Builds the final agent in the process that runs it
+openhands-sdk/openhands-sdk/openhands/sdk/launch/preview.py	S	0	Reports what a launch would build
+openhands-sdk/openhands-sdk/openhands/sdk/launch/resolve.py	S	0	Turns a stored profile into settings without references
+openhands-sdk/openhands-sdk/openhands/sdk/llm/__init__.py	S	0	Exports of the model layer
+openhands-sdk/openhands-sdk/openhands/sdk/llm/_chat_transport.py	S	1	Observes raw chat requests and stream chunks
+openhands-sdk/openhands-sdk/openhands/sdk/llm/_message_normalization.py	S	1	Normalizes provider message fields
+openhands-sdk/openhands-sdk/openhands/sdk/llm/_response_stream.py	S	1	Reads Responses streams, detects early end
+openhands-sdk/openhands-sdk/openhands/sdk/llm/_responses_transport.py	S	1	HTTP and websocket wire for the Responses API
+openhands-sdk/openhands-sdk/openhands/sdk/llm/_tokenizer.py	S	0	Token counting with a chat template tokenizer
+openhands-sdk/openhands-sdk/openhands/sdk/llm/call_context.py	S	2	Per-conversation cache key, tags and headers applied to calls
+openhands-sdk/openhands-sdk/openhands/sdk/llm/chat_replay.py	R	2	Keeps reasoning details only for the same route
+openhands-sdk/openhands-sdk/openhands/sdk/llm/cleanup_profile.py	R	1	Small model repairs broken characters in text for people; fails open
+openhands-sdk/openhands-sdk/openhands/sdk/llm/decision.py	S	2	Typed yes/no, choice, score questions to a classifier model
+openhands-sdk/openhands-sdk/openhands/sdk/llm/fallback_strategy.py	S	2	Ordered backup model list on transient errors
+openhands-sdk/openhands-sdk/openhands/sdk/llm/llm.py	S	3	The model object: retries, caching, images, streaming, tool-call mocking
+openhands-sdk/openhands-sdk/openhands/sdk/llm/llm_profile_store.py	S	1	Named model profiles in JSON files with lock and encryption
+openhands-sdk/openhands-sdk/openhands/sdk/llm/llm_registry.py	S	1	Models of a conversation by role, for cost per role
+openhands-sdk/openhands-sdk/openhands/sdk/llm/llm_response.py	S	1	Response type
+openhands-sdk/openhands-sdk/openhands/sdk/llm/llm_session.py	S	1	Metrics and telemetry kept apart from model settings
+openhands-sdk/openhands-sdk/openhands/sdk/llm/message.py	S	2	Message, tool call, thinking and image content types
+openhands-sdk/openhands-sdk/openhands/sdk/llm/meta_profile_store.py	S	1	Routing table: task class to model profile
+openhands-sdk/openhands-sdk/openhands/sdk/llm/provider_connection_store.py	S	0	Shared API key bundles
+openhands-sdk/openhands-sdk/openhands/sdk/llm/streaming.py	S	0	Calls a token callback, sync or async
+openhands-sdk/openhands-sdk/openhands/sdk/llm/auth/__init__.py	S	0	Exports of subscription login
+openhands-sdk/openhands-sdk/openhands/sdk/llm/auth/credentials.py	S	0	Stores OAuth tokens
+openhands-sdk/openhands-sdk/openhands/sdk/llm/auth/openai.py	S	1	ChatGPT subscription login and Codex transport
+openhands-sdk/openhands-sdk/openhands/sdk/llm/exceptions/__init__.py	S	0	Exports of error types
+openhands-sdk/openhands-sdk/openhands/sdk/llm/exceptions/classifier.py	R	3	Error text lists: window full, broken history, quota, auth, content block
+openhands-sdk/openhands-sdk/openhands/sdk/llm/exceptions/mapping.py	R	2	Maps vendor errors to own types, in a fixed order
+openhands-sdk/openhands-sdk/openhands/sdk/llm/exceptions/types.py	S	1	Own error types
+openhands-sdk/openhands-sdk/openhands/sdk/llm/mixins/fn_call_converter.py	S	1	Tool calling by prompt text for models without it
+openhands-sdk/openhands-sdk/openhands/sdk/llm/mixins/fn_call_examples.py	S	1	Worked tool-call examples put into the prompt
+openhands-sdk/openhands-sdk/openhands/sdk/llm/mixins/non_native_fc.py	S	1	Switches the prompt-based tool calling on
+openhands-sdk/openhands-sdk/openhands/sdk/llm/options/__init__.py	N	0	Package marker
+openhands-sdk/openhands-sdk/openhands/sdk/llm/options/chat_options.py	R	2	Builds per-model request options for chat calls
+openhands-sdk/openhands-sdk/openhands/sdk/llm/options/common.py	S	1	Shared request option helpers
+openhands-sdk/openhands-sdk/openhands/sdk/llm/options/responses_options.py	S	1	Builds options for Responses calls
+openhands-sdk/openhands-sdk/openhands/sdk/llm/router/__init__.py	S	0	Exports of routers
+openhands-sdk/openhands-sdk/openhands/sdk/llm/router/base.py	S	1	One model object that picks among several per call
+openhands-sdk/openhands-sdk/openhands/sdk/llm/router/state.py	S	0	Router selection state types
+openhands-sdk/openhands-sdk/openhands/sdk/llm/router/impl/multimodal.py	S	1	Sends image turns to the image-capable model
+openhands-sdk/openhands-sdk/openhands/sdk/llm/router/impl/random.py	S	0	Random model choice
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/AGENTS.md	S	0	Rules for the curated model lists
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/image_delivery.py	R	2	Refuses to send if the library silently dropped images
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/image_inline.py	S	2	Downloads image URLs into data URLs with address safety checks
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/image_resize.py	R	3	Shrinks images: above 20 images Anthropic allows 2000 px per side
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/litellm_provider.py	S	0	Parses a model string into provider and model
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/metrics.py	S	2	Token, cost and latency records that roll up
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/model_features.py	S	2	Per-model capability table by name pattern
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/model_info.py	S	1	Reads limits and prices from LiteLLM or a proxy
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/model_prompt_spec.py	R	2	Picks prompt family and variant from the model name
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/openhands_provider.py	S	0	Their own proxy provider prefix
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/provider_usage.py	S	1	Keeps the cost and token counts the vendor really reported
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/responses_serialization.py	S	1	Message to Responses input items
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/retry_after.py	R	2	Reads the vendor's retry-after delay
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/retry_mixin.py	R	3	Retry rules: backoff, long-wait stop, timeout budget, quota stop
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/runtime_metadata.py	S	1	Real context limit of the route in use, cached
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/telemetry.py	S	2	Cost and token accounting and completion logs per call
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/unverified_models.py	S	0	Lists other known models
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/verified_models.py	S	0	Curated model name lists
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/vertex_preflight.py	S	0	Friendly error if the Vertex extra is missing
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/providers/__init__.py	N	0	Package marker
+openhands-sdk/openhands-sdk/openhands/sdk/llm/utils/providers/openrouter.py	S	1	OpenRouter context limits per route
+openhands-sdk/openhands-sdk/openhands/sdk/logger/__init__.py	S	0	Exports of logging
+openhands-sdk/openhands-sdk/openhands/sdk/logger/_rich_handler.py	S	0	Bounds traceback printing
+openhands-sdk/openhands-sdk/openhands/sdk/logger/logger.py	S	0	Logger setup from environment variables
+openhands-sdk/openhands-sdk/openhands/sdk/logger/rolling.py	S	1	Shows the last N log lines live
+openhands-sdk/openhands-sdk/openhands/sdk/marketplace/__init__.py	S	0	Exports of marketplaces
+openhands-sdk/openhands-sdk/openhands/sdk/marketplace/catalog.py	S	0	Lists entries of a marketplace repository
+openhands-sdk/openhands-sdk/openhands/sdk/marketplace/registration.py	S	0	Marketplace registration record
+openhands-sdk/openhands-sdk/openhands/sdk/marketplace/registry.py	S	0	Resolves plugin names against marketplaces
+openhands-sdk/openhands-sdk/openhands/sdk/marketplace/types.py	S	0	Marketplace manifest types
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/__init__.py	S	0	Exports of the MCP layer
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/client.py	S	2	MCP client; kills server process groups on close
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/config.py	S	1	MCP server settings and credentials
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/definition.py	S	1	MCP tool action and result types
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/exceptions.py	S	0	MCP error types
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/oauth.py	S	0	OAuth refresh for MCP servers
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/tool.py	S	2	Wraps an MCP tool as a normal tool; 300 s timeout
+openhands-sdk/openhands-sdk/openhands/sdk/mcp/utils.py	S	2	Connects servers, lists tools, follows list changes
+openhands-sdk/openhands-sdk/openhands/sdk/observability/__init__.py	S	0	Exports of tracing
+openhands-sdk/openhands-sdk/openhands/sdk/observability/laminar.py	S	1	Optional OpenTelemetry tracing
+openhands-sdk/openhands-sdk/openhands/sdk/observability/utils.py	S	0	Small helpers for tracing
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/__init__.py	S	0	Exports of plugins
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/discovery.py	S	0	Finds plugins in user and project folders
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/fetch.py	S	0	Downloads a plugin, pinned by commit
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/installed.py	S	0	Installed plugin management
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/loader.py	S	1	Loads several plugins and merges skills, tools, hooks
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/paths.py	S	0	Cache path for a pinned plugin
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/plugin.py	S	1	Plugin model: skills, hooks, MCP, agents, commands
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/source.py	S	0	Parses GitHub and local plugin paths
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/strict_fetch.py	S	0	Strict plugin download with error codes
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/types.py	S	0	Plugin manifest types
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/format/__init__.py	S	0	Picks the plugin folder format
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/format/agent_plugins.py	S	0	Loader for the agent-plugins.org format
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/format/agent_plugins_mcp.py	S	0	MCP file loader of that format with path containment
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/format/base.py	S	1	Shared plugin loading; drops files that escape the plugin folder
+openhands-sdk/openhands-sdk/openhands/sdk/plugin/format/claude_code.py	S	1	Loader for Claude Code style plugin folders
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/__init__.py	S	0	Exports of agent profiles
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/agent_profile.py	S	1	Saved worker setup that refers to model and MCP by name
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/agent_profile_store.py	S	0	Profile files with lock and atomic write
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/profile_refs.py	S	0	Keeps profile references from dangling
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/resolver.py	S	0	Turns a profile into settings
+openhands-sdk/openhands-sdk/openhands/sdk/profiles/seed.py	S	0	Builds the default profile
+openhands-sdk/openhands-sdk/openhands/sdk/secret/__init__.py	S	0	Exports of secrets
+openhands-sdk/openhands-sdk/openhands/sdk/secret/secrets.py	S	2	Secret values fetched only when needed
+openhands-sdk/openhands-sdk/openhands/sdk/security/__init__.py	S	0	Exports of security
+openhands-sdk/openhands-sdk/openhands/sdk/security/_shell_ast.py	S	2	Parses shell text into commands and pipes with tree-sitter
+openhands-sdk/openhands-sdk/openhands/sdk/security/analyzer.py	S	2	Risk analyzer interface
+openhands-sdk/openhands-sdk/openhands/sdk/security/confirmation_policy.py	R	2	Always, never or risky-only confirmation
+openhands-sdk/openhands-sdk/openhands/sdk/security/ensemble.py	S	1	Takes the worst risk of several analyzers
+openhands-sdk/openhands-sdk/openhands/sdk/security/llm_analyzer.py	R	1	Trusts the risk the acting model wrote
+openhands-sdk/openhands-sdk/openhands/sdk/security/risk.py	S	1	Low, medium, high, unknown risk levels
+openhands-sdk/openhands-sdk/openhands/sdk/security/shell_parser.py	S	1	One shared bash parser
+openhands-sdk/openhands-sdk/openhands/sdk/security/toolshield_helpers.py	S	0	Loads safety experience texts for MCP tools
+openhands-sdk/openhands-sdk/openhands/sdk/security/toolshield_llm_analyzer.py	S	1	Second model judges each action with history
+openhands-sdk/openhands-sdk/openhands/sdk/security/defense_in_depth/__init__.py	S	1	Exports of the two local analyzers
+openhands-sdk/openhands-sdk/openhands/sdk/security/defense_in_depth/pattern.py	S	2	Regex lists for destructive commands and prompt injection
+openhands-sdk/openhands-sdk/openhands/sdk/security/defense_in_depth/policy_rails.py	S	2	Structural rules: download piped to shell, disk wipe, recursive delete
+openhands-sdk/openhands-sdk/openhands/sdk/security/defense_in_depth/shell_semantics.py	S	1	Deep shell meaning: wrappers, nested scripts, pipes
+openhands-sdk/openhands-sdk/openhands/sdk/security/defense_in_depth/utils.py	S	1	Pulls text from actions and normalizes hidden characters
+openhands-sdk/openhands-sdk/openhands/sdk/security/grayswan/__init__.py	S	0	Export
+openhands-sdk/openhands-sdk/openhands/sdk/security/grayswan/analyzer.py	S	0	Sends actions to an outside safety service
+openhands-sdk/openhands-sdk/openhands/sdk/security/grayswan/utils.py	S	0	Converts events to chat messages for that service
+openhands-sdk/openhands-sdk/openhands/sdk/settings/__init__.py	S	0	Exports of settings
+openhands-sdk/openhands-sdk/openhands/sdk/settings/acp_install_catalog.py	S	0	Pinned versions of outside agent programs
+openhands-sdk/openhands-sdk/openhands/sdk/settings/acp_providers.py	S	0	Outside agent programs and their environment variables
+openhands-sdk/openhands-sdk/openhands/sdk/settings/api_models.py	S	0	Settings request and response shapes
+openhands-sdk/openhands-sdk/openhands/sdk/settings/metadata.py	S	0	UI metadata for settings fields
+openhands-sdk/openhands-sdk/openhands/sdk/settings/model.py	S	2	Agent settings with defaults: condenser, critic, limits, migrations
+openhands-sdk/openhands-sdk/openhands/sdk/skills/__init__.py	S	0	Exports of skills
+openhands-sdk/openhands-sdk/openhands/sdk/skills/exceptions.py	S	0	Skill error types
+openhands-sdk/openhands-sdk/openhands/sdk/skills/execute.py	S	2	Runs shell commands written inside skill text
+openhands-sdk/openhands-sdk/openhands/sdk/skills/fetch.py	S	0	Downloads a skill
+openhands-sdk/openhands-sdk/openhands/sdk/skills/installed.py	S	0	Installed skills management
+openhands-sdk/openhands-sdk/openhands/sdk/skills/skill.py	S	3	Skill loading, triggers, path rules, prompt block
+openhands-sdk/openhands-sdk/openhands/sdk/skills/trigger.py	S	1	Keyword, task and path trigger types
+openhands-sdk/openhands-sdk/openhands/sdk/skills/types.py	S	0	Skill response types
+openhands-sdk/openhands-sdk/openhands/sdk/skills/utils.py	S	2	Finds SKILL.md, resource folders, project instruction files
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/AGENTS.md	S	1	Where worker definitions come from and who wins
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/__init__.py	S	0	Exports of sub-agents
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/load.py	S	1	Loads worker definitions from markdown files
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/registry.py	S	2	Builds a worker from its definition
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/schema.py	S	2	Fields of a worker file: tools, skills, budget, hooks
+openhands-sdk/openhands-sdk/openhands/sdk/subagent/scope.py	S	2	Keeps a child's tools within the parent's
+openhands-sdk/openhands-sdk/openhands/sdk/testing/__init__.py	S	1	Exports the fake model
+openhands-sdk/openhands-sdk/openhands/sdk/tool/__init__.py	S	0	Exports of tools
+openhands-sdk/openhands-sdk/openhands/sdk/tool/client_tool.py	S	2	Tools declared as JSON and carried out by the web client
+openhands-sdk/openhands-sdk/openhands/sdk/tool/defaults.py	S	1	Default tool names
+openhands-sdk/openhands-sdk/openhands/sdk/tool/registry.py	S	1	Named tool registry with usability check
+openhands-sdk/openhands-sdk/openhands/sdk/tool/schema.py	S	2	Input and output base types; converts JSON schema
+openhands-sdk/openhands-sdk/openhands/sdk/tool/spec.py	S	1	Tool name plus parameters
+openhands-sdk/openhands-sdk/openhands/sdk/tool/tool.py	S	3	Tool contract: action, executor, result, annotations, locks, schemas
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/__init__.py	S	1	List of built-in tools
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/classify_and_switch_llm.py	S	1	Classifier picks a model for the task
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/finish.py	S	2	Finish tool that ends the run
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/invoke_skill.py	S	2	Tool that loads a skill's full text
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/switch_llm.py	S	1	Tool that switches the model
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/think.py	S	1	Tool that only records a thought
+openhands-sdk/openhands-sdk/openhands/sdk/tool/builtins/vision_inspect.py	S	2	Asks a vision model about an image for a text-only model
+openhands-sdk/openhands-sdk/openhands/sdk/trajectory/README.md	R	3	Protocol for recording every model call and tool run
+openhands-sdk/openhands-sdk/openhands/sdk/trajectory/__init__.py	N	0	Package marker
+openhands-sdk/openhands-sdk/openhands/sdk/trajectory/__main__.py	S	1	Exports a journal to JSON lines
+openhands-sdk/openhands-sdk/openhands/sdk/trajectory/capture.py	S	2	Records events, attempts, stream pieces and tools
+openhands-sdk/openhands-sdk/openhands/sdk/trajectory/journal.py	S	2	One SQLite journal per run, one writer thread, size caps
+openhands-sdk/openhands-sdk/openhands/sdk/user_input/__init__.py	S	0	Exports of user questions
+openhands-sdk/openhands-sdk/openhands/sdk/user_input/schema.py	S	2	Question card shapes and answer checking
+openhands-sdk/openhands-sdk/openhands/sdk/utils/__init__.py	S	0	Exports of helpers
+openhands-sdk/openhands-sdk/openhands/sdk/utils/async_executor.py	S	1	Runs async code from sync code
+openhands-sdk/openhands-sdk/openhands/sdk/utils/async_utils.py	S	0	Runs async callbacks from sync code
+openhands-sdk/openhands-sdk/openhands/sdk/utils/cipher.py	S	0	Encrypts secrets at rest
+openhands-sdk/openhands-sdk/openhands/sdk/utils/command.py	R	2	Runs a subprocess with a cleaned environment
+openhands-sdk/openhands-sdk/openhands/sdk/utils/datetime.py	S	0	UTC time helpers
+openhands-sdk/openhands-sdk/openhands/sdk/utils/deprecation.py	S	0	Deprecation warnings
+openhands-sdk/openhands-sdk/openhands/sdk/utils/files.py	S	2	Atomic write and temp-file naming
+openhands-sdk/openhands-sdk/openhands/sdk/utils/github.py	S	0	Breaks self-mentions in GitHub text
+openhands-sdk/openhands-sdk/openhands/sdk/utils/internal_credential.py	S	1	In-memory key that agent commands cannot inherit
+openhands-sdk/openhands-sdk/openhands/sdk/utils/json.py	S	0	JSON encoder
+openhands-sdk/openhands-sdk/openhands/sdk/utils/masking.py	S	0	Marks fields that must not be masked
+openhands-sdk/openhands-sdk/openhands/sdk/utils/models.py	S	1	Tagged union base class
+openhands-sdk/openhands-sdk/openhands/sdk/utils/paging.py	S	0	Pagination helper
+openhands-sdk/openhands-sdk/openhands/sdk/utils/path.py	S	1	Path helpers, inside-root check
+openhands-sdk/openhands-sdk/openhands/sdk/utils/pydantic_secrets.py	S	0	One way to hold secret fields
+openhands-sdk/openhands-sdk/openhands/sdk/utils/redact.py	S	2	Removes keys and tokens from data and text
+openhands-sdk/openhands-sdk/openhands/sdk/utils/truncate.py	R	3	Cuts long text in the middle and saves the full text to a file
+openhands-sdk/openhands-sdk/openhands/sdk/utils/visualize.py	S	0	Pretty JSON display
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/__init__.py	S	0	Exports of workspaces
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/base.py	S	2	Workspace interface: run command, move files, git
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/local.py	S	2	Workspace on the local machine
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/models.py	S	1	Command result and file result shapes
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/repo.py	S	1	Clones repositories into a workspace
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/workspace.py	S	0	Picks local or remote workspace
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/remote/__init__.py	S	0	Exports of remote workspaces
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/remote/async_remote_workspace.py	S	1	Async remote workspace
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/remote/base.py	S	1	Workspace over the agent server's HTTP API
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/remote/credentials.py	S	0	Credentials for remote workspace
+openhands-sdk/openhands-sdk/openhands/sdk/workspace/remote/remote_workspace_mixin.py	S	1	Command polling and file transfer over HTTP

@@ -1,0 +1,175 @@
+pi/packages/agent/README.md	S	2	Loop events, hooks, tool errors, terminate rule, proxy, MCP example
+pi/packages/agent/vitest.config.ts	R	0	Test config, 30 s timeout, source aliases
+pi/packages/agent/examples/mcp-codemode/main.ts	R	1	Example wiring MCP tools plus codemode into an Agent
+pi/packages/agent/examples/mcp-codemode/tools.ts	R	2	MCP tool adapter; nested calls go through before and after hooks
+pi/packages/agent/src/agent-loop.ts	R	3	The model and tool loop, truncated-call rule, hook error handling
+pi/packages/agent/src/agent.ts	S	2	Agent class: queues, prompt, continue, abort, event listeners
+pi/packages/agent/src/index.ts	R	0	Re-exports
+pi/packages/agent/src/proxy.ts	S	1	Stream function that sends model calls through a server
+pi/packages/agent/src/stream-fn.ts	R	0	Default stream function setter
+pi/packages/agent/src/types.ts	S	3	Loop hooks, tool type with replay flag and execution mode
+pi/packages/durable/README.md	R	3	User guide: resume, signals, tools, settings, watches, storage, footguns
+pi/packages/durable/vitest.benchmark.config.ts	R	0	Benchmark test config
+pi/packages/durable/vitest.config.ts	R	1	Main test config, 120 s timeout
+pi/packages/durable/vitest.isolated.config.ts	R	0	Isolated test config
+pi/packages/durable/vitest.store.config.ts	R	0	Test config for store backend
+pi/packages/durable/docs/group-commit.md	R	2	Why one commit line limited throughput, with measured numbers
+pi/packages/durable/docs/spec.md	R	3	Normative spec: records, scheduler, restarts, signals, tools, compaction, footguns
+pi/packages/durable/docs/suspendable/book.md	S	1	Book-style draft of parked work; headings and front matter read
+pi/packages/durable/docs/suspendable/spec.md	S	2	Draft design of signals and parked tools; header says not built
+pi/packages/durable/src/documents.ts	S	1	Document definition helpers
+pi/packages/durable/src/entries.ts	R	1	Built-in transcript entry kinds
+pi/packages/durable/src/errors.ts	R	1	Session failed, read after write, busy and idle errors
+pi/packages/durable/src/ids.ts	R	0	Branded numeric IDs and identity string checks
+pi/packages/durable/src/index.ts	S	1	Public exports
+pi/packages/durable/src/signals.ts	S	2	Signal keys, delivery results, expiry, one wake per key
+pi/packages/durable/src/tasks.ts	R	1	defineTask helper
+pi/packages/durable/src/timers.ts	R	1	Host timer wrapper, long delays, Workers rule
+pi/packages/durable/src/truncate.ts	S	2	Output limits 2,000 lines or 50 KB, head or tail
+pi/packages/durable/src/types.ts	S	3	Task record, statuses, outcomes, join policy, commit and storage types
+pi/packages/durable/src/codemode/codemode.ts	S	1	Model-written script tool with journaled replay
+pi/packages/durable/src/codemode/deadline.ts	N	0	Script deadline helper
+pi/packages/durable/src/codemode/describe.ts	S	1	Builds tool catalog text for code mode
+pi/packages/durable/src/codemode/index.ts	R	0	Re-exports
+pi/packages/durable/src/codemode/models.ts	N	1	Model helpers for scripts, four concurrent calls at most
+pi/packages/durable/src/codemode/nested-status.ts	S	1	Watches nested calls so a script can park
+pi/packages/durable/src/codemode/output.ts	N	1	Script output formatting and token cut
+pi/packages/durable/src/env/decode.ts	N	0	Streaming text decoder
+pi/packages/durable/src/env/index.ts	S	2	File system and shell interface, result and error types
+pi/packages/durable/src/env/line-scan.ts	N	0	Line counting over byte chunks
+pi/packages/durable/src/env/node-watch.ts	S	1	File watching by snapshot rescans
+pi/packages/durable/src/env/node.ts	S	2	Local exec, process-group kill, environment inheritance, file access
+pi/packages/durable/src/harness/agent.ts	S	2	Built-in defaults: retry, compaction, progress, restart limit; agent resolution
+pi/packages/durable/src/harness/compaction.ts	S	3	Thresholds, cut rules, summary prompts, compaction task
+pi/packages/durable/src/harness/context.ts	S	2	Builds model context; repairs missing tool results
+pi/packages/durable/src/harness/define.ts	S	1	defineTool, defineExtension, hook helpers
+pi/packages/durable/src/harness/generation.ts	S	3	Model turn task: prepare, retry, crash charge, tool rounds, yield
+pi/packages/durable/src/harness/harness.ts	S	1	Open, close, idle waits, reports
+pi/packages/durable/src/harness/inbox.ts	S	2	Steer, follow-up and write queues and their boundaries
+pi/packages/durable/src/harness/json.ts	R	0	Leaf-wise JSON assignment so appends stay small
+pi/packages/durable/src/harness/live.ts	S	2	Live document, run state, failure reasons
+pi/packages/durable/src/harness/namespaces.ts	R	0	Tool namespaces
+pi/packages/durable/src/harness/parks.ts	R	1	Park shape checks and wrapper rule
+pi/packages/durable/src/harness/partial-changes.ts	S	1	Changes between partial answers
+pi/packages/durable/src/harness/prompt.ts	R	3	Sectioned prompt appended as patches to keep cache
+pi/packages/durable/src/harness/provider.ts	R	1	Stable provider session ID per conversation
+pi/packages/durable/src/harness/registry-reader.ts	R	0	Registry adapter over Chord
+pi/packages/durable/src/harness/registry.ts	N	1	Extension registry
+pi/packages/durable/src/harness/run-ends.ts	S	2	Run end observers
+pi/packages/durable/src/harness/scheduler.ts	S	3	Reserve, run, progress and fault rules, restarts, abort cascade, timers
+pi/packages/durable/src/harness/submissions.ts	S	2	Admit inputs, requestId dedupe, settle
+pi/packages/durable/src/harness/task-graph.ts	S	1	Live task tree view
+pi/packages/durable/src/harness/telemetry.ts	S	2	Content-free span, event and metric schema
+pi/packages/durable/src/harness/tool.ts	S	3	Tool task phases, replay rule, diagnostics, hooks, output bounds
+pi/packages/durable/src/harness/transcript.ts	S	1	Client transcript with gaps for load earlier
+pi/packages/durable/src/harness/types.ts	S	3	Public types: agent state, settings, hooks, tools
+pi/packages/durable/src/harness/usage.ts	R	2	Spend per conversation by model and by tool
+pi/packages/durable/src/harness/util.ts	R	0	Waiters and paging helpers
+pi/packages/durable/src/harness/view.ts	S	2	Windowed conversation view with operations
+pi/packages/durable/src/images/cloudflare.ts	R	0	Workers image processor
+pi/packages/durable/src/images/encode.ts	S	1	Fit sizes and JPEG quality steps
+pi/packages/durable/src/images/exif.ts	N	0	EXIF orientation reader
+pi/packages/durable/src/images/fit.ts	S	2	afterTool hook that shrinks images and adds notes
+pi/packages/durable/src/images/index.ts	S	1	Photon image processor
+pi/packages/durable/src/images/node-worker.ts	R	0	Image worker thread entry
+pi/packages/durable/src/images/node.ts	R	1	Node image processor in a worker thread
+pi/packages/durable/src/images/thread.ts	S	1	Runs image work in a worker thread
+pi/packages/durable/src/images/pi-images/cloudflare.ts	R	0	Workers entry for pi-images
+pi/packages/durable/src/images/pi-images/index.ts	R	1	Small-memory image processor
+pi/packages/durable/src/images/pi-images/installed.ts	R	0	Loads installed wasm lazily
+pi/packages/durable/src/images/pi-images/node-worker.ts	R	0	Worker entry
+pi/packages/durable/src/images/pi-images/node.ts	R	0	Node entry with worker option
+pi/packages/durable/src/images/pi-images/processor.ts	N	0	One library instance per burst of images
+pi/packages/durable/src/session/cached-storage.ts	N	1	In-memory read cache over storage
+pi/packages/durable/src/session/conversation-tails.ts	N	0	Newest entry and head per conversation
+pi/packages/durable/src/session/forks.ts	N	0	Conversation forks
+pi/packages/durable/src/session/keys.ts	N	1	Keys a commit job reads and writes
+pi/packages/durable/src/session/session.ts	S	2	Commit line, failure, deferred persistence
+pi/packages/durable/src/session/transaction.ts	N	1	Transaction: staged writes, read-after-write refusal
+pi/packages/durable/src/session/writer.ts	S	1	Group commit writer
+pi/packages/durable/src/storage/indexeddb.ts	N	0	Browser storage backend
+pi/packages/durable/src/storage/memory.ts	N	1	In-memory backend
+pi/packages/durable/src/storage/scan.ts	R	0	Scan cursor helpers
+pi/packages/durable/src/storage/jsonl/index.ts	R	0	Re-exports
+pi/packages/durable/src/storage/jsonl/node.ts	R	0	Opens JSONL storage on Node
+pi/packages/durable/src/storage/jsonl/storage.ts	N	1	Append-only JSONL backend
+pi/packages/durable/src/storage/sqlite/cloudflare.ts	R	0	Durable Object adapter
+pi/packages/durable/src/storage/sqlite/commit.ts	S	1	SQLite commit checks; header and exports
+pi/packages/durable/src/storage/sqlite/database.ts	R	0	Type re-export
+pi/packages/durable/src/storage/sqlite/index.ts	R	0	Re-exports
+pi/packages/durable/src/storage/sqlite/migrations.ts	R	3	Table layout including the task table and statuses
+pi/packages/durable/src/storage/sqlite/node.ts	R	1	Node SQLite opener
+pi/packages/durable/src/storage/sqlite/rows.ts	N	0	Row decoding
+pi/packages/durable/src/storage/sqlite/schema.ts	R	1	Column and table types
+pi/packages/durable/src/storage/sqlite/statements.ts	N	0	SQL statements
+pi/packages/durable/src/storage/sqlite/storage.ts	N	1	SQLite backend
+pi/packages/durable/src/storage/store/commit.ts	N	0	Commit on Chord store
+pi/packages/durable/src/storage/store/documents.ts	N	0	Document address mapping
+pi/packages/durable/src/storage/store/index.ts	R	0	Re-export
+pi/packages/durable/src/storage/store/migrations.ts	N	0	Document address migration
+pi/packages/durable/src/storage/store/queries.ts	N	0	Read queries
+pi/packages/durable/src/storage/store/storage.ts	N	0	Storage on Chord store
+pi/packages/durable/src/storage/store/tables.ts	N	0	Table declarations
+pi/packages/durable/src/testing/assertions.ts	R	0	Adapts a test runner's expect
+pi/packages/durable/src/testing/commit-writes.ts	R	0	Commits one batch in tests
+pi/packages/durable/src/testing/env-conformance.ts	N	1	Conformance cases for environments
+pi/packages/durable/src/testing/index.ts	R	0	Re-exports
+pi/packages/durable/src/testing/runner.ts	R	1	Registers conformance suites in a test runner
+pi/packages/durable/src/testing/storage-benchmark.ts	N	0	Storage benchmarks
+pi/packages/durable/src/testing/storage-conformance.ts	N	1	Conformance cases any storage backend must pass
+pi/packages/durable/src/testing/types.ts	R	0	Conformance types
+pi/packages/durable/src/tool-search/index.ts	R	0	Re-exports
+pi/packages/durable/src/tool-search/tool-search.ts	R	1	Loads deferred tools by BM25 search, limit 8
+pi/packages/durable/src/tools/bash.ts	R	2	Bash tool text, output caps, timeout and background-process messages
+pi/packages/durable/src/tools/edit-diff.ts	S	2	Exact then loose text matching and errors
+pi/packages/durable/src/tools/edit.ts	R	2	Edit tool text and argument repair
+pi/packages/durable/src/tools/env.ts	R	0	Gets the environment or fails
+pi/packages/durable/src/tools/file-mutation-queue.ts	R	2	Per-file write queue, one process only
+pi/packages/durable/src/tools/image-processor.ts	R	2	Image limits and coordinate scaling note
+pi/packages/durable/src/tools/image.ts	S	1	Image type and size detection
+pi/packages/durable/src/tools/index.ts	R	1	Builds the coding tool set
+pi/packages/durable/src/tools/path-utils.ts	S	2	Read and edit try path spelling variants
+pi/packages/durable/src/tools/read.ts	R	2	Read tool text, limits, continuation hints, images
+pi/packages/durable/src/tools/write.ts	R	1	Write tool, no read-before-write check
+pi/packages/durable/test-workers/vitest.config.ts	R	0	Workers test config
+pi/packages/durable/test-workers/worker.ts	S	1	Durable Object eviction test with 60 s fallback alarm
+pi/packages/evals/README.md	R	2	Paired docker evals: with and without docs, sealed graders
+pi/packages/evals/vitest.evals.config.ts	R	0	Eval test config
+pi/packages/evals/docker/entrypoint.ts	S	2	Checks graders are root-only, drops to unprivileged user
+pi/packages/evals/docker/install-runtime.mjs	S	0	Installs built packages into the eval image
+pi/packages/evals/evals/acme-server.ts	S	1	Fake model server used by provider evals
+pi/packages/evals/evals/codemode-tools.eval.ts	R	2	Compares tool presentation on a paged task with distractors
+pi/packages/evals/evals/configured-runtime.ts	R	1	Inspects the runtime the agent configured
+pi/packages/evals/evals/custom-provider.docs.eval.ts	S	1	Eval: agent adds a custom provider
+pi/packages/evals/evals/documentation-audit.eval.ts	R	2	One run per doc page, forced structured verdict, checks files read
+pi/packages/evals/evals/extensions.docs.eval.ts	R	1	Eval: agent writes an extension, reload, use it
+pi/packages/evals/evals/models.docs.eval.ts	R	1	Eval: agent adds a model, strict structured check
+pi/packages/evals/evals/openai-provider.docs.eval.ts	S	1	Eval: agent configures a compatible provider
+pi/packages/evals/evals/prompt-templates.docs.eval.ts	S	1	Eval: agent creates a prompt template
+pi/packages/evals/evals/smoke.eval.ts	R	0	Smoke eval
+pi/packages/evals/evals/tui.docs.eval.ts	S	1	Eval: custom terminal footer, rendered output checked
+pi/packages/evals/lab/README.md	R	2	Ad-hoc repeated real-model runs with flags and report
+pi/packages/evals/lab/catalog.ts	S	0	Loads 42 MCP server tool lists
+pi/packages/evals/lab/extension.ts	S	0	Registers fake MCP servers for a scenario
+pi/packages/evals/lab/lab.ts	S	2	Runner: N repeats, records calls, cost, failure flags
+pi/packages/evals/lab/scenario.ts	R	2	Scenario shape: prompt, fake tool answers, deterministic check
+pi/packages/evals/lab/scenarios/checksums.ts	R	1	Scenario with planted bad files and exact check
+pi/packages/evals/lab/scenarios/github-release.ts	S	0	Scenario: one lookup among many tools
+pi/packages/evals/lab/scenarios/invoices-direct.ts	S	0	Scenario: paged invoices offered two ways
+pi/packages/evals/lab/scenarios/invoices.ts	R	1	Scenario: paged invoices with seeded data
+pi/packages/evals/lab/scenarios/radius-members-live.ts	S	0	Scenario against a real server
+pi/packages/evals/lab/scenarios/radius-members.ts	S	0	Scenario: list members among many tools
+pi/packages/evals/src/cli.ts	S	1	Eval command line
+pi/packages/evals/src/docker.ts	R	2	Runs each eval variant in a read-only fresh container
+pi/packages/evals/src/harness.ts	R	2	Runs the real coding agent in a temp home, checks results
+pi/packages/evals/src/plan.ts	R	1	Run plan, alternates variant order
+pi/packages/evals/src/report.ts	S	2	Paired report, blocked pairs, flags, unavailable not zero
+pi/packages/telemetry/README.md	S	1	Span, metric and store contract; no exporter; content rules
+pi/packages/telemetry/src/index.ts	S	1	Telemetry context and stored trace types
+pi/packages/telemetry/src/memory.ts	S	1	In-memory reference adapter and trace query
+pi/packages/telemetry/src/metrics.ts	S	0	Typed metrics
+pi/packages/telemetry/src/noop.ts	R	0	No-op telemetry
+pi/packages/telemetry/src/render.ts	S	1	Prints a trace tree with control characters escaped
+pi/packages/telemetry/src/testing/conformance.ts	N	0	Adapter conformance cases
+pi/packages/telemetry/src/testing/index.ts	R	0	Re-exports
+pi/packages/telemetry/src/testing/types.ts	R	0	Conformance fixture types

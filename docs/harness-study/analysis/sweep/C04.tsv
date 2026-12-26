@@ -1,0 +1,274 @@
+cline/sdk/AGENTS.md	R	1	SDK dev rules: package boundaries, agents stays stateless, where each change goes
+cline/sdk/ARCHITECTURE.md	S	2	Design and runtime flows: compaction, plugin timeouts, automation claims, tool-result cache, UX verifier
+cline/sdk/CONTRIBUTING.md	N	0	Contributor setup, build, test and publish steps
+cline/sdk/DOC.md	S	2	API behaviour: retry budgets, oversized result cache, parallel subagents, unknown-finish recovery, stall telemetry
+cline/sdk/README.md	S	0	SDK overview and quick start
+cline/sdk/.cline/rules/worktree_dependency_hygiene.md	R	1	Check node_modules links stay inside the current git worktree
+cline/sdk/.cline/skills/plugin.md	S	1	Plugin authoring guide: seven hooks, stop control, common gotchas
+cline/sdk/examples/README.md	S	0	Index of example plugins and hooks
+cline/sdk/examples/cron/README.md	S	1	Cron and event spec fields: timeout, iterations, debounce, dedupe, cooldown, maxParallel
+cline/sdk/examples/cron/code-style-audit.cron.md	N	0	Sample scheduled lint audit spec
+cline/sdk/examples/cron/daily-code-review.cron.md	N	0	Sample scheduled code review spec
+cline/sdk/examples/cron/dead-code-finder.cron.md	N	0	Sample scheduled dead-code report spec
+cline/sdk/examples/cron/dependency-check.cron.md	N	0	Sample scheduled dependency check spec
+cline/sdk/examples/cron/documentation-check.cron.md	N	0	Sample scheduled documentation audit spec
+cline/sdk/examples/cron/performance-baseline.cron.md	N	0	Sample scheduled performance tracking spec
+cline/sdk/examples/cron/test-coverage-report.cron.md	N	0	Sample scheduled coverage report spec
+cline/sdk/examples/cron/type-check-strict.cron.md	N	0	Sample scheduled strict type-check spec
+cline/sdk/examples/cron/weekly-metrics-summary.cron.md	N	0	Sample scheduled weekly metrics spec
+cline/sdk/examples/cron/events/local-manual-test.event.md	N	0	Sample manual event-driven spec
+cline/sdk/examples/cron/events/local-plugin-event.event.md	N	0	Sample plugin event-driven spec
+cline/sdk/examples/cron/events/pr-changelog-check.event.md	N	0	Sample PR changelog event spec
+cline/sdk/examples/cron/events/pr-review.event.md	N	0	Sample PR review event spec
+cline/sdk/examples/cron/events/pr-test-coverage.event.md	N	0	Sample PR coverage event spec
+cline/sdk/examples/hooks/PostToolUse.py	R	1	Logs tool result, adds git branch context
+cline/sdk/examples/hooks/PostToolUse.sh	R	0	Logs tool name and duration
+cline/sdk/examples/hooks/PostToolUse.ts	R	1	Logs tool result, adds git branch context
+cline/sdk/examples/hooks/PreToolUse.py	R	0	Logs tool name and parameters
+cline/sdk/examples/hooks/PreToolUse.sh	R	0	Logs tool name and parameters
+cline/sdk/examples/hooks/PreToolUse.ts	R	1	Logs tool calls; shows control fields
+cline/sdk/examples/hooks/PreToolUse_BlockDestructive.sh	R	3	Regex guard for git and rm; reads .command, so misses the commands array
+cline/sdk/examples/hooks/PreToolUse_ClineignoreGuard.sh	R	2	Path guard with gitignore rules via git check-ignore; protects its ignore file
+cline/sdk/examples/hooks/PreToolUse_InjectContext.py	R	1	Adds test file, lock file and branch context
+cline/sdk/examples/hooks/PreToolUse_InjectFileContext.sh	R	1	Shell version of context injection
+cline/sdk/examples/hooks/PreToolUse_ModifyInput.ts	R	2	Rewrites tool input: paths, npm save-exact, critical file warning
+cline/sdk/examples/hooks/PreToolUse_RequireReview.sh	R	3	Asks review for critical files; reads wrong field and core ignores review
+cline/sdk/examples/hooks/README.md	R	2	File hook events, payloads, control fields; claims review pauses
+cline/sdk/examples/hooks/SessionShutdown.sh	R	0	Logs shutdown
+cline/sdk/examples/hooks/TaskComplete.sh	R	0	Logs completion
+cline/sdk/examples/hooks/TaskStart.sh	R	0	Logs start
+cline/sdk/examples/hooks/custom-compaction-hook.example.ts	R	2	Compaction in beforeModel; cut point can split tool call from result
+cline/sdk/examples/plugins/README.md	N	1	Plugin examples index and lifetime notes
+cline/sdk/examples/plugins/automation-events.ts	N	0	Plugin that declares and emits automation events
+cline/sdk/examples/plugins/background-terminal.ts	R	3	Detached commands with log files and steer on exit; no kill tool
+cline/sdk/examples/plugins/custom-compaction.ts	R	2	Compaction as a message builder; same cut-point flaw
+cline/sdk/examples/plugins/env-blocker.ts	R	3	beforeTool block on env file reads; bypassable by shell tricks
+cline/sdk/examples/plugins/gitignore-read-files-guard.ts	R	2	Blocks reading gitignored paths; fails open if git errors
+cline/sdk/examples/plugins/mac-notify.ts	N	0	macOS notification after a successful run
+cline/sdk/examples/plugins/openrouter-provider.ts	N	1	Plugin registering an OpenAI-compatible model provider
+cline/sdk/examples/plugins/telemetry.ts	S	1	Rules for plugin logger and telemetry: optional, plain data, namespaced
+cline/sdk/examples/plugins/weather-metrics.ts	N	1	Sample tool with lifecycle hooks collecting run metrics
+cline/sdk/examples/plugins/web-search.ts	S	1	Exa search tool: result limit clamp, 800-character snippets, 30 s timeout
+cline/sdk/examples/plugins/agents-squad/README.md	N	1	Describes background subagent plugin, bundled agents, handoff store
+cline/sdk/examples/plugins/agents-squad/index.ts	R	3	Fire-and-forget sub-agents, presets per model, handoff files, steer results
+cline/sdk/examples/plugins/agents-squad/agents/anvil.md	R	2	Implementer preset prompt
+cline/sdk/examples/plugins/agents-squad/agents/inquisitor.md	R	2	Adversarial reviewer preset prompt on a second vendor
+cline/sdk/examples/plugins/agents-squad/agents/oracle.md	R	2	Planner preset prompt
+cline/sdk/examples/plugins/agents-squad/agents/phantom.md	R	2	Cheap scout preset prompt
+cline/sdk/examples/plugins/agents-squad/skills/api-design.md	N	0	Generic API design skill
+cline/sdk/examples/plugins/agents-squad/skills/code-review.md	N	1	Generic review checklist
+cline/sdk/examples/plugins/agents-squad/skills/debugging.md	N	1	Generic debugging steps
+cline/sdk/examples/plugins/agents-squad/skills/documentation.md	N	0	Generic documentation skill
+cline/sdk/examples/plugins/agents-squad/skills/migration.md	N	0	Generic migration skill
+cline/sdk/examples/plugins/agents-squad/skills/refactoring.md	N	0	Generic refactoring skill
+cline/sdk/examples/plugins/agents-squad/skills/test-generation.md	N	0	Generic test writing skill
+cline/sdk/examples/plugins/typescript-lsp/README.md	R	2	Explains goto_definition plugin
+cline/sdk/examples/plugins/typescript-lsp/index.ts	R	3	goto_definition via language service; script version constant, so stale after edits
+cline/sdk/packages/README.md	S	1	Package responsibilities and dependency direction
+cline/sdk/packages/agents/README.md	S	1	Agent loop package: what it gives and leaves to core
+cline/sdk/packages/agents/vitest.config.ts	R	0	Test runner config
+cline/sdk/packages/agents/src/agent-runtime.ts	R	3	The whole agent loop: turns, tools, hooks, retries, nudges, events, restore
+cline/sdk/packages/agents/src/index.ts	R	1	Public exports of the agent loop
+cline/sdk/packages/llms/AGENTS.md	R	2	Rules: no capability registry; wire formats only in named option rules
+cline/sdk/packages/llms/README.md	R	1	Package use, transcription, live smoke test and per-provider expectations
+cline/sdk/packages/llms/vitest.config.ts	R	0	Test config with shared package alias
+cline/sdk/packages/llms/scripts/fix-esm-imports.ts	N	0	Build step adding file extensions to imports
+cline/sdk/packages/llms/scripts/generate-models.ts	S	0	Generates catalog and provider spec files
+cline/sdk/packages/llms/scripts/models/generate-models-dev.ts	R	0	Loads catalog from models.dev
+cline/sdk/packages/llms/src/index.browser.ts	S	0	Browser exports
+cline/sdk/packages/llms/src/index.ts	S	0	Package exports
+cline/sdk/packages/llms/src/models.ts	S	0	Model catalog exports
+cline/sdk/packages/llms/src/providers.browser.ts	S	0	Browser-safe provider exports
+cline/sdk/packages/llms/src/providers.ts	S	0	Provider exports
+cline/sdk/packages/llms/src/transcription.ts	N	0	Audio transcription routes and streaming sessions
+cline/sdk/packages/llms/src/catalog/README.md	R	2	Token limit field meanings and the request output-cap policy
+cline/sdk/packages/llms/src/catalog/catalog-cline-recommended.ts	N	0	Fetches Cline recommended model lists
+cline/sdk/packages/llms/src/catalog/catalog-live.ts	N	1	Normalises models.dev data into model info
+cline/sdk/packages/llms/src/catalog/catalog.generated-access.ts	N	0	Reads the generated model catalog
+cline/sdk/packages/llms/src/catalog/model-filters.ts	N	0	Filters image output models
+cline/sdk/packages/llms/src/catalog/model-id-aliases.ts	N	0	Canonical model id rules
+cline/sdk/packages/llms/src/catalog/model-operation.ts	N	0	Classifies a model's operation from catalog data
+cline/sdk/packages/llms/src/catalog/types.ts	N	0	Catalog schemas
+cline/sdk/packages/llms/src/catalog/vercel-transcription-models.ts	N	0	Fetches Vercel transcription models
+cline/sdk/packages/llms/src/providers/ai-sdk.ts	R	3	Vendor-neutral streaming layer: messages, tools, cache marks, retries, usage, provider factories
+cline/sdk/packages/llms/src/providers/async.ts	R	0	Adapts an iterable to an async iterable
+cline/sdk/packages/llms/src/providers/billing.ts	R	0	Whether to show usage cost for a provider
+cline/sdk/packages/llms/src/providers/builtin-types.ts	S	0	Built-in provider spec types
+cline/sdk/packages/llms/src/providers/builtins-runtime.ts	S	1	Lazy loads the provider factory for each family
+cline/sdk/packages/llms/src/providers/builtins.ts	S	1	Built-in provider table: ids, capabilities, default models, config fields
+cline/sdk/packages/llms/src/providers/cline-client-headers.ts	R	0	Cline client identification headers
+cline/sdk/packages/llms/src/providers/compat.ts	S	1	Legacy handler facade over gateway; converts messages, config and stream chunks
+cline/sdk/packages/llms/src/providers/config.ts	S	1	Provider config types: auth, endpoint, capabilities, categories
+cline/sdk/packages/llms/src/providers/error-classification.ts	R	3	Maps provider errors to auth, context window, retryable or other
+cline/sdk/packages/llms/src/providers/errors.ts	S	0	Cline subscription and limit error classes and messages
+cline/sdk/packages/llms/src/providers/factory-registry.ts	S	1	Registry for user-supplied custom provider handlers
+cline/sdk/packages/llms/src/providers/format.ts	S	2	Digs a readable message out of nested provider error shapes
+cline/sdk/packages/llms/src/providers/gateway.ts	R	3	Provider registry front door; picks output token cap and wraps streams
+cline/sdk/packages/llms/src/providers/handler.ts	S	0	Handler interface types
+cline/sdk/packages/llms/src/providers/http.ts	R	1	Fetch helpers: proxy-aware fetch and header handling for providers
+cline/sdk/packages/llms/src/providers/ids.ts	S	0	Built-in provider id enum and aliases
+cline/sdk/packages/llms/src/providers/messages.ts	R	0	Re-exports message types from shared
+cline/sdk/packages/llms/src/providers/model-capabilities.ts	R	1	Maps catalog capabilities to gateway capabilities
+cline/sdk/packages/llms/src/providers/model-facts.ts	R	2	Model-family tests; image support fails open when capability data is missing
+cline/sdk/packages/llms/src/providers/model-operations.ts	N	0	Image and transcription operation routing
+cline/sdk/packages/llms/src/providers/model-registry.ts	N	0	In-memory provider and model registry
+cline/sdk/packages/llms/src/providers/model-tools.ts	N	1	Which provider-run tools a model route supports
+cline/sdk/packages/llms/src/providers/openai-codex-models.ts	N	0	Codex model filter and context window constants
+cline/sdk/packages/llms/src/providers/provider-keys.ts	N	0	Provider id mapping to models.dev keys
+cline/sdk/packages/llms/src/providers/registry.ts	N	1	Gateway registry: register, configure and resolve providers and models
+cline/sdk/packages/llms/src/providers/request-headers.ts	S	0	Builds client and session request headers
+cline/sdk/packages/llms/src/providers/response-request-id.ts	S	1	Finds the request id in errors and appends it
+cline/sdk/packages/llms/src/providers/stream.ts	S	0	Legacy stream chunk types
+cline/sdk/packages/llms/src/providers/types.ts	S	0	Type re-exports
+cline/sdk/packages/llms/src/providers/url.ts	S	0	Base URL helpers
+cline/sdk/packages/llms/src/providers/utils.ts	R	0	Positive finite number check
+cline/sdk/packages/llms/src/providers/middleware/retry-empty-response.ts	R	3	Retries empty or dropped-before-content streams; sums usage of discarded tries
+cline/sdk/packages/llms/src/providers/middleware/split-tool-images.ts	R	3	Moves tool-result images into a following user message for chat-completions vendors
+cline/sdk/packages/llms/src/providers/middleware/stream-part-classification.ts	R	2	Decides which stream parts count as real content
+cline/sdk/packages/llms/src/providers/routing/anthropic-compatible.ts	R	3	Claude thinking eras, effort mapping and prompt cache options per route
+cline/sdk/packages/llms/src/providers/routing/bedrock-cache-point.ts	R	3	Bedrock cache point on last user or tool-result message
+cline/sdk/packages/llms/src/providers/routing/generic-compatible.ts	R	2	Default options for OpenAI-style routes: cache mark, thinking, truncation auto
+cline/sdk/packages/llms/src/providers/routing/glm-thinking.ts	R	1	GLM thinking switch: native thinking type versus routed reasoning object
+cline/sdk/packages/llms/src/providers/routing/minimax-thinking.ts	N	1	MiniMax thinking option patches
+cline/sdk/packages/llms/src/providers/routing/portable-reasoning.ts	R	2	Turns reasoning request into AI SDK portable reasoning level
+cline/sdk/packages/llms/src/providers/routing/provider-option-rules.ts	R	2	Ordered table of named rules that add or suppress provider options
+cline/sdk/packages/llms/src/providers/routing/provider-options-types.ts	N	1	Provider option rule types and target inference
+cline/sdk/packages/llms/src/providers/routing/provider-options.ts	R	2	Composes provider options by merging matched rule patches
+cline/sdk/packages/llms/src/providers/routing/reasoning-codecs.ts	R	2	OpenRouter reasoning cap: 60 percent of the output budget
+cline/sdk/packages/llms/src/providers/routing/reasoning-options.ts	R	2	Snaps reasoning effort to what each model advertises
+cline/sdk/packages/llms/src/providers/routing/utils.ts	R	1	Cache control literal and provider-options bucket naming
+cline/sdk/packages/llms/src/providers/vendors/anthropic.ts	R	2	Direct Anthropic provider; adds server-side refusal fallback
+cline/sdk/packages/llms/src/providers/vendors/bedrock.ts	S	1	Bedrock provider; rewrites model ids to regional inference profiles
+cline/sdk/packages/llms/src/providers/vendors/cline.ts	R	1	Cline gateway provider, headers, model tools and errors
+cline/sdk/packages/llms/src/providers/vendors/community.process-hygiene.helpers.ts	R	1	Test helper that records process handlers installed by community packages
+cline/sdk/packages/llms/src/providers/vendors/community.ts	R	2	Claude Code, Codex CLI, OpenCode, SAP, Dify providers and their process hazards
+cline/sdk/packages/llms/src/providers/vendors/google.ts	R	1	Gemini provider construction
+cline/sdk/packages/llms/src/providers/vendors/minimax-thinking.ts	R	1	Fetch wrapper that injects thinking disabled for MiniMax
+cline/sdk/packages/llms/src/providers/vendors/mistral.ts	R	1	Mistral provider with image splitting
+cline/sdk/packages/llms/src/providers/vendors/ollama.ts	R	2	Ollama provider with 300 second response-start timeout and context size
+cline/sdk/packages/llms/src/providers/vendors/openai-compatible.ts	R	2	Builds OpenAI-compatible provider with image splitting middleware
+cline/sdk/packages/llms/src/providers/vendors/openai.ts	R	2	OpenAI Responses provider; never forwards a defaulted output cap
+cline/sdk/packages/llms/src/providers/vendors/types.ts	S	1	Provider factory result, stream part and raw usage types
+cline/sdk/packages/llms/src/providers/vendors/vertex.ts	R	1	Vertex provider for Gemini and Claude routes
+cline/sdk/packages/llms/src/providers/vendors/dify/README.md	R	0	Why the Dify provider is vendored and what changed
+cline/sdk/packages/llms/src/providers/vendors/dify/dify-chat-language-model.ts	N	0	Vendored Dify chat model
+cline/sdk/packages/llms/src/providers/vendors/dify/dify-chat-schema.ts	N	0	Dify response and stream schemas
+cline/sdk/packages/llms/src/providers/vendors/dify/dify-chat-settings.ts	N	0	Dify settings types
+cline/sdk/packages/llms/src/providers/vendors/dify/dify-provider.ts	N	0	Dify provider factory
+cline/sdk/packages/llms/src/providers/vendors/dify/index.ts	N	0	Dify re-export
+cline/sdk/packages/llms/src/providers/vendors/dify/stream-parser.ts	N	0	Parses Dify think tags and prompt-based tool calls
+cline/sdk/packages/llms/src/services/langfuse-telemetry-test-contract.md	R	1	Which old telemetry test guarantees the merge keeps or replaces
+cline/sdk/packages/sdk/src/index.ts	R	0	Re-exports core
+cline/sdk/packages/shared/README.md	N	0	Points to central package docs
+cline/sdk/packages/shared/vitest.config.ts	S	0	Test config with 15 s timeout for SQLite on Windows
+cline/sdk/packages/shared/src/agent.ts	S	2	Runtime message, tool, request and finish-reason types
+cline/sdk/packages/shared/src/cline-provider-stage.ts	S	0	Provider staging flag helpers
+cline/sdk/packages/shared/src/dispose.ts	S	1	Registry of cleanup functions run together on shutdown
+cline/sdk/packages/shared/src/feature-flags.ts	S	0	Product feature flag names and defaults
+cline/sdk/packages/shared/src/hub.ts	S	2	Hub protocol v1: events, heartbeat, approvals, sequence-based resume
+cline/sdk/packages/shared/src/index.browser.ts	N	0	Browser export barrel
+cline/sdk/packages/shared/src/index.ts	N	0	Node export barrel
+cline/sdk/packages/shared/src/local-models.ts	N	0	Catalogue of local model runtimes and default context window
+cline/sdk/packages/shared/src/mcp-management.ts	N	0	Types for MCP server management views
+cline/sdk/packages/shared/src/mcp.ts	S	1	MCP timeout bounds: default 60 s, 1 to 3600
+cline/sdk/packages/shared/src/node.ts	N	0	Node file readers that strip byte-order marks
+cline/sdk/packages/shared/src/provider-auth.ts	N	0	Provider login metadata and API key lookup
+cline/sdk/packages/shared/src/tasks.ts	R	2	Task queue types: claims, attempts, revisions, approval, concurrency and hourly start limits
+cline/sdk/packages/shared/src/ux-verifier.ts	R	3	Report schema: pass or fail needs a screenshot, max 24 checks
+cline/sdk/packages/shared/src/vcr.ts	S	2	Records and replays fetch to cassettes, redacts secrets, each recording used once
+cline/sdk/packages/shared/src/agents/index.ts	N	0	Barrel
+cline/sdk/packages/shared/src/agents/types.ts	S	1	Legacy agent config, hooks, loop detection and mistake limit types
+cline/sdk/packages/shared/src/automation/index.ts	N	0	Type barrel
+cline/sdk/packages/shared/src/automation/schemas.ts	N	0	Frontmatter schemas for automation specs
+cline/sdk/packages/shared/src/automation/types.ts	S	1	Automation spec types: debounce, dedupe, cooldown, maxParallel, retry trigger
+cline/sdk/packages/shared/src/connectors/events.ts	N	0	Chat connector hook event schemas
+cline/sdk/packages/shared/src/connectors/options.ts	N	0	Chat connector options
+cline/sdk/packages/shared/src/connectors/platforms.ts	N	0	Chat connector catalogue
+cline/sdk/packages/shared/src/connectors/supervision.ts	N	0	Supervised connector records
+cline/sdk/packages/shared/src/cron/cron-spec-types.ts	S	0	Cron spec types
+cline/sdk/packages/shared/src/cron/index.ts	N	0	Type barrel
+cline/sdk/packages/shared/src/db/connector-store.ts	S	0	SQLite store for connector records
+cline/sdk/packages/shared/src/db/index.ts	R	0	Barrel
+cline/sdk/packages/shared/src/db/sqlite-db.ts	S	1	SQLite open with WAL, 5 s busy timeout, busy retry, session schema
+cline/sdk/packages/shared/src/extensions/context.ts	S	1	Client, user and workspace context types
+cline/sdk/packages/shared/src/extensions/contribution-registry.ts	S	1	Collects tools, rules, commands and message builders from extensions
+cline/sdk/packages/shared/src/extensions/plugin.ts	N	0	Plugin file extensions
+cline/sdk/packages/shared/src/hooks/contracts.ts	N	0	Hook control type
+cline/sdk/packages/shared/src/hooks/events.ts	S	1	File hook event payload schemas
+cline/sdk/packages/shared/src/llms/ai-sdk-format.ts	R	3	Formats messages for the SDK; images, media budget, empty-content filler
+cline/sdk/packages/shared/src/llms/gateway.ts	S	1	Gateway contract: capabilities, cache strategy, provider settings, stream request
+cline/sdk/packages/shared/src/llms/media.ts	R	3	Image limits and per-request media budget, omitted-image placeholders
+cline/sdk/packages/shared/src/llms/messages.ts	N	1	Stored message and content block types
+cline/sdk/packages/shared/src/llms/model-info.ts	S	2	Model facts schema: capabilities, modalities, limits, cache prices
+cline/sdk/packages/shared/src/llms/model-options.ts	R	0	Merges model option objects
+cline/sdk/packages/shared/src/llms/model-tools.ts	N	0	Provider-run web search and image generation settings
+cline/sdk/packages/shared/src/llms/reasoning-effort.ts	R	2	Effort ratios from max 1.0 to minimal 0.1, clamped to budget bounds
+cline/sdk/packages/shared/src/llms/reasoning-options.ts	S	1	Reasoning levels and per-model option shapes
+cline/sdk/packages/shared/src/llms/requests.ts	N	0	Serialises abort reasons
+cline/sdk/packages/shared/src/llms/tokens.ts	R	2	Rough token estimate: three characters per token, 1600 per image
+cline/sdk/packages/shared/src/llms/tools.ts	S	1	Tool call types and user rejection texts
+cline/sdk/packages/shared/src/llms/transcription.ts	N	0	Voice transcription session type
+cline/sdk/packages/shared/src/logging/logger.ts	S	1	Small logger interface
+cline/sdk/packages/shared/src/parse/error.ts	R	1	Turns unknown errors into readable messages
+cline/sdk/packages/shared/src/parse/json.ts	R	3	Tool argument JSON repair; refuses unterminated strings; parses stringified arrays
+cline/sdk/packages/shared/src/parse/jwt.ts	N	0	Decodes token payload
+cline/sdk/packages/shared/src/parse/object.ts	N	0	Drops undefined values
+cline/sdk/packages/shared/src/parse/path.ts	N	0	Posix path separators
+cline/sdk/packages/shared/src/parse/shell.ts	R	1	Shell kind detection, invocation and PowerShell unwrapping
+cline/sdk/packages/shared/src/parse/string.ts	S	0	Small string helpers
+cline/sdk/packages/shared/src/parse/time.ts	N	0	Human readable dates and uptime
+cline/sdk/packages/shared/src/parse/zod.ts	N	1	Zod validation and JSON schema conversion
+cline/sdk/packages/shared/src/parse/headers/utils.ts	N	0	Parses key-value header strings
+cline/sdk/packages/shared/src/prompt/cline.ts	R	3	Builds system prompt; plan mode text; workspace metadata; template replacement
+cline/sdk/packages/shared/src/prompt/format.ts	R	2	User input wrappers, mode notices and display clean-up
+cline/sdk/packages/shared/src/prompt/system/act.ts	R	3	Full interactive system prompt text
+cline/sdk/packages/shared/src/prompt/system/index.ts	R	1	Selects act or yolo system prompt
+cline/sdk/packages/shared/src/prompt/system/yolo.ts	R	3	Full unattended prompt: verify by running, submit with verified flag
+cline/sdk/packages/shared/src/providers/defaults.ts	N	0	Default model ids
+cline/sdk/packages/shared/src/providers/utils.ts	N	0	Provider id check
+cline/sdk/packages/shared/src/remote-config/artifact-store.ts	N	0	Company-managed config bundle store
+cline/sdk/packages/shared/src/remote-config/blob-storage.ts	N	0	Uploads session files to company blob storage
+cline/sdk/packages/shared/src/remote-config/bundle.ts	N	0	Managed config bundle types
+cline/sdk/packages/shared/src/remote-config/constants.ts	N	0	Remote URI scheme
+cline/sdk/packages/shared/src/remote-config/index.ts	N	0	Barrel
+cline/sdk/packages/shared/src/remote-config/materializer.ts	N	0	Writes managed instructions to disk
+cline/sdk/packages/shared/src/remote-config/paths.ts	N	0	Managed config paths
+cline/sdk/packages/shared/src/remote-config/runtime.ts	N	0	Syncs and applies managed config
+cline/sdk/packages/shared/src/remote-config/schema.ts	N	0	Managed config schema
+cline/sdk/packages/shared/src/remote-config/telemetry.ts	N	0	Telemetry settings from managed config
+cline/sdk/packages/shared/src/rpc/index.ts	N	0	Hub port and address constants
+cline/sdk/packages/shared/src/rpc/runtime.ts	S	1	Request types for running sessions over RPC
+cline/sdk/packages/shared/src/rpc/team-progress.ts	S	1	Team progress event projection for user interfaces
+cline/sdk/packages/shared/src/runtime/build-env.ts	R	0	Build-time environment flags
+cline/sdk/packages/shared/src/runtime/bun-embedded-path.ts	N	0	Detects compiled binary paths
+cline/sdk/packages/shared/src/runtime/cline-client-identity.ts	N	0	Client name and version type
+cline/sdk/packages/shared/src/runtime/cline-environment.ts	N	0	Environment selection variables
+cline/sdk/packages/shared/src/runtime/hub-daemon-env.ts	S	0	Hub daemon environment markers
+cline/sdk/packages/shared/src/runtime/loopback-proxy-bypass.ts	S	1	Keeps localhost calls off the HTTP proxy
+cline/sdk/packages/shared/src/runtime/windows-exe-path.ts	N	1	Stops Windows resolving programs from the current directory
+cline/sdk/packages/shared/src/services/telemetry-config.ts	N	0	Telemetry service settings
+cline/sdk/packages/shared/src/services/telemetry-selfcheck.ts	N	0	Telemetry self check report
+cline/sdk/packages/shared/src/services/telemetry.ts	N	0	Telemetry types and helpers
+cline/sdk/packages/shared/src/session/hook-context.ts	R	1	Session context passed to hooks
+cline/sdk/packages/shared/src/session/index.ts	N	0	Session id helper
+cline/sdk/packages/shared/src/session/records.ts	N	0	Session status values and lineage
+cline/sdk/packages/shared/src/session/runtime-config.ts	S	1	Agent modes act, plan, yolo, zen and extension kinds
+cline/sdk/packages/shared/src/session/runtime-env.ts	N	0	Runtime environment type
+cline/sdk/packages/shared/src/session/workspace.ts	R	1	Workspace facts schema and prompt text
+cline/sdk/packages/shared/src/storage/chat-workspace-paths.ts	R	0	Scratch workspace paths for chat sessions
+cline/sdk/packages/shared/src/storage/index.ts	N	0	Barrel
+cline/sdk/packages/shared/src/storage/path-resolution.ts	S	0	Resolves existing file paths
+cline/sdk/packages/shared/src/storage/paths.ts	S	2	Where rules, skills and hooks are loaded from, including repository folders
+cline/sdk/packages/shared/src/storage/workspace-trust.ts	R	2	Stored trust flag per workspace; used by clients only
+cline/sdk/packages/shared/src/team/index.ts	R	0	Barrel
+cline/sdk/packages/shared/src/team/schema.ts	S	1	Team tool schemas; await timeout one hour
+cline/sdk/packages/shared/src/team/types.ts	S	2	Team task dependencies, run records with leases, outcome review
+cline/sdk/packages/shared/src/tools/create.ts	R	2	createTool: schema normalising; defaults 30 s timeout, 3 retries
+cline/sdk/packages/shared/src/types/auth.ts	S	1	Text patterns that mark an authentication error
+cline/sdk/packages/shared/src/types/index.ts	N	0	Type barrel
+cline/sdk/packages/shared/src/types/vcr.ts	R	1	Cassette record types
+cline/sdk/scripts/check-publish.ts	N	0	Checks packed packages before publishing
+cline/sdk/scripts/ci-node-smoke.ts	N	0	Node smoke test of built packages
+cline/sdk/scripts/clean.ts	N	0	Removes dist and node_modules
+cline/sdk/scripts/release.ts	N	0	Release script
+cline/sdk/scripts/version.ts	N	0	Version bump script

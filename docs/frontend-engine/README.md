@@ -2,7 +2,7 @@
 
 Everything you need to design the fifth agent, the engine that writes the Expo / React Native app. **This folder does not design or build it.** It shows what the four agents before it really hand over.
 
-**2026-12-26:** a first architecture for agent 5 is proposed in [AGENT-5-HARNESS.md](AGENT-5-HARNESS.md) (D-435). It reads agent 3's newer build book, not the packs below.
+**2026-12-26:** a first architecture for agent 5 is proposed in [AGENT-5-HARNESS.md](../harness-study/history/AGENT-5-HARNESS.md) (D-435). It reads agent 3's newer build book, not the packs below.
 
 ## Read in this order
 

@@ -46,12 +46,15 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 **Going on with version 5 on another computer:** [frontend/handoff-2026-12-23/HANDOFF.md](frontend/handoff-2026-12-23/HANDOFF.md) (state, set-up on a Mac, next steps), with [the prompt to start with](frontend/handoff-2026-12-23/NEXT-SESSION-PROMPT.md), [the approved plan](frontend/handoff-2026-12-23/APPROVED-PLAN.md), [the task sheets of phase 3](frontend/handoff-2026-12-23/TASKS-PHASE-3.md) and [the rules for helpers](frontend/handoff-2026-12-23/HELPER-RULES.md).
 
+## Agent 5, the coding harness (all of it in one folder)
+
+- [harness-study/README.md](harness-study/README.md): **start here for anything about agent 5** (gathered 2026-12-27, D-447): where things stand, reading order, the folder
+- [what happened in the chat](harness-study/chat/what-happened.md), [requirements](harness-study/requirements/OWNER-REQUIREMENTS.md), [design, fourth version](harness-study/design/README.md), [study of Pi, Cline and the OpenHands SDK](harness-study/analysis/README.md), [outside reviews](harness-study/reviews/reviews.md), [subagent reports](harness-study/agents/README.md), [sources](harness-study/sources/README.md)
+
 ## Front-end engine: the input of agent 5 (2026-12-23)
 
-What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
+What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is built here; its design is in the folder above.
 
-- [frontend-engine/HANDOFF-2026-12-26.md](frontend-engine/HANDOFF-2026-12-26.md): **continue agent 5 here** (2026-12-26): what was discussed, what the owner decided (D-438), what is open, the next steps
-- [frontend-engine/AGENT-5-HARNESS.md](frontend-engine/AGENT-5-HARNESS.md): **agent 5, the build harness: architecture proposal** (2026-12-26, D-435): compile, then parallel workers, gates, backend pack, what to build on, stack. Research only; nothing built
 - [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
 - [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
 - [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1

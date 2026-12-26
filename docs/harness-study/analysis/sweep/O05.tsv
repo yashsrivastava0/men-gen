@@ -1,0 +1,369 @@
+openhands-sdk/.pre-commit-config.yaml	R	2	Hooks: format, lint, type check, plus seven custom AST rules run on changed files
+openhands-sdk/AGENTS.md	R	3	Repo rules for agents: review checklist, known races, test-writing rules, comment and dependency policy
+openhands-sdk/CONTRIBUTING.md	S	2	Design principles for reviews: interfaces over special cases, no client-specific paths, stable agent loop
+openhands-sdk/DEVELOPMENT.md	R	2	Setup, commands and one invariant: every model request puts a system message before user text
+openhands-sdk/README.md	N	0	Project introduction for SDK users
+openhands-sdk/pyproject.toml	S	1	Ruff, pytest and pyright settings; live, stress and docker tests are off by default
+openhands-sdk/setup.py	N	0	Packaging shim
+openhands-sdk/.agents/skills/custom-codereview-guide.md	R	2	Code review bar: material findings only, live evidence for runtime bugs, approve or comment only
+openhands-sdk/.agents/skills/design-principles.md	R	2	Four principles: optional isolation, one mutable state object, clear boundaries, composable parts
+openhands-sdk/.agents/skills/run-eval.md	R	1	How to start benchmark evaluations from a pull request label; durations and common API errors
+openhands-sdk/.agents/skills/write-behavior-test.md	R	3	How to write behaviour tests: pinned real repos, lazy instructions, static checks plus model judge
+openhands-sdk/.agents/skills/cross-repo-testing/SKILL.md	R	1	End to end testing of one feature across SDK and cloud repositories on staging
+openhands-sdk/.agents/skills/debug-test-examples-workflow/SKILL.md	R	1	Debugging failed example scripts in CI: narrow targets, rerun by toggling a label
+openhands-sdk/.agents/skills/feature-release-rollout/SKILL.md	S	0	Tracking one feature across CLI, web UI, docs and blog repositories
+openhands-sdk/.agents/skills/implement-goal/SKILL.md	R	3	How to build a done-check loop: code evaluator, specific follow-up feedback, follow-up cap
+openhands-sdk/.agents/skills/manage-evals/SKILL.md	R	2	Triggering, finding and comparing benchmark runs; instance level gains and losses; noise bounds
+openhands-sdk/.agents/skills/manage-evals/references/eval-infrastructure.md	R	2	Result layout, report fields, baseline choice and cost report of evaluation runs
+openhands-sdk/.agents/skills/manage-evals/scripts/manage_evals.py	S	1	CLI to list, trigger and diff evaluation runs
+openhands-sdk/.agents/skills/pr-design-doc/SKILL.md	R	1	Self-contained HTML design page for a pull request with before and after diagrams
+openhands-sdk/.agents/skills/pr-design-doc/references/html-craft.md	S	1	Visual and grounding rules for that HTML page
+openhands-sdk/.agents/skills/sdk-release/SKILL.md	S	1	Release steps with human approval checkpoints
+openhands-sdk/.agents/skills/sdk-release/references/post-release-checklist.md	N	0	Checks after a release: downstream version bumps, docs, troubleshooting
+openhands-sdk/.agents/skills/verify-agent-server/SKILL.md	R	3	Drive a real server through a CLI, keep evidence, never call an unreachable feature passed
+openhands-sdk/.agents/skills/verify-agent-server/references/adaptation.md	R	2	How to port the verification skill to another repository or product surface
+openhands-sdk/.agents/skills/verify-agent-server/references/daily.md	R	2	Daily delta pass: only changed families, from a recorded baseline commit; stop early if none
+openhands-sdk/.agents/skills/verify-agent-server/references/maintenance.md	R	3	Weekly map upkeep: freeze commits, record intent per change, live replay, triage drift versus bug
+openhands-sdk/.agents/skills/verify-agent-server/references/mapping.md	S	3	How to write feature map entries: stable IDs, recipes, expected results, known bug markers
+openhands-sdk/.agents/skills/verify-agent-server/references/report.md	R	2	Report contract: openable evidence per pass; bug confirmed only after two fresh reproductions
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F01-server-status.md	N	1	Feature map for server status (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F02-auth-and-sessions.md	N	1	Feature map for auth and sessions (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F03-deferred-init.md	N	1	Feature map for deferred initialisation (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F04-conversation-lifecycle.md	N	1	Feature map for conversation lifecycle (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F05-run-pause-interrupt.md	S	2	Run, pause, interrupt, stuck, step limit and restart behaviour, with gotchas
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F06-conversation-events.md	N	1	Feature map for event search and message posting (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F07-session-socket.md	S	3	Resumable event socket: sequence cursor, replay, size caps, slow consumer close, progress frames
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F08-confirmation-security-secrets.md	N	1	Feature map for confirmation, security and secrets (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F09-model-switching-plugins.md	N	1	Feature map for model switching and plugins (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F10-fork-navigate-condense-ask.md	N	1	Feature map for fork, navigate, condense and ask (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F11-goals.md	S	2	Goal loop with a judge: round cap, status, supersede by user message, resume
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F12-runtime-and-credentials.md	N	1	Feature map for runtime and credentials (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F13-bash.md	S	2	Server command runs: process groups, timeout codes, output chunks, lost exit on shutdown
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F14-files.md	N	1	Feature map for file routes (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F15-git.md	N	1	Feature map for git routes (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F16-workspace-serving-and-vscode.md	N	1	Feature map for workspace serving and editor (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F17-workspaces-registry.md	N	1	Feature map for workspaces registry (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F18-settings-and-secrets.md	N	1	Feature map for settings and secrets (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F19-mcp.md	N	1	Feature map for MCP routes (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F20-llm-profiles.md	N	1	Feature map for model profiles (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F21-agent-profiles.md	N	1	Feature map for agent profiles (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F22-meta-profiles.md	N	1	Feature map for meta profiles (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F23-llm-catalog-and-connections.md	N	1	Feature map for model catalogue and connections (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F24-openai-subscription.md	N	1	Feature map for subscription login (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F25-skills.md	N	1	Feature map for skills routes (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F26-plugins.md	N	1	Feature map for plugin routes (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F27-hooks-subagents-tools.md	N	1	Feature map for hooks, sub-agents and tools (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F28-canvas-extensions.md	N	1	Feature map for web canvas extensions (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F29-app-backend-bridge.md	N	1	Feature map for app backend bridge (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F30-openai-gateway.md	N	1	Feature map for OpenAI-compatible gateway (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F31-persistence-and-limits.md	S	3	Ownership lease, crash recovery, run slots, full disk and unreadable record behaviour
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F32-webhooks-and-telemetry.md	N	1	Feature map for webhooks and telemetry (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F33-sdk-remote-client.md	N	1	Feature map for Python remote client (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F34-typescript-client.md	N	1	Feature map for TypeScript client (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F36-projects.md	S	2	Coordinator and worker conversations: tags, wake on finish, refusal rules, restart gap
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F37-reactions.md	N	1	Feature map for message reactions (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F38-conversation-mentions.md	N	1	Feature map for conversation mentions (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F39-message-edits.md	N	1	Feature map for message edits (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F40-ask-user.md	S	2	Question cards: flag, answer, skip, interaction with stop hooks and goal loop
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/F41-marketplaces.md	N	1	Feature map for marketplaces (header seen only)
+openhands-sdk/.agents/skills/verify-agent-server/references/feature-map/README.md	S	2	Index of 40 server feature families with counts and coverage notes
+openhands-sdk/.agents/skills/verify-agent-server/scripts/control_agent_server.py	S	2	Driver CLI: launch, doctor, restart, sockets, scripted model stub with reply, tool, status, hang
+openhands-sdk/.agents/skills/verify-sdk/SKILL.md	R	3	Verify SDK behaviour in isolated runs; assert files and events, never model wording; triage rules
+openhands-sdk/.agents/skills/verify-sdk/programs/sdk_verify.py	S	2	Shared helpers: scripted model steps as text, tool, tools, finish or error
+openhands-sdk/.agents/skills/verify-sdk/programs/S01/loop.py	N	1	SDK check S01: loop.py
+openhands-sdk/.agents/skills/verify-sdk/programs/S01/resume_after_navigate.py	N	1	SDK check S01: Resume a tool call left without a result by navigating back to it.
+openhands-sdk/.agents/skills/verify-sdk/programs/S01/sleeper.py	N	1	SDK check S01: A small custom tool for S01 programs: `sleeper` waits, records when it ran, and can declare resource
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/api_compliance.py	N	1	SDK check S02: Send the repository's malformed-history patterns to the run's real model.
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/ask_agent_cache.py	N	1	SDK check S02: Compare the cacheable prefixes of normal and side-question Anthropic requests.
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/chat_replay.py	N	1	SDK check S02: Chat-completions reasoning replay stays on the route that produced it.
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/conversation_stats.py	N	1	SDK check S02: Track LLM cost across a conversation, an extra LLM the program adds to the conversation's registry, and
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/cost_currency.py	N	1	SDK check S02: The currency of a conversation's cost: SDK-priced costs are US dollars, kept per currency in `cost_by_currency` beside
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/fake_provider.py	N	1	Local fake OpenAI-compatible provider for error and usage cases
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/format_messages.py	N	1	SDK check S02: Turn a finished conversation's saved events back into provider payloads, as a program does to replay or
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/live_llm.py	N	1	SDK check S02: Call the run's real model directly: a completion, a streamed completion with a callback, and `generate`, then
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/llm_calls.py	N	1	SDK check S02: Call a real `LLM` directly, the way a program uses one outside an agent, against a local
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/provider_run.py	N	1	SDK check S02: Run a two-step agent task through a real `LLM` against a local OpenAI-compatible (or Anthropic) endpoint, and
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/subagent_rollup.py	N	1	SDK check S02: Which model a sub-agent's rolled-up usage is attributed to.
+openhands-sdk/.agents/skills/verify-sdk/programs/S02/sync_stream.py	N	1	SDK check S02: Stream `llm.acompletion(..., stream=True, on_token=...)` from a transport that hands back a synchronous iterable of chunks instead of
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/live_switch.py	N	1	SDK check S03: Switch a live conversation between the run's two real models through a saved profile, and report which
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/model_router.py	N	1	SDK check S03: A conversation whose agent LLM is a `RouterLLM`: route status, manual and automatic selection, routes added from
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/profiles.py	N	1	SDK check S03: Save, load and manage named LLM configurations, as a program does with `LLMProfileStore`, `ProviderConnectionStore` and `MetaProfileStore`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/router_cipher.py	N	1	SDK check S03: A cipher-backed conversation whose agent LLM is a `MultimodalRouter`: the route api keys on disk, after a
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/routing.py	N	1	SDK check S03: Programs that use more than one model: the registry, routers and fallback. Real `LLM`s answer from local
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/subscription.py	N	1	SDK check S03: The parts of ChatGPT-subscription access a program can reach without an interactive login: cached credentials, the LLM
+openhands-sdk/.agents/skills/verify-sdk/programs/S03/switching.py	N	1	SDK check S03: Change a running conversation's model: `switch_profile`, `switch_llm`, the `switch_llm` tool and the `route_task_to_model` tool. Each model is
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/control.py	N	1	SDK check S04: Stop and steer a running conversation from outside the run, the way a program does: `pause()` from
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/goal_ask.py	N	1	SDK check S04: `run_goal` and the agent's `ask_user` questions.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/goal_check.py	N	1	SDK check S04: run_goal with an application completion check (`evaluate=`), and its guards.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/lifecycle.py	N	1	SDK check S04: Create, persist, reload, observe and close local conversations the way a program does, one scenario per mode.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/message_id.py	N	1	SDK check S04: A message sent with a sender-chosen `message_id`, then sent again.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/pause_during_startup.py	N	1	SDK check S04: pause() while run() is still making the agent ready (issue #6848).
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/resolution.py	N	1	SDK check S04: The resolution judge: is anything left for the user after a turn?
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/secret_env.py	N	1	SDK check S04: Give a conversation secrets the way a program does, then let the agent use them in terminal
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/sender.py	N	1	SDK check S04: A message one conversation sends another, marked with its sender.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/title_prompt.py	N	1	SDK check S04: Custom title prompts: what `generate_title_from_message(..., prompt=...)` sends to the title model when the first user message itself
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/turn_pickup.py	N	1	SDK check S04: What a local conversation tells a sandbox host on the turn-pickup socket.
+openhands-sdk/.agents/skills/verify-sdk/programs/S04/views.py	N	1	SDK check S04: Read and reshape a conversation the way a program does: visualizers, fork and branches, the goal loop,
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/batch_errors.py	N	1	SDK check S05: A parallel tool batch in which one call fails validation, saved and reloaded.
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/batch_interjection.py	N	1	SDK check S05: A user message sent from a callback while a parallel tool batch runs.
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/damaged_log.py	R	1	Checks that a damaged event file becomes a stand-in error event
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/event_log.py	N	1	SDK check S05: Append to a conversation's event log from several threads, as two parts of one program (or two
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/event_types.py	N	1	SDK check S05: Build the control-flow and telemetry events a program meets and round-trip them through JSON: errors with their
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/llm_failures.py	N	1	SDK check S05: Run conversations whose real `LLM` keeps failing against the local endpoint, and report the `ConversationErrorEvent` each run
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/reload_events.py	N	1	SDK check S05: Reload a finished conversation's events the way a program would.
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/system_prompt_blocks.py	N	1	SDK check S05: A conversation whose agent has context (a system-prompt suffix and the working directory) saves a SystemPromptEvent that
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/timestamps.py	N	1	SDK check S05: Event timestamps as a program in a non-UTC time zone sees them.
+openhands-sdk/.agents/skills/verify-sdk/programs/S05/tool_module_gone.py	N	1	SDK check S05: Resume a persisted conversation after its custom tool's module is gone.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/condense.py	N	1	SDK check S06: Condensers driven through real conversations.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/context_prompt.py	N	1	SDK check S06: An agent with a full AgentContext talks for three turns; report what the model was actually sent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/memory.py	N	1	SDK check S06: Persistent memory: MEMORY.md files on disk reach the system prompt.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/prompt_variants.py	N	1	SDK check S06: Which system prompt does a conversation send, for each way a program can choose it?
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/prompt_warnings.py	N	1	SDK check S06: Does building the built-in system prompts log a prompt-wording warning?
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/recorder.py	N	1	SDK check S06: A scripted TestLLM that also records what each call was sent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/router_condenser.py	N	1	SDK check S06: An LLMSummarizingCondenser whose summarizing LLM is a router.
+openhands-sdk/.agents/skills/verify-sdk/programs/S06/summary_only.py	N	1	SDK check S06: Token pressure when only a previous summary is left to forget.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/agentskills.py	N	1	SDK check S07: AgentSkills directories in a project, used by a scripted agent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/disabled_plugin_skill.py	N	1	SDK check S07: `AgentContext.disabled_skills` against skills that come from a plugin.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/installed.py	N	1	SDK check S07: The skill install store, and installing what a marketplace lists.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/live_invoke.py	N	1	SDK check S07: A real model finds an AgentSkills skill in <available_skills> and uses it.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/path_rules.py	N	1	SDK check S07: Path-scoped rules: a `paths:` skill and a nested AGENTS.md.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/public.py	N	1	SDK check S07: Public skills: clone, marketplace filter, refs, in-process cache, fallback.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/public_switch.py	N	1	SDK check S07: The OH_PUBLIC_SKILLS_ENABLED switch for the default public skills.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/recorder.py	N	1	SDK check S07: A scripted TestLLM that also records what each call was sent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/sources.py	N	1	SDK check S07: Where skills come from: project, user home, install store, and how the sources merge.
+openhands-sdk/.agents/skills/verify-sdk/programs/S07/triggers.py	N	1	SDK check S07: Legacy skills in a conversation: always-on, keyword and task triggers.
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/attach.py	N	1	SDK check S08: Plugins attached to a conversation, plus ambient plugins on disk.
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/build.py	N	1	SDK check S08: Write plugin directories, git repositories and marketplaces on disk, the way a plugin author lays them out.
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/catalog.py	N	1	SDK check S08: Marketplace catalogs: load_catalog() and read_catalog().
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/layouts.py	N	1	SDK check S08: Load plugin directories in both layouts and merge them, as a program does before (or instead of)
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/market.py	N	1	SDK check S08: Marketplaces: manifests, the registry, auto-loading and load_plugin().
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/recorder.py	N	1	SDK check S08: A scripted TestLLM that also records what each call was sent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/store.py	N	1	SDK check S08: The plugin install store and the generic installation manager.
+openhands-sdk/.agents/skills/verify-sdk/programs/S08/strict.py	N	1	SDK check S08: Strict plugin fetch: fetch_plugin_strict() and preflight_plugin().
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/client.py	N	1	SDK check S09: The MCP client without an agent: create_mcp_tools against local servers.
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/conversation.py	N	1	SDK check S09: MCP servers inside a conversation, driven by a scripted agent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/live_mcp.py	N	1	SDK check S09: A real model uses tools from a local stdio MCP server.
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/mcp_server.py	N	1	SDK check S09: A small local MCP server for the S08/S09 recipes (FastMCP).
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/recorder.py	N	1	SDK check S09: A scripted TestLLM that also records what each call was sent.
+openhands-sdk/.agents/skills/verify-sdk/programs/S09/runtime.py	N	1	SDK check S09: MCP servers that join a LocalConversation after it starts.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/arun_stop_hook.py	N	1	SDK check S10: A slow Stop hook under `arun()`: the program keeps a ticker coroutine on the same event loop
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/blocked_prompt.py	N	1	SDK check S10: A UserPromptSubmit hook blocks a message; the program stops, and a later process resumes the persisted conversation
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/config_forms.py	N	1	SDK check S10: The hook configuration a program writes or loads, and how the SDK reads a command hook's answer,
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hook_secrets.py	N	1	SDK check S10: A command hook in a conversation that has secrets.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooked_run.py	N	1	SDK check S10: A conversation with command hooks at every lifecycle event, as a program that keeps its hooks in
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/llm_hooks.py	N	1	SDK check S10: Prompt and agent hooks in a conversation, with a scripted model.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/plugin_hooks.py	N	1	SDK check S10: Hooks from plugins next to an explicit hook_config.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/add_context.sh	N	1	SDK check S10: UserPromptSubmit: add context to every user message.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/async_sleeper.sh	N	1	SDK check S10: Async PostToolUse hook: save stdin and PID, then outlive the conversation.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/deny_secret_prompt.sh	N	1	SDK check S10: UserPromptSubmit: block messages that ask for the secret.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/fail_soft.sh	N	1	SDK check S10: A hook that fails with exit 1: a non-blocking error.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/guard_terminal.sh	N	1	SDK check S10: PreToolUse (matcher "terminal"): record the hook environment, block `rm -rf`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/record.sh	N	1	SDK check S10: Append "<label> <stdin JSON>" to hook_calls.log in the workspace.
+openhands-sdk/.agents/skills/verify-sdk/programs/S10/hooks/require_done.sh	N	1	SDK check S10: Stop: deny until done.txt exists in the workspace.
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/builtins.py	N	1	SDK check S11: The built-in sub-agents from openhands-tools and the task tool's description, as a program that calls register_builtins_agents() sees
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/registry.py	N	1	SDK check S11: Where sub-agent types come from, through `openhands.sdk.subagent`: programmatic registration, Markdown files in the project and the user's
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/s11_helpers.py	N	1	SDK check S11: Helpers for the S11 programs (imported, not run).
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/scope.py	N	1	SDK check S11: SubAgentScope: a parent with only the terminal limits its sub-agents to the terminal, set as the task
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/task_confirmation.py	N	1	SDK check S11: Sub-agent confirmation: a definition's permission_mode, inheritance of the parent's policy, and the confirmation handler a program gives
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/task_fail_closed.py	N	1	SDK check S11: Sub-agent confirmation when nothing can confirm, and the parent's security analyzer.
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/task_lifecycle.py	N	1	SDK check S11: A parent agent with the task tool delegates to programmatic sub-agents, each with its own scripted LLM,
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/task_resume_session.py	N	1	SDK check S11: Resuming a sub-agent task after the parent conversation is reopened.
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/task_secrets.py	N	1	SDK check S11: A parent conversation with a secret delegates a command that needs it.
+openhands-sdk/.agents/skills/verify-sdk/programs/S11/workspace_agents.py	N	1	SDK check S11: Markdown sub-agents in the workspace, picked up by the conversation itself, next to the built-ins a program
+openhands-sdk/.agents/skills/verify-sdk/programs/S12/critic_objects.py	N	1	SDK check S12: The critic objects a program builds and reads: results and their display, the rule-based critics run over
+openhands-sdk/.agents/skills/verify-sdk/programs/S12/refinement_run.py	N	1	SDK check S12: Critics inside running conversations.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/analyzers.py	N	1	SDK check S13: Risk levels, policies and the analyzers a program can plug into a conversation, each driven through `conversation.set_security_analyzer`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/confirmation_decisions.py	N	1	SDK check S13: A caller's approvals and rejections recorded as ConfirmationDecisionEvents.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/confirmation_flow.py	N	1	SDK check S13: Confirmation mode in running conversations, the way a program drives it.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/delayed_approval.py	N	1	SDK check S13: A delayed approval must run only the batch the approver was shown.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/live_risk.py	N	1	SDK check S13: A real model labels its own actions for LLMSecurityAnalyzer.
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/secret_overlap.py	N	1	SDK check S13: Usage: secret_overlap.py
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/secret_rotation.py	N	1	SDK check S13: Usage: secret_rotation.py
+openhands-sdk/.agents/skills/verify-sdk/programs/S13/secrets_run.py	N	1	SDK check S13: Usage: secrets_run.py [sync|async]
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/apply_patch_responses.py	N	1	SDK check S14: apply_patch on the Responses API path, with and without the injected `summary` field.
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/file_editor.py	N	1	SDK check S14: Drive the file editor through a scripted agent over a small project.
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/presets.py	N	1	SDK check S14: Build an agent from a tool preset, as a program does, and run one scripted task with
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/search.py	N	1	SDK check S14: Search a project with `glob` and `grep` through a scripted agent, once on a host with ripgrep
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/terminal.py	N	1	SDK check S14: Drive the terminal tool through a scripted agent, the way a program configures it: `Tool(name="terminal", params={...})` with
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/terminal_flags.py	N	1	SDK check S14: What a terminal observation says about a timed-out command, and a command that starts with a Bash
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/terminal_heredoc.py	N	1	SDK check S14: The calls after a heredoc command whose next prompt is slow.
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/terminal_wait.py	N	1	SDK check S14: The terminal's observation wait cap and a shell that exits.
+openhands-sdk/.agents/skills/verify-sdk/programs/S14/toolkit.py	N	1	SDK check S14: Helpers for the tool families' programs (S14 to S17).
+openhands-sdk/.agents/skills/verify-sdk/programs/S15/browse.py	N	1	SDK check S15: Browse a local two-page site with the browser tool set, driven by a scripted agent through a
+openhands-sdk/.agents/skills/verify-sdk/programs/S15/browser_setup.py	N	1	SDK check S15: How a program's browser setup behaves: detection, a missing Chromium, sharing one browser between conversations, executor options,
+openhands-sdk/.agents/skills/verify-sdk/programs/S15/close_tab.py	N	1	SDK check S15: Close a tab that is not focused, then list the tabs at once.
+openhands-sdk/.agents/skills/verify-sdk/programs/S15/site.py	N	1	SDK check S15: A small local website for the browser programs, served from a thread.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/ask_user.py	N	1	SDK check S16: The `ask_user` tool in an SDK program: the agent asks one question with options, the turn ends,
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/conversation_mentions.py	N	1	SDK check S16: Conversation mentions in an SDK program, without an agent server.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/fake_openai.py	N	1	SDK check S16: A local OpenAI-compatible endpoint that answers every chat completion with a fixed reply, so a saved LLM
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/message_edits.py	N	1	SDK check S16: The agent edits its earlier messages with `edit_message`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/oracle.py	N	1	SDK check S16: Ask the Oracle through a scripted agent, the way example 58 wires it: a saved LLM profile
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/planning.py	N	1	SDK check S16: Plan, then execute, the way example 24 chains two conversations, with scripted models.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/reactions.py	N	1	SDK check S16: Emoji reactions in an SDK program: the agent's `react`/`unreact` tools and the user's `conversation.react(...)`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/tom.py	N	1	SDK check S16: The Theory-of-Mind tools as example 30 wires them, with their model pointed at a local OpenAI-compatible endpoint
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/user_input_schema.py	N	1	SDK check S16: The user-input request schema (`openhands.sdk.user_input`) on its own.
+openhands-sdk/.agents/skills/verify-sdk/programs/S16/workflow.py	N	1	SDK check S16: Run dynamic workflows through a scripted agent with `workflow_tool_set`.
+openhands-sdk/.agents/skills/verify-sdk/programs/S17/client_tools.py	N	1	SDK check S17: Client-defined tools the way example 53 uses them: JSON specs passed as `Conversation(..., client_tools=SPECS)`, a callback that
+openhands-sdk/.agents/skills/verify-sdk/programs/S17/custom_tools.py	N	1	SDK check S17: Define, register and use custom tools the way example 02 does (`programs/S17/mytools.py` holds the definitions).
+openhands-sdk/.agents/skills/verify-sdk/programs/S17/mytools.py	N	1	SDK check S17: Custom tools a program defines, the way example 02 does: an Action, an Observation, a ToolExecutor and
+openhands-sdk/.agents/skills/verify-sdk/programs/S17/schema_constraints.py	N	1	SDK check S17: The JSON Schema keywords an `Action` declares, as the model is sent them.
+openhands-sdk/.agents/skills/verify-sdk/programs/S17/schema_opt_out.py	N	1	SDK check S17: What tool schemas the model is sent when an agent opts out of the SDK's injected `security_risk`
+openhands-sdk/.agents/skills/verify-sdk/programs/S18/cloud_local.py	N	1	SDK check S18: OpenHandsCloudWorkspace in local agent-server mode, the way an automation script runs inside a Cloud sandbox: the agent
+openhands-sdk/.agents/skills/verify-sdk/programs/S18/credential_provider.py	N	1	SDK check S18: A refreshable credential (`api_key_provider`) on RemoteWorkspace and AsyncRemoteWorkspace, against the repo's agent server started on localhost and
+openhands-sdk/.agents/skills/verify-sdk/programs/S18/local_workspace.py	N	1	SDK check S18: Use a local workspace the way a program does: build it through the `Workspace` factory, run commands,
+openhands-sdk/.agents/skills/verify-sdk/programs/S18/remote_workspace.py	N	1	SDK check S18: Drive a RemoteWorkspace against a real agent server started on localhost (the repo's `openhands.agent_server`), the way a
+openhands-sdk/.agents/skills/verify-sdk/programs/S18/servers.py	N	1	SDK check S18: Local stand-ins for the infrastructure a workspace program talks to.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/acp_catalog.py	N	1	SDK check S19: The ACP provider registry and install catalog as a launcher reads them: which command starts each provider,
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/agent_profiles.py	N	1	SDK check S19: Agent profiles the way a launcher uses them: save named launch specs in the user's store (OH_PERSISTENCE_DIR,
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/agent_settings.py	N	1	SDK check S19: Describe an agent as data, the way a settings UI or a saved config does: build it,
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/conversation_budget.py	N	1	SDK check S19: A default per-conversation budget held in ConversationSettings.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/credential_binding.py	N	1	SDK check S19: A versioned file-credential source, served over HTTP on localhost, and the SDK's HttpVersionedCredentialBinding loading and replacing it
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/persisted_baselines.py	N	1	SDK check S19: Load every golden persisted-settings payload the way an upgraded install loads what an older release wrote: agent
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/profile_case.py	N	1	SDK check S19: Agent profile names that differ only in case.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/profile_grouping.py	N	1	SDK check S19: Sandbox grouping strategy on agent profiles.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/profile_llm_routes.py	N	1	SDK check S19: An agent profile that may use several saved LLM profiles.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/profile_permission_level.py	N	1	SDK check S19: Sandbox permission level on agent profiles.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/profile_sandbox.py	N	1	SDK check S19: Sandbox launch metadata on agent profiles.
+openhands-sdk/.agents/skills/verify-sdk/programs/S19/send_message_request.py	N	1	SDK check S19: SendMessageRequest, the payload a client posts to send a message.
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/automation_env.py	N	1	SDK check S20: An automation script's observability plumbing: the runner exports the generic OPENHANDS_OBSERVABILITY_* variables, the script turns them into
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/gateway_attribution.py	N	1	SDK check S20: Root conversation id and tags sent to an allowlisted LLM gateway.
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/logging_setup.py	N	1	SDK check S20: How a program's logs come out, depending on the LOG_* environment it starts with. Each case is
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/otlp.py	N	1	SDK check S20: A local OTLP/HTTP trace collector: what an OpenTelemetry collector (Jaeger, Tempo, an OTel Collector) receives, kept in
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/retry_log.py	N	1	SDK check S20: Call a real `LLM` against the local endpoint while failing requests are retried, and report the SDK's
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/traced_conversation.py	N	1	SDK check S20: Trace a conversation to a local OTLP collector, the way a program sends traces to its own
+openhands-sdk/.agents/skills/verify-sdk/programs/S20/trajectory.py	N	1	SDK check S20: Capture a conversation's trajectory journal the way a program enables it, by pointing OPENHANDS_TRAJECTORY_SPOOL at a directory,
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_close_mid_prompt.py	N	1	SDK check S21: close() an ACPAgent from the main thread while Conversation.run() is inside a turn on another thread. The
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_conversation.py	N	1	SDK check S21: Drive an `ACPAgent` the way a program swaps the built-in LLM loop for an external ACP agent:
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_currency.py	N	1	SDK check S21: The currency an ACP agent reports with its cost, in a conversation that also spends US dollars
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_effort.py	N	1	SDK check S21: Drive ACP reasoning effort the way a program does: `ACPAgent(acp_effort=...)`, `Conversation.switch_acp_effort(...)` before and after the session starts,
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_estimate.py	N	1	SDK check S21: Cost an ACP agent derives from tokens when its server reports none.
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_model_refusal.py	N	1	SDK check S21: How `Conversation.switch_acp_model` reports a model the ACP server refuses with JSON-RPC -32603 (internal error), which claude-agent-acp answers
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/acp_traced.py	N	1	SDK check S21: An ACP conversation traced to a local OTLP collector: the program sets the endpoint before importing the
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/fake_acp.py	N	1	SDK check S21: A stand-in ACP server: a stdio JSON-RPC process that behaves like a coding agent CLI (claude-agent-acp, codex-acp)
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/live_handshake.py	N	1	SDK check S21: Start every npm-installed ACP provider's real server the way a launcher does (`ACPAgentSettings(acp_server=KEY)` -> its default `npx`
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/npx_warm.py	N	1	SDK check S21: Start a conversation with a built-in provider's default `npx` command on a machine where npm cannot install
+openhands-sdk/.agents/skills/verify-sdk/programs/S21/remote_events_merge.py	N	1	SDK check S21: How a remote client's event cache merges the two events of one ACP tool call.
+openhands-sdk/.agents/skills/verify-sdk/references/adaptation.md	R	1	Porting the SDK verification skill elsewhere
+openhands-sdk/.agents/skills/verify-sdk/references/daily.md	R	2	Daily delta pass over changed families with proof standards
+openhands-sdk/.agents/skills/verify-sdk/references/maintenance.md	R	2	Periodic map upkeep and weekly full replay
+openhands-sdk/.agents/skills/verify-sdk/references/recipes.md	R	2	Recipes for unit, example and real model proofs
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/README.md	S	3	Index: 21 families, 552 sub-features, untested ones marked
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S01-agent-loop.md	S	3	Agent loop behaviours, stuck detection, nudges, limits, model quirks and known bugs
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S02-llm-core.md	S	2	Model call behaviour: timeouts, retries, error mapping, image guards, reasoning replay
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S03-llm-routing-profiles.md	N	1	Feature map for model routing and profiles
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S04-local-conversation.md	S	2	Conversation persistence, resume and fork behaviour; one stale gotcha
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S05-events.md	S	1	Event types and the damaged file stand-in
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S06-context-condensers.md	S	2	Condenser triggers, never split action from result, hard reset retries, memory load cap
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S07-skills.md	N	1	Feature map for skills
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S08-plugins-marketplace.md	N	0	Feature map for plugins
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S09-mcp.md	N	1	Feature map for MCP (only known failure lines read)
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S10-hooks.md	S	2	Hook events, exit codes, fail-open prompt hooks, stop hook behaviour
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S11-subagents-delegation.md	S	2	Sub-agent definitions, task tool, resume, limits, secrets and confirmation inheritance
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S12-critic.md	N	1	Feature map for critic scoring
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S13-security-confirmation.md	N	1	Feature map for security and confirmation (one known bug line read)
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S14-core-tools.md	S	2	Terminal, editor, patch, search tools: timeouts, truncation, known tool bugs
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S15-browser.md	S	2	Browser tools: shared executor, silent absence without Chromium, errors not flagged, recovery
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S16-planning-workflow-tools.md	N	1	Feature map for planning and task tracker tools
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S17-custom-and-client-tools.md	N	0	Feature map for custom tools
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S18-workspace-backends.md	N	1	Feature map for workspace backends
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S19-settings.md	N	0	Feature map for settings
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S20-observability.md	N	1	Feature map for observability
+openhands-sdk/.agents/skills/verify-sdk/references/feature-map/S21-acp-agent.md	N	0	Feature map for external agent protocol
+openhands-sdk/.agents/skills/verify-sdk/scripts/control_sdk.py	S	2	Run commands in isolated environment with timeouts, secret redaction, output tails
+openhands-sdk/.agents/skills/verify-sdk/scripts/sdk_map.py	S	3	Runs map recipes, ledger per sub-feature, process group kill, zero checks means blocked
+openhands-sdk/.github/PULL_REQUEST_TEMPLATE.md	N	1	Doc: PULL_REQUEST_TEMPLATE.md
+openhands-sdk/.github/dependabot.yml	N	1	Workflow: unnamed
+openhands-sdk/.github/ISSUE_TEMPLATE/bug_template.yml	N	1	Workflow: Bug
+openhands-sdk/.github/ISSUE_TEMPLATE/feature_request.yml	N	1	Workflow: Feature Request or Enhancement
+openhands-sdk/.github/prompts/update-documentation.md	N	1	Doc: Documentation Update Prompt
+openhands-sdk/.github/run-eval/resolve_model_config.py	R	1	Shim that clones the evaluation repo resolver at run time
+openhands-sdk/.github/run-eval/validate_sdk_ref.py	N	1	Validate SDK reference for semantic versioning.
+openhands-sdk/.github/scripts/check_agent_server_openapi_quality.py	N	1	Ratchet weak types in the public Agent Server OpenAPI contract.
+openhands-sdk/.github/scripts/check_agent_server_rest_api_breakage.py	N	1	REST API breakage detection for openhands-agent-server using oasdiff.
+openhands-sdk/.github/scripts/check_approval_drift.py	S	1	Fails when commits land after the last human approval
+openhands-sdk/.github/scripts/check_dependency_diff.py	N	1	Release security check #2 — supply-chain dependency diff.
+openhands-sdk/.github/scripts/check_deprecations.py	N	1	Static analysis for deprecation deadlines.
+openhands-sdk/.github/scripts/check_docstrings.py	N	1	Validate docstrings conform to MDX-compatible formatting guidelines.
+openhands-sdk/.github/scripts/check_documented_examples.py	N	1	Check if all examples in agent-sdk are documented in the docs repository.
+openhands-sdk/.github/scripts/check_duplicate_example_numbers.py	N	1	Check for duplicate example numbers in the examples directory.
+openhands-sdk/.github/scripts/check_persisted_settings_compat.py	N	1	Check compatibility of persisted settings payloads across releases.
+openhands-sdk/.github/scripts/check_pr_description.py	N	0	Judged by name: checks the pull request description
+openhands-sdk/.github/scripts/check_sdk_api_breakage.py	N	1	API breakage detection for published OpenHands packages using Griffe.
+openhands-sdk/.github/scripts/check_version_bumps.py	N	1	Guard package version changes so they only happen in release PRs.
+openhands-sdk/.github/scripts/export_agent_server_openapi.py	N	1	Export the deterministic public Agent Server OpenAPI contract.
+openhands-sdk/.github/scripts/generate_agent_server_rest_api_contract_summary.py	N	1	Generate a concise public REST API contract diff for PR descriptions.
+openhands-sdk/.github/scripts/markdown_sections.py	N	1	Helpers for parsing Markdown sections in GitHub issue and PR bodies.
+openhands-sdk/.github/scripts/prepare_typescript_client_agent_server_bump.py	N	1	Prepare a TypeScript client checkout for an exact Agent Server release.
+openhands-sdk/.github/scripts/refresh_linked_pr_checks.py	N	0	Judged by name: refreshes checks on linked pull requests
+openhands-sdk/.github/scripts/remove_pr_artifacts.py	N	1	Stage removal of the tracked repository-root `.pr/` review artifacts.
+openhands-sdk/.github/scripts/resolve_typescript_client_agent_server.py	N	1	Choose the Agent Server contract for TypeScript client CI.
+openhands-sdk/.github/scripts/security_scan_common.py	N	1	Shared helpers for the release security-scan checks.
+openhands-sdk/.github/scripts/update_code_server_pin.py	N	1	Select the newest stable code-server release after a 7-day observation.
+openhands-sdk/.github/scripts/update_debian_snapshot.py	N	1	Advance the agent-server Debian snapshot after a three-day observation period.
+openhands-sdk/.github/scripts/update_npm_pin.py	N	1	Select an observed stable npm release after a seven-day window.
+openhands-sdk/.github/scripts/update_pr_body_with_rest_api_summary.py	N	1	Insert the generated REST API summary into a PR body's Summary section.
+openhands-sdk/.github/workflows/README-RELEASE.md	N	1	Doc: Release Automation Workflows
+openhands-sdk/.github/workflows/agent-server-rest-api-breakage.yml	N	1	Workflow: REST API breakage checks
+openhands-sdk/.github/workflows/agent-server-start-benchmark.yml	N	1	Workflow: Agent Server Start Benchmark
+openhands-sdk/.github/workflows/cancel-eval.yml	N	1	Workflow: Cancel Eval
+openhands-sdk/.github/workflows/check-docstrings.yml	N	1	Workflow: Check Docstrings
+openhands-sdk/.github/workflows/check-documented-examples.yml	N	1	Workflow: '[Optional] Docs example'
+openhands-sdk/.github/workflows/check-duplicate-examples.yml	N	1	Workflow: Check duplicate example numbers
+openhands-sdk/.github/workflows/create-release.yml	N	1	Workflow: Create GitHub Release
+openhands-sdk/.github/workflows/deploy-docs.yml	N	1	Workflow: Dispatch to docs repo
+openhands-sdk/.github/workflows/deprecation-check.yml	N	1	Workflow: Deprecation deadlines
+openhands-sdk/.github/workflows/integration-runner.yml	S	2	Integration and behaviour tests across five models, four parallel, 180 minute limit
+openhands-sdk/.github/workflows/issue-duplicate-checker.yml	N	1	Workflow: Issue Duplicate Check via OpenHands Cloud
+openhands-sdk/.github/workflows/issue-readiness-check.yml	N	1	Workflow: Ready-for-dev Label Policy
+openhands-sdk/.github/workflows/persisted-settings-compat.yml	N	1	Workflow: Persisted settings compatibility checks
+openhands-sdk/.github/workflows/pip-revendoring-retirement.yml	N	1	Workflow: Pip re-vendoring retirement
+openhands-sdk/.github/workflows/pr-artifacts-comment.yml	N	1	Workflow: PR Artifacts comment
+openhands-sdk/.github/workflows/pr-artifacts.yml	N	1	Workflow: PR Artifacts
+openhands-sdk/.github/workflows/pr-description-check.yml	N	1	Workflow: PR Description Check
+openhands-sdk/.github/workflows/precommit.yml	N	1	Workflow: Pre-commit checks
+openhands-sdk/.github/workflows/prepare-release.yml	N	1	Workflow: Prepare Release
+openhands-sdk/.github/workflows/pypi-release.yml	N	1	Workflow: Publish all OpenHands packages (uv)
+openhands-sdk/.github/workflows/release-binaries.yml	N	1	Workflow: Publish agent-server release artifacts
+openhands-sdk/.github/workflows/remove-duplicate-candidate-label.yml	N	1	Workflow: Remove duplicate candidate label on activity
+openhands-sdk/.github/workflows/review-thread-gate.yml	S	0	Blocks merge while review threads are unresolved unless waived
+openhands-sdk/.github/workflows/run-eval.yml	R	2	Starts benchmark evaluations from labels or releases; instance counts and default model
+openhands-sdk/.github/workflows/run-examples.yml	S	1	Runs example scripts with real models and posts one report comment
+openhands-sdk/.github/workflows/security-scan.yml	S	1	Release scan for approval drift and dependency risk; never runs reviewed code
+openhands-sdk/.github/workflows/server.yml	N	1	Workflow: Agent Server
+openhands-sdk/.github/workflows/storage-scenario.yml	N	1	Workflow: Storage scenario
+openhands-sdk/.github/workflows/tests-macos.yml	N	1	Workflow: Run tests (macOS)
+openhands-sdk/.github/workflows/tests.yml	S	2	Per package unit tests, test directory allowlist, forked tool tests, opt-in stress tests
+openhands-sdk/.github/workflows/todo-management.yml	N	1	Workflow: Automated TODO Management
+openhands-sdk/.github/workflows/typescript-client-ci.yml	N	1	Workflow: TypeScript client CI
+openhands-sdk/.github/workflows/typescript-client-endpoint-audit.yml	N	1	Workflow: TypeScript client endpoint audit
+openhands-sdk/.github/workflows/typescript-client-github-packages-publish.yml	N	1	Workflow: Publish TypeScript client to GitHub Packages
+openhands-sdk/.github/workflows/typescript-client-integration-tests.yml	N	1	Workflow: TypeScript client integration tests
+openhands-sdk/.github/workflows/typescript-client-npm-publish.yml	N	1	Workflow: Publish TypeScript client to npm
+openhands-sdk/.github/workflows/update-version-pins.yml	N	1	Workflow: Update version pins
+openhands-sdk/.github/workflows/version-bump-guard.yml	N	1	Workflow: Version bump guard
+openhands-sdk/.github/workflows/version-bump-prs.yml	N	1	Workflow: Create Version Bump PRs
+openhands-sdk/.openhands/setup.sh	R	0	Installs uv and builds the repo for agent sandboxes
+openhands-sdk/.openhands/hooks/on_stop.sh	R	3	Stop gate: pre-commit, tests for uncommitted files, wait for CI, deny with full output
+openhands-sdk/scripts/auto_close_duplicate_issues.py	N	0	Judged by name: closes duplicate issues
+openhands-sdk/scripts/build_config_template.py	N	1	Generate a .env file containing all config options
+openhands-sdk/scripts/check_async_store_access.py	N	1	Keep blocking store I/O off the agent-server event loop.
+openhands-sdk/scripts/check_execution_status_writes.py	R	2	AST rule: status may only change through one transition function, with marked exceptions
+openhands-sdk/scripts/check_forbidden_dynamic_attributes.py	N	1	Reject new dynamic attribute access in SDK source files.
+openhands-sdk/scripts/check_import_rules.py	S	1	AST rule for allowed imports between the four packages
+openhands-sdk/scripts/check_secret_fields.py	N	1	Keep secret handling on ``SecretField`` and the typed secret contexts.
+openhands-sdk/scripts/check_tool_registration.py	S	1	AST rule: every tool class registers itself at module end
+openhands-sdk/scripts/completion_logs_viewer.py	N	1	Streamlit app to explore OpenHands completion logs.
+openhands-sdk/scripts/conversation_viewer.py	N	1	Streamlit app to explore OpenHands conversation logs.
+openhands-sdk/scripts/convert_legacy_skills.py	N	1	Convert legacy OpenHands skills to AgentSkills standard format.
+openhands-sdk/scripts/issue_duplicate_check_openhands.py	N	0	Judged by name: asks an agent whether an issue is a duplicate
+openhands-sdk/scripts/render_examples_report.py	N	0	Judged by name: renders the example run report
+openhands-sdk/scripts/agent_server_benchmarks/conversation_start.py	N	1	Benchmark how long the agent-server takes to start a conversation.
+openhands-sdk/scripts/agent_server_ui/run.sh	R	0	Starts the server with the debug page
+openhands-sdk/scripts/agent_server_ui/static/app-dev.js	N	0	Judged by name: second copy of the debug chat page script
+openhands-sdk/scripts/agent_server_ui/static/app.js	S	0	Debug chat page on the old event socket with no resume; event kind names look stale
+openhands-sdk/scripts/event_sourcing_benchmarks/README.md	R	2	Measured event persist, replay and recovery times and storage share from 433 runs
+openhands-sdk/scripts/event_sourcing_benchmarks/bench_append_scaling.py	N	1	Benchmark: EventLog.append latency vs. conversation length.
+openhands-sdk/scripts/event_sourcing_benchmarks/bench_persist_latency.py	N	1	Benchmark: Persist latency per event and per action cycle.
+openhands-sdk/scripts/event_sourcing_benchmarks/bench_replay_and_recovery.py	N	1	Benchmark: Replay time vs. log size and time-to-recover after failures.
+openhands-sdk/scripts/event_sourcing_benchmarks/bench_storage_growth.py	N	1	Benchmark: Storage growth across all evaluation conversations.
+openhands-sdk/scripts/event_sourcing_benchmarks/benchmark_utils.py	N	1	Shared utilities for event-sourcing benchmarks.

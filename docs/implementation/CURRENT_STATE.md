@@ -2,7 +2,15 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-26: agent 5, the build harness, was researched and discussed; nothing is built. The owner builds their own from open-source references (D-438). Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`.**
+> **Agent 5: everything is in one folder, `docs/harness-study/` (D-447). Start at its `README.md`.** The banners below name some pages by their old paths.
+
+> **2026-12-27 (latest): the full design of agent 5 is in `docs/harness-study/design/README.md` (D-445), the fourth version.** Proposal only; nothing built. The owner chose Pi as the base (D-446). The other choices listed there are open. Next, on the owner's word: two tests before any harness code, the look test and a hand test of three screens.
+
+> **2026-12-26: agent 5 has a proposed design and pipeline, from a full sweep of Pi, Cline and the OpenHands SDK (D-441 to D-444): `docs/harness-study/analysis/README.md`.** Third version: 22 flaws were found in the first (`flaws.md`), and two outside reviews of the second were checked (`reviews.md`). Proposals only: seven choices for the owner, then the look test and a test by hand of three screens. Nothing is built.
+
+> **2026-12-26 (later): the requirements of agent 5 are complete, by the owner's word: `docs/harness-study/requirements/OWNER-REQUIREMENTS.md`.** Nothing is built. Next, on the owner's word: the look test and the architecture, both from that page.
+
+> **2026-12-26: agent 5, the build harness, was researched and discussed; nothing is built. The owner builds their own from open-source references (D-438). Start with `docs/harness-study/history/HANDOFF-2026-12-26.md`.**
 
 > **2026-12-26 (newest, D-439 and D-440), on `main` and `feat/combined-work`:** the type check passes again (249 errors to 0), and `just flow` starts the agents and the website, all together or one at a time (`docs/api/website-connection.md`, "Run it"). The website now reads agent 2's research book. Checked offline only.
 
@@ -81,7 +89,7 @@ Three things live side by side here:
 
 ## 2. What we are working on right now: the frontend engine (research stage)
 
-Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/harness-study/history/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). The study of the three open-source harnesses, with the proposed design and pipeline, is `docs/harness-study/analysis/README.md` (D-441, D-442). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
 
 ## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 

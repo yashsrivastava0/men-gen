@@ -1,0 +1,242 @@
+pi/AGENTS.md	R	2	Repo rules for agents: read files fully, no sleep waits, shared-checkout git bans, test-worker leak rules.
+pi/CONTRIBUTING.md	R	0	Contributor gate: auto-close new issues and PRs, quality bar, check and test before PR.
+pi/README.md	R	1	Package list, install, no permission system, containerisation options, test commands, supply-chain rules.
+pi/SECURITY.md	R	1	Threat model: no sandbox by design; user account is the trust boundary.
+pi/pi-test.sh	R	1	Runs pi from source; optional flag unsets all provider API keys.
+pi/test.sh	R	2	Runs tests with empty environment, temporary home, no keys; deletes only marked directory.
+pi/vitest.base.ts	R	0	Source path aliases and detection of test files needing isolation.
+pi/vitest.config.ts	R	0	One vitest run for all packages; longest files scheduled first.
+pi/vitest.shared-setup.ts	R	0	Restores environment, working directory and timers after each shared-worker test file.
+pi/vitest.support-hooks.ts	R	0	Hook registry so shared test support modules clean up every file.
+pi/.github/ISSUE_TEMPLATE/bug.yml	R	0	Bug report form.
+pi/.github/ISSUE_TEMPLATE/config.yml	R	0	Disables blank issues; links Discord.
+pi/.github/ISSUE_TEMPLATE/contribution.yml	R	0	Contribution proposal form.
+pi/.github/ISSUE_TEMPLATE/package-report.yml	R	0	Form for reporting a bad listed package.
+pi/.github/workflows/approve-contributor.yml	N	0	Maintainer comment approves a contributor.
+pi/.github/workflows/build-binaries.yml	N	0	Builds, smoke-tests and publishes release binaries and npm packages.
+pi/.github/workflows/ci-passed.yml	R	0	Release jobs wait for the CI run of the same commit.
+pi/.github/workflows/ci.yml	R	1	Build, check, split tests on Linux and macOS, 32-shard app suite, MCP conformance.
+pi/.github/workflows/env-daemons.yml	R	1	Cross-compiles the remote daemon for eight targets.
+pi/.github/workflows/env.yml	R	1	Tests daemon and remote env on real systems, including release builds and Windows SSH.
+pi/.github/workflows/issue-analysis.yml	R	2	Runs pi headless on an issue in CI, exports session, posts import link.
+pi/.github/workflows/issue-gate.yml	N	0	Auto-closes issues from unapproved authors.
+pi/.github/workflows/issue-triage-labels.yml	N	0	Updates triage labels on issues.
+pi/.github/workflows/nix.yml	N	0	Nix flake build, catalog pin refresh and stable branch.
+pi/.github/workflows/npm-audit.yml	R	0	Daily dependency audit and signature check.
+pi/.github/workflows/pi-roam-mac-release.yml	N	0	Signed macOS app release pipeline.
+pi/.github/workflows/pi-roam-release.yml	N	0	Packs, installs and tests the Pi Roam release.
+pi/.github/workflows/pi-roam-tests.yml	R	0	Full app and browser test suite over 32 shards.
+pi/.github/workflows/pi-roam-windows-release.yml	N	0	Signed Windows app release pipeline.
+pi/.github/workflows/pr-gate.yml	N	0	Auto-closes PRs from unapproved authors.
+pi/.github/workflows/preview-packages.yml	N	0	Publishes preview packages built by CI.
+pi/.github/workflows/publish-model-catalog.yml	N	0	Generates, validates and publishes the model catalog.
+pi/.github/workflows/remove-labels-on-close.yml	N	0	Removes labels when an issue closes.
+pi/.pi/extensions/import-repro.ts	R	1	Imports a CI session and rewrites its working directory to continue locally.
+pi/.pi/extensions/prompt-url-widget.ts	S	0	Shows issue or PR title widget and names the session.
+pi/.pi/extensions/redraws.ts	R	0	Command showing terminal full-redraw count.
+pi/.pi/extensions/tps.ts	R	1	Shows tokens per second and cache tokens after each agent run.
+pi/.pi/prompts/cl.md	R	0	Prompt: audit changelog entries before release.
+pi/.pi/prompts/deslop.md	R	2	Prompt: simplify finished work, with approval gate for significant removals.
+pi/.pi/prompts/dup.md	R	0	Prompt: find duplicate issues; post nothing.
+pi/.pi/prompts/is.md	R	1	Prompt: analyse issue; distrust its analysis; read files fully; do not implement.
+pi/.pi/prompts/pr.md	R	0	Prompt: structured PR review without checking out the branch.
+pi/.pi/prompts/sa.md	R	0	Prompt: draft and apply a security advisory with confirmations.
+pi/.pi/prompts/wr.md	R	1	Prompt: wrap up with changelog, one comment, explicit-path commit, push.
+pi/.pi/skills/add-llm-provider.md	R	1	Checklist of files touched when adding a model provider.
+pi/.pi/skills/github-work.md	R	0	Routes issue and PR requests to prompt templates.
+pi/.pi/skills/interactive-testing.md	R	0	Drive the terminal app under tmux and capture the screen.
+pi/.pi/skills/release.md	R	0	Release, smoke-test and recovery procedure.
+pi/packages/env/README.md	R	3	Remote environment: connection, exec, terminals, ports, fetch, sandbox transport.
+pi/packages/env/THIRD_PARTY_NOTICES.md	R	0	Third-party licence notices.
+pi/packages/env/vitest.config.ts	R	0	Test settings for the env package.
+pi/packages/env/daemon/Cargo.toml	R	0	Rust dependencies of the daemon.
+pi/packages/env/daemon/build.rs	R	0	Version stamp and pinned, hash-checked Windows ConPTY download.
+pi/packages/env/daemon/rust-toolchain.toml	R	0	Pins Rust toolchain.
+pi/packages/env/daemon/.cargo/config.toml	R	0	Build flags for some targets.
+pi/packages/env/daemon/src/decode.rs	R	0	Streaming UTF-8 decoding of command output.
+pi/packages/env/daemon/src/errors.rs	R	1	Error codes named as Node names them.
+pi/packages/env/daemon/src/exec.rs	R	3	Command run, process-group registry, timeout, abort, grace after exit, spill.
+pi/packages/env/daemon/src/frame.rs	R	1	Binary frame format and size limits.
+pi/packages/env/daemon/src/fs.rs	R	1	File operations, including plain truncate-then-write.
+pi/packages/env/daemon/src/http1.rs	N	0	HTTP/1.1 parsing limits and readers.
+pi/packages/env/daemon/src/link.rs	R	2	Ping, 30 second silence kill, sync line before frames.
+pi/packages/env/daemon/src/list.rs	S	1	Recursive listing that honours git ignore files.
+pi/packages/env/daemon/src/main.rs	R	2	Request dispatch, worker pool, per-request threads, shutdown kills everything.
+pi/packages/env/daemon/src/net.rs	S	0	Network connect helpers.
+pi/packages/env/daemon/src/output.rs	R	2	Send queues: control first, bulk limited to 4 MiB.
+pi/packages/env/daemon/src/paths.rs	S	0	Runtime and data folder paths.
+pi/packages/env/daemon/src/process.rs	R	3	Long-running program with pipes; whole group killed when it exits.
+pi/packages/env/daemon/src/scan.rs	N	1	Line scanning for large-file reads.
+pi/packages/env/daemon/src/search.rs	S	1	Fuzzy file search with background walk.
+pi/packages/env/daemon/src/staged.rs	R	1	Chunked write kept in memory, written at commit.
+pi/packages/env/daemon/src/watch.rs	S	2	File watching: snapshot diff, native events or polling, limits.
+pi/packages/env/daemon/src/window.rs	R	2	Output coalescing, pacing and skipped-output counts.
+pi/packages/env/daemon/src/agent/channel.rs	N	0	Relay channel handling.
+pi/packages/env/daemon/src/agent/forwards.rs	S	2	Saved list of named port forwards, public or private.
+pi/packages/env/daemon/src/agent/http.rs	N	0	Agent's own HTTP client to its gateway.
+pi/packages/env/daemon/src/agent/log.rs	N	0	Agent log with rotation.
+pi/packages/env/daemon/src/agent/login_env.rs	S	1	Captures login shell environment with a time limit.
+pi/packages/env/daemon/src/agent/mod.rs	N	0	Agent command entry.
+pi/packages/env/daemon/src/agent/net.rs	N	0	Agent network helpers.
+pi/packages/env/daemon/src/agent/oauth.rs	N	0	Agent enrolment tokens.
+pi/packages/env/daemon/src/agent/origin.rs	S	1	Origin checks for forwarded requests.
+pi/packages/env/daemon/src/agent/proxy.rs	N	1	Proxies forwarded HTTP and WebSocket traffic to local ports.
+pi/packages/env/daemon/src/agent/relay.rs	N	0	Connection to the relay service.
+pi/packages/env/daemon/src/agent/service.rs	N	0	Installs the agent as a system service.
+pi/packages/env/daemon/src/agent/state.rs	N	0	Agent state files.
+pi/packages/env/daemon/src/agent/visitors.rs	S	1	Caps anonymous visitor connections.
+pi/packages/env/daemon/src/agent/ws.rs	N	0	WebSocket framing.
+pi/packages/env/daemon/src/http/cancel.rs	N	0	Cancellation of in-flight fetches.
+pi/packages/env/daemon/src/http/connections.rs	N	0	Connection pool.
+pi/packages/env/daemon/src/http/credit.rs	N	0	Body flow-control credit.
+pi/packages/env/daemon/src/http/mod.rs	N	0	HTTP mode frames and concurrency places.
+pi/packages/env/daemon/src/http/proxy.rs	N	0	Outgoing proxy support.
+pi/packages/env/daemon/src/http/request.rs	N	0	One HTTP request.
+pi/packages/env/daemon/src/http/tests.rs	N	0	Tests of the HTTP mode.
+pi/packages/env/daemon/src/http/url.rs	N	0	URL parsing.
+pi/packages/env/daemon/src/http/testdata/README.md	R	0	Notes on test certificates.
+pi/packages/env/daemon/src/kept/attachment.rs	N	0	One viewer of a kept terminal.
+pi/packages/env/daemon/src/kept/holder.rs	S	2	Holder process keeps program and 4 MiB output ring by offset.
+pi/packages/env/daemon/src/kept/mod.rs	S	1	Kept terminal requests from the daemon side.
+pi/packages/env/daemon/src/kept/place.rs	N	0	Holder folder and names.
+pi/packages/env/daemon/src/kept/unix.rs	N	0	Unix sockets and detaching for holders.
+pi/packages/env/daemon/src/kept/windows.rs	N	0	Windows pipes for holders.
+pi/packages/env/daemon/src/pty/conpty.rs	N	0	Windows console bindings.
+pi/packages/env/daemon/src/pty/mod.rs	S	1	Terminal requests and events.
+pi/packages/env/daemon/src/pty/unix.rs	R	1	Unix pseudo-terminal start and foreground job.
+pi/packages/env/daemon/src/pty/windows.rs	N	0	Windows terminal.
+pi/packages/env/daemon/src/sys/mod.rs	R	1	Platform layer interface and pipe reading.
+pi/packages/env/daemon/src/sys/unix.rs	S	3	New session per command, session-wide kill, shell choice, exit waiting.
+pi/packages/env/daemon/src/sys/windows.rs	N	0	Windows job objects and processes.
+pi/packages/env/docs/agent.md	R	2	Always-on agent: port forwarding, origin rules, visitor limits, login environment.
+pi/packages/env/docs/http.md	R	2	Fetch from the machine: deadlines, windows, redirects, proxies, errors.
+pi/packages/env/docs/paths.md	R	0	Where the daemon keeps files and short socket paths.
+pi/packages/env/docs/protocol.md	R	3	Wire protocol: cancel, liveness, scheduling, exec, watch, terminals, process.
+pi/packages/env/docs/semantics.md	R	3	Behaviour rules: paths, atomicity, environment, kill, grace, spill, watch.
+pi/packages/env/scripts/build-daemon.mjs	R	0	Builds daemon, cached by source hash.
+pi/packages/env/src/connection.ts	R	3	Client connection: lazy start, ping, silence limit, lost requests, stderr tail.
+pi/packages/env/src/daemon-commands.ts	R	2	Exec wrapper with client-side timer, abort and callback-error handling.
+pi/packages/env/src/errors.ts	R	0	Maps wire errors to file and execution errors.
+pi/packages/env/src/file-search.ts	R	0	Client for fuzzy file search.
+pi/packages/env/src/http.ts	R	1	Fetch implementation over the daemon with flow control.
+pi/packages/env/src/index.ts	R	1	Public exports.
+pi/packages/env/src/list-files.ts	R	0	Client for recursive listing.
+pi/packages/env/src/paths.ts	R	0	Client-side path resolution.
+pi/packages/env/src/process.ts	R	2	Client for long-running piped programs.
+pi/packages/env/src/remote-env.ts	R	2	File and shell interface over the daemon; chunked reads and staged writes.
+pi/packages/env/src/ssh.ts	R	1	Upload, verify by hash and start the daemon over SSH.
+pi/packages/env/src/terminal.ts	R	1	Client for terminals, kept and unkept.
+pi/packages/env/src/watch.ts	R	1	Client watcher that reopens and reports overflow.
+pi/packages/tui/README.md	S	0	Terminal UI library guide; section headings only.
+pi/packages/tui/native/darwin/README.md	N	0	macOS native helper notes.
+pi/packages/tui/native/darwin/build.sh	N	0	Builds macOS helper.
+pi/packages/tui/native/linux/README.md	N	0	Linux clipboard helper notes.
+pi/packages/tui/native/linux/build.sh	N	0	Builds Linux helper.
+pi/packages/tui/native/win32/README.md	N	0	Windows helper notes.
+pi/packages/tui/native/win32/build.mjs	N	0	Builds Windows helper.
+pi/packages/tui/src/alt-screen-search.ts	N	0	Search within full-screen view.
+pi/packages/tui/src/autocomplete.ts	N	0	Command and path completion.
+pi/packages/tui/src/colors.ts	N	0	Terminal colour model.
+pi/packages/tui/src/editor-component.ts	N	0	Custom editor interface.
+pi/packages/tui/src/fuzzy.ts	N	0	Fuzzy match.
+pi/packages/tui/src/index.ts	N	0	Exports.
+pi/packages/tui/src/keybindings.ts	N	0	Keybinding registry.
+pi/packages/tui/src/keys.ts	N	0	Keyboard input decoding.
+pi/packages/tui/src/kill-ring.ts	N	0	Editor kill ring.
+pi/packages/tui/src/latex.ts	N	0	LaTeX to text.
+pi/packages/tui/src/layout-node.ts	N	0	Layout node types.
+pi/packages/tui/src/layout.ts	N	0	Layout engine.
+pi/packages/tui/src/native-modifiers.ts	N	0	Native modifier keys.
+pi/packages/tui/src/native-module-path.ts	N	0	Finds native helper.
+pi/packages/tui/src/native-platform.ts	N	0	Native clipboard and keys.
+pi/packages/tui/src/oklab.ts	N	0	Colour space conversion.
+pi/packages/tui/src/program-resume.ts	S	0	Tells terminal the command that resumes the program.
+pi/packages/tui/src/program-status.ts	R	2	Status report: idle, working, blocked, done, error, clear.
+pi/packages/tui/src/stdin-buffer.ts	N	0	Splits input into whole sequences.
+pi/packages/tui/src/terminal-colors.ts	N	0	Reads terminal theme colours.
+pi/packages/tui/src/terminal-image.ts	S	0	Detects terminal image protocols.
+pi/packages/tui/src/terminal.ts	N	0	Terminal input and output.
+pi/packages/tui/src/tui-alt-screen.ts	N	0	Full-screen renderer.
+pi/packages/tui/src/tui-main-screen.ts	N	0	Scrollback renderer.
+pi/packages/tui/src/tui.ts	N	0	Differential rendering core.
+pi/packages/tui/src/undo-stack.ts	N	0	Bounded undo stack.
+pi/packages/tui/src/utils.ts	N	0	Text width and segmentation.
+pi/packages/tui/src/wheel-scroll.ts	N	0	Mouse wheel acceleration.
+pi/packages/tui/src/word-navigation.ts	N	0	Word movement.
+pi/packages/tui/src/components/alt-screen-flash.ts	N	0	Temporary messages.
+pi/packages/tui/src/components/box.ts	N	0	Box component.
+pi/packages/tui/src/components/cancellable-loader.ts	N	0	Loader cancelled with Escape.
+pi/packages/tui/src/components/editor.ts	N	0	Multi-line editor.
+pi/packages/tui/src/components/h-stack.ts	N	0	Horizontal stack.
+pi/packages/tui/src/components/image.ts	N	0	Terminal image.
+pi/packages/tui/src/components/input.ts	N	0	Single-line input.
+pi/packages/tui/src/components/loader.ts	N	0	Spinner.
+pi/packages/tui/src/components/markdown.ts	N	0	Markdown rendering.
+pi/packages/tui/src/components/mouse-region.ts	N	0	Mouse handling wrapper.
+pi/packages/tui/src/components/scroll-view.ts	N	0	Scrolling view.
+pi/packages/tui/src/components/select-list.ts	N	0	Selection list.
+pi/packages/tui/src/components/settings-list.ts	N	0	Settings list.
+pi/packages/tui/src/components/spacer.ts	N	0	Empty lines.
+pi/packages/tui/src/components/stack.ts	N	0	Stack base.
+pi/packages/tui/src/components/text.ts	N	0	Wrapped text.
+pi/packages/tui/src/components/truncated-text.ts	N	0	One cut line of text.
+pi/packages/tui/src/components/v-stack.ts	N	0	Vertical stack.
+pi/scripts/agent-treeshake-smoke-entry.ts	N	0	Bundle size smoke entry.
+pi/scripts/auto-pi.sh	R	0	Developer wrapper choosing local or installed pi.
+pi/scripts/biome-check.mjs	N	0	Lint runner over changed files.
+pi/scripts/browser-smoke-entry.ts	N	0	Browser-safety bundle entry.
+pi/scripts/build-binaries.sh	N	0	Builds binaries for all platforms.
+pi/scripts/build-coding-agent-bundle.mjs	N	0	Bundles the coding agent.
+pi/scripts/check-browser-smoke.mjs	N	0	Fails if Node-only code enters browser bundles.
+pi/scripts/check-entry-graphs.mjs	S	1	Fails when a package entry imports more files than its budget.
+pi/scripts/check-lockfile-commit.mjs	N	0	Blocks unreviewed lockfile commits.
+pi/scripts/check-model-catalog-compat.mjs	S	1	Checks a new model catalog against the last released client.
+pi/scripts/check-model-type-comparison.mjs	N	0	Text check for unsafe model type comparison.
+pi/scripts/check-package-install.mjs	N	0	Package install check.
+pi/scripts/check-pinned-deps.mjs	N	0	Requires exact dependency versions.
+pi/scripts/check-released-changelogs.mjs	N	0	Protects released changelog sections.
+pi/scripts/check-runtime-deps.mjs	N	0	Checks declared runtime dependencies.
+pi/scripts/check-ts-relative-imports.mjs	N	0	Checks import file extensions.
+pi/scripts/check.mjs	R	2	Runs all checks in parallel; prints each output whole with time and exit.
+pi/scripts/coding-agent-smoke.mjs	R	0	Installs package in temporary home and checks version.
+pi/scripts/cost.ts	N	1	Sums cost per day from session files.
+pi/scripts/create-source-archive.sh	N	0	Release source archive.
+pi/scripts/diff-model-catalog.mjs	N	0	Diffs model catalogs.
+pi/scripts/durable-browser-smoke-entry.ts	N	0	Browser-safety entry for durable.
+pi/scripts/edit-tool-stats.mjs	S	3	Edit success, failure kinds and wasted bytes from session files.
+pi/scripts/generate-coding-agent-install-lock.mjs	N	0	Builds pinned install lockfile.
+pi/scripts/generate-thinking-capabilities.mjs	R	1	Writes each model's thinking levels from the catalog.
+pi/scripts/git-hooks.mjs	R	0	Enables hooks in the main checkout only.
+pi/scripts/local-package-install.mjs	N	0	Installs local packages into a consumer.
+pi/scripts/local-release.mjs	N	0	Local release build.
+pi/scripts/model-catalog-minimum-version.mjs	N	0	Oldest client that receives new catalogs.
+pi/scripts/model-catalog-protocol.ts	S	1	Catalog layout and version-based selection.
+pi/scripts/npm-audit.mjs	N	0	Audit with reviewed exceptions.
+pi/scripts/npm-command.mjs	N	0	npm runner helper.
+pi/scripts/pack-packages.mjs	N	0	Packs packages.
+pi/scripts/package-artifacts.mjs	N	0	Package artifact helpers.
+pi/scripts/package-files.mjs	N	0	Cross-platform file helpers for builds.
+pi/scripts/package-workspaces.mjs	N	0	Finds workspace packages.
+pi/scripts/pre-commit-stage.mjs	S	2	Restages only fully staged files because sessions share one checkout.
+pi/scripts/preview-packages.mjs	N	0	Preview package publishing.
+pi/scripts/profile-coding-agent-node.mjs	S	1	Measures startup time to usable state.
+pi/scripts/publish-model-catalog.mjs	N	0	Uploads model catalog.
+pi/scripts/publish-release-announcement.mjs	N	0	Announces verified release.
+pi/scripts/publish.mjs	N	0	Publishes npm packages.
+pi/scripts/read-tool-stats.mjs	S	2	Full versus partial file reads over time and by model.
+pi/scripts/release-ci.mjs	N	0	Waits for CI before release.
+pi/scripts/release-notes.mjs	N	0	Release notes tooling.
+pi/scripts/release-packages.mjs	N	0	Lists published packages.
+pi/scripts/release.mjs	N	0	Release script.
+pi/scripts/repro-5893-wsl-bash.mjs	R	0	Reproduces a WSL shell variable bug.
+pi/scripts/session-context-stats.mjs	S	2	Peak context use, compactions and over-80-percent sessions.
+pi/scripts/session-transcripts.ts	S	2	Splits transcripts and spawns read/write sub-runs to mine repeated instructions.
+pi/scripts/smoke-test-codemode-binary.mjs	N	0	Smoke test with a fake model server.
+pi/scripts/stats.ts	N	1	Token and cost totals from session files.
+pi/scripts/sync-versions.js	N	0	Keeps package versions in step.
+pi/scripts/test-all.mjs	R	0	Runs all test suites side by side.
+pi/scripts/test-suite.sh	R	0	Picks one CI test suite.
+pi/scripts/tool-stats.ts	R	2	Result tokens and errors per tool and per shell command.
+pi/scripts/update-model-catalog-pin.mjs	N	0	Updates pinned catalog revision.
+pi/scripts/update-source-imports-to-ts.sh	N	0	Rewrites import extensions.
+pi/scripts/use-local-packages.mjs	N	0	Points a project at local packages.

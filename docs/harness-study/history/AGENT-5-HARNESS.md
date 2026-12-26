@@ -2,7 +2,7 @@
 
 **Status:** research and proposal, 2026-12-26. Nothing here is built and nothing is decided. It answers the owner's questions: how the harness writes a big Expo app, how it works in parallel, how it keeps context and looks consistent, what to build on, and how the backend follows.
 
-**Input:** agent 3's build book ([example](../spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book/START.md)). **Related:** [CONTEXT-MAP.md](CONTEXT-MAP.md), [build test](../status/context-audit-2026-12-22/build-test-2026-12-24.md).
+**Input:** agent 3's build book ([example](../../spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book/START.md)). **Related:** [CONTEXT-MAP.md](../../frontend-engine/CONTEXT-MAP.md), [build test](../../status/context-audit-2026-12-22/build-test-2026-12-24.md).
 
 ## 1. The answer in short
 
@@ -101,7 +101,7 @@ flowchart TB
 - **Push what everyone needs, pull what one needs.** Everything else is found with `grep` and `read`.
 - **The prefix must be byte-identical:** no dates, ids or folder names in layers 0 and 1. One worker starts first to write the cache, then the rest start.
 - **Forget finished screens.** After a screen passes, its sheet and code leave the conversation and a note of about 10 lines stays ("the slot is passed as `slot_id`"). The session stays small and the path stays in one head.
-- **The catalog is written by the foundation** (name, inputs, one example per component). It is the "engine's own record" of [CONTEXT-MAP.md](CONTEXT-MAP.md), section 1.
+- **The catalog is written by the foundation** (name, inputs, one example per component). It is the "engine's own record" of [CONTEXT-MAP.md](../../frontend-engine/CONTEXT-MAP.md), section 1.
 
 ## 7. How the model writes code
 
@@ -306,7 +306,7 @@ From the token sizes of one sample and the list prices in `pricing.yaml` (Sonnet
 - Compare on the same screens: tags against the `write` tool, token styles against Uniwind.
 - It needs a model key and its own budget. Without a key it can run as a STAND-IN with coding-assistant subagents as workers; that tests the design, not the cost or the product's models.
 
-Then: (1) template, runtime and generator; (2) `AgentRunner` with tools and guard; (3) conductor with parallel workers, commits and budget; (4) code gates, then the visual gate; (5) preview in the website; (6) chat edits; (7) backend pack. Stage 5 is also where agent 4's check of the built app happens ([spec-agent.md](../packages/spec-agent.md), "What agent 4 has to check").
+Then: (1) template, runtime and generator; (2) `AgentRunner` with tools and guard; (3) conductor with parallel workers, commits and budget; (4) code gates, then the visual gate; (5) preview in the website; (6) chat edits; (7) backend pack. Stage 5 is also where agent 4's check of the built app happens ([spec-agent.md](../../packages/spec-agent.md), "What agent 4 has to check").
 
 ## 19. For the owner to decide
 

@@ -1,0 +1,929 @@
+cline/.gitleaks.toml	R	0	Secret scan uses default rules.
+cline/AGENTS.md	R	1	Agent rules: Bun, build SDK before tests, how to run GUI in cloud.
+cline/CODE_OF_CONDUCT.md	N	0	Doc: Contributor Covenant Code of Conduct.
+cline/CONTRIBUTING.md	N	0	Doc: Contributing to Cline.
+cline/README.md	N	0	Doc: readme.
+cline/SECURITY.md	N	0	Doc: Security Policy.
+cline/vitest.config.ts	R	0	Lists test projects.
+cline/.agents/skills/cline-sdk/SKILL.md	N	1	SDK usage note for coding agents: Cline SDK Skill.
+cline/.agents/skills/cline-sdk/references/agent/REFERENCE.md	N	1	SDK usage note for coding agents: Agent Runtime.
+cline/.agents/skills/cline-sdk/references/agent/api.md	N	1	SDK usage note for coding agents: Agent API Reference.
+cline/.agents/skills/cline-sdk/references/agent/gotchas.md	N	1	SDK usage note for coding agents: Agent Gotchas.
+cline/.agents/skills/cline-sdk/references/agent/patterns.md	N	1	SDK usage note for coding agents: Agent Patterns.
+cline/.agents/skills/cline-sdk/references/clinecore/REFERENCE.md	N	1	SDK usage note for coding agents: ClineCore Runtime.
+cline/.agents/skills/cline-sdk/references/clinecore/api.md	N	1	SDK usage note for coding agents: ClineCore API Reference.
+cline/.agents/skills/cline-sdk/references/clinecore/gotchas.md	N	1	SDK usage note for coding agents: ClineCore Gotchas.
+cline/.agents/skills/cline-sdk/references/clinecore/patterns.md	N	1	SDK usage note for coding agents: ClineCore Patterns.
+cline/.agents/skills/cline-sdk/references/events/REFERENCE.md	N	1	SDK usage note for coding agents: Events.
+cline/.agents/skills/cline-sdk/references/multi-agent/REFERENCE.md	N	1	SDK usage note for coding agents: Multi-Agent Coordination.
+cline/.agents/skills/cline-sdk/references/plugins/REFERENCE.md	N	1	SDK usage note for coding agents: Plugins.
+cline/.agents/skills/cline-sdk/references/production/REFERENCE.md	N	1	SDK usage note for coding agents: Going to Production.
+cline/.agents/skills/cline-sdk/references/providers/REFERENCE.md	N	1	SDK usage note for coding agents: Model Providers.
+cline/.agents/skills/cline-sdk/references/scheduling/REFERENCE.md	N	1	SDK usage note for coding agents: Scheduling and Automation.
+cline/.agents/skills/cline-sdk/references/tools/REFERENCE.md	N	1	SDK usage note for coding agents: Tools.
+cline/.agents/skills/create-pull-request/SKILL.md	N	0	Agent skill file: create pull request.
+cline/.agents/skills/opentui/SKILL.md	N	0	Terminal UI library note: OpenTUI Platform Skill.
+cline/.agents/skills/opentui/references/animation/REFERENCE.md	N	0	Terminal UI library note: Animation System.
+cline/.agents/skills/opentui/references/components/REFERENCE.md	N	0	Terminal UI library note: OpenTUI Components.
+cline/.agents/skills/opentui/references/components/code-diff.md	N	0	Terminal UI library note: Code & Diff Components.
+cline/.agents/skills/opentui/references/components/containers.md	N	0	Terminal UI library note: Container Components.
+cline/.agents/skills/opentui/references/components/inputs.md	N	0	Terminal UI library note: Input Components.
+cline/.agents/skills/opentui/references/components/text-display.md	N	0	Terminal UI library note: Text & Display Components.
+cline/.agents/skills/opentui/references/core/REFERENCE.md	N	0	Terminal UI library note: OpenTUI Core (@opentui/core).
+cline/.agents/skills/opentui/references/core/api.md	N	0	Terminal UI library note: Core API Reference.
+cline/.agents/skills/opentui/references/core/configuration.md	N	0	Terminal UI library note: Core Configuration.
+cline/.agents/skills/opentui/references/core/gotchas.md	N	0	Terminal UI library note: Core Gotchas.
+cline/.agents/skills/opentui/references/core/patterns.md	N	0	Terminal UI library note: Core Patterns.
+cline/.agents/skills/opentui/references/keyboard/REFERENCE.md	N	0	Terminal UI library note: Keyboard Input Handling.
+cline/.agents/skills/opentui/references/layout/REFERENCE.md	N	0	Terminal UI library note: OpenTUI Layout System.
+cline/.agents/skills/opentui/references/layout/patterns.md	N	0	Terminal UI library note: Layout Patterns.
+cline/.agents/skills/opentui/references/react/REFERENCE.md	N	0	Terminal UI library note: OpenTUI React (@opentui/react).
+cline/.agents/skills/opentui/references/react/api.md	N	0	Terminal UI library note: React API Reference.
+cline/.agents/skills/opentui/references/react/configuration.md	N	0	Terminal UI library note: React Configuration.
+cline/.agents/skills/opentui/references/react/gotchas.md	N	0	Terminal UI library note: React Gotchas.
+cline/.agents/skills/opentui/references/react/patterns.md	N	0	Terminal UI library note: React Patterns.
+cline/.agents/skills/opentui/references/solid/REFERENCE.md	N	0	Terminal UI library note: OpenTUI Solid (@opentui/solid).
+cline/.agents/skills/opentui/references/solid/api.md	N	0	Terminal UI library note: Solid API Reference.
+cline/.agents/skills/opentui/references/solid/configuration.md	N	0	Terminal UI library note: Solid Configuration.
+cline/.agents/skills/opentui/references/solid/gotchas.md	N	0	Terminal UI library note: Solid Gotchas.
+cline/.agents/skills/opentui/references/solid/patterns.md	N	0	Terminal UI library note: Solid Patterns.
+cline/.agents/skills/opentui/references/testing/REFERENCE.md	N	0	Terminal UI library note: Testing OpenTUI Applications.
+cline/.claude/hooks/claude-code-for-web-setup.sh	R	0	Installs gh and dependencies in web sessions.
+cline/.cline/skills/desktop-whats-new/SKILL.md	N	0	How to write a what's-new dialog.
+cline/.cline/skills/publish-cli/SKILL.md	N	0	CLI release steps.
+cline/.cline/skills/publish-desktop/SKILL.md	N	0	Desktop release steps.
+cline/.cline/skills/publish-extension/SKILL.md	N	0	Extension release steps.
+cline/.cline/skills/tuistory/SKILL.md	R	2	Drive long processes: wait for regex with timeout, never sleep, snapshot after actions.
+cline/.clinerules/bun-and-node.md	R	0	Bun for tooling, Node at runtime.
+cline/.clinerules/cline-overview.md	S	1	Old extension architecture: task loop, truncation, resume note, browser tool.
+cline/.clinerules/debug-harness.md	R	2	HTTP-controlled debugger driving VS Code; screenshots by path; env vars to scrub.
+cline/.clinerules/general.md	R	2	Lessons file: add a rule whenever a human had to step in.
+cline/.clinerules/network.md	R	1	Use proxy-aware fetch everywhere.
+cline/.clinerules/protobuf-development.md	R	0	How to add a gRPC method.
+cline/.clinerules/sdk-migration.md	R	0	Notes on the SDK adapter.
+cline/.clinerules/storage.md	R	1	JSON file stores, atomic write then rename.
+cline/.clinerules/hooks/README.md	S	1	Hook events and JSON in/out; hook context affects only later turns.
+cline/.clinerules/workflows/address-pr-comments.md	R	0	PR comment routine, waits for approval.
+cline/.clinerules/workflows/find-pr-reviewers.md	N	0	Maintainer workflow prompt: find pr reviewers.
+cline/.clinerules/workflows/git-branch-analysis.md	N	0	Maintainer workflow prompt: git branch analysis.
+cline/.clinerules/workflows/hotfix-release.md	N	0	Maintainer workflow prompt: hotfix release.
+cline/.clinerules/workflows/pr-review.md	S	0	PR review routine with gh commands.
+cline/.clinerules/workflows/release.md	R	0	Release checklist.
+cline/.clinerules/workflows/writing-documentation.md	N	0	Maintainer workflow prompt: writing documentation.
+cline/.codex/environments/environment.toml	R	0	Codex worktree setup; symlinks node_modules from main worktree.
+cline/.github/copilot-instructions.md	N	0	Repository template or settings: copilot instructions.
+cline/.github/dependabot.yml	N	0	Repository template or settings: dependabot.
+cline/.github/pull_request_template.md	N	0	Repository template or settings: pull request template.
+cline/.github/ISSUE_TEMPLATE/bug_report.yml	N	0	Repository template or settings: bug report.
+cline/.github/ISSUE_TEMPLATE/config.yml	N	0	Repository template or settings: config.
+cline/.github/actions/sign-windows-cli/action.yml	N	0	Repository template or settings: action.
+cline/.github/scripts/coverage_check/__init__.py	N	0	Coverage gate script: init.
+cline/.github/scripts/coverage_check/__main__.py	N	0	Coverage gate script: main.
+cline/.github/scripts/coverage_check/extraction.py	N	0	Coverage gate script: extraction.
+cline/.github/scripts/coverage_check/github_api.py	N	0	Coverage gate script: github api.
+cline/.github/scripts/coverage_check/util.py	N	0	Coverage gate script: util.
+cline/.github/scripts/coverage_check/workflow.py	N	0	Coverage gate script: workflow.
+cline/.github/workflows/cli-publish.yml	N	0	CI or repository automation: cli publish.
+cline/.github/workflows/desktop-publish.yml	N	0	CI or repository automation: desktop publish.
+cline/.github/workflows/desktop-test.yml	N	0	CI or repository automation: desktop test.
+cline/.github/workflows/ext-jb-test-integration.yml	N	0	CI or repository automation: ext jb test integration.
+cline/.github/workflows/ext-vscode-ab-package.yml	N	0	CI or repository automation: ext vscode ab package.
+cline/.github/workflows/ext-vscode-publish-legacy.yml	N	0	CI or repository automation: ext vscode publish legacy.
+cline/.github/workflows/ext-vscode-publish-nightly.yml	N	0	CI or repository automation: ext vscode publish nightly.
+cline/.github/workflows/ext-vscode-publish-stable.yml	N	0	CI or repository automation: ext vscode publish stable.
+cline/.github/workflows/ext-vscode-publish.yml	N	0	CI or repository automation: ext vscode publish.
+cline/.github/workflows/ext-vscode-test-e2e.yml	N	0	CI or repository automation: ext vscode test e2e.
+cline/.github/workflows/ext-vscode-test.yml	S	1	Change-detected VS Code extension quality checks, unit, integration and webview tests.
+cline/.github/workflows/repo-delete-agent-promo-comments.yml	N	0	CI or repository automation: repo delete agent promo comments.
+cline/.github/workflows/repo-label-issues.yml	N	0	CI or repository automation: repo label issues.
+cline/.github/workflows/repo-stale-issues.yml	N	0	CI or repository automation: repo stale issues.
+cline/.github/workflows/repo-strip-agent-badges.yml	N	0	CI or repository automation: repo strip agent badges.
+cline/.github/workflows/sdk-publish.yml	N	0	CI or repository automation: sdk publish.
+cline/.github/workflows/sdk-test.yml	S	2	Typecheck, lint, tests and UI smoke tests; no model eval job.
+cline/.greptile/rules.md	R	1	Review-bot rules for telemetry event names and lifecycle events.
+cline/apps/cline-hub/README.md	R	2	Browser dashboard for the local hub; LAN exposure behind a shared secret.
+cline/apps/cline-hub/vitest.config.ts	N	0	Build or test tool settings: vitest.config.ts.
+cline/apps/cline-hub/src/dev.ts	N	0	Hub dashboard code: dev.
+cline/apps/cline-hub/src/options.ts	N	0	Hub dashboard code: options (isNonLocalBindHost, resolveClineHubServerOptions, buildInviteUrl).
+cline/apps/cline-hub/src/server.ts	N	0	Hub dashboard code: server (startClineHubDashboardServer, printClineHubDashboardServerInfo).
+cline/apps/cline-hub/src/validate-options.ts	N	0	Hub dashboard code: validate options.
+cline/apps/cline-hub/src/webview-protocol.ts	R	2	Browser message types both ways: deltas, tool events, approvals, turn_done, hub state.
+cline/apps/cline-hub/src/server/agent-events.ts	R	2	Forwards agent events to watching browsers; drops all teammate events.
+cline/apps/cline-hub/src/server/approvals.ts	R	2	Tool approvals to the browser: ten-minute timeout, rejected when no watcher is attached.
+cline/apps/cline-hub/src/server/browser-auth.ts	N	1	Origin allow-list and room secret check for browser connections.
+cline/apps/cline-hub/src/server/connectors.ts	N	1	Hub dashboard code: connectors (configureConnectorCliLaunch, connectorChannelsPayload, startConnectorChannel).
+cline/apps/cline-hub/src/server/deps.ts	N	0	Hub dashboard code: deps (options, inviteUrl, appSrcDir).
+cline/apps/cline-hub/src/server/desktop-commands.ts	N	0	Hub dashboard code: desktop commands (handleDesktopCommand).
+cline/apps/cline-hub/src/server/http.ts	N	0	Hub dashboard code: http (createJsonResponse, createTextResponse, isWebviewRoute).
+cline/apps/cline-hub/src/server/hub.ts	N	1	Attaches, detaches, restarts the local hub and syncs sessions and clients.
+cline/apps/cline-hub/src/server/marketplace.ts	N	0	Hub dashboard code: marketplace (fetchMarketplaceCatalog, buildMarketplaceMcpInput, uninstallLocalPrimitive).
+cline/apps/cline-hub/src/server/mcp.ts	N	0	Hub dashboard code: mcp (readMcpServersResponse, writeMcpServersMap, ensureMcpSettingsFile).
+cline/apps/cline-hub/src/server/providers.ts	N	0	Hub dashboard code: providers (resolveBrowserDefaults, loadProviders, loadModels).
+cline/apps/cline-hub/src/server/schedules.ts	N	1	Hub dashboard code: schedules (handleRoutineScheduleCommand).
+cline/apps/cline-hub/src/server/session-mapping.ts	N	1	Maps stored history and session records to dashboard message shapes.
+cline/apps/cline-hub/src/server/sessions.ts	S	1	Creates, restores, forks sessions from the dashboard; mission log every 3 steps.
+cline/apps/cline-hub/src/server/state-payloads.ts	N	0	Hub dashboard code: state payloads (hubStatePayload, hubStatusPayload, broadcastHubState).
+cline/apps/cline-hub/src/server/state.ts	S	1	In-memory dashboard state; keeps last 30 hub events.
+cline/apps/cline-hub/src/server/types.ts	N	0	Hub dashboard code: types.
+cline/apps/cline-hub/src/server/user-instructions.ts	N	0	Hub dashboard code: user instructions (listUserInstructionConfigs).
+cline/apps/cline-hub/src/server/utils.ts	N	0	Hub dashboard code: utils (readProviderSettingsUpdate, asString, asNumber).
+cline/apps/cline-hub/src/webview/eslint.config.js	N	0	Build or test tool settings: eslint.config.js.
+cline/apps/cline-hub/src/webview/vite.config.ts	N	0	Build or test tool settings: vite.config.ts.
+cline/apps/cline-hub/src/webview/src/App.tsx	N	0	Hub dashboard code: app.
+cline/apps/cline-hub/src/webview/src/Chat.tsx	N	0	Hub dashboard code: chat (Chat).
+cline/apps/cline-hub/src/webview/src/main.tsx	N	0	Hub dashboard code: main.
+cline/apps/cline-hub/src/webview/src/vscode.ts	N	0	Hub dashboard code: vscode (getVsCodeApi, postToHost).
+cline/apps/cline-hub/src/webview/src/components/Composer.tsx	N	0	View component: composer (Composer).
+cline/apps/cline-hub/src/webview/src/components/TeamTasks.tsx	R	1	Team activity list: one plain sentence per team tool call and its state.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/agent.tsx	N	0	Stock chat display element: agent.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/artifact.tsx	N	0	Stock chat display element: artifact.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/attachments.tsx	N	0	Stock chat display element: attachments.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/audio-player.tsx	N	0	Stock chat display element: audio player.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/canvas.tsx	N	0	Stock chat display element: canvas.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/chain-of-thought.tsx	N	0	Stock chat display element: chain of thought.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/checkpoint.tsx	N	0	Stock chat display element: checkpoint.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/code-block.tsx	N	0	Stock chat display element: code block.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/commit.tsx	N	0	Stock chat display element: commit.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/confirmation.tsx	N	0	Stock chat display element: confirmation.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/connection.tsx	N	0	Stock chat display element: connection.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/context.tsx	N	0	Stock chat display element: context.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/controls.tsx	N	0	Stock chat display element: controls.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/conversation.tsx	N	0	Stock chat display element: conversation.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/edge.tsx	N	0	Stock chat display element: edge.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/environment-variables.tsx	N	0	Stock chat display element: environment variables.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/file-tree.tsx	N	0	Stock chat display element: file tree.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/image.tsx	N	0	Stock chat display element: image.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/inline-citation.tsx	N	0	Stock chat display element: inline citation.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/jsx-preview.tsx	N	0	Stock chat display element: jsx preview.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/message.tsx	N	0	Stock chat display element: message.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/mic-selector.tsx	N	0	Stock chat display element: mic selector.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/model-selector.tsx	N	0	Stock chat display element: model selector.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/node.tsx	N	0	Stock chat display element: node.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/open-in-chat.tsx	N	0	Stock chat display element: open in chat.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/package-info.tsx	N	0	Stock chat display element: package info.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/panel.tsx	N	0	Stock chat display element: panel.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/persona.tsx	N	0	Stock chat display element: persona.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/plan.tsx	N	0	Stock chat display element: plan.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/prompt-input.tsx	N	0	Stock chat display element: prompt input.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/queue.tsx	N	0	Stock chat display element: queue.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/reasoning.tsx	N	0	Stock chat display element: reasoning.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/sandbox.tsx	N	0	Stock chat display element: sandbox.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/schema-display.tsx	N	0	Stock chat display element: schema display.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/shimmer.tsx	N	0	Stock chat display element: shimmer.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/snippet.tsx	N	0	Stock chat display element: snippet.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/sources.tsx	N	0	Stock chat display element: sources.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/speech-input.tsx	N	0	Stock chat display element: speech input.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/stack-trace.tsx	N	0	Stock chat display element: stack trace.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/status-badge.tsx	N	0	Stock chat display element: status badge.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/streamdown.tsx	N	0	Stock chat display element: streamdown.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/suggestion.tsx	N	0	Stock chat display element: suggestion.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/task.tsx	N	0	Stock chat display element: task.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/terminal.tsx	N	0	Stock chat display element: terminal.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/test-results.tsx	N	0	Stock chat display element: test results.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/tool.tsx	N	0	Stock chat display element: tool.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/toolbar.tsx	N	0	Stock chat display element: toolbar.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/transcription.tsx	N	0	Stock chat display element: transcription.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/voice-selector.tsx	N	0	Stock chat display element: voice selector.
+cline/apps/cline-hub/src/webview/src/components/ai-elements/web-preview.tsx	N	0	Stock chat display element: web preview.
+cline/apps/cline-hub/src/webview/src/components/ui/accordion.tsx	N	0	Stock interface primitive: accordion.
+cline/apps/cline-hub/src/webview/src/components/ui/alert-dialog.tsx	N	0	Stock interface primitive: alert dialog.
+cline/apps/cline-hub/src/webview/src/components/ui/alert.tsx	N	0	Stock interface primitive: alert.
+cline/apps/cline-hub/src/webview/src/components/ui/avatar.tsx	N	0	Stock interface primitive: avatar.
+cline/apps/cline-hub/src/webview/src/components/ui/badge.tsx	N	0	Stock interface primitive: badge.
+cline/apps/cline-hub/src/webview/src/components/ui/button-group.tsx	N	0	Stock interface primitive: button group.
+cline/apps/cline-hub/src/webview/src/components/ui/button.tsx	N	0	Stock interface primitive: button.
+cline/apps/cline-hub/src/webview/src/components/ui/card.tsx	N	0	Stock interface primitive: card.
+cline/apps/cline-hub/src/webview/src/components/ui/carousel.tsx	N	0	Stock interface primitive: carousel.
+cline/apps/cline-hub/src/webview/src/components/ui/chart.tsx	N	0	Stock interface primitive: chart.
+cline/apps/cline-hub/src/webview/src/components/ui/checkbox.tsx	N	0	Stock interface primitive: checkbox.
+cline/apps/cline-hub/src/webview/src/components/ui/collapsible.tsx	N	0	Stock interface primitive: collapsible.
+cline/apps/cline-hub/src/webview/src/components/ui/combobox.tsx	N	0	Stock interface primitive: combobox.
+cline/apps/cline-hub/src/webview/src/components/ui/command.tsx	N	0	Stock interface primitive: command.
+cline/apps/cline-hub/src/webview/src/components/ui/dialog.tsx	N	0	Stock interface primitive: dialog.
+cline/apps/cline-hub/src/webview/src/components/ui/dropdown-menu.tsx	N	0	Stock interface primitive: dropdown menu.
+cline/apps/cline-hub/src/webview/src/components/ui/hover-card.tsx	N	0	Stock interface primitive: hover card.
+cline/apps/cline-hub/src/webview/src/components/ui/input-group.tsx	N	0	Stock interface primitive: input group.
+cline/apps/cline-hub/src/webview/src/components/ui/input.tsx	N	0	Stock interface primitive: input.
+cline/apps/cline-hub/src/webview/src/components/ui/label.tsx	N	0	Stock interface primitive: label.
+cline/apps/cline-hub/src/webview/src/components/ui/menubar.tsx	N	0	Stock interface primitive: menubar.
+cline/apps/cline-hub/src/webview/src/components/ui/native-select.tsx	N	0	Stock interface primitive: native select.
+cline/apps/cline-hub/src/webview/src/components/ui/popover.tsx	N	0	Stock interface primitive: popover.
+cline/apps/cline-hub/src/webview/src/components/ui/progress.tsx	N	0	Stock interface primitive: progress.
+cline/apps/cline-hub/src/webview/src/components/ui/radio-group.tsx	N	0	Stock interface primitive: radio group.
+cline/apps/cline-hub/src/webview/src/components/ui/scroll-area.tsx	N	0	Stock interface primitive: scroll area.
+cline/apps/cline-hub/src/webview/src/components/ui/select.tsx	N	0	Stock interface primitive: select.
+cline/apps/cline-hub/src/webview/src/components/ui/separator.tsx	N	0	Stock interface primitive: separator.
+cline/apps/cline-hub/src/webview/src/components/ui/sonner.tsx	N	0	Stock interface primitive: sonner.
+cline/apps/cline-hub/src/webview/src/components/ui/spinner.tsx	N	0	Stock interface primitive: spinner.
+cline/apps/cline-hub/src/webview/src/components/ui/switch.tsx	N	0	Stock interface primitive: switch.
+cline/apps/cline-hub/src/webview/src/components/ui/table.tsx	N	0	Stock interface primitive: table.
+cline/apps/cline-hub/src/webview/src/components/ui/tabs.tsx	N	0	Stock interface primitive: tabs.
+cline/apps/cline-hub/src/webview/src/components/ui/textarea.tsx	N	0	Stock interface primitive: textarea.
+cline/apps/cline-hub/src/webview/src/components/ui/tooltip.tsx	N	0	Stock interface primitive: tooltip.
+cline/apps/cline-hub/src/webview/src/components/views/marketplace-view.tsx	N	0	View component: marketplace view (MarketplaceView).
+cline/apps/cline-hub/src/webview/src/components/views/page-layout.tsx	N	0	View component: page layout (PageFrame, PageHeader, PageEmptyState).
+cline/apps/cline-hub/src/webview/src/components/views/settings/account-view.tsx	N	0	View component: account view (AccountView).
+cline/apps/cline-hub/src/webview/src/components/views/settings/add-provider.tsx	N	0	View component: add provider (AddProviderContent).
+cline/apps/cline-hub/src/webview/src/components/views/settings/channels-view.tsx	N	0	View component: channels view (ChannelsContent).
+cline/apps/cline-hub/src/webview/src/components/views/settings/extensions-view.tsx	N	0	View component: extensions view (CustomizationSectionView, RulesView).
+cline/apps/cline-hub/src/webview/src/components/views/settings/mcp-view.tsx	N	0	View component: mcp view (McpServersContent).
+cline/apps/cline-hub/src/webview/src/components/views/settings/provider-list-view.tsx	N	0	View component: provider list view (ProviderListContent, ProviderDetailContent).
+cline/apps/cline-hub/src/webview/src/components/views/settings/routine-view.tsx	N	0	View component: routine view (RoutineSchedulesContent).
+cline/apps/cline-hub/src/webview/src/components/views/settings/settings-patch.ts	N	0	View component: settings patch (toSettingsPatch).
+cline/apps/cline-hub/src/webview/src/components/views/settings/settings-view.tsx	N	0	View component: settings view (SettingsView).
+cline/apps/cline-hub/src/webview/src/lib/desktop-client.ts	N	0	View helper: desktop client (isBrowserTransportFailure, HubDesktopClient, desktopClient).
+cline/apps/cline-hub/src/webview/src/lib/marketplace.ts	N	0	View helper: marketplace (fetchMarketplaceCatalog).
+cline/apps/cline-hub/src/webview/src/lib/model-selection.ts	N	0	View helper: model selection (MODEL_SELECTION_STORAGE_KEY, parseModelSelectionStorage, readModelSelectionStorageFromWindow).
+cline/apps/cline-hub/src/webview/src/lib/provider-id.ts	N	0	View helper: provider id (normalizeProviderId).
+cline/apps/cline-hub/src/webview/src/lib/provider-model-catalog.ts	N	0	View helper: provider model catalog (filterChatModels, buildProviderModelCatalog, loadProviderModelCatalog).
+cline/apps/cline-hub/src/webview/src/lib/provider-schema.ts	N	1	View helper: provider schema.
+cline/apps/cline-hub/src/webview/src/lib/theme.ts	N	0	View helper: theme (HUB_THEME_STORAGE_KEY, readStoredHubTheme, readSystemHubTheme).
+cline/apps/cline-hub/src/webview/src/lib/utils.ts	N	0	View helper: utils (cn).
+cline/apps/examples/README.md	R	1	Index of examples, simple to complex.
+cline/apps/examples/cli-agent/README.md	R	0	Terminal chat with one shell tool.
+cline/apps/examples/cli-agent/src/index.ts	R	1	Unbounded shell tool: no timeout, no output cap.
+cline/apps/examples/cline-core-cli-agent/README.md	N	0	Doc: Cline Core CLI Agent.
+cline/apps/examples/cline-core-cli-agent/src/index.ts	R	1	Session with tool policies; reads auto-approved, others asked.
+cline/apps/examples/code-review-bot/README.md	R	2	PR review page with findings tools.
+cline/apps/examples/code-review-bot/src/index.ts	R	3	Findings as typed tool calls plus completing submit tool; fake lanes and confidence.
+cline/apps/examples/desktop-app/EXPERIMENTAL.md	N	0	Doc: Desktop Experimental Branch & Beta Channel.
+cline/apps/examples/desktop-app/README.md	N	0	Doc: Desktop App Example.
+cline/apps/examples/desktop-app/vitest.config.ts	N	0	Build or test tool settings: vitest.config.ts.
+cline/apps/examples/desktop-app/scripts/build-desktop-runtime.ts	N	0	Desktop build or app code: build desktop runtime (DESKTOP_CLI_NAME, DESKTOP_BACKEND_BUNDLE, REMOTE_CLI_DIR).
+cline/apps/examples/desktop-app/scripts/dev-headless.ts	N	0	Desktop build or app code: dev headless.
+cline/apps/examples/desktop-app/scripts/dmg-background.ts	N	0	Desktop build or app code: dmg background (readPngDimensions, parseTiffInfo, validateTiffRepresentations).
+cline/apps/examples/desktop-app/scripts/generate-update-manifest.ts	N	0	Desktop build or app code: generate update manifest (buildUpdateManifest).
+cline/apps/examples/desktop-app/scripts/package-desktop.ts	N	0	Desktop build or app code: package desktop.
+cline/apps/examples/desktop-app/scripts/telemetry-define-args.ts	N	0	Desktop build or app code: telemetry define args (telemetryDefineArgs).
+cline/apps/examples/desktop-app/scripts/third-party-notices.ts	N	0	Desktop build or app code: third party notices (NOTICES_FILE, inputListPath, writeInputList).
+cline/apps/examples/desktop-app/scripts/verify-ssh-poc.ts	N	0	Desktop build or app code: verify ssh poc.
+cline/apps/examples/desktop-app/sidecar/ARCHITECTURE.md	R	2	Sidecar is a Hub client; command/response/event WebSocket protocol, approvals, changes view, worktree creation.
+cline/apps/examples/desktop-app/sidecar/attachments.ts	N	0	Desktop backend: attachments (sessionAttachmentsDir, materializeUserFiles, deleteMaterializedAttachments).
+cline/apps/examples/desktop-app/sidecar/chat-session.ts	S	3	Chat actions: manual compaction, mistake-limit prompt steering guidance, checkpoint restore under workspace lock.
+cline/apps/examples/desktop-app/sidecar/chat-test.ts	N	1	Desktop backend: chat test.
+cline/apps/examples/desktop-app/sidecar/cli-runtime.ts	N	0	Desktop backend: cli runtime (DESKTOP_CLI_PATH_ENV, DESKTOP_WORKSPACE_ROOT_ENV, BUN_BE_BUN_ENV).
+cline/apps/examples/desktop-app/sidecar/client-context.ts	N	0	Desktop backend: client context (DESKTOP_CLIENT_CONTEXT, DESKTOP_TELEMETRY_METADATA, resolveDesktopTelemetryUser).
+cline/apps/examples/desktop-app/sidecar/cline-auth.ts	N	0	Desktop backend: cline auth (resolveFreshClineAuthToken, getClineAccountId, getClineApiBaseUrl).
+cline/apps/examples/desktop-app/sidecar/cline-connectors-api.ts	N	1	Desktop backend: cline connectors api (ConnectorsApiError, fetchConnectableToolkits, initiateConnection).
+cline/apps/examples/desktop-app/sidecar/cloud-handoff.ts	N	0	Desktop backend: cloud handoff (handlePrepareHandoff, handleDiscardHandoff, handleHandoff).
+cline/apps/examples/desktop-app/sidecar/cloud-session-snapshots.ts	N	1	Desktop backend: cloud session snapshots.
+cline/apps/examples/desktop-app/sidecar/cloud-session-test-runtime.ts	N	1	Desktop backend: cloud session test runtime (reconnectCloudSessionTestViewer, TestCloudSessionController, createCloudSessionTestRuntime).
+cline/apps/examples/desktop-app/sidecar/cloud-sessions.ts	N	1	Desktop backend: cloud sessions (CloudSessionManager, getCloudSessionManager, resetCloudSessionManager).
+cline/apps/examples/desktop-app/sidecar/commands-integrations.ts	N	0	Desktop backend: commands integrations (listClineIntegrations, listClineGitHubRepositories, resolveGitHubInstallUrl).
+cline/apps/examples/desktop-app/sidecar/commands.ts	S	1	Command dispatcher; trusted-connection gates for files, approvals, changes and workspace trust.
+cline/apps/examples/desktop-app/sidecar/composio.ts	N	0	Desktop backend: composio (__resetComposioCachesForTesting, parseComposioToolkitSlug, getComposioStatus).
+cline/apps/examples/desktop-app/sidecar/connectors.ts	N	1	Desktop backend: connectors (configureConnectorCliLaunch, connectorChannelsPayload, startConnectorChannel).
+cline/apps/examples/desktop-app/sidecar/context.ts	S	2	Shared sidecar state; maps agent events to chat_* stream chunks; five-minute question timeout.
+cline/apps/examples/desktop-app/sidecar/diagnostics.ts	R	2	Support bundle: log tails of 2 MiB, secret and home-path redaction, no message contents.
+cline/apps/examples/desktop-app/sidecar/feature-flags.ts	N	0	Desktop backend: feature flags (getDesktopFeatureFlagsContext, getDesktopFeatureFlagsService, disposeDesktopFeatureFlagsService).
+cline/apps/examples/desktop-app/sidecar/hub-admin.ts	N	1	Desktop backend: hub admin (recordHubActivity, getHubStatus, restartHub).
+cline/apps/examples/desktop-app/sidecar/hub-startup.ts	N	1	Desktop backend: hub startup (isHubIndependentCommand, HubStartup).
+cline/apps/examples/desktop-app/sidecar/index.ts	N	0	Desktop backend: sidecar.
+cline/apps/examples/desktop-app/sidecar/keybindings.ts	N	0	Desktop backend: keybindings (resolveKeybindingsPath, sanitizeKeybindings, readKeybindings).
+cline/apps/examples/desktop-app/sidecar/local-models.ts	N	0	Desktop backend: local models (LOCAL_MODELS_COMMANDS, handleLocalModelsCommand).
+cline/apps/examples/desktop-app/sidecar/logging.ts	N	1	Desktop backend: logging (DESKTOP_LOG_MAX_BYTES, createDesktopLoggerAdapter).
+cline/apps/examples/desktop-app/sidecar/marketplace.ts	N	0	Desktop backend: marketplace (fetchMarketplaceCatalog, buildMarketplaceMcpInput, uninstallLocalPrimitive).
+cline/apps/examples/desktop-app/sidecar/mcp-oauth.ts	N	0	Desktop backend: mcp oauth (runMcpOAuthAuthorization, cancelMcpOAuthAuthorization, cancelMcpOAuthAuthorizationsForOwner).
+cline/apps/examples/desktop-app/sidecar/oauth-login.ts	N	0	Desktop backend: oauth login (OAuthLoginCancelledError, runCancellableProviderOAuthLogin, cancelProviderOAuthLogin).
+cline/apps/examples/desktop-app/sidecar/observability.ts	N	1	Desktop backend: observability (createDesktopObservability).
+cline/apps/examples/desktop-app/sidecar/paths.ts	N	0	Desktop backend: paths (resolveWorkspaceRoot, sharedSessionDataDir, sharedSessionArtifactPath).
+cline/apps/examples/desktop-app/sidecar/plugin-commands.ts	N	0	Desktop backend: plugin commands (listPluginCommands, runPluginSlashCommand).
+cline/apps/examples/desktop-app/sidecar/project-files.ts	S	1	One directory level per request, 1,000 entries, 1 MiB file reads, root check.
+cline/apps/examples/desktop-app/sidecar/pull-request-telemetry.ts	N	0	Desktop backend: pull request telemetry (capturePullRequestEvent).
+cline/apps/examples/desktop-app/sidecar/pull-request.ts	N	0	Desktop backend: pull request (normalizeCheck, githubRepository, GITHUB_AVAILABILITY_CACHE_MS).
+cline/apps/examples/desktop-app/sidecar/remote-helper.ts	N	0	Desktop backend: remote helper (DESKTOP_CLI_BINARY_NAME, linuxResourceCandidates, resolveDesktopRemoteHelper).
+cline/apps/examples/desktop-app/sidecar/server.ts	S	1	HTTP and WebSocket server; origin allow-list and approval token.
+cline/apps/examples/desktop-app/sidecar/session-changes.ts	R	3	Diffs checkpoint tree against worktree via temp index; 500 files, 1 MiB caps.
+cline/apps/examples/desktop-app/sidecar/session-config.ts	N	1	Desktop backend: session config (workspacePathsOverlap, readWorkspacePath, workspacePathKey).
+cline/apps/examples/desktop-app/sidecar/session-test-helpers.ts	N	1	Desktop backend: session test helpers (localRuntimeContext, localSessionManager, enableCloudHandoffGates).
+cline/apps/examples/desktop-app/sidecar/source-control.ts	S	2	Git status, stage, unstage, discard with literal pathspecs; commits left to the agent.
+cline/apps/examples/desktop-app/sidecar/types.ts	N	0	Desktop backend: types (LOCAL_ENVIRONMENT_ID, BunRuntime, SIDECAR_PORT).
+cline/apps/examples/desktop-app/sidecar/workspace-picker.ts	N	1	Desktop backend: workspace picker (FOLDER_PICKER_UNAVAILABLE_MESSAGE, isPickerCommandMissing, isPickerCancellation).
+cline/apps/examples/desktop-app/sidecar/session-data/agents.ts	R	2	Lists child agents with status and a 160-char last action from transcripts.
+cline/apps/examples/desktop-app/sidecar/session-data/artifacts.ts	N	0	Desktop backend: artifacts (readSessionHooks).
+cline/apps/examples/desktop-app/sidecar/session-data/common.ts	N	0	Desktop backend: common (parseTimestamp, compareSessionRecordsByStartedAtDesc, derivePromptFromMessages).
+cline/apps/examples/desktop-app/sidecar/session-data/discovery.ts	N	0	Desktop backend: discovery (discoverChatSessions, mergeDiscoveredSessionLists).
+cline/apps/examples/desktop-app/sidecar/session-data/messages.ts	N	0	Desktop backend: messages (readPersistedChatMessages, persistUsageInMessages, readSessionMessagesSync).
+cline/apps/examples/desktop-app/sidecar/session-data/search.ts	N	0	Desktop backend: search (searchWorkspaceFiles).
+cline/apps/examples/desktop-app/src-tauri/Cargo.toml	N	0	Settings, packaging or data file: Cargo.toml.
+cline/apps/examples/desktop-app/src-tauri/build.rs	N	0	Tauri desktop shell code: build.
+cline/apps/examples/desktop-app/src-tauri/src/linux_tray.rs	N	0	Tauri desktop shell code: linux tray.
+cline/apps/examples/desktop-app/src-tauri/src/linux_webview.rs	N	0	Tauri desktop shell code: linux webview.
+cline/apps/examples/desktop-app/src-tauri/src/macos_notification.rs	N	0	Tauri desktop shell code: macos notification.
+cline/apps/examples/desktop-app/src-tauri/src/main.rs	N	0	Tauri desktop shell code: main.
+cline/apps/examples/desktop-app/src-tauri/src/terminal.rs	N	1	Tauri PTY backend: one shell per terminal tab, kill and kill-all.
+cline/apps/examples/desktop-app/src-tauri/src/third_party_notices.rs	N	0	Tauri desktop shell code: third party notices.
+cline/apps/examples/desktop-app/webview/next.config.mjs	N	0	Build or test tool settings: next.config.mjs.
+cline/apps/examples/desktop-app/webview/postcss.config.mjs	N	0	Build or test tool settings: postcss.config.mjs.
+cline/apps/examples/desktop-app/webview/app/layout.tsx	N	0	Desktop build or app code: layout (metadata, RootLayout).
+cline/apps/examples/desktop-app/webview/app/page.tsx	N	0	Desktop build or app code: page (Home).
+cline/apps/examples/desktop-app/webview/app/api/changelog/route.ts	N	0	Desktop build or app code: route (dynamic, GET).
+cline/apps/examples/desktop-app/webview/app/api/marketplace/catalog/route.ts	N	0	Desktop build or app code: route (dynamic, GET).
+cline/apps/examples/desktop-app/webview/components/agenda-task-review-dialog.tsx	N	0	View component: agenda task review dialog (AgendaTaskReviewDialog).
+cline/apps/examples/desktop-app/webview/components/agent-header.tsx	N	1	View component: agent header (AgentHeader).
+cline/apps/examples/desktop-app/webview/components/agent-sidebar.tsx	N	1	View component: agent sidebar (AgentSidebar, getSessionOverviewTitle, getSessionOverviewItems).
+cline/apps/examples/desktop-app/webview/components/app-update-indicator.tsx	N	0	View component: app update indicator (AppUpdateIndicator).
+cline/apps/examples/desktop-app/webview/components/cline-logo.tsx	N	0	View component: cline logo (ClineLogo).
+cline/apps/examples/desktop-app/webview/components/cline-provider-stage-notice.tsx	N	0	View component: cline provider stage notice (CLINE_PROVIDER_NOTICE_STORAGE_KEY, ClineProviderStageNotice).
+cline/apps/examples/desktop-app/webview/components/desktop-error-telemetry.tsx	N	0	View component: desktop error telemetry (DesktopErrorTelemetry).
+cline/apps/examples/desktop-app/webview/components/hub-startup-screen.tsx	N	1	View component: hub startup screen (HubStartupScreen).
+cline/apps/examples/desktop-app/webview/components/hub-update-required-dialog.tsx	N	1	View component: hub update required dialog (HubUpdateRequiredDialog).
+cline/apps/examples/desktop-app/webview/components/hub-update-required-helpers.ts	N	1	View component: hub update required helpers (shouldShowHubMismatchDialog, isPersistableHubMismatchKey, retainDismissalForIncomingMismatch).
+cline/apps/examples/desktop-app/webview/components/import-sessions-dialog.tsx	N	1	View component: import sessions dialog (ImportSessionsDialog).
+cline/apps/examples/desktop-app/webview/components/native-shell.tsx	N	0	View component: native shell (NativeShell).
+cline/apps/examples/desktop-app/webview/components/quit-hold-handler.tsx	N	0	View component: quit hold handler (QuitHoldHandler).
+cline/apps/examples/desktop-app/webview/components/session-command-bar.tsx	N	1	View component: session command bar (SessionCommandBar).
+cline/apps/examples/desktop-app/webview/components/terminal-panel.tsx	N	0	View component: terminal panel (TerminalPanel).
+cline/apps/examples/desktop-app/webview/components/theme-provider.tsx	N	0	View component: theme provider (ThemeProvider).
+cline/apps/examples/desktop-app/webview/components/utils.ts	N	0	View component: utils (normalizeTitle).
+cline/apps/examples/desktop-app/webview/components/whats-new-dialog.tsx	N	0	View component: whats new dialog (WhatsNewDialog).
+cline/apps/examples/desktop-app/webview/components/window-title-bar.tsx	N	0	View component: window title bar (WindowTitleBarProvider, WindowControls, WindowTitleBar).
+cline/apps/examples/desktop-app/webview/components/ai-elements/speech-input.tsx	N	0	Stock chat display element: speech input.
+cline/apps/examples/desktop-app/webview/components/ui/accordion.tsx	N	0	Stock interface primitive: accordion.
+cline/apps/examples/desktop-app/webview/components/ui/alert-dialog.tsx	N	0	Stock interface primitive: alert dialog.
+cline/apps/examples/desktop-app/webview/components/ui/alert.tsx	N	0	Stock interface primitive: alert.
+cline/apps/examples/desktop-app/webview/components/ui/aspect-ratio.tsx	N	0	Stock interface primitive: aspect ratio.
+cline/apps/examples/desktop-app/webview/components/ui/avatar.tsx	N	0	Stock interface primitive: avatar.
+cline/apps/examples/desktop-app/webview/components/ui/badge.tsx	N	0	Stock interface primitive: badge.
+cline/apps/examples/desktop-app/webview/components/ui/breadcrumb.tsx	N	0	Stock interface primitive: breadcrumb.
+cline/apps/examples/desktop-app/webview/components/ui/button-group.tsx	N	0	Stock interface primitive: button group.
+cline/apps/examples/desktop-app/webview/components/ui/button.tsx	N	0	Stock interface primitive: button.
+cline/apps/examples/desktop-app/webview/components/ui/calendar.tsx	N	0	Stock interface primitive: calendar.
+cline/apps/examples/desktop-app/webview/components/ui/card.tsx	N	0	Stock interface primitive: card.
+cline/apps/examples/desktop-app/webview/components/ui/checkbox.tsx	N	0	Stock interface primitive: checkbox.
+cline/apps/examples/desktop-app/webview/components/ui/collapsible.tsx	N	0	Stock interface primitive: collapsible.
+cline/apps/examples/desktop-app/webview/components/ui/combobox.tsx	N	0	Stock interface primitive: combobox.
+cline/apps/examples/desktop-app/webview/components/ui/command.tsx	N	0	Stock interface primitive: command.
+cline/apps/examples/desktop-app/webview/components/ui/context-menu.tsx	N	0	Stock interface primitive: context menu.
+cline/apps/examples/desktop-app/webview/components/ui/dialog.tsx	N	0	Stock interface primitive: dialog.
+cline/apps/examples/desktop-app/webview/components/ui/drawer.tsx	N	0	Stock interface primitive: drawer.
+cline/apps/examples/desktop-app/webview/components/ui/dropdown-menu.tsx	N	0	Stock interface primitive: dropdown menu.
+cline/apps/examples/desktop-app/webview/components/ui/empty.tsx	N	0	Stock interface primitive: empty.
+cline/apps/examples/desktop-app/webview/components/ui/field.tsx	N	0	Stock interface primitive: field.
+cline/apps/examples/desktop-app/webview/components/ui/form.tsx	N	0	Stock interface primitive: form.
+cline/apps/examples/desktop-app/webview/components/ui/hover-card.tsx	N	0	Stock interface primitive: hover card.
+cline/apps/examples/desktop-app/webview/components/ui/input-group.tsx	N	0	Stock interface primitive: input group.
+cline/apps/examples/desktop-app/webview/components/ui/input-otp.tsx	N	0	Stock interface primitive: input otp.
+cline/apps/examples/desktop-app/webview/components/ui/input.tsx	N	0	Stock interface primitive: input.
+cline/apps/examples/desktop-app/webview/components/ui/item.tsx	N	0	Stock interface primitive: item.
+cline/apps/examples/desktop-app/webview/components/ui/kbd.tsx	N	0	Stock interface primitive: kbd.
+cline/apps/examples/desktop-app/webview/components/ui/label.tsx	N	0	Stock interface primitive: label.
+cline/apps/examples/desktop-app/webview/components/ui/markdown-chip-tokens.ts	N	0	Stock interface primitive: markdown chip tokens.
+cline/apps/examples/desktop-app/webview/components/ui/markdown.tsx	N	0	Stock interface primitive: markdown.
+cline/apps/examples/desktop-app/webview/components/ui/menubar.tsx	N	0	Stock interface primitive: menubar.
+cline/apps/examples/desktop-app/webview/components/ui/navigation-menu.tsx	N	0	Stock interface primitive: navigation menu.
+cline/apps/examples/desktop-app/webview/components/ui/pagination.tsx	N	0	Stock interface primitive: pagination.
+cline/apps/examples/desktop-app/webview/components/ui/popover.tsx	N	0	Stock interface primitive: popover.
+cline/apps/examples/desktop-app/webview/components/ui/progress.tsx	N	0	Stock interface primitive: progress.
+cline/apps/examples/desktop-app/webview/components/ui/radio-group.tsx	N	0	Stock interface primitive: radio group.
+cline/apps/examples/desktop-app/webview/components/ui/resizable.tsx	N	0	Stock interface primitive: resizable.
+cline/apps/examples/desktop-app/webview/components/ui/scroll-area.tsx	N	0	Stock interface primitive: scroll area.
+cline/apps/examples/desktop-app/webview/components/ui/select.tsx	N	0	Stock interface primitive: select.
+cline/apps/examples/desktop-app/webview/components/ui/separator.tsx	N	0	Stock interface primitive: separator.
+cline/apps/examples/desktop-app/webview/components/ui/sheet.tsx	N	0	Stock interface primitive: sheet.
+cline/apps/examples/desktop-app/webview/components/ui/sidebar.tsx	N	0	Stock interface primitive: sidebar.
+cline/apps/examples/desktop-app/webview/components/ui/skeleton.tsx	N	0	Stock interface primitive: skeleton.
+cline/apps/examples/desktop-app/webview/components/ui/slider.tsx	N	0	Stock interface primitive: slider.
+cline/apps/examples/desktop-app/webview/components/ui/sonner.tsx	N	0	Stock interface primitive: sonner.
+cline/apps/examples/desktop-app/webview/components/ui/spinner.tsx	N	0	Stock interface primitive: spinner.
+cline/apps/examples/desktop-app/webview/components/ui/table.tsx	N	0	Stock interface primitive: table.
+cline/apps/examples/desktop-app/webview/components/ui/tabs.tsx	N	0	Stock interface primitive: tabs.
+cline/apps/examples/desktop-app/webview/components/ui/textarea.tsx	N	0	Stock interface primitive: textarea.
+cline/apps/examples/desktop-app/webview/components/ui/toast.tsx	N	0	Stock interface primitive: toast.
+cline/apps/examples/desktop-app/webview/components/ui/toaster.tsx	N	0	Stock interface primitive: toaster.
+cline/apps/examples/desktop-app/webview/components/ui/toggle-group.tsx	N	0	Stock interface primitive: toggle group.
+cline/apps/examples/desktop-app/webview/components/ui/toggle.tsx	N	0	Stock interface primitive: toggle.
+cline/apps/examples/desktop-app/webview/components/ui/tooltip.tsx	N	0	Stock interface primitive: tooltip.
+cline/apps/examples/desktop-app/webview/components/ui/use-mobile.tsx	N	0	Stock interface primitive: use mobile.
+cline/apps/examples/desktop-app/webview/components/ui/use-toast.ts	N	0	Stock interface primitive: use toast.
+cline/apps/examples/desktop-app/webview/components/views/marketplace-explorer-view.tsx	N	0	View component: marketplace explorer view (MarketplaceExplorerView).
+cline/apps/examples/desktop-app/webview/components/views/marketplace-list-row.tsx	N	0	View component: marketplace list row (MarketplaceTypeGlyph, MarketplaceTypePill, MarketplaceListRow).
+cline/apps/examples/desktop-app/webview/components/views/marketplace-view.tsx	N	0	View component: marketplace view (MarketplaceEntrySetupDetails, MarketplaceView).
+cline/apps/examples/desktop-app/webview/components/views/page-layout.tsx	N	0	View component: page layout (PageFrame, PageHeader, PageEmptyState).
+cline/apps/examples/desktop-app/webview/components/views/chat/changes-panel.tsx	S	2	Diff panel: last turn or session scope; says when it uses the fallback.
+cline/apps/examples/desktop-app/webview/components/views/chat/chat-input-bar.tsx	N	1	View component: chat input bar (withCloudHandoffSlashCommand, buildUserInstructionSlashCommands, buildWorkspaceFileSearchKey).
+cline/apps/examples/desktop-app/webview/components/views/chat/chat-messages.tsx	N	1	View component: chat messages (ChatMessages).
+cline/apps/examples/desktop-app/webview/components/views/chat/cloud-handoff.tsx	N	0	View component: cloud handoff (CloudHandoffGitConfirmation, CloudHandoffStatus).
+cline/apps/examples/desktop-app/webview/components/views/chat/cloud-onboarding.tsx	N	0	View component: cloud onboarding (CloudOnboardingCard).
+cline/apps/examples/desktop-app/webview/components/views/chat/environment-selector.tsx	N	0	View component: environment selector (buildEnvironmentSelectorModel, EnvironmentSelector).
+cline/apps/examples/desktop-app/webview/components/views/chat/file-icons.tsx	N	0	View component: file icons (fileIconSpec, FileIcon, FolderIcon).
+cline/apps/examples/desktop-app/webview/components/views/chat/highlighted-code.tsx	N	0	View component: highlighted code (languageForPath, CodeFile, CodeDiff).
+cline/apps/examples/desktop-app/webview/components/views/chat/imported-session-notice.tsx	N	1	View component: imported session notice (ImportedSessionNotice).
+cline/apps/examples/desktop-app/webview/components/views/chat/local-model-indicator.tsx	N	0	View component: local model indicator (LocalModelIndicator).
+cline/apps/examples/desktop-app/webview/components/views/chat/message-content.ts	N	0	View component: message content (formatChatMessageContent).
+cline/apps/examples/desktop-app/webview/components/views/chat/project-files-panel.tsx	N	0	View component: project files panel (ProjectFilesPanel).
+cline/apps/examples/desktop-app/webview/components/views/chat/pull-request-menu.tsx	N	0	View component: pull request menu (PullRequestMenu).
+cline/apps/examples/desktop-app/webview/components/views/chat/remote-directory-picker.tsx	N	0	View component: remote directory picker (RemoteDirectoryPicker).
+cline/apps/examples/desktop-app/webview/components/views/chat/source-control-column.tsx	N	1	View component: source control column (SOURCE_CONTROL_STATUS_CLASS, sourceControlFileName, SourceControlColumn).
+cline/apps/examples/desktop-app/webview/components/views/chat/token-usage-ring.tsx	N	0	View component: token usage ring (TokenUsageRing).
+cline/apps/examples/desktop-app/webview/components/views/chat/transcript-outline.tsx	N	0	View component: transcript outline (TranscriptOutline).
+cline/apps/examples/desktop-app/webview/components/views/chat/welcome-chat.tsx	N	1	View component: welcome chat (WelcomeScreen).
+cline/apps/examples/desktop-app/webview/components/views/chat/welcome-setup-notice.tsx	N	0	View component: welcome setup notice (WelcomeSetupNotice).
+cline/apps/examples/desktop-app/webview/components/views/chat/welcome-workspace-controls.tsx	N	1	View component: welcome workspace controls (WelcomeWorkspaceControls).
+cline/apps/examples/desktop-app/webview/components/views/chat/workspace-panel-frame.tsx	N	1	View component: workspace panel frame (WorkspacePanelFrame).
+cline/apps/examples/desktop-app/webview/components/views/chat/workspace-selector.tsx	N	1	View component: workspace selector (WorkspaceSelector).
+cline/apps/examples/desktop-app/webview/components/views/chat/workspace-trust-gate.tsx	N	1	View component: workspace trust gate (useWorkspaceTrust, WorkspaceTrustGate).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/artifact-download.tsx	N	0	View component: artifact download (ArtifactDownload).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/artifact-image.tsx	N	0	View component: artifact image (ArtifactImage).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/constants.ts	N	0	View component: constants (IS_DEBUG, STREAMING_TITLE_CLASS).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/group-messages.ts	N	0	View component: group messages (isSystemSteeringMessage, hasMessageReasoning, isReasoningOnlyAssistantMessage).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/image-carousel.tsx	N	0	View component: image carousel (MessageImageCarousel).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/image-lightbox.tsx	N	0	View component: image lightbox (ChatImageLightbox).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/message-bubble.tsx	N	0	View component: message bubble (MessageBubble).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/published-artifacts.tsx	N	0	View component: published artifacts (PublishedArtifacts).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/reasoning-block.tsx	N	0	View component: reasoning block (ReasoningBlock).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/tool-approval-panel.tsx	N	1	View component: tool approval panel (formatApprovalTimestamp, ToolApprovalPanel).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/tool-icons.ts	N	1	View component: tool icons (TOOL_NAME_ICONS, TOOL_KIND_ICONS, getToolNameIcon).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/tool-message-block.tsx	N	1	View component: tool message block (ToolMessageBlock).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/tool-summaries.ts	N	1	View component: tool summaries (parseJsonString, normalizeDisplayValue, formatToolValue).
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/turn-receipt.tsx	R	2	End-of-turn card: file count, plus and minus lines, three files, review link.
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/ux-verification-message.tsx	R	1	Hosts the verification card and screenshot viewer.
+cline/apps/examples/desktop-app/webview/components/views/chat/messages/work-block.tsx	N	0	View component: work block (WorkBlock).
+cline/apps/examples/desktop-app/webview/components/views/onboarding/onboarding-github-step.tsx	N	1	View component: onboarding github step (GITHUB_INSTALL_POLL_INTERVAL_MS, GitHubConnectStep).
+cline/apps/examples/desktop-app/webview/components/views/onboarding/onboarding-view.tsx	N	0	View component: onboarding view (GITHUB_ONBOARDING_FEATURE_FLAG, sortProvidersForApiKeySetup, OnboardingView).
+cline/apps/examples/desktop-app/webview/components/views/sessions/sessions-view.tsx	N	1	View component: sessions view (formatCompactTokens, paginationItems, SessionsView).
+cline/apps/examples/desktop-app/webview/components/views/settings/about-view.tsx	N	0	View component: about view (AboutContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/account-view.tsx	N	0	View component: account view (AccountView).
+cline/apps/examples/desktop-app/webview/components/views/settings/add-provider.tsx	N	0	View component: add provider (AddProviderContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/audio-model-badges.tsx	N	0	View component: audio model badges (AudioModelBadges).
+cline/apps/examples/desktop-app/webview/components/views/settings/channels-view.tsx	N	0	View component: channels view (ChannelsContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/composio-connectors-view.tsx	N	1	View component: composio connectors view (connectorMatchesQuery, ConnectorLogo, ConnectorActionButton).
+cline/apps/examples/desktop-app/webview/components/views/settings/customize-view.tsx	N	0	View component: customize view (CustomizeView).
+cline/apps/examples/desktop-app/webview/components/views/settings/debug-view.tsx	N	0	View component: debug view (DebugContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/export-diagnostics-dialog.tsx	N	0	View component: export diagnostics dialog (ExportDiagnosticsDialog).
+cline/apps/examples/desktop-app/webview/components/views/settings/extensions-view.tsx	N	0	View component: extensions view (invalidateExtensionInventoryCache, subscribeToExtensionInventoryInvalidation, CustomizationSectionView).
+cline/apps/examples/desktop-app/webview/components/views/settings/hub-panel.tsx	N	1	View component: hub panel (HubPanel).
+cline/apps/examples/desktop-app/webview/components/views/settings/import-view.tsx	N	0	View component: import view (ImportContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/in-use-badge.tsx	N	0	View component: in use badge (InUseBadge).
+cline/apps/examples/desktop-app/webview/components/views/settings/keybindings-view.tsx	N	0	View component: keybindings view (KeybindingsContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/local-model-details-dialog.tsx	N	0	View component: local model details dialog (LocalModelDetailsDialog).
+cline/apps/examples/desktop-app/webview/components/views/settings/local-models-view.tsx	N	0	View component: local models view (LocalModelsContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/local-runtime-setup.tsx	N	0	View component: local runtime setup (LocalRuntimeSetup).
+cline/apps/examples/desktop-app/webview/components/views/settings/mcp-view.tsx	N	0	View component: mcp view (McpServersContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/model-id-input.tsx	N	0	View component: model id input (ModelIdInput).
+cline/apps/examples/desktop-app/webview/components/views/settings/notification-settings.tsx	N	0	View component: notification settings (NotificationSettings).
+cline/apps/examples/desktop-app/webview/components/views/settings/provider-list-view.tsx	N	0	View component: provider list view (ProviderListContent, ProviderDetailContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/remote-environments-view.tsx	N	0	View component: remote environments view (RemoteEnvironmentsContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/routine-templates.ts	N	0	View component: routine templates (ROUTINE_TEMPLATES).
+cline/apps/examples/desktop-app/webview/components/views/settings/routine-view.tsx	N	0	View component: routine view (RoutineSchedulesContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/sections.ts	N	0	View component: sections (PROVIDER_SECTIONS, PROVIDER_SECTION_LABELS, isProviderSection).
+cline/apps/examples/desktop-app/webview/components/views/settings/settings-patch.ts	N	0	View component: settings patch (toSettingsPatch).
+cline/apps/examples/desktop-app/webview/components/views/settings/settings-view.tsx	N	0	View component: settings view (SettingsView).
+cline/apps/examples/desktop-app/webview/components/views/settings/voice-input-view.tsx	N	0	View component: voice input view (defaultTranscriptionModel, VoiceInputContent).
+cline/apps/examples/desktop-app/webview/components/views/settings/web-search-provider-guidance.tsx	N	0	View component: web search provider guidance (WebSearchProviderGuidance).
+cline/apps/examples/desktop-app/webview/contexts/account-context.tsx	N	0	Desktop build or app code: account context (ACCOUNT_IDENTITY_STORAGE_KEY, parseCachedAccountUser, isSignedOutAccountError).
+cline/apps/examples/desktop-app/webview/contexts/workspace-context.tsx	N	1	Desktop build or app code: workspace context (WorkspaceProvider, useWorkspace).
+cline/apps/examples/desktop-app/webview/hooks/use-agenda-tasks.ts	N	0	View state hook: use agenda tasks (sortAgendaTasks, isAgendaTaskExpired, useAgendaAutomation).
+cline/apps/examples/desktop-app/webview/hooks/use-app-update.tsx	N	0	View state hook: use app update (useAppUpdateStatus, checkForUpdateNow, restartToApplyUpdate).
+cline/apps/examples/desktop-app/webview/hooks/use-artifact-resource.ts	N	0	View state hook: use artifact resource (useArtifactResource).
+cline/apps/examples/desktop-app/webview/hooks/use-chat-session.ts	N	1	View state hook: use chat session (mergeCloudSnapshotWithLive, useChatSession).
+cline/apps/examples/desktop-app/webview/hooks/use-cline-sign-in.ts	N	0	View state hook: use cline sign in (useClineSignIn).
+cline/apps/examples/desktop-app/webview/hooks/use-feature-flags.ts	N	0	View state hook: use feature flags (useFeatureFlags, isFeatureEnabled).
+cline/apps/examples/desktop-app/webview/hooks/use-has-connected-provider.ts	N	0	View state hook: use has connected provider (useHasConnectedProvider).
+cline/apps/examples/desktop-app/webview/hooks/use-hub-startup.ts	N	1	View state hook: use hub startup (useHubStartup).
+cline/apps/examples/desktop-app/webview/hooks/use-mobile.ts	N	0	View state hook: use mobile (useIsMobile).
+cline/apps/examples/desktop-app/webview/hooks/use-oauth-user-code.ts	N	0	View state hook: use oauth user code (useOAuthUserCode).
+cline/apps/examples/desktop-app/webview/hooks/use-prompt-draft.ts	N	0	View state hook: use prompt draft (PromptDraftCache, usePromptDraft).
+cline/apps/examples/desktop-app/webview/hooks/use-remote-environment-bootstrap.ts	N	0	View state hook: use remote environment bootstrap (useRemoteEnvironmentBootstrap).
+cline/apps/examples/desktop-app/webview/hooks/use-session-agents.ts	N	1	View state hook: use session agents (useSessionAgents).
+cline/apps/examples/desktop-app/webview/hooks/use-session-history.ts	N	1	View state hook: use session history (parseTimestamp, sessionActivityTimestamp, normalizeDiscoveredStatus).
+cline/apps/examples/desktop-app/webview/hooks/use-source-control.ts	N	1	View state hook: use source control (FETCH_INTERVAL_MS, unstagePaths, useSourceControl).
+cline/apps/examples/desktop-app/webview/hooks/use-toast.ts	N	0	View state hook: use toast (reducer).
+cline/apps/examples/desktop-app/webview/hooks/chat-session/attachments.ts	N	0	View state hook: attachments (serializeAttachments, toChatMessageImages).
+cline/apps/examples/desktop-app/webview/hooks/chat-session/constants.ts	N	0	View state hook: constants (CHAT_TRANSPORT_UNAVAILABLE_MESSAGE, CHAT_WS_ENDPOINT_RETRY_ATTEMPTS, CHAT_WS_ENDPOINT_RETRY_DELAY_MS).
+cline/apps/examples/desktop-app/webview/hooks/chat-session/helpers.ts	N	0	View state hook: helpers (makeId, extractAssistantTextFromRpcMessages, extractAssistantTurnDataFromRpcMessages).
+cline/apps/examples/desktop-app/webview/hooks/chat-session/history-reconciliation.ts	N	0	View state hook: history reconciliation (canReplaceFailedTurn).
+cline/apps/examples/desktop-app/webview/hooks/chat-session/types.ts	N	0	View state hook: types.
+cline/apps/examples/desktop-app/webview/lib/app-channel.ts	N	0	View helper: app channel (STABLE_PRODUCT_NAME, BETA_PRODUCT_NAME, isBetaVersion).
+cline/apps/examples/desktop-app/webview/lib/app-font-size.ts	N	0	View helper: app font size (APP_FONT_SIZE_STORAGE_KEY, APP_FONT_SIZE_CHANGE_EVENT, APP_FONT_SIZES).
+cline/apps/examples/desktop-app/webview/lib/app-icon.ts	N	0	View helper: app icon (APP_ICON_STORAGE_KEY, APP_ICONS, DEFAULT_APP_ICON).
+cline/apps/examples/desktop-app/webview/lib/chat-schema.ts	N	1	View helper: chat schema (ProviderAuthInfoSchema, ChatSessionConfigSchema, ChatSessionStatusSchema).
+cline/apps/examples/desktop-app/webview/lib/cline-account-state.ts	N	0	View helper: cline account state (CLINE_ACCOUNT_NOT_AUTHENTICATED_CODE, CLINE_ACCOUNT_NOT_AUTHENTICATED_RESULT, isClineAccountNotAuthenticatedResult).
+cline/apps/examples/desktop-app/webview/lib/cline-integrations-types.ts	N	0	View helper: cline integrations types (GITHUB_INTEGRATION_PROVIDER, findGitHubIntegration).
+cline/apps/examples/desktop-app/webview/lib/cline-integrations.ts	N	0	View helper: cline integrations (listClineIntegrations, listClineGitHubRepositories, fetchGitHubInstallUrl).
+cline/apps/examples/desktop-app/webview/lib/cline-provider-stage.ts	N	0	View helper: cline provider stage (CLINE_PROVIDER_STAGE_FLAG, isClineManagedProvider, CLINE_PROVIDER_REMOVED_GUIDANCE).
+cline/apps/examples/desktop-app/webview/lib/clipboard-images.ts	N	0	View helper: clipboard images (imageFilesFromClipboard).
+cline/apps/examples/desktop-app/webview/lib/cloud-handoff-lifecycle.ts	N	0	View helper: cloud handoff lifecycle (createHandoffLifecycle).
+cline/apps/examples/desktop-app/webview/lib/cloud-handoff-ui-state.ts	N	0	View helper: cloud handoff ui state (cloudHandoffUiReducer).
+cline/apps/examples/desktop-app/webview/lib/cloud-handoff.ts	N	0	View helper: cloud handoff (HANDOFF_PROGRESS_LABELS, parseHandoffCommand, validateHandoffAttachments).
+cline/apps/examples/desktop-app/webview/lib/cloud-repositories.ts	N	0	View helper: cloud repositories (readCloudRepositorySelection, writeCloudRepositorySelection, resolveRememberedCloudBranch).
+cline/apps/examples/desktop-app/webview/lib/cloud-session-error.ts	N	1	View helper: cloud session error (parseCloudSessionError, humanizeCloudSessionError, humanizeCloudHandoffError).
+cline/apps/examples/desktop-app/webview/lib/command-output.ts	N	1	View helper: command output (MAX_LIVE_COMMAND_OUTPUT_CHARS, appendCappedCommandOutput).
+cline/apps/examples/desktop-app/webview/lib/composer-tokens.ts	N	0	View helper: composer tokens (stripMentionTrailingPunctuation, normalizeMentionPath, getComposerHighlights).
+cline/apps/examples/desktop-app/webview/lib/composio-recipes.ts	N	0	View helper: composio recipes (COMPOSIO_RECIPES, composioLogoUrl).
+cline/apps/examples/desktop-app/webview/lib/composio-types.ts	N	0	View helper: composio types (isComposioToolkitSlug, COMPOSIO_RECOMMENDED_TOOLKITS, findRecommendedToolkit).
+cline/apps/examples/desktop-app/webview/lib/composio.ts	N	0	View helper: composio (getComposioAvailability, subscribeComposioAvailability, fetchComposioStatus).
+cline/apps/examples/desktop-app/webview/lib/desktop-app-state.ts	N	0	View helper: desktop app state (createDesktopAppState, desktopAppReducer).
+cline/apps/examples/desktop-app/webview/lib/desktop-client.ts	N	0	View helper: desktop client (resolveDesktopBackendWsEndpoint, resolveDesktopBackendHttpEndpoint, isTauriAvailable).
+cline/apps/examples/desktop-app/webview/lib/desktop-notifications.ts	N	0	View helper: desktop notifications (DESKTOP_NOTIFICATION_EVENT_TYPES, DEFAULT_DESKTOP_NOTIFICATION_SETTINGS, readDesktopNotificationSettings).
+cline/apps/examples/desktop-app/webview/lib/desktop-transport.ts	N	0	View helper: desktop transport.
+cline/apps/examples/desktop-app/webview/lib/desktop-tray.ts	N	0	View helper: desktop tray (DESKTOP_ACTION_PENDING_EVENT, subscribeToDesktopActions, watchDesktopTrayStatus).
+cline/apps/examples/desktop-app/webview/lib/desktop-window-title.ts	N	0	View helper: desktop window title (DEFAULT_DESKTOP_WINDOW_TITLE, buildDesktopWindowTitle, syncDesktopWindowTitle).
+cline/apps/examples/desktop-app/webview/lib/feature-flags.ts	N	0	View helper: feature flags (AGENDA_UI_ENABLED).
+cline/apps/examples/desktop-app/webview/lib/featured-models.ts	N	0	View helper: featured models (buildModelPickerData).
+cline/apps/examples/desktop-app/webview/lib/hub-status.ts	N	1	View helper: hub status.
+cline/apps/examples/desktop-app/webview/lib/image-attachments.ts	N	0	View helper: image attachments (cloudImageAttachmentError, imageAttachmentMediaType, isUnsupportedImageAttachment).
+cline/apps/examples/desktop-app/webview/lib/keybindings.ts	N	0	View helper: keybindings (KEYBINDING_DEFINITIONS, DEFAULT_QUIT_HOLD_MS, MAX_HOLD_MS).
+cline/apps/examples/desktop-app/webview/lib/latest-successful-request.ts	N	0	View helper: latest successful request (createLatestSuccessfulRequestGate).
+cline/apps/examples/desktop-app/webview/lib/local-environment-selection.ts	N	0	View helper: local environment selection (createLocalEnvironmentSelection).
+cline/apps/examples/desktop-app/webview/lib/marketplace.ts	N	0	View helper: marketplace (fetchMarketplaceCatalog).
+cline/apps/examples/desktop-app/webview/lib/model-selection.ts	N	0	View helper: model selection (MODEL_SELECTION_STORAGE_KEY, parseModelSelectionStorage, readModelSelectionStorageFromWindow).
+cline/apps/examples/desktop-app/webview/lib/navigation-history.ts	N	0	View helper: navigation history (createNavigationHistory, navigationHistoryReducer).
+cline/apps/examples/desktop-app/webview/lib/onboarding.ts	N	0	View helper: onboarding (ONBOARDING_STORAGE_KEY, ONBOARDING_RESET_EVENT, parseOnboardingStorage).
+cline/apps/examples/desktop-app/webview/lib/prompt-input-focus.ts	N	0	View helper: prompt input focus (requestPromptInputFocus, subscribeToPromptInputFocus).
+cline/apps/examples/desktop-app/webview/lib/provider-connection.ts	N	0	View helper: provider connection (OAUTH_PROVIDER_IDS, OAUTH_LOGIN_TIMEOUT_MS, cancelClineOAuthLogin).
+cline/apps/examples/desktop-app/webview/lib/provider-id.ts	N	0	View helper: provider id (normalizeProviderId).
+cline/apps/examples/desktop-app/webview/lib/provider-key-urls.ts	N	0	View helper: provider key urls (CLINE_DASHBOARD_URL, getProviderApiKeyUrl).
+cline/apps/examples/desktop-app/webview/lib/provider-model-catalog.ts	N	0	View helper: provider model catalog (isDedicatedTranscriptionModel, isStreamingTranscriptionModel, supportsAudio).
+cline/apps/examples/desktop-app/webview/lib/provider-schema.ts	N	1	View helper: provider schema.
+cline/apps/examples/desktop-app/webview/lib/pull-request-telemetry-schema.ts	N	1	View helper: pull request telemetry schema (pullRequestTelemetrySchema).
+cline/apps/examples/desktop-app/webview/lib/pull-request-telemetry.ts	N	0	View helper: pull request telemetry (trackPullRequestEvent).
+cline/apps/examples/desktop-app/webview/lib/pull-request.ts	N	0	View helper: pull request.
+cline/apps/examples/desktop-app/webview/lib/remote-environments.ts	N	0	View helper: remote environments (DEFAULT_REMOTE_ENVIRONMENT_PORT, DEFAULT_REMOTE_ENVIRONMENT_RUNTIME_STATE, createRemoteEnvironmentDraft).
+cline/apps/examples/desktop-app/webview/lib/routine-schedule-cron.ts	N	1	View helper: routine schedule cron (preserveRoutineCron).
+cline/apps/examples/desktop-app/webview/lib/routine-schedule-timezone.ts	N	1	View helper: routine schedule timezone (routineScheduleTimezone).
+cline/apps/examples/desktop-app/webview/lib/run-error.ts	N	1	View helper: run error (HUB_INTERRUPTED_MESSAGE_KIND, CLINE_PASS_SUBSCRIBERS_ONLY_MESSAGE, CLINE_CREDIT_PURCHASES_ENDED_HINT).
+cline/apps/examples/desktop-app/webview/lib/scroll-current-option.ts	N	0	View helper: scroll current option (scrollCurrentOptionIntoView).
+cline/apps/examples/desktop-app/webview/lib/session-agents.ts	N	1	View helper: session agents (EMPTY_AGENT_ACTIVITY, isAgentRunToolName, buildSessionAgentActivity).
+cline/apps/examples/desktop-app/webview/lib/session-changes.ts	R	2	Fetches changes, 400 ms debounce, drops stale replies.
+cline/apps/examples/desktop-app/webview/lib/session-diff.ts	S	1	Fallback diff rebuilt from tool calls when no git checkpoints.
+cline/apps/examples/desktop-app/webview/lib/session-history.ts	N	1	View helper: session history (PINNED_METADATA_KEY, SCHEDULED_SESSION_SOURCE, ALL_SESSION_SOURCES).
+cline/apps/examples/desktop-app/webview/lib/session-identity.ts	N	1	View helper: session identity (sessionKey, eventEnvironmentId).
+cline/apps/examples/desktop-app/webview/lib/session-import.ts	N	1	View helper: session import (SESSION_IMPORT_TOOL_ORDER, SESSION_IMPORT_TOOL_LABELS, importSelectionKey).
+cline/apps/examples/desktop-app/webview/lib/session-status.ts	N	1	View helper: session status (resolveSessionHeaderStatus, sessionStatusTone, sessionStatusColor).
+cline/apps/examples/desktop-app/webview/lib/sidebar-session-organization.ts	N	1	View helper: sidebar session organization (INITIAL_VISIBLE_THREAD_COUNT, SIDEBAR_SORT_STORAGE_KEY, readSidebarSortModeFromWindow).
+cline/apps/examples/desktop-app/webview/lib/streaming-transcription.ts	N	1	View helper: streaming transcription (startStreamingTranscription).
+cline/apps/examples/desktop-app/webview/lib/terminal-panel-state.ts	N	0	View helper: terminal panel state (TERMINAL_PANEL_STORAGE_KEY, TERMINAL_PANEL_MIN_HEIGHT, TERMINAL_PANEL_DEFAULT_HEIGHT).
+cline/apps/examples/desktop-app/webview/lib/terminal-sessions.ts	N	1	Keeps one xterm terminal per tab; 5,000 lines of scrollback.
+cline/apps/examples/desktop-app/webview/lib/theme.ts	N	0	View helper: theme (HUB_THEME_STORAGE_KEY, DEFAULT_HUB_THEME, HUB_THEME_BOOTSTRAP_SCRIPT).
+cline/apps/examples/desktop-app/webview/lib/transcription-network-error.ts	N	0	View helper: transcription network error (isTranscriptionNetworkError).
+cline/apps/examples/desktop-app/webview/lib/use-composio-connections.ts	N	0	View helper: use composio connections (useComposioConnections).
+cline/apps/examples/desktop-app/webview/lib/utils.ts	N	0	View helper: utils (cn).
+cline/apps/examples/desktop-app/webview/lib/voice-input-limits.ts	N	0	View helper: voice input limits (MAX_RECORDED_AUDIO_BYTES, MAX_RECORDED_AUDIO_BASE64_BYTES, MAX_DESKTOP_TRANSPORT_PAYLOAD_BYTES).
+cline/apps/examples/desktop-app/webview/lib/whats-new-content.ts	N	0	View helper: whats new content (WHATS_NEW_RELEASES).
+cline/apps/examples/desktop-app/webview/lib/whats-new.ts	N	0	View helper: whats new (WHATS_NEW_STORAGE_KEY, latestWhatsNew, readSeenWhatsNewId).
+cline/apps/examples/desktop-app/webview/lib/work-in-selection.ts	N	0	View helper: work in selection (WORK_IN_STORAGE_KEY, TASK_WORKTREE_DELETE_WARNING, startsNewThread).
+cline/apps/examples/desktop-app/webview/lib/workspace-environment.ts	N	1	View helper: workspace environment (remoteWorkspaceEnvironmentFromContext).
+cline/apps/examples/desktop-app/webview/lib/workspace-panel.ts	N	1	View helper: workspace panel (mainContentWidth, clampWorkspacePanelWidth, hasStoredWorkspacePanelWidth).
+cline/apps/examples/desktop-app/webview/lib/workspace-paths.ts	N	1	View helper: workspace paths (WORKSPACE_SELECTION_STORAGE_KEY, LOCAL_WORKSPACE_ENVIRONMENT_ID, looksLikeFolderPath).
+cline/apps/examples/desktop-app/webview/styles/README.md	N	0	Doc: Cline web visual foundation.
+cline/apps/examples/menubar/README.md	N	0	Doc: readme.
+cline/apps/examples/menubar/vitest.config.ts	N	0	Build or test tool settings: vitest.config.ts.
+cline/apps/examples/menubar/scripts/build-sidecar-bin.ts	N	0	Menubar example code: build sidecar bin.
+cline/apps/examples/menubar/sidecar/connector-cli-launch.ts	N	1	Desktop backend: connector cli launch (resolveMenubarConnectorCliLaunchSpec, configureMenubarConnectorCliLaunch).
+cline/apps/examples/menubar/sidecar/index.ts	N	0	Desktop backend: sidecar.
+cline/apps/examples/menubar/src-tauri/Cargo.toml	N	0	Settings, packaging or data file: Cargo.toml.
+cline/apps/examples/menubar/src-tauri/build.rs	N	0	Tauri desktop shell code: build.
+cline/apps/examples/menubar/src-tauri/src/main.rs	N	0	Tauri desktop shell code: main.
+cline/apps/examples/multi-agent/README.md	R	2	Four parallel specialists plus a synthesizer, streamed to a web page.
+cline/apps/examples/multi-agent/src/index.ts	R	2	Promise.all of 4 one-turn agents over SSE; page shows invented metrics.
+cline/apps/examples/quickstart/README.md	N	0	Doc: Quickstart.
+cline/apps/examples/quickstart/src/index.ts	R	0	Nineteen-line hello agent.
+cline/apps/examples/vscode/README.md	N	0	Doc: `apps/examples/vscode` (`@cline/vscode`).
+cline/apps/examples/vscode/vitest.config.ts	N	0	Build or test tool settings: vitest.config.ts.
+cline/apps/examples/vscode/src/extension.ts	N	0	VS Code example code: extension (activate, deactivate, mapPersistedMessagesToWebviewMessages).
+cline/apps/examples/vscode/src/hub-daemon.ts	N	0	VS Code example code: hub daemon.
+cline/apps/examples/vscode/src/runtime-capabilities.ts	N	0	VS Code example code: runtime capabilities (createVsCodeRuntimeCapabilities).
+cline/apps/examples/vscode/src/telemetry.ts	N	0	VS Code example code: telemetry (createVscodeTelemetry).
+cline/apps/examples/vscode/src/webview-protocol.ts	N	0	VS Code example code: webview protocol.
+cline/apps/examples/vscode/src/webview/README.md	N	0	Doc: React + TypeScript + Vite.
+cline/apps/examples/vscode/src/webview/eslint.config.js	N	0	Build or test tool settings: eslint.config.js.
+cline/apps/examples/vscode/src/webview/vite.config.ts	N	0	Build or test tool settings: vite.config.ts.
+cline/apps/examples/vscode/src/webview/src/App.tsx	N	0	VS Code example code: app.
+cline/apps/examples/vscode/src/webview/src/Chat.tsx	N	0	VS Code example code: chat (Chat).
+cline/apps/examples/vscode/src/webview/src/main.tsx	N	0	VS Code example code: main.
+cline/apps/examples/vscode/src/webview/src/vscode.ts	N	0	VS Code example code: vscode (getVsCodeApi, postToHost).
+cline/apps/examples/vscode/src/webview/src/components/Composer.tsx	N	0	View component: composer (Composer).
+cline/apps/examples/vscode/src/webview/src/components/TeamTasks.tsx	N	0	View component: team tasks (TeamTasks).
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/agent.tsx	N	0	Stock chat display element: agent.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/artifact.tsx	N	0	Stock chat display element: artifact.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/attachments.tsx	N	0	Stock chat display element: attachments.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/audio-player.tsx	N	0	Stock chat display element: audio player.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/canvas.tsx	N	0	Stock chat display element: canvas.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/chain-of-thought.tsx	N	0	Stock chat display element: chain of thought.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/checkpoint.tsx	N	0	Stock chat display element: checkpoint.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/code-block.tsx	N	0	Stock chat display element: code block.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/commit.tsx	N	0	Stock chat display element: commit.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/confirmation.tsx	N	0	Stock chat display element: confirmation.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/connection.tsx	N	0	Stock chat display element: connection.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/context.tsx	N	0	Stock chat display element: context.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/controls.tsx	N	0	Stock chat display element: controls.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/conversation.tsx	N	0	Stock chat display element: conversation.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/edge.tsx	N	0	Stock chat display element: edge.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/environment-variables.tsx	N	0	Stock chat display element: environment variables.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/file-tree.tsx	N	0	Stock chat display element: file tree.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/image.tsx	N	0	Stock chat display element: image.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/inline-citation.tsx	N	0	Stock chat display element: inline citation.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/jsx-preview.tsx	N	0	Stock chat display element: jsx preview.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/message.tsx	N	0	Stock chat display element: message.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/mic-selector.tsx	N	0	Stock chat display element: mic selector.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/model-selector.tsx	N	0	Stock chat display element: model selector.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/node.tsx	N	0	Stock chat display element: node.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/open-in-chat.tsx	N	0	Stock chat display element: open in chat.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/package-info.tsx	N	0	Stock chat display element: package info.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/panel.tsx	N	0	Stock chat display element: panel.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/persona.tsx	N	0	Stock chat display element: persona.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/plan.tsx	N	0	Stock chat display element: plan.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/prompt-input.tsx	N	0	Stock chat display element: prompt input.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/queue.tsx	N	0	Stock chat display element: queue.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/reasoning.tsx	N	0	Stock chat display element: reasoning.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/sandbox.tsx	N	0	Stock chat display element: sandbox.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/schema-display.tsx	N	0	Stock chat display element: schema display.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/shimmer.tsx	N	0	Stock chat display element: shimmer.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/snippet.tsx	N	0	Stock chat display element: snippet.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/sources.tsx	N	0	Stock chat display element: sources.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/speech-input.tsx	N	0	Stock chat display element: speech input.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/stack-trace.tsx	N	0	Stock chat display element: stack trace.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/status-badge.tsx	N	0	Stock chat display element: status badge.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/suggestion.tsx	N	0	Stock chat display element: suggestion.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/task.tsx	N	0	Stock chat display element: task.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/terminal.tsx	N	0	Stock chat display element: terminal.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/test-results.tsx	N	0	Stock chat display element: test results.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/tool.tsx	N	0	Stock chat display element: tool.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/toolbar.tsx	N	0	Stock chat display element: toolbar.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/transcription.tsx	N	0	Stock chat display element: transcription.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/voice-selector.tsx	N	0	Stock chat display element: voice selector.
+cline/apps/examples/vscode/src/webview/src/components/ai-elements/web-preview.tsx	N	0	Stock chat display element: web preview.
+cline/apps/examples/vscode/src/webview/src/components/ui/accordion.tsx	N	0	Stock interface primitive: accordion.
+cline/apps/examples/vscode/src/webview/src/components/ui/alert-dialog.tsx	N	0	Stock interface primitive: alert dialog.
+cline/apps/examples/vscode/src/webview/src/components/ui/alert.tsx	N	0	Stock interface primitive: alert.
+cline/apps/examples/vscode/src/webview/src/components/ui/avatar.tsx	N	0	Stock interface primitive: avatar.
+cline/apps/examples/vscode/src/webview/src/components/ui/badge.tsx	N	0	Stock interface primitive: badge.
+cline/apps/examples/vscode/src/webview/src/components/ui/button-group.tsx	N	0	Stock interface primitive: button group.
+cline/apps/examples/vscode/src/webview/src/components/ui/button.tsx	N	0	Stock interface primitive: button.
+cline/apps/examples/vscode/src/webview/src/components/ui/card.tsx	N	0	Stock interface primitive: card.
+cline/apps/examples/vscode/src/webview/src/components/ui/carousel.tsx	N	0	Stock interface primitive: carousel.
+cline/apps/examples/vscode/src/webview/src/components/ui/chart.tsx	N	0	Stock interface primitive: chart.
+cline/apps/examples/vscode/src/webview/src/components/ui/checkbox.tsx	N	0	Stock interface primitive: checkbox.
+cline/apps/examples/vscode/src/webview/src/components/ui/collapsible.tsx	N	0	Stock interface primitive: collapsible.
+cline/apps/examples/vscode/src/webview/src/components/ui/combobox.tsx	N	0	Stock interface primitive: combobox.
+cline/apps/examples/vscode/src/webview/src/components/ui/command.tsx	N	0	Stock interface primitive: command.
+cline/apps/examples/vscode/src/webview/src/components/ui/dialog.tsx	N	0	Stock interface primitive: dialog.
+cline/apps/examples/vscode/src/webview/src/components/ui/dropdown-menu.tsx	N	0	Stock interface primitive: dropdown menu.
+cline/apps/examples/vscode/src/webview/src/components/ui/hover-card.tsx	N	0	Stock interface primitive: hover card.
+cline/apps/examples/vscode/src/webview/src/components/ui/input-group.tsx	N	0	Stock interface primitive: input group.
+cline/apps/examples/vscode/src/webview/src/components/ui/input.tsx	N	0	Stock interface primitive: input.
+cline/apps/examples/vscode/src/webview/src/components/ui/label.tsx	N	0	Stock interface primitive: label.
+cline/apps/examples/vscode/src/webview/src/components/ui/menubar.tsx	N	0	Stock interface primitive: menubar.
+cline/apps/examples/vscode/src/webview/src/components/ui/native-select.tsx	N	0	Stock interface primitive: native select.
+cline/apps/examples/vscode/src/webview/src/components/ui/popover.tsx	N	0	Stock interface primitive: popover.
+cline/apps/examples/vscode/src/webview/src/components/ui/progress.tsx	N	0	Stock interface primitive: progress.
+cline/apps/examples/vscode/src/webview/src/components/ui/radio-group.tsx	N	0	Stock interface primitive: radio group.
+cline/apps/examples/vscode/src/webview/src/components/ui/scroll-area.tsx	N	0	Stock interface primitive: scroll area.
+cline/apps/examples/vscode/src/webview/src/components/ui/select.tsx	N	0	Stock interface primitive: select.
+cline/apps/examples/vscode/src/webview/src/components/ui/separator.tsx	N	0	Stock interface primitive: separator.
+cline/apps/examples/vscode/src/webview/src/components/ui/sonner.tsx	N	0	Stock interface primitive: sonner.
+cline/apps/examples/vscode/src/webview/src/components/ui/spinner.tsx	N	0	Stock interface primitive: spinner.
+cline/apps/examples/vscode/src/webview/src/components/ui/switch.tsx	N	0	Stock interface primitive: switch.
+cline/apps/examples/vscode/src/webview/src/components/ui/table.tsx	N	0	Stock interface primitive: table.
+cline/apps/examples/vscode/src/webview/src/components/ui/tabs.tsx	N	0	Stock interface primitive: tabs.
+cline/apps/examples/vscode/src/webview/src/components/ui/textarea.tsx	N	0	Stock interface primitive: textarea.
+cline/apps/examples/vscode/src/webview/src/components/ui/tooltip.tsx	N	0	Stock interface primitive: tooltip.
+cline/apps/examples/vscode/src/webview/src/lib/utils.ts	N	0	View helper: utils (cn).
+cline/apps/vscode-rollout/README.md	N	0	Doc: vscode-rollout — A/B loader for the SDK extension rollout.
+cline/apps/vscode-rollout/esbuild.mjs	N	0	Build or test tool settings: esbuild.mjs.
+cline/apps/vscode-rollout/scripts/gen-manifest.mjs	N	0	Staged extension rollout code: gen manifest (generateManifest).
+cline/apps/vscode-rollout/scripts/nightlify.mjs	N	0	Staged extension rollout code: nightlify (NIGHTLY_NAME, NIGHTLY_DISPLAY_NAME, nightlifyPackageJson).
+cline/apps/vscode-rollout/scripts/set-version.mjs	N	0	Staged extension rollout code: set version (setPackageVersion).
+cline/apps/vscode-rollout/scripts/smoke-loader.mjs	N	0	Staged extension rollout code: smoke loader.
+cline/apps/vscode-rollout/scripts/stitch.mjs	N	0	Staged extension rollout code: stitch (stitch).
+cline/apps/vscode-rollout/src/cohort.ts	N	0	Staged extension rollout code: cohort (NIGHTLY_EXTENSION_NAME, idPrefix, settingSection).
+cline/apps/vscode-rollout/src/extension.ts	N	0	Staged extension rollout code: extension (activate, deactivate).
+cline/apps/vscode-rollout/src/rollout.ts	N	0	Staged extension rollout code: rollout (refreshCohort, LOADER_DECISION_EVENT, reportLoaderDecision).
+cline/apps/vscode-rollout/src/scoped-context.ts	N	0	Staged extension rollout code: scoped context (scopedContext).
+cline/docs/cline-overview.mdx	N	0	Doc: What is Cline?.
+cline/docs/hubspot.js	N	1	Code: hubspot.
+cline/docs/joining-replit.mdx	N	0	Doc: Cline is joining Replit.
+cline/docs/api/authentication.mdx	N	0	Doc: Authentication.
+cline/docs/api/chat-completions.mdx	N	0	Doc: Chat Completions.
+cline/docs/api/errors.mdx	N	0	Doc: Errors.
+cline/docs/api/getting-started.mdx	N	0	Doc: Getting Started.
+cline/docs/api/models.mdx	N	0	Doc: Models.
+cline/docs/api/overview.mdx	N	0	Doc: Cline API.
+cline/docs/api/sdk-examples.mdx	N	0	Doc: Code Examples.
+cline/docs/best-practices/memory-bank.mdx	N	0	Doc: Memory Bank.
+cline/docs/cli/agent-teams.mdx	R	1	Team task board, mailbox and mission log stored in teams.db.
+cline/docs/cli/cli-reference.mdx	N	1	Doc: CLI Reference.
+cline/docs/cli/connectors.mdx	N	1	Doc: Connectors.
+cline/docs/cli/scheduling.mdx	R	1	Cron-scheduled runs, self-approving, max-parallel and timeout options.
+cline/docs/cli/samples/github-integration.mdx	N	1	Doc: GitHub Actions Integration.
+cline/docs/cli/samples/github-issue-rca.mdx	N	1	Doc: GitHub Issue RCA Sample.
+cline/docs/cli/samples/github-pr-review.mdx	N	1	Doc: GitHub PR Review.
+cline/docs/cli/samples/model-orchestration.mdx	N	1	Doc: Model Orchestration.
+cline/docs/cli/samples/supply-chain-alerts.mdx	N	1	Doc: Supply-Chain Scan Alerts.
+cline/docs/core-workflows/checkpoints.mdx	R	2	Describes shadow repo, snapshot after each tool use; differs from SDK code.
+cline/docs/core-workflows/plan-and-act.mdx	N	1	Doc: Plan & Act Mode.
+cline/docs/core-workflows/task-management.mdx	N	1	Doc: Tasks.
+cline/docs/core-workflows/using-commands.mdx	N	1	Doc: Using Commands.
+cline/docs/core-workflows/working-with-files.mdx	N	1	Doc: Adding Context.
+cline/docs/customization/cline-rules.mdx	N	1	Doc: Rules.
+cline/docs/customization/clineignore.mdx	N	1	Doc: .clineignore (deprecate soon).
+cline/docs/customization/hooks.mdx	N	1	Doc: Hooks.
+cline/docs/customization/plugins.mdx	N	1	Doc: Plugins.
+cline/docs/customization/skills.mdx	N	1	Doc: Skills.
+cline/docs/enterprise-solutions/api-reference.mdx	N	0	Doc: Enterprise API Reference.
+cline/docs/enterprise-solutions/onboarding.mdx	N	0	Doc: Onboarding.
+cline/docs/enterprise-solutions/overview.mdx	N	0	Doc: Cline Enterprise.
+cline/docs/enterprise-solutions/sso-setup.mdx	N	0	Doc: SSO Setup.
+cline/docs/enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/mcp-server-controls.mdx	N	0	Doc: MCP Server Controls.
+cline/docs/enterprise-solutions/configuration/infrastructure-configuration/control-other-cline-features/yolo-mode.mdx	N	0	Doc: YOLO Mode.
+cline/docs/enterprise-solutions/configuration/remote-configuration/overview.mdx	N	0	Doc: Enterprise Provider Configuration.
+cline/docs/enterprise-solutions/configuration/remote-configuration/anthropic/admin-configuration.mdx	N	0	Doc: Configure Anthropic Provider (Admin).
+cline/docs/enterprise-solutions/configuration/remote-configuration/anthropic/member-configuration.mdx	N	0	Doc: Configure Anthropic in VS Code (Members).
+cline/docs/enterprise-solutions/configuration/remote-configuration/aws-bedrock/admin-configuration.mdx	N	0	Doc: Configure AWS Bedrock Provider (Admin).
+cline/docs/enterprise-solutions/configuration/remote-configuration/aws-bedrock/member-configuration.mdx	N	0	Doc: Configure AWS Bedrock in VS Code (Members).
+cline/docs/enterprise-solutions/configuration/remote-configuration/google-vertex/admin-configuration.mdx	N	0	Doc: Configure Google Vertex AI Provider (Admin).
+cline/docs/enterprise-solutions/configuration/remote-configuration/google-vertex/member-configuration.mdx	N	0	Doc: Configure Google Vertex AI in VS Code (Members).
+cline/docs/enterprise-solutions/configuration/remote-configuration/litellm/admin-configuration.mdx	N	0	Doc: Configure LiteLLM Provider (Admin).
+cline/docs/enterprise-solutions/configuration/remote-configuration/litellm/member-configuration.mdx	N	0	Doc: Configure LiteLLM in VS Code (Members).
+cline/docs/enterprise-solutions/configuration/remote-configuration/openai-compatible/admin-configuration.mdx	N	0	Doc: Configure OpenAI Compatible Provider (Admin).
+cline/docs/enterprise-solutions/configuration/remote-configuration/openai-compatible/member-configuration.mdx	N	0	Doc: Configure OpenAI Compatible in VS Code (Members).
+cline/docs/enterprise-solutions/monitoring/opentelemetry-events.mdx	N	0	Doc: OpenTelemetry Events Reference.
+cline/docs/enterprise-solutions/monitoring/opentelemetry.mdx	N	0	Doc: OpenTelemetry Integration.
+cline/docs/enterprise-solutions/monitoring/opentelemetry_override.mdx	N	0	Doc: OpenTelemetry Environment Variables.
+cline/docs/enterprise-solutions/monitoring/overview.mdx	N	0	Doc: Enterprise Monitoring.
+cline/docs/enterprise-solutions/monitoring/prompt-storage.mdx	N	0	Doc: Prompt Storage.
+cline/docs/enterprise-solutions/monitoring/telemetry.mdx	N	0	Doc: Cline Telemetry.
+cline/docs/enterprise-solutions/team-management/managing-members.mdx	N	0	Doc: Managing Members.
+cline/docs/features/auto-approve.mdx	N	1	Doc: Auto Approve & YOLO Mode.
+cline/docs/features/auto-compact.mdx	R	1	Summarises history near the context limit; rule-based truncation otherwise.
+cline/docs/features/jupyter-notebooks.mdx	N	1	Doc: Jupyter Notebooks.
+cline/docs/features/multiroot-workspace.mdx	N	1	Doc: Multi-Root Workspaces.
+cline/docs/features/subagents.mdx	R	2	spawn_agent: own context; one approval covers all child tool calls; children may spawn.
+cline/docs/getting-started/authorizing-with-cline.mdx	N	0	Doc: Authorization.
+cline/docs/getting-started/cline-provider.mdx	N	0	Doc: Cline (usage-billing).
+cline/docs/getting-started/clinepass.mdx	N	0	Doc: ClinePass.
+cline/docs/getting-started/config.mdx	N	0	Doc: Config.
+cline/docs/getting-started/free-models.mdx	N	0	Doc: Cline Free Models.
+cline/docs/getting-started/installing-cline.mdx	N	0	Doc: Installing Cline.
+cline/docs/kanban/core-workflow.mdx	R	3	Board: card dependencies, worktree per card, shared node_modules link, diff comments back to agent.
+cline/docs/kanban/remote-access.mdx	N	1	Doc: Remote Access.
+cline/docs/mcp/mcp-overview.mdx	N	0	Doc: MCP.
+cline/docs/provider-config/anthropic.mdx	N	0	Doc: Anthropic / Claude Code.
+cline/docs/provider-config/atomic-chat.mdx	N	0	Doc: Atomic Chat.
+cline/docs/provider-config/deepseek.mdx	N	0	Doc: DeepSeek.
+cline/docs/provider-config/google-gemini.mdx	N	0	Doc: Google Gemini.
+cline/docs/provider-config/minimax.mdx	N	0	Doc: MiniMax.
+cline/docs/provider-config/openai-compatible.mdx	N	0	Doc: OpenAI Compatible.
+cline/docs/provider-config/openai.mdx	N	0	Doc: OpenAI (Codex).
+cline/docs/provider-config/openrouter.mdx	N	0	Doc: OpenRouter.
+cline/docs/provider-config/other-30-plus-providers.mdx	N	0	Doc: Other 30+ Providers.
+cline/docs/provider-config/poolside.mdx	N	0	Doc: Poolside.
+cline/docs/provider-config/qwen.mdx	N	0	Doc: Alibaba Qwen.
+cline/docs/provider-config/zai.mdx	N	0	Doc: Z AI (Zhipu AI).
+cline/docs/provider-config/aws-bedrock/api-key.mdx	N	0	Doc: API Key (Simple Setup).
+cline/docs/provider-config/aws-bedrock/cli-profile.mdx	N	0	Doc: CLI Profile (SSO).
+cline/docs/provider-config/aws-bedrock/iam-credentials.mdx	N	0	Doc: IAM Credentials.
+cline/docs/resources/deprecations.mdx	N	0	Doc: Deprecations.
+cline/docs/running-models-locally/overview.mdx	N	0	Doc: Local models.
+cline/docs/sdk/clinecore.mdx	N	1	Doc: ClineCore.
+cline/docs/sdk/events.mdx	N	1	Doc: Events.
+cline/docs/sdk/examples.mdx	N	1	Doc: Examples.
+cline/docs/sdk/model-providers.mdx	N	1	Doc: Model Providers.
+cline/docs/sdk/overview.mdx	N	1	Doc: Cline SDK.
+cline/docs/sdk/plugin-examples.mdx	N	1	Doc: Plugin Examples.
+cline/docs/sdk/plugin-install.mdx	N	1	Doc: Installing Plugins.
+cline/docs/sdk/plugins.mdx	N	1	Doc: Plugins Overview.
+cline/docs/sdk/tools.mdx	N	1	Doc: Tools.
+cline/docs/sdk/architecture/hub-spoke.mdx	N	1	Doc: Hub-Spoke Architecture.
+cline/docs/sdk/architecture/overview.mdx	N	1	Doc: Packages.
+cline/docs/sdk/guides/building-an-agent.mdx	N	1	Doc: Building an Agent.
+cline/docs/sdk/guides/creating-custom-tools.mdx	N	1	Doc: Creating Custom Tools.
+cline/docs/sdk/guides/going-to-production.mdx	N	1	Doc: Going to Production.
+cline/docs/sdk/guides/multi-agent-teams.mdx	R	1	Team tool list and sub-agents versus teams.
+cline/docs/sdk/guides/permission-handling.mdx	N	1	Doc: Permission Handling.
+cline/docs/sdk/guides/scheduled-agents.mdx	N	1	Doc: Scheduled Agents.
+cline/docs/sdk/guides/writing-plugins.mdx	N	1	Doc: Writing Plugins.
+cline/docs/sdk/reference/agent.mdx	N	1	Doc: Agent.
+cline/docs/sdk/reference/cline-core.mdx	N	1	Doc: ClineCore.
+cline/docs/sdk/reference/events.mdx	N	1	Doc: Events.
+cline/docs/sdk/reference/gateway.mdx	N	1	Doc: Gateway.
+cline/docs/sdk/reference/tools-api.mdx	N	1	Doc: Tools API.
+cline/docs/sdk/reference/types.mdx	N	1	Doc: Types.
+cline/docs/tools-reference/all-cline-tools.mdx	N	1	Doc: Tools.
+cline/docs/troubleshooting/networking-and-proxies.mdx	N	0	Doc: Networking and Proxies.
+cline/docs/usage/acp.mdx	N	0	Doc: ACP.
+cline/docs/usage/cli-overview.mdx	N	0	Doc: CLI Overview.
+cline/docs/usage/cline-desktop-local-models.mdx	N	0	Doc: Local Models in Cline Desktop.
+cline/docs/usage/cline-desktop-ssh.mdx	N	0	Doc: Remote Development over SSH.
+cline/docs/usage/cline-desktop.mdx	N	0	Doc: Cline Desktop.
+cline/docs/usage/cloud-agents.mdx	N	0	Doc: Cline Cloud Agents.
+cline/docs/usage/ide.mdx	N	0	Doc: IDE.
+cline/docs/usage/kanban.mdx	R	2	Kanban research preview overview: parallel worktree cards, review, commit or pull request.
+cline/docs/usage/tui.mdx	N	0	Doc: TUI.
+cline/evals/ARCHITECTURE.md	R	2	Three eval layers: contract tests, smoke trials, full bench; smoke CI switched off.
+cline/evals/README.md	R	2	Eval quick start; 12 bench tasks; nightly full runs still a TODO.
+cline/evals/analysis/patterns/cline-failures.yaml	R	3	Regex table classing failures: provider, transient, harness, environment, policy, auth.
+cline/evals/analysis/src/classifier.ts	R	2	Runs the regex table over a whole log; returns excerpts of 200 chars each side.
+cline/evals/analysis/src/cli.ts	R	2	analyze a job folder; compare to baseline; 10-point drop fails.
+cline/evals/analysis/src/metrics.ts	R	3	pass@k, pass^k, flakiness entropy; pass@k shortcut is wrong when passes >= k.
+cline/evals/analysis/src/parsers/harbor.ts	R	2	Parses Harbor job folders into per-task trials, cost, tokens, failure classes.
+cline/evals/analysis/src/parsers/index.ts	R	0	Re-export.
+cline/evals/analysis/src/reporters/index.ts	R	0	Re-export.
+cline/evals/analysis/src/reporters/json.ts	R	1	JSON report with schema version; minimal form drops log excerpts.
+cline/evals/analysis/src/reporters/markdown.ts	R	1	Terminal report: pass pattern like [PPF], flaky flags, cost and time.
+cline/evals/analysis/src/schemas/analysis-output.ts	R	2	Result schema v1: task, trials, cost, duration, failure category.
+cline/evals/analysis/src/schemas/harbor-output.ts	R	1	Types of the Harbor job folder; reward.txt is 0 or 1.
+cline/evals/analysis/src/schemas/index.ts	R	0	Re-export.
+cline/evals/benchmarks/tool-precision/DEPRECATED.md	R	0	Old diff-precision benchmark is being removed.
+cline/evals/e2e/README.md	R	2	Harbor and Docker run of 12 real bug tasks; 20-30 min each.
+cline/evals/e2e/run-cline-bench.ts	R	2	Runs each task through harbor, 30 min cap, reads reward.txt; serial.
+cline/evals/smoke-tests/README.md	R	2	Scenario format: prompt, expected files, expected strings, timeout.
+cline/evals/smoke-tests/run-smoke-tests.ts	R	3	Runs CLI 3 times per scenario and model, checks files; parallel limiter broken.
+cline/scripts/third-party-notices/bun-runtime.ts	N	0	Licence notice generator: bun runtime (bunRuntimeEntries).
+cline/scripts/third-party-notices/bundle-inputs.ts	N	0	Licence notice generator: bundle inputs (BUNDLE_INPUTS, writeBundleInputs).
+cline/scripts/third-party-notices/cargo.ts	N	0	Licence notice generator: cargo (cargoCrateEntries).
+cline/scripts/third-party-notices/index.ts	N	0	Licence notice generator: third party notices (PLUGIN_RUNTIME_INPUTS, LICENSE_FILE, NON_TEXT_EXT).
+cline/scripts/third-party-notices/update-bun-runtime.ts	N	0	Licence notice generator: update bun runtime.
+cline/scripts/third-party-notices/vite.ts	N	0	Build or test tool settings: vite.ts.
+cline/sdk/packages/ui/ADOPTION.md	N	0	Doc: `@cline/ui` adoption primer.
+cline/sdk/packages/ui/README.md	S	1	Shared theme and agent chat components, entry points, pre-stable API.
+cline/sdk/packages/ui/vitest.config.ts	N	0	Build or test tool settings: vitest.config.ts.
+cline/sdk/packages/ui/.storybook/main.ts	N	0	Shared interface library: main.
+cline/sdk/packages/ui/.storybook/preview.tsx	N	0	Shared interface library: preview.
+cline/sdk/packages/ui/components/agent-approval-card.tsx	S	1	Approve or reject card with pending spinner and error text.
+cline/sdk/packages/ui/components/agent-ask-question.tsx	N	1	View component: agent ask question (AgentAskQuestion).
+cline/sdk/packages/ui/components/agent-aurora.tsx	N	1	View component: agent aurora (AgentAurora).
+cline/sdk/packages/ui/components/agent-changes.tsx	S	1	Presentation-only diff panel parts.
+cline/sdk/packages/ui/components/agent-command-output.tsx	R	1	Live command output box; follows the bottom only while reader is there.
+cline/sdk/packages/ui/components/agent-composer.tsx	N	1	View component: agent composer (AgentComposer, AgentComposerBody, AgentComposerField).
+cline/sdk/packages/ui/components/agent-context-usage.tsx	S	2	Context meter from current request tokens; warning at 50 percent, error at 75.
+cline/sdk/packages/ui/components/agent-conversation-layout.tsx	N	1	View component: agent conversation layout (AgentSessionContent, AgentConversationHeader, AgentConversationLayout).
+cline/sdk/packages/ui/components/agent-hero-heading.tsx	N	1	View component: agent hero heading (AgentHeroHeading).
+cline/sdk/packages/ui/components/agent-image-lightbox.tsx	N	1	View component: agent image lightbox (AgentImageLightboxContent).
+cline/sdk/packages/ui/components/agent-prompt-queue.tsx	N	1	View component: agent prompt queue (AgentPromptQueue).
+cline/sdk/packages/ui/components/agent-pull-request-bar.tsx	N	1	View component: agent pull request bar (getAgentPullRequestMergeStatus, summarizeAgentPullRequestChecks, AgentPullRequestBar).
+cline/sdk/packages/ui/components/agent-quick-actions.tsx	N	1	View component: agent quick actions (AgentQuickActions).
+cline/sdk/packages/ui/components/agent-session-row.tsx	N	1	View component: agent session row (AgentSessionRow, AgentSessionRowEditor, AgentSessionOverview).
+cline/sdk/packages/ui/components/agent-ux-verification.tsx	R	2	Card with screenshot carousel, pass count; invalid report shows as not completed.
+cline/sdk/packages/ui/components/agent-welcome-hero-pointer.ts	N	1	View component: agent welcome hero pointer (useAgentWelcomeHeroPointer).
+cline/sdk/packages/ui/components/agent-welcome-hero.tsx	N	1	View component: agent welcome hero (AgentWelcomeHero).
+cline/sdk/packages/ui/components/alert-dialog.tsx	N	0	View component: alert dialog (AlertDialog).
+cline/sdk/packages/ui/components/attachment-drop-zone.tsx	N	0	View component: attachment drop zone (AttachmentDropZone).
+cline/sdk/packages/ui/components/badge.tsx	N	0	View component: badge (Badge).
+cline/sdk/packages/ui/components/banner.tsx	N	0	View component: banner (Banner).
+cline/sdk/packages/ui/components/button-control.tsx	N	0	View component: button control (ButtonControl).
+cline/sdk/packages/ui/components/button.tsx	N	0	View component: button (buttonVariants, iconButtonVariants, Button).
+cline/sdk/packages/ui/components/carousel.tsx	N	0	View component: carousel (Carousel, CarouselContent, CarouselItem).
+cline/sdk/packages/ui/components/detail-list-item.tsx	N	0	View component: detail list item (DetailListItem).
+cline/sdk/packages/ui/components/detail-list.tsx	N	0	View component: detail list (DetailListColumnsContext, DetailList).
+cline/sdk/packages/ui/components/dialog-focus.ts	N	0	View component: dialog focus (useDialogFocus).
+cline/sdk/packages/ui/components/dialog.tsx	N	0	View component: dialog (Dialog).
+cline/sdk/packages/ui/components/empty-state.tsx	N	0	View component: empty state (EmptyState).
+cline/sdk/packages/ui/components/generated-media.tsx	N	0	View component: generated media (GeneratedMediaContent).
+cline/sdk/packages/ui/components/github-icon.tsx	N	1	View component: github icon (GitHubIcon).
+cline/sdk/packages/ui/components/has-content.ts	N	0	View component: has content (hasContent).
+cline/sdk/packages/ui/components/index.ts	N	0	View component: components.
+cline/sdk/packages/ui/components/item-card.tsx	N	0	View component: item card (ItemCard).
+cline/sdk/packages/ui/components/kbd.tsx	N	0	View component: kbd (Kbd, KbdGroup).
+cline/sdk/packages/ui/components/markdown.ts	N	0	View component: markdown (agentMarkdownControls, agentMarkdownControlsWithMermaid, DEFAULT_MERMAID_CONFIG).
+cline/sdk/packages/ui/components/mermaid-block.tsx	N	0	View component: mermaid block (MermaidBlock, createMermaidRenderer).
+cline/sdk/packages/ui/components/mermaid-diagram.ts	N	0	View component: mermaid diagram (defaultMermaidLoader, DEFAULT_DIAGRAM_NAME, MAX_DIAGRAM_SLUG_LENGTH).
+cline/sdk/packages/ui/components/mermaid-dom.ts	N	0	View component: mermaid dom (detectColorMode, readMermaidTheme, resolveThemedMermaidConfig).
+cline/sdk/packages/ui/components/message-scroller.tsx	N	0	View component: message scroller (MessageScrollerProvider, MessageScroller, MessageScrollerViewport).
+cline/sdk/packages/ui/components/search-combobox.tsx	N	0	View component: search combobox (SearchCombobox).
+cline/sdk/packages/ui/components/section-heading.tsx	N	0	View component: section heading (SectionHeading).
+cline/sdk/packages/ui/components/session-status.tsx	N	1	View component: session status (SessionStatus).
+cline/sdk/packages/ui/components/switch.tsx	N	0	View component: switch (Switch).
+cline/sdk/packages/ui/components/agent-chat/disclosure.tsx	N	0	View component: disclosure (useDisclosureState, getInertAttributeValue, DisclosureContent).
+cline/sdk/packages/ui/components/agent-chat/index.tsx	N	0	View component: agent chat (useConversation, Conversation, ConversationViewport).
+cline/sdk/packages/ui/components/agent-chat/tool-diff.tsx	S	1	Renders file diffs; hides line numbers when given only fragments.
+cline/sdk/packages/ui/components/agent-chat/tool-summary/diff.ts	N	1	View component: diff (FRAGMENT_HUNK_HEADER, makeUnifiedDiff, hunkHeader).
+cline/sdk/packages/ui/components/agent-chat/tool-summary/index.ts	N	1	Turns raw tool calls into short readable labels and detail payloads.
+cline/sdk/packages/ui/components/agent-chat/tool-summary/parsers.ts	N	0	View component: parsers (isRecord, normalizeValue, parseReadFilesInput).
+cline/sdk/packages/ui/components/agent-chat/tool-summary/paths.ts	N	0	View component: paths (displayFileName, shortenPath, detectLanguage).
+cline/sdk/packages/ui/components/agent-chat/tool-summary/team.ts	N	0	View component: team (pluralize, teamSummary).
+cline/sdk/packages/ui/scripts/generate-theme.ts	N	0	Shared interface library: generate theme.
+cline/sdk/packages/ui/scripts/palette-alpha.ts	N	0	Shared interface library: palette alpha (paletteNames, deriveAlphaColor, generatePaletteAlpha).
+cline/sdk/packages/ui/scripts/smoke-package.ts	N	0	Shared interface library: smoke package.
+cline/sdk/packages/ui/scripts/validate-theme.ts	S	2	Fails build if theme tokens or 12-step palettes are missing or leak framework syntax.
+cline/sdk/packages/ui/stories/agent-approval-card.stories.tsx	N	0	Storybook examples of agent approval card.
+cline/sdk/packages/ui/stories/agent-ask-question.stories.tsx	N	0	Storybook examples of agent ask question.
+cline/sdk/packages/ui/stories/agent-changes.stories.tsx	N	0	Storybook examples of agent changes.
+cline/sdk/packages/ui/stories/agent-chat.stories.tsx	N	0	Storybook examples of agent chat.
+cline/sdk/packages/ui/stories/agent-command-output.stories.tsx	N	0	Storybook examples of agent command output.
+cline/sdk/packages/ui/stories/agent-composer.stories.tsx	N	0	Storybook examples of agent composer.
+cline/sdk/packages/ui/stories/agent-conversation-layout.stories.tsx	N	0	Storybook examples of agent conversation layout.
+cline/sdk/packages/ui/stories/agent-image-lightbox.stories.tsx	N	0	Storybook examples of agent image lightbox.
+cline/sdk/packages/ui/stories/agent-prompt-queue.stories.tsx	N	0	Storybook examples of agent prompt queue.
+cline/sdk/packages/ui/stories/agent-pull-request-bar.stories.tsx	N	0	Storybook examples of agent pull request bar.
+cline/sdk/packages/ui/stories/agent-quick-actions.stories.tsx	N	0	Storybook examples of agent quick actions.
+cline/sdk/packages/ui/stories/agent-session-row.stories.tsx	N	0	Storybook examples of agent session row.
+cline/sdk/packages/ui/stories/agent-ux-verification.stories.tsx	N	0	Storybook examples of agent ux verification.
+cline/sdk/packages/ui/stories/alert-dialog.stories.tsx	N	0	Storybook examples of alert dialog.
+cline/sdk/packages/ui/stories/badge.stories.tsx	N	0	Storybook examples of badge.
+cline/sdk/packages/ui/stories/banner.stories.tsx	N	0	Storybook examples of banner.
+cline/sdk/packages/ui/stories/button.stories.tsx	N	0	Storybook examples of button.
+cline/sdk/packages/ui/stories/compact-docs-page.tsx	N	0	Storybook examples of compact docs page.
+cline/sdk/packages/ui/stories/detail-list-item.stories.tsx	N	0	Storybook examples of detail list item.
+cline/sdk/packages/ui/stories/detail-list.stories.tsx	N	0	Storybook examples of detail list.
+cline/sdk/packages/ui/stories/dialog.stories.tsx	N	0	Storybook examples of dialog.
+cline/sdk/packages/ui/stories/empty-state.stories.tsx	N	0	Storybook examples of empty state.
+cline/sdk/packages/ui/stories/foundations.stories.tsx	N	0	Storybook examples of foundations.
+cline/sdk/packages/ui/stories/icon-button.stories.tsx	N	0	Storybook examples of icon button.
+cline/sdk/packages/ui/stories/item-card.stories.tsx	N	0	Storybook examples of item card.
+cline/sdk/packages/ui/stories/kbd.stories.tsx	N	0	Storybook examples of kbd.
+cline/sdk/packages/ui/stories/search-combobox.stories.tsx	N	0	Storybook examples of search combobox.
+cline/sdk/packages/ui/stories/section-heading.stories.tsx	N	0	Storybook examples of section heading.
+cline/sdk/packages/ui/stories/session-status.stories.tsx	N	0	Storybook examples of session status.
+cline/sdk/packages/ui/stories/switch.stories.tsx	N	0	Storybook examples of switch.

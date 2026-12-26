@@ -1,0 +1,123 @@
+openhands-sdk/openhands-sdk/openhands/sdk/agent/__init__.py	R	0	Exports Agent and AgentBase; loads ACPAgent lazily.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_agent.py	S	2	Drives outside coding agents; idle-activity watchdog, startup deadline, prompt retries
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_contracts.py	N	0	Typed models for outside-agent protocol objects
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_file_credentials.py	N	0	Handles credential files for outside agents
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_model_discovery.py	N	0	Asks an outside agent which models it offers
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_models.py	N	0	Data shapes for outside-agent model lists
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_skills.py	N	0	Writes skills as files plus a catalog for outside agents
+openhands-sdk/openhands-sdk/openhands/sdk/agent/acp_tracing.py	N	0	Observability spans for outside-agent turns
+openhands-sdk/openhands-sdk/openhands/sdk/agent/agent.py	R	3	The agent step: condense, call model, validate tool calls, run batch, emit events.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/base.py	R	2	Agent configuration, system prompt assembly, tool loading, resume compatibility check.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/critic_mixin.py	R	2	Runs the critic and the capped retry after finish.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/parallel_executor.py	R	2	Runs one batch of tool calls in threads with resource locks and cancel.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/response_dispatch.py	R	3	Sorts model answer into tool calls, text, reasoning, empty; handles each.
+openhands-sdk/openhands-sdk/openhands/sdk/agent/stream_context.py	S	1	Tracks streamed item ids so partial output and final events line up
+openhands-sdk/openhands-sdk/openhands/sdk/agent/utils.py	R	3	Repairs bad tool names and arguments; prepares messages; rewrites stray shell names.
+openhands-sdk/openhands-sdk/openhands/sdk/context/README.md	R	1	Short overview of AgentContext and skills.
+openhands-sdk/openhands-sdk/openhands/sdk/context/__init__.py	R	0	Re-exports context and skill types.
+openhands-sdk/openhands-sdk/openhands/sdk/context/agent_context.py	R	2	Gathers skills, secrets, date, memory; keyword and path-triggered injections.
+openhands-sdk/openhands-sdk/openhands/sdk/context/memory.py	R	1	Loads two MEMORY.md files, capped at 6000 characters.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/README.md	R	2	Explains when and how condensing happens.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/__init__.py	R	0	Exports.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/base.py	R	2	Condenser interface; soft and hard requirement; hard reset fallback.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/llm_summarizing_condenser.py	R	3	Triggers, sizes and summary call for condensing.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/no_op_condenser.py	R	0	Does nothing, for tests.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/pipeline_condenser.py	R	1	Chains condensers until one produces a condensation.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/utils.py	R	1	Token counting and binary search for how much to drop.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/prompts/summarizing_events.j2	R	2	User message that lists the events to summarize.
+openhands-sdk/openhands-sdk/openhands/sdk/context/condenser/prompts/summarizing_system.j2	R	3	The summarizer's system prompt with its fixed headings.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/__init__.py	R	0	Exports.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/presets.py	R	3	Four prompt presets: default, planning, project coordinator, project worker.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/prompt.py	R	0	Jinja template loader and Windows word swap.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/registry.py	R	2	Builds prompt into a static block and a dynamic block.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/section.py	R	2	Section protocol, cache tiers, frozen prompt context.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/sections/__init__.py	R	0	Exports.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/sections/dynamic.py	R	3	Per-conversation blocks: repo text, memory, skills, secrets, date last.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/sections/planning.py	R	2	Full planning agent system prompt.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/sections/project.py	R	3	Coordinator and worker prompts: routing, briefs, reports, who may approve.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/sections/static.py	R	3	All default system prompt blocks, verbatim, with per-model lines.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/templates/ask_agent_template.j2	R	1	Side question wrapper that forbids tool calls.
+openhands-sdk/openhands-sdk/openhands/sdk/context/prompts/templates/skill_knowledge_info.j2	R	1	Wrapper for keyword-injected skill text.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/__init__.py	R	0	Exports.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/manipulation_indices.py	R	1	Set of safe cut positions.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/observation_disposition.py	R	1	Picks the first result per tool call.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/view.py	R	2	Derives the model's event list; applies condensations; enforces rules.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/__init__.py	R	1	List of the four view rules.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/base.py	R	1	Rule interface: enforce and safe cut positions.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/batch_atomicity.py	R	2	Keeps all calls of one model answer together.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/observation_uniqueness.py	R	1	Keeps only the first result per call.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/tool_call_matching.py	R	2	Drops calls without results and results without calls.
+openhands-sdk/openhands-sdk/openhands/sdk/context/view/properties/tool_loop_atomicity.py	R	2	Never splits a chain that began with a thinking block.
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/__init__.py	N	0	Package exports
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/base.py	N	1	Abstract conversation and state interface; method names only checked
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/cancellation.py	R	1	Thread-safe cancel flag for tool calls
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/conversation.py	N	0	Factory choosing local or remote conversation
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/conversation_stats.py	S	1	Cost and token stats per model use, compact snapshot
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/event_store.py	S	3	One file per event, lock, length marker, damaged-file stand-in
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/events_list_base.py	R	0	Tiny abstract event list
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/exceptions.py	R	1	Run error with conversation id and resume hints
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/fifo_lock.py	R	1	Fair reentrant lock keyed by thread
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/message_request.py	R	1	Send-message payload with caller-chosen id for safe resend
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/persistence_const.py	R	1	Names of state file and event files
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/request.py	S	2	Start request: worktree, container, limits, child launch isolation
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/resolution.py	R	2	Judge asks narrow yes/no questions; code decides resolved or not
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/resource_lock_manager.py	R	2	Sorted per-resource locks with per-kind timeouts
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/response_utils.py	R	1	Extracts the final answer from events
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/secret_registry.py	R	2	Secrets exported when named; masks values, including across stream chunks
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/state.py	S	3	Persisted state, status transition table, autosave, resume, view cache
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/stuck_detector.py	R	2	Repeat, error, monologue and alternation loop detection
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/title_utils.py	R	0	Generates a chat title
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/turn_pickup.py	R	1	Tells sandbox host over Unix socket when turns start and end
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/types.py	S	2	Callback types and stuck thresholds
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/__init__.py	R	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/_confirmation.py	R	1	Refuses goal runs with approvals or open tool calls
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/controller.py	R	2	Judge-driven round counting and follow-up decision
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/judge.py	R	2	One tool-less model call grading completion, safe parsing
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/policy.py	R	2	Complete, Continue, Stop results for evaluators
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/prompts.py	R	2	Judge, follow-up and resume prompt text
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/goal/runner.py	S	2	Goal loop with code evaluator and race checks
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/impl/__init__.py	N	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/impl/local_conversation.py	S	3	Run loop, inbox, hooks, path rules, pause, fork, side questions
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/impl/remote_conversation.py	S	3	Websocket client, reconnect, reconcile, polling fallback, run completion
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/visualizer/__init__.py	N	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/visualizer/base.py	N	0	Visualizer interface
+openhands-sdk/openhands-sdk/openhands/sdk/conversation/visualizer/default.py	N	0	Terminal rendering of events
+openhands-sdk/openhands-sdk/openhands/sdk/critic/__init__.py	N	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/critic/base.py	R	1	Critic interface, threshold 0.6, three refinements, follow-up text
+openhands-sdk/openhands-sdk/openhands/sdk/critic/result.py	S	1	Score and message result type
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/__init__.py	N	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/agent_finished.py	R	1	Passes only with finish call and non-empty patch
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/empty_patch.py	R	1	Passes when patch is non-empty
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/pass_critic.py	R	0	Always passes
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/api/__init__.py	N	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/api/chat_template.py	N	0	Renders transcript with a tokenizer template
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/api/client.py	R	1	Sends transcript to remote classifier, retries only on 500
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/api/critic.py	R	1	Scores via classifier; lists likely behaviour faults in follow-up
+openhands-sdk/openhands-sdk/openhands/sdk/critic/impl/api/taxonomy.py	R	2	Named list of agent failure kinds and categories
+openhands-sdk/openhands-sdk/openhands/sdk/event/__init__.py	S	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/event/acp_tool_call.py	S	0	Outside-agent tool call event
+openhands-sdk/openhands-sdk/openhands/sdk/event/ask_user.py	R	1	Legacy ask-user answer event
+openhands-sdk/openhands-sdk/openhands/sdk/event/base.py	R	3	Event base fields; projection to model messages, batch merge, input deferral
+openhands-sdk/openhands-sdk/openhands/sdk/event/condenser.py	R	2	Condensation, request and summary events
+openhands-sdk/openhands-sdk/openhands/sdk/event/confirmation.py	S	0	Approve or reject record
+openhands-sdk/openhands-sdk/openhands/sdk/event/conversation_error.py	R	1	Run-level error event, not sent to model
+openhands-sdk/openhands-sdk/openhands/sdk/event/conversation_state.py	R	2	State-change and full snapshot events for web clients
+openhands-sdk/openhands-sdk/openhands/sdk/event/error_classification.py	R	2	Closed list of failure kinds with retryable flag
+openhands-sdk/openhands-sdk/openhands/sdk/event/hook_execution.py	S	1	Records hook runs
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_completion_log.py	S	0	Streams model call logs to client
+openhands-sdk/openhands-sdk/openhands/sdk/event/message_edit.py	R	1	Append-only edits of agent messages
+openhands-sdk/openhands-sdk/openhands/sdk/event/reaction.py	S	0	Emoji reactions
+openhands-sdk/openhands-sdk/openhands/sdk/event/resume_transcript.py	R	2	Renders history as one bounded text for a fresh session
+openhands-sdk/openhands-sdk/openhands/sdk/event/security.py	S	0	Risk levels per pending action
+openhands-sdk/openhands-sdk/openhands/sdk/event/streaming_delta.py	R	2	Token delta event, never persisted
+openhands-sdk/openhands-sdk/openhands/sdk/event/token.py	S	0	Token id record
+openhands-sdk/openhands-sdk/openhands/sdk/event/tool_outcomes.py	R	2	Matches results to tool calls, including legacy logs
+openhands-sdk/openhands-sdk/openhands/sdk/event/types.py	R	1	Source types and unmaskable id types
+openhands-sdk/openhands-sdk/openhands/sdk/event/user_action.py	S	1	Pause and interrupt events
+openhands-sdk/openhands-sdk/openhands/sdk/event/user_input.py	R	2	Pending question derived from log; answer becomes a message
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/__init__.py	S	0	Exports
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/action.py	R	2	Tool call event with thought, reasoning blocks, risk, summary
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/message.py	S	2	Message event with injected extra content and sender
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/observation.py	S	2	Tool result, rejection and error events
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/reasoning_utils.py	R	0	Shows visible reasoning text
+openhands-sdk/openhands-sdk/openhands/sdk/event/llm_convertible/system.py	S	3	System prompt event with static and dynamic blocks plus tools

@@ -1,0 +1,124 @@
+cline/sdk/packages/core/README.md	R	0	Package overview: what core offers and a usage example.
+cline/sdk/packages/core/vitest.config.ts	R	1	Unit test settings: forked processes, 20 second timeout, two workers on Windows CI.
+cline/sdk/packages/core/vitest.e2e.config.ts	R	2	End-to-end tests spawn real daemons, run one file at a time, 60 second timeout.
+cline/sdk/packages/core/docs/messages-contract-v1.md	R	2	Saved transcript format: versioned file, content blocks, per-turn model and token metrics, retry rules.
+cline/sdk/packages/core/scripts/compact-session.ts	R	2	Offline tool: rerun basic or model compaction on a saved transcript and compare results.
+cline/sdk/packages/core/scripts/runtime-build-id.ts	R	1	Hashes runtime source and lockfile into a build identity.
+cline/sdk/packages/core/scripts/telemetry-smoke-host.ts	S	0	Prints telemetry events from host helpers for a human to check.
+cline/sdk/packages/core/scripts/telemetry-smoke.ts	S	1	Runs telemetry helpers with a capturing stub; asserts counts and no raw paths.
+cline/sdk/packages/core/scripts/verify-runtime-build-id.ts	R	1	Fails the build if identity is missing or an exported file is absent.
+cline/sdk/packages/core/src/ClineCore.ts	S	1	Public facade: start, send, restore, subscribe; prepare hook with disposal.
+cline/sdk/packages/core/src/index.ts	S	0	Barrel of public exports.
+cline/sdk/packages/core/src/types.ts	S	0	Public type and helper re-exports.
+cline/sdk/packages/core/src/version.ts	R	0	Version string from package.json.
+cline/sdk/packages/core/src/account/cline-account-service.ts	S	0	REST client for balance, usage and organisations.
+cline/sdk/packages/core/src/account/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/account/rpc.ts	S	0	Routes account operations as provider actions.
+cline/sdk/packages/core/src/account/telemetry.ts	N	0	Builds the account identity attached to telemetry.
+cline/sdk/packages/core/src/account/types.ts	N	0	Account, organisation and billing types.
+cline/sdk/packages/core/src/auth/bounded-ttl-cache.ts	R	1	Small cache with expiry and entry cap.
+cline/sdk/packages/core/src/auth/client.ts	R	0	Builds OAuth login callbacks for a host.
+cline/sdk/packages/core/src/auth/cline.ts	S	2	Login and refresh; only a rejected refresh token means logged out.
+cline/sdk/packages/core/src/auth/codex.ts	S	1	OpenAI subscription login and refresh with the same failure rule.
+cline/sdk/packages/core/src/auth/oca.ts	S	0	Oracle login and token refresh.
+cline/sdk/packages/core/src/auth/provider-auth-registry.ts	S	1	One table of login and refresh handlers per provider.
+cline/sdk/packages/core/src/auth/server.ts	S	1	Local callback server: several ports, state check, five minute limit.
+cline/sdk/packages/core/src/auth/types.ts	N	0	OAuth types.
+cline/sdk/packages/core/src/auth/utils.ts	S	0	Proof keys, URL helpers, expiry check.
+cline/sdk/packages/core/src/cloud/api.ts	S	2	REST client; recovers ambiguous create calls by listing and matching a planted title.
+cline/sdk/packages/core/src/cloud/computer-use-prompt.ts	R	3	Visual-check prompt: virtual display, screenshot rules, sizes, publishing proof; only for image-capable models.
+cline/sdk/packages/core/src/cloud/controller.ts	S	2	Cloud session client: create, attach, send, reconnect replay, approvals; system prompts with git rules.
+cline/sdk/packages/core/src/cloud/hub-client.ts	R	1	Viewer of hub-owned cloud sessions; versioned snapshots; refuses to guess unknown outcomes.
+cline/sdk/packages/core/src/cloud/hub-protocol.ts	R	0	List of cloud operations a UI may call through the hub.
+cline/sdk/packages/core/src/cloud/index.ts	R	0	Exports for the cloud entry point.
+cline/sdk/packages/core/src/cloud/models.ts	R	0	Loads cloud model catalog from two endpoints and merges it.
+cline/sdk/packages/core/src/cloud/repositories.ts	R	0	Types for repository and branch lists.
+cline/sdk/packages/core/src/cloud/snapshots.ts	R	2	After reconnect, drops buffered events already present in the fetched transcript.
+cline/sdk/packages/core/src/cloud/state.ts	R	2	Reducer turning hub events into session state; ignores out-of-order status events.
+cline/sdk/packages/core/src/cloud/types.ts	S	0	Cloud session state, event and approval types.
+cline/sdk/packages/core/src/cron/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/events/cron-event-ingress.ts	R	2	Stores events once, matches filters, queues runs with debounce, dedupe window and cooldown.
+cline/sdk/packages/core/src/cron/events/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/reports/cron-report-writer.ts	S	1	Writes one markdown report per run: job, error, summary, tokens, tool calls.
+cline/sdk/packages/core/src/cron/reports/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/runner/cron-materializer.ts	R	1	Turns due specs into queued run rows.
+cline/sdk/packages/core/src/cron/runner/cron-runner.ts	R	3	Claims queued runs with leases, heartbeats, timeouts, cancellation, cleanup, final status.
+cline/sdk/packages/core/src/cron/runner/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/schedule/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/schedule/scheduler.ts	S	1	Own cron parser with time zones; finds next time by minute scan.
+cline/sdk/packages/core/src/cron/service/cron-service.ts	S	1	Wires store, reconciler, watcher, ingress and runner.
+cline/sdk/packages/core/src/cron/service/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/service/schedule-command-service.ts	S	1	Hub commands for schedules, limited to the client's workspace.
+cline/sdk/packages/core/src/cron/service/schedule-service.ts	S	1	Schedule records, executions and statistics over the cron store.
+cline/sdk/packages/core/src/cron/service/schedule-tool.ts	R	1	Model-facing schedule operations with workspace path checks.
+cline/sdk/packages/core/src/cron/specs/cron-reconciler.ts	S	1	Syncs spec files into the database; one catch-up run after downtime.
+cline/sdk/packages/core/src/cron/specs/cron-spec-parser.ts	S	1	Parses markdown front matter specs and checks tool names.
+cline/sdk/packages/core/src/cron/specs/cron-watcher.ts	R	1	Watches spec folder, debounces file changes, reconciles.
+cline/sdk/packages/core/src/cron/specs/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/store/cron-schema.ts	R	1	SQLite tables for specs, runs and events.
+cline/sdk/packages/core/src/cron/store/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/cron/store/sqlite-cron-store.ts	S	3	Run claim inside write transaction with concurrency caps, leases, requeue, supersede.
+cline/sdk/packages/core/src/hub/index.ts	R	0	Exports for the hub entry point.
+cline/sdk/packages/core/src/hub/client/connect.ts	S	0	Small one-shot WebSocket client for hub commands.
+cline/sdk/packages/core/src/hub/client/index.ts	S	2	Client with command timeouts, one resend, reconnect backoff with jitter, event cursors.
+cline/sdk/packages/core/src/hub/client/managed-hub-build-watcher.ts	S	0	Polls every ten seconds for a server from a different build.
+cline/sdk/packages/core/src/hub/client/mcp.ts	S	0	MCP server commands over the hub, never resent.
+cline/sdk/packages/core/src/hub/client/plugin-commands.ts	R	1	Plugin commands over the hub; tolerates older servers; execution never resent.
+cline/sdk/packages/core/src/hub/client/providers.ts	R	1	Provider settings commands; mutations never resent after dispatch.
+cline/sdk/packages/core/src/hub/client/session-client.ts	S	0	Typed wrappers for session, schedule and task commands.
+cline/sdk/packages/core/src/hub/client/ui-client.ts	S	0	Small client for notifications and window events.
+cline/sdk/packages/core/src/hub/daemon/bind-diagnostics.ts	S	1	Names the process holding a busy port.
+cline/sdk/packages/core/src/hub/daemon/entry.ts	R	3	Daemon start, signals, fatal handlers; abort rejections are ignored, not fatal.
+cline/sdk/packages/core/src/hub/daemon/index.ts	S	1	Finds, spawns and retires daemons; never retires a busy one.
+cline/sdk/packages/core/src/hub/daemon/runtime-handlers.ts	R	1	Runs a scheduled job through the local runtime.
+cline/sdk/packages/core/src/hub/daemon/shutdown-coordinator.ts	R	2	One cleanup promise, deadline watchdog, second signal forces exit.
+cline/sdk/packages/core/src/hub/daemon/start-shared-server.ts	R	0	Starts or reuses a hub with default address and owner.
+cline/sdk/packages/core/src/hub/daemon/telemetry.ts	S	0	Daemon telemetry identity and flush.
+cline/sdk/packages/core/src/hub/discovery/defaults.ts	R	0	Default host, port and path from environment.
+cline/sdk/packages/core/src/hub/discovery/index.ts	S	2	Discovery record written atomically; startup lock by folder, process id and age.
+cline/sdk/packages/core/src/hub/discovery/instance-lock.ts	R	3	One server per data folder, held by an operating-system lock that dies with the process.
+cline/sdk/packages/core/src/hub/discovery/workspace.ts	R	0	Chooses the discovery record per build or workspace.
+cline/sdk/packages/core/src/hub/runtime-host/hub-runtime-host.ts	S	1	Makes a remote hub look like the local runtime; maps events back.
+cline/sdk/packages/core/src/hub/runtime-host/remote-runtime-host.ts	R	0	Hub runtime host pointed at a remote address.
+cline/sdk/packages/core/src/hub/server/browser-websocket.ts	S	3	WebSocket frames; replay from cursor then live without gaps; command timeout and slow log.
+cline/sdk/packages/core/src/hub/server/cloud-session-service.ts	S	1	One cloud controller per account; remembers rejected credentials.
+cline/sdk/packages/core/src/hub/server/command-transport.ts	R	1	Interface for command, subscribe and replay; authority captured per connection.
+cline/sdk/packages/core/src/hub/server/history-transfer.ts	S	1	Sends long transcripts in chunks with a transfer pool.
+cline/sdk/packages/core/src/hub/server/hub-client-contributions.ts	S	2	Runs client-owned tools and hooks over the socket; drops streaming events from hooks.
+cline/sdk/packages/core/src/hub/server/hub-event-log.ts	R	3	Numbered event log in SQLite with age, row and byte limits.
+cline/sdk/packages/core/src/hub/server/hub-notifications.ts	R	0	Completion notification text, cut to 120 bytes.
+cline/sdk/packages/core/src/hub/server/hub-run-queue.ts	R	3	Durable FIFO run queue per session; interrupted runs are never resumed.
+cline/sdk/packages/core/src/hub/server/hub-schedule-events.ts	R	0	Maps schedule commands to event names.
+cline/sdk/packages/core/src/hub/server/hub-server-logging.ts	R	0	JSON line logger with levels.
+cline/sdk/packages/core/src/hub/server/hub-server-options.ts	S	1	Server options: event log, run queue, custom fetch, telemetry.
+cline/sdk/packages/core/src/hub/server/hub-server-transport.ts	S	2	Central dispatcher: drain, subscribe, publish after logging, recovery at start.
+cline/sdk/packages/core/src/hub/server/hub-session-records.ts	S	0	Converts local session records to hub records.
+cline/sdk/packages/core/src/hub/server/hub-websocket-server.ts	S	1	HTTP and WebSocket server, token or localhost origin, ping heartbeat.
+cline/sdk/packages/core/src/hub/server/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/hub/server/native-transport.ts	R	0	Adapter for an in-process transport.
+cline/sdk/packages/core/src/hub/server/task-command-service.ts	S	0	Hub commands for tasks, scoped to the connection's workspace.
+cline/sdk/packages/core/src/hub/server/handlers/approval-handlers.ts	R	1	Pending approvals that survive disconnects and are sent again.
+cline/sdk/packages/core/src/hub/server/handlers/capability-handlers.ts	R	2	Requests to a specific client with reconnect grace and cancellation.
+cline/sdk/packages/core/src/hub/server/handlers/client-handlers.ts	R	0	Register, update, unregister and list clients.
+cline/sdk/packages/core/src/hub/server/handlers/connector-handlers.ts	S	0	Configure and start chat connectors.
+cline/sdk/packages/core/src/hub/server/handlers/context.ts	R	3	Shared handler state; snapshots must not carry the transcript.
+cline/sdk/packages/core/src/hub/server/handlers/mcp-apps-handlers.ts	S	0	Resolve, read and call MCP app tools.
+cline/sdk/packages/core/src/hub/server/handlers/mcp-management-handlers.ts	S	0	Add, list, remove and sign in to MCP servers.
+cline/sdk/packages/core/src/hub/server/handlers/provider-handlers.ts	S	0	List and save model providers.
+cline/sdk/packages/core/src/hub/server/handlers/run-handlers.ts	R	3	Runs a turn with heartbeat and timeout; publishes exactly one terminal event.
+cline/sdk/packages/core/src/hub/server/handlers/run-queue-handlers.ts	R	2	Serial executor per session, admission rejection, drain refusal list.
+cline/sdk/packages/core/src/hub/server/handlers/session-event-projector.ts	R	2	Maps internal runtime events to the public event stream.
+cline/sdk/packages/core/src/hub/server/handlers/session-handlers.ts	S	1	Session create, resume, restore, attach, detach, update, delete.
+cline/sdk/packages/core/src/remote/remote-environments.ts	S	2	SSH remote setup; process runner with timeout, output cap and tree kill.
+cline/sdk/packages/core/src/remote/shell-path.ts	S	1	Reads the login shell's PATH so child processes find tools.
+cline/sdk/packages/core/src/remote-config/integration.ts	S	0	Applies organisation configuration to sessions.
+cline/sdk/packages/core/src/tasks/agenda-task-api.ts	R	1	Single interface through which all task changes pass.
+cline/sdk/packages/core/src/tasks/agenda-task-manager.ts	S	2	Approval bound to a revision, runs, restart recovery, auto-start limits.
+cline/sdk/packages/core/src/tasks/agenda-task-tool.ts	R	1	Model-facing todo operations with scope checks.
+cline/sdk/packages/core/src/tasks/index.ts	R	0	Exports.
+cline/sdk/packages/core/src/tasks/task-location.ts	R	2	Keeps paths inside the workspace, including through symbolic links.
+cline/sdk/packages/core/src/tasks/task-tool.ts	R	2	Task tool and its prompt rules; flat schema because Anthropic rejects top-level oneOf.
+cline/sdk/packages/core/src/tasks/specs/task-spec-file-store.ts	S	1	Atomic task file writes with content-hash check and no symbolic links.
+cline/sdk/packages/core/src/tasks/specs/task-spec-parser.ts	S	0	Parses task files with front matter and content hash.
+cline/sdk/packages/core/src/tasks/store/sqlite-task-store.ts	S	1	Task rows with revision conflict checks; edits clear approval.
+cline/sdk/packages/core/src/tasks/store/task-schema.ts	R	1	Task, run and automation tables; one active run per task.

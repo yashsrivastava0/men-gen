@@ -1,0 +1,550 @@
+pi/apps/roam/bench/apply.ts	N	1	Bench of apply timings on a copied app launched as its owner starts it
+pi/apps/roam/bench/archive.ts	N	0	Bench of archiving and restoring a large project
+pi/apps/roam/bench/backup.ts	S	2	Bench of per-session store backup: outbox uploads in chunks, server relay cost
+pi/apps/roam/bench/codemode.ts	N	1	Bench of code mode cost in launched session workers
+pi/apps/roam/bench/deletion.ts	N	0	Bench of deleting things while calls run on them
+pi/apps/roam/bench/environments.ts	N	0	Bench of machine lists for a large team
+pi/apps/roam/bench/harness.ts	S	2	Bench of agent core; worker memory budget, local HTTPS stub for providers
+pi/apps/roam/bench/lists.ts	N	0	Bench of reading very large workspace lists
+pi/apps/roam/bench/move.ts	N	0	Bench of moving a large workspace
+pi/apps/roam/bench/providers.ts	N	0	Bench of model providers plugin numbers
+pi/apps/roam/bench/route.ts	N	0	Bench of page address parsing and formatting
+pi/apps/roam/bench/runner.ts	N	1	Bench of applies reaching 20 session workers
+pi/apps/roam/bench/selections.ts	N	0	Bench of the cost of people's selections
+pi/apps/roam/bench/session-lists.ts	N	0	Bench of sessions shown in lists
+pi/apps/roam/bench/sessions.ts	N	0	Bench of the sessions plugin server
+pi/apps/roam/bench/skeleton.ts	N	1	Bench of launch phases, each timed at its boundary
+pi/apps/roam/bench/terminals.ts	N	0	Bench of terminal frame reading on the page
+pi/apps/roam/bench/things.ts	N	0	Bench of the access layer at scale
+pi/apps/roam/bench/transcript.ts	N	1	Bench of long transcript open time and frame budgets on desktop and phone
+pi/apps/roam/bench/compare/checkout.ts	N	1	Prepares base and head checkouts for A/B bench runs
+pi/apps/roam/bench/compare/compare.ts	S	2	Runs benches base against head in alternating rounds, judges regressions
+pi/apps/roam/bench/compare/process.ts	N	1	Runs bench child in own process group, bounded time, output tail
+pi/apps/roam/bench/compare/report.ts	N	1	Prints base and head medians and paired changes per metric
+pi/apps/roam/bench/compare/verdict.ts	S	2	Paired-round regression verdict rules per metric
+pi/apps/roam/bench/plugins/cmbench/contract.ts	N	0	Contract of the code-mode bench plugin
+pi/apps/roam/bench/plugins/cmbench/plugin.ts	N	0	Name maker of the code-mode bench plugin
+pi/apps/roam/bench/plugins/cmbench/result.ts	N	0	Checks a code-mode script result in the bench
+pi/apps/roam/bench/plugins/cmbench/server.ts	N	0	Server commands that drive the code-mode bench
+pi/apps/roam/bench/plugins/cmbench/worker.ts	N	0	Worker side of the code-mode bench with faux model
+pi/apps/roam/bench/plugins/gc/server.ts	N	0	Bench command forcing a garbage collection in the server
+pi/apps/roam/bench/plugins/hbench/contract.ts	N	0	Contract of the agent core bench plugin
+pi/apps/roam/bench/plugins/hbench/plugin.ts	N	0	Name maker of the agent core bench plugin
+pi/apps/roam/bench/plugins/hbench/server.ts	N	0	Server commands that drive the agent core bench
+pi/apps/roam/bench/plugins/hbench/worker.ts	N	1	Worker running real provider code against an HTTPS stub
+pi/apps/roam/bench/plugins/heap/server.ts	N	0	Bench command answering server heap after collection
+pi/apps/roam/bench/plugins/worker-start/contract.ts	N	0	Contract of the runner bench worker object
+pi/apps/roam/bench/plugins/worker-start/plugin.ts	N	0	Name maker of the runner bench plugin
+pi/apps/roam/bench/plugins/worker-start/server.ts	N	0	Starts session workers for the runner bench
+pi/apps/roam/bench/plugins/worker-start/version.ts	N	0	Version file the bench rewrites to force a rollout
+pi/apps/roam/bench/plugins/worker-start/worker.ts	N	0	Worker object answering its script version
+pi/apps/roam/bench/support/fleet.ts	N	1	Launches a fleet of session workers for memory benches
+pi/apps/roam/bench/support/frame-script.ts	N	0	Script time per frame from a CPU profile
+pi/apps/roam/bench/support/launched.ts	N	1	Launched bench servers are stopped whatever ends the bench
+pi/apps/roam/bench/support/memory.ts	N	1	Settled memory readings and budgets for processes
+pi/apps/roam/bench/support/result.ts	N	1	Common bench metric format with thresholds
+pi/apps/roam/bench/support/stub.ts	N	1	Local HTTPS stand-in for two model provider APIs
+pi/apps/roam/bench/support/team.ts	N	0	Plants a 50-person team for benches
+pi/apps/roam/examples/hello/README.md	S	1	How to develop the counter starter plugin
+pi/apps/roam/examples/hello/contract.ts	R	2	Starter plugin contract: a counter kind with read and write ticks
+pi/apps/roam/examples/hello/messages.ts	N	0	Starter plugin user-facing texts
+pi/apps/roam/examples/hello/plugin.ts	N	0	Starter plugin name maker
+pi/apps/roam/examples/hello/server.ts	R	2	Starter plugin server rules for the counter
+pi/apps/roam/examples/hello/web.tsx	R	2	Starter plugin view: title, count and plus-one button
+pi/apps/roam/scripts/bounded.ts	R	2	Runs a command with hard time limit in its own process group
+pi/apps/roam/scripts/build-release.ts	N	0	Builds release bundles and checks imports and pins
+pi/apps/roam/scripts/check-doc-imports.sh	N	1	Type-checks every import the docs name
+pi/apps/roam/scripts/check-machine-paths.ts	N	1	Lint guard against machine-specific paths, per file and line
+pi/apps/roam/scripts/component-bundle.ts	N	0	Makes one shared component test bundle per run
+pi/apps/roam/scripts/component-group.ts	N	0	Runs a group of component test files in one process
+pi/apps/roam/scripts/generate-schemas.ts	N	0	Generates published JSON schemas of config files
+pi/apps/roam/scripts/github-timings.ts	N	0	Writes CI test timings used for sharding
+pi/apps/roam/scripts/install-pieces.ts	N	0	Builds pieces of the command-line install
+pi/apps/roam/scripts/install-trial.ts	N	0	Trial of command-line install on this machine
+pi/apps/roam/scripts/pi-roam-launcher.sh	N	0	Shell launcher resolving symlinks to the install
+pi/apps/roam/scripts/release-local.ts	N	0	Local release build of Pi Roam and dependencies
+pi/apps/roam/scripts/release-lock.ts	N	0	Writes package lock for a local release install
+pi/apps/roam/scripts/tar-gz.ts	N	0	Writes byte-reproducible gzip tar archives
+pi/apps/roam/scripts/test-changes.ts	R	2	Picks affected browser and component tests from git diff and imports
+pi/apps/roam/scripts/test-plan.ts	R	2	Plans test processes, order and concurrency from CPU, memory and timings
+pi/apps/roam/scripts/test-temp.ts	R	2	Per-run temp folders; reaps orphan processes only by evidence
+pi/apps/roam/scripts/test.ts	R	2	Test runner: process per file, hard timeouts, logs, reports what did not run
+pi/apps/roam/scripts/write-examples.ts	N	1	Regenerates the example plugin from the scaffold command
+pi/apps/roam/src/accepted-installs.ts	R	2	Never runs npm in user folders; accepts installs by lockfile evidence
+pi/apps/roam/src/app.ts	S	2	Page token over WebSocket subprotocol, signed-out answer, caller identity
+pi/apps/roam/src/applied-plugins.ts	N	1	Record of which plugin folder each host kind runs
+pi/apps/roam/src/apply-records.ts	R	2	Persists last apply record with numbering, written atomically
+pi/apps/roam/src/applying.ts	R	3	The one apply path: server, workers, web steps; recorded, survives requester abort
+pi/apps/roam/src/base-code-changes.ts	N	1	Ignores comment or type-only edits when deciding restart need
+pi/apps/roam/src/base-code.ts	N	1	Records base code so apply names files needing a restart
+pi/apps/roam/src/base-routes.ts	R	1	Base HTTP routes of the server
+pi/apps/roam/src/bin.ts	S	2	Command line: start, stop, restart, restore; process group kills, restart helper
+pi/apps/roam/src/cache-sweep.ts	R	2	Sweeps huge compile cache caused by env leaking to agent commands
+pi/apps/roam/src/captured-identity.ts	N	0	Pins which plugin folders a targeted apply was made for
+pi/apps/roam/src/closing-link.ts	N	0	Link that reports close after listeners ran
+pi/apps/roam/src/codemode-worker.ts	N	0	Entry of the code-mode script thread
+pi/apps/roam/src/current-workers.ts	R	1	Which worker incarnation serves each session now
+pi/apps/roam/src/daemons.ts	N	0	Finds helper daemon binaries
+pi/apps/roam/src/delivery.ts	R	1	What a rollout delivered per plugin and kind
+pi/apps/roam/src/excluded-names.ts	N	0	Suppresses reports about switched-off plugins
+pi/apps/roam/src/failure-lines.ts	R	2	Turns build failures into short file:line:column text lines
+pi/apps/roam/src/files.ts	R	2	Private dirs, atomic writes, staged restore, restart exit code
+pi/apps/roam/src/followed-value.ts	N	0	A value kept for objects that follow it
+pi/apps/roam/src/hand-over.ts	R	2	Restart asked from inside the agent handed to a detached helper
+pi/apps/roam/src/host-packages.ts	N	1	Packages the host provides that plugins must not depend on
+pi/apps/roam/src/idle-plugins-view.ts	N	0	Empty plugins view for test hosts
+pi/apps/roam/src/install.ts	N	0	Locates Pi Roam files in checkout or built package
+pi/apps/roam/src/installable.ts	N	0	Home-screen app files and security headers
+pi/apps/roam/src/links.ts	R	1	Open links per sign-in, closed on revoke without a race
+pi/apps/roam/src/listen-hosts.ts	N	0	Addresses a server may listen on
+pi/apps/roam/src/local-pipe.ts	N	0	Windows named pipe channel with proof of identity
+pi/apps/roam/src/local-socket.ts	S	2	Unix socket as single-instance lock and local command channel
+pi/apps/roam/src/login-command.ts	N	0	Login command for a person at the terminal
+pi/apps/roam/src/minimum-node.ts	N	1	One clear line when Node is too old
+pi/apps/roam/src/npm-lock.ts	R	2	Detects stale installs by comparing lockfile to installed record
+pi/apps/roam/src/observed-plugins.ts	S	1	Watches plugin files by change marks, no polling
+pi/apps/roam/src/page-errors-server.ts	R	2	Server entry that receives page error reports
+pi/apps/roam/src/page-errors-store.ts	R	3	Maps page errors to source and component; dedupe, caps, cleared on publish
+pi/apps/roam/src/page-errors.ts	R	3	Contract and size limits for runtime page error reports
+pi/apps/roam/src/page-plugins-server.ts	N	1	Records web plugins that failed to load in pages
+pi/apps/roam/src/page-plugins.ts	N	1	Contract for pages to report failed plugins
+pi/apps/roam/src/pi-roam-code.ts	R	2	Tells agents where API source and type files are on disk
+pi/apps/roam/src/placed-folder.ts	N	0	Single place that normalises stored folder paths
+pi/apps/roam/src/plugin-changes.ts	S	2	One ordering queue for switch, publish and apply; owed changes retried
+pi/apps/roam/src/plugin-failures.ts	R	2	Current load and build failures per host; drops late reports by incarnation
+pi/apps/roam/src/plugin-files.ts	R	2	Bounded, no-follow, containment-checked reads of plugin files
+pi/apps/roam/src/plugin-manifest.ts	S	1	Plugin manifest schema, bounds and checks
+pi/apps/roam/src/plugin-policy-view.ts	N	0	Admin policy view while running
+pi/apps/roam/src/plugin-policy.ts	N	0	Admin policy over which plugins and sources are allowed
+pi/apps/roam/src/plugin-rows.ts	N	0	Lookup of discovered plugins by name and root
+pi/apps/roam/src/plugin-selection.ts	N	0	Judges discovered plugin folders
+pi/apps/roam/src/plugin-state-report.ts	N	0	Reports what config switch entries did
+pi/apps/roam/src/plugin-switches.ts	N	0	Which plugins load, strongest source decides
+pi/apps/roam/src/pre-rename.ts	N	0	Stops a server left from before a rename
+pi/apps/roam/src/recheck.ts	R	1	Re-applies one plugin folder after a fix, refusing if it moved
+pi/apps/roam/src/renamed-env.ts	N	0	Warns about renamed environment variables
+pi/apps/roam/src/repository-discovery.ts	N	0	Discovers one repository on its own
+pi/apps/roam/src/required-plugins.ts	S	1	Required plugin closure; refuses a start or change that breaks it
+pi/apps/roam/src/root-set.ts	N	0	Plugin roots of one start in order
+pi/apps/roam/src/route-recovery.ts	R	2	Recovers a session route when its worker is gone or replaced
+pi/apps/roam/src/selection-hook.ts	N	0	Discovery hook choosing which plugins load
+pi/apps/roam/src/selection-store.ts	N	0	Stored switches and sources read before plugins load
+pi/apps/roam/src/server.ts	R	3	Server: lock, restore, HTTP and WebSocket, worker routing and admission, shutdown
+pi/apps/roam/src/shipped-docs.ts	R	2	Agents read shipped docs by allow-listed topic, large ones by section
+pi/apps/roam/src/source-admission.ts	N	0	Policy admission of plugin sources
+pi/apps/roam/src/source-command.ts	N	0	Plugin source commands on the command line
+pi/apps/roam/src/stall-watch.ts	R	2	Detects event loop stalls of five seconds or more
+pi/apps/roam/src/start-check.ts	R	2	Refuses restart unless installed, built, loadable and unchanged
+pi/apps/roam/src/start-result.ts	S	1	Value-free start failure codes kept in a start record
+pi/apps/roam/src/supervisor.ts	R	3	Keeps server running: doubling crash backoff, start retries, restart exit code
+pi/apps/roam/src/terminal-menu.ts	N	0	Arrow-key menu in a terminal
+pi/apps/roam/src/terminal-qr.ts	N	1	Prints a QR code in a terminal for phone sign-in
+pi/apps/roam/src/worker-contracts.ts	R	2	Contracts a worker needs; fingerprint mismatch marks it outdated
+pi/apps/roam/src/worker.ts	R	3	Session worker: session lock, IPC control, forced exit, server silence timeout
+pi/apps/roam/src/api/v1/index.ts	N	1	Public API v1 names for every host
+pi/apps/roam/src/api/v1/server.ts	N	1	Public API v1 for server facets
+pi/apps/roam/src/api/v1/testing-component.ts	N	1	Public API for component tests in real Chromium
+pi/apps/roam/src/api/v1/testing-register.ts	N	1	Loader imported first by plugin tests
+pi/apps/roam/src/api/v1/testing.ts	R	2	Public API for plugin tests: servers, harness, pages, waits, kits
+pi/apps/roam/src/api/v1/web-kit.ts	N	0	Page kit used only by base components
+pi/apps/roam/src/api/v1/web.ts	N	1	Public API for web facets
+pi/apps/roam/src/api/v1/worker.ts	N	1	Public API for worker facets
+pi/apps/roam/src/api/v1/shared/agent-names.ts	R	1	Maps declared names to tool names agents see
+pi/apps/roam/src/api/v1/shared/check-value.ts	N	1	Schema check of outside values at trust boundaries
+pi/apps/roam/src/api/v1/shared/config-layer.ts	N	0	Names of config layers and problems
+pi/apps/roam/src/api/v1/shared/config-report.ts	N	0	Shape of config file reports
+pi/apps/roam/src/api/v1/shared/control.ts	R	2	Typed IPC messages between server and session worker
+pi/apps/roam/src/api/v1/shared/described.ts	N	1	Adds descriptions to schemas so models read them
+pi/apps/roam/src/api/v1/shared/format-bytes.ts	N	0	Formats byte sizes for people
+pi/apps/roam/src/api/v1/shared/full-paths.ts	N	0	Full path rules for POSIX and Windows
+pi/apps/roam/src/api/v1/shared/host-name.ts	N	0	Normalises typed host names
+pi/apps/roam/src/api/v1/shared/ids.ts	N	0	Branded typed ids
+pi/apps/roam/src/api/v1/shared/key-names.ts	N	0	Keyboard shortcut name parsing
+pi/apps/roam/src/api/v1/shared/linger.ts	N	0	Which page references never linger
+pi/apps/roam/src/api/v1/shared/loopback.ts	N	0	Tests whether an address is this machine
+pi/apps/roam/src/api/v1/shared/new-plugin.ts	R	1	Schemas and field descriptions of the new-plugin tool
+pi/apps/roam/src/api/v1/shared/page-errors.ts	N	1	Data shape of page errors
+pi/apps/roam/src/api/v1/shared/plugin-manifest.ts	N	1	Manifest and plugin text file schemas and bounds
+pi/apps/roam/src/api/v1/shared/plugin-state.ts	S	2	Plugin state data: failed lines, apply records, hosts, scopes
+pi/apps/roam/src/api/v1/shared/plugin.ts	N	1	The one name maker for plugins
+pi/apps/roam/src/api/v1/shared/problem.ts	N	0	Common shape of a shown problem
+pi/apps/roam/src/api/v1/shared/providers.ts	N	1	Lazy loading of model providers to save memory per worker
+pi/apps/roam/src/api/v1/shared/qr-code.ts	N	1	Dependency-free QR code for opening links on a phone
+pi/apps/roam/src/api/v1/shared/report-sink.ts	N	0	Where reported errors also go
+pi/apps/roam/src/api/v1/shared/session-access.ts	R	1	Caller access answer that gates reaching a session worker
+pi/apps/roam/src/api/v1/shared/with-ticks.ts	N	0	Narrows a reference type by granted permissions
+pi/apps/roam/src/api/v1/testing/agent-asks.ts	N	1	Raises an agent approval request for tests
+pi/apps/roam/src/api/v1/testing/baseline.ts	S	2	Restores a reused test server and proves it clean
+pi/apps/roam/src/api/v1/testing/browser.ts	S	3	Headless Chromium driver: waits without deadlines, console errors, screenshots, hang reports
+pi/apps/roam/src/api/v1/testing/case-waits.ts	R	2	Tracks each test case's open waits
+pi/apps/roam/src/api/v1/testing/checkout.ts	N	0	What a test server can reuse from the checkout
+pi/apps/roam/src/api/v1/testing/chromium-path.ts	N	1	Finds the Chromium used by page tests
+pi/apps/roam/src/api/v1/testing/component-file.ts	N	0	Decides whether a test file is a component test
+pi/apps/roam/src/api/v1/testing/facet-cache.ts	N	0	Shared build cache for test processes
+pi/apps/roam/src/api/v1/testing/frames.ts	N	1	Records and gates frames a page sends
+pi/apps/roam/src/api/v1/testing/host-exports.ts	N	0	Caches host package export names
+pi/apps/roam/src/api/v1/testing/identities.ts	N	0	Test people and sign-ins
+pi/apps/roam/src/api/v1/testing/kept-servers.ts	N	1	Reuses test servers between page tests
+pi/apps/roam/src/api/v1/testing/kind-server.ts	N	1	Light server tier for testing one kind
+pi/apps/roam/src/api/v1/testing/machine-kit.ts	N	1	Contract test cases every machine connector must pass
+pi/apps/roam/src/api/v1/testing/model-provider-kit.ts	N	1	Contract test cases every model provider must pass
+pi/apps/roam/src/api/v1/testing/open-page.ts	R	2	Starts server and signed-in browser for a page test
+pi/apps/roam/src/api/v1/testing/page-build.ts	N	0	Shares the page base build across test processes
+pi/apps/roam/src/api/v1/testing/page-world.ts	N	1	Page test world with a team and roles
+pi/apps/roam/src/api/v1/testing/plugin-facet.ts	N	0	Loads another plugin as built in tests
+pi/apps/roam/src/api/v1/testing/run-cache.ts	N	0	Test runner private build cache
+pi/apps/roam/src/api/v1/testing/server-lease.ts	N	1	Lease on a reused server; refuses stale code from earlier case
+pi/apps/roam/src/api/v1/testing/server-rows.ts	N	1	Compares test databases with baseline copy
+pi/apps/roam/src/api/v1/testing/take-back.ts	N	1	Undoes rows a test case left behind
+pi/apps/roam/src/api/v1/testing/test-config.ts	N	0	Stand-in config for test hosts
+pi/apps/roam/src/api/v1/testing/test-harness.ts	R	3	One session worker in process with scripted model; restart, tool results, prompt sections
+pi/apps/roam/src/api/v1/testing/test-ids.ts	N	0	Typed ids for tests
+pi/apps/roam/src/api/v1/testing/test-model-provider.ts	R	2	Scripted model provider for plugin tests
+pi/apps/roam/src/api/v1/testing/test-places.ts	N	0	Test-only workspace kind
+pi/apps/roam/src/api/v1/testing/test-server.ts	S	2	Real server or one facet inside the test process
+pi/apps/roam/src/api/v1/testing/things-host.ts	N	0	Test host for the things layer
+pi/apps/roam/src/api/v1/testing/things-store.ts	N	0	Handle to things data for tests
+pi/apps/roam/src/api/v1/testing/vault-kit.ts	N	0	Contract test cases for vault backends
+pi/apps/roam/src/api/v1/testing/waits.ts	R	2	Named waits without own deadline; poll every 10 ms
+pi/apps/roam/src/api/v1/testing/warning-line.ts	R	2	Recognises warning lines that fail tests
+pi/apps/roam/src/api/v1/testing/worker-cache.ts	N	1	Shares worker compile cache within one test run
+pi/apps/roam/src/api/v1/testing/faux-model-provider/README.md	R	1	Note on the scripted test model provider
+pi/apps/roam/src/api/v1/testing/faux-model-provider/contract.ts	R	2	Faux models and how a script is written
+pi/apps/roam/src/api/v1/testing/faux-model-provider/server.ts	R	2	Stores each script and hands it to the worker
+pi/apps/roam/src/api/v1/testing/faux-model-provider/worker.ts	R	3	Picks scripted answer by count of assistant messages so far
+pi/apps/roam/src/api/v1/testing/hot-swap/devtools-heap.ts	N	0	Reads page heap and failures for leak probe
+pi/apps/roam/src/api/v1/testing/hot-swap/generations.ts	N	0	Marks plugin code copies with generation tokens
+pi/apps/roam/src/api/v1/testing/hot-swap/heap-snapshot.ts	N	0	Parses heap snapshots and finds retaining paths
+pi/apps/roam/src/api/v1/testing/hot-swap/hosts.ts	N	0	Hosts the leak probe reads
+pi/apps/roam/src/api/v1/testing/hot-swap/probe.ts	N	1	Checks old code is collected after repeated applies
+pi/apps/roam/src/api/v1/testing/hot-swap/tour.ts	N	0	Walks every page during the leak probe
+pi/apps/roam/src/api/v1/testing/hot-swap/plugin/contract.ts	N	0	Contract of the leak probe plugin
+pi/apps/roam/src/api/v1/testing/hot-swap/plugin/plugin.ts	N	0	Name maker of the leak probe plugin
+pi/apps/roam/src/api/v1/testing/hot-swap/plugin/web.tsx	N	0	Page facet of the leak probe plugin
+pi/apps/roam/src/api/v1/testing/hot-swap/plugin/worker.ts	N	0	Worker facet of the leak probe plugin
+pi/apps/roam/src/api/v1/testing/in-page/bundle.ts	N	1	Bundles component tests for the browser page
+pi/apps/roam/src/api/v1/testing/in-page/case-server.ts	N	0	Server handle for one component case
+pi/apps/roam/src/api/v1/testing/in-page/component-page.tsx	N	1	Component test page linked to a real server
+pi/apps/roam/src/api/v1/testing/in-page/described.ts	N	0	Prints a page value for the test process
+pi/apps/roam/src/api/v1/testing/in-page/input.ts	N	0	Real mouse input through DevTools
+pi/apps/roam/src/api/v1/testing/in-page/keyboard.ts	N	0	Real keyboard input for component tests
+pi/apps/roam/src/api/v1/testing/in-page/node-assert.ts	N	0	Bundles Node assert into the page
+pi/apps/roam/src/api/v1/testing/in-page/node-bridge.ts	N	0	Page to test process calls
+pi/apps/roam/src/api/v1/testing/in-page/page-assert.ts	N	0	Assertions inside the page
+pi/apps/roam/src/api/v1/testing/in-page/page-calls.ts	S	2	Holds or refuses real server calls to test loading and failure states
+pi/apps/roam/src/api/v1/testing/in-page/page-frames.ts	N	1	Records and gates page frames in component tests
+pi/apps/roam/src/api/v1/testing/in-page/page-testing.ts	N	0	Plain testing data usable inside the page
+pi/apps/roam/src/api/v1/testing/in-page/page-tests.ts	N	1	node:test implementation inside the page
+pi/apps/roam/src/api/v1/testing/in-page/page-waits.ts	N	1	Page waits without own deadline, each named
+pi/apps/roam/src/api/v1/testing/in-page/renders.ts	N	1	Counts React renders per component
+pi/apps/roam/src/api/v1/testing/in-page/run-in-page.ts	S	2	Runs component test files in a page with hang reports
+pi/apps/roam/src/api/v1/testing/in-page/server-setup.ts	N	0	Per-file server setup for component tests
+pi/apps/roam/src/api/v1/testing/in-page/stage.ts	S	2	One server and browser page per process; new document per case
+pi/apps/roam/src/api/v1/testing/in-page/start.ts	N	0	Start of a component test page
+pi/apps/roam/src/api/v1/testing/in-page/user.ts	N	1	A person's input through real browser events
+pi/apps/roam/src/api/v1/testing/places/README.md	N	0	Note on the test places plugin
+pi/apps/roam/src/api/v1/testing/places/contract.ts	N	0	Test place kind contract
+pi/apps/roam/src/api/v1/testing/places/plugin.ts	N	0	Name maker of test places
+pi/apps/roam/src/api/v1/testing/places/server.ts	N	0	Test place server part
+pi/apps/roam/src/api/v1/testing/places/web.tsx	N	0	Test place page part
+pi/apps/roam/src/api/v1/testing/places/worker.ts	N	0	Test place agent tool
+pi/apps/roam/src/api/v1/web/access.ts	N	0	What a component gets of a held object by permission
+pi/apps/roam/src/api/v1/web/action.ts	N	1	Component calls run one at a time so double press writes once
+pi/apps/roam/src/api/v1/web/answer-cache.ts	N	0	Stable answer object per change
+pi/apps/roam/src/api/v1/web/code-colors.ts	N	0	Syntax colouring on the page
+pi/apps/roam/src/api/v1/web/code-language.ts	N	0	Language from file name
+pi/apps/roam/src/api/v1/web/code-lines.ts	N	0	Draws coloured code lines
+pi/apps/roam/src/api/v1/web/collab-text.ts	N	0	Shared text hook for the page
+pi/apps/roam/src/api/v1/web/command-hooks.ts	N	0	Command key hooks
+pi/apps/roam/src/api/v1/web/command-scope.ts	N	0	Command scopes in React
+pi/apps/roam/src/api/v1/web/commands.ts	N	0	Command declarations and registries
+pi/apps/roam/src/api/v1/web/component-tokens.ts	N	0	Typed tokens for components plugins offer
+pi/apps/roam/src/api/v1/web/held-store.ts	N	1	Page store of shared live references with lingering
+pi/apps/roam/src/api/v1/web/held.ts	N	1	Hooks for held objects with loading and unavailable states
+pi/apps/roam/src/api/v1/web/key-bindings.ts	N	0	Which keys run which command
+pi/apps/roam/src/api/v1/web/key-dispatch.ts	N	0	Single key dispatcher
+pi/apps/roam/src/api/v1/web/key-events.ts	N	0	Reads key presses by name
+pi/apps/roam/src/api/v1/web/key-messages.ts	N	0	Key hint texts
+pi/apps/roam/src/api/v1/web/links.ts	N	0	Page links to its own addresses
+pi/apps/roam/src/api/v1/web/named.ts	N	0	Named page-wide React contexts
+pi/apps/roam/src/api/v1/web/overlay-wrappers.ts	N	0	Menus and popovers with page rules
+pi/apps/roam/src/api/v1/web/page-history.ts	N	0	Single owner of browser history
+pi/apps/roam/src/api/v1/web/page-slot.ts	N	0	State surviving component and plugin reloads
+pi/apps/roam/src/api/v1/web/pending-key.ts	N	0	Pending two-step key hint
+pi/apps/roam/src/api/v1/web/pi-mark.ts	N	0	Logo component
+pi/apps/roam/src/api/v1/web/popup.ts	N	0	Popup open state
+pi/apps/roam/src/api/v1/web/read-tracker.ts	N	0	Tracks which members a holder reads
+pi/apps/roam/src/api/v1/web/remount.ts	N	1	Redraws the page UI after a code reload
+pi/apps/roam/src/api/v1/web/route.ts	N	0	Page address rules
+pi/apps/roam/src/api/v1/web/scope-walk.ts	N	0	Walks command scopes
+pi/apps/roam/src/api/v1/web/sentence.ts	N	0	Translated sentence with embedded page parts
+pi/apps/roam/src/api/v1/web/sheet.ts	N	0	Sheets stored in history
+pi/apps/roam/src/api/v1/web/text-editor.ts	N	0	Code editor over shared text
+pi/apps/roam/src/api/v1/web/viewport.ts	N	0	Phone versus desktop width rule
+pi/apps/roam/src/api/v1/worker/admit-by-session-access.ts	N	0	Admits worker objects by session access
+pi/apps/roam/src/api/v1/worker/chord-scope.ts	N	0	Bridges durable code to a call context
+pi/apps/roam/src/api/v1/worker/request-raise.ts	R	2	Tools raise approvals bound to the call; settlement wakes the parked tool
+pi/apps/roam/src/config/config-file.ts	N	1	Declares and follows a plugin's own config file
+pi/apps/roam/src/config/config-origin.ts	N	0	Which layer set a config value
+pi/apps/roam/src/config/config-reader.ts	N	1	Server config reader with periodic recheck
+pi/apps/roam/src/config/display.ts	N	1	What of a config may be shown, hidden unless declared
+pi/apps/roam/src/config/formats.ts	N	0	Config parse rules per format
+pi/apps/roam/src/config/observation.ts	N	0	One observation of all sources of a config file
+pi/apps/roam/src/config/os-policy.ts	N	0	Reads machine policy stores
+pi/apps/roam/src/config/pi-config.ts	N	0	Schemas of the main config file
+pi/apps/roam/src/config/places.ts	N	0	Where config files are read
+pi/apps/roam/src/config/publisher.ts	S	1	Publishes config states only after a result settles
+pi/apps/roam/src/config/trust.ts	N	0	Who may own files a config reads
+pi/apps/roam/src/config/walk.ts	N	1	Reads a source chain so checked bytes are read bytes
+pi/apps/roam/src/config/watch-plan.ts	N	0	What the config reader watches
+pi/apps/roam/src/migrate/check-store.ts	N	0	Verifies a converted store
+pi/apps/roam/src/migrate/convert-store.ts	N	0	Converts one store in one transaction
+pi/apps/roam/src/migrate/legacy.ts	N	0	Frozen old value migrations
+pi/apps/roam/src/migrate/manifest.ts	N	0	Shape of a build's stored definitions
+pi/apps/roam/src/migrate/migrate.ts	N	1	Migrates a copy of data then swaps; original kept as backup
+pi/apps/roam/src/migrate/pre-reset-check.ts	N	0	Refuses old data directories at start
+pi/apps/roam/src/migrate/prereset.ts	N	0	Frozen generated manifest of old definitions
+pi/apps/roam/src/migrate/reset-rules.ts	N	0	Renames and data steps of the reset
+pi/apps/roam/src/migrate/reset.ts	N	0	Frozen generated manifest of new definitions
+pi/apps/roam/src/plugin-kit/check.ts	R	2	Offline static plugin check; errors carry fixes, doubts are warnings
+pi/apps/roam/src/plugin-kit/commands.ts	R	2	plugin check and plugin new command bodies and exit codes
+pi/apps/roam/src/plugin-kit/exports.ts	R	1	Resolves what a package exports for the check
+pi/apps/roam/src/plugin-kit/input.ts	R	1	Extra validation of new-plugin inputs
+pi/apps/roam/src/plugin-kit/pins.ts	R	1	Exact tool versions pinned into new plugins
+pi/apps/roam/src/plugin-kit/roots.ts	R	1	Folders the scaffold never writes into
+pi/apps/roam/src/plugin-kit/scaffold.ts	R	2	All-or-nothing scaffold through a staging folder and rename
+pi/apps/roam/src/plugin-kit/templates.ts	R	2	Starter is a CI-tested recipe renamed, with check and test scripts
+pi/apps/roam/src/plugin-sources/candidates.ts	N	0	Checks plugin set before committing source changes
+pi/apps/roam/src/plugin-sources/commands.ts	R	2	Bounded npm, git, tar runs: group kill, deadline, tail, no prompts
+pi/apps/roam/src/plugin-sources/disk.ts	N	0	Plugin source copies and links on disk
+pi/apps/roam/src/plugin-sources/effective.ts	N	0	Merges plugin source lists
+pi/apps/roam/src/plugin-sources/listing.ts	N	0	Plugin source rows with status
+pi/apps/roam/src/plugin-sources/plugin-sources.ts	N	0	Plugin source operations
+pi/apps/roam/src/plugin-sources/publication.ts	N	0	Publishes a source change
+pi/apps/roam/src/plugin-sources/records.ts	N	0	Source table columns
+pi/apps/roam/src/plugin-sources/registry.ts	N	0	Read-only registry and remote queries
+pi/apps/roam/src/plugin-sources/source.ts	N	0	Parses source text at trust boundary
+pi/apps/roam/src/plugin-sources/staging.ts	N	1	Fetches and checks a source without running it
+pi/apps/roam/src/plugin-sources/start.ts	N	0	Plugin source steps at start
+pi/apps/roam/src/plugin-sources/update-check.ts	N	0	Update check for one source
+pi/apps/roam/src/plugin-sources/versions.ts	N	0	Version range rules
+pi/apps/roam/src/things/access-rules.ts	N	0	The access rules
+pi/apps/roam/src/things/admission.ts	N	0	The one admission of every kind and Gives, the caller's answers per workspace from the World
+pi/apps/roam/src/things/agents-offer.ts	N	0	Which sessions' agents the picker offers one caller, decided for all of them at once
+pi/apps/roam/src/things/all-groups.ts	N	0	Every group in the Pi as the owners' All groups lists it
+pi/apps/roam/src/things/all-people.ts	N	0	Every person in the Pi as the owners' All people lists them
+pi/apps/roam/src/things/app-order.ts	N	0	Which app draws the main area, at home and where a link arrives
+pi/apps/roam/src/things/apps.ts	N	0	Apps
+pi/apps/roam/src/things/archive.ts	N	0	The archive
+pi/apps/roam/src/things/archived-lists.ts	N	0	The archive list of a workspace W, and one archived workspace's place, read from the store
+pi/apps/roam/src/things/archived-place.ts	N	0	Where an archived workspace would come back, for a caller who knows its id and not its place
+pi/apps/roam/src/things/binding.ts	N	0	Choosing the version a holder through an interface binds
+pi/apps/roam/src/things/block.ts	N	0	Why device policy holds a thing back, or refuses a make or a write
+pi/apps/roam/src/things/caches.ts	N	0	The things store's tables in memory
+pi/apps/roam/src/things/callers.ts	N	0	Who calls, as a Caller, from its other forms
+pi/apps/roam/src/things/calls.ts	R	1	Counts running calls per id; cleanup waits for a quiet run
+pi/apps/roam/src/things/checks.ts	N	0	A caller-checked write's check
+pi/apps/roam/src/things/cleanup.ts	N	1	The cleanup when a source goes, in the commit of the write that removes it
+pi/apps/roam/src/things/collect.ts	N	1	The facet's setup-scoped collector of the things layer's registry entries
+pi/apps/roam/src/things/contract.server.ts	N	0	The things layer's contracts for server facets
+pi/apps/roam/src/things/contract.ts	N	0	The things layer's shared contract data, which every kind and every host imports through /v1
+pi/apps/roam/src/things/contract.web.ts	N	0	The things layer's contract for web facets
+pi/apps/roam/src/things/deadlines.ts	R	2	One loop for nearest deadline, rechecks at apply time, pauses in restore
+pi/apps/roam/src/things/declaration.ts	N	0	The declaration policy kinds, interfaces and workspace kinds share, and their types
+pi/apps/roam/src/things/default-app-object.ts	N	0	The DefaultApp object
+pi/apps/roam/src/things/default-app.ts	N	0	The install's default app
+pi/apps/roam/src/things/destination.ts	N	0	Where a link or a move to a target goes
+pi/apps/roam/src/things/dialog.ts	N	0	A component that is a dialog
+pi/apps/roam/src/things/elevation-ends.ts	N	0	Telling a session's agents their elevation ended
+pi/apps/roam/src/things/elevations.ts	N	0	Elevations as the store writes them, inside its transactions
+pi/apps/roam/src/things/entries.ts	N	0	What the rules read about one workspace and one person, from the things store's caches
+pi/apps/roam/src/things/expiries.ts	N	0	The World's timer queue
+pi/apps/roam/src/things/file-policy.ts	N	0	What the config files fix on seeded kinds, as a page reads it
+pi/apps/roam/src/things/filed-below.ts	N	0	Workspace ids filed under each of their ancestors, from their lines' path texts
+pi/apps/roam/src/things/fold.ts	N	0	How names are compared and searched
+pi/apps/roam/src/things/group-object.ts	N	0	The Group object
+pi/apps/roam/src/things/group.ts	N	0	A group as people see it
+pi/apps/roam/src/things/held-make.ts	N	0	A make through a held Workspace
+pi/apps/roam/src/things/hooks.ts	N	1	What a kind's and a workspace kind's server hooks get and answer
+pi/apps/roam/src/things/hosted-route.ts	N	0	A view's route over a piece its host keeps
+pi/apps/roam/src/things/hosted-view-scope.ts	N	0	Whether a component renders inside a hosted view or in the page's top view
+pi/apps/roam/src/things/inbox-revision.ts	N	0	The Inbox's revision
+pi/apps/roam/src/things/interface-accepts.ts	N	0	The older versions a kind serves, with their mappings
+pi/apps/roam/src/things/interface-ref.ts	N	0	A thing held through an interface
+pi/apps/roam/src/things/interface.ts	N	0	Interfaces
+pi/apps/roam/src/things/invite-links.ts	N	0	A workspace's invite links as Share lists them for its Admins
+pi/apps/roam/src/things/invites.ts	N	0	Invite links
+pi/apps/roam/src/things/jobs.ts	R	2	Persisted jobs retried with doubling backoff; crash-loop jobs wait for new code
+pi/apps/roam/src/things/keep-from-file.ts	N	0	Keeping things in step with a config file
+pi/apps/roam/src/things/kept-declaration.ts	N	0	What a keeper declares per kept thing
+pi/apps/roam/src/things/kept.ts	N	0	Things kept from config files
+pi/apps/roam/src/things/keyed-make.ts	N	1	Things server code keeps with a key
+pi/apps/roam/src/things/keyed-sets.ts	N	0	Sets kept by key in a Map
+pi/apps/roam/src/things/kind-facts.ts	N	0	A kind as device policy reads it
+pi/apps/roam/src/things/kind-forms.ts	N	0	Each kind as this store last registered it
+pi/apps/roam/src/things/kind-groups.ts	N	0	How a place's things group by kind
+pi/apps/roam/src/things/kind.ts	N	0	Kinds of things
+pi/apps/roam/src/things/kinds-view.ts	N	0	Every registered kind's and workspace kind's data for workers and pages
+pi/apps/roam/src/things/labels.ts	N	0	A party's label as the things layer's lists show it, read by key from the World's caches
+pi/apps/roam/src/things/lifecycle.ts	N	1	A removed thing's or workspace's retirement
+pi/apps/roam/src/things/line-infos.ts	N	0	The workspaces' lines as Workspace shows them, in two parts over one cached line
+pi/apps/roam/src/things/list-objects.ts	N	0	The things layer's computed lists on the server
+pi/apps/roam/src/things/list-rows.ts	N	0	The rows of the things layer's computed lists, for one caller in one workspace
+pi/apps/roam/src/things/list-watches.ts	N	0	What asks again the World's parts that follow no workspace's access alone
+pi/apps/roam/src/things/lists-page.ts	N	0	The things layer's lists on the page
+pi/apps/roam/src/things/lists.ts	N	0	The things layer's lists, shared through /v1
+pi/apps/roam/src/things/locate.ts	N	0	Where one target sits, by id, shared through /v1
+pi/apps/roam/src/things/located.ts	N	0	Where one target sits for a caller and where one thing lives for them
+pi/apps/roam/src/things/locked-table.ts	N	0	A locked kind's rung table
+pi/apps/roam/src/things/lookup.ts	N	0	The kinds as the things store reads them
+pi/apps/roam/src/things/make-elsewhere.ts	N	0	The MakeElsewhere registry
+pi/apps/roam/src/things/make-state.ts	N	0	useMakeState
+pi/apps/roam/src/things/make.ts	N	1	The make path
+pi/apps/roam/src/things/makes.ts	N	1	What a caller may make in a workspace
+pi/apps/roam/src/things/marks.ts	N	0	Marks
+pi/apps/roam/src/things/me-object.ts	N	0	The Me object
+pi/apps/roam/src/things/me.ts	N	0	Who the caller is
+pi/apps/roam/src/things/messages.ts	N	0	The things layer's texts people see
+pi/apps/roam/src/things/modal-route-view.ts	N	0	What the page draws over its main area
+pi/apps/roam/src/things/modal-routes.ts	N	0	Modal routes
+pi/apps/roam/src/things/move-options.ts	N	0	What a workspace kind's plugin adds to a move
+pi/apps/roam/src/things/move-preview.ts	N	0	MovePreview served, over one source object per move and caller
+pi/apps/roam/src/things/move-read.ts	N	0	Making a move from the page
+pi/apps/roam/src/things/move-report.ts	N	0	What moving a workspace takes from it, as the World has it at the report's turn
+pi/apps/roam/src/things/moves.ts	N	0	What moving a workspace answers and what its pre-move report says
+pi/apps/roam/src/things/my-marks.ts	N	0	Marks on the server
+pi/apps/roam/src/things/names.ts	N	0	How the page names kinds, things and workspaces
+pi/apps/roam/src/things/one.ts	N	0	A kind's seeded thing
+pi/apps/roam/src/things/overridden-start.ts	N	0	What a make form starts from when it overrides a thing
+pi/apps/roam/src/things/override-state.ts	N	0	An override kind at a place
+pi/apps/roam/src/things/owner-access.ts	N	0	The owner check for objects outside the things layer, and the admission of objects only owners hold
+pi/apps/roam/src/things/page-holds.ts	N	0	The page's holds
+pi/apps/roam/src/things/page-registries.ts	N	0	The things layer on the page
+pi/apps/roam/src/things/page-view.ts	N	0	The page host
+pi/apps/roam/src/things/pending-makes.ts	S	2	Creation as two persisted jobs so a crash cleans up or reruns
+pi/apps/roam/src/things/people-page.ts	N	0	People on the page
+pi/apps/roam/src/things/people.ts	N	0	Who is who
+pi/apps/roam/src/things/person-object.ts	N	0	The Person object
+pi/apps/roam/src/things/person.ts	N	0	A person as they and the owners see them
+pi/apps/roam/src/things/persons-removed.ts	N	0	The plugins' steps for removed persons
+pi/apps/roam/src/things/pi-relays.ts	N	0	The relays Pis are reached through
+pi/apps/roam/src/things/pi-settings.ts	N	0	The PiSettings registry
+pi/apps/roam/src/things/picker.ts	N	0	What the people picker offers
+pi/apps/roam/src/things/plugin-groups.ts	N	0	Syncs externally managed groups into the ordinary group and membership tables, without owning any role grants
+pi/apps/roam/src/things/plugin-info-object.ts	N	0	The PluginInfo and OffPlugins objects
+pi/apps/roam/src/things/plugin-info.ts	N	0	What every signed-in person may see of the plugins
+pi/apps/roam/src/things/plugin-people.ts	N	0	Enrollment in a plugin's verified rosters, separate from the roles and identities of the people it enrolls
+pi/apps/roam/src/things/plugin-roles.ts	N	0	The plugin roles a place offers
+pi/apps/roam/src/things/plugin.ts	N	0	The maker of the things layer's names
+pi/apps/roam/src/things/policy-compile.ts	N	0	Device policy's compile
+pi/apps/roam/src/things/policy-inputs.ts	N	0	pi.json's layers as the policy compile takes them
+pi/apps/roam/src/things/policy-locks.ts	N	0	A seeded kind's lock as the things store keeps it
+pi/apps/roam/src/things/policy-push.ts	N	0	A seeded kind's pusher
+pi/apps/roam/src/things/policy-records.ts	N	0	The records of values pushed from the config files to seeded kinds
+pi/apps/roam/src/things/policy-report.ts	N	0	The device policy's restrictions as owners read them
+pi/apps/roam/src/things/policy-serve.ts	N	0	The policy's server-side registries, ThingBlocks and the owners' report
+pi/apps/roam/src/things/policy-store.ts	N	0	The things store's installed policy
+pi/apps/roam/src/things/policy-values-report.ts	N	0	What came of the config files' values and locks of seeded kinds
+pi/apps/roam/src/things/policy-values.ts	N	0	A seeded kind's values and lock from the config layers' kinds entries
+pi/apps/roam/src/things/policy.ts	N	0	Device policy's installed snapshot and its judgements
+pi/apps/roam/src/things/presence-paths.ts	N	0	Each asker's paths to presence
+pi/apps/roam/src/things/previews.ts	N	0	The confirmations' previews, lists the World keeps live while a sheet holds them
+pi/apps/roam/src/things/public-address-object.ts	N	0	The public addresses and the page's view of them
+pi/apps/roam/src/things/public-base.ts	N	0	Where others reach this Pi
+pi/apps/roam/src/things/public-href.ts	N	0	An address of the page's own as someone else reaches it
+pi/apps/roam/src/things/pulse-reads.ts	N	0	A value read from the store again at each pulse of the World's
+pi/apps/roam/src/things/pulses.ts	N	0	The World's pulses
+pi/apps/roam/src/things/read-all.ts	N	0	Reading a named query whole, page after page
+pi/apps/roam/src/things/recommended.ts	N	0	The Recommended registry
+pi/apps/roam/src/things/removal.ts	N	0	Removing a workspace and telling the kinds it is gone, as persisted jobs of the things store
+pi/apps/roam/src/things/request-builtins.ts	N	1	The built-in request declarations the store and their page forms share
+pi/apps/roam/src/things/request-contract.ts	S	2	Request outcomes and question input limits
+pi/apps/roam/src/things/request-deadlines.ts	R	1	Expiry deadlines of requests
+pi/apps/roam/src/things/request-delivery.ts	R	2	Persisted job delivers card and answer into the asking conversation
+pi/apps/roam/src/things/request-elevation.ts	N	1	Where an agents' elevation may be asked and granted
+pi/apps/roam/src/things/request-forms.ts	N	1	The page's request forms
+pi/apps/roam/src/things/request-objects.ts	N	1	A person's Inbox and individual requests, and a worker's session-scoped request status
+pi/apps/roam/src/things/request-question.ts	R	2	Built-in question request type
+pi/apps/roam/src/things/request-rules.ts	R	1	Answer rules: first, quorum, majority, everyone, custom
+pi/apps/roam/src/things/request-server.ts	S	1	Server side of requests
+pi/apps/roam/src/things/request-store.ts	S	2	Idempotent keyed approval requests with expiry and frozen recipients
+pi/apps/roam/src/things/request-tables.ts	N	1	The things store's request tables
+pi/apps/roam/src/things/request-thing-input.ts	N	1	The worker's Make request token
+pi/apps/roam/src/things/request-thing.ts	N	1	The internal request to make a thing, including its compatible choices and the Make commit handoff
+pi/apps/roam/src/things/request-type.ts	R	2	Request type declaration; default 7 days, max 90; parking the tool call
+pi/apps/roam/src/things/requires.ts	N	0	A workspace kind's requirements
+pi/apps/roam/src/things/restores.ts	R	1	During a restore every write is refused
+pi/apps/roam/src/things/role-at.ts	N	0	Who wins
+pi/apps/roam/src/things/role-persons.ts	N	0	The persons with a role
+pi/apps/roam/src/things/role-places.ts	N	0	The places a caller has a role in, for one caller at or below one workspace
+pi/apps/roam/src/things/role-rows.ts	N	0	Role rows as the store writes them, inside its transactions
+pi/apps/roam/src/things/row-facts.ts	N	0	A row's facts as the store writes them
+pi/apps/roam/src/things/row-tokens.ts	N	0	The rows a settings list is made of
+pi/apps/roam/src/things/rules.ts	N	0	The rules of access without state
+pi/apps/roam/src/things/rung-table.ts	N	0	A kind's rung table
+pi/apps/roam/src/things/rungs.ts	N	0	Rungs and plugin roles, and a tick's atLeast in one normal form, its reach
+pi/apps/roam/src/things/runs-facts.ts	N	0	What a thing of a restrictable kind runs, as its row records it
+pi/apps/roam/src/things/runs-pass.ts	S	1	Recovery pass over unsettled rows in pages
+pi/apps/roam/src/things/selection-list.ts	N	0	A registered Selection as a page or server code lists it
+pi/apps/roam/src/things/selection-spec.ts	N	0	A Selection's spec
+pi/apps/roam/src/things/server.ts	N	0	The things layer on the server
+pi/apps/roam/src/things/session-elevations.ts	N	0	The elevations a session's agents hold, as the session's dock lists them
+pi/apps/roam/src/things/shown-plugins.ts	N	0	How the page shows a plugin
+pi/apps/roam/src/things/shown-targets.ts	N	0	The paths this page showed each target at
+pi/apps/roam/src/things/store.ts	N	1	The things store
+pi/apps/roam/src/things/summaries.ts	N	0	The summary in use of each kind, and the summaries lists read
+pi/apps/roam/src/things/summary.ts	N	0	A kind's summary
+pi/apps/roam/src/things/tables.ts	N	1	The things store's own tables, with the indexes their queries search
+pi/apps/roam/src/things/target-chunks.ts	N	0	Which TargetNames chunk holds which id, for one side of one useTargetNames call
+pi/apps/roam/src/things/target-key.ts	N	0	A target's identity
+pi/apps/roam/src/things/target-names-view.ts	N	0	One held TargetNames side, kept by the World per commit
+pi/apps/roam/src/things/target-names.ts	N	0	Workspaces and things by id, named, shared through /v1
+pi/apps/roam/src/things/text-anchor.ts	N	0	A stretch of a shared text named by its characters' ids
+pi/apps/roam/src/things/text-client.ts	N	0	A shared text on a client
+pi/apps/roam/src/things/text-fold.ts	N	0	When a shared text's ids are made anew
+pi/apps/roam/src/things/text-log.ts	N	0	A shared text's log
+pi/apps/roam/src/things/text-mutations.ts	N	0	A shared text's mutations, as they travel and as both sides apply them
+pi/apps/roam/src/things/text-session.ts	N	0	A shared text as one editor drives it
+pi/apps/roam/src/things/text-source.ts	N	0	Where a shared text lives
+pi/apps/roam/src/things/texts.ts	N	0	Messages as the person reads them on the page
+pi/apps/roam/src/things/thing-as.ts	N	0	A thing held through an interface on the server, by a consumer naming only the interface
+pi/apps/roam/src/things/thing-by-key.ts	N	0	A thing named by key in a config file
+pi/apps/roam/src/things/thing-interface.ts	N	0	An interface's owner on the server
+pi/apps/roam/src/things/thing-page.ts	N	0	A kind's page side
+pi/apps/roam/src/things/thing-part.ts	N	0	A kind's own parts embedded where another view shows them
+pi/apps/roam/src/things/thing-place.ts	N	0	Where a thing lives, for a caller who knows a thing's id and not its place
+pi/apps/roam/src/things/thing-records.ts	N	0	The records plugins bind to things
+pi/apps/roam/src/things/thing-references.ts	N	0	What a plugin that stores thing ids contributes to a move's report
+pi/apps/roam/src/things/thing-rung.ts	N	0	A thing's role for a caller
+pi/apps/roam/src/things/thing-server.ts	N	0	thingServer
+pi/apps/roam/src/things/thing-text.ts	N	0	A shared text per thing
+pi/apps/roam/src/things/thing-value.ts	N	0	A thing value
+pi/apps/roam/src/things/things-object.ts	N	0	The things layer's promised server objects
+pi/apps/roam/src/things/tree.ts	N	0	The tree as the store writes it, inside its transactions
+pi/apps/roam/src/things/use-file-policy.ts	N	0	A seeded kind's row of what the config files fix on it, on the page
+pi/apps/roam/src/things/use-move.ts	N	0	A move from the page, asked of the base
+pi/apps/roam/src/things/use-opens-with.ts	N	0	Which app the page host would draw a workspace with while its own Opens with is Default
+pi/apps/roam/src/things/use-request.ts	N	1	The page's live read of one request and the actions of this visit, shared by cards and the Inbox
+pi/apps/roam/src/things/use-view-order.ts	N	0	The view order on the page
+pi/apps/roam/src/things/view-host.ts	N	0	Links and moves to a target, by the target's ids alone
+pi/apps/roam/src/things/view-order.ts	N	0	Which view opens for a target when no app draws it
+pi/apps/roam/src/things/views.ts	N	0	The views of workspaces, persons and groups
+pi/apps/roam/src/things/workspace-object.ts	N	0	The Workspace object
+pi/apps/roam/src/things/workspace.ts	N	0	Workspaces
+pi/apps/roam/src/things/world-rows.ts	N	0	The World's computed sources
+pi/apps/roam/src/things/world-view.ts	N	0	One open view of the World
+pi/apps/roam/src/things/world-views.ts	N	0	The World's open views
+pi/apps/roam/src/things/world.ts	N	0	The World
+pi/apps/roam/src/web/components.ts	N	0	Which component wins per token
+pi/apps/roam/src/web/engines.ts	N	0	Lazy engines for formulas, diagrams, highlighting
+pi/apps/roam/src/web/messages.ts	N	0	Base page texts
+pi/apps/roam/src/web/no-root.tsx	N	1	Notice instead of blank page when the root fails
+pi/apps/roam/src/web/page-errors.ts	R	3	Collects page errors, dedupes, rate limits and sends them
+pi/apps/roam/src/web/page-facet.ts	N	0	Registries every page has
+pi/apps/roam/src/web/page-plugins.ts	N	1	Reports web plugins that failed to load
+pi/apps/roam/src/web/page.tsx	N	1	Page entry rendering the root slot
+pi/apps/roam/src/web/quiet-reports.ts	N	0	Suppresses reports about switched-off plugins
+pi/apps/roam/src/web/signed-out.tsx	N	0	Signed-out page
+pi/apps/roam/src/web/too-old.tsx	N	0	Page for a too-old browser
+pi/apps/roam/src/web/web-modules.ts	N	0	Host packages given to page scripts
+pi/apps/roam/src/web/public/sw.js	S	1	Service worker: network-first page with timeout, cached bundles
