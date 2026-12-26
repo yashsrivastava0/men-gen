@@ -506,6 +506,16 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] A run of `apps/web/tests/fake_research_server.py` shows its final status and its last event together; `test_a_run_plays_the_documented_event_sequence` no longer fails under load (`746a87f`; 12 full runs of the file on a busy machine, 43 passed each)
 - [x] Known and left as it is (owner, 2026-12-25: "Leave it as is"): the real service has the same gap when a run ends well. `_commit` in `agents/research/src/mde_research_agent/service.py` sets the status and then writes `run.finished`. A snapshot in between lacks the last event, and the event stream can close without it; the test console recovers by asking for the status again
 
+## Agent 3, Spec: the role (2026-12-25, D-320 to D-322; docs only, no code changed)
+
+- [x] The role settled with the owner: `docs/frontend-engine/AGENT-3-DESIGN.md`
+- [x] The owner chose the build of Compass that counts: `claude/pensive-davinci-ux3tv0` (D-323). It is not merged (since replaced: D-311)
+- [x] One real screen written out in full as the depth target: Appendix A of prompt 16
+- [x] The build prompt for a cloud session: `docs/build-prompts/16-spec-agent-prompt.md` (D-323)
+- [x] Build it with prompt 16 (done: the section below, D-434)
+- [x] Prompt 15 and which Compass agent 2 starts from: settled by events (agent 2 is built, D-300; D-311)
+- [ ] A live run with a real model: needs a model key (see the section below)
+
 ## Agent 3, the build book (prompt 16, 2026-12-24, branch `claude/sweet-shannon-8baen7`)
 
 The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: ADR 0022. How it works: `docs/packages/spec-agent.md`, `spec-core.md`; how to run it: `docs/runbooks/spec-agent.md`. Decisions D-320 to D-433. Safe point: commit `877229c0` (the tag `pre/spec-book-20261224-2244` could not be pushed from the cloud session, D-338). `SPEC_BOOK=off` brings the old lane back.
@@ -530,13 +540,21 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [ ] CI on `main` is red at the type check, as before the merge: 249 errors then, 255 before. CI stops there, so it runs no tests. Fixed on `claude/charming-goldberg-7hp0qu` (next section); `main` has it only after the owner's yes
 
 
-## Type errors, and each agent alone or in one flow (2026-12-26, D-435)
+## Agent 5, the build harness: research (2026-12-26, D-435)
+
+- [x] Architecture proposal written from the build book, seven open-source code bases and current Expo pages: `docs/frontend-engine/AGENT-5-HARNESS.md`
+- [x] Owner: we build our own harness from open-source references (D-438)
+- [x] Handoff note for the next session: `docs/frontend-engine/HANDOFF-2026-12-26.md`
+- [ ] Owner's answers to section 19 of that page
+- [ ] First experiment (section 18): not started
+
+## Type errors, and each agent alone or in one flow (2026-12-26, D-439)
 
 - [x] Type errors 249 -> 0 (`pyright`); ruff, format, layers clean; 6,134 tests of the touched folders pass (70a8cb95)
 - [x] `just flow`: the agents and the website, together or one at a time; each agent's own page loads without errors (43c43c16)
 - [x] The website reads agent 2's research book; walked offline from the first question to an approved plan (44bb5084)
 - [ ] Live, not run: no model and no web search was called
 
-## Trace and eval (2026-12-26, D-436)
+## Trace and eval (2026-12-26, D-440)
 
 - [x] `just trace` and `just eval`; errors shown by `just flow`; checked on one offline walk (196 calls, three agents) (c0b31a2e)
