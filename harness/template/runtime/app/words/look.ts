@@ -30,7 +30,7 @@ function colours(set: 'light' | 'dark'): Record<string, string> {
 }
 
 export function useLook(): Look {
-  const set = lookSwitches.use();
+  const set = lookSwitches.useValue();
   const scheme = useColorScheme();
   const { fontScale } = useWindowDimensions();
   const [still, setStill] = useState(false);

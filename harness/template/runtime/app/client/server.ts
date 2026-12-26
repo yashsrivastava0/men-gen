@@ -19,6 +19,6 @@ export const server = Object.fromEntries(Object.keys(calls).map((name) => [
   Object.assign((values?: Values, meta?: Meta) => runtime.caller.send(name, values ?? {}, meta), { callName: name }),
 ])) as unknown as Server;
 
-export const loadAgain = (...which: CallRef[]): Promise<void> => runtime.answers.loadAgain(...which.map(nameOf));
+export const loadAgain = (...which: CallRef[]): Promise<void> => runtime.loadAgain(...which.map(nameOf));
 /** A screen hears that everything showing this call loads again. Returns the function that ends it. */
 export const whenLoadAgain = (call: CallRef, handler: () => void): (() => void) => runtime.answers.whenLoadAgain(nameOf(call), handler);

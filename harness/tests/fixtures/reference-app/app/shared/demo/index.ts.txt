@@ -1,0 +1,7 @@
+/** More rows than the book has: a second free tool with a short name. */
+import type { DemoRow, DemoSetName } from '../../runtime/contract';
+
+export const extra: Record<DemoSetName, DemoRow[]> = {
+  typical: [{ thing: 'Tool', values: { id: 'tool-level', name: 'Level', fee: 50, state: 'free' } }],
+  full: [], broken: [], empty: [],
+};

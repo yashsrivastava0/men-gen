@@ -61,7 +61,7 @@ export function AppRoot() {
 
 function Inside() {
   const { dark, colour } = useLook();
-  const { route } = front.use();
+  const { route } = front.useValue();
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
   const mounted = Boolean(useRootNavigationState()?.key);
 
@@ -105,7 +105,7 @@ function Inside() {
 
 /** What `announce` says, for a screen reader in the browser. */
 function Spoken() {
-  const { n, text } = spoken.use();
+  const { n, text } = spoken.useValue();
   if (process.env.EXPO_OS !== 'web') return null;
   return (
     <View style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }} accessibilityLiveRegion="polite">

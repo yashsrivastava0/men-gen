@@ -5,7 +5,8 @@ export interface SmallStore<T> {
   get(): T;
   set(next: T | ((now: T) => T)): void;
   subscribe(fn: () => void): () => void;
-  use(): T;
+  /** The name starts with `use` and more, or the React Compiler does not see a hook and calls it only once. */
+  useValue(): T;
 }
 
 export function createStore<T>(start: T): SmallStore<T> {
@@ -25,6 +26,6 @@ export function createStore<T>(start: T): SmallStore<T> {
       value = after;
       for (const fn of [...listeners]) fn();
     },
-    use: () => useSyncExternalStore(subscribe, get, get),
+    useValue: () => useSyncExternalStore(subscribe, get, get),
   };
 }

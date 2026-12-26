@@ -1,5 +1,5 @@
 /** `useCall` and `useAction`: the React side of the answers and of a press. */
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useIsFocused } from 'expo-router';
 import { calls } from '@generated/calls';
 import type { CallSpec } from '../../contract';
@@ -48,7 +48,9 @@ export interface Action<In> { run(values?: In): Promise<Outcome | null>; busy: b
 export function useAction<In, Out, Err extends string>(call: ServerCall<In, Out, Err>, o: ActionOptions<Out>): Action<In> {
   const { id, about = null } = o;
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [, draw] = useReducer((n: number) => n + 1, 0);
+  // Read through a subscription: the React Compiler would keep the first answer of a plain read for ever.
+  const isBusy = () => runtime.locks.busy(lockName(id, about));
+  const busy = useSyncExternalStore(runtime.locks.subscribe, isBusy, isBusy);
   const there = useRef(true);
   useEffect(() => { there.current = true; return () => { there.current = false; }; }, []);
   const spec = specs[nameOf(call)];
@@ -57,8 +59,8 @@ export function useAction<In, Out, Err extends string>(call: ServerCall<In, Out,
     if (!spec) return Promise.resolve(null);
     return runtime.action({
       spec, id, about, values: (values ?? {}) as Values, onDone: o.onDone as ((value: never, outcome: Outcome) => void) | undefined,
-      changed(_busy, end) { if (there.current) { setOutcome(end); draw(); } }, // a sentence shows only if the screen is still there
+      changed(_busy, end) { if (there.current) setOutcome(end); }, // a sentence shows only if the screen is still there
     });
   };
-  return { run, busy: runtime.locks.busy(lockName(id, about)), outcome: outcome && outcome.about === about ? outcome : null, clear: () => setOutcome(null) };
+  return { run, busy, outcome: outcome && outcome.about === about ? outcome : null, clear: () => setOutcome(null) };
 }

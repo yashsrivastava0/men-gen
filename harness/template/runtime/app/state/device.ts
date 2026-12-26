@@ -2,9 +2,7 @@
 import Storage from 'expo-sqlite/kv-store';
 import * as SecureStore from 'expo-secure-store';
 import type { Kept } from './kept';
-
-const LIST = 'mde.secure-names'; // the secure store cannot list its names
-const names = (): string[] => { try { return JSON.parse(Storage.getItemSync(LIST) ?? '[]') as string[]; } catch { return []; } };
+import { clearOnFirstRun, withNames } from './secure-names';
 
 export const phoneKept: Kept = {
   read: (k) => Storage.getItemSync(k),
@@ -12,17 +10,12 @@ export const phoneKept: Kept = {
   remove: (k) => { Storage.removeItemSync(k); },
   clear: (prefix) => { for (const k of Storage.getAllKeysSync()) if (k.startsWith(prefix)) Storage.removeItemSync(k); },
 };
-export const secureKept: Kept = {
-  read: (k) => SecureStore.getItem(k),
-  write: (k, t) => { SecureStore.setItem(k, t); if (!names().includes(k)) Storage.setItemSync(LIST, JSON.stringify([...names(), k])); },
-  remove: (k) => { void SecureStore.deleteItemAsync(k); Storage.setItemSync(LIST, JSON.stringify(names().filter((n) => n !== k))); },
-  clear: (prefix) => { for (const k of names()) if (k.startsWith(prefix)) secureKept.remove(k); },
-};
-/** iOS may keep secure values after the app was removed; the first run clears those of the names we know (shared state rule 6). */
-export function firstRun(secureNames: string[]): void {
-  if (Storage.getItemSync('mde.ran') !== null) return;
-  for (const k of secureNames) void SecureStore.deleteItemAsync(k);
-  Storage.setItemSync('mde.ran', '1');
-}
+/** Removing writes an empty text: the store deletes only later, and that could take away a value written just after. */
+export const secureKept: Kept = withNames({
+  read: (k) => SecureStore.getItem(k) || null,
+  write: (k, t) => { SecureStore.setItem(k, t); },
+  remove: (k) => { SecureStore.setItem(k, ''); },
+});
+export const firstRun = (): void => { clearOnFirstRun(phoneKept, secureKept); };
 export const phoneSlot = (): string => '1';
 export const serverBase = (): string => (process.env.EXPO_PUBLIC_MDE_SERVER ?? '').replace(/\/$/, '');

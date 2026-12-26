@@ -1,0 +1,7 @@
+import { handle } from '@server';
+import { toolView } from './view';
+
+export default handle('getTool', async ({ input, tx, fail }) => {
+  const tool = await tx.get('Tool', input.tool_id);
+  return tool ? { tool: await toolView(tx, tool) } : fail('not_found');
+});

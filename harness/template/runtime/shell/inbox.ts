@@ -8,6 +8,8 @@ export interface InboxRow { id: string; to?: string; user?: string; message?: st
 
 /** The answer may be a list or an object that holds one. */
 export async function readInbox(): Promise<InboxRow[]> {
+  // written out, so that the bundler drops the rest from a production build
+  if (process.env.EXPO_PUBLIC_MDE_MODE !== 'preview' && process.env.EXPO_PUBLIC_MDE_MODE !== 'test') return [];
   const got = await askServer<InboxRow[] | { messages?: InboxRow[] }>('/__demo/messages');
   return Array.isArray(got) ? got : got?.messages ?? [];
 }

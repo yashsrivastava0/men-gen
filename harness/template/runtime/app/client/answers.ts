@@ -64,6 +64,8 @@ export function createAnswers(ports: AnswerPorts) {
       e.watchers.add(w);
       return () => { e.watchers.delete(w); };
     },
+    /** Does something in front show this call, asked without values? */
+    shown: (call: string): boolean => (entries.get(idOf(call, {}))?.watchers.size ?? 0) > 0,
     /** Everything that shows one of these calls loads it again; screens hear it through `whenLoadAgain`. */
     async loadAgain(...calls: string[]): Promise<void> {
       const reads: Promise<void>[] = [];

@@ -1,0 +1,2563 @@
+{
+  "model_schema": "agent5.app.v1",
+  "model_version": 1,
+  "source": {
+    "book_schema": "hand-made",
+    "book_hash": "reference-app",
+    "label": "Reference app: Tool shelf"
+  },
+  "app": {
+    "name": "Tool shelf",
+    "slug": "tool-shelf",
+    "scheme": "toolshelf",
+    "languages": [
+      "en"
+    ],
+    "currency": "EUR",
+    "country": "DE",
+    "story_day": "2027-04-20",
+    "about": [
+      "Neighbours in one house lend each other tools from one shared shelf.",
+      "The keeper sees who has what and ticks what is back."
+    ]
+  },
+  "roles": {
+    "ROL-001": {
+      "name": "Neighbour",
+      "who": [
+        "Lives in the house and borrows tools."
+      ],
+      "first_screen": "SCR-002",
+      "main_places": [
+        "SCR-002"
+      ]
+    },
+    "ROL-002": {
+      "name": "Keeper",
+      "who": [
+        "Looks after the shelf."
+      ],
+      "first_screen": "SCR-002",
+      "main_places": [
+        "SCR-002"
+      ]
+    }
+  },
+  "groups": {
+    "G1": {
+      "root": "SCR-002",
+      "name": "The shelf",
+      "screens": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003"
+      ]
+    }
+  },
+  "journeys": {
+    "FLW-001": {
+      "name": "Borrow a tool",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "A shelf needs a hole in the wall.",
+      "steps": [
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.go_in",
+          "does": "types the name and goes in",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-002",
+          "action": "SCR-002.open",
+          "does": "touches the drill",
+          "hands_over": "tool_id",
+          "worries": "Is it free?"
+        },
+        {
+          "screen": "SCR-003",
+          "action": "SCR-003.borrow",
+          "does": "writes a line and borrows it",
+          "hands_over": "",
+          "worries": "Was somebody faster?"
+        }
+      ],
+      "branches": [
+        {
+          "id": "FLW-001.b1",
+          "at": 3,
+          "case": "Somebody borrowed it a moment before.",
+          "way_out": "The page says who has it now.",
+          "leads_to": "SCR-002"
+        }
+      ],
+      "left_half_way": "The line for the keeper stays on the phone.",
+      "others_see": "The keeper gets a message, everybody sees the tool as lent.",
+      "done_when": [
+        {
+          "id": "FLW-001.d1",
+          "text": "The tool is lent to this person and the keeper has the message."
+        }
+      ]
+    }
+  },
+  "things": {
+    "Person": {
+      "id": "ENT-001",
+      "label": "Person",
+      "means": "Somebody of the house.",
+      "whose": "",
+      "how_many": "about 10",
+      "fields": {
+        "id": {
+          "name": "id",
+          "type": "id",
+          "book_type": "id",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "number of the record",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "up to 40 letters",
+          "means": "first name, once in the house",
+          "written_by": "keeper",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "role": {
+          "name": "role",
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "choices": [
+            "Neighbour",
+            "Keeper"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "what this person may do",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        }
+      },
+      "field_order": [
+        "id",
+        "name",
+        "role"
+      ],
+      "states": [],
+      "moves": [],
+      "unique": [
+        {
+          "fields": [
+            "name"
+          ]
+        }
+      ],
+      "on_delete": "refuse",
+      "screens": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003"
+      ],
+      "by": "book"
+    },
+    "Tool": {
+      "id": "ENT-002",
+      "label": "Tool",
+      "means": "One tool of the shelf.",
+      "whose": "the house",
+      "how_many": "5 to 50",
+      "fields": {
+        "id": {
+          "name": "id",
+          "type": "id",
+          "book_type": "id",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "number of the record",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "up to 60 letters",
+          "means": "what it is",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "fee": {
+          "name": "fee",
+          "type": "money",
+          "book_type": "money",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "EUR",
+          "limits": "",
+          "means": "what one day costs",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "picture": {
+          "name": "picture",
+          "type": "picture",
+          "book_type": "picture",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "a photo of it",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "state": {
+          "name": "state",
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "choices": [
+            "free",
+            "lent"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "the state it is in",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "lent_to": {
+          "name": "lent_to",
+          "type": "reference",
+          "book_type": "reference",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "Person",
+          "unit": "",
+          "limits": "",
+          "means": "who has it",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "back_on": {
+          "name": "back_on",
+          "type": "date",
+          "book_type": "date",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "means": "the day it comes back",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        },
+        "note": {
+          "name": "note",
+          "type": "long_text",
+          "book_type": "long_text",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "up to 80 letters",
+          "means": "the line for the keeper",
+          "written_by": "server",
+          "seen_by": "",
+          "formula": "",
+          "example": "",
+          "by": "book"
+        }
+      },
+      "field_order": [
+        "id",
+        "name",
+        "fee",
+        "picture",
+        "state",
+        "lent_to",
+        "back_on",
+        "note"
+      ],
+      "states": [
+        {
+          "name": "free",
+          "label": "Free",
+          "means": "it is on the shelf",
+          "start": true,
+          "final": false
+        },
+        {
+          "name": "lent",
+          "label": "Lent",
+          "means": "somebody has it",
+          "start": false,
+          "final": false
+        }
+      ],
+      "moves": [
+        {
+          "id": "ENT-002.move.1",
+          "from": "free",
+          "to": "lent",
+          "who": "Neighbour",
+          "by": "SCR-003.borrow",
+          "others_see": "the list says who has it",
+          "message": "MSG-001"
+        },
+        {
+          "id": "ENT-002.move.2",
+          "from": "lent",
+          "to": "free",
+          "who": "Keeper",
+          "by": "SCR-003.give_back",
+          "others_see": "the list says free",
+          "message": ""
+        }
+      ],
+      "unique": [],
+      "on_delete": "refuse",
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "by": "book"
+    }
+  },
+  "calls": {
+    "signIn": {
+      "sign_in": false,
+      "who": [],
+      "whose": "",
+      "in": {
+        "name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Person.name",
+          "of": "",
+          "means": "the typed name",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "in_order": [
+        "name"
+      ],
+      "out": {
+        "user_id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Person.id",
+          "of": "",
+          "means": "who it is",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "out_order": [
+        "user_id"
+      ],
+      "errors": {
+        "wrong_sign_in": {
+          "status": 401,
+          "when": "nobody has this name"
+        }
+      },
+      "reloads": [
+        "getMe",
+        "listTools"
+      ],
+      "screens": [
+        "SCR-001"
+      ],
+      "second_call": "The same person, nothing changes.",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": true,
+      "repeat": "state",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-01",
+      "method": "POST",
+      "path": "/sign-in",
+      "area": "people",
+      "does": "finds the person by name"
+    },
+    "signOut": {
+      "sign_in": true,
+      "who": [],
+      "whose": "",
+      "in": {},
+      "in_order": [],
+      "out": {},
+      "out_order": [],
+      "errors": {},
+      "reloads": [],
+      "screens": [
+        "SCR-002"
+      ],
+      "second_call": "Nothing changes.",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": true,
+      "repeat": "state",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-02",
+      "method": "POST",
+      "path": "/sign-out",
+      "area": "people",
+      "does": "ends the sign-in on this phone"
+    },
+    "getMe": {
+      "sign_in": true,
+      "who": [],
+      "whose": "",
+      "in": {},
+      "in_order": [],
+      "out": {
+        "id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Person.id",
+          "of": "",
+          "means": "the person",
+          "with_error": "",
+          "choices": []
+        },
+        "name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Person.name",
+          "of": "",
+          "means": "first name",
+          "with_error": "",
+          "choices": []
+        },
+        "role": {
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "ref": "Person.role",
+          "of": "",
+          "means": "what they may do",
+          "with_error": "",
+          "choices": [
+            "Neighbour",
+            "Keeper"
+          ]
+        }
+      },
+      "out_order": [
+        "id",
+        "name",
+        "role"
+      ],
+      "errors": {},
+      "reloads": [],
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": false,
+      "repeat": "none",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-03",
+      "method": "GET",
+      "path": "/me",
+      "area": "people",
+      "does": "who is signed in"
+    },
+    "listTools": {
+      "sign_in": true,
+      "who": [],
+      "whose": "",
+      "in": {},
+      "in_order": [],
+      "out": {
+        "tools": {
+          "type": "record",
+          "book_type": "record",
+          "required": true,
+          "many": true,
+          "ref": "",
+          "of": "",
+          "means": "one row for each tool, by name",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "tools",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Tool.name",
+          "of": "tools",
+          "means": "its name",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.fee": {
+          "type": "money",
+          "book_type": "money",
+          "required": true,
+          "many": false,
+          "ref": "Tool.fee",
+          "of": "tools",
+          "means": "what one day costs",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.picture": {
+          "type": "picture",
+          "book_type": "picture",
+          "required": false,
+          "many": false,
+          "ref": "Tool.picture",
+          "of": "tools",
+          "means": "a picture of it",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.state": {
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "ref": "Tool.state",
+          "of": "tools",
+          "means": "on the shelf or lent",
+          "with_error": "",
+          "choices": [
+            "free",
+            "lent"
+          ]
+        },
+        "tools.lent_to_name": {
+          "type": "text",
+          "book_type": "text",
+          "required": false,
+          "many": false,
+          "ref": "",
+          "of": "tools",
+          "means": "first name of who has it",
+          "with_error": "",
+          "choices": []
+        },
+        "tools.back_on": {
+          "type": "date",
+          "book_type": "date",
+          "required": false,
+          "many": false,
+          "ref": "Tool.back_on",
+          "of": "tools",
+          "means": "the day it comes back",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "out_order": [
+        "tools",
+        "tools.id",
+        "tools.name",
+        "tools.fee",
+        "tools.picture",
+        "tools.state",
+        "tools.lent_to_name",
+        "tools.back_on"
+      ],
+      "errors": {},
+      "reloads": [],
+      "screens": [
+        "SCR-002"
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": true,
+      "live_text": "asked again every 5 seconds",
+      "writes": false,
+      "repeat": "none",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 5000,
+      "by": "book",
+      "id": "OP-04",
+      "method": "GET",
+      "path": "/tools",
+      "area": "tools",
+      "does": "all tools with who has them"
+    },
+    "getTool": {
+      "sign_in": true,
+      "who": [],
+      "whose": "",
+      "in": {
+        "tool_id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "in_order": [
+        "tool_id"
+      ],
+      "out": {
+        "tool": {
+          "type": "record",
+          "book_type": "record",
+          "required": true,
+          "many": false,
+          "ref": "",
+          "of": "",
+          "means": "the tool",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "tool",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Tool.name",
+          "of": "tool",
+          "means": "its name",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.fee": {
+          "type": "money",
+          "book_type": "money",
+          "required": true,
+          "many": false,
+          "ref": "Tool.fee",
+          "of": "tool",
+          "means": "what one day costs",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.picture": {
+          "type": "picture",
+          "book_type": "picture",
+          "required": false,
+          "many": false,
+          "ref": "Tool.picture",
+          "of": "tool",
+          "means": "a picture of it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.state": {
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "ref": "Tool.state",
+          "of": "tool",
+          "means": "on the shelf or lent",
+          "with_error": "",
+          "choices": [
+            "free",
+            "lent"
+          ]
+        },
+        "tool.lent_to_name": {
+          "type": "text",
+          "book_type": "text",
+          "required": false,
+          "many": false,
+          "ref": "",
+          "of": "tool",
+          "means": "first name of who has it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.back_on": {
+          "type": "date",
+          "book_type": "date",
+          "required": false,
+          "many": false,
+          "ref": "Tool.back_on",
+          "of": "tool",
+          "means": "the day it comes back",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "out_order": [
+        "tool",
+        "tool.id",
+        "tool.name",
+        "tool.fee",
+        "tool.picture",
+        "tool.state",
+        "tool.lent_to_name",
+        "tool.back_on"
+      ],
+      "errors": {
+        "not_found": {
+          "status": 404,
+          "when": "there is no such tool"
+        }
+      },
+      "reloads": [],
+      "screens": [
+        "SCR-003"
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": false,
+      "repeat": "none",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-05",
+      "method": "GET",
+      "path": "/tools/{tool_id}",
+      "area": "tools",
+      "does": "one tool"
+    },
+    "borrowTool": {
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "",
+      "in": {
+        "tool_id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        },
+        "days": {
+          "type": "whole_number",
+          "book_type": "whole_number",
+          "required": true,
+          "many": false,
+          "ref": "",
+          "of": "",
+          "means": "for how many days, 1 to 14",
+          "with_error": "",
+          "choices": []
+        },
+        "note": {
+          "type": "long_text",
+          "book_type": "long_text",
+          "required": false,
+          "many": false,
+          "ref": "Tool.note",
+          "of": "",
+          "means": "the line for the keeper",
+          "with_error": "",
+          "choices": []
+        },
+        "send_key": {
+          "type": "id",
+          "book_type": "id",
+          "required": true,
+          "many": false,
+          "ref": "",
+          "of": "",
+          "means": "the mark of this try",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "in_order": [
+        "tool_id",
+        "days",
+        "note",
+        "send_key"
+      ],
+      "out": {
+        "tool": {
+          "type": "record",
+          "book_type": "record",
+          "required": true,
+          "many": false,
+          "ref": "",
+          "of": "",
+          "means": "the tool as it is now",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "tool",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Tool.name",
+          "of": "tool",
+          "means": "its name",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.fee": {
+          "type": "money",
+          "book_type": "money",
+          "required": true,
+          "many": false,
+          "ref": "Tool.fee",
+          "of": "tool",
+          "means": "what one day costs",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.picture": {
+          "type": "picture",
+          "book_type": "picture",
+          "required": false,
+          "many": false,
+          "ref": "Tool.picture",
+          "of": "tool",
+          "means": "a picture of it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.state": {
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "ref": "Tool.state",
+          "of": "tool",
+          "means": "on the shelf or lent",
+          "with_error": "",
+          "choices": [
+            "free",
+            "lent"
+          ]
+        },
+        "tool.lent_to_name": {
+          "type": "text",
+          "book_type": "text",
+          "required": false,
+          "many": false,
+          "ref": "",
+          "of": "tool",
+          "means": "first name of who has it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.back_on": {
+          "type": "date",
+          "book_type": "date",
+          "required": false,
+          "many": false,
+          "ref": "Tool.back_on",
+          "of": "tool",
+          "means": "the day it comes back",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "out_order": [
+        "tool",
+        "tool.id",
+        "tool.name",
+        "tool.fee",
+        "tool.picture",
+        "tool.state",
+        "tool.lent_to_name",
+        "tool.back_on"
+      ],
+      "errors": {
+        "not_found": {
+          "status": 404,
+          "when": "there is no such tool"
+        },
+        "taken_meanwhile": {
+          "status": 409,
+          "when": "somebody else has it; the answer names who and until when"
+        }
+      },
+      "reloads": [
+        "listTools",
+        "getTool"
+      ],
+      "screens": [
+        "SCR-003"
+      ],
+      "second_call": "The same send_key gives the first answer.",
+      "all_or_nothing": "The tool and the message to the keeper, or nothing.",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": true,
+      "repeat": "key",
+      "key_field": "send_key",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-06",
+      "method": "POST",
+      "path": "/tools/{tool_id}/borrow",
+      "area": "tools",
+      "does": "lends the tool to the person who asks"
+    },
+    "giveBack": {
+      "sign_in": true,
+      "who": [
+        "ROL-002"
+      ],
+      "whose": "",
+      "in": {
+        "tool_id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "in_order": [
+        "tool_id"
+      ],
+      "out": {
+        "tool": {
+          "type": "record",
+          "book_type": "record",
+          "required": true,
+          "many": false,
+          "ref": "",
+          "of": "",
+          "means": "the tool as it is now",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.id": {
+          "type": "reference",
+          "book_type": "reference",
+          "required": true,
+          "many": false,
+          "ref": "Tool.id",
+          "of": "tool",
+          "means": "which tool",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.name": {
+          "type": "text",
+          "book_type": "text",
+          "required": true,
+          "many": false,
+          "ref": "Tool.name",
+          "of": "tool",
+          "means": "its name",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.fee": {
+          "type": "money",
+          "book_type": "money",
+          "required": true,
+          "many": false,
+          "ref": "Tool.fee",
+          "of": "tool",
+          "means": "what one day costs",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.picture": {
+          "type": "picture",
+          "book_type": "picture",
+          "required": false,
+          "many": false,
+          "ref": "Tool.picture",
+          "of": "tool",
+          "means": "a picture of it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.state": {
+          "type": "choice",
+          "book_type": "choice",
+          "required": true,
+          "many": false,
+          "ref": "Tool.state",
+          "of": "tool",
+          "means": "on the shelf or lent",
+          "with_error": "",
+          "choices": [
+            "free",
+            "lent"
+          ]
+        },
+        "tool.lent_to_name": {
+          "type": "text",
+          "book_type": "text",
+          "required": false,
+          "many": false,
+          "ref": "",
+          "of": "tool",
+          "means": "first name of who has it",
+          "with_error": "",
+          "choices": []
+        },
+        "tool.back_on": {
+          "type": "date",
+          "book_type": "date",
+          "required": false,
+          "many": false,
+          "ref": "Tool.back_on",
+          "of": "tool",
+          "means": "the day it comes back",
+          "with_error": "",
+          "choices": []
+        }
+      },
+      "out_order": [
+        "tool",
+        "tool.id",
+        "tool.name",
+        "tool.fee",
+        "tool.picture",
+        "tool.state",
+        "tool.lent_to_name",
+        "tool.back_on"
+      ],
+      "errors": {
+        "not_found": {
+          "status": 404,
+          "when": "there is no such tool"
+        }
+      },
+      "reloads": [
+        "listTools",
+        "getTool"
+      ],
+      "screens": [
+        "SCR-003"
+      ],
+      "second_call": "It is on the shelf already: yes, nothing changes.",
+      "all_or_nothing": "",
+      "paging": "",
+      "live": false,
+      "live_text": "",
+      "writes": true,
+      "repeat": "state",
+      "key_field": "",
+      "time_limit_ms": 10000,
+      "refresh_ms": 0,
+      "by": "book",
+      "id": "OP-07",
+      "method": "POST",
+      "path": "/tools/{tool_id}/back",
+      "area": "tools",
+      "does": "puts the tool back on the shelf"
+    }
+  },
+  "shared": {
+    "me": {
+      "id": "SHD-01",
+      "means": "The person who is signed in on this phone.",
+      "fields": {
+        "id": {
+          "type": "reference",
+          "many": false,
+          "means": "the person",
+          "refers_to": "Person",
+          "choices": []
+        },
+        "name": {
+          "type": "text",
+          "many": false,
+          "means": "first name",
+          "refers_to": "",
+          "choices": []
+        },
+        "role": {
+          "type": "choice",
+          "many": false,
+          "means": "what they may do",
+          "refers_to": "",
+          "choices": [
+            "Neighbour",
+            "Keeper"
+          ]
+        }
+      },
+      "field_order": [
+        "id",
+        "name",
+        "role"
+      ],
+      "kept": "On this phone, also when the app is closed.",
+      "kept_in": "phone",
+      "owner": "user",
+      "empty_on": [
+        "sign_out",
+        "other_user",
+        "account_deleted"
+      ],
+      "reload_on": [
+        "app_open"
+      ],
+      "emptied_when": [
+        "signing out"
+      ],
+      "reload_after": [
+        "getMe"
+      ],
+      "written_by": [],
+      "read_by": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "by": "book"
+    },
+    "borrow_draft": {
+      "id": "SHD-02",
+      "means": "The line for the keeper that was typed and not sent yet.",
+      "fields": {
+        "tool_id": {
+          "type": "reference",
+          "many": false,
+          "means": "for which tool",
+          "refers_to": "Tool",
+          "choices": []
+        },
+        "note": {
+          "type": "long_text",
+          "many": false,
+          "means": "the typed line",
+          "refers_to": "",
+          "choices": []
+        },
+        "send_key": {
+          "type": "id",
+          "many": false,
+          "means": "the mark of this try",
+          "refers_to": "",
+          "choices": []
+        }
+      },
+      "field_order": [
+        "tool_id",
+        "note",
+        "send_key"
+      ],
+      "kept": "On this phone, also when the app is closed, until it is sent or the person signs out.",
+      "kept_in": "phone",
+      "owner": "user",
+      "empty_on": [
+        "sign_out",
+        "other_user",
+        "account_deleted"
+      ],
+      "reload_on": [],
+      "emptied_when": [
+        "the tool is borrowed",
+        "signing out"
+      ],
+      "reload_after": [],
+      "written_by": [
+        "SCR-003"
+      ],
+      "read_by": [
+        "SCR-003"
+      ],
+      "by": "book"
+    }
+  },
+  "rules": {
+    "RUL-001": {
+      "text": "A tool is lent for 1 to 14 days. The day it comes back is today plus the days.",
+      "exceptions": "",
+      "figures": [
+        "1",
+        "14"
+      ],
+      "formula": "today + days",
+      "inputs": {
+        "today": "20",
+        "days": "3"
+      },
+      "expected": "23",
+      "example_text": "Borrowed on 20 April for 3 days: back on 23 April.",
+      "screens": [
+        "SCR-003"
+      ],
+      "calls": [
+        "borrowTool"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "by": "book"
+    },
+    "RUL-002": {
+      "text": "The cost is the fee of one day times the days.",
+      "exceptions": "",
+      "figures": [],
+      "formula": "fee * days",
+      "inputs": {
+        "fee": "250",
+        "days": "3"
+      },
+      "expected": "750",
+      "example_text": "2.50 a day for 3 days is 7.50.",
+      "screens": [
+        "SCR-003"
+      ],
+      "calls": [],
+      "people": [
+        "ROL-001"
+      ],
+      "by": "book"
+    },
+    "RUL-003": {
+      "text": "Only one person has a tool at a time. Who comes second hears who has it.",
+      "exceptions": "",
+      "figures": [
+        "1"
+      ],
+      "formula": "",
+      "inputs": {},
+      "expected": "",
+      "example_text": "",
+      "screens": [
+        "SCR-003"
+      ],
+      "calls": [
+        "borrowTool"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "by": "book"
+    },
+    "RUL-004": {
+      "text": "Only the keeper says that a tool is back.",
+      "exceptions": "",
+      "figures": [],
+      "formula": "",
+      "inputs": {},
+      "expected": "",
+      "example_text": "",
+      "screens": [
+        "SCR-003"
+      ],
+      "calls": [
+        "giveBack"
+      ],
+      "people": [
+        "ROL-002"
+      ],
+      "by": "book"
+    }
+  },
+  "messages": {
+    "MSG-001": {
+      "when": "directly after a tool was borrowed",
+      "to": [
+        "ROL-002"
+      ],
+      "to_whom": "every keeper",
+      "channel": "push",
+      "text_key": "message.msg_001",
+      "text": "{name} has borrowed: {tool}.",
+      "opens": "SCR-003",
+      "with_values": {
+        "tool_id": "Tool.id"
+      },
+      "switch": "",
+      "if_refused": "The list shows it all the same."
+    }
+  },
+  "phone": {},
+  "everywhere": {
+    "EVW.failed": {
+      "topic": "failed",
+      "text": "When something fails, nothing typed is lost."
+    },
+    "EVW.no_internet": {
+      "topic": "no internet",
+      "text": "Buttons that send something are grey and say why. Nothing is sent later."
+    }
+  },
+  "words": {
+    "en": {
+      "sign_in.title": {
+        "text": "Tool shelf",
+        "at": "SCR-001.title",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.intro": {
+        "text": "Tools of the house, for everybody in the house.",
+        "at": "SCR-001.intro",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.name": {
+        "text": "Your name",
+        "at": "SCR-001.name",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.name.empty": {
+        "text": "Please type your name.",
+        "at": "SCR-001.name",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.go_in": {
+        "text": "Go in",
+        "at": "SCR-001.go_in",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.go_in.wrong_sign_in": {
+        "text": "Nobody in the house has this name. Please check it.",
+        "at": "SCR-001.go_in.wrong_sign_in",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.go_in.no_internet": {
+        "text": "There is no internet. You can go in as soon as it is back.",
+        "at": "SCR-001.go_in.no_internet",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.go_in.answer_lost": {
+        "text": "We do not know if this worked. Please touch “Go in” again.",
+        "at": "SCR-001.go_in.answer_lost",
+        "placeholders": [],
+        "by": "book"
+      },
+      "sign_in.go_in.failed": {
+        "text": "That did not work. Please try again.",
+        "at": "SCR-001.go_in.failed",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_list.title": {
+        "text": "On the shelf",
+        "at": "SCR-002.title",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_list.hello": {
+        "text": "Hello {name}",
+        "at": "SCR-002.hello",
+        "placeholders": [
+          "name"
+        ],
+        "by": "book"
+      },
+      "tool_list.free": {
+        "text": "Free, {fee} a day",
+        "at": "SCR-002.tool_line",
+        "placeholders": [
+          "fee"
+        ],
+        "by": "book"
+      },
+      "tool_list.lent": {
+        "text": "{name} has it until {day}",
+        "at": "SCR-002.tool_line",
+        "placeholders": [
+          "name",
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_list.lent_to_you": {
+        "text": "You have it until {day}",
+        "at": "SCR-002.tool_line",
+        "placeholders": [
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_list.count.one": {
+        "text": "{count} tool is free.",
+        "at": "SCR-002.count",
+        "placeholders": [
+          "count"
+        ],
+        "by": "book"
+      },
+      "tool_list.count.other": {
+        "text": "{count} tools are free.",
+        "at": "SCR-002.count",
+        "placeholders": [
+          "count"
+        ],
+        "by": "book"
+      },
+      "tool_list.m.empty": {
+        "text": "There is nothing on the shelf yet.",
+        "at": "SCR-002.m.empty",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_list.m.load_failed": {
+        "text": "The shelf could not be loaded.",
+        "at": "SCR-002.m.load_failed",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_list.m.loading": {
+        "text": "Looking at the shelf",
+        "at": "SCR-002.m.loading",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_list.sign_out": {
+        "text": "Sign out",
+        "at": "SCR-002.sign_out",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.title": {
+        "text": "Tool",
+        "at": "SCR-003.title",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.fee": {
+        "text": "{fee} a day",
+        "at": "SCR-003.fee",
+        "placeholders": [
+          "fee"
+        ],
+        "by": "book"
+      },
+      "tool_show.free": {
+        "text": "It is on the shelf.",
+        "at": "SCR-003.where",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.lent": {
+        "text": "{name} has it until {day}.",
+        "at": "SCR-003.where",
+        "placeholders": [
+          "name",
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_show.lent_to_you": {
+        "text": "You have it until {day}.",
+        "at": "SCR-003.where",
+        "placeholders": [
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_show.back_by": {
+        "text": "Back on the shelf on {day}, that costs {total}.",
+        "at": "SCR-003.back_by",
+        "placeholders": [
+          "day",
+          "total"
+        ],
+        "by": "book"
+      },
+      "tool_show.picture": {
+        "text": "Picture of {tool}",
+        "at": "SCR-003.picture",
+        "placeholders": [
+          "tool"
+        ],
+        "by": "book"
+      },
+      "tool_show.note": {
+        "text": "A line for the keeper",
+        "at": "SCR-003.note",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.note.too_long": {
+        "text": "At most 80 letters, please.",
+        "at": "SCR-003.note",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.borrow": {
+        "text": "Borrow",
+        "at": "SCR-003.borrow",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.borrow.done": {
+        "text": "It is yours until {day}.",
+        "at": "SCR-003.borrow.done",
+        "placeholders": [
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_show.borrow.taken_meanwhile": {
+        "text": "{name} was faster and has it until {day}.",
+        "at": "SCR-003.borrow.taken_meanwhile",
+        "placeholders": [
+          "name",
+          "day"
+        ],
+        "by": "book"
+      },
+      "tool_show.borrow.not_1": {
+        "text": "Somebody has it at the moment.",
+        "at": "SCR-003.borrow.not_1",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.borrow.no_internet": {
+        "text": "There is no internet. Nothing was sent.",
+        "at": "SCR-003.borrow.no_internet",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.borrow.answer_lost": {
+        "text": "We do not know if this worked. Touch “Borrow” again, it is borrowed only once.",
+        "at": "SCR-003.borrow.answer_lost",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.borrow.failed": {
+        "text": "That did not work. Your line is still here.",
+        "at": "SCR-003.borrow.failed",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.give_back": {
+        "text": "It is back",
+        "at": "SCR-003.give_back",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.give_back.done": {
+        "text": "It is on the shelf again.",
+        "at": "SCR-003.give_back.done",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.give_back.no_internet": {
+        "text": "There is no internet. Nothing was sent.",
+        "at": "SCR-003.give_back.no_internet",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.give_back.answer_lost": {
+        "text": "We do not know if this worked. Please touch it again.",
+        "at": "SCR-003.give_back.answer_lost",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.give_back.failed": {
+        "text": "That did not work. Please try again.",
+        "at": "SCR-003.give_back.failed",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.m.loading": {
+        "text": "Getting the tool",
+        "at": "SCR-003.m.loading",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.m.load_failed": {
+        "text": "The tool could not be loaded.",
+        "at": "SCR-003.m.load_failed",
+        "placeholders": [],
+        "by": "book"
+      },
+      "tool_show.m.not_found": {
+        "text": "This tool is not on the shelf any more.",
+        "at": "SCR-003.m.not_found",
+        "placeholders": [],
+        "by": "book"
+      },
+      "message.msg_001": {
+        "text": "{name} has borrowed: {tool}.",
+        "at": "MSG-001",
+        "placeholders": [
+          "name",
+          "tool"
+        ],
+        "by": "book"
+      },
+      "common.try_again": {
+        "text": "Try again",
+        "at": "everywhere",
+        "placeholders": [],
+        "by": "book"
+      },
+      "common.back": {
+        "text": "Back",
+        "at": "everywhere",
+        "placeholders": [],
+        "by": "book"
+      }
+    }
+  },
+  "look": {
+    "chosen": 1,
+    "name": "Workbench",
+    "idea": "The board behind a workbench: every tool has its own place on warm wood.",
+    "colours": {
+      "ground": {
+        "light": "#FBF6EF",
+        "dark": "#171310",
+        "used_for": "every screen"
+      },
+      "card": {
+        "light": "#FFFFFF",
+        "dark": "#241E19",
+        "used_for": "one tool"
+      },
+      "text": {
+        "light": "#2A211A",
+        "dark": "#F5EEE7",
+        "used_for": "names and sentences"
+      },
+      "quiet_text": {
+        "light": "#66574B",
+        "dark": "#C6B8AC",
+        "used_for": "what is read second"
+      },
+      "main": {
+        "light": "#14532D",
+        "dark": "#1F7A44",
+        "used_for": "the one main button"
+      },
+      "text_on_main": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF",
+        "used_for": "letters on the main colour"
+      },
+      "second": {
+        "light": "#8A4B16",
+        "dark": "#E79A5F",
+        "used_for": "what is lent"
+      },
+      "text_on_second": {
+        "light": "#FFFFFF",
+        "dark": "#2B1605",
+        "used_for": "letters on second"
+      },
+      "line": {
+        "light": "#DDD3C8",
+        "dark": "#3A312A",
+        "used_for": "thin lines"
+      },
+      "success": {
+        "light": "#CDF3D6",
+        "dark": "#17351F",
+        "used_for": "a message that it worked"
+      },
+      "text_on_success": {
+        "light": "#1D4D2A",
+        "dark": "#A5E6B4",
+        "used_for": "its words"
+      },
+      "warning": {
+        "light": "#F9E6C4",
+        "dark": "#3A2C10",
+        "used_for": "a message that something is missing"
+      },
+      "text_on_warning": {
+        "light": "#5C4414",
+        "dark": "#EDCF98",
+        "used_for": "its words"
+      },
+      "error": {
+        "light": "#FBE1DA",
+        "dark": "#4A2017",
+        "used_for": "a message that something failed"
+      },
+      "text_on_error": {
+        "light": "#77301F",
+        "dark": "#F3C6BB",
+        "used_for": "its words"
+      },
+      "disabled": {
+        "light": "#E3DACE",
+        "dark": "#342D28",
+        "used_for": "a button that cannot be used now"
+      },
+      "text_on_disabled": {
+        "light": "#5B4F45",
+        "dark": "#BFB2A7",
+        "used_for": "its words"
+      }
+    },
+    "fonts": [
+      {
+        "role": "title",
+        "family": "system",
+        "points": 28,
+        "weight": 700,
+        "line_height": 34,
+        "note": ""
+      },
+      {
+        "role": "heading",
+        "family": "system",
+        "points": 20,
+        "weight": 600,
+        "line_height": 26,
+        "note": ""
+      },
+      {
+        "role": "body",
+        "family": "system",
+        "points": 17,
+        "weight": 400,
+        "line_height": 24,
+        "note": ""
+      },
+      {
+        "role": "small",
+        "family": "system",
+        "points": 15,
+        "weight": 400,
+        "line_height": 20,
+        "note": ""
+      },
+      {
+        "role": "button",
+        "family": "system",
+        "points": 17,
+        "weight": 600,
+        "line_height": 22,
+        "note": ""
+      }
+    ],
+    "corner": 14,
+    "spacing": 8,
+    "spacing_text": "8 between lines, 16 between groups",
+    "shapes": "round corners",
+    "depth": "one thin line, no shadow",
+    "icons": "none",
+    "pictures": "tools on plain wood, seen from above",
+    "touch_feedback": "the button gives way a little",
+    "sound": "",
+    "motion": [
+      {
+        "name": "enter",
+        "what": "a screen comes in",
+        "why": "shows where one is",
+        "how_fast": "quick",
+        "duration_ms": 240,
+        "easing": "ease-out",
+        "without_motion": "it is simply there"
+      },
+      {
+        "name": "press",
+        "what": "a button gives way",
+        "why": "the touch was felt",
+        "how_fast": "at once",
+        "duration_ms": 90,
+        "easing": "ease-out",
+        "without_motion": "the colour changes"
+      },
+      {
+        "name": "confirm",
+        "what": "the tool moves to you",
+        "why": "it worked",
+        "how_fast": "calm",
+        "duration_ms": 320,
+        "easing": "spring",
+        "without_motion": "the line is simply there"
+      },
+      {
+        "name": "special",
+        "what": "the outline on the board stays",
+        "why": "its place is kept",
+        "how_fast": "slow",
+        "duration_ms": 500,
+        "easing": "ease-in-out",
+        "without_motion": "the outline is simply there"
+      }
+    ],
+    "parts": {
+      "ToolRow": {
+        "looks": "a card with the name, one line under it",
+        "states": "free: quiet; lent: second colour"
+      },
+      "FeeLine": {
+        "looks": "the price of one day, large",
+        "states": "one"
+      }
+    },
+    "spoilers": [
+      {
+        "would_spoil": "grey boxes everywhere",
+        "better": "wood and paper"
+      }
+    ],
+    "patterns": {
+      "PAT-01": {
+        "topic": "waiting",
+        "name": "keep what was there",
+        "how": "the old list stays while a new one loads"
+      }
+    },
+    "character": {
+      "in_short": "practical, neighbourly",
+      "must_hold": [
+        "One main button for each screen."
+      ],
+      "must_not": [
+        "No red for something normal."
+      ]
+    },
+    "navigation": {
+      "kind": "bottom-bar",
+      "places": {
+        "ROL-001": [
+          "SCR-002"
+        ],
+        "ROL-002": [
+          "SCR-002"
+        ]
+      },
+      "bar_on": []
+    },
+    "chosen_assets": [],
+    "by": "book"
+  },
+  "components": {
+    "ToolRow": {
+      "id": "CMP-01",
+      "job": "one tool in the list",
+      "holds": "name, line, state",
+      "states": [
+        "free",
+        "lent"
+      ],
+      "used_on": [
+        "SCR-002"
+      ],
+      "reader": "the name, then who has it",
+      "by": "book"
+    },
+    "FeeLine": {
+      "id": "CMP-02",
+      "job": "the price of one day",
+      "holds": "the fee",
+      "states": [
+        "one"
+      ],
+      "used_on": [
+        "SCR-003"
+      ],
+      "reader": "the price",
+      "by": "book"
+    }
+  },
+  "demo": {
+    "rows": [
+      {
+        "thing": "Person",
+        "set": "typical",
+        "values": {
+          "id": "person-ada",
+          "name": "Ada",
+          "role": "Neighbour"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "typical",
+        "values": {
+          "id": "person-ben",
+          "name": "Ben",
+          "role": "Neighbour"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "typical",
+        "values": {
+          "id": "person-kim",
+          "name": "Kim",
+          "role": "Keeper"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "typical",
+        "values": {
+          "id": "tool-drill",
+          "name": "Drill",
+          "fee": 250,
+          "picture": "pic_drill.png",
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "typical",
+        "values": {
+          "id": "tool-ladder",
+          "name": "Ladder",
+          "fee": 100,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "typical",
+        "values": {
+          "id": "tool-saw",
+          "name": "Saw",
+          "fee": 150,
+          "state": "lent",
+          "lent_to": "person-ben",
+          "back_on": "2027-04-23",
+          "note": "For the bed."
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "full",
+        "values": {
+          "id": "person-ada",
+          "name": "Ada",
+          "role": "Neighbour"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "full",
+        "values": {
+          "id": "person-kim",
+          "name": "Kim",
+          "role": "Keeper"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "full",
+        "values": {
+          "id": "person-long",
+          "name": "Maximiliane-Wilhelmina Oberhuber-Schmitt",
+          "role": "Neighbour"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-01",
+          "name": "Cordless combination drill with two batteries and a case",
+          "fee": 10,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-02",
+          "name": "Tool number 2",
+          "fee": 20,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-03",
+          "name": "Tool number 3",
+          "fee": 30,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-04",
+          "name": "Tool number 4",
+          "fee": 40,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-05",
+          "name": "Tool number 5",
+          "fee": 50,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-06",
+          "name": "Tool number 6",
+          "fee": 60,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-07",
+          "name": "Tool number 7",
+          "fee": 70,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-08",
+          "name": "Tool number 8",
+          "fee": 80,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-09",
+          "name": "Tool number 9",
+          "fee": 90,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-10",
+          "name": "Tool number 10",
+          "fee": 100,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-11",
+          "name": "Tool number 11",
+          "fee": 110,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-12",
+          "name": "Tool number 12",
+          "fee": 120,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-13",
+          "name": "Tool number 13",
+          "fee": 130,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-14",
+          "name": "Tool number 14",
+          "fee": 140,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-15",
+          "name": "Tool number 15",
+          "fee": 150,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-16",
+          "name": "Tool number 16",
+          "fee": 160,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-17",
+          "name": "Tool number 17",
+          "fee": 170,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-18",
+          "name": "Tool number 18",
+          "fee": 180,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-19",
+          "name": "Tool number 19",
+          "fee": 190,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-20",
+          "name": "Tool number 20",
+          "fee": 200,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-21",
+          "name": "Tool number 21",
+          "fee": 210,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-22",
+          "name": "Tool number 22",
+          "fee": 220,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-23",
+          "name": "Tool number 23",
+          "fee": 230,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-24",
+          "name": "Tool number 24",
+          "fee": 240,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-25",
+          "name": "Tool number 25",
+          "fee": 250,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-26",
+          "name": "Tool number 26",
+          "fee": 260,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-27",
+          "name": "Tool number 27",
+          "fee": 270,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-28",
+          "name": "Tool number 28",
+          "fee": 280,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-29",
+          "name": "Tool number 29",
+          "fee": 290,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-30",
+          "name": "Tool number 30",
+          "fee": 300,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-31",
+          "name": "Tool number 31",
+          "fee": 310,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-32",
+          "name": "Tool number 32",
+          "fee": 320,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-33",
+          "name": "Tool number 33",
+          "fee": 330,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-34",
+          "name": "Tool number 34",
+          "fee": 340,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-35",
+          "name": "Tool number 35",
+          "fee": 350,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-36",
+          "name": "Tool number 36",
+          "fee": 360,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-37",
+          "name": "Tool number 37",
+          "fee": 370,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-38",
+          "name": "Tool number 38",
+          "fee": 380,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-39",
+          "name": "Tool number 39",
+          "fee": 390,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "full",
+        "values": {
+          "id": "tool-40",
+          "name": "Tool number 40",
+          "fee": 400,
+          "state": "lent",
+          "lent_to": "person-long",
+          "back_on": "2027-04-29"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "broken",
+        "values": {
+          "id": "person-ada",
+          "name": "Ada",
+          "role": "Neighbour"
+        }
+      },
+      {
+        "thing": "Person",
+        "set": "broken",
+        "values": {
+          "id": "person-kim",
+          "name": "Kim",
+          "role": "Keeper"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "broken",
+        "values": {
+          "id": "tool-bare",
+          "name": "X",
+          "fee": 0,
+          "state": "free"
+        }
+      },
+      {
+        "thing": "Tool",
+        "set": "broken",
+        "values": {
+          "id": "tool-braces",
+          "name": "Hammer {name} <b>",
+          "fee": 99,
+          "state": "lent",
+          "lent_to": "person-kim",
+          "back_on": "2027-03-01"
+        }
+      }
+    ],
+    "recipes": {
+      "SCR-002": {
+        "more": "more tools",
+        "empty": "no tools at all"
+      }
+    }
+  },
+  "assets": {},
+  "examples": [
+    "SCR-002",
+    "SCR-003"
+  ],
+  "hard_screen": "SCR-003",
+  "removed": []
+}

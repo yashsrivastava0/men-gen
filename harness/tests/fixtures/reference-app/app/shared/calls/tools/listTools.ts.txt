@@ -1,0 +1,7 @@
+import { handle } from '@server';
+import { toolView } from './view';
+
+export default handle('listTools', async ({ tx }) => {
+  const { rows } = await tx.list('Tool', { order: ['name'], limit: 200 });
+  return { tools: await Promise.all(rows.map((tool) => toolView(tx, tool))) };
+});

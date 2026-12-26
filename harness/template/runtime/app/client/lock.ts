@@ -2,9 +2,12 @@
 export const lockName = (id: string, about?: string | null): string => (about ? `${id}:${about}` : id);
 export function createLocks() {
   const taken = new Set<string>();
+  const watchers = new Set<() => void>();
+  const tell = () => { for (const w of [...watchers]) w(); };
   return {
-    take(name: string): boolean { if (taken.has(name)) return false; taken.add(name); return true; },
-    free(name: string) { taken.delete(name); },
+    take(name: string): boolean { if (taken.has(name)) return false; taken.add(name); tell(); return true; },
+    free(name: string) { if (taken.delete(name)) tell(); },
     busy: (name: string) => taken.has(name),
+    subscribe: (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; },
   };
 }

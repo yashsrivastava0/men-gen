@@ -8,10 +8,12 @@ import { createMarks } from './client/marks';
 import { createLog } from './log/log-core';
 import type { Kept, Place } from './state/kept';
 import { createNextStart } from './state/next-start';
+import { createRefill } from './state/refill';
 import { createSession } from './state/session-core';
 import { createShared, type KeepRules } from './state/shared-core';
 import { createAway } from './time/away';
 import { createClock, createScopes, type TimerPorts } from './time/clock-core';
+import { createDay } from './time/day';
 import { createIdle } from './time/idle';
 import { createInternet } from './time/internet-core';
 
@@ -61,15 +63,6 @@ export function createRuntime(p: RuntimePorts) {
     specs: p.sharedSpecs, phone: p.phone, secure: p.secure, place, user: session.user, now: clock.now,
     ...(p.keep ? { keep: p.keep } : {}), log: (line) => log.write({ level: 'error', ...line }),
   });
-  /** `shared.me` belongs to the runtime: filled from an answer's `me`, from a call named getMe, and from the sign-in. */
-  const fillMe = (call: CallSpec, value: unknown) => {
-    const spec = p.sharedSpecs.me;
-    if (!spec || !session.user() || value === null || typeof value !== 'object') return;
-    const v = value as Values;
-    const from = (typeof v.me === 'object' && v.me !== null ? v.me : /^get_?me$/i.test(call.name) ? v : null) as Values | null;
-    if (from) shared.set('me', Object.fromEntries(Object.entries(from).filter(([k]) => spec.fields[k])));
-  };
-
   const caller = createCaller({
     calls, schemas: p.schemas, fetch: p.fetch, clock, idle, session, base, phoneId, version: p.version, screen: p.screen,
     reachable: internet.reachable, log: log.write,
@@ -84,13 +77,15 @@ export function createRuntime(p: RuntimePorts) {
       if (user) p.phone.write(session.key(), user);
       for (const [n, v] of Object.entries(before)) if (v) shared.seed(n, v);
     },
-    answered(call, result) {
+    sending: () => refill.sending(),
+    answered(call, result, sentAt) {
       if (!result.ok) return;
-      fillMe(call, result.value);
+      refill.take(call, result.value, sentAt);
       if (!call.writes) return;
       answers.written(call.reloads);
       shared.happened('call_ok', { call: call.name });
       if (call.reloads.length > 0) void answers.loadAgain(...call.reloads);
+      void refill.written(call);
     },
   });
   const answers = createAnswers({ calls, phone: p.phone, place, user: session.user, online: internet.online, now: clock.now, send: caller.send });
@@ -103,10 +98,13 @@ export function createRuntime(p: RuntimePorts) {
     },
   });
   const locks = createLocks();
-  const refreshMe = async () => {
-    const name = Object.keys(calls).find((n) => /^get_?me$/i.test(n));
-    if (name && session.user() && p.sharedSpecs.me) await caller.send(name, {}, { by: 'runtime' });
-  };
+  let open = true; // the app is in sight
+  const refill = createRefill({
+    specs: p.sharedSpecs, calls, clock, user: session.user, online: internet.online, open: () => open, shown: answers.shown,
+    set: shared.set, send: (call) => caller.send(call, {}, { by: 'runtime' }), log: log.write,
+  });
+  internet.subscribe(() => { if (internet.online()) void refill.happened('online'); });
+  const day = createDay(clock);
 
   session.subscribe((how) => {
     marks.empty();
@@ -115,25 +113,29 @@ export function createRuntime(p: RuntimePorts) {
     if (id && p.sharedSpecs.me?.fields.id && shared.get('me')?.id !== id) shared.set('me', { id });
     answers.userChanged();
     log.info('session', { change: how });
-    if (id) void refreshMe();
+    if (id) void refill.signedIn();
   });
 
   return {
-    clock, scopes, idle, internet, away, log, session, shared, answers, nextStart, caller, locks, marks, refreshMe, place, phoneId,
+    clock, scopes, idle, internet, away, log, session, shared, answers, refill, day, nextStart, caller, locks, marks, place, phoneId,
+    /** Everything that shows these calls loads again: screens, and the shared values they fill. */
+    loadAgain: async (...names: string[]) => { await Promise.all([answers.loadAgain(...names), refill.calls(names)]); },
     action: (o: Parameters<typeof runAction>[1]) => runAction({ locks, marks, online: internet.online, send: caller.send, log: log.write }, o),
     async start() {
       session.load();
       shared.load();
       shared.happened('app_closed');
-      if (session.user() && internet.online()) { void refreshMe(); void nextStart.run(); }
+      refill.start();
+      void refill.happened('app_open');
+      if (session.user() && internet.online()) void nextStart.run();
     },
-    hide() { away.hide(); shared.flush(); void log.flush(); },
-    show() { away.show(); if (p.sharedSpecs.me?.reloadOn.includes('foreground')) void refreshMe(); },
+    hide() { open = false; away.hide(); shared.flush(); void log.flush(); },
+    show() { open = true; away.show(); day.check(); void refill.happened('foreground'); },
     /** A test's full reset of the phone side. */
     wipe() {
       session.signOut();
       for (const name of shared.names()) shared.empty(name);
-      p.secure.clear('mde.'); p.phone.clear('mde.'); p.phone.remove(DATA); // secure first: its list of names lies in the other store
+      p.secure.clear('mde.'); p.phone.clear('mde.'); p.phone.remove(DATA);
       data = '';
       marks.empty(); shared.load(); answers.userChanged();
     },

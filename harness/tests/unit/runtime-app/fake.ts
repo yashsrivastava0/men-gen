@@ -3,7 +3,7 @@ import { createRuntime } from '../../../template/runtime/app/runtime-core';
 import { memoryKept } from '../../../template/runtime/app/state/kept';
 import type { CallSpec, SharedSpec } from '../../../template/runtime/contract';
 
-const call = (name: string, more: Partial<CallSpec>): CallSpec => ({
+export const call = (name: string, more: Partial<CallSpec>): CallSpec => ({
   name, id: 'OP-1', method: 'GET', path: `/${name}`, pathFields: [], area: 'a', signIn: true, roles: [], writes: false, repeat: 'none',
   keyField: '', timeLimitMs: 10_000, live: false, refreshMs: 0, reloads: [], errors: {}, ...more,
 });
@@ -13,7 +13,7 @@ export const calls: Record<string, CallSpec> = {
   enter: call('enter', { method: 'POST', writes: true, signIn: false }),
   one: call('one', { path: '/tasks/{task_id}' }),
 };
-const shared = (name: string, more: Partial<SharedSpec>): SharedSpec => ({ name, fields: { title: { type: 'text', many: false }, count: { type: 'whole_number', many: false } }, keptIn: 'phone', owner: 'user', emptyOn: [], reloadOn: [], ...more });
+export const shared = (name: string, more: Partial<SharedSpec>): SharedSpec => ({ name, fields: { title: { type: 'text', many: false }, count: { type: 'whole_number', many: false } }, keptIn: 'phone', owner: 'user', emptyOn: [], reloadOn: [], ...more });
 export const sharedSpecs: Record<string, SharedSpec> = {
   draft: shared('draft', { emptyOn: ['sign_out'] }),
   mine: shared('mine', {}),
@@ -25,12 +25,13 @@ export const flush = async () => { for (let i = 0; i < 30; i += 1) await Promise
 export type Answer = { ok?: boolean; code?: string; value?: unknown; raw?: string; now?: string; data?: string };
 export interface Sent { url: string; method: string; headers: Record<string, string>; body: string | undefined; answer(a: Answer): Promise<void>; lose(): Promise<void> }
 
-export function fake(o: { phone?: ReturnType<typeof memoryKept>; slot?: string; start?: string } = {}) {
+interface Options { phone?: ReturnType<typeof memoryKept>; slot?: string; start?: string; calls?: Record<string, CallSpec>; shared?: Record<string, SharedSpec> }
+export function fake(o: Options = {}) {
   const sent: Sent[] = [];
   let real = Date.parse(o.start ?? '2027-04-20T08:00:00Z');
   const phone = o.phone ?? memoryKept();
   const rt = createRuntime({
-    app: 'box', version: '1', calls, sharedSpecs, slot: o.slot ?? '1', phone, secure: memoryKept(), base: () => '', screen: () => 'SCR-006',
+    app: 'box', version: '1', calls: o.calls ?? calls, sharedSpecs: o.shared ?? sharedSpecs, slot: o.slot ?? '1', phone, secure: memoryKept(), base: () => '', screen: () => 'SCR-006',
     schemas: { outputs: { add: { safeParse: (v) => ({ success: typeof v === 'object' && v !== null && 'id' in v, data: v, error: 'no id' }) } } },
     keep: { asked: (value: { count?: number }) => ((value.count ?? 0) > 2 ? 'empty' : 'keep') } as never,
     timers: { realNow: () => real, setTimer: () => 0, clearTimer: () => {} },

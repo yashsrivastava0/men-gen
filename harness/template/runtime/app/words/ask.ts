@@ -33,9 +33,9 @@ function keyWords(key: string, values?: Record<string, unknown>): AskWords {
 }
 
 /** For the ask host of frontend/base: the one to show now, or null. */
-export const useAskRequest = (): AskRequest | null => waiting.use()[0] ?? null;
+export const useAskRequest = (): AskRequest | null => waiting.useValue()[0] ?? null;
 /** Every question that waits. */
-export const useAskRequests = (): readonly AskRequest[] => waiting.use();
+export const useAskRequests = (): readonly AskRequest[] => waiting.useValue();
 /** After a sign-out or a reset nothing old may still ask. */
 export const dropAsks = () => {
   for (const r of waiting.get()) r.answer(false);

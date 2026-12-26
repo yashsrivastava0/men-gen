@@ -1,0 +1,13 @@
+/** RUL-001 and RUL-002: how long a tool is lent and what that costs. */
+export const LEND_DAYS = 3;
+export const MOST_DAYS = 14;
+
+/** A plain date in, a plain date out: never through the zone of the phone. */
+export function backOn(today: string, days: number): string {
+  const at = new Date(`${today}T12:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
+}
+/** Money is a whole number of the smallest unit. */
+export const costOf = (fee: number, days: number): number => fee * days;
+export const daysAllowed = (days: number): boolean => Number.isInteger(days) && days >= 1 && days <= MOST_DAYS;

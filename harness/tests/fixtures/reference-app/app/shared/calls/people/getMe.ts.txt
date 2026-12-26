@@ -1,0 +1,6 @@
+import { handle } from '@server';
+
+export default handle('getMe', async ({ me, tx, fail }) => {
+  const person = await tx.get('Person', me.userId);
+  return person ? { id: person.id, name: person.name, role: person.role } : fail('signed_out');
+});

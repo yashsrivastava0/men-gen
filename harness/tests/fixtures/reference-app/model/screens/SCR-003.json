@@ -1,0 +1,392 @@
+{
+  "group": "G1",
+  "family": "shelf",
+  "kind": "detail",
+  "main": false,
+  "first_question": "Is it free, and what does it cost?",
+  "needs": [
+    {
+      "name": "tool_id",
+      "type": "reference",
+      "means": "which tool",
+      "required": true
+    }
+  ],
+  "who": [
+    "ROL-001",
+    "ROL-002"
+  ],
+  "sign_in": "needed",
+  "not_allowed": "Nobody signed in: SCR-001 opens, then this page.",
+  "when_missing": "It says that the tool is not on the shelf any more.",
+  "back": "SCR-002",
+  "after_leaving": "",
+  "opened_from": [
+    "SCR-002"
+  ],
+  "from_outside": [
+    "the message MSG-001",
+    "the link on the sticker of the tool"
+  ],
+  "works_on": [
+    "borrow_draft"
+  ],
+  "modes": {
+    "free": {
+      "when": "the tool is on the shelf"
+    },
+    "lent": {
+      "when": "somebody has it"
+    }
+  },
+  "parts": {
+    "SCR-003.title": {
+      "what": "The name of the tool.",
+      "says": "{name}",
+      "word": "",
+      "sources": [
+        "getTool.tool.name"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "two lines",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-003.picture": {
+      "what": "The picture.",
+      "says": "",
+      "word": "tool_show.picture",
+      "sources": [
+        "getTool.tool.picture"
+      ],
+      "format": "",
+      "missing": "Nothing stands there.",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-003.fee": {
+      "what": "What one day costs.",
+      "says": "{fee} a day",
+      "word": "tool_show.fee",
+      "sources": [
+        "getTool.tool.fee"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-003.where": {
+      "what": "Where it is.",
+      "says": "It is on the shelf.",
+      "word": "tool_show.free",
+      "sources": [
+        "getTool.tool.state",
+        "getTool.tool.lent_to_name",
+        "getTool.tool.back_on"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-003.back_by": {
+      "what": "When it has to be back and what it costs.",
+      "says": "Back on the shelf on {day}, that costs {total}.",
+      "word": "tool_show.back_by",
+      "sources": [],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [
+        "free"
+      ],
+      "in_place_of": "",
+      "rules": [
+        "RUL-001",
+        "RUL-002"
+      ],
+      "by": "book"
+    }
+  },
+  "inputs": {
+    "SCR-003.note": {
+      "type": "long_text",
+      "required": false,
+      "limits": "up to 80 letters",
+      "starts_as": "",
+      "when_wrong": "At most 80 letters, please.",
+      "kept": "on this phone until it is sent",
+      "writes": "borrow_draft.note",
+      "by": "book",
+      "label": "A line for the keeper",
+      "word": "tool_show.note",
+      "what": "anything the keeper should know"
+    }
+  },
+  "actions": {
+    "SCR-003.borrow": {
+      "label": "Borrow",
+      "word": "tool_show.borrow",
+      "does": "borrows the tool for 3 days",
+      "stands": "at the bottom",
+      "works_when": [
+        {
+          "condition": "the tool is on the shelf",
+          "says_otherwise": "Somebody has it at the moment."
+        }
+      ],
+      "call": "borrowTool",
+      "sends": {
+        "tool_id": "route.tool_id",
+        "days": "3",
+        "note": "SCR-003.note",
+        "send_key": "borrow_draft.send_key"
+      },
+      "never": [
+        "who asks: the server knows"
+      ],
+      "second_press": "ignored while it is sending",
+      "locked": "",
+      "danger": "",
+      "changes": "the page shows it as yours",
+      "says": "It is yours until {day}.",
+      "leads_to": "",
+      "other_ways": [],
+      "hands_over": {},
+      "back_from_there": "",
+      "reloads": [
+        "listTools",
+        "getTool"
+      ],
+      "empties": [
+        "borrow_draft"
+      ],
+      "failures": {
+        "SCR-003.borrow.taken_meanwhile": {
+          "code": "taken_meanwhile",
+          "mode": "",
+          "kept": "everything typed stays",
+          "says": "{name} was faster and has it until {day}.",
+          "next": "the page shows it as lent",
+          "leads_to": ""
+        },
+        "SCR-003.borrow.failed": {
+          "code": "failed",
+          "mode": "",
+          "kept": "everything typed stays",
+          "says": "That did not work. Your line is still here.",
+          "next": "",
+          "leads_to": ""
+        }
+      },
+      "no_internet": "There is no internet. Nothing was sent.",
+      "answer_lost": "We do not know if this worked. Touch “Borrow” again, it is borrowed only once.",
+      "others_see": "the list says who has it",
+      "by": "book"
+    },
+    "SCR-003.give_back": {
+      "label": "It is back",
+      "word": "tool_show.give_back",
+      "does": "puts the tool back",
+      "stands": "at the bottom, only for the keeper and only while it is lent",
+      "works_when": [],
+      "call": "giveBack",
+      "sends": {
+        "tool_id": "route.tool_id"
+      },
+      "never": [],
+      "second_press": "ignored while it is sending",
+      "locked": "",
+      "danger": "",
+      "changes": "the tool is on the shelf",
+      "says": "It is on the shelf again.",
+      "leads_to": "",
+      "other_ways": [],
+      "hands_over": {},
+      "back_from_there": "",
+      "reloads": [
+        "listTools",
+        "getTool"
+      ],
+      "empties": [],
+      "failures": {
+        "SCR-003.give_back.failed": {
+          "code": "failed",
+          "mode": "",
+          "kept": "everything typed stays",
+          "says": "That did not work. Please try again.",
+          "next": "",
+          "leads_to": ""
+        }
+      },
+      "no_internet": "There is no internet. Nothing was sent.",
+      "answer_lost": "We do not know if this worked. Please touch it again.",
+      "others_see": "the list says free",
+      "by": "book"
+    }
+  },
+  "moments": {
+    "SCR-003.m.loading": {
+      "moment": "the first loading",
+      "happens": "a waiting line",
+      "says": "Getting the tool",
+      "can_do": "",
+      "question": "",
+      "leads_to": ""
+    },
+    "SCR-003.m.not_found": {
+      "moment": "there is no such tool",
+      "happens": "one sentence and the way back",
+      "says": "This tool is not on the shelf any more.",
+      "can_do": "Back",
+      "question": "",
+      "leads_to": "SCR-002"
+    },
+    "SCR-003.m.load_failed": {
+      "moment": "it could not be loaded",
+      "happens": "one sentence and “Try again”",
+      "says": "The tool could not be loaded.",
+      "can_do": "Try again",
+      "question": "",
+      "leads_to": ""
+    }
+  },
+  "order": {
+    "parts": [
+      "SCR-003.title",
+      "SCR-003.picture",
+      "SCR-003.fee",
+      "SCR-003.where",
+      "SCR-003.back_by"
+    ],
+    "inputs": [
+      "SCR-003.note"
+    ],
+    "actions": [
+      "SCR-003.borrow",
+      "SCR-003.give_back"
+    ]
+  },
+  "handover": [],
+  "reader_order": [],
+  "for_everybody": [],
+  "rules": [
+    "RUL-001",
+    "RUL-002",
+    "RUL-003",
+    "RUL-004"
+  ],
+  "layouts": {
+    "L1": {
+      "name": "Picture first",
+      "idea": "",
+      "recommended": true,
+      "leads": "SCR-003.title",
+      "grouping": "",
+      "action_place": "at the bottom",
+      "zones": [
+        {
+          "name": "page",
+          "from_percent": 0,
+          "to_percent": 85,
+          "stays": false,
+          "parts": [
+            "SCR-003.picture",
+            "SCR-003.title",
+            "SCR-003.fee",
+            "SCR-003.where",
+            "SCR-003.back_by",
+            "SCR-003.note"
+          ],
+          "components": [
+            "FeeLine"
+          ]
+        },
+        {
+          "name": "button",
+          "from_percent": 85,
+          "to_percent": 100,
+          "stays": true,
+          "parts": [
+            "SCR-003.borrow",
+            "SCR-003.give_back"
+          ],
+          "components": []
+        }
+      ],
+      "bar": "",
+      "thumb": "",
+      "moves": [],
+      "moments": [],
+      "small_phone": "",
+      "large_text": "Everything goes under each other.",
+      "same_in_all": [],
+      "remembered_for": ""
+    }
+  },
+  "layout": "L1",
+  "tests": {
+    "T-006": {
+      "given": "the drill is free",
+      "when": "Ada writes a line and touches “Borrow”",
+      "then": "it is hers until 23 April, and Kim has the message",
+      "rules": [
+        "RUL-001"
+      ]
+    },
+    "T-007": {
+      "given": "Ben has borrowed the drill a moment ago and Ada’s page does not know it",
+      "when": "Ada touches “Borrow”",
+      "then": "the page says that Ben was faster, her line stays, nothing changes",
+      "rules": [
+        "RUL-003"
+      ]
+    },
+    "T-008": {
+      "given": "the answer to “Borrow” is lost",
+      "when": "Ada touches again",
+      "then": "the same mark is sent and the tool is borrowed once",
+      "rules": []
+    },
+    "T-009": {
+      "given": "Ada has typed a line",
+      "when": "she closes the app and opens it again",
+      "then": "the line is still there",
+      "rules": []
+    },
+    "T-010": {
+      "given": "the saw is lent",
+      "when": "Kim opens it and touches “It is back”",
+      "then": "it is on the shelf; Ada never sees this button",
+      "rules": [
+        "RUL-004"
+      ]
+    },
+    "T-011": {
+      "given": "Kim is signed in and got the message",
+      "when": "she touches it",
+      "then": "the page of the tool opens",
+      "rules": []
+    }
+  },
+  "still_open": [],
+  "by": "book",
+  "id": "SCR-003",
+  "name": "tool_show",
+  "title": "Tool",
+  "path": "/tools/:tool_id",
+  "job": "Look at one tool and borrow it."
+}

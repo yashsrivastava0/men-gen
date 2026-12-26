@@ -25,11 +25,11 @@ export function announce(text: string, o: { show?: boolean; kind?: ToastKind; te
 export const closeToast = (id: number) => toasts.set((all) => all.filter((t) => t.id !== id));
 export const dropToasts = () => toasts.set([]);
 /** For the toast host of frontend/base. */
-export const useToasts = () => ({ toasts: toasts.use(), spoken: spoken.use(), close: closeToast });
+export const useToasts = () => ({ toasts: toasts.useValue(), spoken: spoken.useValue(), close: closeToast });
 
 export interface ShownMessage { key: string; testID?: string; text: string; tone: 'plain' | 'success' | 'error'; close(): void }
 const tones = { plain: 'plain', good: 'success', bad: 'error' } as const;
 /** The same list in the shape the ready message bar of frontend/base draws. */
-export const useShownMessages = (): ShownMessage[] => toasts.use().map((t) => ({
+export const useShownMessages = (): ShownMessage[] => toasts.useValue().map((t) => ({
   key: String(t.id), text: t.text, tone: tones[t.kind], close: () => closeToast(t.id), ...(t.testID ? { testID: t.testID } : {}),
 }));

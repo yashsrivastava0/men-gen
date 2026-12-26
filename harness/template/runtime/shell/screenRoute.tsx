@@ -48,8 +48,8 @@ export function screenRoute<P extends object>(routeName: string, Screen: Compone
       });
       if (answer.kind === 'elsewhere' && redirects.redirect(routeName, answer.route)) {
         host.log('redirect', { from: routeName, to: answer.route, why: answer.why, wrong: now.wrong });
-        const line = `${routeName}.when_missing`;
-        if (answer.why === 'missing' && hasWord(line)) announce(sayAny(line), { show: true, testID: `${route!.screen}.when_missing` });
+        const line = route!.whenMissingKey;
+        if (answer.why === 'missing' && line && hasWord(line)) announce(sayAny(line), { show: true, testID: `${route!.screen}.when_missing` });
         setState('waiting');
         jumpLock.arrived();
         jumpTo(answer.route, {}, { replace: true });

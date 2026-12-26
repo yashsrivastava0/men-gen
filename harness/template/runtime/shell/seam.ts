@@ -31,6 +31,8 @@ async function learnRoles(): Promise<void> {
 }
 export interface DemoUser { id: string; name?: string; role?: string }
 export async function demoUsers(): Promise<DemoUser[]> {
+  // written out, so that the bundler drops the rest from a production build
+  if (process.env.EXPO_PUBLIC_MDE_MODE !== 'preview' && process.env.EXPO_PUBLIC_MDE_MODE !== 'test') return [];
   const got = await askServer<DemoUser[] | { users?: DemoUser[] }>('/__demo/users');
   return Array.isArray(got) ? got : got?.users ?? [];
 }

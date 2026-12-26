@@ -1,0 +1,10 @@
+import { handle } from '@server';
+import { toolView } from './view';
+
+/** RUL-004: the role is checked by the wrapper. Already on the shelf: yes, nothing changes. */
+export default handle('giveBack', async ({ input, tx, fail }) => {
+  const tool = await tx.lock('Tool', input.tool_id);
+  if (!tool) return fail('not_found');
+  if (tool.state === 'free') return { tool: await toolView(tx, tool) };
+  return { tool: await toolView(tx, await tx.change('Tool', tool.id, { state: 'free', lent_to: null, back_on: null, note: null })) };
+});

@@ -1,0 +1,60 @@
+/** The file of the memory store (design 3.7): temporary file, flush, rename, the one before kept, a checksum, one process. */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { open, rename } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { Dump } from '../contract';
+import { StoreError } from '../contract';
+
+export interface StoreFile { app: string; shape: number; version: string; data: string; clock_offset_ms: number; checksum: string; tables: Dump }
+const sum = (tables: Dump): string => createHash('sha256').update(JSON.stringify(tables)).digest('hex');
+
+export function readStoreFile(path: string): StoreFile {
+  const file = JSON.parse(readFileSync(path, 'utf8')) as StoreFile;
+  if (!file.tables || sum(file.tables) !== file.checksum) throw new Error('the checksum does not fit');
+  return file;
+}
+
+/** store.json, else the one before it, else nothing. Two bad files stop the start: what cannot be read is never overwritten. */
+export function loadStoreFile(folder: string, say: (text: string) => void): StoreFile | null {
+  const paths = [join(folder, 'store.json'), join(folder, 'store.prev.json')].filter((p) => existsSync(p));
+  if (!paths.length) return null;
+  const why: string[] = [];
+  for (const path of paths) {
+    try {
+      const file = readStoreFile(path);
+      if (why.length || path.endsWith('prev.json')) say(`the newest data file could not be used, the one before it is (${why.join('; ') || 'store.json is missing'})`);
+      return file;
+    } catch (error) { why.push(`${path}: ${(error as Error).message}`); }
+  }
+  throw new StoreError('bad_file', `the saved data cannot be read and was left as it is. ${why.join('; ')}. Bring back a good copy or move the files away`);
+}
+
+export async function saveStoreFile(folder: string, head: Omit<StoreFile, 'checksum' | 'tables'>, tables: Dump, flush: boolean): Promise<void> {
+  const path = join(folder, 'store.json'), temp = join(folder, 'store.tmp');
+  const file = await open(temp, 'w');
+  try {
+    await file.writeFile(JSON.stringify({ ...head, checksum: sum(tables), tables }));
+    if (flush) await file.sync();
+  } finally { await file.close(); }
+  if (existsSync(path)) await rename(path, join(folder, 'store.prev.json'));
+  await rename(temp, path);
+}
+
+/** One process for each data folder. A lock whose process is gone is taken over. */
+export function lockFolder(folder: string): () => void {
+  mkdirSync(folder, { recursive: true });
+  const path = join(folder, 'store.lock');
+  for (let i = 0; i < 2; i++) {
+    try { writeFileSync(path, String(process.pid), { flag: 'wx' }); return () => rmSync(path, { force: true }); }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
+    const pid = Number(readFileSync(path, 'utf8'));
+    if (isAlive(pid)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
+    rmSync(path, { force: true });
+  }
+  throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
+}
+function isAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }
+}

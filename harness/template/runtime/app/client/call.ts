@@ -41,16 +41,25 @@ export function withoutTokens(v: unknown): unknown {
   if (v === null || typeof v !== 'object') return v;
   return Object.fromEntries(Object.entries(v).filter(([k]) => !TOKEN.test(k)).map(([k, x]) => [k, withoutTokens(x)]));
 }
-/** The demo user a sign-in call answers with, if it does. */
-export function signedInUser(spec: CallSpec, value: unknown): string | null {
-  if (spec.signIn || !spec.writes || value === null || typeof value !== 'object') return null;
+/**
+ * The demo user a sign-in call answers with, if it does. `flagged`: the generated calls say themselves which ones sign in
+ * (`signsIn`); without that we guess by the shape: a write that needs no sign-in and answers with a user.
+ */
+export function signedInUser(spec: CallSpec, value: unknown, flagged = false): string | null {
+  if (value === null || typeof value !== 'object') return null;
+  if (flagged ? !spec.signsIn : spec.signIn || !spec.writes) return null;
   const v = value as Values;
   if (typeof v.user_id === 'string' && v.user_id) return v.user_id;
   for (const name of ['me', 'user']) {
     const id = (v[name] as Values | null | undefined)?.id;
     if (typeof id === 'string' && id) return id;
   }
-  return null;
+  if (!flagged) return null;
+  // The flag is sure that a person signs in, so other names of that person count too, but only when there is one candidate.
+  const ids = [v.id, ...Object.values(v).map((x) => (x !== null && typeof x === 'object' ? (x as Values).id : undefined))].filter((x) => typeof x === 'string' && x !== '');
+  const named = Object.entries(v).filter(([k, x]) => k.endsWith('_id') && typeof x === 'string' && x !== '').map(([, x]) => x);
+  const only = new Set(ids.length > 0 ? ids : named);
+  return only.size === 1 ? ([...only][0] as string) : null;
 }
 export function envelopeOf(text: string): Envelope | null {
   try {
@@ -75,6 +84,7 @@ export function addressOf(spec: CallSpec, values: Values): { path: string; body?
 }
 
 export function createCaller(ports: ClientPorts) {
+  const flagged = Object.values(ports.calls).some((c) => c.signsIn !== undefined);
   const delayed = new Set<string>(); // calls a test parks on the held clock: they do not count as busy
 
   const once = (spec: CallSpec, values: Values, meta: Meta, request: string): Promise<{ result: AnyResult; late: boolean }> => {
@@ -143,7 +153,8 @@ export function createCaller(ports: ClientPorts) {
         ports.log({ level: 'info', kind: 'call', call: name, request, text: 'answer dropped: another sign-in' });
         return NO_ANSWER;
       }
-      const user = result.ok ? signedInUser(spec, result.value) : null;
+      const user = result.ok ? signedInUser(spec, result.value, flagged) : null;
+      if (result.ok && spec.signsIn && !user) ports.log({ level: 'error', kind: 'call', call: name, request, text: 'the sign-in answered without saying who signed in' });
       if (user) ports.session.signInAs(user); // rule 8
       if (!result.ok && result.code === 'signed_out') ports.session.end(); // rule 7: the counter moves on, so it happens once
       ports.answered?.(spec, result, sentAt);

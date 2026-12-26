@@ -22,6 +22,7 @@ export function createClock(ports: TimerPorts) {
   let serverSkew = 0; // server time minus app time
   let next = 1;
   const timers = new Map<number, Timer>();
+  const jumps = new Set<() => void>();
   const ms = () => heldAt ?? ports.realNow() + offset;
 
   const disarm = (t: Timer) => { if (t.real !== null) ports.clearTimer(t.real); t.real = null; };
@@ -57,7 +58,10 @@ export function createClock(ports: TimerPorts) {
       const to = Date.parse(moment);
       if (Number.isNaN(to)) throw new Error(`The clock cannot be set to "${moment}". Give a moment like 2027-04-20T08:00:00Z.`);
       if (heldAt !== null) heldAt = to; else { offset = to - ports.realNow(); rearm(); }
+      for (const fn of [...jumps]) fn();
     },
+    /** Told when the clock is set, not when time simply passes. */
+    onJump(fn: () => void): Stop { jumps.add(fn); return () => { jumps.delete(fn); }; },
     /** Goes from one due timer to the next, and waits for idle between them (rule 3). */
     async advance(by: number, settle: () => Promise<unknown> = async () => {}) {
       const wasHeld = heldAt !== null;

@@ -21,7 +21,7 @@ export const secureKept: Kept = {
   read: (k) => phoneKept.read(`${k}!s`), write: (k, t) => { phoneKept.write(`${k}!s`, t); },
   remove: (k) => { phoneKept.remove(`${k}!s`); }, clear: (prefix) => { phoneKept.clear(prefix); },
 };
-export function firstRun(_secureNames: string[]): void { /* a browser has nothing left over from another install */ }
+export function firstRun(): void { /* a browser has nothing left over from another install */ }
 
 /** The slot stays for this tab: a jump inside the app drops the question from the address. */
 export const phoneSlot = (() => {

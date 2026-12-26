@@ -9,7 +9,6 @@ import type { ClientPorts } from './client/call';
 import { front } from './moving/front';
 import { createRuntime } from './runtime-core';
 import { firstRun, phoneKept, phoneSlot, secureKept, serverBase } from './state/device';
-import { keyOf } from './state/kept';
 import type { KeepRules } from './state/shared-core';
 
 const specs = sharedSpecs as Record<string, SharedSpec>;
@@ -33,7 +32,7 @@ let started: Promise<void> | null = null;
 /** Reads the stored values; no guard and no screen may run before it is over. */
 export function startRuntime(): Promise<void> {
   if (!started) {
-    firstRun(Object.values(specs).filter((s) => s.keptIn === 'secure').map((s) => keyOf(runtime.place(), null, `shared.${s.name}`)));
+    firstRun();
     started = runtime.start();
   }
   return started;

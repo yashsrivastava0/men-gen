@@ -1,0 +1,31 @@
+import { expect, test } from '../../runtime/testing';
+import { everyPartDrawn, everyPartNamed, noInternetSendsNothing, nothingCutOff, atSmallAndLargeText, targetsLargeEnough } from '../../runtime/testing/typed';
+
+const out = { base: 'typical', now: '2027-04-20T08:00:00Z', user: null } as const;
+
+test('T-001 the shelf opens and greets her', async ({ world }) => {
+  await world.load(out);
+  const ada = await world.phone(null);
+  await expect(ada.id('SCR-001.title')).toHaveText('Tool shelf');
+  await ada.type('SCR-001.name', 'Ada');
+  await ada.id('SCR-001.go_in').click();
+  await expect(ada.id('SCR-002.hello')).toHaveText('Hello Ada');
+});
+test('T-002 an unknown name is said and stays', async ({ world }) => {
+  await world.load(out);
+  const phone = await world.phone(null);
+  await phone.type('SCR-001.name', 'Zoe');
+  await phone.id('SCR-001.go_in').click();
+  await expect(phone.id('SCR-001.go_in.wrong_sign_in')).toHaveText('Nobody in the house has this name. Please check it.');
+  await expect(phone.id('SCR-001.name')).toHaveValue('Zoe');
+});
+test('the typed checks of the page', async ({ world }) => {
+  await world.load(out);
+  const phone = await world.phone(null);
+  await everyPartDrawn(phone, ['SCR-001.title', 'SCR-001.intro', 'SCR-001.name', 'SCR-001.go_in']);
+  await everyPartNamed(phone, ['SCR-001.name', 'SCR-001.go_in']);
+  await targetsLargeEnough(phone, ['SCR-001.go_in']);
+  await atSmallAndLargeText(phone, nothingCutOff);
+  await phone.type('SCR-001.name', 'Ada');
+  await noInternetSendsNothing(world, phone, 'SCR-001.go_in', 'signIn');
+});

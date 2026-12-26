@@ -1,0 +1,8 @@
+/** One tool as every call answers it: the name of who has it, never the whole person. */
+import type { Read } from '@server';
+import type { Tool } from '@generated/types';
+
+export async function toolView(tx: Pick<Read, 'get'>, tool: Tool) {
+  const has = tool.lent_to ? await tx.get('Person', tool.lent_to) : null;
+  return { id: tool.id, name: tool.name, fee: tool.fee, picture: tool.picture ?? null, state: tool.state, lent_to_name: has?.name ?? null, back_on: tool.back_on ?? null };
+}

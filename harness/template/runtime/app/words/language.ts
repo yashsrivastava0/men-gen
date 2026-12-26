@@ -13,7 +13,7 @@ export function language(): string {
 export const chooseTheLanguage = (l: string | null) => chosen.set(l);
 /** redraws a component when the person changes the language */
 export function useLanguage(): string {
-  chosen.use();
+  chosen.useValue();
   return language();
 }
 export const zone = (): string => zoneSet ?? getCalendars()[0]?.timeZone ?? 'UTC';

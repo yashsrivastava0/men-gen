@@ -27,7 +27,7 @@ export function placesFor(role: string | null): string[] {
 
 export function MainBar() {
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
-  const { route } = front.use();
+  const { route } = front.useValue();
   const names = placesFor(person?.role ?? null);
   if (nav.kind === 'none' || names.length === 0) return null;
   const places = names.map((name) => ({
