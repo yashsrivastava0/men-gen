@@ -4,6 +4,8 @@
 
 Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Code: `harness/`. Plan and folder map: [PLAN.md](PLAN.md). How to run it: `harness/README.md`.
 
+The type check of the whole harness project passed at 02:27, and the layer check has 0 problems.
+
 ## What was seen working
 
 | Part | What ran | Result |
@@ -34,7 +36,7 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 3. **No phone.** Nothing ran on an iPhone or Android device or simulator. The phone build always answers "did not run".
 4. **No Postgres server.** The database store opens PGlite only.
 5. **The whole unit suite in one run.** The Mac was at a load of 36 to 171 with everyone working; the parts' tests ran one by one.
-6. **Production bundle.** Checked file by file that the demo panel and test switches drop out; a whole production bundle has not been searched.
+6. **Production bundle.** A whole export of Box by Box with no mode set holds no demo panel or test switch; one with the mode exactly `production` was only checked in four files.
 
 ## Known gaps
 
@@ -58,19 +60,19 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 | --- | --- | --- |
 | Compose | starts in practice mode with all real parts, serves the page, closes cleanly; 18 tests | a real practice build reached phase 1 (skeleton) after 33 seconds and was still there at 86 seconds, when its time limit ended it: hanging or only slow is not known; no task, publication or preview seen; the phase 7 join has never run |
 | Conductor | a pretend build of 8 screens (fake neighbours) finishes through phase 7; killed after each of saves 1 to 133 it recovered | the failure at save 134 is fixed; on the final code only a sample of about 24 save points was run (`KILL_STEP=1` runs all); never run with the real gate, tools and runner; not built: gallery review of the kit, holding off Mac sleep, a block when harness or book versions change; no test for cancel, restore and "change the look" |
-| Gate | 20 of 21 tests on the real workspace, all 7 crash points | the 21st was a test fault, re-run not finished; preview server is not restarted when it dies |
-| Checks | parse, types, house and book rules ran on a real app; 45 tests | **no complete check has passed yet**: lint and unit steps hit their time limit on the overloaded Mac, and the gate needs them |
+| Gate | 23 tests on the real workspace with real git, all 7 crash points | state, trials, checks and generators are fakes in those tests; preview server is not restarted when it dies |
+| Checks | parse, types, house and book rules ran on a real app; 45 tests | **no complete check has passed yet**: lint and unit steps never finished on the overloaded Mac (load or a real hang, not known), and the gate needs them |
 | Tools | all 18 exist, 49 tests; the sandbox stopped a forbidden write | most ran only against fakes, `try`, `tap`, `logs` have no test; picture search was never called for real; the runner does not call the tools' `prepareArguments` yet (`src/runner/tools.ts:30`), so small slips in a model's edit call are refused instead of repaired; a Pexels key that is only in `.env` may be missed |
 | App server | 35 tests; starts on both generated sample apps and loads all four demo sets | real handlers, file upload, payment and push stand-ins; no tunnel key |
 | Trials | exported and served a real app; found the useLook crash | no route has been seen opening cleanly after the fix |
-| Test kit and reference app | server tests pass, types clean | its 16 browser tests have not run |
+| Test kit and reference app | server tests pass, types clean | of its 14 browser tests 2 failed on an export older than the crash fix, the others did not run |
 | Practice answers | write a parsing file for every task of 13 roles | cannot judge, and cannot repair a fault in their own files |
-| User changes, phone | 31 tests with fakes; a change that removes stored data always asks | nothing with the real gate |
+| User changes, phone | 42 tests with fakes; a change that removes stored data always asks | nothing with the real gate |
 | State, workspace, config | 31 tests; `kill -9` lost nothing promised; the sandbox refused outside writes, `.env` reads and outside connections | the Linux lock; the web export inside the sandbox |
 | Page and commands | page seen in Chromium at two widths, light and dark; `check` runs on a real book | `build`, `resume`, `wish`, `restore` against the real conductor; "point at something" has no other side in the app |
-| Database join (phase 7) | the store itself; three `kill -9` in the middle of writing lost nothing confirmed; the same key sent twice gives one row | four proofs have no runner (contract_memory, contract_pg, calls_pg, restart_killed), so the switch refuses. Not passed yet: `conformance.test.ts` on PGlite (4 of 18, at least 5 of the 14 failures are time limits), `changes.test.ts`, `backend-join.test.ts` |
+| Database join (phase 7) | the store itself; three `kill -9` in the middle of writing lost nothing confirmed; the same key sent twice gives one row | four proofs have no runner (contract_memory, contract_pg, calls_pg, restart_killed), so the switch refuses. The store passes all 18 shared contract cases and 3 migration tests on PGlite. Not proven: `tests/integration/backend-join.test.ts` (moving the data, comparing answers, switching) |
 
-More known faults: picture addresses in an exported app contain this Mac's folder names, so do not put a preview online yet.
+More known faults: `template/runtime/shell/screenRoute.tsx:44` fails the type check (TS2352) once a worker has written `shared/rules/index.ts`, so a practice build will probably stop there; `say('x.count')` with plurals is a type error, because `WordKey` lacks the plain key; picture addresses in an exported app contain this Mac's folder names, so do not put a preview online yet.
 
 ## Decisions waiting for the owner
 
@@ -80,7 +82,8 @@ More known faults: picture addresses in an exported app contain this Mac's folde
 ## What to do next, in this order
 
 1. On a quiet machine: `cd harness && pnpm install && (cd template && pnpm install)`, then `pnpm typecheck` and the unit tests; fix what is red.
-2. Make one complete check pass on the reference app (lint and unit steps inside their time limits).
-3. Open Box by Box in the browser and go through its 20 screens.
-4. One complete build of Box by Box in practice mode (`LLM_MODE` not set).
-5. Only then one small live run with a key and `LLM_MODE=live`.
+2. Find out why phase 1 of a practice build does not end: `node src/cli/main.ts build <book> --allow-unverified-hash`, then `logs/build.jsonl`. First suspect: the lint and unit steps above.
+3. Make one complete check pass on the reference app (lint and unit steps inside their time limits).
+4. Make a new export of Box by Box (the crash fix is newer than the last export), open it in the browser and go through its 20 screens.
+5. One complete build of Box by Box in practice mode (`LLM_MODE` not set).
+6. Only then one small live run with a key and `LLM_MODE=live`.
