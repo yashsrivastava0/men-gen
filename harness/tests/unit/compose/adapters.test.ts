@@ -1,19 +1,23 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { endable, intakeOfBuild, opHelpFor, opHelpLine, rememberLock } from '../../../src/compose/adapters.ts';
+import { endable, intakeOfBuild, opHelpFor, opHelpLine, plainQuestionIds, rememberLock } from '../../../src/compose/adapters.ts';
+import { buildPaths } from '../../../src/core/index.ts';
+import { createState } from '../../../src/state/index.ts';
 import type { BuildRecord, BuildSnapshot, Conductor, IntakeInput, IntakeResult, StateStore } from '../../../src/contracts/index.ts';
 
-const report = { result: 'blocked' } as IntakeResult['report'];
 const intakeWith = (hash: string) => async (input: IntakeInput): Promise<IntakeResult> =>
-  ({ report, bookHash: hash, model: input.allowUnverifiedHash ? ({} as IntakeResult['model']) : null });
+  ({ report: { result: input.allowUnverifiedHash ? 'ready' : 'blocked' } as IntakeResult['report'], bookHash: hash, model: {} as IntakeResult['model'] });
 const stateWith = (hash: string | null) => ({ hasBuild: () => hash !== null, build: () => ({ book_hash: hash }) as BuildRecord });
 
 describe('reading the book again inside a build', () => {
   it('accepts an unverified book only when exactly this book was accepted at the start', async () => {
-    const read = async (built: string | null, now: string) => (await intakeOfBuild(stateWith(built), intakeWith(now))({} as IntakeInput)).model;
-    expect(await read('same', 'same')).not.toBeNull();
-    expect(await read('same', 'changed')).toBeNull();
-    expect(await read(null, 'same')).toBeNull();
-    expect(await read('', '')).toBeNull();
+    const read = async (built: string | null, now: string) => (await intakeOfBuild(stateWith(built), intakeWith(now))({} as IntakeInput)).report.result;
+    expect(await read('same', 'same')).toBe('ready');
+    expect(await read('same', 'changed')).toBe('blocked');
+    expect(await read(null, 'same')).toBe('blocked');
+    expect(await read('', '')).toBe('blocked');
   });
 });
 
@@ -72,6 +76,23 @@ describe('the lock and the end of a build', () => {
     await run;
     expect(f.said).toEqual(['start', 'stop']);
     expect(f.status()).toBe('stopped');
+  });
+});
+
+describe('the questions of the conductor', () => {
+  it('are kept by the real store although their IDs hold a ":", and come back with the same ID', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'compose-'));
+    try {
+      const state = plainQuestionIds(await createState(buildPaths(dir, 'demo')));
+      const question = { task: null, text: 'Try again?', options: ['Try again', 'Stop'], answer: null, asked: '2026-12-27T10:00:00.000Z', answered: null };
+      await state.saveQuestion({ ...question, id: 'job:intake:1' });
+      await state.saveQuestion({ ...question, id: 'country' });
+      await state.saveQuestion({ ...question, id: 'job:intake:1', answer: 'Stop' });
+      expect(state.questions().map((q) => [q.id, q.answer])).toEqual([['job:intake:1', 'Stop'], ['country', null]]);
+      await state.flush();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

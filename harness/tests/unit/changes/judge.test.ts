@@ -21,7 +21,7 @@ async function judging(verdict: Verdict, task: Partial<TaskRecord>) {
   return { w, steps, id: t.id, answer: await gate.submit(t.id) };
 }
 
-describe('a task inside a change', () => {
+describe('a task inside a change', { timeout: 60_000 }, () => {
   it('is judged on the change copy, committed there, and never sent to the gate', async () => {
     const { w, steps, id, answer } = await judging('pass', {});
     expect(answer).toMatchObject({ verdict: 'pass', commit: 'c9' });

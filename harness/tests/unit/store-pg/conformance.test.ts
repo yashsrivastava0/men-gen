@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll } from 'vitest';
+import { afterAll, beforeAll } from 'vitest';
 import { migrate } from '../../../src/backend/migrate.ts';
 import { modelFrom, type Table } from './tables.ts';
 
@@ -14,11 +14,12 @@ interface Store { reset(content: object): Promise<void>; close(): Promise<void> 
 const app = mkdtempSync(join(tmpdir(), 'mde-pg-contract-'));
 await migrate(modelFrom(contractTables), app);
 // starting a database takes seconds, so every case gets the same one, emptied
-let shared: Promise<Store> | null = null;
-storeContract('pg', async (o) => {
-  shared ??= openPgStore({ ...o, folder: '', migrationsDir: join(app, 'backend/migrations') }) as Promise<Store>;
-  const store = await shared;
+let store: Store;
+beforeAll(async () => {
+  store = await openPgStore({ tables: contractTables, shapeVersion: 1, appId: 'contract', appVersion: 'v1', folder: '', migrationsDir: join(app, 'backend/migrations') }) as Store;
+}, 120_000);
+storeContract('pg', async () => {
   await store.reset({});
   return { ...store, close: async () => {} };
 });
-afterAll(async () => { await (await shared)?.close(); rmSync(app, { recursive: true, force: true }); });
+afterAll(async () => { await store?.close(); rmSync(app, { recursive: true, force: true }); });

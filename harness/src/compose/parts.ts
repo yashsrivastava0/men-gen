@@ -25,7 +25,7 @@ import { createPictures, createTools } from '../tools/index.ts';
 import { createTrials } from '../trial/index.ts';
 import { createProcesses, createWorkspace } from '../workspace/index.ts';
 import {
-  endable, envWithFile, intakeOfBuild, lookProblemsOf, opHelpFor, opHelpLine, rememberLock, type BuildLock, type EndableConductor,
+  endable, envWithFile, intakeOfBuild, lookProblemsOf, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
 } from './adapters.ts';
 import { backendPart } from './backend-join.ts';
 import { trackRunner, type TrackedRunner } from './close.ts';
@@ -73,7 +73,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   // two parts that are needed before they can be made
   const checksLater = late<CheckService>('checks');
 
-  const lock = rememberLock(await createState(paths, clock));
+  const lock = rememberLock(plainQuestionIds(await createState(paths, clock)));
   const { state } = lock;
   const processes = createProcesses(paths);
   const workspace = createWorkspace(paths, state, processes);

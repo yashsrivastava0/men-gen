@@ -565,6 +565,8 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [ ] Owner's four choices from that study (its README, "Your choices")
 - [ ] Owner's answers to section 19 of that page
 - [ ] First experiment (section 18): not started
+- [x] Every part written by 24 builders and pushed at the owner's 02:30 stop (4f1a2ea7 to 35a13f44 and the commits after them). Proven and not proven, per part: `docs/harness-study/implementation/STATUS.md`
+- [ ] First open item: unit tests and one complete check on a quiet machine, then Box by Box opened in a browser, then one complete practice build (STATUS.md, "What to do next")
 
 ## Type errors, and each agent alone or in one flow (2026-12-26, D-439)
 

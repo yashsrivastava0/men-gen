@@ -18,9 +18,23 @@ export function envWithFile(env: Env): Env {
 export function intakeOfBuild(state: Pick<StateStore, 'hasBuild' | 'build'>, run: (input: IntakeInput) => Promise<IntakeResult>) {
   return async (input: IntakeInput): Promise<IntakeResult> => {
     const result = await run(input);
-    if (result.model || !state.hasBuild()) return result;
+    if (result.report.result === 'ready' || !state.hasBuild()) return result; // a refused book may still come with a model
     const again = await run({ ...input, allowUnverifiedHash: true });
     return again.bookHash !== '' && again.bookHash === state.build().book_hash ? again : result;
+  };
+}
+
+const PLAIN_ID = /^[A-Za-z0-9_-]+$/; // what the store takes as the ID of a record
+const MARK = 'q-hex-';
+
+/** The conductor names its questions "job:intake:1" or "task:tsk_…"; the store refuses the ":". Everybody still sees the conductor's ID. */
+export function plainQuestionIds(state: StateStore): StateStore {
+  const inside = (id: string) => (PLAIN_ID.test(id) ? id : MARK + Buffer.from(id, 'utf8').toString('hex'));
+  const outside = (id: string) => (id.startsWith(MARK) ? Buffer.from(id.slice(MARK.length), 'hex').toString('utf8') : id);
+  return {
+    ...state,
+    questions: () => state.questions().map((q) => ({ ...q, id: outside(q.id) })),
+    saveQuestion: (q) => state.saveQuestion({ ...q, id: inside(q.id) }),
   };
 }
 

@@ -22,17 +22,18 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 
 ## Found by the first real runs
 
-- Every screen of a real build showed the error page: the React Compiler did not recognise a store method called `use()` as a hook. The fix (`useValue`) was with its builder at 02:18; look at the last commits for whether it was proven.
-- The web player for Lottie animations was missing, so no app could be exported. Added. It fetches its engine from a public server (cdn.jsdelivr.net, then unpkg.com) unless the app serves the file itself.
+- Every screen of a real build showed the error page: the React Compiler did not recognise a store method called `use()` as a hook. The fix (`useValue`) is in the template since 02:26 and its unit tests pass, but no screen has been seen opening with it yet.
+- The web player for Lottie animations was missing, so no app could be exported. Added. Its engine is served from the app itself, not from a public server.
 - Metro's shared cache can carry one copy's screens into another copy's export. Every app folder needs its own `MDE_METRO_CACHE`.
 
 ## Not proven, and nobody should assume it
 
 1. **No real model.** Prompts, sheets, costs, cache use and vendor error texts are untested against a real answer.
-2. **No complete build.** The conductor, gate, checks, tools and practice answers have not taken one book from start to finished app together, unless a line below says so.
+2. **No complete build.** The conductor, gate, checks, tools and practice answers have not taken one book from start to finished app together.
 3. **No phone.** Nothing ran on an iPhone or Android device or simulator. The phone build always answers "did not run".
 4. **No Postgres server.** The database store opens PGlite only.
-5. **Production bundle.** Not proven that the demo panel and test switches are absent from it.
+5. **The whole unit suite in one run.** The Mac was at a load of 36 to 171 with everyone working; the parts' tests ran one by one.
+6. **Production bundle.** Checked file by file that the demo panel and test switches drop out; a whole production bundle has not been searched.
 
 ## Known gaps
 
@@ -42,17 +43,38 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 - **Intake checks** B19, B20, B21, M6 and M8 answer "did not run"; B17, B22 and M7 were missing at the first report.
 - **Phone abilities** calendar, biometrics and keep-awake have no library and answer "not available".
 - **Base components** use React Native's own Modal for sheets; TrueSheet, sonner and HeroUI Native are not used.
-- **Sheet size:** a Morning Bread screen starts at about 85,000 tokens; the design guessed 50,000 to 65,000.
+- **Sheet size:** a Morning Bread screen starts at up to 73,500 tokens; the design guessed 50,000 to 65,000.
 - **`hono`** is 5.0.6 in `harness/` and 5.0.5 in `harness/template/`: pnpm's 24-hour release-age rule refused 5.0.6 in the template. Bring `harness/` to 5.0.5 or wait a day.
 - **`harness/tests/unit/base`** is left out of the harness type check, because it pulls in the phone app's types.
 
-## State of the joining parts at the stop
+## State of the joining parts, from the builders' last messages (02:22 to 02:26)
 
-Written from the builders' last messages; see the end of this file.
+| Part | Works | Not proven or missing |
+| --- | --- | --- |
+| Compose | starts in practice mode with all real parts, serves the page, closes cleanly; 18 tests | a real build of Morning Bread was started at 02:24 and had reached phase 0; the phase 7 join has never run |
+| Conductor | a pretend build of 8 screens (fake neighbours) finishes through phase 7; killed after each of saves 1 to 133 it recovered | failed at save 134, fixed, re-run not finished; no gallery review of the kit; "change the look" may end in a stop |
+| Gate | 20 of 21 tests on the real workspace, all 7 crash points | the 21st was a test fault, re-run not finished; preview server is not restarted when it dies |
+| Checks | parse, types, house and book rules ran on a real app; 45 tests | **no complete check has passed yet**: lint and unit steps hit their time limit on the overloaded Mac, and the gate needs them |
+| Tools | all 18 exist, 49 tests; the sandbox stopped a forbidden write | most ran only against fakes, `try`, `tap`, `logs` have no test; picture search was never called for real; the runner does not call the tools' `prepareArguments` yet (`src/runner/tools.ts:30`), so small slips in a model's edit call are refused instead of repaired; a Pexels key that is only in `.env` may be missed |
+| App server | 35 tests; starts on both generated sample apps and loads all four demo sets | real handlers, file upload, payment and push stand-ins; no tunnel key |
+| Trials | exported and served a real app; found the useLook crash | no route has been seen opening cleanly after the fix |
+| Test kit and reference app | server tests pass, types clean | its 16 browser tests have not run |
+| Practice answers | write a parsing file for every task of 13 roles | cannot judge, and cannot repair a fault in their own files |
+| User changes, phone | 31 tests with fakes; a change that removes stored data always asks | nothing with the real gate |
+| Page and commands | page seen in Chromium at two widths, light and dark; `check` runs on a real book | `build`, `resume`, `wish`, `restore` against the real conductor; "point at something" has no other side in the app |
+| Database join (phase 7) | the store itself; three `kill -9` in the middle of writing lost nothing confirmed; the same key sent twice gives one row | four proofs have no runner (contract_memory, contract_pg, calls_pg, restart_killed), so the switch refuses. Not passed yet: `conformance.test.ts` on PGlite (4 of 18, at least 5 of the 14 failures are time limits), `changes.test.ts`, `backend-join.test.ts` |
+
+More known faults: picture addresses in an exported app contain this Mac's folder names, so do not put a preview online yet.
+
+## Decisions waiting for the owner
+
+1. **Partial books:** accept with a warning (as built) or block (design 2.4)?
+2. **Same key sent twice with different values:** the server answers `not_valid`; design 3.5 says to repeat the first answer.
 
 ## What to do next, in this order
 
-1. `cd harness && pnpm install`, then the unit tests on a quiet machine, and fix what is red.
-2. Open one generated app in the browser and go through its screens.
-3. One complete build of Box by Box in practice mode (`LLM_MODE` not set).
-4. Only then one small live run with a key and `LLM_MODE=live`.
+1. On a quiet machine: `cd harness && pnpm install && (cd template && pnpm install)`, then `pnpm typecheck` and the unit tests; fix what is red.
+2. Make one complete check pass on the reference app (lint and unit steps inside their time limits).
+3. Open Box by Box in the browser and go through its 20 screens.
+4. One complete build of Box by Box in practice mode (`LLM_MODE` not set).
+5. Only then one small live run with a key and `LLM_MODE=live`.

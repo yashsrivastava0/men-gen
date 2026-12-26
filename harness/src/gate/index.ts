@@ -29,6 +29,7 @@ export function createGate(d: GateDeps): Gate {
   const line: Line = {
     d, queue, preview, live,
     async stop(why) {
+      if (stopped) return; // said once
       stopped = why;
       await d.state.saveBuild({ status: 'needs_user', paused_because: why });
       await d.state.say({ from: 'harness', text: `I stopped: ${why}` });

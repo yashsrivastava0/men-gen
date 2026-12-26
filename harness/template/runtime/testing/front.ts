@@ -35,13 +35,19 @@ const ACTS = ['click', 'dblclick', 'fill', 'press', 'pressSequentially', 'check'
 
 /** A real Playwright locator (so `expect` knows it) whose actions wait for the idle signal before and after. */
 export function frontLocator(page: Page, id: string, idle: () => Promise<void>): Locator {
-  const found = page.locator(`front=${id}`);
+  return waiting(page.locator(`front=${id}`), idle);
+}
+
+function waiting(found: Locator, idle: () => Promise<void>): Locator {
+  const put = (name: string, value: unknown) => Object.defineProperty(found, name, { configurable: true, value });
   for (const name of ACTS) {
     const act = (found[name] as (...a: unknown[]) => Promise<unknown>).bind(found);
-    Object.defineProperty(found, name, {
-      configurable: true,
-      value: async (...args: unknown[]) => { await idle(); const answer = await act(...args); await idle(); return answer; },
-    });
+    put(name, async (...args: unknown[]) => { await idle(); const answer = await act(...args); await idle(); return answer; });
   }
+  // One of several is a new locator: it has to wait in the same way.
+  const [first, last, nth] = [found.first.bind(found), found.last.bind(found), found.nth.bind(found)];
+  put('first', () => waiting(first(), idle));
+  put('last', () => waiting(last(), idle));
+  put('nth', (index: number) => waiting(nth(index), idle));
   return found;
 }

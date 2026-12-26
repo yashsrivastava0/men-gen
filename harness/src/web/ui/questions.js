@@ -33,14 +33,16 @@ const button = (label, action, main = false) => el('button', { class: main ? 'ma
 
 /** @param {any} q @param {any} s @param {(view: string) => void} show */
 function question(q, s, show) {
-  const more = APPROVALS[q.id];
-  const own = /** @type {HTMLInputElement} */ (el('input', { type: 'text', 'data-key': `own-${q.id}`, 'aria-label': 'Your own answer', placeholder: 'Or in your own words' }));
+  const more = APPROVALS[q.id.split(':')[0]]; // a second look asks as examples:2
+  const look = q.id.split(':')[0] === 'examples'; // the words typed here go to the art director
+  const hint = look ? 'What should look different? Colours, corners, spacing' : 'Or in your own words';
+  const own = /** @type {HTMLInputElement} */ (el('input', { type: 'text', 'data-key': `own-${q.id}`, 'aria-label': hint, placeholder: hint }));
   const send = (/** @type {Event} */ e) => {
     e.preventDefault();
     if (own.value.trim()) act({ do: 'answer', question: q.id, text: own.value.trim() });
   };
-  const options = q.options.map((/** @type {string} */ option, /** @type {number} */ i) => button(i === 0 && !more ? `${option} (recommended)` : option, { do: 'answer', question: q.id, text: option }, i === 0));
+  const options = (look ? q.options.slice(0, 1) : q.options).map((/** @type {string} */ option, /** @type {number} */ i) => button(i === 0 && !more ? `${option} (recommended)` : option, { do: 'answer', question: q.id, text: option }, i === 0));
   return el('div', { class: 'ask' }, el('p', {}, q.text), more && el('p', { class: 'quiet' }, more(s)),
     el('p', { class: 'actions' }, ...options, more && el('button', { onclick: () => show('try') }, 'Try it first'), more && el('button', { onclick: () => show('report') }, 'Read the honest report')),
-    !more && el('form', { class: 'own', onsubmit: send }, own, el('button', { type: 'submit' }, 'Send')));
+    (look || !more) && el('form', { class: 'own', onsubmit: send }, own, el('button', { type: 'submit' }, look ? 'Change the look' : 'Send')));
 }

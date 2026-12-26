@@ -4,6 +4,9 @@ import type { Problem, Processes } from '../../contracts/index.ts';
 import { exists, messageOf } from '../../core/index.ts';
 import { isCode, problem } from '../deps.ts';
 
+/** On a busy Mac ESLint needed more than 90 s (measured 2026-12-27, load 28). */
+const LIMIT_MS = 240_000;
+
 interface LintFile { filePath: string; messages: { ruleId: string | null; line?: number; message: string; severity: number }[] }
 
 export async function lintFiles(o: { appDir: string; template: string; files: string[]; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[] } | { why: string }> {
@@ -16,9 +19,9 @@ export async function lintFiles(o: { appDir: string; template: string; files: st
   const cmd = [program, '--config', settings, '--no-inline-config', '--format', 'json', '--cache', '--cache-location', join(o.appDir, '.out/eslint/'), ...files];
   let run;
   try {
-    run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: 90_000, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });
+    run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });
   } catch (e) { return { why: `ESLint did not start: ${messageOf(e)}` }; }
-  if (run.timedOut) return { why: 'ESLint took longer than 90 seconds' };
+  if (run.timedOut) return { why: `ESLint took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: LintFile[];
   try { answer = JSON.parse(run.stdout) as LintFile[]; } catch { return { why: `ESLint ended without an answer: ${(run.stderr || run.stdout).split('\n').find((l) => l.trim())?.slice(0, 160) ?? `code ${run.code}`}` }; }
   return {

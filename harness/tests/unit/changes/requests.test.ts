@@ -19,7 +19,7 @@ async function twoAskers(first: RequestItem, second: RequestItem) {
   return { w, service, a, b, answers, task: task!, fixer };
 }
 
-describe('requests', () => {
+describe('requests', { timeout: 60_000 }, () => {
   it('two askers of the same thing get one change and the same answer', async () => {
     const { w, service, answers, task, fixer } = await twoAskers(stepper, stepper);
     expect(task).toMatchObject({ role: 'shared-fixer', area: 'look', lease: ['frontend/kit/', 'frontend/theme/'] });

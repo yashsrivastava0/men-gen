@@ -8,14 +8,25 @@ import type { Resolver } from './resolve.ts';
 /** name -> the file that really declares it; `open` when a library is re-exported, so any name may exist */
 export interface Exports { names: Map<string, string>; open: boolean; onlyPassesOn: boolean }
 
-export function exportsOf(appDir: string, path: string, resolver: Resolver, seen = new Set<string>()): Exports {
+/** kept for one run: a resolver is made fresh for each check, so nothing here grows old */
+const kept = new WeakMap<Resolver, Map<string, Exports>>();
+
+export function exportsOf(appDir: string, path: string, resolver: Resolver): Exports {
+  const known = kept.get(resolver) ?? new Map<string, Exports>();
+  kept.set(resolver, known);
+  const found = known.get(path) ?? readExports(appDir, path, resolver, new Set());
+  known.set(path, found);
+  return found;
+}
+
+function readExports(appDir: string, path: string, resolver: Resolver, seen: Set<string>): Exports {
   const out: Exports = { names: new Map(), open: false, onlyPassesOn: true };
   if (seen.has(path) || !/\.[jt]sx?$/.test(path)) return { ...out, open: !/\.[jt]sx?$/.test(path) };
   seen.add(path);
   const file = openSource(path, readFileSync(join(appDir, path), 'utf8'));
   const deeper = (module: string) => {
     const target = resolver.resolve(path, module);
-    return target && target !== 'library' ? { target, found: exportsOf(appDir, target, resolver, seen) } : null;
+    return target && target !== 'library' ? { target, found: readExports(appDir, target, resolver, seen) } : null;
   };
   for (const s of file.sf.statements) {
     if (ts.isExportDeclaration(s)) {

@@ -21,7 +21,7 @@ async function drive(w: World, service: ReturnType<typeof createChanges>, seen: 
   return seen;
 }
 
-describe('wishes', () => {
+describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a busy disk
   it('words: one question, code changes the text, tests first, one publication, a new version', async () => {
     const w = await world();
     const service = createChanges(w.deps);

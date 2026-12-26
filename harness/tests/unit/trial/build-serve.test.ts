@@ -5,7 +5,7 @@ import { parseBuildErrors } from '../../../src/trial/build-errors.ts';
 import { facts, summarise, named } from '../../../src/trial/report.ts';
 import { fixture } from './fixture.ts';
 
-test('an unchanged app is not built again; a changed one is', async () => {
+test('an unchanged app is not built again; a changed one is', { timeout: 45_000 }, async () => {
   const f = await fixture();
   const one = await f.trials.buildWeb(f.app);
   const two = await f.trials.buildWeb(f.app);
@@ -16,7 +16,7 @@ test('an unchanged app is not built again; a changed one is', async () => {
   expect(await readFile(join(f.app, '.out/expo-runs'), 'utf8')).toBe('xx');
 });
 
-test('build errors name file and line, without the machine path', async () => {
+test('build errors name file and line, without the machine path', { timeout: 45_000 }, async () => {
   const f = await fixture();
   await writeFile(join(f.app, 'bad.txt'), '\u001b[31mSyntaxError: <APP>/frontend/screens/SCR-006/Screen.tsx: Unexpected token (12:4)\u001b[39m');
   const built = await f.trials.buildWeb(f.app);

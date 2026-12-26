@@ -186,7 +186,13 @@ export async function drive(l: Life, promise: Promise<unknown>, steps = 3000): P
   let over = false;
   let error: unknown;
   promise.then(() => (over = true), (e: unknown) => { over = true; error = e; });
+  let quiet = 0;
+  let seen = -1;
   for (let i = 0; i < steps; i += 1) {
+    // the skeleton and placeholders write real files: give the disk real time when nothing was saved for a while
+    quiet = l.saves() === seen ? quiet + 1 : 0;
+    seen = l.saves();
+    if (quiet > 10) await new Promise((r) => setTimeout(r, 5));
     for (let k = 0; k < 4; k += 1) await new Promise((r) => setImmediate(r));
     if (over || l.dead()) break;
     await l.clock.advance(1000);
