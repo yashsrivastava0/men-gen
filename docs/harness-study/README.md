@@ -28,7 +28,7 @@ Gathered on 2026-12-27, from the chat of 2026-12-26 and 27 and the pages it used
 | [requirements/](requirements/OWNER-REQUIREMENTS.md) | what the harness must do |
 | [design/](design/README.md) | the current design. [Its rules page](design/00-decisions.md) wins over every other page |
 | [analysis/](analysis/README.md) | the study of the three harnesses: comparison, what to take, research, the full sweep of their files, and the earlier third version of the design |
-| [reviews/](reviews/reviews.md) | three outside reviews, word for word ([1 and 2](reviews/outside-reviews-1-and-2.md), [3](reviews/outside-review-3.md)), and the verdict on each point |
+| [reviews/](reviews/reviews.md) | three outside reviews, word for word ([1 and 2](reviews/outside-reviews-1-and-2.md), [3](reviews/outside-review-3.md)), and the verdict on each point. Also [our own blunt review of the fourth version](reviews/own-review-of-version-4.md): its flaws and what to add |
 | [chat/](chat/what-happened.md) | the story, [the chat itself](chat/transcript-1.md), and the gaps |
 | [agents/](agents/README.md) | every subagent: the task it was given and what it reported |
 | [sources/](sources/README.md) | web sources, [the studied code and its versions](sources/code.md), [checks and their scripts](sources/checks.md), [every page and search](sources/web-raw.md) |
