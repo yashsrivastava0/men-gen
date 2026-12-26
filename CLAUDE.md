@@ -38,6 +38,7 @@ Engines never import each other (the flow wires them through ports in `mde_contr
 | Command | What it does |
 | --- | --- |
 | `just db-up` / `db-down` / `db-reset` | start / stop / wipe the private Postgres (port 54329); `just migrate` runs Alembic to head |
+| `just flow [compass research spec web]` | the agents and the website, all together or only those named, each with its own page; practice unless `LLM_MODE=live` (`scripts/flow.py`, `docs/api/website-connection.md`) |
 | `just dev` | context API: `uv run python -m mde_context_api --port 8100` (the job worker runs inside) |
 | `just worker` | the job worker alone: `uv run python -m mde_context_api.worker` (start the API with `WORKER_ENABLED=0`) |
 | `just gateway-dev` | gateway API on port 8101 |

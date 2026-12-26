@@ -527,5 +527,12 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Brought over from the other agent 2: Gemini vendor (9268d802), limit fix (3759b657), books and report (df26f063)
 - [x] Published to `main` and `feat/combined-work` (61de5957). The owner had `main` updated before the last test run ended; it passed afterwards
 - [x] Offline checks of 61de5957: 16,046 Python tests passed, none failed (agents 8,374; packages, apps, tests and evals 6,908; integration and end-to-end 764). Website: two tests fail, as they did on both branches before the merge
-- [ ] CI on `main` is red at the type check, as before the merge: 249 errors now, 255 before. CI stops there, so it runs no tests
+- [ ] CI on `main` is red at the type check, as before the merge: 249 errors then, 255 before. CI stops there, so it runs no tests. Fixed on `claude/charming-goldberg-7hp0qu` (next section); `main` has it only after the owner's yes
 
+
+## Type errors, and each agent alone or in one flow (2026-12-26, D-435)
+
+- [ ] Type errors 249 -> 0 (`pyright`); ruff, format, layers clean
+- [ ] `just flow`: the agents and the website, together or one at a time; each agent's own page loads without errors
+- [ ] The website reads agent 2's research book; walked offline from the first question to an approved plan
+- [ ] Live, not run: no model and no web search was called

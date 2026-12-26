@@ -40,6 +40,10 @@ worker:
 gateway-dev:
     uv run uvicorn mde_llm_gateway_api.main:app --port 8101
 
+# the whole flow with the website, or only the parts named (compass research spec web); practice unless LLM_MODE=live
+flow *PARTS:
+    uv run python scripts/flow.py {{PARTS}}
+
 # Compass (the first agent): standalone app and test UI at http://127.0.0.1:8110/ui/
 compass-dev:
     uv run python -m mde_compass --port 8110
