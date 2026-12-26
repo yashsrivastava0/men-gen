@@ -539,4 +539,4 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 
 ## Trace and eval (2026-12-26, D-436)
 
-- [ ] `just trace` and `just eval`; errors shown by `just flow`; checked on one offline walk (196 calls, three agents)
+- [x] `just trace` and `just eval`; errors shown by `just flow`; checked on one offline walk (196 calls, three agents) (c0b31a2e)
