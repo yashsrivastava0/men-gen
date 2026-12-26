@@ -4,6 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { dirname, join, posix } from 'node:path';
+import ts from 'typescript';
 import { listFiles } from '../src/core/files.ts';
 
 const SRC = join(import.meta.dirname, '../src');
@@ -14,9 +15,11 @@ for (const file of await listFiles(SRC, ['ui', 'node_modules'])) {
   if (!file.endsWith('.ts')) continue;
   const part = file.split('/')[0]!;
   const text = await readFile(join(SRC, file), 'utf8');
-  for (const match of text.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    const target = match[1]!;
+  // The compiler's own scanner: it sees real imports only, not import lines inside the texts our generators write.
+  for (const { fileName: target } of ts.preProcessFile(text, true, true).importedFiles) {
     if (target.startsWith('.')) {
+      // Node runs these files as they are and needs the ending; tsc (bundler resolution, for the template's files) does not say so.
+      if (!/\.(ts|js|json)$/.test(target)) problems.push(`${file}: import '${target}' needs its file ending, for example '${target}.ts'`);
       const other = posix.normalize(posix.join(dirname(file), target)).split('/')[0]!;
       const allowed = other === part || SEES_ALL.has(part) || (part !== 'contracts' && other === 'contracts')
         || (part !== 'contracts' && part !== 'core' && other === 'core');
