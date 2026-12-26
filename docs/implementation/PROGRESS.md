@@ -552,6 +552,7 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Two outside reviews of the design checked and the correct points worked in (D-444): `docs/frontend-engine/harness-study/reviews.md`
 - [x] Third outside review checked; the full design written as chapters, attacked and fixed (D-445): `docs/frontend-engine/harness-design/README.md`
 - [x] Owner: Pi is the base (D-446)
+- [x] Everything about agent 5 gathered in `docs/harness-study/` (D-447)
 - [ ] Open: the owner's other choices on that page; the look test and the hand test before any harness code
 - [ ] Owner: the seven choices in that README; then the look test and the hand test (experiment 0.5) (nothing is built before it)
 - [ ] Owner's four choices from that study (its README, "Your choices")
