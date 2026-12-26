@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import type { RequestItem } from '../../../src/contracts/index.ts';
+import { createRequests, guardSharedChange } from '../../../src/changes/index.ts';
+import { smallModel, world } from './fakes.ts';
+
+const stepper: RequestItem = { kind: 'component', what: 'a counter', why: 'count boxes', detail: { name: 'Stepper' } };
+const chart: RequestItem = { kind: 'component', what: 'a chart', why: 'show boxes', detail: { name: 'Chart' } };
+const go = () => new AbortController().signal;
+const notes = (decisions: string[]) => ({ summary: 'Added.', decisions, assumptions: [], exceptions: [], states: {}, questions: [] });
+
+async function twoAskers(first: RequestItem, second: RequestItem) {
+  const w = await world();
+  const service = createRequests(w.deps);
+  const [a, b] = [await w.add({ screen: 'SCR-001' }), await w.add({ screen: 'SCR-002' })];
+  const answers = [service.make(a, [first], go()), service.make(b, [second], go())];
+  await w.settleDown();
+  const [task] = await service.tick();
+  const fixer = await w.add({ ...task });
+  return { w, service, a, b, answers, task: task!, fixer };
+}
+
+describe('requests', () => {
+  it('two askers of the same thing get one change and the same answer', async () => {
+    const { w, service, answers, task, fixer } = await twoAskers(stepper, stepper);
+    expect(task).toMatchObject({ role: 'shared-fixer', area: 'look', lease: ['frontend/kit/', 'frontend/theme/'] });
+    expect(task.brief!.wanted).toHaveLength(1);
+    expect(await service.tick()).toEqual([]);
+    await service.settle(fixer, 'done', notes(['component:stepper: use <Stepper value onChange />']), 2);
+    for (const a of await Promise.all(answers)) expect(a).toMatchObject({ status: 'answered', revision: 2, text: expect.stringContaining('<Stepper value onChange />') });
+    expect(w.revisions).toEqual([expect.objectContaining({ kind: 'shared_note', revision: 2, requests: ['SCR-001', 'SCR-002'] })]);
+  });
+  it('one bad item does not sink the others, and only its asker is degraded', async () => {
+    const { w, service, a, b, answers, fixer } = await twoAskers(stepper, chart);
+    await service.settle(fixer, 'done', notes(['component:stepper: use <Stepper />', 'component:chart: not done, too slow']), 2);
+    expect((await Promise.all(answers)).map((x) => x.status)).toEqual(['answered', 'refused']);
+    expect(w.state.task(a.id).degraded).toEqual([]);
+    expect(w.state.task(b.id).degraded).toHaveLength(1);
+  });
+  it('a batch that fails is tried again one by one, then refused', async () => {
+    const { w, service, answers, fixer } = await twoAskers(stepper, chart);
+    await w.state.saveTask({ ...fixer, status: 'failed' });
+    await service.settle(w.state.task(fixer.id), 'failed', null, null);
+    const [alone] = await service.tick();
+    expect(alone!.brief!.requests).toHaveLength(1);
+    const again = await w.add({ ...alone, status: 'failed' });
+    await service.settle(again, 'failed', null, null);
+    expect((await answers[0])!.status).toBe('refused');
+  });
+  it('a field is answered by code through the gate, without a model', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const answer = service.make(task, [{ kind: 'field', what: 'length', why: 'show it', detail: { thing: 'Task', field: 'minutes', type: 'whole_number' } }], go());
+    await w.settleDown();
+    expect(w.state.task(task.id).status).toBe('waiting');
+    expect(await service.tick()).toEqual([]);
+    expect(await answer).toMatchObject({ status: 'answered', revision: 2 });
+    expect(w.applied[0]).toMatchObject({ op: 'field.add', thing: 'Task', field: { name: 'minutes', required: false } });
+    expect(w.state.task(task.id).status).toBe('running');
+    const there = await service.make(task, [{ kind: 'field', what: 'title', why: 'x', detail: { thing: 'Task', field: 'title' } }], go());
+    expect(there).toMatchObject({ status: 'answered', text: expect.stringContaining('already exists') });
+    expect(w.submitted).toHaveLength(1);
+  });
+  it('a folder another task holds is answered at once; a follow-up runs when it is free', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const kit = await w.add({ role: 'kit', lease: ['frontend/kit/'], holds_lease: true });
+    const task = await w.add({ screen: 'SCR-001' });
+    expect(await service.make(task, [stepper], go())).toMatchObject({ status: 'answered', text: expect.stringContaining('owned by another task') });
+    expect(await service.tick()).toEqual([]);
+    await w.state.saveTask({ ...kit, status: 'done', holds_lease: false });
+    expect(await service.tick()).toMatchObject([{ role: 'shared-fixer', lease: ['frontend/kit/', 'frontend/theme/'] }]);
+    expect(w.state.task(task.id).degraded).toEqual([]);
+  });
+  it('the time limit counts from the moment of asking and marks the screen degraded', async () => {
+    const { w, service, a, answers } = await twoAskers(stepper, stepper);
+    await w.clock.advance(14 * 60_000);
+    await w.settleDown();
+    expect(w.state.task(a.id).status).toBe('waiting');
+    await w.clock.advance(60_000);
+    expect((await Promise.all(answers)).map((x) => x.status)).toEqual(['timeout', 'timeout']);
+    expect(w.state.task(a.id).degraded).toHaveLength(1);
+    expect(await service.tick()).toEqual([]);
+  });
+  it('a disputed test goes to a strong worker that did not write the screen; the limit holds', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const item: RequestItem = { kind: 'test_wrong', what: 'T-1 is wrong', why: 'the book says 3', book_ref: 'SCR-001.t1' };
+    const answer = service.make(task, [item], go());
+    await w.settleDown();
+    const [judge] = await service.tick();
+    expect(judge).toMatchObject({ role: 'test-writer', lease: ['tests/SCR-001/'], brief: { strong: true, not_by: task.id } });
+    await service.settle(await w.add({ ...judge }), 'done', notes([]), null);
+    expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
+    expect((await service.make(task, [item], go())).status).toBe('refused');
+  });
+  it('a library goes to the operator and nothing is installed', async () => {
+    const w = await world();
+    const answer = await createRequests(w.deps).make(await w.add({}), [{ kind: 'library', what: 'charts-lib', why: 'x' }], go());
+    expect(answer).toMatchObject({ status: 'refused', text: expect.stringContaining('operator') });
+  });
+  it('after a restart an open request is asked again on the same clock, and lost work is handed out again', async () => {
+    const { w, a } = await twoAskers(stepper, chart);
+    await w.clock.advance(5 * 60_000);
+    const fresh = createRequests(w.deps);
+    void fresh.make(w.state.task(a.id), [stepper], go());
+    await w.settleDown();
+    expect(w.state.requests()).toHaveLength(2);
+  });
+  it('a part that returns to an earlier content is frozen and one strong fixer takes it', async () => {
+    const w = await world();
+    const file = 'frontend/kit/Stepper.tsx';
+    for (const [i, body] of ['A', 'B', 'A'].entries()) {
+      w.history[`k${i}:${file}`] = body;
+      w.revisions.push({ kind: 'shared_note', revision: i, commit: `k${i}`, files: [file], requests: [`SCR-00${i + 1}`], at: '' });
+    }
+    const service = createRequests(w.deps);
+    expect((await service.make(await w.add({}), [stepper], go())).text).toContain('takes no more changes');
+    const [task] = await service.tick();
+    expect(task).toMatchObject({ role: 'fixer', brief: { strong: true } });
+    await w.add({ ...task });
+    expect(await service.tick()).toEqual([]);
+  });
+  it('refuses a shared change that removes an export or a model ID', async () => {
+    const w = await world();
+    const after = `${w.paths.work}/after`;
+    await w.put(after, 'frontend/kit/Button.tsx', 'export const PressButton = () => null;\n');
+    const model = smallModel();
+    delete model.things.Task!.fields.title;
+    const problems = await guardSharedChange({ beforeDir: w.paths.live, afterDir: after, files: ['frontend/kit/Button.tsx'], before: smallModel(), after: model });
+    expect(problems.map((p) => p.symbol)).toEqual(['Button', 'field Task.title']);
+  });
+});

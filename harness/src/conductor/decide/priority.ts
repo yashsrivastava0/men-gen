@@ -1,0 +1,43 @@
+/** Who goes first (design 4.4): level, inherited level, age, group turn, place, ID. Pure. */
+import type { TaskRecord } from '../../contracts/index.ts';
+import { isOpen, type View } from './view.ts';
+
+const isScreen = (t: TaskRecord): boolean => t.kind === 'screen' || t.kind === 'example';
+
+export function dependencies(v: View, t: TaskRecord): TaskRecord[] {
+  return t.depends_on.map((id) => {
+    const named = v.tasks.find((x) => x.id === id);
+    const key = String(named?.brief.key ?? id).split('~')[0];
+    return v.tasks.findLast((x) => String(x.brief.key ?? x.id).split('~')[0] === key) ?? named;
+  }).filter((x): x is TaskRecord => x !== undefined);
+}
+
+export function level(v: View, t: TaskRecord): number {
+  if (t.kind === 'shared-fix') return t.brief.shared_fault ? 0 : 1;
+  if (t.brief.dispute || t.brief.answers) return 1;
+  if (t.kind === 'example' || t.brief.hard) return 2;
+  if (t.kind === 'screen') return v.tasks.some((o) => isScreen(o) && o.group === t.group && isOpen(o)) ? 3 : 2;
+  if (t.kind === 'tests' || t.kind === 'journey-tests') return 4;
+  return t.kind === 'review' ? 5 : 3;
+}
+
+/** A task takes the level of the most urgent task that waits for it, and rises one level for each `age_step_min`. */
+export function effective(v: View, t: TaskRecord, now: number): number {
+  const waiters = v.tasks.filter((o) => o.status === 'pending' && dependencies(v, o).some((d) => d.id === t.id));
+  const inherited = Math.min(level(v, t), ...waiters.map((o) => level(v, o)));
+  const waited = Math.max(0, now - Date.parse(t.created));
+  return Math.max(0, inherited - Math.floor(waited / (v.settings.queue.age_step_min * 60_000)));
+}
+
+/** When this group last started a screen; 0 for never. The group that waited longest goes first. */
+export function groupTurn(v: View, group: string | null): number {
+  return Math.max(0, ...v.tasks.filter((t) => isScreen(t) && t.group === group).map((t) => Number(t.brief.started_at ?? 0)));
+}
+
+export function inOrder(v: View, tasks: TaskRecord[], now: number): TaskRecord[] {
+  const rank = new Map(tasks.map((t) => [t.id, [effective(v, t, now), isScreen(t) ? groupTurn(v, t.group) : 0, t.place] as const]));
+  return [...tasks].sort((a, b) => {
+    const [x, y] = [rank.get(a.id)!, rank.get(b.id)!];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || (a.id < b.id ? -1 : 1);
+  });
+}
