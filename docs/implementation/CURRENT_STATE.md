@@ -2,6 +2,8 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
+> **2026-12-26 (latest): Pi, Cline and the OpenHands SDK are studied for agent 5 (D-441): `docs/frontend-engine/harness-study/README.md`.** Proposals only: base on Pi, four choices for the owner. Nothing is built. The study is material for the architecture step.
+
 > **2026-12-26 (later): the requirements of agent 5 are complete, by the owner's word: `docs/frontend-engine/OWNER-REQUIREMENTS.md`.** Nothing is built. Next, on the owner's word: the look test and the architecture, both from that page.
 
 > **2026-12-26: agent 5, the build harness, was researched and discussed; nothing is built. The owner builds their own from open-source references (D-438). Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`.**
@@ -83,7 +85,7 @@ Three things live side by side here:
 
 ## 2. What we are working on right now: the frontend engine (research stage)
 
-Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/frontend-engine/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). The study of the three open-source harnesses is `docs/frontend-engine/harness-study/README.md` (D-441). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
 
 ## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 
