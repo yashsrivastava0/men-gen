@@ -1,0 +1,176 @@
+/** Child processes under one roof: own process group, short clean environment, limits, nothing left behind (design 5.6, 4.9). */
+import { spawn, type ChildProcess } from 'node:child_process';
+import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { setPriority } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { BuildPaths, Processes, RunOptions, RunResult, RunningProcess } from '../contracts/index.ts';
+import { HarnessError, messageOf, redact, sha256 } from '../core/index.ts';
+import { killNoted, signalGroup, type ProcessNote } from './leftover-processes.ts';
+import { boxed, sandboxProfile } from './sandbox.ts';
+
+const GRACE_MS = 2_000; // between the polite signal and the hard one
+const DEFAULT_LIMIT_MS = 600_000;
+const alive = new Set<number>(); // of every instance, for the exit of the harness itself
+process.once('exit', () => { for (const pid of alive) signalGroup(pid, 'SIGKILL'); });
+
+/** Keeps the first and the last part of a long output. */
+class Kept {
+  private head: Buffer[] = [];
+  private tail: Buffer[] = [];
+  private headBytes = 0;
+  private tailBytes = 0;
+  private dropped = 0;
+  add(chunk: Buffer): void {
+    const room = HEAD_BYTES - this.headBytes;
+    if (room > 0) {
+      this.head.push(chunk.subarray(0, room));
+      this.headBytes += Math.min(room, chunk.length);
+      chunk = chunk.subarray(room);
+    }
+    if (chunk.length === 0) return;
+    this.tail.push(chunk);
+    this.tailBytes += chunk.length;
+    while (this.tailBytes - this.tail[0]!.length >= TAIL_BYTES) {
+      const gone = this.tail.shift()!.length;
+      this.tailBytes -= gone;
+      this.dropped += gone;
+    }
+  }
+  text(): string {
+    const middle = this.dropped > 0 ? `\n… ${this.dropped} bytes left out …\n` : '';
+    return Buffer.concat(this.head).toString('utf8') + middle + Buffer.concat(this.tail).toString('utf8');
+  }
+}
+const HEAD_BYTES = 1_000_000;
+const TAIL_BYTES = 4_000_000;
+
+/** A private home and temp folder with a short path: programs put sockets there, and those names may have 104 letters. */
+function privateFolders(root: string): { home: string; temp: string; base: string } {
+  const user = process.getuid?.() ?? 0;
+  const base = `/private/tmp/mobigen-${user}-${sha256(root).slice(0, 8)}`;
+  const parent = process.platform === 'darwin' ? base : base.replace('/private', '');
+  const at = { base: parent, home: join(parent, 'home'), temp: join(parent, 't') };
+  for (const dir of [at.base, at.home, at.temp]) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const is = lstatSync(at.base);
+  if (!is.isDirectory() || is.uid !== user) throw new HarnessError('harness', `The folder ${at.base} belongs to someone else.`);
+  return at;
+}
+
+function cleanEnv(folders: { home: string; temp: string }, extra: Record<string, string> = {}): Record<string, string> {
+  for (const [name, value] of Object.entries(extra)) {
+    if (redact(value) !== value) throw new HarnessError('secret_path', `The value of ${name} looks like a key. Keys are never given to a child process.`);
+  }
+  return {
+    PATH: `${dirname(process.execPath)}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+    HOME: folders.home, TMPDIR: folders.temp, LANG: 'en_US.UTF-8', TERM: 'dumb', CI: '1', NO_COLOR: '1', ...extra,
+  };
+}
+
+export function createProcesses(paths: BuildPaths): Processes {
+  const file = join(paths.state, 'processes.json');
+  const mine = new Map<number, ProcessNote & { stop(): Promise<void> }>();
+  let before: ProcessNote[] | null = null; // what an earlier harness process left in the file
+
+  function leftBehind(): ProcessNote[] {
+    if (before) return before;
+    try {
+      before = JSON.parse(readFileSync(file, 'utf8')) as ProcessNote[];
+    } catch {
+      before = []; // no file, or nothing usable in it
+    }
+    return before;
+  }
+  /** At once and without a disk flush: it only has to outlive the harness, not the machine. */
+  function note(): void {
+    const list = [...leftBehind(), ...[...mine.values()].map(({ pid, started, name }) => ({ pid, started, name }))];
+    mkdirSync(paths.state, { recursive: true });
+    writeFileSync(`${file}.next`, JSON.stringify(list));
+    renameSync(`${file}.next`, file);
+  }
+
+  async function launch(name: string, cmd: string[], o: RunOptions, onChunk: (from: 'out' | 'err', chunk: Buffer) => void) {
+    o.signal?.throwIfAborted();
+    const folders = privateFolders(paths.root);
+    const env = cleanEnv(folders, o.env);
+    const full = o.sandbox === 'model-code'
+      ? boxed(cmd, sandboxProfile({ paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base })) : cmd;
+    const child: ChildProcess = spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+    await new Promise<void>((resolve, reject) => {
+      child.once('spawn', resolve);
+      child.once('error', (error) => reject(new HarnessError('did-not-run', `The command ${cmd[0]} could not be started: ${messageOf(error)}`)));
+    });
+    const pid = child.pid!;
+    let timedOut = false;
+    child.on('error', () => undefined); // a failed signal; the exit tells the rest
+    child.stdout!.on('data', (c: Buffer) => onChunk('out', c));
+    child.stderr!.on('data', (c: Buffer) => onChunk('err', c));
+    if (o.stdin !== undefined) {
+      child.stdin!.on('error', () => undefined); // it ended without reading; its exit code tells
+      child.stdin!.end(o.stdin);
+    }
+    child.once('exit', () => signalGroup(pid, 'SIGKILL')); // what it started must not outlive it, nor hold its output open
+    const exited = new Promise<number | null>((resolve) => {
+      child.once('close', (code) => {
+        clearTimeout(timer);
+        o.signal?.removeEventListener('abort', onAbort);
+        alive.delete(pid);
+        mine.delete(pid);
+        note();
+        resolve(code);
+      });
+    });
+    const stop = async (): Promise<void> => {
+      signalGroup(pid, 'SIGTERM');
+      const hard = setTimeout(() => signalGroup(pid, 'SIGKILL'), GRACE_MS);
+      await exited;
+      clearTimeout(hard);
+    };
+    const onAbort = (): void => void stop();
+    const timer = o.timeoutMs === undefined ? undefined : setTimeout(() => { timedOut = true; void stop(); }, o.timeoutMs);
+    alive.add(pid);
+    mine.set(pid, { pid, started: Date.now(), name, stop });
+    note();
+    if (o.lowPriority) {
+      try {
+        setPriority(pid, 10);
+      } catch {
+        // it already ended
+      }
+    }
+    o.signal?.addEventListener('abort', onAbort, { once: true });
+    if (o.signal?.aborted) onAbort();
+    return { pid, exited, stop, timedOut: () => timedOut };
+  }
+
+  return {
+    async run(cmd, o): Promise<RunResult> {
+      const out = new Kept();
+      const err = new Kept();
+      const from = performance.now();
+      const child = await launch(cmd[0] ?? '', cmd, { ...o, timeoutMs: o.timeoutMs ?? DEFAULT_LIMIT_MS }, (where, chunk) => (where === 'out' ? out : err).add(chunk));
+      const code = await child.exited;
+      return { code, stdout: out.text(), stderr: err.text(), timedOut: child.timedOut(), ms: Math.round(performance.now() - from) };
+    },
+    async start(name, cmd, o): Promise<RunningProcess> {
+      const all = new Kept();
+      const listeners = new Set<(line: string) => void>();
+      const rest = { out: '', err: '' };
+      const child = await launch(name, cmd, o, (where, chunk) => {
+        all.add(chunk);
+        const lines = (rest[where] + chunk.toString('utf8')).split('\n');
+        rest[where] = lines.pop()!;
+        for (const line of lines) for (const fn of listeners) fn(line);
+      });
+      return { pid: child.pid, name, onLine: (fn) => void listeners.add(fn), output: () => all.text(), stop: child.stop, exited: child.exited };
+    },
+    async killAll() {
+      await Promise.all([...mine.values()].map((p) => p.stop()));
+    },
+    async killLeftovers() {
+      const old = leftBehind();
+      await killNoted(old);
+      before = [];
+      note();
+    },
+  };
+}
