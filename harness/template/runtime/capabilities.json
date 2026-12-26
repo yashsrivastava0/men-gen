@@ -1,0 +1,25 @@
+{
+  "about": "What the runtime can do. Intake compares the book with this (design 3.1, 3.2). Several names of one ability stand side by side because books name them differently.",
+  "phone": {
+    "push_remote": "web stand-in", "push_local": "web stand-in", "notifications": "web stand-in",
+    "camera": "web stand-in", "photos": "web stand-in", "photo_library": "web stand-in", "photo_picker": "web stand-in",
+    "files": "web stand-in", "file_picker": "web stand-in",
+    "share": "web stand-in", "share_sheet": "web stand-in",
+    "clipboard": "works", "copy_text": "works",
+    "haptics": "web stand-in",
+    "open_link": "works", "open_email_app": "works", "mail": "works", "phone_call": "works",
+    "link_to_the_app": "web stand-in", "invitation_link": "web stand-in", "deep_link": "web stand-in",
+    "location": "web stand-in", "place": "web stand-in",
+    "secure_storage": "web stand-in", "secure_store": "web stand-in", "offline_storage": "works",
+    "network_state": "works", "connection_state": "works", "time_zone": "works", "dynamic_type": "web stand-in",
+    "calendar": "missing", "biometrics": "missing", "keep_awake": "missing",
+    "contacts": "missing", "microphone": "missing", "bluetooth": "missing", "background_location": "missing",
+    "health": "missing", "nfc": "missing", "in_app_purchase": "missing", "speech": "missing"
+  },
+  "sign_in": ["demo"],
+  "channels": ["push", "text message", "sms", "email", "mail", "in the app", "in_app", "inbox"],
+  "files": ["image/jpeg", "image/png", "image/webp"],
+  "asset_kinds": ["lottie", "sound", "icon", "illustration", "font", "logo", "photo"],
+  "field_types": ["id", "text", "long_text", "whole_number", "number", "money", "yes_no", "date", "moment", "time", "choice", "reference", "picture", "file", "place", "record", "other"],
+  "places_max": 5
+}

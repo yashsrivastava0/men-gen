@@ -1,0 +1,142 @@
+THE RUNTIME: every public name for screens (@runtime) and call handlers (@server).
+The ready components have their own list: frontend/base/api.txt. Names not in these lists do not exist.
+
+1. WHAT MAY BE IMPORTED WHERE
+  screen folder (frontend/screens/<SCR>/)  @kit, @runtime, @theme, @rules, @generated/* (not server/), own folder,
+                                           react, react-hook-form, zod
+  kit component (frontend/kit/)            @kit base parts, @theme, @runtime, react, the drawing libraries of the template
+  rules (shared/rules/)                    @generated/* types, own folder. Plain functions: no clock, network, storage, random
+  call handler (shared/calls/<area>/)      @server, @rules, @generated/* types
+  demo rows (shared/demo/)                 @generated/* types
+  Never in a screen: expo-*, expo-router, View/Text/Pressable/Button/Alert/Linking/Share of react-native, fetch, Date,
+  setTimeout, setInterval, requestAnimationFrame, localStorage, Math.random, console, @server, another screen's folder.
+  Only generated route files import @runtime/shell. Tests import runtime/testing.
+
+2. RESULT: a call or phone ability never throws
+  type Result<T, C> = { ok: true; value: T }
+                    | { ok: false; code: C; value: object | null }   a named failure of the book
+                    | { ok: false; code: ''; value: null }           no answer: it may or may not have been saved
+
+3. A SCREEN
+  export default function Screen(values: RouteValues['task_show']) { ... }
+  Values are checked and of their real type. Sign-in, role, missing values, root testID, error page: done by the frame.
+  Example:
+    import { go, server, tid, useAction, useCall } from '@runtime';
+    export default function Screen({ task_id }: RouteValues['task_show']) {
+      const { value, state } = useCall(server.getTask, { task_id });
+      const done = useAction(server.markTaskDone, { id: 'SCR-007.done', about: task_id });
+      ...
+    }
+
+4. MOVING
+  go.<route>(values, { first?: boolean, replace?: boolean }): void     go.task_show({ task_id: task.id })
+     first: nothing stays behind it. replace: takes the place of this screen.
+  go.back(): void                                  history, else the route's own way back
+  openedFrom(): string                             a route name, 'message', 'link' or 'start'
+  useLeaveGuard(dirty: boolean, ask: () => Promise<boolean>): void
+                                                   useLeaveGuard(changed, () => ask('task_write.asks'))
+
+5. WORDS
+  say(key, values?): string                        say('home.hello', { name: me.name })
+     Keys and values are checked by types. A missing value shows nothing, never "{name}".
+     With a number `count`, the keys <key>.one and <key>.other are used when they exist.
+  tid(id, entityId?): string                       tid('SCR-006.done', task.id) -> 'SCR-006.done:task-1'
+  format.money({ amount, currency } | amount)      whole number of the smallest unit: 1250 -> 12.50
+  format.number(n, digits?)   format.list(names, 'and' | 'or')   format.length(text)
+  format.day('2027-06-14', 'long' | 'short')       format.relativeDay(day)   today, tomorrow, yesterday, else the date
+  format.time(clock time or moment)                format.moment(moment)
+     null and undefined give ''.
+
+6. ASKING AND TELLING
+  ask(key, values?): Promise<boolean>              const sure = await ask('task.delete.asks')
+     <key> is the question; <key>.text, <key>.yes, <key>.no when written.
+  ask({ title, text?, yes?, no?, danger?, testID? }): Promise<boolean>
+  announce(text, { show?, kind?: 'plain' | 'good' | 'bad', testID?, ms? }): void
+     Tells the screen reader; with show it also stands on the screen for 4 seconds.
+  onMessage((m) => void): () => void               m: { id, text, values, at, route }; the answer stops it
+
+7. LOOK
+  useLook(): { dark, colour: Record<name, string>, letters, space, corner, motion, reducedMotion, textScale, largeText, effects }
+     The names are the look's own (generated/look.ts). largeText: put side by side below each other. effects false: plain fallback.
+
+8. PHONE: phone.<ability>
+  With a permission: status() and ask() -> 'not_asked' | 'granted' | 'denied' | 'blocked' | 'unavailable'
+     ask() only after a touch and only when the book says so. 'blocked': offer phone.open.settings().
+  camera      status ask take(): Result<Picked>          photos    pick(): Result<Picked>   (needs no permission)
+  files       pick(types?): Result<Picked>               location  status ask where(): Result<{ lat, lng }>
+  push_remote status ask token(): Result<string>
+  push_local  status ask later({ title, text, seconds, data? }): Result<string>   cancel(id)
+  share       text({ text, url?, title? }): Result<{ known }>   file(uri, type?)
+  clipboard   copy(text)      haptics  tap()  play('light' | 'medium' | 'good' | 'bad'): void
+  open        link(address)   mail({ to, subject?, text? })   call(number)   settings()
+  secure      get(key)  set(key, value)  remove(key)
+  calendar, biometrics, awake: not in the template; they answer code 'not_available'
+  Picked = { uri, name, type, width?, height?, size? }. Codes: 'not_available', 'not_allowed', 'cancelled', 'failed'.
+  Everything but haptics answers a Promise.
+    const r = await phone.share.text({ text });  if (!r.ok && r.code === 'not_available') show the text with "Copy"
+
+9. CALLS, SHARED VALUES, CLOCK, INTERNET  (design 3.2)
+  server.<call>(values): Promise<Result>           const r = await server.addTask({ title })
+     Besides its own codes a call may answer 'failed', 'signed_out' and 'not_valid'. The runtime handles 'signed_out'.
+  useCall(server.<call>, values): { value, loadedAt, state, code, refreshing, again() }
+     state: 'loading' | 'ready' | 'failed' | 'no_internet'. The last good value stays while it loads again.
+     value is null only when nothing was ever loaded. Live calls ask again by themselves.
+  useAction(server.<call>, { id, about?, onDone? }): { run(values), busy, outcome, clear() }
+     id: the button's ID. about: the entity ID of a row. One send for each press; a second press while busy does nothing.
+     onDone(value, outcome) runs after a yes, also when the screen was left: put the jump there.
+     outcome: { ok, id, suffix, code, value, about } or null. <Outcome of={action} /> of the kit shows the sentence.
+  loadAgain(server.a, server.b): Promise<void>     after a write the call's own `reloads` load by themselves
+  whenLoadAgain(server.a, () => void): () => void  the answer stops it
+  shared.<name>.get() .set({ field }) .empty()     null when empty; set changes only the named fields; null clears one
+  useShared('<name>')                              the same value, redraws when it changes. Never write shared.me.
+  newMark(): string                                one mark for each try of a write with a key
+  atNextStart({ call: server.a, values, mark? })   data, not a function; sent when the app opens again
+  clock.now() clock.serverNow() clock.today()      texts: moment, moment, date
+  clock.after(ms, fn) clock.every(ms, fn)          both answer their stop; they end with the screen
+  useToday(): string                               redraws at midnight
+  awaySince(moment): number                        seconds the app was out of sight since then; Infinity when it was closed
+  useInternet(): boolean                           false: grey buttons (`blocked`), nothing is queued
+  signInEnded(): void     log(event, data?)     log.error(text, error?)
+
+10. WHAT shared/rules/index.ts MAY EXPORT FOR THE RUNTIME (both optional, both plain functions)
+  export function gate({ route, user, role, shared }): string | null
+     The route name to open instead, or null to stay. Runs each time a screen comes to the front.
+     user is { id, role } or null. Example: if (!user && route === 'task_list') return 'welcome';
+  export const links: Record<route name, ({ route, values, user, shared }) => { route, values? } | null>
+     Runs before a link from outside opens. null: open nothing.
+
+11. A CALL HANDLER  (shared/calls/<area>/<call>.ts, design 3.5)
+  import { handle } from '@server';
+  export default handle('markTaskDone', async ({ input, me, tx, now, fail }) => {
+    const task = await tx.get('Task', input.task_id);
+    if (!task || task.owner !== me.userId) return fail('not_found');
+    if (task.state === 'done') return { task };
+    return { task: await tx.change('Task', task.id, { state: 'done', done_at: now }) };
+  });
+  input  already checked by its schema      me   { userId, role, name, phone }; userId '' when signed out.
+         Take the person from me, never from input.
+  now    moment of the app clock            fail(code, value?, { keep: true }?)  undoes all writes unless keep
+  send   the pretend services: mail({ to, subject?, text, link?, code? })  sms({ to, text, code? })
+         push({ to, message: 'MSG-001', values? })  code({ to, by: 'mail' | 'sms' })  link({ path }): { key, url }
+         payment({ key, amount, currency, about? })  social({ provider })  file(id)
+         Each answers { ok: true, id } or { ok: false, code }; link answers at once.
+  later({ key, at, job, values? })  runs `export const jobs = { <job>: async ({ values, tx, now, me, send, later }) => {} }`
+         of the same file at that moment; it must check again whether it still should. later.cancel(key)
+  Return the output, or fail(...). A GET may not write. Nothing else may be reached: no network, timer, random, other call.
+  Answer 'not_found' for a row the person may not see.
+  Also from '@server': isNotUnique(error, field?), addDays(day, n), addSeconds(moment, n), daysBetween(from, to),
+  dayIn(moment, zone), timeIn(moment, zone), momentIn(day, time, zone), types Tx, Read, Me, Handler, Job.
+
+12. tx: THE STORE  (design 3.6)
+  get(thing, id): row | null                find(thing, where): first row | null
+  list(thing, { where?, order?, limit?, after? }): { rows, next }     next goes into `after` for the next page
+  count(thing, where?): number              max(thing, field, where?): value | null
+  add(thing, values): row                   change(thing, id, patch): row     throws not_found when it is gone
+  remove(thing, id): boolean                lock(thing, id): row | null
+  where: { state: 'open', due_on: { lte: day }, owner: null }     tests: in not gt gte lt lte has same contains
+  order: ['due_on', '-created_at']          '-' falls; ties go by ID; rows without a value come last
+  In a patch: absent keeps the value, null empties it, '' and [] are values.
+  Count then add, or "next number": lock the parent row first.
+  Rows are copies: only change() saves.
+  Moment: UTC text '2027-01-05T18:40:00Z'. Date: '2027-01-05'. Money: whole number of the smallest unit.
+    const { rows } = await tx.list('Task', { where: { move: me.userId }, order: ['due_on'], limit: 50 });
