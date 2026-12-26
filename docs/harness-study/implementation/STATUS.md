@@ -1,6 +1,6 @@
 # Status of the coding harness at the 02:30 stop, 2026-12-27
 
-**In one line:** every part of the harness is written and pushed, most parts pass their own offline tests, but no app has been built from start to end yet and no real model has ever answered.
+**In one line:** every part of the harness is written and pushed, most parts pass their own offline tests, but no screen of a generated app has been seen working in a browser yet, no app has been built from start to end, and no real model has ever answered.
 
 Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Code: `harness/`. Plan and folder map: [PLAN.md](PLAN.md). How to run it: `harness/README.md`.
 
@@ -9,7 +9,7 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 | Part | What ran | Result |
 | --- | --- | --- |
 | Intake (reads the book) | both sample books | Box by Box: 20 screens, 46 calls, 0 unresolved references. Morning Bread: 7 of 30 screens written in the book, 68 lines listed as not built |
-| App model | check, operations | 0 findings on both books, 17 tests; about half of the 40 operations have no test of their own |
+| App model | check, operations | 0 findings on both books, 99 tests; every one of the 40 operations has a yes case, a refusal and a repeat, and 250 random calls keep the model clean |
 | Generators | both books, twice | same bytes each time; Box by Box 165 files generated and 103 starter files, Morning Bread 135 and 98; 37 tests; all book formulas give their example's result |
 | Type check of a generated app | both books | down to 4 errors at 02:13, all waiting for server files that were still being written |
 | Web export of a generated app | Box by Box | builds, 4,258 modules, 4.6 s in Metro, in a scratch copy with two patches that have since gone into the template |
@@ -17,11 +17,12 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 | Runtime, shell | plain logic | 23 tests (moving, words, links) |
 | Database store | PGlite | 20 tests on generated tables |
 | Trials (build, open, photograph) | small fixture app, real Chromium | 8 tests |
-| Models and runner | practice model, both real vendor adapters behind a fake transport | tests pass except one new one, see below |
+| Models and runner | practice model, both real vendor adapters behind a fake transport | runner 45 tests (endless loops, budgets, stops, broken answers), models passed on their own |
 | Roles, sheets, skills | both books | 13 role texts, 19 skills, 15 tests |
 
 ## Found by the first real runs
 
+- **No generated screen has been seen working.** Box by Box was exported, served and opened in Chromium at 02:27: all four addresses tried showed the app's own error page. That export was older than the fix below.
 - Every screen of a real build showed the error page: the React Compiler did not recognise a store method called `use()` as a hook. The fix (`useValue`) is in the template since 02:26 and its unit tests pass, but no screen has been seen opening with it yet.
 - The web player for Lottie animations was missing, so no app could be exported. Added. Its engine is served from the app itself, not from a public server.
 - Metro's shared cache can carry one copy's screens into another copy's export. Every app folder needs its own `MDE_METRO_CACHE`.
@@ -42,6 +43,8 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 - **Partial books** are accepted with a warning. Design 2.4 says they block. The owner has to choose.
 - **Intake checks** B21, M6, M8, font licences, free memory and the build lock answer "did not run".
 - **Intake tests are not green:** the last full run on the overloaded Mac gave 29 passed and 8 failed; 4 were time limits, the cause of the other 4 is unknown. Run them first: `node_modules/.bin/vitest run --project unit --testTimeout 90000 tests/unit/intake`.
+- **Generators and app model** were changed after their last full test run. Run `MDE_SAMPLE_MODELS=<two model files> node_modules/.bin/vitest run --project unit tests/unit/generators-data tests/unit/app-model`.
+- **Generated rule tests** load, but all are skipped as waiting until a worker writes the rules.
 - **Generated kit tests** have never run under Jest; the base components have never been drawn in a browser or on a phone.
 - **Phone abilities** calendar, biometrics and keep-awake have no library and answer "not available".
 - **Base components** use React Native's own Modal for sheets; TrueSheet, sonner and HeroUI Native are not used.
@@ -53,7 +56,7 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 
 | Part | Works | Not proven or missing |
 | --- | --- | --- |
-| Compose | starts in practice mode with all real parts, serves the page, closes cleanly; 18 tests | a real build of Morning Bread was started at 02:24 and had reached phase 0; the phase 7 join has never run |
+| Compose | starts in practice mode with all real parts, serves the page, closes cleanly; 18 tests | a real practice build reached phase 1 (skeleton) after 33 seconds and was still there at 86 seconds, when its time limit ended it: hanging or only slow is not known; no task, publication or preview seen; the phase 7 join has never run |
 | Conductor | a pretend build of 8 screens (fake neighbours) finishes through phase 7; killed after each of saves 1 to 133 it recovered | failed at save 134, fixed, re-run not finished; no gallery review of the kit; "change the look" may end in a stop |
 | Gate | 20 of 21 tests on the real workspace, all 7 crash points | the 21st was a test fault, re-run not finished; preview server is not restarted when it dies |
 | Checks | parse, types, house and book rules ran on a real app; 45 tests | **no complete check has passed yet**: lint and unit steps hit their time limit on the overloaded Mac, and the gate needs them |
@@ -63,6 +66,7 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 | Test kit and reference app | server tests pass, types clean | its 16 browser tests have not run |
 | Practice answers | write a parsing file for every task of 13 roles | cannot judge, and cannot repair a fault in their own files |
 | User changes, phone | 31 tests with fakes; a change that removes stored data always asks | nothing with the real gate |
+| State, workspace, config | 31 tests; `kill -9` lost nothing promised; the sandbox refused outside writes, `.env` reads and outside connections | the Linux lock; the web export inside the sandbox |
 | Page and commands | page seen in Chromium at two widths, light and dark; `check` runs on a real book | `build`, `resume`, `wish`, `restore` against the real conductor; "point at something" has no other side in the app |
 | Database join (phase 7) | the store itself; three `kill -9` in the middle of writing lost nothing confirmed; the same key sent twice gives one row | four proofs have no runner (contract_memory, contract_pg, calls_pg, restart_killed), so the switch refuses. Not passed yet: `conformance.test.ts` on PGlite (4 of 18, at least 5 of the 14 failures are time limits), `changes.test.ts`, `backend-join.test.ts` |
 
