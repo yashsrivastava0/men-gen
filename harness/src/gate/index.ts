@@ -1,0 +1,114 @@
+/** The one way into live/: takes finished tasks, judges them on the newest app, publishes what passes (design 4.12). */
+import type { Gate, GateVerdict } from '../contracts/index.ts';
+import { HarnessError, SerialQueue, messageOf, newId } from '../core/index.ts';
+import { Baseline } from './baseline.ts';
+import { formBatch } from './batch.ts';
+import { Preview } from './preview.ts';
+import { GateQueue } from './queue.ts';
+import { recoverPublication } from './recover.ts';
+import { restoreVersion } from './restore.ts';
+import { publish, sendBack, type Line } from './split.ts';
+import { recordedCommit, verifyLive } from './steps/verify-live.ts';
+import type { GateDeps } from './types.ts';
+import { didNotRun } from './types.ts';
+
+export type { GateDeps, Health, CrashPoint } from './types.ts';
+
+const WITH_VERSIONS = new Set(['preview1', '6', '7', 'preview2']);
+
+export function createGate(d: GateDeps): Gate {
+  const queue = new GateQueue();
+  const preview = new Preview(d);
+  const live = new Baseline(d);
+  const work = new SerialQueue(); // batches, restores and preview starts never overlap
+  const { batch_max, batch_wait_s, max_wait_s } = d.config.settings.gate;
+  let busy = false;
+  let stopped = '';
+  let timer: AbortController | null = null;
+
+  const line: Line = {
+    d, queue, preview, live,
+    async stop(why) {
+      stopped = why;
+      await d.state.saveBuild({ status: 'needs_user', paused_because: why });
+      await d.state.say({ from: 'harness', text: `I stopped: ${why}` });
+      d.state.log({ kind: 'gate', result: 'fail', why });
+    },
+  };
+
+  /** Held tasks go on when live moved or the fault was closed; an unfixed fault blocks them, so nothing waits for ever. */
+  async function letGo(): Promise<void> {
+    if (!queue.heldTasks().length) return;
+    const head = await d.workspace.head(d.paths.live);
+    const open = new Map(d.state.faults().map((f) => [f.id, f.status]));
+    for (const { task, hold } of queue.heldTasks()) {
+      if (open.get(hold.fault) === 'unfixed') await sendBack(line, d.state.task(task), didNotRun('The published app itself does not build, and that was not repaired.'));
+    }
+    queue.releaseHolds((h) => h.live === head && open.get(h.fault) === 'open');
+  }
+
+  async function next(): Promise<void> {
+    await preview.readErrors();
+    await letGo();
+    for (const w of queue.ready((id) => d.state.task(id))) { // cancelled or stopped while it waited
+      if (w.task.status !== 'publishing') queue.settle(w.task.id, { verdict: 'did-not-run', text: 'did-not-run: the task was stopped before it was published.', faults: [], commit: null });
+    }
+    const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
+      { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b));
+    if (choice.kind === 'wait') wakeIn(choice.ms);
+    if (choice.kind !== 'go') return;
+    const ids = choice.batch.map((t) => t.id);
+    try {
+      await publish(line, choice.batch);
+    } catch (error) {
+      d.state.log({ kind: 'error', result: 'fail', tasks: ids, why: messageOf(error) });
+      for (const id of ids) if (queue.has(id) && d.state.task(id).status === 'publishing') await sendBack(line, d.state.task(id), didNotRun(`harness: ${messageOf(error)}`));
+    }
+    await live.drop();
+    if (!stopped) setImmediate(tick);
+  }
+
+  function wakeIn(ms: number): void {
+    timer?.abort();
+    const mine = (timer = new AbortController());
+    d.clock.sleep(ms, mine.signal).then(tick, () => {});
+  }
+
+  function tick(): void {
+    if (busy || stopped) return;
+    busy = true;
+    work.run(next).catch((error: unknown) => d.state.log({ kind: 'error', result: 'fail', why: messageOf(error) })).finally(() => (busy = false));
+  }
+
+  return {
+    submit(task): Promise<GateVerdict> {
+      const answer = queue.add(task, d.clock.ms());
+      setImmediate(tick);
+      return answer;
+    },
+    tick,
+    idle: () => !busy && (queue.length === 0 || stopped !== ''),
+    queueLength: () => queue.length,
+    recover: () => work.run(async () => {
+      for (const id of await recoverPublication(d, preview)) void queue.add(id, d.clock.ms(), false);
+      stopped = '';
+    }),
+    restore: (version, data) => work.run(() => restoreVersion(d, preview, version, data)),
+    startPreview: () => work.run(async () => {
+      const checked = await verifyLive(d);
+      if (!checked.ok) throw new HarnessError('live_changed', checked.why);
+      const { app_version, phase } = d.state.build();
+      if (app_version === 'v0' && WITH_VERSIONS.has(phase)) {
+        await d.workspace.tag(d.paths.live, 'v1', checked.commit);
+        await d.state.addPublication({
+          id: newId('pub'), state: 'recorded', tasks: [], commit: checked.commit, previous_commit: recordedCommit(d.state) ?? checked.commit,
+          revision: null, app_version: 'v1', at: d.clock.now().toISOString(), why: 'first preview',
+        });
+        await preview.adopt('v0', 'v1');
+        await d.state.saveBuild({ app_version: 'v1' });
+      }
+      return preview.start(checked.commit);
+    }),
+    stopPreview: () => work.run(() => preview.stop()),
+  };
+}

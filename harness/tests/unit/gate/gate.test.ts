@@ -1,0 +1,148 @@
+import { readlink } from 'node:fs/promises';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { TaskRecord } from '../../../src/contracts/index.ts';
+import { exists } from '../../../src/core/index.ts';
+import { formBatch } from '../../../src/gate/batch.ts';
+import { createGate, type CrashPoint } from '../../../src/gate/index.ts';
+import { SCREENS, all, git, put, world, type World } from './world.ts';
+
+vi.setConfig({ testTimeout: 90_000 }); // real git: slow when the machine is busy
+
+let w: World;
+beforeEach(async () => { w = await world(); });
+afterEach(async () => { await w.clean(); });
+
+describe('a batch (design 4.12)', () => {
+  test('five good screens move live once, with one commit each', async () => {
+    const tasks = await Promise.all(SCREENS.map((s) => w.screenTask(s, 'good')));
+    const verdicts = await all(w, tasks);
+    expect(verdicts.map((v) => v.verdict)).toEqual(Array(5).fill('pass'));
+    expect(w.calls.moves).toBe(1);
+    expect(await git(w.paths.live, 'rev-list', '--count', 'HEAD')).toBe('6');
+    for (const t of tasks) expect(await git(w.paths.live, 'log', '--format=%(trailers:key=Task-ID)')).toContain(t.id);
+    expect(tasks.every((t) => t.status === 'done' && !t.holds_lease)).toBe(true);
+  });
+  test('one bad screen leaves with a try, four pass', async () => {
+    const tasks = await Promise.all(SCREENS.map((s, i) => w.screenTask(s, i === 2 ? 'TESTBAD' : 'good')));
+    const verdicts = await all(w, tasks);
+    expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass', 'fail', 'pass', 'pass']);
+    expect(tasks[2]!.done_failures).toBe(1);
+    expect(await w.live('frontend/screens/SCR-3/Screen.tsx')).toBe('empty');
+  });
+  test('two tasks that only together break the build: the later one is charged', async () => {
+    const tasks = [await w.screenTask('SCR-1', 'HALF'), await w.screenTask('SCR-2', 'HALF')];
+    expect((await all(w, tasks)).map((v) => v.verdict)).toEqual(['pass', 'fail']);
+    expect(tasks.map((t) => t.done_failures)).toEqual([0, 1]);
+  });
+  test('plain live broken: nobody is charged, the task is held and a shared fault is open', async () => {
+    await put(w.paths.live, 'frontend/screens/SCR-5/Screen.tsx', 'NOBUILD');
+    await git(w.paths.live, 'commit', '-qam', 'broken');
+    const t = await w.screenTask('SCR-1', 'good');
+    void w.gate.submit(t.id);
+    await expect.poll(() => w.mem.faults.length, { timeout: 8000 }).toBe(1);
+    expect([t.done_failures, t.status, w.mem.faults[0]!.sorted_as, w.gate.queueLength()]).toEqual([0, 'publishing', 'shared', 1]);
+  });
+  test('did-not-run is never a pass and never a try', async () => {
+    const t = await w.screenTask('SCR-1', 'SKIP');
+    const [v] = await all(w, [t]);
+    expect([v!.verdict, v!.text.startsWith('did-not-run'), t.done_failures, t.status, w.calls.moves]).toEqual(['did-not-run', true, 0, 'blocked', 0]);
+  });
+  test('a file that live changed meanwhile is a conflict without a try', async () => {
+    const late = await w.screenTask('SCR-1', 'late');
+    await w.deps.workspace.makeCopy(late); // a real clone, so it can be brought up to date
+    await put(late.copy!, 'frontend/screens/SCR-1/Screen.tsx', 'late');
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    const [v] = await all(w, [late]);
+    expect([v!.verdict, v!.conflict, late.done_failures, late.status]).toEqual(['fail', true, 0, 'running']);
+    expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe('good');
+  });
+  test('a file outside the lease blocks that task only', async () => {
+    const wrong = await w.task('SCR-1', { 'frontend/kit/X.tsx': 'good' });
+    const [a, b] = await all(w, [wrong, await w.screenTask('SCR-2', 'good')]);
+    expect([a!.verdict, wrong.status, b!.verdict]).toEqual(['did-not-run', 'blocked', 'pass']);
+  });
+  test('an unsteady test blocks only when it guards money', async () => {
+    const [a] = await all(w, [await w.screenTask('SCR-1', 'FLAKY')]);
+    const [b] = await all(w, [await w.screenTask('SCR-2', 'FLAKY MONEY')]);
+    expect([a!.verdict, b!.verdict]).toEqual(['pass', 'fail']);
+  });
+  test('tests that pass on the shell are refused, tests that fail there pass', async () => {
+    const as = (): Partial<TaskRecord> => ({ role: 'test-writer', lease: ['tests/SCR-1/'] });
+    const [weak] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/weak.ts': 'x' }, as())]);
+    const [good] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/screen.ts': 'x' }, as())]);
+    expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
+    expect(weak!.text).toContain('proves_nothing');
+  });
+  test('a shared change goes with its note in the same commit', async () => {
+    const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });
+    expect((await all(w, [t]))[0]!.verdict).toBe('pass');
+    expect(JSON.parse(await w.live('shared/changes/1.json'))).toMatchObject({ kind: 'shared_note', revision: 1 });
+    expect([w.mem.notes[0]!.commit, w.mem.build.shared_revision]).toEqual([await w.head(), 1]);
+  });
+  test('a shared change that breaks a call test is charged and not published', async () => {
+    const t = await w.task(null, { 'shared/calls/a/x.ts': 'NORULE' }, { role: 'shared-fixer', lease: ['shared/calls/'] });
+    expect([(await all(w, [t]))[0]!.verdict, t.done_failures, w.calls.moves]).toEqual(['fail', 1, 0]);
+  });
+  test('a call test that passes while no call is written is refused', async () => {
+    const t = await w.task(null, { 'tests/calls/a.test.ts': 'WEAK' }, { role: 'test-writer', lease: ['tests/calls/'] });
+    const [v] = await all(w, [t]);
+    expect(v!.text).toContain('U-weak: error proves_nothing');
+  });
+  test('shared changes go first, but not before a screen that waited max_wait_s; tests go before their screen', async () => {
+    const shared = await w.task(null, { 'shared/rules/a.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/rules/'] });
+    const screen = await w.screenTask('SCR-1', 'good');
+    const tests = await w.task('SCR-1', { 'tests/SCR-1/a.ts': 'x' }, { role: 'test-writer', lease: ['tests/SCR-1/'] });
+    const rules = { max: 5, fillMs: 0, maxWaitMs: 300 };
+    const pick = (now: number, ...tasks: TaskRecord[]) => formBatch(tasks.map((task, i) => ({ task, since: i })), now, rules, () => false);
+    expect(pick(10, screen, shared)).toEqual({ kind: 'go', batch: [shared] });
+    expect(pick(301, screen, shared)).toEqual({ kind: 'go', batch: [screen] });
+    expect(pick(10, screen, tests)).toEqual({ kind: 'go', batch: [tests] });
+  });
+});
+
+describe('publication and recovery (design 4.14)', () => {
+  test('a failing start test on the preview rolls live back and charges the lone task', async () => {
+    w.control.previewFails = true;
+    const t = await w.screenTask('SCR-1', 'good');
+    const [v] = await all(w, [t]);
+    expect([v!.verdict, t.done_failures, w.mem.pubs.at(-1)!.state]).toEqual(['fail', 1, 'rolled_back']);
+    expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe('empty');
+    expect(w.mem.pubs.at(-1)!.commit).toBe(await w.head());
+  });
+  for (const point of ['before-move', 'live-moved', 'committed', 'activated', 'verified', 'rolled-back-written', 'live-back'] as CrashPoint[]) {
+    test(`a crash at ${point} comes back whole`, async () => {
+      const back = point === 'rolled-back-written' || point === 'live-back';
+      Object.assign(w.control, { crashAt: point, previewFails: back });
+      const t = await w.screenTask('SCR-1', 'good');
+      const crash = w.untilCrash();
+      void w.gate.submit(t.id);
+      await crash;
+      Object.assign(w.control, { crashAt: null, previewFails: false });
+      const again = createGate(w.deps);
+      await again.recover();
+      const published = ['committed', 'activated', 'verified'].includes(point);
+      expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe(published ? 'good' : 'empty');
+      expect([t.status, again.queueLength()]).toEqual(published ? ['done', 0] : ['publishing', 1]);
+      expect(w.mem.pubs.at(-1)!.commit).toBe(await w.head());
+      if (published || back) expect(await readlink(w.paths.preview)).toContain((await w.head()).slice(0, 12));
+      if (!published) expect((await again.submit(t.id)).verdict).toBe('pass');
+    });
+  }
+  for (const data of ['keep', 'that-day'] as const) {
+    test(`going back to v1 is a new version, data ${data}`, async () => {
+      w.mem.build.phase = 'preview1';
+      await w.gate.startPreview();
+      await put(w.paths.data, 'v1/store.json', 'old');
+      await all(w, [await w.screenTask('SCR-1', 'good')]);
+      expect(w.mem.build.app_version).toBe('v2');
+      await put(w.paths.data, 'v2/store.json', 'typed later');
+      const pub = await w.gate.restore('v1', data);
+      expect([pub.state, pub.app_version, w.mem.build.app_version]).toEqual(['recorded', 'v3', 'v3']);
+      expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe('empty');
+      const { readFile } = await import('node:fs/promises');
+      expect(await readFile(`${w.paths.data}/v3/store.json`, 'utf8')).toBe(data === 'keep' ? 'typed later' : 'old');
+      expect(await exists(`${w.paths.data}/v2/store.json`)).toBe(true);
+      expect(await git(w.paths.live, 'tag')).toBe('v1\nv2\nv3');
+    });
+  }
+});

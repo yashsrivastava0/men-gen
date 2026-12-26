@@ -1,0 +1,74 @@
+/** The tools a worker may call. One file for each tool; the path guard and the record of written files are in lib/ (design 5.3 to 5.6). */
+import type { RoleDefinition, TaskRecord, ToolBox, ToolDefinition, ToolErrorCode, ToolName, ToolResult } from '../contracts/index.ts';
+import { HarnessError, messageOf, redact, Seats } from '../core/index.ts';
+import { ask_user } from './ask-user.ts';
+import { bash } from './bash.ts';
+import { cannot } from './cannot.ts';
+import { check } from './check.ts';
+import { done } from './done.ts';
+import { edit } from './edit.ts';
+import { find_image } from './find-image.ts';
+import { glob } from './glob.ts';
+import { grep } from './grep.ts';
+import { checkArgs } from './lib/args.ts';
+import { errorResult, ToolFail } from './lib/errors.ts';
+import { cleanText } from './lib/text.ts';
+import type { Args, Session, ToolDeps, ToolSpec } from './lib/types.ts';
+import { logs } from './logs.ts';
+import { look } from './look.ts';
+import { model_op } from './model-op.ts';
+import { read } from './read.ts';
+import { report } from './report.ts';
+import { request } from './request.ts';
+import { tap } from './tap.ts';
+import { try_ } from './try.ts';
+import { write } from './write.ts';
+
+export type { SkillStore, ToolDeps } from './lib/types.ts';
+export { createPictures } from './pictures.ts';
+
+const TOOLS: Record<ToolName, ToolSpec | ((role: RoleDefinition) => ToolSpec)> = {
+  read, grep, glob, edit, write, check, try: try_, look, request, find_image, model_op, done, cannot, bash, tap, logs, ask_user, report,
+};
+
+const KNOWN_CODES: ToolErrorCode[] = ['outside_lease', 'read_only', 'not_found', 'bad_args', 'too_large', 'timeout', 'busy', 'refused'];
+
+function finish(s: Session, spec: ToolSpec, result: ToolResult): ToolResult {
+  return { ...result, text: redact(spec.exact && !result.error ? result.text : cleanText(s, result.text)) };
+}
+
+function define(s: Session, spec: ToolSpec): ToolDefinition & { prepareArguments(input: unknown): Args } {
+  const prepare = (input: unknown): Args => (spec.prepare && input && typeof input === 'object' ? spec.prepare({ ...(input as Args) }) : input as Args);
+  return {
+    name: spec.name, description: spec.description, parameters: spec.parameters, mode: spec.mode, timeoutMs: spec.timeoutMs,
+    prepareArguments: prepare, // for a loop that checks arguments itself before it calls run
+    async run(input, call) {
+      try {
+        call.signal.throwIfAborted();
+        return finish(s, spec, await spec.run(checkArgs(spec.name, spec.parameters, prepare(input)), call, s));
+      } catch (error) {
+        if (error instanceof ToolFail) return finish(s, spec, errorResult(error.code, error.message));
+        if (call.signal.aborted) return errorResult('timeout', 'the call was stopped before it ended. Nothing more will come from it.');
+        const code = error instanceof HarnessError ? KNOWN_CODES.find((c) => c === error.code) : undefined;
+        return finish(s, spec, errorResult(code ?? 'harness', `${messageOf(error)}. ${code ? 'Try another way.' : 'This is a fault of the build system, not yours. Go on another way.'}`));
+      }
+    },
+  };
+}
+
+export function createTools(deps: ToolDeps): ToolBox {
+  const seats = new Seats(deps.config.settings.checks.max);
+  return {
+    toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] {
+      if (!task.copy) throw new HarnessError('harness', `The task ${task.id} has no copy yet, so it can have no tools.`);
+      const s: Session = {
+        deps, role, seats, taskId: task.id, attempt: task.attempt, copy: task.copy.replace(/\/$/, ''),
+        versions: new Map(), editMisses: new Map(), pictures: 0, lastPicture: null, lastShot: null, cannotRefused: false, reported: [],
+      };
+      return role.tools.map((name) => {
+        const spec = TOOLS[name];
+        return define(s, typeof spec === 'function' ? spec(role) : spec);
+      });
+    },
+  };
+}

@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { bench } from './bench.ts';
+
+const FILE = { path: 'frontend/screens/SCR-006/a.ts', content: 'a\n' };
+const NOTES = { summary: 'The order screen.', states: { loading: 'bones', empty: 'a line', error: 'a card', offline: 'a bar' } };
+
+describe('done (design 5.3)', () => {
+  it('names every missing field and does not reach the gate', async () => {
+    const b = await bench();
+    const r = await b.run('done', { summary: 'x', states: { loading: 'a' } });
+    expect(r.error).toBe('bad_args');
+    expect(r.text).toContain('states.empty, states.error, states.offline');
+    expect(b.calls.gate).toBe(0);
+  });
+  it('a gate failure comes back and the worker goes on; a pass ends the task', async () => {
+    const b = await bench();
+    await b.run('write', FILE);
+    b.plan.gate.push({ verdict: 'fail', text: 'done: fail in the gate. 1 try counted', faults: ['flt_1'], commit: null });
+    const first = await b.run('done', NOTES);
+    expect([first.ends, first.text, b.now().status, b.now().outcome]).toEqual([undefined, 'done: fail in the gate. 1 try counted', 'running', null]);
+    expect((await b.run('write', { path: 'frontend/screens/SCR-006/b.ts', content: 'b\n' })).error).toBeUndefined();
+    const second = await b.run('done', NOTES);
+    expect([second.ends, b.now().status, b.now().outcome?.notes?.summary]).toEqual(['done', 'publishing', 'The order screen.']);
+  });
+  it('a check that fails or did not run is never sent to the gate', async () => {
+    const b = await bench();
+    await b.run('write', FILE);
+    b.plan.checks.push({ verdict: 'fail', steps: [], text: 'check: fail' });
+    expect((await b.run('done', NOTES)).ends).toBeUndefined();
+    const not = { verdict: 'did-not-run' as const, steps: [], text: 'check: did-not-run' };
+    b.plan.checks.push(not, not, not);
+    expect((await b.run('done', NOTES)).error).toBe('harness');
+    expect(b.calls.gate).toBe(0);
+  });
+  it('refuses a stub, and a screen with nothing written', async () => {
+    const b = await bench();
+    expect((await b.run('done', NOTES)).error).toBe('bad_args');
+    await b.run('write', { ...FILE, content: 'STUB' });
+    expect((await b.run('done', NOTES)).text).toContain('Still a stub');
+    expect(b.calls.gate).toBe(0);
+  });
+  it('a reviewer must judge every question', async () => {
+    const b = await bench({ role: { name: 'reviewer', tools: ['done'] }, task: { role: 'reviewer', brief: { questions: ['a', 'b'] } } });
+    expect((await b.run('done', { summary: 's', verdicts: [{ question: '1', answer: 'ok' }] })).text).toContain('question 2');
+    const r = await b.run('done', { summary: 's', verdicts: [{ question: 'Q1', answer: 'ok' }, { question: '2', answer: 'not_seen', note: 'no phone' }] });
+    expect([r.ends, b.now().outcome?.notes?.questions]).toEqual(['done', ['question 2: did-not-run, no phone']]);
+  });
+});
+
+describe('cannot, request, model_op', () => {
+  it('cannot is sent back once when a request may solve it, then accepted', async () => {
+    const b = await bench();
+    const why = { reason: 'needs_shared_part', explanation: 'No stepper.', tried: 'Looked in the kit.' };
+    expect((await b.run('cannot', why)).error).toBe('refused');
+    expect((await b.run('cannot', why)).ends).toBe('cannot');
+    expect((await b.run('cannot', { ...why, reason: 'impossible' })).error).toBe('bad_args');
+  });
+  it('a request waits, is counted once, and stops at the limit', async () => {
+    const b = await bench();
+    const items = [{ kind: 'component', what: 'stepper', why: 'none', detail: { name: 'Stepper' } }];
+    expect((await b.run('request', { items: [{ kind: 'field', what: 'x', why: 'y' }] })).error).toBe('bad_args');
+    const r = await b.run('request', { items });
+    expect(r.text).toBe('request: answered, revision 14. Use Stepper.\nYour copy updates after this reply.');
+    expect([b.now().requests, b.now().status, b.calls.statuses.includes('waiting')]).toEqual([1, 'running', true]);
+    await b.run('request', { items });
+    expect((await b.run('request', { items })).error).toBe('refused');
+    expect(b.calls.requests).toBe(2);
+  });
+  it('model_op records what was applied, and nothing when refused', async () => {
+    const b = await bench({ role: { name: 'art-director', tools: ['model_op'] } });
+    expect((await b.run('model_op', { op: 'screen.add', why: 'x' })).error).toBe('refused');
+    expect(b.now().model_ops).toEqual([]);
+    expect((await b.run('model_op', { op: 'look.set', why: 'calmer', values: { corner: 8 } })).text).toContain('look.set applied');
+    expect(b.now().model_ops).toEqual([{ op: 'look.set', why: 'calmer', corner: 8 }]);
+  });
+});

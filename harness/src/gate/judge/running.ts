@@ -1,0 +1,73 @@
+/** The half of judging that needs the built app: screens, everything a shared change can reach, tests that must fail. */
+import type { Problem, TaskRecord } from '../../contracts/index.ts';
+import { join } from 'node:path';
+import type { Baseline } from '../baseline.ts';
+import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
+import { screenResult } from '../results.ts';
+import type { BuiltBatch, GateDeps, Judgement, Staged } from '../types.ts';
+import { PASS, didNotRun, failWith, problem } from '../types.ts';
+import { testsMustFail } from './red-first.ts';
+import { judgeUnits } from './units.ts';
+
+export async function judgeRunning(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
+  if (isPlaceholder(task) || task.role === 'art-director') return PASS;
+  if (task.role === 'test-writer') return testsMustFail(d, task, staged);
+  if (task.role === 'backend') return bothStores(d, live, task, staged, built);
+  if (task.role === 'kit') { // every state of every component draws in the gallery with a clean console
+    const problems = await d.trials.startTest(built.running, staged.model, ['/__kit']);
+    return problems.length ? failWith(problems) : PASS;
+  }
+  const units = isSharedChange(task) || task.role === 'editor' ? [await judgeUnits(d, live, task)] : [];
+  const own = ownScreens(task);
+  const reach = isSharedChange(task) || task.role === 'editor' ? reachable(d, task, staged).filter((s) => !own.includes(s)) : [];
+  const one = (screen: string) => screenResult(d, { screen, appDir: d.paths.staging, model: staged.model, commit: staged.commit, app: async () => built });
+  const [mine, others] = await Promise.all([Promise.all(own.map(one)), Promise.all(reach.map(async (s) => withoutLive(live, s, await one(s))))]);
+  return together([...units, ...mine, ...others]);
+}
+
+/** Built screens the change can reach through the uses index; every built screen when the index does not know the file. */
+export function reachable(d: GateDeps, task: TaskRecord, staged: Staged): string[] {
+  const built = new Set(d.state.tasks().filter((t) => t.status === 'done').flatMap(ownScreens));
+  const uses = Object.values(d.models.uses(staged.model));
+  const found = new Set<string>();
+  for (const { path } of task.files) {
+    const hits = uses.filter((u) => u.files.includes(path));
+    for (const s of hits.length ? hits.flatMap((u) => u.screens) : [...built]) found.add(s);
+  }
+  if (task.model_ops.length) for (const s of built) found.add(s); // an unchanged fingerprint is reused, so this costs little
+  return [...found].filter((s) => built.has(s) && s in staged.model.screens);
+}
+
+async function withoutLive(live: Baseline, screen: string, now: Judgement): Promise<Judgement> {
+  if (now.verdict !== 'fail') return now;
+  const before = await live.screen(screen);
+  const known = new Set(before.problems.map((p) => p.check));
+  const fresh = now.problems.filter((p) => !known.has(p.check));
+  return fresh.length ? { ...now, problems: fresh } : { ...PASS, notes: [...now.notes, `${screen} fails on the published app too`] };
+}
+
+/** The app must open and its screens pass on the database as they do in memory. */
+async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
+  const pg = await d.trials.serve(built.app, { mode: 'test', dataDir: join(d.paths.trial, 'gate-pg', 'data'), store: 'pg' });
+  try {
+    const screens = [...new Set(d.state.tasks().filter((t) => t.status === 'done').flatMap(ownScreens))].filter((s) => s in staged.model.screens);
+    const out: Judgement[] = [];
+    for (const [store, running] of [['memory', built.running], ['pg', pg]] as const) {
+      const run = await d.trials.runTests(running, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
+      if (run.verdict === 'did-not-run') out.push(didNotRun(`The tests did not run on the ${store} store.`));
+      const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the ${store} store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
+      if (bad.length) out.push(failWith(bad));
+    }
+    return together([await judgeUnits(d, live, task), ...out]);
+  } finally {
+    await pg.stop();
+  }
+}
+
+function together(parts: Judgement[]): Judgement {
+  const problems = parts.flatMap((p) => p.problems);
+  const notes = parts.flatMap((p) => p.notes);
+  if (problems.length) return { ...failWith(problems), notes };
+  const skipped = parts.filter((p) => p.verdict === 'did-not-run');
+  return skipped.length ? { ...didNotRun(skipped.map((p) => p.why).join('; ')), notes } : { ...PASS, notes };
+}
