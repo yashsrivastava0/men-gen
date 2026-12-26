@@ -1,0 +1,88 @@
+/** The shape of config/settings.yaml and config/models.yaml. Keys are the names in those files. */
+import type { JobName, RoleName } from './names.ts';
+
+export type Level = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
+
+export interface JobSettings {
+  model: string; // a tier name (strong, middle, cheap, other) or a model ID
+  level: Level;
+  backup: string;
+  output: number;
+  pictures: 'required' | 'allowed' | 'no';
+  parallel: number;
+  soft_cap?: number;
+}
+
+export interface Settings {
+  tiers: Record<string, string>;
+  jobs: Record<JobName, JobSettings>;
+  context: { reserve: number; margin: number; handovers_per_task: number };
+  pictures: { max: number; max_side_px: number };
+  cache: { life_front: string; life_turns: string; anchor_picture: boolean };
+  retry: { per_request: number; first_wait_s: number; max_wait_s: number };
+  stream: { first_event_s: number; silence_s: number; silence_s_high_effort: number };
+  workers: { max: number; lanes_per_group: number };
+  trials: { max: number };
+  checks: { max: number };
+  gate: { batch_max: number; batch_wait_s: number; max_wait_s: number };
+  fanout: { stagger_s: number; warm_timeout_s: number };
+  rate: { calm_s: number };
+  outage: { max_min: number };
+  tries: { per_fault: number; per_task: number };
+  repairs: { per_group: number };
+  repair: { placeholders_max: number };
+  tests: { ahead: number; per_screen_max: number | null; reruns: number; min_pass_share: number | null };
+  review: { rounds: number };
+  quality: { look_axes_min: number | null };
+  request: { max: number; timeout_min: number };
+  change: { editor_screens: number };
+  task: {
+    turns_max: Record<RoleName, number>;
+    cost_max: Record<RoleName, number>;
+    minutes_max: number;
+    stall_s: number;
+    disputes_max: number;
+  };
+  budget: { build: number; phase: number; warn_at: number };
+  intake: { screens_max: number; file_max: number; ready_ttl: number; allow_unverified_hash: boolean };
+  backpressure: { trial_queue: number; fixer_queue: number; gate_queue: number };
+  queue: { age_step_min: number };
+  machine: { builds_max: number };
+  disk: { free_min_gb: number };
+  preview: { wait_for_examples: boolean; port: number };
+  write: { max_bytes: number };
+}
+
+/** One capability record for each model (design 6.11). Prices: micro-USD per million tokens. */
+export interface ModelRecord {
+  id: string; // the key in models.yaml
+  vendor: string;
+  window: number;
+  max_output: number;
+  cache: {
+    kind: 'marks' | 'breakpoints' | 'automatic' | 'none';
+    marks?: number;
+    breakpoints?: number;
+    lookback?: number;
+    min_tokens: number;
+    lives: string[];
+    warm_after: 'first_event' | 'first_reply';
+    key_rule: 'none' | 'build' | 'rate';
+  };
+  system_mid_conversation: boolean;
+  note_role: 'system' | 'user';
+  levels: Level[];
+  level_floor?: Level;
+  pictures: { input: boolean; in_results: boolean; patch_px: number; max_per_request: number };
+  price: { input: number; output: number; read: number; write_short: number; write_long: number };
+  price_step?: { above: number; input_times: number; output_times: number };
+}
+
+export interface HarnessConfig {
+  settings: Settings;
+  models: Record<string, ModelRecord>;
+  /** true only when LLM_MODE=live: the one switch for paid calls (repository rule 13) */
+  live: boolean;
+  /** names of the keys that are set; values are read only by src/models and src/tools/find-image */
+  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean };
+}
