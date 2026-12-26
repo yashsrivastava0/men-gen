@@ -1,6 +1,6 @@
 # Agent 5, the coding harness: the owner's requirements
 
-Status: **requirements complete, the owner's word, 2026-12-26.** The next step is the architecture. Parts 1 to 9, 11, 13 and 15 record what the owner said, tidied from dictation. Parts 10, 12 and 14 hold Claude's additions and corrections: proposals, not decisions, except where the owner's later parts say yes. Where two parts differ, the later one is newer. Nothing here is a build order until the owner says so.
+Status: **requirements complete, the owner's word, 2026-12-26.** The next step is the architecture. Parts 1 to 9, 11, 13, 15 and the first lines of 16 record what the owner said, tidied from dictation. Parts 10, 12 and 14 hold Claude's additions and corrections: proposals, not decisions, except where the owner's later parts say yes. Where two parts differ, the later one is newer. Nothing here is a build order until the owner says so.
 
 ## How we work on this
 
@@ -396,3 +396,26 @@ One set in `/shared`. The preview reads it, the backend loads it into the databa
 - The requirements are done.
 
 What follows for the design (Claude): the 60 is a setting, not something built into the harness, so 120 later means raising a limit and testing, not a rewrite.
+
+---
+
+## Part 16: observability and traceability (added by the owner, 2026-12-26)
+
+The owner's words: the AI must be able to debug. Keep it simple, only what is required. Evals are not necessary now.
+
+Claude's proposal: **two logs, two IDs, one fault report.** All of it is plain files in the app's project; no outside service.
+
+| Piece | What it holds |
+| --- | --- |
+| Build log (`logs/build.jsonl`) | one line per step of the harness: time, screen ID, worker, model, tool, files changed, result, try number, tokens |
+| App log (`logs/app.jsonl`) | one line per server call or error while the app runs: time, screen ID, request ID, call, result, error with file and line |
+
+- **Screen ID** (`SCR-006`) is in the folder name, the test IDs, both logs and the commit message. It leads from an error to the screen's code, its page in the spec, and the step that wrote it.
+- **Request ID** follows one tap from the screen through the API to the database.
+- The pretend server of the frontend phase writes the same app log, so debugging works the same before and after the backend.
+- **Fault report:** when a check fails, plain code gathers what failed, screen ID, file and line, the last log lines with that ID, a screenshot, the last change to that file, and what earlier tries did. The fixer starts from this and not from the full logs.
+- The full text of each model call is kept in its own file, named in the build log, and opened only when needed.
+- The `logs` tool searches by screen ID or request ID and returns a short answer.
+- API keys are never written to a log.
+
+Not now: dashboards, outside monitoring services, evals. The build log already gives the useful numbers: screens right at the first try, repairs, time and tokens for each screen.
