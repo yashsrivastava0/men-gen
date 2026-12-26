@@ -1,0 +1,56 @@
+/** Named operations: all or none, safe to repeat, refused with a reason (design 2.6). */
+import { describe, expect, it } from 'vitest';
+import { opHelp } from '../../../src/app-model/index.ts';
+import { MODEL_OPS, type ModelOp } from '../../../src/contracts/index.ts';
+import { building, ok, seedOps, small, store, why, wish } from './fixture.ts';
+
+describe('operations', () => {
+  it('has help for every named operation', () => expect(opHelp.map((h) => h.op)).toEqual([...MODEL_OPS]));
+  it('leaves every reference resolved and raises the version once for one call', () => {
+    expect(store.check(small)).toEqual([]);
+    expect(small.model_version).toBe(2);
+  });
+  it('does nothing the second time and says so', () => {
+    const again = store.apply(small, seedOps, wish);
+    expect(again).toMatchObject({ ok: true, applied: [], touched: [] });
+    if (again.ok) { expect(again.warnings).toHaveLength(5); expect(again.model.model_version).toBe(2); }
+  });
+  it('applies all or none', () => {
+    const r = store.apply(small, [{ op: 'rule.add', why, text: 'Two.' }, { op: 'field.add', why, thing: 'Nope', field: { name: 'a', type: 'text' } }], wish);
+    expect(r).toMatchObject({ ok: false, at: 1, code: 'not_found' });
+    expect(Object.keys(small.rules)).toHaveLength(1);
+  });
+  it('refuses a clash, an unknown argument, a removal while building and an actor without the right', () => {
+    expect(store.apply(small, [{ op: 'field.add', why, thing: 'Note', field: { name: 'text', type: 'number' } }], building)).toMatchObject({ ok: false, code: 'clash' });
+    const r = store.apply(small, [{ op: 'field.add', why, thing: 'Note', field: { name: 'x', type: 'text', size: 3 } }], building);
+    expect(r).toMatchObject({ ok: false, code: 'bad_args' });
+    if (!r.ok) expect(r.why).toContain('refers_to');
+    expect(store.apply(small, [{ op: 'call.remove', why, call: 'addNote' }], building)).toMatchObject({ ok: false, code: 'add_only' });
+    expect(store.apply(small, [{ op: 'rule.add', why, text: 'x' }], { ...building, actor: 'art-director' })).toMatchObject({ ok: false, code: 'not_allowed' });
+  });
+  it('refuses to remove what is in use unless the call also handles its users, and never gives an ID twice', () => {
+    const r = store.apply(small, [{ op: 'call.remove', why, call: 'addNote' }], wish);
+    expect(r).toMatchObject({ ok: false, code: 'in_use' });
+    if (!r.ok) expect(r.why).toContain('SCR-H01.add');
+    const gone = ok(small, [{ op: 'call.remove', why, call: 'addNote' }, { op: 'element.remove', why, screen: 'SCR-H01', kind: 'button', name: 'add' }, { op: 'rule.remove', why, rule: 'RUL-H01' }]);
+    expect(gone.removed).toContain('RUL-H01');
+    expect(Object.keys(ok(gone, [{ op: 'rule.add', why, text: 'New.' }]).rules)).toEqual(['RUL-H02']);
+  });
+  it('changes a book fact only inside a change of the user', () => {
+    const book = structuredClone(small);
+    book.rules['RUL-H01']!.by = 'book';
+    const change: ModelOp[] = [{ op: 'rule.change', why, rule: 'RUL-H01', set: { text: 'Other.' } }];
+    expect(store.apply(book, change, { ...wish, user_change: false })).toMatchObject({ ok: false, code: 'book_fact' });
+    expect(ok(book, change).rules['RUL-H01']).toMatchObject({ text: 'Other.', by: 'chg_1' });
+  });
+  it('lets the rules worker set store facts of a book call and nothing else', () => {
+    const book = structuredClone(small);
+    book.calls.addNote!.by = 'book';
+    const rules = { ...building, actor: 'rules' as const };
+    expect(ok(book, [{ op: 'call.change', why, call: 'addNote', set: { repeat: 'state', time_limit_ms: 5000 } }], rules).calls.addNote).toMatchObject({ repeat: 'state', by: 'book' });
+    expect(store.apply(book, [{ op: 'call.change', why, call: 'addNote', set: { does: 'x' } }], rules)).toMatchObject({ ok: false, code: 'not_allowed' });
+  });
+  it('refuses a colour that cannot be read', () => {
+    expect(store.apply(small, [{ op: 'look.set', why, colours: { on_main: { light: '#226644' } } }], { ...wish, actor: 'art-director' })).toMatchObject({ ok: false, code: 'contrast' });
+  });
+});

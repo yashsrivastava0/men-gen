@@ -1,0 +1,71 @@
+/** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
+import { z } from 'zod';
+import { MAX_PLACES } from '../check.ts';
+import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
+import { list, operation, refuse, same, type Operation } from './draft.ts';
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const LEAST = 4.5;
+export function contrast(a: string, b: string): number {
+  const light = (hex: string) => {
+    const [r = 0, g = 0, bl = 0] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [x, y] = [light(a), light(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+/** the closest colour to `front` that can be read on `ground` */
+export function nearestReadable(front: string, ground: string): string {
+  const parts = [1, 3, 5].map((i) => parseInt(front.slice(i, i + 2), 16));
+  const target = contrast('#000000', ground) > contrast('#ffffff', ground) ? 0 : 255;
+  for (let step = 0; step <= 50; step += 1) {
+    const hex = `#${parts.map((c) => Math.round(c + ((target - c) * step) / 50).toString(16).padStart(2, '0')).join('')}`;
+    if (contrast(hex, ground) >= LEAST) return hex;
+  }
+  return target ? '#ffffff' : '#000000';
+}
+
+export const lookOps: Operation[] = [
+  operation({
+    op: 'look.set', about: 'Changes the look. `colours`, `motion`, `parts`, `patterns` are merged by name; every other value is replaced.', who: ['art-director', 'editor', 'code'],
+    args: lookRecord.omit({ by: true, colours: true, motion: true, navigation: true }).partial().extend({
+      colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
+      navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
+    }).shape,
+    example: { colours: { main: { light: '#1F5A3D', dark: '#7BD6A0' } }, corner: 12 },
+    run(d, { colours = {}, motion = [], parts, navigation, patterns, drop_colours: drop = [], ...rest }) {
+      const look = d.model.look;
+      const before = structuredClone(look);
+      for (const [role, pair] of Object.entries(colours)) {
+        const now = look.colours[role];
+        if (!now && (!pair.light || !pair.dark)) refuse('bad_args', `The new colour ${role} needs \`light\` and \`dark\`.`);
+        for (const v of [pair.light, pair.dark]) if (v !== undefined && !HEX.test(v)) refuse('bad_args', `"${v}" is no colour. Write #RRGGBB.`);
+        look.colours[role] = { light: '', dark: '', used_for: '', ...now, ...pair };
+      }
+      if (drop.length && d.ctx.add_only) refuse('add_only', 'No colour is removed while screens are built side by side.');
+      drop.forEach((role) => { delete look.colours[role]; });
+      for (const role of Object.keys(look.colours)) {
+        const ground = role.startsWith('on_') ? role.slice(3) : ['letters', 'text', 'ink'].includes(role) ? 'ground' : '';
+        const [front, back] = [look.colours[role]!, look.colours[ground]];
+        if (!back || (!(role in colours) && !(ground in colours))) continue;
+        for (const mode of ['light', 'dark'] as const) {
+          if (!HEX.test(front[mode]) || !HEX.test(back[mode])) continue;
+          const ratio = contrast(front[mode], back[mode]);
+          if (ratio < LEAST) refuse('contrast', `${role} ${front[mode]} on ${ground} ${back[mode]} (${mode}) has a contrast of ${ratio.toFixed(1)}; letters need ${LEAST}. The nearest that can be read: ${nearestReadable(front[mode], back[mode])}.`);
+        }
+      }
+      for (const style of motion) {
+        const i = look.motion.findIndex((m) => m.name === style.name);
+        if (i < 0) look.motion.push(style); else look.motion[i] = style;
+      }
+      Object.assign(look.parts, parts);
+      Object.assign(look.patterns, patterns);
+      Object.assign(look.navigation, navigation);
+      for (const [role, places] of Object.entries(look.navigation.places)) if (places.length > MAX_PLACES) refuse('bad_args', `The bar of ${role} holds at most ${MAX_PLACES} places, not ${places.length}.`);
+      Object.assign(look, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)));
+      if (same(before, look)) return d.already('the look has these values');
+      look.by = d.ctx.by;
+      d.touch('look');
+    },
+  }),
+];
