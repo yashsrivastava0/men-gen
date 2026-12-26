@@ -8,13 +8,15 @@ The mode is the agents' own ``LLM_MODE`` (environment or ``.env``); this file ne
 real models and web search, which cost money. Anything else is practice: stand-in answers, no network, no money, and
 Research is its offline test app (its findings are made up, about a tool library, whatever the idea is).
 
-Each part writes its log to ``.cache/flow/<part>.log``. Ctrl+C stops everything this started, and nothing else.
+Each part writes its log to ``.cache/flow/<part>.log``; errors in them are also shown here. Every model call is listed
+in ``data/trace/calls.jsonl`` (``just trace``). Ctrl+C stops everything this started, and nothing else.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import signal
 import socket
@@ -30,6 +32,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "apps" / "web" / "app"
 LOGS = ROOT / ".cache" / "flow"
 PRACTICE = ROOT / "data" / "practice"
+TRACE = ROOT / "data" / "trace" / "calls.jsonl"
+# a line of a log that the person at the keyboard should see at once
+TROUBLE = re.compile(
+    r'\[error|\[critical|^Traceback|" 5\d\d |\[vite\].*error|"level": ?"(error|critical)"', re.I
+)
 # fixed: the website's proxy asks exactly these (apps/web/app/scripts/agents-proxy.ts)
 PORTS = {"compass": 8110, "research": 8120, "spec": 8130, "web": 5180}
 PARTS = tuple(PORTS)
@@ -102,6 +109,10 @@ def plan(
         "spec", [python, "-m", "mde_spec_agent", "serve", "--port", port["spec"]], env=spec_env
     )
     services["web"] = Service("web", [pnpm, "dev"], cwd=WEB)
+    traced = only_unset(LLM_TRACE_FILE=str(TRACE))
+    for service in services.values():
+        if service.part != "web":
+            service.env.update(traced)
     return [services[part] for part in PARTS if part in parts]
 
 
@@ -155,6 +166,18 @@ def _tail(part: str, lines: int = 20) -> str:
     return "\n".join(path.read_text("utf-8", errors="replace").splitlines()[-lines:])
 
 
+def _show_trouble(part: str, seen: dict[str, int]) -> None:
+    """The lines of trouble that a log got since the last look."""
+    with (LOGS / f"{part}.log").open("rb") as log:
+        log.seek(seen.get(part, 0))
+        new = log.read()
+    whole = new[: new.rfind(b"\n") + 1]
+    seen[part] = seen.get(part, 0) + len(whole)
+    for line in whole.decode("utf-8", "replace").splitlines():
+        if TROUBLE.search(line):
+            print(f"  [{part}] {line[:240]}", flush=True)
+
+
 def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
@@ -167,8 +190,10 @@ def run(services: Sequence[Service]) -> int:
             running.append((service, _start(service)))
         waiting = list(services)
         until = time.monotonic() + START_SECONDS
+        seen: dict[str, int] = {}
         while True:
             for service, process in running:
+                _show_trouble(service.part, seen)
                 if process.poll() is not None:
                     print(
                         f"\n{NAMES[service.part]} stopped. The end of {LOGS / service.part}.log:\n"
@@ -243,7 +268,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(
                 "Research is its offline test app: what it finds is made up, whatever your idea is."
             )
-    print(f"Logs: {LOGS}\n", flush=True)
+    print(f"Logs: {LOGS}. Model calls: just trace. Grades: just eval.\n", flush=True)
     return run(services)
 
 

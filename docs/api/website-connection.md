@@ -41,7 +41,8 @@ Without `just`: `uv run python scripts/flow.py [compass research spec web]`. The
 
 The mode is the agents' own `LLM_MODE` (environment or `.env`), and the command never sets it. Not `live` is practice: no
 model, no network, no money. Practice runs of Research and Spec are kept in `data/practice/`; live runs where the agents
-keep them anyway, and Spec is told where Research saves. Logs: `.cache/flow/<part>.log`. A page that shows Research in
+keep them anyway, and Spec is told where Research saves. Logs: `.cache/flow/<part>.log`, with errors also shown in the
+terminal. `just trace` lists the model calls and `just eval` grades the results ([trace-and-eval](../runbooks/trace-and-eval.md)). A page that shows Research in
 practice mode says "LIVE" in a red bar under "TEST FAKE": the bar belongs to the app the test double stands in for.
 
 - `curl http://127.0.0.1:5180/agents/status` says which agents answer.

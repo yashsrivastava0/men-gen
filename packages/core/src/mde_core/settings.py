@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     openai_model: str = DEFAULT_MODEL
     llm_mode: LlmMode = "mock"
     llm_budget_usd: Decimal = Decimal("6.00")
+    # Where the gateway also writes one line for each model call, for ``just trace``. None: nowhere.
+    llm_trace_file: Path | None = None
     # Relative paths are anchored to the MAIN repository root (see ``_anchor_shared_path``).
     llm_budget_ledger: Path = Field(
         default=Path("data/.budget/ledger.jsonl"), validate_default=True
@@ -88,6 +90,12 @@ class Settings(BaseSettings):
         worktree or another working directory must not see an empty ledger and a fresh budget (nor
         its own private hand-off repositories or cassettes). Absolute values are untouched."""
         return anchor_to_main_repo(value)
+
+    @field_validator("llm_trace_file", mode="before")
+    @classmethod
+    def _anchor_trace_file(cls, value: object) -> object:
+        text = str(value or "").strip()
+        return anchor_to_main_repo(Path(text)) if text else None
 
     @field_validator("model_routes", mode="before")
     @classmethod

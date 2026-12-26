@@ -44,6 +44,14 @@ gateway-dev:
 flow *PARTS:
     uv run python scripts/flow.py {{PARTS}}
 
+# every model call of the agents: totals, or one agent, --follow (as it happens), --clear
+trace *ARGS:
+    uv run python scripts/llm_trace.py {{ARGS}}
+
+# grade the newest research book and build book with the graders in evals/ (offline)
+eval *ARGS:
+    uv run python scripts/eval_latest.py {{ARGS}}
+
 # Compass (the first agent): standalone app and test UI at http://127.0.0.1:8110/ui/
 compass-dev:
     uv run python -m mde_compass --port 8110

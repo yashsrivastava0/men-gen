@@ -46,7 +46,12 @@ def test_the_mode_is_left_to_llm_mode(live: bool) -> None:
 def test_practice_runs_research_offline_and_keeps_its_runs_apart() -> None:
     compass, research, spec, web = _plan(live=False)
     assert "--memory" in compass.cmd
-    assert compass.env == {"COMPASS_INTERVIEW_ENGINE": "planner", "COMPASS_STRUCTURE": "on"}
+    traced = {"LLM_TRACE_FILE": str(flow.TRACE)}
+    assert compass.env == {
+        "COMPASS_INTERVIEW_ENGINE": "planner",
+        "COMPASS_STRUCTURE": "on",
+        **traced,
+    }
     assert research.cmd[1].endswith("fake_app.py")
     # Spec looks where the offline Research saves
     assert spec.env["RESEARCH_DATA_DIR"] == str(flow.PRACTICE / "research" / "data")
@@ -56,9 +61,9 @@ def test_practice_runs_research_offline_and_keeps_its_runs_apart() -> None:
 
 def test_live_runs_the_real_apps_on_one_research_folder() -> None:
     compass, research, spec, _web = _plan(live=True)
-    assert "--memory" not in compass.cmd and compass.env == {}
+    assert "--memory" not in compass.cmd and set(compass.env) == {"LLM_TRACE_FILE"}
     assert research.cmd[1:3] == ["-m", "mde_research_agent"]
-    assert spec.env == {"RESEARCH_DATA_DIR": "real-research"}
+    assert spec.env == {"RESEARCH_DATA_DIR": "real-research", "LLM_TRACE_FILE": str(flow.TRACE)}
 
 
 def test_what_is_set_already_wins() -> None:
@@ -77,3 +82,17 @@ def test_the_ports_are_the_ones_the_website_asks() -> None:
     )
     for part in ("compass", "research", "spec"):
         assert str(flow.PORTS[part]) in proxy
+
+
+@pytest.mark.parametrize(
+    ("line", "shown"),
+    [
+        ('INFO:     127.0.0.1:1 - "GET /api/runs HTTP/1.1" 200 OK', False),
+        ('INFO:     127.0.0.1:1 - "POST /api/runs HTTP/1.1" 500 Internal Server Error', True),
+        ("2026-12-26 00:00:00 [error    ] research_book_run_failed", True),
+        ("Traceback (most recent call last):", True),
+        ("2026-12-26 00:00:00 [info     ] llm_call status=ok", False),
+    ],
+)
+def test_only_lines_of_trouble_are_shown(line: str, shown: bool) -> None:
+    assert bool(flow.TROUBLE.search(line)) is shown

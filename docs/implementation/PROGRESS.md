@@ -536,3 +536,7 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] `just flow`: the agents and the website, together or one at a time; each agent's own page loads without errors (43c43c16)
 - [x] The website reads agent 2's research book; walked offline from the first question to an approved plan (44bb5084)
 - [ ] Live, not run: no model and no web search was called
+
+## Trace and eval (2026-12-26, D-436)
+
+- [ ] `just trace` and `just eval`; errors shown by `just flow`; checked on one offline walk (196 calls, three agents)
