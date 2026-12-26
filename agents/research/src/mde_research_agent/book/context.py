@@ -99,6 +99,11 @@ class BookContext:
     cancel: CancellationToken | None = (
         None  # the stop button: looked at before every single piece of work
     )
+    steps_total: int = (
+        0  # for the live view: the steps of the run, those done, and the finds kept so far
+    )
+    steps_done: int = 0
+    finds_kept: int = 0
 
     @property
     def search_only(self) -> bool:

@@ -326,11 +326,13 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
         now: null,
         result: e.result,
         // a topic that never got its closing event is settled now
-        topics: r.topics.map((t) =>
-          t.state === "waiting" || t.state === "checking"
-            ? { ...t, state: t.filled > 0 ? "partly" : "dropped" }
-            : t,
-        ),
+        topics:
+          e.topics ??
+          r.topics.map((t) =>
+            t.state === "waiting" || t.state === "checking"
+              ? { ...t, state: t.filled > 0 ? "partly" : "dropped" }
+              : t,
+          ),
         facts: e.facts
           ? // the saved findings; what did not hold up is not among them, and stays counted
             [...e.facts, ...r.facts.filter((f) => f.state === "set_aside")]

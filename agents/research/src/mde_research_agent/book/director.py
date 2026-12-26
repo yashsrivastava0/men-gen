@@ -329,6 +329,7 @@ def _notes(ctx: BookContext, state: BookState) -> list[str]:
 
 async def _announce(ctx: BookContext, names: Sequence[str]) -> None:
     """The steps as the parts of the plan, so the live view shows how far a run is."""
+    ctx.steps_total, ctx.steps_done = len(names), 0
     texts = load("steering")["texts"]["steps"]
     targets = [
         {"id": n, "label": texts[n], "job": "book", "lane": "book", "priority": i}
@@ -383,6 +384,8 @@ async def _steps(
         # A run that only searches saves no step: with a model everything has to be done again, and the pool remembers.
         if store.done(name) and not ctx.search_only:
             state = store.load(name, state)
+            ctx.finds_kept = len(state.finds)
+            ctx.steps_done += 1
         else:
             work = state.model_copy(deep=True)
             ctx.pool.next_step()
@@ -402,6 +405,8 @@ async def _steps(
             state = work
             if not ctx.search_only:
                 store.save(name, state)
+            ctx.finds_kept = len(state.finds)
+            ctx.steps_done += 1
             await ctx.events.emit(
                 "target.covered", target_id=name, phase=name, label=f"{texts[name]}: {out['came_out']}"
             )  # fmt: skip

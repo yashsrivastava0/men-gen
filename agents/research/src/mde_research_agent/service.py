@@ -624,6 +624,9 @@ class ResearchService:
                     searches_used=ctx.pool.searches_used,
                     searches_ceiling=ctx.limits.searches,
                     pages_read=ctx.pool.pages_read,
+                    facts_verified=ctx.finds_kept,
+                    targets_done=ctx.steps_done,
+                    targets_total=ctx.steps_total,
                     elapsed_s=int((self.clock.now() - started).total_seconds()),
                 )
 

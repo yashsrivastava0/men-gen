@@ -14,6 +14,9 @@ from mde_spec_agent.lanes.book.user_page.schema import (
 )
 
 NO_RESEARCH = "No market research was used for this plan."
+SOME_UNANSWERED = (
+    "The market research did not answer every question. Those parts of the plan rest on your Brief."
+)
 
 
 def _rows(text: str) -> list[dict[str, Any]]:
@@ -23,8 +26,8 @@ def _rows(text: str) -> list[dict[str, Any]]:
 def _note(given: UserPageIn) -> str:
     if given.research == "none":
         return NO_RESEARCH
-    gaps = [x for x in given.research_gaps.splitlines() if x]
-    return f"The market research did not answer: {' '.join(gaps)}" if gaps else ""
+    # one sentence however long the list of gaps is: the stand-in cannot sum it up, and the page is read by a person
+    return SOME_UNANSWERED if given.research_gaps.strip() else ""
 
 
 def handle(given: UserPageIn) -> UserPageOut:
