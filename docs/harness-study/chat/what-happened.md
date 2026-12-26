@@ -22,7 +22,7 @@ A person who is not technical brings an idea and gets a working iPhone and Andro
 | Base | **Pi**, chosen by the owner (D-446) |
 | Harness code | **none**. None until the owner asks |
 | Next, on the owner's word | the look test on a phone, then a hand test of three screens |
-| Git | branch `claude/agent-5-harness-requirements-924779`, pushed to `origin` on 2026-12-27; **not merged** |
+| Git | branch `claude/agent-5-harness-requirements-924779`, pushed and, on the owner's word, **merged into `main`** on 2026-12-27 |
 
 **The one open risk:** nobody knows if a model, given what the harness would send it, writes a good screen that passes tests it did not write. No document can answer that.
 
@@ -249,7 +249,7 @@ Also open: iPhone previews for customers, and why the sample books fail their fi
 - Every time, cost and size in the design is a guess.
 - Many Expo and vendor claims rest on documents, not on a test.
 - Five database tests could not run in turn 3 because Postgres was off.
-- The branch `claude/agent-5-harness-requirements-924779` was pushed on the owner's word; it is not merged. On another computer: `git fetch`, then switch to that branch.
+- The branch `claude/agent-5-harness-requirements-924779` was pushed and then merged into `main` on the owner's word. On another computer: pull `main`.
 
 ## 5. How to continue
 

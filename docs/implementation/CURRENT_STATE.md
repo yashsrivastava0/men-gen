@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **Agent 5: everything is in one folder, `docs/harness-study/` (D-447). Start at its `README.md`.** The banners below name some pages by their old paths.
+> **Agent 5: everything is in one folder, `docs/harness-study/` (D-447). Start at its `README.md`. It is on `main` (merged 2026-12-27); `feat/combined-work` does not have it yet.** The banners below name some pages by their old paths.
 
 > **2026-12-27 (latest): the full design of agent 5 is in `docs/harness-study/design/README.md` (D-445), the fourth version.** Proposal only; nothing built. The owner chose Pi as the base (D-446). The other choices listed there are open. Next, on the owner's word: two tests before any harness code, the look test and a hand test of three screens.
 
