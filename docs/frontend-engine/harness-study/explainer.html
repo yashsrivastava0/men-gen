@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent 5 architecture</title>
+<meta name="claude:search" content="A one page visual explainer of a proposed coding harness that turns an app build book into a React Native app. It shows the parts, how one screen gets built and checked, the build phases, what was learned from three open source agent harnesses, and the choices still open. Diagrams are coloured by who does the work.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: one reading column, wide drawings. Colour always means who does the work. */
+:root{
+  --paper:#edf0f4; --card:#ffffff; --ink:#14202b; --muted:#4d5d6c; --line:#c5cfda;
+  --code:#1c5ab8; --code-bg:#e2ecfb;
+  --model:#8f4a00; --model-bg:#fdecd5;
+  --you:#96195f; --you-bg:#fbe2ef;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e141b; --card:#172029; --ink:#e7edf3; --muted:#9fb0c0; --line:#2f3d4c;
+    --code:#7db1ff; --code-bg:#13284a; --model:#f3ab58; --model-bg:#3a2810; --you:#f08cc4; --you-bg:#3d1630;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e141b; --card:#172029; --ink:#e7edf3; --muted:#9fb0c0; --line:#2f3d4c;
+  --code:#7db1ff; --code-bg:#13284a; --model:#f3ab58; --model-bg:#3a2810; --you:#f08cc4; --you-bg:#3d1630;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.1;margin:0}
+h1{font-weight:800;font-stretch:122%;font-size:clamp(34px,6vw,60px);letter-spacing:-.01em;max-width:19ch}
+h2{font-weight:750;font-stretch:112%;font-size:clamp(23px,3.2vw,31px)}
+h3{font-weight:700;font-size:19px}
+p{margin:0;max-width:66ch}
+a{color:var(--code)}
+:focus-visible{outline:3px solid var(--code);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+header{padding:56px 0 30px;border-bottom:2px solid var(--ink);display:flex;flex-direction:column;gap:20px}
+.status{font:500 13px var(--mono);color:var(--muted)}
+.lead{font-size:clamp(18px,2.2vw,22px);max-width:56ch}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:15px}
+.key span,.who{display:inline-flex;align-items:center;gap:7px;border:1.5px solid;border-radius:4px;padding:2px 9px;font:500 13px var(--mono);white-space:nowrap}
+.code{background:var(--code-bg);border-color:var(--code)!important;color:var(--code)}
+.model{background:var(--model-bg);border-color:var(--model)!important;color:var(--model)}
+.you{background:var(--you-bg);border-color:var(--you)!important;color:var(--you)}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+section{padding-top:58px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:12px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.scroll{overflow-x:auto}
+figure{margin:0;display:flex;flex-direction:column;gap:12px}
+figcaption{color:var(--muted);font-size:15px}
+svg.map{display:block;width:100%;min-width:780px;height:auto;color:var(--muted)}
+.map rect{stroke-width:1.5}
+.map .n{fill:var(--card);stroke:var(--ink)}
+.map .c{fill:var(--code-bg);stroke:var(--code)}
+.map .m{fill:var(--model-bg);stroke:var(--model)}
+.map .y{fill:var(--you-bg);stroke:var(--you)}
+.map text{fill:var(--ink);font-family:var(--body);font-size:13px;text-anchor:middle}
+.map text.t{font-family:var(--display);font-weight:700;font-size:15px}
+.map text.a{fill:var(--muted);font-family:var(--mono);font-size:11px}
+.map path{fill:none;stroke:currentColor;stroke-width:1.6}
+.map path.back{stroke-dasharray:5 4}
+.map marker path{fill:currentColor;stroke:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:700 15px var(--body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 92px 1fr;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0}
+ol.steps li::before{content:counter(s);font:500 14px var(--mono);color:var(--muted)}
+ol.steps .who{justify-content:center}
+.phases{display:flex;flex-direction:column;gap:8px}
+.phase{display:grid;grid-template-columns:34px minmax(150px,230px) 1fr;gap:14px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--line);border-radius:5px;padding:12px 16px}
+.phase.c{border-left-color:var(--code)}
+.phase.m{border-left-color:var(--model)}
+.phase.y{border-left-color:var(--you);background:var(--you-bg)}
+.phase b{font-family:var(--display);font-size:17px}
+.phase i{font:500 14px var(--mono);font-style:normal;color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.h{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.h .lang{font:500 13px var(--mono);color:var(--muted)}
+.h dl{margin:0;display:flex;flex-direction:column;gap:9px;font-size:15.5px}
+.h dt{font-weight:700}
+.h dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font:700 14px var(--display);color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.src{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:1px 8px;font:500 12.5px var(--mono);white-space:nowrap}
+.none{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+ul.plain li{padding-left:18px;position:relative;max-width:72ch}
+ul.plain li::before{content:"";position:absolute;left:0;top:.66em;width:8px;height:2px;background:var(--ink)}
+.weak{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.weak .sheet{display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--ink);font-size:16px}
+fieldset{border:1px solid var(--line);border-radius:6px;background:var(--card);margin:0;padding:14px 16px 16px;min-width:0}
+legend{font:700 17px var(--display);padding:0 6px;float:left;width:100%}
+.opts{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding-top:10px}
+.opts label{display:grid;grid-template-columns:20px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:5px;padding:11px 12px;cursor:pointer;align-content:start}
+.opts label:has(input:checked){border-color:var(--you);background:var(--you-bg)}
+.opts input{margin:4px 0 0;accent-color:var(--you)}
+.opts small{display:block;color:var(--muted);font-size:14.5px}
+.pick{font:500 12px var(--mono);border:1px solid var(--ink);border-radius:3px;padding:0 6px;margin-left:8px;white-space:nowrap}
+.choices{display:flex;flex-direction:column;gap:12px}
+.send{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.send button{font:700 16px var(--body);background:var(--ink);color:var(--paper);border:0;border-radius:5px;padding:10px 18px;cursor:pointer}
+#reply{width:100%;min-height:128px;font:400 14px/1.6 var(--mono);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:12px;resize:vertical}
+footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:18px;color:var(--muted);font-size:14.5px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:620px){
+  ol.steps li{grid-template-columns:24px 1fr}
+  ol.steps li .who{justify-self:start;grid-column:2}
+  ol.steps li span:last-child{grid-column:2}
+  .phase{grid-template-columns:26px 1fr}
+  .phase span{grid-column:2}
+  th,td{padding:8px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="status">Proposal on paper · 26 December 2026 · nothing built or run yet</div>
+  <h1>How agent 5 turns a build book into an app</h1>
+  <p class="lead">Plain code writes what the book spells out exactly. Models write the rest, each in its own copy. Only code that builds reaches your preview.</p>
+  <div class="key" aria-label="Colour key">
+    <span class="code">Code does it</span>
+    <span class="model">A model does it</span>
+    <span class="you">You decide</span>
+  </div>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#picture">The picture</a>
+  <a href="#screen">One screen</a>
+  <a href="#build">One build</a>
+  <a href="#studied">What we studied</a>
+  <a href="#weak">Weak spots</a>
+  <a href="#choices">Your choices</a>
+</nav>
+
+<section id="picture">
+  <h2>The whole machine</h2>
+  <figure class="sheet">
+    <div class="scroll">
+    <svg class="map" viewBox="0 0 960 510" role="img" aria-label="The build book goes to a compiler, then a strong worker, then three workers in their own copies. Their work passes a publish gate into the live app, which is checked. A conductor starts and retries workers.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+
+      <rect class="n" x="12" y="40" width="160" height="70" rx="6"/>
+      <text class="t" x="92" y="71">Build book</text><text x="92" y="92">screens, calls, rules</text>
+      <rect class="c" x="12" y="148" width="160" height="84" rx="6"/>
+      <text class="t" x="92" y="177">Compiler</text><text x="92" y="198">types, routes, words,</text><text x="92" y="215">theme, demo frame</text>
+      <rect class="m" x="12" y="270" width="160" height="84" rx="6"/>
+      <text class="t" x="92" y="299">Strong worker</text><text x="92" y="320">kit, rules and</text><text x="92" y="337">example screens</text>
+      <path d="M92 110V148" marker-end="url(#ah)"/>
+      <path d="M92 232V270" marker-end="url(#ah)"/>
+      <path d="M172 312H206V80H248" marker-end="url(#ah)"/>
+      <path d="M206 180H248" marker-end="url(#ah)"/>
+      <path d="M206 280H248" marker-end="url(#ah)"/>
+
+      <rect class="m" x="250" y="40" width="170" height="80" rx="6"/>
+      <text class="t" x="335" y="74">Screen worker A</text><text x="335" y="96">its own copy</text>
+      <rect class="m" x="250" y="140" width="170" height="80" rx="6"/>
+      <text class="t" x="335" y="174">Screen worker B</text><text x="335" y="196">its own copy</text>
+      <rect class="m" x="250" y="240" width="170" height="80" rx="6"/>
+      <text class="t" x="335" y="274">Screen worker C</text><text x="335" y="296">its own copy</text>
+
+      <path d="M420 68H498" marker-end="url(#ah)"/><text class="a" x="459" y="60">check</text>
+      <path class="back" d="M500 98H422" marker-end="url(#ah)"/><text class="a" x="459" y="112">errors</text>
+      <path d="M420 180H498" marker-end="url(#ah)"/>
+      <path d="M420 280H498" marker-end="url(#ah)"/>
+
+      <rect class="c" x="500" y="40" width="160" height="280" rx="6"/>
+      <text class="t" x="580" y="70">Publish gate</text>
+      <text x="580" y="106">own folders only</text>
+      <text x="580" y="134">imports exist</text>
+      <text x="580" y="162">house rules</text>
+      <text x="580" y="190">types and lint</text>
+      <text x="580" y="218">matches the book</text>
+      <text x="580" y="246">and it must build</text>
+      <text class="a" x="580" y="298">one at a time</text>
+
+      <rect class="y" x="772" y="40" width="176" height="70" rx="6"/>
+      <text class="t" x="860" y="71">Your preview</text><text x="860" y="92">look, tap, comment</text>
+      <rect class="n" x="772" y="140" width="176" height="90" rx="6"/>
+      <text class="t" x="860" y="180">Live app</text><text x="860" y="202">only code that builds</text>
+      <rect class="c" x="772" y="270" width="176" height="96" rx="6"/>
+      <text class="t" x="860" y="300">Screen checks</text><text x="860" y="322">opens each screen,</text><text x="860" y="340">presses every button</text>
+
+      <path d="M660 185H770" marker-end="url(#ah)"/><text class="a" x="716" y="177">builds?</text><text class="a" x="716" y="201">then in</text>
+      <path d="M860 140V112" marker-end="url(#ah)"/>
+      <path d="M860 230V268" marker-end="url(#ah)"/>
+
+      <rect class="m" x="500" y="345" width="160" height="62" rx="6"/>
+      <text class="t" x="580" y="370">Shared fixer</text><text x="580" y="392">one request at a time</text>
+      <path d="M380 320V376H498" marker-end="url(#ah)"/><text class="a" x="440" y="368">request</text>
+      <path d="M580 345V322" marker-end="url(#ah)"/>
+
+      <rect class="c" x="12" y="432" width="648" height="62" rx="6"/>
+      <text class="t" x="336" y="458">Conductor</text><text x="336" y="480">who works next · 3 tries for one fault · time and money limits · resume</text>
+      <path d="M290 432V322" marker-end="url(#ah)"/><text class="a" x="244" y="405">starts,</text><text class="a" x="244" y="419">retries</text>
+      <path d="M860 366V463H662" marker-end="url(#ah)"/><text class="a" x="760" y="455">pass or fail</text>
+    </svg>
+    </div>
+    <figcaption>A worker never writes into the running app. It works in its own copy, and the gate is the only way in.</figcaption>
+  </figure>
+</section>
+
+<section id="screen">
+  <h2>Follow one screen</h2>
+  <p>This is the heart of the design. Pick what happens.</p>
+  <div class="tabs" role="group" aria-label="What happens to the screen">
+    <button type="button" data-s="ok" aria-pressed="true">It goes well</button>
+    <button type="button" data-s="fail" aria-pressed="false">A check fails</button>
+    <button type="button" data-s="part" aria-pressed="false">It needs a new part</button>
+    <button type="button" data-s="three" aria-pressed="false">It fails three times</button>
+  </div>
+  <div class="sheet"><ol class="steps" id="steps" aria-live="polite"></ol></div>
+</section>
+
+<section id="build">
+  <h2>One build, start to finish</h2>
+  <div class="phases">
+    <div class="phase c"><i>0</i><b>Check</b><span>The book is complete, the models answer, the machine is ready.</span></div>
+    <div class="phase c"><i>1</i><b>Skeleton</b><span>An empty app you can already click through.</span></div>
+    <div class="phase m"><i>2</i><b>Look, rules, kit</b><span>A new art direction for this app, the shared logic, then the component kit. A gallery of every component is reviewed.</span></div>
+    <div class="phase m"><i>3</i><b>Example screens</b><span>The first screen, a detail page and one form.</span></div>
+    <div class="phase y"><i></i><b>You look</b><span>The build waits for your yes. Changing the look is cheap here and expensive later.</span></div>
+    <div class="phase m"><i>4</i><b>All the screens</b><span>One worker per journey, side by side. Each screen ends done or as a placeholder.</span></div>
+    <div class="phase c"><i>5</i><b>Whole app</b><span>Every journey is walked. A fresh reviewer judges pictures only.</span></div>
+    <div class="phase y"><i></i><b>First preview</b><span>With an honest list of what works, what is a placeholder and what was not checked.</span></div>
+    <div class="phase m"><i>6</i><b>Your changes</b><span>You type a wish. One wish is one version, and you can go back.</span></div>
+    <div class="phase y"><i></i><b>Build backend</b><span>Nothing on the server side starts until you press this.</span></div>
+    <div class="phase m"><i>7</i><b>Backend and join</b><span>Real database and API. The same journeys must pass again.</span></div>
+  </div>
+</section>
+
+<section id="studied">
+  <h2>What we studied</h2>
+  <p>Three open-source harnesses. All 8,056 files are on a list: 1,822 were read in full, 1,168 skimmed, and 5,066 judged by name only. Nothing was run.</p>
+  <div class="three">
+    <article class="h">
+      <div><h3>Pi</h3><span class="lang">TypeScript · our base</span></div>
+      <dl>
+        <div><dt>Best at</dt><dd>Small clean parts and the model layer.</dd></div>
+        <div><dt>Weak at</dt><dd>No limit on turns, time or money.</dd></div>
+        <div><dt>We take</dt><dd>The worker loop, the model library, file editing with one fix, skill loading, the design for saving and resuming tasks.</dd></div>
+        <div><dt>We leave</dt><dd>Its way of starting helpers. They can overwrite each other.</dd></div>
+      </dl>
+    </article>
+    <article class="h">
+      <div><h3>Cline</h3><span class="lang">TypeScript · ideas only</span></div>
+      <dl>
+        <div><dt>Best at</dt><dd>Recovering from bad model answers.</dd></div>
+        <div><dt>Weak at</dt><dd>Some features look stronger than they are.</dd></div>
+        <div><dt>We take</dt><dd>Recovery rules, the run queue with priority, the reviewer's pass, fail or blocked report.</dd></div>
+        <div><dt>We leave</dt><dd>Its restore points (they miss new files) and retries stacked in four layers.</dd></div>
+      </dl>
+    </article>
+    <article class="h">
+      <div><h3>OpenHands SDK</h3><span class="lang">Python · ideas only</span></div>
+      <dl>
+        <div><dt>Best at</dt><dd>Safety rules and saved history.</dd></div>
+        <div><dt>Weak at</dt><dd>Large, and a language we would not use.</dd></div>
+        <div><dt>We take</dt><dd>Spotting a repeat loop, numbered events a page can replay, container limits, a backup model list.</dd></div>
+        <div><dt>We leave</dt><dd>The code itself.</dd></div>
+      </dl>
+    </article>
+  </div>
+
+  <h3>Who does each job best</h3>
+  <div class="sheet scroll">
+    <table>
+      <thead><tr><th>Job</th><th>Best</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>The worker loop</td><td><span class="src">Pi</span></td><td>Small, and our rules can hang on it.</td></tr>
+        <tr><td>Using tools</td><td><span class="src">Pi</span></td><td>A different tool set for each worker is easy.</td></tr>
+        <tr><td>Editing files</td><td><span class="src">Pi</span></td><td>Needs the one fix below.</td></tr>
+        <tr><td>Context and cache</td><td><span class="src">Pi</span></td><td>Keeps the start unchanged, so the cache works.</td></tr>
+        <tr><td>Pause and resume</td><td><span class="src">Pi</span></td><td>Its experimental task saving has the best crash story.</td></tr>
+        <tr><td>Skills and plugins</td><td><span class="src">Pi</span></td><td>Names first, content when needed.</td></tr>
+        <tr><td>Testing without paid calls</td><td><span class="src">Pi</span></td><td>A fake model that also fakes the cache.</td></tr>
+        <tr><td>One person can keep it</td><td><span class="src">Pi</span></td><td>Smallest parts.</td></tr>
+        <tr><td>Repairing errors</td><td><span class="src">Cline</span> <span class="src">OpenHands</span></td><td>Recovery from one, repeat detection from the other.</td></tr>
+        <tr><td>Using any model</td><td><span class="src">Pi</span> <span class="src">OpenHands</span></td><td>Pi's library, OpenHands' backup list.</td></tr>
+        <tr><td>Seeing what happened</td><td><span class="src">OpenHands</span></td><td>Every step is a numbered saved event.</td></tr>
+        <tr><td>Running the app safely</td><td><span class="src">OpenHands</span></td><td>Container limits. None shows an app preview.</td></tr>
+        <tr><td>Parallel workers on one app</td><td><span class="src none">Nobody</span></td><td>Only loose pieces exist.</td></tr>
+        <tr><td>Looking at and tapping screens</td><td><span class="src none">Nobody</span></td><td>No phone at all.</td></tr>
+        <tr><td>Living inside a web product</td><td><span class="src none">Nobody</span></td><td>None has customers.</td></tr>
+        <tr><td>Changing the app by chat</td><td><span class="src none">Nobody</span></td><td>Chat can be rewound. Files cannot.</td></tr>
+        <tr><td>Frontend, then backend</td><td><span class="src none">Nobody</span></td><td>Not attempted.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The five "Nobody" rows are what would make agent 5 yours. We have to write them.</p>
+
+  <h3>Traps we found, and will not repeat</h3>
+  <ul class="plain">
+    <li>Pi's file editor can match text loosely and silently change your app's words. We refuse the edit and show the real lines.</li>
+    <li>None of the three really stops a worker from writing outside its folder. We check the real path inside the write tool.</li>
+    <li>Pi's shell hands your API keys to every command. Ours starts with a clean list.</li>
+    <li>Six workers can hit a rate limit and all retry together. One shared queue spaces them out.</li>
+  </ul>
+</section>
+
+<section id="weak">
+  <h2>Where I would push on this design</h2>
+  <p>A second look at my own proposal. These three could prove it wrong.</p>
+  <div class="weak">
+    <div class="sheet">
+      <h3>The gate is a single line</h3>
+      <p>Screens enter one at a time. If one check and build takes 30 seconds, 20 screens with 3 tries each spend 30 minutes in that line, however many workers there are. Both numbers are assumed, not measured.</p>
+      <p><b>Fix if it happens:</b> take everything that is waiting and build once. Go one by one only when that build fails.</p>
+    </div>
+    <div class="sheet">
+      <h3>"Half is plain code" is my guess</h3>
+      <p>The book has holes. In one sample, 76 of 141 text blanks are not tied to any data, and 194 of 813 parts are missing from layouts. What a server call does is only written as prose, so a model has to write it.</p>
+      <p><b>Fix:</b> agent 3 has to write a tighter book.</p>
+    </div>
+    <div class="sheet">
+      <h3>It is a lot for one person</h3>
+      <p>Compiler, gate, conductor, demo server and checks all exist before parallel building pays off.</p>
+      <p><b>Fix:</b> first build one worker in one folder, and see whether one screen is any good.</p>
+    </div>
+  </div>
+  <p>None of this makes apps beautiful. Your reference apps, taste rules and eye do that, together with the component kit.</p>
+</section>
+
+<section id="choices">
+  <h2>Your five choices</h2>
+  <p>I marked what I would pick. Choose, then copy your answers back into the chat.</p>
+  <div class="choices" id="list"></div>
+  <div class="send"><button type="button" id="copy">Copy my answers</button><span id="said" role="status"></span></div>
+  <textarea id="reply" readonly aria-label="Your answers as text"></textarea>
+</section>
+
+<section id="know">
+  <h2>Know this before you say yes</h2>
+  <ul class="plain">
+    <li><b>HeroUI Native, your base component library, says it is not recommended for web use.</b> Your preview is a browser.</li>
+    <li><b>This Mac cannot run a phone yet.</b> It has no Xcode and no Android SDK. The browser preview works without them.</li>
+    <li><b>The design differs from your requirements in places:</b> the base library waits for a web test, each screen gets a fresh conversation, the build stops for your yes, and there are working folders beside your four.</li>
+    <li><b>Next, in order:</b> your reference apps and one small real run, then the look test (about 10 animated pieces and 5 screens on a phone), then the first experiment.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Read from code at Pi <code>9980760</code>, Cline <code>9989d14</code> and OpenHands SDK <code>a0ff958</code>. Where this page says how Expo or a model vendor behaves, it rests on their documents, not on a test.</p>
+  <p>Full detail is in the repository under <code>docs/frontend-engine/harness-study/</code>: <code>architecture.md</code>, <code>pipeline.md</code>, <code>comparison.md</code> and <code>sweep/</code>.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  var W={c:["code","Code"],m:["model","Model"],y:["you","You"]};
+  var S={
+    ok:[["c","A fresh copy of the app is made for this one task."],
+        ["m","The worker reads this screen's sheet, its layout and its words."],
+        ["m","It writes files only in its own screen folder."],
+        ["c","The gate checks folders, imports, house rules, types and the book."],
+        ["c","Everything passes, it builds, and only then the live app moves forward."],
+        ["m","The worker looks at the screen and says it is done."],
+        ["c","The conductor opens it with data, empty and with a failing call, and presses every button. Now it counts as done."]],
+    fail:[["c","A fresh copy is made."],
+        ["m","The worker writes. A typo or a made-up import is reported the moment the file is saved."],
+        ["c","The gate finds a type error. Nothing reaches the live app. The first errors go back, grouped by file."],
+        ["m","The worker fixes it and checks again."],
+        ["c","It passes and is published."],
+        ["c","When it says done, one button turns out to do nothing. That comes back as the answer."],
+        ["m","The worker fixes the button and says done again."],
+        ["c","Every check passes. The screen is done."]],
+    part:[["c","A fresh copy is made."],
+        ["m","The screen needs a part the kit does not have."],
+        ["m","The worker sends a request and waits for the answer."],
+        ["m","One shared fixer, kept free for this, adds the part, or says what to use instead."],
+        ["c","The change goes through the same gate, and the worker's copy is updated."],
+        ["m","The worker finishes the screen."],
+        ["c","The checks pass. The screen is done."]],
+    three:[["c","A fresh copy is made."],
+        ["m","Try 1: the check fails."],
+        ["m","Try 2: the same fault."],
+        ["m","Try 3: a strong fixer gets the error, a screenshot, the last change and the earlier tries."],
+        ["c","Still failing. A working placeholder screen goes in, with one plain sentence about what is missing."],
+        ["c","The other screens carry on. If two screens hit the same fault, new screens stop until the shared part is fixed."],
+        ["y","You see the gap named in the honest list."]]
+  };
+  var steps=document.getElementById("steps");
+  function show(k){
+    steps.textContent="";
+    S[k].forEach(function(r){
+      var li=document.createElement("li"),w=document.createElement("span"),t=document.createElement("span");
+      w.className="who "+W[r[0]][0]; w.textContent=W[r[0]][1]; t.textContent=r[1];
+      li.appendChild(w); li.appendChild(t); steps.appendChild(li);
+    });
+    document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.s===k))});
+  }
+
+  var Q=[
+    ["base","Which base do we start from?",["Pi","Copy its worker loop and install its model library."],["Our own","Write the loop and model layer ourselves. More to build and keep."]],
+    ["home","Where does the harness live?",["Its own TypeScript project","Kept apart from this repository."],["Inside this repository","Its rules forbid agent loops, so the rules would change."]],
+    ["state","Where is build state saved?",["Plain files first","Simple to read and fix."],["Postgres from day one","Safer with many builds. More to set up."]],
+    ["ui","The base component library",["Test both first","Put HeroUI Native and react-native-reusables on one rich screen. Switch if HeroUI fails on the web."],["Keep HeroUI","Whatever happens. The browser preview may be broken or wrong."]],
+    ["wait","Stop for your OK after the example screens?",["Yes, wait","A change of look is cheap at that point."],["Build straight on","Faster, but a change of look then touches every screen."]]
+  ];
+  var state={a:{},tab:"ok"};
+  var list=document.getElementById("list"),reply=document.getElementById("reply"),said=document.getElementById("said");
+
+  function text(){
+    return "My choices for agent 5:\n"+Q.map(function(q,i){
+      var v=state.a[q[0]];
+      return (i+1)+". "+q[1]+" "+(v===undefined?"(not decided)":q[2+v][0]);
+    }).join("\n");
+  }
+  function save(){
+    reply.value=text(); said.textContent="";
+    try{localStorage.setItem("agent5-choices",JSON.stringify(state.a))}catch(e){}
+  }
+  function draw(){
+    list.textContent="";
+    Q.forEach(function(q){
+      var f=document.createElement("fieldset"),l=document.createElement("legend"),o=document.createElement("div");
+      l.textContent=q[1]; o.className="opts"; f.appendChild(l); f.appendChild(o);
+      [0,1].forEach(function(n){
+        var lab=document.createElement("label"),r=document.createElement("input"),d=document.createElement("span"),b=document.createElement("b"),s=document.createElement("small");
+        r.type="radio"; r.name=q[0]; r.id=q[0]+"-"+n; r.checked=state.a[q[0]]===n;
+        r.addEventListener("change",function(){state.a[q[0]]=n; save()});
+        b.textContent=q[2+n][0]; s.textContent=q[2+n][1]; d.appendChild(b);
+        if(n===0){var p=document.createElement("span");p.className="pick";p.textContent="my pick";d.appendChild(p)}
+        d.appendChild(s); lab.appendChild(r); lab.appendChild(d); o.appendChild(lab);
+      });
+      list.appendChild(f);
+    });
+    save();
+  }
+
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.addEventListener("click",function(){state.tab=b.dataset.s; show(state.tab)});
+  });
+  document.getElementById("copy").addEventListener("click",function(){
+    function byHand(){reply.focus(); reply.select(); said.textContent="Copying was blocked. The text is selected, so copy it by hand."}
+    try{navigator.clipboard.writeText(reply.value).then(function(){said.textContent="Copied. Paste it in the chat."},byHand)}catch(e){byHand()}
+  });
+
+  function start(d){
+    try{state.a=JSON.parse(localStorage.getItem("agent5-choices"))||{}}catch(e){}
+    if(d&&d.a){state.a=d.a; state.tab=d.tab||"ok"}
+    show(state.tab); draw();
+  }
+  window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(function(){return state});
+  window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data);
+})();
+</script>
+</body>
+</html>

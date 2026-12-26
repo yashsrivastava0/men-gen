@@ -106,6 +106,8 @@ All pass: commit in `staging/` with the screen ID, and build the bundle from `st
 
 `write` and `edit` already return step 2's errors at once, so the worker rarely waits for the gate to learn of a typo.
 
+**The gate is a single queue**, so its speed limits how much parallel workers help. If it proves to be the slow point, it takes everything waiting and builds once, going one by one only when that build fails.
+
 **Published is not done.** The worker calls `done` while it is still there. The conductor then opens the screen (with hot reload blocked in that browser, so other publishes cannot disturb it) and runs the screen checks. Failures come back as the answer to `done`; only a pass marks the screen done. What code cannot check (a button that needs a filled form first, a state described only in words) is written as **not checked** in the ledger, is not counted as a try, and is walked again with the whole app.
 
 ## 6. Tasks, state, resume

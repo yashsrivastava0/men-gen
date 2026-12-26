@@ -13,6 +13,7 @@ Done 2026-12-26, in two passes: a first study, then a full sweep of every source
 
 | Page | What it is |
 | --- | --- |
+| [explainer.html](explainer.html) | **the whole thing on one visual page,** with your five choices to click |
 | [architecture.md](architecture.md) | **the proposed design:** parts, folders, the publish gate, tasks, limits, models, cache, tools, web layer |
 | [pipeline.md](pipeline.md) | **how one build runs,** phase by phase; gaps in the build book; experiments; the first slice; [where it differs from your requirements](pipeline.md#12-where-this-differs-from-your-requirements) |
 | [sweep/README.md](sweep/README.md) | the full sweep: 23 reports, how deep it went, corrections to the first study |
@@ -38,6 +39,7 @@ Each has my pick. You decide.
 
 | Risk | What to do |
 | --- | --- |
+| The publish gate is one queue, and may eat the gain from parallel workers | time it in experiment 1; build waiting work in one go |
 | Screens look ordinary | your reference apps and taste rules; the look test; the gallery and example screens |
 | A web picture is not a phone picture | phone pictures from one simulator for the screens that matter |
 | Behaviour in the build book is prose, so checks cannot prove it | the reviewer walks every journey; improve the book |
