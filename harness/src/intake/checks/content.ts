@@ -62,10 +62,20 @@ export function checkOrphans(book: Book): IntakeItem[] {
   ]);
   const alone = book.works.map((w) => book.routes.find((r) => r.id === w.id))
     .filter((r) => r && !jumps.has(r.id) && r.opened_from.length === 0 && r.from_outside.length === 0).map((r) => r!.id);
-  const unused = book.operations.filter((o) => o.screens.length === 0).map((o) => o.name);
+  const refs = new Set([...book.operations.flatMap((o) => [...o.ins, ...o.outs]).map((v) => v.ref.split('.')[0]),
+    ...book.things.flatMap((t) => t.fields.map((f) => f.refers_to)), ...book.shared.flatMap((x) => x.fields.map((f) => f.refers_to))]);
+  const ruled = new Set([...book.works.flatMap((w) => [...w.rules, ...w.parts.flatMap((p) => p.rules)]), ...book.briefs.flatMap((x) => x.rules)]);
+  const placed = new Set(book.screen_looks.flatMap((l) => l.layouts).flatMap((l) => l.zones).flatMap((z) => z.parts.map((p) => p.component)));
+  const unused = [
+    ...book.operations.filter((o) => o.screens.length === 0).map((o) => `call ${o.name}`),
+    ...book.things.filter((t) => t.screens.length === 0 && !refs.has(t.name)).map((t) => `thing ${t.name}`),
+    ...book.rules.filter((r) => r.screens.length === 0 && r.operations.length === 0 && !ruled.has(r.id)).map((r) => `rule ${r.id}`),
+    ...book.components.filter((c) => c.used_on.length === 0 && !placed.has(c.name)).map((c) => `component ${c.name}`),
+    ...book.shared.filter((x) => x.read_by.length === 0).map((x) => `shared value ${x.name}: no screen reads it`),
+  ];
   return [
     item('B17', 'warn', alone, 'Nothing opens these screens.', 'Let agent 3 say how one gets there.', 'Every screen has a way in.'),
-    item('B17', 'info', unused, 'No screen uses these server calls.', 'Nothing.', 'Every server call is used.'),
+    item('B17', 'info', unused, 'The app does not use these.', 'Nothing.', 'Every call, thing, rule, component and shared value is used.'),
   ];
 }
 

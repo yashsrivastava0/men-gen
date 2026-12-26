@@ -6,10 +6,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
-import type { AppModel } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT, listFiles, readJson } from '../../../src/core/index.ts';
+import type { AppModel, ModelOp, SharedRecord } from '../../../src/contracts/index.ts';
+import { HARNESS_ROOT, listFiles, readJson, sha256 } from '../../../src/core/index.ts';
 import { dataOutputs, dataSeeds } from '../../../src/generators/data/index.ts';
 import { formulaRules, ruleFunction } from '../../../src/generators/data/formulas.ts';
+import { reloadFacts, signsIn } from '../../../src/generators/data/reload.ts';
+import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { createGenerators } from '../../../src/generators/index.ts';
 
 const made: string[] = [];
@@ -35,7 +37,7 @@ async function writeData(model: AppModel): Promise<string> {
   await mkdir(join(dir, 'runtime'), { recursive: true });
   await cp(join(HARNESS_ROOT, 'template/runtime/contract.ts'), join(dir, 'runtime/contract.ts'));
   await writeFile(join(dir, 'runtime/server.ts'), "export function handle(name: string, run: (c: { fail(code: string): never }) => Promise<unknown>) { return { name, run }; }\n");
-  await writeFile(join(dir, 'globals.d.ts'), 'declare const test: { (name: string, fn: () => unknown): void; skip(name: string, fn: () => unknown): void };\ndeclare function expect(value: unknown): { toBe(value: unknown): void };\ndeclare function require(path: string): unknown;\n');
+  await writeFile(join(dir, 'globals.d.ts'), 'declare function require(path: string): unknown;\n');
   await symlink(join(HARNESS_ROOT, 'node_modules'), join(dir, 'node_modules'));
   return dir;
 }
@@ -67,6 +69,26 @@ const real = (value: unknown): unknown => {
   const day = new Date(Date.UTC(2027, 0, 12) + Number(found[2]) * 86_400_000).toISOString().slice(0, 10);
   return found[1] === 'day' ? day : `${day}T${found[3]}:00Z`;
 };
+
+test('only what the model says about loading and signing in becomes a setting', () => {
+  const field = (type: string, ref = '', more = {}) => ({ type, book_type: type, required: true, many: false, ref, of: '', means: '', with_error: '', choices: [], ...more });
+  const call = (more: object) => ({ method: 'GET', writes: false, sign_in: true, in: {}, out: {}, ...more });
+  const model = {
+    things: { Person: { fields: {} } },
+    calls: {
+      getMe: call({ out: { id: field('id', 'Person.id'), name: field('text') } }),
+      saveName: call({ method: 'PUT', writes: true }),
+      signIn: call({ method: 'POST', writes: true, sign_in: false, out: { user_id: field('id', 'Person.id') } }),
+      renew: call({ method: 'POST', writes: true, sign_in: false, in: { refresh_token: field('text') }, out: { user_id: field('id', 'Person.id') } }),
+    },
+    shared: {}, screens: { S: { actions: { a: { label: 'Save my name', call: 'saveName' }, b: { label: 'Look', call: 'getMe' } } } },
+  } as unknown as AppModel;
+  const me = { fields: { id: {}, name: {} }, reload_on: ['app_open', 'every', 'call_ok'], reload_after: ['every 5 minutes: me', 'after “Save my name” or “Look”: name', 'after something else: “Sign in”'] } as unknown as SharedRecord;
+  expect(reloadFacts(model, me)).toEqual({ filledBy: 'getMe', everyMinutes: 5, reloadAfter: ['saveName'] });
+  expect(reloadFacts(model, { ...me, reload_on: ['online'], reload_after: [] })).toEqual({ filledBy: 'getMe' });
+  expect(reloadFacts(model, { ...me, reload_on: [] })).toEqual({});
+  expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
+});
 
 describe.each(models)('%s', (name, load) => {
   test('twice gives the same bytes and every generated file and seed type-checks', { timeout: 120_000 }, async () => {
@@ -115,18 +137,58 @@ describe.each(models)('%s', (name, load) => {
     expect((await compiled(dir, 'app.mjs')).app.name).toBe(nasty);
   });
 
-  test('a field a change added raises the shape by one and gets its upgrade step', { timeout: 60_000 }, async () => {
-    const model = await load();
-    const [thing] = Object.keys(model.things).sort();
-    model.things[thing!]!.fields.minutes = { ...Object.values(model.things[thing!]!.fields)[0]!, name: 'minutes', type: 'whole_number', required: false, many: false, refers_to: '', by: 'chg_1' };
+  test('each change of what is stored raises the shape by one, and every shape has its step', { timeout: 60_000 }, async () => {
+    let model = await load();
+    const thing = Object.keys(model.things).sort()[0]!;
+    const context = { actor: 'editor', by: 'chg_1', add_only: false, user_change: true } as const;
+    const apply = (op: Record<string, unknown>) => {
+      const answer = createAppModelStore().apply(model, [{ ...op, why: 'a wish' } as ModelOp], context);
+      if (!answer.ok) throw new Error(answer.why);
+      model = answer.model;
+      return model.shape_version ?? 1;
+    };
+    expect(apply({ op: 'field.add', thing, field: { name: 'extra_minutes', type: 'whole_number', required: false } })).toBe(2);
+    expect(apply({ op: 'field.change', thing, field: 'extra_minutes', set: { type: 'text' } })).toBe(3);
+    expect(apply({ op: 'field.change', thing, field: 'extra_minutes', set: { means: 'only words' } })).toBe(3);
+    expect(apply({ op: 'field.remove', thing, field: 'extra_minutes' })).toBe(4);
     const dir = await writeData(model);
-    expect(await readFile(join(dir, 'shared/generated/tables.ts'), 'utf8')).toContain('export const shapeVersion = 2;');
+    expect(await readFile(join(dir, 'shared/generated/tables.ts'), 'utf8')).toContain('export const shapeVersion = 4;');
     expect(typeProblems(dir, (await listFiles(dir)).filter((path) => path.endsWith('.ts'))).slice(0, 10)).toEqual([]);
     const { upgrades } = await compiled(dir, '../upgrades/index.mjs');
-    const saved = { [thing!]: [{ id: 'a' }, { id: 'b', minutes: 3 }] };
+    expect(upgrades.map((step: { to: number }) => step.to)).toEqual([2, 3, 4]);
+    const optional = Object.values(model.things[thing]!.fields).find((field) => !field.required && !field.many);
+    const saved = { [thing]: [{ id: 'a', kept: 1 }] };
     upgrades[0].up(saved);
-    expect(upgrades[0].to).toBe(2);
-    expect(saved[thing!]).toEqual([{ id: 'a', minutes: null }, { id: 'b', minutes: 3 }]);
+    expect(saved[thing]![0]).toMatchObject({ id: 'a', kept: 1, ...(optional ? { [optional.name]: null } : {}) });
+  });
+
+  test('the file of an asset is copied by its hash, and a changed or missing file is refused', { timeout: 60_000 }, async () => {
+    const model = await load();
+    const build = await folder();
+    const live = join(build, 'live');
+    const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 255, 10, 13]);
+    await mkdir(join(build, 'inputs/pictures'), { recursive: true });
+    await writeFile(join(build, 'inputs/pictures/leaf.PNG'), bytes);
+    model.assets.ast_01 = { file: 'pictures/leaf.PNG', kind: 'illustration', title: 'A leaf', source: 'the owner', licence: 'own work', may_ship: 'yes', sha256: sha256(bytes) };
+    const generators = createGenerators();
+    const manifest = await generators.generate(model, live);
+    expect(await readFile(join(live, 'shared/generated/assets/ast_01.png'))).toEqual(bytes);
+    expect(manifest.files['shared/generated/assets/ast_01.png']).toBe(sha256(bytes));
+    expect(await readFile(join(live, 'shared/generated/assets/index.ts'), 'utf8')).toContain("ast_01: require('./ast_01.png')");
+    expect((await generators.verify(model, live)).same).toBe(true);
+    // the copy was changed by hand: found, and put right from the inputs
+    await writeFile(join(live, 'shared/generated/assets/ast_01.png'), 'other');
+    expect((await generators.verify(model, live)).different).toEqual(['shared/generated/assets/ast_01.png']);
+    await generators.generate(model, live);
+    expect((await generators.verify(model, live)).same).toBe(true);
+    // the owner's file was changed after the intake: refused in a fresh folder, and nothing of it is copied
+    await writeFile(join(build, 'inputs/pictures/leaf.PNG'), 'changed');
+    const other = join(build, 'staging');
+    await expect(generators.generate(model, other)).rejects.toMatchObject({ code: 'missing_asset' });
+    expect(existsSync(join(other, 'shared/generated/assets/ast_01.png'))).toBe(false);
+    delete model.assets.ast_01;
+    await generators.generate(model, live);
+    expect(existsSync(join(live, 'shared/generated/assets/ast_01.png'))).toBe(false);
   });
 
   test('generate, seed and verify: only the old manifest is cleaned, seeds stay, a touched file is found', { timeout: 60_000 }, async () => {

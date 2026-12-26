@@ -15,6 +15,7 @@ export interface Converted { model: AppModel; guessed: string[]; notBuilt: strin
 
 export function convertBook(book: Book, o: {
   bookHash: string; answers: { country: string | null; currency: string | null }; assets: Record<string, AssetRecord>;
+  taste?: { always: string[]; never: string[] };
 }): Converted {
   const scope = makeScope(book);
   for (const r of book.routes) if (!scope.built.has(r.id)) scope.notBuilt.push(`${r.id} ${r.name}: the book has no text for this screen`);
@@ -31,5 +32,8 @@ export function convertBook(book: Book, o: {
     everywhere: everywhere(scope), words: words(scope), look: look(scope), components: components(scope), demo: demo(scope),
     assets: o.assets, screens: pages, examples: picked, hard_screen: hardScreen(pages, picked), removed: [],
   };
+  // the owner's taste rules hold for the look, beside what the person of the book asked for (design 2.1, who wins)
+  model.look.character.must_hold = [...model.look.character.must_hold, ...(o.taste?.always ?? [])];
+  model.look.character.must_not = [...model.look.character.must_not, ...(o.taste?.never ?? [])];
   return { model, guessed: scope.guessed, notBuilt: scope.notBuilt };
 }

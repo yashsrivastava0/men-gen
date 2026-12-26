@@ -2,15 +2,14 @@
 name: build-a-screen
 description: "The shape of a screen file, from data to buttons to the empty view."
 roles: [example, screen, fixer, editor]
-full_for: [example, screen]
 version: 1
 source: ours
 ---
 Order of a screen file: data, what is worked out from it, buttons, then the drawing. Names below are an example; yours come from the sheet and the lists of calls, words and components.
 
 ```tsx
-import { useCall, useAction, server, say, format, go, tid, useToday } from '@runtime';
-import { Screen, Column, Row, Txt, ButtonBase, Outcome } from '@kit';
+import { format, go, say, server, tid, useAction, useCall, useToday } from '@runtime';
+import { Bone, Column, CouldNotLoad, Loading, Outcome, Row, Screen, Txt } from '@kit';
 import type { RouteValues } from '@generated/routes';
 
 export default function TaskShow({ task_id }: RouteValues['task_show']) {
@@ -23,6 +22,20 @@ export default function TaskShow({ task_id }: RouteValues['task_show']) {
 Data
 - useCall gives { value, loadedAt, state, code, refreshing, again }; state is loading, ready, failed or no_internet. value is the last good answer, also when the newest try failed. Draw it, and say that it is old.
 - Four cases, in this order: no value and still loading; no value and failed; a value that is empty; a value.
+
+```tsx
+if (!task.value) {
+  return (
+    <Screen testID="SCR-007">
+      {task.state === 'loading'
+        ? <Loading label={say('app.loading')}><Bone height={28} width="70%" /><Bone height={96} /></Loading>
+        : <CouldNotLoad text={say('app.not_loaded')} again={{ testID: tid('SCR-007.again'), label: say('app.again'), onPress: task.again }} />}
+    </Screen>
+  );
+}
+```
+- The keys and IDs here are examples; take the ones of the sheet. The kit's own loading, empty and error views come before those of the base.
+- An old value while there is no internet: show it, with NoInternetLine or Stale above it.
 - A figure a rule works out comes from @rules, with the day as an argument. Do not calculate in the drawing.
 
 Buttons

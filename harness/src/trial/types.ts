@@ -4,6 +4,8 @@ export type * from '../contracts/index.ts';
 export interface StartingState {
   base: string;
   now?: string;
+  time_zone?: string; // design 7.8 writes it under `clock`; both places are read
+  clock?: { time_zone?: string };
   user?: string | null;
   route?: { name: string; values?: Record<string, unknown> };
   device?: { size?: string; look?: 'light' | 'dark'; text_scale?: number; reduced_motion?: boolean };

@@ -65,9 +65,9 @@ export class BrowserHouse {
   }
 }
 
-export function contextOptions(device: WebDevice, o: { language?: string; dark?: boolean } = {}): BrowserContextOptions {
+export function contextOptions(device: WebDevice, o: { language?: string; dark?: boolean; zone?: string } = {}): BrowserContextOptions {
   return {
-    viewport: { ...DEVICES[device] }, deviceScaleFactor: 2, hasTouch: true, timezoneId: 'UTC', reducedMotion: 'reduce',
+    viewport: { ...DEVICES[device] }, deviceScaleFactor: 2, hasTouch: true, timezoneId: o.zone ?? 'UTC', reducedMotion: 'reduce',
     colorScheme: o.dark ? 'dark' : 'light', serviceWorkers: 'block', ...(o.language ? { locale: o.language } : {}),
   };
 }

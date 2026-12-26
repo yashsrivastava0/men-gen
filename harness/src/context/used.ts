@@ -15,11 +15,15 @@ function heads(screen: ScreenModel): string[] {
 
 export function callsOf(model: AppModel, screen: ScreenModel): string[] {
   const names = heads(screen);
-  for (const a of Object.values(screen.actions)) {
-    names.push(a.call, ...a.reloads, ...(model.calls[a.call]?.reloads ?? []));
-  }
+  for (const a of Object.values(screen.actions)) names.push(a.call, ...a.reloads);
   for (const [name, call] of Object.entries(model.calls)) if (call.screens.includes(screen.id)) names.push(name);
   return sorted(names.filter((n) => model.calls[n]));
+}
+
+/** Calls the runtime loads again after a write of this screen, though the screen itself never uses them. */
+export function reloadedOnly(model: AppModel, screen: ScreenModel): string[] {
+  const own = new Set(callsOf(model, screen));
+  return sorted(Object.values(screen.actions).flatMap((a) => model.calls[a.call]?.reloads ?? []).filter((n) => model.calls[n] && !own.has(n)));
 }
 
 export function rulesOf(model: AppModel, screen: ScreenModel): string[] {

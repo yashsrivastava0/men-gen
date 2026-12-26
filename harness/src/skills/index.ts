@@ -10,8 +10,7 @@ import { HarnessError } from '../core/index.ts';
 const front = z.strictObject({
   name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   description: z.string().min(10).max(1024),
-  roles: z.array(z.enum(ROLES)).min(1), // who may read it
-  full_for: z.array(z.enum(ROLES)).default([]), // who gets it in the role text; the others read it on demand
+  roles: z.array(z.enum(ROLES)).min(1), // whose role text holds it
   version: z.number().int(),
   source: z.string(),
 });
@@ -41,10 +40,6 @@ export function createSkills(dir: string) {
     load,
     async index(role?: RoleName): Promise<{ name: string; description: string }[]> {
       return [...(await all()).values()].filter((s) => !role || s.roles.includes(role)).map(({ name, description }) => ({ name, description }));
-    },
-    async forRole(role: RoleName, names: string[]): Promise<{ full: Skill[]; listed: Skill[] }> {
-      const skills = await Promise.all(names.map(load));
-      return { full: skills.filter((s) => s.full_for.includes(role)), listed: skills.filter((s) => !s.full_for.includes(role)) };
     },
   };
 }

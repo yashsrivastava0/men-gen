@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import type { AppModel, IntakeInput, IntakeItem, IntakeResult } from '../contracts/index.ts';
 import { canonicalJson, writeAtomic } from '../core/index.ts';
 import { checkLayouts, checkLookAndHoles, checkOrphans, checkWords } from './checks/content.ts';
+import { checkDemo, checkFormulas } from './checks/demo.ts';
 import { item, notRun } from './checks/item.ts';
 import { checkLinks, checkNames } from './checks/links.ts';
-import { checkCapabilities, checkMachine, thisMachine, type Machine } from './checks/machine.ts';
+import { checkCapabilities, checkFoundation, checkMachine, thisMachine, type Machine } from './checks/machine.ts';
 import { checkShape, checkWhole } from './checks/source.ts';
 import { convertBook } from './convert/index.ts';
 import { readInputs } from './inputs.ts';
@@ -32,12 +33,13 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
     const allowUnverified = input.allowUnverifiedHash ?? settings.intake.allow_unverified_hash;
     items.push(...checkWhole(book, read, { allowUnverified, screensMax: settings.intake.screens_max }), ...checkLinks(book), ...checkNames(book),
       ...checkWords(book), ...checkLayouts(book), ...checkOrphans(book), ...checkLookAndHoles(book), await checkCapabilities(book, input.paths),
-      notRun('B19', 'warn', 'The demo rows were not compared with their fields.'), notRun('B20', 'warn', 'The rule formulas are worked out by the generated rule tests, not here.'),
+      await checkFoundation(read.dir, input.paths), checkDemo(book), checkFormulas(book),
+      notRun('B24', 'info', 'The licences of the fonts were not looked at.'),
       notRun('B21', 'warn', 'No report of agent 4 came with this book, so nobody else has verified it.'));
-    const owner = await readInputs(input.inputsDir);
+    const owner = await readInputs(input.inputsDir, input.paths.inputs, settings.intake.file_max);
     items.push(...owner.items);
     if (book.works.length && book.looks.length) {
-      const made = convertBook(book, { bookHash: read.bookHash, answers: input.answers, assets: owner.assets });
+      const made = convertBook(book, { bookHash: read.bookHash, answers: input.answers, assets: owner.assets, taste: owner.taste });
       guessed = made.guessed;
       not_built = [...made.notBuilt, ...book.offers.filter((o) => o.taken !== true).map((o) => `the offer ${o.id} “${o.title}”: not taken`)];
       const lost = selfCheck(made.model).map((x) => `${x.at}: ${x.names}`);

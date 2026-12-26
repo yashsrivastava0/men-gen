@@ -2,7 +2,6 @@
 name: change-by-wish
 description: "Find everything a wish touches, and change it in the right order."
 roles: [editor]
-full_for: [editor]
 version: 1
 source: ours
 ---

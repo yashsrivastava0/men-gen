@@ -2,7 +2,6 @@
 name: motion
 description: "Which of the app's motion styles to use, where, and when to stay still."
 roles: [art-director, kit, example, screen, shared-fixer, fixer, editor]
-full_for: [art-director, example]
 version: 1
 source: ours
 ---

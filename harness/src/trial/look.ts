@@ -9,7 +9,7 @@ import type { TrialDeps } from './common.ts';
 import { front, go, idle, listen, loadState, openApp, rootOf, usersFor, valuesFor } from './drive.ts';
 import type { Ears } from './drive.ts';
 import { measureScreen } from './measure.ts';
-import { findState } from './states.ts';
+import { findState, zoneOf } from './states.ts';
 import type { Trials } from './session.ts';
 import type { AppModel, LookInput, Problem, RunningApp, Switches, TrialService } from './types.ts';
 import type { Page } from 'playwright';
@@ -31,6 +31,9 @@ export async function openAt(page: Page, running: RunningApp, o: { model: AppMod
   return name;
 }
 
+/** Known before the browser context is made: a zone cannot be changed afterwards. */
+export const zoneFor = async (o: { testsDir: string; screen: string; state?: string }): Promise<string> => zoneOf((await findState(o.testsDir, o.screen, o.state)).state);
+
 export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'] {
   return async (o: LookInput) => {
     type Answer = Awaited<ReturnType<TrialService['look']>>;
@@ -38,7 +41,7 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
     if (o.device === 'phone') return fail('look: did-not-run  no phone is attached to this computer. Use web-small or web-large');
     const device: WebDevice = o.device;
     if (!DEVICES[device]) return fail(`error bad_args: there is no device '${String(o.device)}'. Use web-small or web-large`);
-    return trials.withApp<Answer>('look', o, async (running) => trials.browsers.use(contextOptions(device, { language: o.model.app.languages[0] ?? 'en', ...(o.dark ? { dark: true } : {}) }), async (context) => {
+    return trials.withApp<Answer>('look', o, async (running) => trials.browsers.use(contextOptions(device, { zone: await zoneFor(o), language: o.model.app.languages[0] ?? 'en', ...(o.dark ? { dark: true } : {}) }), async (context) => {
       const page = await context.newPage();
       const ears: Ears = listen(page, deps.paths.root);
       const state = await openAt(page, running, o);

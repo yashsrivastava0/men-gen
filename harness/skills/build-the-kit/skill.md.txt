@@ -2,7 +2,6 @@
 name: build-the-kit
 description: "How a kit component is written from the base, with all its states, and what makes a family."
 roles: [kit, shared-fixer, editor]
-full_for: [kit]
 version: 1
 source: ours
 ---

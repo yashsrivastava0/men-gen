@@ -58,6 +58,7 @@ function wholeApp(model: AppModel, role: RoleName): string {
         ...line('screen reader', x.reader, '    '), ...line('looks', p?.looks, '    '), ...line('states look', p?.states, '    ')];
     }), '', 'SCREENS', ...screenLines(model, screens)].join('\n');
   }
+  if (role === 'shared-fixer') return ['SCREENS', ...screenLines(model, screens)].join('\n');
   return ['SCREENS', ...screenLines(model, screens), '', 'JOURNEYS', ...journeys(model, screens)].join('\n');
 }
 

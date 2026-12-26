@@ -14,3 +14,14 @@ export async function findState(testsDir: string, screen: string, name = 'typica
   if (BASES.includes(plain)) return { name: plain, state: { base: plain } };
   throw new HarnessError('not_found', `${screen} has no starting state '${plain}'. Use one of: ${[...names, ...BASES].join(', ')}`);
 }
+
+/** The zone of the person's phone. A state may name it; without one every run uses UTC, so dates never depend on this computer. */
+export function zoneOf(state: StartingState): string {
+  const zone = state.time_zone ?? state.clock?.time_zone ?? 'UTC';
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone });
+    return zone;
+  } catch {
+    throw new HarnessError('bad_args', `the starting state names the time zone '${zone}', which does not exist. Use a name like Europe/Berlin`);
+  }
+}

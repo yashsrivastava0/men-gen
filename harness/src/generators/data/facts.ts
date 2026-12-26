@@ -3,6 +3,7 @@ import type { AppModel, SharedRecord, UsesIndex } from '../../contracts/index.ts
 import { canonicalJson } from '../../core/index.ts';
 import { block, compare, constant, doc, file, fileName, ident, ordered, property, sortedEntries, sortedKeys, union, importLine } from '../shared/text.ts';
 import { typeOf } from './fields.ts';
+import { reloadFacts } from './reload.ts';
 
 type Out = Map<string, string | Uint8Array>;
 
@@ -24,7 +25,7 @@ function sharedFile(model: AppModel): string {
   const fieldsOf = (value: SharedRecord) => ordered(value.fields, value.field_order).map((key) => [key, value.fields[key]!] as const);
   const specs = Object.fromEntries(rows.map(([name, value]) => [ident(name), {
     name, fields: Object.fromEntries(fieldsOf(value).map(([key, field]) => [key, { type: field.type, many: field.many }])),
-    keptIn: value.kept_in, owner: value.owner, emptyOn: value.empty_on, reloadOn: value.reload_on,
+    keptIn: value.kept_in, owner: value.owner, emptyOn: value.empty_on, reloadOn: value.reload_on, ...reloadFacts(model, value),
   }]));
   const types = rows.flatMap(([name, value]) => [
     ...doc(value.means, '  '), `  ${name}: {`,

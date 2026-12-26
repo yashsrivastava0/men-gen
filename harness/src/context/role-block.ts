@@ -25,13 +25,13 @@ async function examples(model: AppModel, appDir: string): Promise<string> {
 }
 
 export async function roleBlock(deps: ContextDeps, role: RoleDefinition, model: AppModel, appDir: string, thirdTry: boolean): Promise<string> {
-  const skills = await deps.skills.forRole(role.name, role.skills);
+  // always in full: a skill nobody opens does not help (design 5.7), and the role text is cached
+  const skills = await Promise.all(role.skills.map((name) => deps.skills.load(name)));
   const ops = role.tools.includes('model_op') ? deps.opHelp?.(role.name) ?? '' : '';
   return clean([
     await prompt('how-to-work'), await prompt(role.name), thirdTry ? await prompt('fixer-try3') : '',
     ops && `# Operations of model_op\n${ops}`,
     SEES_EXAMPLES.has(role.name) ? await examples(model, appDir) : '',
-    ...skills.full.map((s) => `# Skill: ${s.name}\n${s.text}`),
-    skills.listed.length ? `# More skills\nRead one with read, path skill:<name>, when the work needs it.\n${skills.listed.map((s) => `- ${s.name}: ${s.description}`).join('\n')}` : '',
+    ...skills.map((s) => `# Skill: ${s.name}\n${s.text}`),
   ].filter(Boolean).join('\n\n'));
 }

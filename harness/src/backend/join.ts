@@ -41,7 +41,8 @@ async function ask(url: string, call: ReplayCall, o: { timeoutMs?: number; signa
   return (await answer.json()) as Envelope;
 }
 
-const MADE_ID = /^(?:[a-z][a-z0-9]*_)?(?:[0-9A-HJKMNP-TV-Z]{26}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+/** An ID the app server made: a prefix, the time and chance (template/runtime/server/ids.ts). Two servers never make the same one. */
+const MADE_ID = /^[a-z][a-z0-9_]*_[0-9a-hjkmnp-tv-z]{22}$/;
 function difference(a: unknown, b: unknown, at: string, made: Map<string, string>): { at: string; memory: unknown; pg: unknown } | null {
   if (Object.is(a, b)) return null;
   if (typeof a === 'string' && typeof b === 'string' && MADE_ID.test(a) && MADE_ID.test(b)) {

@@ -5,7 +5,7 @@ import { DEVICES, contextOptions } from './browser.ts';
 import { clean } from './common.ts';
 import { front, idle, listen, readJson, rootOf } from './drive.ts';
 import type { Ears } from './drive.ts';
-import { openAt } from './look.ts';
+import { openAt, zoneFor } from './look.ts';
 import { problemLines } from './session.ts';
 import type { Trials } from './session.ts';
 import type { Slot } from './slots.ts';
@@ -39,7 +39,7 @@ export function createTap(trials: Trials, openSessions: Map<string, Session>, ro
         return `tap: did-not-run  the app does not build\n${problemLines(built.problems).join('\n')}`;
       }
       running = await trials.serve(built.app, { mode: 'test', dataDir: slot.dataDir, logFile: slot.logFile });
-      context = await (await trials.browsers.open()).newContext(contextOptions('web-small', { language: o.model.app.languages[0] ?? 'en' }));
+      context = await (await trials.browsers.open()).newContext(contextOptions('web-small', { zone: await zoneFor({ testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) }), language: o.model.app.languages[0] ?? 'en' }));
       const page = await context.newPage();
       const session = { slot, running, context, page, ears: listen(page, root), key };
       await openAt(page, running, { model: o.model, testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) });

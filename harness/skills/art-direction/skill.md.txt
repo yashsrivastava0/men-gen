@@ -2,7 +2,6 @@
 name: art-direction
 description: "Choose colours, type, shape, navigation and pictures from one idea of this app."
 roles: [art-director, editor]
-full_for: [art-director]
 version: 1
 source: ours
 ---

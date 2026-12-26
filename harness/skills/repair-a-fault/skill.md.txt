@@ -2,7 +2,6 @@
 name: repair-a-fault
 description: "From a fault report to the smallest repair."
 roles: [fixer, shared-fixer, editor, backend]
-full_for: [fixer, shared-fixer]
 version: 1
 source: ours
 ---

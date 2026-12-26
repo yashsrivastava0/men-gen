@@ -33,7 +33,9 @@ export async function ask(
         reply.errorMessage = 'the answer was empty';
       }
       last = reply.errorMessage ?? 'no answer';
-      const wait = port.waitBeforeRetry(port.sort(reply), attempt, last);
+      const problem = port.sort(reply);
+      if (problem === 'budget') throw new HarnessError('budget', last);
+      const wait = port.waitBeforeRetry(problem, attempt, last);
       if (wait === null) break;
       await clock.sleep(wait);
     }

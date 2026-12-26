@@ -2,7 +2,6 @@
 name: review-a-screen
 description: "Judge a screen like a strict designer, with findings a builder can act on."
 roles: [reviewer]
-full_for: [reviewer]
 version: 1
 source: ours
 ---

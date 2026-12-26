@@ -45,7 +45,7 @@ export function reportText(r: IntakeReport): string {
     ...part('Blockers', r.blockers.map(line)), ...part('Questions', r.questions.map((q) => `  ${q.say} ${q.options.join(' / ')}`)),
     ...part('Warnings', r.warnings.map(line)), ...part(`Not built (${r.not_built.length})`, r.not_built.map((t) => `  ${t}`)),
     ...part(`Guessed (${r.guessed.length})`, r.guessed.map((t) => `  ${t}`)),
-    ...part('Info', r.info.map((i) => `  ${i.id}: ${i.say}`)),
+    ...part('Info', r.info.map((i) => (i.verdict === 'pass' ? `  ${i.id}: ${i.say}` : line(i)))),
     `Estimate: about USD ${(r.estimate.cost_micro_usd / 1e6).toFixed(0)} and ${r.estimate.minutes} minutes. ${r.estimate.note}`, '',
   ].join('\n');
 }

@@ -17,5 +17,5 @@
     "resolveJsonModule": true
   },
   "include": ["src", "scripts", "tests"],
-  "exclude": ["node_modules", "template", "builds", "src/web/ui"]
+  "exclude": ["node_modules", "template", "builds", "src/web/ui", "tests/unit/base"]
 }

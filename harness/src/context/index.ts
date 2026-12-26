@@ -13,11 +13,11 @@ import { renderSheet } from './sheet/index.ts';
 import { taskBlock } from './task-block.ts';
 import { clean, tokensOf } from './text.ts';
 
-export interface SkillText { name: string; description: string; text: string }
+export interface SkillText { name: string; text: string }
 export interface ContextDeps {
   paths: BuildPaths;
   config: HarnessConfig;
-  skills: { forRole(role: RoleName, names: string[]): Promise<{ full: SkillText[]; listed: SkillText[] }> };
+  skills: { load(name: string): Promise<SkillText> };
   roleOf(name: RoleName): RoleDefinition;
   /** what model_op accepts from this role, as text */
   opHelp?(role: RoleName): string;

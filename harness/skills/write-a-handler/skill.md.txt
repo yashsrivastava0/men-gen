@@ -2,7 +2,6 @@
 name: write-a-handler
 description: "The order, the transaction and the failures of a call handler."
 roles: [calls, shared-fixer, fixer, editor, backend]
-full_for: [calls]
 version: 1
 source: ours
 ---

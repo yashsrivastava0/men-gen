@@ -14,8 +14,8 @@ export function afterFailure(o: {
   if (wait !== null) return { do: 'wait', ms: wait };
   if (problem === 'too_long' || /different conversation/i.test(message)) return { do: 'end', kind: 'handover', why: `The conversation is too long for the model: ${message}` };
   if (problem === 'bad_request' || problem === 'aborted') return { do: 'end', kind: 'harness_fault', why: message };
-  const budget = /^error budget/.test(message);
-  const backup = model.isBackup || budget ? null : port.resolve(model.job, { backup: true });
+  // Our own money is used up: another vendor would cost the same money, so the build pauses.
+  const backup = model.isBackup || problem === 'budget' ? null : port.resolve(model.job, { backup: true });
   const keys = o.config.keys as Record<string, boolean>;
   const usable = backup && backup.record.id !== model.record.id
     && (problem === 'refused' || backup.record.vendor !== model.record.vendor)

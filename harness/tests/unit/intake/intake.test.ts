@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HarnessConfig, IntakeInput } from '../../../src/contracts/index.ts';
-import { buildPaths, canonicalJson } from '../../../src/core/index.ts';
+import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
+import { wrongExample } from '../../../src/intake/checks/calculator.ts';
 
 const REPO = resolve(import.meta.dirname, '../../../..');
 const SAMPLES = join(REPO, 'docs/spec-agent/outputs/stand-in-2026-12-25');
@@ -15,7 +16,7 @@ const BREAD = join(SAMPLES, 'run_01MAPJ73DC7FVQ8MSTWVDV9C6Y/book');
 
 const machine: Machine = {
   node: () => '24.4.0', git: async () => 'git version 2', freeDiskGb: async () => 100, hasPath: async () => true,
-  chromium: async () => '/browser', portFree: async () => true,
+  chromium: async () => '/browser', portFree: async () => true, sandbox: async () => '',
 };
 const costs = Object.fromEntries(['art-director', 'rules', 'calls', 'data', 'kit', 'example', 'screen', 'test-writer', 'reviewer'].map((r) => [r, 1_000_000]));
 const config = {
@@ -41,6 +42,7 @@ async function broken(change: (book: Book) => void): Promise<string> {
   change(book);
   const dir = await mkdtemp(join(temp, 'book-'));
   await writeFile(join(dir, 'records.json'), JSON.stringify(book));
+  await cp(join(BOX, 'START.md'), join(dir, 'START.md'));
   return dir;
 }
 const blockers = async (change: (book: Book) => void) => (await run(await broken(change))).report.blockers.map((b) => b.id);
@@ -121,6 +123,46 @@ describe('a book broken by one value is blocked', () => {
   });
 });
 
+describe('demo rows, rules, foundation and leftovers', () => {
+  const after = async (change: (book: Book) => void) => (await run(await broken(change))).report;
+  it('B19: a wrong type, an unknown choice and a lost reference are listed; the broken set is not', async () => {
+    const report = await after((b) => {
+      const rows = b.pretend.filter((r) => r.thing === 'Box' && r.set === 'typical');
+      rows[0]!.values['number'] = 'one';
+      rows[0]!.values['room'] = 'moon';
+      rows[0]!.values['saved_by'] = 'parent-99';
+      b.pretend.find((r) => r.set === 'broken')!.values['id'] = 5;
+    });
+    const places = report.warnings.find((w) => w.id === 'B19')!.places!.join('\n');
+    expect(places).toMatch(/number is "one"[\s\S]*room is "moon"[\s\S]*parent-99, which is no row/);
+    expect(places).not.toMatch(/ 5: /);
+  });
+  it('B20: a wrong result is listed', async () => {
+    const report = await after((b) => { b.rules.find((r) => r.example.formula)!.example.expected = '99999'; });
+    expect(report.warnings.find((w) => w.id === 'B20')).toMatchObject({ count: 1 });
+  });
+  it.each([
+    ['sum(a * b) + 0.1', ['a=2, 3', 'b=10, 20'], '80.1'], ['17 % 5', [], '2'], ['total * 10%', ['total=50'], '5'], ['round(-2.5)', [], '-3'],
+    ['round(10 / 3, 2)', [], '3.33'], ['ceil(7 / 2) - floor(-7 / 2)', [], '8'], ['max(a) - min(3, 1) + count(a)', ['a=4, 9'], '10'],
+  ])('works out %s', (formula, inputs, expected) => { expect(wrongExample({ formula, inputs, expected })).toBe(''); });
+  it('says why a formula cannot be worked out', () => {
+    expect(wrongExample({ formula: 'a / 0', inputs: ['a=1'], expected: '1' })).toContain('divides by zero');
+    expect(wrongExample({ formula: 'the day before', inputs: [], expected: '1' })).toContain('cannot be worked out');
+  });
+  it('B22: a promised name the runtime lacks blocks, and so does a book without START.md', async () => {
+    const dir = await broken(() => {});
+    const start = await readFile(join(BOX, 'START.md'), 'utf8');
+    await writeFile(join(dir, 'START.md'), start.replace('`newMark()`', '`flyAway()`'));
+    expect((await run(dir)).report.blockers).toMatchObject([{ id: 'B22', places: ['flyAway'] }]);
+    await rm(join(dir, 'START.md'));
+    expect((await run(dir)).report.blockers).toMatchObject([{ id: 'B22', verdict: 'did-not-run' }]);
+  });
+  it('B17: an unused rule is listed as info', async () => {
+    const report = await after((b) => { b.rules.push({ ...structuredClone(b.rules[0]!), id: 'RUL-999', screens: [], operations: [] }); });
+    expect(report.info.find((i) => i.id === 'B17' && i.verdict === 'fail')!.places).toContain('rule RUL-999');
+  });
+});
+
 describe('the hash (B3)', () => {
   it('blocks unless it is allowed to differ', async () => {
     expect((await run(BOX, { allowUnverifiedHash: false })).report.blockers.map((b) => b.id)).toEqual(['B3']);
@@ -155,12 +197,28 @@ describe('the machine and the models', () => {
 });
 
 describe('the owner’s files', () => {
+  it('are copied with their hash; pictures and taste reach the workers; the copy alone gives the same model', async () => {
+    const dir = await mkdtemp(join(temp, 'inputs-'));
+    const paths = buildPaths(temp, 'with-inputs');
+    await writeFile(join(dir, 'home.png'), 'a picture');
+    await writeFile(join(dir, 'taste.md'), '# Always\n- Large photos.\n# Never\n- Grey text on grey.\n');
+    await writeFile(join(dir, 'tick.json'), '{}');
+    await writeFile(join(dir, 'manifest.json'), JSON.stringify([{ id: 'ast_01', file: 'tick.json', kind: 'lottie', title: 'tick', may_ship: 'yes' }]));
+    const { model } = await run(BOX, { inputsDir: dir, paths });
+    const listed = JSON.parse(await readFile(join(paths.inputs, 'files.json'), 'utf8')) as Record<string, { sha256: string; use: string }>;
+    expect(sha256(await readFile(join(paths.inputs, 'tick.json')))).toBe(model!.assets['ast_01']!.sha256);
+    expect(Object.fromEntries(Object.entries(listed).map(([f, r]) => [f, r.use]))).toEqual({ 'home.png': 'picture', 'manifest.json': 'other', 'taste.md': 'taste', 'tick.json': 'ast_01' });
+    expect(model!.look.character.must_hold).toContain('Large photos.');
+    expect(model!.look.character.must_not).toContain('Grey text on grey.');
+    expect(canonicalJson((await run(BOX, { paths })).model)).toBe(canonicalJson(model));
+  });
+
   it('only an asset that may ship reaches the model', async () => {
     const dir = await mkdtemp(join(temp, 'inputs-'));
     await writeFile(join(dir, 'tick.json'), '{}');
     const row = { file: 'tick.json', kind: 'lottie', title: 'tick', licence: 'own' };
     await writeFile(join(dir, 'manifest.json'), JSON.stringify([{ id: 'ast_01', ...row, may_ship: 'yes' }, { id: 'ast_02', ...row, may_ship: 'unknown' }]));
-    const { model, report } = await run(BOX, { inputsDir: dir });
+    const { model, report } = await run(BOX, { inputsDir: dir, paths: buildPaths(temp, 'one-asset') });
     expect(Object.keys(model!.assets)).toEqual(['ast_01']);
     expect(report.warnings.find((w) => w.id === 'assets')?.places).toEqual(['ast_02 tick: may_ship is unknown']);
   });

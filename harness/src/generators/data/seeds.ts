@@ -1,6 +1,6 @@
 /** Files code writes once, where nothing is yet: call stubs, empty rules, demo additions and upgrade steps (design 2.7). */
 import type { AppModel, CallRecord } from '../../contracts/index.ts';
-import { commentText, compare, file, note, quote, sortedEntries, importLine } from '../shared/text.ts';
+import { block, file, importLine, note, quote, sortedEntries } from '../shared/text.ts';
 import { shapeVersion } from './things.ts';
 
 const STUB = 'export const isStub = true;';
@@ -58,33 +58,34 @@ function callStub(model: AppModel, name: string, call: CallRecord): string {
   ], null);
 }
 
-/** One step for each shape after the first: the simple ones only fill new fields. The editor writes the others. */
+/**
+ * One step for each shape after the first. A new optional field or list gets its empty value; the store leaves fields it
+ * does not know alone, so a removed field needs nothing. A changed type or a new required field is the editor's line.
+ */
 function upgradeSeeds(model: AppModel, out: Map<string, string>): void {
-  const version = shapeVersion(model);
-  const fresh = new Map<string, string[]>();
-  for (const [thing, record] of sortedEntries(model.things)) for (const [name, field] of sortedEntries(record.fields)) {
-    if (!field.by?.startsWith('chg_')) continue;
-    fresh.set(field.by, [...(fresh.get(field.by) ?? []), `  for (const row of rowsOf(tables, ${quote(thing)})) row[${quote(name)}] ??= ${field.many ? '[]' : 'null'};`]);
-  }
-  const numbers = Array.from({ length: Math.max(0, version - 1) }, (_, i) => i + 2);
-  out.set('shared/upgrades/steps.ts', file([
-    '// What every upgrade step shares. shared/upgrades/<to>.ts turns the saved data of shape <to> - 1 into shape <to>. Steps only add.',
-    'export type Rows = Record<string, Record<string, unknown>[] | Record<string, Record<string, unknown>>>;',
-    '/** The rows of one thing, whether they are kept as a list or by ID. */',
-    'export const rowsOf = (tables: Rows, thing: string): Record<string, unknown>[] => Object.values(tables[thing] ?? {});',
-  ], null));
-  out.set('shared/upgrades/index.ts', file([
-    '// All steps in order. A new step gets its line here.',
-    ...numbers.map((n) => importLine(`step${n}`, `./${n}`)),
-    `export const upgrades = [${numbers.map((n) => `step${n}`).join(', ')}];`,
-  ], null));
-  [...fresh.keys()].sort(compare).forEach((change, i) => {
-    const to = i + 2;
-    if (to > version) return;
+  out.set('shared/upgrades/index.ts', file(['// The app server reads its steps here; the list itself is made by code.', "export { upgrades } from '../generated/upgrades';"], null));
+  const empty = Object.fromEntries(sortedEntries(model.things).map(([thing, record]) => [thing,
+    Object.fromEntries(sortedEntries(record.fields).filter(([, field]) => field.many || !field.required).map(([name, field]) => [name, field.many ? [] : null]))]));
+  for (let to = 2; to <= shapeVersion(model); to++) {
     out.set(`shared/upgrades/${to}.ts`, file([
-      `// Shape ${to}: ${commentText(change)} added fields; old rows have no value there yet.`,
-      importLine('{ rowsOf, type Rows }', './steps'), '',
-      'function up(tables: Rows): void {', ...fresh.get(change)!, '}', `export default { to: ${to}, up };`,
+      `// Turns the saved data of shape ${to - 1} into shape ${to}. It only adds: what is there stays.`,
+      '// By hand: a value for a new required field, and the new form of a field whose type changed.',
+      'type Rows = Record<string, Record<string, unknown>[]>;',
+      `const empty: Record<string, Record<string, unknown>> = ${block(empty)};`, '',
+      'function up(tables: Rows): void {',
+      '  for (const [thing, fields] of Object.entries(empty)) {',
+      '    for (const row of tables[thing] ?? []) for (const [name, value] of Object.entries(fields)) row[name] ??= structuredClone(value);',
+      '  }', '}', `export default { to: ${to}, up };`,
     ], null));
-  });
+  }
+}
+
+/** shared/generated/upgrades.ts: made again with every shape, so a new step is never forgotten. */
+export function upgradesFile(model: AppModel): string {
+  const numbers = Array.from({ length: shapeVersion(model) - 1 }, (_, i) => i + 2);
+  return file([
+    ...numbers.map((n) => importLine(`step${n}`, `../upgrades/${n}`)),
+    'export interface Upgrade { to: number; up(rows: Record<string, Record<string, unknown>[]>): void }',
+    `export const upgrades: Upgrade[] = [${numbers.map((n) => `step${n}`).join(', ')}];`,
+  ]);
 }

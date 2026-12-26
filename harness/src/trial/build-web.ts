@@ -13,6 +13,7 @@ export interface BuildOptions { signal?: AbortSignal; lowPriority?: boolean; mod
 export type BuildResult = { ok: true; app: BuiltApp } | { ok: false; problems: Problem[] };
 
 const KEEP = 4;
+const KEEP_METRO = 16; // more than the copies that can be open at once
 const LIMIT_MS = 600_000;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
 const NOT_IN_THE_APP = /^(tests|spec|backend)\//;
@@ -54,8 +55,12 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     if (!(await exists(expo))) {
       return { ok: false, problems: [problem('build', 'did-not-run: the app libraries are not installed. Run the install in template/ first')] };
     }
-    const metro = join(paths.root, '.cache', 'metro');
+    // one cache for each app folder: a shared one can carry another copy's app/ folder into this export
+    const caches = join(paths.trial, 'metro');
+    const metro = join(caches, sha256(appDir).slice(0, 16));
     await mkdir(metro, { recursive: true });
+    await utimes(metro, new Date(), new Date());
+    await prune(caches, KEEP_METRO);
     // CI is set for every child process by default; Metro must not see it (design 3.10)
     const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web'], {
       cwd: appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
@@ -80,9 +85,7 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     const half = `${kept}.${process.pid}.half`;
     await copy(webDir, half);
     await rename(half, kept).catch(() => rm(half, { recursive: true, force: true })); // another build with the same key was first
-    const names = await readdir(cache);
-    const aged = await Promise.all(names.map(async (n) => ({ n, at: (await stat(join(cache, n)).catch(() => null))?.mtimeMs ?? 0 })));
-    for (const old of aged.sort((a, b) => b.at - a.at).slice(KEEP)) await rm(join(cache, old.n), { recursive: true, force: true });
+    await prune(cache, KEEP);
   }
 
   return (appDir: string, o: BuildOptions = {}): Promise<BuildResult> => {
@@ -94,3 +97,10 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
 }
 
 const copy = (from: string, to: string) => cp(from, to, { recursive: true, mode: constants.COPYFILE_FICLONE });
+
+/** Keeps the folders used last. */
+async function prune(folder: string, keep: number): Promise<void> {
+  const names = await readdir(folder);
+  const aged = await Promise.all(names.map(async (n) => ({ n, at: (await stat(join(folder, n)).catch(() => null))?.mtimeMs ?? 0 })));
+  for (const old of aged.sort((a, b) => b.at - a.at).slice(keep)) await rm(join(folder, old.n), { recursive: true, force: true });
+}

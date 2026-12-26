@@ -10,7 +10,7 @@ export function sortProblem(message: { stopReason?: string; errorMessage?: strin
   const raw = 'rawStopReason' in failed ? (failed.rawStopReason ?? '') : '';
   if (has(text, /^error silent/)) return 'try_again';
   if (has(text, /^error outage/)) return 'offline';
-  if (has(text, /^error budget/)) return 'billing';
+  if (has(text, /^error budget/)) return 'budget';
   if (has(text, /^error key/)) return 'key';
   if (has(text, /^error (harness|config)/)) return 'bad_request';
   if (/refusal|content_filter/.test(raw) || has(text, /refused to complete the request/i, /content_filter|content_policy|"refusal"/i, /stopped with: (sensitive|safety|prohibited)/i)) return 'refused';

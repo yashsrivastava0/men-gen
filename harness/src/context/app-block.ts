@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
-import { signature, thingLine } from './records.ts';
+import { commonErrors, shortSignature, thingLine } from './records.ts';
 import { clean, cut, fence, line, oneLine } from './text.ts';
 
 const names = (records: Record<string, unknown>) => Object.keys(records).sort();
@@ -59,8 +59,9 @@ export async function appBlock(model: AppModel, appDir: string, fixed: string): 
   const book = [
     'THE APP', ...facts(model), '', 'THE LOOK', ...look(model), '', 'ROUTES (all there are)', ...routes(model), '',
     'COMPONENTS OF THE KIT', ...components, '',
-    'CALLS (? means optional; after | the failure codes)',
-    cut(names(model.calls).map((c) => `- ${signature(model, c)}`).join('\n'), ROOM.calls, 'shared/generated/calls/'), '',
+    'CALLS (? may be missing, [] is a list; after | the failure codes; exact types in shared/generated/calls/<area>.ts)',
+    cut(names(model.calls).map((c) => `- ${shortSignature(model, c)}`).join('\n'), ROOM.calls, 'shared/generated/calls/'),
+    ...Object.entries(commonErrors(model)).map(([code, when]) => `everywhere ${code}: ${oneLine(when)}`), '',
     'THINGS (the saved data)', cut(names(model.things).map((t) => thingLine(model, t)).join('\n'), ROOM.types, 'shared/generated/types/'),
   ].join('\n');
   return clean([

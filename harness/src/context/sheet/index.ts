@@ -1,9 +1,9 @@
 /** The screen sheet: everything the book says about one screen, for one of three readers (design 2.10). */
 import type { AppModel, ScreenModel } from '../../contracts/index.ts';
 import { HarnessError } from '../../core/index.ts';
-import { callText, ruleText, sharedText } from '../records.ts';
+import { callText, people, ruleText, sharedText } from '../records.ts';
 import { clean, line } from '../text.ts';
-import { callsOf, rulesOf, sharedOf } from '../used.ts';
+import { callsOf, reloadedOnly, rulesOf, sharedOf } from '../used.ts';
 import { actions, inputs, moments, parts, words } from './behaviour.ts';
 import { layout } from './layout.ts';
 import { testLines } from './test-lines.ts';
@@ -20,7 +20,7 @@ function facts(model: AppModel, s: ScreenModel): string[] {
     ...line('purpose', s.job), ...line('the first question a person has here', s.first_question),
     ...line('route', s.path),
     ...s.needs.map((n) => `value in: ${n.name}${n.required ? '' : '?'} (${n.type}) ${n.means}`.trimEnd()),
-    ...line('who', s.who.join(', ')), ...line('sign-in', s.sign_in.replace('_', ' ')), ...line('not allowed', s.not_allowed),
+    ...line('who', people(model, s.who).join(', ')), ...line('sign-in', s.sign_in.replace('_', ' ')), ...line('not allowed', s.not_allowed),
     ...line('when the thing is missing', s.when_missing), ...line('back', s.back), ...line('after leaving', s.after_leaving),
     ...line('opened from', s.opened_from.join(', ')), ...line('from outside', s.from_outside.join('; ')),
     ...line('works on', s.works_on.join(', ')),
@@ -52,7 +52,7 @@ export function renderSheet(model: AppModel, id: string, reader: SheetReader, in
   if (reader !== 'reviewer') {
     out.push(
       section('MORE WORDS OF THIS SCREEN', words(model, s)),
-      section('CALLS', list(callsOf(model, s), callText)),
+      section('CALLS', [...list(callsOf(model, s), callText), ...line('loaded again by the runtime, nothing to do here', reloadedOnly(model, s).join(', '))]),
       section('SHARED VALUES', list(sharedOf(model, s), sharedText)),
     );
   }

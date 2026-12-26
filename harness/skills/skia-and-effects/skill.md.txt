@@ -2,7 +2,6 @@
 name: skia-and-effects
 description: "Blur, glass, gradients and drawn effects, always with a fallback."
 roles: [kit, example, screen, shared-fixer, fixer, editor]
-full_for: []
 version: 1
 source: ours
 ---

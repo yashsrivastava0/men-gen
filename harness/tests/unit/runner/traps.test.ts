@@ -15,6 +15,11 @@ const tool = (name: string, run: Run, more: Partial<ToolDefinition> = {}): ToolD
 });
 const DONE = tool('done', () => ({ text: 'pass', ends: 'done' }));
 
+/** Lets everything that can happen now happen, with hardly any time passing. */
+async function settle(clock: FakeClock): Promise<void> {
+  for (let i = 0; i < 30; i += 1) await clock.advance(1);
+}
+
 function world(script: (r: PracticeRequest, n: number) => PracticeReply, change?: (c: HarnessConfig) => void) {
   const clock = new FakeClock();
   const fake = fakeState();
@@ -70,7 +75,7 @@ describe('budgets', () => {
   it('a build budget that is used up is provider with its reason, and no backup is tried', async () => {
     const w = world((_r, n) => ({ ...say('write', { n }), usage: { input: 100_000, output: 1000 } }), (c) => (c.settings.budget.build = 700_000));
     const result = await until(w.clock, w.start([tool('write', (i) => ({ text: `w${String(i['n'])}` })), DONE]).result);
-    expect(result).toMatchObject({ kind: 'provider', problem: 'billing' });
+    expect(result).toMatchObject({ kind: 'provider', problem: 'budget' });
     expect(result.why).toMatch(/^error budget/);
     expect(new Set(w.lines.map((l) => l.vendor))).toEqual(new Set(['anthropic']));
     expect(w.state.ledger.spent()).toBeLessThanOrEqual(700_000);
@@ -89,11 +94,8 @@ describe('a burst of refusals through the whole pipeline', () => {
   it('12 workers get 429 together: all of them finish, and the cap was halved once', async () => {
     let refused = 0;
     const w = world(() => (refused < 12 ? ((refused += 1), { error: { status: 429, code: 'rate_limit_error', retryAfterS: 20 }, delayMs: 500 }) : { ...say('done'), delayMs: 500 }), (c) => (c.settings.workers.max = 12));
-    let most = 0;
     const running = Array.from({ length: 12 }, (_x, i) => w.start([DONE], { id: String(i) }).result);
-    const watch = setInterval(() => (most = Math.max(most, w.asked.length)), 1);
     const all = await until(w.clock, Promise.all(running), 250);
-    clearInterval(watch);
     expect(all.every((r) => r.kind === 'done')).toBe(true);
     const at = w.lines.filter((l) => l.ok).map((l) => l.ts);
     expect(at.filter((t) => t === at[0])).toHaveLength(6); // six at a time after the halving, not one
@@ -114,7 +116,7 @@ describe('a stop in the middle of a tool', () => {
     });
     let after = false;
     const handle = w.start([tool('write', slow), tool('after', () => ((after = true), { text: '' })), DONE]);
-    await w.clock.advance(1000);
+    await settle(w.clock);
     expect(state).toBe('running');
     const stopped = handle.stop();
     const result = await until(w.clock, handle.result);
@@ -126,16 +128,28 @@ describe('a stop in the middle of a tool', () => {
   it('stop while a request streams, and while waiting to try again', async () => {
     const w = world(() => ({ ...say('done'), delayMs: 60_000 }));
     const one = w.start([DONE]);
-    await w.clock.advance(1000);
+    await settle(w.clock);
+    expect(w.asked).toHaveLength(1);
     void one.stop();
     expect((await until(w.clock, one.result)).kind).toBe('cancelled');
     const v = world(() => ({ error: { status: 529 } }));
     const two = v.start([DONE]);
-    await v.clock.advance(100);
+    for (let i = 0; i < 20 && !v.lines.length; i += 1) await v.clock.advance(1);
     void two.stop();
     expect((await until(v.clock, two.result)).kind).toBe('cancelled');
     expect(v.asked).toHaveLength(1);
   });
+});
+
+it('a pause ends the wait before the next attempt at once', async () => {
+  const w = world(() => ({ error: { status: 429, code: 'rate_limit_error', retryAfterS: 500 } }));
+  const handle = w.start([DONE]);
+  for (let i = 0; i < 40 && !w.lines.length; i += 1) await w.clock.advance(1);
+  await settle(w.clock);
+  handle.pause();
+  await settle(w.clock);
+  expect((await until(w.clock, handle.result, 1, 100)).kind).toBe('paused'); // 0.1 s, not 500 s
+  expect(w.asked).toHaveLength(1);
 });
 
 describe('broken answers', () => {
@@ -162,7 +176,8 @@ describe('broken answers', () => {
   });
   it('a hook of the spec that throws ends as harness_fault, never as a hang', async () => {
     const w = world((_r, n) => say('write', { n }));
-    const handle = w.start([tool('write', () => ({ text: 'ok' })), DONE], { spec: { notes: async () => { throw new Error('git broke'); } } });
+    const handle = w.start([tool('write', () => ({ text: 'ok' })), DONE], { spec: { notes: async () => { throw new Error('git broke: network timeout'); } } });
     expect(await until(w.clock, handle.result)).toMatchObject({ kind: 'harness_fault', why: expect.stringContaining('git broke') as string });
+    expect(w.asked).toHaveLength(1); // the words "network timeout" must not make it look like a failed reply
   });
 });

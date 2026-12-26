@@ -1,6 +1,6 @@
 /** M1 to M8 and B23: this Mac, the template and what the runtime can do. Every look at the machine can be replaced in a test. */
 import { execFile } from 'node:child_process';
-import { statfs } from 'node:fs/promises';
+import { readFile, statfs } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import type { BuildPaths, IntakeItem } from '../../contracts/index.ts';
@@ -15,6 +15,7 @@ export interface Machine {
   hasPath(path: string): Promise<boolean>;
   chromium(): Promise<string | null>; // path of the browser, null when it is not installed
   portFree(port: number): Promise<boolean>;
+  sandbox(): Promise<string>; // '' when a boxed command runs, else why not
 }
 
 export const thisMachine: Machine = {
@@ -32,6 +33,8 @@ export const thisMachine: Machine = {
     const path = chromium.executablePath();
     return (await exists(path)) ? path : null;
   },
+  sandbox: () => new Promise((done) => execFile('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true'], { timeout: 10_000 },
+    (error) => done(error ? `sandbox-exec: ${error.message.split('\n')[0]}` : ''))),
   portFree: (port) => new Promise((done) => {
     const server = createServer();
     server.once('error', () => done(false));
@@ -52,20 +55,40 @@ export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb
     item('M3', 'block', free >= o.freeMinGb ? [] : [`${free.toFixed(1)} GB free`], `Less than ${o.freeMinGb} GB of the disk is free.`, 'Make room on the disk.', 'There is room on the disk.'),
     item('M4', 'block', (await m.portFree(o.port)) ? [] : [`port ${o.port}`], 'The port of the preview is taken.', 'Close the other program or change preview.port.', `Port ${o.port} is free.`),
     item('M5', 'block', browser ? [] : ['Chromium'], 'The browser for the checks is not installed.', 'Run: pnpm exec playwright install chromium.', 'The browser for the checks is installed; it was not started here.'),
+    item('M7', 'warn', [await m.sandbox()].filter(Boolean), 'The box around the commands of a worker does not work on this Mac.', 'Do not run a real model here before it works.', 'A boxed command runs.'),
+    notRun('M2', 'info', 'The lockfile of the template was not compared with the installed libraries.'),
+    notRun('M3', 'info', 'Free memory was not measured. workers.max and trials.max stand as they are set.'),
+    notRun('M4', 'info', 'The lock of the build folder was not tried here. It is taken when the build starts.'),
     notRun('M6', 'warn', 'The bare template was not built here. The skeleton step builds it before any model is paid.'),
     notRun('M8', 'warn', 'No phone build was looked for. The preview says that the app never ran on a phone.'),
   ];
 }
 
 /** B23: does the runtime have each ability and message channel? "missing" in capabilities.json counts as no. */
+/** B22: the names START.md promises to every screen stand in the runtime's list of signatures. */
+export async function checkFoundation(bookDir: string, paths: BuildPaths): Promise<IntakeItem> {
+  const start = await readFile(join(bookDir, 'START.md'), 'utf8').catch(() => '');
+  const sheet = await readFile(join(paths.template, 'runtime', 'api-sheet.txt'), 'utf8').catch(() => '');
+  const part = /The foundation gives every screen these[^\n]*\n([\s\S]*?)(?:\n## |$)/.exec(start)?.[1];
+  if (!part) return notRun('B22', 'block', 'START.md is missing or does not name what every screen gets, so the names were not compared.', 'Print the book again in agent 3.');
+  if (!sheet) return notRun('B22', 'block', 'The template has no runtime/api-sheet.txt, so the names were not compared.', 'Restore the template.');
+  const names = [...new Set([...part.matchAll(/`([A-Za-z]\w*)(?:\.<\w+>)?(?=[(`])/g)].map((m) => m[1]!))];
+  const promised = names.filter((n) => part.includes(`\`${n}(`) || part.includes(`\`${n}.<`));
+  const lacks = promised.filter((n) => !new RegExp(`\\b${n}\\b`).test(sheet));
+  return item('B22', 'block', lacks, 'The book promises names the runtime does not have.', 'Add them to the runtime.', `The runtime has all ${promised.length} names the book promises.`);
+}
+
 export async function checkCapabilities(book: Book, paths: BuildPaths): Promise<IntakeItem> {
   const file = join(paths.template, 'runtime', 'capabilities.json');
   if (!(await exists(file))) return notRun('B23', 'block', 'The template has no runtime/capabilities.json, so the abilities were not compared.', 'Restore the template.');
   const can = await readJson<Record<string, unknown>>(file);
   const phone = (can['phone'] ?? {}) as Record<string, string>;
+  const pack = await readJson<{ dependencies?: Record<string, string> }>(join(paths.template, 'package.json')).catch(() => null);
+  const inside = { ...pack?.dependencies, 'React Native Share': 'part of react-native' } as Record<string, string>;
   const channels = Array.isArray(can['channels']) ? (can['channels'] as string[]) : [];
   const lacks = [
     ...book.phone.map((p) => p.ability).filter((a) => !phone[a] || phone[a] === 'missing').map((a) => `phone: ${a}`),
+    ...(pack ? [...new Set(book.phone.map((p) => p.expo_part))].filter((x) => x && !inside[x]).map((x) => `library: ${x}`) : ['the package.json of the template']),
     ...[...new Set(book.messages.map((m) => m.channel))].filter((c) => !channels.includes(c)).map((c) => `message channel: ${c}`),
   ];
   return item('B23', 'block', lacks, 'The app needs abilities the runtime does not have.',

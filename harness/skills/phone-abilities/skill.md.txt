@@ -2,7 +2,6 @@
 name: phone-abilities
 description: "Asking for camera, photos, place, messages, sharing and what happens after a no."
 roles: [example, screen, fixer, editor]
-full_for: []
 version: 1
 source: ours
 ---

@@ -175,6 +175,7 @@ export function ruleTests(model: AppModel, out: Map<string, string | Uint8Array>
   for (const { id, inputs, expected } of formulaRules(model)) {
     if (expected === null) continue;
     out.set(`tests/generated/rules/${id}.test.ts`, file([
+      importLine('{ expect, test }', 'vitest'),
       importLine('{ examples }', '../../../shared/rules/examples'), '',
       `const id = ${quote(id)};`,
       'const adapter = examples[id];',

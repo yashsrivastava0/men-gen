@@ -2,7 +2,6 @@
 name: write-rules
 description: "Pure functions for the book's rules: edge days, limits, rounding, order of reasons."
 roles: [rules, shared-fixer, fixer, editor]
-full_for: [rules]
 version: 1
 source: ours
 ---

@@ -22,6 +22,7 @@ export class Conversation {
   private readonly stuck = new Stuck();
   private readonly room = new Room();
   private readonly stopper = new AbortController();
+  private readonly waitOver = new AbortController();
   private readonly time: WorkTime;
   private readonly adapter: ToolAdapter;
   private agent: Agent | null = null;
@@ -71,6 +72,7 @@ export class Conversation {
 
   pause(): void {
     this.pausing = true;
+    this.waitOver.abort(); // a wait before the next attempt can last ten minutes
   }
 
   async stop(): Promise<void> {
@@ -118,8 +120,9 @@ export class Conversation {
         continue;
       }
       this.time.wait(true);
-      await this.deps.clock.sleep(next.ms, this.stopper.signal).catch(() => undefined); // stopped: the loop sees it
+      await this.deps.clock.sleep(next.ms, AbortSignal.any([this.stopper.signal, this.waitOver.signal])).catch(() => undefined); // stopped or paused: seen below
       this.time.wait(false);
+      if (this.pausing && !this.stopper.signal.aborted) return { kind: 'paused', why: 'Paused between two attempts.' };
     }
   }
 
@@ -148,7 +151,7 @@ export class Conversation {
       finishTurn: async (turn) => {
         this.time.request(false);
         if (turn.message.stopReason === 'error' || turn.message.stopReason === 'aborted') return undefined;
-        this.outcome = await this.judge(turn);
+        this.outcome = await this.judge(turn).catch((error: unknown): Outcome => ({ kind: 'harness_fault', why: messageOf(error) }));
         return this.outcome ? { action: 'end' } : { action: 'continue' };
       },
     });
@@ -166,8 +169,14 @@ export class Conversation {
     return agent;
   }
 
-  private keep(message: AgentMessage | undefined): Promise<void> {
-    return this.deps.state.transcript(this.spec.conversation).append(redactDeep({ at: this.deps.clock.now().toISOString(), message }));
+  /** A row that cannot be saved is our fault, not the model's: it must not look like a failed reply. */
+  private async keep(message: AgentMessage | undefined): Promise<void> {
+    try {
+      await this.deps.state.transcript(this.spec.conversation).append(redactDeep({ at: this.deps.clock.now().toISOString(), message }));
+    } catch (error) {
+      this.outcome = { kind: 'harness_fault', why: `The conversation could not be saved: ${messageOf(error)}` };
+      throw error;
+    }
   }
 
   private firstMessages(): AgentMessage[] {

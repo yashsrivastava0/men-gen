@@ -6,7 +6,7 @@ import { compare, sortedKeys } from '../shared/text.ts';
 export const BAR_LIMIT = 5;
 
 /** First parts of a path that the app server or the web export already use (runtime/contract.ts, "The app server"). */
-const TAKEN = new Set(['api', 'files', 'debug', 'assets', 'index', '_expo', '_health', '_log', '__test', '__demo', '__kit', '_layout', '_sitemap']);
+const TAKEN = new Set(['api', 'files', 'debug', 'assets', 'index', '_expo', '_health', '_log', '__test', '__demo', '__kit', '__not-built', '_layout', '_sitemap']);
 
 export interface Place {
   screen: ScreenModel;

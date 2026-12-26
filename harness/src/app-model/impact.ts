@@ -27,7 +27,9 @@ function changes(before: AppModel, after: AppModel): { changed: Map<string, stri
   // a call that hands out the whole record (ref Task.id) carries every field of it
   for (const ref of referencesOf(after)) {
     if (!after.calls[ref.from] || (ref.kind !== 'field' && ref.kind !== 'thing')) continue;
-    if (changed.has(ref.to) || (ref.to.endsWith('.id') && ref.at.startsWith('out.') && touched.has(ref.to.split('.')[0]!))) calls.add(ref.from);
+    const type = ref.at.startsWith('out.') ? after.calls[ref.from]!.out[ref.at.slice(4)]?.type : undefined;
+    const whole = type === 'reference' || type === 'record'; // an output of type `id` hands out the number only
+    if (changed.has(ref.to) || (whole && ref.to.endsWith('.id') && touched.has(ref.to.split('.')[0]!))) calls.add(ref.from);
   }
   for (const c of calls) changed.set(c, `the call ${c} ${same(before.calls[c], after.calls[c]) ? 'carries changed data' : what(before.calls[c], after.calls[c])}`);
   for (const s of differing(before.shared, after.shared)) changed.set(s, `the shared value ${s} ${what(before.shared[s], after.shared[s])}`);

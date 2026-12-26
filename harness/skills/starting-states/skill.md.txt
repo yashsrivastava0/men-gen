@@ -2,7 +2,6 @@
 name: starting-states
 description: "The JSON of a starting state: one small world for a test or a picture."
 roles: [test-writer]
-full_for: [test-writer]
 version: 1
 source: ours
 ---

@@ -109,7 +109,8 @@ describe('how a conversation ends (5.1)', () => {
     expect((await end(s)).kind).toBe('paused');
     expect(s.asked).toHaveLength(2);
     const t = start(() => say('write', { path: 'x' }), { tools: [tool('write', () => new Promise(() => undefined), { timeoutMs: null })] });
-    await t.clock.advance(1000);
+    for (let i = 0; i < 30; i += 1) await t.clock.advance(1);
+    expect(t.ran).toEqual(['write']);
     void t.handle.stop();
     expect((await end(t)).kind).toBe('cancelled');
   });
@@ -189,7 +190,7 @@ describe('tools', () => {
   });
   it('active minutes leave out the time in a tool that waits for the gate', async () => {
     const s = start(() => say('done'), { tools: [tool('done', async () => (await s.clock.sleep(3_600_000), { text: 'pass', ends: 'done' }), { timeoutMs: null })] });
-    const result = await end(s);
+    const result = await until(s.clock, s.handle.result, 30_000); // an hour in steps of a second is slow on a busy machine
     expect(result.kind).toBe('done');
     expect(result.used.active_ms).toBeLessThan(60_000);
   });

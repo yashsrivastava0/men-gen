@@ -2,7 +2,6 @@
 name: backend-area
 description: "Move one area to the database and prove that nothing else changed."
 roles: [backend, editor]
-full_for: [backend]
 version: 1
 source: ours
 ---

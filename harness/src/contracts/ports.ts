@@ -146,7 +146,7 @@ export interface GeneratedManifest { files: Record<string, string> } // path -> 
 
 // ---------------------------------------------------------------- models (src/models): createModelPort(config, state, clock)
 
-export type VendorProblem = 'try_again' | 'ramp' | 'key' | 'billing' | 'too_long' | 'refused' | 'bad_request' | 'aborted' | 'offline';
+export type VendorProblem = 'try_again' | 'ramp' | 'key' | 'billing' | 'budget' | 'too_long' | 'refused' | 'bad_request' | 'aborted' | 'offline';
 
 export interface ResolvedModel { record: ModelRecord; level: Level; output: number; softCap: number | null; pictures: 'required' | 'allowed' | 'no'; job: JobName; isBackup: boolean }
 

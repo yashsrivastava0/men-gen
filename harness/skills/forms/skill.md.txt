@@ -2,7 +2,6 @@
 name: forms
 description: "Typing, checking, drafts and leaving with unsaved words."
 roles: [kit, example, screen, fixer, editor]
-full_for: []
 version: 1
 source: ours
 ---

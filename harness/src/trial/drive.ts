@@ -14,7 +14,12 @@ export interface Ears { console: string[]; outside: string[]; take(): string[] }
 export function listen(page: Page, ...folders: string[]): Ears {
   const ears: Ears = { console: [], outside: [], take: () => ears.console.splice(0) };
   const add = (text: string) => ears.console.push(short(clean(text, ...folders).replace(/\s+/g, ' ').trim(), 400));
-  page.on('console', (m) => m.type() === 'error' && add(m.text()));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // the browser itself writes a line for every 4xx answer; named failures of a call are normal
+    if (m.text().startsWith('Failed to load resource') && m.location().url.includes('/api/')) return;
+    add(m.text());
+  });
   page.on('pageerror', (e) => add(`${e.name}: ${e.message}`));
   page.on('request', (r) => {
     const url = new URL(r.url());
@@ -57,9 +62,13 @@ export async function go(page: Page, route: string, values: Record<string, unkno
 }
 
 export async function idle(page: Page): Promise<{ idle: boolean; waitingFor: string[]; circle: boolean }> {
-  const late = new Promise<{ idle: boolean; waitingFor: string[] }>((r) => setTimeout(() => r({ idle: false, waitingFor: ['the page does not answer'] }), IDLE_MS + 4000).unref());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<{ idle: boolean; waitingFor: string[] }>((resolve) => {
+    timer = setTimeout(() => resolve({ idle: false, waitingFor: ['the page does not answer'] }), IDLE_MS + 4000);
+  });
   const answer = await Promise.race([page.evaluate((ms) => (window as unknown as { __mde: Switches }).__mde.idle(ms), IDLE_MS), late])
-    .catch((error: unknown) => ({ idle: false, waitingFor: [short(messageOf(error), 120)] }));
+    .catch((error: unknown) => ({ idle: false, waitingFor: [short(messageOf(error), 120)] }))
+    .finally(() => clearTimeout(timer));
   const moves = await page.evaluate(() => (window as unknown as { __moves?: number }).__moves ?? 0).catch(() => 0);
   return { ...answer, circle: moves > CIRCLE };
 }

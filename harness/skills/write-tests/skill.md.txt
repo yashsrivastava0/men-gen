@@ -2,7 +2,6 @@
 name: write-tests
 description: "How a necessary test is written, from a book line to a proof."
 roles: [test-writer]
-full_for: [test-writer]
 version: 1
 source: ours
 ---

@@ -4,6 +4,7 @@ import { callOutputs } from './calls.ts';
 import { demoOutputs } from './demo.ts';
 import { factOutputs } from './facts.ts';
 import { formulasFile, ruleTests } from './formulas.ts';
+import { upgradesFile } from './seeds.ts';
 import { thingOutputs } from './things.ts';
 
 export { assetFile } from './facts.ts';
@@ -17,6 +18,7 @@ export function dataOutputs(model: AppModel): Map<string, string | Uint8Array> {
   callOutputs(model, out);
   demoOutputs(model, out);
   out.set('shared/generated/formulas.ts', formulasFile(model));
+  out.set('shared/generated/upgrades.ts', upgradesFile(model));
   ruleTests(model, out);
   return out;
 }

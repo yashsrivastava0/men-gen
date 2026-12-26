@@ -2,24 +2,27 @@
 name: uniwind-and-base
 description: "Class names, theme values and which base component to use for what."
 roles: [kit, example, screen, shared-fixer, fixer, editor]
-full_for: [kit]
 version: 1
 source: ours
 ---
 A wrong class name fails in silence, so use only names of the theme. check names the unknown ones. global.css and frontend/theme/values.ts show what exists.
 
 - No values in brackets such as w-[13px], and no colour codes. If a value is missing, the theme lacks it: ask.
+- Colour classes are bg-, text- and border- with a colour name of the look. cx(...) from @theme joins class names. useTheme() gives the same values for a drawing.
 - Class names are whole words in the source. Do not build them from pieces; choose between two whole ones.
 
 Which base component
 | Need | Use |
 | --- | --- |
-| the frame of a screen | Screen, with head and foot |
+| the frame of a screen | Screen, with head and foot; scroll={false} when a List is inside |
+| many rows | List; Section for a heading above a group; SwipeRow for actions behind a row |
 | things under or beside each other | Column, Row, Spacer |
 | any text | Txt, with role and tone |
 | something to touch | ButtonBase, IconButton, LinkText, Press |
 | typing and choosing | Field, NumberField, LongField, Search, Choice, Switch, Check, Picker, DateField, TimeField |
-| something on top | Sheet, Menu; a yes or no question with ask from the runtime |
+| loading, empty, failed, old data | Loading with Bone, Empty, CouldNotLoad, Stale, NoInternetLine |
+| what a touch brought | Outcome |
+| something on top | Sheet, Dialog, Menu; a yes or no question with ask from the runtime |
 | pictures and drawings | Picture, Icon, Drawing, Lottie |
 | motion | Appear, Confirm, Swap |
 
@@ -27,7 +30,7 @@ frontend/base/api.txt has every signature. A component of the kit comes first; t
 
 ```tsx
 <Column gap={1}>
-  <Txt role="title" heading>{say('basket.title')}</Txt>
+  <Txt role="title" heading={1}>{say('basket.title')}</Txt>
   <Row><Txt>{name}</Txt><Spacer /><Txt>{format.money(price)}</Txt></Row>
 </Column>
 ```

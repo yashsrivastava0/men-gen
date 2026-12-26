@@ -58,17 +58,8 @@ function schemaFile(model: AppModel, name: string, thing: ThingRecord): string {
   return file([importLine('{ z }', 'zod'), importLine('{ f }', './formats'), '', `/** One stored ${commentText(thing.label)}. Null means no value; a list is never null. */`, `export const ${name}Schema = z.strictObject({`, ...lines, '});', 'void f;']);
 }
 
-/**
- * The model has no shape number of its own, so it is counted: 1, plus one for each change that added or altered a
- * thing or a field. The same model always gives the same number.
- */
-export function shapeVersion(model: AppModel): number {
-  const given = (model as { shape_version?: unknown }).shape_version;
-  if (typeof given === 'number' && Number.isInteger(given) && given > 0) return given;
-  const changes = new Set<string>();
-  for (const thing of Object.values(model.things)) for (const by of [thing.by, ...Object.values(thing.fields).map((field) => field.by)]) if (by?.startsWith('chg_')) changes.add(by);
-  return 1 + changes.size;
-}
+/** Which shape of the saved data the tables describe. Applying operations raises it (src/app-model); absent means the first. */
+export const shapeVersion = (model: AppModel): number => model.shape_version ?? 1;
 
 function tablesFile(model: AppModel): string {
   const tables = Object.fromEntries(sortedEntries(model.things).map(([name, thing]) => [name, {

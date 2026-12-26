@@ -133,9 +133,24 @@ describe('the port in practice mode', () => {
     expect(t.lines).toHaveLength(2);
     expect(answer.cost_micro_usd).toBe(t.state.ledger.spent());
   });
+  it('warns once when 80 percent of the budget is spent', async () => {
+    const t = make(() => ({ text: 'hi', usage: { input: 100_000, output: 10 } }), testConfig((c) => (c.settings.budget.build = 1_000_000)));
+    const events: string[] = [];
+    t.state.emit = (type) => void events.push(type);
+    for (let i = 0; i < 3; i += 1) await until(t.clock, call(t.port));
+    expect(events).toEqual([]);
+    await until(t.clock, call(t.port));
+    expect(t.state.ledger.spent()).toBeGreaterThan(800_000);
+    await until(t.clock, call(t.port));
+    expect(events).toEqual(['budget.warning']);
+  });
   it('sends nothing when the money left does not hold the worst case', async () => {
     const t = make(() => ({ text: 'hi' }), testConfig((c) => (c.settings.budget.build = 1000)));
-    expect((await until(t.clock, call(t.port))).errorMessage).toMatch(/^error budget/);
+    const reply = await until(t.clock, call(t.port));
+    expect(reply.errorMessage).toMatch(/^error budget/);
+    expect(t.port.sort(reply)).toBe('budget');
+    const { job: _job, ...rest } = who({ task: null });
+    await expect(until(t.clock, t.port.ask('test-compare', rest, { system: 'S', user: 'U' }))).rejects.toMatchObject({ code: 'budget' });
     expect(t.lines).toEqual([]);
   });
   it('applies the level floor and shares the session ID only where the ID is the cache key', () => {
