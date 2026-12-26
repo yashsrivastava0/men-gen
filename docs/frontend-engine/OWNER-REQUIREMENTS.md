@@ -1,6 +1,6 @@
 # Agent 5, the coding harness: the owner's requirements
 
-Status: **requirements complete, the owner's word, 2026-12-26.** The next step is the architecture. Parts 1 to 9, 11, 13, 15 and the first lines of 16 record what the owner said, tidied from dictation. Parts 10, 12 and 14 hold Claude's additions and corrections: proposals, not decisions, except where the owner's later parts say yes. Where two parts differ, the later one is newer. Nothing here is a build order until the owner says so.
+Status: **requirements complete, the owner's word, 2026-12-26.** The next step is the architecture. Parts 1 to 9, 11, 13, 15 and 16 record what the owner said, tidied from dictation. Parts 10, 12, 14 and 17 hold Claude's additions and corrections: proposals, not decisions, except where the owner's later parts say yes. Where two parts differ, the later one is newer. Nothing here is a build order until the owner says so.
 
 ## How we work on this
 
@@ -399,23 +399,64 @@ What follows for the design (Claude): the 60 is a setting, not something built i
 
 ---
 
-## Part 16: observability and traceability (added by the owner, 2026-12-26)
+## Part 16: the owner adds observability, app quality and supplies (2026-12-26)
 
-The owner's words: the AI must be able to debug. Keep it simple, only what is required. Evals are not necessary now.
+- **Observability and traceability:** needed so the AI can debug. Simple, only what is required. Evals are not necessary now.
+- **App quality** is seen as one of the major risks: layout structure and features in depth, consistency, a beautiful and advanced look (effects, animation, components, premium fonts), pictures, features that work even as demos, correct steps from screen to screen, and user stories that are logical and true to the real world.
+- **Supplies:** the owner asks what they must provide, for example a picture API, component libraries or credits. Mostly free or open source, but premium in quality. Outside pieces may come in as plugins or skills.
 
-Claude's proposal: **two logs, two IDs, one fault report.** All of it is plain files in the app's project; no outside service.
+## Part 17: Claude's reply (proposals)
+
+### Tracing: two logs, two IDs, one fault report
+
+Plain files in the app's project, no outside service.
 
 | Piece | What it holds |
 | --- | --- |
 | Build log (`logs/build.jsonl`) | one line per step of the harness: time, screen ID, worker, model, tool, files changed, result, try number, tokens |
-| App log (`logs/app.jsonl`) | one line per server call or error while the app runs: time, screen ID, request ID, call, result, error with file and line |
+| App log (`logs/app.jsonl`) | one line per server call or error: time, screen ID, request ID, call, result, error with file and line |
+| Screen ID (`SCR-006`) | in folder names, test IDs, both logs and commits; leads from an error to the code, the spec page and the step that wrote it |
+| Request ID | follows one tap from the screen through the API to the database |
+| Fault report | written by plain code when a check fails: what failed, screen ID, file and line, last log lines, screenshot, last change, what earlier tries did |
 
-- **Screen ID** (`SCR-006`) is in the folder name, the test IDs, both logs and the commit message. It leads from an error to the screen's code, its page in the spec, and the step that wrote it.
-- **Request ID** follows one tap from the screen through the API to the database.
-- The pretend server of the frontend phase writes the same app log, so debugging works the same before and after the backend.
-- **Fault report:** when a check fails, plain code gathers what failed, screen ID, file and line, the last log lines with that ID, a screenshot, the last change to that file, and what earlier tries did. The fixer starts from this and not from the full logs.
-- The full text of each model call is kept in its own file, named in the build log, and opened only when needed.
-- The `logs` tool searches by screen ID or request ID and returns a short answer.
-- API keys are never written to a log.
+- The fixer starts from the fault report, not from the full logs.
+- The pretend server of the frontend phase writes the same app log.
+- The full text of each model call is kept in its own file and opened only when needed.
+- Keys are never written to a log.
+- Not now: dashboards, monitoring services, evals.
 
-Not now: dashboards, outside monitoring services, evals. The build log already gives the useful numbers: screens right at the first try, repairs, time and tokens for each screen.
+### App quality: who makes it and what checks it
+
+| Wish | Made by | Checked by |
+| --- | --- | --- |
+| Layout and depth | the spec's parts list and 2 or 3 layouts per screen | code: every part and button on the list exists |
+| Consistency | theme and component kit, locked before the screens | code: nothing outside the kit and theme |
+| Beauty, motion | example screens by the strong model, a tuned motion kit | a reviewer with screenshots and reference pictures, then the user |
+| Features work | demo data that is saved, one shared set of rules | every journey tapped through |
+| Logical story | the spec | a reviewer who has not seen the code tries to finish the user's task |
+
+Code can prove that an app works. It cannot prove that it is beautiful. So the look test comes before the harness: about 10 animated pieces and 5 screens, seen on a phone by the owner.
+
+### Supplies
+
+Read on 2026-12-26 from the providers' own pages, except the Apple price.
+
+| Supply | Choice | Cost |
+| --- | --- | --- |
+| Model API credit | the owner is recharging it | paid |
+| Pictures | Pexels, the owner has a key; it has a rate limit. Pixabay only as a backup: its rules ask for no large automated use, a download of each picture and a note of the source | free |
+| Fonts | Google Fonts: open source, free for commercial use | free |
+| Icons | Lucide, Phosphor | free |
+| Components, motion | HeroUI Native, react-native-reusables, Reacticx, Reanimated, Skia, Lottie files | free |
+| Google Maps key | only for apps with a map on Android | later |
+| Apple Developer Program | only to give iPhone previews to other people (about USD 99 a year, from memory) | later |
+| **Reference pictures** | 10 to 20 screenshots of apps the owner finds premium | the owner's taste |
+
+Not to use:
+
+- **HeroUI Pro** (USD 299): its licence forbids passing on the component source, and our users' apps contain the source.
+- **Fontshare's own fonts:** free, but their licence forbids offering them to other people through a platform or design tool. Its open-source fonts are fine.
+
+Keys go in `.env`, never in the chat and never inside a generated app.
+
+**Add-ons:** each one is a folder with a short file saying what it is, which worker gets it and when. First ones: Expo Skills, HeroUI Native's free MCP, picture search, our motion kit.
