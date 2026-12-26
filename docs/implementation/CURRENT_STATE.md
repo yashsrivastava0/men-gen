@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-27 (latest): the full design of agent 5 is in `docs/frontend-engine/harness-design/README.md` (D-445), the fourth version.** Proposal only; nothing built. It waits on the owner's choices listed there, then on two tests: the look test and a hand test of three screens.
+> **2026-12-27 (latest): the full design of agent 5 is in `docs/frontend-engine/harness-design/README.md` (D-445), the fourth version.** Proposal only; nothing built. The owner chose Pi as the base (D-446). The other choices listed there are open. Next, on the owner's word: two tests before any harness code, the look test and a hand test of three screens.
 
 > **2026-12-26: agent 5 has a proposed design and pipeline, from a full sweep of Pi, Cline and the OpenHands SDK (D-441 to D-444): `docs/frontend-engine/harness-study/README.md`.** Third version: 22 flaws were found in the first (`flaws.md`), and two outside reviews of the second were checked (`reviews.md`). Proposals only: seven choices for the owner, then the look test and a test by hand of three screens. Nothing is built.
 

@@ -30,7 +30,7 @@ Each has my pick. You decide.
 
 | | Question | My pick | The other way, and its price |
 | --- | --- | --- | --- |
-| 1 | **Which base?** | Pi: install its loop and model library at pinned versions; copy only its file-editing code | copy the loop too: ours to change freely, but about 2,100 lines we keep up to date by hand |
+| 1 | **Which base?** **Decided: Pi** (2026-12-27, D-446) | Pi: install its loop and model library at pinned versions; copy only its file-editing code | copy the loop too: ours to change freely, but about 2,100 lines we keep up to date by hand |
 | 2 | **Where does the harness live?** | its own TypeScript project | inside this repository: its rules forbid agent loops, so rules would change |
 | 3 | **Where is the harness's state saved?** | plain files first | Postgres from day one: safer with many builds, more to set up |
 | 4 | **The base component library** | put both on one rich screen in the look test; if HeroUI fails on the web, use react-native-reusables | keep HeroUI whatever happens: the browser preview may be broken or wrong |

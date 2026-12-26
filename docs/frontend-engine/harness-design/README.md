@@ -35,11 +35,11 @@ The study behind it, and the three outside reviews with what was accepted and wh
 
 ## Choices that are yours
 
-Items marked (P) in your requirements were proposals. The design departs from these:
+The base is settled: you chose Pi. Items marked (P) in your requirements were proposals, and the design departs from the ones below:
 
 | Your page says | The design does | Why |
 | --- | --- | --- |
-| §22: you choose which harness to learn from | assumes Pi's loop and model library | the study's recommendation. **You have not chosen it yet** |
+| §22: you choose which harness to learn from | Pi's loop and model library | **you chose Pi** on 2026-12-27 (D-446) |
 | §5 (P): `/shared` wins over the book | the book wins, unless you asked for the change | a model writes `/shared`; it must not overrule what you approved |
 | §6 (P): one worker writes a whole journey | one fresh conversation for each screen, grouped by links | keeps the context small. It weakens your "different hands" reason, so the hand test should compare both |
 | §6 (P): the kit worker also makes the examples | two roles | they need different instructions and tools |

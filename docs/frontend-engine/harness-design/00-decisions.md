@@ -38,7 +38,7 @@ Every chapter of this design follows this page. Where a chapter and this page di
 
 ## 2. Fixed shape
 
-- Its own TypeScript project. Pi's loop (`@earendil-works/pi-agent-core`) and model library (`pi-ai`) installed at exact versions, inside a thin wrapper of ours. Pi's file-editing code is copied. Nothing else of Pi, Cline or OpenHands is taken as code.
+- **The base is Pi (the owner's choice, D-446).** Its own TypeScript project. Pi's loop (`@earendil-works/pi-agent-core`) and model library (`pi-ai`) installed at exact versions, inside a thin wrapper of ours. Pi's file-editing code is copied. Nothing else of Pi, Cline or OpenHands is taken as code.
 - Plain files for harness state. No database for the harness yet.
 - Generated app: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router, Uniwind, HeroUI Native as base (react-native-reusables if it fails on the web), Reanimated 4, Skia, TanStack Query, Zustand, React Hook Form, Zod. Server: Node 24, Hono 5, Zod; PGlite and Drizzle for the backend.
 - Checks: TypeScript, ESLint, Jest with Testing Library (components, rules), Playwright (screens in the web preview), Vitest (server), Maestro (phone).

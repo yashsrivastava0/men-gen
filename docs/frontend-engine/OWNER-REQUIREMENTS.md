@@ -309,7 +309,7 @@ Proposed by the owner. The rule for choosing: AI writes both sides, so everythin
 | Open | Claude's pick (P) |
 | --- | --- |
 | Where the harness lives | its own TypeScript project; this repository's rules forbid agent loops |
-| Which open-source harness to learn from | our own harness is decided (D-438). Pi, Cline and the OpenHands SDK are cloned in `harness-references/`; compare them in the architecture, the owner chooses |
+| Which open-source harness to learn from | our own harness is decided (D-438). Pi, Cline and the OpenHands SDK are cloned in `harness-references/`; compare them in the architecture, the owner chooses. **Chosen on 2026-12-27: Pi (D-446)** |
 | iPhone preview for customers | later; the owner's own phone comes first |
 
 **Problems in the earlier agents.** The owner changes them where needed.
