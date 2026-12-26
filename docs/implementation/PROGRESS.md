@@ -554,6 +554,13 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Owner: Pi is the base (D-446)
 - [x] Everything about agent 5 gathered in `docs/harness-study/` (D-447)
 - [ ] Open: the owner's other choices on that page; the look test and the hand test before any harness code
+
+### Agent 5, the coding harness: code (2026-12-27, D-448 to D-450, branch `claude/harness-study-implementation-33189d`)
+
+- [x] Plan, contracts, skeleton (b072a3d4): `docs/harness-study/implementation/PLAN.md`
+- [ ] The parts and their join: state in `docs/harness-study/implementation/STATUS.md`
+- [ ] A build with a real model (needs a key and `LLM_MODE=live`)
+- [ ] A run on a phone or simulator (needs Xcode or an Android SDK)
 - [ ] Owner: the seven choices in that README; then the look test and the hand test (experiment 0.5) (nothing is built before it)
 - [ ] Owner's four choices from that study (its README, "Your choices")
 - [ ] Owner's answers to section 19 of that page

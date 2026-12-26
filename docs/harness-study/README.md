@@ -11,8 +11,8 @@ Gathered on 2026-12-27, from the chat of 2026-12-26 and 27 and the pages it used
 | Study of Pi, Cline and the OpenHands SDK | done |
 | Design | written in full, fourth version. A proposal |
 | Base | **Pi**, chosen by the owner (D-446) |
-| Code | **none**. No harness code until the owner asks |
-| Next, on the owner's word | the look test, then a hand test of three screens |
+| Code | being built since 2026-12-27 in [`harness/`](../../harness/README.md), in TypeScript. [What works and what does not](implementation/STATUS.md) |
+| Next | a first build with a real model (needs a key) |
 
 ## Read in this order
 
@@ -27,6 +27,7 @@ Gathered on 2026-12-27, from the chat of 2026-12-26 and 27 and the pages it used
 | --- | --- |
 | [requirements/](requirements/OWNER-REQUIREMENTS.md) | what the harness must do |
 | [design/](design/README.md) | the current design. [Its rules page](design/00-decisions.md) wins over every other page |
+| [implementation/](implementation/PLAN.md) | the plan of the code, [the rules its builders followed](implementation/BUILDER-RULES.md), [its state](implementation/STATUS.md) |
 | [analysis/](analysis/README.md) | the study of the three harnesses: comparison, what to take, research, the full sweep of their files, and the earlier third version of the design |
 | [reviews/](reviews/reviews.md) | three outside reviews, word for word ([1 and 2](reviews/outside-reviews-1-and-2.md), [3](reviews/outside-review-3.md)), and the verdict on each point |
 | [chat/](chat/what-happened.md) | the story, [the chat itself](chat/transcript-1.md), and the gaps |
