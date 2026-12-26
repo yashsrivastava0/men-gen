@@ -51,6 +51,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
 
 - [frontend-engine/HANDOFF-2026-12-26.md](frontend-engine/HANDOFF-2026-12-26.md): **continue agent 5 here** (2026-12-26): what was discussed, what the owner decided (D-438), what is open, the next steps
+- [frontend-engine/OWNER-REQUIREMENTS.md](frontend-engine/OWNER-REQUIREMENTS.md): **agent 5: the complete requirements** (2026-12-26), by topic; Claude's proposals carry a (P). The architecture is written from this page. Not a build order
 - [frontend-engine/AGENT-5-HARNESS.md](frontend-engine/AGENT-5-HARNESS.md): **agent 5, the build harness: architecture proposal** (2026-12-26, D-435): compile, then parallel workers, gates, backend pack, what to build on, stack. Research only; nothing built
 - [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
 - [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
