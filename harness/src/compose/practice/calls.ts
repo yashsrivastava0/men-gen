@@ -236,8 +236,10 @@ function changeSteps(a: Around, name: string, sense: CallSense, s: Steps): void 
   const target = state && !sent.some(([, f]) => refOf(a.model, f.ref)!.field === state) ? moves[0]?.to ?? targetState(record, name, a.call) : null;
   if (state && target) {
     const already = code(a.call, /^already_/);
+    // the same request sent twice is only the same when the same person holds the row
+    const mine = moves.length && a.call.sign_in && !startsAt(record, target) ? holderOf(a, record, target, () => true)?.name : undefined;
     s.lines.push(already ? `  if (${dot('row', state)} === ${q(target)}) ${refuse(s, already, 'already')}`
-      : `  if (${dot('row', state)} === ${q(target)}) return ${answerOf({ ...a, row: 'row' })} as never; // sent twice: nothing changes`);
+      : `  if (${dot('row', state)} === ${q(target)}${mine ? ` && ${dot('row', mine)} === me.userId` : ''}) return ${answerOf({ ...a, row: 'row' })} as never; // sent twice: nothing changes`);
   }
   // in any other state than the book's own starting ones somebody else was faster
   const faster = code(a.call, /_meanwhile$|_taken$|_gone$/, 409);
@@ -266,12 +268,21 @@ function changeSteps(a: Around, name: string, sense: CallSense, s: Steps): void 
   a.row = 'saved';
 }
 
+const startsAt = (record: ThingRecord, state: string): boolean => record.states.find((x) => x.start)?.name === state;
+
+/** The field that says who has the row: `lent_to` for the state `lent`. */
+function holderOf(a: Around, record: ThingRecord, target: string, free: (name: string) => boolean): ThingRecord['fields'][string] | undefined {
+  const back = startsAt(record, target);
+  return byName(record).find((f) => !f.many && !f.required && free(f.name) && f.type === 'reference' && f.refers_to === a.person && !/_by$/.test(f.name)
+    && (back || wordsOf(f.name).includes(wordsOf(target)[0] ?? '')));
+}
+
 /** `lent_to` and `back_on`: who has it and until when. Back in the first state both are empty again. */
 function holderSteps(a: Around, record: ThingRecord, target: string, s: Steps): void {
-  const back = record.states.find((x) => x.start)?.name === target;
+  const back = startsAt(record, target);
   const set = (name: string): boolean => s.lines.some((line) => line.includes(`${dot('patch', name)} =`));
   const open = byName(record).filter((f) => !f.many && !f.required && !set(f.name));
-  const holder = open.find((f) => f.type === 'reference' && f.refers_to === a.person && !/_by$/.test(f.name) && wordsOf(f.name).includes(back ? wordsOf(f.name)[0]! : wordsOf(target)[0] ?? ''));
+  const holder = holderOf(a, record, target, (name) => !set(name));
   if (!holder || !a.call.sign_in) return;
   s.lines.push(`  ${dot('patch', holder.name)} = ${back ? 'null' : 'me.userId'};`);
   const day = open.find((f) => f.type === 'date' && /back|until|due|end/.test(f.name));

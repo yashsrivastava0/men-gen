@@ -68,7 +68,7 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
     if (s.build.status !== 'running') return true;
     const open = s.tiles.filter((t) => !['done', 'placeholder'].includes(t.state)).slice(0, 3);
     for (const tile of open) {
-      tile.state = STEPS[STEPS.indexOf(tile.state as (typeof STEPS)[number]) + 1]!;
+      tile.state = STEPS[STEPS.indexOf(tile.state as (typeof STEPS)[number]) + 1] ?? 'done'; // steps may overlap when the demo runs fast
       if (tile.state === 'checking') {
         await mkdir(join(paths.shots, tile.screen), { recursive: true });
         await writeFile(join(paths.shots, tile.screen, 'latest.png'), await picture(tile));

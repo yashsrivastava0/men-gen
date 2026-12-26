@@ -33,6 +33,7 @@ export interface Plan {
   restore: { version: string; data: 'keep' | 'that-day'; from: string } | null;
   supersedes: string[];
   undone_by: string | null;
+  shape_checked: boolean; // the model was compared again after the shared parts were made
   covered: Serious; // what the user was asked about and said yes to
 }
 
@@ -40,6 +41,6 @@ const at = (deps: ChangesDeps, id: string) => join(deps.paths.state, 'change-pla
 
 export async function loadPlan(deps: ChangesDeps, id: string): Promise<Plan> {
   if (await exists(at(deps, id))) return readJson<Plan>(at(deps, id));
-  return { id, reading: null, question: null, answer: null, copy: null, live_commit: null, copy_commit: null, impact: null, screens: [], publish_task: null, restore: null, supersedes: [], undone_by: null, covered: NOTHING };
+  return { id, reading: null, question: null, answer: null, copy: null, live_commit: null, copy_commit: null, impact: null, screens: [], publish_task: null, restore: null, supersedes: [], undone_by: null, shape_checked: false, covered: NOTHING };
 }
 export const savePlan = (deps: ChangesDeps, plan: Plan): Promise<void> => writeAtomic(at(deps, plan.id), canonicalJson(plan));

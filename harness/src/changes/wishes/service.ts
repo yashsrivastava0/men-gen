@@ -99,7 +99,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
 
       const applied = models.apply(model, reading.operations, { actor: 'editor', by: change.id, add_only: false, user_change: true });
       const ops = applied.ok ? reading.operations : []; // a refused operation goes to the editor, who sees the wish as typed
-      const impact = applied.ok ? models.impact(model, applied.model) : null;
+      const impact = applied.ok && ops.length ? models.impact(model, applied.model) : null; // no operations yet: known after the shared parts
       if (impact && isBig(model, impact, applied.ok ? applied.model : model)) return await end(change.id, 'held', tooBig);
       const serious = join(applied.ok ? seriousIn(model, applied.model) : NOTHING, {
         rules: reading.overrides.filter((r) => model.rules[r]?.by === 'book'), screens: reading.kind === 'remove_screen' ? reading.screens : [],
@@ -202,7 +202,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       const there = mine.filter((t) => t.brief.stage === stage);
       if (there.length) {
         if (there.some((t) => t.status !== 'done')) return [];
-        if (stage === 'shape' && !p.impact) {
+        if (stage === 'shape' && !p.shape_checked) { // always, whatever was known before: the editor may have done more
           const [before, after] = [await models.load(paths.live), await models.load(p.copy!)];
           const impact = models.impact(before, after);
           if (isBig(before, impact, after)) {
@@ -210,7 +210,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
             return [];
           }
           const screens = [...new Set([...impact.screens.map((s) => s.id), ...impact.added.filter((s) => after.screens[s]), ...p.screens])].filter((s) => after.screens[s]);
-          p = { ...p, impact, screens };
+          p = { ...p, impact, screens, shape_checked: true };
           await savePlan(deps, p);
           const say = touches(before, p.reading!.understanding, impact);
           await update(change.id, { screens, say });
@@ -378,7 +378,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       if (get(id).status !== 'held') return;
       for (const t of tasksOf(id)) await state.saveTask({ ...t, change: null });
       const p = await loadPlan(deps, id);
-      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, copy: null, impact: null, publish_task: null });
+      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, impact: null, publish_task: null });
       await update(id, { status: 'queued', task: null, say: 'I will try this again.' });
     },
     async idle() {
