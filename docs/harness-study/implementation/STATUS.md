@@ -37,10 +37,12 @@ Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Cod
 
 ## Known gaps
 
-- **Fonts** a look asks for are named but not bundled; the phone's own letters are shown.
+- **Fonts:** a look's font without a font file is drawn with the phone's own letters, with a warning (3 families in Box by Box, 2 in Morning Bread).
 - **Example data:** the "full" set is thinner than the design wanted; recipes in the book are prose.
 - **Partial books** are accepted with a warning. Design 2.4 says they block. The owner has to choose.
-- **Intake checks** B19, B20, B21, M6 and M8 answer "did not run"; B17, B22 and M7 were missing at the first report.
+- **Intake checks** B21, M6, M8, font licences, free memory and the build lock answer "did not run".
+- **Intake tests are not green:** the last full run on the overloaded Mac gave 29 passed and 8 failed; 4 were time limits, the cause of the other 4 is unknown. Run them first: `node_modules/.bin/vitest run --project unit --testTimeout 90000 tests/unit/intake`.
+- **Generated kit tests** have never run under Jest; the base components have never been drawn in a browser or on a phone.
 - **Phone abilities** calendar, biometrics and keep-awake have no library and answer "not available".
 - **Base components** use React Native's own Modal for sheets; TrueSheet, sonner and HeroUI Native are not used.
 - **Sheet size:** a Morning Bread screen starts at up to 73,500 tokens; the design guessed 50,000 to 65,000.

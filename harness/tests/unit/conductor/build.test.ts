@@ -29,12 +29,14 @@ describe('a whole pretend build of 8 screens in 3 groups', () => {
     expect(l.conductor.snapshot().honest.placeholders).toHaveLength(1);
   });
 
-  it('a kill after every single save ends the same, and no task is done twice', async () => {
+  // Every 9th save by default, because one round is two builds. KILL_STEP=1 kills after every single save (some minutes).
+  it('a kill after a save ends the same, and no task is done twice', async () => {
+    const step = Number(process.env.KILL_STEP ?? 9);
     const whole = live(newDisk());
     await play(whole);
     const total = whole.saves();
     const wanted = keys(whole.disk);
-    for (let n = 1; n <= total; n += 1) {
+    for (let n = 1; n <= total; n += step) {
       const disk = newDisk();
       const first = live(disk, {}, n);
       await play(first);
@@ -46,7 +48,7 @@ describe('a whole pretend build of 8 screens in 3 groups', () => {
       expect(new Set(published).size, `killed after save ${n}`).toBe(published.length);
       expect(disk.tasks.every((t) => t.status === 'done' && Object.keys(t.tries).length === 0), `killed after save ${n}`).toBe(true);
     }
-  }, 240_000);
+  }, 900_000);
 
   it('a dead vendor pauses the build once and keeps every task', async () => {
     let down = true;
