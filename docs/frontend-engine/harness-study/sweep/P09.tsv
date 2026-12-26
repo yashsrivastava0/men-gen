@@ -1,0 +1,854 @@
+pi/apps/roam/README.md	S	1	Pi Roam command, workers, plugin list
+pi/apps/roam/docs/README.md	S	0	Start page of the docs
+pi/apps/roam/docs/apps.md	S	1	Apps; declining offers five second undo
+pi/apps/roam/docs/base.md	N	1	The base
+pi/apps/roam/docs/data.md	N	1	Changing stored data
+pi/apps/roam/docs/developing.md	S	2	Agent edits running app; recovery and restart backoff when it breaks
+pi/apps/roam/docs/harness.md	S	1	Tools, prompt sections, handoff, code mode, Durable rules
+pi/apps/roam/docs/install.md	N	1	Installing Pi Roam from the command line (planned)
+pi/apps/roam/docs/migrate.md	N	1	Migrating a Pi to Pi Roam's first release
+pi/apps/roam/docs/names.md	N	1	Names
+pi/apps/roam/docs/page.md	S	1	Page rules: optimistic UI, remount, loading states
+pi/apps/roam/docs/performance.md	S	1	Pin work not time; hot values never in lists
+pi/apps/roam/docs/pi-roam.md	N	1	Pi Roam
+pi/apps/roam/docs/plugins.md	N	1	Plugins and kinds
+pi/apps/roam/docs/process.md	S	1	Small changes, seen running before they land
+pi/apps/roam/docs/radius-sharing.md	N	1	Sharing a Pi through Radius
+pi/apps/roam/docs/recipes.md	S	0	How-to recipes (headings and search)
+pi/apps/roam/docs/sessions.md	S	2	Stop, queued messages, read marks, footguns
+pi/apps/roam/docs/target-api.md	S	1	Full plugin API; requests, diffs, canvas (searched and sampled)
+pi/apps/roam/docs/testing.md	S	2	Test kinds, no deadlines, mutation check, counted work
+pi/apps/roam/docs/things-decisions.md	N	1	Things, workspaces and access
+pi/apps/roam/docs/things.md	N	1	The things layer
+pi/apps/roam/docs/ui-extension-points.md	N	1	UI extension points
+pi/apps/roam/docs/writing-plugins.md	N	1	Writing a plugin in its own repository
+pi/apps/roam/docs/recipes/rc-approvals/README.md	R	2	Gate that asks a person before risky commands
+pi/apps/roam/docs/recipes/rc-approvals/contract.ts	N	1	The bash approvals plugin's contract
+pi/apps/roam/docs/recipes/rc-approvals/messages.ts	N	0	The plugin's texts people read
+pi/apps/roam/docs/recipes/rc-approvals/plugin.ts	N	0	The maker of the rc-approvals plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-approvals/rules-settings.tsx	N	1	The rules thing's Settings part
+pi/apps/roam/docs/recipes/rc-approvals/rules.ts	R	1	allow, ask, deny command rules; says it is not a sandbox
+pi/apps/roam/docs/recipes/rc-approvals/server.ts	N	1	The bash approvals plugin on the server
+pi/apps/roam/docs/recipes/rc-approvals/web.tsx	N	1	The bash approvals plugin on the page
+pi/apps/roam/docs/recipes/rc-approvals/worker.ts	R	3	Tool call parks until a person answers; survives restart
+pi/apps/roam/docs/recipes/rc-counter/README.md	N	1	Counter
+pi/apps/roam/docs/recipes/rc-counter/contract.ts	N	1	The counter kind (acme.counter.counter)
+pi/apps/roam/docs/recipes/rc-counter/messages.ts	N	0	The counter plugin's texts people read
+pi/apps/roam/docs/recipes/rc-counter/plugin.ts	N	0	The maker of the plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-counter/server.ts	N	1	The counter kind on the server
+pi/apps/roam/docs/recipes/rc-counter/web.tsx	N	1	The counter on the page
+pi/apps/roam/docs/recipes/rc-desk/README.md	N	1	Desk
+pi/apps/roam/docs/recipes/rc-desk/contract.ts	N	1	The desk plugin's contract
+pi/apps/roam/docs/recipes/rc-desk/place-folders.ts	N	1	The desk's folders source for pi.files' PlaceFolders
+pi/apps/roam/docs/recipes/rc-desk/plugin.ts	N	0	The maker of the rc-desk plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-desk/server.ts	N	1	The desk plugin on the server
+pi/apps/roam/docs/recipes/rc-desk/store.ts	N	1	The desk store
+pi/apps/roam/docs/recipes/rc-dice/README.md	N	1	Dice
+pi/apps/roam/docs/recipes/rc-dice/contract.ts	N	1	The dice tools (acme.dice.tools)
+pi/apps/roam/docs/recipes/rc-dice/messages.ts	N	0	The dice plugin's texts people read
+pi/apps/roam/docs/recipes/rc-dice/plugin.ts	N	0	The maker of the rc-dice plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-dice/server.ts	N	1	The dice plugin on the server
+pi/apps/roam/docs/recipes/rc-dice/web.tsx	N	1	The dice plugin on the page
+pi/apps/roam/docs/recipes/rc-dice/worker.ts	N	1	The dice plugin on a session's worker
+pi/apps/roam/docs/recipes/rc-gauge/README.md	N	1	Gauge
+pi/apps/roam/docs/recipes/rc-gauge/alarm.ts	N	1	A consumer of the interface
+pi/apps/roam/docs/recipes/rc-gauge/contract.ts	N	1	The meter interface (acme.gauge.meter
+pi/apps/roam/docs/recipes/rc-gauge/messages.ts	N	0	The gauge plugin's texts people read
+pi/apps/roam/docs/recipes/rc-gauge/plugin.ts	N	0	The maker of the rc-gauge plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-gauge/server.ts	N	1	The gauge plugin on the server
+pi/apps/roam/docs/recipes/rc-gauge/store.ts	N	1	The gauge store
+pi/apps/roam/docs/recipes/rc-gauge/web.tsx	N	1	The gauge plugin on the page
+pi/apps/roam/docs/recipes/rc-gauge/worker.ts	N	1	The gauge plugin on a session's worker
+pi/apps/roam/docs/recipes/rc-ops/setup.ts	N	1	Server code that sets a place up
+pi/apps/roam/docs/recipes/rc-pad/README.md	N	1	Pad
+pi/apps/roam/docs/recipes/rc-pad/contract.ts	N	1	The pad kind (acme.pad.pad)
+pi/apps/roam/docs/recipes/rc-pad/messages.ts	N	0	The pad plugin's texts people read
+pi/apps/roam/docs/recipes/rc-pad/plugin.ts	N	0	The maker of the rc-pad plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-pad/server.ts	N	1	The pad kind on the server
+pi/apps/roam/docs/recipes/rc-pad/web.tsx	N	1	The pad on the page
+pi/apps/roam/docs/recipes/rc-runs/README.md	R	1	Plugin that lists run steps in chat
+pi/apps/roam/docs/recipes/rc-runs/message-link.tsx	N	1	A link to a person's message, below it
+pi/apps/roam/docs/recipes/rc-runs/messages.ts	N	0	The runs plugin's texts people read
+pi/apps/roam/docs/recipes/rc-runs/plugin.ts	N	0	The maker of the rc-runs plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-runs/run-head.tsx	N	1	Who speaks, above each run of the agent
+pi/apps/roam/docs/recipes/rc-runs/run-steps.tsx	N	1	A run of the agent's work with its steps listed in the chat
+pi/apps/roam/docs/recipes/rc-runs/web-plugin.ts	N	0	The maker of the plugin's names on the page (/v1/web's plugin, which makes page slots and component tokens)
+pi/apps/roam/docs/recipes/rc-runs/web.tsx	N	1	The runs plugin on the page
+pi/apps/roam/docs/recipes/rc-tally/README.md	N	1	Tally
+pi/apps/roam/docs/recipes/rc-tally/contract-v2.ts	N	1	The tally kind's next version (recipes.md, "A kind's next version")
+pi/apps/roam/docs/recipes/rc-tally/contract.ts	N	1	The tally kind (acme.tally.tally)
+pi/apps/roam/docs/recipes/rc-tally/counting.ts	N	1	One tally's counting, shared by every caller's object
+pi/apps/roam/docs/recipes/rc-tally/messages.ts	N	0	The tally plugin's texts people read
+pi/apps/roam/docs/recipes/rc-tally/plugin.ts	N	0	The maker of the rc-tally plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-tally/seen.ts	N	1	The newest count a person has seen on a tally, written by whatever shows it
+pi/apps/roam/docs/recipes/rc-tally/server.ts	N	1	The tally kind on the server
+pi/apps/roam/docs/recipes/rc-tally/store.ts	N	1	The tally store
+pi/apps/roam/docs/recipes/rc-tally/tally-route.ts	N	1	The tally view's piece of the address
+pi/apps/roam/docs/recipes/rc-tally/tally-settings.tsx	N	1	The tally's Settings part
+pi/apps/roam/docs/recipes/rc-tally/tally-view.tsx	N	1	The tally's view
+pi/apps/roam/docs/recipes/rc-tally/web.tsx	N	1	The tally plugin on the page
+pi/apps/roam/docs/recipes/rc-tally/worker.ts	N	1	The tally kind on a session's worker
+pi/apps/roam/docs/recipes/rc-team/README.md	N	1	Team
+pi/apps/roam/docs/recipes/rc-team/badge.tsx	N	1	A badge view of persons, beside the things plugin's own person page
+pi/apps/roam/docs/recipes/rc-team/coding.tsx	N	1	The team plugin in the coding app (its own registries, /v1/web/coding)
+pi/apps/roam/docs/recipes/rc-team/contract.ts	N	1	The team plugin's kinds
+pi/apps/roam/docs/recipes/rc-team/documents.tsx	N	1	The documents view of a team
+pi/apps/roam/docs/recipes/rc-team/filing.ts	N	1	Server code making things
+pi/apps/roam/docs/recipes/rc-team/home-tile.tsx	N	1	The teams' tile on Home, after Coding
+pi/apps/roam/docs/recipes/rc-team/hub-app.tsx	N	1	The hub app
+pi/apps/roam/docs/recipes/rc-team/hub-route.ts	N	1	The hub app's piece of the address
+pi/apps/roam/docs/recipes/rc-team/invite-button.tsx	N	1	Invite
+pi/apps/roam/docs/recipes/rc-team/messages.ts	N	0	The team plugin's texts people read
+pi/apps/roam/docs/recipes/rc-team/motd-settings.tsx	N	1	The message of the day's Settings part
+pi/apps/roam/docs/recipes/rc-team/move-board.ts	N	1	The team plugin's line in a move's dialog (moveOption)
+pi/apps/roam/docs/recipes/rc-team/new-document.tsx	N	1	"New document": a button that opens a sheet (Back closes it first) with the name, made with the workspace's Make
+pi/apps/roam/docs/recipes/rc-team/overview.tsx	N	1	The overview on every workspace (an all-workspace view) and the teams' home app
+pi/apps/roam/docs/recipes/rc-team/plugin.ts	N	0	The maker of the rc-team plugin's names (target §2, "Names")
+pi/apps/roam/docs/recipes/rc-team/server.ts	N	1	The team plugin on the server
+pi/apps/roam/docs/recipes/rc-team/session-chip.tsx	N	1	A chip in every session's header (SessionParts, slot header
+pi/apps/roam/docs/recipes/rc-team/sessions.tsx	N	1	The sessions view on Pi
+pi/apps/roam/docs/recipes/rc-team/store.ts	N	1	The team store
+pi/apps/roam/docs/recipes/rc-team/team-board.tsx	N	1	The team's own view (acme.team.board)
+pi/apps/roam/docs/recipes/rc-team/team-rows.tsx	N	1	A team's workspaces as rows that move
+pi/apps/roam/docs/recipes/rc-team/team-settings.ts	N	1	The install's team settings
+pi/apps/roam/docs/recipes/rc-team/unavailable.tsx	N	1	The team plugin's words for an answer it can't have
+pi/apps/roam/docs/recipes/rc-team/web.tsx	N	1	The team plugin on the page
+pi/apps/roam/docs/recipes/rc-team/write-switches.tsx	N	1	"May write": one switch per person with a role here, on Share's list for one document (usePeople)
+pi/apps/roam/plugins/auth/README.md	N	0	Sign-in methods
+pi/apps/roam/plugins/auth/attempt-needs.ts	N	0	What a sign-in attempt needs of the person on the page (attemptNeeds)
+pi/apps/roam/plugins/auth/attempt-steps.tsx	N	0	A sign-in attempt's steps as the sign-in form draws them, numbered as they come
+pi/apps/roam/plugins/auth/browser-return.ts	N	0	Whether the browser comes back from a provider's sign-in page to where the flow waits
+pi/apps/roam/plugins/auth/callback-route.ts	N	0	Auth's callback route (OAUTH_CALLBACK_PATH)
+pi/apps/roam/plugins/auth/contract.server.ts	N	0	Auth's server contract (@earendil-works/pi-roam/v1/server/auth)
+pi/apps/roam/plugins/auth/contract.ts	N	0	The shared sign-in contract (@earendil-works/pi-roam/v1/auth)
+pi/apps/roam/plugins/auth/contract.web.ts	N	0	Auth's page contract (@earendil-works/pi-roam/v1/web/auth)
+pi/apps/roam/plugins/auth/credential-sign-ins.ts	N	0	The people's sign-ins (CredentialSignIns, one object per person)
+pi/apps/roam/plugins/auth/doesnt-work.tsx	N	0	"Doesn't work?" under a sign-in waiting in the browser, for the sign-in form and the sign-in press alike
+pi/apps/roam/plugins/auth/messages.ts	N	0	The shared sign-in form's texts and the refusals a person can cause
+pi/apps/roam/plugins/auth/method-rows.tsx	N	0	The methods of a flow as action rows, each starting its own
+pi/apps/roam/plugins/auth/oauth-returns.ts	N	0	Delivers an OAuth authorization response once to the server facet's matching, still-running attempt
+pi/apps/roam/plugins/auth/pi-ai-texts.ts	N	0	pi-ai's login texts in the person's words, on the server, each said as one of Auth's messages (Said)
+pi/apps/roam/plugins/auth/plugin.ts	N	0	The maker of Auth's names
+pi/apps/roam/plugins/auth/provider-tab.ts	N	0	The provider's page in a new tab, opened by the press that starts a browser sign-in
+pi/apps/roam/plugins/auth/redirect-catcher.ts	N	0	The redirect catcher Auth gives a running flow (pi-ai's AuthInteraction.catchRedirect), on Pi's callback route
+pi/apps/roam/plugins/auth/return-page.ts	N	0	The page a browser lands on when it comes back to Pi from a sign-in page
+pi/apps/roam/plugins/auth/server.ts	N	0	Auth's server facet
+pi/apps/roam/plugins/auth/sign-in-attempt.ts	N	0	The person's sign-in attempt of one flow on a page (useSignInAttempt)
+pi/apps/roam/plugins/auth/sign-in-form.tsx	N	0	The sign-in form (SignInForm from /v1/web/auth)
+pi/apps/roam/plugins/auth/sign-in-press.tsx	N	0	The sign-in press (SignInPress from /v1/web/auth)
+pi/apps/roam/plugins/auth/web.tsx	N	0	Auth's web facet
+pi/apps/roam/plugins/canvas/README.md	R	2	Shared drawing board: tools, ticks, undo, send to agent
+pi/apps/roam/plugins/canvas/agent-cursor.ts	R	1	Cosmetic cursor walk so a watcher sees the agent working
+pi/apps/roam/plugins/canvas/board-texts.ts	N	1	The words of a board's text items, live (BoardText, BoardTextView)
+pi/apps/roam/plugins/canvas/board-view.tsx	N	1	The board kind's view (BoardView), as a widget's canvas
+pi/apps/roam/plugins/canvas/camera.ts	N	1	What of a board a view shows (Camera)
+pi/apps/roam/plugins/canvas/caret.ts	N	1	Where a person's text cursor is, on the board (board-view.tsx's editors)
+pi/apps/roam/plugins/canvas/commands.ts	N	1	The board view's commands (/v1/web's commands)
+pi/apps/roam/plugins/canvas/contract.ts	N	1	The board kind (pi.canvas.board, @earendil-works/pi-roam/v1/canvas)
+pi/apps/roam/plugins/canvas/drawn.ts	N	1	What the agents' tools say and take of items (worker.ts)
+pi/apps/roam/plugins/canvas/geometry.ts	N	1	Where an item is on the board, its rotation applied
+pi/apps/roam/plugins/canvas/gestures.ts	N	1	What the person's pointer does on a board (useGestures)
+pi/apps/roam/plugins/canvas/here.ts	N	1	Who has each board open, on the server
+pi/apps/roam/plugins/canvas/items-svg.tsx	N	1	A board's items as SVG on the page
+pi/apps/roam/plugins/canvas/live.ts	N	1	Who else is on the board, live (useLive), as a widget's pi.presence shows it
+pi/apps/roam/plugins/canvas/messages.ts	N	0	The canvas plugin's texts people see
+pi/apps/roam/plugins/canvas/motion.ts	N	1	What moves on a board, on the server (BoardMotion)
+pi/apps/roam/plugins/canvas/plugin.ts	N	0	The maker of the canvas plugin's names (target §2, "Names")
+pi/apps/roam/plugins/canvas/png.ts	R	1	Minimal PNG encoder for tool results
+pi/apps/roam/plugins/canvas/raster.ts	S	2	Renders board for the model with coordinate grid and work budget
+pi/apps/roam/plugins/canvas/send.tsx	N	1	Sending the board to the agent, as a document's comments go to it
+pi/apps/roam/plugins/canvas/sends.ts	R	3	User sends visible region plus note to agent, escaped and deduplicated
+pi/apps/roam/plugins/canvas/server.ts	N	1	The canvas plugin on the server
+pi/apps/roam/plugins/canvas/shared-text.tsx	N	1	Editing a text item's words together (board-view.tsx)
+pi/apps/roam/plugins/canvas/store.ts	N	1	The canvas store on the server (CanvasStore)
+pi/apps/roam/plugins/canvas/stroke-font.ts	N	1	The stroke font the board's image draws text in (raster.ts)
+pi/apps/roam/plugins/canvas/text-editor.tsx	N	1	Writing a text on the board (board-view.tsx)
+pi/apps/roam/plugins/canvas/tool-calls.ts	R	0	Counts items for tool cards
+pi/apps/roam/plugins/canvas/tool-cards.tsx	R	1	Transcript cards for board tools
+pi/apps/roam/plugins/canvas/toolbar.tsx	N	1	The board's bar (board-view.tsx), along its top as a widget's
+pi/apps/roam/plugins/canvas/undo.ts	R	2	Per-person undo and redo of own actions, bounded
+pi/apps/roam/plugins/canvas/web-plugin.ts	N	0	The maker of the canvas plugin's names on the page (/v1/web's plugin)
+pi/apps/roam/plugins/canvas/web.tsx	N	1	The canvas plugin's web facet
+pi/apps/roam/plugins/canvas/worker.ts	R	2	Board tools: view returns picture with labelled grid plus items JSON
+pi/apps/roam/plugins/chrome/README.md	N	0	Page frame
+pi/apps/roam/plugins/chrome/account.tsx	N	0	The account (target §21 "The chrome")
+pi/apps/roam/plugins/chrome/add-plugin.tsx	N	0	The Plugins page's Add plugin (target §21, "Plugin sources")
+pi/apps/roam/plugins/chrome/app-tiles.tsx	N	0	AppTiles
+pi/apps/roam/plugins/chrome/chrome-choice.ts	N	0	The chrome's private contexts for the drawing app's choices
+pi/apps/roam/plugins/chrome/commands.tsx	N	0	The chrome's commands beside the text size's (target §21, "Commands and keys")
+pi/apps/roam/plugins/chrome/connection.tsx	N	0	The page's connection to its server, separate from the host's machine status
+pi/apps/roam/plugins/chrome/contract.web.ts	N	0	The chrome's web contract (@earendil-works/pi-roam/v1/web/chrome, target §18)
+pi/apps/roam/plugins/chrome/corner-button.tsx	N	0	The corner button
+pi/apps/roam/plugins/chrome/entry-positions.ts	N	0	Scroll positions per history entry, kept in the tab's session storage for a reload or an apply of the chrome
+pi/apps/roam/plugins/chrome/entry-scroll.ts	N	0	The main area at each history entry
+pi/apps/roam/plugins/chrome/frame.tsx	N	0	The page's frame, the chrome's PageRoot (target §21 "The chrome")
+pi/apps/roam/plugins/chrome/hold-boundary.tsx	N	0	The boundary around one page hold (pageHold)
+pi/apps/roam/plugins/chrome/language-preference.ts	N	0	The language choice, which the chrome's server facet also serves as Chord's LocaleChoice (the page's language)
+pi/apps/roam/plugins/chrome/language.tsx	N	0	The person's language's control in their own modal route, listing languages offered by installed catalogs
+pi/apps/roam/plugins/chrome/me-another-device.tsx	N	0	The Sign in another device section of the person's own modal route
+pi/apps/roam/plugins/chrome/me-modal-route.tsx	N	0	The person's own modal route (target §10, §21 "Modal routes")
+pi/apps/roam/plugins/chrome/me-preferences.tsx	N	0	The Preferences section of the person's own modal route
+pi/apps/roam/plugins/chrome/me-profile.tsx	N	0	The profile section of the person's own modal route
+pi/apps/roam/plugins/chrome/me-sign-ins.tsx	N	0	The Sign-ins section of the person's own modal route
+pi/apps/roam/plugins/chrome/messages.ts	N	0	The chrome's texts
+pi/apps/roam/plugins/chrome/modal-route-host.tsx	N	0	The page's modal route (target §21, "Modal routes"), drawn by the chrome's frame over whatever it shows, from the page's
+pi/apps/roam/plugins/chrome/page-sheets.tsx	N	0	The phone's apps sheet (target §21 "The chrome", phone), the corner button's
+pi/apps/roam/plugins/chrome/person-initial.tsx	N	0	PersonInitial's implementation (the token is the chrome's contract's, /v1/web/chrome)
+pi/apps/roam/plugins/chrome/phone-bar.tsx	N	0	The menu that takes the account's place in a phone bar shared with the host (TitleBarViewProps.account there)
+pi/apps/roam/plugins/chrome/plugin-switch.tsx	N	0	A plugin's switch on the owner's Plugins page (plugins-page.tsx, the list's rows) and in its own view (plugin-view.tsx, its head)
+pi/apps/roam/plugins/chrome/plugin-view.tsx	N	0	A plugin's view in the owner's Plugins app (target §21, "Plugins"), at its address (plugins-route.ts)
+pi/apps/roam/plugins/chrome/plugin.ts	N	0	The maker of the chrome plugin's names (target §2, "Names")
+pi/apps/roam/plugins/chrome/plugins-chip.tsx	N	0	The owner's Plugins status in the title bar links to the Plugins page
+pi/apps/roam/plugins/chrome/plugins-commands.tsx	N	0	The owner's plugin commands (target §21, "Commands and keys"; "Plugins"), handled at the page level by a page hold over
+pi/apps/roam/plugins/chrome/plugins-page.tsx	N	0	The owner's Plugins page, the chrome's Plugins app (PluginsApp, target §21, "Plugins")
+pi/apps/roam/plugins/chrome/plugins-route.ts	N	0	The Plugins app's addresses (target §21, "Plugins")
+pi/apps/roam/plugins/chrome/policy-page.tsx	N	0	The owner's Policy page, a piece of the chrome's Plugins app (["policy"], target §4 "Device policy", §20 "This Pi")
+pi/apps/roam/plugins/chrome/preferences.ts	N	0	Personal preferences owned by the chrome
+pi/apps/roam/plugins/chrome/remembered-theme.ts	N	0	The person's theme as this browser last saw it
+pi/apps/roam/plugins/chrome/restore.ts	N	0	A restore of a scroller's position (entry-scroll.ts
+pi/apps/roam/plugins/chrome/scrollers.ts	N	0	The scrollers inside the main area at each history entry (entry-scroll.ts)
+pi/apps/roam/plugins/chrome/server.ts	N	0	The chrome on the server
+pi/apps/roam/plugins/chrome/shared-row.ts	N	0	The chrome's side of the row an app shares (TitleRow, title-row.ts)
+pi/apps/roam/plugins/chrome/shown-page.ts	N	0	The page the chrome's frame draws, for the chrome's parts that read it outside the frame's own props (the app
+pi/apps/roam/plugins/chrome/sign-out.ts	N	0	The chrome's Sign out
+pi/apps/roam/plugins/chrome/source-section.tsx	N	0	A plugin source on the Plugins page (target §21, "Plugin sources")
+pi/apps/roam/plugins/chrome/start-app.tsx	N	0	The current Pi's shared Start app setting, offered in Preferences to its owners
+pi/apps/roam/plugins/chrome/state-word.tsx	N	0	A plugin's state in a short word (the Plugins app's rows and a plugin's view)
+pi/apps/roam/plugins/chrome/switcher.ts	N	0	The apps a page offers (target §21 "The chrome"; the corner button's menu, the apps sheet, the app tiles)
+pi/apps/roam/plugins/chrome/text-size.tsx	N	0	The page's text size
+pi/apps/roam/plugins/chrome/theme-head.ts	N	0	The person's theme before the page's first paint
+pi/apps/roam/plugins/chrome/theme.tsx	N	0	The personal theme's control in the person's own modal route and its page-wide appearance follower
+pi/apps/roam/plugins/chrome/title-bar-fold.ts	N	0	The title bar's fold
+pi/apps/roam/plugins/chrome/title-bar-items.tsx	N	0	The title bar's items and title (TitleBarItem, TitleBarTitle, the chrome's contract's tokens, /v1/web/chrome)
+pi/apps/roam/plugins/chrome/title-bar-more.tsx	N	0	⋯ in the title bar
+pi/apps/roam/plugins/chrome/title-bar-view.tsx	N	0	The built-in TitleBarView (target §21 "The chrome") over the model title-bar.tsx gathers
+pi/apps/roam/plugins/chrome/title-bar.tsx	N	0	The window's title bar (target §21 "The chrome")
+pi/apps/roam/plugins/chrome/title-row.ts	N	0	The window's top row an app shares (appView's extendIntoTitleBar
+pi/apps/roam/plugins/chrome/view-boundary.tsx	N	0	The boundary around the page's view, a modal route or a part of one
+pi/apps/roam/plugins/chrome/web.tsx	N	0	The chrome plugin's web facet
+pi/apps/roam/plugins/commands/README.md	N	0	Commands and keys
+pi/apps/roam/plugins/commands/command-keys.tsx	N	0	One command's keys in the keys editor (target §21, "Commands and keys"), as a command's row on a desktop and
+pi/apps/roam/plugins/commands/command-list.tsx	N	0	The keys editor's list of commands (target §21, "Commands and keys"), in groups under their plugins' titles, the entries no
+pi/apps/roam/plugins/commands/contract.ts	N	0	The commands plugin's shared contract (@earendil-works/pi-roam/v1/commands)
+pi/apps/roam/plugins/commands/contract.web.ts	N	0	The commands plugin's page contract (@earendil-works/pi-roam/v1/web/commands, target §21 "Commands and keys")
+pi/apps/roam/plugins/commands/editor-rows.ts	N	0	The keys editor's rows (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/failure-notices.tsx	N	0	The notices of commands that failed (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/go-to.tsx	N	0	The menu's "Go to" (target §21, "Commands and keys"; §18, "Mentions on the page")
+pi/apps/roam/plugins/commands/key-args.tsx	N	0	The args of a key being added in the keys editor (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/key-caps.tsx	N	0	A key drawn as key caps for people (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/key-entries.ts	N	0	The person's key entries as the keys editor changes them (target §21, "Commands and keys"; the preference pi.commands.keys)
+pi/apps/roam/plugins/commands/key-layers.ts	N	0	What the keys editor builds on (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/key-log.ts	N	0	The key log (target §21, "Commands and keys"; the brief's troubleshooting)
+pi/apps/roam/plugins/commands/key-recorder.tsx	N	0	The keys editor's recording field (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/key-rules.ts	N	0	The key changes in effect on the page (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/keybindings-file.ts	N	0	The entries of a keybindings.json layer (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/keys-editor.tsx	N	0	The keys editor (target §21, "Commands and keys"), drawn in its own section of the person's settings (keys-section.tsx)
+pi/apps/roam/plugins/commands/keys-json.tsx	N	0	The keys editor's file tools (target §21, "Commands and keys"), for people who like files, in a menu at the
+pi/apps/roam/plugins/commands/keys-section.tsx	N	0	The keys editor's place (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/menu-button.tsx	N	0	Search opens the command menu with the focus as it was before the press (a press moves the focus to
+pi/apps/roam/plugins/commands/menu-channel.ts	N	0	How what opens the command menu from outside its page hold reaches it (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/menu-hold.tsx	N	0	The command menu's page hold (target §21, "Commands and keys"), for the page's life, in the page-level command scope
+pi/apps/roam/plugins/commands/menu-parts.tsx	N	0	The command menu's parts (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/menu.tsx	N	0	The command menu (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/messages.ts	N	0	The commands plugin's texts people see
+pi/apps/roam/plugins/commands/own.server.ts	N	0	The Pi's and the device policy's keybindings.json as the commands plugin declares it to the config reader (target §21, "Commands
+pi/apps/roam/plugins/commands/own.ts	N	0	What the commands plugin's own facets share (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/own.web.ts	N	0	What the commands plugin's own page code shares (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/pi-keys-file.ts	N	0	How the device policy's and the Pi's keybindings.json stand, on the page, for owners only (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/pi-keys-server.ts	N	0	The Pi's and the device policy's keybindings.json on the server (target §21, "Commands and keys"), read through the base's config
+pi/apps/roam/plugins/commands/plugin.ts	N	0	The maker of the commands plugin's names (target §2, "Names")
+pi/apps/roam/plugins/commands/recording.ts	N	0	Recording a key by pressing it, for the keys editor's field (target §21, "Commands and keys")
+pi/apps/roam/plugins/commands/server.ts	N	0	The commands plugin on the server
+pi/apps/roam/plugins/commands/web.tsx	N	0	The commands plugin's web facet (target §21, "Commands and keys")
+pi/apps/roam/plugins/docs/README.md	R	1	Docs tools and the short identity prompt section
+pi/apps/roam/plugins/docs/contract.ts	N	1	The docs tools kind (pi.docs.tools, target §6)
+pi/apps/roam/plugins/docs/doc-text.ts	S	1	Splits docs into outline and parts
+pi/apps/roam/plugins/docs/docs-found.ts	N	1	The docs the docs plugin serves, found at each call
+pi/apps/roam/plugins/docs/docs-tools.ts	R	2	Docs tool descriptions; parts of 30,000 characters; 400 character instruction limit
+pi/apps/roam/plugins/docs/identity-section.ts	R	2	Identity prompt text kept short and stable for prompt cache
+pi/apps/roam/plugins/docs/messages.ts	N	0	The docs plugin's texts people see
+pi/apps/roam/plugins/docs/own.ts	N	1	What the docs plugin's own facets share
+pi/apps/roam/plugins/docs/plugin.ts	N	0	The maker of the docs plugin's names (target §2, "Names")
+pi/apps/roam/plugins/docs/server.ts	N	1	The docs plugin on the server
+pi/apps/roam/plugins/docs/tool-names.ts	N	1	The agents' docs tools' installed names
+pi/apps/roam/plugins/docs/web.tsx	N	1	The docs plugin on the page
+pi/apps/roam/plugins/docs/worker.ts	N	1	The docs plugin on a session's worker
+pi/apps/roam/plugins/home/README.md	N	0	Home
+pi/apps/roam/plugins/home/act-mini.tsx	N	0	The act head's mini square (Mini)
+pi/apps/roam/plugins/home/act.tsx	N	0	An act is a panel beside the map on desktop
+pi/apps/roam/plugins/home/app-tile.tsx	N	0	An app's tile on Home (AppTile)
+pi/apps/roam/plugins/home/building-logo.tsx	N	0	The building logo (BuildingLogo, the BuildingLogo token's component)
+pi/apps/roam/plugins/home/caption.tsx	N	0	The lines under the first run's floor (Caption)
+pi/apps/roam/plugins/home/connected-act.tsx	N	0	The act right after a provider connected in the first run (ConnectedAct), before Session defaults
+pi/apps/roam/plugins/home/contract.ts	N	0	The home plugin's app token (@earendil-works/pi-roam/v1/home)
+pi/apps/roam/plugins/home/contract.web.ts	N	0	The home plugin's page contract (@earendil-works/pi-roam/v1/web/home)
+pi/apps/roam/plugins/home/defaults-act.tsx	N	0	The act once a provider landed (DefaultsAct)
+pi/apps/roam/plugins/home/first-run.tsx	N	0	The first run (FirstRun)
+pi/apps/roam/plugins/home/flight.ts	N	0	The first run's moves that cross the page (flyMark to its landingBox, appear, growFrom), each on a copy fixed over
+pi/apps/roam/plugins/home/floor.tsx	N	0	The first run's floor (Floor)
+pi/apps/roam/plugins/home/global-things.ts	N	0	Global's things as Home draws them (useGlobalThings
+pi/apps/roam/plugins/home/greeting.tsx	N	0	The greeting Home shows a person coming back
+pi/apps/roam/plugins/home/guest-home.tsx	N	0	The guest Home (GuestHome)
+pi/apps/roam/plugins/home/hero.tsx	N	0	The first run's hero (Hero)
+pi/apps/roam/plugins/home/home-app.tsx	N	0	The home app (target §21, "Home")
+pi/apps/roam/plugins/home/home-components.ts	N	0	Home's look for other pages
+pi/apps/roam/plugins/home/home-parts.tsx	N	0	The other plugins' parts of Home (HomeParts) as Home draws them
+pi/apps/roam/plugins/home/intro-blocks.ts	N	0	The Pi Roam intro's drawing (intro.tsx plays it)
+pi/apps/roam/plugins/home/intro.tsx	N	0	The Pi Roam intro (RoamIntro)
+pi/apps/roam/plugins/home/mark-flight.ts	N	0	The mark's flight as a component (MarkFlight, the token's)
+pi/apps/roam/plugins/home/messages.ts	N	0	The home plugin's texts people see
+pi/apps/roam/plugins/home/models-act.tsx	N	0	The returning Home's act's rows (ModelsRows)
+pi/apps/roam/plugins/home/motion.ts	N	0	Home's motion, one place for every timing and curve of the first run and the return (the B18 design's M)
+pi/apps/roam/plugins/home/plugin.ts	N	0	The maker of the home plugin's names (target §2, "Names")
+pi/apps/roam/plugins/home/provider-choice.tsx	N	0	The provider choice (ProviderChoice), the act while an app asks for a model provider
+pi/apps/roam/plugins/home/provider-mark.tsx	N	0	The model providers' marks as Home draws them
+pi/apps/roam/plugins/home/radius-rows.tsx	N	0	What a Radius sign-in gives beside the models (RadiusRows), under the returning Home's act
+pi/apps/roam/plugins/home/script.ts	N	0	A choreography over React state (useScript)
+pi/apps/roam/plugins/home/server.ts	N	0	The home plugin on the server (target §21, "Home")
+pi/apps/roam/plugins/home/square-group.tsx	N	0	A group of squares (SquareGroup)
+pi/apps/roam/plugins/home/thing-square.tsx	N	0	A square of Global's things (ThingSquare, SlotSquare, ProviderSquare), the cell the first run's floor and the returning Home's strip are
+pi/apps/roam/plugins/home/web-plugin.ts	N	0	The home plugin's name maker on the page
+pi/apps/roam/plugins/home/web.tsx	N	0	The home plugin's web facet (target §21, "Home")
+pi/apps/roam/plugins/home/wires.tsx	N	0	The first run's lines (MapWires, LinkWire), drawn behind the parts they join
+pi/apps/roam/plugins/host-bridge/README.md	N	0	Desktop app bridge
+pi/apps/roam/plugins/host-bridge/controls.ts	N	0	The control under the app's pointer in the titlebar area (spec/README.md, "Capabilities", pointer)
+pi/apps/roam/plugins/host-bridge/drag-files.ts	N	0	The files a drag starting on the page carries out of it (spec/README.md, "Capabilities", fileDrag)
+pi/apps/roam/plugins/host-bridge/file-drag.ts	N	0	The files a drag out of the page carries to the host (spec/README.md, "Capabilities", fileDrag)
+pi/apps/roam/plugins/host-bridge/frames.ts	N	0	When a page is on screen, for its ready (spec/README.md, "The handshake")
+pi/apps/roam/plugins/host-bridge/handshake.ts	N	0	The handshake both pages' bridges speak (spec/README.md, "The handshake"), with one paint rule for when ready goes
+pi/apps/roam/plugins/host-bridge/own-drag.ts	N	0	The page's own drag over the page while the host carries it (spec/README.md, "Capabilities", fileDrag)
+pi/apps/roam/plugins/host-bridge/own.ts	N	0	The host bridge's own names, which its page facet's objects share
+pi/apps/roam/plugins/host-bridge/pi-look-up.ts	N	0	The server command pi-look-up (ServerCommands), for the desktop apps
+pi/apps/roam/plugins/host-bridge/plugin.ts	N	0	The maker of the host-bridge plugin's names (target §2, "Names")
+pi/apps/roam/plugins/host-bridge/route.ts	N	0	The page's route as the host sees it (spec/README.md, "Capabilities", route)
+pi/apps/roam/plugins/host-bridge/safe-areas.ts	N	0	The host's values as CSS custom properties on :root, named after the environment variables they stand in for (--safe-area-inset-*, --titlebar-area-*)
+pi/apps/roam/plugins/host-bridge/server.ts	N	0	The host bridge's server facet
+pi/apps/roam/plugins/host-bridge/signed-in.ts	N	0	The signed-in page's bridge (spec/README.md)
+pi/apps/roam/plugins/host-bridge/signed-out.ts	N	0	The signed-out page's bridge (spec/README.md, "Signed out")
+pi/apps/roam/plugins/host-bridge/transport.ts	N	0	How the page's messages reach its host and the host's reach the page (spec/README.md, "Transports")
+pi/apps/roam/plugins/host-bridge/web.tsx	N	0	The host bridge's page facet
+pi/apps/roam/plugins/host-bridge/spec/README.md	N	0	The host bridge
+pi/apps/roam/plugins/host-bridge/spec/conformance.ts	N	0	The conformance cases every host runs (README.md), written once here and given to the hosts as fixture/conformance.json
+pi/apps/roam/plugins/host-bridge/spec/reference-host.ts	N	0	A host's handshake rules in a few lines (README.md, "The handshake" and "Signed out")
+pi/apps/roam/plugins/host-bridge/spec/reference-window.ts	N	0	A desktop app's window as one state machine, the reference both apps implement
+pi/apps/roam/plugins/host-bridge/spec/schemas.ts	N	0	The wire format's schemas (README.md, "Messages" and "Values"), one source for both sides
+pi/apps/roam/plugins/host-bridge/spec/wire.ts	N	0	The wire's constants and code-point counting (spec/README.md), apart from the schemas, so the signed-out page's script, which only speaks the
+pi/apps/roam/plugins/host-bridge/spec/fixture/build.ts	N	0	Builds what hosts load (../README.md, "The fixture") from the page side's own code
+pi/apps/roam/plugins/host-bridge/spec/fixture/shim-v1-web.ts	N	0	What the stand-in takes in place of @earendil-works/pi-roam/v1/web (build.ts)
+pi/apps/roam/plugins/host-bridge/spec/fixture/shim-v1.ts	N	0	What the stand-in takes in place of @earendil-works/pi-roam/v1 (build.ts)
+pi/apps/roam/plugins/host-bridge/spec/fixture/stand-in-signed-out.js	N	0	Generated by build.ts from stand-in-signed-out.ts and the page side's bridge
+pi/apps/roam/plugins/host-bridge/spec/fixture/stand-in-signed-out.ts	N	0	The stand-in of a Pi's page with no sign-in (../README.md, "The fixture")
+pi/apps/roam/plugins/host-bridge/spec/fixture/stand-in.js	N	0	Generated by build.ts from stand-in.ts and the page side's bridge
+pi/apps/roam/plugins/host-bridge/spec/fixture/stand-in.ts	N	0	The stand-in of a signed-in Pi's page (../README.md, "The fixture")
+pi/apps/roam/plugins/html-widgets/README.md	R	3	Agent-written HTML apps: versions, sandbox, error feedback, run-in-frame, send to agent
+pi/apps/roam/plugins/html-widgets/bridge-message.ts	R	2	Validates messages coming out of the frame
+pi/apps/roam/plugins/html-widgets/build-state-bridge.ts	R	0	Builds the generated state bridge script
+pi/apps/roam/plugins/html-widgets/contract.ts	R	3	Widget limits: size, errors, run wait, send and presence caps
+pi/apps/roam/plugins/html-widgets/frame.ts	R	3	Injected bridge captures console, uncaught and blocked errors; strict CSP and sandbox
+pi/apps/roam/plugins/html-widgets/frames.ts	S	2	Which frames are open; runs code in one with a timeout
+pi/apps/roam/plugins/html-widgets/messages.ts	N	0	The HTML widgets plugin's texts people see
+pi/apps/roam/plugins/html-widgets/open-frame.ts	S	1	Frame's link to server: registration, asks, reconnect
+pi/apps/roam/plugins/html-widgets/own.ts	N	1	The HTML widgets plugin's own names, which its facets share
+pi/apps/roam/plugins/html-widgets/plugin.ts	N	0	The maker of the HTML widgets plugin's names (target §2, "Names")
+pi/apps/roam/plugins/html-widgets/send-row.tsx	N	1	A widget's send in a session's transcript (WidgetSend), the body of its message
+pi/apps/roam/plugins/html-widgets/sends.ts	R	2	A click in the preview becomes a user message to the agent, deduplicated
+pi/apps/roam/plugins/html-widgets/server.ts	R	2	Widget kind, frame route with signed one-time address
+pi/apps/roam/plugins/html-widgets/state-bridge.ts	R	1	Shared widget state replica inside the frame
+pi/apps/roam/plugins/html-widgets/store.ts	S	2	Versions, deduplicated errors dropped on new version, exact-replace edits
+pi/apps/roam/plugins/html-widgets/web.tsx	N	1	The HTML widgets plugin's web facet
+pi/apps/roam/plugins/html-widgets/widget-frame.tsx	R	3	Sandboxed iframe: new version swaps in, errors batched, run code answered
+pi/apps/roam/plugins/html-widgets/widget-make.tsx	N	1	The widget kind's make form
+pi/apps/roam/plugins/html-widgets/widget-route.ts	N	1	The widget view's piece of the address
+pi/apps/roam/plugins/html-widgets/widget-view.tsx	R	2	Preview view follows newest version; older by address
+pi/apps/roam/plugins/html-widgets/worker.ts	R	3	Widget tools and prompt section that feeds preview errors back to the model
+pi/apps/roam/plugins/layout/README.md	S	1	Panes beside chat on desktop, one at a time with chips on phone
+pi/apps/roam/plugins/layout/contract.web.ts	N	0	The layout plugin's contract for web facets (@earendil-works/pi-roam/v1/web/layout, target §18, §21, "The pane grid")
+pi/apps/roam/plugins/layout/messages.ts	N	0	The layout plugin's texts
+pi/apps/roam/plugins/layout/pane-band.tsx	N	0	A tab group's band from 48rem (pane-splits.tsx)
+pi/apps/roam/plugins/layout/pane-chips.tsx	N	0	The pane layout below 48rem of the viewport (PaneLayout)
+pi/apps/roam/plugins/layout/pane-commands.tsx	N	0	The pane layout's commands (target §21, "Commands and keys", "The pane grid")
+pi/apps/roam/plugins/layout/pane-drag.ts	N	0	Drags onto pane layouts (target §21, "The pane grid")
+pi/apps/roam/plugins/layout/pane-layout.tsx	N	0	The pane layout (PaneLayout, the layout plugin's component
+pi/apps/roam/plugins/layout/pane-shown.ts	N	0	Whether the pane a view is drawn in shows now (usePaneShown)
+pi/apps/roam/plugins/layout/pane-splits.tsx	N	0	The pane layout from 48rem (PaneLayout)
+pi/apps/roam/plugins/layout/plugin.ts	N	0	The maker of the layout plugin's names (pi.layout.<short>)
+pi/apps/roam/plugins/layout/tab-bar.tsx	N	0	The built-in PaneTabBar and PaneTab
+pi/apps/roam/plugins/layout/tab-menu.tsx	N	0	The tabs' ⋯, shared by a desktop group, the phone chips and a session's phone strip
+pi/apps/roam/plugins/layout/tree.ts	N	0	A pane layout's tree (PaneLayout
+pi/apps/roam/plugins/layout/web.tsx	N	0	The layout plugin's web facet
+pi/apps/roam/plugins/markdown-documents/README.md	R	2	Documents agents and people co-edit; comments on selected text go to the agent
+pi/apps/roam/plugins/markdown-documents/comment-drafts.ts	R	2	Unsent comments stored with a request id until sent
+pi/apps/roam/plugins/markdown-documents/comments.tsx	N	1	A person's comments on a document
+pi/apps/roam/plugins/markdown-documents/contract.ts	N	1	The document kind (pi.markdown-documents.document, @earendil-works/pi-roam/v1/markdown-documents)
+pi/apps/roam/plugins/markdown-documents/document-view.tsx	N	1	The document kind's view
+pi/apps/roam/plugins/markdown-documents/editing.ts	N	1	Whether a person has a document open in its editor, per document
+pi/apps/roam/plugins/markdown-documents/highlights.ts	N	1	The words a person's comments not sent yet are about, highlighted where the document shows them (CSS custom highlights
+pi/apps/roam/plugins/markdown-documents/live-text.ts	N	1	A document's live text on the page, as its view follows it
+pi/apps/roam/plugins/markdown-documents/messages.ts	N	0	The Markdown documents plugin's texts people see
+pi/apps/roam/plugins/markdown-documents/placed-comments.ts	S	1	Keeps unsent comments anchored as text changes
+pi/apps/roam/plugins/markdown-documents/plugin.ts	N	0	The maker of the Markdown documents plugin's names (target §2, "Names")
+pi/apps/roam/plugins/markdown-documents/reading-place.ts	S	1	Keeps reader's place when text changes above
+pi/apps/roam/plugins/markdown-documents/rendered-text.ts	N	1	A document's live text as its renderer reads it
+pi/apps/roam/plugins/markdown-documents/send-row.tsx	N	1	A person's comments in a session's transcript (DocumentComments), the body of their message
+pi/apps/roam/plugins/markdown-documents/sends.ts	R	3	Comments with server-read quotes delivered as a user message, escaped, deduplicated
+pi/apps/roam/plugins/markdown-documents/server.ts	N	1	The Markdown documents plugin on the server
+pi/apps/roam/plugins/markdown-documents/source-range.ts	S	1	Maps a selection in rendered text back to source
+pi/apps/roam/plugins/markdown-documents/web-plugin.ts	N	0	The maker of the Markdown documents plugin's names on the page (/v1/web's plugin)
+pi/apps/roam/plugins/markdown-documents/web.tsx	N	1	The documents plugin's web facet
+pi/apps/roam/plugins/markdown-documents/worker.ts	R	2	make, read, write and exact edit tools; mention expansion cut to budget
+pi/apps/roam/plugins/mentions/README.md	N	1	Mentions
+pi/apps/roam/plugins/mentions/contract.ts	N	1	The mentions plugin's contract (@earendil-works/pi-roam/v1/mentions, target §6, §18)
+pi/apps/roam/plugins/mentions/contract.web.ts	N	1	The mentions plugin's web contract (@earendil-works/pi-roam/v1/web/mentions)
+pi/apps/roam/plugins/mentions/contract.worker.ts	N	1	The mentions plugin's worker contract (@earendil-works/pi-roam/v1/worker/mentions)
+pi/apps/roam/plugins/mentions/expansion.ts	S	2	Per-mention and per-input context budgets, split evenly, with deadline
+pi/apps/roam/plugins/mentions/mention-drag.ts	N	1	Mentions carried by a drag or a copy (target §18, "Mentions on the page")
+pi/apps/roam/plugins/mentions/mention-search.ts	N	1	A source's search that answers late (target §18, "Completions")
+pi/apps/roam/plugins/mentions/mentions-object.ts	N	1	Mentions on the session's worker (target §6, "Access")
+pi/apps/roam/plugins/mentions/messages.ts	N	0	The mentions plugin's texts people see
+pi/apps/roam/plugins/mentions/own.web.ts	N	1	The mentions plugin's own names for its web facet, which its page code shares
+pi/apps/roam/plugins/mentions/party-web.tsx	N	1	People and agents on the page (target §18)
+pi/apps/roam/plugins/mentions/party.ts	N	1	People and agents on the session's worker (target §6)
+pi/apps/roam/plugins/mentions/plugin.ts	N	0	The maker of the mentions plugin's names (target §2, "Names")
+pi/apps/roam/plugins/mentions/rank.ts	N	1	How a source ranks a label against a query (target §18)
+pi/apps/roam/plugins/mentions/reported-list.ts	N	1	A list of what mention sources report per query (target §18, "Mentions on the page"), as the composer's @ list
+pi/apps/roam/plugins/mentions/section.ts	R	1	Fixed prompt text on mention blocks and writing paths in backticks
+pi/apps/roam/plugins/mentions/sent-value.ts	N	1	A sent input back as the composer's value (target §18)
+pi/apps/roam/plugins/mentions/things-type.ts	N	1	Thing kinds as mention types on the session's worker (target §6, "Thing kinds")
+pi/apps/roam/plugins/mentions/things-web.ts	N	1	Thing kinds as mention types on the page (target §18, "Thing kinds")
+pi/apps/roam/plugins/mentions/web.tsx	N	1	The mentions plugin's web facet
+pi/apps/roam/plugins/mentions/worker.ts	N	1	The mentions plugin on a session's worker
+pi/apps/roam/plugins/mentions/workspace-web.ts	N	1	Workspaces on the page (target §18, "Mentions on the page")
+pi/apps/roam/plugins/mentions/workspace.ts	N	1	Workspaces on the session's worker (target §6, "Mentions")
+pi/apps/roam/plugins/model-tools/README.md	R	2	classify and generate_images tools; paid calls never rerun after restart
+pi/apps/roam/plugins/model-tools/agent-tools.ts	R	1	make, config and switch tools
+pi/apps/roam/plugins/model-tools/contract.ts	R	0	Kind contract for the switches
+pi/apps/roam/plugins/model-tools/image-files.ts	R	1	Writes generated images under unique names
+pi/apps/roam/plugins/model-tools/images-card.tsx	N	1	The row of a generate_images call (target §18, "Tool cards")
+pi/apps/roam/plugins/model-tools/messages.ts	N	0	The model tools plugin's texts people see
+pi/apps/roam/plugins/model-tools/model-calls.ts	S	1	Tool descriptions; provider errors returned as stopReason, not thrown
+pi/apps/roam/plugins/model-tools/model-cards.ts	N	1	The model tools' cards' words (target §18, "Tool cards")
+pi/apps/roam/plugins/model-tools/plugin.ts	N	0	The maker of the model tools plugin's names (target §2, "Names")
+pi/apps/roam/plugins/model-tools/server.ts	N	1	The model tools plugin on the server
+pi/apps/roam/plugins/model-tools/switches.tsx	N	1	The model tools' switches (target §3, §18, §20 "Override here")
+pi/apps/roam/plugins/model-tools/web.tsx	N	1	The model tools plugin's web facet
+pi/apps/roam/plugins/model-tools/worker.ts	R	1	Rechecks switches at call time
+pi/apps/roam/plugins/onboarding/README.md	N	0	Build your Pi
+pi/apps/roam/plugins/onboarding/bolded.tsx	N	0	A text with its **…** parts shown bold (Bolded)
+pi/apps/roam/plugins/onboarding/contract.ts	N	0	The onboarding plugin's contract (@earendil-works/pi-roam/v1/onboarding)
+pi/apps/roam/plugins/onboarding/contract.web.ts	N	0	The onboarding plugin's page contract (@earendil-works/pi-roam/v1/web/onboarding)
+pi/apps/roam/plugins/onboarding/frame.tsx	N	0	The tour's frame, the reference's layout in Home's look
+pi/apps/roam/plugins/onboarding/global-stage.tsx	N	0	What the head, the card and Global's box share (GlobalStage)
+pi/apps/roam/plugins/onboarding/messages.ts	N	0	The onboarding plugin's texts people see
+pi/apps/roam/plugins/onboarding/morph.ts	N	0	The tour's morph
+pi/apps/roam/plugins/onboarding/motion.ts	N	0	The tour's motion read in code
+pi/apps/roam/plugins/onboarding/onboarding-app.tsx	N	0	The onboarding app (OnboardingAppView, spec §3.3, §5), for owners only
+pi/apps/roam/plugins/onboarding/onboarding-route.ts	N	0	The onboarding app's piece of the address (onboardingRoute)
+pi/apps/roam/plugins/onboarding/plugin.ts	N	0	The maker of the onboarding plugin's names (target §2, "Names")
+pi/apps/roam/plugins/onboarding/server.ts	N	0	The onboarding plugin on the server
+pi/apps/roam/plugins/onboarding/session-frame.tsx	N	0	The tour's session drawn in Global's box (SessionMap), as the reference's session frame, in Home's squares
+pi/apps/roam/plugins/onboarding/show-around.tsx	N	0	Show me around (ShowAroundChip, the ShowAround token's component
+pi/apps/roam/plugins/onboarding/step-copy.ts	N	0	What the card says for each step, as the reference says it
+pi/apps/roam/plugins/onboarding/step-props.ts	N	0	The interface between the tour's shell and its step views (spec §6, T-A's "step interface")
+pi/apps/roam/plugins/onboarding/step-views.ts	N	0	Which component draws each step's control (STEP_VIEWS), and the box the shell composes beside the card (Global's box, GlobalBox, holding
+pi/apps/roam/plugins/onboarding/steps.ts	S	1	Step list where each step's Done comes from an observed fact
+pi/apps/roam/plugins/onboarding/store.ts	N	0	The owners' progress through the tracks (OnboardingStore)
+pi/apps/roam/plugins/onboarding/strip.tsx	N	0	Global as Home's floor (GlobalBox), the map on every step
+pi/apps/roam/plugins/onboarding/tour-chat.tsx	N	0	The session on a talking step (TourChat), as the reference embeds it
+pi/apps/roam/plugins/onboarding/tour-facts.ts	S	1	Facts read live from the user's setup
+pi/apps/roam/plugins/onboarding/web-plugin.ts	N	0	The onboarding plugin's name maker on the page
+pi/apps/roam/plugins/onboarding/web.tsx	N	0	The onboarding plugin's web facet
+pi/apps/roam/plugins/onboarding/steps/agent.tsx	N	0	The agent step's control
+pi/apps/roam/plugins/onboarding/steps/anywhere.tsx	N	0	The anywhere step's control, the tour's end
+pi/apps/roam/plugins/onboarding/steps/defaults.tsx	N	0	Global's Session defaults as the reference's compact rows
+pi/apps/roam/plugins/onboarding/steps/global-thing.tsx	N	0	Global's own thing of a kind a first start made (useGlobalThing), held for the reference's compact rows
+pi/apps/roam/plugins/onboarding/steps/machine.tsx	N	0	The machine step's control
+pi/apps/roam/plugins/onboarding/steps/make.tsx	N	0	The make step
+pi/apps/roam/plugins/onboarding/steps/places.tsx	N	0	The places step's control
+pi/apps/roam/plugins/onboarding/steps/provider.tsx	N	0	The provider step's control
+pi/apps/roam/plugins/onboarding/steps/radius.tsx	N	0	The tour's Radius
+pi/apps/roam/plugins/onboarding/steps/session.tsx	N	0	The session step's control
+pi/apps/roam/plugins/onboarding/steps/share.tsx	N	0	The tour's Share (TourShare)
+pi/apps/roam/plugins/onboarding/steps/switches.tsx	N	0	The coding tools, AGENTS.md files and skills steps' controls, the reference's compact rows
+pi/apps/roam/plugins/onboarding/steps/things.tsx	N	0	The things step's control
+pi/apps/roam/plugins/ports/README.md	R	2	Give a dev server port a private or public address, shown as a card
+pi/apps/roam/plugins/ports/agent-tools.ts	R	2	list, open, close; rerun after restart answers the first result from a memo
+pi/apps/roam/plugins/ports/contract.server.ts	N	1	The ports plugin's contract for server code (@earendil-works/pi-roam/v1/server/ports)
+pi/apps/roam/plugins/ports/contract.ts	S	1	Forward shape and limits
+pi/apps/roam/plugins/ports/forward-sheet.tsx	N	1	A forward's sheet, opened from its row in its machine's Settings
+pi/apps/roam/plugins/ports/forwards-on.ts	N	1	ForwardsOn { workspace, machine } on the server
+pi/apps/roam/plugins/ports/machine-carrier.ts	N	1	The carrier a call reaches a machine's forwards through, after the machine rule for the caller in the workspace the
+pi/apps/roam/plugins/ports/machine-forwards-part.tsx	N	1	A machine's port forwards in its Settings (a MachineSettingsParts part)
+pi/apps/roam/plugins/ports/messages.ts	N	0	The ports plugin's texts people read, imported by the contract and by every facet that renders
+pi/apps/roam/plugins/ports/open-sheet.tsx	N	1	The owner's Forward a port action
+pi/apps/roam/plugins/ports/owner.ts	N	1	The owner rule of the ports plugin
+pi/apps/roam/plugins/ports/plugin.ts	N	0	The maker of the ports plugin's names (target §2, "Names")
+pi/apps/roam/plugins/ports/ports-kind.ts	N	1	Port forward tools on the server (PortsKind)
+pi/apps/roam/plugins/ports/problem.tsx	S	1	Why forwarding fails, short words with details folded
+pi/apps/roam/plugins/ports/server.ts	N	1	The ports plugin on the server
+pi/apps/roam/plugins/ports/tool-cards.tsx	R	2	Preview address card: open, copy, closed state
+pi/apps/roam/plugins/ports/tool-names.ts	R	0	Tool names
+pi/apps/roam/plugins/ports/tool-text.ts	R	1	What the model reads about forwards
+pi/apps/roam/plugins/ports/web.tsx	N	1	The ports plugin's web facet
+pi/apps/roam/plugins/ports/worker.ts	R	1	Offers tools only while switched on
+pi/apps/roam/plugins/preferences/README.md	N	0	Preferences
+pi/apps/roam/plugins/preferences/choice.tsx	N	0	PreferenceChoice's implementation (contract.web.ts)
+pi/apps/roam/plugins/preferences/contract.server.ts	N	0	Preferences' server contract (@earendil-works/pi-roam/v1/server/preferences)
+pi/apps/roam/plugins/preferences/contract.ts	N	0	Preferences' contract (@earendil-works/pi-roam/v1/preferences)
+pi/apps/roam/plugins/preferences/contract.web.ts	N	0	Preferences' page contract (@earendil-works/pi-roam/v1/web/preferences)
+pi/apps/roam/plugins/preferences/messages.ts	N	0	Messages for preference writes refused by the page or server
+pi/apps/roam/plugins/preferences/plugin.ts	N	0	The maker of the preferences plugin's names
+pi/apps/roam/plugins/preferences/server.ts	N	0	Serves the preference registry and the signed-in person's effective value and writes
+pi/apps/roam/plugins/preferences/store.ts	N	0	The indexed preference rows
+pi/apps/roam/plugins/preferences/web.tsx	N	0	Serves the registries of personal preferences' rows, of the sections plugins add to the person's settings and of the rows
+pi/apps/roam/plugins/public-address/README.md	N	0	Public address
+pi/apps/roam/plugins/public-address/address-parts.tsx	N	0	The public address plugin's part where a link would work only on this device (PublicAddressParts, at invite and device), for
+pi/apps/roam/plugins/public-address/address-settings.tsx	N	0	The public address's Settings part
+pi/apps/roam/plugins/public-address/contract.ts	N	0	The public address kind (pi.public-address.address, data only
+pi/apps/roam/plugins/public-address/messages.ts	N	0	The public address plugin's texts people read
+pi/apps/roam/plugins/public-address/plugin.ts	N	0	The maker of the public address plugin's names (target §2, "Names")
+pi/apps/roam/plugins/public-address/server.ts	N	0	The public address on the server
+pi/apps/roam/plugins/public-address/store.ts	N	0	The public address plugin's store (pi.public-address.store)
+pi/apps/roam/plugins/public-address/web.tsx	N	0	The public address on the page
+pi/apps/roam/plugins/public-address/worker.ts	N	0	The public address's tools for a session's agents (target §6), a settings kind's verbs (names.md)
+pi/apps/roam/plugins/radius/README.md	N	0	Radius
+pi/apps/roam/plugins/radius/access-report.ts	N	0	The access report (Rule 1, docs/radius-sharing.md)
+pi/apps/roam/plugins/radius/account-lock.ts	N	0	The Radius account's switches under device policy's lock (target §4, "Values and locks")
+pi/apps/roam/plugins/radius/account-machines.tsx	N	0	The Radius thing's machines in its Settings part, below its connection, while the Pi is connected
+pi/apps/roam/plugins/radius/account-remote.tsx	N	0	Global → Radius
+pi/apps/roam/plugins/radius/account-settings.tsx	N	0	Global → Radius
+pi/apps/roam/plugins/radius/account-sign-in.ts	N	0	The Pi's Radius sign-in (RadiusAccountSignIn)
+pi/apps/roam/plugins/radius/account-switches.tsx	N	0	What the Pi adds on sign-in
+pi/apps/roam/plugins/radius/account.ts	N	0	The Radius thing on the server (thingServer)
+pi/apps/roam/plugins/radius/address-parts.tsx	N	0	The Radius plugin's parts where a link would work only on this device (PublicAddressParts), for an owner (remote access opens
+pi/apps/roam/plugins/radius/agent-cli.ts	N	0	This device's pi-env agent driven through the local daemon's command line (AgentCli)
+pi/apps/roam/plugins/radius/channel.ts	N	0	A pi-env connection's byte stream to a Radius machine
+pi/apps/roam/plugins/radius/command-sign-in.ts	N	0	The commands' Radius sign-in (radius-login, for pi-roam and the desktop apps, which have no page), by device code or by
+pi/apps/roam/plugins/radius/commands.ts	N	0	The Radius plugin's server commands (ServerCommands), for pi-roam and the desktop apps
+pi/apps/roam/plugins/radius/connector.ts	N	0	The Radius machine's connector on the server (MachineHosts, target §7), for a machine's first reach and each drop
+pi/apps/roam/plugins/radius/contract.server.ts	N	0	The Radius plugin's contract for server code (@earendil-works/pi-roam/v1/server/radius)
+pi/apps/roam/plugins/radius/contract.ts	N	0	The Radius plugin's contract (@earendil-works/pi-roam/v1/radius, target §7, §15)
+pi/apps/roam/plugins/radius/contract.web.ts	N	0	The Radius plugin's web contract (@earendil-works/pi-roam/v1/web/radius, target §18)
+pi/apps/roam/plugins/radius/credential.ts	N	0	The Pi's own Radius credential (RadiusCredential)
+pi/apps/roam/plugins/radius/device-agent-rows.tsx	N	0	This device's Radius agent (pi-env) as a switch
+pi/apps/roam/plugins/radius/device-agent.ts	N	0	This device's pi-env agent (RadiusDeviceAgent, server code of this plugin only)
+pi/apps/roam/plugins/radius/device-carrier.ts	N	0	This device's forward carrier (ForwardCarriers, /v1/server/ports), on this Pi's host link to Radius's relay
+pi/apps/roam/plugins/radius/device-forwards.ts	N	0	This device's port forwards (DeviceForwardsStore)
+pi/apps/roam/plugins/radius/enrollment-sheet.tsx	N	0	"Add a machine", the owner's sheet from the Radius thing's Settings
+pi/apps/roam/plugins/radius/forward-origin.ts	N	0	Which pages may use the owner's access to one of this device's forwards, judged by the request's Origin, as pi-env
+pi/apps/roam/plugins/radius/gateway-models.ts	N	0	Radius's models for the Pi's current sign-in (GatewayModels, one per RadiusModelsOffered object)
+pi/apps/roam/plugins/radius/gateway.ts	N	0	The Radius shell that frames this Pi's page at a gateway (shellOf), and the Pi's page there (shellPageOf)
+pi/apps/roam/plugins/radius/identity.ts	N	0	Who a bearer is at Radius (GET /v1/context)
+pi/apps/roam/plugins/radius/kept-thing.ts	N	0	One thing the Radius plugin keeps in Pi while signed in to Radius (keepOne)
+pi/apps/roam/plugins/radius/machine-channels.ts	N	0	The server's channels to Radius machines (RadiusChannels)
+pi/apps/roam/plugins/radius/machine-connections.ts	N	0	A session's worker's Radius machine connections (its MachineEnvs entry)
+pi/apps/roam/plugins/radius/machine-forwards.ts	N	0	The Radius machine's forward carrier (ForwardCarriers, /v1/server/ports)
+pi/apps/roam/plugins/radius/machine-settings.tsx	N	0	The Radius machine's Settings face
+pi/apps/roam/plugins/radius/machine.ts	N	0	The Radius machine kind on the server (thingServer)
+pi/apps/roam/plugins/radius/machines.ts	N	0	The owner's machines at Radius for a machine's Settings (RadiusMachines, admitOwner)
+pi/apps/roam/plugins/radius/mcp-sync.ts	N	0	Radius's MCP server the plugin keeps in Pi (McpSync)
+pi/apps/roam/plugins/radius/messages.ts	N	0	Texts for Global → Radius connection, machines, This device at Radius, tools, remote access and port forwarding
+pi/apps/roam/plugins/radius/models-lists.ts	N	0	Radius's model lists as the gateway gave them, one per sign-in (ModelsLists, the table models-lists), keyed by the sign-in's id
+pi/apps/roam/plugins/radius/models-settings.tsx	N	0	Radius's models in Pi on their Settings face
+pi/apps/roam/plugins/radius/my-link.ts	N	0	MyRadiusLink on the server
+pi/apps/roam/plugins/radius/organization-roster.ts	N	0	Reads Radius's organization roster, validating people and group membership independently at the API boundary
+pi/apps/roam/plugins/radius/own.ts	N	0	The radius plugin's own names, which its facets share
+pi/apps/roam/plugins/radius/owner.ts	N	0	The owner rule of the Radius plugin
+pi/apps/roam/plugins/radius/pi-relay.ts	N	0	The Radius plugin's PiRelay (PiRelays)
+pi/apps/roam/plugins/radius/plugin.ts	N	0	Shared names for Radius
+pi/apps/roam/plugins/radius/problem-notice.tsx	N	0	A problem on the page
+pi/apps/roam/plugins/radius/problems.ts	N	0	What a failed sign-in, request or channel says to a person
+pi/apps/roam/plugins/radius/profile-row.tsx	N	0	The Radius row of the person's own profile (ProfileRows, the preferences plugin's)
+pi/apps/roam/plugins/radius/provider-sync.ts	N	0	Radius's models in Pi (RadiusModels), kept by the Radius thing's models switch
+pi/apps/roam/plugins/radius/queue.ts	N	0	One piece of work at a time (Queue)
+pi/apps/roam/plugins/radius/radius-api.ts	N	0	Radius's API as the owner (RadiusApi), for the plugin's server code, with the owner's access read at each call
+pi/apps/roam/plugins/radius/radius-models.ts	N	0	Radius's models in Pi on the server (RadiusModels, a model provider)
+pi/apps/roam/plugins/radius/radius-provider.ts	N	0	pi-ai's Radius provider on the server, at the gateway this Pi uses
+pi/apps/roam/plugins/radius/radius-sign-in.tsx	N	0	Radius's sign-in (RadiusSignIn from /v1/web/radius)
+pi/apps/roam/plugins/radius/radius-symbol.tsx	N	0	Radius's symbol (elanor.earendil.com/brand), in the page's four logo tokens
+pi/apps/roam/plugins/radius/relay-dial.ts	N	0	A connection to the relay dialed ahead for the next WebSocket channel's own socket (remote-socket.ts)
+pi/apps/roam/plugins/radius/relay-origins.ts	N	0	The addresses Radius names in the relay's answer to the host link's upgrade, Pi Roam never making a host name
+pi/apps/roam/plugins/radius/relay.ts	N	0	The server's relay for every channel to a Radius machine
+pi/apps/roam/plugins/radius/relayed.ts	N	0	A pi-env connection's byte stream through the server's relay, for the server's own connections and a worker's alike
+pi/apps/roam/plugins/radius/remote-channel.ts	N	0	A relayed channel as the host link drives it, whether an HTTP channel or a WebSocket channel carries it
+pi/apps/roam/plugins/radius/remote-forward.ts	N	0	Where the host link sends a channel naming one of this device's forwards
+pi/apps/roam/plugins/radius/remote-http.ts	N	0	A relayed HTTP channel as one loopback request, to Pi Roam itself or to a forward's program (LoopbackTarget)
+pi/apps/roam/plugins/radius/remote-identities.ts	N	0	Who stands behind a request the host link relayed, for the sign-in plugin (RelayedIdentities)
+pi/apps/roam/plugins/radius/remote-link.ts	N	0	The host link
+pi/apps/roam/plugins/radius/remote-mark.ts	N	0	How Pi Roam tells the host link's loopback requests from everyone else's
+pi/apps/roam/plugins/radius/remote-protocol.ts	N	0	Radius's relay protocol as the host link speaks it (pi-server.host.v6, Radius's gateway servers/protocol.ts)
+pi/apps/roam/plugins/radius/remote-socket.ts	N	0	A relayed WebSocket channel on a socket of its own (relay protocol v5), joined to a loopback WebSocket
+pi/apps/roam/plugins/radius/remote.ts	N	0	This Pi's remote access through Radius (RadiusRemote, server code of this plugin only)
+pi/apps/roam/plugins/radius/reported-access.ts	N	0	Who may reach this Pi through Radius now (Rule 1, docs/radius-sharing.md)
+pi/apps/roam/plugins/radius/restore-carry-over.ts	N	0	The Radius plugin's part of a restore's carry-over (RestoreCarryOvers, stage sign-ins)
+pi/apps/roam/plugins/radius/roster-sync.ts	N	0	Syncs the connected Radius organization's people and groups into Pi
+pi/apps/roam/plugins/radius/server.ts	N	0	The Radius plugin on the server
+pi/apps/roam/plugins/radius/sign-in-parts.tsx	N	0	The Pi's own Radius sign-in, on Global → Radius
+pi/apps/roam/plugins/radius/store.ts	N	0	The Radius machines' store (pi.radius.store)
+pi/apps/roam/plugins/radius/sync.ts	N	0	The sync of the owner's machines at Radius into Pi (RadiusSync, server code of this plugin only)
+pi/apps/roam/plugins/radius/targets.ts	N	0	RadiusTargets { workspace, machine }
+pi/apps/roam/plugins/radius/this-device-part.tsx	N	0	This device's Radius agent on This device's Settings (a MachineSettingsParts part)
+pi/apps/roam/plugins/radius/this-device.ts	N	0	This device's pi-env agent for This device's Settings (RadiusThisDevice, admitOwner), and the two changes an owner makes to it from
+pi/apps/roam/plugins/radius/web.tsx	N	0	The Radius plugin's web facet
+pi/apps/roam/plugins/radius/worker.ts	N	0	The Radius plugin on a session's worker
+pi/apps/roam/plugins/radius/works.ts	N	0	The machine rule for a Radius machine's agents
+pi/apps/roam/plugins/shell-env/README.md	R	1	Reads login shell environment on file change
+pi/apps/roam/plugins/shell-env/contract.server.ts	N	1	The shell environment plugin's contract for server code (@earendil-works/pi-roam/v1/server/shell-env), with the one runner of programs (runProgram) server code that reads
+pi/apps/roam/plugins/shell-env/env-watch.ts	N	1	Following environment variables of the login shell (EnvWatch)
+pi/apps/roam/plugins/shell-env/login-shell-env.ts	N	1	Reading the environment of the login shell on the server's machine, as a terminal the person opens would have it
+pi/apps/roam/plugins/shell-env/plugin.ts	N	0	The maker of the shell environment plugin's names (target §2, "Names")
+pi/apps/roam/plugins/shell-env/registry-watch.ts	N	1	Watching Windows' registry for changes to the environment (startRegistryWatch) through a PowerShell helper
+pi/apps/roam/plugins/shell-env/run-program.ts	R	2	Bounded subprocess: closed stdin, output cap, process group killed at deadline
+pi/apps/roam/plugins/shell-env/server.ts	N	1	The shell environment plugin on the server
+pi/apps/roam/plugins/sign-in/README.md	N	0	Sign-in
+pi/apps/roam/plugins/sign-in/base-routes.ts	N	0	The sign-in plugin's share of the base's routes under both prefixes
+pi/apps/roam/plugins/sign-in/browser-label.ts	N	0	A sign-in's label for a browser, read once from the sign-in request's User-Agent ("Chrome · Android")
+pi/apps/roam/plugins/sign-in/carried-wait.ts	N	0	The wait for a restore's carried sign-ins (sign-ins.ts), one state for every request
+pi/apps/roam/plugins/sign-in/contract.server.ts	N	0	The sign-in plugin's contract for server code (@earendil-works/pi-roam/v1/server/sign-in, target §10)
+pi/apps/roam/plugins/sign-in/contract.ts	N	0	The sign-in plugin's contract (@earendil-works/pi-roam/v1/sign-in, target §10)
+pi/apps/roam/plugins/sign-in/contract.web.ts	N	0	The sign-in plugin's page contract (@earendil-works/pi-roam/v1/web/sign-in, target §10)
+pi/apps/roam/plugins/sign-in/device-link-panel.tsx	N	0	"Sign in another device" (SignInAnotherDevice, the plugin's page contract)
+pi/apps/roam/plugins/sign-in/device-link.ts	N	0	Signing in another device (the link provider)
+pi/apps/roam/plugins/sign-in/flow.ts	N	0	What a provider calls once someone proved who they are (SignInFlow)
+pi/apps/roam/plugins/sign-in/invite.ts	N	0	The invite provider (invite, target §10)
+pi/apps/roam/plugins/sign-in/link-page.ts	N	0	A sign-in link's page (the owner link's and invite links')
+pi/apps/roam/plugins/sign-in/messages.ts	N	0	The sign-in plugin's texts people see
+pi/apps/roam/plugins/sign-in/mine.ts	N	0	MySignIns on the server
+pi/apps/roam/plugins/sign-in/names.ts	N	0	Everyone signed in is called by their name now
+pi/apps/roam/plugins/sign-in/owner.ts	N	0	The owner's sign-in (the owner provider)
+pi/apps/roam/plugins/sign-in/people-rows.ts	N	0	SignIns.people
+pi/apps/roam/plugins/sign-in/people.ts	N	0	PeopleSignIns on the server
+pi/apps/roam/plugins/sign-in/plugin.ts	N	0	The maker of the sign-in plugin's names (target §2, "Names")
+pi/apps/roam/plugins/sign-in/providers.ts	N	0	The sign-in providers' registry (SignInProviders) and their routes, served under /_pi-roam/sign-in/<name>/ (and under the old prefix, /_p4/sign-in/<name>/, baseRoutes), with the
+pi/apps/roam/plugins/sign-in/relayed.ts	N	0	The relays' identities (RelayedIdentities, target §10)
+pi/apps/roam/plugins/sign-in/server.ts	N	0	The sign-in plugin on the server
+pi/apps/roam/plugins/sign-in/sign-ins.ts	N	0	The sign-ins (SignIns)
+pi/apps/roam/plugins/sign-in/sign-out.ts	N	0	Signing a page out (SIGN_OUT_PATH, target §10)
+pi/apps/roam/plugins/sign-in/web.ts	N	0	The sign-in plugin on the page
+pi/apps/roam/plugins/things/README.md	S	1	Workspace, sharing and request-form pages
+pi/apps/roam/plugins/things/account-rows.tsx	N	0	The reader's own account as rows
+pi/apps/roam/plugins/things/add-offers.ts	N	0	What "+ New" offers (target §18)
+pi/apps/roam/plugins/things/add-people.tsx	N	0	Share's Add access step
+pi/apps/roam/plugins/things/add-thing.tsx	N	0	AddThing (target §18)
+pi/apps/roam/plugins/things/app-cannot-show.tsx	N	0	What an app renders in its main area for a place it can't show (AppCannotShow, target §21)
+pi/apps/roam/plugins/things/confirm-popover.tsx	N	0	ConfirmPopover, behind /v1/web's token
+pi/apps/roam/plugins/things/contract.ts	N	0	The things plugin's contract (@earendil-works/pi-roam/v1/things)
+pi/apps/roam/plugins/things/contract.web.ts	N	0	The things plugin's shared page layout, target commands, the parts other plugins show where a link works only on this
+pi/apps/roam/plugins/things/debounced.ts	N	0	A search field's query as its list asks it
+pi/apps/roam/plugins/things/error-line.tsx	N	0	ErrorLine, behind /v1/web's token
+pi/apps/roam/plugins/things/file-policy-lines.tsx	N	0	What the config files fix on a seeded kind's thing, on its Settings face and in its row's sheet (target
+pi/apps/roam/plugins/things/from-label.tsx	N	0	FromLabel (target §18)
+pi/apps/roam/plugins/things/group-view.tsx	N	0	The group page (target §10, §21)
+pi/apps/roam/plugins/things/hold-error.tsx	N	0	The words of a page read that didn't come (page.md's four states)
+pi/apps/roam/plugins/things/hosted-view.tsx	N	0	HostedView (the token is /v1/web's)
+pi/apps/roam/plugins/things/invite-dialog.tsx	N	0	Invite { workspace, thing?, note?, onClose } (target §10, §18)
+pi/apps/roam/plugins/things/kinds-data.ts	N	0	The kinds' data as the things plugin's parts read it (ThingKindsView, held while the part is mounted)
+pi/apps/roam/plugins/things/link-rows.tsx	N	0	Share's invite links as rows (target §10, §18, §20), for its Share holders
+pi/apps/roam/plugins/things/make-group.tsx	N	0	Make group (target §10, §20)
+pi/apps/roam/plugins/things/manage-dialog.tsx	N	0	ManageDialog (target §18)
+pi/apps/roam/plugins/things/move-dialog.tsx	N	0	MoveDialog (target §8 "Moving a workspace", §18)
+pi/apps/roam/plugins/things/not-available.tsx	N	0	"Not available": what a host shows for a target or view this reader may not open, or that is gone
+pi/apps/roam/plugins/things/offers-hold.tsx	N	0	The offers at a place on the page ("+ New", target §18)
+pi/apps/roam/plugins/things/opens-with-choice.tsx	N	0	Opens with (target §18 Settings, §21) as a row of a Settings face (OpensWithRow)
+pi/apps/roam/plugins/things/page-messages.ts	N	0	The texts of the things plugin's page components (Settings, Share, Add, Invite, Move)
+pi/apps/roam/plugins/things/page-view.tsx	N	0	PageView (the token is /v1/web's)
+pi/apps/roam/plugins/things/party-label.ts	N	0	How the page labels and marks a party a list row names (target §14)
+pi/apps/roam/plugins/things/party-picker.tsx	N	0	The group's Add member picker and the rows and name filtering shared with Add access
+pi/apps/roam/plugins/things/people-lines.ts	N	0	The people lists of the person and group pages (target §10)
+pi/apps/roam/plugins/things/person-details.tsx	N	0	PersonDetails and PersonName (target §10, §18)
+pi/apps/roam/plugins/things/person-manage.tsx	N	0	An owner's management of one person (target §10, §20 "This Pi"; the one rule of row sheets)
+pi/apps/roam/plugins/things/person-row.tsx	N	0	A person's row on a Settings face's list (a group's members, the people a link brought)
+pi/apps/roam/plugins/things/person-view.tsx	N	0	The person page (target §10, §21)
+pi/apps/roam/plugins/things/pi-overviews.tsx	N	0	This Pi's overviews for its owners (target §20 "This Pi"; groups mock 7, 8)
+pi/apps/roam/plugins/things/pick-sheet.tsx	N	0	A choice in a sheet of its own (the invite sheet's To and Also into a group, a party's role)
+pi/apps/roam/plugins/things/picker-shell.tsx	N	0	PickerShell, behind /v1/web's token
+pi/apps/roam/plugins/things/place-parts.ts	N	0	The things plugin's place registries of parts (PublicAddressParts, ShareParts)
+pi/apps/roam/plugins/things/plugin.ts	N	0	The things plugin's maker of names
+pi/apps/roam/plugins/things/private-choice.tsx	N	0	A make form's Private choice (PrivateChoice's component, target §8 "A private make", §18)
+pi/apps/roam/plugins/things/private-switch.tsx	N	0	Share's Private switch (target §11, §18)
+pi/apps/roam/plugins/things/public-address-parts.ts	N	0	What other plugins show where a link would work only on this device (target §10)
+pi/apps/roam/plugins/things/qr-image.tsx	N	0	QrCode { text, label } (this plugin's contract)
+pi/apps/roam/plugins/things/question-form.tsx	R	3	Question card: fixed choices or free text, draft kept, validation
+pi/apps/roam/plugins/things/recipient-picker.tsx	N	0	Share's three recipient tabs and the workspace drill-down for session agents
+pi/apps/roam/plugins/things/request-actions.tsx	S	1	Forms for consequential requests
+pi/apps/roam/plugins/things/request-card.tsx	S	3	Live request card and sheet with status chip and who answered
+pi/apps/roam/plugins/things/row-actions.ts	N	0	Which actions a thing row's sheet offers the reader at a place (target §20, "A place's Settings")
+pi/apps/roam/plugins/things/row-sheet.tsx	N	0	The small sheets (target §20, "Workspace Settings")
+pi/apps/roam/plugins/things/rows.tsx	N	0	The rows a settings list is made of, on one grid
+pi/apps/roam/plugins/things/settings-up.tsx	N	0	The Settings face's one way up (target §18 Settings)
+pi/apps/roam/plugins/things/settings-view.tsx	N	0	Settings (target §18)
+pi/apps/roam/plugins/things/share-order.ts	N	0	Share's pure rules (target §14, §18)
+pi/apps/roam/plugins/things/share-parts.ts	N	0	What other plugins say where people are given access (target §18 Share, Invite)
+pi/apps/roam/plugins/things/share-rows.tsx	N	0	A thing's or a workspace's Share as rows, the one Share there is (target §18 Share)
+pi/apps/roam/plugins/things/share-ticks.ts	N	0	What Share offers its reader (target §11, §18), as hooks
+pi/apps/roam/plugins/things/share-why.tsx	N	0	Share's "Why?" (target §11, §14, §18)
+pi/apps/roam/plugins/things/share.ts	N	0	Share's writes and words, shared by its rows (share-rows.tsx) and its party sheets
+pi/apps/roam/plugins/things/sheet-frame.tsx	N	0	The things plugin's SheetFrame (/v1/web's token)
+pi/apps/roam/plugins/things/target-commands.tsx	N	0	The commands on a hosted view's target (target §21, "Commands and keys"; §10, §18), handled by every registered view the
+pi/apps/roam/plugins/things/thing-row-sheet.tsx	N	0	Actions for a thing row in Settings
+pi/apps/roam/plugins/things/thing-settings.tsx	N	0	A thing's Settings face (target §18 Settings, a thing's branch)
+pi/apps/roam/plugins/things/thing-title.tsx	N	0	A thing's or a place's name as the title of its Settings face, through the one in-place title (TitleInPlace)
+pi/apps/roam/plugins/things/title-in-place.tsx	N	0	A name as a title, renamed in place (the one rule of every rename)
+pi/apps/roam/plugins/things/title-row.tsx	N	0	TitleRow, behind /v1/web's token
+pi/apps/roam/plugins/things/title-scope.ts	N	0	A thing's renamable title and its Settings face's Rename row, meeting in the scope the face provides around both (ThingTitleScope
+pi/apps/roam/plugins/things/titled-page.tsx	N	0	Settings and pages of rows share a column and header
+pi/apps/roam/plugins/things/web.tsx	N	0	The things plugin's web facet
+pi/apps/roam/plugins/things/workspace-info.ts	N	0	What the things plugin's parts read of a workspace to name it or show its line (target §8)
+pi/apps/roam/plugins/things/workspace-settings.tsx	N	0	A workspace's Settings face (target §18 Settings, §20 "Workspace Settings")
+pi/apps/roam/plugins/transcript/README.md	R	3	Transcript rules: run lines, detail levels, steer and queue, stop, uploads, read marks
+pi/apps/roam/plugins/transcript/answer-chips.tsx	N	1	An answer's mentions drawn as chips (answer-mentions.ts reads them)
+pi/apps/roam/plugins/transcript/answer-markdown.tsx	N	1	Transcript Markdown resolves mentions and paths inside Elanor’s blocks, and draws GitHub's HTML (pictures as links)
+pi/apps/roam/plugins/transcript/answer-mentions.ts	N	1	What an answer mentions (target §18, "Mentions on the page")
+pi/apps/roam/plugins/transcript/arrivals.ts	S	2	Tells a card once that its call ended while watched, so things can open
+pi/apps/roam/plugins/transcript/attach-drop.tsx	N	1	AttachDrop
+pi/apps/roam/plugins/transcript/attachers.tsx	N	1	The composer's attach parts (ComposerParts, target §18)
+pi/apps/roam/plugins/transcript/call-parts.tsx	S	1	An opened step on the steps timeline
+pi/apps/roam/plugins/transcript/call-step.ts	R	2	What one step shows: input, output, error, status, line counts
+pi/apps/roam/plugins/transcript/call-words.tsx	R	2	Words for a call on the run line and steps view, including failure word
+pi/apps/roam/plugins/transcript/cards.ts	R	3	Tool call to card: status incl parked and interrupted; fallback labels; per-tool card registry
+pi/apps/roam/plugins/transcript/chat-member.ts	N	1	Chat availability in a session
+pi/apps/roam/plugins/transcript/chat-mode.tsx	N	1	Chat mode in a session's composer (sessions.md, "Chat mode")
+pi/apps/roam/plugins/transcript/chat-toggle.tsx	N	1	Chat mode's switch in the composer, right after Attach
+pi/apps/roam/plugins/transcript/chip-scopes.ts	N	1	Where the composer's sources look (target §18, "Scopes")
+pi/apps/roam/plugins/transcript/chips.tsx	N	1	The chips in the composer's text
+pi/apps/roam/plugins/transcript/codemode-card.ts	N	1	Code mode's card's words (target §18, "Tool cards")
+pi/apps/roam/plugins/transcript/column.tsx	N	1	The conversation's column on the page (Max's Transcript spec, "Column"; column.module.css
+pi/apps/roam/plugins/transcript/committed-rows.ts	N	1	A conversation's committed rows on the page, shared by every view building them at one detail level
+pi/apps/roam/plugins/transcript/compact-command.ts	N	1	The composer's own /compact [instructions] (pi's)
+pi/apps/roam/plugins/transcript/compact-completion.tsx	N	1	/compact in the composer's / list (target §18, "Completions"), beside the prompt templates
+pi/apps/roam/plugins/transcript/composer-ahead.ts	N	1	What the session's composer holds first, held ahead (preHoldSessionComposer) by whatever knows the conversation before the composer mounts
+pi/apps/roam/plugins/transcript/composer-buttons.tsx	N	1	The composer's buttons from ComposerParts (target §18), beside Send or in the row below the field
+pi/apps/roam/plugins/transcript/composer-footer.tsx	N	1	The built-in ComposerFooterView
+pi/apps/roam/plugins/transcript/composer-keys.ts	N	1	The composer's keys as commands (target §21, "Commands and keys")
+pi/apps/roam/plugins/transcript/composer-parts.ts	N	1	ComposerParts' value, as the transcript's web facet composes it (target §18, "The composer's parts")
+pi/apps/roam/plugins/transcript/composer.tsx	S	2	Message field: send, steer, queue, stop, attachments
+pi/apps/roam/plugins/transcript/content.ts	N	1	A message's content as rows draw it
+pi/apps/roam/plugins/transcript/context-route.ts	N	1	The read-only tabs opened from committed context markers
+pi/apps/roam/plugins/transcript/context-view.tsx	N	1	A committed summary or handoff note
+pi/apps/roam/plugins/transcript/contract.ts	N	1	The transcript plugin's view and app tokens (target §2, "Names"; §21)
+pi/apps/roam/plugins/transcript/contract.web.ts	S	2	Page contract: tool card hooks including arrived, parts, composer (first 520 lines)
+pi/apps/roam/plugins/transcript/conversation-figures.ts	R	2	Context size, cache hit rate and cost from committed state; page-side token estimate
+pi/apps/roam/plugins/transcript/conversation-hold.ts	N	1	A conversation's feed held by a part that shows it, answered in the hold's four states with the page's model
+pi/apps/roam/plugins/transcript/conversation-model.ts	R	2	Page model of one conversation: entries, earlier pages, runs
+pi/apps/roam/plugins/transcript/detail-picker.tsx	N	1	The person's detail level in their own modal route
+pi/apps/roam/plugins/transcript/detail.ts	R	2	Person's detail level 1 to 4, default 2
+pi/apps/roam/plugins/transcript/dock.tsx	N	1	The conversation's dock on the page (Max's Transcript spec, "Dock"; TranscriptDock of contract.web.ts, dock.module.css)
+pi/apps/roam/plugins/transcript/draft.ts	S	2	Unsent message stored per person and device; refused sends come back
+pi/apps/roam/plugins/transcript/figures.tsx	S	1	Figures under composer: context meter, cache rate, session cost
+pi/apps/roam/plugins/transcript/handed-sends.tsx	S	2	First message shows at once while the new session starts
+pi/apps/roam/plugins/transcript/in-place.ts	N	1	An answer in its place (Max's Ticker spec)
+pi/apps/roam/plugins/transcript/keyboard.ts	N	1	Whether an on-screen keyboard takes room from the page
+pi/apps/roam/plugins/transcript/known-mentions.ts	N	1	A shown conversation's mentions known by label, live (KnownLabels), for its answers
+pi/apps/roam/plugins/transcript/live-store.ts	R	3	Live state in slices with one listener flush per animation frame
+pi/apps/roam/plugins/transcript/mark-read.ts	R	1	Writes the read mark from what was shown
+pi/apps/roam/plugins/transcript/mention-chip.tsx	N	1	A mention's chip, wherever one shows (target §18)
+pi/apps/roam/plugins/transcript/mention-copy.ts	N	1	A copy of a selection in a transcript or a steps view gives each sent chip in it as its
+pi/apps/roam/plugins/transcript/mention-marks.ts	N	1	The composer's marks on mentions the agent can't read (target §6, "Access"), asked of the view's check
+pi/apps/roam/plugins/transcript/menu-commands.tsx	N	1	The transcript's command menu commands (target §21, "Commands and keys")
+pi/apps/roam/plugins/transcript/message-labels.ts	N	1	The words around Elanor's Message that every message row shows alike
+pi/apps/roam/plugins/transcript/message-sender.tsx	N	1	The sender line (SenderLine)
+pi/apps/roam/plugins/transcript/message-time.ts	N	1	When a message was sent, as every row with a time shows it (Max's Message spec, "When it was sent")
+pi/apps/roam/plugins/transcript/messages.ts	N	0	The transcript plugin's texts people see, in the reader's language
+pi/apps/roam/plugins/transcript/model-choice.ts	N	1	A conversation's model choice as the composer's ModelPicker shows it
+pi/apps/roam/plugins/transcript/named-mention.ts	N	1	Which mention item the text after a trigger names, so the composer can make it a chip without a pick
+pi/apps/roam/plugins/transcript/path-mentions.ts	N	1	The paths a shown conversation's answers write and its calls act on (ToolCard.file), drawn as mentions (target §18, "An answer's
+pi/apps/roam/plugins/transcript/path-reader.tsx	N	1	The path reader of a shown conversation
+pi/apps/roam/plugins/transcript/picture-urls.ts	N	1	A transcript's pictures as blob URLs by image reference, one store per transcript and per steps view
+pi/apps/roam/plugins/transcript/picture-viewer.tsx	N	1	A picture shown full screen (Elanor's ImageViewer, Max's spec), one viewer per transcript and per steps view
+pi/apps/roam/plugins/transcript/plugin.ts	N	0	The maker of the transcript plugin's names (target §2, "Names")
+pi/apps/roam/plugins/transcript/quote-text.ts	N	1	A person's message's quotes read from its text, and quoted Markdown as the plain text a reference shows
+pi/apps/roam/plugins/transcript/request-entries.tsx	R	3	Stored request reference draws a live question card; settlement shown as the person's reply
+pi/apps/roam/plugins/transcript/reveals.ts	S	1	Writes in only text that arrives while watched
+pi/apps/roam/plugins/transcript/row-cache.ts	N	1	The rows' identity cache (the performance rule)
+pi/apps/roam/plugins/transcript/rows.ts	R	3	Builds rows: committed history apart from live tail; working line; request cards placed by asker
+pi/apps/roam/plugins/transcript/run-source.ts	R	2	Feeds a run line its steps as values that change
+pi/apps/roam/plugins/transcript/run-times.ts	R	1	Start and end time of a run from its steps
+pi/apps/roam/plugins/transcript/script-detail.tsx	S	1	Script card detail: its calls then output; output of ended calls not kept
+pi/apps/roam/plugins/transcript/send-menu.tsx	N	1	Send with its menu of Steer and Queue (Max's Composer spec, "Sending while the agent works"), and with chat mode
+pi/apps/roam/plugins/transcript/senders.ts	N	1	Who sent a message, as a transcript's reader sees it (target §6, §18)
+pi/apps/roam/plugins/transcript/server.ts	N	1	The transcript on the server
+pi/apps/roam/plugins/transcript/session-commands.tsx	N	1	SessionCommands' implementation (target §21, "Commands and keys")
+pi/apps/roam/plugins/transcript/session-composer.tsx	S	2	Composer wired to a conversation; send ids, refused sends return to field
+pi/apps/roam/plugins/transcript/session-parts.ts	N	1	The value of SessionParts (target §18)
+pi/apps/roam/plugins/transcript/session-view.tsx	N	1	The session's own view (pi.transcript.session, target §21)
+pi/apps/roam/plugins/transcript/shown.ts	R	2	Reports the newest answer actually visible on screen
+pi/apps/roam/plugins/transcript/step-code.tsx	N	1	A labelled block of code in a step of the steps view or a call's card (a call's input, output,
+pi/apps/roam/plugins/transcript/steps-route.ts	N	1	The steps view's piece of the address (~side/pi.transcript.steps/<conversation>/<run>[/<step>])
+pi/apps/roam/plugins/transcript/steps-sheet.tsx	N	1	The steps view and a context marker's summary or note on a phone
+pi/apps/roam/plugins/transcript/steps-shown.ts	R	1	Which runs the steps views show
+pi/apps/roam/plugins/transcript/steps-view.tsx	S	2	Timeline of one run's thoughts and calls (head and limits)
+pi/apps/roam/plugins/transcript/streaming-steps.ts	R	2	Steps of the still-streaming answer shown before commit
+pi/apps/roam/plugins/transcript/suggestions.tsx	N	1	The composer's completions (target §18, "Completions")
+pi/apps/roam/plugins/transcript/taken-back.ts	R	2	Queued messages withdrawn by Stop return to the sender's draft once
+pi/apps/roam/plugins/transcript/thing-item.tsx	N	1	ThingItem's implementation
+pi/apps/roam/plugins/transcript/touch.ts	N	1	Whether the page is worked by touch (a coarse pointer)
+pi/apps/roam/plugins/transcript/transcript-context.ts	N	1	What a transcript's rows share, given once per transcript (a stable value, so no row re-renders when the transcript does)
+pi/apps/roam/plugins/transcript/transcript-view.tsx	S	2	Transcript component: committed rows on commit, live tail per change
+pi/apps/roam/plugins/transcript/upload-notices.tsx	N	1	The composer's notices about a draft's files (Max's Composer spec, "Files")
+pi/apps/roam/plugins/transcript/uploads.ts	S	1	Attachment uploads, 25 MB cap, send waits for files
+pi/apps/roam/plugins/transcript/web-plugin.ts	N	0	The maker of the transcript plugin's names on the page (/v1/web's plugin)
+pi/apps/roam/plugins/transcript/web.tsx	N	1	The transcript plugin's web facet
+pi/apps/roam/plugins/transcript/written-in.tsx	N	1	A text written in while the reader watches (Reveals, Max's Text reveal spec), on Elanor's TextReveal.Root
+pi/apps/roam/plugins/transcript/list/edges.ts	N	1	The scroll positions of the list's two edges (plain-list.tsx)
+pi/apps/roam/plugins/transcript/list/gesture.ts	S	1	Detects whether the reader is scrolling now
+pi/apps/roam/plugins/transcript/list/glide.ts	R	1	Glide back to the end of the list
+pi/apps/roam/plugins/transcript/list/keep-row.ts	R	1	Keeps a row in place without browser scroll anchoring
+pi/apps/roam/plugins/transcript/list/near.ts	N	1	Whether a row is near the reader
+pi/apps/roam/plugins/transcript/list/plain-list.tsx	S	2	Scrolling list: keeps place, trims old rows, never scrolls during a gesture
+pi/apps/roam/plugins/transcript/list/row-index.ts	N	1	The list's rows by their anchors (plain-list.tsx)
+pi/apps/roam/plugins/transcript/list/rows-above.ts	N	1	Whether the list holds rows above the ones it draws (plain-list.tsx
+pi/apps/roam/plugins/transcript/rows/activity-row.tsx	R	3	One line per run rolling through steps, then a summary with steps, time and failures
+pi/apps/roam/plugins/transcript/rows/answer-foot.tsx	N	1	The built-in AnswerFoot shows Copy, Quote when available, and the time below a finished answer
+pi/apps/roam/plugins/transcript/rows/answer-row.tsx	S	2	Agent answer row as Markdown with mention chips
+pi/apps/roam/plugins/transcript/rows/call-row.tsx	N	1	A standalone tool's call as a row of its own, outside its run (target §18, "Tool cards")
+pi/apps/roam/plugins/transcript/rows/edge-row.tsx	N	1	The list's top edge (one height in every state) and a gap between held entries, which loads its entries once
+pi/apps/roam/plugins/transcript/rows/entry-row.tsx	N	1	Another plugin's entry kind
+pi/apps/roam/plugins/transcript/rows/handed-row.tsx	N	1	The reader's message handed into the conversation (handed-sends.tsx
+pi/apps/roam/plugins/transcript/rows/images.tsx	N	1	A message's or a result's images in Elanor's ImageGrid (Max's spec), by reference
+pi/apps/roam/plugins/transcript/rows/live-rows.tsx	R	3	Queued message row with edit and cancel; run-failed and failed-answer rows
+pi/apps/roam/plugins/transcript/rows/marker-row.tsx	R	2	Compaction and reset markers, live with Cancel, openable summary
+pi/apps/roam/plugins/transcript/rows/nested-row.tsx	N	1	A script's call of a standalone tool as a row of its own, right after the script (target §18, "Tool
+pi/apps/roam/plugins/transcript/rows/results-row.tsx	S	2	Things a turn made shown in place right after their call
+pi/apps/roam/plugins/transcript/rows/row-view.tsx	N	1	One row of the list, drawn by its kind's component
+pi/apps/roam/plugins/transcript/rows/run-head-row.tsx	N	1	The row above a run of the agent
+pi/apps/roam/plugins/transcript/rows/run-row.tsx	N	1	A run's row
+pi/apps/roam/plugins/transcript/rows/step-row.tsx	N	1	A call as a row of its own (detail 4)
+pi/apps/roam/plugins/transcript/rows/thought-row.tsx	N	1	An answer's thinking as a row of its own (detail 3 and 4)
+pi/apps/roam/plugins/transcript/rows/user-row.tsx	N	1	A message to the agent (Max's Message spec), on Elanor's Message
+pi/apps/roam/plugins/transcript/rows/working-mark.tsx	N	1	The sign of a working agent (WorkingMark of contract.web.ts)
+pi/apps/roam/plugins/transcript/stand-ins/timeline.tsx	N	1	STAND-IN for Elanor's Timeline (the steps view of Max's Ticker spec), replaced by Elanor's component once it has one
+pi/apps/roam-mac/README.md	N	0	Pi Roam for macOS
+pi/apps/roam-mac/scripts/app-zip.sh	N	0	The zip the app travels in between CI's jobs (ERNDL-1089) and to the notary service
+pi/apps/roam-mac/scripts/appcast-feed.py	N	0	Reads a Sparkle appcast for scripts/appcast.sh and publish-app.sh (ERNDL-1384) and prints its enclosures, one per line, tab-separated, in the feed's
+pi/apps/roam-mac/scripts/appcast.sh	N	0	Makes the update channel's next appcast and its deltas for a notarized DMG of the variant PI_VARIANT names (scripts/variant.sh
+pi/apps/roam-mac/scripts/build-app.sh	N	0	Builds the app as it ships, unsigned (ERNDL-1375), in the variant PI_VARIANT names (scripts/variant.sh
+pi/apps/roam-mac/scripts/channel.sh	N	0	How a commit stands to an update channel's current build on dl.earendil.com (ERNDL-1384), for CI's plan job, which decides whether
+pi/apps/roam-mac/scripts/contents.sh	N	0	The contents report of a signed app (ERNDL-1089)
+pi/apps/roam-mac/scripts/dl-request.sh	N	0	The requests to dl.earendil.com of the scripts that publish there, sourced by scripts/publish-app.sh (macOS, bash 3.2) and publish-cli.sh (any runner)
+pi/apps/roam-mac/scripts/dmg.sh	N	0	Packs a signed app of the variant PI_VARIANT names (scripts/variant.sh) into build/dist/<its file name>.dmg, the volume named after the app
+pi/apps/roam-mac/scripts/keychain.sh	N	0	The signing keychain of CI's jobs that sign (ERNDL-1089)
+pi/apps/roam-mac/scripts/nightly-daemons.sh	N	0	Puts the pi-env daemons of Pi Roam's latest nightly into <pi-env folder>/bin, laid out as pi-env's bin/ (pi-env-<system>/pi-env, mode 755),
+pi/apps/roam-mac/scripts/notarize.sh	N	0	Notarizes with Apple's notary service and staples the ticket (ERNDL-1089), in two commands so the API key is gone before
+pi/apps/roam-mac/scripts/package-app.sh	N	0	Builds the app as it ships, locally (ERNDL-1375), in the variant PI_VARIANT names (scripts/variant.sh
+pi/apps/roam-mac/scripts/payload.sh	N	0	Assembles the payload the app carries (ERNDL-1375) in build/runtime/ from this commit's Pi Roam build, the one the command-line install
+pi/apps/roam-mac/scripts/publish-app.sh	N	0	Publishes what scripts/appcast.sh made to dl.earendil.com (ERNDL-1384, ERNDL-1608; earendil-pkg's README, "dl.earendil.com
+pi/apps/roam-mac/scripts/publish-cli.sh	N	0	Publishes the command-line install's pieces (apps/roam/docs/install.md
+pi/apps/roam-mac/scripts/release-keys.sh	N	0	Run it yourself in a terminal, never through an agent
+pi/apps/roam-mac/scripts/sign-app.sh	N	0	Signs the app under the release's signing policy (ERNDL-1089, ERNDL-1326), from the innermost code outwards, and checks every signature it
+pi/apps/roam-mac/scripts/signing-identity.sh	N	0	The release's signing identity (ERNDL-1326), sourced by sign-app.sh and dmg.sh from apps/roam-mac
+pi/apps/roam-mac/scripts/smoke-app.sh	N	0	Checks that a packaged app runs its own Pi (ERNDL-1375)
+pi/apps/roam-mac/scripts/sparkle-tools.sh	N	0	Gets Sparkle's command-line tools for CI's publish-app job (ERNDL-1384)
+pi/apps/roam-mac/scripts/test-pikit.sh	N	0	Lints the Swift files with swift-format (.swift-format, --strict) and fails on any finding, which it prints, as it fails when
+pi/apps/roam-mac/scripts/test-scripts.sh	N	0	Runs the release scripts' tests (ERNDL-1383)
+pi/apps/roam-mac/scripts/unpack-build.sh	N	0	Unpacks a Pi Roam build's tar, pi-roam-build.tar (pi-roam-mac-release.yml's build-pi-roam
+pi/apps/roam-mac/scripts/variant.sh	N	0	The app's variant and its names (README, "Variants"), sourced by the scripts that build, sign, pack, check or publish the
+pi/apps/roam-mac/scripts/verify-release.sh	N	0	Checks the DMG a release ships as Gatekeeper sees it (ERNDL-1089), and the app in it, both notarized for the
+pi/apps/roam-windows/README.md	N	0	Pi Roam for Windows
+pi/apps/roam-windows/Package/logos.sh	N	0	Makes both variants' logos (README, "Variants") from the macOS app's icons
+pi/apps/roam-windows/Package/variant.sh	N	0	The app's variant and its values (README, "Variants") for the shell scripts that pack, check or publish the app (tools/vm,
+pi/apps/roam-windows/ci/channel.sh	N	0	How a commit stands to the Windows app's update channel on dl.earendil.com (ERNDL-1710), for pi-roam-windows-release.yml's plan job, which decides whether
+pi/apps/roam-windows/ci/previous-contents.sh	N	0	Downloads the contents report (Package/contents.ps1, artifact <name>) of the newest signed build of a variant before this run (ERNDL-1710)
+pi/apps/roam-windows/ci/publish.sh	N	0	Publishes a verified bundle and its channel's App Installer file to dl.earendil.com (ERNDL-1710, ERNDL-1608; earendil-works/pkg's README, "dl.earendil.com
+pi/apps/roam-windows/ci/release-setup.sh	N	0	Sets up what pi-roam-windows-release.yml signs and publishes with (ERNDL-1327, ERNDL-1710)
+pi/apps/roam-windows/ci/test.sh	N	0	Runs the tests of ci/'s scripts (ERNDL-1710)
+pi/apps/roam-windows/ci/version.sh	N	0	The package version of a commit (ERNDL-1710; README, "The package")
+pi/apps/roam-windows/tools/cdp.mjs	N	0	Talks to the app's page (the stand-in Pi's) over the Chrome DevTools Protocol (CDP) from the Mac, through tools/vm's SSH

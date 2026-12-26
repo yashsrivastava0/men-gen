@@ -1,0 +1,108 @@
+cline/sdk/packages/core/src/artifacts/publish.ts	R	1	publish_artifacts tool: up to 20 files, one result each.
+cline/sdk/packages/core/src/artifacts/ux-verification.ts	R	3	report_ux_verification tool; output schema requires a screenshot for passed or failed.
+cline/sdk/packages/core/src/artifacts/cloud/download-url.ts	R	0	Signed download URL schema.
+cline/sdk/packages/core/src/artifacts/cloud/fetch.ts	R	0	Downloads cloud artifacts with cached signed URLs.
+cline/sdk/packages/core/src/artifacts/cloud/publish.ts	R	1	Uploads files with 3 tries, transient-only retry, changed-file check.
+cline/sdk/packages/core/src/cline-core/automation.ts	R	1	Adapts cron automation to sessions.
+cline/sdk/packages/core/src/cline-core/runtime-services.ts	R	0	Settings, pending prompt and plugin command wrappers.
+cline/sdk/packages/core/src/cline-core/start-input.ts	R	0	Normalizes session start input.
+cline/sdk/packages/core/src/cline-core/telemetry.ts	R	0	Emits session started event.
+cline/sdk/packages/core/src/cline-core/types.ts	R	1	Public options: hub, remote, automation, restore checkpoint.
+cline/sdk/packages/core/src/extensions/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/agent-plugin/agent-skill.ts	R	1	Strict SKILL.md parser with name and description limits.
+cline/sdk/packages/core/src/extensions/agent-plugin/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/agent-plugin/loader.ts	S	1	Loads portable plugin packages with path containment and MCP checks.
+cline/sdk/packages/core/src/extensions/agent-plugin/types.ts	R	0	Plugin package types.
+cline/sdk/packages/core/src/extensions/composio/composio-meta-tools.ts	R	0	Third-party connector session and execute calls.
+cline/sdk/packages/core/src/extensions/composio/composio-tools-extension.ts	R	0	Registers connector tools; never auto-retries side effects.
+cline/sdk/packages/core/src/extensions/config/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/config/runtime-commands.ts	R	1	Slash command names for skills and workflows.
+cline/sdk/packages/core/src/extensions/config/skill-frontmatter-toggle.ts	R	1	Switches a skill on or off in its file header.
+cline/sdk/packages/core/src/extensions/config/skill-root.ts	R	1	Finds the folder a skill lives in.
+cline/sdk/packages/core/src/extensions/config/unified-config-file-watcher.ts	R	2	Watches rules, skills, workflows with debounce and content hash; drops parse errors.
+cline/sdk/packages/core/src/extensions/config/user-instruction-config-loader.ts	R	2	Parses skill, rule, workflow files; containment check for plugin skills.
+cline/sdk/packages/core/src/extensions/config/user-instruction-plugin.ts	R	2	Skills tool, skill invocation text, slash command registration.
+cline/sdk/packages/core/src/extensions/config/user-instruction-service.ts	R	1	Service wrapper over the config watcher.
+cline/sdk/packages/core/src/extensions/context/agentic-compaction.ts	R	3	Summarizes old history with a model call.
+cline/sdk/packages/core/src/extensions/context/basic-compaction.ts	R	3	Compacts without a model: keeps prompts and last replies, adds notice.
+cline/sdk/packages/core/src/extensions/context/compaction-shared.ts	R	3	Token estimates, cut points, serialization, file lists, summary prompt.
+cline/sdk/packages/core/src/extensions/context/compaction.ts	R	3	Decides when and how to compact, overflow recovery, imported history.
+cline/sdk/packages/core/src/extensions/context/summarize-conversation.ts	R	2	One-off conversation handoff note for another agent.
+cline/sdk/packages/core/src/extensions/context/summary-generation.ts	R	2	Runs the summary model call and checks the result.
+cline/sdk/packages/core/src/extensions/context/budget-projection/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/context/budget-projection/project.ts	R	3	Drops and truncates messages to fit a budget.
+cline/sdk/packages/core/src/extensions/context/budget-projection/types.ts	R	1	Types for fitting history into a token budget.
+cline/sdk/packages/core/src/extensions/mcp/annotations.ts	R	0	Keeps only well-typed tool hints.
+cline/sdk/packages/core/src/extensions/mcp/apps.ts	R	0	UI resource metadata and tool visibility.
+cline/sdk/packages/core/src/extensions/mcp/client.ts	R	2	stdio and HTTP clients, connect budgets, two framings, kill escalation.
+cline/sdk/packages/core/src/extensions/mcp/config-loader.ts	S	2	Settings schema, atomic write, cross-process directory lock.
+cline/sdk/packages/core/src/extensions/mcp/index.ts	S	0	Re-exports.
+cline/sdk/packages/core/src/extensions/mcp/manager.ts	R	2	Per-server operation queue, lazy connect, 5 s tool list cache.
+cline/sdk/packages/core/src/extensions/mcp/name-transform.ts	R	1	64-character tool names with hash suffix.
+cline/sdk/packages/core/src/extensions/mcp/oauth.ts	S	0	OAuth browser flow and origin-bound headers.
+cline/sdk/packages/core/src/extensions/mcp/plugin-server-registration.ts	S	0	Turns plugin MCP entries into registrations.
+cline/sdk/packages/core/src/extensions/mcp/policies.ts	R	0	Disables named MCP tools.
+cline/sdk/packages/core/src/extensions/mcp/remote-proxy.ts	R	0	Replaces npx mcp-remote with native HTTP transport.
+cline/sdk/packages/core/src/extensions/mcp/session-apps.ts	R	0	UI app tool calls with visibility checks.
+cline/sdk/packages/core/src/extensions/mcp/timeout.ts	R	1	Clearer timeout errors.
+cline/sdk/packages/core/src/extensions/mcp/tools.ts	R	1	Wraps server tools as agent tools.
+cline/sdk/packages/core/src/extensions/mcp/types.ts	R	1	MCP types.
+cline/sdk/packages/core/src/extensions/plugin/plugin-command-origin.ts	R	0	Marks commands that came from plugins.
+cline/sdk/packages/core/src/extensions/plugin/plugin-config-loader.ts	S	1	Finds and loads plugins, worker or subprocess mode.
+cline/sdk/packages/core/src/extensions/plugin/plugin-contributions.ts	S	0	Lists what each plugin adds.
+cline/sdk/packages/core/src/extensions/plugin/plugin-load-report.ts	R	0	Failure and warning types.
+cline/sdk/packages/core/src/extensions/plugin/plugin-loader.ts	R	1	In-process plugin import and manifest validation.
+cline/sdk/packages/core/src/extensions/plugin/plugin-module-import.ts	S	0	Imports TypeScript plugins with aliases; source fingerprint.
+cline/sdk/packages/core/src/extensions/plugin/plugin-registry.ts	S	2	Per-plugin failure counter that turns a plugin off after 5 in a row.
+cline/sdk/packages/core/src/extensions/plugin/plugin-runtime.ts	R	0	Finds the plugin runtime folder.
+cline/sdk/packages/core/src/extensions/plugin/plugin-sandbox-bootstrap.ts	S	1	Code inside the plugin process: import, hooks, tool calls, abort.
+cline/sdk/packages/core/src/extensions/plugin/plugin-sandbox.ts	R	1	Host side of plugin sandbox: time limits, idle reclaim, re-initialize.
+cline/sdk/packages/core/src/extensions/plugin/plugin-targeting.ts	R	0	Loads plugins only for listed providers or models.
+cline/sdk/packages/core/src/extensions/tools/command-guard-extension.ts	R	2	Hook that applies the command screen before shell tool calls.
+cline/sdk/packages/core/src/extensions/tools/command-guard.ts	R	2	Word-list screen for destructive shell commands.
+cline/sdk/packages/core/src/extensions/tools/constants.ts	R	2	Output limits and default tool timeouts shared by tools.
+cline/sdk/packages/core/src/extensions/tools/definitions.ts	R	3	All built-in tool prompts and behaviour: run, read, search, fetch, edit, patch, skills, ask, submit.
+cline/sdk/packages/core/src/extensions/tools/helpers.ts	R	2	Timeout wrapper, command list cleanup, result echo; timeout never cancels the work.
+cline/sdk/packages/core/src/extensions/tools/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/tools/model-tool-routing.ts	R	2	Per-model tool swap rules: apply_patch for GPT and codex, editor otherwise.
+cline/sdk/packages/core/src/extensions/tools/presets.ts	R	2	Act, plan and yolo tool sets; which tools each mode switches on.
+cline/sdk/packages/core/src/extensions/tools/runtime.ts	R	1	Builds default tools with chosen executors and working folder.
+cline/sdk/packages/core/src/extensions/tools/schemas.ts	R	3	Input shapes with model-quirk repair, size limits and the verify-by-execution flag prompt.
+cline/sdk/packages/core/src/extensions/tools/types.ts	S	1	Executor and tool config types.
+cline/sdk/packages/core/src/extensions/tools/executors/apply-patch-parser.ts	R	2	Fuzzy patch parser with context matching levels.
+cline/sdk/packages/core/src/extensions/tools/executors/apply-patch.ts	R	2	Applies parsed patch to files; previews changes; non-atomic writes.
+cline/sdk/packages/core/src/extensions/tools/executors/bash.ts	R	3	Shell runner: rolling output, progress, detach, logs, abort, exit grace.
+cline/sdk/packages/core/src/extensions/tools/executors/editor.ts	R	2	String replace and create file editor with error messages.
+cline/sdk/packages/core/src/extensions/tools/executors/file-read.ts	R	2	Line-ranged file and image read.
+cline/sdk/packages/core/src/extensions/tools/executors/index.ts	R	0	Re-exports and default executor factory.
+cline/sdk/packages/core/src/extensions/tools/executors/line-endings.ts	R	1	Keeps file line ending style on edit.
+cline/sdk/packages/core/src/extensions/tools/executors/output-limits.ts	R	2	Head and tail output truncation and limits.
+cline/sdk/packages/core/src/extensions/tools/executors/run-command-execution-controller.ts	R	2	Lets a user move a running command to the background.
+cline/sdk/packages/core/src/extensions/tools/executors/search.ts	R	2	ripgrep with 5 s timeout and JavaScript fallback scan.
+cline/sdk/packages/core/src/extensions/tools/executors/web-fetch.ts	R	2	Fetches page, strips HTML; collapses newlines; only echoes the prompt.
+cline/sdk/packages/core/src/extensions/tools/team/configured-agent-config.ts	R	2	Reads YAML agent definitions.
+cline/sdk/packages/core/src/extensions/tools/team/configured-agent-tool.ts	R	2	Exposes each YAML agent as its own tool.
+cline/sdk/packages/core/src/extensions/tools/team/delegated-agent.ts	R	2	Builds the child agent config from the parent.
+cline/sdk/packages/core/src/extensions/tools/team/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/tools/team/multi-agent.ts	R	3	Team runtime: run queue, retries, backoff, heartbeat, recovery, mailbox.
+cline/sdk/packages/core/src/extensions/tools/team/persistence-policy.ts	R	3	Which team events are saved at once; retry count survives a crash.
+cline/sdk/packages/core/src/extensions/tools/team/projections.ts	R	2	Progress summary of team state: percent, ready, blocked, missing.
+cline/sdk/packages/core/src/extensions/tools/team/runtime.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/extensions/tools/team/sanitize-team-name.ts	R	0	Makes a team name safe for folders.
+cline/sdk/packages/core/src/extensions/tools/team/spawn-agent-tool.ts	R	3	spawn_agent tool: child agent with its own prompt and tools.
+cline/sdk/packages/core/src/extensions/tools/team/subagent-prompts.ts	R	2	Child system prompt; non-cline providers get the raw prompt only.
+cline/sdk/packages/core/src/extensions/tools/team/team-tools.ts	R	3	Team tool definitions and descriptions, with model quirk workarounds.
+cline/sdk/packages/core/src/extensions/tools/team/ux-verification.ts	R	3	UI verifier prompt and tool; asks for screenshot paths as evidence.
+cline/sdk/packages/core/src/logging/early-logger.ts	R	0	Early logger and 8-hex secret fingerprint.
+cline/sdk/packages/core/src/settings/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/settings/settings-service.ts	S	0	Lists and toggles skills, rules, tools, plugins, MCP for a UI.
+cline/sdk/packages/core/src/settings/types.ts	R	0	Settings item types.
+cline/sdk/packages/core/src/types/chat-schema.ts	R	1	Chat view state schema for a UI.
+cline/sdk/packages/core/src/types/common.ts	R	1	Session statuses and sources.
+cline/sdk/packages/core/src/types/config.ts	R	2	Session config: compaction off unless enabled, checkpoints opt-in, hooks, limits.
+cline/sdk/packages/core/src/types/events.ts	R	2	Session event union a UI subscribes to.
+cline/sdk/packages/core/src/types/index.ts	R	0	Re-exports.
+cline/sdk/packages/core/src/types/provider-settings.ts	R	0	Stored provider settings shape.
+cline/sdk/packages/core/src/types/session.ts	R	2	Active session record and persistence interface with versioned status updates.
+cline/sdk/packages/core/src/types/sessions.ts	R	1	Session record and usage types.
+cline/sdk/packages/core/src/types/storage.ts	R	2	Store interfaces; team events and state saved in one atomic batch.

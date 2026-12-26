@@ -1,5 +1,7 @@
 # Blueprint: a proposed shape for our harness
 
+**Replaced on 2026-12-26 by [architecture.md](architecture.md) and [pipeline.md](pipeline.md).** Kept as the record of the first study.
+
 **Everything on this page is a proposal. Nothing is decided and nothing is built.** It assumes the four picks in [the choices](README.md#your-choices). If one changes, parts of this change with it.
 
 ## 1. The shape

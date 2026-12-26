@@ -1,0 +1,135 @@
+openhands-sdk/openhands-agent-server/AGENTS.md	R	1	Repo rules for this package: stress tests with budgets, lock rules, REST compatibility policy.
+openhands-sdk/openhands-agent-server/pyproject.toml	R	0	Package dependencies.
+openhands-sdk/openhands-agent-server/openhands/agent_server/README.md	S	2	Server guide: lifecycle, auth, webhooks, app backends, container suspension; some statements drift.
+openhands-sdk/openhands-agent-server/openhands/agent_server/__init__.py	R	0	Empty file.
+openhands-sdk/openhands-agent-server/openhands/agent_server/__main__.py	R	2	Entry point; refuses non-loopback bind without credential unless auth is disabled.
+openhands-sdk/openhands-agent-server/openhands/agent_server/_secret_redaction.py	R	1	Masks secret fields and encrypted tokens in exported JSON and JSONL.
+openhands-sdk/openhands-agent-server/openhands/agent_server/_secrets_exposure.py	R	0	Header choosing redacted, encrypted or plaintext secrets in replies.
+openhands-sdk/openhands-agent-server/openhands/agent_server/acp_router.py	N	0	Lists models of an external ACP agent.
+openhands-sdk/openhands-agent-server/openhands/agent_server/agent_profiles_router.py	N	0	Agent profile routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/api.py	S	2	Builds the app: startup, shutdown order, orphan cleanup, error handlers, validation redaction.
+openhands-sdk/openhands-agent-server/openhands/agent_server/auth.py	N	1	Single place deciding whether a request is authenticated.
+openhands-sdk/openhands-agent-server/openhands/agent_server/auth_router.py	N	0	Cookie auth for the workspace static server.
+openhands-sdk/openhands-agent-server/openhands/agent_server/bash_router.py	R	2	Routes to start, run, stop and search commands; only cwd is checked.
+openhands-sdk/openhands-agent-server/openhands/agent_server/bash_service.py	R	2	Shell commands as event files; process group kill; output published at 1 MiB or end.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions_bridge_router.py	S	1	Routes for app backend sessions and proxying.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions_router.py	N	1	App install and backend lifecycle routes with per-app lock.
+openhands-sdk/openhands-agent-server/openhands/agent_server/catalog.py	R	0	One response field saying the public catalog is disabled.
+openhands-sdk/openhands-agent-server/openhands/agent_server/config.py	S	2	All settings and defaults: idle TTL, leases, container limits, webhooks, disk budget, warm pool.
+openhands-sdk/openhands-agent-server/openhands/agent_server/conversation_lease.py	R	2	Owner lease file with generation fencing, 45 s TTL, dead-process takeover.
+openhands-sdk/openhands-agent-server/openhands/agent_server/conversation_registry.py	R	0	Chooses local, Docker or hybrid runtime and its routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/conversation_router.py	S	2	Conversation routes: start, pause, interrupt, run, goal, fork, switch model.
+openhands-sdk/openhands-agent-server/openhands/agent_server/conversation_service.py	S	3	Catalog of conversations: start, resume, fork, worktrees, run limit, idle eviction, restart repair.
+openhands-sdk/openhands-agent-server/openhands/agent_server/credential_binding.py	S	0	Versioned credential activation with compare-and-swap writes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/dependencies.py	N	0	FastAPI dependency getters.
+openhands-sdk/openhands-agent-server/openhands/agent_server/env_parser.py	N	0	Environment variables into pydantic models.
+openhands-sdk/openhands-agent-server/openhands/agent_server/errors.py	R	2	One table mapping domain errors to HTTP status; gateway timeout says retry-safe or not.
+openhands-sdk/openhands-agent-server/openhands/agent_server/event_router.py	S	2	Event search, send message with message_id, confirmation and user-input answer routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/event_service.py	S	3	One live conversation: run slots, goal loop, interrupt versus rerun, event publishing, confirmation.
+openhands-sdk/openhands-agent-server/openhands/agent_server/exceptions.py	R	1	Typed service errors such as run limit, already running, inactive.
+openhands-sdk/openhands-agent-server/openhands/agent_server/experimental_features.py	N	0	User feature flags.
+openhands-sdk/openhands-agent-server/openhands/agent_server/experimental_features_router.py	N	0	Feature flag routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/file_router.py	N	1	File upload, download, folder browsing, trajectory and workspace archive routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/git_provider_service.py	N	0	Remote repository search and pull-request checks.
+openhands-sdk/openhands-agent-server/openhands/agent_server/git_router.py	S	1	Git changes, diffs, commits and pull-request status routes; hex-only commit ids.
+openhands-sdk/openhands-agent-server/openhands/agent_server/hooks_router.py	N	0	One route returning a workspace's hooks.
+openhands-sdk/openhands-agent-server/openhands/agent_server/hooks_service.py	R	1	Merges project and user hooks.json.
+openhands-sdk/openhands-agent-server/openhands/agent_server/init_router.py	S	1	Warm-pool mode: server waits, then one POST delivers config; rolls back on failure.
+openhands-sdk/openhands-agent-server/openhands/agent_server/jwt_auth.py	N	0	Verifies signed bearer tokens.
+openhands-sdk/openhands-agent-server/openhands/agent_server/launch.py	R	1	Resolves a start request into an agent; scopes secrets; forwards to containers.
+openhands-sdk/openhands-agent-server/openhands/agent_server/llm_router.py	N	0	Model and provider listing and subscription login routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/local_secret_resolver.py	N	0	Resolves own secret URLs in process to avoid loopback deadlock.
+openhands-sdk/openhands-agent-server/openhands/agent_server/local_storage.py	R	2	Removes conversation worktrees but keeps branches; git run with fsmonitor off.
+openhands-sdk/openhands-agent-server/openhands/agent_server/logging_config.py	R	1	JSON access logs when LOG_JSON or CI.
+openhands-sdk/openhands-agent-server/openhands/agent_server/managed_llm_key.py	N	1	Refreshes a managed proxy key once after a 401.
+openhands-sdk/openhands-agent-server/openhands/agent_server/marketplaces_catalog.py	N	0	Marketplace entries to catalog rows.
+openhands-sdk/openhands-agent-server/openhands/agent_server/marketplaces_composition.py	N	0	Merges instance and user marketplaces.
+openhands-sdk/openhands-agent-server/openhands/agent_server/marketplaces_router.py	N	0	Marketplace routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/marketplaces_service.py	N	0	Marketplace sources and cached catalog.
+openhands-sdk/openhands-agent-server/openhands/agent_server/mcp_oauth_store.py	N	0	Stores MCP OAuth tokens in settings or memory.
+openhands-sdk/openhands-agent-server/openhands/agent_server/mcp_router.py	S	1	Tests an MCP server config before saving; OAuth flow; masks secrets in errors.
+openhands-sdk/openhands-agent-server/openhands/agent_server/message_sender.py	R	2	Header line saying a message is from another conversation and approves nothing.
+openhands-sdk/openhands-agent-server/openhands/agent_server/meta_profiles_router.py	N	0	Model-router profile routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/middleware.py	R	0	Two CORS policies, wildcard for workspace cookie routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/models.py	S	1	API and stored-conversation models.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openapi.py	N	0	Builds the public OpenAPI document.
+openhands-sdk/openhands-agent-server/openhands/agent_server/plugins_router.py	N	0	HTTP routes for plugin install, update and listing.
+openhands-sdk/openhands-agent-server/openhands/agent_server/plugins_service.py	N	0	Plugin business logic behind the plugin routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/profiles_router.py	S	2	Model profile routes; one-token preflight with 15 s limit and no retries.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_artifacts.py	R	1	Flat artifact store, 100 MiB cap, atomic swap, safe workspace file open.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_board.py	R	3	Records turn outcome; judge decides needs-user or resolved; failed judge means not resolved.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_memory.py	R	3	Shared Markdown memory files; write names a revision hash; stale write refused with current text.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_profiles.py	R	1	Creates predefined coordinator and worker agent profiles; coordinator gets no browser.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_prompts.py	R	3	Provenance line on every agent-to-agent message; 4000-char report cut; memory wrapped as untrusted.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_service.py	R	3	Starts coordinator and workers, per-worker worktree, server-owned tags, per-conversation tag lock.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_turns.py	R	3	Pure tracker turning events into turn signals; never acts, so testable by feeding events.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_usage.py	R	2	Sums cost per project and model; flags unpriced tokens and incomplete totals.
+openhands-sdk/openhands-agent-server/openhands/agent_server/project_wake.py	R	3	Delivers a worker's final message to the coordinator; retries; restart catch-up from event logs.
+openhands-sdk/openhands-agent-server/openhands/agent_server/projects_router.py	S	2	Project routes: board, usage, transcript, artifacts, memory; says scoping is not security.
+openhands-sdk/openhands-agent-server/openhands/agent_server/provider_connections_router.py	N	0	Shared provider credential routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/pub_sub.py	R	2	In-process fan-out; concurrent subscribers; token deltas only to those who opt in.
+openhands-sdk/openhands-agent-server/openhands/agent_server/resolution_judge.py	R	2	Builds the judge from a saved LLM profile, adds first task and earlier requests.
+openhands-sdk/openhands-agent-server/openhands/agent_server/runtime_router.py	S	1	Conversation-scoped file and bash routes; says path checks are not a sandbox.
+openhands-sdk/openhands-agent-server/openhands/agent_server/server_context.py	R	1	One immutable context object per server initialisation, swapped in one assignment.
+openhands-sdk/openhands-agent-server/openhands/agent_server/server_details_router.py	R	2	alive, health, ready, idle time and a versioned capabilities list.
+openhands-sdk/openhands-agent-server/openhands/agent_server/session_key_hash.py	N	0	Hashed session keys.
+openhands-sdk/openhands-agent-server/openhands/agent_server/session_protocol.py	R	2	Typed session websocket frames; 4 MiB and 16 MiB caps marked provisional.
+openhands-sdk/openhands-agent-server/openhands/agent_server/session_socket.py	R	3	Resumable event websocket: replay after_seq, bounded writer queue, idempotent sends, slow-consumer close.
+openhands-sdk/openhands-agent-server/openhands/agent_server/settings_router.py	N	0	Settings read and update routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/skills_router.py	S	0	HTTP routes to list, install and toggle skills.
+openhands-sdk/openhands-agent-server/openhands/agent_server/skills_service.py	S	1	Loads and merges skills from user, project, org and marketplaces; later source wins.
+openhands-sdk/openhands-agent-server/openhands/agent_server/sockets.py	S	1	Legacy event and bash websockets; first-message auth with 10 s limit.
+openhands-sdk/openhands-agent-server/openhands/agent_server/sub_agents_router.py	S	1	Lists file-defined and built-in sub-agents with their budgets.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry_types.py	R	0	Literal type for local or remote deployment.
+openhands-sdk/openhands-agent-server/openhands/agent_server/title_executor.py	R	1	Separate small thread pool so title calls cannot starve runs.
+openhands-sdk/openhands-agent-server/openhands/agent_server/tool_preload_service.py	R	1	Warms Chromium and imports at start so the first conversation is fast.
+openhands-sdk/openhands-agent-server/openhands/agent_server/tool_router.py	R	1	Registers tools and lists them with a usable flag.
+openhands-sdk/openhands-agent-server/openhands/agent_server/trajectory_upload.py	S	1	Uploads trajectory journals to the vendor cloud with backoff and acknowledgement.
+openhands-sdk/openhands-agent-server/openhands/agent_server/utils.py	R	0	Safe rmtree, UTC now, UUID serialiser.
+openhands-sdk/openhands-agent-server/openhands/agent_server/vscode_router.py	R	0	Returns VS Code URL and status.
+openhands-sdk/openhands-agent-server/openhands/agent_server/vscode_service.py	S	1	Starts and stops a VS Code server: port check, process group, 30 s startup wait.
+openhands-sdk/openhands-agent-server/openhands/agent_server/workspace_router.py	R	1	Serves workspace files as static site with path containment check.
+openhands-sdk/openhands-agent-server/openhands/agent_server/workspace_session.py	R	2	Random cookie token so iframes and images can authenticate; digests only, max 10,000.
+openhands-sdk/openhands-agent-server/openhands/agent_server/workspaces_router.py	N	0	Saved workspace folder routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/__init__.py	N	0	Package exports for app extensions.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/backend.py	R	3	Supervises app subprocesses: free port, health probe, log ring, group kill, orphan reaping.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/bridge.py	R	2	Reverse proxy for app backends: 5 min session cookie, separate origin, path checks.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/installed.py	S	2	Install apps disabled; staged update check, then atomic swap with rollback.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/manifest.py	S	2	App manifest schema: argv placeholders, health probe limits, reserved environment names.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/windows_job.py	N	1	Windows Job Object owning a backend process tree.
+openhands-sdk/openhands-agent-server/openhands/agent_server/canvas_extensions/windows_launcher.py	R	2	Child waits for go byte until the server owns its process tree.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker/build.py	N	0	Builds the server container image.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/__init__.py	R	0	Docstring only.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/hybrid.py	S	0	Middleware sending each conversation to local or container runtime.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/mediation.py	R	1	Resolves lazy secrets before sending them into a container.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/provisioning.py	R	1	Per-conversation keys and workspace identity; refuses symlinks and workspace changes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/proxy.py	R	2	HTTP and websocket proxy to a conversation container; strips auth, cookie and hop headers.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/registry.py	S	2	One container per conversation: hardened docker run, health wait, leases, idle stop.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/routers.py	S	1	Container routes and websocket proxy; a lease holds the runtime while connected.
+openhands-sdk/openhands-agent-server/openhands/agent_server/docker_runtime/storage.py	N	0	Reclaim interface for container runtimes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/README.md	R	1	Explains the OpenAI-compatible gateway and its limits.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/__init__.py	R	0	Empty file.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/models.py	N	0	OpenAI request and response models.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/router.py	N	0	OpenAI-compatible routes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/service.py	R	1	Maps OpenAI chat and response calls onto conversations; fixed 120 s deadline, retry-safe 504.
+openhands-sdk/openhands-agent-server/openhands/agent_server/openai/usage.py	R	0	Token usage delta between two snapshots.
+openhands-sdk/openhands-agent-server/openhands/agent_server/persistence/__init__.py	N	0	Exports the settings and secrets stores.
+openhands-sdk/openhands-agent-server/openhands/agent_server/persistence/async_store.py	R	2	Single helper running blocking store calls on a worker thread.
+openhands-sdk/openhands-agent-server/openhands/agent_server/persistence/models.py	N	0	Persisted settings, secrets, workspaces and projects models.
+openhands-sdk/openhands-agent-server/openhands/agent_server/persistence/store.py	S	2	File stores with file lock, atomic temp-and-rename writes, 0600 files.
+openhands-sdk/openhands-agent-server/openhands/agent_server/storage/__init__.py	R	0	Exports the storage reclaimer.
+openhands-sdk/openhands-agent-server/openhands/agent_server/storage/model.py	R	2	Three reclaim tiers: caches, ignored dependency folders, whole runtime.
+openhands-sdk/openhands-agent-server/openhands/agent_server/storage/reclaimer.py	R	2	Frees disk by tier under a budget and retention; only for idle runtimes; 300 s pass.
+openhands-sdk/openhands-agent-server/openhands/agent_server/storage/selectors.py	R	2	Finds caches and git-ignored folders safely; disables repo fsmonitor; skips nested clones.
+openhands-sdk/openhands-agent-server/openhands/agent_server/storage/trash.py	R	2	Delete by one rename into trash, then remove in background.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/__init__.py	R	1	States telemetry is allowlisted scalars only, never prompts or paths.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/factory.py	N	0	Builds telemetry event envelopes.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/http_exporter.py	N	0	Posts telemetry batches over HTTP.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/models.py	N	0	Allowlisted telemetry event schema.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/policy.py	N	0	Decides telemetry consent.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/posthog_exporter.py	N	0	Optional PostHog exporter.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/sanitizer.py	S	1	Buckets and fingerprints errors without reading messages or source lines.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/service.py	N	0	Builds and shuts down the telemetry sink.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/sink.py	S	2	Non-blocking emit, bounded deque, drop on failed retries, capped shutdown flush.
+openhands-sdk/openhands-agent-server/openhands/agent_server/telemetry/subscriber.py	S	1	Turns conversation events into outcome and error telemetry.
+openhands-sdk/openhands-agent-server/openhands/agent_server/vscode_extensions/openhands-settings/extension.js	R	0	Sets VS Code defaults.

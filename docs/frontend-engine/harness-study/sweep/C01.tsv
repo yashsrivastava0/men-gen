@@ -1,0 +1,162 @@
+cline/sdk/packages/core/src/hooks/checkpoint-hooks.ts	R	3	Git snapshot once per user turn into private refs, with persistent untracked index
+cline/sdk/packages/core/src/hooks/hook-extension.ts	R	1	Wraps file and runtime hooks into one runtime extension
+cline/sdk/packages/core/src/hooks/hook-file-config.ts	S	2	Hook file names mapped to events; PreCompact maps to nothing
+cline/sdk/packages/core/src/hooks/hook-file-hooks.ts	S	2	Runs hook scripts, merges control replies; failures are logged and skipped
+cline/sdk/packages/core/src/hooks/index.ts	R	0	Barrel export for hooks
+cline/sdk/packages/core/src/hooks/subprocess-runner.ts	R	2	Spawns hook processes: timeout, detached mode, output grace, HOOK_CONTROL lines
+cline/sdk/packages/core/src/hooks/subprocess.ts	R	3	Hook protocol and tool hooks; timeout or bad JSON lets the tool run
+cline/sdk/packages/core/src/runtime/index.ts	R	0	Barrel export for runtime
+cline/sdk/packages/core/src/runtime/process-start-token.ts	R	2	Process identity from PID plus start time, so reused PIDs are detected
+cline/sdk/packages/core/src/runtime/capabilities/index.ts	R	0	Barrel export for capabilities
+cline/sdk/packages/core/src/runtime/capabilities/normalize-runtime-capabilities.ts	R	1	Normalizes host capability callbacks
+cline/sdk/packages/core/src/runtime/capabilities/runtime-capabilities.ts	R	0	Runtime capability types
+cline/sdk/packages/core/src/runtime/config/agent-message-codec.ts	S	1	Converts between stored message format and agent runtime messages
+cline/sdk/packages/core/src/runtime/config/agent-runtime-config-builder.ts	R	1	Builds the agent runtime config from session config
+cline/sdk/packages/core/src/runtime/config/connection-update.ts	R	1	Applies provider, model or key change to a live session
+cline/sdk/packages/core/src/runtime/host/history.ts	R	1	Session history listing: hides subagents, fills titles and cost, marks stale running idle
+cline/sdk/packages/core/src/runtime/host/host.ts	R	1	Picks local, hub or remote host; falls back to file store without SQLite
+cline/sdk/packages/core/src/runtime/host/local-runtime-host.ts	S	2	Local session host: turns, persistence, resume, abort, team auto-continue
+cline/sdk/packages/core/src/runtime/host/runtime-host-support.ts	R	1	In-process event bus without replay; reads persisted messages; replays subagent hooks
+cline/sdk/packages/core/src/runtime/host/runtime-host.ts	R	2	Host interface: start, turn, abort, restore, queue, subscribe; unusable session errors
+cline/sdk/packages/core/src/runtime/host/local/agent-event-bridge.ts	R	1	Routes agent, team and plugin events into session events and pending prompts
+cline/sdk/packages/core/src/runtime/host/local/session-record.ts	R	0	Builds session record from active session
+cline/sdk/packages/core/src/runtime/host/local/session-service-invoker.ts	R	0	Calls optional session backend methods by name
+cline/sdk/packages/core/src/runtime/host/local/spawn-tool.ts	R	2	spawn_agent tool: child agent setup, limits and result shape
+cline/sdk/packages/core/src/runtime/host/local/user-files.ts	R	1	Loads user file with 20 MB cap, refuses binary
+cline/sdk/packages/core/src/runtime/orchestration/oauth-refresh-lock.ts	R	1	Cross-process token refresh lock using SQLite exclusive transaction
+cline/sdk/packages/core/src/runtime/orchestration/runtime-builder.ts	S	2	Assembles tools, teams, skills, verifier and completion guard per session
+cline/sdk/packages/core/src/runtime/orchestration/runtime-event-adapter.ts	R	1	Converts runtime events to legacy events with usage deltas and tool durations
+cline/sdk/packages/core/src/runtime/orchestration/runtime-oauth-token-manager.ts	S	0	Refreshes OAuth tokens with single flight and lock
+cline/sdk/packages/core/src/runtime/orchestration/session-runtime-orchestrator.ts	S	3	Lead loop wrapper: retries, loop and mistake trackers, telemetry, conversation sync
+cline/sdk/packages/core/src/runtime/orchestration/session-runtime.ts	R	0	Built runtime and runtime builder interface types
+cline/sdk/packages/core/src/runtime/orchestration/team-persistence-writer.ts	R	2	Batched async writer for team state with retry and size cap
+cline/sdk/packages/core/src/runtime/orchestration/user-input-builder.ts	R	1	Builds first user content with images and files; load errors become content
+cline/sdk/packages/core/src/runtime/safety/loop-detection.ts	R	2	Repeated identical tool call detector with soft and hard limits
+cline/sdk/packages/core/src/runtime/safety/mistake-tracker.ts	S	2	Counts consecutive mistakes and decides continue or stop
+cline/sdk/packages/core/src/runtime/safety/rules.ts	R	1	Formats enabled rule files into system prompt
+cline/sdk/packages/core/src/runtime/tools/subprocess-sandbox-lifecycle.ts	R	1	Shuts plugin sandbox down on session end
+cline/sdk/packages/core/src/runtime/tools/subprocess-sandbox.ts	R	1	Child process host for plugins with timeouts and restart
+cline/sdk/packages/core/src/runtime/tools/tool-approval.ts	R	1	Tool approval by request and decision files with timeout
+cline/sdk/packages/core/src/runtime/tools/worker-sandbox.ts	R	1	Worker thread host for plugins; isolation, not security
+cline/sdk/packages/core/src/runtime/turn-queue/pending-prompt-service.ts	R	2	Queue of user prompts and steering during a run
+cline/sdk/packages/core/src/services/agent-events.ts	R	1	Turns agent events into usage totals and persistence triggers
+cline/sdk/packages/core/src/services/config.ts	R	0	Re-export of config
+cline/sdk/packages/core/src/services/global-settings.ts	S	1	Global settings file: telemetry, disabled tools, compaction mode
+cline/sdk/packages/core/src/services/local-runtime-bootstrap.ts	S	1	Builds session runtime: providers, hooks, extensions, tools
+cline/sdk/packages/core/src/services/marketplace.ts	S	0	Installs marketplace entries by CLI spawn; redacts secrets in output tail
+cline/sdk/packages/core/src/services/mcp-install.ts	S	0	Parses MCP server install arguments and headers
+cline/sdk/packages/core/src/services/mcp-management.ts	S	1	MCP server settings edits and probes, serialized
+cline/sdk/packages/core/src/services/mcp-oauth-service.ts	S	0	MCP OAuth sign-in with expiry and cleanup
+cline/sdk/packages/core/src/services/plugin-command-api.ts	S	0	Plugin slash command types and execution
+cline/sdk/packages/core/src/services/plugin-commands.ts	S	0	Plugin command catalog with retry delay and idle eviction
+cline/sdk/packages/core/src/services/plugin-install.ts	S	1	Installs plugins from npm, git, local or URL; npm install runs scripts
+cline/sdk/packages/core/src/services/plugin-mcp-settings.ts	S	0	Syncs plugin MCP servers into settings file
+cline/sdk/packages/core/src/services/plugin-tools.ts	S	0	Lists plugin tools with small descriptor cache
+cline/sdk/packages/core/src/services/plugin-uninstall.ts	S	0	Finds and removes installed plugins
+cline/sdk/packages/core/src/services/session-artifacts.ts	R	1	Session folder paths and artifact file names
+cline/sdk/packages/core/src/services/session-data.ts	S	1	Session ids, sub-session ids and row mapping helpers
+cline/sdk/packages/core/src/services/session-telemetry.ts	R	0	Session telemetry helpers
+cline/sdk/packages/core/src/services/skills-cli.ts	R	0	Re-export for skills CLI
+cline/sdk/packages/core/src/services/usage.ts	R	2	Token and cost totals per session and teammates
+cline/sdk/packages/core/src/services/cloud-handoff/git-preflight.ts	R	2	Refuses handoff unless tree clean, branch pushed, remote matches HEAD
+cline/sdk/packages/core/src/services/cloud-handoff/git-preparation.ts	R	2	Snapshots dirty tree via temporary git index, scans secrets, pushes approved commit
+cline/sdk/packages/core/src/services/cloud-handoff/index.ts	R	0	Barrel export for cloud handoff
+cline/sdk/packages/core/src/services/cloud-handoff/metadata.ts	R	0	Reads and writes handoff metadata
+cline/sdk/packages/core/src/services/cloud-handoff/publication.ts	R	1	Publishes snapshot then creates cloud session, rechecking between steps
+cline/sdk/packages/core/src/services/cloud-handoff/transcript.ts	R	0	Compares local and cloud transcripts
+cline/sdk/packages/core/src/services/cloud-handoff/types.ts	R	0	Handoff types
+cline/sdk/packages/core/src/services/connectors/active-connectors.ts	S	1	Reads connector state files and checks PID alive
+cline/sdk/packages/core/src/services/connectors/connector-autostart.ts	R	1	Persists connector arguments and reconnects after restart
+cline/sdk/packages/core/src/services/connectors/connector-child-env.ts	R	1	Strips inherited role markers from child process environment
+cline/sdk/packages/core/src/services/connectors/connector-cleanup.ts	R	1	Cleans a dead instance via CLI with 15 s timeout
+cline/sdk/packages/core/src/services/connectors/connector-supervisor.ts	R	3	Process supervisor: one instance per key, backoff restarts, adoption, clean stop
+cline/sdk/packages/core/src/services/connectors/daemon-connector-reconnect.ts	R	1	Restarts surviving connectors under a new daemon
+cline/sdk/packages/core/src/services/feature-flags/FeatureFlagsService.ts	S	0	Feature flag cache with memory and disk ages
+cline/sdk/packages/core/src/services/feature-flags/cline-account-feature-flags.ts	S	0	Account feature flag checks that fail closed for cleanup
+cline/sdk/packages/core/src/services/feature-flags/index.ts	S	0	Barrel export for feature flags
+cline/sdk/packages/core/src/services/feature-flags/posthog.ts	S	0	PostHog flag provider
+cline/sdk/packages/core/src/services/feature-flags/providers.ts	S	0	No-op flag provider
+cline/sdk/packages/core/src/services/llms/apihandler-agent-model-adapter.ts	R	1	Adapts custom API handler to agent model stream
+cline/sdk/packages/core/src/services/llms/cline-recommended-models.ts	S	0	Fetches recommended models with 5 s deadline and bundled fallback
+cline/sdk/packages/core/src/services/llms/configured-provider-registry.ts	S	0	Registry of built-in and custom providers
+cline/sdk/packages/core/src/services/llms/handler-factory.ts	S	1	Builds gateway or custom-handler model from connection config
+cline/sdk/packages/core/src/services/llms/provider-defaults.ts	S	1	Merges model catalogs and private model lists, cached 5 to 10 minutes
+cline/sdk/packages/core/src/services/llms/provider-settings.ts	S	0	Zod schemas for provider settings
+cline/sdk/packages/core/src/services/llms/runtime-config.ts	S	0	Loads and checks an LLM config file
+cline/sdk/packages/core/src/services/llms/runtime-registry.ts	S	0	SDK facade that registers providers and builds handlers
+cline/sdk/packages/core/src/services/llms/runtime-types.ts	S	0	Provider and custom model config types
+cline/sdk/packages/core/src/services/local-models/local-models-service.ts	S	0	Local model status, hardware probe and download progress
+cline/sdk/packages/core/src/services/local-models/runtimes/lmstudio.ts	S	0	LM Studio backend: find, start, download, load models
+cline/sdk/packages/core/src/services/local-models/runtimes/ollama.ts	S	1	Ollama backend; num_ctx at load must match requests or model reloads
+cline/sdk/packages/core/src/services/local-models/runtimes/shared.ts	S	0	Shared local runtime helpers: detached spawn, reachability wait
+cline/sdk/packages/core/src/services/providers/legacy-provider-credentials.ts	S	0	Removes provider keys from legacy secrets file
+cline/sdk/packages/core/src/services/providers/local-provider-registry.ts	S	0	Custom provider and model registry, atomic writes
+cline/sdk/packages/core/src/services/providers/local-provider-service.ts	S	0	Local provider create, update, list and voice transcription
+cline/sdk/packages/core/src/services/providers/model-source.ts	S	0	Fetches model ids from a URL with 5 s timeout
+cline/sdk/packages/core/src/services/providers/provider-config-fields.ts	S	0	Which credential fields to show per provider
+cline/sdk/packages/core/src/services/providers/provider-readiness.ts	S	0	Checks provider settings are complete enough to use
+cline/sdk/packages/core/src/services/session-import/claude-code.ts	S	0	Imports Claude Code session trees
+cline/sdk/packages/core/src/services/session-import/codex.ts	S	0	Imports Codex session logs
+cline/sdk/packages/core/src/services/session-import/index.ts	S	0	Barrel export for session import
+cline/sdk/packages/core/src/services/session-import/opencode.ts	S	0	Imports opencode sessions from its database
+cline/sdk/packages/core/src/services/session-import/paths.ts	S	0	Data folder paths of other tools
+cline/sdk/packages/core/src/services/session-import/sanitize.ts	S	1	Repairs imported history: tool pairing, signatures, empty blocks
+cline/sdk/packages/core/src/services/session-import/service.ts	S	0	Import service that blocks duplicate concurrent imports
+cline/sdk/packages/core/src/services/session-import/types.ts	S	0	Session import types
+cline/sdk/packages/core/src/services/storage/artifact-store.ts	R	0	One-line artifact store type re-export
+cline/sdk/packages/core/src/services/storage/file-team-store.ts	S	1	File team store with temp rename writes and history compaction
+cline/sdk/packages/core/src/services/storage/index.ts	R	0	Barrel export for storage
+cline/sdk/packages/core/src/services/storage/provider-settings-legacy-migration.ts	S	0	Migrates old extension provider settings
+cline/sdk/packages/core/src/services/storage/provider-settings-manager.ts	S	1	Provider settings file; strips invisible characters from pasted keys
+cline/sdk/packages/core/src/services/storage/session-store.ts	R	0	One-line session store type re-export
+cline/sdk/packages/core/src/services/storage/sqlite-session-store.ts	S	1	SQLite session store rows
+cline/sdk/packages/core/src/services/storage/sqlite-team-store.fixtures.ts	S	0	Test fixtures for team store
+cline/sdk/packages/core/src/services/storage/sqlite-team-store.ts	S	2	SQLite team store: WAL, event retention, interrupted run marking
+cline/sdk/packages/core/src/services/storage/team-store.ts	S	0	Team store factory with file fallback
+cline/sdk/packages/core/src/services/telemetry/ITelemetryAdapter.ts	S	0	Telemetry adapter interface
+cline/sdk/packages/core/src/services/telemetry/OpenTelemetryAdapter.ts	S	0	OpenTelemetry adapter
+cline/sdk/packages/core/src/services/telemetry/OpenTelemetryProvider.ts	S	0	OpenTelemetry provider setup and flush
+cline/sdk/packages/core/src/services/telemetry/TelemetryLoggerSink.ts	S	0	Sends telemetry to logger
+cline/sdk/packages/core/src/services/telemetry/TelemetryService.ts	S	0	Telemetry service
+cline/sdk/packages/core/src/services/telemetry/core-events.ts	S	2	Event names and capture helpers, including model request lifecycle
+cline/sdk/packages/core/src/services/telemetry/distinct-id.ts	S	0	Anonymous machine id
+cline/sdk/packages/core/src/services/telemetry/index.ts	S	0	Barrel export for telemetry
+cline/sdk/packages/core/src/services/telemetry/run-health.ts	R	3	Tracks idle gaps and how each run ended
+cline/sdk/packages/core/src/services/telemetry/scoped-telemetry.ts	S	0	Adds client context to telemetry
+cline/sdk/packages/core/src/services/telemetry/stall-signals.ts	R	3	Classifies final assistant text into stall signatures with regexes
+cline/sdk/packages/core/src/services/workspace/agent-schedules-workspace.ts	R	0	Schedules workspace path helper
+cline/sdk/packages/core/src/services/workspace/chat-workspace.ts	R	1	Chat workspace folder and its rules file text
+cline/sdk/packages/core/src/services/workspace/file-indexer.ts	R	1	File index for mentions via ripgrep in worker, cached
+cline/sdk/packages/core/src/services/workspace/index.ts	R	0	Barrel export for workspace
+cline/sdk/packages/core/src/services/workspace/mention-enricher.ts	R	1	Expands @file mentions into file content
+cline/sdk/packages/core/src/services/workspace/workspace-manager.ts	R	0	Tracks workspaces the session knows
+cline/sdk/packages/core/src/services/workspace/workspace-manifest.ts	R	1	Git and workspace metadata collection
+cline/sdk/packages/core/src/services/workspace/workspace-telemetry.ts	R	0	Workspace telemetry
+cline/sdk/packages/core/src/session/checkpoint-diff.ts	S	2	Diffs workspace against a checkpoint including untracked files
+cline/sdk/packages/core/src/session/checkpoint-restore.ts	R	2	Whole-tree restore with safety stash, HEAD check and rollback
+cline/sdk/packages/core/src/session/display-messages.ts	S	1	Converts stored messages to display messages
+cline/sdk/packages/core/src/session/fork-metadata.ts	R	0	Fork metadata type
+cline/sdk/packages/core/src/session/history-origin.ts	S	0	Records where a session history came from
+cline/sdk/packages/core/src/session/index.ts	S	0	Barrel export for session
+cline/sdk/packages/core/src/session/persisted-tool-result-content.ts	R	1	Encodes tool result content for storage
+cline/sdk/packages/core/src/session/session-snapshot.ts	S	1	Session snapshot shape for hosts
+cline/sdk/packages/core/src/session/session-versioning-service.ts	S	1	Fork and restore flow with workspace transaction
+cline/sdk/packages/core/src/session/user-run-messages.ts	S	1	Finds real user prompts among stored messages
+cline/sdk/packages/core/src/session/models/session-compaction.ts	R	2	Compaction sidecar with prefix hash; canonical history untouched
+cline/sdk/packages/core/src/session/models/session-graph.ts	R	1	Parent and child session id rules
+cline/sdk/packages/core/src/session/models/session-manifest.ts	R	0	Session manifest schema
+cline/sdk/packages/core/src/session/models/session-row.ts	S	1	Session row types
+cline/sdk/packages/core/src/session/search/index.ts	R	0	Barrel export for search
+cline/sdk/packages/core/src/session/search/session-history-search.ts	S	1	SQLite FTS5 search over past sessions
+cline/sdk/packages/core/src/session/services/file-session-service.ts	S	1	File-only session store with tmp-and-rename writes
+cline/sdk/packages/core/src/session/services/message-builder.ts	S	3	Builds provider request: truncation, stale reads, budgets, media, recovery notices
+cline/sdk/packages/core/src/session/services/persistence-service.ts	R	2	Session persistence: optimistic locking, atomic status, dead process cleanup
+cline/sdk/packages/core/src/session/services/session-service.ts	S	1	SQLite session service
+cline/sdk/packages/core/src/session/services/tool-result-cache.ts	R	3	In-memory cache of cut tool results with readable URI
+cline/sdk/packages/core/src/session/stores/atomic-file.ts	R	2	Atomic file write with temp file and rename
+cline/sdk/packages/core/src/session/stores/conversation-store.ts	R	1	In-memory conversation with revision and display-only messages
+cline/sdk/packages/core/src/session/stores/session-manifest-store.ts	S	2	Reads and writes session manifest and messages files
+cline/sdk/packages/core/src/session/stores/team-persistence-store.ts	S	1	SQLite team state persistence facade
+cline/sdk/packages/core/src/session/team/index.ts	R	0	Barrel export for team
+cline/sdk/packages/core/src/session/team/team-child-session-manager.ts	S	1	Creates child sessions for teammates
+cline/sdk/packages/core/src/session/team/team-session-coordinator.ts	S	2	Team events, persistence, progress throttling, pending run continuation

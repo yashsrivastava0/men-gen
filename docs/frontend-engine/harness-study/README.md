@@ -1,41 +1,21 @@
 # Harness study: Pi, Cline, OpenHands SDK
 
-Done 2026-12-26. **Research only: no harness code, nothing decided.** Read at Pi `9980760`, Cline `9989d14`, OpenHands SDK `a0ff958`.
+Done 2026-12-26, in two passes: a first study, then a full sweep of every source file with a proposed design. **Research and proposal only: no harness code, nothing decided.** Read at Pi `9980760`, Cline `9989d14`, OpenHands SDK `a0ff958`.
 
 ## Verdict
 
-1. **Build our own harness on Pi as the base.** Copy its small loop and its editing code. Install its model library. Do not take its session or server layers.
-2. **Borrow ideas, not code, from the other two.** From Cline: how to recover from bad model answers, and its run queue. From OpenHands: how to stop repeats, the saved event log, and container rules.
-3. **The part that makes agent 5 special exists in none of them:** plain code running many workers on one project, each in its own folders; three tries for one fault; looking at phone screens; a version for every change. We write it ourselves.
-4. **This will not make the apps beautiful.** None of the three judges how a screen looks. The look test stays a separate step.
+1. **Build our own harness, on Pi's small loop and its model library.** Borrow ideas, not code, from the other two.
+2. **Half of it should be plain code, not an agent.** The build book is typed enough to generate types, server calls, demo data, routes, words and theme. Models write the component kit, the screens and the rules.
+3. **What makes agent 5 special is in none of the three:** parallel workers on one app, checked files only in the preview, three tries for one fault, looking at phone screens. We write it ourselves.
+4. **This will not make the apps beautiful by itself.** Quality is decided by the component kit, the first 2 or 3 screens and your eye. The look test stays first.
 
-Do not mix code from all three into one program. Their message shapes differ, and OpenHands is Python.
+## Read these
 
-## Top things to take
-
-| | Take | From | How |
-| --- | --- | --- | --- |
-| 1 | The loop, about 2,200 lines, with hooks for all our rules | Pi | copy |
-| 2 | The model library: many vendors, caching, cost, fake model | Pi | package, pinned |
-| 3 | Editing, output cutting, one write queue per file | Pi | copy, with one fix |
-| 4 | "Intent, effect, result" saving and a safe-to-rerun flag per tool | Pi durable | rewrite |
-| 5 | Recovery rules for cut-off, unknown and failed answers | Cline | rewrite |
-| 6 | Run queue with priority, delayed retry and "you were interrupted" note | Cline | rewrite |
-| 7 | Repeat detection numbers, and a check loop: done, try again, stop | OpenHands | rewrite |
-| 8 | Numbered events a web page can replay after a reconnect | OpenHands | rewrite |
-| 9 | Reviewer answer: checklist in, pass or fail with screenshot out | Cline | rewrite |
-
-**The one fix in number 3:** Pi's editor, when the text does not match exactly, matches loosely and then quietly rewrites quotes, dashes and `…` on those lines. That would change the app's words. We refuse instead and show the real lines.
-
-## Biggest gaps
-
-| Gap | What it means |
+| Page | What it is |
 | --- | --- |
-| Parallel workers with folder ownership | the conductor is all ours, and it is the riskiest part |
-| Looking at and tapping a phone app | we still have to choose a driver; not studied |
-| Three tries per fault | a small piece, but none has it |
-| Shared rate limit, then pause and keep everything | ours |
-| Preview for the user (browser, QR on a phone) | not studied |
+| [architecture.md](architecture.md) | **the proposed design:** parts, folders, the publish gate, tasks, limits, models, cache, tools, web layer |
+| [pipeline.md](pipeline.md) | **how one build runs,** phase by phase; gaps in the build book; experiments; the first slice; [where it differs from your requirements](pipeline.md#12-where-this-differs-from-your-requirements) |
+| [sweep/README.md](sweep/README.md) | the full sweep: 23 reports, how deep it went, corrections to the first study |
 
 ## Your choices
 
@@ -43,46 +23,47 @@ Each has my pick. You decide.
 
 | | Question | My pick | The other way, and its price |
 | --- | --- | --- | --- |
-| 1 | **Which base?** | Pi: copy the loop, install its model library | Write our own loop after Cline's design: no Pi dependency, but we also need our own model layer |
-| 2 | **Where does the harness live?** | a separate TypeScript project | inside this repository: its rules forbid agent loops and allow model libraries in one package only, so rules would have to change |
-| 3 | **Where is the state saved?** | plain files first, like your logs; a database when many customers build at once | Postgres from the first day: safer with many builds, more to set up and debug |
-| 4 | **Pi's ready-made crash-safe package?** | copy the idea, not the package | use it: resume on day one, but it is experimental, changes often and has no Postgres store |
+| 1 | **Which base?** | Pi: copy the loop, install its model library | write our own loop and model layer: more to build and keep |
+| 2 | **Where does the harness live?** | its own TypeScript project | inside this repository: its rules forbid agent loops, so rules would change |
+| 3 | **Where is the state saved?** | plain files first | Postgres from day one: safer with many builds, more to set up |
+| 4 | **The base component library** | put both on one rich screen in the look test; if HeroUI fails on the web, use react-native-reusables | keep HeroUI whatever happens: the browser preview may be broken or wrong |
+| 5 | **Stop for your OK after the first 2 or 3 screens?** | yes | build straight on: faster, but a change of look then touches every screen |
 
-## How far to trust this
+## Two things to know now
 
-- Eleven readers, then three checkers who tried to disprove them. I then opened the lines the main recommendations rest on.
-- **Nothing was run.** "Likely bug" means likely, from reading.
-- **Not studied:** phone drivers (agent-device, Argent, mobile-mcp), Playwright, Expo preview and builds, reading the build book, the ready-made skill packs, the official MCP library, and vendors' own cache documents.
-- Each chapter ends with what it did not read and what the checker corrected.
+- **HeroUI Native's own maker says it is "currently not recommended for web use"** ([their page](https://heroui.com/en/docs/native/getting-started/quick-start), read 2026-12-26). Your browser preview and your chosen base library clash until this is tested.
+- **This Mac cannot run a phone today:** no Xcode, no Android SDK, no Java. The browser preview works without them.
 
-## Coverage of the requirements
+## Biggest risks
 
-Sections of [the requirements page](../OWNER-REQUIREMENTS.md).
-
-| Section | Covered? |
+| Risk | What to do |
 | --- | --- |
-| 5 folders, 6 building, context, cache, pause, progress | yes |
-| 16 models, 17 tools, 18 skills and MCP | yes |
-| 2 size, 4 flow, 11 changes, 12 repair, 13 backend, 14 tests, 15 logs | partly: the harnesses give pieces, the rest is new |
-| 3 input from the build book | **no**: none of the three reads such a thing |
-| 7 app quality, 8 variety, 9 demo data | **no**: this is the job of the book, the skills and the templates |
-| 10 preview | **no**: not studied |
-| 1, 19, 20, 21 | not a harness matter |
-| 22 open points | answered by the choices above, except the iPhone preview |
-| 23 next steps | see below |
+| Screens look ordinary | your reference apps and taste rules; the look test; the gallery and example screens |
+| A web picture is not a phone picture | phone pictures from one simulator for the screens that matter |
+| Behaviour in the build book is prose, so checks cannot prove it | the reviewer walks every journey; improve the book |
+| The design is a lot for one person | build step A of the first slice (one worker, one folder), then decide |
 
-## Files
+## The first study
 
-| File | Read it for |
+| Page | Read it for |
 | --- | --- |
 | [comparison.md](comparison.md) | the three side by side, need by need |
-| [blueprint.md](blueprint.md) | the proposed modules and the first slice |
 | [00-needs.md](00-needs.md) | the checklist every reader used |
 | [models.md](models.md) | model libraries of all three |
 | [pi-engine.md](pi-engine.md), [pi-tools.md](pi-tools.md), [pi-durable.md](pi-durable.md), [pi-server.md](pi-server.md) | Pi in depth |
 | [cline-engine.md](cline-engine.md), [cline-tools.md](cline-tools.md), [cline-crews.md](cline-crews.md) | Cline in depth |
 | [openhands-engine.md](openhands-engine.md), [openhands-tools.md](openhands-tools.md), [openhands-server.md](openhands-server.md) | OpenHands in depth |
+| [blueprint.md](blueprint.md) | the first proposal, replaced by architecture.md |
+
+Research behind the design: [build book](research/our-input.md), [Expo, checks and preview](research/expo-and-checks.md), [cache and limits](research/caching-and-limits.md), [looking and tapping](research/look-and-tap.md), [lessons from others](research/lessons.md).
+
+## How far to trust this
+
+- **Nothing was run.** "Likely bug" means likely, from reading.
+- Three critics attacked the design: against your requirements, for ways it breaks, and whether Expo allows it. Their findings are worked in. Of the Expo claims I re-checked two myself (large text and saved data on the web); the others rest on the critic's source links.
+- The sweep judged 63% of files by name only, mostly screens, tests, documents and examples.
+- Where the design says how Expo or a model vendor behaves, it rests on their documents, not on a test. The experiments in [pipeline.md](pipeline.md#10-experiments-before-the-harness) are there to settle that.
 
 ## What comes next
 
-The requirements already give the order: your reference apps and one small real run, then the look test on a phone, then the architecture, then the first experiment. This study is material for the architecture step. The four choices above can wait until then, or you can settle them now.
+Your reference apps and one small real run, then the look test, then the first experiment.

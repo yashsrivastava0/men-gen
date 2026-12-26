@@ -1,0 +1,400 @@
+pi/packages/ai/README.md	S	2	Library guide: tools, images, reasoning, caching, faux provider, cross-provider handoffs.
+pi/packages/ai/vitest.config.ts	N	0	Test runner configuration.
+pi/packages/ai/catalog/README.md	R	2	How model catalogs are built and served to already released clients.
+pi/packages/ai/catalog/build.ts	R	3	Builds catalogs; applies default image resize limits to image-capable models.
+pi/packages/ai/catalog/define.ts	R	2	Helpers to declare provider catalogs, merge compat flags and thinking maps.
+pi/packages/ai/catalog/generate.ts	R	1	Catalog generation script writing per-provider data files.
+pi/packages/ai/catalog/reasoning.ts	R	1	Shared thinking-level map constants.
+pi/packages/ai/catalog/families/anthropic.ts	R	2	Claude family rules: adaptive thinking, temperature, strict tools, thinking levels.
+pi/packages/ai/catalog/families/deepseek.ts	R	3	DeepSeek V4 rules: replay reasoning, thinking format, effort levels per host.
+pi/packages/ai/catalog/families/google.ts	R	2	Gemini thinking level or budget rules per model generation.
+pi/packages/ai/catalog/families/kimi.ts	R	3	Kimi request settings: max_tokens, no strict, K3 reasoning replay.
+pi/packages/ai/catalog/families/openai.ts	R	2	GPT family effort levels, context caps and price tiers.
+pi/packages/ai/catalog/providers/amazon-bedrock.ts	R	2	Bedrock model rules: 20 images per message, reasoning replay off for some.
+pi/packages/ai/catalog/providers/ant-ling.ts	R	1	Ant Ling models and compat flags.
+pi/packages/ai/catalog/providers/anthropic.ts	R	3	Claude limits: images, request bytes, cache lifetimes, fallback models.
+pi/packages/ai/catalog/providers/azure.ts	R	2	Azure overrides: context windows, DeepSeek prices and rejected fields.
+pi/packages/ai/catalog/providers/baseten.ts	R	2	Baseten models; GLM-5.2 marked text-only despite source data.
+pi/packages/ai/catalog/providers/cerebras.ts	R	1	Cerebras catalog entry.
+pi/packages/ai/catalog/providers/cloudflare-ai-gateway.ts	R	1	Cloudflare gateway model list and compat flags.
+pi/packages/ai/catalog/providers/cloudflare-workers-ai.ts	R	2	Workers AI models; some need non-null assistant content.
+pi/packages/ai/catalog/providers/deepseek.ts	R	3	DeepSeek direct models: image input, context, output, mid-conversation system support.
+pi/packages/ai/catalog/providers/fireworks.ts	R	2	Fireworks mostly over Anthropic API, with cache and tool-streaming exceptions.
+pi/packages/ai/catalog/providers/github-copilot.ts	R	2	Copilot overrides; missing strict field treated as strict.
+pi/packages/ai/catalog/providers/google-ai-ultra.ts	R	1	Google Ultra plan models and image limits.
+pi/packages/ai/catalog/providers/google-vertex.ts	R	1	Vertex catalog entry.
+pi/packages/ai/catalog/providers/google.ts	R	2	Gemini limits: 20 MiB requests, 3600 images.
+pi/packages/ai/catalog/providers/groq.ts	R	2	Groq does not constrain strict tools, so strict is turned off.
+pi/packages/ai/catalog/providers/huggingface.ts	R	1	Hugging Face router entry.
+pi/packages/ai/catalog/providers/index.ts	R	1	List of catalog providers.
+pi/packages/ai/catalog/providers/kimi-coding.ts	R	2	Kimi Coding models; thinking cannot be turned off.
+pi/packages/ai/catalog/providers/meta.ts	R	1	Meta catalog entry.
+pi/packages/ai/catalog/providers/minimax-cn.ts	R	1	MiniMax China endpoint entry.
+pi/packages/ai/catalog/providers/minimax.ts	R	2	MiniMax over Anthropic-compatible API; adaptive thinking, cannot disable.
+pi/packages/ai/catalog/providers/mistral.ts	R	2	Mistral models and thinking maps.
+pi/packages/ai/catalog/providers/moonshotai-cn.ts	R	1	Moonshot China endpoint entry.
+pi/packages/ai/catalog/providers/moonshotai.ts	R	3	Moonshot Kimi models, compat flags, thinking levels.
+pi/packages/ai/catalog/providers/nvidia.ts	R	2	NVIDIA NIM models; max_tokens, no store, strict off for some.
+pi/packages/ai/catalog/providers/openai-codex.ts	R	1	ChatGPT subscription models.
+pi/packages/ai/catalog/providers/openai.ts	R	3	OpenAI limits: 1500 images, 512 MiB, context tiers.
+pi/packages/ai/catalog/providers/opencode-go.ts	R	1	OpenCode Go entry.
+pi/packages/ai/catalog/providers/opencode.ts	R	1	OpenCode Zen models with per-API compat flags.
+pi/packages/ai/catalog/providers/openrouter.ts	R	2	OpenRouter models, routing, Anthropic cache marks.
+pi/packages/ai/catalog/providers/qwen-token-plan-cn.ts	R	1	Qwen China plan entry.
+pi/packages/ai/catalog/providers/qwen-token-plan-individual-cn.ts	R	1	Qwen China individual plan entry.
+pi/packages/ai/catalog/providers/qwen-token-plan-individual.ts	R	1	Qwen individual plan entry.
+pi/packages/ai/catalog/providers/qwen-token-plan.ts	R	3	Qwen rules: enable_thinking, thinking_budget, separate China and international endpoints.
+pi/packages/ai/catalog/providers/radius.ts	R	0	Radius gateway entry.
+pi/packages/ai/catalog/providers/together.ts	R	2	Together models and thinking format.
+pi/packages/ai/catalog/providers/typesafe.ts	R	0	Classifier-only provider entry.
+pi/packages/ai/catalog/providers/vercel-ai-gateway.ts	R	1	Vercel gateway entry.
+pi/packages/ai/catalog/providers/xai.ts	R	1	xAI model rules.
+pi/packages/ai/catalog/providers/xiaomi-token-plan-ams.ts	R	0	Xiaomi regional plan entry.
+pi/packages/ai/catalog/providers/xiaomi-token-plan-cn.ts	R	0	Xiaomi regional plan entry.
+pi/packages/ai/catalog/providers/xiaomi-token-plan-sgp.ts	R	0	Xiaomi regional plan entry.
+pi/packages/ai/catalog/providers/xiaomi.ts	R	2	Xiaomi MiMo: thinking on or off only, replay reasoning.
+pi/packages/ai/catalog/providers/zai-coding-cn.ts	R	1	Zhipu China endpoint entry.
+pi/packages/ai/catalog/providers/zai.ts	R	3	Z.ai GLM rules: zai thinking format, max_tokens, tool streaming.
+pi/packages/ai/catalog/sources/index.ts	S	2	Combines model sources into catalog entries.
+pi/packages/ai/catalog/sources/models-dev.ts	S	2	Reads models.dev model facts: image input, reasoning options, limits, price.
+pi/packages/ai/catalog/sources/openrouter.ts	N	1	Reads OpenRouter model list and reasoning metadata.
+pi/packages/ai/catalog/sources/vercel-ai-gateway.ts	N	1	Reads Vercel gateway model list and prices.
+pi/packages/ai/scripts/check-model-data.ts	N	0	Checks generated model data is present and current.
+pi/packages/ai/scripts/generate-test-image.ts	N	0	Draws a test image.
+pi/packages/ai/scripts/hydrate-model-catalog.ts	N	0	Fills catalog data files from a published catalog.
+pi/packages/ai/scripts/model-data.ts	N	1	Schema and hash checks for generated model data.
+pi/packages/ai/src/bedrock-provider.ts	N	0	Exports Bedrock stream functions as a module.
+pi/packages/ai/src/bun-oauth.ts	N	0	Registers sign-in flows in a compiled binary.
+pi/packages/ai/src/cache-warming.ts	R	2	Keeps prompt caches warm with one-token refreshes when worth it.
+pi/packages/ai/src/classifier-api-registry.ts	N	0	Registry for classifier APIs.
+pi/packages/ai/src/cli.ts	N	0	Sign-in command line tool.
+pi/packages/ai/src/compat.ts	N	1	Temporary old global API re-exports.
+pi/packages/ai/src/env-api-keys.ts	N	1	Finds vendor keys in environment variables.
+pi/packages/ai/src/image-models.ts	N	0	Old image model lookup.
+pi/packages/ai/src/images-api-registry.ts	N	0	Registry for image generation APIs.
+pi/packages/ai/src/images.ts	N	0	Image generation dispatcher.
+pi/packages/ai/src/index.ts	N	1	Public exports.
+pi/packages/ai/src/lazy-bedrock-provider.ts	N	0	Bundler-safe lazy Bedrock loader.
+pi/packages/ai/src/lazy-oauth.ts	N	0	Bundler-safe lazy sign-in loaders.
+pi/packages/ai/src/legacy-api-aliases.ts	N	0	Deprecated function aliases.
+pi/packages/ai/src/model-catalog.ts	N	1	Flattens grouped catalog data into typed lists.
+pi/packages/ai/src/models-store.ts	N	1	Store interface for persisted model lists.
+pi/packages/ai/src/models.ts	S	3	Model registry, cost calculation, thinking-level clamping.
+pi/packages/ai/src/oauth.ts	N	0	Type-only compatibility exports.
+pi/packages/ai/src/session-resources.ts	N	1	Per-session cleanup hooks.
+pi/packages/ai/src/telemetry.ts	S	2	Spans and metrics for model requests; content never recorded.
+pi/packages/ai/src/types.ts	R	3	Shared types: messages, usage, options, stream events, compat.
+pi/packages/ai/src/api/anthropic-messages.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/anthropic-messages.ts	R	3	Claude adapter: cache marks, thinking, tools, threads, strict fallback.
+pi/packages/ai/src/api/azure-openai-config.ts	R	1	Azure base URL and deployment name handling.
+pi/packages/ai/src/api/azure-openai-responses.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/azure-openai-responses.ts	S	1	Azure variant of the Responses adapter.
+pi/packages/ai/src/api/bedrock-converse-stream.lazy.ts	N	0	Lazy loader for the Node-only Bedrock adapter.
+pi/packages/ai/src/api/bedrock-converse-stream.ts	R	2	Bedrock adapter: cache points, per-family thinking, replay rules.
+pi/packages/ai/src/api/classifier-shared.ts	N	0	Classifier helpers.
+pi/packages/ai/src/api/cloudflare-ai-binding.ts	N	0	Cloudflare Worker binding transport.
+pi/packages/ai/src/api/cloudflare-workers-ai-system-one.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/cloudflare-workers-ai-system-one.ts	N	0	Cloudflare classifier adapter.
+pi/packages/ai/src/api/cloudflare.ts	R	0	Cloudflare URL placeholders.
+pi/packages/ai/src/api/constrained-sampling.ts	R	2	Turns tool schemas into each vendor's strict subset.
+pi/packages/ai/src/api/github-copilot-headers.ts	R	0	Copilot request headers.
+pi/packages/ai/src/api/google-generative-ai.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/google-generative-ai.ts	R	3	Gemini adapter: thinking config, usage, retry, finish reasons.
+pi/packages/ai/src/api/google-interactions-errors.ts	R	1	Rewrites Google plan limit errors.
+pi/packages/ai/src/api/google-interactions.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/google-interactions.ts	R	2	Google Interactions adapter with skip-signature placeholder.
+pi/packages/ai/src/api/google-model-id.ts	R	2	Detects Gemini generation from model ID.
+pi/packages/ai/src/api/google-shared.ts	R	3	Gemini message conversion, thought signatures, images, finish reasons.
+pi/packages/ai/src/api/google-vertex.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/google-vertex.ts	S	1	Vertex variant of the Gemini adapter.
+pi/packages/ai/src/api/json-request.ts	R	1	Small POST helper with retries for non-chat APIs.
+pi/packages/ai/src/api/lazy.ts	R	1	Lazy loading wrapper for adapters.
+pi/packages/ai/src/api/llama-cpp-classify.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/llama-cpp-classify.ts	N	0	llama.cpp classifier adapter.
+pi/packages/ai/src/api/mistral-conversations.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/mistral-conversations.ts	R	2	Mistral adapter: 9-character tool IDs, prompt_mode, strict opt-in.
+pi/packages/ai/src/api/openai-codex-responses.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openai-codex-responses.ts	S	2	ChatGPT subscription adapter: WebSocket, retries, cache-safe system prompt.
+pi/packages/ai/src/api/openai-completions-reasoning.ts	R	3	Collects and replays reasoning fields of compatible hosts.
+pi/packages/ai/src/api/openai-completions.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openai-completions.ts	R	3	OpenAI-compatible adapter: compat detection, thinking formats, usage, images.
+pi/packages/ai/src/api/openai-decisions.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openai-decisions.ts	N	0	OpenAI Decisions classifier adapter.
+pi/packages/ai/src/api/openai-prompt-cache.ts	R	2	Cuts prompt cache key to 64 characters.
+pi/packages/ai/src/api/openai-responses-shared.ts	S	2	Responses conversion, stream handling, reasoning removal reports.
+pi/packages/ai/src/api/openai-responses.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openai-responses.ts	R	3	Responses adapter: encrypted reasoning, cache key, minimum output.
+pi/packages/ai/src/api/openrouter-chat-images.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openrouter-chat-images.ts	N	0	Image generation over OpenRouter chat.
+pi/packages/ai/src/api/openrouter-images-shared.ts	N	0	Image generation helpers.
+pi/packages/ai/src/api/openrouter-images.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/openrouter-images.ts	N	0	OpenRouter image generation.
+pi/packages/ai/src/api/pi-decision.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/pi-decision.ts	N	0	Pi classifier protocol.
+pi/packages/ai/src/api/pi-image.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/pi-image.ts	N	0	Pi image protocol.
+pi/packages/ai/src/api/pi-messages.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/pi-messages.ts	S	1	Pi's own gateway protocol.
+pi/packages/ai/src/api/simple-options.ts	R	3	Output cap, context safety margin, thinking budgets.
+pi/packages/ai/src/api/strict-tool-rejections.ts	R	2	Remembers Claude strict tool rejections per session; observed limits.
+pi/packages/ai/src/api/system-one-shared.ts	S	1	Classifier shared code; the only place image counts are enforced.
+pi/packages/ai/src/api/transform-messages.ts	R	3	Cross-model replay: drops thinking and images, fills orphan tool results.
+pi/packages/ai/src/api/typesafe-system-one.lazy.ts	N	0	Lazy loader stub for the adapter.
+pi/packages/ai/src/api/typesafe-system-one.ts	N	0	TypeSafe classifier adapter.
+pi/packages/ai/src/auth/context.ts	N	0	Reads environment and files for auth.
+pi/packages/ai/src/auth/credential-store.ts	N	1	In-memory credential store.
+pi/packages/ai/src/auth/helpers.ts	N	0	Auth helper constructors.
+pi/packages/ai/src/auth/resolve.ts	N	1	Resolves a key or token for a request.
+pi/packages/ai/src/auth/types.ts	N	0	Auth and credential types.
+pi/packages/ai/src/auth/oauth/anthropic.ts	N	0	Claude subscription sign-in.
+pi/packages/ai/src/auth/oauth/callback-server.ts	N	0	Local redirect server for sign-in.
+pi/packages/ai/src/auth/oauth/device-code.ts	N	0	Device code polling.
+pi/packages/ai/src/auth/oauth/github-copilot.ts	N	0	Copilot sign-in.
+pi/packages/ai/src/auth/oauth/google-ai-ultra.ts	N	0	Google plan sign-in.
+pi/packages/ai/src/auth/oauth/kimi-coding.ts	N	0	Kimi subscription sign-in.
+pi/packages/ai/src/auth/oauth/load.ts	N	0	Lazy loaders for sign-in flows.
+pi/packages/ai/src/auth/oauth/meta.ts	N	0	Meta sign-in.
+pi/packages/ai/src/auth/oauth/openai-chatgpt.ts	N	0	ChatGPT token sharing sign-in.
+pi/packages/ai/src/auth/oauth/openai-codex.ts	N	0	Codex sign-in.
+pi/packages/ai/src/auth/oauth/openrouter.ts	N	0	OpenRouter sign-in.
+pi/packages/ai/src/auth/oauth/pkce.ts	N	0	PKCE helper.
+pi/packages/ai/src/auth/oauth/radius.ts	N	0	Radius sign-in.
+pi/packages/ai/src/auth/oauth/trusted-url.ts	N	0	Allows only http and https sign-in links.
+pi/packages/ai/src/auth/oauth/xai.ts	N	0	xAI sign-in.
+pi/packages/ai/src/compat/extension-oauth-types.ts	N	0	Old sign-in types.
+pi/packages/ai/src/providers/all.ts	S	1	Lists every built-in provider.
+pi/packages/ai/src/providers/amazon-bedrock.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/amazon-bedrock.ts	S	1	Bedrock provider and auth.
+pi/packages/ai/src/providers/ant-ling.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/ant-ling.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/anthropic.models.ts	R	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/anthropic.ts	S	1	Claude provider and auth.
+pi/packages/ai/src/providers/azure.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/azure.ts	N	1	Azure provider.
+pi/packages/ai/src/providers/baseten.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/baseten.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/cerebras.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/cerebras.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/cloudflare-ai-gateway.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/cloudflare-ai-gateway.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/cloudflare-auth.ts	N	0	Cloudflare auth resolution.
+pi/packages/ai/src/providers/cloudflare-stream.ts	N	0	Fills Cloudflare URL placeholders.
+pi/packages/ai/src/providers/cloudflare-workers-ai.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/cloudflare-workers-ai.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/compat-schema.ts	R	3	Every compat flag a compatible endpoint can set, documented.
+pi/packages/ai/src/providers/deepseek.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/deepseek.ts	S	1	DeepSeek provider.
+pi/packages/ai/src/providers/faux.ts	S	3	Scripted fake model with simulated prompt cache for offline tests.
+pi/packages/ai/src/providers/fireworks.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/fireworks.ts	N	1	Provider registration.
+pi/packages/ai/src/providers/github-copilot.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/github-copilot.ts	R	0	Copilot provider with account model filter.
+pi/packages/ai/src/providers/google-ai-ultra.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/google-ai-ultra.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/google-vertex.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/google-vertex.ts	S	1	Vertex provider and auth.
+pi/packages/ai/src/providers/google.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/google.ts	S	1	Gemini provider.
+pi/packages/ai/src/providers/groq.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/groq.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/huggingface.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/huggingface.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/kimi-coding.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/kimi-coding.ts	R	1	Kimi Coding provider over the compatible API.
+pi/packages/ai/src/providers/meta.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/meta.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/minimax-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/minimax-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/minimax.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/minimax.ts	N	1	Provider registration.
+pi/packages/ai/src/providers/mistral.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/mistral.ts	S	1	Mistral provider.
+pi/packages/ai/src/providers/model-data-generated-at.ts	N	0	Catalog generation timestamp.
+pi/packages/ai/src/providers/model-schema.ts	R	2	Schema of a model record: input types, limits, cost.
+pi/packages/ai/src/providers/moonshotai-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/moonshotai-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/moonshotai.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/moonshotai.ts	N	1	Provider registration.
+pi/packages/ai/src/providers/nvidia.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/nvidia.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/openai-codex.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/openai-codex.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/openai.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/openai.ts	S	1	OpenAI provider.
+pi/packages/ai/src/providers/opencode-go.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/opencode-go.ts	R	0	OpenCode Go provider.
+pi/packages/ai/src/providers/opencode-headers.ts	N	0	Adds OpenCode session header.
+pi/packages/ai/src/providers/opencode.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/opencode.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/openrouter-api.ts	S	1	OpenRouter model loading and pricing.
+pi/packages/ai/src/providers/openrouter-user-models.ts	N	0	Limits catalog to models a key may use.
+pi/packages/ai/src/providers/openrouter.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/openrouter.ts	S	1	OpenRouter provider.
+pi/packages/ai/src/providers/preferred.ts	N	0	Preferred model hints.
+pi/packages/ai/src/providers/qwen-token-plan-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/qwen-token-plan-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/qwen-token-plan-individual-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/qwen-token-plan-individual-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/qwen-token-plan-individual.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/qwen-token-plan-individual.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/qwen-token-plan.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/qwen-token-plan.ts	R	1	Qwen plan provider over the compatible API.
+pi/packages/ai/src/providers/radius-config.ts	N	0	Radius gateway configuration parsing.
+pi/packages/ai/src/providers/radius.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/radius.ts	N	0	Radius gateway provider.
+pi/packages/ai/src/providers/schema-builders.ts	N	0	Schema helpers for configuration.
+pi/packages/ai/src/providers/together.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/together.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/typesafe.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/typesafe.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/vercel-ai-gateway.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/vercel-ai-gateway.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/xai.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/xai.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/xiaomi-token-plan-ams.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/xiaomi-token-plan-ams.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/xiaomi-token-plan-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/xiaomi-token-plan-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/xiaomi-token-plan-sgp.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/xiaomi-token-plan-sgp.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/xiaomi.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/xiaomi.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/zai-coding-cn.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/zai-coding-cn.ts	N	0	Provider registration.
+pi/packages/ai/src/providers/zai.models.ts	N	0	Generated wrapper exposing this provider's catalog.
+pi/packages/ai/src/providers/zai.ts	N	1	Provider registration.
+pi/packages/ai/src/providers/classifiers/register-builtins.ts	N	0	Registers classifier adapters.
+pi/packages/ai/src/providers/images/register-builtins.ts	N	0	Registers image generation adapters.
+pi/packages/ai/src/utils/abort-signals.ts	R	1	Combines abort signals.
+pi/packages/ai/src/utils/abort.ts	R	1	Abort helpers.
+pi/packages/ai/src/utils/diagnostics.ts	N	1	Diagnostic records attached to replies.
+pi/packages/ai/src/utils/error-body.ts	R	2	Builds one error message from vendor error bodies.
+pi/packages/ai/src/utils/estimate.ts	R	3	Token estimate: last real usage plus characters, fixed image cost.
+pi/packages/ai/src/utils/event-stream.ts	R	1	Async event stream class.
+pi/packages/ai/src/utils/hash.ts	R	0	Short string hash.
+pi/packages/ai/src/utils/headers.ts	R	0	Header conversion.
+pi/packages/ai/src/utils/identity.ts	N	1	User-Agent and client attribution headers.
+pi/packages/ai/src/utils/json-parse.ts	R	3	Repairs tool arguments; never keeps a partial prefix.
+pi/packages/ai/src/utils/model-operations.ts	N	0	Model type checks and error results.
+pi/packages/ai/src/utils/models-error.ts	R	1	Error class with codes.
+pi/packages/ai/src/utils/node-http-proxy.ts	N	1	Proxy settings for requests.
+pi/packages/ai/src/utils/oauth-page.ts	N	0	Sign-in result web page.
+pi/packages/ai/src/utils/openrouter-cost.ts	R	1	Reads OpenRouter reported cost.
+pi/packages/ai/src/utils/openrouter-finish-reason.ts	R	2	Uses OpenRouter native finish reason to flag bad responses.
+pi/packages/ai/src/utils/overflow.ts	R	3	Detects context overflow: many patterns plus silent cases.
+pi/packages/ai/src/utils/provider-env.ts	N	0	Environment lookup with Bun fallback.
+pi/packages/ai/src/utils/provider-retry.ts	R	3	Request retry rules and server wait handling.
+pi/packages/ai/src/utils/retry.ts	R	3	Text patterns deciding which errors retry.
+pi/packages/ai/src/utils/sanitize-unicode.ts	R	2	Removes unpaired surrogates before sending.
+pi/packages/ai/src/utils/sleep.ts	R	0	Abortable sleep.
+pi/packages/ai/src/utils/sse.ts	R	1	Server-sent events parser.
+pi/packages/ai/src/utils/streaming-json.ts	S	1	Tolerant parser for arguments while streaming.
+pi/packages/ai/src/utils/string-enum.ts	R	2	Enum schema that Google accepts.
+pi/packages/ai/src/utils/text.ts	R	2	Joins message content and system sections into strings.
+pi/packages/ai/src/utils/transcript.ts	R	2	Resolves mid-conversation system and tool changes.
+pi/packages/ai/src/utils/uuid.ts	R	0	Time-ordered IDs.
+pi/packages/ai/src/utils/validation.ts	R	3	Coerces and validates tool arguments, returns errors to model.
+pi/packages/ai/src/utils/version.ts	R	0	Version constant.
+pi/packages/codemode/README.md	R	1	Scripts that call tools inside a QuickJS sandbox.
+pi/packages/codemode/vitest.config.ts	N	0	Test runner configuration.
+pi/packages/codemode/examples/cloudflare/README.md	N	0	Cloudflare example notes.
+pi/packages/codemode/examples/cloudflare/agent/src/index.ts	N	0	Example session worker.
+pi/packages/codemode/examples/cloudflare/sandbox/src/index.ts	N	0	Example sandbox worker.
+pi/packages/codemode/src/cloudflare.ts	N	0	Cloudflare entry point.
+pi/packages/codemode/src/declarations.ts	S	1	Renders tool schemas as TypeScript declarations with size caps.
+pi/packages/codemode/src/discovery.ts	S	1	Tool description text and tool search for scripts.
+pi/packages/codemode/src/index.ts	N	0	Public exports.
+pi/packages/codemode/src/names.ts	N	0	Tool name to identifier mapping.
+pi/packages/codemode/src/portable.ts	N	0	Entry without Node built-ins.
+pi/packages/codemode/src/ranking.ts	N	0	BM25 ranking for tool search.
+pi/packages/codemode/src/source.ts	N	0	Script source format with options line.
+pi/packages/codemode/src/types.ts	N	1	Sandbox types.
+pi/packages/codemode/src/wasm.ts	N	0	Loads QuickJS WebAssembly.
+pi/packages/codemode/src/runtime/execution.ts	N	1	Host side of one script execution.
+pi/packages/codemode/src/runtime/host.ts	N	0	One worker thread per execution.
+pi/packages/codemode/src/runtime/inline.ts	N	0	Runs the VM on the calling thread.
+pi/packages/codemode/src/runtime/prelude-source.ts	N	1	In-sandbox helpers and output caps.
+pi/packages/codemode/src/runtime/protocol.ts	N	0	Host and worker messages.
+pi/packages/codemode/src/runtime/remote.ts	N	0	Runs the VM in another isolate.
+pi/packages/codemode/src/runtime/vm.ts	N	0	Drives one VM, deterministic clock and randomness.
+pi/packages/codemode/src/runtime/worker.ts	N	0	Worker thread entry.
+pi/packages/mcp/README.md	S	1	MCP client guide.
+pi/packages/mcp/vitest.config.ts	N	0	Test runner configuration.
+pi/packages/mcp/src/auth-provider.ts	N	0	Token provider interface.
+pi/packages/mcp/src/client.ts	S	2	MCP client: requests, timeouts, pagination, input rounds.
+pi/packages/mcp/src/config-schema.ts	S	0	Schema of server configuration.
+pi/packages/mcp/src/config.ts	R	1	Server configuration resolution.
+pi/packages/mcp/src/index.ts	N	0	Public exports.
+pi/packages/mcp/src/input-schema.ts	R	2	Normalizes tool schemas; rejects property names Claude refuses.
+pi/packages/mcp/src/model-content.ts	R	1	Converts MCP results to model content.
+pi/packages/mcp/src/naming.ts	R	2	Safe 64-character tool names with hash suffix.
+pi/packages/mcp/src/output-limit.ts	R	2	Cuts tool output at 20 KiB from the middle, saves full text.
+pi/packages/mcp/src/result-schema.ts	S	0	Schema of tool results.
+pi/packages/mcp/src/oauth/auth-provider.ts	N	0	Token refresh for MCP servers.
+pi/packages/mcp/src/oauth/callback.ts	N	0	Sign-in redirect server.
+pi/packages/mcp/src/oauth/client-settings.ts	N	0	OAuth client settings.
+pi/packages/mcp/src/oauth/discovery.ts	N	0	OAuth metadata discovery.
+pi/packages/mcp/src/oauth/errors.ts	N	0	OAuth errors.
+pi/packages/mcp/src/oauth/flow.ts	N	0	OAuth flow.
+pi/packages/mcp/src/oauth/index.ts	N	0	Exports.
+pi/packages/mcp/src/oauth/loopback.ts	N	0	Loopback sign-in.
+pi/packages/mcp/src/oauth/provider.ts	N	0	OAuth state store.
+pi/packages/mcp/src/oauth/sign-in.ts	N	0	Sign-in steps.
+pi/packages/mcp/src/oauth/types.ts	N	0	OAuth types.
+pi/packages/mcp/src/protocol/content.ts	S	1	MCP content types and conversion to text and images.
+pi/packages/mcp/src/protocol/http-headers.ts	N	0	MCP HTTP headers.
+pi/packages/mcp/src/protocol/jsonrpc.ts	N	0	JSON-RPC types and errors.
+pi/packages/mcp/src/protocol/stateless.ts	N	0	Stateless protocol helpers.
+pi/packages/mcp/src/protocol/types.ts	N	0	Protocol types and versions.
+pi/packages/mcp/src/testing/index.ts	N	0	Test transport exports.
+pi/packages/mcp/src/transports/in-memory.ts	N	0	In-memory transport.
+pi/packages/mcp/src/transports/lines.ts	R	1	Line-framed reading with size and stderr caps.
+pi/packages/mcp/src/transports/pipe.ts	N	0	Transport over a caller's pipe.
+pi/packages/mcp/src/transports/stdio.ts	R	2	Child server processes: own process group, staged shutdown.
+pi/packages/mcp/src/transports/streamable-http.ts	S	1	HTTP transport with reconnect.
+pi/packages/mcp/src/transports/transport.ts	S	0	Transport interface.
+pi/packages/schema/README.md	S	2	Validator that coerces model arguments before checking.
+pi/packages/schema/vitest.config.ts	N	0	Test runner configuration.
+pi/packages/schema/src/annotations.ts	N	0	Tracks evaluated properties.
+pi/packages/schema/src/builders.ts	N	1	Schema builder functions.
+pi/packages/schema/src/checks.ts	N	0	Primitive checks.
+pi/packages/schema/src/coerce.ts	S	3	Argument coercion passes, including null to text.
+pi/packages/schema/src/compiler.ts	N	0	Compiles schemas into checks.
+pi/packages/schema/src/explain.ts	S	2	Writes validation error messages.
+pi/packages/schema/src/index.ts	N	0	Exports.
+pi/packages/schema/src/resolver.ts	N	0	Resolves references.
+pi/packages/schema/src/shared.ts	N	0	Shared regex cache.
+pi/packages/schema/src/typebox-static.ts	N	0	Static types.
+pi/packages/schema/src/types.ts	N	0	Types.
+pi/packages/schema/src/validator.ts	S	2	Coerce then validate entry points.
+pi/packages/schema/src/formats/index.ts	N	0	Table of string format checkers.
+pi/packages/schema/src/formats/typebox/date.ts	N	0	String format check: date.
+pi/packages/schema/src/formats/typebox/date_time.ts	N	0	String format check: date_time.
+pi/packages/schema/src/formats/typebox/duration.ts	N	0	String format check: duration.
+pi/packages/schema/src/formats/typebox/email.ts	N	0	String format check: email.
+pi/packages/schema/src/formats/typebox/hostname.ts	N	0	String format check: hostname.
+pi/packages/schema/src/formats/typebox/idn_email.ts	N	0	String format check: idn_email.
+pi/packages/schema/src/formats/typebox/idn_hostname.ts	N	0	String format check: idn_hostname.
+pi/packages/schema/src/formats/typebox/ipv4.ts	N	0	String format check: ipv4.
+pi/packages/schema/src/formats/typebox/ipv6.ts	N	0	String format check: ipv6.
+pi/packages/schema/src/formats/typebox/iri.ts	N	0	String format check: iri.
+pi/packages/schema/src/formats/typebox/iri_reference.ts	N	0	String format check: iri_reference.
+pi/packages/schema/src/formats/typebox/json_pointer.ts	N	0	String format check: json_pointer.
+pi/packages/schema/src/formats/typebox/json_pointer_uri_fragment.ts	N	0	String format check: json_pointer_uri_fragment.
+pi/packages/schema/src/formats/typebox/regex.ts	N	0	String format check: regex.
+pi/packages/schema/src/formats/typebox/relative_json_pointer.ts	N	0	String format check: relative_json_pointer.
+pi/packages/schema/src/formats/typebox/time.ts	N	0	String format check: time.
+pi/packages/schema/src/formats/typebox/uri.ts	N	0	String format check: uri.
+pi/packages/schema/src/formats/typebox/uri_reference.ts	N	0	String format check: uri_reference.
+pi/packages/schema/src/formats/typebox/uri_template.ts	N	0	String format check: uri_template.
+pi/packages/schema/src/formats/typebox/url.ts	N	0	String format check: url.
+pi/packages/schema/src/formats/typebox/uuid.ts	N	0	String format check: uuid.
+pi/packages/schema/src/formats/typebox/idna/hostname.ts	N	0	String format check: hostname.
+pi/packages/schema/src/formats/typebox/idna/idn-hostname.ts	N	0	String format check: idn-hostname.
+pi/packages/schema/src/formats/typebox/idna/index.ts	N	0	String format check: index.
+pi/packages/schema/src/formats/typebox/idna/format/bidi.ts	N	0	String format check: bidi.
+pi/packages/schema/src/formats/typebox/idna/format/puny.ts	N	0	String format check: puny.
+pi/packages/schema/src/formats/typebox/idna/label/ascii.ts	N	0	String format check: ascii.
+pi/packages/schema/src/formats/typebox/idna/label/puny.ts	N	0	String format check: puny.
+pi/packages/schema/src/formats/typebox/idna/label/unicode.ts	N	0	String format check: unicode.
+pi/packages/schema/src/formats/typebox/idna/pattern/pattern.ts	N	0	String format check: pattern.

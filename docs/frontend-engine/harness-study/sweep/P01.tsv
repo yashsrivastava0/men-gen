@@ -1,0 +1,107 @@
+pi/packages/coding-agent/src/core/agent-session-runtime.ts	S	1	Swaps the live session on new, resume, fork, import; aborts the old one first
+pi/packages/coding-agent/src/core/agent-session-services.ts	S	1	Builds settings, model runtime and resource loader for one working folder
+pi/packages/coding-agent/src/core/agent-session.ts	R	3	Session policy: hooks, retry, compaction, boundaries, tools, events, stats
+pi/packages/coding-agent/src/core/auth-guidance.ts	N	0	Help texts for missing login or API key
+pi/packages/coding-agent/src/core/auth-storage.ts	S	1	Credential file with cross-process lock and OAuth refresh
+pi/packages/coding-agent/src/core/bash-executor.ts	R	1	Runs a user-typed shell command with bounded streamed output
+pi/packages/coding-agent/src/core/billing.ts	N	0	Billing warning and label hooks for one provider
+pi/packages/coding-agent/src/core/bug-report-upload.ts	N	0	Uploads a bug report
+pi/packages/coding-agent/src/core/bug-report.ts	N	0	Collects a redacted bug report
+pi/packages/coding-agent/src/core/cache-stats.ts	R	2	Detects prompt cache misses and their cost from usage numbers
+pi/packages/coding-agent/src/core/cache-warmer.ts	R	1	Re-sends the last request to keep one session's cache alive
+pi/packages/coding-agent/src/core/client-identity.ts	N	0	User-Agent and OAuth client identity
+pi/packages/coding-agent/src/core/crash-log.ts	R	1	Keeps the last five crash records for the next start
+pi/packages/coding-agent/src/core/defaults.ts	R	1	Default thinking level and the level list
+pi/packages/coding-agent/src/core/diagnostics.ts	R	0	Types for resource warnings and name collisions
+pi/packages/coding-agent/src/core/event-bus.ts	R	1	Tiny event bus whose handler errors are caught and logged
+pi/packages/coding-agent/src/core/exec.ts	R	1	Runs a child process with timeout, output cap, two-step kill
+pi/packages/coding-agent/src/core/experimental.ts	R	0	One environment flag for experimental features
+pi/packages/coding-agent/src/core/footer-data-provider.ts	N	0	Git branch and footer data for the terminal screen
+pi/packages/coding-agent/src/core/http-dispatcher.ts	R	2	Global HTTP client: 300 s idle timeout and proxy
+pi/packages/coding-agent/src/core/index.ts	N	0	Re-exports
+pi/packages/coding-agent/src/core/key-id-schema.ts	N	0	Schema for key names
+pi/packages/coding-agent/src/core/keybindings-schema.ts	N	0	Schema for keybindings file
+pi/packages/coding-agent/src/core/keybindings.ts	N	0	Terminal keybindings
+pi/packages/coding-agent/src/core/mcp-config-schema.ts	N	0	Published schema for the MCP config file
+pi/packages/coding-agent/src/core/mcp-servers.ts	S	1	Validates MCP server config and tool exposure
+pi/packages/coding-agent/src/core/messages.ts	R	2	Custom message kinds and how each is turned into model messages
+pi/packages/coding-agent/src/core/model-config.ts	S	1	Loads and validates models.json
+pi/packages/coding-agent/src/core/model-registry.ts	S	1	Thin older facade over the model runtime
+pi/packages/coding-agent/src/core/model-resolver.ts	S	1	Parses model names, picks default model, built-in defaults per provider
+pi/packages/coding-agent/src/core/model-runtime.ts	S	2	Providers, auth, catalog, streaming, virtual model routing
+pi/packages/coding-agent/src/core/models-store.ts	S	0	Locked JSON store for downloaded model lists
+pi/packages/coding-agent/src/core/nested-tool-calls.ts	R	1	Tools calling tools, with record size limits
+pi/packages/coding-agent/src/core/output-guard.ts	R	2	Keeps stray stdout out of the protocol stream
+pi/packages/coding-agent/src/core/package-manager.ts	N	0	Installs and resolves extension and skill packages
+pi/packages/coding-agent/src/core/pi-ai-schemas.ts	N	0	Config schema wrappers
+pi/packages/coding-agent/src/core/pi-manifest.ts	N	0	Reads the pi block of package.json
+pi/packages/coding-agent/src/core/project-trust.ts	N	1	Asks whether project-local resources may load
+pi/packages/coding-agent/src/core/prompt-templates.ts	S	0	Markdown prompt templates with argument substitution
+pi/packages/coding-agent/src/core/provider-composer.ts	S	1	Merges built-in, config-file and extension model definitions
+pi/packages/coding-agent/src/core/provider-matching.ts	R	0	Matches a provider name ignoring case
+pi/packages/coding-agent/src/core/radius-mcp.ts	N	0	Config entry for one vendor's MCP server
+pi/packages/coding-agent/src/core/radius.ts	N	0	One vendor gateway and its billing
+pi/packages/coding-agent/src/core/remote-catalog-provider.ts	N	0	Downloads model catalog updates
+pi/packages/coding-agent/src/core/resolve-config-value.ts	S	0	Config values from env vars or shell commands, cached
+pi/packages/coding-agent/src/core/resource-loader.ts	S	2	Finds extensions, skills, prompts, AGENTS/CLAUDE files and system prompt files
+pi/packages/coding-agent/src/core/runtime-credentials.ts	N	0	In-memory API key overlay
+pi/packages/coding-agent/src/core/sdk.ts	S	2	Creates a session: defaults, stream function, timeouts, image blocking
+pi/packages/coding-agent/src/core/session-cwd.ts	N	0	Handles a resumed session whose folder is gone
+pi/packages/coding-agent/src/core/session-export.ts	N	0	Writes a session branch as JSONL
+pi/packages/coding-agent/src/core/session-manager.ts	S	3	Append-only JSONL session tree, projection, context edits, compaction entries
+pi/packages/coding-agent/src/core/settings-defaults.ts	R	2	Default numbers for compaction, retry, images, warming
+pi/packages/coding-agent/src/core/settings-diagnostics.ts	N	0	Collects settings file warnings
+pi/packages/coding-agent/src/core/settings-manager.ts	S	2	Global and project settings, per-model compaction overrides
+pi/packages/coding-agent/src/core/settings-schema.ts	S	1	Schema of every setting
+pi/packages/coding-agent/src/core/skills.ts	R	2	Finds SKILL.md files and lists them in the prompt
+pi/packages/coding-agent/src/core/slash-commands.ts	N	0	List of terminal slash commands
+pi/packages/coding-agent/src/core/source-info.ts	N	0	Where a resource came from
+pi/packages/coding-agent/src/core/system-prompt.ts	R	3	Builds the system prompt in tagged sections and diffs them
+pi/packages/coding-agent/src/core/timings.ts	R	0	Startup timing when an env flag is set
+pi/packages/coding-agent/src/core/trust-manager.ts	S	1	Stores project trust decisions and detects resources needing trust
+pi/packages/coding-agent/src/core/usage-totals.ts	R	2	Sums token and cost usage, including tool and summary usage
+pi/packages/coding-agent/src/core/virtual-models.ts	R	2	A model that routes each request to a real one
+pi/packages/coding-agent/src/core/compaction/branch-summarization.ts	R	1	Summarises an abandoned branch of the session tree
+pi/packages/coding-agent/src/core/compaction/compaction.ts	R	3	When and where to cut history, and how to summarise it
+pi/packages/coding-agent/src/core/compaction/index.ts	R	0	Re-exports
+pi/packages/coding-agent/src/core/compaction/utils.ts	R	3	Turns messages into text for the summariser and tracks file lists
+pi/packages/coding-agent/src/core/export-html/ansi-to-html.ts	N	0	Terminal colours to HTML for export
+pi/packages/coding-agent/src/core/export-html/index.ts	N	0	Exports a session as one HTML file
+pi/packages/coding-agent/src/core/export-html/template.js	N	0	Browser script of the HTML export
+pi/packages/coding-agent/src/core/export-html/tool-renderer.ts	N	0	Renders tools into the HTML export
+pi/packages/coding-agent/src/core/export-html/vendor/highlight.min.js	N	0	Third-party code highlighter
+pi/packages/coding-agent/src/core/export-html/vendor/marked-cjk-friendly.min.js	N	0	Third-party markdown add-on
+pi/packages/coding-agent/src/core/export-html/vendor/marked.min.js	N	0	Third-party markdown parser
+pi/packages/coding-agent/src/core/extensions/index.ts	S	0	Re-exports of the extension system
+pi/packages/coding-agent/src/core/extensions/jiti-loader.ts	R	0	Exports the TypeScript loader
+pi/packages/coding-agent/src/core/extensions/jiti-static-loader.ts	R	0	Static variant of the loader for compiled builds
+pi/packages/coding-agent/src/core/extensions/loader.ts	S	1	Loads extension files and builds their API object
+pi/packages/coding-agent/src/core/extensions/pi-ai-extension-view.ts	R	0	Module view of pi-ai given to extensions
+pi/packages/coding-agent/src/core/extensions/runner.ts	S	3	Runs hooks; which fail open and which block
+pi/packages/coding-agent/src/core/extensions/types.ts	S	3	All event, hook, boundary and tool definition types
+pi/packages/coding-agent/src/core/extensions/virtual-modules.ts	R	0	Modules that extensions may import
+pi/packages/coding-agent/src/core/extensions/wrapper.ts	R	0	Wraps extension tools as agent tools
+pi/packages/coding-agent/src/core/tools/bash.ts	R	3	Shell tool: timeout, background writers, truncation, environment
+pi/packages/coding-agent/src/core/tools/edit-diff.ts	S	2	Edit matching and fuzzy fallback
+pi/packages/coding-agent/src/core/tools/edit.ts	R	3	Edit tool
+pi/packages/coding-agent/src/core/tools/file-mutation-queue.ts	R	2	One writer at a time per real path, in one process
+pi/packages/coding-agent/src/core/tools/find.ts	S	1	File name search
+pi/packages/coding-agent/src/core/tools/grep.ts	R	2	Content search with ripgrep and limits
+pi/packages/coding-agent/src/core/tools/index.ts	R	2	Tool registry and tool sets
+pi/packages/coding-agent/src/core/tools/ls.ts	R	1	Directory listing
+pi/packages/coding-agent/src/core/tools/output-accumulator.ts	R	2	Bounded streaming output with spill to a temp file
+pi/packages/coding-agent/src/core/tools/path-utils.ts	R	1	Path resolving and macOS spelling variants; no folder fence
+pi/packages/coding-agent/src/core/tools/powershell.ts	R	0	Windows shell variant of bash
+pi/packages/coding-agent/src/core/tools/read.ts	R	3	Read tool with paging and images
+pi/packages/coding-agent/src/core/tools/render-utils.ts	N	0	Terminal display helpers
+pi/packages/coding-agent/src/core/tools/tool-definition-wrapper.ts	R	1	Turns a tool definition into an agent tool
+pi/packages/coding-agent/src/core/tools/truncate.ts	R	2	Line and byte limits for tool output
+pi/packages/coding-agent/src/core/tools/write.ts	R	3	Write tool
+pi/packages/coding-agent/src/core/tools/renderers/bash.ts	N	0	Terminal display for bash
+pi/packages/coding-agent/src/core/tools/renderers/edit.ts	N	0	Terminal display for edit
+pi/packages/coding-agent/src/core/tools/renderers/find.ts	N	0	Terminal display for find
+pi/packages/coding-agent/src/core/tools/renderers/grep.ts	N	0	Terminal display for grep
+pi/packages/coding-agent/src/core/tools/renderers/index.ts	N	0	Renderer lookup, kept apart from execution
+pi/packages/coding-agent/src/core/tools/renderers/ls.ts	N	0	Terminal display for ls
+pi/packages/coding-agent/src/core/tools/renderers/read.ts	N	0	Terminal display for read
+pi/packages/coding-agent/src/core/tools/renderers/write.ts	N	0	Terminal display for write

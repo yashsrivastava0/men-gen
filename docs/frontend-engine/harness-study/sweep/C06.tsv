@@ -1,0 +1,342 @@
+cline/apps/vscode/src/core/README.md	R	0	One-paragraph map: extension, webview, controller, task; task folder no longer matches.
+cline/apps/vscode/src/core/api/index.ts	R	0	Types only for API handler info; real handler moved to the SDK adapter.
+cline/apps/vscode/src/core/context/context-tracking/ContextTrackerTypes.ts	R	2	Per-task record of files read, edited by agent or user, with timestamps.
+cline/apps/vscode/src/core/context/context-tracking/FileContextTracker.ts	R	3	Watches read files for outside edits so the model re-reads; never instantiated today.
+cline/apps/vscode/src/core/context/instructions/user-instructions/cline-rules.ts	R	1	UI rule toggles synced from rule-file frontmatter; path and symlink checks before writing.
+cline/apps/vscode/src/core/context/instructions/user-instructions/external-rules.ts	R	0	Refreshes on/off toggles for Windsurf, Cursor and AGENTS.md rule files.
+cline/apps/vscode/src/core/context/instructions/user-instructions/frontmatter.ts	S	1	YAML frontmatter parse, fail-open; byte-preserving edit of the disabled flag.
+cline/apps/vscode/src/core/context/instructions/user-instructions/rule-conditionals.ts	R	3	Rules activated by path globs in frontmatter; heuristic path extraction; unused now.
+cline/apps/vscode/src/core/context/instructions/user-instructions/rule-helpers.ts	R	2	Loads rule files with path conditions and toggles; content loaders have no callers.
+cline/apps/vscode/src/core/context/instructions/user-instructions/skills.ts	R	1	Finds SKILL.md folders; name must equal folder; remote over global over project.
+cline/apps/vscode/src/core/context/instructions/user-instructions/workflows.ts	R	1	Workflow toggle refresh; serialised queue and merge guard against mid-scan changes.
+cline/apps/vscode/src/core/controller/grpc-handler.ts	S	1	Routes webview requests to unary or streaming handlers; records them.
+cline/apps/vscode/src/core/controller/grpc-request-registry.ts	R	1	Tracks streaming requests and their cleanup functions by ID.
+cline/apps/vscode/src/core/controller/index.ts	R	0	Re-exports the SDK controller.
+cline/apps/vscode/src/core/controller/account/accountLoginClicked.ts	R	0	Starts the Cline OAuth login.
+cline/apps/vscode/src/core/controller/account/accountLogoutClicked.ts	R	0	Signs out.
+cline/apps/vscode/src/core/controller/account/authStateChanged.ts	R	0	Stores user info.
+cline/apps/vscode/src/core/controller/account/getOrganizationCredits.ts	R	0	Fetches organisation balance and usage.
+cline/apps/vscode/src/core/controller/account/getRedirectUrl.ts	R	0	Returns the IDE redirect URL.
+cline/apps/vscode/src/core/controller/account/getUserCredits.ts	R	0	Fetches balance, usage and payments.
+cline/apps/vscode/src/core/controller/account/getUserOrganizations.ts	R	0	Lists organisations with a 10 second timeout.
+cline/apps/vscode/src/core/controller/account/hicapAuthClicked.ts	R	0	Opens Hicap login.
+cline/apps/vscode/src/core/controller/account/openAiCodexSignIn.ts	R	0	Codex OAuth; ignores abandoned flows.
+cline/apps/vscode/src/core/controller/account/openAiCodexSignOut.ts	R	0	Clears Codex credentials.
+cline/apps/vscode/src/core/controller/account/openrouterAuthClicked.ts	R	0	Opens OpenRouter login.
+cline/apps/vscode/src/core/controller/account/requestyAuthClicked.ts	R	0	Opens Requesty login.
+cline/apps/vscode/src/core/controller/account/setUserOrganization.ts	R	1	Switches account; after 10s says it may still finish.
+cline/apps/vscode/src/core/controller/account/submitLimitIncreaseRequest.ts	R	0	Asks the admin for a higher spend limit.
+cline/apps/vscode/src/core/controller/account/subscribeToAuthStatusUpdate.ts	R	0	Auth status stream.
+cline/apps/vscode/src/core/controller/browser/discoverBrowser.ts	N	0	Finds Chrome instances; settings helper only.
+cline/apps/vscode/src/core/controller/browser/getBrowserConnectionInfo.ts	N	0	Reports browser connection settings.
+cline/apps/vscode/src/core/controller/browser/getDetectedChromePath.ts	N	0	Returns the detected Chrome path.
+cline/apps/vscode/src/core/controller/browser/relaunchChromeDebugMode.ts	R	0	Relaunches Chrome with debugging, from settings.
+cline/apps/vscode/src/core/controller/browser/testBrowserConnection.ts	R	0	Tests a Chrome debug connection, from settings.
+cline/apps/vscode/src/core/controller/checkpoints/checkpointExistsForMessage.ts	R	1	Says whether code can be restored from a message.
+cline/apps/vscode/src/core/controller/checkpoints/checkpointLatestChangesCount.ts	R	1	Counts files changed since the latest checkpoint.
+cline/apps/vscode/src/core/controller/checkpoints/checkpointRestore.ts	R	1	Restores task, workspace or both to a checkpoint.
+cline/apps/vscode/src/core/controller/checkpoints/checkpointViewLatestChanges.ts	R	1	Opens a multi-file diff since the latest checkpoint.
+cline/apps/vscode/src/core/controller/cloud/chooseCloudTaskTarget.ts	R	0	Records local or cloud choice.
+cline/apps/vscode/src/core/controller/cloud/connectGitHub.ts	R	0	Opens GitHub app install page.
+cline/apps/vscode/src/core/controller/cloud/getGitHubConnection.ts	R	0	Returns GitHub connection and repositories.
+cline/apps/vscode/src/core/controller/cloud/getRepositoryBranches.ts	R	0	Lists repository branches.
+cline/apps/vscode/src/core/controller/cloud/openCloudSessionDashboard.ts	R	0	Opens the cloud session page.
+cline/apps/vscode/src/core/controller/cloud/refreshClinePassSubscription.ts	R	0	Rechecks subscription.
+cline/apps/vscode/src/core/controller/cloud/resolveCloudSessionStatuses.ts	R	0	Status for only the sessions shown on screen.
+cline/apps/vscode/src/core/controller/cloud/setCloudModel.ts	R	0	Saves model for new cloud tasks.
+cline/apps/vscode/src/core/controller/commands/addToCline.ts	R	0	Adds selected code and problems to the chat input.
+cline/apps/vscode/src/core/controller/commands/explainWithCline.ts	R	0	Starts an explain task for selected code.
+cline/apps/vscode/src/core/controller/commands/fixWithCline.ts	R	1	Starts a fix task with selection plus its diagnostics.
+cline/apps/vscode/src/core/controller/commands/improveWithCline.ts	R	0	Starts an improve task for selected code.
+cline/apps/vscode/src/core/controller/file/copyToClipboard.ts	R	0	Copies text.
+cline/apps/vscode/src/core/controller/file/createHook.ts	R	1	Writes a hook from a template, disabled by default, then clears cache.
+cline/apps/vscode/src/core/controller/file/createRuleFile.ts	R	0	Creates a rule or workflow file.
+cline/apps/vscode/src/core/controller/file/createSkillFile.ts	R	0	Creates a skill folder from a template.
+cline/apps/vscode/src/core/controller/file/deleteHook.ts	R	0	Deletes a hook file and clears the cache.
+cline/apps/vscode/src/core/controller/file/deleteRuleFile.ts	R	0	Deletes a rule or workflow file.
+cline/apps/vscode/src/core/controller/file/deleteSkillFile.ts	R	0	Removes a skill folder and its toggle.
+cline/apps/vscode/src/core/controller/file/getRelativePaths.ts	R	0	Turns dropped URIs into workspace paths; rejects outside files.
+cline/apps/vscode/src/core/controller/file/ifFileExistsRelativePath.ts	R	0	Says whether a file exists.
+cline/apps/vscode/src/core/controller/file/openDiskConversationHistory.ts	R	0	Opens a task history file.
+cline/apps/vscode/src/core/controller/file/openFile.ts	R	0	Opens a file or a managed rule copy.
+cline/apps/vscode/src/core/controller/file/openFileRelativePath.ts	R	0	Opens a workspace file.
+cline/apps/vscode/src/core/controller/file/openImage.ts	R	0	Opens an image.
+cline/apps/vscode/src/core/controller/file/openMention.ts	R	0	Opens a mention in the editor.
+cline/apps/vscode/src/core/controller/file/openThirdPartyNotices.ts	R	0	Opens licence notices.
+cline/apps/vscode/src/core/controller/file/refreshHooks.ts	R	1	Lists hook files; enabled means executable bit, always true on Windows.
+cline/apps/vscode/src/core/controller/file/refreshRules.ts	R	0	Refreshes all rule and workflow toggles.
+cline/apps/vscode/src/core/controller/file/refreshSkills.ts	R	0	Lists global, workspace and managed skills.
+cline/apps/vscode/src/core/controller/file/searchCommits.ts	R	0	Searches git commits.
+cline/apps/vscode/src/core/controller/file/searchFiles.ts	R	0	Fuzzy file search for mentions with typed error reasons.
+cline/apps/vscode/src/core/controller/file/selectFiles.ts	R	0	File picker for images and files.
+cline/apps/vscode/src/core/controller/file/toggleAgentsRule.ts	R	1	Stores AGENTS.md switch in extension state only.
+cline/apps/vscode/src/core/controller/file/toggleClineRule.ts	R	2	Writes disabled into the rule file so the SDK obeys; reverts switch on failure.
+cline/apps/vscode/src/core/controller/file/toggleCursorRule.ts	R	0	Stores Cursor rule switch in state.
+cline/apps/vscode/src/core/controller/file/toggleHook.ts	R	1	Enables a hook by setting the executable bit; no-op on Windows.
+cline/apps/vscode/src/core/controller/file/toggleSkill.ts	R	1	Writes disabled into skill file so the SDK obeys the switch.
+cline/apps/vscode/src/core/controller/file/toggleWindsurfRule.ts	R	0	Stores Windsurf rule switch in state.
+cline/apps/vscode/src/core/controller/file/toggleWorkflow.ts	R	0	Stores workflow switches.
+cline/apps/vscode/src/core/controller/grpc-recorder/grpc-recorder.builder.ts	R	2	Builds the UI-protocol recorder, enabled only by local environment variables.
+cline/apps/vscode/src/core/controller/grpc-recorder/grpc-recorder.ts	R	2	Records every UI request and response with duration and status.
+cline/apps/vscode/src/core/controller/grpc-recorder/log-file-handler.ts	R	1	Writes the session log into tests/specs.
+cline/apps/vscode/src/core/controller/grpc-recorder/test-hooks.ts	R	2	After each response, records a state snapshot for replay tests.
+cline/apps/vscode/src/core/controller/grpc-recorder/types.ts	R	0	Log entry and statistics types.
+cline/apps/vscode/src/core/controller/marketplace/getMarketplaceCatalog.ts	R	0	Catalog filtered by organisation policy.
+cline/apps/vscode/src/core/controller/marketplace/installMarketplaceEntry.ts	R	0	Installs an entry if policy allows.
+cline/apps/vscode/src/core/controller/marketplace/listMarketplaceInstalledEntries.ts	R	0	Lists installed entries.
+cline/apps/vscode/src/core/controller/marketplace/listMarketplaceLocalInstalledEntries.ts	R	0	Lists locally installed entries.
+cline/apps/vscode/src/core/controller/marketplace/marketplace-helpers.ts	S	0	Marketplace catalog, install commands and secret redaction in output.
+cline/apps/vscode/src/core/controller/marketplace/toggleMarketplaceLocalInstalledEntry.ts	R	0	Toggles a local entry.
+cline/apps/vscode/src/core/controller/marketplace/uninstallMarketplaceEntry.ts	R	0	Uninstalls an entry.
+cline/apps/vscode/src/core/controller/marketplace/uninstallMarketplaceLocalInstalledEntry.ts	R	0	Uninstalls a local entry.
+cline/apps/vscode/src/core/controller/mcp/addRemoteMcpServer.ts	R	0	Adds a remote MCP server.
+cline/apps/vscode/src/core/controller/mcp/authenticateMcpServer.ts	R	0	Starts MCP OAuth.
+cline/apps/vscode/src/core/controller/mcp/deleteMcpServer.ts	R	0	Deletes an MCP server.
+cline/apps/vscode/src/core/controller/mcp/getLatestMcpServers.ts	R	0	Lists MCP servers.
+cline/apps/vscode/src/core/controller/mcp/openMcpSettings.ts	R	0	Opens the MCP settings file.
+cline/apps/vscode/src/core/controller/mcp/restartMcpServer.ts	R	0	Restarts an MCP server.
+cline/apps/vscode/src/core/controller/mcp/subscribeToMcpServers.ts	R	0	Stream of MCP server list.
+cline/apps/vscode/src/core/controller/mcp/toggleMcpServer.ts	R	0	Enables or disables a server.
+cline/apps/vscode/src/core/controller/mcp/toggleToolAutoApprove.ts	R	0	Per-tool auto approval for MCP.
+cline/apps/vscode/src/core/controller/mcp/updateMcpTimeout.ts	R	0	Per-server timeout.
+cline/apps/vscode/src/core/controller/models/commitModelSelection.ts	R	0	Saves a model choice and posts state.
+cline/apps/vscode/src/core/controller/models/getAihubmixModels.ts	R	0	Fetches a provider model list; defaults 128k window, 8192 output.
+cline/apps/vscode/src/core/controller/models/getLmStudioModels.ts	R	0	Lists LM Studio models.
+cline/apps/vscode/src/core/controller/models/getLocalModelsStatus.ts	R	0	Reports local runtime status and hardware.
+cline/apps/vscode/src/core/controller/models/getOllamaModels.ts	R	0	Lists Ollama models.
+cline/apps/vscode/src/core/controller/models/getSapAiCoreModels.ts	R	0	Lists SAP deployments.
+cline/apps/vscode/src/core/controller/models/getVsCodeLmModels.ts	R	0	Lists VS Code models.
+cline/apps/vscode/src/core/controller/models/handleClinePassProviderSelection.ts	R	0	Switches to personal account for subscription provider.
+cline/apps/vscode/src/core/controller/models/listProviders.ts	R	0	Lists providers.
+cline/apps/vscode/src/core/controller/models/providerCatalogShared.ts	R	0	Protobuf converters for provider config; secrets returned as lengths.
+cline/apps/vscode/src/core/controller/models/providerSwitchNormalization.ts	R	1	Keeps model id valid when the provider changes.
+cline/apps/vscode/src/core/controller/models/readProviderConfig.ts	N	0	Reads redacted provider config.
+cline/apps/vscode/src/core/controller/models/refreshBasetenModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshBasetenModelsRpc.ts	N	0	Protobuf wrapper for that refresh.
+cline/apps/vscode/src/core/controller/models/refreshClineRecommendedModels.ts	N	0	Recommended models with cached fallback.
+cline/apps/vscode/src/core/controller/models/refreshClineRecommendedModelsRpc.ts	N	0	Protobuf wrapper.
+cline/apps/vscode/src/core/controller/models/refreshGroqModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshGroqModelsRpc.ts	N	0	Protobuf wrapper.
+cline/apps/vscode/src/core/controller/models/refreshHicapModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshHuggingFaceModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshOcaModels.ts	N	0	Refreshes Oracle models and fixes selections.
+cline/apps/vscode/src/core/controller/models/refreshOpenAiModels.ts	N	0	Lists models from an OpenAI compatible URL.
+cline/apps/vscode/src/core/controller/models/refreshOpenRouterModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshOpenRouterModelsRpc.ts	N	0	Protobuf wrapper.
+cline/apps/vscode/src/core/controller/models/refreshRequestyModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshVercelAiGatewayModels.ts	N	0	Refreshes one model catalog through the SDK.
+cline/apps/vscode/src/core/controller/models/refreshVercelAiGatewayModelsRpc.ts	N	0	Protobuf wrapper.
+cline/apps/vscode/src/core/controller/models/resolveModelInfo.ts	N	0	Resolves one model's info for the header and context bar.
+cline/apps/vscode/src/core/controller/models/resolveProviderModels.ts	N	0	Resolves a provider's model list.
+cline/apps/vscode/src/core/controller/models/subscribeToLocalModelPulls.ts	N	0	Download progress stream that outlives the settings view.
+cline/apps/vscode/src/core/controller/models/taskApiModel.ts	N	0	Model id shim for the legacy task object.
+cline/apps/vscode/src/core/controller/models/updateApiConfiguration.ts	N	0	Partial config update by field mask.
+cline/apps/vscode/src/core/controller/models/updateApiConfigurationPartial.ts	N	0	Partial config update.
+cline/apps/vscode/src/core/controller/models/updateApiConfigurationProto.ts	N	0	Full config update.
+cline/apps/vscode/src/core/controller/models/updateLocalModel.ts	N	0	Starts, downloads, loads or deletes a local model.
+cline/apps/vscode/src/core/controller/models/writeProviderConfig.ts	N	0	Writes provider config.
+cline/apps/vscode/src/core/controller/ocaAccount/ocaAccountLoginClicked.ts	R	0	Oracle login.
+cline/apps/vscode/src/core/controller/ocaAccount/ocaAccountLogoutClicked.ts	R	0	Oracle logout.
+cline/apps/vscode/src/core/controller/ocaAccount/ocaSubscribeToAuthStatusUpdate.ts	R	0	Oracle auth stream.
+cline/apps/vscode/src/core/controller/remoteConfig/getRemoteConfigSettings.ts	R	0	Returns managed settings after first load.
+cline/apps/vscode/src/core/controller/remoteConfig/settings.ts	R	0	Managed rules, workflows, skills with locked flags.
+cline/apps/vscode/src/core/controller/remoteConfig/toggleRemoteConfigSetting.ts	R	0	Toggles a managed item unless locked.
+cline/apps/vscode/src/core/controller/slash/condense.ts	R	2	Runs real compaction instead of sending /compact to the model.
+cline/apps/vscode/src/core/controller/slash/getAvailableSlashCommands.ts	R	0	Lists built-in and enabled workflow commands.
+cline/apps/vscode/src/core/controller/slash/reportBug.ts	R	0	Accepts the bug report ask.
+cline/apps/vscode/src/core/controller/state/captureOnboardingProgress.ts	R	0	Onboarding telemetry.
+cline/apps/vscode/src/core/controller/state/checkCliInstallation.ts	R	0	Checks for the CLI.
+cline/apps/vscode/src/core/controller/state/dismissBanner.ts	R	0	Dismisses a banner.
+cline/apps/vscode/src/core/controller/state/flushPendingState.ts	R	0	Forces pending settings to disk.
+cline/apps/vscode/src/core/controller/state/getAvailableTerminalProfiles.ts	R	0	Lists shells.
+cline/apps/vscode/src/core/controller/state/getLatestState.ts	R	0	Returns the state as a JSON string.
+cline/apps/vscode/src/core/controller/state/getProcessInfo.ts	R	0	Returns process id, version and uptime.
+cline/apps/vscode/src/core/controller/state/getStateToPostToWebview.ts	R	2	Assembles the full UI state snapshot from settings and task.
+cline/apps/vscode/src/core/controller/state/installClineCli.ts	R	0	Runs npm install in a terminal.
+cline/apps/vscode/src/core/controller/state/reasoningEffort.ts	R	0	Normalises reasoning effort values.
+cline/apps/vscode/src/core/controller/state/refreshRemoteConfig.ts	R	0	Refreshes managed settings.
+cline/apps/vscode/src/core/controller/state/resetState.ts	R	0	Resets global or workspace state.
+cline/apps/vscode/src/core/controller/state/setWelcomeViewCompleted.ts	R	0	Sets a flag.
+cline/apps/vscode/src/core/controller/state/subscribeToState.ts	R	3	Sends full state snapshot on subscribe and on change, never awaited.
+cline/apps/vscode/src/core/controller/state/testOtelConnection.ts	R	0	Sends a test telemetry event.
+cline/apps/vscode/src/core/controller/state/testPromptUploading.ts	R	0	Uploads a test file.
+cline/apps/vscode/src/core/controller/state/toggleFavoriteModel.ts	R	0	Favourite model toggle.
+cline/apps/vscode/src/core/controller/state/togglePlanActModeProto.ts	R	0	Calls the plan/act toggle.
+cline/apps/vscode/src/core/controller/state/trackBannerEvent.ts	R	0	Banner telemetry.
+cline/apps/vscode/src/core/controller/state/trustWorkspace.ts	R	0	Records trust for a folder.
+cline/apps/vscode/src/core/controller/state/updateAutoApprovalSettings.ts	R	1	Accepts a write only if its version number is higher.
+cline/apps/vscode/src/core/controller/state/updateCliBannerVersion.ts	R	0	Hides a banner.
+cline/apps/vscode/src/core/controller/state/updateInfoBannerVersion.ts	R	0	Hides a banner.
+cline/apps/vscode/src/core/controller/state/updateModelBannerVersion.ts	R	0	Hides a banner.
+cline/apps/vscode/src/core/controller/state/updateSettings.ts	R	0	Applies many settings and triggers rebuilds.
+cline/apps/vscode/src/core/controller/state/updateSettingsCli.ts	R	0	Settings update used by the CLI bridge.
+cline/apps/vscode/src/core/controller/state/updateTaskSettings.ts	R	0	Applies per-task setting overrides.
+cline/apps/vscode/src/core/controller/state/updateTelemetrySetting.ts	R	0	Sets telemetry preference.
+cline/apps/vscode/src/core/controller/state/updateTerminalConnectionTimeout.ts	R	0	Sets shell integration timeout, default 4000ms.
+cline/apps/vscode/src/core/controller/state/updateTerminalReuseEnabled.ts	R	0	Sets terminal reuse.
+cline/apps/vscode/src/core/controller/task/askResponse.ts	R	1	Passes the user's answer to the active task.
+cline/apps/vscode/src/core/controller/task/cancelBackgroundCommand.ts	R	0	Calls a controller method that is only a stub.
+cline/apps/vscode/src/core/controller/task/cancelQueuedPrompt.ts	R	1	Deletes one queued user prompt.
+cline/apps/vscode/src/core/controller/task/cancelTask.ts	R	0	Calls controller cancel.
+cline/apps/vscode/src/core/controller/task/clearTask.ts	R	0	Clears the task and warns if slower than 250ms.
+cline/apps/vscode/src/core/controller/task/deleteAllTaskHistory.ts	R	0	Deletes all task history.
+cline/apps/vscode/src/core/controller/task/deleteTasksWithIds.ts	R	0	Deletes chosen tasks after a modal confirmation.
+cline/apps/vscode/src/core/controller/task/editMessageAndRegenerate.ts	R	1	Passes an edited message to the controller.
+cline/apps/vscode/src/core/controller/task/executeQuickWin.ts	R	0	Starts a task from a suggestion title.
+cline/apps/vscode/src/core/controller/task/exportTaskWithId.ts	R	0	Exports a task to markdown.
+cline/apps/vscode/src/core/controller/task/getTaskHistory.ts	R	0	Returns filtered task history.
+cline/apps/vscode/src/core/controller/task/getTotalTasksSize.ts	R	0	Returns disk size of all tasks.
+cline/apps/vscode/src/core/controller/task/newTask.ts	R	1	Merges per-task settings and starts a local or cloud task.
+cline/apps/vscode/src/core/controller/task/proceedWhileRunningCommand.ts	R	1	Detaches the running command so the turn can continue.
+cline/apps/vscode/src/core/controller/task/showTaskWithId.ts	R	0	Opens a task from history.
+cline/apps/vscode/src/core/controller/task/taskFeedback.ts	R	0	Records thumbs up or down.
+cline/apps/vscode/src/core/controller/task/toggleTaskFavorite.ts	R	0	Toggles a favourite.
+cline/apps/vscode/src/core/controller/ui/getWebviewHtml.ts	R	0	Returns webview HTML.
+cline/apps/vscode/src/core/controller/ui/initializeWebview.ts	S	0	On mount, refreshes workflows and model catalogs.
+cline/apps/vscode/src/core/controller/ui/onDidShowAnnouncement.ts	R	0	Marks announcement shown.
+cline/apps/vscode/src/core/controller/ui/openUrl.ts	R	0	Opens a URL.
+cline/apps/vscode/src/core/controller/ui/openWalkthrough.ts	R	0	Opens the walkthrough.
+cline/apps/vscode/src/core/controller/ui/scrollToSettings.ts	R	0	Scroll instruction for the UI.
+cline/apps/vscode/src/core/controller/ui/setTerminalExecutionMode.ts	R	0	Sets terminal mode.
+cline/apps/vscode/src/core/controller/ui/subscribeToAccountButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToAddToInput.ts	S	0	Stream of text to add to the input box.
+cline/apps/vscode/src/core/controller/ui/subscribeToChatButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToHistoryButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToMarketplaceButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToMcpButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToPartialMessage.ts	R	3	Fire-and-forget message deltas; client merges by id and seq.
+cline/apps/vscode/src/core/controller/ui/subscribeToSettingsButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToShowWebview.ts	R	0	Show-panel event stream.
+cline/apps/vscode/src/core/controller/ui/subscribeToWorktreesButtonClicked.ts	R	0	Button event stream.
+cline/apps/vscode/src/core/controller/ui/trackIntent.ts	R	0	Intent telemetry.
+cline/apps/vscode/src/core/controller/web/checkIsImageUrl.ts	R	0	Checks whether a URL is an image.
+cline/apps/vscode/src/core/controller/web/fetchOpenGraphData.ts	R	0	Fetches link preview data.
+cline/apps/vscode/src/core/controller/web/openInBrowser.ts	N	0	Opens a URL in the browser.
+cline/apps/vscode/src/core/controller/worktree/checkoutBranch.ts	R	1	git checkout with error message.
+cline/apps/vscode/src/core/controller/worktree/createWorktree.ts	R	1	Creates a git worktree from a path, branch and base.
+cline/apps/vscode/src/core/controller/worktree/createWorktreeInclude.ts	R	1	Writes .worktreeinclude, the list of ignored files to copy into worktrees.
+cline/apps/vscode/src/core/controller/worktree/deleteWorktree.ts	R	0	Removes a worktree and optionally its branch.
+cline/apps/vscode/src/core/controller/worktree/getAvailableBranches.ts	R	0	Lists branches.
+cline/apps/vscode/src/core/controller/worktree/getWorktreeDefaults.ts	R	0	Suggests random branch name and folder under Documents.
+cline/apps/vscode/src/core/controller/worktree/getWorktreeIncludeStatus.ts	R	1	Reports .worktreeinclude and .gitignore presence.
+cline/apps/vscode/src/core/controller/worktree/listWorktrees.ts	R	1	Lists worktrees; refuses multi-root or subfolder workspaces.
+cline/apps/vscode/src/core/controller/worktree/mergeWorktree.ts	R	2	Merges worktree branch; refuses dirty trees; aborts on conflict and lists files.
+cline/apps/vscode/src/core/controller/worktree/switchWorktree.ts	R	0	Opens a worktree; flushes state before window reload.
+cline/apps/vscode/src/core/controller/worktree/trackWorktreeViewOpened.ts	R	0	Telemetry.
+cline/apps/vscode/src/core/hooks/HookDiscoveryCache.ts	S	1	Caches hook script paths, file watchers invalidate, shared scan promise.
+cline/apps/vscode/src/core/hooks/HookError.ts	S	0	Typed hook errors: timeout, validation, execution, cancellation, with user advice.
+cline/apps/vscode/src/core/hooks/HookProcess.ts	R	2	Spawns hook, streams lines, 1MB cap; timeout kills only the shell, not group.
+cline/apps/vscode/src/core/hooks/HookProcessRegistry.ts	S	1	Set of live hook processes, terminated together on shutdown.
+cline/apps/vscode/src/core/hooks/hook-factory.ts	R	2	Finds and runs hook scripts, 30s limit, 50k context cap, fail-open, parallel merge.
+cline/apps/vscode/src/core/hooks/hooks-utils.ts	S	0	Hooks enabled unless the user setting says false.
+cline/apps/vscode/src/core/hooks/shell-escape.ts	S	0	Quotes a script path for Unix or Windows shells.
+cline/apps/vscode/src/core/hooks/templates.ts	S	0	Starter hook scripts in bash and PowerShell for each hook type.
+cline/apps/vscode/src/core/hooks/utils.ts	S	0	Valid hook names and where global and workspace hook folders live.
+cline/apps/vscode/src/core/ignore/ClineIgnoreController.ts	R	2	.clineignore access check with !include and shell read-command check; never instantiated today.
+cline/apps/vscode/src/core/locks/SqliteLockManager.ts	S	1	SQLite instance registry and folder locks; folder lock methods have no callers.
+cline/apps/vscode/src/core/locks/types.ts	S	0	Lock row and option types.
+cline/apps/vscode/src/core/mentions/index.ts	R	2	Expands @file, @folder, @problems, @terminal, @git, @url into tagged blocks, no size cap.
+cline/apps/vscode/src/core/prompts/responses.ts	R	3	Legacy model-facing error, nudge and stale-file texts; no production code imports it.
+cline/apps/vscode/src/core/storage/StateManager.ts	S	2	In-memory settings cache, 500ms debounced writes; likely lost update during async write.
+cline/apps/vscode/src/core/storage/disk.ts	S	1	Task, rules, hooks, skills and remote-config paths and JSON reads and writes.
+cline/apps/vscode/src/core/storage/documents-path.ts	S	0	Finds the OS Documents folder on Windows, Linux, macOS.
+cline/apps/vscode/src/core/storage/error-messages.ts	S	0	One error string.
+cline/apps/vscode/src/core/storage/openai-base-url-migration.ts	S	0	One-time fix adding /v1 to host-only base URLs.
+cline/apps/vscode/src/core/storage/skill-directories.ts	S	1	Lists six skill folders scanned: project four, home two.
+cline/apps/vscode/src/core/storage/state-migrations.ts	N	0	Old VS Code storage migrations; only export names seen.
+cline/apps/vscode/src/core/storage/remote-config/contracts.ts	N	0	Parsers for enterprise remote config; signatures only.
+cline/apps/vscode/src/core/storage/remote-config/fetch.ts	N	0	Fetches organisation remote config and keys; signatures only.
+cline/apps/vscode/src/core/storage/remote-config/sdk-control-plane.ts	N	0	Remote config adapter for the SDK; signatures only.
+cline/apps/vscode/src/core/storage/remote-config/sdk-refresh.ts	N	0	Refreshes remote config under a publication lock; signatures only.
+cline/apps/vscode/src/core/storage/remote-config/syncRemoteMcpServers.ts	N	0	Writes remote MCP servers into settings; signatures only.
+cline/apps/vscode/src/core/storage/remote-config/utils.ts	N	0	Applies remote config, telemetry and queue settings; signatures only.
+cline/apps/vscode/src/core/storage/utils/state-helpers.ts	S	0	Reads global, secret and workspace state with defaults.
+cline/apps/vscode/src/core/webview/WebviewProvider.ts	S	0	Creates the controller and webview HTML with a nonce.
+cline/apps/vscode/src/core/webview/getNonce.ts	N	0	Random nonce.
+cline/apps/vscode/src/core/webview/index.ts	N	0	Barrel export.
+cline/apps/vscode/src/core/workspace/MigrationReporter.ts	R	0	Text report of single-root path usage.
+cline/apps/vscode/src/core/workspace/WorkspacePathAdapter.ts	R	0	Resolves paths in one or many workspace roots.
+cline/apps/vscode/src/core/workspace/WorkspaceResolver.ts	S	0	Path resolution with usage tracing for multi-root migration.
+cline/apps/vscode/src/core/workspace/WorkspaceRootManager.ts	S	0	Holds workspace roots with version control type and commit.
+cline/apps/vscode/src/core/workspace/index.ts	R	0	Barrel export.
+cline/apps/vscode/src/core/workspace/utils/parseWorkspaceInlinePath.ts	N	0	Parses workspace-prefixed path syntax.
+cline/apps/vscode/src/sdk/SdkController.ts	S	3	Controller wiring: coordinators, turn phase, mentions, cancel, restore, edit-and-regenerate, state snapshot.
+cline/apps/vscode/src/sdk/account-service.ts	N	0	Credits and organisation calls.
+cline/apps/vscode/src/sdk/auth-service.ts	N	0	OAuth login flows and token handling.
+cline/apps/vscode/src/sdk/background-failure.ts	R	1	Labels command failures by exit code, signal, spawn error or abort.
+cline/apps/vscode/src/sdk/bedrock-config.ts	N	0	Maps Bedrock settings to SDK provider options.
+cline/apps/vscode/src/sdk/builtin-slash-commands.ts	R	1	One built-in prompt, deep-planning: investigate, ask, write plan file, wait.
+cline/apps/vscode/src/sdk/cline-provider-gate.ts	R	0	Blocks a retired provider and words its errors.
+cline/apps/vscode/src/sdk/cline-session-factory.ts	S	2	Builds session config: prompt, compaction, checkpoints, hooks, no iteration cap.
+cline/apps/vscode/src/sdk/cloud-pending-starts.ts	R	2	Write-ahead journal of new cloud sandboxes so a later process deletes orphans.
+cline/apps/vscode/src/sdk/cloud-session-host.ts	S	1	Cloud host; rebuilds a resumed sandbox runtime from saved messages.
+cline/apps/vscode/src/sdk/hooks-adapter.ts	R	2	Maps script hooks to SDK runtime hooks; cancel stops whole run; fail-open.
+cline/apps/vscode/src/sdk/index.ts	N	0	Barrel exports of the SDK adapter.
+cline/apps/vscode/src/sdk/initial-message-sanitizer.ts	R	2	Adds placeholder results for tool calls that have none, before resume.
+cline/apps/vscode/src/sdk/legacy-state-reader.ts	N	0	Reads pre-SDK state files from disk.
+cline/apps/vscode/src/sdk/legacy-task-handling.ts	S	0	Converts pre-SDK transcripts; warns model that tool names changed.
+cline/apps/vscode/src/sdk/message-id-minter.ts	R	3	One counter for message id, update seq and task epoch.
+cline/apps/vscode/src/sdk/message-translator.ts	S	3	SDK events to UI rows; in-place updates, errors, compaction, history rebuild.
+cline/apps/vscode/src/sdk/provider-credential-error.ts	R	0	Actionable text for missing or rejected API keys.
+cline/apps/vscode/src/sdk/provider-failure-telemetry.ts	N	0	Failure types and a once-per-turn telemetry gate.
+cline/apps/vscode/src/sdk/provider-migration.ts	N	0	Migrates old provider credentials to the SDK store.
+cline/apps/vscode/src/sdk/provider-reasoning.ts	R	1	Normalises thinking and effort settings; enabled without level means medium.
+cline/apps/vscode/src/sdk/remote-config-refresh-coordinator.ts	R	1	Single-flight refresh with generation check and forced restart.
+cline/apps/vscode/src/sdk/sap-config.ts	N	0	Maps SAP AI Core settings to SDK provider options.
+cline/apps/vscode/src/sdk/sdk-api-handler.ts	S	0	Builds one-off model handlers for utility calls like commit messages.
+cline/apps/vscode/src/sdk/sdk-checkpoints.ts	R	1	Counts user messages to find which checkpoint run a message started.
+cline/apps/vscode/src/sdk/sdk-cloud-session-coordinator.ts	S	1	Cloud sandbox sessions: status polling, idle socket release, orphan cleanup.
+cline/apps/vscode/src/sdk/sdk-cloud-task-target.ts	N	0	Remembers where the next task runs: local or cloud repository.
+cline/apps/vscode/src/sdk/sdk-compaction-coordinator.ts	R	3	Manual compact: refuse mid-turn, mutex, sidecar, live divider row started to terminal.
+cline/apps/vscode/src/sdk/sdk-compaction.ts	R	2	Manual compaction wrapper; 64k fallback input budget; keeps transcript, writes a sidecar.
+cline/apps/vscode/src/sdk/sdk-diff-edit-coordinator.ts	R	2	Preview-only diff around SDK edit executors; no diagnostics come back after an edit.
+cline/apps/vscode/src/sdk/sdk-followup-coordinator.ts	R	3	Queue, continue or resume a session; fixed resumption prompt; many stale-task checks.
+cline/apps/vscode/src/sdk/sdk-foreground-command-coordinator.ts	R	2	Registry of running commands so Proceed While Running can detach them.
+cline/apps/vscode/src/sdk/sdk-interaction-coordinator.ts	R	2	Parks approvals and questions as promises; mistake limit stops run; cancel settles all.
+cline/apps/vscode/src/sdk/sdk-mcp-coordinator.ts	R	1	Silently rebuilds the session when the MCP tool list changes.
+cline/apps/vscode/src/sdk/sdk-message-coordinator.ts	R	2	Stamps seq and epoch before storing and emitting; marks cancelled requests on save.
+cline/apps/vscode/src/sdk/sdk-mode-coordinator.ts	R	2	Plan/act switch: abort, rebuild, one-time mode notice, auto-continue approved plan.
+cline/apps/vscode/src/sdk/sdk-provider-change-coordinator.ts	R	1	Rebuilds the session when the active provider changes.
+cline/apps/vscode/src/sdk/sdk-session-config-builder.ts	R	1	Builds config, adds mistake-limit handler and hooks with UI emitter.
+cline/apps/vscode/src/sdk/sdk-session-config-change-coordinator.ts	R	2	Rebuilds session after terminal or checkpoint setting changes; rechecks staleness.
+cline/apps/vscode/src/sdk/sdk-session-event-coordinator.ts	S	3	Drops stale session events; sets phase completed, awaiting, error or resumable.
+cline/apps/vscode/src/sdk/sdk-session-history-loader.ts	R	2	Loads and repairs saved messages for resume or rebuild.
+cline/apps/vscode/src/sdk/sdk-session-lifecycle.ts	S	3	One active session; stop-before-start, turn generation guard against stale completions.
+cline/apps/vscode/src/sdk/sdk-session-rebuild-scheduler.ts	R	3	Rebuild only when idle and queue empty; newest request per reason wins.
+cline/apps/vscode/src/sdk/sdk-task-control-coordinator.ts	R	3	Cancel fence before abort; open task; status is the only completion signal.
+cline/apps/vscode/src/sdk/sdk-task-history.ts	S	1	Merges SDK and legacy history, caches a host, writes metadata and usage.
+cline/apps/vscode/src/sdk/sdk-task-resume.ts	R	2	Reads saved transcript and builds the start input that resumes a task.
+cline/apps/vscode/src/sdk/sdk-task-start-coordinator.ts	R	2	Starts a task: config, session, history row, first send; handles start errors.
+cline/apps/vscode/src/sdk/sdk-telemetry.ts	N	0	Telemetry service handle and policy wrapper.
+cline/apps/vscode/src/sdk/sdk-tool-policies.ts	R	1	Forces approval callback so auto-approve toggles apply mid-task.
+cline/apps/vscode/src/sdk/sdk-user-message-mapping.ts	R	2	Maps UI user rows to history messages by ordinal, skipping synthetic prompts.
+cline/apps/vscode/src/sdk/session-host.ts	R	2	Host interface; prefer live in-memory messages because transcript is written after done.
+cline/apps/vscode/src/sdk/slash-command-expansion.ts	S	0	Replaces /workflow or /skill tokens in user text with their instructions.
+cline/apps/vscode/src/sdk/state-post-debouncer.ts	R	2	Coalesces state pushes; one queued rerun; rejects waiters on failure.
+cline/apps/vscode/src/sdk/task-proxy.ts	S	0	Old Task interface shim; browser automation noted as removed.
+cline/apps/vscode/src/sdk/telemetry-settings-sync.ts	R	0	Mirrors the shared telemetry opt-out into extension state.
+cline/apps/vscode/src/sdk/tool-approval-denial.ts	R	2	Denial text says file NOT modified; denials not counted as failures.
+cline/apps/vscode/src/sdk/turn-state-tracker.ts	R	3	Backend owns turn phase with seq; UI never infers it from messages.
+cline/apps/vscode/src/sdk/vscode-file-read-executor.ts	R	1	Resolves relative read paths against the workspace, not process directory.
+cline/apps/vscode/src/sdk/vscode-run-commands-tool.ts	R	3	Command tool: auto-detach at 300s, 10MB log, unobserved exit treated as failure.
+cline/apps/vscode/src/sdk/vscode-runtime-builder.ts	R	1	Wraps MCP tools and replaces run_commands; no completion tool exposed.
+cline/apps/vscode/src/sdk/vscode-session-host.ts	R	2	Wraps ClineCore; trust check, custom executors, disables duplicate file hooks, pending-prompt API.
+cline/apps/vscode/src/sdk/vscode-terminal-execution-mode.ts	R	0	Forces background execution on non-VS Code hosts.
+cline/apps/vscode/src/sdk/webview-grpc-bridge.ts	R	1	Pushes translated messages and state to webview streams.
+cline/apps/vscode/src/sdk/workspace-root.ts	R	0	Picks the workspace root, with a fallback folder.
+cline/apps/vscode/src/sdk/model-catalog/catalog.ts	N	0	Provider catalog over the SDK.
+cline/apps/vscode/src/sdk/model-catalog/chat-models.ts	N	0	Filters chat models and picks a default.
+cline/apps/vscode/src/sdk/model-catalog/contracts.ts	N	0	Type contracts for the model catalog.
+cline/apps/vscode/src/sdk/model-catalog/custom-model-ids.ts	N	0	Providers that accept free-text model ids.
+cline/apps/vscode/src/sdk/model-catalog/effective-config.ts	N	0	Builds the effective provider configuration.
+cline/apps/vscode/src/sdk/model-catalog/fingerprint.ts	N	0	Hashes provider config without exposing secrets.
+cline/apps/vscode/src/sdk/model-catalog/host-overrides.ts	N	0	Host overrides for model info, such as Ollama context window.
+cline/apps/vscode/src/sdk/model-catalog/model-values.ts	N	0	Small number and format helpers for model info.
+cline/apps/vscode/src/sdk/model-catalog/provider-id.ts	N	0	Known provider id list and parser.
+cline/apps/vscode/src/sdk/model-catalog/sdk-provider-id.ts	N	0	Converts provider ids to SDK spelling.
+cline/apps/vscode/src/sdk/model-catalog/shape-adapter.ts	N	0	Converts SDK model metadata to extension shape.
+cline/apps/vscode/src/sdk/model-catalog/store.ts	N	0	Provider configuration store and model selection.
+cline/apps/vscode/src/sdk/vscode-lm/README.md	N	0	Notes on the VS Code Language Model provider.
+cline/apps/vscode/src/sdk/vscode-lm/register-vscode-lm.ts	N	0	Registers the VS Code model handler with the SDK.
+cline/apps/vscode/src/sdk/vscode-lm/vscode-lm-format.ts	S	0	Converts messages to VS Code model format; images become placeholders.
+cline/apps/vscode/src/sdk/vscode-lm/vscode-lm-handler.ts	S	0	Model handler over vscode.lm; estimates tokens as characters over four.

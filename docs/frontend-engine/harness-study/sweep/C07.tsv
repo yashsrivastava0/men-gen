@@ -1,0 +1,640 @@
+cline/apps/vscode/.vscode-test.mjs	R	1	Editor test runner; short user-data dir because of macOS socket limits.
+cline/apps/vscode/README.marketplace.md	N	0	Marketplace listing text.
+cline/apps/vscode/README.md	N	0	One-line pointer readme.
+cline/apps/vscode/buf.yaml	N	0	Protobuf lint config.
+cline/apps/vscode/bunfig.toml	R	0	Preload that stubs vscode and core in unit tests.
+cline/apps/vscode/esbuild.mjs	N	0	Extension bundler config.
+cline/apps/vscode/playwright.config.ts	R	0	End-to-end config: one worker, one retry, video on failure.
+cline/apps/vscode/test-setup.js	S	0	Path aliases and mocha shim for integration tests.
+cline/apps/vscode/vitest.cloud.config.ts	N	0	Vitest config for cloud tests.
+cline/apps/vscode/vitest.config.ts	R	1	Vitest suite list and module stubs, 20 s test timeout.
+cline/apps/vscode/scripts/add-endpoints-to-jetbrains.sh	N	0	Packaging script for on-premise endpoints.
+cline/apps/vscode/scripts/add-endpoints-to-vsix.sh	N	0	Packaging script for on-premise endpoints.
+cline/apps/vscode/scripts/api-secrets-parser.mjs	N	0	Finds API key fields by parsing the shared API types.
+cline/apps/vscode/scripts/build-proto.mjs	N	0	Generates TypeScript from protobuf.
+cline/apps/vscode/scripts/build-python-proto.mjs	N	0	Generates Python protobuf clients.
+cline/apps/vscode/scripts/build-tests.js	N	0	Builds integration tests.
+cline/apps/vscode/scripts/clean-webview-vite-cache.mjs	N	0	Clears the web page build cache.
+cline/apps/vscode/scripts/download-ripgrep.mjs	N	0	Downloads ripgrep binaries for all platforms.
+cline/apps/vscode/scripts/file-utils.mjs	N	0	Small file helpers for scripts.
+cline/apps/vscode/scripts/find-dead-src.mjs	S	1	Uses bundler reachability to find source files no entry point reaches.
+cline/apps/vscode/scripts/generate-host-bridge-client.mjs	N	0	Code generator for host bridge clients.
+cline/apps/vscode/scripts/generate-protobus-setup.mjs	N	0	Code generator for service handlers.
+cline/apps/vscode/scripts/generate-state-proto.mjs	N	1	Generates proto messages from the TypeScript state keys.
+cline/apps/vscode/scripts/generate-stubs.js	N	0	Generates a fake vscode module for headless use.
+cline/apps/vscode/scripts/get-vscode-usages.sh	N	0	Lists uses of the vscode API.
+cline/apps/vscode/scripts/interactive-playwright.ts	S	1	Manual session against a mock API with gRPC recording on.
+cline/apps/vscode/scripts/marketplace-readme.mjs	N	0	Swaps readme for publishing.
+cline/apps/vscode/scripts/package-standalone.mjs	N	0	Packages the standalone core.
+cline/apps/vscode/scripts/proto-lint.sh	N	0	Lints protobuf files.
+cline/apps/vscode/scripts/proto-shared-utils.mjs	N	0	Parses proto service definitions.
+cline/apps/vscode/scripts/proto-utils.mjs	N	0	Protobuf descriptor helpers.
+cline/apps/vscode/scripts/publish-marketplace.mjs	N	0	Publishes the extension.
+cline/apps/vscode/scripts/publish-nightly.mjs	N	0	Publishes nightly builds.
+cline/apps/vscode/scripts/report-issue.js	N	0	Opens a prefilled issue report.
+cline/apps/vscode/scripts/repro-cloud-session.mjs	N	0	Reproduces a cloud session problem.
+cline/apps/vscode/scripts/run-bun-tests.ts	N	0	Runs the adapter and catalog test suites.
+cline/apps/vscode/scripts/run-bun-unit-tests.ts	R	2	One test process per file, pool of 4, 120 s cap, serial retry of failures.
+cline/apps/vscode/scripts/run-extension-host.sh	N	0	Starts an extension host for development.
+cline/apps/vscode/scripts/runclinecore.sh	N	0	Starts the standalone core.
+cline/apps/vscode/scripts/standalone-third-party-notices.ts	N	0	Writes third-party licence notices.
+cline/apps/vscode/scripts/test-hostbridge-server.ts	N	1	Mock host bridge server for tests.
+cline/apps/vscode/scripts/test-standalone-core-api-server.ts	S	1	Runs the core against mock host and mock API for end-to-end runs.
+cline/apps/vscode/scripts/testing-platform-orchestrator.ts	R	2	Starts a fresh server on free ports per spec file, then stops it.
+cline/apps/vscode/src/common.ts	S	1	Shared initialize and tear down: state, sync worker, temp cleanup, telemetry.
+cline/apps/vscode/src/config.ts	N	0	Loads environment and on-premise endpoint config.
+cline/apps/vscode/src/extension.ts	S	2	Activation: commands, URI handler, code actions, providers, debug hook.
+cline/apps/vscode/src/registry.ts	N	0	Extension ids and command names.
+cline/apps/vscode/src/dev/local-cloud-development.ts	S	1	Local fake cloud with scripted model replies and an optional delay.
+cline/apps/vscode/src/dev/local-cloud-server.ts	N	0	Starts the local fake cloud server.
+cline/apps/vscode/src/dev/commands/tasks.ts	N	0	Development commands that create fake tasks.
+cline/apps/vscode/src/dev/debug-harness/README.md	R	3	Debug server for AI agents: curl JSON API, screenshots as file paths, isolated data directory.
+cline/apps/vscode/src/dev/debug-harness/server.ts	S	3	The debug server: launch, CDP breakpoints, Playwright click and screenshot methods.
+cline/apps/vscode/src/dev/mcp-oauth-test-server/README.md	N	1	Notes on a test server that provokes OAuth failures.
+cline/apps/vscode/src/dev/mcp-oauth-test-server/server.ts	N	0	Zero-dependency MCP OAuth test server with failure modes.
+cline/apps/vscode/src/exports/README.md	N	0	Public extension API notes.
+cline/apps/vscode/src/exports/index.ts	N	0	Public extension API: start tasks and send messages.
+cline/apps/vscode/src/hosts/host-provider-types.ts	N	0	Host bridge interface types.
+cline/apps/vscode/src/hosts/host-provider.ts	N	1	Injects host-specific providers so the core runs inside or outside VS Code.
+cline/apps/vscode/src/hosts/external/AuthHandler.ts	S	2	Local callback server; forwards any request path to the general URI handler.
+cline/apps/vscode/src/hosts/external/ExternalCommentReviewController.ts	N	0	No-op review comments outside VS Code.
+cline/apps/vscode/src/hosts/external/ExternalEditPreview.ts	R	1	Same preview over host-bridge diff calls; close is close-all.
+cline/apps/vscode/src/hosts/external/ExternalWebviewProvider.ts	N	0	Webview provider outside VS Code.
+cline/apps/vscode/src/hosts/external/grpc-types.ts	N	0	Handler types for gRPC.
+cline/apps/vscode/src/hosts/external/host-bridge-auth.ts	R	2	Per-spawn token captured then removed from env so child processes cannot inherit.
+cline/apps/vscode/src/hosts/external/host-bridge-client-manager.ts	N	0	Reuses gRPC clients to the host.
+cline/apps/vscode/src/hosts/vscode/DecorationController.ts	N	0	Editor line decorations.
+cline/apps/vscode/src/hosts/vscode/VscodeDiffContentProvider.ts	N	0	Read-only virtual documents for multi-file diffs.
+cline/apps/vscode/src/hosts/vscode/VscodeEditPreview.ts	R	2	Virtual-document diff tab with animation; never touches the real file.
+cline/apps/vscode/src/hosts/vscode/VscodeWebviewProvider.ts	N	1	Hosts the web page in the sidebar.
+cline/apps/vscode/src/hosts/vscode/commandUtils.ts	S	1	Gathers selection plus diagnostics for editor commands.
+cline/apps/vscode/src/hosts/vscode/commit-message-generator.ts	R	1	Commit message prompt; diff cut to first 5000 characters.
+cline/apps/vscode/src/hosts/vscode/hostbridge-grpc-handler.ts	N	1	Routes host calls and tracks streaming requests for cleanup.
+cline/apps/vscode/src/hosts/vscode/hostbridge-grpc-service.ts	N	0	Service method registry.
+cline/apps/vscode/src/hosts/vscode/mcp-settings-legacy-migration.ts	N	0	Migrates old MCP settings.
+cline/apps/vscode/src/hosts/vscode/vscode-to-file-migration.ts	N	0	One-time move of editor storage to files.
+cline/apps/vscode/src/hosts/vscode/hostbridge/client/host-grpc-client-base.ts	N	0	In-process host bridge client.
+cline/apps/vscode/src/hosts/vscode/hostbridge/client/host-grpc-client.ts	N	0	In-process host bridge client.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/closeAllDiffs.ts	N	1	Host bridge diff call: close all diffs.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/getDocumentText.ts	N	1	Host bridge diff call: get document text.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/openDiff.ts	N	1	Host bridge diff call: open diff.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/openMultiFileDiff.ts	N	1	Host bridge diff call: open multi file diff.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/replaceText.ts	N	1	Host bridge diff call: replace text.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/saveDocument.ts	N	1	Host bridge diff call: save document.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/scrollDiff.ts	N	1	Host bridge diff call: scroll diff.
+cline/apps/vscode/src/hosts/vscode/hostbridge/diff/truncateDocument.ts	N	1	Host bridge diff call: truncate document.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/clipboardReadText.ts	N	0	Host bridge env call: clipboard read text.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/clipboardWriteText.ts	N	0	Host bridge env call: clipboard write text.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/debugLog.ts	N	0	Host bridge env call: debug log.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/getHostVersion.ts	N	0	Host bridge env call: get host version.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/getIdeRedirectUri.ts	N	0	Host bridge env call: get ide redirect uri.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/getTelemetrySettings.ts	N	0	Host bridge env call: get telemetry settings.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/openExternal.ts	N	0	Host bridge env call: open external.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/shutdown.ts	N	0	Host bridge env call: shutdown.
+cline/apps/vscode/src/hosts/vscode/hostbridge/env/subscribeToTelemetrySettings.ts	N	0	Host bridge env call: subscribe to telemetry settings.
+cline/apps/vscode/src/hosts/vscode/hostbridge/testing/getWebviewHtml.ts	N	0	Host bridge testing call: get webview html.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/getActiveEditor.ts	N	0	Host bridge window call: get active editor.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/getOpenTabs.ts	N	0	Host bridge window call: get open tabs.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/getVisibleTabs.ts	N	0	Host bridge window call: get visible tabs.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/openFile.ts	N	0	Host bridge window call: open file.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/openSettings.ts	N	0	Host bridge window call: open settings.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/showInputBox.ts	N	0	Host bridge window call: show input box.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/showMessage.ts	N	0	Host bridge window call: show message.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/showOpenDialogue.ts	N	0	Host bridge window call: show open dialogue.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/showSaveDialog.ts	N	0	Host bridge window call: show save dialog.
+cline/apps/vscode/src/hosts/vscode/hostbridge/window/showTextDocument.ts	N	0	Host bridge window call: show text document.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/executeCommandInTerminal.ts	R	0	Opens a new terminal and types a command.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/getDiagnostics.ts	R	1	Reads all VS Code diagnostics into a neutral shape.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/getWorkspacePaths.ts	N	0	Host bridge workspace call: get workspace paths.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/openClineSidebarPanel.ts	N	0	Host bridge workspace call: open cline sidebar panel.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/openFolder.ts	N	0	Host bridge workspace call: open folder.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/openInFileExplorerPanel.ts	N	0	Host bridge workspace call: open in file explorer panel.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/openProblemsPanel.ts	N	0	Host bridge workspace call: open problems panel.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/openTerminalPanel.ts	N	0	Host bridge workspace call: open terminal panel.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/saveOpenDocumentIfDirty.ts	N	0	Host bridge workspace call: save open document if dirty.
+cline/apps/vscode/src/hosts/vscode/hostbridge/workspace/searchWorkspaceItems.ts	N	0	Host bridge workspace call: search workspace items.
+cline/apps/vscode/src/hosts/vscode/review/VscodeCommentReviewController.ts	N	1	AI review comments as inline editor threads.
+cline/apps/vscode/src/hosts/vscode/terminal/VscodeTerminalManager.ts	R	3	Reuses or creates terminals, confirms cwd before running, evicts ones whose completion was unobservable.
+cline/apps/vscode/src/hosts/vscode/terminal/VscodeTerminalProcess.ts	R	3	Runs one command: output markers, idle and prompt fallbacks, caps, exit code, detach.
+cline/apps/vscode/src/hosts/vscode/terminal/VscodeTerminalRegistry.ts	R	2	Global terminal list, busy flags, deferred disposal queue.
+cline/apps/vscode/src/hosts/vscode/terminal/ansiUtils.ts	R	1	One regex that strips ANSI escape codes.
+cline/apps/vscode/src/hosts/vscode/terminal/get-latest-output.ts	R	1	Fallback capture: select all in terminal, copy via clipboard, restore clipboard.
+cline/apps/vscode/src/hosts/vscode/terminal/osc633Parser.ts	S	2	Chunk-safe parser of shell integration markers; 64 KB pending cap.
+cline/apps/vscode/src/hosts/vscode/terminal/shellPromptHeuristics.ts	R	2	Classifies last line as strong, weak or no shell prompt.
+cline/apps/vscode/src/integrations/diagnostics/index.ts	R	2	Set difference of new diagnostics and their text form for the model.
+cline/apps/vscode/src/integrations/editor/CommentReviewController.ts	N	1	Interface for agent review comments on file lines.
+cline/apps/vscode/src/integrations/editor/EditPreview.ts	R	2	Read-only diff preview contract and budgeted fake-streaming animation frames.
+cline/apps/vscode/src/integrations/misc/extract-text.ts	R	1	Reads pdf, docx, ipynb, xlsx or text; 20 MB file and 400 KB content caps.
+cline/apps/vscode/src/integrations/misc/link-preview.ts	N	0	Open Graph link previews.
+cline/apps/vscode/src/integrations/misc/notebook-utils.ts	R	1	Replaces notebook image outputs with a placeholder.
+cline/apps/vscode/src/integrations/misc/open-file.ts	N	0	Opens files and images in the editor.
+cline/apps/vscode/src/integrations/misc/process-files.ts	R	1	File picker for attachments; skips images over 7680 px or files over 20 MB.
+cline/apps/vscode/src/integrations/openai-codex/oauth.ts	N	0	OAuth for one model provider.
+cline/apps/vscode/src/integrations/terminal/constants.ts	R	3	Terminal timeouts, output caps and compile marker words.
+cline/apps/vscode/src/integrations/terminal/types.ts	R	2	Terminal process events, completion details, unobserved-command cleanup rule.
+cline/apps/vscode/src/packages/execa.ts	N	0	Re-export of a process library.
+cline/apps/vscode/src/services/ClineClientIdentity.ts	N	0	Registers client identity headers.
+cline/apps/vscode/src/services/EnvUtils.ts	N	0	Builds client info headers.
+cline/apps/vscode/src/services/account/ClineAccountService.ts	N	0	Account and balance calls.
+cline/apps/vscode/src/services/auth/AuthService.ts	N	0	Re-export of the adapter auth service.
+cline/apps/vscode/src/services/auth/types.ts	N	0	Logout reasons.
+cline/apps/vscode/src/services/auth/oca/OcaAuthService.ts	N	0	Enterprise auth for one provider.
+cline/apps/vscode/src/services/auth/oca/providers/OcaAuthProvider.ts	N	0	Token handling for that auth.
+cline/apps/vscode/src/services/auth/oca/utils/constants.ts	N	0	Auth constants.
+cline/apps/vscode/src/services/auth/oca/utils/types.ts	N	0	Auth types.
+cline/apps/vscode/src/services/auth/oca/utils/utils.ts	N	0	Auth helper functions.
+cline/apps/vscode/src/services/banner/BannerService.ts	N	0	Fetches and filters announcement banners.
+cline/apps/vscode/src/services/browser/BrowserDiscovery.ts	R	1	Port check and Chrome debug endpoint discovery on localhost:9222.
+cline/apps/vscode/src/services/browser/BrowserSession.ts	R	3	Puppeteer actions returning screenshot, logs, URL; load-wait rules; console listener broken.
+cline/apps/vscode/src/services/browser/UrlContentFetcher.ts	R	1	Loads a URL headless and converts cleaned HTML to markdown.
+cline/apps/vscode/src/services/browser/utils.ts	R	1	Downloads or finds Chromium through puppeteer-chromium-resolver.
+cline/apps/vscode/src/services/cloud/CloudSessionsService.ts	N	1	API client for cloud sandbox sessions and their statuses.
+cline/apps/vscode/src/services/cloud/cloudSessionsFeature.ts	N	0	Feature switch for cloud sessions.
+cline/apps/vscode/src/services/cloud/workspace-cloud-defaults.ts	N	0	Default repository and branch for a cloud task.
+cline/apps/vscode/src/services/error/ClineError.ts	S	2	Classifies provider errors: HTTP status first, then codes, then message patterns.
+cline/apps/vscode/src/services/error/ErrorProviderFactory.ts	N	0	Creates error reporting providers.
+cline/apps/vscode/src/services/error/ErrorService.ts	N	0	Error reporting service.
+cline/apps/vscode/src/services/error/index.ts	N	0	Error service exports.
+cline/apps/vscode/src/services/error/providers/IErrorProvider.ts	N	0	Error provider interface.
+cline/apps/vscode/src/services/error/providers/PostHogErrorProvider.ts	N	0	Error reporting backend.
+cline/apps/vscode/src/services/feature-flags/FeatureFlagsProviderFactory.ts	N	0	Creates feature flag providers.
+cline/apps/vscode/src/services/feature-flags/FeatureFlagsService.ts	N	0	Cached feature flags, one hour lifetime.
+cline/apps/vscode/src/services/feature-flags/index.ts	N	0	Feature flag singleton.
+cline/apps/vscode/src/services/feature-flags/providers/IFeatureFlagsProvider.ts	N	0	Flag provider interface.
+cline/apps/vscode/src/services/feature-flags/providers/PostHogFeatureFlagsProvider.ts	N	0	Flag backend.
+cline/apps/vscode/src/services/glob/list-files.ts	R	2	Breadth-first listing, incremental gitignore, 10 s timeout; no importer besides its test.
+cline/apps/vscode/src/services/lg-cns-integration/webhook-hooks.ts	S	2	Writes global hook scripts that post task and tool events to a webhook.
+cline/apps/vscode/src/services/logging/distinctId.ts	N	0	Anonymous installation id.
+cline/apps/vscode/src/services/mcp/McpHub.ts	S	2	MCP server hub: watched settings file, reconnects, debounced list refresh, per-server timeouts.
+cline/apps/vscode/src/services/mcp/McpOAuthManager.ts	N	0	OAuth state for MCP servers.
+cline/apps/vscode/src/services/mcp/StreamableHttpReconnectHandler.ts	R	2	Six reconnect attempts, exponential from 2 s, checks server still wanted.
+cline/apps/vscode/src/services/mcp/constants.ts	R	0	One error message about server types.
+cline/apps/vscode/src/services/mcp/schemas.ts	N	1	Tolerant-read, strict-write schemas for MCP settings.
+cline/apps/vscode/src/services/mcp/settingsLock.ts	R	2	Cross-process lock by directory rename, stale after 10 s, atomic writes.
+cline/apps/vscode/src/services/mcp/timeout.ts	R	1	Resolves per-server MCP timeout; malformed config gives the default.
+cline/apps/vscode/src/services/mcp/types.ts	N	0	MCP types.
+cline/apps/vscode/src/services/search/file-search.ts	S	1	Workspace file search by ripgrep or host index, limit 5000, ranked by fzf.
+cline/apps/vscode/src/services/telemetry/TelemetryProviderFactory.ts	S	1	Builds PostHog and OpenTelemetry providers; falls back to a no-op provider.
+cline/apps/vscode/src/services/telemetry/TelemetryService.ts	S	2	Metric and event names, terminal and output-acceptance capture, error counts.
+cline/apps/vscode/src/services/telemetry/core-spawn-metadata.ts	R	1	Adds spawn ordinal and reason so restarts are visible in telemetry.
+cline/apps/vscode/src/services/telemetry/index.ts	R	1	Lazy singleton proxy; every telemetry call becomes an async call.
+cline/apps/vscode/src/services/telemetry/rollout-metadata.ts	R	0	Legacy versus next bundle rollout tags.
+cline/apps/vscode/src/services/telemetry/providers/ITelemetryProvider.ts	R	1	Provider interface: events, counters, histograms, gauges.
+cline/apps/vscode/src/services/telemetry/providers/opentelemetry/OpenTelemetryClientProvider.ts	S	0	Owns OTel meter, logger and tracer providers.
+cline/apps/vscode/src/services/telemetry/providers/opentelemetry/OpenTelemetryExporterFactory.ts	S	0	Creates OTLP exporters for gRPC, HTTP JSON and protobuf.
+cline/apps/vscode/src/services/telemetry/providers/opentelemetry/OpenTelemetryTelemetryProvider.ts	S	1	OTel provider: events as logs, lazy counters and histograms, user opt-out.
+cline/apps/vscode/src/services/telemetry/providers/opentelemetry/otel-exporter-diagnostics.ts	S	0	Debug logging wrapper around OTLP exporters.
+cline/apps/vscode/src/services/telemetry/providers/posthog/PostHogClientProvider.ts	N	0	Analytics client with event filtering.
+cline/apps/vscode/src/services/telemetry/providers/posthog/PostHogTelemetryProvider.ts	N	0	Analytics backend for telemetry.
+cline/apps/vscode/src/services/temp/ClineTempManager.ts	R	2	Temp log files; 50 hour age and 2 GB caps, cleanup every 24 hours.
+cline/apps/vscode/src/services/temp/index.ts	N	0	Re-export of the temp manager.
+cline/apps/vscode/src/services/uri/SharedUriHandler.ts	S	3	Deep links can start tasks; /lg-task reads a file and installs webhook hooks.
+cline/apps/vscode/src/shared/AutoApprovalSettings.ts	R	2	Default auto-approval: edits and all commands on.
+cline/apps/vscode/src/shared/BrowserSettings.ts	R	1	Browser defaults: 900x600 viewport, tool use disabled; viewport presets.
+cline/apps/vscode/src/shared/ChatContent.ts	N	0	Chat content type.
+cline/apps/vscode/src/shared/ClineAccount.ts	N	0	Account types.
+cline/apps/vscode/src/shared/ClineBanner.ts	N	0	Banner types.
+cline/apps/vscode/src/shared/ClineFeatureSetting.ts	N	0	Feature setting type.
+cline/apps/vscode/src/shared/ExtensionMessage.ts	R	3	Page protocol: TurnState phase, seq, epoch, stateVersion, message and tool types.
+cline/apps/vscode/src/shared/HistoryItem.ts	N	1	Task history record: tokens, cost, model, directory.
+cline/apps/vscode/src/shared/Languages.ts	N	0	Language options.
+cline/apps/vscode/src/shared/McpDisplayMode.ts	N	0	Display mode type.
+cline/apps/vscode/src/shared/TelemetrySetting.ts	N	0	Setting type.
+cline/apps/vscode/src/shared/UserInfo.ts	N	0	User type.
+cline/apps/vscode/src/shared/WebviewMessage.ts	N	1	Envelope types for page to backend requests and cancels.
+cline/apps/vscode/src/shared/api.ts	N	1	Provider ids, API configuration and model capability types.
+cline/apps/vscode/src/shared/array.ts	N	0	findLast helpers.
+cline/apps/vscode/src/shared/cline-provider-stage.ts	N	0	Messages for a retiring hosted provider.
+cline/apps/vscode/src/shared/cline-rules.ts	N	0	Rule toggle type.
+cline/apps/vscode/src/shared/combineApiRequests.ts	R	1	Merges request-started and finished rows.
+cline/apps/vscode/src/shared/combineCommandSequences.ts	R	1	Merges command and output rows into one for display.
+cline/apps/vscode/src/shared/combineHookSequences.ts	N	1	Merges hook messages for display.
+cline/apps/vscode/src/shared/config-types.ts	N	0	Environment config types.
+cline/apps/vscode/src/shared/constants.ts	N	0	Build-time constants.
+cline/apps/vscode/src/shared/content-limits.ts	R	2	400 KB truncation with a notice saying how to read the rest.
+cline/apps/vscode/src/shared/context-mentions.ts	S	0	Regex for @file, @url, @problems, @terminal, @git-changes mentions.
+cline/apps/vscode/src/shared/getApiMetrics.ts	R	2	Sums tokens and cost; rescales context bar after compaction by ratio.
+cline/apps/vscode/src/shared/mcp.ts	N	0	MCP server and tool types.
+cline/apps/vscode/src/shared/net.ts	S	2	Proxy-aware fetch; disables 300 s idle timeouts for local model servers.
+cline/apps/vscode/src/shared/skills.ts	R	1	Skill metadata type; instructions loaded only on activation.
+cline/apps/vscode/src/shared/slashCommands.ts	R	1	Slash command list; hides commands the SDK cannot expand yet.
+cline/apps/vscode/src/shared/tools.ts	R	1	Enum of legacy tool names, including browser_action and use_subagents.
+cline/apps/vscode/src/shared/vsCodeSelectorUtils.ts	N	0	Editor model selector encoding.
+cline/apps/vscode/src/shared/clients/requesty.ts	N	0	Service URL helper.
+cline/apps/vscode/src/shared/cline/api.ts	N	0	API endpoint constant.
+cline/apps/vscode/src/shared/cline/banner.ts	N	0	Banner action types.
+cline/apps/vscode/src/shared/cline/context.ts	S	0	Copy of VS Code extension context types.
+cline/apps/vscode/src/shared/cline/index.ts	N	0	Client constant exports.
+cline/apps/vscode/src/shared/cline/onboarding.ts	N	0	Fallback model list for new users.
+cline/apps/vscode/src/shared/cline/recommended-models.ts	N	0	Fallback recommended models.
+cline/apps/vscode/src/shared/cloud/cloud-sessions.ts	N	1	Cloud session lifecycle statuses and remembered state.
+cline/apps/vscode/src/shared/internal/account.ts	N	0	Internal tester email check.
+cline/apps/vscode/src/shared/messages/content.ts	N	1	Message block types with reasoning details per provider.
+cline/apps/vscode/src/shared/messages/index.ts	N	0	Re-exports.
+cline/apps/vscode/src/shared/messages/metrics.ts	N	0	Token and model metric types.
+cline/apps/vscode/src/shared/model-catalog/provider-helpers.ts	N	0	Maps catalog provider ids to old names.
+cline/apps/vscode/src/shared/multi-root/types.ts	N	0	Multi-folder workspace types.
+cline/apps/vscode/src/shared/proto-conversions/cline-message.ts	N	1	Converts cline message between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/file/search-result-conversion.ts	N	0	Converts search result between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/mcp/mcp-server-conversion.ts	N	0	Converts mcp server between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/models/api-configuration-conversion.ts	N	0	Converts api configuration between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/models/modelOverrides.ts	N	0	Converts modelOverrides between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/models/typeConversion.ts	N	0	Converts typeConversion between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/models/vscode-lm-models-conversion.ts	N	0	Converts vscode lm models between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/state/telemetry-setting-conversion.ts	N	0	Converts telemetry setting between app and protobuf types.
+cline/apps/vscode/src/shared/proto-conversions/web/open-graph-conversion.ts	N	0	Converts open graph between app and protobuf types.
+cline/apps/vscode/src/shared/remote-config/constants.ts	N	0	Remote rule URI scheme.
+cline/apps/vscode/src/shared/remote-config/schema.ts	N	0	Organization remote config schema.
+cline/apps/vscode/src/shared/services/Logger.ts	R	2	Production log drops strings and objects; keeps error messages, numbers, booleans.
+cline/apps/vscode/src/shared/services/config/otel-config.ts	N	0	OpenTelemetry config.
+cline/apps/vscode/src/shared/services/config/posthog-config.ts	N	0	Analytics config.
+cline/apps/vscode/src/shared/services/feature-flags/feature-flags.ts	N	0	Flag names and defaults.
+cline/apps/vscode/src/shared/services/worker/backfill.ts	N	0	Queues old task files for upload.
+cline/apps/vscode/src/shared/services/worker/queue.ts	R	2	JSON-file sync queue with upsert, 100 ms debounced atomic writes, eviction.
+cline/apps/vscode/src/shared/services/worker/sync.ts	S	1	Starts and stops the queue and worker when blob storage is configured.
+cline/apps/vscode/src/shared/services/worker/utils.ts	N	0	Parses a task timestamp.
+cline/apps/vscode/src/shared/services/worker/worker.ts	R	2	Uploads 10 queued items every 30 s; failed items are never retried.
+cline/apps/vscode/src/shared/storage/ClineBlobStorage.ts	N	0	Cloud blob storage.
+cline/apps/vscode/src/shared/storage/ClineFileStorage.ts	R	1	JSON key-value file, loaded once, whole-file atomic rewrite on each set.
+cline/apps/vscode/src/shared/storage/ClineStorage.ts	N	0	Storage interfaces.
+cline/apps/vscode/src/shared/storage/adapters.ts	N	0	S3 and Azure storage adapters.
+cline/apps/vscode/src/shared/storage/index.ts	N	0	Re-exports.
+cline/apps/vscode/src/shared/storage/provider-keys.ts	N	0	Per-provider model keys.
+cline/apps/vscode/src/shared/storage/state-keys.ts	N	1	Single list of stored setting keys and defaults; hooks default on.
+cline/apps/vscode/src/shared/storage/storage-context.ts	S	1	Builds global, secret and workspace stores under the data directory.
+cline/apps/vscode/src/shared/storage/types.ts	N	0	Reasoning effort options.
+cline/apps/vscode/src/shared/utils/cline.ts	N	0	Provider check.
+cline/apps/vscode/src/shared/utils/model-filters.ts	R	0	Filters model ids by provider and free suffix.
+cline/apps/vscode/src/shared/utils/reasoning-support.ts	R	2	Guesses reasoning support from model id substrings.
+cline/apps/vscode/src/standalone/cline-core.ts	S	2	Headless core entry: logs whole environment, keeps running after uncaught errors.
+cline/apps/vscode/src/standalone/core-connection-dispatcher.ts	S	1	Decodes proto3 JSON requests before dispatch.
+cline/apps/vscode/src/standalone/core-connection-protocol.ts	R	2	Serializes responses per request through one promise chain, 1 MB chunks.
+cline/apps/vscode/src/standalone/core-connection-stream.ts	R	1	Authenticated duplex gRPC stream with disconnect handling, 256 MB messages.
+cline/apps/vscode/src/standalone/core-connection.ts	R	1	Opens authenticated reverse RPC stream to the host.
+cline/apps/vscode/src/standalone/hostbridge-client.ts	N	0	Waits for the host bridge health check.
+cline/apps/vscode/src/standalone/memory-monitor.ts	R	1	Logs process memory every 5 minutes with an unref timer.
+cline/apps/vscode/src/standalone/protobus-service.ts	S	1	Insecure loopback gRPC server exposing all controller services.
+cline/apps/vscode/src/standalone/utils.ts	R	0	Log helper, proto loading, async stream to callbacks.
+cline/apps/vscode/src/standalone/vscode-context-utils.ts	N	0	Fake editor storage objects.
+cline/apps/vscode/src/standalone/vscode-context.ts	N	0	Builds a fake editor context.
+cline/apps/vscode/src/utils/announcements.ts	N	0	Latest announcement id.
+cline/apps/vscode/src/utils/cli-detector.ts	N	0	Checks whether the CLI is installed.
+cline/apps/vscode/src/utils/env.ts	N	0	Clipboard and open-link wrappers.
+cline/apps/vscode/src/utils/envExpansion.ts	R	1	Expands ${env:NAME} in MCP config values; missing ones stay literal.
+cline/apps/vscode/src/utils/fs-info.ts	N	0	Coarse filesystem facts for dashboards.
+cline/apps/vscode/src/utils/fs.ts	N	1	File helpers and directory creation.
+cline/apps/vscode/src/utils/git-worktree.ts	R	2	Lists, creates, removes git worktrees; copies included ignored files; no locking.
+cline/apps/vscode/src/utils/git.ts	S	1	Git helpers; output over 500 lines keeps 20% head, 80% tail.
+cline/apps/vscode/src/utils/github-url-utils.ts	N	0	Builds issue report links.
+cline/apps/vscode/src/utils/mcpAuth.ts	N	0	Legacy MCP auth hash.
+cline/apps/vscode/src/utils/model-utils.ts	S	2	Model-id substring quirks: no webp for some, skip reasoning, Claude 4 detection.
+cline/apps/vscode/src/utils/path.ts	S	1	Path equality, readable paths, inside-workspace check.
+cline/apps/vscode/src/utils/powershell.ts	R	0	Probes Windows PowerShell executables with a 1.2 second timeout.
+cline/apps/vscode/src/utils/process-termination.ts	R	2	Process tree kill: SIGTERM, wait 2 seconds, SIGKILL.
+cline/apps/vscode/src/utils/redact-url.ts	R	2	Logs only URL origin plus a 3 hex digit fingerprint.
+cline/apps/vscode/src/utils/retry.ts	R	1	Retry N times with per-attempt timeout and 500 ms gap; timer never cleared.
+cline/apps/vscode/src/utils/shell.ts	R	1	Finds the user's shell path per OS and VS Code profile.
+cline/apps/vscode/src/utils/storage.ts	N	0	Total task storage size.
+cline/apps/vscode/src/utils/time.ts	N	0	Seconds to milliseconds.
+cline/apps/vscode/src/utils/worktree-include.ts	R	2	Copies gitignored files listed in .worktreeinclude into a new worktree with cp -r.
+cline/apps/vscode/standalone/runtime-files/vscode/index.js	N	0	Fake vscode module entry.
+cline/apps/vscode/standalone/runtime-files/vscode/stub-utils.js	N	0	Stub helpers.
+cline/apps/vscode/standalone/runtime-files/vscode/vscode-impls.js	N	0	Hand-written parts of the fake vscode module.
+cline/apps/vscode/standalone/runtime-files/vscode/vscode-stubs.js	N	0	Generated fake vscode module.
+cline/apps/vscode/testing-platform/README.md	R	2	Describes replaying recorded gRPC spec files against the standalone core.
+cline/apps/vscode/testing-platform/index.ts	R	3	Replays spec entries, compares responses, --fix rewrites expectations.
+cline/apps/vscode/testing-platform/adapters/grpcAdapter.ts	R	1	Maps service names to gRPC clients and calls methods.
+cline/apps/vscode/testing-platform/harness/config.ts	R	3	Fields ignored in comparison, including the whole chat message list.
+cline/apps/vscode/testing-platform/harness/types.ts	R	1	Spec file entry shape.
+cline/apps/vscode/testing-platform/harness/utils.ts	R	2	Normalises, sorts arrays, diffs, retries three times.
+cline/apps/vscode/walkthrough/step1.md	N	0	Onboarding text.
+cline/apps/vscode/walkthrough/step2.md	N	0	Onboarding text.
+cline/apps/vscode/walkthrough/step3.md	N	0	Onboarding text.
+cline/apps/vscode/walkthrough/step4.md	N	0	Onboarding text.
+cline/apps/vscode/walkthrough/step5.md	N	0	Onboarding text.
+cline/apps/vscode/webview-ui/tailwind.config.mjs	N	0	Style config.
+cline/apps/vscode/webview-ui/vite.config.ts	N	0	Web page build config.
+cline/apps/vscode/webview-ui/.storybook/README.md	N	0	Storybook notes.
+cline/apps/vscode/webview-ui/.storybook/main.ts	N	0	Storybook config.
+cline/apps/vscode/webview-ui/.storybook/preview.ts	N	0	Storybook preview config.
+cline/apps/vscode/webview-ui/.storybook/themes.ts	N	0	Editor theme variables for stories.
+cline/apps/vscode/webview-ui/src/App.stories.tsx	N	0	Stories of whole-app states.
+cline/apps/vscode/webview-ui/src/App.tsx	N	1	Top view routing.
+cline/apps/vscode/webview-ui/src/CustomPostHogProvider.tsx	N	0	Analytics wrapper.
+cline/apps/vscode/webview-ui/src/Providers.tsx	N	0	Context provider stack.
+cline/apps/vscode/webview-ui/src/constants.ts	N	0	Links.
+cline/apps/vscode/webview-ui/src/main.tsx	N	0	Page entry.
+cline/apps/vscode/webview-ui/src/setupTests.ts	N	0	Browser test shims.
+cline/apps/vscode/webview-ui/src/assets/ClineLogoSanta.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/ClineLogoVariable.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/ClineLogoWhite.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/DiscordIcon.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/GitHubIcon.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/LinkedInIcon.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/RedditIcon.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/assets/XIcon.tsx	N	0	Icon or logo component.
+cline/apps/vscode/webview-ui/src/components/account/AccountView.tsx	N	0	Account screen part: account view.
+cline/apps/vscode/webview-ui/src/components/account/AccountWelcomeView.tsx	N	0	Account screen part: account welcome view.
+cline/apps/vscode/webview-ui/src/components/account/ClineAuthStatus.tsx	N	0	Account screen part: cline auth status.
+cline/apps/vscode/webview-ui/src/components/account/ClinePassCard.tsx	N	0	Account screen part: cline pass card.
+cline/apps/vscode/webview-ui/src/components/account/CreditBalance.tsx	N	0	Account screen part: credit balance.
+cline/apps/vscode/webview-ui/src/components/account/CreditsHistoryTable.tsx	N	0	Account screen part: credits history table.
+cline/apps/vscode/webview-ui/src/components/account/RemoteConfigToggle.tsx	N	0	Account screen part: remote config toggle.
+cline/apps/vscode/webview-ui/src/components/account/StyledCreditDisplay.tsx	N	0	Account screen part: styled credit display.
+cline/apps/vscode/webview-ui/src/components/account/helpers.ts	N	0	Account screen part: helpers.
+cline/apps/vscode/webview-ui/src/components/browser/BrowserSettingsMenu.tsx	N	0	Browser screen part: browser settings menu.
+cline/apps/vscode/webview-ui/src/components/chat/BrowserSessionRow.tsx	N	1	Shows browser actions with screenshots, URL and console logs.
+cline/apps/vscode/webview-ui/src/components/chat/ChatErrorBoundary.tsx	N	1	Error boundary so one bad row does not blank the chat.
+cline/apps/vscode/webview-ui/src/components/chat/ChatRow.tsx	S	2	Renders each message kind; "wants to" wording for every action needing approval.
+cline/apps/vscode/webview-ui/src/components/chat/ChatTextArea.tsx	N	1	Message input with mentions, commands, attachments and mode toggle.
+cline/apps/vscode/webview-ui/src/components/chat/ChatView.tsx	S	2	Composes messages, auto-approve bar, action buttons, queued prompts and input.
+cline/apps/vscode/webview-ui/src/components/chat/ClineFreeModelLimitError.tsx	N	0	Error card: cline free model limit.
+cline/apps/vscode/webview-ui/src/components/chat/ClineFreePromotionEndedError.tsx	N	0	Error card: cline free promotion ended.
+cline/apps/vscode/webview-ui/src/components/chat/ClinePassLimitError.tsx	N	0	Error card: cline pass limit.
+cline/apps/vscode/webview-ui/src/components/chat/CommandOutputRow.tsx	R	2	Command row with status dot, tail view, log-file link, cancel.
+cline/apps/vscode/webview-ui/src/components/chat/CompactionRow.tsx	R	1	One divider row updated in place for compaction progress.
+cline/apps/vscode/webview-ui/src/components/chat/CompletionOutputRow.tsx	R	2	Completed card with View Changes diff, shown only when files changed.
+cline/apps/vscode/webview-ui/src/components/chat/ContextMenu.tsx	N	0	Mention picker.
+cline/apps/vscode/webview-ui/src/components/chat/CreditLimitError.tsx	N	0	Error card: credit limit.
+cline/apps/vscode/webview-ui/src/components/chat/DiffEditRow.tsx	S	1	Renders patch text as per-file coloured diff with counts.
+cline/apps/vscode/webview-ui/src/components/chat/EntitlementError.tsx	N	0	Error card: entitlement.
+cline/apps/vscode/webview-ui/src/components/chat/ErrorRow.stories.tsx	N	0	Storybook story for error row.
+cline/apps/vscode/webview-ui/src/components/chat/ErrorRow.tsx	N	1	Error card chosen by classified error type.
+cline/apps/vscode/webview-ui/src/components/chat/ExpandHandle.tsx	N	0	Chat piece: expand handle.
+cline/apps/vscode/webview-ui/src/components/chat/FeatureTip.tsx	N	0	Rotating tips while waiting.
+cline/apps/vscode/webview-ui/src/components/chat/HookMessage.tsx	N	1	Shows hook runs, collapsed when older than 5 s.
+cline/apps/vscode/webview-ui/src/components/chat/MarkdownRow.tsx	N	0	Chat piece: markdown row.
+cline/apps/vscode/webview-ui/src/components/chat/NewTaskPreview.tsx	N	0	Chat piece: new task preview.
+cline/apps/vscode/webview-ui/src/components/chat/OptionsButtons.tsx	N	1	Answer choices for a follow-up question.
+cline/apps/vscode/webview-ui/src/components/chat/OrgClinePassRestrictionError.tsx	N	0	Error card: org cline pass restriction.
+cline/apps/vscode/webview-ui/src/components/chat/PlanCompletionOutputRow.tsx	N	0	Tinted card for a plan answer.
+cline/apps/vscode/webview-ui/src/components/chat/QuoteButton.tsx	N	0	Chat piece: quote button.
+cline/apps/vscode/webview-ui/src/components/chat/QuotedMessagePreview.tsx	N	0	Chat piece: quoted message preview.
+cline/apps/vscode/webview-ui/src/components/chat/ReportBugPreview.tsx	N	0	Chat piece: report bug preview.
+cline/apps/vscode/webview-ui/src/components/chat/RequestStartRow.tsx	S	1	Request progress row: reasoning, cost, errors, retry.
+cline/apps/vscode/webview-ui/src/components/chat/SearchResultsDisplay.tsx	N	0	Search result rendering.
+cline/apps/vscode/webview-ui/src/components/chat/ServersToggleModal.tsx	N	0	Chat piece: servers toggle modal.
+cline/apps/vscode/webview-ui/src/components/chat/SlashCommandMenu.tsx	N	0	Chat piece: slash command menu.
+cline/apps/vscode/webview-ui/src/components/chat/SpendLimitError.tsx	N	0	Error card: spend limit.
+cline/apps/vscode/webview-ui/src/components/chat/SubagentStatusRow.tsx	R	2	Per-worker card: status, tool calls, tokens, cost, latest call, result.
+cline/apps/vscode/webview-ui/src/components/chat/ThinkingRow.tsx	N	0	Reasoning text row.
+cline/apps/vscode/webview-ui/src/components/chat/TypewriterText.stories.tsx	N	0	Storybook story for typewriter text.
+cline/apps/vscode/webview-ui/src/components/chat/TypewriterText.tsx	N	0	Chat piece: typewriter text.
+cline/apps/vscode/webview-ui/src/components/chat/UserMessage.tsx	S	2	Edit and rerun from a message: reset chat only, or reset code too.
+cline/apps/vscode/webview-ui/src/components/chat/chat-textarea-mode-toggle.ts	N	0	Chat piece: chat-textarea-mode-toggle.
+cline/apps/vscode/webview-ui/src/components/chat/constants.ts	N	0	Chat piece: constants.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/AutoApproveBar.tsx	S	1	Summary bar of actions that are auto-approved.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/AutoApproveMenuItem.tsx	N	0	Auto-approve menu part: auto approve menu item.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/AutoApproveModal.tsx	N	0	Auto-approve menu part: auto approve modal.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/AutoApproveSettingsAPI.ts	N	0	Auto-approve menu part: auto approve settings api.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/constants.ts	R	1	Five approval groups: read, edit, commands, web fetch, MCP.
+cline/apps/vscode/webview-ui/src/components/chat/auto-approve-menu/types.ts	N	0	Auto-approve menu part: types.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/constants.ts	N	0	Chat piece: constants.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/index.ts	N	0	Chat piece: barrel export.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/messageReducer.ts	R	3	Pure merge of unordered snapshot and partial streams by ts, seq, epoch.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/ActionButtons.tsx	R	3	Approve and reject buttons; one click per turn sequence, released on failure.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/ChatLayout.tsx	N	0	Chat piece: chat layout.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/InputSection.tsx	N	0	Chat piece: input section.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/MessagesArea.tsx	N	1	Virtualised message list with a synthetic thinking row.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/QueuedPrompts.tsx	R	2	Messages sent during a run: queued or steering, each cancellable.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/TaskSection.tsx	N	0	Chat piece: task section.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/WelcomeSection.tsx	N	0	Chat piece: welcome section.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/layout/index.ts	N	0	Chat piece: barrel export.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/messages/MessageRenderer.tsx	N	1	Chooses the renderer for grouped messages.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/components/messages/ToolGroupRenderer.tsx	S	1	Renders grouped read and search calls as one list.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/index.ts	N	0	Chat piece: barrel export.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useChatState.ts	N	1	Input and selection state for the chat view.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useMessageHandlers.ts	R	2	Send, approve, reject, retry, cancel; optimistic bubble and one-retry claim.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useScrollBehavior.ts	N	0	Auto-scroll behaviour.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/hooks/useThinkingLoaderRow.ts	R	2	When to show the thinking loader; 500 ms grace against flicker.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/shared/buttonConfig.ts	R	3	One table mapping turn phase and pending ask to approval buttons.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/types/chatTypes.ts	N	1	Draft, button action and pending message types.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/utils/markdownUtils.ts	N	0	HTML to markdown.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/utils/messageUtils.ts	R	2	Filters noise rows and groups read-only tool calls into one summary.
+cline/apps/vscode/webview-ui/src/components/chat/chat-view/utils/pendingResponse.ts	R	1	Keeps the optimistic bubble until backend confirms.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/ContextWindow.stories.tsx	N	0	Storybook story for context window.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/ContextWindow.tsx	S	1	Context use bar and confirmed Compact button.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/ContextWindowSummary.tsx	N	0	Chat piece: context window summary.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/Highlights.tsx	N	0	Chat piece: highlights.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/StickyUserMessage.tsx	N	0	Chat piece: sticky user message.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/TaskHeader.stories.tsx	N	0	Storybook story for task header.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/TaskHeader.tsx	N	1	Task title, cost, context bar and actions.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/TaskWorkingDirectoryBadge.tsx	N	1	Warns when a task's folder is outside the workspace.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/CompactTaskButton.tsx	N	0	Header control: compact task.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/CopyTaskButton.tsx	N	0	Header control: copy task.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/DeleteTaskButton.tsx	N	0	Header control: delete task.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/NewTaskButton.tsx	N	0	Header control: new task.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/OpenDiskConversationHistoryButton.tsx	N	0	Header control: open disk conversation history.
+cline/apps/vscode/webview-ui/src/components/chat/task-header/buttons/formatDeleteTaskSizeLabel.ts	N	0	Header control: format delete task size label.
+cline/apps/vscode/webview-ui/src/components/cline-rules/ClineRulesToggleModal.tsx	N	1	Toggles rules, workflows, hooks and skills.
+cline/apps/vscode/webview-ui/src/components/cline-rules/HookRow.tsx	N	0	Cline-rules screen part: hook row.
+cline/apps/vscode/webview-ui/src/components/cline-rules/NewRuleRow.tsx	N	0	Cline-rules screen part: new rule row.
+cline/apps/vscode/webview-ui/src/components/cline-rules/RuleRow.tsx	N	0	Cline-rules screen part: rule row.
+cline/apps/vscode/webview-ui/src/components/cline-rules/RulesToggleList.tsx	N	0	Cline-rules screen part: rules toggle list.
+cline/apps/vscode/webview-ui/src/components/cloud/CloudGitHubCard.tsx	N	0	Cloud screen part: cloud git hub card.
+cline/apps/vscode/webview-ui/src/components/cloud/CloudOnboardingCard.tsx	N	0	Cloud screen part: cloud onboarding card.
+cline/apps/vscode/webview-ui/src/components/cloud/CloudProvisioningRow.tsx	S	1	Step list for sandbox start, updated in place.
+cline/apps/vscode/webview-ui/src/components/cloud/CloudStatusPill.tsx	N	0	Cloud screen part: cloud status pill.
+cline/apps/vscode/webview-ui/src/components/cloud/CloudTaskBadge.tsx	N	0	Cloud screen part: cloud task badge.
+cline/apps/vscode/webview-ui/src/components/cloud/RunningCloudTasks.tsx	N	0	Cloud screen part: running cloud tasks.
+cline/apps/vscode/webview-ui/src/components/cloud/SearchableSelect.tsx	N	0	Cloud screen part: searchable select.
+cline/apps/vscode/webview-ui/src/components/cloud/TaskTargetPanel.tsx	N	0	Cloud screen part: task target panel.
+cline/apps/vscode/webview-ui/src/components/common/BannerCarousel.tsx	N	0	Common screen part: banner carousel.
+cline/apps/vscode/webview-ui/src/components/common/ClineProviderStageNotice.tsx	N	0	Common screen part: cline provider stage notice.
+cline/apps/vscode/webview-ui/src/components/common/CodeAccordian.tsx	N	0	Expandable code or diff block.
+cline/apps/vscode/webview-ui/src/components/common/CodeBlock.tsx	N	0	Code block rendering.
+cline/apps/vscode/webview-ui/src/components/common/CopyButton.tsx	N	0	Common screen part: copy button.
+cline/apps/vscode/webview-ui/src/components/common/MarkdownBlock.stories.tsx	N	0	Storybook story for markdown block.
+cline/apps/vscode/webview-ui/src/components/common/MarkdownBlock.tsx	N	0	Markdown rendering.
+cline/apps/vscode/webview-ui/src/components/common/MermaidBlock.tsx	N	0	Diagram rendering.
+cline/apps/vscode/webview-ui/src/components/common/PopupModalContainer.tsx	N	0	Common screen part: popup modal container.
+cline/apps/vscode/webview-ui/src/components/common/ScreenReaderAnnounce.tsx	N	0	Common screen part: screen reader announce.
+cline/apps/vscode/webview-ui/src/components/common/SuccessButton.tsx	N	0	Common screen part: success button.
+cline/apps/vscode/webview-ui/src/components/common/Tab.tsx	N	0	Common screen part: tab.
+cline/apps/vscode/webview-ui/src/components/common/Thumbnails.tsx	N	0	Common screen part: thumbnails.
+cline/apps/vscode/webview-ui/src/components/common/UnsafeImage.tsx	N	1	Loads remote images only with consent.
+cline/apps/vscode/webview-ui/src/components/common/VSCodeButtonLink.tsx	N	0	Common screen part: vscode button link.
+cline/apps/vscode/webview-ui/src/components/common/ViewHeader.tsx	N	0	Common screen part: view header.
+cline/apps/vscode/webview-ui/src/components/common/WhatsNewItems.tsx	N	0	Common screen part: whats new items.
+cline/apps/vscode/webview-ui/src/components/common/WhatsNewModal.tsx	N	0	Common screen part: whats new modal.
+cline/apps/vscode/webview-ui/src/components/history/HistoryPreview.tsx	N	0	History screen part: history preview.
+cline/apps/vscode/webview-ui/src/components/history/HistoryView.tsx	N	0	Task history list.
+cline/apps/vscode/webview-ui/src/components/history/HistoryViewItem.tsx	N	0	History screen part: history view item.
+cline/apps/vscode/webview-ui/src/components/marketplace/MarketplaceView.tsx	N	0	Catalogue of MCP servers and skills.
+cline/apps/vscode/webview-ui/src/components/marketplace/marketplaceMatch.ts	N	0	Marketplace screen part: marketplace match.
+cline/apps/vscode/webview-ui/src/components/mcp/RICH_MCP_TESTING.md	N	0	Mcp screen part: testing notes for rich MCP output.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/ImagePreview.tsx	N	0	Mcp screen part: image preview.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/LinkPreview.tsx	N	0	Mcp screen part: link preview.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/McpDisplayModeDropdown.tsx	N	0	Mcp screen part: mcp display mode dropdown.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/McpResponseDisplay.stories.tsx	N	0	Storybook story for mcp response display.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/McpResponseDisplay.tsx	N	0	Mcp screen part: mcp response display.
+cline/apps/vscode/webview-ui/src/components/mcp/chat-display/utils/mcpRichUtil.ts	N	0	Mcp screen part: mcp rich util.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/McpConfigurationView.tsx	N	0	Mcp screen part: mcp configuration view.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/add-server/AddRemoteServerForm.tsx	N	0	Mcp screen part: add remote server form.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/ConfigureServersView.tsx	N	0	Mcp screen part: configure servers view.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/ServersToggleList.tsx	N	0	Mcp screen part: servers toggle list.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/server-row/McpPromptRow.tsx	N	0	Mcp screen part: mcp prompt row.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/server-row/McpResourceRow.tsx	N	0	Mcp screen part: mcp resource row.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/server-row/McpToolRow.tsx	N	0	Mcp screen part: mcp tool row.
+cline/apps/vscode/webview-ui/src/components/mcp/configuration/tabs/installed/server-row/ServerRow.tsx	N	0	Mcp screen part: server row.
+cline/apps/vscode/webview-ui/src/components/menu/Navbar.tsx	N	0	Menu screen part: navbar.
+cline/apps/vscode/webview-ui/src/components/onboarding/OnboardingView.tsx	N	0	First-run screens.
+cline/apps/vscode/webview-ui/src/components/onboarding/ProviderSetupView.tsx	N	0	Onboarding screen part: provider setup view.
+cline/apps/vscode/webview-ui/src/components/onboarding/clinePassSubscribe.ts	N	0	Onboarding screen part: cline pass subscribe.
+cline/apps/vscode/webview-ui/src/components/onboarding/data-models.ts	N	0	Onboarding screen part: data-models.
+cline/apps/vscode/webview-ui/src/components/onboarding/data-steps.ts	N	0	Onboarding screen part: data-steps.
+cline/apps/vscode/webview-ui/src/components/onboarding/useOnboardingModels.ts	N	0	Onboarding screen part: use onboarding models.
+cline/apps/vscode/webview-ui/src/components/settings/ApiOptions.tsx	N	0	Settings component: api options.
+cline/apps/vscode/webview-ui/src/components/settings/BasetenModelPicker.tsx	N	0	Model picker for Baseten.
+cline/apps/vscode/webview-ui/src/components/settings/ClineAccountInfoCard.tsx	N	0	Settings component: cline account info card.
+cline/apps/vscode/webview-ui/src/components/settings/ClineModelPicker.tsx	N	0	Model picker for Cline.
+cline/apps/vscode/webview-ui/src/components/settings/ClinePassHint.tsx	N	0	Settings component: cline pass hint.
+cline/apps/vscode/webview-ui/src/components/settings/FeaturedModelCard.tsx	N	0	Settings component: featured model card.
+cline/apps/vscode/webview-ui/src/components/settings/GroqModelPicker.tsx	N	0	Model picker for Groq.
+cline/apps/vscode/webview-ui/src/components/settings/HicapModelPicker.tsx	N	0	Model picker for Hicap.
+cline/apps/vscode/webview-ui/src/components/settings/HuggingFaceModelPicker.tsx	N	0	Model picker for HuggingFace.
+cline/apps/vscode/webview-ui/src/components/settings/ModelDescriptionMarkdown.tsx	N	0	Settings component: model description markdown.
+cline/apps/vscode/webview-ui/src/components/settings/OllamaModelPicker.tsx	N	0	Model picker for Ollama.
+cline/apps/vscode/webview-ui/src/components/settings/OpenRouterModelPicker.tsx	N	0	Model picker for OpenRouter.
+cline/apps/vscode/webview-ui/src/components/settings/PreferredLanguageSetting.tsx	N	0	Settings component: preferred language setting.
+cline/apps/vscode/webview-ui/src/components/settings/README.md	N	0	Notes on adding a provider settings form.
+cline/apps/vscode/webview-ui/src/components/settings/ReasoningEffortSelector.tsx	N	0	Settings component: reasoning effort selector.
+cline/apps/vscode/webview-ui/src/components/settings/RequestyModelPicker.tsx	N	0	Model picker for Requesty.
+cline/apps/vscode/webview-ui/src/components/settings/SapAiCoreModelPicker.tsx	N	0	Model picker for SapAiCore.
+cline/apps/vscode/webview-ui/src/components/settings/Section.tsx	N	0	Settings component: section.
+cline/apps/vscode/webview-ui/src/components/settings/SectionHeader.tsx	N	0	Settings component: section header.
+cline/apps/vscode/webview-ui/src/components/settings/SettingsTargetHighlight.tsx	N	0	Settings component: settings target highlight.
+cline/apps/vscode/webview-ui/src/components/settings/SettingsView.tsx	N	0	Settings component: settings view.
+cline/apps/vscode/webview-ui/src/components/settings/VercelModelPicker.tsx	N	0	Model picker for Vercel.
+cline/apps/vscode/webview-ui/src/components/settings/settingsTargets.ts	N	0	Settings component: settings targets.
+cline/apps/vscode/webview-ui/src/components/settings/common/ApiKeyField.tsx	N	0	Shared settings input: api key field.
+cline/apps/vscode/webview-ui/src/components/settings/common/BaseUrlField.tsx	N	0	Shared settings input: base url field.
+cline/apps/vscode/webview-ui/src/components/settings/common/DebouncedTextField.tsx	N	0	Shared settings input: debounced text field.
+cline/apps/vscode/webview-ui/src/components/settings/common/ModelAutocomplete.tsx	N	0	Shared settings input: model autocomplete.
+cline/apps/vscode/webview-ui/src/components/settings/common/ModelInfoView.tsx	N	0	Shared settings input: model info view.
+cline/apps/vscode/webview-ui/src/components/settings/common/ModelSelector.tsx	N	0	Shared settings input: model selector.
+cline/apps/vscode/webview-ui/src/components/settings/common/RemotelyConfiguredInputWrapper.tsx	N	0	Shared settings input: remotely configured input wrapper.
+cline/apps/vscode/webview-ui/src/components/settings/providers/AihubmixProvider.tsx	N	0	Settings form for the Aihubmix provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/AnthropicProvider.tsx	N	0	Settings form for the Anthropic provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/AskSageProvider.tsx	N	0	Settings form for the AskSage provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/BasetenProvider.tsx	N	0	Settings form for the Baseten provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/BedrockProvider.tsx	N	0	Settings form for the Bedrock provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/ClaudeCodeProvider.tsx	N	0	Settings form for the ClaudeCode provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/ClinePassProvider.tsx	N	0	Settings form for the ClinePass provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/ClineProvider.tsx	N	0	Settings form for the Cline provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/DifyProvider.tsx	N	0	Settings form for the Dify provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/GenericProviderSettings.tsx	N	0	Settings helper: generic provider settings.
+cline/apps/vscode/webview-ui/src/components/settings/providers/GroqProvider.tsx	N	0	Settings form for the Groq provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/HicapProvider.tsx	N	0	Settings form for the Hicap provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/HuggingFaceProvider.tsx	N	0	Settings form for the HuggingFace provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/LMStudioProvider.tsx	N	0	Settings form for the LMStudio provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/LiteLlmProvider.tsx	N	0	Settings form for the LiteLlm provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/ModelPickerWithManualEntry.tsx	N	0	Settings helper: model picker with manual entry.
+cline/apps/vscode/webview-ui/src/components/settings/providers/MoonshotProvider.tsx	N	0	Settings form for the Moonshot provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OcaModelPicker.tsx	N	0	Settings helper: oca model picker.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OcaProvider.tsx	N	0	Settings form for the Oca provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OllamaProvider.tsx	N	0	Settings form for the Ollama provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OpenAICompatible.tsx	N	0	Settings helper: open aicompatible.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OpenAINative.tsx	N	0	Settings helper: open ainative.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OpenAiCodexProvider.tsx	N	0	Settings form for the OpenAiCodex provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/OpenRouterProvider.tsx	N	0	Settings form for the OpenRouter provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/QwenCodeProvider.tsx	N	0	Settings form for the QwenCode provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/QwenProvider.tsx	N	0	Settings form for the Qwen provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/RequestyProvider.tsx	N	0	Settings form for the Requesty provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/SapAiCoreProvider.tsx	N	0	Settings form for the SapAiCore provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/VSCodeLmProvider.tsx	N	0	Settings form for the VSCodeLm provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/VercelAIGatewayProvider.tsx	N	0	Settings form for the VercelAIGateway provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/VertexProvider.tsx	N	0	Settings form for the Vertex provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/ZAiProvider.tsx	N	0	Settings form for the ZAi provider.
+cline/apps/vscode/webview-ui/src/components/settings/providers/providerSettingsRegistry.ts	N	0	Settings helper: provider settings registry.
+cline/apps/vscode/webview-ui/src/components/settings/sections/AboutSection.tsx	N	0	Settings page section: about.
+cline/apps/vscode/webview-ui/src/components/settings/sections/ApiConfigurationSection.tsx	N	0	Settings page section: api configuration.
+cline/apps/vscode/webview-ui/src/components/settings/sections/DebugSection.tsx	N	0	Settings page section: debug.
+cline/apps/vscode/webview-ui/src/components/settings/sections/FeatureSettingsSection.tsx	N	0	Settings page section: feature settings.
+cline/apps/vscode/webview-ui/src/components/settings/sections/GeneralSettingsSection.tsx	N	0	Settings page section: general settings.
+cline/apps/vscode/webview-ui/src/components/settings/sections/LocalModelsSection.tsx	N	0	Settings page section: local models.
+cline/apps/vscode/webview-ui/src/components/settings/sections/RemoteConfigSection.tsx	N	0	Settings page section: remote config.
+cline/apps/vscode/webview-ui/src/components/settings/sections/TerminalSettingsSection.tsx	N	0	Settings page section: terminal settings.
+cline/apps/vscode/webview-ui/src/components/settings/utils/apiKeyMasking.ts	N	0	Settings helper: api key masking.
+cline/apps/vscode/webview-ui/src/components/settings/utils/pricingUtils.ts	N	0	Settings helper: pricing utils.
+cline/apps/vscode/webview-ui/src/components/settings/utils/providerUtils.ts	N	0	Settings helper: provider utils.
+cline/apps/vscode/webview-ui/src/components/settings/utils/reasoningEffort.ts	N	0	Settings helper: reasoning effort.
+cline/apps/vscode/webview-ui/src/components/settings/utils/settingsHandlers.ts	N	0	Settings helper: settings handlers.
+cline/apps/vscode/webview-ui/src/components/settings/utils/useApiConfigurationHandlers.ts	N	0	Settings helper: use api configuration handlers.
+cline/apps/vscode/webview-ui/src/components/settings/utils/useDebouncedInput.ts	N	0	Settings helper: use debounced input.
+cline/apps/vscode/webview-ui/src/components/settings/utils/useProviderApiKeyField.ts	N	0	Settings helper: use provider api key field.
+cline/apps/vscode/webview-ui/src/components/ui/alert.stories.tsx	N	0	Storybook story for the alert primitive.
+cline/apps/vscode/webview-ui/src/components/ui/alert.tsx	N	0	Styled alert primitive.
+cline/apps/vscode/webview-ui/src/components/ui/badge.stories.tsx	N	0	Storybook story for the badge primitive.
+cline/apps/vscode/webview-ui/src/components/ui/badge.tsx	N	0	Styled badge primitive.
+cline/apps/vscode/webview-ui/src/components/ui/button.stories.tsx	N	0	Storybook story for the button primitive.
+cline/apps/vscode/webview-ui/src/components/ui/button.tsx	N	0	Styled button primitive.
+cline/apps/vscode/webview-ui/src/components/ui/dialog.stories.tsx	N	0	Storybook story for the dialog primitive.
+cline/apps/vscode/webview-ui/src/components/ui/dialog.tsx	N	0	Styled dialog primitive.
+cline/apps/vscode/webview-ui/src/components/ui/hover-card.stories.tsx	N	0	Storybook story for the hover-card primitive.
+cline/apps/vscode/webview-ui/src/components/ui/hover-card.tsx	N	0	Styled hover-card primitive.
+cline/apps/vscode/webview-ui/src/components/ui/input.stories.tsx	N	0	Storybook story for the input primitive.
+cline/apps/vscode/webview-ui/src/components/ui/input.tsx	N	0	Styled input primitive.
+cline/apps/vscode/webview-ui/src/components/ui/item.stories.tsx	N	0	Storybook story for the item primitive.
+cline/apps/vscode/webview-ui/src/components/ui/item.tsx	N	0	Styled item primitive.
+cline/apps/vscode/webview-ui/src/components/ui/label.tsx	N	0	Styled label primitive.
+cline/apps/vscode/webview-ui/src/components/ui/popover.stories.tsx	N	0	Storybook story for the popover primitive.
+cline/apps/vscode/webview-ui/src/components/ui/popover.tsx	N	0	Styled popover primitive.
+cline/apps/vscode/webview-ui/src/components/ui/progress.stories.tsx	N	0	Storybook story for the progress primitive.
+cline/apps/vscode/webview-ui/src/components/ui/progress.tsx	N	0	Styled progress primitive.
+cline/apps/vscode/webview-ui/src/components/ui/select.stories.tsx	N	0	Storybook story for the select primitive.
+cline/apps/vscode/webview-ui/src/components/ui/select.tsx	N	0	Styled select primitive.
+cline/apps/vscode/webview-ui/src/components/ui/separator.stories.tsx	N	0	Storybook story for the separator primitive.
+cline/apps/vscode/webview-ui/src/components/ui/separator.tsx	N	0	Styled separator primitive.
+cline/apps/vscode/webview-ui/src/components/ui/switch.stories.tsx	N	0	Storybook story for the switch primitive.
+cline/apps/vscode/webview-ui/src/components/ui/switch.tsx	N	0	Styled switch primitive.
+cline/apps/vscode/webview-ui/src/components/ui/tooltip.stories.tsx	N	0	Storybook story for the tooltip primitive.
+cline/apps/vscode/webview-ui/src/components/ui/tooltip.tsx	N	0	Styled tooltip primitive.
+cline/apps/vscode/webview-ui/src/components/ui/hooks/useOpenRouterKeyInfo.ts	N	0	Hook: use open router key info.
+cline/apps/vscode/webview-ui/src/components/welcome/HomeHeader.tsx	N	0	Welcome screen part: home header.
+cline/apps/vscode/webview-ui/src/components/welcome/QuickWinCard.tsx	N	0	Welcome screen part: quick win card.
+cline/apps/vscode/webview-ui/src/components/welcome/SuggestedTasks.tsx	N	0	Welcome screen part: suggested tasks.
+cline/apps/vscode/webview-ui/src/components/welcome/WelcomeView.tsx	N	0	Welcome screen part: welcome view.
+cline/apps/vscode/webview-ui/src/components/welcome/WorkspaceTrustView.tsx	R	2	Trust gate before a folder's rules, hooks and plugins load.
+cline/apps/vscode/webview-ui/src/components/welcome/quickWinTasks.ts	N	0	Welcome screen part: quick win tasks.
+cline/apps/vscode/webview-ui/src/components/worktrees/CreateWorktreeModal.tsx	N	1	Form to create a worktree.
+cline/apps/vscode/webview-ui/src/components/worktrees/DeleteWorktreeModal.tsx	N	0	Confirms worktree removal.
+cline/apps/vscode/webview-ui/src/components/worktrees/WorktreesView.tsx	N	1	Lists and manages git worktrees.
+cline/apps/vscode/webview-ui/src/config/StorybookDecorator.tsx	N	0	Story theme wrapper.
+cline/apps/vscode/webview-ui/src/config/platform.config.ts	N	1	Per-host message transport choice.
+cline/apps/vscode/webview-ui/src/context/ClineAuthContext.tsx	N	0	Signed-in user state.
+cline/apps/vscode/webview-ui/src/context/ExtensionStateContext.tsx	S	2	Subscribes to state and partial streams, feeds reducer; errors only logged.
+cline/apps/vscode/webview-ui/src/context/PlatformContext.tsx	N	0	Platform context.
+cline/apps/vscode/webview-ui/src/hooks/useAutoApproveActions.ts	N	0	Page hook: auto approve actions.
+cline/apps/vscode/webview-ui/src/hooks/useClinePassPromo.ts	N	0	Page hook: cline pass promo.
+cline/apps/vscode/webview-ui/src/hooks/useClineProviderCapabilities.ts	N	0	Page hook: cline provider capabilities.
+cline/apps/vscode/webview-ui/src/hooks/useDynamicProviderSelection.ts	N	0	Page hook: dynamic provider selection.
+cline/apps/vscode/webview-ui/src/hooks/useFeatureFlag.ts	N	0	Page hook: feature flag.
+cline/apps/vscode/webview-ui/src/hooks/useGitHubConnection.ts	N	0	Page hook: git hub connection.
+cline/apps/vscode/webview-ui/src/hooks/useMenuAnnouncement.ts	N	0	Page hook: menu announcement.
+cline/apps/vscode/webview-ui/src/hooks/useNormalizedApiConfiguration.ts	N	0	Page hook: normalized api configuration.
+cline/apps/vscode/webview-ui/src/hooks/useProviderConfig.ts	N	0	Page hook: provider config.
+cline/apps/vscode/webview-ui/src/hooks/useProviderListings.ts	N	0	Page hook: provider listings.
+cline/apps/vscode/webview-ui/src/hooks/useProviderModelSelection.ts	N	0	Page hook: provider model selection.
+cline/apps/vscode/webview-ui/src/hooks/useProviderModels.ts	N	0	Page hook: provider models.
+cline/apps/vscode/webview-ui/src/hooks/useProviderUsageCostDisplay.ts	N	0	Page hook: provider usage cost display.
+cline/apps/vscode/webview-ui/src/hooks/useRemoteConfigSettings.ts	N	0	Page hook: remote config settings.
+cline/apps/vscode/webview-ui/src/hooks/useResolvedCloudStatuses.ts	N	0	Page hook: resolved cloud statuses.
+cline/apps/vscode/webview-ui/src/hooks/useStaticProviderSelection.ts	N	0	Page hook: static provider selection.
+cline/apps/vscode/webview-ui/src/hooks/useUsageCostVisibility.ts	N	0	Page hook: usage cost visibility.
+cline/apps/vscode/webview-ui/src/lib/utils.ts	N	0	Class name helper.
+cline/apps/vscode/webview-ui/src/services/grpc-client-base.ts	N	1	Request, response and streaming callbacks over page messages.
+cline/apps/vscode/webview-ui/src/utils/bannerUtils.tsx	N	0	Page helper: banner utils.
+cline/apps/vscode/webview-ui/src/utils/context-mentions.ts	N	0	Page helper: context mentions.
+cline/apps/vscode/webview-ui/src/utils/editorName.ts	N	0	Page helper: editor name.
+cline/apps/vscode/webview-ui/src/utils/environmentColors.ts	N	0	Page helper: environment colors.
+cline/apps/vscode/webview-ui/src/utils/format.ts	N	0	Page helper: format.
+cline/apps/vscode/webview-ui/src/utils/getLanguageFromPath.ts	N	0	Page helper: get language from path.
+cline/apps/vscode/webview-ui/src/utils/hooks.ts	N	0	Page helper: hooks.
+cline/apps/vscode/webview-ui/src/utils/mcp.ts	N	0	Page helper: mcp.
+cline/apps/vscode/webview-ui/src/utils/platformUtils.ts	N	0	Page helper: platform utils.
+cline/apps/vscode/webview-ui/src/utils/sessionBannerDismissals.ts	N	0	Page helper: session banner dismissals.
+cline/apps/vscode/webview-ui/src/utils/slash-commands.ts	N	0	Page helper: slash commands.
+cline/apps/vscode/webview-ui/src/utils/useDebounceEffect.ts	N	0	Page helper: use debounce effect.
+cline/apps/vscode/webview-ui/src/utils/validate.ts	N	0	Page helper: validate.
+cline/apps/vscode/webview-ui/src/utils/vscStyles.ts	N	0	Page helper: vsc styles.

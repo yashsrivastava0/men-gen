@@ -1,0 +1,267 @@
+cline/apps/cli/DEVELOPMENT.md	S	1	Developer guide: build, five test layers, tuistory terminal driver for agents
+cline/apps/cli/DISTRIBUTION.md	N	0	How compiled binaries are published to npm
+cline/apps/cli/README.md	S	2	User guide: headless, zen, approvals, flags, environment variables
+cline/apps/cli/vitest.config.ts	S	1	Unit test config: isolation setup file, excludes end-to-end folders
+cline/apps/cli/vitest.e2e.config.ts	N	0	End-to-end test config
+cline/apps/cli/vitest.interactive.e2e.config.ts	N	0	Interactive end-to-end test config
+cline/apps/cli/vitest.setup.ts	R	1	Points every unit test at a temporary data folder, disables auto-update
+cline/apps/cli/vitest.tuistory.e2e.config.ts	N	0	Terminal-emulator end-to-end test config
+cline/apps/cli/script/build-options.ts	N	0	Parses build options
+cline/apps/cli/script/build.ts	N	0	Builds the npm packages
+cline/apps/cli/script/compile-binary.ts	N	0	Compiles the single-file binary with Bun
+cline/apps/cli/script/dashboard-runtime.ts	N	0	Copies the dashboard web runtime into the build
+cline/apps/cli/script/guard-direct-publish.ts	N	0	Blocks publishing the wrong package by hand
+cline/apps/cli/script/postinstall.mjs	N	0	Links the right platform binary after install
+cline/apps/cli/script/publish-npm.ts	N	0	Publishes platform packages to npm
+cline/apps/cli/script/third-party-notices.ts	N	0	Writes third-party license notices
+cline/apps/cli/scripts/acp-dev.sh	N	0	Shell script that runs ACP mode from source
+cline/apps/cli/src/index.ts	R	2	Entry point: record/replay of HTTP, signal handling, abort and cleanup, second signal exits
+cline/apps/cli/src/main.ts	R	3	All flags, default yolo mode, piped input, trust check, worktree, zen and ACP routing
+cline/apps/cli/src/acp/acpAgent.ts	S	2	Editor protocol server: sessions, load and replay, cancel, modes, permissions, finish reasons
+cline/apps/cli/src/acp/auth.ts	N	0	Login methods for the editor protocol
+cline/apps/cli/src/acp/auto-approve.ts	R	0	Auto-approve switch exposed as an editor config option
+cline/apps/cli/src/acp/config-options.ts	N	0	Builds provider, model and mode pickers for editor clients
+cline/apps/cli/src/acp/index.ts	R	1	Starts the editor protocol over stdin and stdout
+cline/apps/cli/src/acp/organizations.ts	N	0	Cline organization switching
+cline/apps/cli/src/acp/permissions.ts	R	2	Maps tool approval to allow once, allow always, reject; always is not stored
+cline/apps/cli/src/acp/session-load.ts	S	2	Replays saved messages to a reconnecting client, hides synthetic prompts
+cline/apps/cli/src/acp/session-updates.ts	R	2	Turns agent events into client updates; drops usage, iteration and done events
+cline/apps/cli/src/acp/tool-utils.ts	R	1	Tool name to kind and a short title for display
+cline/apps/cli/src/commands/auth.ts	N	0	Provider login command
+cline/apps/cli/src/commands/config.ts	N	0	Config listing command
+cline/apps/cli/src/commands/connect-via-hub.ts	N	1	Asks the hub to start, list or stop connectors
+cline/apps/cli/src/commands/connect.ts	N	0	Connector start, stop and restart command
+cline/apps/cli/src/commands/dashboard-command.ts	N	0	Dashboard command wiring
+cline/apps/cli/src/commands/dashboard.ts	N	0	Starts the local web dashboard server
+cline/apps/cli/src/commands/doctor.ts	S	2	Finds and kills stale hub and CLI processes; skips other containers; probes health
+cline/apps/cli/src/commands/help.ts	N	0	Prints the version
+cline/apps/cli/src/commands/history-command.ts	N	0	History command wiring
+cline/apps/cli/src/commands/history.ts	N	0	Lists past sessions
+cline/apps/cli/src/commands/hook.ts	R	1	Runs one file hook from a JSON payload on stdin
+cline/apps/cli/src/commands/hub.ts	S	2	Hub start, stop, drain, and upgrade: drain, wait for idle, restart
+cline/apps/cli/src/commands/kanban.ts	N	0	Installs and launches the kanban add-on
+cline/apps/cli/src/commands/local.ts	N	0	Local model runtime command
+cline/apps/cli/src/commands/mcp.ts	N	0	MCP server install command
+cline/apps/cli/src/commands/plugin.ts	N	0	Plugin install and uninstall command
+cline/apps/cli/src/commands/program.ts	R	2	Flag definitions: timeout off by default, retries, zen, data dir
+cline/apps/cli/src/commands/schedule.ts	N	0	Schedule command wiring
+cline/apps/cli/src/commands/skill.ts	N	0	Skill command that shells out to a skills tool
+cline/apps/cli/src/commands/update.ts	S	1	Self-update, deferred while another client or live session is attached
+cline/apps/cli/src/commands/schedule/client.ts	N	0	Schedule client: hub or local
+cline/apps/cli/src/commands/schedule/common.ts	N	0	Small parsers for schedule flags
+cline/apps/cli/src/commands/schedule/delivery-input.ts	N	0	Where scheduled results get delivered
+cline/apps/cli/src/commands/schedule/handlers.ts	S	1	Schedule create and list: cron, yolo mode by default, timeout, max parallel
+cline/apps/cli/src/commands/schedule/import-export.ts	N	0	Schedule import and export as YAML
+cline/apps/cli/src/commands/schedule/model-selection.ts	N	0	Picks provider and model for a schedule
+cline/apps/cli/src/commands/schedule/types.ts	N	0	Schedule command types
+cline/apps/cli/src/connectors/base.ts	S	2	Starts a background child, waits for ready, shows its log tail on failure
+cline/apps/cli/src/connectors/catalog.ts	N	0	Connector catalog re-export
+cline/apps/cli/src/connectors/chat-runtime.ts	S	2	One-at-a-time promise queue per chat thread; small webhook server
+cline/apps/cli/src/connectors/common.ts	S	2	Detached spawn with log file, PID claim file, stale-owner takeover, two-step kill
+cline/apps/cli/src/connectors/connector-host.ts	S	2	Chat turn handling: steer a running turn, approvals by reply, recover lost sessions
+cline/apps/cli/src/connectors/hooks.ts	R	1	Shell hooks for connector events; authorization hook fails open
+cline/apps/cli/src/connectors/registry.ts	N	0	Connector registry
+cline/apps/cli/src/connectors/runtime-turn.ts	S	1	Streams one hub turn into chat messages, tool status and approval prompts
+cline/apps/cli/src/connectors/schedule-delivery.ts	N	0	Validates schedule delivery targets
+cline/apps/cli/src/connectors/session-runtime.ts	S	1	Creates or reuses the hub session behind a chat thread
+cline/apps/cli/src/connectors/task-updates.ts	R	1	Turns team progress events into deduplicated status posts
+cline/apps/cli/src/connectors/thread-bindings.ts	S	0	Saves which chat thread maps to which session
+cline/apps/cli/src/connectors/types.ts	N	0	Connector types
+cline/apps/cli/src/connectors/adapters/discord.ts	N	0	Discord bot adapter
+cline/apps/cli/src/connectors/adapters/gchat.ts	N	0	Google Chat bot adapter
+cline/apps/cli/src/connectors/adapters/linear.ts	N	0	Linear agent adapter
+cline/apps/cli/src/connectors/adapters/prompts.ts	R	1	System prompt and reply rules used for chat connectors
+cline/apps/cli/src/connectors/adapters/slack.ts	N	0	Slack bot adapter
+cline/apps/cli/src/connectors/adapters/telegram-format.ts	N	0	Telegram message formatting
+cline/apps/cli/src/connectors/adapters/telegram.md	N	0	Telegram connector notes
+cline/apps/cli/src/connectors/adapters/telegram.ts	N	0	Telegram bot adapter
+cline/apps/cli/src/connectors/adapters/whatsapp.ts	N	0	WhatsApp bot adapter
+cline/apps/cli/src/connectors/stores/file-state.ts	S	1	File-backed chat state with TTL locks and queues
+cline/apps/cli/src/connectors/stores/memory-state.ts	N	0	In-memory chat state
+cline/apps/cli/src/kanban-migration/notice-dialog.tsx	N	0	Migration notice dialog
+cline/apps/cli/src/kanban-migration/notice.ts	N	0	One-time migration notice state
+cline/apps/cli/src/logging/adapter.ts	S	2	Pino file logger; truncates the log file every two days
+cline/apps/cli/src/logging/errors.ts	N	0	Logs CLI errors
+cline/apps/cli/src/logging/log-path.ts	R	0	Where the CLI log file lives
+cline/apps/cli/src/logging/process.ts	R	2	Logs command, PID and folder of every spawned process
+cline/apps/cli/src/runtime/active-runtime.ts	R	2	Holds the running abort and cleanup so signals can reach them
+cline/apps/cli/src/runtime/defaults.ts	R	2	Loop detection 3 and 5, mistake limit 3, checkpoints on
+cline/apps/cli/src/runtime/format.ts	R	2	Text for why a run aborted; yolo stops at the mistake limit
+cline/apps/cli/src/runtime/prompt.ts	R	2	Builds system prompt and user input with rules, files and images
+cline/apps/cli/src/runtime/run-agent.ts	R	3	Headless one turn: JSON lines, timeout, signals, exit codes, cleanup
+cline/apps/cli/src/runtime/run-interactive.ts	R	2	Interactive mode: wiring, mode and model changes, resume, delete, exit
+cline/apps/cli/src/runtime/run-zen.ts	R	3	Zen: send task to hub, wait 5 s for reply, exit
+cline/apps/cli/src/runtime/session-events.ts	R	2	Event subscription, drops duplicate done events, hides teammate output
+cline/apps/cli/src/runtime/tool-policies.ts	R	1	Per-tool auto-approve rules; a safe list stays approved
+cline/apps/cli/src/runtime/tools.ts	R	0	Lists tool names for display
+cline/apps/cli/src/runtime/interactive/approvals.ts	R	1	Routes approval and questions to the screen; first option if none
+cline/apps/cli/src/runtime/interactive/chat-command-runner.ts	N	0	Runs slash chat commands in interactive mode
+cline/apps/cli/src/runtime/interactive/cloud-sessions.ts	N	0	Experimental cloud session switch
+cline/apps/cli/src/runtime/interactive/compaction.ts	R	1	Manual compaction of the current conversation
+cline/apps/cli/src/runtime/interactive/config-data.ts	N	0	Loads data for the settings screen
+cline/apps/cli/src/runtime/interactive/exit-summary.ts	R	0	Text summary printed on exit
+cline/apps/cli/src/runtime/interactive/mistakes.ts	R	2	Mistake limit: stop in yolo, else ask retry or stop
+cline/apps/cli/src/runtime/interactive/mode.ts	R	2	Plan to act switch ends the run, rebuilds tools, auto-continues
+cline/apps/cli/src/runtime/interactive/preflight.ts	R	0	Checks a terminal exists
+cline/apps/cli/src/runtime/interactive/session-config.ts	R	0	Small session config builder
+cline/apps/cli/src/runtime/interactive/session-runtime.ts	R	2	Session start, restart, resume, stale-start guard, checkpoint restore
+cline/apps/cli/src/runtime/interactive/fork/metadata.ts	N	0	Metadata for forked sessions
+cline/apps/cli/src/runtime/interactive/fork/title.ts	N	0	Title for forked sessions
+cline/apps/cli/src/session/export.ts	N	0	Renders a session as a standalone HTML page
+cline/apps/cli/src/session/history-export.ts	R	0	Exports a session in the chosen format
+cline/apps/cli/src/session/session.ts	R	1	Creates the core client; list, delete and update sessions
+cline/apps/cli/src/tui/checkpoint-picker-items.ts	R	1	Numbers checkpoints by user message for the picker
+cline/apps/cli/src/tui/cline-account.ts	N	0	Cline account and credits
+cline/apps/cli/src/tui/index.tsx	N	0	Starts the terminal UI
+cline/apps/cli/src/tui/interactive-config.ts	N	0	Settings screen data types and actions
+cline/apps/cli/src/tui/interactive-welcome.ts	N	0	Slash command list and file mention search
+cline/apps/cli/src/tui/opentui-env.ts	N	0	Disables a terminal graphics probe
+cline/apps/cli/src/tui/palette.ts	N	0	Terminal colour palette
+cline/apps/cli/src/tui/root.tsx	S	1	Root screen; read the undo handling: blocked while running
+cline/apps/cli/src/tui/stdio-capture.ts	N	0	Captures stray stdout while the UI runs
+cline/apps/cli/src/tui/themes.ts	N	0	Colour themes
+cline/apps/cli/src/tui/types.ts	N	0	Chat entry and UI types
+cline/apps/cli/src/tui/commands/slash-command-registry.ts	N	0	Slash command registry
+cline/apps/cli/src/tui/components/ask-question-input.ts	N	0	Key input helpers for questions
+cline/apps/cli/src/tui/components/autocomplete-dropdown.tsx	N	0	Autocomplete dropdown
+cline/apps/cli/src/tui/components/chat-entry.tsx	N	0	Renders one transcript entry
+cline/apps/cli/src/tui/components/chat-message-list.tsx	N	0	Scrollable transcript list
+cline/apps/cli/src/tui/components/dialog-theme-sync.tsx	N	0	Keeps dialog colours in step
+cline/apps/cli/src/tui/components/inline-tool-response.tsx	N	0	Inline rendering of tool results
+cline/apps/cli/src/tui/components/input-bar.tsx	N	0	Prompt input box
+cline/apps/cli/src/tui/components/queued-prompts.tsx	N	0	Shows queued prompts
+cline/apps/cli/src/tui/components/robot-animation.tsx	N	0	Mascot animation
+cline/apps/cli/src/tui/components/robot-frames.ts	N	0	Mascot frames
+cline/apps/cli/src/tui/components/searchable-list.tsx	N	0	Searchable list widget
+cline/apps/cli/src/tui/components/status-bar.tsx	S	1	Status bar: context window bar, token count, cost
+cline/apps/cli/src/tui/components/toast.tsx	N	0	Toast message
+cline/apps/cli/src/tui/components/tool-output.tsx	N	0	Tool output rendering
+cline/apps/cli/src/tui/components/tracked-robot.tsx	N	0	Mouse-following mascot
+cline/apps/cli/src/tui/components/dialogs/account-dialog.tsx	N	0	Account dialog
+cline/apps/cli/src/tui/components/dialogs/ask-question.tsx	N	0	Question dialog
+cline/apps/cli/src/tui/components/dialogs/checkpoint-confirm.tsx	R	1	Restore chat only, or chat and files with reset and clean warning
+cline/apps/cli/src/tui/components/dialogs/checkpoint-picker.tsx	R	0	Checkpoint picker dialog
+cline/apps/cli/src/tui/components/dialogs/cloud-dialogs.tsx	N	0	Cloud setup dialogs
+cline/apps/cli/src/tui/components/dialogs/command-palette-items.ts	N	0	Command palette entries
+cline/apps/cli/src/tui/components/dialogs/command-palette.tsx	N	0	Command palette view
+cline/apps/cli/src/tui/components/dialogs/config-dialogs-helpers.ts	N	0	Extension detail helpers
+cline/apps/cli/src/tui/components/dialogs/config-dialogs.tsx	N	0	Settings dialogs
+cline/apps/cli/src/tui/components/dialogs/fork-confirm.tsx	N	0	Fork confirmation
+cline/apps/cli/src/tui/components/dialogs/help-dialog.tsx	N	0	Help dialog
+cline/apps/cli/src/tui/components/dialogs/hub-update-required-helpers.ts	N	0	Hub update key handling
+cline/apps/cli/src/tui/components/dialogs/hub-update-required.tsx	N	0	Hub update required dialog
+cline/apps/cli/src/tui/components/dialogs/loading-dialog-lifecycle.ts	N	0	Loading dialog lifecycle
+cline/apps/cli/src/tui/components/dialogs/loading-dialog.tsx	N	0	Loading dialog
+cline/apps/cli/src/tui/components/dialogs/mcp-manager-dialog.tsx	N	0	MCP server toggle dialog
+cline/apps/cli/src/tui/components/dialogs/provider-picker-helpers.ts	N	0	Provider picker helpers
+cline/apps/cli/src/tui/components/dialogs/provider-picker.tsx	N	0	Provider picker
+cline/apps/cli/src/tui/components/dialogs/skills-picker.tsx	N	0	Skills picker
+cline/apps/cli/src/tui/components/dialogs/theme-picker.tsx	N	0	Theme picker
+cline/apps/cli/src/tui/components/dialogs/tool-approval.tsx	N	1	Tool approval dialog
+cline/apps/cli/src/tui/components/model-selector/cline-model-entries.ts	N	0	Model picker entries
+cline/apps/cli/src/tui/components/model-selector/cline-model-picker.tsx	N	0	Model picker
+cline/apps/cli/src/tui/components/model-selector/cline-model-selector.tsx	N	0	Model selector for Cline models
+cline/apps/cli/src/tui/components/model-selector/model-selector.tsx	N	0	Model and thinking level selector
+cline/apps/cli/src/tui/components/model-selector/provider-row.tsx	N	0	Provider row
+cline/apps/cli/src/tui/contexts/event-bridge-context.tsx	N	0	Event bridge context
+cline/apps/cli/src/tui/contexts/session-context.tsx	N	0	Session state context and token display
+cline/apps/cli/src/tui/hooks/local-command-actions.ts	N	0	Runs local slash commands
+cline/apps/cli/src/tui/hooks/root-keyboard-routing.ts	N	0	When arrow keys browse input history
+cline/apps/cli/src/tui/hooks/theme-provider.tsx	N	0	Theme provider
+cline/apps/cli/src/tui/hooks/transcript-keybinds.ts	N	0	Transcript key bindings
+cline/apps/cli/src/tui/hooks/use-account-dialog.tsx	N	0	Account dialog hook
+cline/apps/cli/src/tui/hooks/use-agent-events.ts	S	1	Turns agent and team events into transcript entries
+cline/apps/cli/src/tui/hooks/use-autocomplete.ts	N	0	Autocomplete logic
+cline/apps/cli/src/tui/hooks/use-cloud-sessions.tsx	N	0	Cloud session hook
+cline/apps/cli/src/tui/hooks/use-config-panel.tsx	N	0	Settings panel hook
+cline/apps/cli/src/tui/hooks/use-input-history.ts	N	0	Input history navigation
+cline/apps/cli/src/tui/hooks/use-local-command-actions.tsx	N	0	Local command actions hook
+cline/apps/cli/src/tui/hooks/use-mcp-manager.tsx	N	0	MCP manager hook
+cline/apps/cli/src/tui/hooks/use-model-selector.tsx	N	0	Model selector hook
+cline/apps/cli/src/tui/hooks/use-prompt-input-controller.ts	N	0	Prompt input controller
+cline/apps/cli/src/tui/hooks/use-queued-prompts.ts	S	0	Shows queued and steering prompts
+cline/apps/cli/src/tui/hooks/use-root-keyboard.ts	N	0	Global keyboard handling
+cline/apps/cli/src/tui/hooks/use-runtime-dialog-bridge.tsx	S	1	One approval or question at a time; dismissal means denied
+cline/apps/cli/src/tui/hooks/use-slash-commands.ts	N	0	Slash command hook
+cline/apps/cli/src/tui/hooks/use-terminal-title.ts	N	0	Terminal title hook
+cline/apps/cli/src/tui/hooks/use-theme.ts	N	0	Theme hook
+cline/apps/cli/src/tui/utils/clipboard.ts	N	0	Copies text to clipboard
+cline/apps/cli/src/tui/utils/compaction-status.ts	S	0	Compaction started, skipped and completed notices
+cline/apps/cli/src/tui/utils/dialog-keys.ts	N	0	Dialog dismiss keys
+cline/apps/cli/src/tui/utils/diff.ts	N	0	Builds a unified diff for display
+cline/apps/cli/src/tui/utils/hydrate-messages.ts	N	0	Rebuilds the transcript from saved messages
+cline/apps/cli/src/tui/utils/image-paste.ts	S	0	Pasted image handling with a 20 MB clipboard cap
+cline/apps/cli/src/tui/utils/pasted-snippets.ts	N	0	Collapses large pasted text
+cline/apps/cli/src/tui/utils/provider-config-values.ts	N	0	Cloud provider form values
+cline/apps/cli/src/tui/utils/provider-configured.ts	N	0	Whether a provider is configured
+cline/apps/cli/src/tui/utils/provider-sections.ts	N	0	Provider list sections
+cline/apps/cli/src/tui/utils/selection-copy.ts	N	0	Copy on text selection
+cline/apps/cli/src/tui/utils/skill-command-input.ts	N	0	Skill command input editing
+cline/apps/cli/src/tui/utils/syntax-style.ts	N	0	Syntax highlight style
+cline/apps/cli/src/tui/utils/terminal-title.ts	N	0	Derives the terminal tab title
+cline/apps/cli/src/tui/utils/tool-errors.ts	R	1	Shortens tool errors to 140 characters; skipped calls shown as warnings
+cline/apps/cli/src/tui/utils/tool-parsing.ts	N	0	Parses tool inputs for display
+cline/apps/cli/src/tui/views/chat-view.tsx	N	0	Chat screen
+cline/apps/cli/src/tui/views/config-view-helpers.ts	N	0	Settings screen helpers
+cline/apps/cli/src/tui/views/config-view.tsx	N	0	Settings screen
+cline/apps/cli/src/tui/views/history-export-picker.ts	N	0	History export picker
+cline/apps/cli/src/tui/views/history-view.tsx	N	0	History list dialog
+cline/apps/cli/src/tui/views/home-view.tsx	N	0	Home screen
+cline/apps/cli/src/tui/views/local-models/model.ts	N	0	Local model table layout
+cline/apps/cli/src/tui/views/local-models/view.tsx	N	0	Local models screen
+cline/apps/cli/src/tui/views/onboarding/auth.ts	N	0	Onboarding login flows
+cline/apps/cli/src/tui/views/onboarding/controller.ts	N	0	Onboarding state machine
+cline/apps/cli/src/tui/views/onboarding/fields.ts	N	0	Onboarding field order
+cline/apps/cli/src/tui/views/onboarding/index.ts	N	0	Onboarding exports
+cline/apps/cli/src/tui/views/onboarding/keyboard.ts	N	0	Onboarding keys
+cline/apps/cli/src/tui/views/onboarding/model.ts	N	0	Onboarding steps and types
+cline/apps/cli/src/tui/views/onboarding/screens.tsx	N	0	Onboarding screens
+cline/apps/cli/src/tui/views/onboarding/view.tsx	N	0	Onboarding view
+cline/apps/cli/src/utils/approval.ts	R	2	Approval by terminal or files; questions auto-pick the first option without a terminal
+cline/apps/cli/src/utils/aws-region.ts	N	0	AWS region lookup
+cline/apps/cli/src/utils/chat-commands.ts	S	1	Chat slash commands such as tools, yolo, abort, schedule
+cline/apps/cli/src/utils/chat-models.ts	N	0	Filters chat-capable models
+cline/apps/cli/src/utils/cline-client-identity.ts	N	0	Sets the client name sent to providers
+cline/apps/cli/src/utils/cline-pass-errors.ts	S	0	Friendly text for Cline subscription and limit errors
+cline/apps/cli/src/utils/cline-provider-stage.ts	N	0	Cline provider rollout stage
+cline/apps/cli/src/utils/common.ts	R	0	Build and platform info
+cline/apps/cli/src/utils/compaction-mode.ts	R	0	Parses the compaction mode flag
+cline/apps/cli/src/utils/embedded-dashboard.ts	N	0	Finds the bundled dashboard
+cline/apps/cli/src/utils/enterprise.ts	N	0	Enterprise upload of saved messages
+cline/apps/cli/src/utils/events.ts	R	2	Text and JSON-line output of every event, tool output cut to five lines
+cline/apps/cli/src/utils/feature-flags.ts	N	0	Feature flags
+cline/apps/cli/src/utils/free-model-cost.ts	S	0	Reports zero cost for free Cline models
+cline/apps/cli/src/utils/generated-media.ts	N	0	Writes generated media to temp files
+cline/apps/cli/src/utils/helpers.ts	R	2	Tool input summaries, session ids, sandbox mode that only moves data folders
+cline/apps/cli/src/utils/history-format.ts	N	0	Formats history rows
+cline/apps/cli/src/utils/hooks.ts	R	1	Reports hook events around agent steps; turned off in yolo mode
+cline/apps/cli/src/utils/hub-runtime.ts	R	1	Makes sure the local hub runs
+cline/apps/cli/src/utils/image-attachments.ts	S	0	Reads an image file as a data URL
+cline/apps/cli/src/utils/input-history.ts	S	0	Keeps the last 20 typed prompts
+cline/apps/cli/src/utils/internal-launch.ts	R	1	How the CLI relaunches itself for daemons and subcommands
+cline/apps/cli/src/utils/local-cli.ts	N	0	Checks for a local coding CLI
+cline/apps/cli/src/utils/open.ts	N	0	Opens files and URLs
+cline/apps/cli/src/utils/output.ts	R	1	Writes to stdout and stderr, JSON mode flag
+cline/apps/cli/src/utils/plugin-chat-commands.ts	N	0	Plugin chat commands
+cline/apps/cli/src/utils/plugin-issues.ts	N	0	Formats plugin warnings
+cline/apps/cli/src/utils/provider-auth.ts	N	0	Reads saved provider keys
+cline/apps/cli/src/utils/provider-catalog.ts	N	0	Lists local providers
+cline/apps/cli/src/utils/reasoning.ts	R	0	Resolves thinking and effort flags
+cline/apps/cli/src/utils/repo-status.ts	S	0	Reads git branch and diff counts for the status bar
+cline/apps/cli/src/utils/resume.ts	R	0	Loads messages for resume
+cline/apps/cli/src/utils/startup-settings.ts	R	2	Picks mode: one-shot with auto-approve becomes yolo
+cline/apps/cli/src/utils/team-command.ts	R	0	Rewrites /team into a prompt
+cline/apps/cli/src/utils/telemetry.activation-gate.ts	N	0	Telemetry once-only gate
+cline/apps/cli/src/utils/telemetry.test-helpers.ts	N	0	Telemetry test helper
+cline/apps/cli/src/utils/telemetry.ts	N	0	Telemetry setup
+cline/apps/cli/src/utils/types.ts	R	1	CLI config types
+cline/apps/cli/src/utils/usage-cost-display.ts	R	0	Whether to show cost
+cline/apps/cli/src/utils/workspace-trust.ts	R	1	Asks once before loading a folder's rules and hooks; refuses without terminal
+cline/apps/cli/src/utils/worktree.ts	R	2	Makes a detached git worktree per run; never removes it
+cline/apps/cli/src/wizards/connect/index.ts	N	0	Connector setup wizard
+cline/apps/cli/src/wizards/connect/platforms.ts	N	0	Connector platforms list
+cline/apps/cli/src/wizards/mcp/index.ts	N	0	MCP setup wizard
+cline/apps/cli/src/wizards/mcp/oauth.ts	N	0	MCP browser sign-in
+cline/apps/cli/src/wizards/mcp/settings.ts	N	0	MCP settings file
+cline/apps/cli/src/wizards/schedule/cron-presets.ts	N	0	Cron presets
+cline/apps/cli/src/wizards/schedule/index.ts	N	0	Schedule wizard

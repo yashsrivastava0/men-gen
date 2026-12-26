@@ -1,0 +1,331 @@
+pi/packages/coding-agent/README.md	R	1	Package front page: modes, install, development commands.
+pi/packages/coding-agent/vitest.config.ts	R	2	Shared-worker test setup: offline by default, 30 second timeout, mocks undone after tests.
+pi/packages/coding-agent/vitest.isolated.config.ts	R	1	Runs module-mocking test files one by one.
+pi/packages/coding-agent/docs/cli-integration.md	R	3	Print and JSON modes for scripts, including exit status rules.
+pi/packages/coding-agent/docs/cli.md	S	2	Command line flags: sessions, tools, resources, context files, system prompt.
+pi/packages/coding-agent/docs/codemode.md	S	1	Script tool that calls other tools; sandbox limits and timeouts.
+pi/packages/coding-agent/docs/compaction.md	S	2	Compaction trigger, cut rules, summary shape, extension hooks, settings.
+pi/packages/coding-agent/docs/configuration.md	R	2	Config folders; context files load from parent folders without trust.
+pi/packages/coding-agent/docs/containerization.md	R	3	Four isolation options and what each leaves exposed.
+pi/packages/coding-agent/docs/custom-provider.md	S	1	Writing a model provider extension and what to test.
+pi/packages/coding-agent/docs/environment-variables.md	R	1	Process markers, shell session variables, configuration variables.
+pi/packages/coding-agent/docs/extensions.md	S	3	Extension API: events, hooks, tools, continuation, modes, errors.
+pi/packages/coding-agent/docs/how-pi-works.md	R	2	Short overview of loop, context, sessions and tools.
+pi/packages/coding-agent/docs/index.md	N	0	Documentation front page.
+pi/packages/coding-agent/docs/json.md	R	3	JSON event stream format and event list.
+pi/packages/coding-agent/docs/keybindings.md	N	0	Keyboard shortcut reference.
+pi/packages/coding-agent/docs/llama-cpp.md	N	0	Local models through llama.cpp router.
+pi/packages/coding-agent/docs/mcp.md	S	2	MCP server setup, startup, reconnect, exposure and output limits.
+pi/packages/coding-agent/docs/message-types.md	N	1	Message and content block type reference.
+pi/packages/coding-agent/docs/models-configuration.md	S	2	Model entries, input limits and per-vendor compatibility switches.
+pi/packages/coding-agent/docs/models.md	S	2	Model choice, image limits, cache lifetimes, thinking maps.
+pi/packages/coding-agent/docs/nvidia-rtx-llama-cpp.md	N	0	Running local models on NVIDIA hardware.
+pi/packages/coding-agent/docs/packages.md	S	0	Installing and sharing extension packages from npm or git.
+pi/packages/coding-agent/docs/prompt-templates.md	N	0	Markdown files as reusable slash commands.
+pi/packages/coding-agent/docs/providers.md	S	1	Vendor sign-in, key environment variables, keys from a command.
+pi/packages/coding-agent/docs/quickstart.md	N	0	First install and first task.
+pi/packages/coding-agent/docs/rpc-commands.md	S	3	Every RPC command and response; prompt dispositions; bash output timing.
+pi/packages/coding-agent/docs/rpc-extension-ui.md	R	2	Dialog requests and responses between extension and RPC host.
+pi/packages/coding-agent/docs/rpc.md	R	3	RPC framing, start, completion signals and shutdown.
+pi/packages/coding-agent/docs/sdk.md	R	3	Embedding Pi: sessions, runtime, loaders, built-in extensions.
+pi/packages/coding-agent/docs/security.md	R	2	Trust model: no approval prompts, no built-in sandbox.
+pi/packages/coding-agent/docs/session-format.md	S	2	Append-only JSONL tree of typed entries and context edits.
+pi/packages/coding-agent/docs/sessions.md	N	1	Continue, branch, store and share sessions.
+pi/packages/coding-agent/docs/settings.md	R	2	All settings with defaults: retry, compaction, timeouts, cache warming.
+pi/packages/coding-agent/docs/shell-aliases.md	N	0	Non-interactive shell setup and aliases.
+pi/packages/coding-agent/docs/skills.md	R	1	Skill folders loaded on demand from name and description.
+pi/packages/coding-agent/docs/slash-commands.md	N	0	Built-in terminal commands.
+pi/packages/coding-agent/docs/subscriptions.md	N	0	Using paid plans instead of API keys.
+pi/packages/coding-agent/docs/terminal-setup.md	S	1	Terminal setup; program status and resume reporting.
+pi/packages/coding-agent/docs/termux.md	N	0	Running Pi on Android in Termux.
+pi/packages/coding-agent/docs/themes.md	N	0	Colour themes.
+pi/packages/coding-agent/docs/tmux.md	N	0	Key handling inside tmux.
+pi/packages/coding-agent/docs/tui.md	N	0	Terminal UI component library for extensions.
+pi/packages/coding-agent/docs/usage.md	N	0	Terminal usage guide.
+pi/packages/coding-agent/docs/virtual-models.md	R	2	Router models: route per request, keep state, cache cost.
+pi/packages/coding-agent/docs/windows.md	N	0	Windows and WSL setup.
+pi/packages/coding-agent/examples/README.md	R	1	Index of examples.
+pi/packages/coding-agent/examples/rpc-client.ts	R	2	Smallest use of the RPC client class.
+pi/packages/coding-agent/examples/rpc-extension-ui.ts	S	1	Terminal host that answers extension dialogs over RPC.
+pi/packages/coding-agent/examples/extensions/README.md	R	2	Catalogue of example extensions and writing rules.
+pi/packages/coding-agent/examples/extensions/auto-commit-on-exit.ts	R	2	git add -A and commit on every session shutdown.
+pi/packages/coding-agent/examples/extensions/bash-spawn-hook.ts	R	2	Rewrites bash command and environment before spawn.
+pi/packages/coding-agent/examples/extensions/bookmark.ts	N	0	Labels session entries for later navigation.
+pi/packages/coding-agent/examples/extensions/border-status-editor.ts	N	0	Status text on the editor border.
+pi/packages/coding-agent/examples/extensions/built-in-tool-renderer.ts	N	0	Custom drawing for built-in tool calls.
+pi/packages/coding-agent/examples/extensions/claude-rules.ts	R	2	Lists rule files in system prompt; model reads them on demand.
+pi/packages/coding-agent/examples/extensions/commands.ts	N	0	Lists available slash commands.
+pi/packages/coding-agent/examples/extensions/confirm-destructive.ts	R	1	Asks before clearing, switching or forking sessions.
+pi/packages/coding-agent/examples/extensions/custom-compaction.ts	R	2	Own summary with another model, keeping Pi's cut point.
+pi/packages/coding-agent/examples/extensions/custom-footer.ts	N	0	Replaces the footer.
+pi/packages/coding-agent/examples/extensions/custom-header.ts	N	0	Replaces the header.
+pi/packages/coding-agent/examples/extensions/debug-provider.ts	N	1	Viewer for raw provider stream events.
+pi/packages/coding-agent/examples/extensions/dirty-repo-guard.ts	R	1	Blocks session switch when git tree has uncommitted changes.
+pi/packages/coding-agent/examples/extensions/dynamic-tools.ts	R	1	Registers tools after session start.
+pi/packages/coding-agent/examples/extensions/entry-renderer.ts	N	0	Draws stored entries that are not sent to the model.
+pi/packages/coding-agent/examples/extensions/event-bus.ts	S	1	Extensions talking through a shared event bus.
+pi/packages/coding-agent/examples/extensions/file-trigger.ts	R	2	File watcher pushes a message into a running agent.
+pi/packages/coding-agent/examples/extensions/git-checkpoint.ts	R	2	git stash create per turn, offered on fork; cleared after run.
+pi/packages/coding-agent/examples/extensions/git-merge-and-resolve.ts	R	2	Merges upstream; sends conflict file and line ranges as follow-up.
+pi/packages/coding-agent/examples/extensions/github-issue-autocomplete.ts	N	0	Editor completion for GitHub issues.
+pi/packages/coding-agent/examples/extensions/handoff.ts	R	2	Writes a hand-over prompt and starts a fresh session.
+pi/packages/coding-agent/examples/extensions/hello.ts	N	1	Smallest custom tool.
+pi/packages/coding-agent/examples/extensions/hidden-thinking-label.ts	N	0	Label for hidden thinking blocks.
+pi/packages/coding-agent/examples/extensions/inline-bash.ts	S	0	Expands shell snippets inside user prompts.
+pi/packages/coding-agent/examples/extensions/input-transform-streaming.ts	S	0	Changes user input while a run streams.
+pi/packages/coding-agent/examples/extensions/input-transform.ts	S	0	Intercepts and rewrites user input.
+pi/packages/coding-agent/examples/extensions/interactive-shell.ts	S	0	Hands the terminal to interactive commands the user types.
+pi/packages/coding-agent/examples/extensions/jev-router.ts	S	2	Plans on strong model, switches once to cheap after first edit.
+pi/packages/coding-agent/examples/extensions/mac-system-theme.ts	N	0	Follows macOS light or dark mode.
+pi/packages/coding-agent/examples/extensions/message-renderer.ts	N	0	Draws custom messages.
+pi/packages/coding-agent/examples/extensions/minimal-mode.ts	N	0	Collapsed display of built-in tools.
+pi/packages/coding-agent/examples/extensions/modal-editor.ts	N	0	Vim-like editor.
+pi/packages/coding-agent/examples/extensions/model-status.ts	N	0	Shows model changes in status bar.
+pi/packages/coding-agent/examples/extensions/notify.ts	N	0	Terminal notification when the agent settles.
+pi/packages/coding-agent/examples/extensions/overlay-qa-tests.ts	N	0	Manual tests of terminal overlays.
+pi/packages/coding-agent/examples/extensions/overlay-test.ts	N	0	Overlay demo.
+pi/packages/coding-agent/examples/extensions/permission-gate.ts	R	2	Regex confirm for rm -rf, sudo, chmod 777; blocks without UI.
+pi/packages/coding-agent/examples/extensions/pirate.ts	N	0	Changes system prompt before a run.
+pi/packages/coding-agent/examples/extensions/preset.ts	S	1	Named presets of model, thinking level and tools.
+pi/packages/coding-agent/examples/extensions/project-trust.ts	R	1	Extension decides project trust.
+pi/packages/coding-agent/examples/extensions/prompt-customizer.ts	R	1	Adjusts system prompt sections by active tools.
+pi/packages/coding-agent/examples/extensions/protected-paths.ts	R	2	Substring block on write and edit paths.
+pi/packages/coding-agent/examples/extensions/provider-payload.ts	R	1	Logs or changes the provider request.
+pi/packages/coding-agent/examples/extensions/qna.ts	S	0	Pulls questions from last reply into the editor.
+pi/packages/coding-agent/examples/extensions/question.ts	S	1	Tool that asks the user one multiple-choice question.
+pi/packages/coding-agent/examples/extensions/questionnaire.ts	S	1	Tool that asks several questions in tabs.
+pi/packages/coding-agent/examples/extensions/rainbow-editor.ts	N	0	Editor highlight effect.
+pi/packages/coding-agent/examples/extensions/reload-runtime.ts	S	0	Command and tool that reload extensions.
+pi/packages/coding-agent/examples/extensions/rpc-demo.ts	S	1	Exercises every RPC-supported dialog method.
+pi/packages/coding-agent/examples/extensions/send-user-message.ts	R	1	Commands that send user messages, steering or follow-up.
+pi/packages/coding-agent/examples/extensions/session-name.ts	N	0	Names a session.
+pi/packages/coding-agent/examples/extensions/shutdown-command.ts	S	0	Tools and command that shut Pi down.
+pi/packages/coding-agent/examples/extensions/snake.ts	N	0	Game.
+pi/packages/coding-agent/examples/extensions/space-invaders.ts	N	0	Game.
+pi/packages/coding-agent/examples/extensions/ssh.ts	S	2	Runs read, write, edit and bash on a remote machine.
+pi/packages/coding-agent/examples/extensions/status-line.ts	N	0	Turn progress text in the footer.
+pi/packages/coding-agent/examples/extensions/structured-output.ts	R	3	Typed final reply tool that returns terminate true.
+pi/packages/coding-agent/examples/extensions/summarize.ts	S	0	Summarizes the conversation with another model.
+pi/packages/coding-agent/examples/extensions/system-prompt-header.ts	N	0	Shows system prompt length.
+pi/packages/coding-agent/examples/extensions/tic-tac-toe.ts	S	2	Sequential execution mode for tools sharing one cursor.
+pi/packages/coding-agent/examples/extensions/timed-confirm.ts	S	1	Dialogs that close after a timeout.
+pi/packages/coding-agent/examples/extensions/titlebar-spinner.ts	N	0	Spinner in terminal title.
+pi/packages/coding-agent/examples/extensions/todo.ts	S	2	Todo tool keeping state in tool result details, so branches restore it.
+pi/packages/coding-agent/examples/extensions/tool-override.ts	R	2	Replaces built-in read with a logging, path-blocking version.
+pi/packages/coding-agent/examples/extensions/tools.ts	S	1	Command to switch tools on and off, saved per branch.
+pi/packages/coding-agent/examples/extensions/trigger-compact.ts	R	2	Compacts when context crosses 100,000 tokens.
+pi/packages/coding-agent/examples/extensions/truncated-tool.ts	S	2	Own rg tool with output truncation; joins model text into shell.
+pi/packages/coding-agent/examples/extensions/widget-placement.ts	N	0	Widget position demo.
+pi/packages/coding-agent/examples/extensions/working-indicator.ts	N	0	Custom working spinner.
+pi/packages/coding-agent/examples/extensions/working-message-test.ts	N	0	Test of custom working message.
+pi/packages/coding-agent/examples/extensions/custom-provider-anthropic/index.ts	S	2	Anthropic provider; copies Claude Code identity for subscription tokens.
+pi/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo/index.ts	N	0	GitLab Duo model provider.
+pi/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo/test.ts	N	0	Test script for that provider.
+pi/packages/coding-agent/examples/extensions/doom-overlay/README.md	N	0	Game overlay demo description.
+pi/packages/coding-agent/examples/extensions/doom-overlay/doom-component.ts	N	0	Draws game frames.
+pi/packages/coding-agent/examples/extensions/doom-overlay/doom-engine.ts	N	0	WebAssembly wrapper for the game.
+pi/packages/coding-agent/examples/extensions/doom-overlay/doom-keys.ts	N	0	Game key codes.
+pi/packages/coding-agent/examples/extensions/doom-overlay/index.ts	N	0	Game command.
+pi/packages/coding-agent/examples/extensions/doom-overlay/wad-finder.ts	N	0	Downloads game data.
+pi/packages/coding-agent/examples/extensions/doom-overlay/doom/build.sh	N	0	Builds the game with Emscripten.
+pi/packages/coding-agent/examples/extensions/dynamic-resources/SKILL.md	R	0	Sample skill file.
+pi/packages/coding-agent/examples/extensions/dynamic-resources/dynamic.md	R	0	Sample prompt template.
+pi/packages/coding-agent/examples/extensions/dynamic-resources/index.ts	R	0	Extension that adds skill and prompt paths.
+pi/packages/coding-agent/examples/extensions/gondolin/index.ts	R	3	Runs file and shell tools in a micro-VM with folder mounted.
+pi/packages/coding-agent/examples/extensions/plan-mode/README.md	R	1	Read-only planning mode description.
+pi/packages/coding-agent/examples/extensions/plan-mode/index.ts	S	1	Plan then execute with done markers and tool restriction.
+pi/packages/coding-agent/examples/extensions/plan-mode/utils.ts	R	2	Safe-command regex lists and plan step parsing; bypassable.
+pi/packages/coding-agent/examples/extensions/subagent/README.md	R	2	Subagent tool use, limits and security notes.
+pi/packages/coding-agent/examples/extensions/subagent/agents.ts	R	2	Loads agent files with name, description, tools and model.
+pi/packages/coding-agent/examples/extensions/subagent/index.ts	S	3	Child pi processes: single, parallel and chain, with limits and status.
+pi/packages/coding-agent/examples/extensions/subagent/agents/planner.md	R	1	Read-only planning role prompt.
+pi/packages/coding-agent/examples/extensions/subagent/agents/reviewer.md	R	2	Review role prompt; bash read-only by instruction alone.
+pi/packages/coding-agent/examples/extensions/subagent/agents/scout.md	R	2	Fast search role prompt with fixed hand-over format.
+pi/packages/coding-agent/examples/extensions/subagent/agents/worker.md	R	2	General worker role prompt with no tool list.
+pi/packages/coding-agent/examples/extensions/subagent/prompts/implement-and-review.md	R	1	Chain: build, review, fix.
+pi/packages/coding-agent/examples/extensions/subagent/prompts/implement.md	R	1	Chain: scout, plan, build.
+pi/packages/coding-agent/examples/extensions/subagent/prompts/scout-and-plan.md	R	1	Chain: scout then plan.
+pi/packages/coding-agent/examples/extensions/with-deps/index.ts	S	0	Extension with its own npm dependencies.
+pi/packages/coding-agent/examples/sdk/01-minimal.ts	R	1	Smallest SDK session.
+pi/packages/coding-agent/examples/sdk/02-custom-model.ts	R	1	Choose model and thinking level.
+pi/packages/coding-agent/examples/sdk/03-custom-prompt.ts	R	2	Replace or append the system prompt.
+pi/packages/coding-agent/examples/sdk/04-skills.ts	R	1	Discover, filter and add skills.
+pi/packages/coding-agent/examples/sdk/05-tools.ts	R	2	Choose which tools a session gets.
+pi/packages/coding-agent/examples/sdk/06-extensions.ts	R	1	Load extensions and inline factories.
+pi/packages/coding-agent/examples/sdk/07-context-files.ts	R	2	Control which context files load.
+pi/packages/coding-agent/examples/sdk/08-prompt-templates.ts	R	0	Custom prompt templates.
+pi/packages/coding-agent/examples/sdk/09-api-keys-and-oauth.ts	R	1	Credential resolution and runtime keys.
+pi/packages/coding-agent/examples/sdk/10-settings.ts	R	1	Override settings in memory.
+pi/packages/coding-agent/examples/sdk/11-sessions.ts	R	2	In-memory, new, continued and opened sessions.
+pi/packages/coding-agent/examples/sdk/12-full-control.ts	R	3	Own resource loader, in-memory session, no discovery.
+pi/packages/coding-agent/examples/sdk/13-session-runtime.ts	R	2	Replace the active session and rebind subscriptions.
+pi/packages/coding-agent/examples/sdk/14-codemode-mcp.ts	R	1	Add script tool and MCP to an SDK session.
+pi/packages/coding-agent/examples/sdk/README.md	R	2	SDK options table and example index.
+pi/packages/coding-agent/scripts/generate-references.ts	N	0	Generates reference docs from source.
+pi/packages/coding-agent/scripts/generate-schemas.ts	N	0	Generates JSON schemas for config files.
+pi/packages/coding-agent/scripts/migrate-sessions.sh	N	0	Moves old session files.
+pi/packages/coding-agent/src/cli.ts	R	1	Program entry.
+pi/packages/coding-agent/src/config.ts	N	1	Package paths, install method and self-update commands.
+pi/packages/coding-agent/src/index.ts	N	1	Public exports of the SDK.
+pi/packages/coding-agent/src/main.ts	S	2	Start-up: flags, mode, session, trust, resources, runtime.
+pi/packages/coding-agent/src/migrations.ts	N	0	One-time data migrations at start-up.
+pi/packages/coding-agent/src/package-manager-cli.ts	N	0	Install, update and config commands.
+pi/packages/coding-agent/src/rpc-entry.ts	R	1	Entry point that starts RPC mode.
+pi/packages/coding-agent/src/bun/cli.ts	N	0	Bun binary entry.
+pi/packages/coding-agent/src/bun/restore-sandbox-env.ts	N	0	Restores empty environment in sandboxed Bun binaries.
+pi/packages/coding-agent/src/bun/runtime-setup.ts	N	0	Bun binary runtime setup.
+pi/packages/coding-agent/src/bun/sandbox-env-setup.ts	N	0	Calls the environment restore first.
+pi/packages/coding-agent/src/cli/agent-dir-arg.ts	N	1	Flag that moves the config folder.
+pi/packages/coding-agent/src/cli/args.ts	S	2	Flag parsing and which flags are repeated on resume.
+pi/packages/coding-agent/src/cli/auth-check.ts	N	0	Checks provider credentials.
+pi/packages/coding-agent/src/cli/auth-command.ts	N	0	Parses auth commands.
+pi/packages/coding-agent/src/cli/auth-login.ts	N	0	Terminal sign-in.
+pi/packages/coding-agent/src/cli/auth-logout.ts	N	0	Terminal sign-out.
+pi/packages/coding-agent/src/cli/auth-terminal.ts	N	0	Terminal input and output for auth.
+pi/packages/coding-agent/src/cli/config-selector.ts	N	0	Terminal screen for package config.
+pi/packages/coding-agent/src/cli/credential-print.ts	N	0	Prints a stored credential.
+pi/packages/coding-agent/src/cli/file-processor.ts	N	1	Turns @file arguments into text and images.
+pi/packages/coding-agent/src/cli/initial-message.ts	N	0	Builds the first prompt.
+pi/packages/coding-agent/src/cli/list-models.ts	N	0	Lists models.
+pi/packages/coding-agent/src/cli/project-trust.ts	N	1	Builds the context for trust questions.
+pi/packages/coding-agent/src/cli/session-picker.ts	N	0	Terminal session chooser.
+pi/packages/coding-agent/src/cli/setup.ts	N	0	Sets process title and markers.
+pi/packages/coding-agent/src/cli/startup-ui.ts	N	0	Start-up screens and first-time setup.
+pi/packages/coding-agent/src/experimental/source-resolver.ts	N	0	Resolves workspace source when run from TypeScript.
+pi/packages/coding-agent/src/extensions/index.ts	R	1	List of the four built-in extensions.
+pi/packages/coding-agent/src/extensions/codemode/execute.lazy.ts	R	0	Lazy import of the script runner.
+pi/packages/coding-agent/src/extensions/codemode/execute.ts	S	2	Runs scripts in workers with memory, concurrency and output limits.
+pi/packages/coding-agent/src/extensions/codemode/index.ts	R	1	Registers the script tool.
+pi/packages/coding-agent/src/extensions/codemode/renderer.ts	N	0	Terminal drawing for script calls.
+pi/packages/coding-agent/src/extensions/codemode/tool.ts	R	2	Script tool definition, prompt text and redirect error for direct calls.
+pi/packages/coding-agent/src/extensions/codemode/worker.ts	R	0	Worker entry.
+pi/packages/coding-agent/src/extensions/llama/client.ts	N	0	Client for the llama.cpp router.
+pi/packages/coding-agent/src/extensions/llama/huggingface.ts	N	0	Hugging Face model search.
+pi/packages/coding-agent/src/extensions/llama/index.ts	N	0	llama.cpp extension entry.
+pi/packages/coding-agent/src/extensions/llama/model-kind.ts	N	0	Classifies local models.
+pi/packages/coding-agent/src/extensions/llama/provider.ts	N	0	llama.cpp model provider.
+pi/packages/coding-agent/src/extensions/llama/ui.ts	N	0	Terminal model manager.
+pi/packages/coding-agent/src/extensions/mcp/cli.lazy.ts	N	0	Lazy import of the MCP command.
+pi/packages/coding-agent/src/extensions/mcp/cli.ts	N	1	Command to add, check and sign in to MCP servers.
+pi/packages/coding-agent/src/extensions/mcp/config.ts	S	1	Reads and validates MCP server config.
+pi/packages/coding-agent/src/extensions/mcp/index.ts	S	2	MCP extension: session start, waiting, exposure, shutdown.
+pi/packages/coding-agent/src/extensions/mcp/log.ts	R	1	MCP server log with rotation.
+pi/packages/coding-agent/src/extensions/mcp/oauth.ts	N	0	OAuth sign-in for remote servers.
+pi/packages/coding-agent/src/extensions/mcp/resources.ts	N	1	Tools that list and read MCP resources.
+pi/packages/coding-agent/src/extensions/mcp/runtime.lazy.ts	N	0	Lazy import of the MCP runtime.
+pi/packages/coding-agent/src/extensions/mcp/runtime.ts	S	2	Server connections, timeouts, retries and reconnect.
+pi/packages/coding-agent/src/extensions/mcp/tools.ts	R	2	Turns server tools into Pi tools and cuts large output.
+pi/packages/coding-agent/src/extensions/mcp/ui.ts	N	0	Terminal MCP manager screen.
+pi/packages/coding-agent/src/extensions/tool-search/index.ts	R	0	Registers tool search.
+pi/packages/coding-agent/src/extensions/tool-search/tool.ts	R	1	BM25 search that loads matching tools for the next call.
+pi/packages/coding-agent/src/modes/diagnostics-stderr.ts	R	0	Writes start-up warnings to stderr.
+pi/packages/coding-agent/src/modes/index.ts	R	0	Mode exports.
+pi/packages/coding-agent/src/modes/json-event.ts	R	2	Strips repeated content from streamed events.
+pi/packages/coding-agent/src/modes/print-mode.ts	R	2	Single-shot mode; exit code differs between text and JSON.
+pi/packages/coding-agent/src/modes/interactive/bug-report.ts	S	0	Consent and upload of bug reports with optional transcript.
+pi/packages/coding-agent/src/modes/interactive/chat-viewport.ts	N	0	Chat screen layout.
+pi/packages/coding-agent/src/modes/interactive/external-editor.ts	N	0	Opens an outside editor.
+pi/packages/coding-agent/src/modes/interactive/interactive-mode.ts	S	2	Terminal app: event handling, queueing during compaction, retry display, signals.
+pi/packages/coding-agent/src/modes/interactive/model-catalog-refresh.ts	N	0	Shares one model list refresh.
+pi/packages/coding-agent/src/modes/interactive/model-search.ts	N	0	Model search scoring.
+pi/packages/coding-agent/src/modes/interactive/program-resume-reporter.ts	R	1	Tells the terminal how to resume the session.
+pi/packages/coding-agent/src/modes/interactive/program-status-reporter.ts	R	2	Maps events to working, blocked, done, error or idle.
+pi/packages/coding-agent/src/modes/interactive/session-share.ts	N	0	Shares a session as private gist or upload.
+pi/packages/coding-agent/src/modes/interactive/tui-renderer.ts	N	0	Creates the terminal renderer.
+pi/packages/coding-agent/src/modes/interactive/components/armin.ts	N	0	Easter egg.
+pi/packages/coding-agent/src/modes/interactive/components/assistant-message.ts	N	0	Draws replies.
+pi/packages/coding-agent/src/modes/interactive/components/auth-url.ts	N	0	Draws sign-in link.
+pi/packages/coding-agent/src/modes/interactive/components/bash-execution.ts	N	1	Draws command output, last 20 lines.
+pi/packages/coding-agent/src/modes/interactive/components/bordered-loader.ts	N	0	Loader with border.
+pi/packages/coding-agent/src/modes/interactive/components/branch-summary-message.ts	N	0	Draws branch summary.
+pi/packages/coding-agent/src/modes/interactive/components/compacted-history-notice.ts	N	0	Notice that earlier messages were summarized.
+pi/packages/coding-agent/src/modes/interactive/components/compaction-summary-message.ts	N	0	Draws compaction summary.
+pi/packages/coding-agent/src/modes/interactive/components/config-selector.ts	N	0	Package resource toggles.
+pi/packages/coding-agent/src/modes/interactive/components/countdown-timer.ts	N	0	Dialog countdown.
+pi/packages/coding-agent/src/modes/interactive/components/custom-editor.ts	N	0	Input editor with status border.
+pi/packages/coding-agent/src/modes/interactive/components/custom-entry.ts	N	0	Draws extension entries.
+pi/packages/coding-agent/src/modes/interactive/components/custom-message.ts	N	0	Draws extension messages.
+pi/packages/coding-agent/src/modes/interactive/components/diff.ts	N	0	Draws diffs.
+pi/packages/coding-agent/src/modes/interactive/components/dynamic-border.ts	N	0	Border line.
+pi/packages/coding-agent/src/modes/interactive/components/earendil-announcement.ts	N	0	Company announcement.
+pi/packages/coding-agent/src/modes/interactive/components/easter-egg-3d.lazy.ts	N	0	Loads easter egg.
+pi/packages/coding-agent/src/modes/interactive/components/easter-egg-3d.ts	N	0	3D easter egg.
+pi/packages/coding-agent/src/modes/interactive/components/easter-egg-radius.ts	N	0	Logo animation.
+pi/packages/coding-agent/src/modes/interactive/components/extension-editor.ts	N	0	Multi-line dialog.
+pi/packages/coding-agent/src/modes/interactive/components/extension-input.ts	N	0	Text input dialog.
+pi/packages/coding-agent/src/modes/interactive/components/extension-selector.ts	N	0	List dialog.
+pi/packages/coding-agent/src/modes/interactive/components/first-time-setup.ts	N	0	First-run analytics question.
+pi/packages/coding-agent/src/modes/interactive/components/footer.ts	N	0	Footer with tokens and folder.
+pi/packages/coding-agent/src/modes/interactive/components/index.ts	N	0	Component exports.
+pi/packages/coding-agent/src/modes/interactive/components/keybinding-hints.ts	N	0	Shortcut hint text.
+pi/packages/coding-agent/src/modes/interactive/components/login-dialog.ts	N	0	Sign-in dialog.
+pi/packages/coding-agent/src/modes/interactive/components/markdown-transform.ts	N	0	Extension markdown hooks.
+pi/packages/coding-agent/src/modes/interactive/components/mermaid.ts	N	0	Draws mermaid diagrams.
+pi/packages/coding-agent/src/modes/interactive/components/model-selector.ts	N	0	Model chooser.
+pi/packages/coding-agent/src/modes/interactive/components/oauth-selector.ts	N	0	Sign-in method chooser.
+pi/packages/coding-agent/src/modes/interactive/components/pi-logo.ts	N	0	Logo.
+pi/packages/coding-agent/src/modes/interactive/components/provider-brand.ts	N	0	Animated partner names.
+pi/packages/coding-agent/src/modes/interactive/components/radius-login-selector.ts	N	0	Partner login menu.
+pi/packages/coding-agent/src/modes/interactive/components/scoped-models-selector.ts	N	0	Enabled model list editor.
+pi/packages/coding-agent/src/modes/interactive/components/session-selector-search.ts	N	0	Session search.
+pi/packages/coding-agent/src/modes/interactive/components/session-selector.ts	N	0	Session chooser.
+pi/packages/coding-agent/src/modes/interactive/components/settings-selector.ts	N	0	Settings screen.
+pi/packages/coding-agent/src/modes/interactive/components/settings-submenu.ts	N	0	Settings submenus.
+pi/packages/coding-agent/src/modes/interactive/components/show-images-selector.ts	N	0	Image display toggle.
+pi/packages/coding-agent/src/modes/interactive/components/skill-invocation-message.ts	N	0	Draws skill use.
+pi/packages/coding-agent/src/modes/interactive/components/status-indicator.ts	N	1	Working, retry and compaction spinners.
+pi/packages/coding-agent/src/modes/interactive/components/theme-selector.ts	N	0	Theme chooser.
+pi/packages/coding-agent/src/modes/interactive/components/themed-text.ts	N	0	Text that follows theme changes.
+pi/packages/coding-agent/src/modes/interactive/components/thinking-selector.ts	N	0	Thinking level chooser.
+pi/packages/coding-agent/src/modes/interactive/components/tool-execution.ts	N	1	Draws tool calls, ten-line preview by default.
+pi/packages/coding-agent/src/modes/interactive/components/tree-selector.ts	N	0	Session tree browser.
+pi/packages/coding-agent/src/modes/interactive/components/trust-selector.ts	N	0	Trust question screen.
+pi/packages/coding-agent/src/modes/interactive/components/user-message-selector.ts	N	0	Pick an earlier message.
+pi/packages/coding-agent/src/modes/interactive/components/user-message.ts	N	0	Draws user messages.
+pi/packages/coding-agent/src/modes/interactive/components/visual-truncate.ts	N	1	Cuts text by wrapped screen lines.
+pi/packages/coding-agent/src/modes/interactive/theme/system-theme.ts	N	0	Colours from the terminal palette.
+pi/packages/coding-agent/src/modes/interactive/theme/theme-controller.ts	N	0	Applies and follows themes.
+pi/packages/coding-agent/src/modes/interactive/theme/theme-schema.ts	N	0	Validates theme files.
+pi/packages/coding-agent/src/modes/interactive/theme/theme-tokens.ts	N	0	Theme colour names.
+pi/packages/coding-agent/src/modes/interactive/theme/theme.ts	N	0	Theme loading.
+pi/packages/coding-agent/src/modes/rpc/jsonl.ts	R	3	Strict line framing split on line feed only.
+pi/packages/coding-agent/src/modes/rpc/rpc-client.ts	R	3	Client that spawns Pi; fixed timeouts and kill order.
+pi/packages/coding-agent/src/modes/rpc/rpc-mode.ts	R	3	Server side: commands, events, dialogs, signals, shutdown.
+pi/packages/coding-agent/src/modes/rpc/rpc-types.ts	R	3	All command, response, state and dialog types.
+pi/packages/coding-agent/src/utils/abort.ts	R	1	Stop waiting on abort without dropping the operation.
+pi/packages/coding-agent/src/utils/ansi.ts	N	0	Strips terminal codes.
+pi/packages/coding-agent/src/utils/child-process.ts	R	3	Waits for child exit while descendants still hold output pipes.
+pi/packages/coding-agent/src/utils/clipboard-command.ts	N	0	Runs clipboard helpers.
+pi/packages/coding-agent/src/utils/clipboard-image.ts	N	0	Reads images from the clipboard.
+pi/packages/coding-agent/src/utils/clipboard.ts	N	0	Writes to the clipboard.
+pi/packages/coding-agent/src/utils/exif-orientation.ts	N	1	Rotates images by their metadata.
+pi/packages/coding-agent/src/utils/flush-stdout.ts	R	1	Waits for output to flush before exit.
+pi/packages/coding-agent/src/utils/frontmatter.ts	N	0	Parses markdown front matter.
+pi/packages/coding-agent/src/utils/fs-watch.ts	N	0	File watching with retry.
+pi/packages/coding-agent/src/utils/git.ts	N	0	Parses git package addresses.
+pi/packages/coding-agent/src/utils/html.ts	N	0	Decodes HTML entities.
+pi/packages/coding-agent/src/utils/image-convert.ts	N	1	Converts images to PNG.
+pi/packages/coding-agent/src/utils/image-process.ts	R	2	Converts and resizes images, adds notes for the model.
+pi/packages/coding-agent/src/utils/image-resize-core.ts	R	3	Resize rules: 2000 pixels, 4.5 MB, JPEG quality steps.
+pi/packages/coding-agent/src/utils/image-resize-worker.ts	N	1	Worker for resizing.
+pi/packages/coding-agent/src/utils/image-resize.ts	R	2	Resizes in a worker and writes the coordinate note.
+pi/packages/coding-agent/src/utils/json.ts	N	0	Strips comments from JSON.
+pi/packages/coding-agent/src/utils/management-http.ts	N	0	Fetch with bounded retry.
+pi/packages/coding-agent/src/utils/mime.ts	N	0	Detects image types.
+pi/packages/coding-agent/src/utils/open-browser.ts	N	0	Opens a browser without a shell.
+pi/packages/coding-agent/src/utils/output-files.ts	R	2	Private temp files for output the model saw only in part.
+pi/packages/coding-agent/src/utils/paths.ts	R	2	Path normalizing, symlink resolving and inside-folder test.
+pi/packages/coding-agent/src/utils/photon.ts	N	0	Loads the image library.
+pi/packages/coding-agent/src/utils/pi-user-agent.ts	N	0	User agent string.
+pi/packages/coding-agent/src/utils/shell.ts	R	3	Finds shell, builds environment, tracks and kills process groups.
+pi/packages/coding-agent/src/utils/sleep.ts	N	0	Abortable sleep.
+pi/packages/coding-agent/src/utils/syntax-highlight.ts	N	0	Code colouring.
+pi/packages/coding-agent/src/utils/terminal-question.ts	N	0	Asks one terminal question.
+pi/packages/coding-agent/src/utils/text.ts	N	0	Strips byte order mark.
+pi/packages/coding-agent/src/utils/tool-result-images.ts	R	3	Resizes images from any tool before they enter history.
+pi/packages/coding-agent/src/utils/tools-manager.ts	S	2	Finds or downloads rg and fd; no checksum seen.
+pi/packages/coding-agent/src/utils/version-check.ts	N	0	Checks for newer Pi.
+pi/packages/coding-agent/src/utils/web-url.ts	N	0	Accepts only web addresses.
+pi/packages/coding-agent/src/utils/windows-self-update.ts	N	0	Windows update cleanup.
+pi/packages/coding-agent/src/utils/wsl.ts	N	0	Detects WSL.
+pi/packages/coding-agent/src/utils/zip.ts	N	0	Writes zip files for reports.

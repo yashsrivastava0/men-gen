@@ -1,0 +1,256 @@
+openhands-sdk/clients/typescript/AGENTS.md	R	1	Client maintainer rules: browser-only APIs, generated types, pinned server image, test tiers.
+openhands-sdk/clients/typescript/README.md	S	2	Usage guide; saved-but-not-run 429, event tail polling, lifetime budget, stream transport.
+openhands-sdk/clients/typescript/eslint.config.mjs	R	0	Lint rules.
+openhands-sdk/clients/typescript/vitest.config.ts	R	1	Unit test config, 10 s timeout.
+openhands-sdk/clients/typescript/vitest.integration.config.ts	R	1	Server-backed tests: one worker, 180 s timeout.
+openhands-sdk/clients/typescript/docs/public-type-budget.md	R	1	Ratchet that fails the build when a new loose type appears.
+openhands-sdk/clients/typescript/example/README.md	S	0	Outdated import-check demo description.
+openhands-sdk/clients/typescript/example/postcss.config.js	R	0	Style build config.
+openhands-sdk/clients/typescript/example/tailwind.config.js	R	0	Style config.
+openhands-sdk/clients/typescript/example/vite.config.ts	R	1	Dev server open to all hosts and framing.
+openhands-sdk/clients/typescript/example/src/App.tsx	R	0	Shell with settings modal and conversation manager.
+openhands-sdk/clients/typescript/example/src/main.tsx	R	0	React entry point.
+openhands-sdk/clients/typescript/example/src/components/ConversationManager.tsx	R	2	React page: list, open, send, run, pause; has replay gap and dead status handler.
+openhands-sdk/clients/typescript/example/src/components/ServerStatus.tsx	S	0	Status panel that refreshes on a timer.
+openhands-sdk/clients/typescript/example/src/components/SettingsModal.tsx	S	0	Form for server address, model and keys.
+openhands-sdk/clients/typescript/example/src/contexts/SettingsContext.tsx	R	0	Settings state.
+openhands-sdk/clients/typescript/example/src/utils/serverStatus.ts	R	1	Health check, then a real test conversation to verify the model key.
+openhands-sdk/clients/typescript/example/src/utils/settings.ts	R	1	Keeps keys in browser local storage.
+openhands-sdk/clients/typescript/examples/basic-usage.ts	R	1	Create, run, poll status each second, list events.
+openhands-sdk/clients/typescript/examples/local/README.md	S	0	Browser chat demo instructions.
+openhands-sdk/clients/typescript/examples/local/vite.config.ts	R	0	Dev server config.
+openhands-sdk/clients/typescript/examples/local/src/App.tsx	R	0	Chat demo calling the model from the browser.
+openhands-sdk/clients/typescript/examples/local/src/main.tsx	R	0	Entry with error boundary.
+openhands-sdk/clients/typescript/examples/local/src/components/AuthScreen.tsx	S	0	Checks a model key from the browser.
+openhands-sdk/clients/typescript/examples/local/src/components/ChatInterface.tsx	R	0	Plain chat without tools.
+openhands-sdk/clients/typescript/examples/local/src/components/SettingsModal.tsx	S	0	Model, temperature and token settings.
+openhands-sdk/clients/typescript/examples/local-agent/README.md	S	1	Browser agent demo with a JavaScript eval tool.
+openhands-sdk/clients/typescript/examples/local-agent/vite.config.ts	R	0	Dev server config.
+openhands-sdk/clients/typescript/examples/local-agent/src/App.tsx	S	0	Same shell as the chat demo.
+openhands-sdk/clients/typescript/examples/local-agent/src/main.tsx	S	0	Entry point.
+openhands-sdk/clients/typescript/examples/local-agent/src/components/AgentChatInterface.tsx	R	2	Browser-side loop with client tools that eval model code in the page.
+openhands-sdk/clients/typescript/examples/local-agent/src/components/AuthScreen.tsx	S	0	Same key screen with element ids.
+openhands-sdk/clients/typescript/examples/local-agent/src/components/SettingsModal.tsx	S	0	Same settings with element ids.
+openhands-sdk/clients/typescript/scripts/agent-server-openapi.mjs	S	1	Fetches the API spec from the pinned release or a temporary container.
+openhands-sdk/clients/typescript/scripts/check-acp-drift.py	N	0	Checks an outside-agent registry matches the Python copy.
+openhands-sdk/clients/typescript/scripts/check-agent-server-api.mjs	S	1	Fails CI when regenerated server types differ.
+openhands-sdk/clients/typescript/scripts/check-public-type-budget.mjs	N	1	Implements the loose-type ratchet.
+openhands-sdk/clients/typescript/scripts/copy-json-assets.mjs	N	0	Copies JSON files into the build.
+openhands-sdk/clients/typescript/scripts/endpoint-audit.mjs	S	2	Compares hand-written client calls with the server spec in both directions.
+openhands-sdk/clients/typescript/scripts/generate-agent-server-api.mjs	N	1	Generates TypeScript types from the server's API spec.
+openhands-sdk/clients/typescript/scripts/render-agent-server-drift-report.mjs	N	0	Writes a drift report.
+openhands-sdk/clients/typescript/scripts/rewrite-relative-imports.mjs	N	0	Fixes import paths after build.
+openhands-sdk/clients/typescript/scripts/summarize-agent-server-api.mjs	N	0	Summarizes type changes between two schema versions.
+openhands-sdk/clients/typescript/scripts/test-agent-server-api-tooling.mjs	N	0	Tests the schema tooling.
+openhands-sdk/clients/typescript/scripts/test-endpoint-audit.mjs	N	0	Tests the endpoint audit.
+openhands-sdk/clients/typescript/src/clients.ts	N	1	Export list for per-endpoint clients.
+openhands-sdk/clients/typescript/src/index.ts	N	1	Public export list.
+openhands-sdk/clients/typescript/src/agent/agent.ts	N	0	Agent config wrapper.
+openhands-sdk/clients/typescript/src/agent/index.ts	N	0	Re-export.
+openhands-sdk/clients/typescript/src/client/acp-client.ts	S	0	Lists models offered by an outside ACP agent.
+openhands-sdk/clients/typescript/src/client/agent-profiles-client.ts	S	1	Saved agent profile CRUD and materialize, with secret exposure header.
+openhands-sdk/clients/typescript/src/client/agent-server-compatibility.ts	R	2	Cached server version and capability check before using newer features.
+openhands-sdk/clients/typescript/src/client/bash-client.ts	R	2	Start, poll, stop shell commands; blocking call waits command timeout plus 10 s.
+openhands-sdk/clients/typescript/src/client/canvas-extensions-client.ts	R	2	Install-package backends: prepare, start, stop, logs by byte limit, session cookie.
+openhands-sdk/clients/typescript/src/client/cloud-client.ts	S	1	Hosted cloud API: orgs, settings, secrets, sandboxes pause and resume, automations.
+openhands-sdk/clients/typescript/src/client/conversation-client.ts	R	3	Every conversation REST call; retried create needs a server capability; 429 means saved, not started.
+openhands-sdk/clients/typescript/src/client/conversation-event-stream.ts	R	3	Reconnecting socket: first-frame auth, 10 s handshake limit, 1-30 s backoff with 30% jitter.
+openhands-sdk/clients/typescript/src/client/conversation-tags.ts	R	1	Read-modify-write tag patch that verifies the server stored every edit.
+openhands-sdk/clients/typescript/src/client/credentials.ts	R	1	API key or token provider; header and first-frame auth forms.
+openhands-sdk/clients/typescript/src/client/device-flow-client.ts	S	0	OAuth device login for the hosted cloud.
+openhands-sdk/clients/typescript/src/client/file-client.ts	S	1	Upload, download, archive a folder, download a conversation's trajectory.
+openhands-sdk/clients/typescript/src/client/git-client.ts	S	1	Repository search, commit list and per-commit changes.
+openhands-sdk/clients/typescript/src/client/hooks-client.ts	S	1	One call that loads the workspace hook file.
+openhands-sdk/clients/typescript/src/client/http-client.ts	R	2	Fetch wrapper with timeouts, typed errors, retry-after parsing; no automatic retries.
+openhands-sdk/clients/typescript/src/client/init-client.ts	S	0	Initializes a dormant server with a bootstrap key.
+openhands-sdk/clients/typescript/src/client/llm-client.ts	S	1	Lists providers and models; subscription login endpoints.
+openhands-sdk/clients/typescript/src/client/marketplaces-client.ts	S	0	Marketplace sources and catalog install.
+openhands-sdk/clients/typescript/src/client/mcp-client.ts	S	1	Test an MCP server and drive its OAuth flow.
+openhands-sdk/clients/typescript/src/client/meta-profiles-client.ts	S	1	CRUD for meta profiles that route between model profiles.
+openhands-sdk/clients/typescript/src/client/openhands-client.ts	S	0	Base request class for server or cloud hosts.
+openhands-sdk/clients/typescript/src/client/plugins-client.ts	S	1	List, install, enable, load plugins.
+openhands-sdk/clients/typescript/src/client/profiles-client.ts	S	1	Saved model profile CRUD, activate and validate.
+openhands-sdk/clients/typescript/src/client/projects-client.ts	S	2	Coordinator and worker projects: attention states, usage, shared artifacts, revisioned memory.
+openhands-sdk/clients/typescript/src/client/runtime-transport.ts	R	1	Routes runtime calls through a conversation-scoped path or cid parameter.
+openhands-sdk/clients/typescript/src/client/server-client.ts	S	1	Alive, health, ready and server info checks.
+openhands-sdk/clients/typescript/src/client/settings-client.ts	S	1	Server settings, MCP server entries, secrets and model profile endpoints.
+openhands-sdk/clients/typescript/src/client/shared-client.ts	S	0	Read publicly shared conversations and events.
+openhands-sdk/clients/typescript/src/client/skills-client.ts	S	1	Load, sync, install and toggle skills.
+openhands-sdk/clients/typescript/src/client/sub-agents-client.ts	S	1	Lists sub-agent definitions found for a project.
+openhands-sdk/clients/typescript/src/client/tool-client.ts	S	1	Lists tool names and the tool catalog.
+openhands-sdk/clients/typescript/src/client/url-utils.ts	N	0	Trims trailing slashes.
+openhands-sdk/clients/typescript/src/client/vscode-client.ts	S	0	Gets the editor URL and status.
+openhands-sdk/clients/typescript/src/client/workspaces-client.ts	S	0	Saved workspace folder list.
+openhands-sdk/clients/typescript/src/conversation/base.ts	N	1	Conversation interface.
+openhands-sdk/clients/typescript/src/conversation/conversation-manager.ts	R	2	REST facade over conversations: list, create, load, delete, switch model or effort.
+openhands-sdk/clients/typescript/src/conversation/conversation.ts	N	0	Factory choosing local or remote.
+openhands-sdk/clients/typescript/src/conversation/local-conversation.ts	R	3	In-process loop; confirmation, stuck detection and secret masking are not wired into run.
+openhands-sdk/clients/typescript/src/conversation/remote-conversation.ts	R	3	All REST verbs for a server run: create, send, run, pause, confirm, fork, navigate, goal.
+openhands-sdk/clients/typescript/src/conversation/remote-state.ts	R	2	Status cache with 2 s lifetime, updated by state events from the socket.
+openhands-sdk/clients/typescript/src/conversation/secret-registry.ts	R	2	Secrets exported only when a command names them; values masked in output.
+openhands-sdk/clients/typescript/src/conversation/stuck-detector.ts	R	2	TypeScript stuck patterns; thresholds 4/4/4/6; compares thought and full action.
+openhands-sdk/clients/typescript/src/events/bash-websocket-client.ts	R	2	Log socket, endless reconnect 1-30 s; key in URL; replay only with resendMode all.
+openhands-sdk/clients/typescript/src/events/event-tail.ts	R	3	Polls new events after last event id, falls back to timestamp, returns each once.
+openhands-sdk/clients/typescript/src/events/global-websocket.ts	R	1	Finds the runtime's WebSocket constructor at connect time.
+openhands-sdk/clients/typescript/src/events/remote-events-list.ts	R	2	REST event search and count; local cache of socket events merged with full refetch.
+openhands-sdk/clients/typescript/src/events/types.ts	R	3	Event type union: confirmation, ask-user, user-input answers, stuck, finish, hook events.
+openhands-sdk/clients/typescript/src/events/websocket-client.ts	R	3	Callback client over the old events socket; reconnects forever but keeps no cursor.
+openhands-sdk/clients/typescript/src/generated/agent-server-schema.ts	S	2	Generated server types; read ask-user, error, delta, state update shapes and routes.
+openhands-sdk/clients/typescript/src/hooks/config.ts	R	1	Parse, match and merge hook configs; regex matcher auto-detected.
+openhands-sdk/clients/typescript/src/hooks/index.ts	R	0	Re-exports; execution is server-side only.
+openhands-sdk/clients/typescript/src/hooks/types.ts	R	1	Hook event and result types; only command and prompt kinds.
+openhands-sdk/clients/typescript/src/llm/base.ts	S	1	OpenAI-style message, tool and response types.
+openhands-sdk/clients/typescript/src/llm/index.ts	N	0	Re-exports the model classes.
+openhands-sdk/clients/typescript/src/llm/llm.ts	R	0	Factory; only OpenRouter is implemented.
+openhands-sdk/clients/typescript/src/llm/openrouter-llm.ts	S	1	OpenRouter adapter; array content, including images, is turned into a JSON string.
+openhands-sdk/clients/typescript/src/models/acp-model-discovery.ts	N	0	Outside-agent model listing types.
+openhands-sdk/clients/typescript/src/models/acp.ts	N	0	Outside-agent provider data.
+openhands-sdk/clients/typescript/src/models/agent-profile.ts	N	0	Agent profile types.
+openhands-sdk/clients/typescript/src/models/agent-server-api.ts	S	1	Aliases for generated server types, including app backend states.
+openhands-sdk/clients/typescript/src/models/api.ts	N	1	Response types for server and settings calls.
+openhands-sdk/clients/typescript/src/models/conversation-lifecycle.ts	R	1	Maps server or cloud fields to one lifecycle object.
+openhands-sdk/clients/typescript/src/models/conversation.ts	R	3	Shapes: conversation info, create, send, confirm, goal, fork, search, broken items.
+openhands-sdk/clients/typescript/src/models/mcp-settings.ts	N	0	MCP settings types.
+openhands-sdk/clients/typescript/src/models/tool-catalog.ts	N	0	Tool catalog types.
+openhands-sdk/clients/typescript/src/models/workspace.ts	N	1	Command and file result types.
+openhands-sdk/clients/typescript/src/profiles/derive-switch-plan.ts	N	0	Plans a profile switch.
+openhands-sdk/clients/typescript/src/prompts/index.ts	R	0	Re-exports the prompts.
+openhands-sdk/clients/typescript/src/prompts/system-prompt.ts	R	2	Full coding system prompt and tool texts that describe features the tools lack.
+openhands-sdk/clients/typescript/src/security/confirmation-policy.ts	R	2	Never, always, risk-threshold, tool-list and combined confirmation policies; unknown is medium.
+openhands-sdk/clients/typescript/src/security/index.ts	N	0	Re-exports security modules.
+openhands-sdk/clients/typescript/src/security/security-analyzer.ts	R	2	Regex risk rating of commands and paths; allowlist and combined analyzers.
+openhands-sdk/clients/typescript/src/types/base.ts	S	1	Status enum, agent and event base types.
+openhands-sdk/clients/typescript/src/workspace/base.ts	N	1	Workspace interface.
+openhands-sdk/clients/typescript/src/workspace/local-workspace.ts	N	0	Stub that throws.
+openhands-sdk/clients/typescript/src/workspace/remote-workspace.ts	R	2	Commands, files, git diff over the server; missing exit code is -1.
+openhands-sdk/clients/typescript/src/workspace/workspace.ts	N	0	Workspace factory.
+openhands-sdk/examples/01_standalone_sdk/01_hello_world.py	N	0	Smallest agent run.
+openhands-sdk/examples/01_standalone_sdk/02_custom_tools.py	S	2	Custom grep tool; output capped to 20 files, 10 sample lines, search 100 lines.
+openhands-sdk/examples/01_standalone_sdk/03_activate_skill.py	N	1	Keyword-triggered skill text injection.
+openhands-sdk/examples/01_standalone_sdk/04_confirmation_mode_example.py	S	3	Approve or reject pending actions; reason returns to the model.
+openhands-sdk/examples/01_standalone_sdk/05_use_llm_registry.py	N	0	Shared model registry.
+openhands-sdk/examples/01_standalone_sdk/06_interactive_terminal_w_reasoning.py	N	1	Interactive terminal program run with reasoning output.
+openhands-sdk/examples/01_standalone_sdk/07_mcp_integration.py	N	0	Outside tool server use.
+openhands-sdk/examples/01_standalone_sdk/08_mcp_with_oauth.py	N	0	Outside tool server with login.
+openhands-sdk/examples/01_standalone_sdk/09_pause_example.py	R	2	Pause from another thread, send a new message, call run to resume.
+openhands-sdk/examples/01_standalone_sdk/10_persistence.py	S	2	Reopen a conversation by id from disk and continue.
+openhands-sdk/examples/01_standalone_sdk/11_async.py	N	1	Run in a thread, events delivered to an async loop.
+openhands-sdk/examples/01_standalone_sdk/12_custom_secrets.py	N	1	Secrets given as values or lazy sources.
+openhands-sdk/examples/01_standalone_sdk/13_get_llm_metrics.py	N	1	Read cost and token metrics.
+openhands-sdk/examples/01_standalone_sdk/14_context_condenser.py	S	1	Summarizing condenser with tiny limits, then resume from disk.
+openhands-sdk/examples/01_standalone_sdk/15_browser_use.py	S	1	Agent with browser tools.
+openhands-sdk/examples/01_standalone_sdk/16_llm_security_analyzer.py	S	2	Model rates risk; approval is just calling run again.
+openhands-sdk/examples/01_standalone_sdk/17_image_input.py	S	2	Images by URL or base64; over 20 images are downscaled.
+openhands-sdk/examples/01_standalone_sdk/18_send_message_while_processing.py	S	3	A message sent mid-run joins the next step.
+openhands-sdk/examples/01_standalone_sdk/19_llm_routing.py	S	1	Router picks a vision model when a message has images.
+openhands-sdk/examples/01_standalone_sdk/20_stuck_detector.py	R	2	Asks for ls five times so built-in stuck detection stops the run.
+openhands-sdk/examples/01_standalone_sdk/21_generate_extraneous_conversation_costs.py	N	0	Side calls counted in conversation cost.
+openhands-sdk/examples/01_standalone_sdk/22_anthropic_thinking.py	N	0	Thinking blocks demo.
+openhands-sdk/examples/01_standalone_sdk/23_responses_reasoning.py	N	0	Other model API path demo.
+openhands-sdk/examples/01_standalone_sdk/24_planning_agent_workflow.py	R	2	Two conversations: read-only planner writes PLAN.md, executor reads it.
+openhands-sdk/examples/01_standalone_sdk/25_agent_delegation.py	R	2	Two registered sub-agent types run in parallel through the task tool; concurrency 2.
+openhands-sdk/examples/01_standalone_sdk/26_custom_visualizer.py	N	0	Custom console event printer.
+openhands-sdk/examples/01_standalone_sdk/27_observability_laminar.py	N	1	Turns on tracing by one environment key.
+openhands-sdk/examples/01_standalone_sdk/28_ask_agent_example.py	S	3	Side question answered during a run without changing history.
+openhands-sdk/examples/01_standalone_sdk/29_llm_streaming.py	S	1	Token callback splits thinking, text, tool name and arguments.
+openhands-sdk/examples/01_standalone_sdk/30_tom_agent.py	S	0	Separate user-modelling advisor tools.
+openhands-sdk/examples/01_standalone_sdk/31_iterative_refinement.py	S	2	Worker and grader conversations loop until score 90, max 2.
+openhands-sdk/examples/01_standalone_sdk/32_configurable_security_policy.py	S	1	Replace the risk policy text in the system prompt.
+openhands-sdk/examples/01_standalone_sdk/34_critic_example.py	S	2	Critic service forces one bounded refinement inside run.
+openhands-sdk/examples/01_standalone_sdk/35_subscription_login.py	N	0	Subscription login.
+openhands-sdk/examples/01_standalone_sdk/36_event_json_to_openai_messages.py	S	2	Rebuild model messages from saved event files.
+openhands-sdk/examples/01_standalone_sdk/38_browser_session_recording.py	N	1	Record browser session.
+openhands-sdk/examples/01_standalone_sdk/39_llm_fallback.py	R	3	Fallback list of saved model profiles; per call, always starts at the primary.
+openhands-sdk/examples/01_standalone_sdk/40_acp_agent_example.py	N	0	Outside agent as backend.
+openhands-sdk/examples/01_standalone_sdk/41_task_tool_set.py	R	2	Main agent delegates, then resumes the same sub-agent conversation later.
+openhands-sdk/examples/01_standalone_sdk/42_file_based_subagents.py	R	2	Sub-agent defined by name, description, tools and system prompt, then delegated to.
+openhands-sdk/examples/01_standalone_sdk/44_model_switching_in_convo.py	S	1	Switch saved model profile between messages; costs kept apart.
+openhands-sdk/examples/01_standalone_sdk/45_parallel_tool_execution.py	R	2	Parallel sub-agents and tools, limits 8 and 4; counts batches from saved events.
+openhands-sdk/examples/01_standalone_sdk/46_agent_settings.py	S	1	Agent built from serializable settings.
+openhands-sdk/examples/01_standalone_sdk/47_defense_in_depth_security.py	S	2	Pattern plus policy analyzers with confirm only on high.
+openhands-sdk/examples/01_standalone_sdk/48_conversation_fork.py	S	2	Fork from any past event, or move head within one history.
+openhands-sdk/examples/01_standalone_sdk/49_switch_llm_tool.py	S	1	A tool that lets the agent switch model.
+openhands-sdk/examples/01_standalone_sdk/50_async_cancellation.py	R	2	interrupt cancels the model call or tool and leaves status paused.
+openhands-sdk/examples/01_standalone_sdk/52_dynamic_workflow.py	R	2	Parent writes a Python script that fans out auditors and reduces their reports.
+openhands-sdk/examples/01_standalone_sdk/53_client_defined_tools.py	S	3	UI tools declared as JSON; server acknowledges at once, client acts.
+openhands-sdk/examples/01_standalone_sdk/54_goal_completion_loop.py	S	3	Judge model audits transcript and re-prompts until provably done.
+openhands-sdk/examples/01_standalone_sdk/55_persistent_memory.py	S	1	Memory file written in one session, injected into the next.
+openhands-sdk/examples/01_standalone_sdk/56_structured_output.py	S	2	Extra schema fields forced onto any tool, including finish.
+openhands-sdk/examples/01_standalone_sdk/59_route_task_to_model.py	S	1	A classifier model picks cheap or strong profile.
+openhands-sdk/examples/01_standalone_sdk/60_decision_model.py	S	1	Typed yes/no, choice and score questions answered with probabilities.
+openhands-sdk/examples/01_standalone_sdk/61_decision_model_agent_gate.py	S	2	Cheap gate picks work; code checks files changed afterwards.
+openhands-sdk/examples/01_standalone_sdk/62_decision_model_custom_provider.py	S	0	Own transport for decision questions.
+openhands-sdk/examples/01_standalone_sdk/63_goal_completion_check.py	S	3	Plain-code check returns complete or feedback, bounded follow-ups.
+openhands-sdk/examples/01_standalone_sdk/64_goal_rollout.py	S	3	Guard rejects a finish with no workspace activity.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/README.md	R	3	Hook types and exit codes: only exit 2 blocks, other failures let the action proceed.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/main.py	R	3	Demo of PreToolUse block, PostToolUse log, prompt context injection and a Stop gate.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/hook_scripts/block_dangerous.sh	R	1	Blocks any input containing rm -rf by plain grep.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/hook_scripts/inject_git_context.sh	R	1	Adds git status to the prompt when the user mentions changes.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/hook_scripts/log_tools.sh	R	1	Appends tool name and date to a log file.
+openhands-sdk/examples/01_standalone_sdk/33_hooks/hook_scripts/require_summary.sh	R	2	Stop hook that refuses to finish until summary.txt exists.
+openhands-sdk/examples/01_standalone_sdk/37_llm_profile_store/main.py	S	0	Save and load model profiles.
+openhands-sdk/examples/01_standalone_sdk/51_agent_hooks/README.md	R	2	Sub-agent as a hook; bad or missing answer defaults to allow.
+openhands-sdk/examples/01_standalone_sdk/51_agent_hooks/main.py	R	2	Security and quality reviewer hooks, capped at 10 steps to avoid burning calls.
+openhands-sdk/examples/01_standalone_sdk/57_prompt_hooks/README.md	R	2	One-call model hook; policy trusted, event marked untrusted; failures allow.
+openhands-sdk/examples/01_standalone_sdk/57_prompt_hooks/main.py	R	2	Runs a model policy hook on two sample commands without executing them.
+openhands-sdk/examples/01_standalone_sdk/58_ask_oracle_tool/main.py	S	1	Tool that asks a stronger model.
+openhands-sdk/examples/02_remote_agent_server/01_convo_with_local_agent_server.py	S	3	Stop hook syntax gate; client must loop because finished can reopen.
+openhands-sdk/examples/02_remote_agent_server/02_convo_with_docker_sandboxed_server.py	S	1	Server in a container, events via callback.
+openhands-sdk/examples/02_remote_agent_server/03_browser_use_with_docker_sandboxed_server.py	S	1	Browser tools inside the container.
+openhands-sdk/examples/02_remote_agent_server/04_convo_with_api_sandboxed_server.py	S	0	Server in a hosted sandbox.
+openhands-sdk/examples/02_remote_agent_server/05_vscode_with_docker_sandboxed_server.py	S	0	Expose a web editor port on the sandbox.
+openhands-sdk/examples/02_remote_agent_server/07_convo_with_cloud_workspace.py	N	0	Cloud sandbox run.
+openhands-sdk/examples/02_remote_agent_server/08_convo_with_apptainer_sandboxed_server.py	N	0	Other container runtime.
+openhands-sdk/examples/02_remote_agent_server/09_acp_agent_with_remote_runtime.py	N	0	Outside agent in a remote sandbox.
+openhands-sdk/examples/02_remote_agent_server/10_cloud_workspace_share_credentials.py	N	1	Secrets passed as lazy references, never through the client.
+openhands-sdk/examples/02_remote_agent_server/11_conversation_fork.py	S	1	Server-side fork over REST.
+openhands-sdk/examples/02_remote_agent_server/12_settings_and_secrets_api.py	S	2	Secrets stored encrypted, conversation gets a lookup reference.
+openhands-sdk/examples/02_remote_agent_server/13_workspace_get_llm.py	S	1	Build model config from server settings.
+openhands-sdk/examples/02_remote_agent_server/14_client_defined_tools.py	S	3	Same UI tools over the server; calls arrive as socket events.
+openhands-sdk/examples/02_remote_agent_server/15_openai_compatible_gateway.py	N	1	Chat-completions front; header carries the conversation id.
+openhands-sdk/examples/02_remote_agent_server/16_deferred_init.py	S	2	Pre-warmed server answers 503 until initialized; poll terminal states.
+openhands-sdk/examples/02_remote_agent_server/17_convo_with_agent_sandbox_server.py	N	0	Server in a Kubernetes sandbox.
+openhands-sdk/examples/02_remote_agent_server/18_convo_with_sail_sandboxed_server.py	N	0	Server in a hosted sandbox.
+openhands-sdk/examples/02_remote_agent_server/19_acp_agent_with_sail_sandbox.py	N	0	Outside agent in that sandbox.
+openhands-sdk/examples/02_remote_agent_server/06_custom_tool/README.md	S	1	Ship custom tools in an image the server imports.
+openhands-sdk/examples/02_remote_agent_server/06_custom_tool/build_custom_image.sh	R	0	Docker build wrapper.
+openhands-sdk/examples/02_remote_agent_server/06_custom_tool/main.py	S	0	Run the custom-image example.
+openhands-sdk/examples/02_remote_agent_server/06_custom_tool/custom_tools/__init__.py	N	0	Package marker.
+openhands-sdk/examples/02_remote_agent_server/06_custom_tool/custom_tools/log_data.py	S	0	Sample JSON logging tool.
+openhands-sdk/examples/02_remote_agent_server/agent_sandbox_deploy/README.md	S	0	Cluster setup steps.
+openhands-sdk/examples/02_remote_agent_server/agent_sandbox_deploy/sandboxtemplate.yaml	S	1	Pod template: non-root, 5 Gi volume, optional stronger isolation.
+openhands-sdk/examples/02_remote_agent_server/agent_sandbox_deploy/sandboxwarmpool.yaml	R	1	Keeps two server pods pre-warmed.
+openhands-sdk/examples/02_remote_agent_server/hook_scripts/pycompile_check.sh	R	3	Stop hook that syntax-checks all files and returns 50 error lines as feedback.
+openhands-sdk/examples/02_remote_agent_server/scripts/utils.py	S	1	Starts server subprocess, random session key, waits for health.
+openhands-sdk/examples/03_github_workflows/01_basic_action/README.md	N	0	Setup guide for a scheduled agent run.
+openhands-sdk/examples/03_github_workflows/01_basic_action/agent_script.py	S	0	Run one prompt from string or URL.
+openhands-sdk/examples/03_github_workflows/01_basic_action/assign-reviews.yml	S	1	Daily triage prompt: act once per item, ordered sections.
+openhands-sdk/examples/03_github_workflows/01_basic_action/workflow.yml	S	0	Scheduled job wrapper.
+openhands-sdk/examples/03_github_workflows/02_pr_review/README.md	S	1	Review agent sees earlier reviews and thread states.
+openhands-sdk/examples/03_github_workflows/02_pr_review/workflow.yml	R	0	Label-triggered review job.
+openhands-sdk/examples/03_github_workflows/03_todo_management/README.md	N	0	Setup guide.
+openhands-sdk/examples/03_github_workflows/03_todo_management/agent_script.py	S	0	One conversation per TODO.
+openhands-sdk/examples/03_github_workflows/03_todo_management/prompt.py	R	1	Task prompt: check for existing work first, then implement.
+openhands-sdk/examples/03_github_workflows/03_todo_management/scanner.py	S	0	Finds marker comments.
+openhands-sdk/examples/03_github_workflows/03_todo_management/workflow.yml	S	1	Fan-out with max-parallel 1 to avoid conflicts.
+openhands-sdk/examples/03_github_workflows/04_datadog_debugging/README.md	N	0	Setup guide.
+openhands-sdk/examples/03_github_workflows/04_datadog_debugging/datadog_debugging.py	S	1	Fetches five errors to a file, dedupes issue, starts agent.
+openhands-sdk/examples/03_github_workflows/04_datadog_debugging/debug_prompt.jinja	R	2	Debug playbook: data in a file, five hypotheses, reproduce, track tasks.
+openhands-sdk/examples/03_github_workflows/04_datadog_debugging/workflow.yml	N	0	30 minute job.
+openhands-sdk/examples/03_github_workflows/05_posthog_debugging/README.md	N	0	Setup guide.
+openhands-sdk/examples/03_github_workflows/05_posthog_debugging/debug_prompt.jinja	R	1	Same playbook with a timeline-first step.
+openhands-sdk/examples/03_github_workflows/05_posthog_debugging/posthog_debugging.py	S	0	Same flow for another event source.
+openhands-sdk/examples/03_github_workflows/05_posthog_debugging/workflow.yml	N	0	60 minute job.
+openhands-sdk/examples/04_llm_specific_tools/01_gpt5_apply_patch_preset.py	S	2	GPT-5 preset swaps file editor for apply-patch.
+openhands-sdk/examples/04_llm_specific_tools/02_gemini_file_tools.py	S	2	Gemini gets read, write, edit, list tools instead.
+openhands-sdk/examples/05_skills_and_plugins/01_loading_agentskills/main.py	S	1	Skills listed by name; triggered ones auto-inject their text.
+openhands-sdk/examples/05_skills_and_plugins/01_loading_agentskills/example_skills/code-style-guide/SKILL.md	S	0	Sample style rules.
+openhands-sdk/examples/05_skills_and_plugins/01_loading_agentskills/example_skills/rot13-encryption/SKILL.md	R	0	Sample triggered skill.
+openhands-sdk/examples/05_skills_and_plugins/01_loading_agentskills/example_skills/rot13-encryption/references/examples.md	N	0	Sample reference file.
+openhands-sdk/examples/05_skills_and_plugins/01_loading_agentskills/example_skills/rot13-encryption/scripts/encrypt.sh	R	0	One-line cipher script.
+openhands-sdk/examples/05_skills_and_plugins/02_loading_plugins/main.py	S	1	Plugins bundle skills, hooks, tool servers; fetched by git ref.
+openhands-sdk/examples/05_skills_and_plugins/02_loading_plugins/example_plugins/code-quality/skills/linting/SKILL.md	S	0	Sample lint skill.
+openhands-sdk/examples/05_skills_and_plugins/03_managing_installed_skills/main.py	S	0	Install, disable, uninstall skills.
+openhands-sdk/examples/05_skills_and_plugins/04_mixed_marketplace_skills/README.md	S	0	Marketplace format.
+openhands-sdk/examples/05_skills_and_plugins/04_mixed_marketplace_skills/main.py	N	0	Load a marketplace.
+openhands-sdk/examples/05_skills_and_plugins/04_mixed_marketplace_skills/skills/greeting-helper/SKILL.md	S	0	Sample skill.
