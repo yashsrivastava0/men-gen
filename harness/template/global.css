@@ -1,0 +1,40 @@
+/* A small default look. The generators replace this file from the look in shared/model/. */
+@import 'tailwindcss';
+@import 'uniwind';
+
+/* `@theme` makes the class names (bg-ground, text-letters); the two variants below give their values. */
+@theme {
+  --color-ground: #ffffff;
+  --color-main: #1f5fbf;
+  --color-on_main: #ffffff;
+  --color-letters: #16181d;
+  --color-quiet: #5b616e;
+  --color-line: #d9dce3;
+  --color-paper: #f5f6f8;
+  --color-danger: #b3261e;
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --color-ground: #ffffff;
+      --color-main: #1f5fbf;
+      --color-on_main: #ffffff;
+      --color-letters: #16181d;
+      --color-quiet: #5b616e;
+      --color-line: #d9dce3;
+      --color-paper: #f5f6f8;
+      --color-danger: #b3261e;
+    }
+    @variant dark {
+      --color-ground: #101216;
+      --color-main: #8ab4f8;
+      --color-on_main: #0b1a33;
+      --color-letters: #eceef2;
+      --color-quiet: #a3a9b6;
+      --color-line: #2c313b;
+      --color-paper: #191c22;
+      --color-danger: #f2b8b5;
+    }
+  }
+}

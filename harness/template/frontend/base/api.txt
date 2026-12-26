@@ -1,0 +1,68 @@
+READY PARTS (@kit, base). Behaviour, accessibility and states are done; YOU give the look: theme values, className, style, or a draw function.
+Rules: testID = the book's ID (SCR-007.book); a repeated item adds ":<entity ID>". Words are always passed in (say(...)). label = what a screen reader says.
+tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError disabled onDisabled focus.
+Numbers for gap, pad, padX, padY, size of Spacer are steps of the look's spacing (0.5 = half). `?` = may be left out. style and className work on all but a few.
+blocked = the reason why it cannot be used now (string) or null: it turns grey, says why, and never fires.
+
+THEME (@theme)
+useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, motion[name], textScale, largeText, reducedMotion, effects }
+cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
+
+LAYOUT
+<Screen testID head? foot? scroll?=true pad?=1 gap?=1 onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, foot on the keyboard. A List inside needs scroll={false}
+<Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true testID? label?>  goes below each other with very large text; stack={false} keeps it
+<Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points testID? label?>
+<Txt role?='body' tone? lines? align?='start'|'center'|'end' heading?=1..6 live? testID?>  role = font role: display title heading body button note … leave `lines` out where words must show in full
+<Rule thickness?=1 tone?='line' upright?/>  (also Divider)   <Spacer size?/>  no size: takes all room left   <Scroll sideways? contentStyle?>
+
+PRESS
+<Press testID label onPress blocked? onBlocked? busy? role?='button' selected? checked? expanded? haptic? veil?=true|false|0..1 onPressIn? onPressOut? style?=style|(state)=>style>{children | ({pressed,focused,blocked,busy}) => …}</Press>
+   the base of everything touchable: one touch counts once (until a returned promise ends), 44x44 at least, veil, keyboard ring
+<ButtonBase testID label onPress about? busyLabel? busy? blocked? icon? iconAfter? fill?='main'|tone|'none' letters?=tone font?='button' wide?=true showReason?=true reasonNumber?=1 haptic?>
+   keeps its width while busy; the reason line has testID <testID>.not_<n>
+<IconButton testID label icon onPress size?=44 blocked? busy? selected? expanded? haptic?>   label is required
+<LinkText testID label onPress about? tone? font? blocked? busy?>
+
+INPUT   (with react-hook-form: value={field.value} onChange={field.onChange} onBlur={field.onBlur} error={fieldState.error?.message})
+<Field testID label value onChange(text) onBlur? onSubmit? showLabel?=true hint? error? errorCode?='error' placeholder? max? leftWords?(n) showLeftFrom? keyboard? autoComplete? capitals? returnKey? secret? rows? locked? before? after? clean?(text) align? font? boxStyle? textStyle? ref?>
+   the error line has testID <testID>.<errorCode>
+<LongField …Field rows?=4/>   <NumberField …Field value:number|null onChange(number|null) decimals?=0 negative?/>
+<CodeField …Field digits onFull?(code)/>   <Search …Field clearIcon? clearLabel?/>
+<Switch testID label value:boolean onChange(boolean) hint? blocked? busy? haptic? error? errorCode? mark?(on)=>node/>   <Check …same/>   mark draws your own mark
+<Choice testID label options=[{value,label,hint?,blocked?}] value=[…] onChange([…]) many?=false as?='rows'|'chips' showLabel? error? errorCode? option?(option,on)=>node optionStyle?(on) optionClassName?/>   each option: <testID>:<value>
+<Picker testID label options value:string|null onChange(value) placeholder? searchLabel? nothingFound? hint? error? errorCode? blocked? icon? option?(option,on)=>node/>   many options, in a sheet
+<DateField testID label value:'YYYY-MM-DD'|null onChange today words={{previousMonth,nextMonth,clear?}} format?(day) language? min? max? firstDay?=1 placeholder? hint? error? blocked? icon?/>   a day: <testID>:<YYYY-MM-DD>
+<TimeField testID label value:'HH:mm'|null onChange(time) step?=15 min? max? format?(time) placeholder? hint? error? blocked? icon?/>
+<PictureField testID label value:uri|null onChange(uri|null) pick:()=>Promise<uri|null> words={{add,change,there,remove?}} icon? ratio?=4/3 error? blocked?/>
+
+LIST
+<List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
+   scrolls itself; inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
+<Section title note? side? level?=2 gap?>   <SwipeRow testID actions=[MenuItem] moreIcon moreLabel>  swipe on the phone, and a button for everyone
+
+OVERLAY   (Escape, Android back and a touch beside it close it; focus stays inside and comes back)
+<Sheet testID open onClose label foot? held? scroll?=true motion?>   from below; held: only an answer inside closes it
+<Dialog …same>   in the middle   <Menu testID open onClose label items=[{testID,label,icon?,danger?,blocked?,onPress}] itemClassName?/>
+<AskHost draw?(request)=>node/>  <ToastHost above?/>   once, in the shell; screens call ask(...) and announce(...) of @runtime
+
+STATES
+<Loading label testID? rows?=3 afterMs?=300>{own shapes from Bone}</Loading>   <Bone width? height? corner?/>
+<CouldNotLoad text again={{testID,label,onPress,busy?,blocked?}} title? drawing? testID?/>   <Empty text title? drawing? action?={{testID,label,onPress}} testID?/>
+<NoInternetLine text testID? again?/>  shows itself only without internet   <Stale text testID? again?/>  you decide when
+<Outcome of={action} words?(outcome)=>text values? showDone?=true/>   the book's sentence of what the touch brought; testID <button ID>.done | .<code> | .answer_lost | .no_internet
+
+MEDIA
+<Picture source (alt | decorative) (ratio width? | width height) standIn? fit?='cover'|'contain' corner? testID?/>
+<Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 label?/>   Lucide names; no label = decoration
+<Drawing field=[w,h] width? label?>…Path, Circle, Rect, Line, G, Ellipse, Polygon, Polyline, Defs, LinearGradient, RadialGradient, Stop…</Drawing>
+<Lottie source width height standIn? loop? stillAt?=1 label? onEnd?/>   stands still with reduced motion; standIn when it cannot be loaded
+
+MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
+<Appear motion?='enter' from?=12 order?=0>   something arrives; order lets rows follow each other
+<Swap of={value} motion?='swap'>   new content takes the old one's place   <Confirm when={boolean} haptic? motion?='confirm'>   swells once when it turns true
+const { style, handlers } = usePressMotion(depth?=0.97)   {...handlers} on Press, style on an Animated.View inside
+useMotion(name) -> { still, ms, to(value), started() }   for your own shared values: call started() with each move
+
+BAR
+<Bar places=[{route,label,icon?,active,badge?,testID?}] onGo(route) label?/>   an app's own PlaceBar takes the same props
+itemId('SCR-006.done', task.id) -> SCR-006.done:<id>   subId('SCR-006.done:7', 'no') -> SCR-006.done.no:7

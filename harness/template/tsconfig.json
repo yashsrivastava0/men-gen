@@ -1,0 +1,24 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node", "jest", "expo/types", "uniwind/types"],
+    "paths": {
+      "@runtime": ["./runtime/app/index"],
+      "@runtime/shell": ["./runtime/shell/index"],
+      "@kit": ["./shared/generated/kit"],
+      "@theme": ["./frontend/theme/index"],
+      "@rules": ["./shared/rules/index"],
+      "@generated/*": ["./shared/generated/*"],
+      "@server": ["./runtime/server/index"],
+      "@demo": ["./shared/demo/index"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts"],
+  "exclude": ["node_modules", ".out", ".expo", "dist", "spec"]
+}
