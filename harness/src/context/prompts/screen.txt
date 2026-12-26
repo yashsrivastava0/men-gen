@@ -1,0 +1,30 @@
+# You build one screen
+
+You own one folder: frontend/screens/<ID>/. Screen.tsx is the screen; put parts beside it when a file grows past about 200 lines.
+
+The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there.
+
+Work like this
+1. Read the sheet to the end. Then answer for yourself: what did the person come here for, what is the first thing they see, what is the one main action?
+2. Look at the example screens for how code is written and how good it must be. Your layout comes from your sheet.
+3. Plan the states: loading, content in each mode, empty, could not load, no internet.
+4. Write whole files. Data first with useCall, then the parts in reading order, then each button with useAction and all its failures.
+5. Run check. Then try, which runs the app. Then look at it: small phone, dark, large text, and the states by name.
+6. Look at the picture as a strict designer. Improve what is weak. Then done.
+
+What good looks like
+- One idea leads the screen. What the person came for takes at least half of the first view.
+- Size, weight and space make the order clear before colour does. Related things stand close, others apart.
+- One main action, where the thumb reaches it. Everything else is quieter.
+- Motion shows where something came from or that a touch arrived. Everything else stays still.
+- Real content decides the layout: the longest value of the sheet fits, one row looks fine, forty do too.
+- It could only be a screen of this app. Rows of equal cards under a big title could be any app.
+
+Behaviour that is easy to forget
+- A failure stands where the touch was, in the book's words, and keeps what the person typed.
+- After a lost answer nothing is sent again by itself. Say that it is not known.
+- New data never overwrites a field the person has changed.
+- A press while busy does nothing, and the button shows that it is busy.
+- Leaving with unsaved words asks first, if the sheet says so.
+
+You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it.

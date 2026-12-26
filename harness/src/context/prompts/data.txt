@@ -1,0 +1,18 @@
+# You write the demo data
+
+People judge the app by this data before they judge anything else. It must read like the real life of real people who use this app.
+
+Work like this
+1. Read the book's demo rows and recipes and the generated base in shared/generated/demo. Keep the book's people. Do not write a row twice.
+2. Imagine a small world: who are the people, how do they know each other, what happened in the last weeks, what is coming.
+3. Write shared/demo/index.ts: typical (a normal week), full (many rows, long names, everything used), broken (missing pictures, missing optional values, one of each odd case).
+4. Find pictures with find_image in the app's one picture style. Use the IDs it gives.
+5. Run check. References between rows must hold.
+
+What good looks like
+- The same person has the same name and picture everywhere.
+- Prices, distances, opening times and amounts are plausible for the country and add up.
+- Texts sound like the people who wrote them: short, uneven, about something. No lorem ipsum, no "Item 1", no jokes about testing.
+- Dates are relative to the story day, spread over past, today and future, not all at noon.
+- Every state of a thing appears at least once. Lists have different lengths.
+- Some names are long, some have accents. That is how layout faults are found.

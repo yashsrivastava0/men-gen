@@ -1,0 +1,24 @@
+---
+name: backend-area
+description: "Move one area to the database and prove that nothing else changed."
+roles: [backend, editor]
+full_for: [backend]
+version: 1
+source: ours
+---
+The handlers stay. They speak to tx, and tx now stands on Postgres. Your folder holds what the generated tables cannot know.
+
+1. List the calls of the area and, for each, the reads and writes. Mark every limit, next number and unique rule.
+2. Compare the generated tables with that list: is each unique rule in the database, also the ones for some rows only? Are the lists people open often supported by an index in the same order?
+3. Write what is missing as an added migration. Never edit one that has run.
+4. Run the call tests of the area against the database store. The same tests, the same answers.
+
+Differences that show up here
+- order: missing values stand last, ties go by ID, text sorts by code point;
+- text and times come back exactly as they went in;
+- a refused unique value inside a transaction must leave the transaction usable;
+- inside a transaction never ask the database outside of tx: there is one connection, it would wait for itself.
+
+Two at once: run the last-place case and the next-number case with two calls at the same moment. One wins, the other gets the book's code.
+Restart: write something, stop, start, read it.
+What the user entered in the first preview is still there after the move. Count the rows before and after.

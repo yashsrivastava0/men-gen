@@ -1,0 +1,76 @@
+/** Phase 0 for models, R1 to R6 (design 2.4). Real calls only in live mode; without them the answer is did-not-run. */
+import { crc32, deflateSync } from 'node:zlib';
+import type { CallIdentity, HarnessConfig, IntakeItem, JobName, ModelPort, Picture, ResolvedModel } from '../contracts/index.ts';
+import { messageOf } from '../core/index.ts';
+import { askOnce } from './ask.ts';
+
+const ANSWER = { name: 'answer', description: 'Gives the answer.', parameters: { type: 'object', properties: { word: { type: 'string' } }, required: ['word'] } };
+
+export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor'>, config: HarnessConfig, build: string, jobs: JobName[]): Promise<IntakeItem[]> {
+  const items: IntakeItem[] = [];
+  const models = new Map<string, { model: ResolvedModel; looks: boolean }>();
+  for (const job of jobs) {
+    for (const backup of [false, true]) {
+      try {
+        const model = port.resolve(job, { backup });
+        const looks = model.pictures === 'required';
+        if (looks && !model.record.pictures.input) items.push({ id: 'R4', level: 'block', verdict: 'fail', say: `The job ${job} must see pictures, but ${model.record.id} cannot.`, do: 'Choose a model with picture input in config/settings.yaml.' });
+        const key = `${model.record.id}|${model.level}`;
+        models.set(key, { model, looks: looks || (models.get(key)?.looks ?? false) });
+      } catch (error) {
+        items.push({ id: 'R1', level: 'block', verdict: 'fail', say: messageOf(error), do: 'Correct config/settings.yaml or config/models.yaml.' });
+      }
+    }
+  }
+  if (!items.some((i) => i.id === 'R1')) items.push({ id: 'R1', level: 'block', verdict: 'pass', say: 'Every job and its backup has a model record with window, largest answer and price.' });
+  if (!config.live) {
+    items.push({ id: 'R2', level: 'info', verdict: 'did-not-run', say: 'Practice mode: no real model was called, so R2 to R6 did not run.' });
+    return items;
+  }
+  for (const { model, looks } of models.values()) {
+    const { record } = model;
+    const small = { ...model, output: Math.min(model.output, 2000) };
+    const who: CallIdentity = { build, phase: '0', job: model.job, role: null, task: null, conversation: `probe-${record.id}`, group: null, priority: 0 };
+    // Long enough to be cached: the smallest cached size differs by vendor.
+    const system = `You answer in one word.\n${'This line only fills the cache test. '.repeat(Math.ceil(record.cache.min_tokens / 6))}`;
+    const first = await askOnce(port, small, who, looks ? { system, user: 'Which colour is the square in the picture? One word.', pictures: [redSquare()] } : { system, user: 'Say yes.' });
+    if (first.stopReason === 'error') {
+      items.push({ id: 'R2', level: 'block', verdict: 'fail', say: `${record.id} does not answer: ${first.errorMessage ?? 'no reason given'}`, do: 'Check the key and the credit of this vendor.' });
+      continue;
+    }
+    items.push({ id: 'R2', level: 'block', verdict: 'pass', say: `${record.id} answers.` });
+    if (looks) {
+      const saw = first.content.some((c) => c.type === 'text' && /red/i.test(c.text));
+      items.push({ id: 'R4', level: 'block', verdict: saw ? 'pass' : 'fail', say: saw ? `${record.id} reads pictures.` : `${record.id} did not see the red square in the test picture.` });
+    }
+    items.push({ id: 'R5', level: 'warn', verdict: 'pass', say: `${record.id} accepts the level ${model.level}${first.providerThinkingLevel ? ` and used ${first.providerThinkingLevel}` : ''}.` });
+    const second = await askOnce(port, small, who, { system, user: 'Say no.' });
+    items.push({ id: 'R6', level: 'warn', verdict: second.usage.cacheRead > 0 ? 'pass' : 'fail', say: second.usage.cacheRead > 0 ? `${record.id} reads its cache.` : `${record.id} did not read its cache on the second call; the build will cost more.` });
+    const third = await askOnce(port, small, who, { system, user: 'Call the tool `answer` with word "ready".' }, [ANSWER]);
+    const called = third.content.some((c) => c.type === 'toolCall' && c.name === 'answer' && typeof c.arguments['word'] === 'string');
+    items.push({ id: 'R3', level: 'block', verdict: called ? 'pass' : 'fail', say: called ? `${record.id} calls tools.` : `${record.id} did not call the test tool as its schema says.` });
+  }
+  return items;
+}
+
+/** A 32 by 32 red picture, made here so that no file is needed. */
+export function redSquare(): Picture {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const size = Buffer.alloc(4);
+    size.writeUInt32BE(data.length);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc32(body));
+    return Buffer.concat([size, body, sum]);
+  };
+  const head = Buffer.alloc(13);
+  head.writeUInt32BE(32, 0);
+  head.writeUInt32BE(32, 4);
+  head.set([8, 2, 0, 0, 0], 8);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.concat(Array.from({ length: 32 }, () => Buffer.from([220, 0, 0])))]);
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: 32 }, () => row)))), chunk('IEND', Buffer.alloc(0)),
+  ]);
+  return { mime: 'image/png', base64: png.toString('base64') };
+}

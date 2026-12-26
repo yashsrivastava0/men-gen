@@ -1,0 +1,29 @@
+---
+name: change-by-wish
+description: "Find everything a wish touches, and change it in the right order."
+roles: [editor]
+full_for: [editor]
+version: 1
+source: ours
+---
+Say the wish again in your own words as a result: "Each task can have a length in minutes, shown in the list and the detail." Then follow it.
+
+For a new field, all of these
+1. the thing in the model, optional or with a default, because saved data has none
+2. the calls that bring it in and out, and the rule that limits it
+3. every screen that types it: label, limits, words when wrong
+4. every screen that shows it: format, missing case, longest value
+5. lists that could sort, group or add it up; leave that out unless it was wished
+6. demo values for about two thirds of the rows
+7. an upgrade step when the shape of saved data changes
+
+For something removed: every way that leads to it, the words, the messages and links from outside, the journeys that pass. Each way gets a new end. Saved data stays.
+
+For the look: change the value in the theme or the kit part, never on one screen, unless the person points at one place and says so. Look at three very different screens afterwards.
+
+For a text: change the word, not the place. The same key may stand on several screens; check that it fits everywhere.
+
+For a new button: what it does, when it does not work and why, what it says after, what a second touch does, no internet, a lost answer. A button without these is half a button.
+
+Then compare: is anything different that nobody asked for? Take it back.
+The summary for the user names the places to look at, says what you assumed, and says what is not proven by a test.

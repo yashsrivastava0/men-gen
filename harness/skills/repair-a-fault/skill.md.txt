@@ -1,0 +1,39 @@
+---
+name: repair-a-fault
+description: "From a fault report to the smallest repair."
+roles: [fixer, shared-fixer, editor, backend]
+full_for: [fixer, shared-fixer]
+version: 1
+source: ours
+---
+Read the report in this order: expected, got, where, the last change, earlier tries.
+
+Find the step where the value turns wrong
+1. Is it right in the store or the demo data?
+2. Does the handler return it? logs with the request ID shows what the call answered.
+3. Does the rule give it? Try the rule's own example.
+4. Does the screen send what the sheet lists, and read the answer it got?
+5. Is it drawn, under the right ID, in this mode?
+The cause is at the first wrong step, seldom at the last.
+
+Usual causes
+| What is seen | Look at |
+| --- | --- |
+| the part is not there | its mode, its ID, a value that is missing so nothing is drawn |
+| an old figure after a touch | the reload list of the call, a value copied into state |
+| sent twice, or not at all | useAction with the wrong about, a press while blocked |
+| right in one state, wrong in another | null, zero and empty text treated alike |
+| a day too early or late | a plain date turned into a moment |
+| a class with no effect | a name the theme does not have |
+| works alone, fails in a journey | what one screen hands over and the next expects |
+
+The repair
+- Change the cause and nothing beside it. If the same mistake stands elsewhere in your paths, repair it there too.
+- A shared part is wrong: ask with request, or repair it if it is in your paths. Then look at who uses it.
+- A repair that needs a special case for one test is not a repair.
+
+When the test is wrong
+- Quote the book line. Show what it says and what the test expects. Change nothing in the app.
+- "It is hard to satisfy" is no reason. "RUL-044 says the first day counts, the test leaves it out" is one.
+
+After the repair run check and try. Then say in done: cause, change, and how you saw that it works.

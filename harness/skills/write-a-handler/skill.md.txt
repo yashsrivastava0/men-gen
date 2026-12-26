@@ -1,0 +1,46 @@
+---
+name: write-a-handler
+description: "The order, the transaction and the failures of a call handler."
+roles: [calls, shared-fixer, fixer, editor, backend]
+full_for: [calls]
+version: 1
+source: ours
+---
+```ts
+import { handle } from '@server';
+
+export default handle('markTaskDone', async ({ input, me, tx, now, fail }) => {
+  const parent = await tx.get('Parent', me.userId);
+  const task = await tx.get('Task', input.task_id);
+  if (!task || task.move !== parent?.move) return fail('not_found');   // another family's task does not exist for me
+  if (task.state === 'done') return { task };                          // sent twice: yes, nothing changes
+  return { task: await tx.change('Task', task.id, { state: 'done', done_at: now }) };
+});
+```
+
+What tx offers
+- get(thing, id), find(thing, where), list(thing, { where, order, limit, after }), count(thing, where), max(thing, field, where).
+- lock(thing, id), add(thing, values), change(thing, id, patch), remove(thing, id).
+- In change, a field you leave out stays, null empties it.
+
+A limit or the next number
+```ts
+await tx.lock('Move', move.id);                                  // two people at the same moment stand in line here
+if ((await tx.count('Box', { move: move.id })) >= BOXES_MAX) return fail('boxes_full');
+const last = await tx.max('Box', 'number', { move: move.id });
+```
+Without the lock both read the same count and both write.
+
+Somebody else was faster
+- The call brings what the person saw, for example shown_due_on. If the stored value differs, answer changed_meanwhile with the new value, and change nothing.
+
+Failures
+- Only codes of the call's list. fail(code, value) carries what the sentence needs.
+- Everything is undone on a failure. fail(code, value, { keep: true }) keeps the writes; use it only where the book counts failed tries.
+- Do not catch errors to hide them. An unexpected error becomes "failed" and saves nothing.
+
+Lists
+- Always an order with a tie-break, always a limit. Hidden and deleted rows stay out.
+- Show only what this person may see, in the where, not by filtering afterwards.
+
+Check yourself: signed in as another user, does each call of the area say not_found? Sent twice, are there two rows? With the third write failing, is the first one gone?

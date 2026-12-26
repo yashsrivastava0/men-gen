@@ -1,0 +1,49 @@
+---
+name: write-tests
+description: "How a necessary test is written, from a book line to a proof."
+roles: [test-writer]
+full_for: [test-writer]
+version: 1
+source: ours
+---
+```ts
+import { test, expect } from '../../runtime/testing';
+
+// T-113 (SCR-007.t6, RUL-901): a date that was just moved is not marked as booked
+test('SCR-007.t6 Booked does not mark a date that was just moved', async ({ world }) => {
+  await world.load('SCR-007/date-moved');
+  const anna = await world.phone('parent-a');
+  await anna.open('task_show', { task_id: 'task-van' });
+  await expect(anna.id('SCR-007.date_line')).toContainText('3 May');
+
+  await world.as('parent-s').call('changeTask', { task_id: 'task-van', due_on: '2027-05-17' });
+  await anna.id('SCR-007.book').click();
+
+  await expect(anna.id('SCR-007.book.changed_meanwhile')).toBeVisible();
+  expect(await world.data('Task', 'task-van')).toMatchObject({ booked: false });
+});
+```
+
+Tools
+- world.load(state), world.phone(user), world.as(user).call(name, values): somebody acts without a screen.
+- world.data(thing, id): what is saved. world.calls(name, user): what the app sent.
+- world.clock.advance(ms), world.clock.set(moment), world.idle(), world.fail(call, code), world.internet('off'), world.messages().
+- phone.open(route, values), phone.id(testID). A row is SCR-006.done:task-van.
+
+From line to test
+1. Given becomes the state, when becomes touches, then becomes what is seen and what is saved.
+2. One line, one test. The line's ID stands first in the title.
+3. Ask of each expectation: which fault would it catch? If none, take it out.
+
+What to prove
+- a main action: the screen shows it, the store holds it, it is still there after opening again;
+- money: the exact figure, worked out by hand; the figure at the limit; the sum of the parts;
+- permission: the other person gets the refusal and nothing changed;
+- saved data: a lost answer, then the same touch again, leaves one row;
+- a button with no server call: what is different on the screen or on the next one;
+- a journey: seed once, carry the same things through all steps, end at the book's "done when".
+
+Traps
+- An expectation that something is absent passes on an empty screen. Prove first that the screen is there.
+- "Contains Saved" passes for "Not saved". Compare the whole sentence.
+- The clock stands still until you move it. After a touch that waits a second, advance it.

@@ -1,0 +1,28 @@
+---
+name: phone-abilities
+description: "Asking for camera, photos, place, messages, sharing and what happens after a no."
+roles: [example, screen, fixer, editor]
+full_for: []
+version: 1
+source: ours
+---
+Everything of the phone goes through phone from the runtime. Each ability answers status(), and where it needs a permission ask(). runtime/api-sheet.txt lists what each can do.
+
+```tsx
+const take = async () => {
+  if ((await phone.camera.ask()) !== 'granted') return setRefused(true);
+  const r = await phone.camera.take();
+  if (r.ok) setPicture(r.value);
+  else if (r.code !== 'cancelled') setRefused(true);
+};
+```
+
+- Ask only after a touch that needs it, never when the screen opens. Say first, in the book's words, what it is for.
+- After a no the task still works another way: type the address instead of the place, go on without a picture. The sheet says which.
+- blocked means the phone will not ask again. Offer phone.open.settings(), once and quietly.
+- Read the status again when the person comes back to the app.
+- unavailable is an answer too, in the browser for example. Draw it.
+- Choosing a photo needs no permission: phone.photos.pick().
+- Cancelling is not a failure. Say nothing.
+- Sharing cannot always tell whether it was sent. Do not claim it.
+- useInternet() says whether the phone has a network. What the screen shows then stands in the sheet under no internet.

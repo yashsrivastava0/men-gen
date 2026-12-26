@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest';
+import type { HarnessConfig, ModelPort, TaskRecord, ToolDefinition, ToolResult, WorkerHandle, WorkerSpec } from '../../../src/contracts/index.ts';
+import { FakeClock } from '../../../src/core/index.ts';
+import { createModelPort, createPracticeModel, defaultPractice } from '../../../src/models/index.ts';
+import type { PracticeReply, PracticeRequest, PracticeScript } from '../../../src/models/index.ts';
+import { createRunner } from '../../../src/runner/index.ts';
+import { fakeState, testConfig, until } from '../models/helpers.ts';
+
+const say = (name: string, args: Record<string, unknown> = {}): PracticeReply => ({ toolCalls: [{ name, arguments: args }] });
+const tool = (name: string, run: (input: Record<string, unknown>, signal: AbortSignal) => ToolResult | Promise<ToolResult>, more: Partial<ToolDefinition> = {}): ToolDefinition => ({
+  name: name as never, description: name, parameters: { type: 'object', properties: {} }, mode: name === 'read' ? 'parallel' : 'sequential', timeoutMs: 5000,
+  run: async (input, { signal }) => run(input, signal), ...more,
+});
+
+interface Setup { clock: FakeClock; handle: WorkerHandle; fake: ReturnType<typeof fakeState>; asked: PracticeRequest[]; ran: string[]; port: ModelPort; again(change: Partial<WorkerSpec>): WorkerHandle }
+function start(script: (r: PracticeRequest, n: number) => PracticeReply, o: { tools?: ToolDefinition[]; limits?: Partial<WorkerSpec['limits']>; notes?: () => Promise<string[]>; config?: (c: HarnessConfig) => void; spec?: Partial<WorkerSpec>; engine?: PracticeScript } = {}): Setup {
+  const clock = new FakeClock();
+  const fake = fakeState();
+  const config = testConfig(o.config);
+  const asked: PracticeRequest[] = [];
+  const ran: string[] = [];
+  const practice = createPracticeModel((r) => {
+    asked.push(structuredClone(r));
+    return o.engine ? o.engine(r) : script(r, asked.length);
+  });
+  const modelPort = createModelPort({ config, state: fake.state, clock, env: {}, practice, random: () => 0.5 });
+  const task = { id: 'tsk_1', build: 'bld_1', phase: '4', role: 'screen', group: 'G1', priority: 2, tries: {}, done_failures: 0, used: { turns: 0, active_ms: 0, cost_micro_usd: 0 } } as unknown as TaskRecord;
+  fake.tasks.push(task);
+  const base: ToolDefinition[] = [
+    tool('read', () => ({ text: 'file' })),
+    tool('write', (i) => ({ text: `written ${String(i['path'])}` })),
+    tool('done', () => ({ text: 'pass', ends: 'done' })),
+    tool('cannot', () => ({ text: 'accepted', ends: 'cannot' })),
+  ];
+  const tools = [...base.filter((b) => !o.tools?.some((t) => t.name === b.name)), ...(o.tools ?? [])].map((t) => ({ ...t, run: async (i: Record<string, unknown>, c: Parameters<ToolDefinition['run']>[1]) => (ran.push(t.name), t.run(i, c)) }));
+  const runner = createRunner({ config, state: fake.state, clock, modelPort });
+  const spec: WorkerSpec = {
+    task, job: 'screen', backup: false, conversation: 'cnv_1', tools,
+    context: { system: ['APP', 'ROLE'], group: 'GROUP', task: 'TASK', hash: 'h', tokens: 10, pictures: [] },
+    limits: { turns: 40, cost_micro_usd: 2_000_000, minutes: 30, ...o.limits }, notes: o.notes ?? (async () => []), onUse: async () => undefined, ...o.spec,
+  };
+  return { clock, fake, asked, ran, port: modelPort, handle: runner.run(spec), again: (change) => runner.run({ ...spec, ...change }) };
+}
+const end = (s: Setup) => until(s.clock, s.handle.result);
+
+describe('how a conversation ends (5.1)', () => {
+  it('done: the blocks go in order and their bytes never change; history only grows', async () => {
+    const s = start((_r, n) => (n < 4 ? say('write', { path: `f${n}` }) : say('done')));
+    const result = await end(s);
+    expect(result).toMatchObject({ kind: 'done', used: { turns: 4 } });
+    expect(s.asked[0]!.messages.slice(0, 3).map((m) => (m.role === 'user' || m.role === 'system') && JSON.stringify(m.content))).toEqual(
+      ['[{"type":"text","text":"APP"},{"type":"text","text":"ROLE"}]', '[{"type":"text","text":"GROUP"}]', '[{"type":"text","text":"TASK"}]']);
+    for (let i = 1; i < s.asked.length; i += 1) {
+      const before = s.asked[i - 1]!.messages;
+      expect(JSON.stringify(s.asked[i]!.messages.slice(0, before.length))).toBe(JSON.stringify(before));
+    }
+    expect(result.used.cost_micro_usd).toBe(s.fake.lines.reduce((sum, l) => sum + l.cost_micro_usd, 0));
+  });
+  it('cannot: only when it was accepted', async () => {
+    let n = 0;
+    const s = start(() => say('cannot'), { tools: [tool('cannot', () => ((n += 1) === 1 ? { text: 'error refused: ask first', error: 'refused' } : { text: 'ok', ends: 'cannot' }))] });
+    expect((await end(s)).kind).toBe('cannot');
+    expect(n).toBe(2);
+  });
+  it('a call after done in the same reply does not run and is told so, even when done failed', async () => {
+    let n = 0;
+    const s = start((_r, i) => (i === 1 ? { toolCalls: [{ name: 'done', arguments: {} }, { name: 'write', arguments: { path: 'late' } }] } : say('done')),
+      { tools: [tool('done', () => ((n += 1) === 1 ? { text: 'T-03 fails' } : { text: 'pass', ends: 'done' }))] });
+    expect((await end(s)).kind).toBe('done');
+    expect(s.ran).toEqual(['done', 'done']);
+    expect(JSON.stringify(s.asked[1]!.messages)).toContain('error not_run: done or cannot ends the task');
+  });
+  it('stalled: no tool call after two reminders', async () => {
+    const s = start(() => ({ text: 'I am thinking.' }));
+    expect((await end(s)).kind).toBe('stalled');
+    expect(s.asked).toHaveLength(3);
+  });
+  it('stalled: two replies in a row cut at the length limit; none of their calls ran', async () => {
+    const s = start(() => ({ ...say('write', { path: 'a' }), stopReason: 'length' }));
+    expect((await end(s)).kind).toBe('stalled');
+    expect(s.ran).toEqual([]);
+    expect(s.asked).toHaveLength(2);
+  });
+  it('stalled: the same call with the same answer, after one warning', async () => {
+    const s = start(() => say('read'));
+    expect((await end(s)).kind).toBe('stalled');
+    expect(s.asked).toHaveLength(5);
+    expect(JSON.stringify(s.asked[3]!.messages)).toContain('same arguments');
+  });
+  it('capped: turns, and money', async () => {
+    expect(await end(start((_r, n) => say('write', { path: `f${n}` }), { limits: { turns: 5 } }))).toMatchObject({ kind: 'capped', used: { turns: 5 } });
+    expect((await end(start((_r, n) => say('write', { path: `f${n}` }), { limits: { cost_micro_usd: 10 } }))).kind).toBe('capped');
+  });
+  it('handover: the room left is under the reserve', async () => {
+    const s = start(() => ({ ...say('write', { path: 'a' }), usage: { input: 150_000, output: 100 } }));
+    expect((await end(s)).kind).toBe('handover');
+  });
+  it('tries_used: a fault failed done twice', async () => {
+    const s = start(() => say('done'), { tools: [tool('done', () => {
+      const t = s.fake.tasks[0]!;
+      t.tries = { flt_1: (t.tries['flt_1'] ?? 0) + 1 };
+      return { text: `failed ${t.tries['flt_1']}` };
+    })] });
+    expect((await end(s)).kind).toBe('tries_used');
+    expect(s.asked).toHaveLength(2);
+  });
+  it('paused after the turn; cancelled by stop, even while a tool hangs', async () => {
+    const s = start((_r, n) => (n === 2 ? (s.handle.pause(), say('write', { path: 'b' })) : say('write', { path: `a${n}` })));
+    expect((await end(s)).kind).toBe('paused');
+    expect(s.asked).toHaveLength(2);
+    const t = start(() => say('write', { path: 'x' }), { tools: [tool('write', () => new Promise(() => undefined), { timeoutMs: null })] });
+    await t.clock.advance(1000);
+    void t.handle.stop();
+    expect((await end(t)).kind).toBe('cancelled');
+  });
+});
+
+describe('failed replies (6.12)', () => {
+  it('waits, tries again, leaves the failed reply out, and pays each attempt once', async () => {
+    const s = start((_r, n) => (n <= 2 ? { error: { status: 529, code: 'overloaded_error' } } : say('done')));
+    expect((await end(s)).kind).toBe('done');
+    expect(s.asked[2]!.messages).toEqual(s.asked[0]!.messages);
+    expect(s.fake.lines.map((l) => [l.ok, l.cost_micro_usd > 0])).toEqual([[false, false], [false, false], [true, true]]);
+  });
+  it('a key error before any answer moves to the other vendor; the backup failing too is provider', async () => {
+    const s = start((_r, n) => (n === 1 ? { error: { status: 401, code: 'authentication_error' } } : say('done')));
+    expect((await end(s)).kind).toBe('done');
+    expect(s.fake.lines.map((l) => l.vendor)).toEqual(['anthropic', 'openai']);
+    expect(await end(start(() => ({ error: { status: 401, code: 'authentication_error' } })))).toMatchObject({ kind: 'provider', problem: 'key' });
+  });
+  it('after answers were given it ends as handover, and the next conversation uses the backup', async () => {
+    const s = start((_r, n) => (n === 1 ? say('write', { path: 'a' }) : n === 2 ? { error: { status: 402, message: 'credit balance is too low' } } : say('done')));
+    expect(await end(s)).toMatchObject({ kind: 'handover', problem: 'billing' });
+    expect((await until(s.clock, s.again({ conversation: 'cnv_2' }).result)).kind).toBe('done');
+    expect(s.fake.lines.at(-1)!.vendor).toBe('openai');
+  });
+  it('refused by both models, too long, and a bad request each have their own end', async () => {
+    expect((await end(start(() => ({ error: { message: 'The model refused to complete the request' } })))).kind).toBe('refused');
+    expect((await end(start(() => ({ error: { status: 400, message: 'prompt is too long: 2 tokens > 1 maximum' } })))).kind).toBe('handover');
+    expect((await end(start(() => ({ error: { status: 400, message: 'unknown field' } })))).kind).toBe('harness_fault');
+  });
+  it('a silent model is aborted and asked again', async () => {
+    const s = start((_r, n) => (n === 1 ? { text: 'x', silentMs: 100_000_000 } : say('done')));
+    expect((await end(s)).kind).toBe('done');
+    expect(s.asked).toHaveLength(2);
+  });
+});
+
+describe('tools', () => {
+  it('a tool that hangs and ignores the signal is cut at its own limit', async () => {
+    const s = start((_r, n) => (n === 1 ? say('write', { path: 'a' }) : say('done')), { tools: [tool('write', () => new Promise(() => undefined))] });
+    expect((await end(s)).kind).toBe('done');
+    expect(JSON.stringify(s.asked[1]!.messages)).toContain('error timeout: write took longer than 5 s');
+  });
+  it('bad arguments get one short line and never run', async () => {
+    const schema = { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] };
+    const s = start((_r, n) => (n === 1 ? say('write', { wrong: 1 }) : n === 2 ? { toolCalls: [{ name: 'write', arguments: {}, bad: 'not JSON' }] } : say('done')), { tools: [tool('write', () => ({ text: 'ok' }), { parameters: schema })] });
+    expect((await end(s)).kind).toBe('done');
+    expect(s.ran).toEqual(['done']);
+    expect(JSON.stringify(s.asked[1]!.messages)).toContain('error bad_args: missing path. Call write again');
+  });
+  it('only reads run side by side; a reply with any other tool runs one at a time, in order', async () => {
+    let now = 0;
+    let most = 0;
+    const slow = async (): Promise<ToolResult> => {
+      now += 1;
+      most = Math.max(most, now);
+      await new Promise((r) => setImmediate(r));
+      now -= 1;
+      return { text: `r${Math.random()}` };
+    };
+    const reads = Array.from({ length: 12 }, () => ({ name: 'read', arguments: {} }));
+    const s = start((_r, n) => (n === 1 ? { toolCalls: reads } : say('done')), { tools: [tool('read', slow)] });
+    await end(s);
+    expect(most).toBe(8);
+    most = 0;
+    const mixed = start((_r, n) => (n === 1 ? { toolCalls: [...reads.slice(0, 3), { name: 'write', arguments: { path: 'a' } }] } : say('done')), { tools: [tool('read', slow)] });
+    await end(mixed);
+    expect([most, mixed.ran]).toEqual([1, ['read', 'read', 'read', 'write', 'done']]);
+  });
+  it('the same picture is not added twice, and pictures stop at the limit', async () => {
+    const png = (n: number) => [{ mime: 'image/png' as const, base64: `cGlj${n}` }];
+    const s = start((_r, n) => (n < 6 ? say('look', { n }) : say('done')), { config: (c) => (c.settings.pictures.max = 2), tools: [tool('look', (i) => ({ text: `look ${String(i['n'])}`, pictures: png(Number(i['n']) < 3 ? 1 : Number(i['n'])) }))] });
+    await end(s);
+    const sent = JSON.stringify(s.asked.at(-1)!.messages);
+    expect(sent.match(/"type":"image"/g)).toHaveLength(2);
+    expect(sent).toContain('same as before');
+    expect(sent).toContain('No picture');
+  });
+  it('active minutes leave out the time in a tool that waits for the gate', async () => {
+    const s = start(() => say('done'), { tools: [tool('done', async () => (await s.clock.sleep(3_600_000), { text: 'pass', ends: 'done' }), { timeoutMs: null })] });
+    const result = await end(s);
+    expect(result.kind).toBe('done');
+    expect(result.used.active_ms).toBeLessThan(60_000);
+  });
+  it('capped: active minutes', async () => {
+    const s = start((_r, n) => ({ ...say('write', { path: `f${n}` }), delayMs: 40_000 }), { limits: { minutes: 2 } });
+    expect((await end(s)).kind).toBe('capped');
+    expect(s.asked.length).toBeLessThan(5);
+  });
+  it('a planted key never reaches the model or the transcript', async () => {
+    const key = `sk-${'a1B2'.repeat(8)}`;
+    const s = start((_r, n) => (n === 1 ? say('read') : say('done')), { tools: [tool('read', () => ({ text: `KEY ${key}` }))] });
+    await end(s);
+    expect(JSON.stringify([...s.fake.rows.values(), s.asked])).not.toContain(key);
+  });
+  it('notes arrive after the tool results and before the next request', async () => {
+    let n = 0;
+    const s = start((_r, i) => (i === 1 ? say('write', { path: 'a' }) : say('done')), { notes: async () => ((n += 1) === 1 ? ['Shared change, revision 13.'] : []) });
+    await end(s);
+    expect(s.asked[1]!.messages.slice(-2).map((m) => m.role)).toEqual(['toolResult', 'system']);
+  });
+});
+
+it('edits that undo each other are stopped (5.1)', async () => {
+  const s = start((_r, n) => say('edit', { path: 'a', edits: [n % 2 ? { oldText: '1', newText: '2' } : { oldText: '2', newText: '1' }] }), { tools: [tool('edit', () => ({ text: `ok ${Math.random()}` }))] });
+  expect(await end(s)).toMatchObject({ kind: 'stalled', why: expect.stringContaining('undo each other') as string });
+});
+it('a front is warm by the hash of its blocks, and cold again after its life (6.6)', async () => {
+  const s = start(() => say('done'));
+  expect(s.port.warmed('screen', 'h')).toBe(false);
+  await end(s);
+  expect(s.port.warmed('screen', 'h')).toBe(true);
+  expect(s.port.warmed('screen', 'other')).toBe(false);
+  await s.clock.advance(3_600_000);
+  expect(s.port.warmed('screen', 'h')).toBe(false);
+});
+it('the built-in practice engine looks, writes, checks and ends', async () => {
+  const engine = defaultPractice(() => ({ files: [{ path: 'a.ts', content: '1' }, { path: 'b.ts', content: '2' }] }));
+  const s = start(() => ({}), { tools: [tool('glob', () => ({ text: '' })), tool('check', () => ({ text: 'pass' }))], engine });
+  expect((await end(s)).kind).toBe('done');
+  expect(s.ran).toEqual(['glob', 'write', 'write', 'check', 'done']);
+});
+
+it('replays a saved conversation and answers the call that was interrupted (5.9)', async () => {
+  const s = start((_r, n) => (n === 1 ? say('write', { path: 'a' }) : say('done')));
+  await end(s);
+  const rows = s.fake.rows.get('cnv_1')!;
+  s.fake.rows.set('cnv_1', rows.slice(0, 4)); // the process died before the result was written
+  expect((await until(s.clock, s.again({}).result)).kind).toBe('done');
+  const last = s.asked.at(-1)!.messages;
+  expect(last.slice(0, 3)).toEqual(s.asked[0]!.messages);
+  expect(JSON.stringify(last.at(-1))).toContain('interrupted by a restart');
+});

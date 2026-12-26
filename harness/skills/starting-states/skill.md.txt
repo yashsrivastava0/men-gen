@@ -1,0 +1,40 @@
+---
+name: starting-states
+description: "The JSON of a starting state: one small world for a test or a picture."
+roles: [test-writer]
+full_for: [test-writer]
+version: 1
+source: ours
+---
+One file is one world: tests/<screen>/states/<name>.json. The name says what is special: last-place, moved-by-other, signed-out.
+
+```json
+{
+  "about": "Anna sees 3 May; Sofia is about to move the task",
+  "base": "typical",
+  "now": "2027-04-20T08:00:00Z",
+  "user": "parent-a",
+  "rows": {
+    "Parent": [
+      { "id": "parent-a", "name": "Anna", "move": "move-t" },
+      { "id": "parent-s", "name": "Sofia", "move": "move-t" }
+    ],
+    "Task": [{ "id": "task-van", "move": "move-t", "title": "Order the van", "state": "open", "due_on": "2027-05-03" }]
+  },
+  "route": { "name": "task_show", "values": { "task_id": "task-van" } }
+}
+```
+
+Fields
+- base: typical, full, broken or empty. Everything you do not name comes from there.
+- rows: added, or changed when the id exists. remove: ids to take away, by thing.
+- user: the demo user on this phone; null is signed out. shared: kept values already on the phone.
+- internet: on, off, server_down. fail: a call that answers with a code; an empty code is a lost answer.
+- delay: a call that takes long, for the loading view. device: size, look, text_scale, reduced_motion, permissions.
+
+Rules
+- Rows obey the store: references exist, choices are known, unique stays unique. An impossible world does not load.
+- Give your rows speaking IDs. Do not lean on IDs of the base set; it may change.
+- Always set now when a day or a time matters. Choose days far from month ends, unless that is the point.
+- Every mode of the sheet needs one world. So do empty, very full, and longest values.
+- Name only what the test needs. A reader should see at once why this world is special.

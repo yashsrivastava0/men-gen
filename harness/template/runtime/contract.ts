@@ -29,6 +29,7 @@ export interface CallSpec {
   pathFields: string[];
   area: string;
   signIn: boolean;
+  signsIn?: boolean; // this call is how a person signs in; its answer names the user
   roles: string[]; // role names; empty: every signed-in user
   writes: boolean;
   repeat: 'none' | 'key' | 'state' | 'delete';
@@ -52,6 +53,7 @@ export interface RouteSpec {
   fallback: string | null; // route name `go.back()` uses when there is no history
   main: boolean; // a main place of some role
   jumps: string[]; // route names this screen may open; for lint
+  whenMissingKey?: string; // word shown when a needed value is missing and the person is sent on
 }
 export interface NavigationSpec {
   kind: 'bottom-bar' | 'none';
@@ -69,6 +71,9 @@ export interface SharedSpec {
   owner: 'user' | 'phone';
   emptyOn: ('sign_out' | 'other_user' | 'account_deleted' | 'screen_left' | 'app_closed' | 'call_ok')[];
   reloadOn: ('app_open' | 'online' | 'foreground' | 'every' | 'call_ok')[];
+  filledBy?: string; // the call whose answer fills it; without one, reloadOn does nothing
+  everyMinutes?: number; // for reloadOn 'every'
+  reloadAfter?: string[]; // call names, for reloadOn 'call_ok'
 }
 
 /** @generated/tables -> `tables: Record<ThingName, TableSpec>`, `type ThingName`, `interface Tables`, `shapeVersion` */

@@ -1,0 +1,50 @@
+---
+name: build-a-screen
+description: "The shape of a screen file, from data to buttons to the empty view."
+roles: [example, screen, fixer, editor]
+full_for: [example, screen]
+version: 1
+source: ours
+---
+Order of a screen file: data, what is worked out from it, buttons, then the drawing. Names below are an example; yours come from the sheet and the lists of calls, words and components.
+
+```tsx
+import { useCall, useAction, server, say, format, go, tid, useToday } from '@runtime';
+import { Screen, Column, Row, Txt, ButtonBase, Outcome } from '@kit';
+import type { RouteValues } from '@generated/routes';
+
+export default function TaskShow({ task_id }: RouteValues['task_show']) {
+  const task = useCall(server.getTask, { task_id });
+  const done = useAction(server.markTaskDone, { id: 'SCR-007.done', about: task_id, onDone: () => go.back() });
+  // ...
+}
+```
+
+Data
+- useCall gives { value, loadedAt, state, code, refreshing, again }; state is loading, ready, failed or no_internet. value is the last good answer, also when the newest try failed. Draw it, and say that it is old.
+- Four cases, in this order: no value and still loading; no value and failed; a value that is empty; a value.
+- A figure a rule works out comes from @rules, with the day as an argument. Do not calculate in the drawing.
+
+Buttons
+- One useAction for each button. For a row, about is the ID of its item, so one row does not lock another.
+- `done.run(values)` sends once. `done.busy` goes to the button. `<Outcome of={done} />` stands beside the button and says the book's sentence for a failure, a lost answer or success.
+- values are exactly what the sheet lists under call. Take each from where the sheet says.
+- A reason why a button does not work goes into its blocked prop, in the book's words. With two reasons, the first in the sheet wins.
+- What follows a yes, such as a jump, goes into onDone. It runs only after a clear yes, also when the person has already left.
+
+Drawing
+- Screen gets testID, head and foot. The main action sits in foot when the sheet's layout places it low.
+- Every part of the sheet has tid(id) on the element that shows its value. A part that belongs to a mode is drawn only in that mode.
+- A list that can be long is a list component, not a map inside a scroll. See the skill lists.
+- Cut a part into its own file when it has its own state, or when Screen.tsx no longer reads in one go.
+
+Composition
+- Write down the order of importance: one, two, the rest. Give number one size and space, not a coloured box.
+- Three steps of type are enough: display or title, body, small. Two weights.
+- Space groups: small inside a group, clearly larger between groups. Lines and cards only where space does not do it.
+- Numbers people compare stand under each other and end at the same edge.
+- The first view must answer the first question of the sheet with no scroll.
+
+Before done
+- Go through the sheet once more, from the top: each part, input, button, failure, moment. Point at the line that does it.
+- Look at typical, empty and the longest values, on the small phone, dark, and with large text.

@@ -1,0 +1,34 @@
+---
+name: uniwind-and-base
+description: "Class names, theme values and which base component to use for what."
+roles: [kit, example, screen, shared-fixer, fixer, editor]
+full_for: [kit]
+version: 1
+source: ours
+---
+A wrong class name fails in silence, so use only names of the theme. check names the unknown ones. global.css and frontend/theme/values.ts show what exists.
+
+- No values in brackets such as w-[13px], and no colour codes. If a value is missing, the theme lacks it: ask.
+- Class names are whole words in the source. Do not build them from pieces; choose between two whole ones.
+
+Which base component
+| Need | Use |
+| --- | --- |
+| the frame of a screen | Screen, with head and foot |
+| things under or beside each other | Column, Row, Spacer |
+| any text | Txt, with role and tone |
+| something to touch | ButtonBase, IconButton, LinkText, Press |
+| typing and choosing | Field, NumberField, LongField, Search, Choice, Switch, Check, Picker, DateField, TimeField |
+| something on top | Sheet, Menu; a yes or no question with ask from the runtime |
+| pictures and drawings | Picture, Icon, Drawing, Lottie |
+| motion | Appear, Confirm, Swap |
+
+frontend/base/api.txt has every signature. A component of the kit comes first; take the base only for layout and text, or when you build the kit.
+
+```tsx
+<Column gap={1}>
+  <Txt role="title" heading>{say('basket.title')}</Txt>
+  <Row><Txt>{name}</Txt><Spacer /><Txt>{format.money(price)}</Txt></Row>
+</Column>
+```
+Space comes from gap and pad in steps of the look, not from single margins.

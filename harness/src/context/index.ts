@@ -1,0 +1,68 @@
+/** Builds what a worker reads: app text, role text, group message, task message (design 6.2). */
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import sharp from 'sharp';
+import type { BuildPaths, ContextBuilder, HarnessConfig, Picture, RoleDefinition, RoleName } from '../contracts/index.ts';
+import { listFiles, sha256 } from '../core/index.ts';
+import { appBlock } from './app-block.ts';
+import { BlockStore } from './blocks.ts';
+import { groupBlock } from './group-block.ts';
+import { handoverText, noteText } from './notes.ts';
+import { prompt, roleBlock } from './role-block.ts';
+import { renderSheet } from './sheet/index.ts';
+import { taskBlock } from './task-block.ts';
+import { clean, tokensOf } from './text.ts';
+
+export interface SkillText { name: string; description: string; text: string }
+export interface ContextDeps {
+  paths: BuildPaths;
+  config: HarnessConfig;
+  skills: { forRole(role: RoleName, names: string[]): Promise<{ full: SkillText[]; listed: SkillText[] }> };
+  roleOf(name: RoleName): RoleDefinition;
+  /** what model_op accepts from this role, as text */
+  opHelp?(role: RoleName): string;
+  /** the tool list as sent, only to count its size */
+  toolText?(role: RoleName): string;
+}
+
+const WANTS_PICTURES = new Set<RoleName>(['art-director', 'kit', 'reviewer']);
+const PICTURES_AT_START = 6;
+
+/** The owner's reference pictures, made small before they enter a conversation (design 6.9). */
+async function references(deps: ContextDeps, role: RoleName): Promise<Picture[]> {
+  if (!WANTS_PICTURES.has(role)) return [];
+  const side = deps.config.settings.pictures.max_side_px;
+  const files = (await listFiles(deps.paths.inputs)).filter((f) => ['.png', '.jpg', '.jpeg'].includes(extname(f).toLowerCase()));
+  return Promise.all(files.slice(0, PICTURES_AT_START).map(async (f) => {
+    const small = await sharp(await readFile(join(deps.paths.inputs, f))).resize(side, side, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+    return { mime: 'image/jpeg', base64: small.toString('base64') } satisfies Picture;
+  }));
+}
+
+export function createContext(deps: ContextDeps): ContextBuilder {
+  const store = new BlockStore(deps.paths.state);
+  return {
+    async build(task, { appDir, model, notes, handover }) {
+      const role = deps.roleOf(task.role);
+      const thirdTry = task.role === 'fixer' && task.brief['try3'] === true;
+      const group = groupBlock(model, task);
+      // inside a user's change the change copy moves without notes, so nothing older may be sent
+      const pinned = task.change === null;
+      const app = await store.keep(`${task.phase} app`, await appBlock(model, appDir, clean(await prompt('house-rules'))), notes, pinned);
+      const text = await store.keep(`${task.phase} role ${task.role}${thirdTry ? ' try3' : ''}`, await roleBlock(deps, role, model, appDir, thirdTry), notes, pinned);
+      const shared = await store.keep(`${task.phase} group ${task.role} ${group.key}`, group.text, notes, pinned);
+      const since = Math.min(app.revision, text.revision, shared.revision);
+      const own = await taskBlock({
+        task, role, model, appDir, paths: deps.paths, inGroup: group.names,
+        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}),
+      });
+      const pictures = await references(deps, task.role);
+      const system = [app.text, text.text];
+      const all = [deps.toolText?.(task.role) ?? '', ...system, shared.text, own].join('');
+      return { system, group: shared.text, task: own, hash: sha256([...system, shared.text].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
+    },
+    sheet: (model, screen, reader) => renderSheet(model, screen, reader),
+    noteText,
+    handover: handoverText,
+  };
+}
