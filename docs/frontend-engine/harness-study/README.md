@@ -1,5 +1,7 @@
 # Harness study: Pi, Cline, OpenHands SDK
 
+> **The current design is in [harness-design](../harness-design/README.md)** (2026-12-27, the fourth version). The `architecture.md` and `pipeline.md` here are the third version, kept as history. The study, the sweep, the experiments and the reviews still stand.
+
 Done 2026-12-26, in two passes: a first study, then a full sweep of every source file with a proposed design. **Research and proposal only: no harness code, nothing decided.** Read at Pi `9980760`, Cline `9989d14`, OpenHands SDK `a0ff958`.
 
 ## Verdict

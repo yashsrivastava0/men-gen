@@ -1,5 +1,7 @@
 # Agent 5: proposed system design, third version
 
+> **Replaced by [harness-design](../harness-design/README.md)** (2026-12-27). Where the two differ, the new one holds.
+
 **Proposal only. Nothing is decided or built.** It assumes my pick on the [choices](README.md#your-choices). The order of work is in [pipeline.md](pipeline.md). The first version was attacked ([flaws.md](flaws.md)); two outside reviews of the second were then checked ([reviews.md](reviews.md)). The evidence is in [sweep/](sweep/README.md) and `research/`. This page replaces [blueprint.md](blueprint.md).
 
 ## 1. The idea in eight lines

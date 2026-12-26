@@ -1,6 +1,6 @@
-# Two outside reviews, checked
+# Outside reviews, checked
 
-Checked 2026-12-27. Two other AIs reviewed [the second design](architecture.md). Neither saw everything: one saw the requirements, the architecture page and the visual page; the other did not have the repository. Each point was held against your requirements, the vendors' documents and Pi's code. **Nothing was run.**
+Checked 2026-12-27. Two other AIs reviewed [the second design](architecture.md). A third review, of the third version, is [at the end](#third-review-of-version-3); where it changes a verdict above, the later one counts. Neither saw everything: one saw the requirements, the architecture page and the visual page; the other did not have the repository. Each point was held against your requirements, the vendors' documents and Pi's code. **Nothing was run.**
 
 **Short version: no redesign.** Most points were right or already covered. Two found real breaks: the design edited old conversation history, and it no longer told workers that a shared part had changed.
 
@@ -44,3 +44,28 @@ Their note that handover notes should not sit inside the cached journey block wa
 ## What only a run can answer
 
 Whether a middle-priced model passes the necessary tests, whether those tests are right, what the cache really saves, and whether the screens look premium.
+
+## Third review (of version 3)
+
+Its facts were checked again: Pi's code, and the vendors' pages. **Nothing was run.** It found no reason to redesign. Most points are right; the changes are in [the final design](../harness-design/README.md).
+
+| | Their point | Verdict | What changed |
+| --- | --- | --- | --- |
+| 1 | Caching depends on the model, not only the vendor | **Right in part.** Pi already puts the prompt in a developer message for OpenAI. But one cache key for the whole build (C4 above) is not enough with many workers: above about 15 requests a minute on one key, requests can miss | one capability record for each model; the number of keys follows the request rate |
+| 2 | Append-only needs a context budget | **Right** | the room left is computed before each request |
+| 3 | A shared change while a reply is in flight | **Mostly covered:** workers cannot write shared files, and publish rechecks | numbered notes that say what they replace, added only after tool results; a concurrency test |
+| 4 | Tool calls in one reply | **Right, it was missing.** Pi runs them in parallel by default | changing tools run one at a time; nothing runs after `done` |
+| 5 | Hand over intent, not only files | **Mostly there** | `done` has set fields |
+| 6 | Test IDs on repeated items; a test ID costs a native view | **Both right** | item ID added; IDs only on what is used or tested |
+| 7 | An old pass may no longer hold | **Right** | each result has a fingerprint; a changed input makes it stale |
+| 8 | An unsteady test must not always pass through | **Right. My rule was wrong** | unsteady tests on money, permissions, saved data and repeats block |
+| 9 | Retry limits reset across tasks | **A fair risk** | a limit for each group of faults, and a freeze when things swing back and forth |
+| 10 | The two stores may behave differently | **Right** | a written store contract, one test set for both |
+| 11 | A commit does not prove the preview is up | **Right** | four recorded states |
+| 12 | How the editor knows what a change touches | **Intended before, too thin** | impact analysis by code, with examples |
+| 13 | A file guard is not isolation | **Right as a minimum** (I had put it off) | short environment, private home, limits, no network beyond the machine; an operating-system sandbox to be tried |
+| 14 | What to keep | **Agreed** | |
+
+Their advice to test one hard slice with a shared change and a complex edit is taken into the experiments.
+
+Two traps turned up only by reading Pi again, not from any review: its Claude adapter keeps server-side conversation threads keyed by the session ID, which parallel workers would keep resetting, and its default reasoning level becomes high effort on the newest models. Both are set in our wrapper.
