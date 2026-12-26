@@ -39,7 +39,7 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
   const say = async (m: Omit<ChatMessage, 'id' | 'at'>) => {
     const message = { ...m, id: `msg_${chat.length}`, at: new Date().toISOString() };
     chat.push(message);
-    emit('chat.message', { from: m.from, text: m.text });
+    emit('chat.message', { message });
     return message;
   };
   const state = {
@@ -74,7 +74,7 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
         await writeFile(join(paths.shots, tile.screen, 'latest.png'), await picture(tile));
         tile.shot = join(paths.shots, tile.screen, 'latest.png');
       }
-      if (tile.state === 'done' && tile.screen === 'SCR-007') { tile.state = 'placeholder'; s.honest.placeholders.push(tile.screen); }
+      if (tile.state === 'done' && tile.screen === 'SCR-007') { tile.state = 'placeholder'; s.honest.placeholders.push(`${tile.title}: not built`); }
       s.spent_micro_usd += 60_000;
       emit('task.changed', { title: tile.title, status: 'running', step: tile.state }, { screen: tile.screen });
     }
@@ -87,7 +87,8 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
       s.build.phase = 'preview1'; s.build.status = 'needs_user'; s.build.app_version = 'v1'; s.preview.version = 'v1';
       for (const p of s.phases) p.state = ['5', '4'].includes(p.phase) ? 'done' : p.phase === 'preview1' ? 'running' : p.state;
       s.versions.push({ version: 'v1', at: new Date().toISOString(), what: 'The first version you can try.' });
-      emit('phase.changed', { phase: 'preview1', name: 'First try' });
+      s.questions.push({ id: 'preview1', task: null, text: 'Your app is ready to try. Is it right?', options: ['Approve and build the backend', 'I want changes'], answer: null, asked: at, answered: null });
+      emit('phase.changed', { phase: 'preview1' });
     }
     return false;
   };

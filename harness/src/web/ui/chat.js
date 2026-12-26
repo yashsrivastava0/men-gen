@@ -1,0 +1,48 @@
+/** The conversation: wishes in, answers out. A tapped element goes with the wish. */
+import { byId, draw, el } from './dom.js';
+import { act } from './state.js';
+import { time } from './words.js';
+
+/** @type {{ screen: string, element: string } | null} */ let picked = null;
+
+export function buildChat() {
+  const input = /** @type {HTMLTextAreaElement} */ (el('textarea', { id: 'wish', rows: '3', placeholder: 'What should change?', 'aria-label': 'Your wish' }));
+  input.value = sessionStorage.getItem('wish') ?? '';
+  input.addEventListener('input', () => sessionStorage.setItem('wish', input.value));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      /** @type {HTMLFormElement} */ (input.form).requestSubmit();
+    }
+  });
+  const send = el('button', { class: 'main', type: 'submit' }, 'Send');
+  const submit = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    if (await act({ do: 'wish', text, ...(picked ?? {}) }, send)) {
+      input.value = '';
+      sessionStorage.removeItem('wish');
+      setPicked(null);
+    }
+  };
+  byId('talk').replaceChildren(el('h2', {}, 'Conversation'), el('ol', { id: 'messages', class: 'messages', 'aria-live': 'polite' }),
+    el('form', { class: 'wish', onsubmit: submit }, el('div', { id: 'picked' }), input, el('p', { class: 'actions' }, send, el('span', { class: 'quiet' }, 'Enter sends, Shift and Enter makes a new line'))));
+}
+/** @param {{ screen: string, element: string } | null} at */
+export function setPicked(at) {
+  picked = at;
+  byId('picked').replaceChildren(...(at ? [el('p', { class: 'chip' }, `About ${at.element || at.screen} on ${at.screen}`, el('button', { type: 'button', 'aria-label': 'Do not point at this', onclick: () => setPicked(null) }, 'Remove'))] : []));
+}
+/** @param {any} state */
+export function drawChat(state) {
+  const box = byId('messages');
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  draw(box, [state.chat, state.snapshot.changes], () => {
+    const rows = state.chat.map((/** @type {any} */ m) => el('li', { class: `from-${m.from}` }, el('p', {}, m.text), el('time', {}, time(m.at))));
+    const open = state.snapshot.changes.filter((/** @type {any} */ c) => !['done', 'cancelled'].includes(c.status));
+    rows.push(...open.map((/** @type {any} */ c) => el('li', { class: 'change' }, el('p', {}, el('b', {}, c.status), ` ${c.say || c.wish}`))));
+    return rows.length ? rows : [el('li', { class: 'quiet' }, 'Say what you want to change, as soon as you can try the app. Until then, watch the screens.')];
+  });
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
