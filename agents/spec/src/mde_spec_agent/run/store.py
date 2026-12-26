@@ -12,13 +12,13 @@ import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from mde_core.clock import Clock, SystemClock
 from mde_core.filelock import FileLock
 from mde_core.ids import new_ulid
 
-from .events import TERMINAL, Event
+from .events import TERMINAL, Event, EventType
 
 ACTIVE = {"queued", "running", "paused_g15", "awaiting_g2"}
 INTERRUPTED_REASON = "server restarted"
@@ -170,8 +170,13 @@ class RunStore:
                     for seq_line in fh:
                         seq += 1 if seq_line.strip() else 0
             ev = Event(
-                seq=seq, type=type_, at=self._now(), run_id=run_id, step=step, data=data or {}
-            )  # type: ignore[arg-type]
+                seq=seq,
+                type=cast("EventType", type_),
+                at=self._now(),
+                run_id=run_id,
+                step=step,
+                data=data or {},
+            )
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a", encoding="utf-8", newline="") as fh:
                 fh.write(ev.model_dump_json() + "\n")

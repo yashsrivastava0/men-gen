@@ -23,6 +23,7 @@ CHECKS = {"V-01", "V-02", "V-03", "V-04", "V-05", "V-06", "V-19", "V-29", "V-30"
 def setup(env, key):
     ctx = env.ctx(key)
     d = ensure_derived(ctx)
+    assert d is not None
     e = env_of(ctx)
     return ctx, e, plan_input(ctx, e, d.plan), d
 
@@ -189,7 +190,7 @@ def test_a_split_moves_regions_and_actions_to_a_new_screen_with_links_both_ways(
     assert [r.key for r in n.regions] == regions[-1:] and [a.key for a in n.actions] == actions[-1:]
     assert regions[-1] not in {r.key for r in g.screens[sid].regions}
     assert new[0] in g.screens[sid].leads_to and sid in n.leads_to
-    assert new[0] in g.modules[s.module_id].screen_ids
+    assert new[0] in g.modules[s.module_id or ""].screen_ids
     assert all(new[0] in st.screen_ids for st in g.stories.values() if sid in st.screen_ids)
     assert findings(g) <= before
     assert patch["locale_copy"]  # its title and action words exist in the source language

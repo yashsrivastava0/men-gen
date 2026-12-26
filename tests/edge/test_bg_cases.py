@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import random
+from typing import Any, cast
 
 import pytest
 from edge_support import case
@@ -182,15 +183,14 @@ def test_bg_05_a_web_portal_is_exempt_from_the_column_limit_and_marked_web():
     web = next(a for a in g.apps.values() if a.surface == "web")
     phone = next(a for a in g.apps.values() if a.surface == "phone")
     cols = CFG.checks.mobile_fit.max_phone_columns + 6
+    wide = {}
     for app in (web, phone):
         s = next(s for s in g.screens.values() if s.app_id == app.id and s.status == "in")
         s.regions.append(
             Region(key="wide_table", what="a table", shape="collection", attrs=[f"columns={cols}"])
         )
-        if app is web:
-            web_screen = s
-        else:
-            phone_screen = s
+        wide[app.id] = s
+    web_screen, phone_screen = wide[web.id], wide[phone.id]
     assert web_screen.surface == "web" or web.surface == "web"
     found = [f for f in findings_of(g, only={"V-37"}) if "columns" in f.why]
     assert [f.where for f in found] == [
@@ -305,7 +305,7 @@ def test_bg_08_five_locales_with_right_to_left_translate_the_glossary_first_and_
     g = rig.ctx.graph
     assert g.meta.languages == ["en", "hi", "ar", "kn", "fr"]
     gloss = rig.provider_calls("spec.gloss_l")
-    assert len(gloss) == 1 and set(gloss[0].input.languages) == {
+    assert len(gloss) == 1 and set(cast(Any, gloss[0].input).languages) == {
         "hi",
         "ar",
         "kn",
@@ -316,7 +316,7 @@ def test_bg_08_five_locales_with_right_to_left_translate_the_glossary_first_and_
         next(i for i, r in enumerate(rig.provider.calls) if r.spec_id == "spec.gloss_l")
         < first_copy
     )
-    per_call = [len(r.input.strings) for r in rig.provider_calls("spec.copy_l")]
+    per_call = [len(cast(Any, r.input).strings) for r in rig.provider_calls("spec.copy_l")]
     assert (
         per_call and max(per_call) <= CFG.fusion.strings_per_locale_call
     )  # locale batches by 300 strings
@@ -651,5 +651,5 @@ def test_bg_16_when_the_cap_is_reached_mid_run_the_call_is_refused_and_the_pack_
     snap = rig.record.snapshot()
     assert snap["spent_micros"] <= snap["cap_micros"]  # the cap held: nothing was spent past it
     assert (
-        rig.ctx.runner.calls is not None
+        rig.ctx.runner is not None and rig.ctx.runner.calls is not None
     )  # some small calls ran inside the cap; the one that would pass it was refused

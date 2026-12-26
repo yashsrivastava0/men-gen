@@ -143,7 +143,8 @@ def test_unknown_pattern_is_typed_detail_with_a_note() -> None:
             structure=si.structure.model_copy(update={"screens": (odd, *si.structure.screens[1:])})
         )
     )
-    assert inv.proposal("SCR-001").screen_type == "detail"
+    first = inv.proposal("SCR-001")
+    assert first is not None and first.screen_type == "detail"
     assert any("mystery" in n for n in inv.notes)
 
 

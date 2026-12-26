@@ -8,7 +8,7 @@ from mde_spec_core.graph import Action, Screen
 from mde_spec_core.ids import namespaced_copy_key
 from mde_spec_core.render import render_closure
 
-from .base import Context, Finding, validator
+from .base import Context, Finding, Severity, validator
 
 _HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 _UNITS = re.compile(r"\b\d+\s?(px|pt|dp|rem|em)\b", re.I)
@@ -330,7 +330,9 @@ def decisions(primary: list[Action], pairs: list[list[str]]) -> int:
     return n
 
 
-def _mf_add(out: list[Finding], s: Screen, waived: bool, sev: str, why: str, gross: bool) -> None:
+def _mf_add(
+    out: list[Finding], s: Screen, waived: bool, sev: Severity, why: str, gross: bool
+) -> None:
     """A mobile-fit finding: a warning, or a blocker for a gross breach without a recorded waiver."""
     if gross and not waived:
         sev = "blocker"
@@ -343,7 +345,7 @@ def _mf_add(out: list[Finding], s: Screen, waived: bool, sev: str, why: str, gro
             "split the screen (Product call) or record a mobile_fit_waiver",
             "B",
         )
-    )  # type: ignore[arg-type]
+    )
 
 
 @validator(

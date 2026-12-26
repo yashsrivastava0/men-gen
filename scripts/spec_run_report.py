@@ -11,9 +11,10 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 
-def load(p: Path) -> object:
+def load(p: Path) -> Any:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 

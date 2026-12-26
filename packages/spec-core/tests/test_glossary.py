@@ -1,5 +1,7 @@
 """The glossary and the delight block (doc 18 5, FN-33): capped in tokens, deterministic, built by code."""
 
+from typing import Any
+
 import pytest
 
 from mde_spec_core.canon import canonical_json
@@ -78,7 +80,9 @@ def test_no_direction_gives_an_empty_voice():
 # ------------------------------------------------------------------ delight block
 
 
-def _could(cid, tier="A", kind="delight", effect="a calm moment that says what comes next"):
+def _could(
+    cid, tier: Any = "A", kind: Any = "delight", effect="a calm moment that says what comes next"
+):
     return Could(
         id=cid,
         kind=kind,

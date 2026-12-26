@@ -4,6 +4,7 @@ brand colour, the G2 summary, integrations, hero records, copy keys, route chang
 from __future__ import annotations
 
 import random
+from typing import Any, cast
 
 import pytest
 from edge_support import case
@@ -84,7 +85,7 @@ def test_fn_21_a_prompt_carries_the_schema_in_text_and_the_word_json_for_json_mo
 ):
     rig = Rig(tmp_path, "standard")
     assert rig.full().status == "awaiting_g2"
-    seen: dict[str, object] = {}
+    seen: dict[str, Any] = {}
     for req in rig.provider.calls:
         seen.setdefault(req.spec_id, req)
     assert len(seen) >= 10
@@ -257,7 +258,9 @@ def test_fn_27_a_brand_colour_that_fails_white_text_stays_and_the_text_on_it_is_
     )  # said plainly
     from types import SimpleNamespace
 
-    flags = token_flags([SimpleNamespace(id="DIR-S001")], {"DIR-S001": t}, CFG, "standard")
+    flags = token_flags(
+        cast(Any, [SimpleNamespace(id="DIR-S001")]), {"DIR-S001": t}, CFG, "standard"
+    )
     assert "brand_colour_text_derived" in [f["kind"] for f in flags]
     ok = build_tokens(d, "#0b3d91")  # a dark brand colour keeps white text
     assert ok["report"]["derived_text_on_brand"]["changed_from_white"] is False

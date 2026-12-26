@@ -7,6 +7,7 @@ import dataclasses
 import os
 import subprocess
 import sys
+from typing import Any, cast
 
 import pytest
 from edge_support import case
@@ -72,7 +73,7 @@ def test_op_02_failed_screen_batches_are_degraded_with_defaults_and_a_missing_ne
     pre = ("plan", "product", "design", "join", "freeze", "gloss")
     assert rig.go(*pre).status == "awaiting_g2"
     gw = wrap_gateway(rig.ctx)
-    failing = {"ids": None}
+    failing: dict[str, Any] = {"ids": None}
 
     def fail_first_batch(spec, inp, n):
         if spec == "spec.scrn":
@@ -88,6 +89,7 @@ def test_op_02_failed_screen_batches_are_degraded_with_defaults_and_a_missing_ne
     bad = {sid for sid in failing["ids"] if g.screens[sid].degraded}
     assert bad == set(failing["ids"])  # those screens only, written from the library defaults
     assert all(g.screens[s].states for s in bad)  # a degraded card is still a complete card
+    assert rig.ctx.runner is not None
     ledger = rig.ctx.runner.ledger
     assert all(ledger.count(s) == 1 for s in bad)  # the ladder: one re-ask per node, then the flag
     assert {f["node"] for f in rig.ctx.flags if f.get("kind") == "degraded"} >= bad
@@ -209,7 +211,7 @@ def test_op_06_a_slow_route_times_out_and_the_node_is_degraded(tmp_path):
 
     rig = Rig(tmp_path, "standard")
     assert rig.go("plan", "product").status == "awaiting_g2"
-    inp = rig.provider_calls(MODULE)[0].input
+    inp = cast(Any, rig.provider_calls(MODULE)[0].input)
 
     class Slow:
         calls = 0
@@ -222,7 +224,7 @@ def test_op_06_a_slow_route_times_out_and_the_node_is_degraded(tmp_path):
         async def budget_status(self):
             return None
 
-    runner = CallRunner(Slow(), rig.ctx.guard, run_id=rig.ctx.run_id)
+    runner = CallRunner(cast(Any, Slow()), rig.ctx.guard, run_id=rig.ctx.run_id)
     quick = dataclasses.replace(SPEC, timeout_s=-4.95)  # the step's budget (+5 s backstop) is 50 ms
     res = asyncio.run(runner.run(quick, inp, node_ids=["ENT-X"], step="product"))
     assert (

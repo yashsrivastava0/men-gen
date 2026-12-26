@@ -6,6 +6,7 @@ import pytest
 
 from mde_spec_core.check import spec_check
 from mde_spec_core.planted import STRUCTURAL, Plant
+from mde_spec_core.render import bound_fields
 from mde_spec_core.verify_port import LockedFact
 from mde_verify_agent import checks
 
@@ -83,10 +84,10 @@ def test_role_entity_mismatch_only_on_an_explicit_denial(big_graph) -> None:
     sid = next(
         s
         for s, sc in sorted(g.screens.items())
-        if sc.role_ids and checks.bound_fields(sc).keys() - {"<ops>"}
+        if sc.role_ids and bound_fields(sc).keys() - {"<ops>"}
     )
     scr = g.screens[sid]
-    eid = sorted(checks.bound_fields(scr).keys() - {"<ops>"})[0]
+    eid = sorted(bound_fields(scr).keys() - {"<ops>"})[0]
     ent = g.entities[eid]
     rid = scr.role_ids[0]
     ent.access = [r for r in ent.access if r.role_id != rid]

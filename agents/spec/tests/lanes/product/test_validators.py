@@ -248,11 +248,11 @@ def test_custom_operations_with_unknown_references_are_mended_not_reasked(env):
         assert module_validate(inp, o) == []
     # the closed vocabularies are enforced by the schema itself
     with pytest.raises(ValueError):
-        OpErrorRec(op="NEW-x", code="made_up_code", recovery="stay")
+        OpErrorRec(op="NEW-x", code="made_up_code", recovery="stay")  # pyright: ignore[reportArgumentType]
     with pytest.raises(ValueError):
-        FieldRec(entity="e", key="k", type="gadget")
+        FieldRec(entity="e", key="k", type="gadget")  # pyright: ignore[reportArgumentType]
     with pytest.raises(ValueError):
-        StoryRec(id="NEW-s", role="r", want="w", so_that="s", voice="shouting")
+        StoryRec(id="NEW-s", role="r", want="w", so_that="s", voice="shouting")  # pyright: ignore[reportArgumentType]
     assert AcceptRec(story="s", given="g", when="w", then="t")
 
 
@@ -405,7 +405,7 @@ def test_journey_rules_code_cannot_mend(env):
     inp, out = journeys_case(env)
     assert journeys_validate(inp, out) == []
     with pytest.raises(ValueError):
-        type(out.stages[0])(flow="f", n=1, goal="g", emotion="ecstatic")  # the closed emotion set
+        type(out.stages[0])(flow="f", n=1, goal="g", emotion="ecstatic")  # the closed emotion set  # pyright: ignore[reportArgumentType]
 
 
 def test_journeys_are_mended_by_code_not_reasked(env):

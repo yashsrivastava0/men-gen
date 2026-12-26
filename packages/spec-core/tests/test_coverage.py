@@ -18,7 +18,7 @@ def test_an_entity_that_loses_its_screens_is_a_gap():
         s.regions = [r for r in s.regions if not any(b.startswith(f"{eid}.") for b in r.bind)]
         for a in s.actions:
             for step in a.effect:
-                if step.verb == "call" and g.operations[step.target].entity == eid:
+                if step.verb == "call" and step.target and g.operations[step.target].entity == eid:
                     step.target = next(o.id for o in g.operations.values() if o.entity == "ENT-002")
     m = coverage_matrix(g)
     assert [x.id for x in m.gaps if x.kind == "entity"] == [eid]

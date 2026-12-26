@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Any
 
 from support.fakes import FakeWorld
 from support.testing import extractor, load_fixture, rule_extractor, run_engine
@@ -21,7 +22,7 @@ STANDARD = "standard-produce-marketplace-nashik"
 QUICK = "quick-yoga-studio-bengaluru"
 
 
-def supported(inp: CheckIn, **extra: list[str]) -> CheckOut:
+def supported(inp: CheckIn, **extra: Any) -> CheckOut:
     return CheckOut(
         verdicts=[CheckVerdict(id=i.id, verdict="supported", **extra) for i in inp.items]
     )

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -133,8 +134,10 @@ def test_canary_cards_deep_is_every_card_and_foundation_is_skipped() -> None:
 
 
 def test_load_verify_port_returns_none_without_verify() -> None:
-    async def call(*a: object, **k: object) -> None:  # never used
+    async def never(*a: object, **k: object) -> None:  # never used
         raise AssertionError
+
+    call: Any = never
 
     ep = SimpleNamespace(
         name="verify", load=lambda: lambda c, cfg, cv: SimpleNamespace(critic_vendor=cv)

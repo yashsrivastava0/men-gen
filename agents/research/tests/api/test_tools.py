@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 from pathlib import Path
+from typing import Any
 
 import httpx
 from support.compose import build_app_test_service
@@ -18,7 +19,7 @@ FIX = Path(__file__).resolve().parent.parent / "fixtures" / "exports"
 H = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t1", "X-User-Id": "u1"}
 
 
-def _providers(client: httpx.AsyncClient) -> list[FakeSearch]:
+def _providers(client: httpx.AsyncClient) -> list[Any]:
     out = []
     for name in ("tavily", "serper"):
         s = FakeSearch(FakeWorld(provider_content_every=3, search_cost_micros=4000))
@@ -50,6 +51,7 @@ async def test_the_bakeoff_needs_its_word_runs_books_every_cent_and_keeps_the_re
         )
         assert (await c.post("/api/tools/bakeoff", json={"confirm": "no"})).status_code == 409
         assert (await c.post("/api/tools/bakeoff", json={"confirm": "RUN"})).status_code == 202
+        st: dict[str, Any] = {}
         for _ in range(200):
             st = (await c.get("/api/tools/bakeoff")).json()
             if st["state"] in ("done", "failed"):

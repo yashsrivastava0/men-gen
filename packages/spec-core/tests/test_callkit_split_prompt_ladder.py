@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from mde_spec_core.callkit import (
@@ -64,7 +66,7 @@ def test_outcome_table_covers_every_outcome():
 
 
 # ---- prompt
-ARGS = dict(
+ARGS: dict[str, Any] = dict(
     rules=["be exact", "no invention"],
     vocabularies={"kind": ["a", "b"]},
     schema_text="items: [{id, kind}]",

@@ -114,8 +114,12 @@ def test_plan_invalid_is_raised_by_the_step_itself(env):
     env.gateway(ctx).rewrite = lambda spec, inp, n: (
         (lambda out: out.model_copy(update={"owners": []})) if spec == "spec.plan" else None
     )
+
+    async def step() -> None:
+        await STEPS["plan"](ctx)
+
     with pytest.raises(PlanInvalid):
-        asyncio.run(STEPS["plan"](ctx))
+        asyncio.run(step())
 
 
 def test_a_failed_fused_call_falls_back_to_one_call_per_part(env):

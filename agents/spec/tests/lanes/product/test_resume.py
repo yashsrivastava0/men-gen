@@ -4,6 +4,7 @@ a truncated call is redone in smaller batches and yields the same nodes."""
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 
@@ -19,7 +20,7 @@ def test_a_killed_batch_resumes_to_the_same_bytes(env, key):
 
     ctx = env.ctx(key)
     gw = env.gateway(ctx)
-    target = {"done": False}
+    target: dict[str, Any] = {"done": False}
 
     def boom(spec, inp, n):
         # kill the SECOND product-step call batch (a bug-like crash, not a model failure): the others have checkpointed

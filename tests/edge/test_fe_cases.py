@@ -330,10 +330,10 @@ def test_fe_12_accessibility_floors_are_policy_locked_and_the_cards_carry_the_an
     from mde_spec_core.policy import default_policy_sheet
 
     sheet = default_policy_sheet()
-    floors = {r.id: r for r in sheet.floors()}
-    assert floors["POL-A11Y-CONTRAST-BODY"].floor.value == "4.5"
-    assert any(r.floor.metric == "text_scale" and r.floor.value == "200" for r in floors.values())
-    assert any(r.floor.metric == "touch_target" for r in floors.values())
+    floors = {r.id: r.floor for r in sheet.floors() if r.floor is not None}
+    assert floors["POL-A11Y-CONTRAST-BODY"].value == "4.5"
+    assert any(x.metric == "text_scale" and x.value == "200" for x in floors.values())
+    assert any(x.metric == "touch_target" for x in floors.values())
     assert "behaviour:respect_reduce_motion" in {r.effect.ref for r in sheet.rules}
     g = make_graph("small")
     g.screens[

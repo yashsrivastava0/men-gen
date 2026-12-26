@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from mde_spec_core.callkit import (
@@ -61,6 +63,7 @@ def test_cached_value_cannot_be_mutated_through_a_copy():
     cache = InMemoryResultCache()
     cache.put("t", "k", {"a": [1]})
     got = cache.get("t", "k")
+    assert got is not None
     got["a"].append(2)
     assert cache.get("t", "k") == {"a": [1]}
 
@@ -77,7 +80,7 @@ def test_bypass_cache_never_returns():
     assert c.get("t", "k") is None
 
 
-CK = dict(
+CK: dict[str, Any] = dict(
     program="prog",
     input_hash="ih",
     step="screens",

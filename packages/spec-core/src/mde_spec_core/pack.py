@@ -1130,7 +1130,7 @@ def _plan_tasks(
         }
         return sum(parts.values()), parts
 
-    tasks: list[dict[str, Any]] = []
+    tasks: list[tuple[str, str | None, list[str], str]] = []  # app, module, screens, wave
     n = 0
     for app_id in sorted(graph.apps):
         for mid in sorted(graph.modules):

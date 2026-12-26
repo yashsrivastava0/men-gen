@@ -17,7 +17,7 @@ from mde_spec_agent.derive import derive_graph
 from mde_spec_core.config import default_config
 
 from .conftest import EXPORTS, THREE
-from .test_release import plan_of
+from .test_release import plan_of, proposal_of
 
 
 @cache
@@ -56,7 +56,7 @@ def test_freight_never_writes_a_placeholder_while_a_real_screen_of_its_feature_w
 def test_without_the_priority_facts_the_real_dispatch_screens_still_come_first():
     si = freight_without_priority_facts()
     inv, pl = plan_of(si)
-    names = {inv.proposal(i).name for i in pl.release_screens}
+    names = {proposal_of(inv, i).name for i in pl.release_screens}
     assert {"Dispatch Board", "Assign Truck Driver"} <= names
     placeholders = {s.id for s in si.structure.screens if s.origin == "template"}
     waiting = {i for i, why in pl.deferred_screens.items() if why == "template"}
@@ -77,7 +77,7 @@ def test_a_feature_with_only_placeholder_screens_still_gets_them(export):
     ]
     assert only  # FTR-005 and FTR-011 in the freight export
     for fid in only:
-        assert any(fid in inv.proposal(i).feature_ids for i in pl.release_screens), fid
+        assert any(fid in proposal_of(inv, i).feature_ids for i in pl.release_screens), fid
 
 
 def test_no_borrowed_cover(export):
@@ -95,7 +95,7 @@ def test_no_borrowed_cover(export):
     # "Quote requests" had only Sign in, Verify and Profile in the release: it waits with its own screen in the outline
     d = pl.features["FTR-008"]
     assert (d.status, d.reason) == ("later", "first_release")
-    assert any("quote" in x.lower() for x in d.outline.screens)
+    assert d.outline is not None and any("quote" in x.lower() for x in d.outline.screens)
 
 
 # ---------------------------------------------------------------- PCK-11: the cuts are listed

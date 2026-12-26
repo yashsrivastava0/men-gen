@@ -20,6 +20,12 @@ def plan_of(si, *, cfg=CFG, **kw):
     return inv, plan_release(si, inv, cfg, **kw)
 
 
+def proposal_of(inv, screen_id: str):
+    found = inv.proposal(screen_id)
+    assert found is not None, screen_id
+    return found
+
+
 def capped(n: int):
     return CFG.model_copy(
         update={"scope": CFG.scope.model_copy(update={"scope_cap_per_app_phase": n})}
@@ -67,7 +73,7 @@ def test_thorough_dispatch_lands_in_phase_one(export) -> None:
         "a freight app whose first release has no dispatch cannot dispatch a truck"
     )
     assert pl.features["FTR-002"].status == "in" and pl.features["FTR-002"].user_evidenced_must
-    names = {inv.proposal(i).name for i in pl.release_screens}
+    names = {proposal_of(inv, i).name for i in pl.release_screens}
     assert {
         "Dispatch Board",
         "Assign Truck Driver",
@@ -231,7 +237,8 @@ def test_ordering_puts_user_evidenced_must_first_and_is_deterministic(export) ->
 def test_a_later_feature_keeps_dependencies_in_its_outline(export) -> None:
     _inv, pl = plan_of(export("thorough"))
     some = next(f for f in pl.order[2])
-    assert pl.features[some].outline.text() != ""
+    outline = pl.features[some].outline
+    assert outline is not None and outline.text() != ""
 
 
 def test_the_depth_of_a_dependency_is_its_longest_chain() -> None:

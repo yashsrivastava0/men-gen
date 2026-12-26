@@ -158,7 +158,7 @@ async def test_text_extraction_runs_a_few_at_a_time_and_does_not_count_against_t
 
     from mde_research_agent.adapters.fetch import http as http_mod
 
-    real = http_mod.extract_body
+    real = http_mod.extract_body  # pyright: ignore[reportPrivateImportUsage]
     lock = threading.Lock()
     state = {"now": 0, "peak": 0}
 

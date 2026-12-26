@@ -98,7 +98,9 @@ def test_wizard_steps_and_given_when_then_are_allowed(pack_dir):
 
 def test_an_unresolved_id_in_a_screen_file(pack_dir):
     text = (pack_dir / "screens/SCR-002.md").read_text()
-    op = re.search(r"call (OP-\d+)", text).group(1)
+    found = re.search(r"call (OP-\d+)", text)
+    assert found is not None
+    op = found.group(1)
     edit(
         pack_dir,
         "screens/SCR-002.md",
