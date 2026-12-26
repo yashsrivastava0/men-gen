@@ -1,0 +1,70 @@
+/** Trials: build a copy of the app, serve it, open it, test it, look at it, touch it (design 7.8 to 7.16, 5.3). */
+import { BrowserHouse } from './browser.ts';
+import { createBuildWeb } from './build-web.ts';
+import type { BuildOptions, BuildResult } from './build-web.ts';
+import type { TrialDeps } from './common.ts';
+import { createLook } from './look.ts';
+import { createRunTests } from './run-tests.ts';
+import type { RunTestsOptions } from './run-tests.ts';
+import { createServe } from './serve.ts';
+import type { ServeOptions } from './serve.ts';
+import { createWithApp } from './session.ts';
+import type { Trials } from './session.ts';
+import { Slots } from './slots.ts';
+import { createStartTest } from './start-test.ts';
+import { createTap } from './tap.ts';
+import type { Session } from './tap.ts';
+import { TaskLogs } from './task-logs.ts';
+import { createTry } from './try.ts';
+import type { BuiltApp, RunningApp, TestRun, TrialService } from './types.ts';
+import { createRunUnits } from './units.ts';
+
+export type StartTest = TrialService['startTest'];
+export type { TrialDeps } from './common.ts';
+
+/** More than the port asks for: a build mode, a choice of tests, and the unit tests of rules, calls and generated code. */
+export interface TrialServiceMore extends TrialService {
+  buildWeb(appDir: string, o?: BuildOptions): Promise<BuildResult>;
+  runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun>;
+  runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun>;
+}
+
+export function createTrials(deps: TrialDeps): TrialServiceMore {
+  const { paths, config } = deps;
+  const slots = new Slots(paths.trial, config.settings.trials.max);
+  const browsers = new BrowserHouse();
+  const logs = new TaskLogs();
+  const sessions = new Map<string, Session>();
+  const running = new Set<RunningApp>();
+  const buildWeb = createBuildWeb(deps, () => undefined);
+  const start = createServe(deps);
+  const serve = async (app: BuiltApp, o: ServeOptions): Promise<RunningApp> => {
+    const made = await start(app, o);
+    const mine: RunningApp = { ...made, stop: async () => (running.delete(mine), made.stop()) };
+    running.add(mine);
+    return mine;
+  };
+  const parts = { slots, browsers, logs, buildWeb, serve };
+  const trials: Trials = { ...parts, withApp: createWithApp(parts, (task) => tapping.close(task), paths.root) };
+  const tapping = createTap(trials, sessions, paths.root);
+  const startTest = createStartTest(browsers);
+  const runTests = createRunTests(deps, browsers);
+  return {
+    buildWeb, serve, startTest, runTests,
+    runUnits: createRunUnits(deps),
+    try: createTry(trials, startTest, runTests),
+    look: createLook(deps, trials),
+    tap: tapping.tap,
+    logs: async (task, o) => logs.text(task.id, o),
+    closeTask: async (task) => {
+      await tapping.close(task);
+      logs.forget(task);
+    },
+    closeAll: async () => {
+      for (const task of [...sessions.keys()]) await tapping.close(task);
+      for (const app of [...running]) await app.stop();
+      await browsers.close();
+    },
+    queueLength: () => slots.waiting,
+  };
+}

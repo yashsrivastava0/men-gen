@@ -1,0 +1,62 @@
+/** Vitest for tests/rules, tests/calls and tests/generated: the same result form as the browser tests. */
+import { mkdir, readFile, rm } from 'node:fs/promises';
+import { join, relative } from 'node:path';
+import { HARNESS_ROOT, exists, listFiles, newId } from '../core/index.ts';
+import { clean, short, testsRoot } from './common.ts';
+import type { TrialDeps } from './common.ts';
+import { broken, facts, named, summarise } from './report.ts';
+import type { TestResult } from './report.ts';
+import type { TestRun } from './types.ts';
+
+interface VitestReport { testResults?: { name: string; message?: string; assertionResults?: { title: string; fullName: string; status: string; duration?: number; failureMessages?: string[] }[] }[] }
+const LIMIT_MS = 300_000;
+
+export function createRunUnits(deps: TrialDeps) {
+  async function once(o: { appDir: string; root: string; files: string[]; signal?: AbortSignal }): Promise<TestResult[] | string> {
+    const own = join(o.appDir, 'node_modules', '.bin', 'vitest');
+    const vitest = (await exists(own)) ? own : join(HARNESS_ROOT, 'node_modules', '.bin', 'vitest');
+    const dir = join(o.appDir, '.out', 'units', newId('pub').slice(4));
+    await mkdir(dir, { recursive: true });
+    try {
+      const report = join(dir, 'report.json');
+      const result = await deps.processes.run([vitest, 'run', '--reporter=json', `--outputFile=${report}`, ...o.files], {
+        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir], env: { TMPDIR: dir, FORCE_COLOR: '0' },
+        ...(o.signal ? { signal: o.signal } : {}),
+      });
+      o.signal?.throwIfAborted();
+      const text = await readFile(report, 'utf8').catch(() => null);
+      if (text === null) return result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir).trim(), 600)}`;
+      return (JSON.parse(text) as VitestReport).testResults?.flatMap((file) => {
+        if (!file.assertionResults?.length) return [broken(relative(o.root, file.name), null, `the file cannot be loaded: ${short(clean(file.message ?? '', o.appDir), 400)}`)];
+        return file.assertionResults.map((a): TestResult => {
+          const base = { ...named(a.fullName, a.title, '', null), ms: Math.round(a.duration ?? 0) };
+          if (a.status === 'passed') return base;
+          if (a.status !== 'failed') return { ...base, verdict: 'did-not-run', message: 'the test was skipped' };
+          return { ...base, verdict: 'fail', ...facts(clean(a.failureMessages?.[0] ?? '', o.appDir)) };
+        });
+      }) ?? [];
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  return async function runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun> {
+    const root = await testsRoot(o.testsDir);
+    const files: string[] = [];
+    for (const folder of o.folders ?? ['rules', 'calls', 'generated']) {
+      files.push(...(await listFiles(join(root, folder))).filter((f) => /\.(test|spec)\.ts$/.test(f)).map((f) => join(root, folder, f)));
+    }
+    if (!files.length) return summarise([broken('tests', null, 'no tests were found')], []);
+    const first = await once({ ...o, root, files });
+    if (typeof first === 'string') return summarise([broken('tests', null, first)], []);
+    const results = [...first];
+    for (let run = 0; run < deps.config.settings.tests.reruns && results.some((r) => r.verdict === 'fail' && !r.unsteady); run += 1) {
+      const again = await once({ ...o, root, files });
+      if (typeof again === 'string') break;
+      results.forEach((r) => {
+        if (r.verdict === 'fail' && again.some((a) => a.title === r.title && a.id === r.id && a.verdict === 'pass')) r.unsteady = true;
+      });
+    }
+    return summarise(results.length ? results : [broken('tests', null, 'the runner found no test')], []);
+  };
+}
