@@ -151,7 +151,7 @@ async def test_each_validator_error_costs_exactly_one_reask_then_the_fallback(
 
 
 async def test_gate1_findings_about_written_nodes_get_one_targeted_reask(env, monkeypatch):
-    real = step_design.gate1_messages
+    real = step_design.gate1_messages  # pyright: ignore[reportPrivateImportUsage]
     state = {"n": 0}
 
     def flaky(graph, patch, config, **kw):

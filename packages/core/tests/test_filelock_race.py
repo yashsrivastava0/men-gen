@@ -9,6 +9,7 @@ must be a wait for the lock instead.
 from __future__ import annotations
 
 import os
+import sys
 import threading
 from pathlib import Path
 from typing import IO
@@ -26,7 +27,8 @@ def _hold_byte_zero(path: Path) -> IO[bytes]:
 
     fh = open(path, "a+b", buffering=0)  # noqa: SIM115 - held until released by the test
     fh.seek(0)
-    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    if sys.platform == "win32":  # the module is skipped elsewhere; this tells the type checker
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
     return fh
 
 
@@ -34,7 +36,8 @@ def _release(fh: IO[bytes]) -> None:
     import msvcrt
 
     fh.seek(0)
-    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    if sys.platform == "win32":
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
     fh.close()
 
 

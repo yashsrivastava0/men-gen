@@ -141,6 +141,10 @@ def build(args: argparse.Namespace, root: Path) -> Any:
         svc.record.add_cost(eid, "plan", usd_to_micros(args.spent))
         svc.record.finish_entry(eid, "complete")
     svc._fake_world = world_ref  # type: ignore[attr-defined]
+    # a Brief with a complete package gets a research book here too, as in live mode, over the made-up web
+    from support.book_world import BookWorld
+
+    svc.book_ports = lambda: BookWorld.made_up().ports()
     seed_credits(svc, str(getattr(args, "credits", "seeded") or "seeded"))
     return svc
 

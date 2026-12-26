@@ -52,7 +52,8 @@ def test_ids_namespaces_aliases_and_tombstones():
     reg = IdRegistry()
     reg.carry("SCR-029")
     new = reg.mint("SCR")
-    assert new == "SCR-S001" and parse_id(new).spec_minted
+    parsed = parse_id(new)
+    assert new == "SCR-S001" and parsed is not None and parsed.spec_minted
     assert reg.mint("SCR") == "SCR-S002"
     with pytest.raises(ValueError):
         reg.carry("SCR-029")
@@ -75,7 +76,11 @@ def test_graph_is_deterministic_and_rejects_layout_fields():
         g.add("entities", Entity(id="ENT-001", name="dup"))
     with pytest.raises(ValueError):
         Screen(
-            id="SCR-002", name="x", app_id="A", screen_type="list", layout="grid"
+            id="SCR-002",
+            name="x",
+            app_id="A",
+            screen_type="list",
+            layout="grid",  # pyright: ignore[reportCallIssue]
         )  # no layout field exists
 
 

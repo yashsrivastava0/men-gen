@@ -775,10 +775,30 @@ class Gateway:
             fields["prompt"] = state.prompt_text
         if error is not None:
             fields["error"] = self._safe(error)
+        self._trace(fields)
         if status == "failed":
             self._log.warning("llm_call", **fields)
         else:
             self._log.info("llm_call", **fields)
+
+    def _trace(self, fields: dict[str, object]) -> None:
+        """One JSON line for ``just trace``: numbers and names of a call, never a prompt or an answer."""
+        path = self.settings.llm_trace_file
+        if path is None:
+            return
+        line = {"at": self.clock.now().isoformat()} | {k: fields[k] for k in _TRACED if k in fields}
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as out:
+                out.write(json.dumps(line, default=str) + "\n")
+        except OSError as exc:  # a trace must never fail the call
+            self._log.warning("llm_trace_failed", error_type=type(exc).__name__)
+
+
+_TRACED = (
+    "spec_id", "status", "mode", "model", "input_tokens", "output_tokens", "cost_micros", "latency_ms",
+    "attempts", "repaired", "cache_hit", "session_id", "call_id", "error",
+)  # fmt: skip
 
 
 def _effective_tools(spec: AnySpec, input: BaseModel) -> tuple[ToolSpec, ...]:

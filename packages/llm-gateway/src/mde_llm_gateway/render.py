@@ -21,12 +21,13 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from jinja2 import FileSystemLoader, StrictUndefined, TemplateError, TemplateNotFound
 from jinja2.sandbox import SandboxedEnvironment
 from pydantic import BaseModel, ValidationError
 
+from mde_contracts.gateway import CallSpec
 from mde_core.errors import ConfigError, UntrustedWithTools, ValidationFailed
 from mde_core.hashing import canonical_json, sha256_hex
 from mde_llm_gateway.pictures import Picture, split_pictures
@@ -116,7 +117,7 @@ class PromptRenderer:
                 details={"errors": _error_lines(exc)},
             ) from exc
 
-    def render(self, spec: AnySpec, input: BaseModel) -> RenderedPrompt:
+    def render(self, spec: CallSpec[Any, Any], input: BaseModel) -> RenderedPrompt:
         check_spec(spec)
         stripped, pictures = split_pictures(input, input.model_dump(mode="json"))
         data = cast("dict[str, object]", stripped)

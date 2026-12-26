@@ -103,9 +103,13 @@ async function walk(browser, size) {
   await field.fill(idea);
   await button("Build my app").click();
   await page.waitForURL(/\/questions/);
-  await button(/^Small/).waitFor();
-  await shot("size");
-  await button(new RegExp(`^${app}`, "i")).click();
+  // a size is asked only where the page still offers one; a project of one's own goes straight to the questions
+  const sizeChoice = button(new RegExp(`^${app}`, "i"));
+  await sizeChoice.or(question.locator("fieldset").first()).first().waitFor();
+  if (await sizeChoice.isVisible()) {
+    await shot("size");
+    await sizeChoice.click();
+  }
   await question.locator("fieldset").first().waitFor();
   await shot("questions");
 
@@ -181,7 +185,11 @@ async function walk(browser, size) {
     await route.continue();
   });
   await approve.click();
-  await page.getByRole("alert").filter({ hasText: "This Brief changed" }).waitFor();
+  // the words differ: an older Brief "changed after you opened it", a complete package "changed while you approved"
+  await page
+    .getByText(/This Brief changed|Something changed while you approved/)
+    .first()
+    .waitFor();
   await shot("old-version-refused");
   for (let i = 0; i < 4 && /\/brief/.test(page.url()); i++) {
     await approve.click({ timeout: 10_000 }).catch(() => {});
@@ -226,6 +234,8 @@ async function walk(browser, size) {
     .first()
     .waitFor();
   await shot("plan-approved");
+  // the page moves on to the build by itself; going elsewhere before that has happened is cut off
+  await page.waitForURL(/\/build/);
   await page.goto(`${base}/app`);
   await shot("projects");
   await context.close();
@@ -233,6 +243,8 @@ async function walk(browser, size) {
 
 const browser = await chromium.launch({
   channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium"),
+  // a browser that is already on this computer, instead of the one this Playwright version would fetch
+  executablePath: process.env.PW_EXECUTABLE || undefined,
 });
 for (const size of sizes) {
   try {

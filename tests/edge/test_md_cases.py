@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Any, cast
 
 import pytest
 from edge_support import case
@@ -79,6 +80,7 @@ def test_md_02_invalid_json_gets_one_repair_then_the_library_default_and_degrade
     assert out.status == "awaiting_g2"  # never a crash
     calls = rig.calls(MODULE)
     assert calls and all(c.used_fallback and c.flagged and c.reasked for c in calls)
+    assert rig.ctx.runner is not None
     assert all(
         v == 1 for v in rig.ctx.runner.ledger.used.values()
     )  # one re-ask per node, never two
@@ -202,8 +204,9 @@ def test_md_06_a_402_is_not_retried_and_five_of_them_open_the_breaker(tmp_path):
 
     rig = Rig(tmp_path, "standard")
     assert rig.go("plan", "product").status == "awaiting_g2"
-    inp = rig.provider_calls(MODULE)[0].input  # one real module input
+    inp = cast(Any, rig.provider_calls(MODULE)[0].input)  # one real module input
     rig.provider.set_default(MODULE, ProviderCallError("no credits", status=402, retryable=False))
+    assert rig.ctx.runner is not None
     ctx = rig.ctx.runner.context(SPEC)
     n0 = len(rig.provider_calls(MODULE))
     outcomes = []
@@ -255,7 +258,7 @@ def test_md_07_a_provider_switch_re_packages_with_the_same_content_and_the_same_
     # every call schema compiles against both profiles (the compile probe passes for the new one too)
     from mde_spec_agent.calls.registry import all_calls
 
-    models = {c.id: c.spec.output_model for c in all_calls()}
+    models: dict[str, Any] = {c.id: c.spec.output_model for c in all_calls()}
     rep = check_all(models, [ps.get("weak-default"), ps.get("standard-default")])
     assert rep.ok, rep.errors()[:3]
 
@@ -363,10 +366,13 @@ def test_md_11_the_estimate_uses_cache_share_from_the_profile():
 @case("spc-md-12")
 def test_md_12_three_runs_agree_and_a_replay_comes_from_the_checkpoints(tmp_path):
     texts = []
+    runs = []
     for i in range(3):
         rig = Rig(tmp_path, "standard", tag=f"run{i}")
         assert rig.go("plan", "product").status == "awaiting_g2"
         texts.append(rig.ctx.graph.canonical_text())
+        runs.append(rig)
+    rig = runs[-1]
     assert texts[0] == texts[1] == texts[2] == reference_graph_text("standard", ("plan", "product"))
     n = len(rig.provider.calls)
     rig.store.update_run(rig.ctx.run_id, status="partial", done_steps=[])
@@ -425,12 +431,13 @@ def test_md_14_prose_instead_of_json_is_handled_as_invalid_json_and_the_rate_is_
     calls = rig.calls(MODULE)
     assert calls and all(c.used_fallback and c.flagged for c in calls)
     # the rate is visible: the re-ask ledger names every node that needed one and the G2 flags list each degraded node
+    assert rig.ctx.runner is not None
     assert rig.ctx.runner.ledger.reasked_nodes
     assert {f["node"] for f in rig.ctx.flags} <= rig.ctx.runner.ledger.reasked_nodes | degraded_ids(
         rig.ctx.graph
     )
     # and the second attempt of each node's batch carries the re-ask marker
-    assert any(r.input.reask for r in rig.provider_calls(MODULE))
+    assert any(cast(Any, r.input).reask for r in rig.provider_calls(MODULE))
 
 
 # --------------------------------------------------------------------------------------------------- MD-15
@@ -556,8 +563,8 @@ def test_md_18_every_call_input_stays_under_the_surcharge_threshold_and_the_esti
     assert sizes and max(sizes) < threshold
     # the worst case of a call just above the threshold is priced at the multiplier on the WHOLE call
     p = Prices(
-        prof.price.input_usd_per_million,
-        prof.price.output_usd_per_million,
+        cast(str, prof.price.input_usd_per_million),
+        cast(str, prof.price.output_usd_per_million),
         threshold,
         prof.price.long_prompt_multiplier,
     )

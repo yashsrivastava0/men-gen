@@ -112,7 +112,7 @@ def app_map(graph: SpecGraph, derived: Any = None) -> list[dict[str, Any]]:
     return out
 
 
-def inventory_rows(graph: SpecGraph, derived: Any) -> list[dict[str, str]]:
+def inventory_rows(graph: SpecGraph, derived: Any) -> list[dict[str, Any]]:
     ph = words()["phases"]
     release, deferred = release_ids(graph, derived)
     rel = set(release)

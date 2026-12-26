@@ -298,7 +298,7 @@ def test_apply_fill_takes_masked_phone_example_email_and_a_brief_without_a_url()
     )
     assert not res.rejected
     assert kid.content["contact_phone"] == "+91 98••• ••210"
-    assert kid.image_brief.startswith("ripe tomatoes")
+    assert kid.image_brief is not None and kid.image_brief.startswith("ripe tomatoes")
     assert kid.synthetic
 
 

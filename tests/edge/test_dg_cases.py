@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 from edge_support.ea_support import cached_flow, codes, raw, validate
@@ -18,7 +19,7 @@ def _std(tmp_path_factory):
 
 
 def _could(i: int = 0, **kw):
-    base = dict(
+    base: dict[str, Any] = dict(
         id=f"COULD-{i}",
         kind="delight",
         when="the order is placed",

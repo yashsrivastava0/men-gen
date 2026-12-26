@@ -19,24 +19,31 @@ The browser never talks to an agent. It asks its own address, `/agents/...`; a s
 on its list and nothing else. No port, token or key of an agent ever reaches the browser. An approval is sent once, names exactly
 what it approves, and counts only when the agent says so.
 
-## Run it on this Mac in practice mode
+## Run it: the whole flow, or one agent at a time
 
-Practice mode uses no model, no network and no money: every answer is a stand-in that our own code writes. Compass's questions
-then begin with "[mock]" in its log; they prove the way, not the quality. Four terminals, from the repository's folder:
+One command from the repository's folder. Ctrl+C stops what it started, and nothing else.
 
 ```bash
-# 1. Compass, the questions and the Brief. --memory: projects are gone when it stops
-LLM_MODE=mock COMPASS_INTERVIEW_ENGINE=planner COMPASS_STRUCTURE=on uv run python -m mde_compass --memory --port 8110
-
-# 2. Spec, the plan. RESEARCH_DATA_DIR: where it looks for the research of terminal 3
-LLM_MODE=mock RESEARCH_DATA_DIR=/tmp/mobigen-research/data uv run python -m mde_spec_agent serve --port 8130
-
-# 3. Research (optional): its offline test app. The real one, `just research-dev`, works only live and costs money
-uv run python agents/research/tests/e2e/fake_app.py --port 8120 --slow --data-dir /tmp/mobigen-research
-
-# 4. The website
-cd apps/web/app && pnpm dev        # http://127.0.0.1:5180
+just flow                 # Compass, Research, Spec and the website, together
+just flow compass         # one agent alone, with its own page (also: research, spec, web)
+just flow spec web        # any mix
 ```
+
+Without `just`: `uv run python scripts/flow.py [compass research spec web]`. The website needs `pnpm install` once, in
+`apps/web/app`.
+
+| Part | Its page | Practice | Live |
+| --- | --- | --- | --- |
+| compass | `http://127.0.0.1:8110/ui/` | stand-in answers, projects in memory | `python -m mde_compass`, projects in Postgres (`just db-up`, `just compass-migrate`; `--memory` to do without) |
+| research | `http://127.0.0.1:8120/` | its offline test app: **what it finds is made up** (about a tool library), whatever the idea | `python -m mde_research_agent` |
+| spec | `http://127.0.0.1:8130/` | stand-in answers | `python -m mde_spec_agent serve` |
+| web | `http://127.0.0.1:5180/` | the flow through all the agents that answer | the same |
+
+The mode is the agents' own `LLM_MODE` (environment or `.env`), and the command never sets it. Not `live` is practice: no
+model, no network, no money. Practice runs of Research and Spec are kept in `data/practice/`; live runs where the agents
+keep them anyway, and Spec is told where Research saves. Logs: `.cache/flow/<part>.log`, with errors also shown in the
+terminal. `just trace` lists the model calls and `just eval` grades the results ([trace-and-eval](../runbooks/trace-and-eval.md)). A page that shows Research in
+practice mode says "LIVE" in a red bar under "TEST FAKE": the bar belongs to the app the test double stands in for.
 
 - `curl http://127.0.0.1:5180/agents/status` says which agents answer.
 - **Name the city and the country in the idea.** In practice mode
@@ -44,7 +51,7 @@ cd apps/web/app && pnpm dev        # http://127.0.0.1:5180
   monthly pass and get reminders". A bakery does not: its practice features all stay "nice to have", and Spec then stops with
   `missing_need`.
 - `node scripts/live-walk.mjs --out <folder>` (from `apps/web/app`) walks the same way by itself, in a browser of its own, with a
-  picture of every step, a refresh in the middle and the refusal of an old version.
+  picture of every step, a refresh in the middle and the refusal of an old version. `PW_EXECUTABLE` names another browser.
 - The ports are fixed in `scripts/agents-proxy.ts`: Compass 8110, Research 8120, Spec 8130.
 - The proxy exists only in the dev server. The built site (`pnpm preview`) is plain files and always plays the examples.
 - Nothing about live models is set in the website. `LLM_MODE` belongs to the agents: it is their one switch.
@@ -71,6 +78,7 @@ browser  ->  /agents/... (same address as the site)  ->  scripts/agents-proxy.ts
 | `app/session/live/http.ts`, `stream.ts` | one request; one stream that goes on where it was cut |
 | `compass.ts`, `research.ts`, `spec.ts` (in `app/session/live/`) | one agent each: what is asked, and when |
 | `compass-story.ts`, `research-story.ts`, `spec-story.ts` | pure: the agent's events in, the page's events out |
+| `research-book.ts` | pure: a research book as the topics, findings and result of the Research page |
 | `compass-brief.ts`, `spec-plan.ts`, `spec-words.ts` | pure: the agent's documents in the page's shape and in plain words |
 | `spec-book.ts` | pure: the second yes of a build book (`views/looks`) in the page's shape |
 | `run-feed.ts` | follows a run of Research or Spec |
@@ -171,6 +179,11 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 | `fact.found`, `.verified`, `.rejected` | a finding is being checked, holds, or is set aside |
 | `run.finished`, `run.skipped` | the saved result takes the place of the live findings: sentences, sources, gaps, where the web and the Brief disagree, and what similar apps have that the Brief does not name. The last is there to read, without a yes or no: no agent takes the answer |
 | `run.failed` | the work failed. "Try again" only for `interrupted`, `stalled` and `internal_error`, and it starts a **new** run |
+
+A Brief with a complete package gets a **research book** (`research.book.v1`) as its result. While it runs, the topics are
+the steps of the run. When it is done they are replaced by the book's sheets (features, journeys, screens), with every find
+under the first sheet it serves, its page and its date; `offers` become the list of what similar apps have, `against_user`
+lines the places where the web and the Brief disagree (`app/session/live/research-book.ts`).
 
 | Spec says | The page |
 | --- | --- |

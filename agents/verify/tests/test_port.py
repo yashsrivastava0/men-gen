@@ -372,9 +372,9 @@ def test_manifest_and_vendor_honesty(cfg) -> None:
     same = build_verify_port(GatewayCall(), cfg)
     diff = build_verify_port(GatewayCall(), cfg, "different")
     assert same.critic_vendor == "same" and diff.critic_vendor == "different"
-    assert same.manifest_fields() == {
+    assert same.manifest_fields() == {  # pyright: ignore[reportAttributeAccessIssue]
         "checked_by": ["self_check", "verify"],
         "critic_vendor": "same",
-    }  # type: ignore[attr-defined]
+    }
     assert canonical_json(CanaryResult(task_id="T").model_dump())  # models serialise
     assert AcceptanceCover(criterion="c", satisfiable=True).how == ""

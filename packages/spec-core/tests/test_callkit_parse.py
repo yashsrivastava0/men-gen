@@ -14,7 +14,7 @@ def _items(n):
 
 def test_clean_json_ok():
     r = tolerant_parse(json.dumps({"version": 1, "items": _items(2)}), SHAPE)
-    assert r.ok and not r.truncated and r.value["items"][1]["id"] == "I-1"
+    assert r.ok and not r.truncated and r.value is not None and r.value["items"][1]["id"] == "I-1"
 
 
 def test_fenced_json():
@@ -28,14 +28,19 @@ def test_prose_around_json():
     r = tolerant_parse(
         f"Sure! Here is the result you asked for:\n{body}\nHope it helps {{really}}.", SHAPE
     )
-    assert r.ok and r.value["version"] == 1
+    assert r.ok and r.value is not None and r.value["version"] == 1
 
 
 def test_think_blocks_removed_and_their_json_ignored():
     fake = json.dumps({"version": 0, "items": [{"id": "WRONG"}]})
     real = json.dumps({"version": 1, "items": _items(1)})
     r = tolerant_parse(f"<think>maybe {fake} hmm</think>\n{real}", SHAPE)
-    assert r.ok and r.value["items"][0]["id"] == "I-0" and "think" in r.stripped
+    assert (
+        r.ok
+        and r.value is not None
+        and r.value["items"][0]["id"] == "I-0"
+        and "think" in r.stripped
+    )
 
 
 def test_unclosed_think_block_is_dropped():
@@ -49,7 +54,7 @@ def test_reasoning_line_style():
     r = tolerant_parse(
         f"Reasoning: the answer could be {fake}\nstill reasoning here\n\n{real}", SHAPE
     )
-    assert r.ok and r.value["items"][0]["id"] == "I-0"
+    assert r.ok and r.value is not None and r.value["items"][0]["id"] == "I-0"
 
 
 def test_first_object_that_fits_wins_and_misfits_are_skipped():
@@ -57,7 +62,7 @@ def test_first_object_that_fits_wins_and_misfits_are_skipped():
     b = json.dumps({"version": 1, "items": _items(1)})
     c = json.dumps({"version": 2, "items": _items(2)})
     r = tolerant_parse(f"{a} then {b} then {c}", SHAPE)
-    assert r.ok and r.value["version"] == 1
+    assert r.ok and r.value is not None and r.value["version"] == 1
 
 
 def test_nested_braces_inside_strings():
@@ -73,6 +78,7 @@ def test_truncated_array_salvages_seven_of_ten():
     r = tolerant_parse(full[:cut], SHAPE)
     assert r.ok and r.truncated and r.unfinished
     assert r.salvaged_count == 7
+    assert r.value is not None
     assert [i["id"] for i in r.value["items"]] == [f"I-{i}" for i in range(7)]
     assert r.value["version"] == 1
 
@@ -169,6 +175,7 @@ def test_every_truncation_point_is_safe_and_consistent(cut):
     full = json.dumps({"version": 1, "items": _items(10)})
     r = tolerant_parse(full[:cut], SHAPE)
     if r.ok and r.truncated:
+        assert r.value is not None
         assert r.value["items"] == _items(10)[: r.salvaged_count]
 
 

@@ -73,6 +73,7 @@ def test_routes_are_names_tools_are_absent_and_inputs_are_untrusted() -> None:
 def test_output_schemas_are_the_portable_subset() -> None:
     for s in ALL_SPECS:
         model = s.spec.output_model
+        assert model is not None, s.id
         metrics, issues = analyse_model(model)
         assert [i for i in issues if i.is_error] == [], (s.id, issues)
         assert metrics.nullable_fields == 0 <= 16

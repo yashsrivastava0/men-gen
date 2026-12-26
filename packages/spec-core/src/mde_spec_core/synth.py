@@ -9,6 +9,7 @@ from __future__ import annotations
 import itertools
 import random
 from dataclasses import dataclass
+from typing import Any, cast
 
 from .graph import (
     Acceptance,
@@ -199,8 +200,10 @@ def make_graph(spec: SynthSpec | str) -> SpecGraph:
     sp = PRESETS[spec] if isinstance(spec, str) else spec
     rnd = random.Random(sp.seed)  # noqa: S311 - seeded fixture generator, not security
     g = SpecGraph(
-        meta=GraphMeta(profile=sp.profile, program_id=f"prog-{sp.name}", languages=list(sp.locales))
-    )  # type: ignore[arg-type]
+        meta=GraphMeta(
+            profile=cast(Any, sp.profile), program_id=f"prog-{sp.name}", languages=list(sp.locales)
+        )
+    )
     g.meta.source_language = sp.locales[0]
 
     # entities (whole-scope data model, one owner module each)

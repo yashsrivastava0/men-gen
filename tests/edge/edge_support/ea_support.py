@@ -259,13 +259,13 @@ def mutated(case_id: str, base: str) -> dict[str, Any]:
 
 def tiny_si(**over: Any) -> SpecInput:
     """A one-app input: two roles, one entity the owner manages, three core screens, one flow (the shape of the derive tests)."""
+    from mde_compass_intake.models import Idea
     from mde_compass_intake.spec_input import (
         App,
         Entity,
         EntityField,
         Feature,
         FlowStep,
-        Idea,
         Locales,
         Module,
         Role,

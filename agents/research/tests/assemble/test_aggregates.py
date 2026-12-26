@@ -307,4 +307,7 @@ def test_every_decision_of_the_data_file_is_listed_once_in_lane_order() -> None:
     rows = build_decisions([], {}, CAT, [])
     ids = [r.id for r in rows]
     assert len(ids) == len(set(ids)) == sum(len(d) for d in CAT.lanes.decisions.values())
-    assert [r.lane for r in rows] == sorted((r.lane for r in rows), key=list(CAT.lanes.lanes).index)
+    order: list[str] = list(CAT.lanes.lanes)
+    assert [r.lane for r in rows] == sorted(
+        (r.lane for r in rows), key=lambda lane: order.index(lane)
+    )

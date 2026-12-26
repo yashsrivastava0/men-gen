@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 import pytest
 
@@ -28,6 +29,7 @@ def planted(defect):
     keep = defect.id in ("volatile_data_in_body", "task_over_budget")
     pack2 = pack if keep else assemble(g)
     if defect.id == "volatile_data_in_body":
+        assert plant.pack_files is not None
         pack2.files = plant.pack_files
     kw = dict(plant.ctx_kwargs)
     if "research_items" in kw:
@@ -75,7 +77,7 @@ def test_json_is_deterministic_and_carries_the_ladder_log():
     g = make_graph("small")
     log = RCodeLog()
     log.record(FixKind.SORT_BYTES, "SCR-001", "normalised", "a", "b")
-    args = dict(
+    args: dict[str, Any] = dict(
         rcode_log=log,
         reasks=[{"node": "SCR-002", "step": "cards"}],
         flags=["SCR-003 degraded"],

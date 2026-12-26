@@ -14,5 +14,7 @@ from mde_spec_agent.lanes.design.gloss_l.spec import SPEC as GLOSS_L
 from mde_spec_agent.lanes.design.step_design import design
 from mde_spec_agent.lanes.design.step_gloss import gloss
 
+__all__ = ["CALLS", "DSGN", "GLOSS_L", "STEPS", "design", "gloss"]
+
 CALLS: list[Any] = [DSGN, GLOSS_L]  # SpecCallSpec objects registered with the gateway
 STEPS: dict[str, Callable[[Any], Awaitable[None]]] = {"design": design, "gloss": gloss}

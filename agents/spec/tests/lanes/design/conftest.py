@@ -111,7 +111,7 @@ class Env:
         return await Orchestrator(ctx.store, [Stage((StepDef(name, fn),))]).run(ctx)
 
     @staticmethod
-    def with_brand(si: SpecInput, *values: str, grade: str = "locked") -> SpecInput:
+    def with_brand(si: SpecInput, *values: str, grade: Any = "locked") -> SpecInput:
         return si.model_copy(
             update={
                 "brand": Setting(

@@ -122,6 +122,7 @@ def test_prompts_are_static_first_and_end_with_the_closing_line(env, cs):
     )
 
     d = ensure_derived(ctx)
+    assert d is not None
     e = env_of(ctx)
     if cs.id == "spec.plan":
         inp = plan_input(ctx, e, d.plan)
@@ -193,6 +194,7 @@ def _inputs_for(env, key="standard", research=None):
 
     ctx = env.ctx(key, research=research)
     d = ensure_derived(ctx)
+    assert d is not None
     e = env_of(ctx)
     b = module_batches(ctx, e)[0]
     return (

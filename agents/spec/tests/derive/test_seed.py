@@ -125,7 +125,7 @@ def test_actions_are_intents_with_typed_effects_and_roles_may_call_them(export) 
     pay = next(a for a in g.screens["SCR-014"].actions if a.key == "pay")
     assert pay.intent == "pay" and "idempotent" in pay.flags
     assert [st.verb for st in pay.effect] == ["call", "external_flow", "go"]
-    op = g.operations[pay.effect[0].target]
+    op = g.operations[pay.effect[0].target or ""]
     assert op.idempotent and set(op.roles) & set(g.screens["SCR-014"].role_ids)
 
 
@@ -134,8 +134,8 @@ def test_one_form_with_a_mode_has_a_create_and_an_edit_action(export) -> None:
     form = g.screens["SCR-008"]
     keys = {a.key: a for a in form.actions}
     assert {"save", "save_changes"} <= set(keys)
-    assert g.operations[keys["save"].effect[0].target].method == "POST"
-    assert g.operations[keys["save_changes"].effect[0].target].method == "PATCH"
+    assert g.operations[keys["save"].effect[0].target or ""].method == "POST"
+    assert g.operations[keys["save_changes"].effect[0].target or ""].method == "PATCH"
     assert sum(1 for a in form.actions if a.importance == "primary") == 1
 
 

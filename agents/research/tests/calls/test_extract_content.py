@@ -120,6 +120,7 @@ def test_the_mock_handler_gives_valid_items_that_survive_the_code_checks(job: st
     ]
     for c in found:
         if c.kind == "provider_fact":
+            assert isinstance(c, Candidate)
             assert c.data["field"] in dossier_config().extractable() and c.data["typed"] is None
 
 

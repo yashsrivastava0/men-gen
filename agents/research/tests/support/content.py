@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from typing import Any
+from typing import Any, cast
 
 from mde_research_agent.assemble.capability import need_key_of
 from mde_research_agent.catalog import load_catalog
@@ -163,7 +163,7 @@ def combine(*handlers: Handler) -> Handler:
         for out in outs:
             for kind, atoms in out.model_dump().items():  # type: ignore[union-attr]
                 merged.setdefault(kind, []).extend(atoms)
-        return type(outs[0]).model_validate(merged)
+        return cast(Any, type(outs[0])).model_validate(merged)
 
     return handle
 

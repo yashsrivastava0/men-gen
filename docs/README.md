@@ -143,6 +143,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 - [runbooks/local-dev.md](runbooks/local-dev.md): run it on Windows (private Postgres on 54329, `just` targets)
 - [runbooks/live-llm-budget.md](runbooks/live-llm-budget.md): USD 6.00 cap, tripwires, live mode, the ledger, the lead-only batch procedure
+- [runbooks/trace-and-eval.md](runbooks/trace-and-eval.md): `just trace` (every model call of the agents) and `just eval` (grade the newest results), and where to look when a page misbehaves
 - [runbooks/troubleshooting.md](runbooks/troubleshooting.md): real failure modes: database, tests, event loop, ledger, worktrees
 - [runbooks/research-agent.md](runbooks/research-agent.md): run, test and (owner only) run live the Research agent: offline commands, live prerequisites, the bake-off and batch runs, reading a run, troubleshooting
 - [research-agent/reports/research-agent-build-report-2026-11-11.md](research-agent/reports/research-agent-build-report-2026-11-11.md): the Research agent build report: what it is, how it works, what was built against the plan, tests, limits, decisions, next steps (written before the live runs)

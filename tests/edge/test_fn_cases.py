@@ -44,10 +44,12 @@ def items_text(n: int) -> str:
 def test_fn_01_prose_reasoning_and_fences_are_stripped_and_the_first_fitting_object_wins():
     wrapped = fixture_text("spc-fn-01", "wrapped.txt")
     got = tolerant_parse(wrapped, SHAPE)
-    assert got.ok and got.value["note"] == "real" and len(got.value["items"]) == 2
+    assert got.ok and got.value is not None
+    assert got.value["note"] == "real" and len(got.value["items"]) == 2
     assert set(got.stripped) >= {"think", "fence"}  # both kinds of noise were removed and reported
     # a decoy object that does not fit the shape comes first: it is skipped, the fitting one is taken
-    assert tolerant_parse('see {"a": 1} then ' + items_text(1), SHAPE).value["items"][0]["id"] == 0
+    second = tolerant_parse('see {"a": 1} then ' + items_text(1), SHAPE).value
+    assert second is not None and second["items"][0]["id"] == 0
     # none fits: ok False with a plain reason (the caller makes its ONE re-ask, then R-flags)
     none = tolerant_parse("Sorry, I cannot do that. {not json}", SHAPE)
     assert not none.ok and none.reason and none.value is None
@@ -73,6 +75,7 @@ def test_fn_02_truncation_keeps_finished_items_and_redoes_only_the_rest_in_small
     text = items_text(6)[: items_text(6).index('{"id": 4')]  # cut inside the fifth item
     got = tolerant_parse(text, SHAPE)
     assert got.ok and got.truncated and got.salvaged_count == 4 and got.unfinished
+    assert got.value is not None
     done = {i["id"] for i in got.value["items"]}
     batches = split_on_truncation(list(range(6)), done, 2)
     assert [x for b in batches for x in b] == [4, 5]  # only the unfinished items are redone
@@ -201,6 +204,7 @@ def test_fn_04_a_reask_that_fixes_one_item_and_breaks_another_is_not_accepted(tm
     assert (
         len(bad) == 1 and bad[0].flagged and bad[0].reasked
     )  # not accepted: flagged, never a third ask
+    assert rig.ctx.runner is not None
     assert all(v == 1 for v in rig.ctx.runner.ledger.used.values())
     assert not any(
         f.key.startswith("extra_") for e in rig.ctx.graph.entities.values() for f in e.fields
@@ -256,6 +260,7 @@ def test_fn_06_on_a_real_run_the_banner_reaches_the_report_and_the_run_still_end
     gw.rewrite = lambda spec, inp, n: bad_card if (spec == "spec.scrn" and not inp.reask) else None
     out = rig.full()
     assert out.status == "awaiting_g2"  # a banner, never a stop
+    assert rig.ctx.runner is not None
     reasked = rig.ctx.runner.ledger.reasked_nodes
     n_screens["v"] = len(rig.ctx.graph.screens)
     assert len(reasked) / max(1, len(rig.ctx.graph.screens)) > 0.15
@@ -413,9 +418,9 @@ def test_fn_11_ids_and_phone_numbers_are_only_ever_masked():
     aadhaar = base + verhoeff.calc_check_digit(
         base
     )  # a value that passes validate()  # secret-scan: allow
-    phone = phonenumbers.format_number(
-        phonenumbers.example_number("IN"), phonenumbers.PhoneNumberFormat.INTERNATIONAL
-    )
+    example = phonenumbers.example_number("IN")
+    assert example is not None
+    phone = phonenumbers.format_number(example, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
     cases = {
         "id_validates": f"customer id {aadhaar}",
         "phone_unmasked": f"call {phone}",

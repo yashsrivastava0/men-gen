@@ -228,7 +228,7 @@ def test_place_scope_follows_the_template_not_one_rule_for_all() -> None:
         else:
             assert t.place == full, t.template_id
     # technical and pattern jobs carry no place, providers carry the country only
-    assert by_job.get("flows") <= {"none"} and by_job.get("structure", {"none"}) <= {"none"}
+    assert by_job["flows"] <= {"none"} and by_job.get("structure", {"none"}) <= {"none"}
     assert by_job.get("services", {"country"}) <= {"country"}
     assert any(t.place is None for t in plan.targets), "at least one topic is place-free"
 

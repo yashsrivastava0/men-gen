@@ -2,6 +2,7 @@ import type { Evidence, Fact, ResearchCounts, ResearchIdea, ResearchResult, Topi
 import { spanText, USUAL } from "../wording";
 import type { LiveEvent } from "./agent";
 import { capital, type Json, number, object, rows, text, texts, time } from "./json";
+import { bookStory, isBook } from "./research-book";
 
 /*
  * What happens while Research works (GET /research/runs/{run}/events) and what it found (/result), told as
@@ -215,6 +216,7 @@ export class ResearchStory {
     const told = [...(this.topics.size > 0 ? this.begin(at) : this.planned(at, {})), ...this.counted(e)];
     this.running = false;
     const saved = object(sent);
+    if (isBook(saved)) return [...told, ...this.book(at, saved, number(e.detail.elapsed_s) ?? 0)];
     const { facts, places } = factsOf(saved, this.topics, this.shown);
     const found = new Set(facts.map((f) => f.topicId));
     // ended early by itself: no topic is "not checked because you stopped"
@@ -233,6 +235,18 @@ export class ResearchStory {
         // without the saved file the page keeps what it has seen
         ...(facts.length > 0 ? { facts } : {}),
       },
+    ];
+  }
+
+  /** A research book: its sheets take the place of the steps of the run, which the page showed while it ran. */
+  private book(at: number, saved: Json, took: number): LiveEvent[] {
+    const { topics, facts, result, searches, pages } = bookStory(saved, took);
+    const done = topics.length;
+    const counts = { searches, pages, facts: facts.length, topicsDone: done, topicsTotal: done };
+    return [
+      { at, type: "work.finished", work: "researching" },
+      { at, type: "research.counts", counts },
+      { at, type: "research.finished", result, partial: this.stopped, topics, facts },
     ];
   }
 

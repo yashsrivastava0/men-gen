@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from mde_compass_intake import ResearchView, SpecInput, read_export, read_research
+from mde_compass_intake.models import Idea
 from mde_compass_intake.spec_input import (
     App,
     Entity,
@@ -18,7 +19,6 @@ from mde_compass_intake.spec_input import (
     Feature,
     Flow,
     FlowStep,
-    Idea,
     Locales,
     Module,
     Role,

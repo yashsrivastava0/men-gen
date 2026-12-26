@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from typing import Any
 
 from mde_compass_intake import ResearchView
 from mde_compass_intake.research_reader import AppliesTo, ResearchItem
@@ -589,7 +590,7 @@ def test_code_repairs_reach_the_runs_rcode_log(fresh, monkeypatch):
 def _region_out(sid, **kw):
     from mde_spec_agent.lanes.screens.scrn.schema import RegionOut
 
-    base = dict(
+    base: dict[str, Any] = dict(
         screen=sid, key="delivery_proof", what="the proof of delivery", shape="media", shape_kind=None,
         attrs=[], bind=[], importance="supporting", freshness=None, cardinality=None, typical=None,
         maximum=None, live="none",
@@ -768,7 +769,7 @@ def test_trim_could_keeps_a_tier_c_entry_flagged_and_drops_it_first_when_the_cap
     sid = next(iter(g.screens))
     app = g.screens[sid].app_id
 
-    def patch(entries):
+    def patch(entries) -> dict[str, Any]:
         return {"tables": {"screens": {sid: {"app_id": app, "could": entries}}}}
 
     roomy = patch([_could_dict(0, "C"), _could_dict(1, "A")])

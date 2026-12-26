@@ -122,15 +122,17 @@ def test_applicability_follows_facts():
 
 
 def test_accessibility_floors_have_the_numbers_the_standards_state():
-    floors = {r.id: r.floor for r in default_policy_sheet().floors()}
+    floors = {r.id: r.floor for r in default_policy_sheet().floors() if r.floor is not None}
     assert Decimal(floors["POL-A11Y-CONTRAST-BODY"].value) == Decimal("4.5")
     assert Decimal(floors["POL-A11Y-CONTRAST-LARGE"].value) == Decimal("3.0")
     assert Decimal(floors["POL-A11Y-CONTRAST-NONTEXT"].value) == Decimal("3.0")
     assert Decimal(floors["POL-A11Y-TEXT-SCALE-200"].value) == 200
     assert Decimal(floors["POL-A11Y-TARGET-IOS"].value) == 44
-    assert Decimal(floors["POL-A11Y-TARGET-IOS"].hard_minimum) == 28  # Apple's own stated minimum
+    assert (
+        Decimal(str(floors["POL-A11Y-TARGET-IOS"].hard_minimum)) == 28
+    )  # Apple's own stated minimum
     assert Decimal(floors["POL-A11Y-TARGET-ANDROID"].value) == 48
-    assert Decimal(floors["POL-A11Y-TARGET-ANDROID"].spacing) == 8
+    assert Decimal(str(floors["POL-A11Y-TARGET-ANDROID"].spacing)) == 8
     for f in floors.values():
         assert isinstance(f.value, str)  # exact decimals, never floats
 

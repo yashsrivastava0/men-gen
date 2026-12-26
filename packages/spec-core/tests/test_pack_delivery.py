@@ -36,8 +36,9 @@ def _with_directions(n: int = 3) -> SpecGraph:
 
 def test_one_direction_is_marked_chosen_with_a_reason_and_marking_is_idempotent():
     g = _with_directions(3)
+    picked = chosen_direction(g)
     assert (
-        chosen_direction(g).id == "DIR-S001"
+        picked is not None and picked.id == "DIR-S001"
     )  # unmarked graphs (old checkpoints) give the same pick
     first = mark_chosen(g.directions.values())
     assert first is not None and first.id == "DIR-S001" and first.chosen and first.chosen_reason
@@ -45,7 +46,8 @@ def test_one_direction_is_marked_chosen_with_a_reason_and_marking_is_idempotent(
     assert mark_chosen(g.directions.values()) is first  # a second call changes nothing
     g.directions["DIR-S001"].chosen = False
     g.directions["DIR-S002"].chosen = True  # a recorded pick wins over the first-by-id rule
-    assert chosen_direction(g).id == "DIR-S002"
+    picked = chosen_direction(g)
+    assert picked is not None and picked.id == "DIR-S002"
 
 
 def test_the_pack_ships_only_the_chosen_direction_with_every_filled_field():
@@ -117,7 +119,7 @@ def test_platform_file_names_the_capabilities_features_need_and_cited_store_rule
     screen = next(iter(sorted(g.screens.values(), key=lambda s: s.id)))
     screen.provenance.append(Prov(kind="policy", ref="policy:POL-APPLE-DELETION@2026-11-14"))
     text = assemble(g).files["global/platform.md"]
-    assert feat.capability in text and feat.id in text
+    assert feat.capability is not None and feat.capability in text and feat.id in text
     assert "POL-APPLE-DELETION" in text
 
 
