@@ -5,18 +5,21 @@ Done 2026-12-26, in two passes: a first study, then a full sweep of every source
 ## Verdict
 
 1. **Build our own harness, on Pi's small loop and its model library.** Borrow ideas, not code, from the other two.
-2. **Half of it should be plain code, not an agent.** The build book is typed enough to generate types, server calls, demo data, routes, words and theme. Models write the component kit, the screens and the rules.
-3. **What makes agent 5 special is in none of the three:** parallel workers on one app, checked files only in the preview, three tries for one fault, looking at phone screens. We write it ourselves.
-4. **This will not make the apps beautiful by itself.** Quality is decided by the component kit, the first 2 or 3 screens and your eye. The look test stays first.
+2. **The first design had a serious hole: it could not tell whether the app does what your book says.** An attack on it found [22 flaws](flaws.md). They are fixed on paper in the second version.
+3. **Much of agent 5 is ordinary code, not an agent.** The foundation every app shares is written once. What the book spells out is generated. Models write the kit, the screens, what calls do, and tests.
+4. **What makes agent 5 special is in none of the three:** parallel workers on one app, only tried code in the preview, tests from the book, three tries for one fault. We write it ourselves.
+5. **Nobody can say on paper that it will work.** The next evidence has to be a test run: three screens built by hand the way the harness would build them.
+6. **This will not make the apps beautiful by itself.** Quality is decided by the component kit, the first 2 or 3 screens and your eye. The look test stays first.
 
 ## Read these
 
 | Page | What it is |
 | --- | --- |
-| [explainer.html](explainer.html) | **the whole thing on one visual page,** with your five choices to click |
-| [architecture.md](architecture.md) | **the proposed design:** parts, folders, the publish gate, tasks, limits, models, cache, tools, web layer |
-| [pipeline.md](pipeline.md) | **how one build runs,** phase by phase; gaps in the build book; experiments; the first slice; [where it differs from your requirements](pipeline.md#12-where-this-differs-from-your-requirements) |
-| [sweep/README.md](sweep/README.md) | the full sweep: 23 reports, how deep it went, corrections to the first study |
+| [explainer.html](explainer.html) | **the whole thing on one visual page,** with your choices to click |
+| [flaws.md](flaws.md) | **what was wrong with the first design,** and what changed |
+| [architecture.md](architecture.md) | **the proposed design:** runtime, server, folders, publishing, tests, tasks, limits, models, cache, tools |
+| [pipeline.md](pipeline.md) | **how one build runs,** phase by phase; gaps in the build book; experiments; building order; [where it differs from your requirements](pipeline.md#12-where-this-differs-from-your-requirements) |
+| [sweep/README.md](sweep/README.md) | the full sweep of the three harnesses: 23 reports, how deep it went |
 
 ## Your choices
 
@@ -26,9 +29,11 @@ Each has my pick. You decide.
 | --- | --- | --- | --- |
 | 1 | **Which base?** | Pi: copy the loop, install its model library | write our own loop and model layer: more to build and keep |
 | 2 | **Where does the harness live?** | its own TypeScript project | inside this repository: its rules forbid agent loops, so rules would change |
-| 3 | **Where is the state saved?** | plain files first | Postgres from day one: safer with many builds, more to set up |
+| 3 | **Where is the harness's state saved?** | plain files first | Postgres from day one: safer with many builds, more to set up |
 | 4 | **The base component library** | put both on one rich screen in the look test; if HeroUI fails on the web, use react-native-reusables | keep HeroUI whatever happens: the browser preview may be broken or wrong |
 | 5 | **Stop for your OK after the first 2 or 3 screens?** | yes | build straight on: faster, but a change of look then touches every screen |
+| 6 | **Where does the demo server run?** | as a real program beside the preview | inside the app: the phone works without your computer, but two people never see each other and the server is first tried at the join |
+| 7 | **Prove the core by hand before writing the harness?** | yes: three screens, with tests written first | start the harness now: sooner code, and the biggest risk is found late |
 
 ## Two things to know now
 
@@ -39,11 +44,12 @@ Each has my pick. You decide.
 
 | Risk | What to do |
 | --- | --- |
-| The publish gate is one queue, and may eat the gain from parallel workers | time it in experiment 1; build waiting work in one go |
+| A middle-priced model does not pass the book's tests often enough | experiment 0.5, before any harness code |
+| Tests written by a model are wrong and block good screens | count wrong tests in the same experiment |
 | Screens look ordinary | your reference apps and taste rules; the look test; the gallery and example screens |
+| Trial builds are slow or use too much memory | experiment 1 |
 | A web picture is not a phone picture | phone pictures from one simulator for the screens that matter |
-| Behaviour in the build book is prose, so checks cannot prove it | the reviewer walks every journey; improve the book |
-| The design is a lot for one person | build step A of the first slice (one worker, one folder), then decide |
+| The harness is a lot for one person, more so after the fixes | build in steps: runtime, then one worker, then three |
 
 ## The first study
 
@@ -62,10 +68,11 @@ Research behind the design: [build book](research/our-input.md), [Expo, checks a
 ## How far to trust this
 
 - **Nothing was run.** "Likely bug" means likely, from reading.
-- Three critics attacked the design: against your requirements, for ways it breaks, and whether Expo allows it. Their findings are worked in. Of the Expo claims I re-checked two myself (large text and saved data on the web); the others rest on the critic's source links.
+- Three critics attacked the first version: against your requirements, for ways it breaks, and whether Expo allows it. Their findings are worked in. Of the Expo claims I re-checked two myself (large text and saved data on the web); the others rest on the critic's source links.
+- Then three more reviewers attacked it, one of them with the real 20-screen book ([flaws.md](flaws.md)). I checked these of their claims myself: the test counts, the clock, the data sets and the foundation the book expects (in the book), and the styling rule (in the library's docs). The rest rests on their reading.
 - The sweep judged 63% of files by name only, mostly screens, tests, documents and examples.
 - Where the design says how Expo or a model vendor behaves, it rests on their documents, not on a test. The experiments in [pipeline.md](pipeline.md#10-experiments-before-the-harness) are there to settle that.
 
 ## What comes next
 
-Your reference apps and one small real run, then the look test, then the first experiment.
+Your reference apps and one small real run, then the look test, then the hand test (experiment 0.5), then the runtime.

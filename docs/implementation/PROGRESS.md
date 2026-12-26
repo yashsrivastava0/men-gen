@@ -548,7 +548,8 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] The owner's three code bases to study are cloned next to the repository: Pi, Cline, OpenHands SDK (note: "The code to study")
 - [x] Study of Pi, Cline and the OpenHands SDK against the requirements: comparison, blueprint and verdict (D-441): `docs/frontend-engine/harness-study/README.md`
 - [x] Full sweep of the three, proposed architecture and pipeline, attacked by three critics (D-442): `docs/frontend-engine/harness-study/architecture.md`, `pipeline.md`
-- [ ] Owner: the five choices in that README; then the look test (nothing is built before it)
+- [x] Second version of that design after finding 22 flaws in the first (D-443): `docs/frontend-engine/harness-study/flaws.md`
+- [ ] Owner: the seven choices in that README; then the look test and the hand test (experiment 0.5) (nothing is built before it)
 - [ ] Owner's four choices from that study (its README, "Your choices")
 - [ ] Owner's answers to section 19 of that page
 - [ ] First experiment (section 18): not started

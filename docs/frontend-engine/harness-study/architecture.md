@@ -1,32 +1,39 @@
-# Agent 5: proposed system design
+# Agent 5: proposed system design, second version
 
-**Proposal only. Nothing is decided or built.** It assumes my pick on the [five choices](README.md#your-choices). The order of work is in [pipeline.md](pipeline.md). The evidence is in [sweep/](sweep/README.md) and `research/`. This page replaces [blueprint.md](blueprint.md).
+**Proposal only. Nothing is decided or built.** It assumes my pick on the [choices](README.md#your-choices). The order of work is in [pipeline.md](pipeline.md). The first version was attacked before this one was written: [flaws.md](flaws.md). The evidence is in [sweep/](sweep/README.md) and `research/`. This page replaces [blueprint.md](blueprint.md).
 
-## 1. The idea in five lines
+## 1. The idea in eight lines
 
-1. **Half of agent 5 is a compiler, not an agent.** Plain code turns the build book into types, server calls, demo data, routes, words, theme and checks.
-2. **Models write only what code cannot:** the component kit, the screens, the rule logic, and fixes.
-3. **A worker never writes into the running app.** It writes in its own copy. Code checks the work, then moves it in.
-4. **One working description of the app** (the "app model") feeds the generators, the prompts and the checks. A change wish changes it first.
-5. **Plain code decides** who works, what counts as done, and when to stop. Guards **fail closed**: a check that did not run is not a pass.
+1. **Much of agent 5 is ordinary code, not an agent.** What every app needs is written once. What the build book spells out exactly is generated.
+2. **Models write only what code cannot:** the component kit, the screens, what calls and rules do, the tests, and fixes.
+3. **Nothing reaches your preview until it has been built and run.**
+4. **A screen is proven by tests from the book** that its writer cannot edit.
+5. **The book outranks anything a model wrote.** Only your own change outranks the book.
+6. **One server program from the first minute.** The demo and the real backend differ in where they store things.
+7. One working description of the app (the "app model") feeds the generators, the prompts and the checks.
+8. **Plain code decides** who works, what counts as done and when to stop. A check that did not run is not a pass.
 
 ## 2. The parts
 
 ```mermaid
 flowchart LR
   BOOK[build book] --> INTAKE[intake] --> AM[(app model)]
+  RT[runtime, written once] --> LIVE
   AM --> GEN[generators] --> LIVE[live app]
   AM --> CTX[context builder] --> RUN[worker runner]
+  AM --> TW[test writer] --> TRIAL
   COND[conductor] --> RUN
   RUN --> PORT[model port]
   RUN --> TOOLS[tools] --> COPY[worker's copy]
-  COPY --> GATE[publish gate] --> LIVE
-  LIVE --> PROC[preview and API] --> CHECK[checkers] --> COND
+  COPY --> TRIAL[trial build and checks] --> GATE[publish gate] --> LIVE
+  TRIAL --> COND
   COND --> STORE[(tasks, ledger, logs)] --> WEB[progress page and chat]
+  LIVE --> SRV[preview and server]
 ```
 
 | Part | Does | Built from |
 | --- | --- | --- |
+| **runtime** | the foundation every app shares (section 3) | new, **written once by hand, no model at build time** |
 | **intake** | checks the book, refuses a partial one, lists its open holes, builds the app model | new |
 | **app model** | one versioned JSON: screens, routes, things, calls, words, look, rules, journeys. The approved book stays untouched in `/spec` | new, from `records.json` |
 | **generators** | write every file that follows mechanically from the model | new |
@@ -35,40 +42,67 @@ flowchart LR
 | **context builder** | the shared, journey and screen blocks, the same bytes every time | new |
 | **model port** | the only importer of the model library: per-job settings, retry, backup, rate limit, pictures, cost log | `pi-ai` package plus ours |
 | **tools** | the few actions a worker has, each with its own guard | Pi editing code, the rest ours |
-| **publish gate** | checks a worker's files on the newest app and moves them in, one at a time | new |
+| **test writer** | turns the book's tests, screen states and failures into runnable checks, each with its starting state | new |
+| **trial builds** | builds and serves a worker's copy by itself, so it can be looked at and tested | new |
+| **publish gate** | moves finished work into the live app, one task at a time, all or nothing | new |
 | **process manager** | the only thing that starts servers: ports, health, restart, logs, kill | rules from Pi Roam and Cline |
-| **checkers** | types, lint, house rules, book rules, open every route, press every button, collect runtime errors | new |
+| **checkers** | types, lint, house rules, book rules, tests, open every route, press every button, collect errors | new |
 | **ledger** | every ID in the book with a state: passed, failed, blocked or not run | idea from OpenHands' own verify kit |
-| **web layer** | state, events, user actions, chat | new; protocol ideas from Cline |
-| **skills and MCP** | a folder for each skill, saying which worker gets it and when; a worker sees only the name until it asks. Named MCP servers plug in the same way | Pi's skill loader; the official MCP library |
+| **web layer** | state, events, your actions, chat | new; protocol ideas from Cline |
+| **skills and MCP** | a folder for each skill, **put into a worker's context by its job**. Named MCP servers plug in the same way | Pi's skill loader; the official MCP library |
 
-## 3. What the generated app gives every screen
+## 3. The runtime: written once, used by every app
 
-This part is what keeps parallel work consistent, so it is built by code before any screen.
+The book promises screens a fixed set of names and says "the foundation gives every screen these". The first design gave that foundation to nobody. It is the same for every app, so it is **ordinary code in the app template, written and tested before any model runs.**
 
-- **One door to data.** A screen calls `server.<call>()`, `useShared`, `say` and the other names the build book already promises to builders. It never reads data any other way.
-- **A demo server inside the app.** Every call of the book, on demo data that is really saved (in `localStorage`, which Expo also provides on the phone; the preview keeps one fixed port, because saved data belongs to the address), with the app's rules. What a call does is only prose in the book, so a model writes it, with a test for each error it can give. **The rules are written once, in `/shared`, as plain functions that touch no storage.** The real backend later runs the same code. The demo server can also send its saved data out.
-- **Test switches** in the demo server: which data set (usual, full, empty), make one call fail, no internet, slow, which demo user. This is how "opens empty" and "shows an error" are checked. They are read before the sign-in guard, or a link to a screen lands somewhere else. The kit has its own large-text switch, because the web ignores the system setting.
-- **A log of calls**, so "this button calls that operation" is checked while the app runs.
-- **Typed jumps.** Screens move only through generated `go.<screen>(values)`, which also turns values into the strings a route can carry. A path written by hand is a lint error. Expo's own typed routes are left off.
-- **Narrow imports.** A screen imports the kit, `/shared` and its own folder, nothing else. One screen cannot break another.
-- **Every element has a `testID`** equal to its ID in the book, plus the row's key in a list.
-- **Every outside service is faked behind one file** that can be swapped: login, OTP, session, payment, push, email. Live features refresh at regular times. A visible switch changes the demo user.
-- **One request ID** follows a tap through the calls, and the app writes a log line for each call.
+| It provides | Detail |
+| --- | --- |
+| **Calls** | `server.<call>()` never throws; it ends as ok, a named error, or no answer. Sign-in is sent and renewed here |
+| **Shared state** | `shared.<name>` and `useShared`, with each value's keep and empty rules from the book |
+| **Freshness** | refresh at regular times (40 of 46 calls in the sample), `loadAgain`, the mark against sending twice, retry at next start |
+| **Moving around** | typed jumps `go.<screen>(values)`, sign-in and "not allowed" redirects, links from outside, `openedFrom`, a guard on going back |
+| **Phone and net** | internet on or off, time away, messages that arrive while open, each phone ability behind one file with a web stand-in |
+| **The clock** | the only source of time. `new Date()` and `Date.now()` are lint errors anywhere else |
+| **Test switches** | starting state, the clock, "make this call fail with this code", "save, then lose the answer", no internet, slow, which demo user |
+| **A demo panel** | preview only: the codes, links and messages that would arrive, tap them with the app closed, open or signed out, refuse a permission, switch user, move the clock, reset |
+| **Call log** | every call with its values, so tests can check what a button really sent |
 
-## 4. Folders
+The generators only configure it from the book. A screen imports the kit, `/shared` and its own folder, nothing else. Every element has a `testID` equal to its ID in the book. A path written by hand is a lint error, and Expo's own typed routes are left off. Outside services (login, OTP, payment, push, email) are faked behind one file each.
+
+## 4. One server program, from the first minute
+
+The demo is not a pretend server inside the app. It is the **real server program with a simple store**.
+
+| | Preview | After "Build backend" |
+| --- | --- | --- |
+| Program | Hono, started by the process manager | the same |
+| What a call does | handlers in `/shared/calls`, one for each call | **the same files** |
+| Store | memory, saved to a file | a database (Drizzle on PGlite) |
+
+- A handler holds the call's permissions, failures, rules, "all or nothing" and what happens when it is sent twice. It reads and writes only through a small store (get, list, add, change, delete, transaction). **Rules are plain functions that touch no storage.**
+- **Two phones see each other,** because both talk to one program.
+- Timed messages run in it, off the same clock.
+- A test gets its own server, seeded from a file. Undo can restore data by copying a file.
+- The app talks to it over HTTP from the start, so waiting, lost answers and data turned to text are real before the join.
+- **The price:** a phone preview needs the computer reachable (same Wi-Fi or a tunnel). This is [choice 6](README.md#your-choices).
+
+## 5. Folders and owners
 
 ```
 builds/<app>/
   live/         the live app (a git repository): the only thing the preview runs
     app/        generated route files only, where Expo expects them
+    global.css  at the root, or styling is silently missing
     spec/       the approved book: read only
-    shared/     model/ (the app model), generated/, rules/, demo/, the change log
+    shared/     model/ (the app model), generated/, calls/, rules/, demo/, the change log
     frontend/   theme, kit/, screens/SCR-006/ ...
+    tests/      SCR-006/ ... : each screen's tests and starting states
+    runtime/    from the template: nobody writes it during a build
     backend/    (second phase)
   inputs/       your reference pictures, taste rules and assets, each with its licence
   work/<task>/  a fresh git copy for one task, thrown away after use
-  staging/      the gate's own copy, where checks run
+  staging/      the gate's own copy
+  data/         the preview's saved data, one copy for each version
   state/        tasks, ledger, events, transcripts, the lock
   logs/         build.jsonl, app.jsonl, faults/
   shots/        screenshots by screen ID
@@ -77,42 +111,78 @@ builds/<app>/
 | Owner | May write |
 | --- | --- |
 | generators (code) | `shared/generated/`, route files, layouts, theme values |
-| shared-logic worker | `shared/rules/`, `shared/demo/` |
+| art direction worker | the look part of the app model |
+| rules worker | `shared/rules/` |
+| call workers | `shared/calls/<their area>/` |
+| demo-data worker | `shared/demo/` |
 | kit worker | `frontend/kit/` |
+| test writer | `tests/`; **never the writer of the screen it tests** |
 | journey worker | `frontend/screens/<its screen IDs>/` |
-| shared fixer, one request at a time | `shared/` (not the generated part), `frontend/kit/` |
+| shared fixer, one request at a time | the app model, `shared/` except generated, `frontend/kit/` |
 | fixer | only what its task names |
 | backend workers | their own area of `backend/` |
-| editor, working alone | `shared/`, `frontend/`, `backend/` |
-| nobody | `spec/` |
+| editor, working alone | the app model, `shared/`, `frontend/`, `tests/`, `backend/` |
+| nobody | `spec/`, `runtime/` |
 
-Where `/shared` and the book disagree, `/shared` wins: it holds what you approved.
+**A change to the app model** (a new field, a text, a call, a colour, the navigation) is one operation: edit the model, generate, check, publish together. Nobody edits a generated file.
 
-A route file is a few generated lines that show `screens/SCR-006/Screen.tsx` inside an error boundary. Workers never touch routing. Libraries are installed once and linked into every copy; the bundler has to be told about the link.
+**The book wins over code a model wrote.** Only a change **you** asked for, written in the change log, outranks it. A worker that thinks a rule is wrong quotes the book or asks you; it does not quietly change it.
 
-## 5. Copies and the publish gate
+A route file is a few generated lines that show `screens/SCR-006/Screen.tsx` inside an error boundary. Libraries are installed once and linked into every copy; the bundler has to be told about the link.
 
-One broken or half-written file fails the whole Metro build and, likely, holds back everyone's updates ([research](research/expo-and-checks.md)). So the preview only ever shows checked code.
+## 6. From a worker's copy to your preview
 
-`check` is the gate. It takes the worker's **own** files, lays them on the **newest** app in `staging/`, and asks:
+| Step | Where | When | What it does |
+| --- | --- | --- | --- |
+| `check` | the worker's copy | often; seconds | folders, imports, house rules, types, lint, book rules, unit tests of what was touched |
+| `try` | **a trial build of that copy**, on its own port with its own server | to look, and to run the screen's tests | the worker sees its own screen; nobody else is touched |
+| `done` | a fresh trial build | when the worker thinks it has finished | all screen checks and tests. Only a pass goes on |
+| publish | `staging/` | one task at a time | moves the work into the live app |
+
+**`check` asks:**
 
 1. Are all changed files inside the worker's folders?
-2. Does each file parse, and does every import and imported name exist? (This catches invented component names; the type check catches more.)
-3. House rules: theme values only, no unknown style class (they fail silently), no local header or tab bar, texts through `say`, allowed imports and jumps, `testID`s.
-4. Type check (one queued, incremental run) and lint of the changed files.
-5. Book rules: every part, field and button is there; each button calls its call and handles its errors.
+2. Does each file parse, and does every import and imported name exist?
+3. House rules: theme values only, no unknown style class, no local header or tab bar, texts through `say`, allowed imports and jumps, `testID`s. **No way round a check:** `as any`, `@ts-ignore`, `eslint-disable` and an empty `catch` are errors.
+4. Type check and lint of the changed files.
+5. Book rules: every part, field and button is there; each button calls its call.
+6. The unit tests of the rules and calls the files touch.
 
-All pass: commit in `staging/` with the screen ID, and build the bundle from `staging/`. **Only a commit that builds reaches the live app**, which then moves forward to it, so nothing has to be taken back. While the files switch, the preview may flash an error for a moment. Do not learn whether it built by just asking a running dev server: right after a change it can hand back the old bundle and pass falsely. Use a one-off export, or make the server prove it saw this commit; which is fast enough is experiment 1. The answer is **pass, fail or did-not-run**; fail lists the first errors, grouped by file.
+**Publish, all or nothing:**
 
-`write` and `edit` already return step 2's errors at once, so the worker rarely waits for the gate to learn of a typo.
+1. `staging/` is reset and cleaned to exactly what is live.
+2. The task's changes since its starting point are applied, deletions and renames included. A conflict is refused and goes back.
+3. If the app model changed, the generators run here.
+4. Types, rule and call tests, a web build and a start test: some routes open and nothing throws.
+5. Only then commit, and the live app moves to it. A failure leaves `staging/` and live as they were.
+6. After a shared change, the screens that use it are checked again.
 
-**The gate is a single queue**, so its speed limits how much parallel workers help. If it proves to be the slow point, it takes everything waiting and builds once, going one by one only when that build fails.
+After each journey the Android and iOS bundles are built too, so a phone-only mistake shows early (I infer this needs no Android SDK; experiment 1 checks).
 
-**Published is not done.** The worker calls `done` while it is still there. The conductor then opens the screen (with hot reload blocked in that browser, so other publishes cannot disturb it) and runs the screen checks. Failures come back as the answer to `done`; only a pass marks the screen done. What code cannot check (a button that needs a filled form first, a state described only in words) is written as **not checked** in the ledger, is not counted as a try, and is walked again with the whole app.
+A trial build is a one-off export, so a dev server can never pass an old bundle by mistake. Trial builds cost memory and time: one or two run at once, from their own queue. **Publishing happens once per finished task, not once per try,** so the single publish queue is short.
 
-## 6. Tasks, state, resume
+`write` and `edit` return import and parsing errors at once. The answer of every step is **pass, fail or did-not-run**, with the first errors grouped by file.
 
-One record per task: `id, kind, versions (harness, book), allowed paths, input, status, tries per fault, restarts, outcome`.
+## 7. How a screen is proven
+
+The complete 20-screen sample has 652 tests in words (392 for screens, the rest for journeys and rules), 219 moments, 64 screen modes, 88 buttons and 106 failure codes.
+
+| Layer | Who | What |
+| --- | --- | --- |
+| Typed fields | code, no model | every part, input and button is there; a button calls its operation with the values in `sends`; each failure code shows its text; each jump lands |
+| The book's words | the **test writer**, a separate call, **before the screen exists** | a starting state for each mode and moment, and a script for each test. Journey tests run on the whole app |
+| What neither can prove | the reviewer, then you | written as **not checked**, never counted as passed |
+
+- A **starting state** names the server data (the book's typical, full and broken sets, and its "empty" recipes), what the phone holds, the route values, the user, the clock and the network. Data is reset between button presses.
+- A test must **fail on the empty placeholder** first, or it proves nothing.
+- Tests read the call log and the saved data, not only the screen. The demo data is changed and the screen must change with it.
+- The builder gets a failing test back but cannot edit it. If it thinks a test is wrong it says so through `request`; the fixer decides, and every changed test is logged.
+- A test that passes and fails with no change is marked unsteady and does not block. A starting state that cannot be built is not counted as a try.
+- You see the count: **passed, failed, not run.** You set the minimum you accept for a preview.
+
+## 8. Tasks, state, resume
+
+One record per task: `id, kind, versions (harness, book, runtime), allowed paths, input, status, tries per fault, restarts, outcome`.
 
 **Status:** `pending, running, needs_user, done, placeholder, failed, blocked, cancelled`.
 
@@ -120,22 +190,24 @@ One record per task: `id, kind, versions (harness, book), allowed paths, input, 
 | --- | --- |
 | One conductor per build | an operating-system lock; no lock, no start |
 | Done | save the record first, announce after |
-| Crash | the live app and `staging/` are reset to their last commit; a running task goes back to `pending`; 5 restarts with no progress, then `blocked` |
-| Resume of a screen | a **new** conversation over the files already written; the old task text is not replayed |
+| Crash | the live app and `staging/` are reset and cleaned to their last commit; a running task goes back to `pending`; 5 restarts with no progress, then `blocked` |
+| Resume of a screen | a **new** conversation over the files already written |
 | Resume of fixer or editor | replay the saved transcript; give each unanswered tool call an "interrupted" result |
 | Unknown outcome (paid call, commit, install) | look first; never send again by itself |
 | Stop | a folder is reused only after its processes and writes have really ended |
 | Pause | no new task starts; running screens finish or stop cleanly |
-| Changed harness or book | mark `blocked`; do not resume blindly |
+| Changed harness, book or runtime | mark `blocked`; do not resume blindly |
 | Damaged state file | stop; never overwrite what could not be read |
 
-## 7. How a worker ends, and what stops it
+**Saved data** carries the app's ID and a shape version. After a change it is upgraded, or reset with a plain notice. Each change is tried against data saved by the version before it. Each version keeps its copy, so going back brings both.
 
-A screen worker ends by calling `done` (what it did, what it could not do, questions) or by hitting a limit. A reply with no tool call is nudged at most twice. The result is `done, failed, cancelled` or `timed out`, decided by code, never read from the model's words.
+## 9. How a worker ends, and what stops it
 
-**Three tries for one fault.** Fault = screen + check + error code, not the wording of the message. The count is saved before the try. Tries 1 and 2 are the worker's; try 3 is a strong fixer with a fault report. Then a working placeholder screen, one plain sentence, and the rest go on. Cancels, provider outages and faults of the harness itself are not counted.
+A screen worker ends by calling `done` (what it did, what it could not do, questions), `cannot` (the book asks for something impossible, and why) or by hitting a limit. A reply with no tool call is nudged at most twice. The result is decided by code, never read from the model's words.
 
-**A shared fault is paid once.** The same fault on two screens stops new screens until the shared part is fixed. Each screen has caps on turns, checks and money, and more than a few placeholders stops the phase and tells you.
+**Three tries for one fault.** Fault = screen + check or test + file + symbol + error code, so two different type errors are not one. A try is a failed `done`, not every edit. The count is saved before the try. Tries 1 and 2 are the worker's; try 3 is a strong fixer with a fault report. Then a working placeholder screen, one plain sentence, and the rest go on. Cancels, provider outages, `cannot` and faults of the harness itself are not counted.
+
+**A shared fault is paid once.** A fault that points into shared or kit files and shows on two screens stops new screens until it is fixed. Each screen has caps on turns, checks and money, and more than a few placeholders stops the phase and tells you.
 
 | Trouble | Response |
 | --- | --- |
@@ -150,19 +222,21 @@ A screen worker ends by calling `done` (what it did, what it could not do, quest
 | The backup model fails too | pause and keep everything; resume at the same screen |
 | A check did not run | retry twice, then the task is `blocked` and named to you |
 | A kit, rules or backend fault survives 3 tries | no placeholder can stand in: stop that phase and show you |
+| A model dislikes a screen's look | its picture verdict is advice and never makes a placeholder. What code can measure (cut text, overlap, contrast, blank) does block |
 
-## 8. Models
+## 10. Models
 
 One settings file gives each job: model, reasoning level, backup, output limit, thinking budget, needs pictures or not, cache warm rule, how many at once, price, endpoint switches.
 
 | Job | Model class (proposal) |
 | --- | --- |
-| art direction, shared logic, kit, example screens, editor, third try | strong |
-| screen builders, backend | middle |
+| art direction, rules, kit, example screens, **test writer**, editor, third try | strong |
+| screen builders, call workers, backend | middle |
 | demo data, small fixes | cheap |
 | reviewer | strong, sees pictures, another vendor if possible |
 
 - Before a build, each model gets one tiny call, with a picture for jobs that look. A used-up quota shows here and not at screen 14.
+- **Before screens are built side by side, the screen model builds one hard screen alone.** It has to pass.
 - A job that needs pictures **fails loudly** on a model that cannot see; libraries otherwise drop the picture in silence.
 - When pictures must be dropped for size, drop the **oldest**. Keep them as files; show the newest few.
 - Set the output and thinking limits yourself; defaults can leave no room for the answer.
@@ -170,29 +244,30 @@ One settings file gives each job: model, reasoning level, backup, output limit, 
 - Chinese and other compatible endpoints need their switches written in the settings.
 - Pin the model library; keep our own model and price records.
 
-## 9. Context and cache
+## 11. What a worker reads, and the cache
 
-| Block | Holds | Size on the 20-screen sample |
+| Block | Holds | Size |
 | --- | --- | --- |
-| Shared (system prompt) | app facts, rules, routes and call signatures, types, kit names, look, house rules | about 18,000 tokens (21,000 on the other sample) |
+| Shared (system prompt) | app facts, rules, routes and call signatures, types, look, house rules, **the kit's real signatures, one or two approved example screens in full, a short sheet of the exact library versions' APIs**, the skills for this job | estimate 28,000 to 33,000 tokens |
 | Journey (first message) | its paths, routes, call behaviour, shared values, rules; notes from its earlier screens | 8,000 to 19,000 |
-| Screen (second message) | the screen's sheet, one layout, its words | about 7,000, at most 10,000 |
+| Screen (second message) | the screen's sheet, one layout, its words | median about 8,500, largest about 13,000; **no fixed cap** |
 
-- **One fresh conversation per screen.** A journey worker is a queue of screens with a shared journey block and short handover notes, so screen work needs no compaction. Test this against one long conversation.
+- **One fresh conversation per screen.** A journey worker is a queue of screens with a shared journey block and short handover notes. A big screen may take two passes (what shows, then what it does); measure both.
 - The shared block and the tool list are frozen for the whole phase: no paths, dates or worker names in them. Changes are sent as messages.
-- **Cache marks** (where a vendor has them): end of the shared block, end of the tool list, end of the journey block, last message. Pi's library sets three of these; we add the journey mark, or every screen pays for that block again.
+- **Cache marks** (where a vendor has them): end of the shared block, end of the tool list, end of the journey block, last message. Pi's library sets three of these; we add the journey mark.
 - **Warm, then fan out:** one worker starts first; the others start at its first words (Claude) or after its first answer (others).
-- Long sessions (fixer, editor) clear old tool output in rare big steps, keep the start **and end** of command output (errors sit at the end), and take the list of changed files from git, never from the chat.
+- Long sessions (fixer, editor) clear old tool output in rare big steps, keep the start **and end** of command output, and take the list of changed files from git, never from the chat.
 
-## 10. Tools
+## 12. Tools
 
 | Worker | Tools |
 | --- | --- |
-| kit and screen builder | `read, grep, glob, edit, write, check, look, request, find_image, done` |
+| kit and screen builder | `read, grep, glob, edit, write, check, try, look, request, find_image, done, cannot` |
 | fixer, editor, backend | the above, plus `bash, tap, logs` (editor also `ask_user`) |
+| test writer | `read, grep, glob, write` (test folders only), `check, done` |
 | reviewer | `read, look, tap, report`; no write, no shell |
 
-`request` asks for a change in the kit or `/shared`, and also reports "this rule or spec looks wrong". The call **waits for the answer**: one reserved shared fixer, outside the worker cap, does the change, refuses it, or times out and names what to use instead. So no screen is parked and nothing can deadlock. While screens are built in parallel a shared change may only **add** or correct behaviour, never rename. Before each screen, and after each answered request, the worker's copy is brought up to date, and its screen message lists what changed in shared parts since the phase began. `look` and `tap` are our own names over a driver we can swap ([research](research/look-and-tap.md)).
+`request` asks for a change in the kit, the app model or `/shared`, and reports "this rule, spec or test looks wrong". The call **waits for the answer**: one reserved shared fixer, outside the worker cap, does the change, refuses it, or times out and names what to use instead (the screen is then listed as `degraded`). While screens are built side by side a shared change may only **add** or correct, never rename. After each answered request the worker's copy is brought up to date. `look` and `tap` are our own names over a driver we can swap ([research](research/look-and-tap.md)).
 
 The fixer may also get web search. A new library is never installed during a build: it is a request to you, then added to the template.
 
@@ -206,11 +281,11 @@ The fixer may also get web search. A new library is never installed during a bui
 - Our git commands run with hooks and file watchers off; workers cannot reach `.git`.
 - **Nothing in the app folder is loaded as instructions, skills or hooks.** A worker writes that folder.
 
-## 11. Processes
+## 13. Processes
 
-The process manager alone starts the bundler, the API and the phone queue. It picks ports, waits until each is ready, checks health, restarts with backoff, keeps logs read from a position (first errors first), and notes what it started so a later run can kill leftovers. A worker's `server &` dies with its command.
+The process manager alone starts the preview, its server, trial builds, the database and the phone queue. It picks ports, waits until each is ready, checks health, restarts with backoff, keeps logs read from a position (first errors first), and notes what it started so a later run can kill leftovers. A worker's `server &` dies with its command.
 
-## 12. The web layer
+## 14. The web layer
 
 - On connect, the whole state with a sequence number, then changes. Events carry state and file paths, never transcripts or pictures.
 - The backend says the phase; the page draws its buttons from that.
@@ -218,24 +293,25 @@ The process manager alone starts the bundler, the API and the phone queue. It pi
 - Messages typed during a build are queued.
 - Never wait for the page: a hidden tab must not hang a build.
 - Check `Host` and `Origin`. The preview runs on its own origin, and text from it is data, not instructions.
-- A user can tap an element and type what is wrong; it reaches the editor as screen ID, element, file and note. The file comes from the generator's own list of IDs (React no longer says where an element was written); a small script in the preview passes the tap to the page.
+- You can tap an element and type what is wrong; it reaches the editor as screen ID, element, file and note. The file comes from the generator's own list of IDs.
 
-## 13. Logs
+## 15. Logs
 
-Plain files, no outside service. `build.jsonl`, one line per step: time, screen, worker, model and level used, tool, files, result, error kind, try number, input, output and cached tokens, context size, cost. `app.jsonl`: one line per server call or error. A fault report holds the error, screen, file and line, last log lines, screenshot, last change and earlier tries. Transcripts are append-only, one row per model attempt, so a run can be replayed. The request ID ties a tap in the app to its server lines; the backend keeps an activity table (who did what, before and after) and a `/debug` page; tapping an element gives its file.
+Plain files, no outside service. `build.jsonl`, one line per step: time, screen, worker, model and level used, tool, files, result, error kind, try number, input, output and cached tokens, context size, cost. `app.jsonl`: one line per server call or error. A fault report holds the error, screen, file and line, last log lines, screenshot, last change and earlier tries. Transcripts are append-only, one row per model attempt, so a run can be replayed. One request ID ties a tap in the app to its server lines; the backend keeps an activity table and a `/debug` page.
 
-## 14. Testing the harness itself
+## 16. Testing the harness itself
 
+- **The runtime has its own tests,** run without any model.
 - A fake model that answers, errors and hangs, so scheduling and limits are tested free.
 - Kill it mid-build and start again: same result.
 - Break each guard on purpose and see its test fail.
 - Test each tool on the exact text the model receives.
 - Later, since you do not want evals now: a few fixed build books with traps, compared screen by screen.
 
-## 15. Size
+## 17. Size
 
-The screen limit is a setting (60 now). The shared block is about 18,000 tokens at 20 screens and grows with every route and call. Above some size it must be cut by area of the app, which agent 3 cannot do yet.
+The screen limit is a setting (60 now). The shared block grows with every route and call. Above some size it must be cut by area of the app, which agent 3 cannot do yet.
 
-## 16. Later: a server with many customers
+## 18. Later: a server with many customers
 
 One build folder and one conductor per build, in its own container. Everything runs on Linux x86-64 except iOS builds and iOS screenshots. State moves from files to Postgres. None of this changes the parts above.
