@@ -2,6 +2,33 @@
 
 2026-12-27. The owner asked for an honest, blunt read: what is wrong, what imagination is missing, what could be added. All ten pages of [the design](../design/README.md) were read in full for this. Nothing was run. Where a line is an estimate of mine, it says so.
 
+## In short, as told to the owner in the chat
+
+**Yes, there are real issues. The design is strong where it is easy to be strong and thin where the product is decided.** It is a careful machine for building many screens at once without breaking anything. But the product will be judged on whether the app looks premium on a phone, how fast a change lands, and whether the app is right.
+
+**The biggest flaws**
+
+- **It checks in a browser, and the owner judges on a phone.** The browser cannot show glass, gradients, the keyboard, native tabs or haptics. Those are the premium parts, and this Mac has no phone tools.
+- **Beauty has almost no mechanism.** It rests on one art-direction conversation, one model-built kit, three examples and one yes.
+- **A model builds the component kit for every app.** That is expert work done in one go, and every screen depends on it.
+- **The truth is prose read by a model.** Most conditions in the book are sentences. If the test writer and the screen writer misread one the same way, it passes.
+- **Changes are slow.** "Make this button bigger" takes minutes and about a dollar or two (an estimate). "Add a feature" is answered "not now".
+- **Parallel work is aimed at the wrong bottleneck.** Parallel screens are about a third of a build. Slow rebuilds are the real limit, and the hardest machinery exists only to ration them.
+- **It has not converged.** It is about 5,000 lines with patches on patches, and each attack round found about 15 breaking faults.
+
+**What imagination would add**
+
+- **A book that can be run:** agent 3 writes test lines as data, so code writes most tests.
+- **A ready kit with a fresh skin per app:** behaviour is written once by hand, and each app gets its own look. The owner's idea of a prebuilt template points the same way.
+- **A look tournament:** three or four looks built at once on one real screen, and the owner picks. That is where 10 to 15 workers pay off.
+- **Two speeds for changes:** colours, fonts and words change in seconds, and only data and behaviour take the full check.
+- **Warm rebuilds:** a bundler that stays running. If it is fast enough, much of the scheduling machinery can go. This needs measuring.
+- **A scoreboard:** the same few books built by every harness version, so it is known whether a change helped.
+
+**What to do:** no fifth version. Widen the hand test (ready kit against model-built kit, on a phone), run agents 1 to 3 live once and fix the book's format, then write one short build page for the first version.
+
+The detail behind each point follows.
+
 ## Verdict
 
 **The design is strong where it is easy to be strong, and thin where the product is decided.** It is a careful machine for building many screens at once without breaking anything. But the product is judged on three other things: does it look premium on a phone, how fast does a change land, and is the app right. On those three it is weak or unproven. **Do not write a fifth version. Fix a handful of things below, then test with a real run.**
