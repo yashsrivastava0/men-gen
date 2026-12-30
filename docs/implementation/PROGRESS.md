@@ -600,7 +600,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] 3 Every screen of both sample books opens
 - [ ] 4 One whole practice build reaches the first preview
 - [ ] 5 Five wishes and a restore land
-- [ ] 6 The database switch passes and the data survives
+- [x] 6 The database switch passes and the data survives: 6/6; store on PostgreSQL 16 with the pg driver 80/80 (f0541b5)
 - [x] A One vendor's key is enough for a live build: by unit tests with a fake env, no real call (63b5231, D-455)
 - [ ] C A second sample app of about 8 screens passes check (done, e9f7d50), phase 3 and phase 4 (not yet)
 - [ ] D What is not written is written
