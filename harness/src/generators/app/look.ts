@@ -3,7 +3,7 @@ import type { AppModel } from '../../contracts/index.ts';
 import { HarnessError } from '../../core/index.ts';
 import { block, commentText, file, quote, sortedEntries, sortedKeys } from '../shared/text.ts';
 import { imports } from './code.ts';
-import { drawnFamily, FONT_LINE, missingFonts, PHONE_LETTERS } from './fonts.ts';
+import { boldInTheFile, drawnFamily, FONT_LINE, missingFonts, PHONE_LETTERS } from './fonts.ts';
 import { COLOUR } from './contrast.ts';
 
 /** LookSpec of template/runtime/contract.ts. The first font of a role wins. */
@@ -79,5 +79,6 @@ function globalCss(model: AppModel): string {
     '    }',
     '  }',
     '}',
+    ...(boldInTheFile(model) ? ['', '/* A font file that is bold in itself is not thickened again by the browser. */', '@layer base {', '  * {', '    font-synthesis-weight: none;', '  }', '}'] : []),
   ], null);
 }

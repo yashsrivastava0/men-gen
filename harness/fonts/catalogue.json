@@ -1,0 +1,120 @@
+{
+  "about": "The font families the harness can draw. Their files are in the npm packages named here, pinned in harness/package.json and the lockfile; `file` and `notice` are paths inside the package. SIL Open Font License 1.1.",
+  "families": [
+    {"family": "Andika", "licence": "OFL-1.1", "from": "@expo-google-fonts/andika@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/Andika_400Regular.ttf", "sha256": "0d9b1673be9264d5605b65c05aeef25b69934dbcf7f60141e5d67a35f10a9f5a"},
+       {"weight": 700, "file": "700Bold/Andika_700Bold.ttf", "sha256": "a861f699d41da5b304141f53ad145cc4a108be1a27a59faeab1b656551dc2d59"}
+     ]},
+    {"family": "Atkinson Hyperlegible Next", "licence": "OFL-1.1", "from": "@expo-google-fonts/atkinson-hyperlegible-next@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/AtkinsonHyperlegibleNext_400Regular.ttf", "sha256": "60f8c1a1b2e7da47ff7af95c3e5b5b1232ca5b3771e93eb587784f08fb1e6650"},
+       {"weight": 500, "file": "500Medium/AtkinsonHyperlegibleNext_500Medium.ttf", "sha256": "37e5e7fbcb98af0cd70471fa50d87fc1b30971ec090b9e6183caabdbd9fb05c0"},
+       {"weight": 600, "file": "600SemiBold/AtkinsonHyperlegibleNext_600SemiBold.ttf", "sha256": "896483629d2c885e6786284a65b07e85ef1a56ed56945e34194ccd579d5bdad6"},
+       {"weight": 700, "file": "700Bold/AtkinsonHyperlegibleNext_700Bold.ttf", "sha256": "4ba7415b7095e546720446b6d47daa95d6f482d9fd40c729793e21d67cc9f366"},
+       {"weight": 800, "file": "800ExtraBold/AtkinsonHyperlegibleNext_800ExtraBold.ttf", "sha256": "825ade096c646dda7cf3dc7b82db21b089fc52ce874a230a0a326c826024bb8d"}
+     ]},
+    {"family": "Big Shoulders", "licence": "OFL-1.1", "from": "@expo-google-fonts/big-shoulders@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/BigShoulders_400Regular.ttf", "sha256": "18a879fc71978a4447150705caf880a9da3860083c259fd29e6dc03057b6842a"},
+       {"weight": 700, "file": "700Bold/BigShoulders_700Bold.ttf", "sha256": "b43bcd198b9fdf717dd42aa61a34dba32e01aceaeae659d689afd0ca52c37ea2"},
+       {"weight": 800, "file": "800ExtraBold/BigShoulders_800ExtraBold.ttf", "sha256": "35c156145e954eb9c13f97c282b0f9b6653039baeef35815e7d951c1349cf087"}
+     ]},
+    {"family": "Bricolage Grotesque", "licence": "OFL-1.1", "from": "@expo-google-fonts/bricolage-grotesque@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/BricolageGrotesque_400Regular.ttf", "sha256": "972a6d098c9867ae131d0ea99e221e63976b11a19d4b931c2c7ace525674e4f6"},
+       {"weight": 500, "file": "500Medium/BricolageGrotesque_500Medium.ttf", "sha256": "ee0acd8d26be4db41a226d13df38498d2fc3cf41f5f6ef2680ee65bc01daebff"},
+       {"weight": 700, "file": "700Bold/BricolageGrotesque_700Bold.ttf", "sha256": "a737b146fe0d77ffe8a86e3cd16700dd431d3b1e420d4fd80e142cd68a1cb50d"},
+       {"weight": 800, "file": "800ExtraBold/BricolageGrotesque_800ExtraBold.ttf", "sha256": "1b388794a690020404db308fc090729c4cc1ada08088771597dc3f7360ea1db5"}
+     ]},
+    {"family": "Commissioner", "licence": "OFL-1.1", "from": "@expo-google-fonts/commissioner@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/Commissioner_400Regular.ttf", "sha256": "296daea352fce9be10c1a4a4c1e733a62270b38beffbaa49ce6ed9b4cded22bd"},
+       {"weight": 500, "file": "500Medium/Commissioner_500Medium.ttf", "sha256": "c5b125c00a88bbe51413ddbb48eb10cd752c9219b53a1446bcec36a14a1f87d7"},
+       {"weight": 700, "file": "700Bold/Commissioner_700Bold.ttf", "sha256": "ae3c40df9181e1f554e8299569623ed4927a1634b3bb82b777d1c8bad7573cd9"}
+     ]},
+    {"family": "Familjen Grotesk", "licence": "OFL-1.1", "from": "@expo-google-fonts/familjen-grotesk@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/FamiljenGrotesk_400Regular.ttf", "sha256": "f2ac8372720ff3bdf30c431d06f1af0f90869a58cc3db592e89d298a4e1ef68c"},
+       {"weight": 600, "file": "600SemiBold/FamiljenGrotesk_600SemiBold.ttf", "sha256": "99824b5a80955649ced7ea1a9b00c248e82c72a051229a3c7ddeeb4dec1e46f9"},
+       {"weight": 700, "file": "700Bold/FamiljenGrotesk_700Bold.ttf", "sha256": "d532aaa7366f69e6d3f7c87797495d7f836643d5a6d20d9db8326947d7d404c1"}
+     ]},
+    {"family": "Inter", "licence": "OFL-1.1", "from": "@expo-google-fonts/inter@0.4.3", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/Inter_400Regular.ttf", "sha256": "a414b48aa577ef2c62ebb135341ddeef33ee26a4f5dc9f787f93c1aab08ebb50"},
+       {"weight": 700, "file": "700Bold/Inter_700Bold.ttf", "sha256": "fbe825cbfc749317f57a1433d3905aa9d3f388732fd29b8e8a36f34845e3bc3e"}
+     ]},
+    {"family": "Lora", "licence": "OFL-1.1", "from": "@expo-google-fonts/lora@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/Lora_400Regular.ttf", "sha256": "7ed00e7c9cdf16ab7e2fd2361fe45d4f0b61263cd60aae398b27b7ee08108827"},
+       {"weight": 700, "file": "700Bold/Lora_700Bold.ttf", "sha256": "7d74015e950c2fb66519c7295b8155621d22200ae2ca2a4c6b43ce3c490cac87"}
+     ]},
+    {"family": "Nunito", "licence": "OFL-1.1", "from": "@expo-google-fonts/nunito@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/Nunito_400Regular.ttf", "sha256": "b0885056b60511b29aa9f69198055fe3bad13e76ec8a9b9e37cd61da7b4ee1e5"},
+       {"weight": 700, "file": "700Bold/Nunito_700Bold.ttf", "sha256": "ad443e47990c5fc4b263693b3018b7807868263b8c42ccb1115e030158931960"}
+     ]},
+    {"family": "Patrick Hand", "licence": "OFL-1.1", "from": "@expo-google-fonts/patrick-hand@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/PatrickHand_400Regular.ttf", "sha256": "496937dafcb18bf2c2f624ed02c8f7f4d47bd1e4e6e5646c42b6cfd873c6b13c"}
+     ]},
+    {"family": "Playfair Display", "licence": "OFL-1.1", "from": "@expo-google-fonts/playfair-display@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/PlayfairDisplay_400Regular.ttf", "sha256": "861f838d481d28cbbd4793e45dc02f01d04c81e06ed98ab2779ca152ace9f27b"},
+       {"weight": 700, "file": "700Bold/PlayfairDisplay_700Bold.ttf", "sha256": "4f3b87b5aa297eed5e5a48dbd9941356ca0313d4725b02c29a298cb042b7b31b"}
+     ]},
+    {"family": "Radio Canada", "licence": "OFL-1.1", "from": "@expo-google-fonts/radio-canada@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/RadioCanada_400Regular.ttf", "sha256": "6b8aa49339cc95ad04c55b3565b903b4be466d341a6737bff49d5d97b92138f7"},
+       {"weight": 500, "file": "500Medium/RadioCanada_500Medium.ttf", "sha256": "d854804e3f4962bd4c5e09128f0d97cab799005442af390d12a8425fdbfc3394"},
+       {"weight": 600, "file": "600SemiBold/RadioCanada_600SemiBold.ttf", "sha256": "e63eed1db3de4f3b2117c0dda7c881779c46048a66ca84e6ff0495b4673eb9b7"},
+       {"weight": 700, "file": "700Bold/RadioCanada_700Bold.ttf", "sha256": "bc676ca5903e3eb270364242f9bdfca56ba2b609a4ed87785521913e23679c60"}
+     ]},
+    {"family": "Schibsted Grotesk", "licence": "OFL-1.1", "from": "@expo-google-fonts/schibsted-grotesk@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/SchibstedGrotesk_400Regular.ttf", "sha256": "a303a1b3e12ebda6910fdef95b6ac59cf32b23e514444aa82eeafb2ab5e890c7"},
+       {"weight": 800, "file": "800ExtraBold/SchibstedGrotesk_800ExtraBold.ttf", "sha256": "b6a03a638c2c92179b187d558ebdbc78a8f8cc0732ccb8fa17a10635af0d4997"},
+       {"weight": 900, "file": "900Black/SchibstedGrotesk_900Black.ttf", "sha256": "e0bd061a72021e05fb799cde3cddd66c60210f12337bd2e8a2f591afccd48cc0"}
+     ]},
+    {"family": "Secular One", "licence": "OFL-1.1", "from": "@expo-google-fonts/secular-one@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/SecularOne_400Regular.ttf", "sha256": "7d73e418ea0ba36402635b77016762a902eb53c97b5bb26838d371a280e7ddb2"}
+     ]},
+    {"family": "Shantell Sans", "licence": "OFL-1.1", "from": "@expo-google-fonts/shantell-sans@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/ShantellSans_400Regular.ttf", "sha256": "84c3c95a452fbeb3819ed0bb3cd1190adec43595601d13b4b7c9f603731685ed"},
+       {"weight": 700, "file": "700Bold/ShantellSans_700Bold.ttf", "sha256": "2c2607a8b400f573ffd43bfebc44fad7621945b95cd9e1ceadc430699a001280"},
+       {"weight": 800, "file": "800ExtraBold/ShantellSans_800ExtraBold.ttf", "sha256": "fd1f1cf074591e1045905621f26aeb8087ec4759373d74919bd9017ad79dc5ee"}
+     ]},
+    {"family": "Space Grotesk", "licence": "OFL-1.1", "from": "@expo-google-fonts/space-grotesk@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/SpaceGrotesk_400Regular.ttf", "sha256": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725"},
+       {"weight": 700, "file": "700Bold/SpaceGrotesk_700Bold.ttf", "sha256": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9"}
+     ]},
+    {"family": "Stardos Stencil", "licence": "OFL-1.1", "from": "@expo-google-fonts/stardos-stencil@0.4.0", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/StardosStencil_400Regular.ttf", "sha256": "51203997e9e8f92b4b217e9764c32e44a6c62495f7bee9c0021adbb5365c31e5"},
+       {"weight": 700, "file": "700Bold/StardosStencil_700Bold.ttf", "sha256": "c140c043f178a8b45dc89eccb27f70c77751a1c647d84b7547796a8ca5559032"}
+     ]},
+    {"family": "Suez One", "licence": "OFL-1.1", "from": "@expo-google-fonts/suez-one@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/SuezOne_400Regular.ttf", "sha256": "2918da136a51bf8efd783d3d916cbe6c2cf7a3f6de034ee631daa0d0084a3c4f"}
+     ]},
+    {"family": "Young Serif", "licence": "OFL-1.1", "from": "@expo-google-fonts/young-serif@0.4.0", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/YoungSerif_400Regular.ttf", "sha256": "f8dc08f77abad753a00670af70756a8ace938e5c3f0b770f4f4c2071c4bd8fc6"}
+     ]},
+    {"family": "Zen Maru Gothic", "licence": "OFL-1.1", "from": "@expo-google-fonts/zen-maru-gothic@0.4.2", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 700, "file": "700Bold/ZenMaruGothic_700Bold.ttf", "sha256": "d726be217b3039398300c0e1c5991119e78e54af56b0b53423769479493128a7"},
+       {"weight": 900, "file": "900Black/ZenMaruGothic_900Black.ttf", "sha256": "80e8bf5787a5b66bd3cef2f54d1d1f00033c2560fab4a55749709bc4709eb573"}
+     ]},
+    {"family": "Zilla Slab", "licence": "OFL-1.1", "from": "@expo-google-fonts/zilla-slab@0.4.1", "notice": "LICENSE_FONT",
+     "files": [
+       {"weight": 400, "file": "400Regular/ZillaSlab_400Regular.ttf", "sha256": "535bfbb78ba64ecae4c744c4dc9b0ace90bad3849ac1d878187f323cb5bade99"},
+       {"weight": 500, "file": "500Medium/ZillaSlab_500Medium.ttf", "sha256": "d71076c318e8e77663a4b875f1ee80ca94badce32fd4b5b3c37add3eb958db78"},
+       {"weight": 600, "file": "600SemiBold/ZillaSlab_600SemiBold.ttf", "sha256": "72fda394fe1655eb4ee1ce1cc13b92a76ab6d9c53dda3ff106314f46cf3a6399"},
+       {"weight": 700, "file": "700Bold/ZillaSlab_700Bold.ttf", "sha256": "ec5a3ec1bccca134e1cf0de2bdbd8f88b35c0756ad3997460a55f6da6c07bbf4"}
+     ]}
+  ]
+}
