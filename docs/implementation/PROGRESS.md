@@ -587,5 +587,19 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 ## All branches into main (2026-12-31, D-452)
 
 - [x] Three unmerged lines merged (5e987e00, aeea9e27, f103e168), rule-test wording fixed (a9000b38); unit, integration and end-to-end run
-- [ ] Harness unit tests on a quiet machine
+- [x] Harness unit tests on a quiet Mac: 678 pass, 3 fail, 7 skipped (ff9ea2fb)
 - [x] Owner approved; 10 branches removed on GitHub and 6 on the Mac, each tip checked to be in `main` first
+
+## Agent 5: make it work, phase by phase (2026-12-31, D-453)
+
+The active work. The proofs and how to work: `docs/harness-study/implementation/START-HERE.md`.
+
+- [x] Prepared for cloud machines: setup and reference scripts, the start page, `harness/CLAUDE.md`, practice mode runs on Linux (not yet run on one)
+- [ ] 1 Green ground: `pnpm check` passes
+- [ ] 2 One app opens: the reference app and its browser tests
+- [ ] 3 Every screen of both sample books opens
+- [ ] 4 One whole practice build reaches the first preview
+- [ ] 5 Five wishes and a restore land
+- [ ] 6 The database switch passes and the data survives
+- [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
+- [ ] 8 The app on a real phone (needs the owner)

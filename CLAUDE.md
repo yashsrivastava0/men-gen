@@ -26,12 +26,16 @@ Plain code controls flow. LLM calls are single, structured, schema-validated. No
 | `tests/` | cross-package tests (contract, scenarios, edge, security, integration, e2e, live) and `cassettes/` |
 | `scripts/` | dev database, doctor, docs check, `clean.py`, exporters and app starters |
 | `docs/` | every document (index: `docs/README.md`); `docs/ai/` holds the subagent roster, procedures, path rules and chat history (the old `.claude/` folder, D-258) |
+| `harness/` | agent 5, the coding harness: TypeScript, stands alone, has its own `CLAUDE.md`. **The active work: `docs/harness-study/implementation/START-HERE.md`.** The stop at the hand-off and the rules against agent loops and vendor libraries are for the Python engines and do not reach into it (D-448) |
+| `harness-references/` | not in git: read-only copies of Pi, Cline and the OpenHands SDK (`bash scripts/fetch-references.sh`) |
 | `infra/` | reserved, empty |
 | not in git | `data/` (runtime: hand-off repos, budget ledger, private Postgres; always in the MAIN checkout), `agents/*/.runtime/` (each agent's runs and spend record), `.cache/` (all tool caches, D-259), `.venv/`, `apps/web/app/node_modules/` |
 
 There is no project `.claude/` folder: Claude Code runs on its default settings (D-247, D-258); a local `.claude/` it creates is gitignored. `just clean` removes caches and build output and nothing else.
 
 Engines never import each other (the flow wires them through ports in `mde_contracts`); only `mde_llm_gateway` imports a model vendor's SDK (`openai`, `anthropic`, any future one). Layering is enforced by `just layers` (`docs/architecture/repo-layout.md` says why). One package page each: `docs/packages/<name>.md`.
+
+**On a Claude Code cloud machine** (D-453): run `bash scripts/cloud-setup.sh` first. Stay on the branch the session was given and push it; `main` waits for the owner's word. Tags cannot be pushed from there. What else differs is on the start page above.
 
 ## Commands (all via `just`; plain `uv run ...` works too)
 

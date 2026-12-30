@@ -8,7 +8,7 @@ import { createTrials } from '../../src/trial/index.ts';
 import { createProcesses } from '../../src/workspace/index.ts';
 
 export async function trialParts(paths: BuildPaths): Promise<{ processes: Processes; trials: TrialService; logged: unknown[] }> {
-  const processes = createProcesses(paths);
+  const processes = createProcesses(paths, { openWhereNoBox: true });
   const logged: unknown[] = [];
   const record = {
     id: 'bld_01JGH0000000000000000000AA', app: 'skeleton', name: 'skeleton', phase: '1', status: 'running', app_version: 'v0', store: 'memory',

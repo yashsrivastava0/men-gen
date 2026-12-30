@@ -1,6 +1,8 @@
 /**
  * The box around every process that runs model-written code (design 5.6): macOS `sandbox-exec`.
- * No box, no run: the command is refused as did-not-run, never started open.
+ * No box, no run: the command is refused as did-not-run, never started open. One exception, for the cloud machines
+ * the harness is built on: a system that has no such box at all (Linux) and a caller that says no real model writes
+ * code (practice mode). With a real model it is refused there too, until Linux has a box of its own.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
@@ -59,8 +61,9 @@ export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: st
   ].join('\n');
 }
 
-export function boxed(cmd: string[], profile: string): string[] {
+export function boxed(cmd: string[], profile: string, o: { openWhereNoBox?: boolean } = {}): string[] {
   const can = sandboxWorks();
+  if (!can.ok && o.openWhereNoBox && process.platform !== 'darwin') return cmd;
   if (!can.ok) throw new HarnessError('did-not-run', `The command was not run: ${can.why}, and code written by a model never runs without the box.`);
   return [BOX, '-p', profile, ...cmd];
 }

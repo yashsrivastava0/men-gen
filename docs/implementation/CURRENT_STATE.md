@@ -2,7 +2,9 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-31 (newest, D-452): every branch is in `main`, and `feat/combined-work` is at the same commit; work goes on on `feat/combined-work`.** This includes the part-built harness (`harness/`) and Meta as a fourth model vendor (D-451, never called live). The harness unit tests were not run on the merged code. The `claude/*` branches were removed the same day on the owner's yes; D-452 lists their tips.
+> **2026-12-31 (newest, D-453): the active work is making agent 5's harness work, phase by phase. Start at `docs/harness-study/implementation/START-HERE.md`; tick `PROGRESS.md`, "Agent 5: make it work".** It is prepared for a Claude Code cloud machine (`bash scripts/cloud-setup.sh`) and has not run on one yet.
+
+> **2026-12-31 (D-452): every branch is in `main`, and `feat/combined-work` is at the same commit; work goes on on `feat/combined-work`.** This includes the part-built harness (`harness/`) and Meta as a fourth model vendor (D-451, never called live). The harness unit tests were not run on the merged code. The `claude/*` branches were removed the same day on the owner's yes; D-452 lists their tips.
 
 > **2026-12-27: the coding harness, agent 5, is being built in TypeScript in `harness/` (D-448 to D-450).** On `main` since 2026-12-31. What works and what is not proven: `docs/harness-study/implementation/STATUS.md`. No real model has run: there was no key. How to start it: `harness/README.md`.
 
@@ -91,9 +93,9 @@ Three things live side by side here:
 | **Spec agent** (`mde_spec_agent`: turns an approved Compass Brief and Research into the Spec Pack) | `agents/spec/`, `packages/spec-core/`, `packages/compass-intake/`, `agents/verify/`, `apps/spec-bench/`, `evals/spec/` | **the active work** (section 2). Built offline; live proof under way, none of it scored |
 | **Research agent** (`mde_research_agent`: plan, search, read pages, code-verified quotes, second-model check, `research.json`) | `agents/research/`, `apps/research-console/`, `scripts/research_app.py` | previous focus (section 2b). Offline-complete; live-tested on the Small example only |
 
-## 2. What we are working on right now: the frontend engine (research stage)
+## 2. What we are working on right now: agent 5, the coding harness
 
-Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. **Start with `docs/harness-study/history/HANDOFF-2026-12-26.md`** (decided: the owner builds their own harness from open-source references, D-438). The proposal is `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435). The study of the three open-source harnesses, with the proposed design and pipeline, is `docs/harness-study/analysis/README.md` (D-441, D-442). Then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+Agents 1 to 3 are in place (D-434). The harness that builds the app from agent 3's book is written in `harness/`, and most of it has never run together. **The work: join it, phase by phase, from `docs/harness-study/implementation/START-HERE.md`** (D-453). What works today: `docs/harness-study/implementation/STATUS.md`. Everything else about agent 5 (requirements, design, study): `docs/harness-study/README.md`.
 
 ## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 

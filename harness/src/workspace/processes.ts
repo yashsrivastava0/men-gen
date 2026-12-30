@@ -66,7 +66,8 @@ function cleanEnv(folders: { home: string; temp: string }, extra: Record<string,
   };
 }
 
-export function createProcesses(paths: BuildPaths): Processes {
+/** `openWhereNoBox`: true only where no real model writes code (practice mode, tests); see sandbox.ts. */
+export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: boolean } = {}): Processes {
   const file = join(paths.state, 'processes.json');
   const mine = new Map<number, ProcessNote & { stop(): Promise<void> }>();
   let before: ProcessNote[] | null = null; // what an earlier harness process left in the file
@@ -93,7 +94,7 @@ export function createProcesses(paths: BuildPaths): Processes {
     const folders = privateFolders(paths.root);
     const env = cleanEnv(folders, o.env);
     const full = o.sandbox === 'model-code'
-      ? boxed(cmd, sandboxProfile({ paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base })) : cmd;
+      ? boxed(cmd, sandboxProfile({ paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base }), options) : cmd;
     const child: ChildProcess = spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
     await new Promise<void>((resolve, reject) => {
       child.once('spawn', resolve);

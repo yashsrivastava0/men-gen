@@ -93,7 +93,7 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
   const events: unknown[] = [];
   const faults: { check: string }[] = [];
   const trials = createTrials({
-    paths, processes: real ? createProcesses(paths) : testProcesses, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => typed },
+    paths, processes: real ? createProcesses(paths, { openWhereNoBox: true }) : testProcesses, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => typed },
     config: { settings: { trials: { max: 1 }, tests: { reruns: 2 }, pictures: { max_side_px: 700 } } } as never,
     state: { emit: (type, data) => void events.push({ type, data }), log: () => undefined, build: () => ({ app_version: 'v1' }) as never, saveFault: async (f) => void faults.push(f) },
   });

@@ -56,3 +56,8 @@ The owner will build the frontend engine (agent 5, the app-writing harness) as a
 
 **How to apply:** give the verdict first in plain words, name the few factors that change it, and weigh every design choice by whether one person with an AI coding agent can understand, fix and keep it. Related: `keep-big-tasks-time-boxed`, `agent-design-sessions-are-research-only`.
 
+## no-long-test-runs-unasked
+
+Said on 2026-12-31, while the harness was being measured: "Do not run the test. It will take time."
+
+**How to apply:** a question about status gets quick checks only; say what was not run. In an implementation session, run the proof of the phase you are on, not everything.

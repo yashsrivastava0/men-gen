@@ -75,7 +75,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
 
   const lock = rememberLock(plainQuestionIds(await createState(paths, clock)));
   const { state } = lock;
-  const processes = createProcesses(paths);
+  const processes = createProcesses(paths, { openWhereNoBox: !config.live });
   const workspace = createWorkspace(paths, state, processes);
   const models = createAppModelStore();
   const generators = createGenerators();

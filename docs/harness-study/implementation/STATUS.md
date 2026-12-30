@@ -8,6 +8,8 @@ Type check clean, layer check 0 problems. Unit tests: 678 pass, 3 fail, 7 skippe
 
 About 85% of the fourth design is written and about a quarter of its 12 build steps has been seen working (an estimate). None of the five "version one is done when" points is met. The tables below are from the 02:30 stop.
 
+Later the same day: practice mode no longer needs the macOS box on a system that has none (D-453; not run on Linux). **What to do next is [START-HERE.md](START-HERE.md)**, which replaces the list at the end of this page.
+
 ## At the 02:30 stop
 
 Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Code: `harness/`. Plan and folder map: [PLAN.md](PLAN.md). How to run it: `harness/README.md`.

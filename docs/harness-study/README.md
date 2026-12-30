@@ -12,7 +12,7 @@ Gathered on 2026-12-27, from the chat of 2026-12-26 and 27 and the pages it used
 | Design | written in full, fourth version. A proposal |
 | Base | **Pi**, chosen by the owner (D-446) |
 | Code | being built since 2026-12-27 in [`harness/`](../../harness/README.md), in TypeScript. [What works and what does not](implementation/STATUS.md) |
-| Next | a first build with a real model (needs a key) |
+| Next | make it work, phase by phase: [START-HERE](implementation/START-HERE.md) |
 
 ## Read in this order
 

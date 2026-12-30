@@ -29,7 +29,7 @@ beforeAll(async () => {
   await mkdir(root, { recursive: true });
   model = await loadReferenceModel();
   await assemble(app, createGenerators());
-  processes = createProcesses(paths);
+  processes = createProcesses(paths, { openWhereNoBox: true });
   backend = createBackend({ processes, state: { build: () => build, saveBuild: async (change) => Object.assign(build, change), log: () => {} } });
 });
 afterAll(async () => {
