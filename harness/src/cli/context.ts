@@ -9,7 +9,7 @@ export interface Harness {
   paths: BuildPaths;
   state: StateStore;
   conductor: Conductor;
-  web(port: number): Promise<{ url: string; stop(): Promise<void> }>;
+  web(port: number, o?: { studio?: boolean; log?: (line: string) => void }): Promise<{ url: string; stop(): Promise<void> }>;
   intake(o: IntakeRequest): Promise<IntakeResult>;
   close(): Promise<void>;
 }

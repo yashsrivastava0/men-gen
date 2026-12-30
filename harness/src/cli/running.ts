@@ -14,6 +14,11 @@ export async function notePage(paths: BuildPaths, url: string): Promise<() => Pr
 
 export interface RunningPage { url: string; act(action: UserAction): Promise<{ ok: boolean; say: string }>; get<T>(path: string): Promise<T> }
 
+/** Was the running harness started with Studio? */
+export async function servesStudio(url: string): Promise<boolean> {
+  return fetch(`${url}/studio`, { signal: AbortSignal.timeout(3000) }).then((answer) => answer.ok, () => false);
+}
+
 /** null: nothing runs for this app. */
 export async function findRunning(buildsDir: string, app: string): Promise<RunningPage | null> {
   const record = await readJson<PageRecord>(fileOf(join(buildsDir, app))).catch(() => null);
