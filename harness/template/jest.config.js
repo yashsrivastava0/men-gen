@@ -7,7 +7,7 @@ module.exports = {
   passWithNoTests: true,
   maxWorkers: 1,
   // what the native libraries need to load in Node: their own test set-ups, and the packages Babel must still turn into JavaScript
-  setupFiles: ['react-native-gesture-handler/jestSetup'],
+  setupFiles: ['react-native-gesture-handler/jestSetup', '<rootDir>/tests/generated/safe-area.js'],
   resolver: 'react-native-reanimated/jest/resolver.js',
   transformIgnorePatterns: [
     '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|uniwind|heroui-native|lucide-react-native|@shopify|@lodev09|sonner-native|@lottiefiles|victory-native|standard-navigation|react-navigation|@react-navigation))',

@@ -2,6 +2,7 @@
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { dot, key, last, pascal, q, wordsOf } from './text.ts';
 import { isId, personThing, plainValue, refOf, scopeOf, stateField, type Scope } from './sense.ts';
+import { wholeRow } from '../../generators/data/fields.ts';
 
 export interface Around {
   model: AppModel;
@@ -38,9 +39,8 @@ export function outputTree(call: CallRecord): Node[] {
 
 /** `task` that points at Task.id is the whole task; every other reference is an ID (the same rule as the generators). */
 export function isWhole(model: AppModel, node: { name: string; field: CallField }): string | null {
-  if (node.field.type !== 'reference' || !node.field.ref.endsWith('.id')) return null;
-  const thing = refOf(model, node.field.ref)?.thing ?? '';
-  return thing && wordsOf(thing).join('_') === node.name ? thing : null;
+  const thing = wholeRow(node.field, node.name);
+  return thing && Object.hasOwn(model.things, thing) ? thing : null;
 }
 
 /** A row of another thing, reached from here: the person, their group, or what a reference field points at. */
@@ -75,11 +75,35 @@ function plain(node: Node, name = node.name): string {
   return node.field.required || node.field.many ? plainValue(node.field.type, node.field.choices, node.field.many, q) : 'null';
 }
 
+const shapeOf = (type: CallField['type']): 'flag' | 'number' | 'text' => (type === 'yes_no' ? 'flag' : ['whole_number', 'number', 'money'].includes(type) ? 'number' : 'text');
+
+interface Saved { text: string; workedOut: boolean }
+
+/**
+ * A saved value as the answer wants it, or null when it cannot stand there. A yes or no asked of something else is worked
+ * out: whether it is this row or this person, else whether it is set.
+ */
+function saved(a: Around, node: Node, thing: string, name: string, at: string, row: string | null, from: string | null): Saved | null {
+  const source = a.model.things[thing]?.fields[name];
+  if (shapeOf(node.field.type) === shapeOf(source?.type ?? 'id')) return { text: at, workedOut: false };
+  if (node.field.type !== 'yes_no') return null;
+  const is = (text: string): Saved => ({ text, workedOut: true });
+  if (source?.type === 'reference' && row && source.refers_to === from) return is(`${at} === ${row}.id`);
+  if (source?.type === 'reference' && source.refers_to === a.person) return is(`${at} === mine?.id`);
+  return is(/(^|_)(first|no|never)(_|$)/.test(node.name) ? `!${at}` : `Boolean(${at})`);
+}
+
 export function valueOf(a: Around, node: Node, row: string | null, from: string | null, rows: string | null): string {
   const { field, name, children } = node;
   const or = field.required ? plain(node) : 'null';
   const fall = (text: string): string => `${text} ?? ${or}`;
+  const use = (value: Saved | null): string => (!value ? or : value.workedOut ? value.text : fall(value.text));
   if (field.many) return listOf(a, node, row, from);
+  const whole = isWhole(a.model, node);
+  if (whole && whole === from && row) {
+    const extra = children.filter((child) => !a.model.things[whole]!.fields[child.name] && child.name !== 'id');
+    return extra.length ? `{ ...${row}, ...${objectOf(a, extra, row, from, rows)} }` : row;
+  }
   if (children.length) {
     const target = refOf(a.model, field.ref)?.thing ?? from;
     if (!target) return field.required ? objectOf(a, children, null, null, null) : 'null';
@@ -88,19 +112,22 @@ export function valueOf(a: Around, node: Node, row: string | null, from: string 
     if (/^\w+$/.test(at)) return field.required ? objectOf(a, children, at, target, null) : `${at} ? ${objectOf(a, children, at, target, null)} : null`;
     return `await (async (one) => (one ? ${objectOf(a, children, 'one', target, null)} : null))(${at})`;
   }
-  const whole = isWhole(a.model, node);
   const ref = refOf(a.model, field.ref);
-  if (whole) return whole === from && row ? row : fall(reach(a, whole, name, null, null) ?? 'null');
-  if (ref && ref.thing === from && row) return ref.field === 'id' && !isId(field.type) ? or : fall(dot(row, ref.field));
+  if (whole) return fall(reach(a, whole, name, null, null) ?? 'null');
+  if (ref && ref.thing === from && row) {
+    if (ref.field === 'id' && !isId(field.type)) return or;
+    return use(saved(a, node, ref.thing, ref.field, dot(row, ref.field), row, from));
+  }
   if (ref) {
     const at = reach(a, ref.thing, name, row, from) ?? (ref.thing === a.person ? 'mine' : null);
-    if (at) return fall(dot(`${at}?`, ref.field));
+    if (at) return use(saved(a, node, ref.thing, ref.field, dot(`${at}?`, ref.field), row, from));
   }
   const own = from ? a.model.things[from]?.fields[name] : undefined;
   if (own && row && own.type === field.type) return fall(dot(row, name));
   // `lent_to_name` beside a field `lent_to`: the name of the person it points at
   const via = from && row ? Object.values(a.model.things[from]?.fields ?? {}).find((f) => f.type === 'reference' && !f.many && name.startsWith(`${f.name}_`)) : undefined;
-  if (via && row && a.model.things[via.refers_to]?.fields[name.slice(via.name.length + 1)]) {
+  const pointed = via && a.model.things[via.refers_to]?.fields[name.slice(via.name.length + 1)];
+  if (via && row && pointed && shapeOf(pointed.type) === shapeOf(field.type)) {
     return fall(dot(`(${dot(row, via.name)} ? await tx.get(${q(via.refers_to)}, ${dot(row, via.name)}) : null)?`, name.slice(via.name.length + 1)));
   }
   const record = from ? a.model.things[from] : undefined;

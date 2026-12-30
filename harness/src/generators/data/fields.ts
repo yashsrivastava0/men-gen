@@ -1,8 +1,19 @@
 /** One field of a thing or a call as a TypeScript type and as a Zod schema (design 2.7, 3.6). */
-import type { AppModel, FieldType } from '../../contracts/index.ts';
+import type { AppModel, CallField, FieldType } from '../../contracts/index.ts';
 import { quote, union, importLine } from '../shared/text.ts';
 
 export interface Shape { type: FieldType; choices: string[]; limits: string; unit: string; thing: string }
+
+/**
+ * The thing whose whole row an answer's value is, or ''. The book types it `reference` at Task.id and names it `task`;
+ * with named parts under it the model holds it as a `record`. `doer` and `sent_order` are IDs.
+ */
+export function wholeRow(field: CallField, name: string): string {
+  const reference = field.type === 'reference' || (field.type === 'record' && field.book_type === 'reference');
+  if (!reference || !field.ref.endsWith('.id')) return '';
+  const thing = field.ref.split('.')[0]!;
+  return thing.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase() === name ? thing : '';
+}
 
 /** Types only: `IdOf<'Task'>` takes any plain text, but never the ID of another thing. */
 export function typeOf(shape: Shape): string {

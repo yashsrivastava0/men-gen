@@ -1,7 +1,8 @@
 /** Step 7, unit tests in reach: rules, calls and kit parts. A test whose subject is not built yet is waiting: neither pass nor fail. */
-import { join, relative, sep } from 'node:path';
+import { mkdir, readFile, rm } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
-import { exists, listFiles, messageOf, sha256File } from '../../core/index.ts';
+import { exists, listFiles, messageOf, readJson, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
 
 /** For one tool. 150 s was too short on a busy Mac (measured 2026-12-27, load 28). */
@@ -20,7 +21,17 @@ export function testFoldersFor(files: string[]): string[] {
   return [...out].sort();
 }
 
-export async function unitTests(o: { appDir: string; live: string; files: string[]; writesTests: boolean; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+/** Call areas with a handler that is still the empty start: what their tests ask for is not built yet (design 7.3). */
+async function unwrittenAreas(appDir: string, isStub: (source: string) => boolean): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (const f of await listFiles(join(appDir, 'shared/calls'))) {
+    if (f.endsWith('.ts') && isStub(await readFile(join(appDir, 'shared/calls', f), 'utf8'))) out.add(f.split('/')[0]!);
+  }
+  return out;
+}
+const callArea = (test: string): string => /^tests\/(?:generated\/)?calls\/([^/]+)\//.exec(test)?.[1] ?? '';
+
+export async function unitTests(o: { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
   const reach = testFoldersFor(o.files);
   if (!reach.length) return { problems: [], waiting: 0, ran: 0 };
   const inReach = (f: string) => reach.some((d) => f.startsWith(d)) && /\.test\.[jt]sx?$/.test(f);
@@ -45,26 +56,32 @@ export async function unitTests(o: { appDir: string; live: string; files: string
   return total;
 }
 
-async function runSet(o: { appDir: string; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+async function runSet(o: { appDir: string; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
   const program = join(o.appDir, 'node_modules/.bin', tool);
   if (!(await exists(program))) return { why: `${tool} is not in the libraries of the copy` };
-  const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', '--silent', '--forceExit', '--runTestsByPath', ...here]
-    : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', ...here];
+  // The answer goes to a file: Vitest 5 writes its JSON report to a file, not to the output.
+  const report = join(o.appDir, '.out', `unit-${tool}.json`);
+  await mkdir(dirname(report), { recursive: true });
+  await rm(report, { force: true }); // an answer of an earlier run is never read as this one's
+  const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', `--outputFile=${report}`, '--silent', '--forceExit', '--runTestsByPath', ...here]
+    : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', `--outputFile=${report}`, ...here];
   let run;
   try {
     run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });
   } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
   if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: JestAnswer;
-  try { answer = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))) as JestAnswer; } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
+  try { answer = await readJson<JestAnswer>(report); } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
+  const unwritten = await unwrittenAreas(o.appDir, o.isStub);
   for (const file of answer.testResults) {
     const path = relative(o.appDir, file.name).split(sep).join('/');
     if (!file.assertionResults.length && file.status === 'failed') problems.push(problem('unit', path, null, `The test file did not start: ${plain(file.message ?? '')}`));
     for (const t of file.assertionResults) {
       const message = plain(t.failureMessages?.[0] ?? '');
-      if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && /not[ _]built/i.test(message))) { waiting += 1; continue; }
+      // a test asserts on what the call answers, not on why: an unwritten handler is known from its file
+      if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && (unwritten.has(callArea(path)) || /not[ _]built/i.test(message)))) { waiting += 1; continue; }
       ran += 1;
       if (t.status === 'failed') problems.push(problem('unit', path, null, `${t.fullName}: ${message}`, { symbol: t.fullName }));
     }

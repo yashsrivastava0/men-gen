@@ -53,6 +53,23 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(missing).toEqual([]);
   });
 
+  it('every call area gets a test file with its own imports: done refuses a test writer with nothing, and Vitest has no globals here (design 7.7)', () => {
+    for (const area of new Set(Object.values(model.calls).map((c) => c.area))) {
+      const { files } = practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', area: `calls/${area}` }));
+      expect(files.map((f) => f.path)).toEqual([`tests/calls/${area}/calls.test.ts`]);
+      expect(files[0]!.content).toContain("from 'vitest';");
+      // the wrapper answers these before the handler: a test that expects one passes on an empty handler (B9)
+      expect(files[0]!.content).not.toContain('not signed in');
+    }
+  });
+
+  it('a part the shell takes as the bar of the main places draws the places it is given (MainPlaces.tsx)', () => {
+    const files = practiceAnswers(model, task({ role: 'kit', kind: 'kit' })).files;
+    for (const bar of files.filter((f) => /frontend\/kit\/(PlaceBar|Bar)\.tsx$/.test(f.path))) {
+      expect(bar.content).toContain('<base.Bar places={places} onGo={onGo}');
+    }
+  });
+
   it('every call of the model has a handler that answers with each required output', () => {
     const areas = [...new Set(Object.values(model.calls).map((c) => c.area))].sort();
     const files = areas.flatMap((area) => practiceAnswers(model, task({ role: 'calls', kind: 'calls', area })).files);
@@ -64,11 +81,14 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(missing).toEqual([]);
   });
 
-  it('the look can be read after the art director, and its operation is accepted (design 7.13)', () => {
+  it('the look can be read after the art director, and its operation changes the model (design 7.13)', () => {
     const { modelOps } = practiceAnswers(model, task({ role: 'art-director', kind: 'art-direction' }));
-    if (!modelOps.length) return expect(lookProblems(model.look).filter((p) => p.code === 'contrast')).toEqual([]);
+    expect(modelOps).toHaveLength(1); // `done` refuses an art director whose look is unchanged, so one operation is always made
     const result = createAppModelStore().apply(model, modelOps, { actor: 'art-director', by: 'art-director', add_only: false, user_change: false });
+    expect(result.ok && result.applied.length).toBe(1);
     expect(result.ok ? lookProblems(result.model.look).filter((p) => p.code === 'contrast') : result.why).toEqual([]);
+    // once it is applied, no second operation is asked for, or the script would go on for ever
+    expect(practiceAnswers(model, task({ role: 'art-director', kind: 'art-direction', model_ops: modelOps })).modelOps).toEqual([]);
   });
 
   it('a wish that gives both texts becomes one operation; any other wish changes nothing and says so', () => {

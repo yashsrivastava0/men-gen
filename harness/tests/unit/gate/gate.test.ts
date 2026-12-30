@@ -128,6 +128,20 @@ describe('publication and recovery (design 4.14)', () => {
       if (!published) expect((await again.submit(t.id)).verdict).toBe('pass');
     });
   }
+  test('the check of a new build gets the saved data without the lock of the running server', async () => {
+    w.mem.build.phase = 'preview1';
+    await w.gate.startPreview();
+    await put(w.paths.data, 'v1/store.json', 'saved');
+    await put(w.paths.data, 'v1/store.lock', String(process.pid)); // the preview server holds it
+    const seen: boolean[][] = [];
+    const serve = w.deps.trials.serve.bind(w.deps.trials);
+    w.deps.trials.serve = async (app, o) => {
+      if (o.dataDir.includes('gate-verify')) seen.push([await exists(`${o.dataDir}/store.json`), await exists(`${o.dataDir}/store.lock`)]);
+      return serve(app, o);
+    };
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    expect(seen).toEqual([[true, false]]);
+  });
   for (const data of ['keep', 'that-day'] as const) {
     test(`going back to v1 is a new version, data ${data}`, async () => {
       w.mem.build.phase = 'preview1';

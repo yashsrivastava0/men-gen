@@ -1,6 +1,6 @@
 /** Phases 0 and 1 (design 2.4, 2.9). No model. Everything may run again from the start until the first record is written. */
 import { cp, mkdir, rm } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type { AppModel, Problem } from '../../contracts/index.ts';
 import { canonicalJson, exists, newId, writeAtomic } from '../../core/index.ts';
 import type { JobResult } from '../decide/view.ts';
@@ -47,6 +47,16 @@ async function firstModel(p: Parts): Promise<AppModel | null> {
   return { ...next, hard_screen: next.hard_screen ?? d.pickHardScreen(next) };
 }
 
+/** The report of the checking step lies beside the book, not in it; the app keeps it with its plan (design B21). */
+export async function keepReport(bookDir: string, specDir: string): Promise<void> {
+  for (const place of ['verify.json', 'evidence/verify.json']) {
+    const report = join(dirname(bookDir), place);
+    if (!(await exists(report))) continue;
+    await cp(report, join(specDir, 'verify.json'));
+    return;
+  }
+}
+
 const texts = (problems: Problem[]): string => problems.slice(0, 5).map((x) => x.message).join(' ');
 
 export async function runSkeleton(p: Parts): Promise<JobResult> {
@@ -61,6 +71,7 @@ export async function runSkeleton(p: Parts): Promise<JobResult> {
   if (await exists(template)) await cp(template, live, { recursive: true, filter: (from) => !NOT_COPIED.has(basename(from)) });
   const book = d.state.build().book_dir;
   if (await exists(book)) await cp(book, join(live, 'spec'), { recursive: true });
+  await keepReport(book, join(live, 'spec'));
   await d.workspace.linkLibraries(live);
 
   const lost = d.models.check(model);

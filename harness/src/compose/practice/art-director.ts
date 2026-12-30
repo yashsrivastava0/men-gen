@@ -1,11 +1,13 @@
 /** The art director: keeps the book's look and makes letters readable where the contrast is too low (design 7.13). */
-import type { AppModel, ModelOp } from '../../contracts/index.ts';
+import type { AppModel, ModelOp, TaskRecord } from '../../contracts/index.ts';
 import { lookProblems, rgb } from '../../generators/app/contrast.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
 const STEPS = 40;
+const KEPT = 'PRACTICE.kept';
+const KEPT_TEXTS = ['The look of the book is kept as it is.', 'The look of the book is kept as it is, once more.'] as const;
 
-export function artDirector(model: AppModel): PracticeAnswer {
+export function artDirector(model: AppModel, task?: TaskRecord): PracticeAnswer {
   const colours = structuredClone(model.look.colours);
   const changed = new Set<string>();
   // each round moves the letters of one unreadable pair to the first shade that can be read, else to black or white
@@ -16,9 +18,13 @@ export function artDirector(model: AppModel): PracticeAnswer {
     colours[problem.front] = { ...colours[problem.front]!, [problem.mode]: readable(colours[problem.front]![problem.mode], colours, problem.front, problem.mode) };
   }
   const roles = [...new Set([...changed].map((c) => c.split('/')[0]!))].filter((role) => JSON.stringify(colours[role]) !== JSON.stringify(model.look.colours[role])).sort();
-  const modelOps: ModelOp[] = roles.length
+  const fixes: ModelOp[] = roles.length
     ? [{ op: 'look.set', why: 'these letters could not be read on their ground', colours: Object.fromEntries(roles.map((role) => [role, { light: colours[role]!.light, dark: colours[role]!.dark }])) }]
     : [];
+  // an art director must set the look (`done` refuses otherwise): where nothing needs a repair, that it is kept is written into it
+  const how = model.look.patterns[KEPT]?.how === KEPT_TEXTS[0] ? KEPT_TEXTS[1] : KEPT_TEXTS[0];
+  const keep: ModelOp = { op: 'look.set', why: 'a practice run keeps the look of the book', patterns: { [KEPT]: { topic: 'look', name: 'kept', how } } };
+  const modelOps: ModelOp[] = task?.model_ops.length ? [] : fixes.length ? fixes : [keep];
   const left = lookProblems({ colours }).map((p) => p.message);
   return answer([], roles.length ? `The look of the book stays; ${roles.join(', ')} can be read now.` : 'The look of the book stays as it is.', {
     decisions: roles.map((role) => `${role} is ${colours[role]!.light} in light and ${colours[role]!.dark} in dark.`),

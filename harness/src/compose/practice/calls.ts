@@ -52,6 +52,8 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
       `import { ${/\baddDays\(/.test(all) ? 'addDays, ' : ''}${/\bdaysBetween\(/.test(all) ? 'daysBetween, ' : ''}handle } from '@server';`,
       '',
       `export default handle(${q(name)}, async (${given.length ? `{ ${given.join(', ')} }` : ''}) => {`,
+      // the book check asks for every named failure: what a practice handler cannot tell is written down, never made up
+      ...unsent.map((code) => `  // impossible: ${code}, only in this practice handler: the model does not say how to see it`),
       ...all.split('\n').filter((line) => line.trim()),
       '});',
     ]),

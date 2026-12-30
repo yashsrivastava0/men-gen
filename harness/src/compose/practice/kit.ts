@@ -15,9 +15,51 @@ const TONES: [RegExp, string][] = [
   [/success|saved|done|sent\b/i, 'success'], [/warn/i, 'warning'], [/chosen|selected|active|the place one is in|\bon\b/i, 'second'],
 ];
 
-function componentFile(name: string, component: ComponentRecord): PracticeFile {
+/** The shell draws the app's own part of this name as the bar of the main places (runtime/shell/MainPlaces.tsx). */
+const BARS = ['PlaceBar', 'Bar'];
+
+const statesOf = (component: ComponentRecord): string[] => {
   const states = [...new Set(component.states.filter((s) => s.trim()))];
-  if (!states.length) states.push('normal');
+  return states.length ? states : ['normal'];
+};
+
+/** A real bar: the ready one of the base, so every main place has a word to touch. */
+function barFile(name: string, component: ComponentRecord): PracticeFile {
+  const states = statesOf(component);
+  return {
+    path: `frontend/kit/${name}.tsx`,
+    content: file([
+      `/** ${name}: ${safe(component.job) || 'the bar of the main places'} */`,
+      "import * as base from '../base';",
+      '',
+      `export type ${name}State = ${states.map(q).join(' | ')};`,
+      '',
+      `export interface ${name}Props extends Partial<base.BarProps> {`,
+      `  state?: ${name}State;`,
+      '  testID?: string;',
+      '  text?: string;',
+      '}',
+      '',
+      "const shown = [{ route: 'first', label: 'First', active: true }, { route: 'second', label: 'Second', active: false }];",
+      '/** One set of props for each state. The gallery and the tests draw exactly these. */',
+      `export const examples: Record<${name}State, ${name}Props> = {`,
+      ...states.map((s) => `  ${q(s)}: { state: ${q(s)}, places: shown },`),
+      '};',
+      '',
+      `export function ${name}({ testID, places = [], onGo = () => undefined, label, className, style }: ${name}Props) {`,
+      '  return (',
+      '    <base.Column testID={testID}>',
+      '      <base.Bar places={places} onGo={onGo} label={label} className={className} style={style} />',
+      '    </base.Column>',
+      '  );',
+      '}',
+    ]),
+  };
+}
+
+function componentFile(name: string, component: ComponentRecord): PracticeFile {
+  if (BARS.includes(name)) return barFile(name, component);
+  const states = statesOf(component);
   const about = [component.job, ...component.states].join(' ');
   const typed = /typed|typing|keyboard|field|letters are written/i.test(about);
   const busy = states.filter((s) => /wait|busy|loading|sending/i.test(s));

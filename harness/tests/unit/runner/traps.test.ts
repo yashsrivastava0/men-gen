@@ -174,6 +174,16 @@ describe('broken answers', () => {
     expect(JSON.stringify(w.asked[1]!.messages.at(-1))).toContain('error outside_lease: That file is not yours.');
     expect(JSON.stringify(w.asked[2]!.messages.at(-1)).length).toBeLessThan(61_000);
   });
+  it('a tool repairs a small slip before the names of the arguments are judged', async () => {
+    const w = world((_r, n) => (n === 1 ? say('edit', { oldText: 'a' }) : say('done')));
+    const got: unknown[] = [];
+    const repairing = {
+      ...tool('edit', (i) => { got.push(i); return { text: 'changed' }; }, { parameters: { type: 'object', properties: { edits: { type: 'array' } }, required: ['edits'] } }),
+      prepareArguments: (args: unknown) => ({ edits: [args] }),
+    };
+    expect((await until(w.clock, w.start([repairing, DONE]).result)).kind).toBe('done');
+    expect(got).toEqual([{ edits: [{ oldText: 'a' }] }]);
+  });
   it('a hook of the spec that throws ends as harness_fault, never as a hang', async () => {
     const w = world((_r, n) => say('write', { n }));
     const handle = w.start([tool('write', () => ({ text: 'ok' })), DONE], { spec: { notes: async () => { throw new Error('git broke: network timeout'); } } });

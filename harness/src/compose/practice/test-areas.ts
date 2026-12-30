@@ -1,8 +1,8 @@
 /** Tests of calls, rules and journeys: small, and never a second copy of the tests that code already made. */
-import type { AppModel } from '../../contracts/index.ts';
+import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { demoSets } from './once.ts';
-import { personThing } from './sense.ts';
-import { needsOfScreen, stage } from './test-stage.ts';
+import { refOf } from './sense.ts';
+import { demoPerson, needsOfScreen, stage, type Pick } from './test-stage.ts';
 import { file, q, sorted } from './text.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
@@ -19,6 +19,7 @@ function ruleTests(model: AppModel): PracticeAnswer {
     path: 'tests/rules/gate.test.ts',
     content: file([
       '/** The gate of the app. The examples of the rules have tests made by code. */',
+      "import { expect, test } from 'vitest';",
       "import { gate } from '../../shared/rules/gate';",
       '',
       "test('the gate lets a person through where the book says nothing else', () => {",
@@ -48,37 +49,51 @@ function journeyTests(model: AppModel, area: string, group: string): PracticeAns
   }], `${walks.length} journeys can begin.`, { assumptions: ['A practice journey test opens the first screen only.'] });
 }
 
+/** The answers that a call gives before its handler is asked, and the one of a placeholder that is not written yet. */
+const NOT_FROM_THE_HANDLER = ['failed', 'not_allowed', 'not_valid', 'signed_out'];
+
+/** A value for one input, from the demo rows the person may see. */
+function valueFor(model: AppModel, field: CallField, pick: Pick): unknown {
+  const ref = refOf(model, field.ref);
+  const found = ref ? (pick(ref.thing) ?? demoSets(model).sets.typical.find((r) => r.thing === ref.thing))?.values[ref.field] : undefined;
+  if (found !== undefined && found !== null) return found;
+  const today = model.app.story_day;
+  const plain: Partial<Record<CallField['type'], unknown>> = {
+    date: today, moment: `${today}T09:00:00Z`, time: '09:00', choice: field.choices[0], yes_no: false, whole_number: 1, number: 1, money: 1,
+  };
+  return plain[field.type] ?? 'Something new';
+}
+
+/** The calls of the area a test can prove something with: those that read, else those that need no value and remove nothing. */
+function targets(model: AppModel, area: string): [string, CallRecord][] {
+  const all = sorted(model.calls).filter(([, c]) => c.area === area);
+  const reads = all.filter(([, c]) => c.method === 'GET');
+  return reads.length ? reads : all.filter(([, c]) => c.method !== 'DELETE' && !Object.values(c.in).some((f) => f.required && !f.of));
+}
+
 function callTests(model: AppModel, area: string): PracticeAnswer {
-  const person = personThing(model);
-  const user = String(demoSets(model).sets.typical.find((r) => r.thing === person)?.values['id'] ?? '');
-  const free = sorted(model.calls).filter(([, c]) => c.area === area && !Object.values(c.in).some((f) => f.required && !f.of));
-  const body = [
-    ...free.filter(([, c]) => c.method === 'GET' && user).flatMap(([name, c]) => [
-      `  test(${q(`${c.id} ${name} answers in its own shape`)}, async () => {`,
-      `    const answer = await world.as(${q(user)}).call(${q(name)}, {});`,
-      `    expect(['', ...${JSON.stringify(Object.keys(c.errors).sort())}]).toContain(answer.code);`,
+  const body = targets(model, area).flatMap(([name, c]) => {
+    const person = demoPerson(model, c.who);
+    const values = Object.fromEntries(c.in_order.filter((k) => c.in[k]?.required && !c.in[k]!.of).map((k) => [k, valueFor(model, c.in[k]!, person.pick)]));
+    return [
+      `  test(${q(`${c.id} ${name} is answered by the server`)}, async () => {`,
+      `    const answer = await world.as(${q(c.sign_in ? person.id : '')}).call(${q(name)}, ${JSON.stringify(values)});`,
+      `    expect(${JSON.stringify(NOT_FROM_THE_HANDLER)}).not.toContain(answer.code);`,
       '  });',
-    ]),
-    ...free.filter(([, c]) => c.sign_in).flatMap(([name, c]) => [
-      `  test(${q(`${c.id} ${name} is closed for a person who is not signed in`)}, async () => {`,
-      `    expect((await world.as('').call(${q(name)}, {})).code).toBe('signed_out');`,
-      '  });',
-    ]),
-  ];
-  if (!body.length) return answer([], `The calls of ${area} all need values; only the tests of the screens reach them.`);
+    ];
+  });
+  // an area that only takes things in: its calls are tried by the tests of the screens, and this test says so by waiting
+  const waits = [`  test.skip(${q(`calls of ${area}: every one needs what only a screen gives`)}, () => {});`];
   return answer([{
     path: `tests/calls/${area}/calls.test.ts`,
     content: file([
       `/** The calls of ${area} against a running app server with the typical demo rows. */`,
-      "import { startCalls, type CallWorld } from '../../../runtime/testing/calls';",
+      `import { ${body.length ? 'afterAll, beforeAll, describe, expect, test' : 'describe, test'} } from 'vitest';`,
+      ...(body.length ? ["import { startCalls, type CallWorld } from '../../../runtime/testing/calls';"] : []),
       '',
       `describe(${q(`calls of ${area}`)}, () => {`,
-      '  let world: CallWorld;',
-      '  beforeAll(async () => { world = await startCalls(); }, 60_000);',
-      '  afterAll(async () => { await world.end(); });',
-      '',
-      ...body,
+      ...(body.length ? ['  let world: CallWorld;', '  beforeAll(async () => { world = await startCalls(); }, 60_000);', '  afterAll(async () => { await world.end(); });', '', ...body] : waits),
       '});',
     ]),
-  }], `Tests for the calls of ${area} that need no values.`);
+  }], body.length ? `Tests that the calls of ${area} are answered.` : `The calls of ${area} all need values; only the tests of the screens reach them.`);
 }

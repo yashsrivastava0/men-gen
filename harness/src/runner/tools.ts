@@ -28,9 +28,12 @@ export class ToolAdapter {
     return {
       name: tool.name, label: tool.name, description: tool.description, parameters: tool.parameters, executionMode: tool.mode,
       prepareArguments: (args) => {
-        const wrong = shortSchemaError(tool.parameters, args);
+        // the tool's own repairs of a model's small slips come first (design 5.3), then the names are judged
+        const own = (tool as ToolDefinition & { prepareArguments?: (input: unknown) => unknown }).prepareArguments;
+        const fixed = own ? own(args) : args;
+        const wrong = shortSchemaError(tool.parameters, fixed);
         if (wrong) throw new Error(`error bad_args: ${wrong} Call ${tool.name} again with corrected arguments.`);
-        return args;
+        return fixed as never;
       },
       execute: async (_id, params, signal) => {
         const seat = tool.mode === 'parallel' ? await this.seats.take(signal) : null;

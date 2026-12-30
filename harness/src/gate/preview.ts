@@ -4,7 +4,7 @@
  */
 import { createServer, type Server } from 'node:http';
 import { cp, lstat, mkdir, readlink, readdir, rename, rm, symlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { AppModel, BuiltApp, Problem, PublicationRecord, RunningApp } from '../contracts/index.ts';
 import { HarnessError, exists, readJson, writeAtomic } from '../core/index.ts';
 import { copyApp } from './app-copy.ts';
@@ -12,6 +12,10 @@ import { openFaults } from './faults.ts';
 import { startScreens } from './steps/build-batch.ts';
 import type { GateDeps, Health } from './types.ts';
 import { problem } from './types.ts';
+
+/** A copy of saved data belongs to no process: the lock of the server that uses the original, and a half-written file, stay behind. */
+const copyData = (from: string, to: string): Promise<void> =>
+  cp(from, to, { recursive: true, filter: (path) => !['store.lock', 'store.tmp'].includes(basename(path)) });
 
 export class Preview {
   private readonly d: GateDeps;
@@ -68,7 +72,7 @@ export class Preview {
     await rm(copy, { recursive: true, force: true });
     await mkdir(copy, { recursive: true });
     const saved = this.dataDir(this.versionOf(pub));
-    if (await exists(saved)) await cp(saved, copy, { recursive: true });
+    if (await exists(saved)) await copyData(saved, copy);
     const probe = await this.d.trials.serve(app, { mode: 'preview', dataDir: copy });
     try {
       const problems = await this.d.trials.startTest(probe, model, await this.screens(pub, model));
@@ -168,7 +172,7 @@ export class Preview {
     if (!(await exists(this.dataDir(from)))) return;
     const half = `${this.dataDir(to)}.half`;
     await rm(half, { recursive: true, force: true });
-    await cp(this.dataDir(from), half, { recursive: true });
+    await copyData(this.dataDir(from), half);
     await rm(this.dataDir(to), { recursive: true, force: true });
     await rename(half, this.dataDir(to));
   }
