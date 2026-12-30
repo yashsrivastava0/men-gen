@@ -13,6 +13,7 @@ import { formulaRules, ruleFunction } from '../../../src/generators/data/formula
 import { reloadFacts, signsIn } from '../../../src/generators/data/reload.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { createGenerators } from '../../../src/generators/index.ts';
+import { sampleModel, sampleNames } from '../intake/samples.ts';
 
 const made: string[] = [];
 const folder = async () => { const dir = await mkdtemp(join(tmpdir(), 'gen-')); made.push(dir); return dir; };
@@ -24,10 +25,9 @@ async function referenceModel(): Promise<AppModel> {
   const screens = Object.fromEntries(await Promise.all(readdirSync(join(reference, 'screens')).sort().map(async (name) => [name.replace('.json', ''), await readJson(join(reference, 'screens', name))])));
   return { ...app, screens } as AppModel;
 }
-const samples = (process.env.MDE_SAMPLE_MODELS ?? '').split(',').filter((path) => path && existsSync(path));
 const models: [string, () => Promise<AppModel>][] = [
-  ...(existsSync(join(reference, 'app.json')) ? [['reference app', referenceModel] as [string, () => Promise<AppModel>]] : []),
-  ...samples.map((path) => [path.split('/').pop()!, () => readJson<AppModel>(path)] as [string, () => Promise<AppModel>]),
+  ['reference app', referenceModel],
+  ...sampleNames.map((name): [string, () => Promise<AppModel>] => [name, () => sampleModel(name)]),
 ];
 
 /** Writes only the data side, with the template's contract and a small stand-in for @server. */
@@ -37,7 +37,8 @@ async function writeData(model: AppModel): Promise<string> {
   await mkdir(join(dir, 'runtime'), { recursive: true });
   await cp(join(HARNESS_ROOT, 'template/runtime/contract.ts'), join(dir, 'runtime/contract.ts'));
   await writeFile(join(dir, 'runtime/server.ts'), "export function handle(name: string, run: (c: { fail(code: string): never }) => Promise<unknown>) { return { name, run }; }\n");
-  await writeFile(join(dir, 'globals.d.ts'), 'declare function require(path: string): unknown;\n');
+  // what the generated app gets from template/tsconfig.json (DOM lib, node types): Metro's require, and structuredClone for the upgrade steps
+  await writeFile(join(dir, 'globals.d.ts'), 'declare function require(path: string): unknown;\ndeclare function structuredClone<T>(value: T): T;\n');
   await symlink(join(HARNESS_ROOT, 'node_modules'), join(dir, 'node_modules'));
   return dir;
 }

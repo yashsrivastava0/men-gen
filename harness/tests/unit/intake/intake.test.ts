@@ -158,8 +158,11 @@ describe('demo rows, rules, foundation and leftovers', () => {
     expect((await run(dir)).report.blockers).toMatchObject([{ id: 'B22', verdict: 'did-not-run' }]);
   });
   it('B17: an unused rule is listed as info', async () => {
-    const report = await after((b) => { b.rules.push({ ...structuredClone(b.rules[0]!), id: 'RUL-999', screens: [], operations: [] }); });
-    expect(report.info.find((i) => i.id === 'B17' && i.verdict === 'fail')!.places).toContain('rule RUL-999');
+    // the report names five places only and the sample book has five unused things of its own, so the new rule goes first
+    const orphans = (r: Awaited<ReturnType<typeof after>>) => r.info.find((i) => i.id === 'B17' && i.verdict === 'fail')!;
+    const before = orphans(await after(() => {})).count!;
+    const report = await after((b) => { b.rules.unshift({ ...structuredClone(b.rules[0]!), id: 'RUL-999', screens: [], operations: [] }); });
+    expect(orphans(report)).toMatchObject({ count: before + 1, places: expect.arrayContaining(['rule RUL-999']) });
   });
 });
 

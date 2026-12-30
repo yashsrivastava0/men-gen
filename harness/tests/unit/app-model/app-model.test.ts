@@ -1,5 +1,4 @@
 /** The app model: references resolve, files round-trip, impact, uses and groups. */
-import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +7,7 @@ import type { z } from 'zod';
 import { pickExamples, planGroups, type modelSchema } from '../../../src/app-model/index.ts';
 import type { AppModel } from '../../../src/contracts/index.ts';
 import { canonicalJson } from '../../../src/core/index.ts';
+import { sampleModel, sampleNames } from '../intake/samples.ts';
 import { ok, small, store, why } from './fixture.ts';
 
 describe('check', () => {
@@ -53,14 +53,11 @@ it('saves and loads the same bytes, writes only what changed, deletes removed sc
 });
 it('the Zod shape and the contract type agree (proved by tsc)', () => { expectTypeOf<z.infer<typeof modelSchema>>().toEqualTypeOf<AppModel>(); });
 
-for (const name of ['box-by-box', 'morning-bread']) {
-  const path = `/private/tmp/claude-501/s/643452006639/scratchpad/models/${name}.json`;
-  it.skipIf(!existsSync(path))(`${name}: clean, every screen in one group of at most 7, 2 or 3 examples`, () => {
-    const model = JSON.parse(readFileSync(path, 'utf8')) as AppModel;
-    expect(store.check(model)).toEqual([]);
-    const groups = Object.values(planGroups(model));
-    expect(groups.flatMap((g) => g.screens).sort()).toEqual(Object.keys(model.screens).sort());
-    expect(Math.max(...groups.map((g) => g.screens.length))).toBeLessThanOrEqual(7);
-    expect(pickExamples(model).length).toBeGreaterThanOrEqual(2);
-  });
-}
+it.each(sampleNames)('%s: clean, every screen in one group of at most 7, 2 or 3 examples', async (name) => {
+  const model = await sampleModel(name);
+  expect(store.check(model)).toEqual([]);
+  const groups = Object.values(planGroups(model));
+  expect(groups.flatMap((g) => g.screens).sort()).toEqual(Object.keys(model.screens).sort());
+  expect(Math.max(...groups.map((g) => g.screens.length))).toBeLessThanOrEqual(7);
+  expect(pickExamples(model).length).toBeGreaterThanOrEqual(2);
+});

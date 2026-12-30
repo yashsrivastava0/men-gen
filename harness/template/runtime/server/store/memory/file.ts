@@ -1,4 +1,5 @@
 /** The file of the memory store (design 3.7): temporary file, flush, rename, the one before kept, a checksum, one process. */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { open, rename } from 'node:fs/promises';
@@ -55,6 +56,18 @@ export function lockFolder(folder: string): () => void {
   throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
 }
 function isAlive(pid: number): boolean {
-  if (!Number.isInteger(pid) || pid <= 0) return false;
+  if (!Number.isInteger(pid) || pid <= 0 || isZombie(pid)) return false;
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }
+}
+/**
+ * A killed process still answers kill(0) until its parent collects it, which in a container can take seconds.
+ * It can write nothing any more, so its lock is free. Linux says so in /proc; the Mac has no /proc and is asked with ps.
+ */
+function isZombie(pid: number): boolean {
+  try {
+    const state = process.platform === 'linux'
+      ? readFileSync(`/proc/${pid}/stat`, 'utf8').split(')').at(-1)! // the name before it may hold anything
+      : execFileSync('ps', ['-o', 'state=', '-p', String(pid)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return state.trim().startsWith('Z');
+  } catch { return false; } // cannot be asked, or no such process: kill(0) decides
 }

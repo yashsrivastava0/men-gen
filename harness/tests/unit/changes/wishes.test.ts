@@ -10,13 +10,14 @@ async function answer(w: World, say: string) {
   const q = w.state.questions().at(-1) as unknown as { id: string; options: string[]; answer: string | null };
   await w.state.saveQuestion({ ...q, answer: say } as never);
 }
-/** Plays the conductor: takes the tasks, finishes them, ticks on. */
+/** Plays the conductor: takes the tasks, finishes them, ticks on. The publication runs in the background, so it is waited for. */
 async function drive(w: World, service: ReturnType<typeof createChanges>, seen: Partial<TaskRecord>[] = []) {
   for (let i = 0; i < 12; i += 1) {
     const tasks = await service.tick();
     for (const t of tasks) await w.add({ ...t, status: 'done' });
     seen.push(...tasks);
     await w.settleDown();
+    await service.idle();
   }
   return seen;
 }
@@ -126,8 +127,10 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     for (let i = 0; i < 12; i += 1) {
       statuses.add(only(w).status);
       if (only(w).status === 'asking') await answer(w, 'Only here');
-      for (const t of await createChanges(w.deps).tick()) await w.add({ ...t, status: 'done' }); // a fresh service each time: a crash
+      const service = createChanges(w.deps); // a fresh service each time: a crash
+      for (const t of await service.tick()) await w.add({ ...t, status: 'done' });
       await w.settleDown();
+      await service.idle();
     }
     expect([...statuses]).toEqual(expect.arrayContaining(['queued', 'asking', 'building', 'done']));
     expect(w.submitted).toHaveLength(1);
