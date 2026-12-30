@@ -15,15 +15,28 @@ const STATUS: Record<StudioFault['status'], string> = {
   dropped: 'bg-sunk text-ink-faint',
 };
 
-export function ProblemList({ faults, rows, error }: { faults: StudioFault[] | null; rows: Activity[] | null; error: Error | null }) {
+export interface BrokenTask { id: string; title: string; status: string; say: string | null }
+
+export function ProblemList({ faults, rows, broken, error }: { faults: StudioFault[] | null; rows: Activity[] | null; broken: BrokenTask[]; error: Error | null }) {
   if (!faults || !rows) {
     return error
       ? <Empty title="The problems could not be read" tone="bad">{error.message}</Empty>
       : <Empty title="Reading the problems"><Spinner /></Empty>;
   }
-  if (!faults.length && !rows.length) return <Empty title="No problems recorded">No fault and no failed or skipped step is in the records. That is not proof that everything was checked.</Empty>;
+  if (!faults.length && !rows.length && !broken.length) return <Empty title="No problems recorded">No fault and no failed or skipped step is in the records. That is not proof that everything was checked.</Empty>;
   return (
     <div tabIndex={0} role="group" aria-label="Problems" className="h-full overflow-y-auto px-3 py-1 scrollbar-soft">
+      {broken.length > 0 && (
+        <ul aria-label="Work that could not be finished">
+          {broken.map((t) => (
+            <li key={t.id} className="flex flex-wrap items-baseline gap-x-2 border-b border-line py-1.5 t-small last:border-b-0">
+              <span className="rounded-full bg-bad-tint px-2 t-mark text-bad-ink">{t.status}</span>
+              <span className="font-[600]">{t.title}</span>
+              {t.say && <span className="min-w-0 break-words text-ink-soft">{t.say}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
       {faults.length > 0 && (
         <ul aria-label="Faults">
           {faults.map((f) => <Fault key={f.id} fault={f} />)}

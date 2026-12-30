@@ -37,7 +37,10 @@ export function BottomPanel() {
 
   const tasks = new Map((snapshot?.tasks ?? []).map((t) => [t.id, t.title]));
   const rows = troubles([...(failed.data?.rows ?? []), ...(skipped.data?.rows ?? [])], tasks);
-  const count = (faults.data?.faults.filter((f) => f.status === 'open' || f.status === 'unfixed').length ?? 0) + rows.length;
+  // a task can fail with no fault file and no failed log row: the task itself says so
+  const broken = (snapshot?.tasks ?? []).filter((t) => t.status === 'failed' || t.status === 'blocked')
+    .map((t) => ({ ...t, say: snapshot!.questions.find((q) => q.task === t.id && q.answer === null)?.text ?? null }));
+  const count = (faults.data?.faults.filter((f) => f.status === 'open' || f.status === 'unfixed').length ?? 0) + rows.length + broken.length;
   const shown = clampHeight(height, windowHeight);
 
   return (
@@ -74,6 +77,7 @@ export function BottomPanel() {
         <ProblemList
           faults={faults.data?.faults ?? null}
           rows={failed.data && skipped.data ? rows : null}
+          broken={broken}
           error={faults.error ?? failed.error ?? skipped.error}
         />
       </Tabs.Panel>
