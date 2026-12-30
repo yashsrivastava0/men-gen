@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
+/*
+ * Studio's design tokens. They are the website's own (apps/web/app/app/app.css): paper for what people
+ * read, ink navy for code, coral for the one next action, Inter. Studio follows the system's light or
+ * dark (the website follows the clock) and sets the same <html data-phase="day|night">, so a Studio
+ * component dropped into the website takes its light from there. Keep the values the same as app.css.
+ */
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --color-coral: #fa4737;
+  --color-coral-strong: #f13a2b;
+  --color-sky: #3f8de0;
+  --color-sun: #f9cf61;
+  --color-ok: #1f9d63;
+  --color-warn: #c98a00;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-row: var(--paper-row);
+  --color-sunk: var(--paper-sunk);
+  --color-hover: var(--paper-hover);
+  --color-ink: var(--paper-ink);
+  --color-ink-soft: var(--paper-soft);
+  --color-ink-faint: var(--paper-faint);
+  --color-line: var(--paper-line);
+  --color-line-strong: var(--paper-line-strong);
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-tint: var(--bad-tint);
+  --color-code: var(--code-bg);
+  --color-code-raised: var(--code-raised);
+  --color-code-line: var(--code-line);
+  --color-code-ink: var(--code-ink);
+  --color-code-soft: var(--code-soft);
+  --color-code-faint: var(--code-faint);
+}
+
+/* night first; the code view is ink navy by day and at night, as on the website */
+:root {
+  color-scheme: dark;
+  --paper: #0b2036;
+  --paper-row: #122b43;
+  --paper-sunk: #081a2c;
+  --paper-ink: #f4faff;
+  --paper-soft: #b9cbdb;
+  --paper-faint: #93abc0;
+  --paper-line: rgb(214 232 250 / 0.13);
+  --paper-line-strong: rgb(214 232 250 / 0.3);
+  --paper-hover: rgb(214 232 250 / 0.07);
+  --paper-shadow: 0 0 0 1px rgb(3 12 26 / 0.5), 0 30px 76px -30px rgb(0 5 14 / 0.9);
+  --paper-lift: 0 0 0 1px rgb(214 232 250 / 0.08), 0 12px 30px -12px rgb(0 5 14 / 0.8);
+  --focus: #f9cf61;
+  --ok-ink: #8fe0b4;
+  --ok-tint: rgb(63 190 128 / 0.17);
+  --warn-ink: #f7cf7c;
+  --warn-tint: rgb(249 207 97 / 0.15);
+  --bad-ink: #ffb3a6;
+  --bad-tint: rgb(250 90 72 / 0.18);
+  --toast-bg: #f0f6ff;
+  --toast-ink: #0a1b36;
+  --frame: #05101d;
+
+  --code-bg: #0c1b2a;
+  --code-raised: #122536;
+  --code-line: rgb(214 232 250 / 0.1);
+  --code-ink: #dce8f2;
+  --code-soft: #a9bfd1;
+  --code-faint: #7f98ad;
+}
+
+:root[data-phase="day"] {
+  color-scheme: light;
+  --paper: #fbfdff;
+  --paper-row: #ffffff;
+  --paper-sunk: #eef4f9;
+  --paper-ink: #10283a;
+  --paper-soft: #486072;
+  --paper-faint: #5b7083;
+  --paper-line: rgb(16 40 58 / 0.11);
+  --paper-line-strong: rgb(16 40 58 / 0.24);
+  --paper-hover: rgb(16 40 58 / 0.05);
+  --paper-shadow: 0 0 0 1px rgb(9 40 66 / 0.05), 0 2px 6px -2px rgb(6 40 66 / 0.14), 0 30px 72px -34px rgb(4 36 62 / 0.52);
+  --paper-lift: 0 0 0 1px rgb(9 40 66 / 0.06), 0 10px 28px -14px rgb(6 40 66 / 0.34);
+  --focus: #1d5fa8;
+  --ok-ink: #12663f;
+  --ok-tint: #e4f5ec;
+  --warn-ink: #7a4f00;
+  --warn-tint: #fff3dc;
+  --bad-ink: #a3261a;
+  --bad-tint: #ffece8;
+  --toast-bg: rgb(13 48 72 / 0.95);
+  --toast-ink: #ffffff;
+  --frame: #10283a;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--paper);
+    color: var(--paper-ink);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    overflow: hidden;
+  }
+  ::selection {
+    background: rgb(249 207 97 / 0.38);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="treeitem"] {
+    cursor: pointer;
+  }
+}
+
+/* text styles, as the website's paper.css */
+@utility t-head { font-size: 22px; line-height: 1.2; font-weight: 670; letter-spacing: -0.024em; text-wrap: balance; }
+@utility t-lead { font-size: 17px; line-height: 1.38; font-weight: 600; letter-spacing: -0.014em; }
+@utility t-body { font-size: 15px; line-height: 1.5; font-weight: 440; letter-spacing: -0.006em; }
+@utility t-label { font-size: 14px; line-height: 1.35; font-weight: 580; letter-spacing: -0.008em; }
+@utility t-small { font-size: 13px; line-height: 1.42; font-weight: 480; }
+@utility t-mark { font-size: 12px; line-height: 1.3; font-weight: 600; letter-spacing: -0.002em; }
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility scrollbar-soft { scrollbar-width: thin; scrollbar-color: var(--paper-line-strong) transparent; }
+
+/* The coral action, the website's "go": the one thing to do next. */
+@utility btn-coral {
+  color: #fff;
+  font-weight: 710;
+  border: 1.4px solid #ffa592;
+  background: linear-gradient(170deg, #ff6653, #fa4737 46%, #f13a2b);
+  text-shadow: 0 1px 2px #92261542;
+  box-shadow: inset 0 2px 3px #ffbdae9c, 0 5px 18px #a734212a;
+  &:hover { background: linear-gradient(170deg, #ff624e, #f34131 45%, #de3427); }
+  &:disabled { filter: saturate(0.5) brightness(1.05); opacity: 0.6; cursor: not-allowed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

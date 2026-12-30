@@ -11,6 +11,7 @@ import { phone, platformOf } from './commands/phone.ts';
 import { report } from './commands/report.ts';
 import { resume } from './commands/resume.ts';
 import { status } from './commands/status.ts';
+import { studio } from './commands/studio.ts';
 import { restore, wish } from './commands/wish.ts';
 import type { CliContext } from './context.ts';
 import { EXIT, UsageError } from './exit.ts';
@@ -26,6 +27,7 @@ const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash'],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
   resume: ['no-web', 'port', 'answers', 'allow-unverified-hash'], status: ['json'], wish: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
+  studio: ['country', 'currency', 'allow-unverified-hash', 'port'],
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -73,6 +75,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       case 'report': return await report(ctx, { app: first });
       case 'phone': return await phone(ctx, { app: first, platform: platformOf(v.platform) });
       case 'open': return await open(ctx, { app: first, port: go.port });
+      case 'studio': return await studio(ctx, { target: first, ...common, port: go.port });
       case 'clean': return await clean(ctx, { app: first, yes: v.yes ?? false });
       default: return await models(ctx);
     }

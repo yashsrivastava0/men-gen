@@ -16,6 +16,20 @@ node src/cli/main.ts help
 
 Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key (Anthropic or OpenAI; with both, review and backup go to the other vendor) and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use.
 
+## Studio: watch a build in one window
+
+A view-only, editor-like window on a running build: files, code, live preview, progress, problems, chat. On the Mac, after `git pull`:
+
+```bash
+pnpm install && (cd template && pnpm install) && pnpm exec playwright install chromium
+```
+
+```bash
+node src/cli/main.ts studio ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash
+```
+
+Open the same build again with `node src/cli/main.ts studio gym-classes`. **This practice build stops at phase 1 today, so it shows files, code and the fault, but no running app.** What works and what was not tried: [LANE-3.md](../docs/harness-study/implementation/LANE-3.md).
+
 ## How it works, in eight lines
 
 1. **Intake** reads the book, checks it, and stops with plain sentences if something is missing.

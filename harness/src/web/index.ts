@@ -40,6 +40,8 @@ export interface WebDeps {
   models?: Pick<AppModelStore, 'load'>;
   /** the phone service; without it the phone panel says it is not connected */
   phone?: PagePhone;
+  /** adds further read-only pages (Studio) behind the same guard */
+  mount?: (app: Hono, o: { token: string }) => void;
   port: number;
 }
 export interface WebServer { url: string; port: number; stop(): Promise<void> }
@@ -136,6 +138,7 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
     if (!deps.processes) return c.json({ ok: false, say: 'The comparison did not run: this harness was started without it.' });
     return c.json(await versionDiff({ paths, state, processes: deps.processes }, c.req.param('version')));
   });
+  deps.mount?.(app, { token });
   app.notFound((c) => c.json({ ok: false, say: 'Not found.' }, 404));
   app.onError((error, c) => {
     state.log({ kind: 'error', result: 'fail', where: 'web', message: String(error) });
