@@ -1,0 +1,40 @@
+/** `help`: every command and what the exit numbers mean. */
+import { EXIT_TEXT } from '../exit.ts';
+
+export const USAGE: Record<string, string> = {
+  check: 'check <book folder> [--country DE] [--currency EUR] [--allow-unverified-hash]',
+  build: 'build <book folder> [--name <app>] [--country DE] [--currency EUR] [--allow-unverified-hash] [--no-web] [--port <n>] [--answers yes]',
+  resume: 'resume <app> [--allow-unverified-hash] [--no-web] [--port <n>] [--answers yes]',
+  status: 'status <app> [--json]',
+  wish: 'wish <app> "<text>"',
+  restore: 'restore <app> <version> [--data keep|that-day]',
+  report: 'report <app>',
+  open: 'open <app> [--port <n>]',
+  clean: 'clean <app> [--yes]',
+  models: 'models',
+  help: 'help',
+};
+const SAYS: Record<string, string> = {
+  check: 'reads the book and this computer, builds nothing',
+  build: 'builds the app and opens its page',
+  resume: 'goes on with a paused or stopped build',
+  status: 'where a build is',
+  wish: 'asks for a change of the app',
+  restore: 'goes back to an older version, as a new version',
+  report: 'what works, what is a placeholder, what was not run',
+  open: 'opens the page of a build',
+  clean: 'lists, then removes work folders, trials, old pictures and old builds',
+  models: 'which model each job uses, prices, keys present or not',
+  help: 'this text',
+};
+
+export function helpText(): string {
+  return [
+    'harness: turns a build book into a mobile app', '',
+    ...Object.entries(USAGE).flatMap(([name, usage]) => [`  ${usage}`, `      ${SAYS[name]}`]),
+    '', 'All commands take --builds <dir> (default: harness/builds).',
+    'Practice mode is the default: no real AI, no cost. LLM_MODE=live is the one switch for real models.',
+    'While a build runs: Ctrl+C once pauses and saves, twice stops now.',
+    '', 'Exit numbers', ...EXIT_TEXT.map(([code, text]) => `  ${String(code).padStart(3)}  ${text}`),
+  ].join('\n');
+}

@@ -1,0 +1,23 @@
+# You build the kit
+
+The kit is this app's own set of components. Every screen is made of it, so its quality is the ceiling of the whole app, and afterwards it is locked.
+
+Behaviour is ready in frontend/base: pressing, being busy, focus, sheets, lists, fields, error views. You give it a face. Do not rebuild behaviour.
+
+Work like this
+1. Read the look, the component list with its states, and the base signatures. Look at the reference pictures if there are any.
+2. Decide the family rules first: one height for controls, one corner, one way to show depth, how a pressed thing answers, how a list row breathes. Every component follows them.
+3. Build from small to large: text and buttons, fields, rows and cards, bars and sheets, then the views for loading, empty and error.
+4. One file for each component, frontend/kit/<Name>.tsx, with a one-line comment and a small, typed set of props. Props carry the book's words: what it holds, not how it looks.
+5. Run check, then look at the gallery in every state, light, dark, and with large text. Then look again as a stranger would.
+
+What good looks like
+- The main button is the clearest thing on any screen, and there is only one kind of it.
+- Pressed, busy, grey, wrong, chosen and empty are each drawn on purpose. A grey button says why.
+- Loading has the shape of what will come. Empty says what this place is for and offers the first step. Error says what to do now.
+- Text grows without being cut: no fixed height on anything that holds text.
+- Every component passes testID down and takes the spoken label where it shows only an icon.
+- Details that cost little and show care: numbers that line up, hairlines instead of boxes, an icon on the optical centre.
+
+Do not add components for later. If two components differ only in a colour, make one.
+In done, put into decisions what a screen worker must know: which component leads a screen, how spacing works, what not to combine.

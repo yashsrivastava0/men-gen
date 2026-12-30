@@ -1,0 +1,114 @@
+/** Makes every part once, in the order they need each other. Each part gets exactly what its own deps type asks for. */
+import { join } from 'node:path';
+import type {
+  AppModelStore, BuildPaths, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, HarnessConfig,
+  IntakeItem, JobName, ModelPort, PictureService, Processes, RequestService, StateStore, ToolBox, TrialService, Workspace,
+} from '../contracts/index.ts';
+import { HARNESS_ROOT } from '../core/index.ts';
+import { createAppModelStore, pickExamples, pickHardScreen, planGroups } from '../app-model/index.ts';
+import { createBackend } from '../backend/index.ts';
+import { createChanges, createRequests, routeDone } from '../changes/index.ts';
+import { createChecks } from '../checks/index.ts';
+import { createConductor } from '../conductor/index.ts';
+import { Tasks } from '../conductor/tasks.ts';
+import { createContext } from '../context/index.ts';
+import { createGate } from '../gate/index.ts';
+import { createGenerators } from '../generators/index.ts';
+import { runIntake } from '../intake/index.ts';
+import { createModelPort, createPracticeModel, defaultPractice, type PracticeAnswers } from '../models/index.ts';
+import { createPhone, type PhoneService } from '../phone/index.ts';
+import { roleOf } from '../roles/index.ts';
+import { createRunner } from '../runner/index.ts';
+import { createSkills } from '../skills/index.ts';
+import { createState } from '../state/index.ts';
+import { createPictures, createTools } from '../tools/index.ts';
+import { createTrials } from '../trial/index.ts';
+import { createProcesses, createWorkspace } from '../workspace/index.ts';
+import {
+  endable, envWithFile, intakeOfBuild, lookProblemsOf, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
+} from './adapters.ts';
+import { backendPart } from './backend-join.ts';
+import { trackRunner, type TrackedRunner } from './close.ts';
+import { late } from './late.ts';
+import { practiceAnswers } from './practice/index.ts';
+
+/** Who plays the workers when the build is not live. `true` or nothing: the answers of src/compose/practice. */
+export type PracticeOptions = boolean | { answers: PracticeAnswers };
+
+export interface PartsInput {
+  config: HarnessConfig;
+  paths: BuildPaths;
+  env: Record<string, string | undefined>;
+  clock: Clock;
+  practice?: PracticeOptions | undefined;
+}
+
+export interface Parts {
+  config: HarnessConfig;
+  paths: BuildPaths;
+  state: StateStore;
+  processes: Processes;
+  workspace: Workspace;
+  models: AppModelStore;
+  generators: Generators;
+  modelPort: ModelPort;
+  context: ContextBuilder;
+  runner: TrackedRunner;
+  checks: CheckService;
+  trials: TrialService;
+  gate: Gate;
+  requests: RequestService;
+  changes: ChangeService;
+  pictures: PictureService;
+  toolbox: ToolBox;
+  conductor: EndableConductor;
+  phone: PhoneService;
+  lock: BuildLock;
+  probe(jobs: JobName[]): Promise<IntakeItem[]>;
+}
+
+export async function makeParts(o: PartsInput): Promise<Parts> {
+  const { config, paths, clock } = o;
+  const env = envWithFile(o.env);
+  // two parts that are needed before they can be made
+  const checksLater = late<CheckService>('checks');
+
+  const lock = rememberLock(plainQuestionIds(await createState(paths, clock)));
+  const { state } = lock;
+  const processes = createProcesses(paths);
+  const workspace = createWorkspace(paths, state, processes);
+  const models = createAppModelStore();
+  const generators = createGenerators();
+  const skills = createSkills(join(HARNESS_ROOT, 'skills'));
+  const context = createContext({ paths, config, skills, roleOf, opHelp: opHelpFor });
+  const answers = typeof o.practice === 'object' ? o.practice.answers : practiceAnswers({ paths, state });
+  const modelPort = createModelPort({ config, state, clock, env, ...(config.live ? {} : { practice: createPracticeModel(defaultPractice(answers)) }) });
+  const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
+  const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
+  const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
+  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf });
+  const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
+  const tables = createBackend({ processes, state });
+  const requests = createRequests(forChanges);
+  // on the database a change of the data needs its next migration, or it is held and never published
+  const changes = createChanges({ ...forChanges, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
+  const doneGate = routeDone(gate, changes, state); // a task inside a user's change is judged on the change copy (design 4.10)
+  const pictures = createPictures({ paths, config, clock, state, env });
+  const toolbox = createTools({
+    paths, config, clock, state, workspace, processes, checks, trials, gate: doneGate, requests, models, generators, pictures,
+    opHelp: opHelpLine, skills,
+  });
+  const phone = createPhone({ paths, config, clock, state, processes });
+  const backend = backendPart({
+    paths, state, workspace, models, trials, gate, backend: tables,
+    newTask: (part) => new Tasks(state, clock, roleOf).fromPartial(part),
+  });
+  const conductor = endable(createConductor({
+    paths, config, clock, state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
+    intake: intakeOfBuild(state, runIntake), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
+  }), state, lock.held);
+  return {
+    config, paths, state, processes, workspace, models, generators, modelPort, context, runner, checks, trials, gate,
+    requests, changes, pictures, toolbox, conductor, phone, lock, probe: (jobs) => modelPort.probe(jobs),
+  };
+}

@@ -1,0 +1,6 @@
+import { handle } from '@server';
+
+export default handle('signIn', async ({ input, tx, fail }) => {
+  const person = await tx.find('Person', { name: { same: input.name } });
+  return person ? { user_id: person.id } : fail('wrong_sign_in');
+});

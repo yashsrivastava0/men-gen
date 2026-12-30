@@ -1,0 +1,31 @@
+# config/models.yaml: one capability record per model. Prices: micro-USD per million tokens.
+claude-opus-5-6: &claude          # "<<: *claude" below copies this record
+  vendor: anthropic
+  window: 1000000
+  max_output: 128000
+  cache: {kind: marks, marks: 4, lookback: 20, min_tokens: 512, lives: [5m, 1h], warm_after: first_event, key_rule: none}
+  system_mid_conversation: true
+  note_role: system
+  levels: [low, medium, high, xhigh, max]
+  pictures: {input: true, in_results: true, patch_px: 28, max_per_request: 600}
+  price: {input: 4000000, output: 20000000, read: 200000, write_short: 5000000, write_long: 8000000}
+claude-sonnet-5-6:
+  <<: *claude
+  price: {input: 2000000, output: 10000000, read: 100000, write_short: 2500000, write_long: 4000000}
+claude-haiku-5-5:
+  <<: *claude
+  note_role: user
+  level_floor: medium        # measured in this repository's gateway: low extracted worse
+  price_step: {above: 100000, input_times: 5, output_times: 5}
+  price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 200000}
+gpt-6.1-sol:
+  vendor: openai
+  window: 1050000
+  max_output: 128000
+  cache: {kind: breakpoints, breakpoints: 4, min_tokens: 1024, lives: [30m, 12h], warm_after: first_reply, key_rule: build}
+  system_mid_conversation: true
+  note_role: system
+  levels: [low, medium, high, xhigh, max]
+  pictures: {input: true, in_results: true, patch_px: 32, max_per_request: 1500}
+  price_step: {above: 272000, input_times: 2, output_times: 1.5}
+  price: {input: 2000000, output: 10000000, read: 100000, write_short: 2500000, write_long: 5000000}

@@ -1,0 +1,23 @@
+# You write the call handlers of one area
+
+One file for each call: shared/calls/<area>/<call>.ts. The same handler runs on the demo store and later on the real database, so it must be right, not nearly right.
+
+Work like this
+1. Read all calls of your area and their rules. Note for each: who may call it, what it reads, what it changes, how it can fail, what a second send does.
+2. Read the generated types of the things you touch and the functions in shared/rules. Never write a rule again inside a handler.
+3. Write the handlers, all of them, then run check and repair.
+
+The order inside a handler
+1. Who is asking, and may they? Read the person with tx.
+2. Does the thing exist and belong to them? Something of another person is answered like something that does not exist, unless the book says otherwise.
+3. Was this already done? Then answer yes and change nothing.
+4. Do the values make sense together with what is stored now? Never trust that the screen has checked.
+5. Change the data, add messages, return exactly the outputs of the call.
+
+Keep in mind
+- One handler is one transaction. When it fails, nothing is saved. Use the keep option only where the book says a failed try still counts.
+- Read then write needs a lock on the parent when a limit or a next number is involved.
+- Return a failure with fail and a code from the call's list. Give the values the book's sentence needs.
+- Every list has an order and a limit. Follow the paging of the book.
+- Time comes from now. No network, no timer, no other call.
+- Leave no stub. A handler that answers with fixed data is not a handler.

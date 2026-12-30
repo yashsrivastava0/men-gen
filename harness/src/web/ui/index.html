@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="harness-token" content="__TOKEN__">
+<title>App builder</title>
+<link rel="stylesheet" href="/ui/styles.css">
+<script type="module" src="/ui/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Go to the screens</a>
+<header class="bar">
+  <h1 id="name">App builder</h1>
+  <p id="mode" class="mode"></p>
+  <div id="spend" class="spend"></div>
+  <div id="controls" class="controls"></div>
+</header>
+<section class="now" aria-label="Progress">
+  <p id="sentence" class="sentence" aria-live="polite">Connecting.</p>
+  <ol id="phases" class="phases"></ol>
+</section>
+<section id="turn" class="turn" aria-label="Your turn" aria-live="polite" hidden></section>
+<main id="work" class="work">
+  <nav class="tabs" role="tablist" aria-label="Views" id="tabs"></nav>
+  <div id="view-screens" class="view" role="tabpanel" aria-labelledby="tab-screens"></div>
+  <div id="view-try" class="view" role="tabpanel" aria-labelledby="tab-try" hidden></div>
+  <div id="view-versions" class="view" role="tabpanel" aria-labelledby="tab-versions" hidden></div>
+  <div id="view-report" class="view" role="tabpanel" aria-labelledby="tab-report" hidden></div>
+</main>
+<aside id="talk" class="talk" aria-label="Conversation"></aside>
+<details id="logs" class="logs"><summary>Log for the owner</summary><div id="logs-body"></div></details>
+<dialog id="detail" class="detail" aria-label="Screen"></dialog>
+<p id="toast" class="toast" role="status"></p>
+</body>
+</html>

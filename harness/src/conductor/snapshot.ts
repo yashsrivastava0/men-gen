@@ -1,0 +1,59 @@
+/** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
+import type { BuildSnapshot, TaskRecord } from '../contracts/index.ts';
+import { FINAL, isOpen } from './decide/view.ts';
+import type { Parts } from './parts.ts';
+import { PHASE_LIST } from './phases/index.ts';
+
+type Tile = BuildSnapshot['tiles'][number];
+
+function tileState(tasks: TaskRecord[], screen: string): Tile['state'] {
+  const main = tasks.findLast((t) => t.screen === screen && ['screen', 'example'].includes(t.kind));
+  const extra = tasks.findLast((t) => t.screen === screen && ['fix', 'change'].includes(t.kind) && !FINAL.has(t.status));
+  const t = extra ?? main;
+  if (!t || t.status === 'pending' || t.status === 'cancelled') {
+    return tasks.some((x) => x.screen === screen && x.kind === 'tests' && isOpen(x)) ? 'writing tests' : 'waiting';
+  }
+  if (t.status === 'failed') return 'blocked';
+  if (t.status === 'needs_user') return 'needs you';
+  if (t.status === 'done' || t.status === 'placeholder' || t.status === 'publishing' || t.status === 'blocked') return t.status;
+  return t.step === 'checking' ? 'checking' : 'building';
+}
+
+export function takeSnapshot(p: Parts): BuildSnapshot {
+  const { state, config } = p.d;
+  const build = state.build();
+  const tasks = state.tasks();
+  const model = p.memory.model;
+  const at = PHASE_LIST.findIndex((x) => x.phase === build.phase);
+  const shots = state.events().filter((e) => e.type === 'shot.taken' && e.screen);
+  const latest = new Map(state.verifications().map((r) => [r.item, r])); // the newest result of each line
+  const done = tasks.filter((t) => t.status === 'done');
+  const holes = tasks.filter((t) => ['screen', 'example'].includes(t.kind) && t.status === 'placeholder' && tasks.findLast((x) => x.screen === t.screen && x.kind === t.kind) === t);
+  return {
+    build,
+    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(tasks, s.id), shot: (shots.findLast((e) => e.screen === s.id)?.data.shot as string | undefined) ?? null })),
+    phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd })),
+    questions: state.questions(),
+    changes: state.changes(),
+    versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),
+    spent_micro_usd: state.ledger.spent(),
+    budget_micro_usd: config.settings.budget.build,
+    preview: { url: p.memory.previewUrl, version: build.app_version },
+    honest: {
+      not_run: [...latest.values()].filter((r) => r.verdict === 'did-not-run').length,
+      placeholders: holes.map((t) => `${t.title}: ${t.outcome?.say ?? ''}`),
+      degraded: done.filter((t) => t.degraded.length).map((t) => `${t.title}: ${t.degraded.join(', ')}`),
+      never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
+      stand_in: /stand.?in/i.test(model?.source.label ?? ''),
+      gaps: [
+        ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
+        ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
+        ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),
+        ...done.flatMap((t) => t.outcome?.notes?.exceptions.map((e) => `Exception to ${e.rule}: ${t.title}`) ?? []),
+        ...done.flatMap((t) => t.outcome?.notes?.assumptions.map((a) => `Assumed: ${a}`) ?? []),
+      ],
+    },
+    last_seq: state.events().at(-1)?.seq ?? 0,
+  };
+}

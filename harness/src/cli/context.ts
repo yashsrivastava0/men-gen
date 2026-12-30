@@ -1,0 +1,46 @@
+/** What every command gets: the terminal, the builds folder and the function that puts a harness together. */
+import type {
+  BuildPaths, Conductor, HarnessConfig, IntakeResult, StateStore,
+} from '../contracts/index.ts';
+
+/** What `composeHarness` of src/compose gives back. */
+export interface Harness {
+  config: HarnessConfig;
+  paths: BuildPaths;
+  state: StateStore;
+  conductor: Conductor;
+  web(port: number): Promise<{ url: string; stop(): Promise<void> }>;
+  intake(o: IntakeRequest): Promise<IntakeResult>;
+  close(): Promise<void>;
+}
+export interface IntakeRequest {
+  bookDir: string;
+  answers: { country: string | null; currency: string | null };
+  allowUnverifiedHash?: boolean;
+}
+export type Compose = (o: { buildsDir: string; app: string; env: NodeJS.ProcessEnv }) => Promise<Harness>;
+
+export interface CliContext {
+  out(line: string): void;
+  err(line: string): void;
+  env: NodeJS.ProcessEnv;
+  buildsDir: string;
+  compose: Compose;
+  loadConfig(env: NodeJS.ProcessEnv): Promise<HarnessConfig>;
+  /** asks on the terminal; null when nobody can answer */
+  ask(question: string): Promise<string | null>;
+  openUrl(url: string): Promise<void>;
+  onInterrupt(fn: () => void): () => void;
+  /** resolves when the process is told to end while the page is open */
+  exitNow(code: number): void;
+}
+
+export function modeLine(config: HarnessConfig): string {
+  return config.live
+    ? 'Live: real models, real cost. The money limit is in force.'
+    : 'Practice model: no real AI, no cost. Set LLM_MODE=live for real models.';
+}
+
+export function money(microUsd: number): string {
+  return `USD ${(Math.round(microUsd / 10_000) / 100).toFixed(2)}`;
+}

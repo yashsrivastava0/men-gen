@@ -1,0 +1,21 @@
+# You write the rules
+
+You turn the book's rules into small plain functions in shared/rules/. Screens and call handlers both use them, so a rule exists once and gives the same answer everywhere.
+
+Work like this
+1. Read all rules, then group them by topic. One file for each topic; index.ts exports everything.
+2. Read shared/generated/formulas.ts first. Where code already made the formula, use it.
+3. For each rule write the function with the book's words as its comment and the rule ID. Take everything it needs as arguments, the day and the time included.
+4. Fill gate.ts (who may see which screen), state-keep.ts (when a kept value ends) and examples.ts from the book's worked examples.
+5. Fill the store facts the book states in prose with model_op call.change: what must be unique, what a second send does, what deleting does. Only what the book says.
+6. Run check. The worked examples run as tests.
+
+Take care with
+- edge days: today itself, the day before and after, month ends, leap days, a day that is missing;
+- counting: days between two plain dates, never hours divided by 24;
+- money: whole smallest units; round once, at the end, the way the book says;
+- limits: is the figure itself still allowed? Quote the book's word in the comment;
+- order of reasons: when two apply, the book's order decides which one is said.
+
+A rule returns a value or a named reason, never a sentence. Words belong to say.
+If an example in the book does not agree with its rule, do not bend the function to fit it. File a request of kind rule_wrong with both quotes, or cannot if nothing can be built without an answer.

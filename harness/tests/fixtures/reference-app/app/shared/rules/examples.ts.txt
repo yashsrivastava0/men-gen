@@ -1,0 +1,7 @@
+/** Turns the plain numbers of the book's examples into real values and calls the rules. */
+import { backOn, costOf } from './lending';
+
+export const examples: Record<string, (inputs: Record<string, number>) => number> = {
+  'RUL-001': (i) => Number(backOn(`2027-04-${String(i.today).padStart(2, '0')}`, i.days ?? 0).slice(8)),
+  'RUL-002': (i) => costOf(i.fee ?? 0, i.days ?? 0),
+};

@@ -1,0 +1,10 @@
+node_modules/
+/builds/
+.env
+.env.*
+!.env.example
+*.log
+.expo/
+dist/
+.out/
+expo-env.d.ts

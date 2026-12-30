@@ -1,0 +1,25 @@
+---
+name: demo-data
+description: "Believable people, prices, dates and texts for the demo sets."
+roles: [data, test-writer, shared-fixer, editor]
+version: 1
+source: ours
+---
+Make a cast before you make rows: six to ten people with a name, an age, a habit, a reason to use the app. Every row then belongs to somebody.
+
+```ts
+const typical = [
+  { thing: 'Task', values: { id: 'task_keys', title: 'Hand over the old keys', state: 'open', due_on: '@day+12' } },
+];
+```
+Take the exact types and set names from shared/generated/demo/index.ts.
+
+- Days are written from the story day: @day-3, @day+12. Moments with a time: @moment-1T18:40.
+- Spread: some things late, one today, several soon, a few far away. Times like 18:40, not 12:00.
+- Amounts that people really pay there, in whole smallest units. A total is the sum of its lines.
+- Titles in the voice of the person: "Call Mum about the piano", not "Task 3".
+- Reviews and messages differ in length: one word, one sentence, a small story.
+- Names fit the country and its mix of people. No famous people, no jokes, no real phone numbers or addresses.
+- full: more rows than a screen holds, the longest name, every state, every optional field.
+- broken: no picture, no optional value, a person without a second name, a list with one row.
+- Pictures: the same person keeps the same picture. Search for the thing itself in the app's picture style.

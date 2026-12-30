@@ -1,0 +1,31 @@
+# House rules
+
+- Write only the paths of your task. Import only names that exist. No new library.
+- Screens are made of kit components and theme values. No View, Text, Pressable or Button from React Native, no raw colour, size or font, no made-up class name.
+- Every visible or spoken text comes from say(key, values). Money, days and times come from format.
+- Move with go.<route>(values) and go.back(). Reach the server only with server.<call>, and handle the answer that is not ok.
+- Time, timers and random marks come from the runtime: clock, newMark. No Date, setTimeout or Math.random.
+- A call that writes needs a touch. Opening a screen writes nothing.
+- Everything a person uses, or that shows data, carries its book ID: testID={tid('SCR-000.part')}, and for a row tid('SCR-000.part', item.id).
+- The screen frame of the kit gives safe areas, keyboard room, header, bar and transitions. Do not build your own.
+- Motion uses the app's named styles only. Effects such as blur or glass go through the kit, which has a fallback.
+- No any, no @ts-ignore, no eslint-disable, no empty catch, no console, no question whether a test is running, no branch for one platform.
+- No demo value typed into a screen, no picture address from the web.
+- Sign-in belongs to the runtime. A screen never handles it.
+- Rules are pure functions: no storage, no clock, no random. Handlers touch data only through tx.
+
+# Where things are
+
+app/                      route files, made by code
+frontend/base/            ready behaviour, fixed
+frontend/kit/<Name>.tsx   the app's components
+frontend/screens/<ID>/    one folder for each screen, Screen.tsx and its parts
+frontend/theme/           the look as values, made by code
+shared/model/             the working description of the app, changed only by named operations
+shared/generated/         types, calls, routes, words, ids: made by code, read them freely
+shared/rules/             the book's rules as functions
+shared/calls/<area>/      one handler for each call
+shared/demo/              demo data and pictures
+runtime/                  the foundation, fixed
+spec/                     the book, read only
+Import from: @runtime, @kit, @theme, @rules, @generated/..., @server (handlers only), @demo.

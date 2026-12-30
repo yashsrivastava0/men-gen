@@ -1,0 +1,14 @@
+/** Builds the two or three screens that set the bar for the whole app. */
+import type { RoleDefinition } from '../contracts/index.ts';
+import { END, READ, SEE, WRITE, screenFolders } from './groups.ts';
+import { SCREEN_SKILLS } from './screen.ts';
+
+export const example: RoleDefinition = {
+  name: 'example',
+  tools: [...READ, ...WRITE, 'check', 'request', 'find_image', ...SEE, ...END],
+  lease: screenFolders,
+  noRead: () => ['tests/'],
+  mayReadInputs: true,
+  copyHasTests: false,
+  skills: SCREEN_SKILLS,
+};

@@ -1,0 +1,41 @@
+import { expect, test } from '../../runtime/testing';
+import { buttonsReachable, enoughContrast, noBrokenText, noSidewaysScroll, openingWritesNothing } from '../../runtime/testing/typed';
+
+test('T-003 after five seconds the row says that Ben has it', async ({ world }) => {
+  await world.load('SCR-002/ada-looks');
+  const ada = await world.phone('person-ada');
+  await ada.open('tool_list');
+  await expect(ada.id('SCR-002.tool_line:tool-drill')).toContainText('Free, €2.50 a day');
+  const sent = await world.as('person-ben').call('borrowTool', { tool_id: 'tool-drill', days: 3, note: '', send_key: 'k-1' });
+  expect(sent).toMatchObject({ ok: true });
+  await expect(ada.id('SCR-002.tool_line:tool-drill')).toContainText('Free');
+  await world.clock.advance(5100);
+  await expect(ada.id('SCR-002.tool_line:tool-drill')).toHaveText('Ben has it until 23 Apr');
+});
+test('T-004 an empty shelf says so', async ({ world }) => {
+  await world.load({ base: 'empty', now: '2027-04-20T08:00:00Z', user: 'person-ada', rows: { Person: [{ id: 'person-ada', name: 'Ada', role: 'Neighbour' }] } });
+  const ada = await world.phone();
+  await ada.open('tool_list');
+  await expect(ada.id('SCR-002.m.empty')).toHaveText('There is nothing on the shelf yet.');
+});
+test('T-005 the next person sees nothing of her line', async ({ world }) => {
+  await world.load('ada-looks');
+  const phone = await world.phone('person-ada');
+  await phone.open('tool_show', { tool_id: 'tool-drill' });
+  await phone.type('SCR-003.note', 'Only for me');
+  await phone.open('tool_list');
+  await phone.id('SCR-002.sign_out').click();
+  await phone.type('SCR-001.name', 'Ben');
+  await phone.id('SCR-001.go_in').click();
+  await phone.open('tool_show', { tool_id: 'tool-drill' });
+  await expect(phone.id('SCR-003.note')).toHaveValue('');
+});
+test('the typed checks on the very full list', async ({ world }) => {
+  await world.load({ base: 'full', now: '2027-04-20T08:00:00Z', user: 'person-ada' });
+  const ada = await world.phone();
+  await openingWritesNothing(world, ada, ['signIn', 'signOut', 'borrowTool', 'giveBack'], () => ada.open('tool_list'));
+  await noSidewaysScroll(ada);
+  await noBrokenText(ada);
+  await enoughContrast(ada);
+  await buttonsReachable(ada, ['SCR-002.sign_out']);
+});

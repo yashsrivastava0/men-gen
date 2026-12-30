@@ -1,0 +1,74 @@
+/** Step 7, unit tests in reach: rules, calls and kit parts. A test whose subject is not built yet is waiting: neither pass nor fail. */
+import { join, relative, sep } from 'node:path';
+import type { Problem, Processes } from '../../contracts/index.ts';
+import { exists, listFiles, messageOf, sha256File } from '../../core/index.ts';
+import { kindOf, problem } from '../deps.ts';
+
+/** For one tool. 150 s was too short on a busy Mac (measured 2026-12-27, load 28). */
+const LIMIT_MS = 300_000;
+
+interface JestAnswer { testResults: { name: string; message?: string; status?: string; assertionResults: { status: string; fullName: string; failureMessages?: string[] }[] }[] }
+
+export function testFoldersFor(files: string[]): string[] {
+  const out = new Set<string>();
+  for (const f of files) {
+    const kind = kindOf(f);
+    if (kind === 'rule') ['tests/rules/', 'tests/generated/rules/'].forEach((d) => out.add(d));
+    if (kind === 'call') { out.add(`tests/calls/${f.split('/')[2]}/`); out.add(`tests/generated/calls/${f.split('/')[2]}/`); }
+    if (kind === 'kit') out.add(`tests/generated/kit/${f.split('/')[2]!.replace(/\.[jt]sx?$/, '')}.`);
+  }
+  return [...out].sort();
+}
+
+export async function unitTests(o: { appDir: string; live: string; files: string[]; writesTests: boolean; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+  const reach = testFoldersFor(o.files);
+  if (!reach.length) return { problems: [], waiting: 0, ran: 0 };
+  const inReach = (f: string) => reach.some((d) => f.startsWith(d)) && /\.test\.[jt]sx?$/.test(f);
+  const here = (await listFiles(join(o.appDir, 'tests'))).map((f) => `tests/${f}`).filter(inReach);
+  if (!o.writesTests && o.live !== o.appDir) {
+    // tests come from live, never from the worker's copy
+    for (const f of (await listFiles(join(o.live, 'tests'))).map((t) => `tests/${t}`).filter(inReach)) {
+      if (!here.includes(f)) return { why: `${f} is not in this copy` };
+      if ((await sha256File(join(o.live, f))) !== (await sha256File(join(o.appDir, f)))) return { why: `${f} is not the published test` };
+    }
+  }
+  if (!here.length) return { problems: [], waiting: 0, ran: 0 };
+  // component tests run in Jest, rules and calls in Vitest (the template's settings); both answer in the same form
+  const sets = [here.filter((f) => f.includes('.unit.test.')), here.filter((f) => !f.includes('.unit.test.'))];
+  const total = { problems: [] as Problem[], waiting: 0, ran: 0 };
+  for (const [i, files] of sets.entries()) {
+    if (!files.length) continue;
+    const answer = await runSet(o, i === 0 ? 'jest' : 'vitest', files);
+    if ('why' in answer) return answer;
+    total.problems.push(...answer.problems); total.waiting += answer.waiting; total.ran += answer.ran;
+  }
+  return total;
+}
+
+async function runSet(o: { appDir: string; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+  const program = join(o.appDir, 'node_modules/.bin', tool);
+  if (!(await exists(program))) return { why: `${tool} is not in the libraries of the copy` };
+  const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', '--silent', '--forceExit', '--runTestsByPath', ...here]
+    : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', ...here];
+  let run;
+  try {
+    run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });
+  } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
+  if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
+  let answer: JestAnswer;
+  try { answer = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))) as JestAnswer; } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
+  const problems: Problem[] = [];
+  let waiting = 0; let ran = 0;
+  for (const file of answer.testResults) {
+    const path = relative(o.appDir, file.name).split(sep).join('/');
+    if (!file.assertionResults.length && file.status === 'failed') problems.push(problem('unit', path, null, `The test file did not start: ${plain(file.message ?? '')}`));
+    for (const t of file.assertionResults) {
+      const message = plain(t.failureMessages?.[0] ?? '');
+      if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && /not[ _]built/i.test(message))) { waiting += 1; continue; }
+      ran += 1;
+      if (t.status === 'failed') problems.push(problem('unit', path, null, `${t.fullName}: ${message}`, { symbol: t.fullName }));
+    }
+  }
+  return { problems, waiting, ran };
+}
+const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('at ')).slice(0, 4).join(' ').slice(0, 300);

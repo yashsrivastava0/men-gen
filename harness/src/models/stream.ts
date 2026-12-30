@@ -1,0 +1,213 @@
+/** Pi's StreamFn for one conversation: breaker, limiter, money, cache marks, the call, the ledger, settle (design 6.12). */
+import { createAssistantMessageEventStream } from '@earendil-works/pi-ai';
+import type { Api, AssistantMessage, AssistantMessageEvent, AssistantMessageEventStream, Model, SimpleStreamOptions, TranscriptContext } from '@earendil-works/pi-ai';
+import type { CallIdentity, Clock, HarnessConfig, PiStream, ResolvedModel, StateStore } from '../contracts/index.ts';
+import { HarnessError, messageOf, redact, sha256 } from '../core/index.ts';
+import type { Breaker } from './breaker.ts';
+import { frontOf, placeMarks } from './cache-marks.ts';
+import type { Limiter, Ticket } from './limiter.ts';
+import type { Money } from './money.ts';
+import type { PracticeModel } from './practice/model.ts';
+import { costOf, estimateTokens, worstCase } from './price.ts';
+import { SilenceWatch } from './silence.ts';
+import { sortProblem } from './sort.ts';
+import { keyFor, piModel, streamsOf } from './vendors.ts';
+import type { WarmFronts } from './warm.ts';
+
+export interface StreamParts {
+  config: HarnessConfig; state: StateStore; clock: Clock; env: Record<string, string | undefined>;
+  practice: PracticeModel; money: Money; warm: WarmFronts;
+  limiter(m: ResolvedModel): Limiter; breaker(m: ResolvedModel): Breaker;
+}
+/** `onWait` tells the runner that the time now passing is a queue, not a silent model; `front` is WorkerContext.hash. */
+export type PortOptions = SimpleStreamOptions & { onWait?: (waiting: boolean) => void; front?: string };
+
+const LEVEL_IS_HIGH = new Set(['high', 'xhigh', 'max']);
+
+export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIdentity): PiStream {
+  const { config, state, clock, money } = parts;
+  const { record } = model;
+  const { settings } = config;
+  let cached = 0; // what the vendor's cache holds of this conversation, by its own count
+  let attempt = 0;
+
+  async function run(pi: Model<Api>, context: TranscriptContext, options: PortOptions, out: AssistantMessageEventStream): Promise<void> {
+    const fail = (message: string, stopReason: 'error' | 'aborted' = 'error'): void => {
+      const error: AssistantMessage = {
+        role: 'assistant', content: [], api: pi.api, provider: pi.provider, model: pi.id, stopReason, errorMessage: redact(message),
+        usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+        timestamp: clock.now().getTime(),
+      };
+      out.push({ type: 'error', reason: stopReason, error });
+      out.end();
+    };
+    const breaker = parts.breaker(model);
+    const limiter = parts.limiter(model);
+    const input = estimateTokens(context.messages);
+    const worst = worstCase(record, input, cached, model.output);
+    options.onWait?.(true);
+    let ticket: Ticket;
+    let settle: () => void;
+    try {
+      if (!(await breaker.pass(options.signal))) return fail(`error outage: the model service has not answered for ${settings.outage.max_min} minutes.`);
+      ticket = await limiter.acquire({
+        priority: who.priority, room: () => money.fits(who.phase, worst) || money.settled,
+        ...(options.signal ? { signal: options.signal } : {}),
+      });
+      if (!money.fits(who.phase, worst)) {
+        ticket.release();
+        return fail('error budget: this request does not fit the money left for the build. Raise the budget to go on.');
+      }
+      settle = money.hold(worst);
+    } finally {
+      options.onWait?.(false);
+    }
+    attempt += 1;
+    const cut = new AbortController();
+    const abort = (): void => cut.abort();
+    options.signal?.addEventListener('abort', abort, { once: true });
+    if (options.signal?.aborted) abort();
+    let silent = '';
+    const quiet = LEVEL_IS_HIGH.has(model.level) ? settings.stream.silence_s_high_effort : settings.stream.silence_s;
+    const watch = new SilenceWatch(clock, settings.stream.first_event_s * 1000, quiet * 1000, (say) => {
+      silent = say;
+      cut.abort();
+    });
+    let retryAfter: number | null = null;
+    let requestId = '';
+    let end: Extract<AssistantMessageEvent, { type: 'done' | 'error' }> | null = null;
+    let sawStart = false;
+    try {
+      const { onWait: _wait, front: _front, ...rest } = options;
+      const sent: SimpleStreamOptions = {
+        ...rest, signal: cut.signal, reasoning: model.level, maxTokens: model.output, cacheRetention: 'short', sessionId,
+        disableContinuation: true, maxRetries: 0, maxRetryDelayMs: 0, identity: { attribution: null },
+        onPayload: (payload) => placeMarks(payload, record, context.messages, settings.cache),
+        onProviderStreamEvent: () => watch.beat(),
+        onResponse: ({ headers }) => {
+          requestId = headers['request-id'] ?? headers['x-request-id'] ?? '';
+          retryAfter = retryAfterMs(headers, clock);
+          const left = Number(headers['anthropic-ratelimit-input-tokens-remaining'] ?? headers['x-ratelimit-remaining-tokens'] ?? Number.NaN);
+          const reset = Date.parse(headers['anthropic-ratelimit-input-tokens-reset'] ?? '') - clock.now().getTime();
+          if (Number.isFinite(left) && Number.isFinite(reset)) limiter.headroom(left, input, reset);
+        },
+      };
+      const inner = config.live
+        ? streamsOf(record).streamSimple(pi, context, { ...sent, apiKey: keyFor(record, parts.env) })
+        : parts.practice.stream(who, clock, pi, context, sent);
+      for await (const event of inner) {
+        if (event.type === 'done' || event.type === 'error') {
+          end = event;
+          break;
+        }
+        watch.beat();
+        if (event.type === 'start') sawStart = true;
+        else if (record.cache.warm_after === 'first_event') parts.warm.mark(record, who, ticket.sentAt, options.front);
+        out.push(event);
+      }
+    } catch (error) {
+      if (!end) return fail(`error ${error instanceof HarnessError ? error.code : 'harness'}: ${messageOf(error)}`); // no key, unknown vendor: nothing was sent
+    } finally {
+      watch.stop();
+      options.signal?.removeEventListener('abort', abort);
+      try {
+        if (end) await account(end, context, ticket.sentAt, sawStart, requestId, input);
+      } finally {
+        settle();
+        ticket.release();
+      }
+    }
+    if (!end) return fail('Connection error: the stream ended without an answer.');
+    if (end.type === 'done') {
+      breaker.ok();
+      parts.warm.mark(record, who, ticket.sentAt, options.front);
+      const u = end.message.usage;
+      cached = u.input + u.cacheRead + u.cacheWrite;
+      out.push(end);
+      return out.end();
+    }
+    const said = end.error;
+    if (silent && !options.signal?.aborted) Object.assign(said, { stopReason: 'error', errorMessage: silent });
+    const wait = retryAfter ?? retryDelayIn(said.errorMessage ?? '');
+    said.errorMessage = redact(`${said.errorMessage ?? 'unknown error'}${wait === null ? '' : ` [retry after ${Math.ceil(wait)} ms]`}`);
+    const problem = sortProblem(said);
+    const refusedForRate = problem === 'ramp' || (problem === 'try_again' && /(?<![\w.])429(?!\w)|rate.?limit|slow_down|too many requests/i.test(said.errorMessage));
+    if (refusedForRate) limiter.rateError(ticket.sentAt, wait ?? settings.retry.first_wait_s * 1000);
+    if (problem === 'offline' || (problem === 'try_again' && !refusedForRate)) breaker.fail();
+    else if (problem !== 'aborted') breaker.ok();
+    out.push({ type: 'error', reason: said.stopReason === 'aborted' ? 'aborted' : 'error', error: said });
+    out.end();
+  }
+
+  /** One ledger line for every attempt that reached the vendor: a cut stream is still billed. */
+  async function account(end: Extract<AssistantMessageEvent, { type: 'done' | 'error' }>, context: TranscriptContext, sentAt: number, sawStart: boolean, requestId: string, input: number): Promise<void> {
+    const message = end.type === 'done' ? end.message : end.error;
+    const u = message.usage;
+    let estimated = false;
+    if (end.type === 'error' && sawStart) {
+      const written = message.content.length ? estimateTokens(message.content) : 0;
+      if (u.input + u.cacheRead + u.cacheWrite === 0) {
+        u.input = input;
+        estimated = true;
+      }
+      if (written > u.output) {
+        u.output = written;
+        estimated = true;
+      }
+    }
+    const cost = costOf(record, u);
+    const ok = end.type === 'done';
+    await state.ledger.add({
+      ts: clock.now().toISOString(), build: who.build, phase: who.phase, task: who.task, role: who.role, job: who.job,
+      conversation: who.conversation, model: record.id, vendor: record.vendor, level: model.level,
+      input: u.input, output: u.output, cache_read: u.cacheRead, cache_write: u.cacheWrite, reasoning: u.reasoning ?? 0,
+      cost_micro_usd: cost, ok,
+    });
+    const front = frontOf(context.messages);
+    const parts4 = [context.messages[0], front.group ? context.messages.find((m) => m.role === 'user') : null];
+    state.log({
+      kind: 'model', result: ok ? 'ok' : 'fail', task: who.task, conversation: who.conversation, job: who.job, model: record.id, attempt,
+      input: u.input, output: u.output, cache_read: u.cacheRead, cache_write: u.cacheWrite, cache_write_1h: u.cacheWrite1h ?? 0,
+      cost_micro_usd: cost, estimated, stop: message.stopReason, ms: Math.round(clock.ms() - sentAt), request_id: requestId,
+      prefix: sha256(JSON.stringify(parts4, (key, value: unknown) => (key === 'timestamp' ? undefined : value))),
+      ...(ok ? {} : { why: redact(message.errorMessage ?? '') }),
+    });
+    if (message.diagnostics?.some((d) => d.type === 'anthropic_input_transformations')) {
+      state.log({ kind: 'error', result: 'fail', code: 'thinking_dropped', conversation: who.conversation, task: who.task });
+    }
+    money.warn();
+  }
+
+  const sessionId = record.cache.key_rule === 'none' ? who.conversation : record.cache.key_rule === 'build' ? who.build : `${who.build}-${who.group ?? who.job}`;
+  const streamFn = (pi: Model<Api>, context: TranscriptContext, options: PortOptions = {}): AssistantMessageEventStream => {
+    const out = createAssistantMessageEventStream();
+    run(pi, context, options, out).catch((error: unknown) => {
+      const stopped = options.signal?.aborted === true;
+      const message = {
+        role: 'assistant', content: [], api: pi.api, provider: pi.provider, model: pi.id, stopReason: stopped ? 'aborted' : 'error',
+        errorMessage: stopped ? 'Request was aborted' : `error harness: ${redact(messageOf(error))}`, timestamp: clock.now().getTime(),
+        usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+      } as AssistantMessage;
+      out.push({ type: 'error', reason: stopped ? 'aborted' : 'error', error: message });
+      out.end();
+    });
+    return out;
+  };
+  return { model: piModel(record), streamFn, sessionId, thinkingLevel: model.level };
+}
+
+function retryAfterMs(headers: Record<string, string>, clock: Clock): number | null {
+  const ms = Number.parseFloat(headers['retry-after-ms'] ?? '');
+  if (Number.isFinite(ms)) return ms;
+  const value = headers['retry-after'];
+  if (!value) return null;
+  const seconds = Number(value);
+  const wait = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - clock.now().getTime();
+  return Number.isFinite(wait) ? Math.max(0, wait) : null;
+}
+
+/** Google writes the wait into the error body. */
+function retryDelayIn(text: string): number | null {
+  const found = /"retryDelay"\s*:\s*"([\d.]+)s"/.exec(text)?.[1];
+  return found ? Number(found) * 1000 : null;
+}

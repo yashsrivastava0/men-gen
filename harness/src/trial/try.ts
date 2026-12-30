@@ -1,0 +1,45 @@
+/** The tool `try`: build this copy, open its screens, run their tests; the answer is text a worker can act on (design 5.3). */
+import type { StartTest } from './index.ts';
+import type { RunTestsOptions } from './run-tests.ts';
+import { problemLines } from './session.ts';
+import type { Trials } from './session.ts';
+import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
+
+/** One rerun is enough to call a test unsteady while a worker waits; the gate uses the full number of the settings. */
+const RERUNS = 1;
+
+export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>): TrialService['try'] {
+  return (o) => trials.withApp<{ verdict: Verdict; run: TestRun | null; text: string }>('try', o, async (running, app) => {
+    const screens = [...new Set([...(o.task.screen ? [o.task.screen] : []), ...o.task.screens])];
+    const gallery = o.task.kind === 'kit' || o.task.area === 'look' ? ['/__kit'] : [];
+    const opened = await startTest(running, o.model, gallery.length ? [...gallery, ...screens] : screens.length ? screens : undefined);
+    const names = o.task.brief['journeys'];
+    const journeys = o.task.kind === 'journey-tests' ? (Array.isArray(names) ? names.map(String) : Object.keys(o.model.journeys)) : undefined;
+    const run = o.tests === 'none' ? null : await runTests(running, {
+      appDir: app.dir, testsDir: o.testsDir, typed: !journeys, model: o.model, reruns: RERUNS,
+      ...(screens.length || journeys ? { screens: journeys ? [] : screens } : {}), ...(journeys ? { journeys } : {}),
+      ...(o.only?.length ? { only: o.only } : {}), ...(o.signal ? { signal: o.signal } : {}),
+    });
+    const silent = opened.some((p) => p.message.startsWith('did-not-run'));
+    const failed = opened.some((p) => !p.message.startsWith('did-not-run')) || run?.verdict === 'fail';
+    const verdict: Verdict = failed ? 'fail' : silent || run?.verdict === 'did-not-run' ? 'did-not-run' : 'pass';
+    trials.logs.add(o.task.id, 'console', [...problemLines(opened), ...(run?.console ?? [])]);
+    return { verdict, run, text: textOf(verdict, problemLines(opened), run) };
+  }, (text) => ({ verdict: text.startsWith('try: fail') ? 'fail' : 'did-not-run', run: null, text }));
+}
+
+export function textOf(verdict: Verdict, opened: string[], run: TestRun | null): string {
+  const results = run?.results ?? [];
+  const count = (v: Verdict) => results.filter((r) => r.verdict === v && !r.unsteady).length;
+  const unsteady = results.filter((r) => r.unsteady);
+  const order = (a: { id: string; title: string }, b: { id: string; title: string }) => `${a.id} ${a.title}`.localeCompare(`${b.id} ${b.title}`, 'en', { numeric: true });
+  const parts = [`${count('pass')} passed`, `${count('fail')} failed`, ...(unsteady.length ? [`${unsteady.length} unsteady`] : []), ...(count('did-not-run') ? [`${count('did-not-run')} did not run`] : [])];
+  const lines = [`try: ${verdict}  build ok, ${run ? `${results.length} tests: ${parts.join(', ')}` : 'no tests asked for'}`, ...opened.map((l) => `OPEN ${l}`)];
+  for (const r of results.filter((x) => x.verdict !== 'pass').sort(order).slice(0, 40)) {
+    lines.push(`${r.unsteady ? 'UNSTEADY' : r.verdict === 'fail' ? 'FAIL' : 'DID-NOT-RUN'} ${r.id} "${r.title}"${r.book_lines.length ? ` (${r.book_lines.join(', ')})` : ''}`);
+    if (r.expected ?? r.got) lines.push(`  expected ${r.expected ?? 'something else'}, got ${r.got ?? 'nothing'}`);
+    if (r.message) lines.push(`  ${r.message}`);
+  }
+  lines.push(...(run?.console.length ? run.console.slice(0, 10).map((c) => `console: ${c}`) : ['console: none']));
+  return lines.join('\n');
+}

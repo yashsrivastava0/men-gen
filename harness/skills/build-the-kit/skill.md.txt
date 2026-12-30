@@ -1,0 +1,51 @@
+---
+name: build-the-kit
+description: "How a kit component is written from the base, with all its states, and what makes a family."
+roles: [kit, shared-fixer, editor]
+version: 1
+source: ours
+---
+A kit component is a face on ready behaviour. Base gives pressing, busy, focus and spoken labels.
+
+```tsx
+/** CMP-01: the one main action of a screen. */
+import { ButtonBase } from '@kit';
+
+interface MainButtonProps {
+  testID: string;
+  label: string;
+  onPress: () => unknown;
+  busy?: boolean;
+  /** why it does not work now, in the book's words */
+  blocked?: string | null;
+}
+export function MainButton({ testID, label, onPress, busy, blocked }: MainButtonProps) {
+  return <ButtonBase testID={testID} label={label} onPress={onPress} busy={busy} blocked={blocked} fill="main" letters="onMain" wide />;
+}
+```
+
+The family, decided before the first file
+- Control height: one for main controls (52 is a good start), one for small ones, never under 44.
+- One corner from the look. Inner corner = outer corner minus the space between.
+- One way to show depth: tone, line or shadow. Not all three.
+- One answer to a touch: the press motion, everywhere the same.
+- Rows: the same space left and right, the text column starts at one line down the whole screen.
+
+States, each drawn on purpose
+- normal, pressed, busy, grey with a reason, wrong, chosen, empty. Take the list from the component's record.
+- Busy keeps the size, so nothing jumps.
+- Grey stays readable. Its reason stands below in small letters.
+- Wrong shows words and a mark, never only a colour.
+
+Views for a whole screen
+- Loading: the shape of the content in quiet tone, no spinner in an empty page. Show it only when nothing is known yet.
+- Empty: one line about what this place will hold, one button to begin. A small drawing in the app's style, if the look has one.
+- Error: what did not work, what the person can do now, a button to try again. No code numbers.
+
+Props
+- Name what it holds: title, amount, person, due. Not big, blue or variant2.
+- At most one choice of size or tone. If a screen wants more, the screen or the look is wrong.
+- Children only where any content may stand.
+- testID and the spoken label go through to the element a person touches.
+
+Look at your part with one letter, with forty, with none, dark, and with large text. Next to its neighbours, not alone: a kit is judged as a family.

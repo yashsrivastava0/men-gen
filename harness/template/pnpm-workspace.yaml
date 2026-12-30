@@ -1,0 +1,11 @@
+# The app's own install: one plain folder of libraries, as Metro and Expo expect it.
+packages: []
+nodeLinker: hoisted
+autoInstallPeers: false
+strictPeerDependencies: false
+# Which libraries may run a script while they install.
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@shopify/react-native-skia': true
+  '@parcel/watcher': false

@@ -1,0 +1,70 @@
+import { expect, test } from '../../runtime/testing';
+import { lostAnswerIsSafe, twoTapsSendOnce } from '../../runtime/testing/typed';
+
+const drill = { tool_id: 'tool-drill' };
+
+test('T-006 it is hers until 23 April and Kim has the message', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const ada = await world.phone();
+  await ada.open('tool_show', drill);
+  await expect(ada.id('SCR-003.back_by')).toHaveText('Back on the shelf on 23 Apr, that costs €7.50.');
+  await ada.type('SCR-003.note', 'For one hole.');
+  await ada.id('SCR-003.borrow').click();
+  await expect(ada.id('SCR-003.borrow.done')).toHaveText('It is yours until 23 Apr.');
+  expect(await world.data('Tool', 'tool-drill')).toMatchObject({ state: 'lent', lent_to: 'person-ada', back_on: '2027-04-23', note: 'For one hole.' });
+  expect(JSON.stringify(await world.messages())).toContain('person-kim');
+});
+test('T-007 Ben was faster: her line stays, nothing changes', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const ada = await world.phone();
+  await ada.open('tool_show', drill);
+  await ada.type('SCR-003.note', 'For one hole.');
+  await world.as('person-ben').call('borrowTool', { ...drill, days: 3, note: '', send_key: 'k-ben' });
+  await ada.id('SCR-003.borrow').click();
+  await expect(ada.id('SCR-003.borrow.taken_meanwhile')).toHaveText('Ben was faster and has it until 23 Apr.');
+  await expect(ada.id('SCR-003.note')).toHaveValue('For one hole.');
+  expect(await world.data('Tool', 'tool-drill')).toMatchObject({ lent_to: 'person-ben' });
+});
+test('T-008 a lost answer borrows once', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const ada = await world.phone();
+  await ada.open('tool_show', drill);
+  await lostAnswerIsSafe(world, ada, 'SCR-003.borrow', 'borrowTool', 'send_key');
+  expect((await world.messages()).length).toBe(1);
+});
+test('two fast taps borrow once', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const ada = await world.phone();
+  await ada.open('tool_show', drill);
+  await twoTapsSendOnce(world, ada, 'SCR-003.borrow', 'borrowTool');
+});
+test('T-009 the line is still there after a restart', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const ada = await world.phone();
+  await ada.open('tool_show', drill);
+  await ada.type('SCR-003.note', 'For one hole.');
+  await ada.openAgain();
+  await ada.open('tool_show', drill);
+  await expect(ada.id('SCR-003.note')).toHaveValue('For one hole.');
+});
+test('T-010 only the keeper says that it is back', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const kim = await world.phone('person-kim');
+  const ada = await world.phone('person-ada');
+  await ada.open('tool_show', { tool_id: 'tool-saw' });
+  await expect(ada.id('SCR-003.title')).toHaveText('Saw');
+  await expect(ada.id('SCR-003.give_back')).toHaveCount(0);
+  await kim.open('tool_show', { tool_id: 'tool-saw' });
+  await kim.id('SCR-003.give_back').click();
+  await expect(kim.id('SCR-003.give_back.done')).toBeVisible();
+  expect(await world.data('Tool', 'tool-saw')).toMatchObject({ state: 'free' });
+  expect(await world.as('person-ada').call('giveBack', { tool_id: 'tool-drill' })).toMatchObject({ ok: false, code: 'not_allowed' });
+});
+test('T-011 the message opens the tool, a link too', async ({ world }) => {
+  await world.load('SCR-003/drill-free');
+  const kim = await world.phone('person-kim');
+  await kim.message('MSG-001', { name: 'Ada', tool: 'Drill', tool_id: 'tool-drill' });
+  await expect(kim.id('SCR-003.title')).toHaveText('Drill');
+  await world.link('toolshelf://tools/tool-saw');
+  await expect(kim.id('SCR-003.title')).toHaveText('Saw');
+});

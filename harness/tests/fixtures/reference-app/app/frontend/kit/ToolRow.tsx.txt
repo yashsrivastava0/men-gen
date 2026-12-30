@@ -1,0 +1,21 @@
+/** One tool in the list: its name, one line under it. The whole row opens it. */
+import { Column, Press, Txt } from '../base';
+
+export interface ToolRowProps { testID: string; nameID: string; lineID: string; name: string; line: string; lent: boolean; onPress: () => void }
+
+const one = { testID: 'row', nameID: 'row.name', lineID: 'row.line', name: 'Drill', onPress: () => undefined };
+export const examples: Record<string, ToolRowProps | undefined> = {
+  free: { ...one, line: 'Free, €2.50 a day', lent: false },
+  lent: { ...one, line: 'Ben has it until 23 Apr', lent: true },
+};
+
+export function ToolRow({ testID, nameID, lineID, name, line, lent, onPress }: ToolRowProps) {
+  return (
+    <Press testID={testID} label={`${name}. ${line}`} onPress={onPress}>
+      <Column tone="card" corner pad={2} gap={0.5}>
+        <Txt role="heading" testID={nameID}>{name}</Txt>
+        <Txt role="small" tone={lent ? 'second' : 'quiet'} testID={lineID}>{line}</Txt>
+      </Column>
+    </Press>
+  );
+}

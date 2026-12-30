@@ -1,0 +1,27 @@
+/**
+ * Run by the harness at the join: tsx runtime/server/store/pg/move-main.ts <store.json> <data folder> <migrations folder>
+ * Prints one JSON line, the move report. Exit code 0 only when every row was read back the same.
+ */
+import { app } from '../../../../shared/generated/app';
+import { shapeVersion, tables } from '../../../../shared/generated/tables';
+import { readStoreFile } from '../memory/file';
+import { moveIntoPg } from './move';
+import { openPgStore } from './open';
+
+async function main(): Promise<void> {
+  const [file, folder, migrationsDir] = process.argv.slice(2);
+  if (!file || !folder || !migrationsDir) throw new Error('needs three paths: store.json, the data folder, the migrations folder');
+  const saved = readStoreFile(file);
+  const store = await openPgStore({ tables, shapeVersion, appId: saved.app, appVersion: saved.version, folder, migrationsDir });
+  try {
+    const report = saved.app !== app.slug ? { ok: false, counts: {}, different: [], say: `The saved data belongs to the app "${saved.app}".` }
+      : saved.shape !== shapeVersion ? { ok: false, counts: {}, different: [], say: `The saved data has shape ${saved.shape}, the app has ${shapeVersion}. Start the app once on the saved file, then move.` }
+      : await moveIntoPg(saved.tables, store);
+    console.log(JSON.stringify(report));
+    process.exitCode = report.ok ? 0 : 1;
+  } finally { await store.close(); }
+}
+main().catch((error: unknown) => {
+  console.log(JSON.stringify({ ok: false, counts: {}, different: [], say: error instanceof Error ? error.message : String(error) }));
+  process.exitCode = 1;
+});

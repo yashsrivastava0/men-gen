@@ -1,0 +1,97 @@
+/** The tool `look`: one picture of one screen in one starting state, the words on it, and what code measures (design 5.3, 7.13). */
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { HarnessError, writeAtomic } from '../core/index.ts';
+import { DEVICES, contextOptions } from './browser.ts';
+import type { WebDevice } from './browser.ts';
+import { problem } from './common.ts';
+import type { TrialDeps } from './common.ts';
+import { front, go, idle, listen, loadState, openApp, rootOf, usersFor, valuesFor } from './drive.ts';
+import type { Ears } from './drive.ts';
+import { measureScreen } from './measure.ts';
+import { findState, zoneOf } from './states.ts';
+import type { Trials } from './session.ts';
+import type { AppModel, LookInput, Problem, RunningApp, Switches, TrialService } from './types.ts';
+import type { Page } from 'playwright';
+
+const MIN_TARGET = 44;
+const TALLEST = 3000;
+
+/** Opens the app on a screen in a named state; shared by look and tap. */
+export async function openAt(page: Page, running: RunningApp, o: { model: AppModel; testsDir: string; screen: string; state?: string }): Promise<string> {
+  const screen = o.model.screens[o.screen];
+  if (!screen) throw new HarnessError('not_found', `there is no screen ${o.screen}. Use a screen ID of the app`);
+  const { name, state } = await findState(o.testsDir, o.screen, o.state);
+  await openApp(page, running);
+  if (state.user === undefined) state.user = (await usersFor(running, o.model, screen))[0] ?? null;
+  await loadState(page, running, state);
+  const values = { ...(await valuesFor(running, o.model, screen, state.rows as Record<string, Record<string, unknown>[]> | undefined)), ...state.route?.values };
+  await page.evaluate((u) => (window as unknown as { __mde: Switches }).__mde.signInAs(u), state.user);
+  await go(page, state.route?.name ?? screen.name, values);
+  return name;
+}
+
+/** Known before the browser context is made: a zone cannot be changed afterwards. */
+export const zoneFor = async (o: { testsDir: string; screen: string; state?: string }): Promise<string> => zoneOf((await findState(o.testsDir, o.screen, o.state)).state);
+
+export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'] {
+  return async (o: LookInput) => {
+    type Answer = Awaited<ReturnType<TrialService['look']>>;
+    const fail = (text: string, problems: Problem[] = []): Answer => ({ ok: false, picture: null, text, shot: null, problems });
+    if (o.device === 'phone') return fail('look: did-not-run  no phone is attached to this computer. Use web-small or web-large');
+    const device: WebDevice = o.device;
+    if (!DEVICES[device]) return fail(`error bad_args: there is no device '${String(o.device)}'. Use web-small or web-large`);
+    return trials.withApp<Answer>('look', o, async (running) => trials.browsers.use(contextOptions(device, { zone: await zoneFor(o), language: o.model.app.languages[0] ?? 'en', ...(o.dark ? { dark: true } : {}) }), async (context) => {
+      const page = await context.newPage();
+      const ears: Ears = listen(page, deps.paths.root);
+      const state = await openAt(page, running, o);
+      if (o.dark || o.large_text) await page.evaluate((l) => (window as unknown as { __mde: Switches }).__mde.look(l), { dark: Boolean(o.dark), largeText: Boolean(o.large_text) });
+      const rest = await idle(page);
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      const shown = await front(page).catch(() => null);
+      const measured = await page.evaluate(measureScreen, [o.screen, MIN_TARGET] as const);
+      const errors = [...new Set(ears.take())];
+      trials.logs.add(o.task.id, 'console', errors);
+      const at = (check: string, message: string) => problem(check, message, { screen: o.screen });
+      const problems = [
+        ...(shown && shown.screen !== o.screen ? [at('look', `the app shows ${shown.screen || 'no screen'}, not ${o.screen}`)] : []),
+        ...(rest.idle ? [] : [at('look', `the screen never comes to rest: ${rest.waitingFor.join(', ')}`)]),
+        ...(measured.blank ? [at('look', 'the screen is blank')] : []),
+        ...measured.faults.map((f) => at('TC-17', f)), ...errors.map((e) => at('console', e)),
+      ];
+
+      let picture = null;
+      let shot: string | null = null;
+      if (!o.words_only) {
+        if (o.full_page) await growToContent(page, o.screen, DEVICES[device].width);
+        const raw = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
+        const side = deps.config.settings.pictures.max_side_px;
+        const png = await sharp(raw).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+        picture = { mime: 'image/png' as const, base64: png.toString('base64') };
+        const who = o.appDir && [deps.paths.live, deps.paths.staging].includes(o.appDir) ? deps.state.build().app_version : o.task.id;
+        const more = `${o.dark ? '-dark' : ''}${o.large_text ? '-large-text' : ''}${o.full_page ? '-full' : ''}`;
+        const name = `${who}-${state.replace(/[^\w.-]/g, '_')}-${device}${more}.png`;
+        await writeAtomic(join(deps.paths.shots, o.screen, name), png);
+        shot = `shots/${o.screen}/${name}`;
+        deps.state.emit('shot.taken', { path: shot, state, device }, { task: o.task.id, screen: o.screen });
+      }
+      const text = [
+        `look: ${o.screen}, state ${state}, ${device} (browser picture, not a phone)`,
+        ...(shown && shown.screen !== o.screen ? [`the app shows ${shown.screen || 'no screen'} instead`] : []),
+        `elements: ${measured.elements.map((e) => `${e.id}${e.kind ? ` ${e.kind}` : ''}${e.text ? ` "${e.text}"` : ''}`).join('; ') || 'none with a testID'}`,
+        `measured: ${[...measured.faults, measured.blank ? 'blank' : 'not blank', ...(rest.idle ? [] : [`never at rest (${rest.waitingFor.join(', ')})`])].join('; ')}`,
+        `console: ${errors.join(' | ') || 'none'}`,
+        'not shown in a browser: blur, haptics, native tabs, the real keyboard',
+      ].join('\n');
+      return { ok: true, picture, text, shot, problems };
+    }), fail, o.appDir);
+  };
+}
+
+/** A long screen scrolls in its own area, so a full-page shot misses it: the window grows to hold it. */
+async function growToContent(page: Page, screen: string, width: number): Promise<void> {
+  const more = await rootOf(page, screen).evaluate((root) => Math.max(0, ...[root, ...root.querySelectorAll('*')].map((e) => e.scrollHeight - e.clientHeight))).catch(() => 0);
+  const height = page.viewportSize()?.height ?? 740;
+  if (more > 0) await page.setViewportSize({ width, height: Math.min(TALLEST, height + more) });
+  await idle(page);
+}

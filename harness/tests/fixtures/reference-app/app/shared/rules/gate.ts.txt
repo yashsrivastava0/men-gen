@@ -1,0 +1,4 @@
+/** Whoever is signed in does not see the sign-in page. Everything else follows from the routes. */
+export function gate(q: { route: string; user: { id: string } | null }): string | null {
+  return q.route === 'sign_in' && q.user ? 'tool_list' : null;
+}

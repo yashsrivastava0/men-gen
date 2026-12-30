@@ -1,0 +1,26 @@
+---
+name: review-a-screen
+description: "Judge a screen like a strict designer, with findings a builder can act on."
+roles: [reviewer]
+version: 1
+source: ours
+---
+Look for three seconds, look away, and say what you remember. If it is not what the person came for, that is your first finding.
+
+Then go through it
+- Order: what do the eyes meet first, second, third? Does that match the sheet's purpose?
+- Edges: draw lines down the left and right in your mind. How many different ones are there?
+- Space: is the space between groups clearly larger than inside them? Is it the same at the same kind of place?
+- Type: how many sizes and weights? More than four is noise.
+- Colour: does the strong colour stand only on the main action?
+- Content: is a name cut, a line broken badly, a figure out of line with its neighbours?
+- Pictures: one light, one mood, the right subject? A grey box?
+- Character: what on this screen could only belong to this app?
+
+Then use it: does the touch answer? Does the screen say what happened? Can you get back? After an error, is your text still there?
+
+A good finding: "SCR-012.total, small phone, large text: the amount breaks into two lines and reads like two prices. hurts. Put the label above the amount."
+A bad finding: "Spacing could be improved."
+
+Measured facts from look, such as cut text and contrast, are already known to the harness. Do not repeat them; judge what cannot be measured.
+Fewer than five findings on a decent screen is normal. None is possible.

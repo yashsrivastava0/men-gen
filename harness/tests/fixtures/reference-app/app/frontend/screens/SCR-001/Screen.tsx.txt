@@ -1,0 +1,29 @@
+/** SCR-001: say who you are. */
+import { useState } from 'react';
+import { ButtonBase, Field, Screen as Frame, Txt } from '@kit';
+import { go, say, server, useAction } from '@runtime';
+
+export default function Screen() {
+  const [name, setName] = useState('');
+  const [empty, setEmpty] = useState(false);
+  const enter = useAction(server.signIn, { id: 'SCR-001.go_in' });
+  const failed = enter.outcome && !enter.outcome.ok ? enter.outcome : null;
+  const words = failed && {
+    wrong_sign_in: say('sign_in.go_in.wrong_sign_in'), no_internet: say('sign_in.go_in.no_internet'), answer_lost: say('sign_in.go_in.answer_lost'),
+  }[failed.suffix as 'wrong_sign_in' | 'no_internet' | 'answer_lost'];
+  const touch = async () => {
+    setEmpty(name.trim() === '');
+    if (name.trim() === '') return;
+    const done = await enter.run({ name: name.trim() });
+    if (done?.ok) go.tool_list({}, { first: true });
+  };
+  return (
+    <Frame testID="SCR-001">
+      <Txt role="title" heading={1} testID="SCR-001.title">{say('sign_in.title')}</Txt>
+      <Txt testID="SCR-001.intro">{say('sign_in.intro')}</Txt>
+      <Field testID="SCR-001.name" label={say('sign_in.name')} value={name} onChange={setName} max={40} error={empty ? say('sign_in.name.empty') : null} errorCode="empty" onSubmit={touch} />
+      <ButtonBase testID="SCR-001.go_in" label={say('sign_in.go_in')} busy={enter.busy} onPress={touch} />
+      {failed ? <Txt live tone="onError" testID={failed.id}>{words ?? say('sign_in.go_in.failed')}</Txt> : null}
+    </Frame>
+  );
+}

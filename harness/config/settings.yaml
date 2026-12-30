@@ -1,0 +1,56 @@
+# config/settings.yaml: what each job uses. Money is in micro-dollars.
+# change one tier to move every job that uses it; "other" is another vendor, for review and backup
+tiers: {strong: claude-opus-5-6, middle: claude-sonnet-5-6, cheap: claude-haiku-5-5, other: gpt-6.1-sol}
+jobs:                        # pictures: required | allowed | no
+  art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  rules:        {model: strong, level: high,   backup: other,  output: 32000, pictures: no,       parallel: 1}
+  calls:        {model: middle, level: medium, backup: other,  output: 16000, pictures: no,       parallel: 4}
+  data:         {model: cheap,  level: medium, backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
+  kit:          {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  screen:       {model: middle, level: medium, backup: other,  output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
+  test-writer:  {model: strong, level: high,   backup: other,  output: 16000, pictures: no,       parallel: 6}
+  reviewer:     {model: other,  level: high,   backup: strong, output: 32000, pictures: required, parallel: 3}
+  shared-fixer: {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}   # one look, one behaviour
+  fixer:        {model: cheap,  level: medium, backup: middle, output: 16000, pictures: allowed,  parallel: 4}
+  fixer-try3:   {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}
+  editor:       {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  backend:      {model: middle, level: medium, backup: other,  output: 16000, pictures: allowed,  parallel: 4}
+  test-compare: {model: other,  level: medium, backup: strong, output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
+# context, cache and calls (this chapter)
+context:  {reserve: 20000, margin: 0.15, handovers_per_task: 2}
+pictures: {max: 12, max_side_px: 1568}
+cache:    {life_front: 1h, life_turns: 5m, anchor_picture: false}
+retry:    {per_request: 5, first_wait_s: 1, max_wait_s: 600}
+stream:   {first_event_s: 120, silence_s: 90, silence_s_high_effort: 300}
+# scheduling and limits (chapter 4); checks and repair (chapter 7)
+workers:  {max: 6, lanes_per_group: 1}
+trials:   {max: 2}
+checks:   {max: 2}
+gate:     {batch_max: 5, batch_wait_s: 30, max_wait_s: 300}
+fanout:   {stagger_s: 3, warm_timeout_s: 90}
+rate:     {calm_s: 120}
+outage:   {max_min: 10}
+tries:    {per_fault: 3, per_task: 6}
+repairs:  {per_group: 5}
+repair:   {placeholders_max: 3}
+tests:    {ahead: 2, per_screen_max: null, reruns: 3, min_pass_share: null}   # null: not decided
+review:   {rounds: 2}
+quality:  {look_axes_min: null}
+request:  {max: 5, timeout_min: 15}
+change:   {editor_screens: 2}
+task:     # turn and money caps are per role (chapter 5); stall_s stays above the longest silence limit
+  turns_max: {art-director: 30, rules: 80, calls: 60, data: 40, kit: 120, example: 80, screen: 40, test-writer: 25, reviewer: 30, shared-fixer: 40, fixer: 40, editor: 100, backend: 80}
+  cost_max:  {art-director: 2000000, rules: 5000000, calls: 3000000, data: 1000000, kit: 8000000, example: 5000000, screen: 2000000, test-writer: 2000000, reviewer: 2000000, shared-fixer: 4000000, fixer: 2000000, editor: 8000000, backend: 3000000}
+  minutes_max: 30
+  stall_s: 360
+  disputes_max: 2
+budget:   {build: 60000000, phase: 25000000, warn_at: 0.8}   # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
+# intake, queues and the machine (chapters 2 and 4)
+intake:   {screens_max: 60, file_max: 20000000, ready_ttl: 3600, allow_unverified_hash: false}
+backpressure: {trial_queue: 4, fixer_queue: 6, gate_queue: 8}
+queue:    {age_step_min: 10}
+machine:  {builds_max: 1}
+disk:     {free_min_gb: 5}
+preview:  {wait_for_examples: true, port: 5290}
+write:    {max_bytes: 200000}

@@ -1,0 +1,28 @@
+---
+name: large-text-and-dark
+description: "Make a screen hold with large letters, on a small phone and in the dark."
+roles: [art-director, kit, example, screen, fixer, editor]
+version: 1
+source: ours
+---
+Large text
+- No fixed height around text. Use room inside instead, so the box grows.
+- Two things side by side become two lines when letters are large. Row does this when stack is on.
+- Do not cut what a person needs to decide: names, amounts, dates, buttons. A long note may end after some lines if a touch shows the rest.
+- A label above its field survives; a label beside it does not.
+- The foot must not eat the screen. One button there, not three.
+
+Small phone
+- The main action is visible without scrolling or stands in the foot.
+- Side room stays the same; the space between groups may shrink by one step.
+
+Dark
+- Only theme colours, so it works by itself. Look for what does not: a picture with a white edge, a drawing in dark lines, a shadow that was the only border.
+- Raised things are lighter than the ground.
+
+Everybody
+- Contrast 4.5 to 1 for text, 3 to 1 for large text and marks.
+- Touch targets at least 44 by 44, with room between them.
+- A mark or a word beside every colour that means something.
+- An icon alone has a spoken label that says what it does and to what.
+- Use start and end, not left and right.

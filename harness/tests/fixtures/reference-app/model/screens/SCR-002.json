@@ -1,0 +1,281 @@
+{
+  "group": "G1",
+  "family": "shelf",
+  "kind": "list",
+  "main": true,
+  "first_question": "What can I have today?",
+  "needs": [],
+  "who": [
+    "ROL-001",
+    "ROL-002"
+  ],
+  "sign_in": "needed",
+  "not_allowed": "Nobody signed in: SCR-001 opens.",
+  "when_missing": "",
+  "back": "Leaves the app.",
+  "after_leaving": "",
+  "opened_from": [
+    "SCR-001",
+    "SCR-003"
+  ],
+  "from_outside": [],
+  "works_on": [],
+  "modes": {},
+  "parts": {
+    "SCR-002.title": {
+      "what": "The title.",
+      "says": "On the shelf",
+      "word": "tool_list.title",
+      "sources": [],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-002.hello": {
+      "what": "Who is signed in.",
+      "says": "Hello {name}",
+      "word": "tool_list.hello",
+      "sources": [
+        "me.name"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-002.count": {
+      "what": "How many are free.",
+      "says": "{count} tools are free.",
+      "word": "tool_list.count.other",
+      "sources": [
+        "listTools.tools.state"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-002.tool_name": {
+      "what": "The name of a tool, once for each.",
+      "says": "{name}",
+      "word": "",
+      "sources": [
+        "listTools.tools.name"
+      ],
+      "format": "",
+      "missing": "",
+      "longest": "two lines",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-002.tool_line": {
+      "what": "Free with its fee, or who has it until when, once for each.",
+      "says": "Free, {fee} a day",
+      "word": "tool_list.free",
+      "sources": [
+        "listTools.tools.state",
+        "listTools.tools.fee",
+        "listTools.tools.lent_to_name",
+        "listTools.tools.back_on"
+      ],
+      "format": "money of the app, day and month",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    }
+  },
+  "inputs": {},
+  "actions": {
+    "SCR-002.open": {
+      "label": "the row",
+      "word": "",
+      "does": "opens this tool",
+      "stands": "the whole row",
+      "works_when": [],
+      "call": "",
+      "sends": {},
+      "never": [],
+      "second_press": "",
+      "locked": "",
+      "danger": "",
+      "changes": "",
+      "says": "",
+      "leads_to": "SCR-003",
+      "other_ways": [],
+      "hands_over": {
+        "tool_id": "listTools.tools.id"
+      },
+      "back_from_there": "The list, at the same place.",
+      "reloads": [],
+      "empties": [],
+      "failures": {},
+      "no_internet": "",
+      "answer_lost": "",
+      "others_see": "",
+      "by": "book"
+    },
+    "SCR-002.sign_out": {
+      "label": "Sign out",
+      "word": "tool_list.sign_out",
+      "does": "signs out on this phone",
+      "stands": "under the list",
+      "works_when": [],
+      "call": "signOut",
+      "sends": {},
+      "never": [],
+      "second_press": "",
+      "locked": "",
+      "danger": "",
+      "changes": "",
+      "says": "",
+      "leads_to": "SCR-001",
+      "other_ways": [],
+      "hands_over": {},
+      "back_from_there": "",
+      "reloads": [],
+      "empties": [
+        "me",
+        "borrow_draft"
+      ],
+      "failures": {},
+      "no_internet": "",
+      "answer_lost": "",
+      "others_see": "",
+      "by": "book"
+    }
+  },
+  "moments": {
+    "SCR-002.m.loading": {
+      "moment": "the first loading",
+      "happens": "the title and a waiting line",
+      "says": "Looking at the shelf",
+      "can_do": "",
+      "question": "",
+      "leads_to": ""
+    },
+    "SCR-002.m.empty": {
+      "moment": "no tools",
+      "happens": "one sentence",
+      "says": "There is nothing on the shelf yet.",
+      "can_do": "",
+      "question": "",
+      "leads_to": ""
+    },
+    "SCR-002.m.load_failed": {
+      "moment": "it could not be loaded",
+      "happens": "one sentence and “Try again”",
+      "says": "The shelf could not be loaded.",
+      "can_do": "Try again",
+      "question": "",
+      "leads_to": ""
+    }
+  },
+  "order": {
+    "parts": [
+      "SCR-002.title",
+      "SCR-002.hello",
+      "SCR-002.count",
+      "SCR-002.tool_name",
+      "SCR-002.tool_line"
+    ],
+    "inputs": [],
+    "actions": [
+      "SCR-002.open",
+      "SCR-002.sign_out"
+    ]
+  },
+  "handover": [],
+  "reader_order": [],
+  "for_everybody": [],
+  "rules": [],
+  "layouts": {
+    "L1": {
+      "name": "Rows",
+      "idea": "",
+      "recommended": true,
+      "leads": "SCR-002.tool_name",
+      "grouping": "",
+      "action_place": "the whole row",
+      "zones": [
+        {
+          "name": "head",
+          "from_percent": 0,
+          "to_percent": 20,
+          "stays": false,
+          "parts": [
+            "SCR-002.title",
+            "SCR-002.hello",
+            "SCR-002.count"
+          ],
+          "components": []
+        },
+        {
+          "name": "rows",
+          "from_percent": 20,
+          "to_percent": 100,
+          "stays": false,
+          "parts": [
+            "SCR-002.tool_name",
+            "SCR-002.tool_line"
+          ],
+          "components": [
+            "ToolRow"
+          ]
+        }
+      ],
+      "bar": "the bar stays",
+      "thumb": "",
+      "moves": [],
+      "moments": [],
+      "small_phone": "",
+      "large_text": "Everything goes under each other.",
+      "same_in_all": [],
+      "remembered_for": ""
+    }
+  },
+  "layout": "L1",
+  "tests": {
+    "T-003": {
+      "given": "the drill is free and Ada looks at the list",
+      "when": "Ben borrows it on his phone",
+      "then": "after five seconds the row says that Ben has it",
+      "rules": [
+        "RUL-003"
+      ]
+    },
+    "T-004": {
+      "given": "the shelf is empty",
+      "when": "the list opens",
+      "then": "it says that there is nothing yet",
+      "rules": []
+    },
+    "T-005": {
+      "given": "Ada has typed a line for the keeper",
+      "when": "she signs out and Ben signs in",
+      "then": "Ben sees nothing of her line",
+      "rules": []
+    }
+  },
+  "still_open": [],
+  "by": "book",
+  "id": "SCR-002",
+  "name": "tool_list",
+  "title": "On the shelf",
+  "path": "/tools",
+  "job": "See what is free."
+}

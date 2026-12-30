@@ -1,0 +1,23 @@
+/**
+ * The one place where the ready parts touch the runtime. If the runtime names something differently, fix it here only.
+ */
+import { announce, clock, phone, say, trackMotion, useAskRequest, useInternet, useShownMessages, useToasts } from '@runtime';
+import type { AskRequest, ShownMessage } from '@runtime';
+
+export type { AskRequest, ShownMessage };
+
+/** Runs `job` after `ms` of the app clock; returns how to call it off. */
+export const later = (ms: number, job: () => void): (() => void) => clock.after(ms, job);
+/** Says a change to a screen reader. */
+export const tell = (text: string): void => announce(text);
+/** Tells the runtime that something moves; call the answer when it stands still. */
+export const moving = (what: string): (() => void) => trackMotion(what);
+/** One short, light tap of the phone; nothing on the web. */
+export const lightTap = (): void => { void phone.haptics.tap(); };
+export const useHasInternet = (): boolean => useInternet();
+export const useAsked = (): AskRequest | null => useAskRequest();
+export const useShown = (): ShownMessage[] => useShownMessages();
+/** The last text for a screen reader; the web has no announcement of its own, so the toast host holds it. */
+export const useSpoken = (): { n: number; text: string } => useToasts().spoken;
+/** The book's sentence with this ID; '' when nobody wrote it (the runtime logs that). The ID is known only while running. */
+export const bookSentence = (id: string, values: Record<string, unknown>): string => (say as unknown as (key: string, values: Record<string, unknown>) => string)(id, values);

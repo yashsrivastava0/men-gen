@@ -1,0 +1,33 @@
+---
+name: art-direction
+description: "Choose colours, type, shape, navigation and pictures from one idea of this app."
+roles: [art-director, editor]
+version: 1
+source: ours
+---
+Start with nouns, not with adjectives. "Calm and modern" gives every app the same face. "Chalk board, brown paper, a stamp" gives one.
+
+1. List ten things a person of this app touches or sees. Choose one or two with a colour, a surface and a shape of their own.
+2. Write the idea in one sentence. Test: would it fit a bank, a gym and a bakery alike? Then it is too weak.
+
+Colours
+- Ground and letters make most of every screen. Choose them first; a ground with a slight warmth or coolness looks more considered than pure white.
+- One strong colour for the main action. Its letters reach 4.5 to 1 in light and in dark.
+- Wrong, warning and good differ in brightness too, so they work for people who see few colours.
+- Dark: a ground near black with the hue of the light one, raised things lighter, strong colours a little quieter.
+
+Type
+- Display gives character, body gives ease. Both must hold the letters of the app's languages.
+- Few sizes with clear steps, for example 34, 22, 17, 13. Line height about 1.2 for display and 1.45 for body.
+
+Shape and depth
+- Corners tell a mood: 2 to 4 exact, 10 to 14 friendly, 20 and more playful. Choose one.
+- Depth by tone for quiet apps, by line for exact ones, by shadow only where things really lie on top.
+
+Navigation
+- Two to five places of equal weight: a bar. One path: no bar, a clear way back.
+
+Pictures
+- Write light, distance, background and mood: "daylight from the side, close, wooden table, quiet". No people looking into the camera unless people are the subject.
+
+Check: cover the name of the app. Can one still guess what it is for? Put it beside the recent apps: could two of them be the same company?

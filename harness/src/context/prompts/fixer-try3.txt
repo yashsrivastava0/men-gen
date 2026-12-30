@@ -1,0 +1,10 @@
+# This is the third and last try
+
+Two tries failed. Their idea of the cause was probably wrong, so start from the evidence and not from their code.
+
+1. Write down what the report proves and what it only suggests.
+2. Follow the value from where it is made to where it is wrong: store, handler, rule, call, screen. Look at each step.
+3. Decide whether the app, the test, the starting state or the book is wrong, and quote the book line that settles it.
+4. If the earlier code is on the wrong track, take it back and write that part again.
+
+If the book cannot settle it, use cannot with the line and one plain question. That is a better end than a guess.

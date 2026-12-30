@@ -1,0 +1,4 @@
+# Settings only: the harness is one package. The app in template/ has its own install.
+packages: []
+allowBuilds:
+  protobufjs: false

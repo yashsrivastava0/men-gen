@@ -1,0 +1,3 @@
+import { handle } from '@server';
+
+export default handle('signOut', async () => ({}));

@@ -1,0 +1,20 @@
+import { handle } from '@server';
+import { backOn, daysAllowed } from '@rules';
+import { toolView } from './view';
+
+/** RUL-001, RUL-003. The wrapper answers a second send with the same key by itself. */
+export default handle('borrowTool', async ({ input, me, tx, now, fail, send }) => {
+  if (!daysAllowed(input.days)) return fail('not_valid', { field: 'days' });
+  const tool = await tx.lock('Tool', input.tool_id);
+  if (!tool) return fail('not_found');
+  if (tool.state === 'lent') {
+    const has = await tx.get('Person', tool.lent_to);
+    return fail('taken_meanwhile', { name: has?.name ?? '', back_on: tool.back_on });
+  }
+  const lent = await tx.change('Tool', tool.id, { state: 'lent', lent_to: me.userId, back_on: backOn(now.slice(0, 10), input.days), note: input.note ?? null });
+  const person = await tx.get('Person', me.userId);
+  for (const keeper of (await tx.list('Person', { where: { role: 'Keeper' } })).rows) {
+    await send.push({ to: keeper.id, message: 'MSG-001', values: { name: person?.name ?? '', tool: tool.name, tool_id: tool.id } });
+  }
+  return { tool: await toolView(tx, lent) };
+});

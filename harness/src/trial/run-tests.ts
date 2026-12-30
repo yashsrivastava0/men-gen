@@ -1,0 +1,112 @@
+/** Runs Playwright spec files against one running app, one test at a time, and turns the report into a TestRun (design 7.9, 7.16). */
+import { mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { HARNESS_ROOT, exists, listFiles, newId, writeAtomic } from '../core/index.ts';
+import type { BrowserHouse } from './browser.ts';
+import { clean, short, testsRoot } from './common.ts';
+import type { TrialDeps } from './common.ts';
+import { readReport, summarise, broken } from './report.ts';
+import type { AppModel, RunningApp, TestRun } from './types.ts';
+
+export interface RunTestsOptions { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; signal?: AbortSignal; only?: string[]; reruns?: number }
+
+const LIMIT_MS = 1_500_000;
+const SPEC = /\.(spec|test)\.tsx?$/;
+
+export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
+  const { processes, checks, config } = deps;
+
+  return async function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+    o.signal?.throwIfAborted();
+    const root = await testsRoot(o.testsDir);
+    const all = !o.screens && !o.journeys;
+    const screens = o.screens ?? (all ? Object.keys(o.model.screens).filter((s) => !o.model.removed.includes(s)) : []);
+    // typed specs lie beside the tests' own app, because the test kit finds starting states from the place of the spec file
+    const home = basename(root) === 'tests' && (await exists(join(dirname(root), 'runtime'))) ? dirname(root) : o.appDir;
+    const run = newId('pub').slice(4);
+    const typedDir = join(home, '.out', `typed-${run}`);
+    if (!(await exists(join(home, 'node_modules')))) await deps.workspace.linkLibraries(home);
+    const files: { path: string; screen: string | null }[] = [];
+    const empty: string[] = [];
+    for (const screen of screens) {
+      const own = (await listFiles(join(root, screen))).filter((f) => SPEC.test(f)).map((f) => ({ path: join(root, screen, f), screen }));
+      if (o.typed) {
+        const path = join(typedDir, `${screen}.spec.ts`);
+        const text = checks.typedSpec(o.model, screen);
+        if (text.trim()) {
+          await writeAtomic(path, text);
+          own.push({ path, screen });
+        }
+      }
+      if (!own.length) empty.push(screen);
+      files.push(...own);
+    }
+    if (all || o.journeys) {
+      const names = (o.journeys ?? []).map((j) => j.toLowerCase());
+      const found = (await listFiles(join(root, 'journeys'))).filter((f) => SPEC.test(f) && (all || names.some((n) => f.toLowerCase().includes(n))));
+      files.push(...found.map((f) => ({ path: join(root, 'journeys', f), screen: null })));
+      if (o.journeys?.length && !found.length) empty.push(...o.journeys);
+    }
+    const missing = empty.map((id) => broken(id, screens.includes(id) ? id : null, 'no tests were found for it'));
+    if (!files.length) return summarise(missing.length ? missing : [broken('tests', null, 'no tests were found')], []);
+
+    const cli = await runnerOf(o.appDir);
+    const dir = join(o.appDir, '.out', 'tests', run);
+    await mkdir(join(dir, 'tmp'), { recursive: true });
+    const before = running.errors().length;
+    try {
+      const report = join(dir, 'report.json');
+      const configFile = join(dir, 'playwright.config.mjs');
+      await writeAtomic(configFile, configText({
+        files: files.map((f) => f.path), report, out: join(dir, 'results'), only: o.only ?? [],
+        retries: o.reruns ?? config.settings.tests.reruns, endpoint: await browsers.endpoint(), url: running.url,
+      }));
+      const result = await processes.run([process.execPath, cli, 'test', '--config', configFile], {
+        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir],
+        env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0' },
+        ...(o.signal ? { signal: o.signal } : {}),
+      });
+      o.signal?.throwIfAborted();
+      const text = await readFile(report, 'utf8').catch(() => null);
+      if (text === null) {
+        const why = result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir, root).trim(), 600)}`;
+        return summarise([...missing, broken('tests', null, why)], []);
+      }
+      const read = readReport(JSON.parse(text), files, [o.appDir, home]);
+      const none = read.results.length ? [] : [broken('tests', null, o.only?.length ? `no test carries ${o.only.join(', ')}` : 'the runner found no test')];
+      const silent = o.only?.length ? [] : screens.filter((s) => !empty.includes(s) && !read.results.some((r) => r.screen === s)).map((s) => broken(s, s, 'its spec files hold no test that ran'));
+      return summarise([...missing, ...read.results, ...none, ...(read.results.length ? silent : [])], [...read.console, ...running.errors().slice(before)]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+      await rm(typedDir, { recursive: true, force: true });
+    }
+  };
+}
+
+/** The runner must be the same library that the spec files import, or Playwright refuses to run them. */
+async function runnerOf(appDir: string): Promise<string> {
+  for (const base of [appDir, HARNESS_ROOT]) {
+    for (const name of ['@playwright/test', 'playwright']) {
+      const path = join(base, 'node_modules', name, 'cli.js');
+      if (await exists(path)) return realpath(path);
+    }
+  }
+  return join(HARNESS_ROOT, 'node_modules', 'playwright', 'cli.js');
+}
+
+function configText(o: { files: string[]; report: string; out: string; only: string[]; retries: number; endpoint: string; url: string }): string {
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const grep = o.only.length ? `grep: new RegExp(${JSON.stringify(o.only.map((id) => `(?:^|[^\\w.-])${escape(id)}(?![\\w])`).join('|'))}),` : '';
+  // one project for each folder, so the runner never walks a folder nobody asked for
+  const projects = [...new Set(o.files.map((f) => dirname(f)))].map((dir, i) =>
+    `{ name: 'part-${i + 1}', testDir: ${JSON.stringify(dir)}, testMatch: [${o.files.filter((f) => dirname(f) === dir).map((f) => `new RegExp(${JSON.stringify(`${escape(f)}$`)})`).join(', ')}] }`);
+  return `// Written by the harness for one run.
+export default {
+  projects: [${projects.join(', ')}], ${grep}
+  outputDir: ${JSON.stringify(o.out)}, reporter: [['json', { outputFile: ${JSON.stringify(o.report)} }]],
+  workers: 1, fullyParallel: false, retries: ${o.retries}, timeout: 45000, globalTimeout: ${LIMIT_MS - 60_000}, expect: { timeout: 5000 },
+  use: { baseURL: ${JSON.stringify(o.url)}, connectOptions: { wsEndpoint: ${JSON.stringify(o.endpoint)} }, trace: 'off', video: 'off', screenshot: 'off' },
+};
+`;
+}
+

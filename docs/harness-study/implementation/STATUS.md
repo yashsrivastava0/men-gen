@@ -1,0 +1,89 @@
+# Status of the coding harness at the 02:30 stop, 2026-12-27
+
+**In one line:** every part of the harness is written and pushed, most parts pass their own offline tests, but no screen of a generated app has been seen working in a browser yet, no app has been built from start to end, and no real model has ever answered.
+
+Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Code: `harness/`. Plan and folder map: [PLAN.md](PLAN.md). How to run it: `harness/README.md`.
+
+The type check of the whole harness project passed at 02:27, and the layer check has 0 problems.
+
+## What was seen working
+
+| Part | What ran | Result |
+| --- | --- | --- |
+| Intake (reads the book) | both sample books | Box by Box: 20 screens, 46 calls, 0 unresolved references. Morning Bread: 7 of 30 screens written in the book, 68 lines listed as not built |
+| App model | check, operations | 0 findings on both books, 99 tests; every one of the 40 operations has a yes case, a refusal and a repeat, and 250 random calls keep the model clean |
+| Generators | both books, twice | same bytes each time; Box by Box 165 files generated and 103 starter files, Morning Bread 135 and 98; 37 tests; all book formulas give their example's result |
+| Type check of a generated app | both books | down to 4 errors at 02:13, all waiting for server files that were still being written |
+| Web export of a generated app | Box by Box | builds, 4,258 modules, 4.6 s in Metro, in a scratch copy with two patches that have since gone into the template |
+| Runtime, app side | plain logic | 42 tests (calls, repeat lock, late answers, shared state, session) |
+| Runtime, shell | plain logic | 23 tests (moving, words, links) |
+| Database store | PGlite | 20 tests on generated tables |
+| Trials (build, open, photograph) | small fixture app, real Chromium | 8 tests |
+| Models and runner | practice model, both real vendor adapters behind a fake transport | runner 45 tests (endless loops, budgets, stops, broken answers), models passed on their own |
+| Roles, sheets, skills | both books | 13 role texts, 19 skills, 15 tests |
+
+## Found by the first real runs
+
+- **No generated screen has been seen working.** Box by Box was exported, served and opened in Chromium at 02:27: all four addresses tried showed the app's own error page. That export was older than the fix below.
+- Every screen of a real build showed the error page: the React Compiler did not recognise a store method called `use()` as a hook. The fix (`useValue`) is in the template since 02:26 and its unit tests pass, but no screen has been seen opening with it yet.
+- The web player for Lottie animations was missing, so no app could be exported. Added. Its engine is served from the app itself, not from a public server.
+- Metro's shared cache can carry one copy's screens into another copy's export. Every app folder needs its own `MDE_METRO_CACHE`.
+
+## Not proven, and nobody should assume it
+
+1. **No real model.** Prompts, sheets, costs, cache use and vendor error texts are untested against a real answer.
+2. **No complete build.** The conductor, gate, checks, tools and practice answers have not taken one book from start to finished app together.
+3. **No phone.** Nothing ran on an iPhone or Android device or simulator. The phone build always answers "did not run".
+4. **No Postgres server.** The database store opens PGlite only.
+5. **The whole unit suite in one run.** The Mac was at a load of 36 to 171 with everyone working; the parts' tests ran one by one.
+6. **Production bundle.** A whole export of Box by Box with no mode set holds no demo panel or test switch; one with the mode exactly `production` was only checked in four files.
+
+## Known gaps
+
+- **Fonts:** a look's font without a font file is drawn with the phone's own letters, with a warning (3 families in Box by Box, 2 in Morning Bread).
+- **Example data:** the "full" set is thinner than the design wanted; recipes in the book are prose.
+- **Partial books** are accepted with a warning. Design 2.4 says they block. The owner has to choose.
+- **Intake checks** B21, M6, M8, font licences, free memory and the build lock answer "did not run".
+- **Intake tests are not green:** the last full run on the overloaded Mac gave 29 passed and 8 failed; 4 were time limits, the cause of the other 4 is unknown. Run them first: `node_modules/.bin/vitest run --project unit --testTimeout 90000 tests/unit/intake`.
+- **Generators and app model** were changed after their last full test run. Run `MDE_SAMPLE_MODELS=<two model files> node_modules/.bin/vitest run --project unit tests/unit/generators-data tests/unit/app-model`.
+- **Generated rule tests** load, but all are skipped as waiting until a worker writes the rules.
+- **Generated kit tests** have never run under Jest; the base components have never been drawn in a browser or on a phone.
+- **Phone abilities** calendar, biometrics and keep-awake have no library and answer "not available".
+- **Base components** use React Native's own Modal for sheets; TrueSheet, sonner and HeroUI Native are not used.
+- **Sheet size:** a Morning Bread screen starts at up to 73,500 tokens; the design guessed 50,000 to 65,000.
+- **`hono`** is 5.0.6 in `harness/` and 5.0.5 in `harness/template/`: pnpm's 24-hour release-age rule refused 5.0.6 in the template. Bring `harness/` to 5.0.5 or wait a day.
+- **`harness/tests/unit/base`** is left out of the harness type check, because it pulls in the phone app's types.
+
+## State of the joining parts, from the builders' last messages (02:22 to 02:26)
+
+| Part | Works | Not proven or missing |
+| --- | --- | --- |
+| Compose | starts in practice mode with all real parts, serves the page, closes cleanly; 18 tests | a real practice build reached phase 1 (skeleton) after 33 seconds and was still there at 86 seconds, when its time limit ended it: hanging or only slow is not known; no task, publication or preview seen; the phase 7 join has never run |
+| Conductor | a pretend build of 8 screens (fake neighbours) finishes through phase 7; killed after each of saves 1 to 133 it recovered | the failure at save 134 is fixed; on the final code only a sample of about 24 save points was run (`KILL_STEP=1` runs all); never run with the real gate, tools and runner; not built: gallery review of the kit, holding off Mac sleep, a block when harness or book versions change; no test for cancel, restore and "change the look" |
+| Gate | 23 tests on the real workspace with real git, all 7 crash points | state, trials, checks and generators are fakes in those tests; preview server is not restarted when it dies |
+| Checks | parse, types, house and book rules ran on a real app; 45 tests | **no complete check has passed yet**: lint and unit steps never finished on the overloaded Mac (load or a real hang, not known), and the gate needs them |
+| Tools | all 18 exist, 49 tests; the sandbox stopped a forbidden write | most ran only against fakes, `try`, `tap`, `logs` have no test; picture search was never called for real; the runner does not call the tools' `prepareArguments` yet (`src/runner/tools.ts:30`), so small slips in a model's edit call are refused instead of repaired; a Pexels key that is only in `.env` may be missed |
+| App server | 35 tests; starts on both generated sample apps and loads all four demo sets | real handlers, file upload, payment and push stand-ins; no tunnel key |
+| Trials | exported and served a real app; found the useLook crash | no route has been seen opening cleanly after the fix |
+| Test kit and reference app | server tests pass, types clean | of its 14 browser tests 2 failed on an export older than the crash fix, the others did not run |
+| Practice answers | write a parsing file for every task of 13 roles | cannot judge, and cannot repair a fault in their own files |
+| User changes, phone | 42 tests with fakes; a change that removes stored data always asks | nothing with the real gate |
+| State, workspace, config | 31 tests; `kill -9` lost nothing promised; the sandbox refused outside writes, `.env` reads and outside connections | the Linux lock; the web export inside the sandbox |
+| Page and commands | page seen in Chromium at two widths, light and dark; `check` runs on a real book | `build`, `resume`, `wish`, `restore` against the real conductor; "point at something" has no other side in the app |
+| Database join (phase 7) | the store itself; three `kill -9` in the middle of writing lost nothing confirmed; the same key sent twice gives one row | four proofs have no runner (contract_memory, contract_pg, calls_pg, restart_killed), so the switch refuses. The store passes all 18 shared contract cases and 3 migration tests on PGlite. Not proven: `tests/integration/backend-join.test.ts` (moving the data, comparing answers, switching) |
+
+More known faults: `template/runtime/shell/screenRoute.tsx:44` fails the type check (TS2352) once a worker has written `shared/rules/index.ts`, so a practice build will probably stop there; `say('x.count')` with plurals is a type error, because `WordKey` lacks the plain key; picture addresses in an exported app contain this Mac's folder names, so do not put a preview online yet.
+
+## Decisions waiting for the owner
+
+1. **Partial books:** accept with a warning (as built) or block (design 2.4)?
+2. **Same key sent twice with different values:** the server answers `not_valid`; design 3.5 says to repeat the first answer.
+
+## What to do next, in this order
+
+1. On a quiet machine: `cd harness && pnpm install && (cd template && pnpm install)`, then `pnpm typecheck` and the unit tests; fix what is red.
+2. Find out why phase 1 of a practice build does not end: `node src/cli/main.ts build <book> --allow-unverified-hash`, then `logs/build.jsonl`. First suspect: the lint and unit steps above.
+3. Make one complete check pass on the reference app (lint and unit steps inside their time limits).
+4. Make a new export of Box by Box (the crash fix is newer than the last export), open it in the browser and go through its 20 screens.
+5. One complete build of Box by Box in practice mode (`LLM_MODE` not set).
+6. Only then one small live run with a key and `LLM_MODE=live`.

@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/** The command line of the harness: `node src/cli/main.ts <command>`. See `help`. */
+import { spawn } from 'node:child_process';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import { HARNESS_ROOT, messageOf } from '../core/index.ts';
+import type { CliContext } from './context.ts';
+import { loadPart } from './load.ts';
+
+const ctx: CliContext = {
+  out: (line) => console.log(line),
+  err: (line) => console.error(line),
+  env: process.env,
+  buildsDir: process.env.HARNESS_BUILDS_DIR ?? join(HARNESS_ROOT, 'builds'),
+  // loaded only when needed, so `help` works in any state of the checkout
+  compose: async (o) => (await loadPart('compose', () => import('../compose/index.ts'))).composeHarness(o),
+  loadConfig: async (env) => (await loadPart('config', () => import('../config/index.ts'))).loadConfig({ env }),
+  ask: async (question) => {
+    if (!process.stdin.isTTY) return null;
+    const lines = createInterface({ input: process.stdin, output: process.stdout });
+    try {
+      return await lines.question(question);
+    } finally {
+      lines.close();
+    }
+  },
+  openUrl: async (url) => {
+    const child = spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore', detached: true });
+    child.on('error', () => console.error(`Open it yourself: ${url}`));
+    child.unref();
+  },
+  onInterrupt: (fn) => {
+    process.on('SIGINT', fn);
+    process.on('SIGTERM', fn);
+    return () => {
+      process.off('SIGINT', fn);
+      process.off('SIGTERM', fn);
+    };
+  },
+  exitNow: (code) => process.exit(code),
+};
+
+try {
+  const { run } = await loadPart('commands', () => import('./run.ts'));
+  process.exitCode = await run(process.argv.slice(2), ctx);
+} catch (error) {
+  console.error(messageOf(error));
+  process.exitCode = 1;
+}

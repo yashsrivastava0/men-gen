@@ -1,0 +1,187 @@
+{
+  "group": "G1",
+  "family": "shelf",
+  "kind": "form",
+  "main": false,
+  "first_question": "How do I get in?",
+  "needs": [],
+  "who": [],
+  "sign_in": "not_needed",
+  "not_allowed": "Whoever is signed in lands on SCR-002.",
+  "when_missing": "",
+  "back": "Leaves the app.",
+  "after_leaving": "",
+  "opened_from": [
+    "SCR-002"
+  ],
+  "from_outside": [
+    "first opening"
+  ],
+  "works_on": [],
+  "modes": {},
+  "parts": {
+    "SCR-001.title": {
+      "what": "The name of the app.",
+      "says": "Tool shelf",
+      "word": "sign_in.title",
+      "sources": [],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    },
+    "SCR-001.intro": {
+      "what": "What it is for.",
+      "says": "Tools of the house, for everybody in the house.",
+      "word": "sign_in.intro",
+      "sources": [],
+      "format": "",
+      "missing": "",
+      "longest": "",
+      "modes": [],
+      "in_place_of": "",
+      "rules": [],
+      "by": "book"
+    }
+  },
+  "inputs": {
+    "SCR-001.name": {
+      "type": "text",
+      "required": true,
+      "limits": "up to 40 letters",
+      "starts_as": "",
+      "when_wrong": "Please type your name.",
+      "kept": "",
+      "writes": "",
+      "by": "book",
+      "label": "Your name",
+      "word": "sign_in.name",
+      "what": "the first name"
+    }
+  },
+  "actions": {
+    "SCR-001.go_in": {
+      "label": "Go in",
+      "word": "sign_in.go_in",
+      "does": "signs in",
+      "stands": "under the field",
+      "works_when": [],
+      "call": "signIn",
+      "sends": {
+        "name": "SCR-001.name"
+      },
+      "never": [],
+      "second_press": "ignored while it is sending",
+      "locked": "",
+      "danger": "",
+      "changes": "",
+      "says": "",
+      "leads_to": "SCR-002",
+      "other_ways": [],
+      "hands_over": {},
+      "back_from_there": "Leaves the app.",
+      "reloads": [
+        "listTools"
+      ],
+      "empties": [],
+      "failures": {
+        "SCR-001.go_in.wrong_sign_in": {
+          "code": "wrong_sign_in",
+          "mode": "",
+          "kept": "everything typed stays",
+          "says": "Nobody in the house has this name. Please check it.",
+          "next": "",
+          "leads_to": ""
+        }
+      },
+      "no_internet": "There is no internet. You can go in as soon as it is back.",
+      "answer_lost": "We do not know if this worked. Please touch “Go in” again.",
+      "others_see": "",
+      "by": "book"
+    }
+  },
+  "moments": {},
+  "order": {
+    "parts": [
+      "SCR-001.title",
+      "SCR-001.intro"
+    ],
+    "inputs": [
+      "SCR-001.name"
+    ],
+    "actions": [
+      "SCR-001.go_in"
+    ]
+  },
+  "handover": [],
+  "reader_order": [],
+  "for_everybody": [],
+  "rules": [],
+  "layouts": {
+    "L1": {
+      "name": "One field",
+      "idea": "",
+      "recommended": true,
+      "leads": "SCR-001.name",
+      "grouping": "",
+      "action_place": "under the field",
+      "zones": [
+        {
+          "name": "head",
+          "from_percent": 0,
+          "to_percent": 40,
+          "stays": false,
+          "parts": [
+            "SCR-001.title",
+            "SCR-001.intro"
+          ],
+          "components": []
+        },
+        {
+          "name": "form",
+          "from_percent": 40,
+          "to_percent": 100,
+          "stays": false,
+          "parts": [
+            "SCR-001.name",
+            "SCR-001.go_in"
+          ],
+          "components": []
+        }
+      ],
+      "bar": "",
+      "thumb": "",
+      "moves": [],
+      "moments": [],
+      "small_phone": "",
+      "large_text": "Everything goes under each other.",
+      "same_in_all": [],
+      "remembered_for": ""
+    }
+  },
+  "layout": "L1",
+  "tests": {
+    "T-001": {
+      "given": "nobody is signed in",
+      "when": "Ada types her name and touches “Go in”",
+      "then": "the shelf opens and greets her",
+      "rules": []
+    },
+    "T-002": {
+      "given": "nobody is signed in",
+      "when": "somebody types a name nobody has",
+      "then": "the page says so and the name stays",
+      "rules": []
+    }
+  },
+  "still_open": [],
+  "by": "book",
+  "id": "SCR-001",
+  "name": "sign_in",
+  "title": "Sign in",
+  "path": "/sign-in",
+  "job": "Say who you are."
+}

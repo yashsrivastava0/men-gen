@@ -1,0 +1,26 @@
+---
+name: forms
+description: "Typing, checking, drafts and leaving with unsaved words."
+roles: [kit, example, screen, fixer, editor]
+version: 1
+source: ours
+---
+```tsx
+const [title, setTitle] = useState('');
+const save = useAction(server.addTask, { id: 'SCR-008.save' });
+const wrong = touched ? whyNotTitle(title) : null;   // from @rules
+
+<Field testID={tid('SCR-008.title')} label={say('task_write.title')} value={title} onChange={setTitle} max={80}
+  error={wrong && say(`task_write.title_${wrong}`)} errorCode={wrong ?? undefined} />
+```
+
+- The label stays visible while typing. The placeholder is an example, not the label.
+- Check a field when the person leaves it or touches save, not at the first letter. Once wrong, check with every letter, so the message goes away at once.
+- The message says what to do, under the field. On save, go to the first wrong field.
+- The server checks again. Its not_valid names a field: show it there.
+- After any refusal everything typed is still there.
+- Fields the person has changed are theirs. New data from the server must not touch them.
+- A draft, if the sheet has one, is a shared value: write it while typing, empty it after a clear yes. It keeps its mark, so a repeated send is one send.
+- Leaving with changes: useLeaveGuard(dirty, () => ask('task_write.asks')).
+- The right keyboard, capitals and suggestions for each field. The return key goes to the next field, at the last one it saves.
+- Ask for as little as the sheet allows, one column, the most important first. Choices with up to five options stand open; more go into a Picker.

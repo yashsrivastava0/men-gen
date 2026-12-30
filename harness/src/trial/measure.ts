@@ -1,0 +1,76 @@
+/** Runs inside the page (design 7.13): the words on the screen, and what code can measure without judging beauty. Self-contained: it is sent to the browser. */
+export interface Measured { elements: { id: string; kind: string; text: string }[]; faults: string[]; blank: boolean }
+
+export function measureScreen([rootId, minTarget]: readonly [string, number]): Measured {
+  const seen = (e: Element) => {
+    const b = e.getBoundingClientRect();
+    const s = getComputedStyle(e);
+    return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05;
+  };
+  const roots = [...document.querySelectorAll(`[data-testid="${CSS.escape(rootId)}"]`)].filter(seen);
+  const root = (roots.at(-1) ?? document.body) as HTMLElement;
+  const nameOf = (e: Element) => e.closest('[data-testid]')?.getAttribute('data-testid') ?? 'an element without a testID';
+  const faults = new Set<string>();
+  const pressable = 'button,a[href],input,textarea,select,[role=button],[role=link],[role=switch],[role=checkbox],[role=tab],[role=radio]';
+  const kindOf = (e: Element) => (e.matches('input,textarea') ? 'field' : (e.getAttribute('role') ?? (e.matches('button') ? 'button' : e.matches('a[href]') ? 'link' : '')));
+  const elements = [...root.querySelectorAll('[data-testid]')].filter(seen).map((e) => ({
+    id: e.getAttribute('data-testid') ?? '', kind: kindOf(e),
+    text: ((e as HTMLInputElement).value ?? (e as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
+  }));
+
+  const texts = [...root.querySelectorAll('*')].filter((e) => seen(e) && [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim()));
+  const controls = [...root.querySelectorAll(pressable)].filter(seen);
+  for (const e of texts) {
+    const s = getComputedStyle(e);
+    if ((e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible' && e.clientWidth > 0) || (e.scrollHeight > e.clientHeight + 2 && s.overflowY === 'hidden' && e.clientHeight > 0)) faults.add(`text cut in ${nameOf(e)}`);
+  }
+  for (const e of controls) {
+    const b = e.getBoundingClientRect();
+    if (b.width < minTarget || b.height < minTarget) faults.add(`small target ${nameOf(e)} (${Math.round(b.width)} by ${Math.round(b.height)})`);
+    const x = b.left + b.width / 2;
+    const y = b.top + b.height / 2;
+    if (x < 0 || x > innerWidth) faults.add(`${nameOf(e)} is off the side of the screen`);
+    else if (y > 0 && y < innerHeight) {
+      const top = document.elementFromPoint(x, y);
+      if (top && !e.contains(top) && !top.contains(e)) faults.add(`${nameOf(e)} is covered by ${nameOf(top)}`);
+    }
+  }
+  const leaves = [...new Set([...texts, ...controls])].slice(0, 250);
+  leaves.forEach((a, i) => {
+    for (const b of leaves.slice(i + 1)) {
+      if (a.contains(b) || b.contains(a)) continue;
+      const p = a.getBoundingClientRect();
+      const q = b.getBoundingClientRect();
+      const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+      const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+      if (w > 3 && h > 3) faults.add(`${nameOf(a)} overlaps ${nameOf(b)}`);
+    }
+  });
+
+  const numbers = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const light = (c: number[]) => {
+    const [r = 0, g = 0, b = 0] = c.slice(0, 3).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const e of texts) {
+    let behind: number[] | null = null;
+    for (let at: Element | null = e; at && !behind; at = at.parentElement) {
+      const s = getComputedStyle(at);
+      if (s.backgroundImage !== 'none') break; // over a picture or gradient: cannot be measured
+      const c = numbers(s.backgroundColor);
+      if (c.length === 3 || (c[3] ?? 0) > 0.98) behind = c;
+      else if ((c[3] ?? 0) > 0) break;
+      else if (!at.parentElement) behind = [255, 255, 255];
+    }
+    if (!behind) continue;
+    const s = getComputedStyle(e);
+    const [x, y] = [light(numbers(s.color)), light(behind)];
+    const ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    const size = parseFloat(s.fontSize);
+    const need = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5;
+    if (ratio < need) faults.add(`contrast ${ratio.toFixed(1)} in ${nameOf(e)}, needs ${need}`);
+  }
+  for (const img of root.querySelectorAll('img')) if (seen(img) && (!img.complete || img.naturalWidth === 0)) faults.add(`broken picture in ${nameOf(img)}`);
+  if (document.documentElement.scrollWidth > innerWidth + 1) faults.add('the page is wider than the screen');
+  return { elements, faults: [...faults].sort(), blank: !texts.length && !root.querySelector('img,svg,canvas') };
+}

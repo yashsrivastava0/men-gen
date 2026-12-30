@@ -1,0 +1,45 @@
+---
+name: write-rules
+description: "Pure functions for the book's rules: edge days, limits, rounding, order of reasons."
+roles: [rules, shared-fixer, fixer, editor]
+version: 1
+source: ours
+---
+```ts
+/** RUL-006: how many days are left until moving day. Moving day itself is 0, afterwards the number is negative. */
+export function daysToMovingDay(movingDay: string | null, today: string): number | null {
+  return movingDay === null ? null : daysBetween(today, movingDay);
+}
+```
+
+One function, one question, one kind of answer. The caller decides what to do with it.
+
+Days
+- A plain date is text, 2027-06-14. It has no hour and no zone. Never make a moment of it.
+- Count days with one helper for the whole folder. Test it over the end of a month, a year, February 29 and the days when clocks change.
+- "Within 7 days" and "in less than 7 days" are different. Keep the book's word beside the figure.
+- today comes in as an argument. The caller takes it from the runtime.
+
+Money
+- Whole numbers of the smallest unit. Shares: work out all, round down, then give the rest to the first ones, so that the parts add up to the whole.
+- Percent: multiply first, divide last, round once.
+
+Reasons
+```ts
+export type CannotBook = 'full' | 'past' | 'own';
+/** RUL-021: why this person cannot book; the book's order. null: they can. */
+export function whyNotBook(slot: Slot, me: string, now: string): CannotBook | null {
+  if (slot.start <= now) return 'past';
+  if (slot.host === me) return 'own';
+  return slot.left === 0 ? 'full' : null;
+}
+```
+The same function greys the button on the screen and refuses in the handler. So they never disagree.
+
+Missing values
+- Decide what a missing input means and say it in the comment. null in, null out is often right. Zero is an answer, not a stand-in for "not known".
+
+Text
+- Compare names after trimming and in one letter case. Count length in whole characters, as the runtime does.
+
+Every worked example of the book goes into examples.ts with its rule ID. Add the neighbours of each limit: one below, the figure itself, one above.

@@ -1,0 +1,101 @@
+/** Open faults become fix tasks: shared faults first, then one fixer for each screen (design 4.13). Pure. */
+import type { FaultRecord } from '../../contracts/index.ts';
+import { byKey, FINAL, type Action, type View } from './view.ts';
+
+const SHARED = /^(shared|frontend\/(kit|theme))\//;
+export const areaOfFile = (file: string): 'look' | 'behaviour' => (file.startsWith('frontend/') ? 'look' : 'behaviour');
+
+export function isShared(f: FaultRecord, all: FaultRecord[]): boolean {
+  if (f.sorted_as === 'shared') return true;
+  if (!f.file || !SHARED.test(f.file)) return false;
+  return new Set(all.filter((o) => o.group === f.group).map((o) => o.screen)).size >= 2 || f.screen === null;
+}
+
+/** A shared file that came back to an old content, or a screen that passed and failed twice, fights with itself. */
+export function oscillating(v: View): { file: string; screens: string[] } | null {
+  const flips = new Map<string, number>();
+  const last = new Map<string, string>();
+  for (const r of v.verifications) {
+    if (!r.screen || r.check !== 'recheck' || r.verdict === 'did-not-run') continue;
+    if (last.get(r.screen) === 'pass' && r.verdict === 'fail') flips.set(r.screen, (flips.get(r.screen) ?? 0) + 1);
+    last.set(r.screen, r.verdict);
+  }
+  const screens = [...flips].filter(([, n]) => n >= 2).map(([s]) => s).sort();
+  const open = v.faults.filter((f) => f.status === 'open' && f.file && SHARED.test(f.file));
+  const file = v.run.returnedFiles[0] ?? open.find((f) => f.screen && screens.includes(f.screen))?.file ?? null;
+  if (!file || (screens.length === 0 && v.run.returnedFiles.length === 0)) return null;
+  const touched = [...new Set([...screens, ...open.filter((f) => f.file === file && f.screen).map((f) => f.screen!)])].sort();
+  return { file, screens: touched };
+}
+
+export function repair(v: View): Action[] {
+  const actions: Action[] = [];
+  const phase = v.build.phase;
+  const open = v.faults.filter((f) => f.status === 'open');
+  const busy = v.tasks.filter((t) => !FINAL.has(t.status) && t.kind !== 'review');
+
+  const fight = oscillating(v);
+  if (fight && !byKey(v, `freeze:${fight.file}`)) {
+    actions.push({ do: 'create', task: {
+      key: `freeze:${fight.file}`, kind: 'shared-fix', role: 'shared-fixer', phase, title: 'Settling two screens that need opposite things', area: areaOfFile(fight.file), screens: fight.screens,
+      brief: { shared_fault: true, frozen: fight.file, faults: open.filter((f) => f.file === fight.file).map((f) => f.id), extra_paths: fight.screens.map((s) => `frontend/screens/${s}/`) },
+    } });
+    return actions;
+  }
+
+  // A fault group that used up its attempts is closed as unfixed and shown.
+  const attempts = new Map<string, number>();
+  for (const f of v.faults) attempts.set(f.group, (attempts.get(f.group) ?? 0) + f.attempts);
+  const spent = open.filter((f) => (attempts.get(f.group) ?? 0) >= v.settings.repairs.per_group && !busy.some((t) => t.tries[f.id] !== undefined));
+  if (spent.length) actions.push({ do: 'close-faults', faults: spent.map((f) => f.id), status: 'unfixed' });
+
+  const rest = open.filter((f) => !spent.includes(f));
+  const shared = rest.filter((f) => isShared(f, rest));
+  for (const area of ['behaviour', 'look'] as const) {
+    const faults = shared.filter((f) => areaOfFile(f.file ?? 'shared/') === area);
+    if (faults.length === 0 || busy.some((t) => t.kind === 'shared-fix' && t.area === area)) continue;
+    actions.push({ do: 'create', task: {
+      key: nextKey(v, `shared-fix:${area}`), kind: 'shared-fix', role: 'shared-fixer', phase, title: 'Repairing a shared part', area, screens: [...new Set(faults.map((f) => f.screen).filter((s): s is string => !!s))],
+      brief: { shared_fault: true, faults: faults.map((f) => f.id) },
+    } });
+  }
+
+  const sharedFiles = new Set(shared.map((f) => f.file));
+  const byScreen = new Map<string, FaultRecord[]>();
+  for (const f of rest) {
+    if (shared.includes(f) || !f.screen || sharedFiles.has(f.file)) continue; // most of these vanish with the shared fix
+    byScreen.set(f.screen, [...(byScreen.get(f.screen) ?? []), f]);
+  }
+  for (const [screen, faults] of byScreen) {
+    const holder = busy.find((t) => t.screen === screen || (t.kind === 'fix' && t.screens.includes(screen)));
+    if (holder) {
+      const known = (holder.brief.faults as string[] | undefined) ?? [];
+      const fresh = faults.filter((f) => !known.includes(f.id)).map((f) => f.id);
+      if (holder.kind === 'fix' && fresh.length) actions.push({ do: 'join-faults', task: holder.id, faults: fresh });
+      continue;
+    }
+    if (byKey(v, `screen:${screen}`)?.status === 'placeholder') {
+      actions.push({ do: 'close-faults', faults: faults.map((f) => f.id), status: 'dropped' });
+      continue;
+    }
+    const record = v.model?.screens[screen];
+    actions.push({ do: 'create', task: {
+      key: nextKey(v, `fix:${screen}`), kind: 'fix', role: 'fixer', phase, title: `Repairing ${record?.title ?? screen}`, screen, group: record?.group ?? null,
+      brief: { faults: faults.map((f) => f.id), paths: [`frontend/screens/${screen}/`] },
+    } });
+  }
+
+  // A waiting repair whose faults are all gone is not needed any more.
+  for (const t of v.tasks) {
+    const mine = t.brief.faults as string[] | undefined;
+    if (t.kind === 'fix' && t.status === 'pending' && mine?.length && !mine.some((id) => open.some((f) => f.id === id))) {
+      actions.push({ do: 'end', task: t.id, status: 'cancelled', say: 'The fault went away with a shared repair.' });
+    }
+  }
+  return actions;
+}
+
+/** Repairs may come back for the same screen, so each one has a number. */
+function nextKey(v: View, base: string): string {
+  return `${base}#${v.tasks.filter((t) => String(t.brief.key ?? '').startsWith(`${base}#`)).length + 1}`;
+}

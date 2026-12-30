@@ -1,0 +1,28 @@
+---
+name: motion
+description: "Which of the app's motion styles to use, where, and when to stay still."
+roles: [art-director, kit, example, screen, shared-fixer, fixer, editor]
+version: 1
+source: ours
+---
+Motion answers one of three questions: where did this come from, did my touch arrive, what has changed? If it answers none, leave it out.
+
+- enter: content arrives. The screen frame does this already. Use Appear for something that comes later, and at most the first few rows of a list, one shortly after another.
+- press: the kit does this for everything one touches.
+- confirm: something worked. Once, beside the touch.
+- special: the one moment of the journey worth remembering. The look says where. Nowhere else.
+
+```tsx
+<Appear motion="enter" order={index}>{row}</Appear>
+<Confirm when={saved} haptic>{mark}</Confirm>
+<Swap of={count}><Txt role="title">{say('basket.count', { count })}</Txt></Swap>
+```
+
+Times and curves come from the look. Do not write numbers of your own.
+- Small things move fast, large ones a little slower. Leaving is faster than arriving.
+- Nothing that a person waits for is delayed by motion. A button works while things still arrive.
+- One thing moves at a time. When a figure and a list change, the figure leads.
+- What moves keeps its place in the layout. Nothing jumps under a finger.
+
+Without motion (a setting of the phone) the end state shows at once and is just as clear. So motion never carries the only message.
+For the art director: four styles, each with a job, a time (press about 120 ms, enter 220 to 320, confirm 300 to 500), a curve and a still form.

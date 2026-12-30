@@ -1,0 +1,9 @@
+/** What one day costs, in large letters. */
+import { Txt } from '../base';
+
+export interface FeeLineProps { testID: string; words: string }
+export const examples: Record<string, FeeLineProps | undefined> = { one: { testID: 'fee', words: '€2.50 a day' } };
+
+export function FeeLine({ testID, words }: FeeLineProps) {
+  return <Txt role="heading" testID={testID}>{words}</Txt>;
+}

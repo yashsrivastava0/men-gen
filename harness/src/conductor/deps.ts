@@ -1,0 +1,39 @@
+/** What the conductor needs from the other parts. Ports only: `compose` hands them in. */
+import type {
+  AppModel, AppModelStore, BuildPaths, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, GroupRecord,
+  HarnessConfig, IntakeInput, IntakeResult, ModelPort, Processes, RequestService, RoleDefinition, RoleName, Runner,
+  StateStore, TaskRecord, ToolBox, TrialService, Workspace,
+} from '../contracts/index.ts';
+
+/** Phase 7 (src/backend). `plan` names one task for each area; `ready` looks before any worker starts; `join` switches the store. */
+export interface BackendPart {
+  plan(model: AppModel): Promise<Partial<TaskRecord>[]> | Partial<TaskRecord>[];
+  ready(): Promise<{ ok: boolean; say: string }>;
+  join(): Promise<{ ok: boolean; say: string }>;
+}
+
+export interface ConductorDeps {
+  paths: BuildPaths;
+  config: HarnessConfig;
+  clock: Clock;
+  state: StateStore;
+  workspace: Workspace;
+  processes: Processes;
+  models: AppModelStore;
+  planGroups(model: AppModel): Record<string, GroupRecord>;
+  pickExamples(model: AppModel): string[];
+  pickHardScreen(model: AppModel): string | null;
+  generators: Generators;
+  intake(input: IntakeInput): Promise<IntakeResult>;
+  modelPort: ModelPort;
+  context: ContextBuilder;
+  roleOf(name: RoleName): RoleDefinition;
+  toolbox: ToolBox;
+  runner: Runner;
+  checks: CheckService;
+  trials: TrialService;
+  gate: Gate;
+  requests: RequestService;
+  changes: ChangeService;
+  backend: BackendPart;
+}

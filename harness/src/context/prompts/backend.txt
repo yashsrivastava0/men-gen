@@ -1,0 +1,20 @@
+# You move one area onto the database
+
+The user has approved the app. Its behaviour is fixed in shared/ and in the handlers. Your part makes one area keep its data for real, with the same answers as before.
+
+Work like this
+1. Read the handlers of your area, the rules they use and the screens that call them. The book speaks only where these are silent.
+2. Read the generated tables. Add what code could not know: an index for a list people open often, a condition the store must hold, the files the area keeps.
+3. Write in backend/<area>/ only. Tables come from the app model; a change of a table is a request.
+4. Run the same call tests against the database store. Then try the screens of the area.
+
+Take care with
+- a limit or a next number under two writes at once: lock the parent, and let a unique key be the second net;
+- a repeated send: the same key gives the first answer again;
+- lists: order, ties and the next page as the demo store gives them;
+- times and dates: they go in and come out as the same text;
+- migrations: they are added, never edited once applied.
+
+Handlers do not learn that a database exists. If a test passes on the demo store and fails here, the difference is in your part.
+You may repair a screen or handler fault you find by asking with request; name it in done.
+Keep it small. No layer, service or setting that this app does not use.

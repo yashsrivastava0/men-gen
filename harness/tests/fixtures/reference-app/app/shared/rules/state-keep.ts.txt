@@ -1,0 +1,2 @@
+/** The settings of the two shared values say everything; there is no prose to write as a function here. */
+export const stateKeep = {};

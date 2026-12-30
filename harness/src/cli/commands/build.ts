@@ -1,0 +1,50 @@
+/** `build <book folder>`: checks the book, makes the build folder and runs until it is finished or waits for a person. */
+import { join, resolve } from 'node:path';
+import { bookFolder, buildOptions } from '../../compose/build-options.ts';
+import { exists, HarnessError, newId, writeAtomic } from '../../core/index.ts';
+import type { CliContext } from '../context.ts';
+import { modeLine } from '../context.ts';
+import { drive } from '../drive.ts';
+import { EXIT } from '../exit.ts';
+import { intakeLines } from '../intake-text.ts';
+
+export interface BuildCommand {
+  book: string;
+  name?: string;
+  country: string | null;
+  currency: string | null;
+  allowUnverifiedHash: boolean;
+  web: boolean;
+  port: number | null;
+  yes: boolean;
+}
+
+export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
+  const bookDir = await bookFolder(resolve(o.book));
+  const { app, name } = await buildOptions(ctx.buildsDir, bookDir, o.name);
+  const harness = await ctx.compose({ buildsDir: ctx.buildsDir, app, env: ctx.env });
+  try {
+    ctx.out(`Build ${app} in ${harness.paths.root}`);
+    ctx.out(modeLine(harness.config));
+    if (harness.state.hasBuild()) throw new HarnessError('name_taken', `A build named "${app}" exists. Use: resume ${app}`);
+    // the conductor reads the book again in its own phase 0, with the settings
+    if (o.allowUnverifiedHash) harness.config.settings.intake.allow_unverified_hash = true;
+    const answers = { country: o.country, currency: o.currency };
+    const { report, bookHash } = await harness.intake({ bookDir, answers, allowUnverifiedHash: o.allowUnverifiedHash });
+    const reportFile = join(harness.paths.state, 'intake-report.json');
+    if (!(await exists(reportFile))) await writeAtomic(reportFile, `${JSON.stringify(report, null, 2)}\n`);
+    for (const line of intakeLines(report)) ctx.out(line);
+    if (report.result === 'blocked') return EXIT.blocked;
+    if (!harness.state.hasBuild()) {
+      const now = new Date().toISOString();
+      await harness.state.saveBuild({
+        id: newId('bld'), app, name, phase: '0', status: 'running', paused_because: null, book_dir: bookDir, book_hash: bookHash,
+        app_version: 'v0', shared_revision: 0, answers, approvals: { examples: null, preview1: null, preview2: null }, store: 'memory',
+        versions: { harness: '0.1.0', runtime: '0.1.0', template: '0.1.0', node: process.versions.node }, created: now, updated: now,
+      });
+    }
+    return await drive(ctx, harness, { web: o.web, port: o.port, yes: o.yes });
+  } finally {
+    await harness.close();
+  }
+}

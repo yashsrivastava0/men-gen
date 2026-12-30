@@ -1,0 +1,69 @@
+/** The rules for a test file (design 7.7): it names its line, takes no short cut, and its IDs, words and starting states exist. Check name: TL. */
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import ts from 'typescript';
+import type { AppModel, Problem } from '../contracts/index.ts';
+import { listFiles } from '../core/index.ts';
+import { fullId, problem, sortProblems } from './deps.ts';
+import { knownIds } from './house/acting.ts';
+import { dotted, isStringy, openSource, walk } from './source.ts';
+import { stateProblems } from './state-shape.ts';
+
+const LINE = /\b((?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-\d+)/g;
+
+function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
+  const lines = new Set<string>([...Object.keys(model.rules), ...Object.keys(model.everywhere), ...Object.keys(model.messages), ...Object.values(model.calls).map((c) => c.id)]);
+  const ids = new Set<string>();
+  for (const s of Object.values(model.screens)) {
+    knownIds(s).forEach((i) => { ids.add(i); lines.add(i); });
+    Object.keys(s.tests).forEach((t) => lines.add(fullId(s.id, t)));
+  }
+  for (const [id, j] of Object.entries(model.journeys)) [id, ...j.done_when.map((d) => fullId(id, d.id)), ...j.branches.map((b) => fullId(id, b.id))].forEach((l) => lines.add(l));
+  return { lines, ids };
+}
+
+export async function lintTests(appDir: string, model: AppModel, screen: string | null, max: number | null): Promise<Problem[]> {
+  const out: Problem[] = [];
+  const files = (await listFiles(join(appDir, 'tests'))).map((f) => `tests/${f}`)
+    .filter((f) => !f.startsWith('tests/generated/') && !f.endsWith('/typed.spec.ts') && (!screen || f.startsWith(`tests/${screen}/`)));
+  const { lines, ids } = bookLines(model);
+  const words = new Set(Object.values(model.words).flatMap((w) => Object.keys(w)));
+  const say = (file: string, line: number | null, message: string, symbol: string | null = null) => out.push(problem('TL', file, line, message, { symbol, ...(screen ? { screen } : {}) }));
+
+  for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) for (const why of stateProblems(await readFile(join(appDir, path), 'utf8'), model)) say(path, null, why);
+
+  let count = 0;
+  for (const path of files.filter((f) => /\.(spec|test)\.[jt]sx?$/.test(f))) {
+    const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
+    file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
+    walk(file.sf, (n) => {
+      if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
+      if (!ts.isCallExpression(n)) return;
+      const name = dotted(n.expression);
+      const last = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : name;
+      const arg = n.arguments[0];
+      if (/^(test|it|describe|test\.describe)\.(only|skip|fixme|todo|fail)$/.test(name)) say(path, file.line(n), `${name} is not allowed. Every test runs.`);
+      if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
+      if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
+      if (arg && isStringy(arg)) {
+        if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.`, arg.text);
+        if (/^(say|words)$/.test(name) && !words.has(arg.text)) say(path, file.line(n), `There is no word "${arg.text}".`, arg.text);
+        if (name === 'world.load') {
+          const cut = arg.text.lastIndexOf('/');
+          const at = `tests/${cut < 0 ? path.split('/').slice(1, -1).join('/') : arg.text.slice(0, cut)}/states/${arg.text.slice(cut + 1)}.json`;
+          if (!existsSync(join(appDir, at))) say(path, file.line(n), `The starting state "${arg.text}" is not there. Write ${at}.`, arg.text);
+        }
+      }
+      if (!/^(test|it)$/.test(name) || !arg || n.arguments.length < 2) return;
+      count += 1;
+      const title = isStringy(arg) ? arg.text : '';
+      const before = (ts.getLeadingCommentRanges(file.text, n.parent.pos) ?? []).map((r) => file.text.slice(r.pos, r.end)).join(' ');
+      const named = [...`${title} ${before}`.matchAll(LINE)].map((m) => m[1]!);
+      if (!named.length) say(path, file.line(n), `The test "${title.slice(0, 60)}" names no line of the book. Start its title with the line, such as ${screen ?? 'SCR-…'}.t1.`, title);
+      else if (!named.some((l) => lines.has(l))) say(path, file.line(n), `The book has no line ${named.join(', ')}.`, title);
+    });
+  }
+  if (max !== null && screen && count > max) say(`tests/${screen}/`, null, `${count} tests are more than the ${max} allowed. Keep the money, permission and saved-data lines.`);
+  return sortProblems(out);
+}

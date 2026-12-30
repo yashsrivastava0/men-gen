@@ -1,0 +1,50 @@
+/** After a restart (design 4.14): the gate first, then leftovers, then every task that was at work goes back. Costs no model money. */
+import { FINAL } from './decide/view.ts';
+import type { Parts } from './parts.ts';
+import { answer } from './questions.ts';
+
+export const CRASHED = 'I stopped unexpectedly. Nothing is spent until you press resume.';
+
+/** `wanted`: a person already pressed resume, so the build does not wait for it again. */
+export async function recover(p: Parts, wanted: boolean): Promise<void> {
+  const { d, tasks } = p;
+  const crashed = ['running', 'needs_user', 'stopping'].includes(d.state.build().status) && d.state.tasks().length > 0;
+  await d.processes.killLeftovers();
+  if (d.state.publications().length > 0) await d.gate.recover(); // live goes back to its recorded commit before anything else looks at it
+  for (const t of d.state.tasks()) {
+    if (t.status !== 'running' && t.status !== 'waiting') continue;
+    if (t.brief.by_code) { // the code job makes it again
+      await tasks.patch(t.id, { status: 'cancelled', step: 'cancelled', holds_lease: false });
+      continue;
+    }
+    // same copy, same lease, no try counted; a request or question it waited for is asked again by the worker
+    await tasks.patch(t.id, { status: 'pending', step: 'waiting', waiting_on: null, restarts: t.restarts + 1 });
+  }
+  await finishAnswers(p);
+  for (const t of d.state.tasks()) {
+    if (['done', 'placeholder', 'failed', 'cancelled', 'blocked'].includes(t.status) && t.holds_lease) await tasks.patch(t.id, { holds_lease: false });
+  }
+  await d.state.leases.rebuild(d.state.tasks().filter((t) => t.holds_lease));
+  await d.workspace.cleanLeftovers(d.state.tasks().filter((t) => !['done', 'placeholder', 'failed', 'cancelled'].includes(t.status)));
+  const status = d.state.build().status;
+  if (crashed && status === 'stopping') await d.state.saveBuild({ status: 'stopped', paused_because: null });
+  else if (crashed && !wanted && status === 'running') await d.state.saveBuild({ status: 'paused', paused_because: CRASHED });
+  else if (wanted) await d.state.saveBuild({ status: 'running', paused_because: null });
+}
+
+/** The process may have died between an answer and what the answer does. */
+async function finishAnswers(p: Parts): Promise<void> {
+  const { d, tasks } = p;
+  const { approvals } = d.state.build();
+  for (const q of d.state.questions()) {
+    const card = q.id.split(':')[0] as keyof typeof approvals;
+    if (q.answer === null && approvals[card]) await answer(d.state, q.id, 'Yes', tasks.now());
+    const t = q.task ? d.state.tasks().find((x) => x.id === q.task) : undefined;
+    if (!t || q.answer === null) continue;
+    if (t.status === 'needs_user' && t.waiting_on === q.id) {
+      await tasks.patch(t.id, { status: 'pending', step: 'waiting', waiting_on: null }, { answers_given: [`${q.text} ${q.answer}`] });
+    } else if (q.id === `task:${t.id}` && q.answer === 'Try again' && (!FINAL.has(t.status) || t.status === 'failed') && !d.state.tasks().some((x) => x.retry_of === t.id)) {
+      await tasks.again(t.id);
+    }
+  }
+}

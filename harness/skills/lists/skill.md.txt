@@ -1,0 +1,26 @@
+---
+name: lists
+description: "Long lists, empty lists, next pages and what one touch in a row does."
+roles: [kit, example, screen, fixer, editor]
+version: 1
+source: ours
+---
+- Use the list component of the kit or base for anything that can be longer than one screen. It draws only what is visible. Screen then gets scroll={false}.
+- The key of a row is the ID of its item, never its place.
+
+```tsx
+<Screen testID="SCR-006" scroll={false}>
+  <List testID={tid('SCR-006.list')} items={list.value?.tasks ?? []} keyOf={(t) => t.id} rowID="SCR-006.row"
+    row={(t) => <TaskRow task={t} onDone={() => done.run({ task_id: t.id })} />}
+    empty={<Empty text={say('task_list.empty')} />} onEnd={more} onRefresh={list.again} refreshing={list.refreshing} />
+</Screen>
+```
+- A row: one leading line, one quiet line, at most one figure and one action at the end. If all rows look equally loud, nothing is found.
+- Do not put every row in a card. A hairline or space is enough; a card is for a thing with parts of its own.
+- Groups by day or state have a heading that says it in words: Late, Today, Next week.
+- An action in a row belongs to the item: useAction(..., { about: item.id }) and testID={tid('SCR-006.done', item.id)}.
+- After a touch removes a row, the others move up a moment later, so the next touch does not hit the wrong one. The list does this.
+- Four views: loading in the shape of rows, empty with a first step, could not load with what is already known below it, and the rows.
+- Empty because of a filter is another text than empty from the start, with a button to remove the filter.
+- Next page: ask when the end comes near, once. If it fails, a row at the end offers to try again. Nothing already shown disappears.
+- Coming back from a detail finds the same place in the list.

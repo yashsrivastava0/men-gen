@@ -1,0 +1,100 @@
+/** Active time, the stall watch and the room left in the conversation (design 5.1 and 6.9). */
+import type { Clock, ResolvedModel, Settings } from '../contracts/index.ts';
+
+const TICK = 15_000;
+const SLEPT = 60_000;
+
+/** Counts only time in which the worker works; aborts a request in which nothing moves for `stall_s`. */
+export class WorkTime {
+  private active = 0;
+  private from = 0;
+  private waits = 0;
+  private lastMove = 0;
+  private streaming = false;
+  private readonly clock: Clock;
+  private readonly stopper = new AbortController();
+
+  constructor(clock: Clock, stallMs: number, onStall: () => void) {
+    this.clock = clock;
+    this.from = clock.ms();
+    this.lastMove = this.from;
+    void (async () => {
+      for (;;) {
+        const before = clock.ms();
+        await clock.sleep(TICK, this.stopper.signal);
+        const now = clock.ms();
+        if (now - before > TICK + SLEPT) { // the laptop slept: that time is nobody's
+          this.from = now;
+          this.lastMove = now;
+        } else if (this.streaming && this.waits === 0 && now - this.lastMove >= stallMs) {
+          this.lastMove = now;
+          onStall();
+        }
+      }
+    })().catch(() => undefined); // stopped: the conversation ended
+  }
+
+  wait(on: boolean): void {
+    this.bank();
+    this.waits = Math.max(0, this.waits + (on ? 1 : -1));
+    this.move();
+  }
+
+  request(on: boolean): void {
+    this.streaming = on;
+    this.move();
+  }
+
+  move(): void {
+    this.lastMove = this.clock.ms();
+  }
+
+  ms(): number {
+    this.bank();
+    return Math.round(this.active);
+  }
+
+  stop(): void {
+    this.stopper.abort();
+  }
+
+  private bank(): void {
+    const now = this.clock.ms();
+    if (this.waits === 0) this.active += now - this.from;
+    this.from = now;
+  }
+}
+
+/** Pi's rule: 3.5 characters a token, 4,800 characters a picture; corrected by what the vendor really counted. */
+export class Room {
+  private held = 0;
+  private ratio = 1;
+  private counted = 0; // messages the vendor has counted
+
+  /** after a reply: `messages` holds everything up to and with that reply */
+  count(tokensIn: number, tokensOut: number, messagesBefore: readonly unknown[], total: number): void {
+    const guess = guessTokens(messagesBefore);
+    if (guess > 0 && tokensIn > 0) this.ratio = Math.min(3, Math.max(0.5, tokensIn / guess));
+    this.held = tokensIn + tokensOut;
+    this.counted = total;
+  }
+
+  left(model: ResolvedModel, context: Settings['context'], messages: readonly unknown[]): number {
+    const { record } = model;
+    const cap = Math.min(record.window, record.price_step?.above ?? Infinity, model.softCap ?? Infinity);
+    const added = guessTokens(messages.slice(this.counted)) * this.ratio;
+    return Math.floor(cap - this.held - added * (1 + context.margin) - model.output);
+  }
+}
+
+export function guessTokens(messages: readonly unknown[]): number {
+  let pictures = 0;
+  const text = messages.length ? JSON.stringify(messages, (key, value: unknown) => {
+    if (value && typeof value === 'object' && (value as { type?: string }).type === 'image') {
+      pictures += 1;
+      return undefined;
+    }
+    return key === 'timestamp' || key === 'usage' || key === 'details' ? undefined : value;
+  }) : '';
+  return Math.ceil((text.length + pictures * 4800) / 3.5);
+}

@@ -1,0 +1,65 @@
+/** What there is to check, one row for each thing of the book (design 7.11), and where each row stands. */
+import type { AppModel, CheckService, CoverageState, ScreenModel, VerificationRecord } from '../contracts/index.ts';
+import { fullId } from './deps.ts';
+
+export type ChecklistRow = ReturnType<CheckService['checklist']>[number];
+
+const MONEY = /\b(prices?|pays?|paid|payments?|amounts?|refund\w*|charged?|fees?)\b|[€$£₹]/i;
+const PERMISSION = /\b(not allowed|may not|only the|signed out|sign[- ]?in|permission|another (person|user)|not_allowed|signed_out)\b/i;
+const SAVED = /\b(is saved|was saved|were saved|answer (got|is|was) lost|(second|other) phone|sent twice|still there)\b/i;
+
+/** the tags of design 7.6: a tagged line is a necessary test */
+export function tagsOf(model: AppModel, screen: ScreenModel, line: ScreenModel['tests'][string]): string[] {
+  const text = [line.given, line.when, line.then].join(' ');
+  const rules = line.rules.map((r) => model.rules[r]).filter((r) => r !== undefined);
+  const tags = new Set<string>();
+  const used = Object.entries(screen.actions).filter(([, a]) => a.label && [`“${a.label}”`, `"${a.label}"`].some((said) => text.includes(said))); // the book quotes a button's label
+  const first = screen.order.actions[0];
+  if (used.some(([k]) => k === first)) tags.add('main action');
+  if (used.some(([, a]) => !a.call)) tags.add('no server call');
+  if (used.some(([, a]) => model.calls[a.call]?.writes)) tags.add('saved data');
+  if (MONEY.test(text) || used.some(([, a]) => Object.values(model.calls[a.call]?.in ?? {}).some((f) => f.type === 'money')) || rules.some((r) => MONEY.test(r.text))) tags.add('money');
+  if (PERMISSION.test(text) || rules.some((r) => PERMISSION.test(r.text))) tags.add('permission');
+  if (SAVED.test(text)) tags.add('saved data');
+  if (rules.some((r) => r.formula)) tags.add('worked out on screen');
+  return [...tags].sort();
+}
+
+export function checklist(model: AppModel): ChecklistRow[] {
+  const rows: ChecklistRow[] = [];
+  const add = (item: string, screen: string | null, kind: string, text: string, tags: string[] = [], needed = true) => rows.push({ item, screen, kind, tags, needed, text });
+  for (const s of Object.values(model.screens)) {
+    for (const [k, m] of Object.entries(s.modes)) add(`${s.id}.mode.${k}`, s.id, 'mode', m.when);
+    for (const [k, p] of Object.entries(s.parts)) add(fullId(s.id, k), s.id, 'part', p.what);
+    for (const [k, i] of Object.entries(s.inputs)) add(fullId(s.id, k), s.id, 'input', i.label || i.what);
+    for (const [k, a] of Object.entries(s.actions)) {
+      const id = fullId(s.id, k);
+      add(id, s.id, 'button', a.label || a.does, a.call ? [] : ['no server call']);
+      for (const [f, rec] of Object.entries(a.failures)) add(fullId(id, f), s.id, 'failure', rec.says || `book gap: no words for ${rec.code || f}`, [], Boolean(rec.says || rec.leads_to));
+      for (const to of new Set([a.leads_to, ...a.other_ways.map((w) => w.leads_to)].filter((t) => model.screens[t]))) add(`${id}->${to}`, s.id, 'jump', `opens ${model.screens[to]!.title}`);
+    }
+    for (const [k, m] of Object.entries(s.moments)) add(fullId(s.id, k), s.id, 'moment', m.happens || m.moment, [], false);
+    for (const [k, t] of Object.entries(s.tests)) {
+      const tags = tagsOf(model, s, t);
+      add(fullId(s.id, k), s.id, 'test line', `${t.given} ${t.when} ${t.then}`.trim(), tags, tags.length > 0 && !t.replaced_by);
+    }
+  }
+  for (const [name, c] of Object.entries(model.calls)) for (const [code, e] of Object.entries(c.errors)) add(`${name}.${code}`, null, 'call error', e.when);
+  for (const [id, j] of Object.entries(model.journeys)) j.done_when.forEach((d) => add(fullId(id, d.id), null, 'journey line', d.text, ['main journey']));
+  return rows.sort((a, b) => (a.item < b.item ? -1 : a.item > b.item ? 1 : a.kind < b.kind ? -1 : 1));
+}
+
+/** Where a row stands: only a result on today's fingerprint counts as passed. */
+export function coverageOf(row: ChecklistRow, records: VerificationRecord[], today: Record<string, string>, o: { waiting?: Set<string>; blocked?: Set<string> } = {}): CoverageState {
+  if (o.blocked?.has(row.item)) return 'blocked';
+  if (o.waiting?.has(row.item)) return 'waiting';
+  const mine = records.filter((r) => r.item === row.item);
+  if (!mine.length) return 'not-run';
+  const newest = new Map<string, VerificationRecord>();
+  for (const r of mine) if (!newest.has(r.check) || newest.get(r.check)!.at <= r.at) newest.set(r.check, r);
+  const last = [...newest.values()];
+  if (last.some((r) => r.screen && today[r.screen] !== undefined && today[r.screen] !== r.fingerprint)) return 'stale';
+  if (last.some((r) => r.verdict === 'fail')) return 'failed';
+  if (last.some((r) => r.unsteady)) return 'unsteady';
+  return last.some((r) => r.verdict === 'did-not-run') ? 'not-run' : 'passed';
+}

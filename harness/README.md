@@ -1,0 +1,60 @@
+# The coding harness (agent 5)
+
+Takes agent 3's build book and turns it into a working mobile app: Expo / React Native in front, a small Node server behind it, tests, a running preview, and changes by chat afterwards.
+
+**What works today and what is not proven yet: [STATUS.md](../docs/harness-study/implementation/STATUS.md).** Read it before trusting anything here.
+
+## Run it
+
+```bash
+pnpm install && (cd template && pnpm install)
+```
+
+```bash
+node src/cli/main.ts help
+```
+
+Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in the keys and set `LLM_MODE=live`.
+
+## How it works, in eight lines
+
+1. **Intake** reads the book, checks it, and stops with plain sentences if something is missing.
+2. The book becomes the **app model**: one JSON file for the app and one for each screen.
+3. **Generators** (plain code) write everything the model says exactly: routes, types, server calls, words, theme, example data, a starter file for every screen.
+4. **Workers** (AI, one role each) write only what needs judgement: the look, the rules, the server functions, the components, the screens, the tests. Each may write in its own folder and nowhere else.
+5. Tests are written first, by another worker than the one who builds the screen.
+6. One **gate** builds and tests finished work and is the only way into the app. "Did not run" is never a pass.
+7. The **conductor** (plain code) decides who works on what, side by side, and survives a crash.
+8. The **page** shows the screens as they appear, the preview, the money spent, and takes your wishes.
+
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `src/` | the harness. One folder is one part; each has an `index.ts` that says what it offers |
+| `src/contracts/` | the shared types. Start here to understand the parts |
+| `src/compose/` | puts all parts together: the best map of who needs whom |
+| `template/` | the fixed app every build starts from: folders, libraries, runtime, ready component behaviour, test kit |
+| `skills/` | the working instructions the AI workers read |
+| `config/` | `settings.yaml` (who uses which model, limits, budget), `models.yaml` (prices and abilities) |
+| `tests/` | `unit/<part>/`, `integration/`, `fixtures/` |
+| `scripts/` | small helpers: the layer check, samples, demos |
+| `builds/` | what a run makes (not in git): `builds/<app>/live/` is the app itself |
+
+## Finding a problem
+
+| You see | Look at |
+| --- | --- |
+| a build that stopped | `builds/<app>/state/build.json`, then the last lines of `builds/<app>/logs/build.jsonl` |
+| a screen that failed | `builds/<app>/logs/faults/<fault>.md`: what was checked, expected, got, and what was tried |
+| what a worker did | `builds/<app>/state/transcripts/<conversation>.jsonl` |
+| an error inside the app | `builds/<app>/logs/app.jsonl`, or `/debug` on the preview's address |
+
+## Rules for changing it
+
+- `pnpm check` must pass: types, layers, unit tests. `pnpm test:int` runs the slow whole-pipeline tests.
+- A part imports only `contracts` and `core`. Everything else comes in as an argument.
+- Vendor names and model names live only in `config/` and `src/models/`.
+- Files marked `GENERATED` are made again from the model. Change the generator, not the file.
+
+The design and its reasons: [docs/harness-study](../docs/harness-study/README.md). The plan and folder tree: [PLAN.md](../docs/harness-study/implementation/PLAN.md).

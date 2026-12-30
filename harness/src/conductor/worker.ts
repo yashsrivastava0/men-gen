@@ -1,0 +1,294 @@
+/** One worker from task to result: copy, context, conversation, and what each result means (design 4.3, 5.1). */
+import type { CheckReport, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
+import { HarnessError, messageOf, newId } from '../core/index.ts';
+import { afterTries } from './decide/retry.ts';
+import { lastRecorded, type Parts } from './parts.ts';
+
+const RESTARTS_MAX = 5;
+const CHECK_RUNS = 3; // one run and 2 retries, then `blocked`
+const NEEDS_NO_STUB = new Set(['kit', 'rules', 'calls', 'data']);
+
+/** Inside a change the change copy takes live's place (A2). */
+export function sourceOf(p: Parts, task: TaskRecord): string {
+  const change = task.change ? p.d.state.changes().find((c) => c.id === task.change) : undefined;
+  const editor = change?.task && change.task !== task.id ? p.d.state.tasks().find((t) => t.id === change.task) : undefined;
+  return editor?.copy ?? p.d.paths.live;
+}
+
+/** State is saved with the new attempt number before anything starts. Returns false when the lease is not free. */
+export async function startWorker(p: Parts, id: string, job: JobName): Promise<boolean> {
+  const { d, tasks, flights, inbox } = p;
+  const before = d.state.task(id);
+  if (!(await d.state.leases.grant(id, before.lease))) return false;
+  const attempt = before.attempt + 1;
+  const at = d.clock.now().getTime();
+  flights.add(id, attempt, job);
+  const front = p.memory.fronts[job];
+  p.memory.fronts[job] = { hash: front?.hash ?? '', first: front?.first ?? at, last: at, warmed: front?.warmed ?? false };
+  const conversation = newId('cnv');
+  await tasks.patch(id, {
+    status: 'running', step: before.role === 'test-writer' ? 'writing tests' : 'building', attempt, holds_lease: true, waiting_on: null,
+    conversations: [...before.conversations, conversation], brief: { ...before.brief, started_at: at },
+  });
+  void work(p, id, job, conversation).then(
+    (result) => inbox.push({ is: 'worker', task: id, attempt, result }),
+    // the copy or the context could not be made: a lost worker, not a try
+    (error) => inbox.push({ is: 'worker', task: id, attempt, result: { kind: 'paused', why: `restart: ${messageOf(error)}`, used: d.state.task(id).used, lastResults: [] } }),
+  );
+  return true;
+}
+
+async function work(p: Parts, id: string, job: JobName, conversation: string): Promise<WorkerResult> {
+  const { d, tasks, flights } = p;
+  const s = d.config.settings;
+  let task = d.state.task(id);
+  const from = sourceOf(p, task);
+  if (!task.copy) {
+    const copy = await d.workspace.makeCopy(task, from);
+    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(from), seen_revision: d.state.build().shared_revision });
+  } else {
+    const base = await d.workspace.syncCopy(task, from);
+    task = await tasks.patch(id, { base_commit: base, seen_revision: d.state.build().shared_revision });
+  }
+  const model = await d.models.load(from);
+  const context = await d.context.build(task, { appDir: task.copy!, model, notes: d.state.revisions(), ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}) });
+  const front = p.memory.fronts[job];
+  if (front) front.hash = context.hash;
+  const role = d.roleOf(task.role);
+  const items = Math.max(1, (task.brief.requests as unknown[] | undefined)?.length ?? 1); // a fixer's time grows with its requests
+  const before = (task.brief.used_before as TaskRecord['used'] | undefined) ?? { turns: 0, active_ms: 0, cost_micro_usd: 0 };
+  const attempt = task.attempt;
+  if (flights.attemptOf(id) !== attempt || flights.stoppedBy(id)) return { kind: 'paused', why: 'stopped', used: task.used, lastResults: [] };
+  const handle = d.runner.run({
+    task, job, backup: task.brief.backup === true, conversation, context, tools: d.toolbox.toolsFor(role, task),
+    limits: { // `used` counts over all conversations, so a new try starts from what was used before it
+      turns: before.turns + s.task.turns_max[task.role], cost_micro_usd: before.cost_micro_usd + s.task.cost_max[task.role],
+      minutes: before.active_ms / 60_000 + s.task.minutes_max * (task.role === 'shared-fixer' ? items : 1),
+    },
+    notes: () => notes(p, id, attempt),
+    onUse: async (used) => { if (d.state.task(id).attempt === attempt) await tasks.patch(id, { used }); },
+  });
+  flights.attach(id, attempt, handle);
+  if (d.state.build().status === 'paused') handle.pause();
+  return handle.result;
+}
+
+/** Between turns: wait for a seat, bring the copy up to date, tell what changed. Only recorded revisions (A8). */
+async function notes(p: Parts, id: string, attempt: number): Promise<string[]> {
+  const { d, flights, inbox, tasks } = p;
+  await flights.needSeat(id, () => inbox.push({ is: 'tick' }));
+  const task = d.state.task(id);
+  if (task.attempt !== attempt || task.status !== 'running') return [];
+  const fresh = d.state.revisions().filter((n) => n.revision > task.seen_revision);
+  if (fresh.length === 0) return [];
+  const base = await d.workspace.syncCopy(task, sourceOf(p, task));
+  await tasks.patch(id, { base_commit: base, seen_revision: fresh.at(-1)!.revision });
+  return fresh.map((n) => d.context.noteText(n));
+}
+
+/** Maps every kind of result to the state machine of design 4.3. */
+export async function afterWorker(p: Parts, id: string, attempt: number, r: WorkerResult): Promise<void> {
+  const { d, tasks, flights } = p;
+  const task = d.state.task(id);
+  if (task.attempt !== attempt || flights.attemptOf(id) !== attempt) {
+    d.state.log({ kind: 'decision', result: 'ok', what: 'dropped an answer of an old attempt', task: id, attempt });
+    return;
+  }
+  const stopped = flights.stoppedBy(id);
+  flights.end(id);
+  if (['done', 'placeholder', 'failed', 'cancelled'].includes(task.status)) return finish(p, id);
+  if (!['provider', 'cancelled', 'paused', 'harness_fault'].includes(r.kind)) p.memory.outage = null;
+  if (stopped === 'cancel') return end(p, id, 'cancelled', 'You cancelled it.');
+  if (stopped === 'stop') return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+
+  switch (r.kind) {
+    case 'done':
+      await tasks.patch(id, { status: 'done', step: 'done', outcome: task.outcome ?? { kind: 'done', say: r.why, notes: null, commit: null } });
+      return finish(p, id);
+    case 'cannot': {
+      // the reason is kept, and a person chooses: try again, a placeholder, or stop
+      const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
+      await tasks.patch(id, { status: 'needs_user', step: 'needs you', waiting_on: asked?.id ?? null, outcome: { kind: 'cannot', say: r.why, notes: null, commit: null } });
+      return;
+    }
+    case 'tries_used':
+      return next(p, id, r.why);
+    case 'stalled':
+    case 'capped':
+      return judge(p, id);
+    case 'handover': {
+      const n = Number(task.brief.handovers ?? 0) + 1;
+      if (n > d.config.settings.context.handovers_per_task) return judge(p, id);
+      const handover = await d.context.handover(task, { appDir: task.copy!, lastResults: r.lastResults });
+      await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...d.state.task(id).brief, handovers: n, handover } });
+      return;
+    }
+    case 'provider':
+      return provider(p, id, r);
+    case 'refused':
+      if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, backup: true } }));
+      await tasks.patch(id, { status: 'needs_user', step: 'needs you', outcome: { kind: 'cannot', say: 'The AI service would not do this part.', notes: null, commit: null } });
+      return;
+    case 'cancelled':
+      return end(p, id, 'cancelled', r.why || 'Cancelled.');
+    case 'paused':
+      if (r.why.startsWith('restart: ')) return restart(p, id, r.why.slice(9));
+      return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+    case 'harness_fault':
+      return end(p, id, 'blocked', `Our builder broke here: ${r.why}`); // never a try
+  }
+}
+
+/** A lost worker goes again over its files; five times without progress and it is blocked. */
+async function restart(p: Parts, id: string, why: string): Promise<void> {
+  const restarts = p.d.state.task(id).restarts + 1;
+  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, why });
+  if (restarts >= RESTARTS_MAX) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
+  await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
+}
+
+function hasBackup(p: Parts, job: JobName): boolean {
+  try {
+    return p.d.modelPort.resolve(job, { backup: true }).record.vendor !== p.d.modelPort.resolve(job).record.vendor;
+  } catch {
+    return false;
+  }
+}
+
+/** Wait, then the backup of another vendor, then pause once for the whole build (design 4.8). */
+async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
+  const { d, tasks, memory } = p;
+  const task = await tasks.patch(id, { status: 'pending', step: 'waiting' });
+  if (d.state.build().status === 'paused') return; // another worker already said so
+  if (r.problem === 'budget' || r.why.startsWith('error budget')) return pauseBuild(p, 'The budget is used up.'); // no backup can help
+  const now = d.clock.now().getTime();
+  const passing = r.problem !== 'key' && r.problem !== 'billing';
+  const since = memory.outage?.since ?? now;
+  if (passing && now - since < d.config.settings.outage.max_min * 60_000) {
+    memory.outage = { since, until: now + 30_000 };
+    memory.fronts = {}; // one worker tries first
+    return;
+  }
+  if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true } }));
+  await pauseBuild(p, passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
+}
+
+export async function pauseBuild(p: Parts, because: string): Promise<void> {
+  if (p.d.state.build().status === 'paused') return;
+  await p.d.state.saveBuild({ status: 'paused', paused_because: because });
+  p.d.state.emit('build.changed', { status: 'paused', because });
+  p.memory.fronts = {};
+  p.flights.pauseAll();
+}
+
+/** At a limit without `done`: code runs `check` once; a pass goes to the gate as if `done` had been called. */
+async function judge(p: Parts, id: string): Promise<void> {
+  const { d, tasks } = p;
+  const task = d.state.task(id);
+  if (!task.copy || task.role === 'reviewer') return end(p, id, 'blocked', 'It stopped without an answer.');
+  const model = await d.models.load(sourceOf(p, task));
+  let report: CheckReport | null = null;
+  for (let run = 0; run < CHECK_RUNS; run += 1) {
+    report = await d.checks.check({ appDir: task.copy, task, model });
+    if (report.verdict !== 'did-not-run') break;
+  }
+  if (!report || report.verdict === 'did-not-run') return end(p, id, 'blocked', 'A check could not run.');
+  const pass = report.verdict === 'pass' && task.files.length + task.model_ops.length > 0 && !(NEEDS_NO_STUB.has(task.role) && report.steps.some((s) => s.problems.length > 0));
+  if (pass) {
+    await tasks.patch(id, { status: 'publishing', step: 'publishing', outcome: { kind: 'done', say: 'Finished by code at a limit.', notes: { summary: 'Finished at a limit; the checks pass.', decisions: [], assumptions: [], exceptions: [], states: {}, questions: [] }, commit: null } });
+    return; // `decide` hands it to the gate
+  }
+  await chargeTry(p, id, report);
+  return next(p, id, 'The checks still fail.');
+}
+
+/** The count is saved before the next attempt starts. */
+async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<void> {
+  const { d, tasks } = p;
+  const task = d.state.task(id);
+  const at = tasks.now();
+  const tries = { ...task.tries };
+  for (const draft of d.checks.faultsOf(report.steps.flatMap((s) => s.problems), task.screen)) {
+    const known = d.state.faults().findLast((f) => f.key === draft.key && f.status === 'open');
+    const fault = { ...draft, id: known?.id ?? newId('flt'), status: 'open' as const, attempts: (known?.attempts ?? 0) + 1, first_seen: known?.first_seen ?? at, last_seen: at };
+    await d.state.saveFault(fault);
+    tries[fault.id] = (tries[fault.id] ?? 0) + 1;
+  }
+  await tasks.patch(id, { tries, done_failures: task.done_failures + 1 });
+}
+
+/** After a counted failure: again, the strong model, the test writer, a question, a stand-in, or failed. */
+export async function next(p: Parts, id: string, why: string): Promise<void> {
+  const { d, tasks } = p;
+  const task = d.state.task(id);
+  const step = afterTries(task, d.state.faults(), d.config.settings);
+  if (step.next === 'again' || step.next === 'strong') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, handover: await handover(p, task), used_before: task.used } }));
+  if (step.next === 'tests') {
+    const tries = Object.fromEntries(Object.entries(task.tries).filter(([f]) => !step.faults.includes(f)));
+    const helper = await tasks.fromPartial({ kind: 'tests', role: 'test-writer', title: `Correcting a test for ${task.title}`, screen: task.screen, screens: [task.screen!], group: task.group, brief: { key: `retest:${task.id}:${task.conversations.length}`, answers: true, faults: step.faults } });
+    for (const f of d.state.faults().filter((x) => step.faults.includes(x.id))) await d.state.saveFault({ ...f, status: 'dropped' });
+    return void (await tasks.patch(id, { status: 'pending', step: 'waiting', tries, done_failures: Math.max(0, task.done_failures - step.faults.length), depends_on: [...task.depends_on, helper.id] }));
+  }
+  if (step.next === 'book') return void (await tasks.patch(id, { status: 'needs_user', step: 'needs you', outcome: { kind: 'cannot', say: `The plan is unclear: ${step.fault.message}`, notes: null, commit: null } }));
+  if (step.next === 'stand-in') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, give_up: 'This screen could not be built yet.' } }));
+  return end(p, id, 'failed', why);
+}
+
+async function handover(p: Parts, task: TaskRecord): Promise<string> {
+  return task.copy ? p.d.context.handover(task, { appDir: task.copy, lastResults: [] }) : '';
+}
+
+/** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */
+export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency'): Promise<void> {
+  const { d, tasks } = p;
+  if (status === 'blocked') {
+    await tasks.patch(id, { status, step: 'blocked', holds_lease: false, brief: { ...d.state.task(id).brief, why: say, blocked_by: by ?? 'task' } });
+    await d.state.leases.release(id);
+    return;
+  }
+  await tasks.patch(id, { status, step: status, holds_lease: false, outcome: { kind: status, say, notes: null, commit: null } });
+  await finish(p, id);
+}
+
+/** After a final state: lease back, processes closed, copy gone, whoever asked is told, repaired faults closed. */
+export async function finish(p: Parts, id: string): Promise<void> {
+  const { d, tasks } = p;
+  const task = d.state.task(id);
+  const good = task.status === 'done';
+  for (const f of d.state.faults()) {
+    if (f.status === 'open' && ((task.brief.faults as string[] | undefined)?.includes(f.id) || task.tries[f.id] !== undefined)) await d.state.saveFault({ ...f, status: good ? 'fixed' : task.status === 'cancelled' ? f.status : 'unfixed' });
+  }
+  for (const f of d.state.findings()) if ((task.brief.findings as string[] | undefined)?.includes(f.id) && f.status === 'open') await d.state.saveFinding({ ...f, status: good ? 'fixed' : 'kept' });
+  if (task.role === 'shared-fixer') await d.requests.settle(task, good ? 'done' : 'failed', task.outcome?.notes ?? null, good ? d.state.build().shared_revision : null);
+  if (task.change) await d.changes.settle(task);
+  await d.state.leases.release(id);
+  await d.trials.closeTask(id);
+  // the editor's copy is the change copy: other tasks of the change still build on it
+  const needed = task.change !== null && d.state.changes().some((c) => c.task === id && !['done', 'held', 'cancelled'].includes(c.status));
+  if (task.copy && !needed) await d.workspace.removeCopy(task).catch((e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'copy not removed', task: id, why: messageOf(e) }));
+  if (task.holds_lease || (task.copy && !needed)) await tasks.patch(id, { holds_lease: false, copy: needed ? task.copy : null });
+}
+
+/** The conductor's own way into the gate: work finished at a limit, placeholders, and what a crash left there. */
+export async function submit(p: Parts, id: string): Promise<void> {
+  const { d, tasks, memory } = p;
+  const verdict = await d.gate.submit(id);
+  memory.submitted.delete(id);
+  const task = d.state.task(id);
+  if (verdict.verdict === 'pass') {
+    const status = task.brief.placeholder ? 'placeholder' as const : 'done' as const;
+    if (task.status !== status) await tasks.patch(id, { status, step: status, outcome: { kind: status, say: task.outcome?.say ?? verdict.text, notes: task.outcome?.notes ?? null, commit: verdict.commit } });
+    return finish(p, id);
+  }
+  if (verdict.verdict === 'did-not-run') return end(p, id, 'blocked', verdict.text);
+  if (task.brief.placeholder) return end(p, id, 'blocked', `Even the placeholder did not pass: ${verdict.text}`);
+  if (verdict.conflict) return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+  return next(p, id, verdict.text);
+}
+
+export function requireTask(p: Parts, id: string): TaskRecord {
+  const task = p.d.state.tasks().find((t) => t.id === id);
+  if (!task) throw new HarnessError('not_found', 'I do not know that piece of work.');
+  return task;
+}
+export { lastRecorded };
