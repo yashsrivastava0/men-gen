@@ -12,5 +12,5 @@ export const fixer: RoleDefinition = {
   noRead: () => ['tests/'], // it repairs the app from the fault report, never towards a test's text
   mayReadInputs: false,
   copyHasTests: false,
-  skills: ['repair-a-fault', 'build-a-screen', 'write-a-handler', 'write-rules', 'forms', 'lists', 'motion', 'phone-abilities', 'large-text-and-dark', 'uniwind-and-base', 'skia-and-effects'],
+  skills: ['repair-a-fault', 'build-a-screen', 'journeys', 'write-a-handler', 'write-rules', 'forms', 'lists', 'motion', 'phone-abilities', 'large-text-and-dark', 'uniwind-and-base', 'skia-and-effects'],
 };

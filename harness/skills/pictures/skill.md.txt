@@ -1,0 +1,33 @@
+---
+name: pictures
+description: "Find real pictures and give each one a place, a shape and a stand-in, so that no grey box is left."
+roles: [art-director, data, kit, example, screen, editor]
+version: 1
+source: ours
+---
+A grey box says the app is not finished. A wrong photo says it louder.
+
+Finding
+- find_image(query, use, orientation?, count?). query names what is seen, in English: "flat white on a wooden table". The app's picture style is added for you; do not repeat it.
+- use sets the size: hero, background, card, empty, avatar. orientation matches the place: landscape for a wide card, portrait for a tall one, square for a face or a thumbnail.
+- The answer gives an id such as 3f9a0c21d4e5b6a7.jpg and words about the photo. read shared/demo/pictures/<id> to see it. Wrong subject, wrong light, lettering or a logo: search again with other words.
+- Different things get different pictures. The same thing keeps its picture everywhere.
+- Not available, or nothing found: leave it without a picture, let the stand-in show, and say so in done.
+- The owner's own files come first: asset(id) from '@generated/assets'.
+
+Placing
+- In demo rows the picture field holds the id. A screen shows a thing's picture from what the call answers, under /files/<id>; it never types the id of a row.
+- A picture of the app itself (an empty view, a header) is found once and may be written as /files/<id>.
+- Shape first: give ratio, or width and height, so nothing jumps. One ratio for one kind of place.
+- fit="cover" for photos, "contain" for a thing whose edges matter.
+- Always a standIn: without one, a missing picture is a grey box. An icon of the subject, or a person's initials.
+- alt says what is seen, in the app's words; decorative is for a picture that tells nothing.
+
+```tsx
+const { corner } = useTheme();
+<Picture source={dish.picture ? `/files/${dish.picture}` : null} alt={say('dish.picture', { dish: dish.name })}
+  ratio={4 / 3} corner={corner} standIn={<Icon name="utensils" size={32} tone="quiet" />} />
+```
+- Words below a picture read better than words on it.
+
+For the art director: the picture style joins every search, so write what a photographer can act on and leave subjects out.

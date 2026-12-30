@@ -9,5 +9,5 @@ export const artDirector: RoleDefinition = {
   noRead: () => ['tests/'],
   mayReadInputs: true,
   copyHasTests: false,
-  skills: ['art-direction', 'motion', 'large-text-and-dark'],
+  skills: ['art-direction', 'motion', 'pictures', 'large-text-and-dark'],
 };

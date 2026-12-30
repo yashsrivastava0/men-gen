@@ -9,5 +9,5 @@ export const backend: RoleDefinition = {
   noRead: () => [],
   mayReadInputs: false,
   copyHasTests: true, // the same call tests run on both stores
-  skills: ['backend-area', 'write-a-handler', 'repair-a-fault'],
+  skills: ['backend-area', 'joining', 'write-a-handler', 'repair-a-fault'],
 };
