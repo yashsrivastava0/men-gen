@@ -1,9 +1,9 @@
 /** The running app in a phone frame, or the empty phone that says why there is none. */
-import { Crosshair, ExternalLink, RotateCw } from 'lucide-react';
+import { Crosshair, ExternalLink, RotateCw, Smartphone } from 'lucide-react';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { useLive } from '../lib/live.ts';
-import { BEZEL, fitScale, originOf, PHONE, readPicked, SCREEN, versionLabel, whyNoApp } from '../lib/preview.ts';
+import { BEZEL, fitScale, originOf, PHONE, readPicked, SCREEN, versionLabel, type NoApp, whyNoApp } from '../lib/preview.ts';
 import { usePointing } from './pointing.ts';
 import { Button, IconButton } from './ui/Button.tsx';
 
@@ -59,19 +59,12 @@ export function PreviewPane() {
           </>
         )}
       </header>
-      <div className="min-h-0 flex-1 p-3">
-        <div ref={stage} className="grid h-full min-h-0 w-full place-items-center overflow-hidden">
+      <div className="min-h-0 flex-1">
+        <div ref={stage} className="grid h-full min-h-0 w-full place-items-center overflow-hidden p-4">
           {url ? (
             <AppFrame key={`${url}|${version}|${reloads}`} url={url} scale={scale} online={online} reload={() => setReloads((n) => n + 1)} />
           ) : (
-            why && (
-              <div style={outer(scale)} className="bg-[var(--frame)] shadow-[var(--paper-shadow)]">
-                <div role="status" style={{ margin: BEZEL * scale, borderRadius: 36 * scale }} className="grid h-[calc(100%-var(--edge))] place-content-center justify-items-center gap-1.5 overflow-hidden bg-sunk p-4 text-center">
-                  <p className={cn('t-label', why.tone === 'bad' && 'text-bad-ink', why.tone === 'warn' && 'text-warn-ink')}>{why.title}</p>
-                  <p className="line-clamp-[8] max-w-[30ch] t-small text-ink-faint">{why.detail}</p>
-                </div>
-              </div>
-            )
+            why && <NoAppYet why={why} scale={scale} />
           )}
         </div>
       </div>
@@ -80,8 +73,26 @@ export function PreviewPane() {
   );
 }
 
-/** The phone's outer edge at this scale. `--edge` is the bezel above and below the screen. */
-const outer = (scale: number): CSSProperties => ({ width: PHONE.width * scale, height: PHONE.height * scale, borderRadius: 46 * scale, '--edge': `${2 * BEZEL * scale}px` }) as CSSProperties;
+/** The phone's outer edge at this scale. */
+const outer = (scale: number): CSSProperties => ({ width: PHONE.width * scale, height: PHONE.height * scale, borderRadius: 46 * scale });
+
+/** Words are never scaled down with the phone: in a box too small for a readable phone, they stand alone. */
+function NoAppYet({ why, scale }: { why: NoApp; scale: number }) {
+  const phone = PHONE.width * scale >= 232;
+  const words = (
+    <div role="status" className="m-auto grid justify-items-center gap-1.5 text-center">
+      {!phone && <Smartphone size={22} strokeWidth={1.5} aria-hidden="true" className="text-ink-faint" />}
+      <p className={cn('t-label', why.tone === 'bad' && 'text-bad-ink', why.tone === 'warn' && 'text-warn-ink')}>{why.title}</p>
+      <p className="max-w-[30ch] t-small break-words text-ink-faint">{why.detail}</p>
+    </div>
+  );
+  if (!phone) return <div className="flex h-full w-full overflow-y-auto px-2 scrollbar-soft">{words}</div>;
+  return (
+    <div style={{ ...outer(scale), padding: BEZEL * scale }} className="bg-[var(--frame)] shadow-[var(--paper-lift)]">
+      <div style={{ borderRadius: 36 * scale }} className="flex h-full overflow-y-auto bg-sunk p-4 scrollbar-soft">{words}</div>
+    </div>
+  );
+}
 
 /** The app keeps its own 390px of width and is scaled as a picture of itself. */
 function AppFrame({ url, scale, online, reload }: { url: string; scale: number; online: boolean; reload: () => void }) {
@@ -118,7 +129,7 @@ function AppFrame({ url, scale, online, reload }: { url: string; scale: number; 
 
   const trouble = !online ? 'The harness does not answer, so the app may not either.' : late && !loaded ? 'The app has not answered for ten seconds.' : null;
   return (
-    <div style={outer(scale)} className={cn('relative bg-[var(--frame)] shadow-[var(--paper-shadow)]', pointing && 'outline-2 outline-offset-2 outline-sky')}>
+    <div style={outer(scale)} className={cn('relative bg-[var(--frame)] shadow-[var(--paper-lift)]', pointing && 'outline-2 outline-offset-2 outline-sky')}>
       <div style={{ position: 'absolute', left: BEZEL * scale, top: BEZEL * scale, width: SCREEN.width * scale, height: SCREEN.height * scale, borderRadius: 36 * scale }} className="overflow-hidden bg-white">
         <iframe
           ref={frame}

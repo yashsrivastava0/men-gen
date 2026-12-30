@@ -13,14 +13,14 @@ export function TurnBanner() {
   const { questions, stuck, blockers, any } = waiting(envelope);
   if (!any) return null;
   return (
-    <section aria-label="Your turn" aria-live="polite" className="max-h-[35vh] min-h-0 overflow-y-auto border-b border-line bg-warn-tint px-4 py-2.5 scrollbar-soft">
-      <h2 className="mb-1.5 flex items-center gap-1.5 t-label text-warn-ink">
-        <Hand size={15} aria-hidden="true" /> Your turn
+    <section aria-label="Your turn" aria-live="polite" className="max-h-[30vh] min-h-0 overflow-y-auto border-b border-line bg-warn-tint px-3 py-2 scrollbar-soft">
+      <h2 className="mb-1 flex items-center gap-1.5 t-mark text-warn-ink">
+        <Hand size={13} aria-hidden="true" /> Your turn
       </h2>
-      <ul className="grid gap-2">
+      <ul className="grid gap-1.5">
         {blockers.map((b) => (
           <Ask key={b.id}>
-            <p className="t-body break-words">{b.say}</p>
+            <p className="t-small font-[580] break-words">{b.say}</p>
             {b.do && <p className="t-small text-ink-faint">{b.do}</p>}
           </Ask>
         ))}
@@ -28,7 +28,7 @@ export function TurnBanner() {
         {questions.map((q, i) => <Question key={q.id} question={q} snapshot={envelope.snapshot} next={i === 0} />)}
         {stuck.map((t, i) => (
           <Ask key={t.id}>
-            <p className="t-body">{t.title} is stuck.</p>
+            <p className="t-small font-[580]">{t.title} is stuck.</p>
             <div className="flex flex-wrap gap-2">
               <Button look={i === 0 && !questions.length ? 'go' : 'paper'} onPress={() => act({ do: 'retry', task: t.id })}>Try again</Button>
               <Button onPress={() => act({ do: 'placeholder', task: t.id })}>Leave as placeholder</Button>
@@ -41,7 +41,7 @@ export function TurnBanner() {
 }
 
 const Ask = ({ children }: { children: React.ReactNode }) => (
-  <li className="grid gap-1.5 rounded-[12px] border border-line bg-row px-3.5 py-2.5 shadow-[var(--paper-lift)]">{children}</li>
+  <li className="grid gap-1.5 rounded-[12px] border border-line bg-row px-3 py-2 shadow-[var(--paper-lift)]">{children}</li>
 );
 
 function Question({ question: q, snapshot, next }: { question: BuildSnapshot['questions'][number]; snapshot: BuildSnapshot; next: boolean }) {
@@ -58,7 +58,7 @@ function Question({ question: q, snapshot, next }: { question: BuildSnapshot['qu
   };
   return (
     <Ask>
-      <p className="t-body break-words">{q.text}</p>
+      <p className="t-small font-[580] break-words">{q.text}</p>
       {more && <p className="t-small text-ink-soft">{more(snapshot)}{snapshot.preview.url ? ' Try it in the phone on the right.' : ''}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {options.map((option, i) => (
@@ -67,21 +67,21 @@ function Question({ question: q, snapshot, next }: { question: BuildSnapshot['qu
           </Button>
         ))}
         {more && <Button look="quiet" aria-expanded={report} onPress={() => setReport((open) => !open)}>{report ? 'Close the report' : 'Read the honest report'}</Button>}
+        {(look || !more) && (
+          <form onSubmit={send} className="flex min-w-[min(100%,18rem)] flex-1 gap-2">
+            <input
+              value={own}
+              onChange={(e) => setOwn(e.target.value)}
+              aria-label={hint}
+              placeholder={hint}
+              maxLength={4000}
+              className="h-9 min-w-0 flex-1 rounded-full border border-line-strong bg-paper px-3.5 t-small text-ink placeholder:text-ink-faint"
+            />
+            <Button type="submit" disabled={!own.trim()}>{look ? 'Change the look' : 'Send'}</Button>
+          </form>
+        )}
       </div>
       {report && <HonestReportView />}
-      {(look || !more) && (
-        <form onSubmit={send} className="flex gap-2">
-          <input
-            value={own}
-            onChange={(e) => setOwn(e.target.value)}
-            aria-label={hint}
-            placeholder={hint}
-            maxLength={4000}
-            className="h-9 min-w-0 flex-1 rounded-full border border-line-strong bg-paper px-3.5 t-small text-ink placeholder:text-ink-faint"
-          />
-          <Button type="submit" disabled={!own.trim()}>{look ? 'Change the look' : 'Send'}</Button>
-        </form>
-      )}
     </Ask>
   );
 }

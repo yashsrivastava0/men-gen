@@ -55,16 +55,18 @@ export function ChatDock() {
   };
 
   return (
-    <section aria-label="Conversation" className={cn('flex min-h-0 flex-col border-t border-line bg-row', open && 'h-[clamp(200px,30vh,260px)]')}>
+    <section aria-label="Conversation" className={cn('flex min-h-0 flex-col border-t border-line bg-row', open && !empty && 'h-[clamp(200px,30vh,260px)]')}>
       <header className="flex h-8 shrink-0 items-center gap-2 px-3">
         <h2 className="min-w-0 flex-1 truncate t-mark text-ink-soft">
           Conversation{looks.length > 0 ? ` · ${looks.length} to decide` : underWay.length > 0 ? ` · ${underWay.length} under way` : ''}
         </h2>
-        <IconButton label={open ? 'Hide the conversation' : 'Show the conversation'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
-        </IconButton>
+        {!empty && (
+          <IconButton label={open ? 'Hide the conversation' : 'Show the conversation'} aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
+          </IconButton>
+        )}
       </header>
-      {open && (
+      {open && !empty && (
         <ol
           ref={log}
           aria-live="polite"
@@ -76,7 +78,6 @@ export function ChatDock() {
           }}
           className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-2 scrollbar-soft"
         >
-          {empty && <li className="m-auto max-w-[32ch] text-center t-small text-ink-faint">Say what you want to change, as soon as you can try the app. Until then, watch the screens.</li>}
           {envelope.chat.map((m) => (
             <li key={m.id} className={cn('max-w-[88%] rounded-[12px] px-3 py-1.5', m.from === 'user' ? 'self-end bg-sunk' : 'self-start border border-line')}>
               <p className="t-small break-words whitespace-pre-wrap">
@@ -107,9 +108,9 @@ export function ChatDock() {
           <textarea
             ref={input}
             value={text}
-            rows={open ? 2 : 1}
+            rows={open && !empty ? 2 : 1}
             maxLength={4000}
-            placeholder="What should change?"
+            placeholder={empty ? 'What should change? Try the app first.' : 'What should change?'}
             aria-label="Your wish. Enter sends, Shift and Enter makes a new line"
             onChange={(e) => write(e.target.value)}
             onKeyDown={(e) => {

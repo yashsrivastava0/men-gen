@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import type { BuildSnapshot } from '../lib/api.ts';
 import { cn } from '../lib/cn.ts';
 import { act, useLive } from '../lib/live.ts';
-import { money, PHASES, sentence, working } from '../lib/words.ts';
+import { money, PHASES, sentence, waiting, working } from '../lib/words.ts';
 import { Button, buttonClass } from './ui/Button.tsx';
 import { LogoMark } from './ui/Logo.tsx';
 
@@ -134,6 +134,8 @@ export function TopBar() {
   const online = useLive((st) => st.online);
   if (!envelope) return null;
   const s = envelope.snapshot;
+  // the questions are right below: the line does not say them a second time
+  const line = s.build.status === 'needs_user' && waiting(envelope).any ? 'Waiting for your answer below.' : sentence(s);
   return (
     <header className="border-b border-line bg-paper">
       <div className="flex h-12 items-center gap-3 px-3">
@@ -155,7 +157,7 @@ export function TopBar() {
         </a>
       </div>
       {online ? (
-        <p aria-live="polite" className="truncate border-t border-line px-3 py-1 t-small text-ink-soft" title={sentence(s)}>{sentence(s)}</p>
+        <p aria-live="polite" className="truncate border-t border-line px-3 py-1 t-small text-ink-soft" title={line}>{line}</p>
       ) : (
         <p role="alert" className="flex items-center gap-2 border-t border-line bg-bad-tint px-3 py-1 t-small font-semibold text-bad-ink">
           <WifiOff aria-hidden className="h-3.5 w-3.5 shrink-0" />
