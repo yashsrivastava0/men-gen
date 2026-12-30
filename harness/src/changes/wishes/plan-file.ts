@@ -4,6 +4,7 @@ import type { ImpactReport, ModelOp } from '../../contracts/index.ts';
 import { canonicalJson, exists, readJson, writeAtomic } from '../../core/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { NOTHING } from './must-ask.ts';
+import type { LookProof } from './look-proof.ts';
 import type { Serious } from './must-ask.ts';
 
 export const WISH_KINDS = ['look', 'words', 'behaviour', 'data', 'new_screen', 'remove_screen', 'big', 'question', 'bug', 'restore', 'not_possible'] as const;
@@ -35,6 +36,7 @@ export interface Plan {
   undone_by: string | null;
   shape_checked: boolean; // the model was compared again after the shared parts were made
   covered: Serious; // what the user was asked about and said yes to
+  proof?: LookProof | null; // of a change of looks: what was compared, and the two pictures
 }
 
 const at = (deps: ChangesDeps, id: string) => join(deps.paths.state, 'change-plans', `${id}.json`);

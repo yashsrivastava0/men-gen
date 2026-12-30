@@ -27,6 +27,10 @@ export const loses = (model: AppModel, what: string[]) => {
 };
 export const tooBig = 'I can add this only after my planning step has written it, because it needs its own plan first. I will keep it for later.';
 export const notPossible = (instead: string) => `I cannot add this now. ${instead}`.trim();
-export const doneText = (understanding: string, version: string, proven: string) =>
-  `${version} is ready. ${understanding.replace(/([^.!?])$/, '$1.')} ${proven === 'test' ? 'Tests prove it.' : proven === 'measured' ? 'I compared pictures before and after; have a look and keep it or undo it.' : 'No test proves this one, so please have a look.'} You can undo it.`;
+/** No test proves a look, so that is said and the user decides (design 8.5). */
+export const doneText = (understanding: string, version: string, proven: string, look = false) => {
+  const how = look ? `No test proves a look. ${proven === 'measured' ? 'I compared before and after and it changed' : 'I could not show by pictures that it changed'}, so have a look, then keep it or undo it.`
+    : `${proven === 'test' ? 'Tests prove it.' : 'No test proves this one, so please have a look.'} You can undo it.`;
+  return `${version} is ready. ${understanding.replace(/([^.!?])$/, '$1.')} ${how}`;
+};
 export const heldText = (why: string) => `This change is on hold and your app is as it was. ${why} You can try again or drop it.`;

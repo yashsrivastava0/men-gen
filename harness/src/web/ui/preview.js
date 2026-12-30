@@ -1,15 +1,17 @@
 /** The running app in one or two phone frames, and "point at something" (design 8.4, 8.5). */
 import { byId, draw, el } from './dom.js';
 import { setPicked } from './chat.js';
+import { drawPhone, phonePanel } from './phone.js';
 import { now } from './state.js';
 
 let phones = 1;
 let pointing = false;
+let onPhone = false;
 
 /** @param {any} s @param {(view: string) => void} show */
 export function drawPreview(s, show) {
   const { url, version } = s.preview;
-  draw(byId('view-try'), [url, version, phones, pointing], () => {
+  draw(byId('view-try'), [url, version, phones, pointing, onPhone], () => {
     if (!url) return [el('p', { class: 'empty' }, 'The app appears here as soon as its empty screens run.')];
     const second = new URL(url);
     second.searchParams.set('phone', '2');
@@ -19,10 +21,12 @@ export function drawPreview(s, show) {
       el('div', { class: 'tools' },
         el('button', { 'data-key': 'point', 'aria-pressed': String(pointing), onclick: () => { pointing = !pointing; redraw(show); point(); } }, pointing ? 'Tap an element in the app' : 'Point at something'),
         el('button', { 'data-key': 'two', 'aria-pressed': String(phones === 2), onclick: () => { phones = phones === 2 ? 1 : 2; redraw(show); } }, 'Two phones'),
+        el('button', { 'data-key': 'phone', 'aria-pressed': String(onPhone), onclick: () => { onPhone = !onPhone; redraw(show); if (onPhone) drawPhone(); } }, 'On my phone'),
         el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, 'Open in its own window')),
+      onPhone && phonePanel(),
       el('div', { class: 'phones' }, frame(url, phones === 2 ? 'First phone' : `Version ${version}`), phones === 2 && frame(second.href, 'Second phone')),
       el('p', { class: 'quiet' }, 'This is the browser. Glass effects, gradients, maps, vibration, the keyboard and pull-to-refresh differ on a phone.'),
-    ].filter(Boolean);
+    ].filter(Boolean).map((n) => /** @type {Node} */ (n));
   });
 }
 /** @param {(view: string) => void} show */
