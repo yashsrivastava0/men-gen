@@ -6,7 +6,7 @@ import { clean } from './common.ts';
 import type { TrialDeps } from './common.ts';
 import type { BuiltApp, RunningApp, RunningProcess } from './types.ts';
 
-export interface ServeOptions { mode: 'test' | 'preview'; dataDir: string; port?: number; store?: 'memory' | 'pg'; logFile?: string }
+export interface ServeOptions { mode: 'test' | 'preview'; dataDir: string; port?: number; store?: 'memory' | 'pg'; logFile?: string; onLine?: (line: string) => void }
 
 const START_MS = 30_000;
 const KEEP_LINES = 4000;
@@ -34,6 +34,7 @@ export function createServe(deps: TrialDeps) {
       if (!line.trim()) return;
       lines.push(line);
       if (lines.length > KEEP_LINES) lines.splice(0, lines.length - KEEP_LINES);
+      o.onLine?.(line);
       const file = o.logFile;
       if (file) writing = writing.then(() => appendFile(file, `${line}\n`)).catch(() => undefined); // the lines stay in memory
     };

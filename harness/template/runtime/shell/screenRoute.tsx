@@ -41,7 +41,8 @@ export function screenRoute<P extends object>(routeName: string, Screen: Compone
     useFocusEffect(useCallback(() => {
       const now = parseValues(route!.needs, JSON.parse(asText) as Values);
       const user = me.get();
-      const own = (rules as { gate?: Gate }).gate;
+      // A worker writes shared/rules: what it wrote must never stop this file from type-checking.
+      const own = (rules as { gate?: unknown }).gate as Gate | undefined;
       const answer = askGate({
         route: route!, wrong: now.wrong, person: user, navigation: nav,
         gate: own ? () => own({ route: routeName, user, role: user?.role ?? null, shared: host.shared() }) : undefined,
