@@ -2,14 +2,13 @@
  * The conductor asks the backend for `plan`, `ready` and `join`; src/backend gives the single steps. This file runs them in
  * order and collects the proofs (design 3.9). A proof nobody could run stays "did not run", and then the store is not switched.
  */
-import { cp, rm } from 'node:fs/promises';
-import { isDeepStrictEqual } from 'node:util';
+import { cp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type {
   AppModel, AppModelStore, BuildPaths, GateVerdict, RunningApp, StateStore, TaskRecord, Verdict, Workspace,
 } from '../contracts/index.ts';
-import { exists, HarnessError, messageOf, sha256File } from '../core/index.ts';
-import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult } from '../backend/index.ts';
+import { exists, HarnessError, messageOf, newId, sha256File } from '../core/index.ts';
+import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type ProofResult, type ReplayCall } from '../backend/index.ts';
 import type { BackendPart } from '../conductor/deps.ts';
 import type { createTrials } from '../trial/index.ts';
 
@@ -46,17 +45,38 @@ export function backendPart(d: JoinDeps): BackendPart {
     },
 
     async join(): Promise<Answer> {
+      // a second move would put the old file over what was entered since
+      if (d.state.build().store === 'pg') return { ok: true, say: 'The app already runs on the database.' };
       const model = await d.models.load(paths.live);
       const published = await publishTables(d, model);
       if ('ok' in published) return published;
       const evidence = await gather(d, model);
-      const answer = await backend.switchStore({ to: 'pg', evidence, gate: published.gate });
+      const decide = () => backend.switchStore({ to: 'pg', evidence, gate: published.gate });
+      const answer = backend.ready({ evidence, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
       d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, say: answer.say });
-      if (answer.ok) await d.gate.startPreview();
       return answer;
     },
   };
 }
+
+/** The preview stands still while its data moves into its own folder's database; it starts again on whichever store is set. */
+async function takeDataAndSwitch(d: JoinDeps, decide: () => Promise<Answer>): Promise<Answer> {
+  await d.gate.stopPreview();
+  try {
+    const dataDir = previewData(d);
+    const database = join(dataDir, 'pg');
+    // what an earlier switch left there is kept aside, never written over
+    if (await exists(database)) await rename(database, `${database}.before-${newId('pub').slice(4)}`);
+    const moved = await d.backend.moveData({ appDir: d.paths.live, storeFile: join(dataDir, 'store.json'), dataDir });
+    if (moved.ok) return await decide();
+    await rm(database, { recursive: true, force: true });
+    return { ok: false, say: `The app stays on the saved file. ${moved.say}` };
+  } finally {
+    await d.gate.startPreview();
+  }
+}
+/** Where the running preview keeps what the user typed: one folder for each app version (design 3.7). */
+const previewData = (d: JoinDeps): string => join(d.paths.data, d.state.build().app_version);
 
 function blocked(plan: MigrateResult): Answer | null {
   if (plan.status === 'refused') return { ok: false, say: `The tables cannot be made: ${plan.refused.join(' ')}` };
@@ -83,20 +103,31 @@ async function publishTables(d: JoinDeps, model: AppModel): Promise<Answer | { g
   return gate.verdict === 'pass' ? { gate } : { ok: false, say: `The tables were not published. ${gate.text}` };
 }
 
+const APP_PROOFS = ['contract_memory', 'contract_pg', 'calls_pg'] as const;
+
 async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
   const { paths, trials, backend } = d;
   const evidence: JoinEvidence = {};
   const note = (what: string, error: unknown) => d.state.log({ kind: 'trial', result: 'did-not-run', what, message: messageOf(error) });
+  const prove = async (name: keyof JoinEvidence, run: () => Promise<ProofResult>): Promise<void> => {
+    try {
+      const made = await run();
+      evidence[name] = made.verdict;
+      if (made.verdict !== 'pass') d.state.log({ kind: 'trial', result: made.verdict, what: name, message: made.say });
+    } catch (error) { note(name, error); }
+  };
   const built = await trials.buildWeb(paths.live);
   if (!built.ok) return evidence;
+  for (const proof of APP_PROOFS) await prove(proof, () => backend.prove({ appDir: paths.live, proof }));
   const folder = join(paths.trial, 'join');
   await rm(folder, { recursive: true, force: true });
   const open: RunningApp[] = [];
-  const serve = async (store: 'memory' | 'pg', name: string = store): Promise<RunningApp> => {
-    const app = await trials.serve(built.app, { mode: 'test', dataDir: join(folder, name), store });
+  const serve = async (store: 'memory' | 'pg'): Promise<RunningApp> => {
+    const app = await trials.serve(built.app, { mode: 'test', dataDir: join(folder, store), store });
     open.push(app);
     return app;
   };
+  let calls: ReplayCall[] = [];
   try {
     evidence.calls_memory = (await trials.runUnits({ appDir: paths.live, testsDir: paths.live, folders: ['calls'] })).verdict;
     const memory = await serve('memory');
@@ -108,30 +139,29 @@ async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
       await run(memory);
       evidence.journeys_pg = (await run(pg)).verdict;
     }
-    const log = await ask<{ calls?: Parameters<typeof callsFromLog>[0] }>(memory, 'GET', '/__test/calls');
-    await Promise.all([memory, pg].map((app) => ask(app, 'POST', '/__test/load', { base: 'typical' })));
-    evidence.same_answers = (await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls: callsFromLog(log.calls ?? []) })).verdict;
-    evidence.restart_clean = await sameAfterRestart(pg, () => serve('pg'));
+    calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
+    const both = [memory, pg];
+    await Promise.all(both.map((app) => ask(app, 'POST', '/__test/load', { base: 'typical' })));
+    // both clocks stand at one moment, so "now" in an answer cannot differ
+    const { now } = await ask<{ now: string }>(memory, 'POST', '/__test/clock', { hold: true });
+    await Promise.all(both.map((app) => ask(app, 'POST', '/__test/clock', { set: now, hold: true })));
+    evidence.same_answers = (await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls })).verdict;
   } catch (error) {
     note('the join on both stores', error);
   } finally {
     for (const app of open) await app.stop().catch((error: unknown) => note('stopping a server of the join', error));
   }
+  for (const how of ['clean', 'killed'] as const) {
+    await prove(`restart_${how}`, () => backend.restarts({ appDir: paths.live, dataDir: join(folder, `restart-${how}`), things: Object.keys(model.things), calls, how }));
+  }
+  // a rehearsal of the move into a folder of its own; the real one comes only when every proof passed
   evidence.data_moved = await moveSavedData(d, join(folder, 'moved')).catch((error: unknown): Verdict => (note('moving the saved data', error), 'did-not-run'));
-  // contract_memory, contract_pg, calls_pg and restart_killed have no runner in src/trial: they stay "did not run"
   return evidence;
-}
-
-/** Stops the server in the normal way, starts it on the same folder and reads everything again. */
-async function sameAfterRestart(app: RunningApp, again: () => Promise<RunningApp>): Promise<Verdict> {
-  const before = await ask(app, 'GET', '/__test/data');
-  await app.stop();
-  return isDeepStrictEqual(before, await ask(await again(), 'GET', '/__test/data')) ? 'pass' : 'fail';
 }
 
 /** What the user entered in the preview, moved into a fresh database. The preview stands still while its file is read. */
 async function moveSavedData(d: JoinDeps, dataDir: string): Promise<Verdict> {
-  const storeFile = join(d.paths.data, 'store.json');
+  const storeFile = join(previewData(d), 'store.json');
   if (!(await exists(storeFile))) return 'did-not-run';
   await d.gate.stopPreview();
   try {

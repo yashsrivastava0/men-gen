@@ -1,8 +1,8 @@
 /** The shared store contract (runtime/server/store/conformance.ts) on PGlite; its tables come from the harness's own migration. */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterAll, beforeAll } from 'vitest';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import { migrate } from '../../../src/backend/migrate.ts';
 import { modelFrom, type Table } from './tables.ts';
 
@@ -23,3 +23,9 @@ storeContract('pg', async () => {
   return { ...store, close: async () => {} };
 });
 afterAll(async () => { await store?.close(); rmSync(app, { recursive: true, force: true }); });
+
+it('the migration an app runs for the proof contract_pg is what the generator makes today', () => {
+  const first = 'migrations/0001_first.sql';
+  const kept = readFileSync(resolve(import.meta.dirname, '../../../template/runtime/server/store/proofs', first), 'utf8');
+  expect(kept).toBe(readFileSync(join(app, 'backend', first), 'utf8'));
+});

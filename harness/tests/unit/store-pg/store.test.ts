@@ -7,6 +7,7 @@ import { migrate } from '../../../src/backend/migrate.ts';
 import * as ours from '../../../src/backend/names.ts';
 import type { AppModel } from '../../../src/contracts/index.ts';
 import { field, small } from '../backend/model.ts';
+import { connect, freshDatabase, NO_SERVER, SERVER } from './databases.ts';
 
 // loaded by a path in a variable: the template is type-checked by its own project, not by the harness
 const TEMPLATE = '../../../template/runtime/server/store';
@@ -28,13 +29,8 @@ let started = 0;
 beforeAll(async () => {
   app = await mkdtemp(join(tmpdir(), 'mde-pg-'));
   await migrate(small(), app);
-  const t0 = performance.now();
-  store = await openPgStore(options(''));
-  started = performance.now() - t0;
-  console.log(`first start in memory with the first migration: ${Math.round(started)} ms`);
 }, 60_000);
-afterAll(async () => { await store?.close(); await rm(app, { recursive: true, force: true }); });
-beforeEach(() => store.reset({}));
+afterAll(async () => { await rm(app, { recursive: true, force: true }); });
 
 const home = (): Promise<void> => store.write(async (tx: Any) => {
   await tx.add('Move', { id: 'm1', owner: 'p1' }); // points at a row that comes later
@@ -42,21 +38,37 @@ const home = (): Promise<void> => store.write(async (tx: Any) => {
 });
 const task = (o: object = {}): object => ({ title: 'a', move: 'm1', state: 'done', ...o });
 
-describe('the store contract on PGlite', () => {
-  it('rule 5: two rows may point at each other; a pointer to nothing is refused at commit', async () => {
+describe.each([
+  { where: 'on PGlite', skip: false, server: false },
+  { where: SERVER ? 'on a Postgres server' : NO_SERVER, skip: !SERVER, server: true },
+])('the store contract $where', ({ skip, server }) => {
+  let drop = async (): Promise<void> => {};
+  beforeAll(async () => {
+    if (skip) return;
+    const database = server ? await freshDatabase('store') : null;
+    if (database) drop = () => database.drop();
+    const t0 = performance.now();
+    store = await openPgStore({ ...options(''), ...(database ? { url: database.url, connect } : {}) });
+    started = performance.now() - t0;
+    console.log(`first start ${server ? 'on the server' : 'in memory'} with the first migration: ${Math.round(started)} ms`);
+  }, 60_000);
+  afterAll(async () => { if (!skip) await store?.close(); await drop(); });
+  beforeEach(async () => { if (!skip) await store.reset({}); });
+
+  it.skipIf(skip)('rule 5: two rows may point at each other; a pointer to nothing is refused at commit', async () => {
     await home();
     expect((await store.read((tx: Any) => tx.get('Move', 'm1'))).owner).toBe('p1');
     expect(await code(store.write((tx: Any) => tx.change('Parent', 'p1', { move: 'nowhere' })))).toBe('reference');
     expect(await code(store.write((tx: Any) => tx.remove('Move', 'm1')))).toBe('still_used');
   });
-  it('rule 4: "Anna" and " anna" are the same, and only one open task fits a move', async () => {
+  it.skipIf(skip)('rule 4: "Anna" and " anna" are the same, and only one open task fits a move', async () => {
     await home();
     expect(await code(store.write((tx: Any) => tx.add('Parent', { name: ' anna', move: 'm1' })))).toBe('not_unique');
     await store.write((tx: Any) => tx.add('Task', task({ state: 'open' })));
     await store.write((tx: Any) => tx.add('Task', task()));
     expect(await code(store.write((tx: Any) => tx.add('Task', task({ state: 'open' }))))).toBe('not_unique');
   });
-  it('rule 6: a caught "not unique" leaves the transaction usable; a failure undoes all writes', async () => {
+  it.skipIf(skip)('rule 6: a caught "not unique" leaves the transaction usable; a failure undoes all writes', async () => {
     await home();
     await store.write(async (tx: Any) => {
       expect(await code(tx.add('Parent', { name: 'ANNA', move: 'm1' }))).toBe('not_unique');
@@ -66,7 +78,7 @@ describe('the store contract on PGlite', () => {
     expect(await code(store.write(async (tx: Any) => { await tx.add('Task', task()); await tx.add('_outbox', { text: 'x' }); throw new Error('stop'); }))).toBe('stop');
     expect(await store.read(async (tx: Any) => (await tx.count('Task')) + (await tx.count('_outbox')))).toBe(0);
   });
-  it('rules 1 and 2: 25 rows, missing values last both ways, none lost and none twice', async () => {
+  it.skipIf(skip)('rules 1 and 2: 25 rows, missing values last both ways, none lost and none twice', async () => {
     await home();
     await store.write(async (tx: Any) => { for (let i = 0; i < 25; i += 1) await tx.add('Task', task({ price: i % 5 === 0 ? null : i % 3, title: i % 2 ? 'Émile' : '😀' })); });
     for (const order of [['price'], ['-price', 'title'], ['title', '-price'], []]) {
@@ -84,7 +96,7 @@ describe('the store contract on PGlite', () => {
     const { next } = await store.read((tx: Any) => tx.list('Task', { order: ['price'], limit: 4 }));
     expect(await code(store.read((tx: Any) => tx.list('Task', { order: ['title'], limit: 4, after: next })))).toBe('bad_cursor');
   });
-  it('rules 3, 9, 10, 11: left out, null and empty differ; money, moments, lists and records come back the same; unknown is refused', async () => {
+  it.skipIf(skip)('rules 3, 9, 10, 11: left out, null and empty differ; money, moments, lists and records come back the same; unknown is refused', async () => {
     await home();
     const row = { id: 't1', title: '', price: 9007199254740991, done_at: '2027-01-05T23:40:59.9-11:00', helpers: ['p1'], days: ['tue', 'mon'], weight: 0.1 };
     await store.write((tx: Any) => tx.add('Task', task(row)));
@@ -98,7 +110,7 @@ describe('the store contract on PGlite', () => {
     (await read()).title = 'changed outside';
     expect((await read()).title).toBe('');
   });
-  it('rule 7: two people book the last place at the same moment: one yes, one full; a nested write is refused, not hung', async () => {
+  it.skipIf(skip)('rule 7: two people book the last place at the same moment: one yes, one full; a nested write is refused, not hung', async () => {
     await home();
     const book = (): Promise<string> => store.write(async (tx: Any) => {
       await tx.lock('Move', 'm1');
@@ -109,7 +121,7 @@ describe('the store contract on PGlite', () => {
     expect((await Promise.all([book(), book()])).sort()).toEqual(['full', 'yes']);
     expect(await code(store.write(() => store.write(async () => 1)))).toBe('inside_write');
   });
-  it('delete then change is not found; delete twice is yes; a read cannot write', async () => {
+  it.skipIf(skip)('delete then change is not found; delete twice is yes; a read cannot write', async () => {
     await home();
     await store.write((tx: Any) => tx.add('Task', task({ id: 't1' })));
     expect(await store.write((tx: Any) => tx.remove('Task', 't1'))).toBe(true);
@@ -117,7 +129,7 @@ describe('the store contract on PGlite', () => {
     expect(await code(store.write((tx: Any) => tx.change('Task', 't1', { title: 'x' })))).toBe('not_found');
     expect(await store.read(async (tx: Any) => 'add' in tx)).toBe(false);
   });
-  it('filters: ranges, lists, same, contains', async () => {
+  it.skipIf(skip)('filters: ranges, lists, same, contains', async () => {
     await home();
     await store.write(async (tx: Any) => { for (const [i, title] of ['Box one', 'box TWO', 'Lamp'].entries()) await tx.add('Task', task({ title, price: i, helpers: i ? ['p1'] : [] })); });
     const n = (where: object): Promise<number> => store.read((tx: Any) => tx.count('Task', where));
@@ -153,7 +165,32 @@ describe('the folder on disk', () => {
   }, 120_000);
 });
 
+it('a list of pointers the app no longer has: the data can still be replaced, and its rows stay for rows that stay', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'mde-pg-gone-'));
+  const own = await mkdtemp(join(tmpdir(), 'mde-pg-gone-app-'));
+  await cp(app, own, { recursive: true });
+  const open = (model: AppModel): Promise<Any> => openPgStore({ ...options(folder, model), migrationsDir: join(own, 'backend/migrations') });
+  let s = await open(small());
+  await s.reset({ Move: [{ id: 'm1', owner: 'p1' }], Parent: [{ id: 'p1', name: 'Anna', move: 'm1' }], Task: [task({ id: 't1', helpers: ['p1'] }), task({ id: 't2', helpers: ['p1'] })] });
+  await s.close();
+  const next = small();
+  next.model_version = 2;
+  delete next.things['Task']!.fields['helpers'];
+  await migrate(next, own);
+  s = await open(next);
+  await s.reset({ ...(await s.dump()), Task: [task({ id: 't1' })] });
+  await s.close();
+  const { PGlite } = await import(/* @vite-ignore */ `${'../../../template/node_modules/@electric-sql/pglite'}/dist/index.js`) as Any;
+  const raw = new PGlite(join(folder, 'pg'));
+  expect((await raw.query('SELECT "from", "to" FROM "Task__helpers"')).rows).toEqual([{ from: 't1', to: 'p1' }]);
+  await raw.close();
+  for (const dir of [folder, own]) await rm(dir, { recursive: true, force: true });
+}, 120_000);
+
 describe('moving the preview data', () => {
+  beforeAll(async () => { store = await openPgStore(options('')); }, 60_000);
+  afterAll(async () => { await store?.close(); });
+  beforeEach(() => store.reset({}));
   it('moves every row with its ID, the system tables and fields of a newer version, and compares them', async () => {
     const saved = {
       Move: [{ id: 'm1', owner: 'p1', day: '2027-01-05' }], Parent: [{ id: 'p1', name: 'Zoë', move: 'm1', later: { a: [1] } }],
