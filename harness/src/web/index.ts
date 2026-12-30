@@ -17,6 +17,7 @@ import { eventStream } from './events.ts';
 import { checkHost, checkWrite, newToken, SAFE_HEADERS } from './guard.ts';
 import { readLogs } from './logs.ts';
 import { createLookActions, lookOf } from './looks.ts';
+import { elementFile } from './element.ts';
 import { createPagePhone, type PagePhone } from './phone.ts';
 import { honestReport } from './report.ts';
 import { screenDetail } from './screen.ts';
@@ -124,8 +125,14 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
     const shot = await readShot(paths.shots, c.req.param('screen'), c.req.param('file'));
     return shot ? c.body(shot.bytes, 200, { 'content-type': shot.type }) : c.notFound();
   });
+  app.get('/api/element', async (c) => c.json(await elementFile(paths.live, c.req.query('screen') ?? '', c.req.query('element') ?? '')));
   app.get('/api/report', async (c) => c.json(honestReport({ conductor, state, config, ...await checklistRows({ paths, checks: deps.checks, models: deps.models }) })));
   app.get('/api/phone', (c) => c.json(phone.status()));
+  app.get('/api/phone/qr/:file', (c) => {
+    const name = /^(web|app)\.svg$/.exec(c.req.param('file'))?.[1];
+    const svg = name ? phone.picture(name as 'web' | 'app') : null;
+    return svg ? c.body(svg, 200, { 'content-type': 'image/svg+xml' }) : c.notFound();
+  });
   app.get('/api/logs', async (c) => {
     const q = c.req.query();
     const lines = Math.min(500, Math.max(1, Math.trunc(Number(q.lines ?? 200)) || 200));

@@ -20,7 +20,7 @@ export function buildChat() {
     e.preventDefault();
     const text = input.value.trim();
     if (!text) return;
-    if (await act({ do: 'wish', text, ...(picked ?? {}) }, send)) {
+    if (await act({ do: 'wish', text, ...(picked ? { screen: picked.screen, element: picked.element } : {}) }, send)) {
       input.value = '';
       sessionStorage.removeItem('wish');
       setPicked(null);
@@ -29,10 +29,15 @@ export function buildChat() {
   byId('talk').replaceChildren(el('h2', {}, 'Conversation'), el('ol', { id: 'messages', class: 'messages', 'aria-live': 'polite' }),
     el('form', { class: 'wish', onsubmit: submit }, el('div', { id: 'picked' }), input, el('p', { class: 'actions' }, send, el('span', { class: 'quiet' }, 'Enter sends, Shift and Enter makes a new line'))));
 }
-/** @param {{ screen: string, element: string } | null} at */
-export function setPicked(at) {
+/** @param {{ screen: string, element: string } | null} at @param {string} [where] the file that draws it */
+export function setPicked(at, where = '') {
   picked = at;
-  byId('picked').replaceChildren(...(at ? [el('p', { class: 'chip' }, `About ${at.element || at.screen} on ${at.screen}`, el('button', { type: 'button', 'aria-label': 'Do not point at this', onclick: () => setPicked(null) }, 'Remove'))] : []));
+  byId('picked').replaceChildren(...(at ? [el('p', { class: 'chip' }, `About ${at.element || at.screen} on ${at.screen}`, where && el('code', {}, where), el('button', { type: 'button', 'aria-label': 'Do not point at this', onclick: () => setPicked(null) }, 'Remove'))] : []));
+}
+/** The file came later: shown only if the same element is still pointed at.
+ * @param {{ screen: string, element: string }} at @param {string} where */
+export function showFile(at, where) {
+  if (picked === at) setPicked(at, where);
 }
 /** @param {any} state */
 export function drawChat(state) {
