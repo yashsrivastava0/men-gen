@@ -93,7 +93,8 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
   return v.tasks.filter((t) => byKey(v, keyOf(t).split('~')[0]!) === t && !t.brief.by_code)
     .filter((t) => (t.status === 'blocked' && t.brief.blocked_by !== 'dependency')
       || (t.status === 'needs_user' && !t.waiting_on)
-      || (t.status === 'failed' && !['fix', 'review', 'change'].includes(t.kind) && t.change === null))
+      || (t.status === 'failed' && !['fix', 'review', 'change'].includes(t.kind) && t.change === null)
+      || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
       id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
       options: ['Try again', ...(t.screen && ['screen', 'example'].includes(t.kind) ? ['Leave a placeholder'] : []), 'Stop'],

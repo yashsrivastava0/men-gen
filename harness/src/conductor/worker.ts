@@ -259,7 +259,7 @@ async function handover(p: Parts, task: TaskRecord): Promise<string> {
 }
 
 /** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */
-export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency'): Promise<void> {
+export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency' | 'versions'): Promise<void> {
   const { d, tasks } = p;
   if (status === 'blocked') {
     await tasks.patch(id, { status, step: 'blocked', holds_lease: false, brief: { ...d.state.task(id).brief, why: say, blocked_by: by ?? 'task' } });

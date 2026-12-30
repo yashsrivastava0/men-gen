@@ -4,6 +4,7 @@ import { extname, join } from 'node:path';
 import sharp from 'sharp';
 import type { BuildPaths, ContextBuilder, HarnessConfig, Picture, RoleDefinition, RoleName } from '../contracts/index.ts';
 import { listFiles, sha256 } from '../core/index.ts';
+import { anchorPicture } from './anchor.ts';
 import { appBlock } from './app-block.ts';
 import { BlockStore } from './blocks.ts';
 import { groupBlock } from './group-block.ts';
@@ -58,10 +59,12 @@ export function createContext(deps: ContextDeps): ContextBuilder {
         task, role, model, appDir, paths: deps.paths, inGroup: group.names,
         notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
-      const pictures = await references(deps, task.role);
+      const anchor = await anchorPicture(deps, task, model);
+      const pictures = anchor ? [anchor.picture] : await references(deps, task.role);
+      const together = anchor ? `${shared.text}\n\n${anchor.words}` : shared.text;
       const system = [app.text, text.text];
-      const all = [deps.toolText?.(task.role) ?? '', ...system, shared.text, own].join('');
-      return { system, group: shared.text, task: own, hash: sha256([...system, shared.text].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
+      const all = [deps.toolText?.(task.role) ?? '', ...system, together, own].join('');
+      return { system, group: together, task: own, hash: sha256([...system, together].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
     },
     sheet: (model, screen, reader) => renderSheet(model, screen, reader),
     noteText,

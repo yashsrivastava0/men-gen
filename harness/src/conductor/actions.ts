@@ -2,6 +2,7 @@
 import type { UserAction } from '../contracts/index.ts';
 import { FINAL } from './decide/view.ts';
 import { raiseBudget } from './budget.ts';
+import { moveOver } from './moved.ts';
 import type { Parts } from './parts.ts';
 import { pause, resume, stop } from './pause-stop.ts';
 import { submitPlaceholder } from './placeholder.ts';
@@ -15,7 +16,10 @@ const no = (say: string): Said => ({ ok: false, say });
 export async function act(p: Parts, a: UserAction): Promise<Said> {
   const { d, tasks } = p;
   const build = d.state.build();
+  if (p.memory.moved && !['pause', 'stop', 'move-over'].includes(a.do)) return no(p.memory.moved);
   switch (a.do) {
+    case 'move-over':
+      return (await moveOver(p)) ? yes('The build goes on with the builder of today.') : no('Nothing has changed since this build began.');
     case 'pause':
       if (build.status === 'paused') return no('It is already paused.');
       await pause(p);
@@ -62,7 +66,7 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
     case 'placeholder': {
       const t = requireTask(p, a.task);
       if (!t.screen || !['screen', 'example'].includes(t.kind) || t.change) return no('Nothing can stand in for this part. You can try again or stop.');
-      if (!['blocked', 'needs_user', 'pending'].includes(t.status)) return no('This is still being worked on.');
+      if (!['blocked', 'needs_user', 'pending', 'cancelled'].includes(t.status)) return no('This is still being worked on.');
       await submitPlaceholder(p, a.task, 'This screen is not built yet.', true);
       if (d.state.task(a.task).status !== 'publishing') return no('Another piece of work holds this screen. Try again in a moment.');
       await wake(p);
@@ -81,8 +85,11 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
       for (const t of d.state.tasks()) {
         if (!t.holds_lease || FINAL.has(t.status)) continue;
         if (t.status === 'publishing') return no('Something is being published. Try again in a moment.');
-        if (p.flights.has(t.id)) await p.flights.stop(t.id, 'cancel');
-        else await end(p, t.id, 'cancelled', 'Cancelled, because you went back to an older version.');
+        if (p.flights.has(t.id)) {
+          await p.flights.stop(t.id, 'cancel');
+          p.flights.end(t.id); // ended here, not when its late answer arrives: the gate refuses while it holds files
+        }
+        await end(p, t.id, 'cancelled', 'Cancelled, because you went back to an older version.');
       }
       const made = await d.gate.restore(a.version, a.data);
       return yes(`You are back at ${a.version}. It is saved as ${made.app_version ?? 'a new version'}.`);
@@ -117,10 +124,12 @@ async function answered(p: Parts, id: string, text: string): Promise<Said> {
   await answer(d.state, id, text, tasks.now());
   if (text === 'Stop') return act(p, { do: 'stop' });
   if (id === 'country' || id === 'currency') await d.state.saveBuild({ answers: { ...d.state.build().answers, [id]: text } });
-  if (card === 'examples') { // another look: art director, then the kit, then the card again
-    for (const kind of ['art-direction', 'kit']) {
-      const last = d.state.tasks().findLast((t) => t.kind === kind);
-      if (last) await tasks.patch((await tasks.again(last.id)).id, {}, { wish: text });
+  if (card === 'examples') { // another look: art director, then the kit and its gallery review, then the card again
+    for (const kind of ['art-direction', 'kit', 'review']) {
+      const last = d.state.tasks().findLast((t) => t.kind === kind && (kind !== 'review' || !!t.brief.gallery));
+      if (!last) continue;
+      const next = await tasks.again(last.id);
+      if (kind !== 'review') await tasks.patch(next.id, {}, { wish: text });
     }
     await wake(p);
     return yes('I will change the look and show it to you again.');

@@ -20,6 +20,7 @@ export interface Memory {
   returnedAt: number;
   diskFreeGb: number;
   previewUrl: string | null;
+  moved: string | null; // why this build may not simply go on (another builder or book), in words
 }
 
 export interface Parts {
@@ -32,7 +33,7 @@ export interface Parts {
 
 export const newMemory = (): Memory => ({
   model: null, modelAt: null, jobs: new Set(), jobFailures: {}, lastRun: {}, submitted: new Set(), fronts: {}, outage: null, warned: false,
-  returnedFiles: [], returnedAt: 0, diskFreeGb: Infinity, previewUrl: null,
+  returnedFiles: [], returnedAt: 0, diskFreeGb: Infinity, previewUrl: null, moved: null,
 });
 
 export const lastRecorded = (d: ConductorDeps): string | null => d.state.publications().findLast((p) => p.state === 'recorded')?.commit ?? null;

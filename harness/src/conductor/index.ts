@@ -1,6 +1,6 @@
 /** The conductor: decides who works, when, on which files, and when to stop. It writes no code and calls no model (design 4). */
 import type { Conductor, UserAction } from '../contracts/index.ts';
-import { messageOf } from '../core/index.ts';
+import { holdSleep, messageOf } from '../core/index.ts';
 import { act } from './actions.ts';
 import { readBudget } from './budget.ts';
 import { decide } from './decide/index.ts';
@@ -11,6 +11,7 @@ import { Flights } from './flights.ts';
 import { Inbox, type Happening } from './inbox.ts';
 import { look, refresh } from './look.ts';
 import { lastRecorded, newMemory, type Parts } from './parts.ts';
+import { checkBuilder } from './moved.ts';
 import { recover } from './recovery.ts';
 import { takeSnapshot } from './snapshot.ts';
 import { Tasks } from './tasks.ts';
@@ -35,6 +36,7 @@ export function createConductor(d: ConductorDeps): Conductor {
     lock = await d.state.lock();
     readBudget(d.config, d.state);
     await recover(p, resumeWanted);
+    await checkBuilder(p);
     await refresh(p);
     if (lastRecorded(d)) await startPreview(p);
   }
@@ -119,8 +121,18 @@ export function createConductor(d: ConductorDeps): Conductor {
 
   const broke = (e: unknown): void => d.state.log({ kind: 'error', result: 'fail', what: 'the conductor broke', why: messageOf(e) });
 
+  /** The computer does not sleep while a build is at work (design 4.14). */
+  async function awake(): Promise<void> {
+    const release = (d.holdSleep ?? holdSleep)();
+    try {
+      await run();
+    } finally {
+      release();
+    }
+  }
+
   function go(): Promise<void> {
-    loop ??= run().finally(() => {
+    loop ??= awake().finally(() => {
       loop = null;
       if (!p.inbox.empty) void go().catch(broke);
     });

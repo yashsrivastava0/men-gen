@@ -13,6 +13,8 @@ export interface DriveOptions {
   port: number | null;
   yes: boolean;
   resume?: boolean;
+  /** go on although the builder or the book changed since the build began (design 4.14) */
+  moveOver?: boolean;
   /** opens the page in the browser */
   show?: boolean;
   /** one thing to do as soon as the build has been recovered; its refusal ends the command */
@@ -68,6 +70,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       ctx.out(`Page: ${page.url}`);
       if (o.show) await ctx.openUrl(page.url);
     }
+    if (o.moveOver) ctx.out(plain((await conductor.act({ do: 'move-over' })).say));
     if (o.resume) ctx.out(plain((await conductor.act({ do: 'resume' })).say));
     for (;;) {
       await conductor.start(); // comes back when nothing runs any more

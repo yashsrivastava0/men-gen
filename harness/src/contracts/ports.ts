@@ -346,7 +346,8 @@ export type UserAction =
   | { do: 'wish'; text: string; screen?: string; element?: string }
   | { do: 'retry' | 'placeholder' | 'cancel'; task: string }
   | { do: 'restore'; version: string; data: 'keep' | 'that-day' }
-  | { do: 'raise-budget'; build: number };
+  | { do: 'raise-budget'; build: number }
+  | { do: 'move-over' }; // go on after the builder or the book changed; the operator's choice, from the command line
 
 export interface Conductor {
   start(): Promise<void>; // recovers, then goes on; resolves when the build stops or waits for a person with nothing running
