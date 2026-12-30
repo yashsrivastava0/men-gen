@@ -1,0 +1,42 @@
+---
+name: joining
+description: "What the switch from demo to database proves, what you can prove yourself, and where to look when a proof fails."
+roles: [backend]
+version: 1
+source: ours
+---
+The app already talks to a real server. Joining changes only where that server keeps things: one setting, set by the harness. You do not set it, and no screen, call or rule may ask which store runs.
+
+The switch comes after all areas are done, and only when every proof passed:
+1. the tables can be made in an empty database;
+2. the store rules and the app's call tests, on both stores;
+3. the same calls to both give the same answers, field by field;
+4. the journeys run on the database;
+5. what the user entered is moved and compared row by row;
+6. after a normal restart and after a hard stop everything reads back the same.
+A proof that did not run stops the switch like one that failed.
+
+What you can prove yourself
+- check, then try. try runs the demo store: it shows that the app still works, nothing about the database.
+- backend/migrations is written by code at the join. If your copy has it, run the call tests on the database:
+```sh
+node_modules/.bin/vitest run --config runtime/server/store/proofs/vitest.config.ts tests/calls
+```
+- "the database has no tables" means it did not run. Write that in done; do not call it passed, and do not write tables yourself.
+
+An index is a line in your folder, and code makes the migration from it. backend/<area>/indexes.json:
+```json
+[{ "thing": "Task", "fields": ["move", "due_on"], "why": "listTasks filters by move and sorts by due_on" }]
+```
+Only single fields of that thing; a list field cannot be indexed.
+
+When a proof fails, look here first
+| Proof | Usual cause |
+| --- | --- |
+| same answers | an order that leaves ties open; a value left out on one side and null on the other |
+| call tests on the database | a read outside tx; a count and then an add with no lock |
+| moving the data | a row the demo store took that a unique rule of the database refuses |
+| restart | something a handler keeps in a variable: it belongs in a thing, written through tx |
+| journeys | a long transaction: there is one connection and every other call waits |
+
+Repair what is in your folder. A fault in a handler, rule or screen is a request that names the call and the field.

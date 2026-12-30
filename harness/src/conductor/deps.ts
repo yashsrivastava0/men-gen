@@ -1,6 +1,6 @@
 /** What the conductor needs from the other parts. Ports only: `compose` hands them in. */
 import type {
-  AppModel, AppModelStore, BuildPaths, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, GroupRecord,
+  AppModel, AppModelStore, BuildPaths, BuildRecord, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, GroupRecord,
   HarnessConfig, IntakeInput, IntakeResult, ModelPort, Processes, RequestService, RoleDefinition, RoleName, Runner,
   StateStore, TaskRecord, ToolBox, TrialService, Workspace,
 } from '../contracts/index.ts';
@@ -36,4 +36,8 @@ export interface ConductorDeps {
   requests: RequestService;
   changes: ChangeService;
   backend: BackendPart;
+  /** the builder of today and the book as it is on disk; `bookHash` is '' when it cannot be read. Without it nothing is compared. */
+  builtWith?(bookDir: string): Promise<{ versions: BuildRecord['versions']; bookHash: string }>;
+  /** holds the computer awake until the returned function is called; the default is `core.holdSleep` */
+  holdSleep?(): () => void;
 }

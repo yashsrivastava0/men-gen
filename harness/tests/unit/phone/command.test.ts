@@ -37,12 +37,12 @@ beforeEach(async () => {
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 describe('phone <app>', () => {
-  it('shows the link until Ctrl+C, says there is no QR picture, then closes it and the preview', async () => {
+  it('shows the link until Ctrl+C, with a QR code to scan, then closes it and the preview', async () => {
     expect(await run(['phone', 'demo'], ctx)).toBe(0);
     const text = lines.join('\n');
     expect(text).toContain('Missing  Xcode is not installed');
     expect(text).toContain('Phone    http://192.168.1.5:5290');
-    expect(text).toContain('no QR library');
+    expect(text).toContain('Scan with the camera of the phone');
     expect(did).toEqual(['start', 'closed', 'stop']);
   });
   it('with a platform and no phone SDK it says did not run, and does not end as if it had passed', async () => {

@@ -5,6 +5,9 @@ import { answer } from './questions.ts';
 
 export const CRASHED = 'I stopped unexpectedly. Nothing is spent until you press resume.';
 
+/** These go on in their saved conversation after a restart; every other role starts a new one over its files (design 4.14). */
+const REPLAYS = new Set(['fixer', 'editor']);
+
 /** `wanted`: a person already pressed resume, so the build does not wait for it again. */
 export async function recover(p: Parts, wanted: boolean): Promise<void> {
   const { d, tasks } = p;
@@ -18,7 +21,8 @@ export async function recover(p: Parts, wanted: boolean): Promise<void> {
       continue;
     }
     // same copy, same lease, no try counted; a request or question it waited for is asked again by the worker
-    await tasks.patch(t.id, { status: 'pending', step: 'waiting', waiting_on: null, restarts: t.restarts + 1 });
+    const replay = REPLAYS.has(t.role) ? t.conversations.at(-1) : undefined;
+    await tasks.patch(t.id, { status: 'pending', step: 'waiting', waiting_on: null, restarts: t.restarts + 1 }, replay ? { replay } : undefined);
   }
   await finishAnswers(p);
   for (const t of d.state.tasks()) {

@@ -4,10 +4,12 @@ import { extname, join } from 'node:path';
 import sharp from 'sharp';
 import type { BuildPaths, ContextBuilder, HarnessConfig, Picture, RoleDefinition, RoleName } from '../contracts/index.ts';
 import { listFiles, sha256 } from '../core/index.ts';
+import { anchorPicture } from './anchor.ts';
 import { appBlock } from './app-block.ts';
 import { BlockStore } from './blocks.ts';
 import { groupBlock } from './group-block.ts';
 import { handoverText, noteText } from './notes.ts';
+import { recentLooks } from './recent-looks.ts';
 import { prompt, roleBlock } from './role-block.ts';
 import { renderSheet } from './sheet/index.ts';
 import { taskBlock } from './task-block.ts';
@@ -42,9 +44,9 @@ async function references(deps: ContextDeps, role: RoleName): Promise<Picture[]>
 export function createContext(deps: ContextDeps): ContextBuilder {
   const store = new BlockStore(deps.paths.state);
   return {
-    async build(task, { appDir, model, notes, handover }) {
+    async build(task, { appDir, model, notes, handover, faults, findings }) {
       const role = deps.roleOf(task.role);
-      const thirdTry = task.role === 'fixer' && task.brief['try3'] === true;
+      const thirdTry = task.brief['try3'] === true;
       const group = groupBlock(model, task);
       // inside a user's change the change copy moves without notes, so nothing older may be sent
       const pinned = task.change === null;
@@ -52,14 +54,17 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       const text = await store.keep(`${task.phase} role ${task.role}${thirdTry ? ' try3' : ''}`, await roleBlock(deps, role, model, appDir, thirdTry), notes, pinned);
       const shared = await store.keep(`${task.phase} group ${task.role} ${group.key}`, group.text, notes, pinned);
       const since = Math.min(app.revision, text.revision, shared.revision);
+      const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root) : '';
       const own = await taskBlock({
         task, role, model, appDir, paths: deps.paths, inGroup: group.names,
-        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}),
+        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
-      const pictures = await references(deps, task.role);
+      const anchor = await anchorPicture(deps, task, model);
+      const pictures = anchor ? [anchor.picture] : await references(deps, task.role);
+      const together = anchor ? `${shared.text}\n\n${anchor.words}` : shared.text;
       const system = [app.text, text.text];
-      const all = [deps.toolText?.(task.role) ?? '', ...system, shared.text, own].join('');
-      return { system, group: shared.text, task: own, hash: sha256([...system, shared.text].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
+      const all = [deps.toolText?.(task.role) ?? '', ...system, together, own].join('');
+      return { system, group: together, task: own, hash: sha256([...system, together].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
     },
     sheet: (model, screen, reader) => renderSheet(model, screen, reader),
     noteText,

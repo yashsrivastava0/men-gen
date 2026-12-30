@@ -7,3 +7,5 @@ export * from './files.ts';
 export * from './redact.ts';
 export * from './paths.ts';
 export * from './queue.ts';
+export * from './versions.ts';
+export * from './awake.ts';

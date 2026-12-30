@@ -2,6 +2,7 @@
 import type { AppModelStore, BuildSnapshot, Gate, Verdict } from '../../contracts/index.ts';
 import { buildPaths, HarnessError, readJson } from '../../core/index.ts';
 import { openPreview, type PhoneOpen, type PhoneService, type Platform } from '../../phone/index.ts';
+import { qrOf, qrText } from '../../web/qr.ts';
 import type { CliContext } from '../context.ts';
 import { EXIT, UsageError } from '../exit.ts';
 import { plain } from '../live-lines.ts';
@@ -16,24 +17,26 @@ export function platformOf(value: string | undefined): Platform | null {
   return value;
 }
 
-/** Keeps the link open until Ctrl+C. */
+/** Says the link and waits for Ctrl+C. */
 async function hold(ctx: CliContext, made: PhoneOpen): Promise<boolean> {
   if (!made.ok) {
     ctx.out(`Phone    ${plain(made.say)}`);
     return false;
   }
-  try {
-    for (const line of [
-      `Phone    ${made.url}`, `         ${plain(made.say)}`, `App link ${made.app}  (opens only with our development build installed; Expo Go cannot open it)`,
-      'No QR picture: the harness has no QR library. Type the address into the browser of the phone.', 'Ctrl+C closes the link.',
-    ]) ctx.out(line);
-    await new Promise<void>((resolve) => {
-      const off = ctx.onInterrupt(() => { off(); resolve(); });
-    });
-    return true;
-  } finally {
-    await made.stop();
-  }
+  const code = (say: string, text: string) => {
+    const dark = qrOf(text);
+    if (dark) for (const line of [say, ...qrText(dark)]) ctx.out(line);
+  };
+  ctx.out(`Phone    ${made.url}`);
+  ctx.out(`         ${plain(made.say)}`);
+  code('Scan with the camera of the phone: the app opens in its browser.', made.url);
+  ctx.out(`App link ${made.app}  (opens only with our development build installed; Expo Go cannot open it)`);
+  code('With the development build installed, scan this one instead.', made.app);
+  ctx.out('Ctrl+C closes the link.');
+  await new Promise<void>((resolve) => {
+    const off = ctx.onInterrupt(() => { off(); resolve(); });
+  });
+  return true;
 }
 
 export async function phone(ctx: CliContext, o: { app: string; platform: Platform | null }): Promise<number> {
@@ -46,7 +49,14 @@ export async function phone(ctx: CliContext, o: { app: string; platform: Platfor
     }
     const url = (await running.get<{ snapshot: BuildSnapshot }>('/api/snapshot')).snapshot.preview.url;
     const { app } = await readJson<{ app: { scheme: string } }>(`${buildPaths(ctx.buildsDir, o.app).live}/shared/model/app.json`);
-    if (url) return await hold(ctx, await openPreview(url, app.scheme)) ? EXIT.ok : EXIT.refused;
+    if (url) {
+      const made = await openPreview(url, app.scheme);
+      try {
+        return await hold(ctx, made) ? EXIT.ok : EXIT.refused;
+      } finally {
+        if (made.ok) await made.stop();
+      }
+    }
     ctx.out('There is no preview yet.');
     return EXIT.refused;
   }
@@ -61,18 +71,22 @@ export async function phone(ctx: CliContext, o: { app: string; platform: Platfor
     for (const tool of await parts.phone.tools()) ctx.out(`${tool.found ? 'Found  ' : 'Missing'}  ${plain(tool.say)}`);
     const model = await parts.models.load(harness.paths.live);
     let passed = true;
-    if (o.platform) {
-      const r = await parts.phone.test(model, o.platform);
-      const line = (name: string, x: { verdict: Verdict; say: string }) => ctx.out(`${name}    ${x.verdict.replaceAll('-', ' ')}: ${plain(x.say)}`);
-      line('Build', r.build);
-      line('Tests', r.flows);
-      passed = r.build.verdict === 'pass' && r.flows.verdict === 'pass';
-    }
     const preview = await parts.gate.startPreview();
+    let made: PhoneOpen | null = null;
     try {
-      const shown = await hold(ctx, await parts.phone.open(preview.url, model));
+      // the link comes first: the phone build needs the server's address inside it
+      made = await parts.phone.open(preview.url, model);
+      if (o.platform) {
+        const r = await parts.phone.test(model, o.platform, made.ok ? made.url : preview.url);
+        const line = (name: string, x: { verdict: Verdict; say: string }) => ctx.out(`${name}    ${x.verdict.replaceAll('-', ' ')}: ${plain(x.say)}`);
+        line('Build', r.build);
+        line('Tests', r.flows);
+        passed = r.build.verdict === 'pass' && r.flows.verdict === 'pass';
+      }
+      const shown = await hold(ctx, made);
       return shown && passed ? EXIT.ok : EXIT.refused;
     } finally {
+      if (made?.ok) await made.stop();
       await parts.gate.stopPreview();
     }
   });

@@ -13,7 +13,8 @@ export const test = base.extend<{ world: World }>({
     const url = process.env.MDE_URL;
     if (!url) throw new Error('error no_address: MDE_URL is not set. Start the app server in test mode and give its address.');
     await useFrontLookup();
-    const world = createWorld(browser, url, info.file);
+    // the harness marks the journeys that run with motion on (design 7.10); those are also recorded
+    const world = createWorld(browser, url, info.file, { motion: info.project.metadata.motion === true, title: info.title });
     try { await use(world); } finally { await world.end(); }
     const faults = world.faults();
     if (faults.length > 0 && info.status === info.expectedStatus) {

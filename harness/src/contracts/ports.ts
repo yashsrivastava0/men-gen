@@ -184,7 +184,7 @@ export interface RoleDefinition {
 /** src/context: createContext(deps) */
 export interface ContextBuilder {
   /** builds and freezes the blocks; the same input gives the same bytes */
-  build(task: TaskRecord, o: { appDir: string; model: AppModel; notes: SharedNote[]; handover?: string }): Promise<WorkerContext>;
+  build(task: TaskRecord, o: { appDir: string; model: AppModel; notes: SharedNote[]; handover?: string; faults?: FaultRecord[]; findings?: Finding[] }): Promise<WorkerContext>;
   sheet(model: AppModel, screen: string, reader: 'screen' | 'test-writer' | 'reviewer'): string;
   noteText(note: SharedNote): string;
   handover(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string>;
@@ -346,7 +346,8 @@ export type UserAction =
   | { do: 'wish'; text: string; screen?: string; element?: string }
   | { do: 'retry' | 'placeholder' | 'cancel'; task: string }
   | { do: 'restore'; version: string; data: 'keep' | 'that-day' }
-  | { do: 'raise-budget'; build: number };
+  | { do: 'raise-budget'; build: number }
+  | { do: 'move-over' }; // go on after the builder or the book changed; the operator's choice, from the command line
 
 export interface Conductor {
   start(): Promise<void>; // recovers, then goes on; resolves when the build stops or waits for a person with nothing running

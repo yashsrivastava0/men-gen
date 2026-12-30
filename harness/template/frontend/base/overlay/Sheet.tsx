@@ -1,75 +1,57 @@
 /**
- * What lies on top of a screen: from below (Sheet) or in the middle (Dialog). React Native's Modal keeps the focus inside
- * and gives it back on the web; Escape, Android back and a touch beside it close it, unless `held`.
+ * Sheet and Dialog on a phone. The Sheet is the phone's own bottom sheet (TrueSheet): it is dragged and swiped away as
+ * the phone's users know it, and moves by itself (`motion` is for the web). The web preview has Sheet.web.tsx.
  */
-import { useEffect, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TrueSheet } from '@lodev09/react-native-true-sheet';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, View } from 'react-native';
 import { useTheme } from '@theme';
-import { useMotion } from '../motion/motion';
+import { Overlay, type SheetProps } from './Overlay';
 
-export interface SheetProps {
-  testID: string;
-  open: boolean;
-  onClose: () => void;
-  /** what a screen reader calls it */
-  label: string;
-  children: ReactNode;
-  /** stays below the scrolling part */
-  foot?: ReactNode;
-  /** only an answer inside closes it */
-  held?: boolean;
-  scroll?: boolean;
-  motion?: string;
-  className?: string;
-  style?: StyleProp<ViewStyle>;
-}
+export type { SheetProps };
 
-function Overlay({ place, ...p }: SheetProps & { place: 'below' | 'middle' }) {
+export function Sheet(p: SheetProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
-  const move = useMotion(p.motion ?? 'enter');
-  const shown = useSharedValue(0);
-  const { open } = p;
+  const sheet = useRef<TrueSheet>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const open = useRef(p.open);
+  const told = useRef(p.open); // what the native sheet was last told
+  const [first] = useState(p.open ? 0 : -1);
+  // as with a Modal: what is inside lives only while the sheet can be seen
+  const [there, setThere] = useState(p.open);
+  if (p.open && !there) setThere(true);
   useEffect(() => {
-    if (!open) { shown.set(0); return; }
-    move.started();
-    shown.set(move.to(1));
-  }, [open, move, shown]);
-  const veil = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value) * 0.45 }));
-  const body = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value * 2), transform: [{ translateY: (1 - shown.value) * (place === 'below' ? 60 : 12) }] }));
-  const close = () => { if (!p.held) p.onClose(); };
-  const corner = theme.corner;
-  const shape: ViewStyle = place === 'below'
-    ? { borderTopStartRadius: corner, borderTopEndRadius: corner, paddingBottom: theme.space(1) + insets.bottom, alignSelf: 'stretch' }
-    : { borderRadius: corner, marginHorizontal: theme.space(1), paddingBottom: theme.space(1), width: '90%', maxWidth: 420, alignSelf: 'center' };
-  const content = (
-    <View style={{ flex: 1, justifyContent: place === 'below' ? 'flex-end' : 'center', paddingTop: insets.top + theme.space(1) }}>
-      {/* The veil has no place in the reading order: Escape, back and the buttons inside do the same. */}
-      <Animated.View aria-hidden style={[{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, backgroundColor: theme.dark ? theme.tone.ground : theme.tone.onGround }, veil]}>
-        <Pressable tabIndex={-1} accessible={false} style={{ flex: 1 }} onPress={close} />
-      </Animated.View>
-      <Animated.View
-        testID={p.testID}
-        role={place === 'middle' ? 'alertdialog' : 'dialog'}
-        aria-modal
-        aria-label={p.label}
-        className={p.className}
-        style={[{ maxHeight: '92%', flexShrink: 1, paddingTop: theme.space(1), paddingHorizontal: theme.space(1), gap: theme.space(1) }, p.className?.includes('bg-') ? null : { backgroundColor: theme.tone.card }, shape, p.style, body]}
-      >
-        {p.scroll === false ? p.children : <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: theme.space(1) }}>{p.children}</ScrollView>}
-        {p.foot}
-      </Animated.View>
-    </View>
-  );
+    open.current = p.open;
+    if (told.current === p.open) return;
+    told.current = p.open;
+    void (p.open ? sheet.current?.present() : sheet.current?.dismiss())?.catch(() => undefined);
+  }, [p.open]);
+  const gone = () => {
+    if (!open.current) { setThere(false); return; } // the app closed it itself
+    told.current = false;
+    p.onClose();
+  };
+  const room = { paddingHorizontal: theme.space(1), gap: theme.space(1) };
   return (
-    <Modal visible={open} transparent animationType="none" onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
-      {Platform.OS === 'web' ? content : <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{content}</KeyboardAvoidingView>}
-    </Modal>
+    <TrueSheet
+      ref={sheet}
+      detents={['auto']}
+      initialDetentIndex={first}
+      dismissible={!p.held}
+      grabber={!p.held}
+      cornerRadius={theme.corner}
+      {...(p.className?.includes('bg-') ? {} : { backgroundColor: theme.tone.card })}
+      {...(p.scroll === false ? {} : { scrollableRef: scroll })}
+      {...(p.foot && there ? { footer: <View style={{ ...room, paddingBottom: theme.space(1) }}>{p.foot}</View> } : {})}
+      onDidDismiss={gone}
+    >
+      {there ? (
+        <View testID={p.testID} role="dialog" aria-label={p.label} className={p.className} style={[room, { paddingTop: theme.space(2), paddingBottom: theme.space(1) }, p.style]}>
+          {p.scroll === false ? p.children : <ScrollView ref={scroll} nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: theme.space(1) }}>{p.children}</ScrollView>}
+        </View>
+      ) : null}
+    </TrueSheet>
   );
 }
 
-export const Sheet = (props: SheetProps) => <Overlay {...props} place="below" />;
 export const Dialog = (props: SheetProps) => <Overlay {...props} place="middle" />;

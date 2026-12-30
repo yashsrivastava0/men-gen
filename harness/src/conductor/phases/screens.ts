@@ -1,6 +1,7 @@
 /** Phases 3 and 4: the examples and the user's yes, then one hard screen alone, then the rest by group (design 4.4, 4.6). */
 import { answerOf, byKey, FINAL, type NewTask, type View } from '../decide/view.ts';
 import { chosen, empty, passed, settled, type PhaseDefinition } from './plan.ts';
+import { galleryReview } from './shared.ts';
 
 const titleOf = (v: View, id: string): string => v.model?.screens[id]?.title || id;
 const groupOf = (v: View, id: string): string | null =>
@@ -33,7 +34,8 @@ export const phase3: PhaseDefinition = {
     }));
     // a new look asks for the art director and the kit again, then for a new yes (design 8.3)
     const looks = v.tasks.filter((t) => t.kind === 'art-direction').length;
-    const built = ['art', 'kit'].every((k) => passed(v, k)) && ids.every((id) => passed(v, `screen:${id}`));
+    const reviewed = !byKey(v, 'review:kit') || galleryReview(v, plan); // the new kit's gallery, before the new card
+    const built = ['art', 'kit'].every((k) => passed(v, k)) && ids.every((id) => passed(v, `screen:${id}`)) && reviewed;
     const yes = v.build.approvals.examples !== null || !v.settings.preview.wait_for_examples || ids.length === 0;
     if (built && !yes) {
       plan.tasks.push(...restTests(v)); // tests do not depend on the look, so they run while the user looks

@@ -58,7 +58,8 @@ function flippedScreens(deps: ChangesDeps): Map<string, string[]> {
 export function freezeTasks(deps: ChangesDeps, frozen: Frozen[]): Partial<TaskRecord>[] {
   const tasks = deps.state.tasks();
   return frozen
-    .filter((f) => !tasks.some((t) => (t.brief.freeze as { file?: string } | undefined)?.file === f.file))
+    // `brief.frozen` is the conductor's own task for the same thing (conductor/decide/repair): one for each file
+    .filter((f) => !tasks.some((t) => (t.brief.freeze as { file?: string } | undefined)?.file === f.file || t.brief.frozen === f.file))
     .map((f) => {
       const lease = [f.file, ...f.screens.map((s) => `frontend/screens/${s}/`)];
       return {

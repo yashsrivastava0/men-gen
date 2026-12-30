@@ -55,7 +55,7 @@ export class Tasks {
     const base = String(old.brief.key ?? old.id).split('~')[0]!;
     const n = this.state.tasks().filter((t) => String(t.brief.key ?? '').split('~')[0] === base).length + 1;
     if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false });
-    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, ...brief } = old.brief;
+    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, ...brief } = old.brief;
     return this.fromPartial({
       kind: old.kind, role: old.role, phase: this.state.build().phase === old.phase ? old.phase : this.state.build().phase, title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
       place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id, brief: { ...brief, key: `${base}~${n}` },

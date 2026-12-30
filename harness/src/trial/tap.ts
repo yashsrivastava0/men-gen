@@ -1,6 +1,7 @@
 /** The tool `tap`: one finger on the running app. The session keeps the app's state between calls until the task closes (design 5.3). */
 import type { BrowserContext, Page } from 'playwright';
 import { HarnessError, messageOf } from '../core/index.ts';
+import { sourceKey } from './build-web.ts';
 import { DEVICES, contextOptions } from './browser.ts';
 import { clean } from './common.ts';
 import { front, idle, listen, readJson, rootOf } from './drive.ts';
@@ -11,8 +12,9 @@ import type { Trials } from './session.ts';
 import type { Slot } from './slots.ts';
 import type { RunningApp, TrialService } from './types.ts';
 
-interface Session { slot: Slot; running: RunningApp; context: BrowserContext; page: Page; ears: Ears; key: string }
 type TapInput = Parameters<TrialService['tap']>[0];
+/** `built` is the source key of the app that is running; `asked` is how the session was opened, for opening it again. */
+interface Session { slot: Slot; running: RunningApp; context: BrowserContext; page: Page; ears: Ears; key: string; built: string; asked: Pick<TapInput, 'screen' | 'state'> }
 interface Seen { route: string; text: string; calls: string[] }
 
 export function createTap(trials: Trials, openSessions: Map<string, Session>, root: string) {
@@ -20,7 +22,6 @@ export function createTap(trials: Trials, openSessions: Map<string, Session>, ro
     const session = openSessions.get(task);
     if (!session) return;
     openSessions.delete(task);
-    trials.logs.add(task, 'server', session.running.logs());
     await session.context.close().catch(() => undefined); // the browser may already be gone
     await session.running.stop();
     await session.slot.release();
@@ -32,21 +33,26 @@ export function createTap(trials: Trials, openSessions: Map<string, Session>, ro
     const slot = await trials.slots.take();
     let running: RunningApp | null = null;
     let context: BrowserContext | null = null;
+    let ears: Ears | null = null;
     try {
-      const built = await trials.buildWeb(o.task.copy);
+      const built = await trials.buildWeb(o.task.copy, { mode: 'test' });
       if (!built.ok) {
+        trials.logs.add(o.task.id, 'build', problemLines(built.problems));
         await slot.release();
         return `tap: did-not-run  the app does not build\n${problemLines(built.problems).join('\n')}`;
       }
-      running = await trials.serve(built.app, { mode: 'test', dataDir: slot.dataDir, logFile: slot.logFile });
+      running = await trials.serve(built.app, { mode: 'test', dataDir: slot.dataDir, logFile: slot.logFile, onLine: (line) => trials.logs.add(o.task.id, 'server', [line]) });
       context = await (await trials.browsers.open()).newContext(contextOptions('web-small', { zone: await zoneFor({ testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) }), language: o.model.app.languages[0] ?? 'en' }));
       const page = await context.newPage();
-      const session = { slot, running, context, page, ears: listen(page, root), key };
+      ears = listen(page, root);
+      const asked = { ...(o.screen === undefined ? {} : { screen: o.screen }), ...(o.state === undefined ? {} : { state: o.state }) };
+      const session: Session = { slot, running, context, page, ears, key, built: built.app.key, asked };
       await openAt(page, running, { model: o.model, testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) });
       await idle(page);
       openSessions.set(o.task.id, session);
       return session;
     } catch (error) {
+      if (ears) trials.logs.add(o.task.id, 'console', ears.take());
       await context?.close().catch(() => undefined);
       await running?.stop();
       await slot.release();
@@ -115,14 +121,16 @@ export function createTap(trials: Trials, openSessions: Map<string, Session>, ro
     let opened = false;
     try {
       if (session) trials.slots.unpark(session.slot);
-      if (!session || o.state !== undefined || (o.screen !== undefined && session.key !== key)) {
-        const made = await open(o, key);
+      // the worker may have edited files since: the old build must not answer for the new code
+      const stale = session !== undefined && o.task.copy !== null && (await sourceKey(o.task.copy, 'test')) !== session.built;
+      if (!session || stale || o.state !== undefined || (o.screen !== undefined && session.key !== key)) {
+        const again = session && o.screen === undefined && o.state === undefined ? { ...o, ...session.asked } : o;
+        const made = await open(again, `${again.screen ?? ''}|${again.state ?? ''}`);
         if (typeof made === 'string') return { ok: false, text: made };
         session = made;
         opened = true;
       }
-      const before = await see(session);
-      session.ears.take();
+      const before = await see(session); // errors from the opening, or from since the last tap, stay to be told now
       await act(session, o);
       const rest = await idle(session.page);
       const after = await see(session);

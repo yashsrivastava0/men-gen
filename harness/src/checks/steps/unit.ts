@@ -66,7 +66,7 @@ async function runSet(o: { appDir: string; processes: Processes; signal?: AbortS
   try {
     const text = report ? await readFile(report, 'utf8') : run.stdout.slice(run.stdout.indexOf('{'));
     answer = JSON.parse(text) as JestAnswer;
-  } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
+  } catch { return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` }; }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
   for (const file of answer.testResults) {

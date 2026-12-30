@@ -1,0 +1,41 @@
+---
+name: layout
+description: "Turn the sheet's layout into a frame, zones and places; three shapes to choose from when the book has none."
+roles: [kit, example, screen, reviewer, editor]
+version: 1
+source: ours
+---
+The sheet's LAYOUT is the one chosen of the book's two or three. Build that one: what leads, the zones from top to bottom, what stays, where the main action and the thumb are. If it cannot hold on the small phone or with large text, keep its idea, move one thing, and say which in done.
+
+From zones to code
+- A zone at the top that stays goes into head, one at the bottom that stays goes into foot. All between them scrolls, in the order of the sheet.
+- A percent says what the first view should hold. It is not a height to write.
+- The gap of Screen parts the zones. A Column with a smaller gap holds one group. A Row holds what is compared side by side.
+
+```tsx
+<Screen testID="SCR-012" gap={2}
+  foot={<ButtonBase testID={tid('SCR-012.pay')} label={say('order.pay')} onPress={() => pay.run({ order_id })} busy={pay.busy} />}>
+  <Column gap={0.25}>
+    <Txt testID={tid('SCR-012.total')} role="display" heading={1}>{format.money(order.total)}</Txt>
+    <Txt role="note" tone="quiet">{format.relativeDay(order.due_on)}</Txt>
+  </Column>
+  <Section title={say('order.lines')}>
+    <Row spread="between" align="start"><Txt>{line.name}</Txt><Txt>{format.money(line.price)}</Txt></Row>
+  </Section>
+</Screen>
+```
+
+No layout in the book: say two of these in one line each, then take the one that answers the first question sooner.
+- Answer first: the figure or state the person came for, large, on top; what explains it below; the action in foot.
+- List first: search or filter on top, the rows, one way to add in foot. For finding one among many.
+- One step: one column, one question, its fields, the button in foot. For giving something.
+A picture leads only when the person chooses by looking: a dish, a place, a product.
+
+Position
+- One left edge for the whole screen. Figures end on one right edge.
+- What is done to one thing stands with that thing. Only the action of the whole screen goes to foot.
+- What can do harm stands apart from the main action, quieter and lower.
+- A part the layout does not place goes where its question comes up, not to the end by habit.
+
+For the kit: a part that fills a zone takes the full width and brings no space around itself; the screen spaces.
+For the reviewer: compare with the sheet's LAYOUT. A zone out of order, a lead that does not lead, an action out of reach: name it.

@@ -1,7 +1,7 @@
 /** One worker from task to result: copy, context, conversation, and what each result means (design 4.3, 5.1). */
 import type { CheckReport, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId } from '../core/index.ts';
-import { afterTries } from './decide/retry.ts';
+import { afterTries, thirdTry } from './decide/retry.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
@@ -15,6 +15,18 @@ export function sourceOf(p: Parts, task: TaskRecord): string {
   return editor?.copy ?? p.d.paths.live;
 }
 
+/** The system text a saved conversation was held with; null when it has nothing to go on with (runner `replay`). */
+async function savedSystem(p: Parts, conversation: string): Promise<string[] | null> {
+  try {
+    const rows = (await p.d.state.transcript(conversation).read()) as { message?: { role: string; content: unknown } }[];
+    const messages = rows.flatMap((r) => (r.message ? [r.message] : []));
+    if (messages[0]?.role !== 'system' || !messages.some((m) => m.role === 'user')) return null;
+    return (messages[0].content as { text: string }[]).map((c) => c.text);
+  } catch {
+    return null; // a lost transcript: a new conversation over the files
+  }
+}
+
 /** State is saved with the new attempt number before anything starts. Returns false when the lease is not free. */
 export async function startWorker(p: Parts, id: string, job: JobName): Promise<boolean> {
   const { d, tasks, flights, inbox } = p;
@@ -25,12 +37,14 @@ export async function startWorker(p: Parts, id: string, job: JobName): Promise<b
   flights.add(id, attempt, job);
   const front = p.memory.fronts[job];
   p.memory.fronts[job] = { hash: front?.hash ?? '', first: front?.first ?? at, last: at, warmed: front?.warmed ?? false };
-  const conversation = newId('cnv');
+  const { replay, ...brief } = before.brief; // set by recovery: the conversation to go on with
+  const saved = typeof replay === 'string' ? await savedSystem(p, replay) : null;
+  const conversation = saved ? String(replay) : newId('cnv');
   await tasks.patch(id, {
     status: 'running', step: before.role === 'test-writer' ? 'writing tests' : 'building', attempt, holds_lease: true, waiting_on: null,
-    conversations: [...before.conversations, conversation], brief: { ...before.brief, started_at: at },
+    conversations: saved ? before.conversations : [...before.conversations, conversation], brief: { ...brief, started_at: at, try3: thirdTry(before, d.config.settings) },
   });
-  void work(p, id, job, conversation).then(
+  void work(p, id, job, conversation, saved).then(
     (result) => inbox.push({ is: 'worker', task: id, attempt, result }),
     // the copy or the context could not be made: a lost worker, not a try
     (error) => inbox.push({ is: 'worker', task: id, attempt, result: { kind: 'paused', why: `restart: ${messageOf(error)}`, used: d.state.task(id).used, lastResults: [] } }),
@@ -38,20 +52,26 @@ export async function startWorker(p: Parts, id: string, job: JobName): Promise<b
   return true;
 }
 
-async function work(p: Parts, id: string, job: JobName, conversation: string): Promise<WorkerResult> {
+async function work(p: Parts, id: string, job: JobName, conversation: string, saved: string[] | null): Promise<WorkerResult> {
   const { d, tasks, flights } = p;
   const s = d.config.settings;
   let task = d.state.task(id);
   const from = sourceOf(p, task);
+  // a conversation that goes on has not heard what was published meanwhile: `notes` tells it, so what it has seen stays
+  const seen = (): number => (saved ? d.state.task(id).seen_revision : d.state.build().shared_revision);
   if (!task.copy) {
     const copy = await d.workspace.makeCopy(task, from);
-    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(from), seen_revision: d.state.build().shared_revision });
+    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(from), seen_revision: seen() });
   } else {
     const base = await d.workspace.syncCopy(task, from);
-    task = await tasks.patch(id, { base_commit: base, seen_revision: d.state.build().shared_revision });
+    task = await tasks.patch(id, { base_commit: base, seen_revision: seen() });
   }
   const model = await d.models.load(from);
-  const context = await d.context.build(task, { appDir: task.copy!, model, notes: d.state.revisions(), ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}) });
+  const fresh = await d.context.build(task, {
+    appDir: task.copy!, model, notes: d.state.revisions(), faults: d.state.faults(), findings: d.state.findings(),
+    ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}),
+  });
+  const context = saved ? { ...fresh, system: saved } : fresh; // the same system prompt, or the saved conversation cannot go on
   const front = p.memory.fronts[job];
   if (front) front.hash = context.hash;
   const role = d.roleOf(task.role);
@@ -239,7 +259,7 @@ async function handover(p: Parts, task: TaskRecord): Promise<string> {
 }
 
 /** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */
-export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency'): Promise<void> {
+export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency' | 'versions'): Promise<void> {
   const { d, tasks } = p;
   if (status === 'blocked') {
     await tasks.patch(id, { status, step: 'blocked', holds_lease: false, brief: { ...d.state.task(id).brief, why: say, blocked_by: by ?? 'task' } });

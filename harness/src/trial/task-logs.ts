@@ -11,6 +11,11 @@ export class TaskLogs {
   private readonly tried = new Set<string>();
 
   add(task: string, source: Source, lines: string[]): void {
+    // the app's own lines come out of the server among its own (POST /_log); they are the source 'app'
+    if (source === 'server' && lines.some((l) => l.includes('"source":"app"'))) {
+      this.add(task, 'app', lines.filter((l) => l.includes('"source":"app"')));
+      lines = lines.filter((l) => !l.includes('"source":"app"'));
+    }
     this.tried.add(task);
     const key = `${task}|${source}`;
     const all = [...(this.lines.get(key) ?? []), ...lines.filter((l) => l.trim())];
