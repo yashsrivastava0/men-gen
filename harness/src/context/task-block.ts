@@ -1,16 +1,18 @@
 /** Block 5: this one task. The sheet, news since the blocks were made, what the caller hands over (design 6.3). */
 import { basename, join } from 'node:path';
-import type { AppModel, BuildPaths, RoleDefinition, SharedNote, TaskRecord } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, FaultRecord, Finding, RoleDefinition, SharedNote, TaskRecord } from '../contracts/index.ts';
 import { listFiles, redact } from '../core/index.ts';
 import { noteText } from './notes.ts';
 import { renderSheet } from './sheet/index.ts';
 import type { SheetReader } from './sheet/index.ts';
 import { callText, ruleText } from './records.ts';
-import { clean, cut, fence, tokensOf } from './text.ts';
+import { clean, cut, fence, line, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
 const SHEETS_ROOM = 24_000;
 const BRIEF_ROOM = 8000;
+/** Keys of the brief that steer the harness and say nothing to a worker. */
+const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay']);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
 async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> {
@@ -18,8 +20,37 @@ async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> 
   return ['typical', 'full', 'broken', 'empty', ...files.filter((f) => f.endsWith('.json')).map((f) => basename(f, '.json'))];
 }
 
-function brief(task: TaskRecord, appDir: string): string[] {
-  return Object.keys(task.brief).sort().filter((k) => k !== 'paths').map((key) => {
+const idsIn = (value: unknown): string[] => (Array.isArray(value) ? (value as string[]) : []);
+
+/** The faults the task names or has spent tries on, and the review's findings, in words (design 6.3, 7.17). `said`: brief keys no longer needed. */
+function wrong(task: TaskRecord, faults: FaultRecord[], findings: Finding[], appDir: string): { text: string[]; said: Set<string> } {
+  const named = idsIn(task.brief.faults);
+  const mine = [
+    ...faults.filter((f) => named.includes(f.id)),
+    ...faults.filter((f) => !named.includes(f.id) && task.tries[f.id] !== undefined && f.status === 'open'),
+  ];
+  const seen = findings.filter((f) => idsIn(task.brief.findings).includes(f.id));
+  const said = new Set((['faults', 'findings'] as const).filter((k) => idsIn(task.brief[k]).every((id) => (k === 'faults' ? mine : seen).some((r) => r.id === id))));
+  const part = (title: string, about: string, rows: string[]): string[] =>
+    rows.length ? [`# ${title}\n${fence('the build system', about, cut(redact(rows.join('\n')).replaceAll(`${appDir}/`, ''), BRIEF_ROOM, 'ask with read and grep'))}`] : [];
+  return {
+    said,
+    text: [
+      ...part('What is wrong', 'faults', mine.flatMap((f) => [
+        `- ${f.id}: ${[f.check, f.screen && `on ${f.screen}`, f.file, f.symbol].filter(Boolean).join(', ')}`,
+        ...line('problem', f.message, '    '), ...line('expected', f.expected ?? '', '    '), ...line('got', f.got ?? '', '    '),
+        ...line('book lines', f.book_lines.join(', '), '    '), ...line('sorted as', f.sorted_as === 'unsorted' ? '' : f.sorted_as, '    '),
+        ...line('tries of this task on it', String(task.tries[f.id] ?? ''), '    '), ...line('no longer open', f.status === 'open' ? '' : f.status, '    '),
+      ])),
+      ...part('What the review found', 'findings', seen.flatMap((f) => [
+        `- ${f.id} (${f.weight}): ${f.screen}${f.where ? `, ${f.where}` : ''}`, ...line('asked', f.question, '    '), ...line('seen', f.note, '    '),
+      ])),
+    ],
+  };
+}
+
+function brief(task: TaskRecord, appDir: string, said: ReadonlySet<string>): string[] {
+  return Object.keys(task.brief).sort().filter((k) => !OURS.has(k) && !said.has(k)).map((key) => {
     const value = task.brief[key];
     const text = redact(typeof value === 'string' ? value : JSON.stringify(value, null, 1)).replaceAll(`${appDir}/`, '');
     return `# ${key.replaceAll('_', ' ')}\n${fence(key === 'wish' ? 'the user' : 'the build system', key, cut(text, BRIEF_ROOM, 'ask with read and grep'))}`;
@@ -46,16 +77,18 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
-export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; handover?: string }): Promise<string> {
+export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
+  const faults = wrong(task, o.faults ?? [], o.findings ?? [], o.appDir);
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
     ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
-    ...brief(task, o.appDir),
+    o.recent ?? '',
+    ...faults.text, ...brief(task, o.appDir, faults.said),
     o.notes.length ? `# Shared changes since the text above was made\n${o.notes.map(noteText).join('\n')}` : '',
     o.handover ?? '',
   ].filter(Boolean).join('\n\n'));

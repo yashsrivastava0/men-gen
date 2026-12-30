@@ -28,6 +28,9 @@ export function createConductor(d: ConductorDeps): Conductor {
   let loop: Promise<void> | null = null;
   let resumeWanted = false;
 
+  // the preview is tried while nothing is built: an error there is new work, so the loop is woken (design 4.13)
+  d.state.subscribe((e) => { if (e.type === 'fault.opened') p.inbox.push({ is: 'tick' }); });
+
   async function prepare(): Promise<void> {
     lock = await d.state.lock();
     readBudget(d.config, d.state);

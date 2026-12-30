@@ -184,7 +184,7 @@ export interface RoleDefinition {
 /** src/context: createContext(deps) */
 export interface ContextBuilder {
   /** builds and freezes the blocks; the same input gives the same bytes */
-  build(task: TaskRecord, o: { appDir: string; model: AppModel; notes: SharedNote[]; handover?: string }): Promise<WorkerContext>;
+  build(task: TaskRecord, o: { appDir: string; model: AppModel; notes: SharedNote[]; handover?: string; faults?: FaultRecord[]; findings?: Finding[] }): Promise<WorkerContext>;
   sheet(model: AppModel, screen: string, reader: 'screen' | 'test-writer' | 'reviewer'): string;
   noteText(note: SharedNote): string;
   handover(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string>;

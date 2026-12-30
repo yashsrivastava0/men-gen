@@ -8,7 +8,7 @@ import { startTasks } from './start.ts';
 import { answerOf, asked, byKey, FINAL, keyOf, type Action, type View } from './view.ts';
 
 const JOB_TRIES = 3; // the first run and 2 retries, then a person is asked
-const REPAIR_PHASES = new Set(['2b', '3', '4', '5', '7']);
+const REPAIR_PHASES = new Set(['2b', '3', '4', '5', 'preview1', '6', '7', 'preview2']);
 
 export function decide(v: View, now: number): Action[] {
   const actions: Action[] = [];
@@ -25,6 +25,8 @@ export function decide(v: View, now: number): Action[] {
     if (FINAL.has(t.status) && t.copy && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id) && !changeOpen(v, t)) actions.push({ do: 'tidy', task: t.id });
     if (t.status === 'publishing' && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id)) actions.push({ do: 'submit', task: t.id });
     if (t.status === 'pending' && typeof t.brief.give_up === 'string') actions.push({ do: 'placeholder', task: t.id, say: t.brief.give_up });
+    const holders = t.status === 'pending' ? stopFirst(v, t) : [];
+    if (holders.length) actions.push({ do: 'stop-first', tasks: holders });
   }
 
   const plan = phaseOf(v.build.phase).plan(v);
@@ -49,6 +51,10 @@ export function decide(v: View, now: number): Action[] {
   }
   return actions;
 }
+
+/** `brief.stop_first`: who still holds a lease and is not on the way through the gate (design 4.13). */
+const stopFirst = (v: View, t: TaskRecord): string[] => ((t.brief.stop_first as string[] | undefined) ?? [])
+  .filter((id) => v.tasks.some((o) => o.id === id && o.holds_lease && o.status !== 'publishing' && !FINAL.has(o.status)));
 
 /** The editor's copy is the change copy: it stays until the change ends. */
 const changeOpen = (v: View, t: TaskRecord): boolean => v.changes.some((c) => c.task === t.id && !['done', 'held', 'cancelled'].includes(c.status));

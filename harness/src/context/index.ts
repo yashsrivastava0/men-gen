@@ -8,6 +8,7 @@ import { appBlock } from './app-block.ts';
 import { BlockStore } from './blocks.ts';
 import { groupBlock } from './group-block.ts';
 import { handoverText, noteText } from './notes.ts';
+import { recentLooks } from './recent-looks.ts';
 import { prompt, roleBlock } from './role-block.ts';
 import { renderSheet } from './sheet/index.ts';
 import { taskBlock } from './task-block.ts';
@@ -42,9 +43,9 @@ async function references(deps: ContextDeps, role: RoleName): Promise<Picture[]>
 export function createContext(deps: ContextDeps): ContextBuilder {
   const store = new BlockStore(deps.paths.state);
   return {
-    async build(task, { appDir, model, notes, handover }) {
+    async build(task, { appDir, model, notes, handover, faults, findings }) {
       const role = deps.roleOf(task.role);
-      const thirdTry = task.role === 'fixer' && task.brief['try3'] === true;
+      const thirdTry = task.brief['try3'] === true;
       const group = groupBlock(model, task);
       // inside a user's change the change copy moves without notes, so nothing older may be sent
       const pinned = task.change === null;
@@ -52,9 +53,10 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       const text = await store.keep(`${task.phase} role ${task.role}${thirdTry ? ' try3' : ''}`, await roleBlock(deps, role, model, appDir, thirdTry), notes, pinned);
       const shared = await store.keep(`${task.phase} group ${task.role} ${group.key}`, group.text, notes, pinned);
       const since = Math.min(app.revision, text.revision, shared.revision);
+      const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root) : '';
       const own = await taskBlock({
         task, role, model, appDir, paths: deps.paths, inGroup: group.names,
-        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}),
+        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
       const pictures = await references(deps, task.role);
       const system = [app.text, text.text];

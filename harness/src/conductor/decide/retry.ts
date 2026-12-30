@@ -24,6 +24,9 @@ export function afterTries(t: TaskRecord, faults: FaultRecord[], s: Settings): A
   return mostTries(t) >= s.tries.per_fault - 1 ? { next: 'strong' } : { next: 'again' };
 }
 
+/** Two tries failed: the next one is the last, by the strong model, and is told so. */
+export const thirdTry = (t: TaskRecord, s: Settings): boolean => mostTries(t) >= s.tries.per_fault - 1 && t.role !== 'reviewer';
+
 export function jobFor(t: TaskRecord, s: Settings): JobName {
-  return mostTries(t) >= s.tries.per_fault - 1 && t.role !== 'reviewer' ? 'fixer-try3' : t.role;
+  return thirdTry(t, s) || (t.brief.strong === true && t.role !== 'reviewer') ? 'fixer-try3' : t.role;
 }

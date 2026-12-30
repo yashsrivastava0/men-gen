@@ -269,7 +269,8 @@ export class Conversation {
   private triesOver(): string | null {
     const { tries } = this.deps.config.settings;
     const task = this.deps.state.tasks().find((t) => t.id === this.spec.task.id) ?? this.spec.task;
-    const allowed = this.spec.job === 'fixer-try3' ? tries.per_fault : tries.per_fault - 1; // the last try is a new conversation
+    const last = this.spec.job === 'fixer-try3' && this.spec.task.brief?.['try3'] !== false; // a task that is only `strong` counts as usual
+    const allowed = last ? tries.per_fault : tries.per_fault - 1; // the last try is a new conversation
     const fault = Object.entries(task.tries).find(([, n]) => n >= allowed);
     if (fault) return `The fault ${fault[0]} is still there after ${fault[1]} tries.`;
     return task.done_failures >= tries.per_task ? `\`done\` failed ${task.done_failures} times.` : null;
