@@ -20,10 +20,11 @@ const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
   json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
+  inputs: { type: 'string' },
 } as const;
 const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash'],
-  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers'],
+  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
   resume: ['no-web', 'port', 'answers', 'allow-unverified-hash'], status: ['json'], wish: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
 };
 
@@ -57,7 +58,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
     const go = { web: !v['no-web'], port: portOf(v.port), yes: yesOf(v.answers) };
     switch (command) {
       case 'check': return await check(ctx, { book: first, ...common });
-      case 'build': return await build(ctx, { book: first, ...(v.name ? { name: v.name } : {}), ...common, ...go });
+      case 'build': return await build(ctx, { book: first, ...(v.name ? { name: v.name } : {}), ...(v.inputs ? { inputs: v.inputs } : {}), ...common, ...go });
       case 'resume': return await resume(ctx, { app: first, allowUnverifiedHash: common.allowUnverifiedHash, ...go });
       case 'status': return await status(ctx, { app: first, json: v.json ?? false });
       case 'wish':

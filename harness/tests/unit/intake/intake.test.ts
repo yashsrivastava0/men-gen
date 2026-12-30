@@ -4,28 +4,16 @@ import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { HarnessConfig, IntakeInput } from '../../../src/contracts/index.ts';
+import type { IntakeInput } from '../../../src/contracts/index.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
 import { wrongExample } from '../../../src/intake/checks/calculator.ts';
+import { config, machine } from './fakes.ts';
 
 const REPO = resolve(import.meta.dirname, '../../../..');
 const SAMPLES = join(REPO, 'docs/spec-agent/outputs/stand-in-2026-12-25');
 const BOX = join(SAMPLES, 'run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book');
 const BREAD = join(SAMPLES, 'run_01MAPJ73DC7FVQ8MSTWVDV9C6Y/book');
-
-const machine: Machine = {
-  node: () => '24.4.0', git: async () => 'git version 2', freeDiskGb: async () => 100, hasPath: async () => true,
-  chromium: async () => '/browser', portFree: async () => true, sandbox: async () => '',
-};
-const costs = Object.fromEntries(['art-director', 'rules', 'calls', 'data', 'kit', 'example', 'screen', 'test-writer', 'reviewer'].map((r) => [r, 1_000_000]));
-const config = {
-  live: false, models: {}, keys: {},
-  settings: {
-    intake: { screens_max: 60, file_max: 20_000_000, ready_ttl: 1, allow_unverified_hash: false }, disk: { free_min_gb: 5 },
-    preview: { port: 5290 }, workers: { max: 6 }, budget: { build: 60_000_000 }, task: { cost_max: costs },
-  },
-} as unknown as HarnessConfig;
 
 let temp = '';
 let text = '';
@@ -191,7 +179,7 @@ describe('the hash (B3)', () => {
 describe('the machine and the models', () => {
   it('blocks when a tool, the disk, the browser or the port is missing', async () => {
     const bare: Machine = { ...machine, node: () => '20.1.0', freeDiskGb: async () => 1, hasPath: async () => false, chromium: async () => null, portFree: async () => false };
-    expect((await run(BOX, {}, bare)).report.blockers.map((b) => b.id)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5']);
+    expect((await run(BOX, {}, bare)).report.blockers.map((b) => b.id)).toEqual(['M1', 'M2', 'M3', 'M4', 'M5', 'M6']); // M6: with no libraries it cannot run
   });
   it('a check that did not run is never a pass: live without a probe blocks, practice says so', async () => {
     expect((await run(BOX, { config: { ...config, live: true } })).report.blockers.map((b) => b.id)).toEqual(['R1']);

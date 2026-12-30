@@ -17,6 +17,7 @@ export interface IntakeRequest {
   bookDir: string;
   answers: { country: string | null; currency: string | null };
   allowUnverifiedHash?: boolean;
+  inputsDir?: string;
 }
 export type Compose = (o: { buildsDir: string; app: string; env: NodeJS.ProcessEnv }) => Promise<Harness>;
 

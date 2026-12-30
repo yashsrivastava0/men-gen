@@ -7,6 +7,9 @@ import type { BuildPaths, IntakeItem } from '../../contracts/index.ts';
 import { exists, readJson } from '../../core/index.ts';
 import type { Book } from '../book-schema.ts';
 import { item, notRun } from './item.ts';
+import { checkLock, lockHeld } from './lock.ts';
+import { availableMemoryGb, checkMemory } from './memory.ts';
+import { buildBareTemplate, checkTemplate, type TemplateBuild } from './template.ts';
 
 export interface Machine {
   node(): string;
@@ -16,6 +19,9 @@ export interface Machine {
   chromium(): Promise<string | null>; // path of the browser, null when it is not installed
   portFree(port: number): Promise<boolean>;
   sandbox(): Promise<string>; // '' when a boxed command runs, else why not
+  freeMemoryGb(): Promise<number | null>; // null when this computer cannot say
+  lockHeld(stateDir: string): Promise<boolean | null>; // is another harness process on this build?
+  buildTemplate(paths: BuildPaths): Promise<TemplateBuild>; // the bare template, exported for web
 }
 
 export const thisMachine: Machine = {
@@ -40,9 +46,12 @@ export const thisMachine: Machine = {
     server.once('error', () => done(false));
     server.listen(port, '127.0.0.1', () => server.close(() => done(true)));
   }),
+  freeMemoryGb: availableMemoryGb,
+  lockHeld,
+  buildTemplate: (paths) => buildBareTemplate(paths),
 };
 
-export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb: number; port: number }): Promise<IntakeItem[]> {
+export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb: number; port: number; readyTtlS: number }): Promise<IntakeItem[]> {
   const [major = 0, minor = 0] = m.node().split('.').map(Number);
   const git = await m.git();
   const free = await m.freeDiskGb(paths.root);
@@ -57,9 +66,9 @@ export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb
     item('M5', 'block', browser ? [] : ['Chromium'], 'The browser for the checks is not installed.', 'Run: pnpm exec playwright install chromium.', 'The browser for the checks is installed; it was not started here.'),
     item('M7', 'warn', [await m.sandbox()].filter(Boolean), 'The box around the commands of a worker does not work on this Mac.', 'Do not run a real model here before it works.', 'A boxed command runs.'),
     notRun('M2', 'info', 'The lockfile of the template was not compared with the installed libraries.'),
-    notRun('M3', 'info', 'Free memory was not measured. workers.max and trials.max stand as they are set.'),
-    notRun('M4', 'info', 'The lock of the build folder was not tried here. It is taken when the build starts.'),
-    notRun('M6', 'warn', 'The bare template was not built here. The skeleton step builds it before any model is paid.'),
+    checkMemory(await m.freeMemoryGb().catch(() => null)),
+    await checkLock(() => m.lockHeld(paths.state)),
+    ...(await checkTemplate((p) => m.buildTemplate(p), paths, { libraries, ttlS: o.readyTtlS })),
     notRun('M8', 'warn', 'No phone build was looked for. The preview says that the app never ran on a phone.'),
   ];
 }

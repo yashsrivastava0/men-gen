@@ -17,6 +17,7 @@ export interface BuildCommand {
   web: boolean;
   port: number | null;
   yes: boolean;
+  inputs?: string; // the user's own pictures, taste rules and assets (design 2.1)
 }
 
 export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
@@ -30,10 +31,14 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     // the conductor reads the book again in its own phase 0, with the settings
     if (o.allowUnverifiedHash) harness.config.settings.intake.allow_unverified_hash = true;
     const answers = { country: o.country, currency: o.currency };
-    const { report, bookHash } = await harness.intake({ bookDir, answers, allowUnverifiedHash: o.allowUnverifiedHash });
+    // intake copies them into the build folder, which is what every later step reads
+    const inputs = o.inputs ? { inputsDir: resolve(o.inputs) } : {};
+    const { report, bookHash } = await harness.intake({ bookDir, answers, allowUnverifiedHash: o.allowUnverifiedHash, ...inputs });
     const reportFile = join(harness.paths.state, 'intake-report.json');
     if (!(await exists(reportFile))) await writeAtomic(reportFile, `${JSON.stringify(report, null, 2)}\n`);
     for (const line of intakeLines(report)) ctx.out(line);
+    const used = report.info.find((i) => i.id === 'inputs'); // which pictures and taste rules this build got
+    if (used) ctx.out(used.say);
     if (report.result === 'blocked') return EXIT.blocked;
     if (!harness.state.hasBuild()) {
       const now = new Date().toISOString();

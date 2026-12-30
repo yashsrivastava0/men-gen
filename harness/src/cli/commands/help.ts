@@ -3,7 +3,7 @@ import { EXIT_TEXT } from '../exit.ts';
 
 export const USAGE: Record<string, string> = {
   check: 'check <book folder> [--country DE] [--currency EUR] [--allow-unverified-hash]',
-  build: 'build <book folder> [--name <app>] [--country DE] [--currency EUR] [--allow-unverified-hash] [--no-web] [--port <n>] [--answers yes]',
+  build: 'build <book folder> [--name <app>] [--country DE] [--currency EUR] [--allow-unverified-hash] [--inputs <folder>] [--no-web] [--port <n>] [--answers yes]',
   resume: 'resume <app> [--allow-unverified-hash] [--no-web] [--port <n>] [--answers yes]',
   status: 'status <app> [--json]',
   wish: 'wish <app> "<text>"',

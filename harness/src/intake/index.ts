@@ -4,10 +4,12 @@ import type { AppModel, IntakeInput, IntakeItem, IntakeResult } from '../contrac
 import { canonicalJson, writeAtomic } from '../core/index.ts';
 import { checkLayouts, checkLookAndHoles, checkOrphans, checkWords } from './checks/content.ts';
 import { checkDemo, checkFormulas } from './checks/demo.ts';
+import { checkFonts } from './checks/fonts.ts';
 import { item, notRun } from './checks/item.ts';
 import { checkLinks, checkNames } from './checks/links.ts';
 import { checkCapabilities, checkFoundation, checkMachine, thisMachine, type Machine } from './checks/machine.ts';
 import { checkShape, checkWhole } from './checks/source.ts';
+import { checkVerify } from './checks/verify.ts';
 import { convertBook } from './convert/index.ts';
 import { readInputs } from './inputs.ts';
 import { readBook } from './read-book.ts';
@@ -29,15 +31,16 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
   let model: AppModel | null = null;
   let guessed: string[] = [];
   let not_built: string[] = [];
+  let asked: IntakeResult['report']['questions'] = [];
   if (book) {
     const allowUnverified = input.allowUnverifiedHash ?? settings.intake.allow_unverified_hash;
     items.push(...checkWhole(book, read, { allowUnverified, screensMax: settings.intake.screens_max }), ...checkLinks(book), ...checkNames(book),
       ...checkWords(book), ...checkLayouts(book), ...checkOrphans(book), ...checkLookAndHoles(book), await checkCapabilities(book, input.paths),
-      await checkFoundation(read.dir, input.paths), checkDemo(book), checkFormulas(book),
-      notRun('B24', 'info', 'The licences of the fonts were not looked at.'),
-      notRun('B21', 'warn', 'No report of agent 4 came with this book, so nobody else has verified it.'));
+      await checkFoundation(read.dir, input.paths), checkDemo(book), checkFormulas(book));
+    const verified = await checkVerify(read.dir);
     const owner = await readInputs(input.inputsDir, input.paths.inputs, settings.intake.file_max);
-    items.push(...owner.items);
+    items.push(...verified.items, ...owner.items, checkFonts(book, owner.assets));
+    asked = verified.questions;
     if (book.works.length && book.looks.length) {
       const made = convertBook(book, { bookHash: read.bookHash, answers: input.answers, assets: owner.assets, taste: owner.taste });
       guessed = made.guessed;
@@ -47,9 +50,10 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
       if (lost.length === 0) model = made.model;
     }
   }
-  items.push(...await checkMachine(machine, input.paths, { freeMinGb: settings.disk.free_min_gb, port: settings.preview.port }));
+  items.push(...await checkMachine(machine, input.paths, { freeMinGb: settings.disk.free_min_gb, port: settings.preview.port, readyTtlS: settings.intake.ready_ttl }));
   items.push(...(await models(input)));
-  const report = makeReport(items, { questions: book ? questionsFor(book, input.answers) : [], not_built, guessed, estimate: estimate(model, settings) });
+  const questions = book ? [...questionsFor(book, input.answers), ...asked] : [];
+  const report = makeReport(items, { questions, not_built, guessed, estimate: estimate(model, settings) });
   await writeAtomic(join(input.paths.state, 'intake-report.json'), canonicalJson(report));
   await writeAtomic(join(input.paths.state, 'intake-report.txt'), reportText(report));
   return { report, model, bookHash: read.bookHash };
