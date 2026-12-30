@@ -1,4 +1,5 @@
-/** Phase 7, the harness side: tables from the model, migrations, the data move, the comparison and the switch (design 3.9). */
+/** Phase 7, the harness side: tables from the model, migrations, the data move, the proofs and the switch (design 3.9). */
+import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel, GateVerdict, Processes, StateStore, TaskRecord } from '../contracts/index.ts';
 import { exists, HarnessError, redact } from '../core/index.ts';
@@ -6,12 +7,16 @@ import type { DiffOptions } from './diff.ts';
 import { ready, sameAnswers, type JoinEvidence } from './join.ts';
 import { migrate, MIGRATIONS, type MigrateResult } from './migrate.ts';
 import { planBackend } from './plan.ts';
+import { runTestProof, type ProofResult, type TestProof } from './proofs.ts';
+import { restartProof, type RestartOptions } from './restart.ts';
 
 export { callsFromLog, PROOFS, ready, sameAnswers, type JoinEvidence, type Proof, type ReplayCall, type SameAnswers } from './join.ts';
 export { diffShapes, type Diff, type DiffOptions } from './diff.ts';
 export { shapeOf, EMPTY_SHAPE, type DbShape, type ExtraIndex } from './shape.ts';
 export { schemaFile } from './schema-file.ts';
 export type { MigrateResult } from './migrate.ts';
+export type { ProofResult, TestProof } from './proofs.ts';
+export type { RestartOptions } from './restart.ts';
 
 export interface MoveReport {
   ok: boolean;
@@ -28,6 +33,10 @@ export interface Backend {
   moveData(o: { appDir: string; storeFile: string; dataDir: string; signal?: AbortSignal }): Promise<MoveReport>;
   sameAnswers: typeof sameAnswers;
   ready: typeof ready;
+  /** contract_memory, contract_pg or calls_pg: a vitest run inside the app */
+  prove(o: { appDir: string; proof: TestProof; signal?: AbortSignal }): Promise<ProofResult>;
+  /** restart_clean or restart_killed, on a data folder of its own */
+  restarts(o: RestartOptions): Promise<ProofResult>;
   /** the one switch. To the database: only with every proof and the gate's pass. Back: only after the user's yes */
   switchStore(o: { to: 'pg'; evidence: JoinEvidence; gate: GateVerdict } | { to: 'memory'; yes: boolean }): Promise<{ ok: boolean; say: string }>;
 }
@@ -40,10 +49,13 @@ export function createBackend(deps: BackendDeps): Backend {
     migrate,
     sameAnswers,
     ready,
+    prove: (o) => runTestProof(deps.processes, o),
+    restarts: (o) => restartProof(deps.processes, o),
     async moveData(o) {
       const nothing = { ok: false, counts: {}, different: [] };
       if (!(await exists(o.storeFile))) return { ...nothing, say: `There is no saved data at ${o.storeFile}.` };
       const cmd = [join(o.appDir, 'node_modules/.bin/tsx'), 'runtime/server/store/pg/move-main.ts', o.storeFile, o.dataDir, join(o.appDir, MIGRATIONS)];
+      await mkdir(o.dataDir, { recursive: true }); // inside the box only the folder itself may be written
       const run = await deps.processes.run(cmd, { cwd: o.appDir, timeoutMs: MOVE_LIMIT_MS, sandbox: 'model-code', writable: [o.dataDir], ...(o.signal ? { signal: o.signal } : {}) });
       const last = run.stdout.trim().split('\n').at(-1) ?? '';
       let report: MoveReport;

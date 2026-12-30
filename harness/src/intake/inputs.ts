@@ -1,12 +1,13 @@
 /**
  * The owner's own files: pictures to learn from, taste rules, ready assets with their licence (design 2.1). All are copied to
- * builds/<app>/inputs/, where the generators look for assets and the workers for pictures. `files.json` there lists each with its hash.
+ * builds/<app>/inputs/, where the generators look for assets and the workers for pictures. `files.json` there lists each with
+ * its hash. harness/inputs/ holds the defaults: the owner's taste rules replace them, and so do the owner's pictures (B12).
  */
-import { lstat, readFile, readdir } from 'node:fs/promises';
+import { lstat, readFile, readdir, stat } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { z } from 'zod';
 import type { AssetRecord, IntakeItem } from '../contracts/index.ts';
-import { appPath, canonicalJson, exists, messageOf, sha256, writeAtomic } from '../core/index.ts';
+import { HARNESS_ROOT, appPath, canonicalJson, messageOf, sha256, writeAtomic } from '../core/index.ts';
 import { item } from './checks/item.ts';
 
 const KINDS = ['lottie', 'sound', 'icon', 'illustration', 'font', 'logo', 'photo'] as const;
@@ -17,32 +18,56 @@ const entry = z.looseObject({
 const manifestSchema = z.union([z.array(entry), z.looseObject({ assets: z.array(entry) }).transform((m) => m.assets)]);
 
 const LIST = 'files.json';
+const DEFAULTS = join(HARNESS_ROOT, 'inputs');
+const TASTE = ['taste.md', 'taste.txt']; // the owner writes either; the default is .txt (no .md outside docs/)
+const isFolder = (path: string) => stat(path).then((s) => s.isDirectory(), () => false);
 const isPicture = (file: string) => !file.startsWith('assets/') && /^\.(png|jpe?g|webp|gif|mp4|mov)$/i.test(extname(file));
 
 export interface Taste { always: string[]; never: string[] }
 export interface OwnerInputs { assets: Record<string, AssetRecord>; pictures: string[]; taste: Taste; items: IntakeItem[] }
 
-export async function readInputs(from: string | undefined, target: string, fileMax: number): Promise<OwnerInputs> {
-  const none: OwnerInputs = { assets: {}, pictures: [], taste: { always: [], never: [] }, items: [] };
+export async function readInputs(from: string | undefined, target: string, fileMax: number, defaults = DEFAULTS): Promise<OwnerInputs> {
+  const given = from !== undefined && (await isFolder(from));
+  // a folder that was named and is not there is a mistake, never "nothing was given"
+  const lost = from === undefined || given || resolve(from) === resolve(target) ? [] : [from];
   // After a restart only the copy is there; it holds the same files.
-  const dir = from && (await exists(from)) ? from : target;
-  if (!(await exists(dir))) return none;
+  const dir = given ? from : target;
   const refused: string[] = [];
-  const files = (await listed(dir, '', fileMax, refused)).filter((f) => f !== LIST).sort();
-  const hashes: Record<string, string> = {};
+  const own = (await isFolder(dir)) ? (await listed(dir, '', fileMax, refused)).filter((f) => f !== LIST).sort() : [];
+  const bytes = new Map<string, Buffer>();
+  for (const file of own) bytes.set(file, await readFile(join(dir, file)));
+  const assets = await shippable(dir, Object.fromEntries([...bytes].map(([f, b]) => [f, sha256(b)])), refused);
+  const reference = (f: string) => isPicture(f) && !Object.values(assets).some((a) => a.file === f);
+
+  const standard = (await isFolder(defaults)) ? (await listed(defaults, '', fileMax, [])).sort() : [];
+  const missing = [
+    ...(own.some((f) => TASTE.includes(f)) ? [] : standard.filter((f) => TASTE.includes(f))),
+    ...(own.some(reference) ? [] : standard.filter(isPicture)),
+  ];
+  for (const file of missing) bytes.set(file, await readFile(join(defaults, file)));
+
+  const files = [...bytes.keys()].sort();
+  const hashes = Object.fromEntries(files.map((f) => [f, sha256(bytes.get(f)!)]));
   for (const file of files) {
-    const bytes = await readFile(join(dir, file));
-    hashes[file] = sha256(bytes);
-    if (resolve(dir) !== resolve(target)) await writeAtomic(join(target, file), bytes);
+    if (missing.includes(file) || resolve(dir) !== resolve(target)) await writeAtomic(join(target, file), bytes.get(file)!);
   }
-  const assets = await shippable(dir, hashes, refused);
-  const pictures = files.filter((f) => isPicture(f) && !Object.values(assets).some((a) => a.file === f));
+  const pictures = files.filter(reference);
+  const taste = TASTE.find((f) => files.includes(f));
   const byFile = new Map(Object.entries(assets).map(([id, a]) => [a.file, id]));
-  const use = (f: string) => byFile.get(f) ?? (f === 'taste.md' ? 'taste' : pictures.includes(f) ? 'picture' : 'other');
+  const use = (f: string) => byFile.get(f) ?? (f === taste ? 'taste' : pictures.includes(f) ? 'picture' : 'other');
   if (files.length) await writeAtomic(join(target, LIST), canonicalJson(Object.fromEntries(files.map((f) => [f, { sha256: hashes[f], use: use(f) }]))));
+
+  // a copy made by an earlier run is still the default: it is told by its bytes
+  const isDefault = async (f: string) => standard.includes(f) && hashes[f] === sha256(await readFile(join(defaults, f)));
+  const defaultTaste = taste !== undefined && (await isDefault(taste));
+  const ownPictures = pictures.length - (await Promise.all(pictures.map(isDefault))).filter(Boolean).length;
   return {
-    assets, pictures, taste: files.includes('taste.md') ? tasteOf(await readFile(join(dir, 'taste.md'), 'utf8')) : none.taste,
-    items: [item('assets', 'warn', refused, 'These files of yours do not go into the app.', 'Say may_ship "yes" and the licence in manifest.json.', 'Every asset may go into the app.')],
+    assets, pictures, taste: taste ? tasteOf(bytes.get(taste)!.toString('utf8')) : { always: [], never: [] },
+    items: [
+      item('inputs', 'block', lost, 'The folder of your files was not found.', 'Give --inputs a folder that exists.',
+        `Taste rules: ${taste === undefined ? 'none' : defaultTaste ? 'the default ones of the harness' : 'yours'}. Reference pictures: ${ownPictures} of yours, ${pictures.length - ownPictures} default.`),
+      item('assets', 'warn', refused, 'These files of yours do not go into the app.', 'Say may_ship "yes" and the licence in manifest.json.', 'Every asset may go into the app.'),
+    ],
   };
 }
 
@@ -72,6 +97,7 @@ async function shippable(dir: string, hashes: Record<string, string>, refused: s
       if (!hash) refused.push(`${a.id}: ${a.file} is not in the folder`);
       else if (assets[a.id]) refused.push(`${a.id}: the ID stands twice`);
       else if (a.may_ship !== 'yes') refused.push(`${a.id} ${a.title}: may_ship is ${a.may_ship}`);
+      else if (a.kind === 'font' && !a.licence.trim()) refused.push(`${a.id} ${a.title}: a font needs its licence named`);
       else assets[a.id] = { file, kind: a.kind, title: a.title, source: a.source, licence: a.licence, may_ship: 'yes', sha256: hash };
     }
   } catch (error) {

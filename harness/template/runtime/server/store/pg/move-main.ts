@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const [file, folder, migrationsDir] = process.argv.slice(2);
   if (!file || !folder || !migrationsDir) throw new Error('needs three paths: store.json, the data folder, the migrations folder');
   const saved = readStoreFile(file);
-  const store = await openPgStore({ tables, shapeVersion, appId: saved.app, appVersion: saved.version, folder, migrationsDir });
+  const store = await openPgStore({ tables, shapeVersion, appId: saved.app, appVersion: saved.version, folder, migrationsDir, url: process.env.MDE_DATABASE_URL ?? '' });
   try {
     const report = saved.app !== app.slug ? { ok: false, counts: {}, different: [], say: `The saved data belongs to the app "${saved.app}".` }
       : saved.shape !== shapeVersion ? { ok: false, counts: {}, different: [], say: `The saved data has shape ${saved.shape}, the app has ${shapeVersion}. Start the app once on the saved file, then move.` }

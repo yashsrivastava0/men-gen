@@ -7,9 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createBackend, type Backend, type ReplayCall } from '../../src/backend/index.ts';
-import type { AppModel, BuildRecord, Processes, RunningProcess } from '../../src/contracts/index.ts';
-import { buildPaths } from '../../src/core/index.ts';
+import { backendPart, type JoinDeps } from '../../src/compose/backend-join.ts';
+import type { AppModel, BuildPaths, BuildRecord, Processes, RunningApp, RunningProcess, TaskRecord } from '../../src/contracts/index.ts';
+import { buildPaths, systemClock } from '../../src/core/index.ts';
 import { createGenerators } from '../../src/generators/index.ts';
+import { createServe } from '../../src/trial/serve.ts';
+import { createRunUnits } from '../../src/trial/units.ts';
 import { createProcesses } from '../../src/workspace/index.ts';
 import { assemble, loadReferenceModel } from '../fixtures/reference-app/assemble.ts';
 
@@ -17,13 +20,14 @@ let root = '';
 let app = '';
 let model: AppModel;
 let processes: Processes;
+let paths: BuildPaths;
 let backend: Backend;
 const build = { store: 'memory' } as BuildRecord;
 const at = (name: string): string => join(root, 'data', name);
 
 beforeAll(async () => {
   root = await realpath(await mkdtemp(join(tmpdir(), 'mde-join-')));
-  const paths = buildPaths(root, 'app');
+  paths = buildPaths(root, 'app');
   root = paths.root;
   app = paths.live;
   await mkdir(root, { recursive: true });
@@ -52,7 +56,7 @@ async function serve(store: 'memory' | 'pg', data: string): Promise<Running> {
 }
 const post = async (url: string, path: string, body: object): Promise<{ ok: boolean; code: string; value: Record<string, unknown> }> =>
   (await (await fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json()) as never;
-const rows = async (url: string, thing: string): Promise<{ id: string; state?: string }[]> => (await (await fetch(`${url}/__test/data?thing=${thing}`)).json()) as never;
+const rows = async (url: string, thing: string): Promise<{ id: string; state?: string; role?: string; note?: string }[]> => (await (await fetch(`${url}/__test/data?thing=${thing}`)).json()) as never;
 
 test('plan and schema: one task for each area, the first migration, the same bytes again', async () => {
   expect(backend.plan(model).map((t) => t.lease)).toEqual([['backend/people/'], ['backend/tools/']]);
@@ -88,12 +92,14 @@ test('both stores give the same answers, a repeated key too, and the database ke
   const memory = await serve('memory', 'memory');
   let pg = await serve('pg', 'moved');
   const list: ReplayCall = { call: 'listTools', user, values: {} };
+  const keeper = (await rows(memory.url, 'Person')).find((p) => p.role === 'Keeper')!.id; // only a keeper gives back
   const borrow: ReplayCall = { call: 'borrowTool', user, values: { tool_id: free[1] ?? free[0], days: 3, note: null, send_key: 'key-2' } };
   const calls: ReplayCall[] = [
     { call: 'getMe', user, values: {} }, list,
     { call: 'borrowTool', user, values: { tool_id: free[0], days: 5, note: 'other words', send_key: 'key-1' } }, // stored in the preview: the first answer comes back
     borrow, borrow, list, { call: 'getTool', user, values: { tool_id: 'nowhere' } }, { call: 'borrowTool', user, values: { days: 'three' } },
-    { call: 'giveBack', user, values: { tool_id: free[0] } }, { call: 'giveBack', user, values: { tool_id: free[0] } }, { call: 'signIn', user: null, values: { name: 'Somebody New' } }, { ...list, user: null }, list,
+    { call: 'giveBack', user, values: { tool_id: free[0] } }, // refused: not a keeper
+    { call: 'giveBack', user: keeper, values: { tool_id: free[0] } }, { call: 'giveBack', user: keeper, values: { tool_id: free[0] } }, { call: 'signIn', user: null, values: { name: 'Somebody New' } }, { ...list, user: null }, list,
   ];
   const same = await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls });
   expect(same.first).toBe(null);
@@ -105,12 +111,27 @@ test('both stores give the same answers, a repeated key too, and the database ke
   pg = await serve('pg', 'moved');
   expect((await post(pg.url, '/__test/as', { ...list })).value).toEqual(before.value);
 
-  await post(pg.url, '/__test/as', { user, call: 'borrowTool', values: { tool_id: free[0], days: 1, send_key: 'only-here' } });
+  const changed = await post(pg.url, '/__test/as', { user, call: 'borrowTool', values: { tool_id: free[0], days: 1, send_key: 'only-here' } });
+  expect(changed).toMatchObject({ ok: true }); // or the two stores would still be the same
   const differs = await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls: [list] });
   expect(differs).toMatchObject({ verdict: 'fail', first: { index: 0, call: 'listTools' } }); // the comparison can also say no
   await memory.process.stop();
   await pg.process.stop();
 }, 120_000);
+
+test('the four proofs that run in the app: the store rules on both stores, the call tests on the database, a hard stop', async () => {
+  for (const proof of ['contract_memory', 'contract_pg', 'calls_pg'] as const) {
+    const made = await backend.prove({ appDir: app, proof });
+    expect(made, `${proof}: ${made.say}`).toMatchObject({ verdict: 'pass' });
+    console.log(`${proof}: ${made.tests} tests passed`);
+  }
+  const calls: ReplayCall[] = [{ call: 'borrowTool', user, values: { tool_id: free[1] ?? free[0], days: 2, note: null, send_key: 'key-3' } }];
+  for (const how of ['clean', 'killed'] as const) {
+    const made = await backend.restarts({ appDir: app, dataDir: at(`restart-${how}`), things: Object.keys(model.things), calls, how });
+    expect(made, `${how}: ${made.say}`).toMatchObject({ verdict: 'pass' });
+    console.log(`restart ${how}: ${made.say}`);
+  }
+}, 600_000);
 
 test('the switch needs every proof and the gate, and going back needs a yes', async () => {
   const gate = { verdict: 'pass' as const, text: '', faults: [], commit: 'c' };
@@ -124,3 +145,46 @@ test('the switch needs every proof and the gate, and going back needs a yes', as
   expect((await backend.switchStore({ to: 'memory', yes: false })).ok).toBe(false);
   expect(build.store).toBe('pg');
 });
+
+/** The harness's own join (src/compose). Stand-ins: the browser build, the journeys (made calls instead) and the gate. */
+test('the whole join: every proof is run, the user\'s data goes along and the preview runs on the database', async () => {
+  const record = { store: 'memory', app_version: 'v1' } as BuildRecord;
+  const state = { build: () => record, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(record, c), log: (l: object) => void logged.push(l), saveFault: async () => {}, emit: () => {} };
+  const logged: object[] = [];
+  const trialDeps = { paths, processes, state, clock: systemClock, config: { settings: { tests: { reruns: 0 } } } } as never;
+  const built = { dir: app, webDir: join(app, '.out/web'), key: 'k' };
+  const serve = createServe(trialDeps);
+  const journeys = async (running: RunningApp) => {
+    const made = await post(running.url, '/__test/as', { user, call: 'borrowTool', values: { tool_id: free[1], days: 1, note: null, send_key: 'journey' } });
+    return { verdict: made.ok ? 'pass' : 'fail' };
+  };
+  let preview: RunningApp | null = null;
+  const gate: JoinDeps['gate'] = {
+    submit: async () => ({ verdict: 'pass', text: '', faults: [], commit: 'c' }),
+    stopPreview: async () => { await preview?.stop(); preview = null; },
+    startPreview: async () => (preview ??= await serve(built, { mode: 'preview', dataDir: join(paths.data, 'v1'), store: record.store })),
+  };
+  const tasks = new Map<string, TaskRecord>();
+  const join_ = backendPart({
+    paths, gate,
+    state: { ...state, task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
+    workspace: { makeCopy: async () => app } as never,
+    models: { load: async () => model } as never,
+    trials: { buildWeb: async () => ({ ok: true, app: built }), serve, runUnits: createRunUnits(trialDeps), runTests: journeys } as never,
+    backend: createBackend({ processes, state }),
+    newTask: async (part) => { const task = { id: 'tsk_tables', ...part } as TaskRecord; tasks.set(task.id, task); return task; },
+  });
+
+  const { url } = await gate.startPreview();
+  const typed = await post(url, '/__test/as', { user, call: 'borrowTool', values: { tool_id: free[0], days: 4, note: 'typed before the switch', send_key: 'mine' } });
+  expect(typed).toMatchObject({ ok: true });
+
+  const answer = await join_.join();
+  expect(answer, JSON.stringify(logged.slice(-6))).toMatchObject({ ok: true });
+  expect(record.store).toBe('pg');
+  const after = await rows((await gate.startPreview()).url, 'Tool');
+  expect(after.find((t) => t.id === free[0])).toMatchObject({ state: 'lent', note: 'typed before the switch' });
+  expect(await readdir(join(paths.data, 'v1'))).toEqual(expect.arrayContaining(['pg', 'store.json']));
+  expect(await join_.join()).toMatchObject({ ok: true }); // a second time moves nothing
+  await gate.stopPreview();
+}, 600_000);
