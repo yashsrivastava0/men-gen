@@ -72,6 +72,7 @@ export type Action =
   | { do: 'resume'; task: string }
   | { do: 'submit'; task: string }
   | { do: 'placeholder'; task: string; say: string }
+  | { do: 'stop-first'; tasks: string[] } // they hold what a settling task needs: stopped, copies kept
   | { do: 'end'; task: string; status: 'failed' | 'blocked' | 'cancelled'; say: string }
   | { do: 'unblock'; task: string }
   | { do: 'tidy'; task: string } // final, but its copy is still there: a crash or the gate's own recovery ended it

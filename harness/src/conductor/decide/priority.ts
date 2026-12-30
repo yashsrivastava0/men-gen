@@ -14,6 +14,7 @@ export function dependencies(v: View, t: TaskRecord): TaskRecord[] {
 
 export function level(v: View, t: TaskRecord): number {
   if (t.kind === 'shared-fix') return t.brief.shared_fault ? 0 : 1;
+  if (t.brief.freeze) return 0; // a frozen part is a shared fault
   if (t.brief.dispute || t.brief.answers) return 1;
   if (t.kind === 'example' || t.brief.hard) return 2;
   if (t.kind === 'screen') return v.tasks.some((o) => isScreen(o) && o.group === t.group && isOpen(o)) ? 3 : 2;

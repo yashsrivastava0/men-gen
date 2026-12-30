@@ -1,7 +1,7 @@
 /** Child processes under one roof: own process group, short clean environment, limits, nothing left behind (design 5.6, 4.9). */
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { setPriority } from 'node:os';
+import { setPriority, totalmem } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { BuildPaths, Processes, RunOptions, RunResult, RunningProcess } from '../contracts/index.ts';
 import { HarnessError, messageOf, redact, sha256 } from '../core/index.ts';
@@ -12,6 +12,36 @@ const GRACE_MS = 2_000; // between the polite signal and the hard one
 const DEFAULT_LIMIT_MS = 600_000;
 const alive = new Set<number>(); // of every instance, for the exit of the harness itself
 process.once('exit', () => { for (const pid of alive) signalGroup(pid, 'SIGKILL'); });
+
+/** Half the machine, never under 2 GB and never over 8 GB, for one child and everything it started. */
+const DEFAULT_MEMORY_MB = Math.min(8_192, Math.max(2_048, Math.round(totalmem() / 2 ** 21)));
+const SAMPLE_MS = 500;
+/** macOS has no solid memory limit per process (design 5.6), so the process groups are watched and killed. */
+const watched = new Map<number, { limitMb: number; over(): void }>();
+let sampling = false;
+
+/** What every process group holds now, in KiB (`ps` counts the same way on macOS and Linux). */
+function sample(): void {
+  execFile('/bin/ps', ['-axo', 'pgid=,rss='], { env: {}, maxBuffer: 20_000_000 }, (_error, stdout) => {
+    const held = new Map<number, number>();
+    for (const line of stdout.split('\n')) {
+      const [group, kib] = line.trim().split(/\s+/).map(Number);
+      if (group && kib) held.set(group, (held.get(group) ?? 0) + kib);
+    }
+    for (const [group, one] of watched) {
+      if ((held.get(group) ?? 0) <= one.limitMb * 1024) continue;
+      watched.delete(group);
+      one.over();
+    }
+    sampling = watched.size > 0;
+    if (sampling) setTimeout(sample, SAMPLE_MS).unref();
+  });
+}
+function watchMemory(group: number, limitMb: number, over: () => void): void {
+  watched.set(group, { limitMb, over });
+  if (!sampling) setTimeout(sample, SAMPLE_MS).unref();
+  sampling = true;
+}
 
 /** Keeps the first and the last part of a long output. */
 class Kept {
@@ -67,7 +97,8 @@ function cleanEnv(folders: { home: string; temp: string }, extra: Record<string,
 }
 
 /** `openWhereNoBox`: true only where no real model writes code (practice mode, tests); see sandbox.ts. */
-export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: boolean } = {}): Processes {
+export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: boolean; memoryMb?: number } = {}): Processes {
+  const memoryMb = options.memoryMb ?? DEFAULT_MEMORY_MB;
   const file = join(paths.state, 'processes.json');
   const mine = new Map<number, ProcessNote & { stop(): Promise<void> }>();
   let before: ProcessNote[] | null = null; // what an earlier harness process left in the file
@@ -89,7 +120,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     renameSync(`${file}.next`, file);
   }
 
-  async function launch(name: string, cmd: string[], o: RunOptions, onChunk: (from: 'out' | 'err', chunk: Buffer) => void) {
+  async function launch(name: string, cmd: string[], o: RunOptions, onChunk: (from: 'out' | 'err', chunk: Buffer) => void, onStopped: (why: string) => void = () => undefined) {
     o.signal?.throwIfAborted();
     const folders = privateFolders(paths.root);
     const env = cleanEnv(folders, o.env);
@@ -102,6 +133,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     });
     const pid = child.pid!;
     let timedOut = false;
+    let stopped = ''; // why the harness ended it, when not for its time
     child.on('error', () => undefined); // a failed signal; the exit tells the rest
     child.stdout!.on('data', (c: Buffer) => onChunk('out', c));
     child.stderr!.on('data', (c: Buffer) => onChunk('err', c));
@@ -112,6 +144,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     child.once('exit', () => signalGroup(pid, 'SIGKILL')); // what it started must not outlive it, nor hold its output open
     const exited = new Promise<number | null>((resolve) => {
       child.once('close', (code) => {
+        watched.delete(pid);
         clearTimeout(timer);
         o.signal?.removeEventListener('abort', onAbort);
         alive.delete(pid);
@@ -131,6 +164,11 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     alive.add(pid);
     mine.set(pid, { pid, started: Date.now(), name, stop });
     note();
+    watchMemory(pid, memoryMb, () => {
+      stopped = `error memory: stopped, it used more than ${memoryMb} MB of memory. Use less at once.`;
+      onStopped(stopped);
+      signalGroup(pid, 'SIGKILL');
+    });
     if (o.lowPriority) {
       try {
         setPriority(pid, 10);
@@ -140,7 +178,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     }
     o.signal?.addEventListener('abort', onAbort, { once: true });
     if (o.signal?.aborted) onAbort();
-    return { pid, exited, stop, timedOut: () => timedOut };
+    return { pid, exited, stop, timedOut: () => timedOut, stopped: () => stopped };
   }
 
   return {
@@ -150,18 +188,20 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
       const from = performance.now();
       const child = await launch(cmd[0] ?? '', cmd, { ...o, timeoutMs: o.timeoutMs ?? DEFAULT_LIMIT_MS }, (where, chunk) => (where === 'out' ? out : err).add(chunk));
       const code = await child.exited;
-      return { code, stdout: out.text(), stderr: err.text(), timedOut: child.timedOut(), ms: Math.round(performance.now() - from) };
+      const why = child.stopped(); // first, where the callers that shorten an error still read it
+      return { code, stdout: out.text(), stderr: why ? `${why}\n${err.text()}` : err.text(), timedOut: child.timedOut(), ms: Math.round(performance.now() - from) };
     },
     async start(name, cmd, o): Promise<RunningProcess> {
       const all = new Kept();
       const listeners = new Set<(line: string) => void>();
       const rest = { out: '', err: '' };
-      const child = await launch(name, cmd, o, (where, chunk) => {
+      const take = (where: 'out' | 'err', chunk: Buffer): void => {
         all.add(chunk);
         const lines = (rest[where] + chunk.toString('utf8')).split('\n');
         rest[where] = lines.pop()!;
         for (const line of lines) for (const fn of listeners) fn(line);
-      });
+      };
+      const child = await launch(name, cmd, o, take, (why) => take('err', Buffer.from(`${why}\n`)));
       return { pid: child.pid, name, onLine: (fn) => void listeners.add(fn), output: () => all.text(), stop: child.stop, exited: child.exited };
     },
     async killAll() {

@@ -6,12 +6,12 @@ import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
 import { screenResult } from '../results.ts';
 import type { BuiltBatch, GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
-import { testsMustFail } from './red-first.ts';
+import { judgeTests } from './red-first.ts';
 import { judgeUnits } from './units.ts';
 
 export async function judgeRunning(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
   if (isPlaceholder(task) || task.role === 'art-director') return PASS;
-  if (task.role === 'test-writer') return testsMustFail(d, task, staged);
+  if (task.role === 'test-writer') return judgeTests(d, task, staged);
   if (task.role === 'backend') return bothStores(d, live, task, staged, built);
   if (task.role === 'kit') { // every state of every component draws in the gallery with a clean console
     const problems = await d.trials.startTest(built.running, staged.model, ['/__kit']);

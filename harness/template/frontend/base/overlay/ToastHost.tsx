@@ -1,20 +1,28 @@
-/** Shows the short messages of the runtime at the lower edge. How long one stays is timed by the runtime's clock, not here. */
-import { Platform, View } from 'react-native';
+/**
+ * The short messages of the runtime on a phone, shown by sonner-native at the lower edge. How long one stays is timed by
+ * the runtime's clock, not by the library. The web preview has ToastHost.web.tsx. A phone's screen reader is told by
+ * `announce` itself, so there is no hidden region here.
+ */
+import { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Toaster, toast } from 'sonner-native';
 import { useTheme, type Tones } from '@theme';
 import { Txt } from '../layout/Txt';
-import { Appear } from '../motion/Appear';
-import { useShown, useSpoken } from '../runtime-link';
+import { useShown, type ShownMessage } from '../runtime-link';
 
 const TONES: Record<'plain' | 'success' | 'warning' | 'error', [keyof Tones, keyof Tones]> = {
   plain: ['onGround', 'ground'], success: ['success', 'onSuccess'], warning: ['warning', 'onWarning'], error: ['error', 'onError'],
 };
 
-/** What `announce` says, for a screen reader on the web: there, but not seen. A new key makes the same words be said again. */
-function Spoken() {
-  const { n, text } = useSpoken();
-  if (Platform.OS !== 'web') return null;
-  return <View aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0, pointerEvents: 'none' }}><Txt key={n}>{text}</Txt></View>;
+function Message({ message }: { message: ShownMessage }) {
+  const theme = useTheme();
+  const [ground, letters] = TONES[message.tone ?? 'plain'];
+  return (
+    <View style={{ marginHorizontal: theme.space(1), backgroundColor: theme.tone[ground], borderRadius: theme.corner, paddingHorizontal: theme.space(1), paddingVertical: theme.space(0.75) }}>
+      <Txt testID={message.testID} tone={letters}>{message.text}</Txt>
+    </View>
+  );
 }
 
 /** `above`: points kept free at the bottom, for example the height of the bar. */
@@ -22,16 +30,18 @@ export function ToastHost({ above = 0 }: { above?: number }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const messages = useShown();
-  return <><Spoken />{messages.length === 0 ? null : (
-    <View style={{ position: 'absolute', start: 0, end: 0, bottom: insets.bottom + above + theme.space(1), paddingHorizontal: theme.space(1), gap: theme.space(0.5), pointerEvents: 'box-none' }}>
-      {messages.map((message) => {
-        const [ground, letters] = TONES[message.tone ?? 'plain'];
-        return (
-          <Appear key={message.key} style={{ backgroundColor: theme.tone[ground], borderRadius: theme.corner, paddingHorizontal: theme.space(1), paddingVertical: theme.space(0.75), gap: theme.space(0.25) }}>
-            <Txt testID={message.testID} tone={letters}>{message.text}</Txt>
-          </Appear>
-        );
-      })}
-    </View>
-  )}</>;
+  const told = useRef(new Set<string>());
+  useEffect(() => {
+    for (const message of messages) {
+      if (told.current.has(message.key)) continue;
+      told.current.add(message.key);
+      toast.custom(<Message message={message} />, { id: message.key, duration: Infinity, onDismiss: () => message.close() });
+    }
+    for (const key of [...told.current]) {
+      if (messages.some((m) => m.key === key)) continue;
+      told.current.delete(key);
+      toast.dismiss(key);
+    }
+  }, [messages]);
+  return <Toaster position="bottom-center" offset={insets.bottom + above + theme.space(1)} />;
 }

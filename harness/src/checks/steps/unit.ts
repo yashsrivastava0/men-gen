@@ -56,7 +56,7 @@ async function runSet(o: { appDir: string; processes: Processes; signal?: AbortS
   } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
   if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: JestAnswer;
-  try { answer = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))) as JestAnswer; } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
+  try { answer = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))) as JestAnswer; } catch { return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` }; }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
   for (const file of answer.testResults) {

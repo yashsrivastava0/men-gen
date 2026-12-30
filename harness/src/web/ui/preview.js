@@ -1,8 +1,8 @@
 /** The running app in one or two phone frames, and "point at something" (design 8.4, 8.5). */
 import { byId, draw, el } from './dom.js';
-import { setPicked } from './chat.js';
+import { setPicked, showFile } from './chat.js';
 import { drawPhone, phonePanel } from './phone.js';
-import { now } from './state.js';
+import { get, now } from './state.js';
 
 let phones = 1;
 let pointing = false;
@@ -46,7 +46,10 @@ export function listenToPreview(show) {
     if (typeof screen !== 'string' || typeof element !== 'string' || element.length > 200) return;
     if (!now.snapshot.tiles.some((/** @type {any} */ t) => t.screen === screen)) return;
     pointing = false;
-    setPicked({ screen, element });
+    const at = { screen, element };
+    setPicked(at);
+    get(`/api/element?screen=${encodeURIComponent(screen)}&element=${encodeURIComponent(element)}`)
+      .then((found) => found.file && showFile(at, `${found.file}, line ${found.line}`)).catch(() => undefined);
     redraw(show);
     point();
     show('talk');

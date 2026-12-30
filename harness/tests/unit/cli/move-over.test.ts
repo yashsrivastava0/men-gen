@@ -1,0 +1,29 @@
+/** `resume <app> --move-over`: the operator's yes to going on with the builder of today (design 4.14). */
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import type { CliContext, Harness } from '../../../src/cli/context.ts';
+import { run } from '../../../src/cli/run.ts';
+import type { HarnessConfig } from '../../../src/contracts/index.ts';
+import { demoBuild } from '../../../scripts/demo-build.ts';
+
+it('asks to move over before it resumes, and without the flag it does not', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'move-'));
+  const config = { live: false, settings: { preview: { port: 5290 }, tests: { min_pass_share: null } } } as unknown as HarnessConfig;
+  const demo = await demoBuild(join(dir, 'builds'), { config });
+  const lines: string[] = [];
+  const ctx: CliContext = {
+    out: (l) => lines.push(l), err: (l) => lines.push(l), env: {}, buildsDir: join(dir, 'builds'), loadConfig: async () => config, ask: async () => null, openUrl: async () => {}, onInterrupt: () => () => {}, exitNow: () => {},
+    compose: async () => ({ ...demo, web: async () => ({ url: '', stop: async () => {} }), close: async () => {} }) as unknown as Harness,
+  };
+  try {
+    await run(['resume', 'demo', '--no-web'], ctx);
+    expect(demo.acts.map((a) => a.do)).toEqual(['resume']);
+    demo.acts.length = 0;
+    await run(['resume', 'demo', '--no-web', '--move-over'], ctx);
+    expect(demo.acts.map((a) => a.do).slice(0, 2)).toEqual(['move-over', 'resume']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

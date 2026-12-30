@@ -1,6 +1,6 @@
 /** Carries out what `decide` said. State is saved before anything starts (design 4.1). Returns true when something changed. */
 import { messageOf } from '../../core/index.ts';
-import type { Action, View } from '../decide/view.ts';
+import { FINAL, type Action, type View } from '../decide/view.ts';
 import type { Parts } from '../parts.ts';
 import { submitPlaceholder } from '../placeholder.ts';
 import { ask } from '../questions.ts';
@@ -11,7 +11,11 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
   const { d, tasks, memory, flights } = p;
   switch (a.do) {
     case 'gate': d.gate.tick(); return false;
-    case 'create': await tasks.create(v, a.task); return true;
+    case 'create':
+      await tasks.create(v, a.task);
+      // a repair while the person tries the app is work at full meaning: a crash in it must come back paused
+      if (['preview1', '6', 'preview2'].includes(v.build.phase) && d.state.build().status === 'needs_user') await d.state.saveBuild({ status: 'running', paused_because: null });
+      return true;
     case 'start': return startWorker(p, a.task, a.job);
     case 'resume': flights.release(a.task); return true;
     case 'submit':
@@ -26,6 +30,15 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
       return d.state.task(a.task).status === 'publishing';
     case 'end': await end(p, a.task, a.status, a.say, a.status === 'blocked' ? 'dependency' : undefined); return true;
     case 'tidy': await finish(p, a.task); return true;
+    case 'stop-first': // the worker goes back to waiting; its copy stays, its lease goes
+      for (const id of a.tasks) {
+        if (flights.has(id)) await flights.stop(id, 'stop');
+        const t = d.state.task(id);
+        if (FINAL.has(t.status) || t.status === 'publishing') continue;
+        await tasks.patch(id, { holds_lease: false, ...(t.status === 'needs_user' ? {} : { status: 'pending' as const, step: 'waiting' }) });
+        await d.state.leases.release(id);
+      }
+      return true;
     case 'unblock': await tasks.patch(a.task, { status: 'pending', step: 'waiting' }); return true;
     case 'join-faults': {
       const t = d.state.task(a.task);

@@ -33,3 +33,4 @@ export const phoneSlot = (() => {
   return () => slot;
 })();
 export const serverBase = (): string => ''; // the same origin
+export const keepServer = (_link: string): boolean => false; // the page came from the server it talks to

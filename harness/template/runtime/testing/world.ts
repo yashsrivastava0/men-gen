@@ -1,5 +1,6 @@
 /** One world for each test: saved data, phones, clock and forced failures (design 3.3). */
 import type { Browser } from '@playwright/test';
+import { basename, dirname, join } from 'node:path';
 import type { StartingState } from '../contract';
 import { openPhone, type OwnPhone, type Phone } from './phone';
 import { serverLink, type ServerLink } from './server-link';
@@ -21,13 +22,24 @@ export type OwnWorld = World & { faults(): string[]; end(): Promise<void> };
 
 const STEP_MS = 1000;
 
-export function createWorld(browser: Browser, url: string, testFile: string): OwnWorld {
+/** `<journey>.<test title>` in the folder the harness gives; a journey lies in journeys/<ID>/ or is named by its file. */
+function recording(testFile: string, title: string): string | null {
+  const to = process.env.MDE_VIDEO_DIR;
+  if (!to) return null;
+  const folder = basename(dirname(testFile));
+  const journey = folder === 'journeys' ? basename(testFile).split('.')[0] : folder;
+  return join(to, `${journey}.${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)}`);
+}
+
+export function createWorld(browser: Browser, url: string, testFile: string, run: { motion?: boolean; title?: string } = {}): OwnWorld {
   const link = serverLink(url);
   let state: StartingState = { base: 'typical' };
   let phones: OwnPhone[] = [];
   let held = true;
   let loaded = false;
   const seen: string[] = [];
+  const film = run.motion ? recording(testFile, run.title ?? '') : null;
+  let filmed = 0;
   const allowed: RegExp[] = [];
   const open = () => phones.filter((phone) => phone.isOpen());
   const onPhones = async (act: (phone: OwnPhone) => Promise<unknown>) => { for (const phone of open()) await act(phone); };
@@ -50,6 +62,7 @@ export function createWorld(browser: Browser, url: string, testFile: string): Ow
       const phone = await openPhone({
         browser, url: link.url, number: phones.length + 1, user: who, state,
         now: () => link.clock({}), held: () => held, fault: (text) => seen.push(text),
+        motion: run.motion ?? false, recordTo: film && `${film}.phone${++filmed}`,
       });
       phones.push(phone);
       if (state.internet && state.internet !== 'on') await phone.internet(state.internet);

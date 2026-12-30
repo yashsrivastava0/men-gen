@@ -6,6 +6,7 @@ import { charge, openFaults } from './faults.ts';
 import { ownScreens, sharedFiles, isPicture } from './kinds.ts';
 import { judgeRunning } from './judge/running.ts';
 import { judgeStill } from './judge/still.ts';
+import { dropped, restored, withoutFailing } from './requests.ts';
 import type { Preview } from './preview.ts';
 import { publishStaged } from './publication.ts';
 import type { GateQueue } from './queue.ts';
@@ -53,7 +54,10 @@ export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
   }
   const failed = staged.tasks.filter((t) => judged.get(t.id)!.verdict !== 'pass');
   if (!failed.length) {
-    const texts = new Map(await Promise.all(staged.tasks.map(async (t) => [t.id, await verdictText(t, judged.get(t.id)!)] as const)));
+    const texts = new Map(await Promise.all(staged.tasks.map(async (t) => {
+      const j = judged.get(t.id)!;
+      return [t.id, await verdictText(t, { ...j, notes: [...j.notes, ...dropped(t)] })] as const;
+    })));
     const done = await publishStaged(d, g.preview, staged, build.built.app);
     if (!done.ok) return batchFailed(g, staged.tasks, done.problems, false);
     for (const t of staged.tasks) g.queue.settle(t.id, { verdict: 'pass', text: texts.get(t.id)!, faults: [], commit: staged.commit });
@@ -86,7 +90,7 @@ async function stage(g: Line, batch: TaskRecord[], base: string): Promise<Staged
       note ??= applied.note;
     } else if (applied.kind === 'conflict') {
       const now = await d.workspace.syncCopy(task);
-      await d.state.saveTask({ ...d.state.task(task.id), base_commit: now, status: 'running', step: 'building' });
+      await d.state.saveTask({ ...restored(d.state.task(task.id)), base_commit: now, status: 'running', step: 'building' });
       g.queue.settle(task.id, { verdict: 'fail', conflict: true, faults: [], commit: null, text: `fail: ${applied.why}\nThis is not your mistake and no try was counted. Your copy is up to date now. Read those files again, repeat your change where it is needed and call done.` });
       return null;
     } else {
@@ -120,9 +124,16 @@ async function batchFailed(g: Line, tasks: TaskRecord[], problems: Problem[], no
 export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise<void> {
   const { d } = g;
   const failed = j.verdict === 'fail';
+  // a shared fixer's failing request leaves; what else it made is judged and published again
+  const rest = failed ? withoutFailing(d.state.task(task.id), j.problems) : null;
+  if (rest) {
+    await d.state.saveTask(rest);
+    d.state.log({ kind: 'gate', result: 'fail', task: task.id, why: `left out: ${dropped(rest).join('; ')}` });
+    return publish(g, [d.state.task(task.id)]);
+  }
   const faults = failed ? await charge(d, task.id, j.problems) : [];
   const now = d.state.task(task.id);
-  Object.assign(now, failed
+  Object.assign(now, restored(now), failed
     ? { status: g.queue.isHeard(task.id) ? 'running' : 'pending', step: 'building' }
     : { status: 'blocked', step: 'blocked', holds_lease: false });
   await d.state.saveTask(now);

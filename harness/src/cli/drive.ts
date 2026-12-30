@@ -13,6 +13,8 @@ export interface DriveOptions {
   port: number | null;
   yes: boolean;
   resume?: boolean;
+  /** go on although the builder or the book changed since the build began (design 4.14) */
+  moveOver?: boolean;
   /** opens the page in the browser */
   show?: boolean;
   /** serve Studio too, give its address, and keep it open when the build breaks */
@@ -76,6 +78,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (o.show) await ctx.openUrl(address);
     }
     if (halt) return EXIT.paused; // Ctrl+C while the page was being prepared
+    if (o.moveOver) ctx.out(plain((await conductor.act({ do: 'move-over' })).say));
     if (o.resume) ctx.out(plain((await conductor.act({ do: 'resume' })).say));
     for (;;) {
       try {

@@ -84,6 +84,7 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
   const taken: TaskRecord[] = [];
   for (const t of ordered) {
     if (takesSeat(t) && seats <= 0) continue;
+    if (pending.some((o) => (o.brief.stop_first as string[] | undefined)?.includes(t.id))) continue; // that one goes first
     const answers = t.kind === 'shared-fix' || t.brief.answers === true || t.brief.dispute === true;
     if (!answers && open >= 2 * v.settings.workers.max) continue;
     if (t.kind === 'screen' && !t.holds_lease && (isSlow || holdScreens)) continue;

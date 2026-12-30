@@ -24,6 +24,7 @@ import { loadFonts } from './fonts';
 import { listenForMessages, touchedOnPhone } from './inbox';
 import { MainBar } from './MainPlaces';
 import { connect, me, mode, RuntimeProvider, startRuntime } from './seam';
+import { takeLink, takeStartLink } from './server-link';
 
 connect();
 const demo = mode === 'preview' || mode === 'test';
@@ -43,7 +44,9 @@ export function AppRoot() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let here = true;
-    Promise.all([startRuntime(), loadFonts()])
+    // A phone reads the link that opened it first: it may carry the server's address. The web waits for nothing.
+    const start = process.env.EXPO_OS === 'web' ? startRuntime() : takeStartLink().then(() => startRuntime());
+    Promise.all([start, loadFonts()])
       .catch((error: unknown) => host.log('start_failed', { error: String(error) }))
       .finally(() => here && setReady(true));
     return () => {
@@ -76,7 +79,10 @@ function Inside() {
     if (process.env.EXPO_PUBLIC_MDE_MODE === 'preview' || process.env.EXPO_PUBLIC_MDE_MODE === 'test') {
       (require('./switches') as typeof import('./switches')).installShellSwitches();
     }
-    const link = Linking.addEventListener('url', ({ url }) => void openLink(url));
+    const link = Linking.addEventListener('url', ({ url }) => {
+      takeLink(url); // a new address of the server, from a QR code scanned while the app is open
+      void openLink(url);
+    });
     // The web's own address is opened by the router; on the phone a link of the table goes through its rule.
     if (process.env.EXPO_OS !== 'web') Linking.getInitialURL().then((url) => url && openLink(url)).catch(() => undefined);
     const stopTouch = onNotificationTouch(touchedOnPhone);

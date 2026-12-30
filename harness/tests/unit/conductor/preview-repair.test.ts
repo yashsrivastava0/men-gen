@@ -1,0 +1,73 @@
+/** A fault found while a person tries the app is repaired: in preview1, phase 6 and preview2 too (design 4.13, requirement 12). */
+import { describe, expect, it, vi } from 'vitest';
+import type { FaultRecord, HarnessEvent, Phase, TaskRecord } from '../../../src/contracts/index.ts';
+import type { ConductorDeps } from '../../../src/conductor/deps.ts';
+import { decide } from '../../../src/conductor/decide/index.ts';
+import { repair } from '../../../src/conductor/decide/repair.ts';
+import type { View } from '../../../src/conductor/decide/view.ts';
+import { drive, live, newDisk, pretendModel, settings } from './pretend.ts';
+
+const hooks = vi.hoisted(() => ({ change: (_deps: unknown): void => {} }));
+vi.mock('../../../src/conductor/index.ts', async (original) => {
+  const real = await original<typeof import('../../../src/conductor/index.ts')>();
+  return { ...real, createConductor: (deps: ConductorDeps) => { hooks.change(deps); return real.createConductor(deps); } };
+});
+
+const NOW = Date.parse('2026-12-27T10:00:01.000Z');
+const fault = (id: string, o: Partial<FaultRecord> = {}): FaultRecord => ({
+  id, key: id, group: id, screen: 'SCR-002', check: 'preview', file: null, symbol: null, code: 'preview', message: 'TypeError: nothing to read', expected: null, got: null, book_lines: [], sorted_as: 'unsorted', status: 'open', attempts: 0, first_seen: '', last_seen: '', ...o,
+});
+const view = (phase: Phase, o: Partial<Omit<View, 'run'>>): View => ({
+  build: { ...newDisk().build, phase, status: 'needs_user' }, settings: settings(), model: pretendModel(), tasks: [], requests: [], questions: [], faults: [], findings: [], changes: [], revisions: [], verifications: [], ...o,
+  run: { flights: [], jobs: [], jobFailures: {}, submitted: [], gateQueue: 0, gateIdle: true, trialQueue: 0, fronts: {}, noRoom: [], outage: null, diskFreeGb: 99, head: 'c1', spentBuild: 0, spentPhase: 0, firstCost: {}, warned: false, lastRun: {}, returnedFiles: [] },
+});
+
+describe('faults of the running preview', () => {
+  it.each(['preview1', '6', 'preview2'] as const)('become a repair in phase %s', (phase) => {
+    expect(decide(view(phase, { faults: [fault('1')] }), NOW)).toMatchObject([{ do: 'create', task: { kind: 'fix', role: 'fixer', phase, screen: 'SCR-002' } }]);
+  });
+
+  it('a fault that comes back after every repair is given up after `repairs.per_group` of them', () => {
+    const rounds = Array.from({ length: settings().repairs.per_group }, (_, i) => ({ id: `t${i}`, kind: 'fix', phase: 'preview1', status: 'done', screens: [], tries: {}, brief: { key: `fix:SCR-002#${i + 1}`, faults: ['1'] } }) as unknown as TaskRecord);
+    expect(repair(view('preview1', { faults: [fault('1')], tasks: rounds }))).toEqual([{ do: 'close-faults', faults: ['1'], status: 'unfixed' }]);
+  });
+
+  it('wake a builder that is waiting for the person, who then waits again', async () => {
+    let d!: ConductorDeps;
+    const listeners = new Set<(e: HarnessEvent) => void>();
+    hooks.change = (deps) => {
+      d = deps as ConductorDeps;
+      const emit = d.state.emit;
+      d.state.emit = (type, data, at) => { emit(type, data, at); for (const l of listeners) l({ type, data } as HarnessEvent); };
+      d.state.subscribe = (l) => { listeners.add(l); return () => void listeners.delete(l); };
+      // as the real gate does (gate/publication `record`): a task's faults close before the task is done
+      const save = d.state.saveTask;
+      d.state.saveTask = async (t) => {
+        if (t.status === 'done') for (const f of d.state.faults()) if ((t.brief.faults as string[] | undefined)?.includes(f.id)) await d.state.saveFault({ ...f, status: 'fixed' });
+        await save(t);
+      };
+    };
+    const seen: string[] = [];
+    const l = live(newDisk(), { worker: (spec) => { if (spec.task.role === 'fixer') seen.push(l.disk.build.status); return null; } });
+    for (let turn = 0; turn < 10; turn += 1) {
+      await drive(l, l.conductor.start());
+      const q = l.disk.questions.find((x) => x.answer === null)!;
+      if (q.id === 'preview1') break;
+      await drive(l, l.conductor.act({ do: 'answer', question: q.id, text: q.options[0]! }));
+    }
+    expect(l.disk.build).toMatchObject({ phase: 'preview1', status: 'needs_user' });
+
+    await d.state.saveFault(fault('flt_1'));
+    d.state.emit('fault.opened', { fault: 'flt_1' }, { screen: 'SCR-002' });
+    const repaired = (): boolean => l.disk.faults.some((f) => f.status === 'fixed') && l.disk.build.status === 'needs_user';
+    for (let i = 0; i < 200 && !repaired(); i += 1) {
+      await l.clock.advance(1000);
+      for (let k = 0; k < 4; k += 1) await new Promise((r) => setImmediate(r));
+    }
+    expect(l.disk.faults.map((f) => f.status)).toEqual(['fixed']);
+    expect(l.disk.tasks.filter((t) => t.kind === 'fix').map((t) => [t.screen, t.status])).toEqual([['SCR-002', 'done']]);
+    expect(seen).toEqual(['running']); // so that a crash in the middle comes back paused
+    expect(l.disk.build).toMatchObject({ phase: 'preview1', status: 'needs_user' });
+    expect(l.disk.questions.find((q) => q.id === 'preview1')!.answer).toBeNull();
+  }, 60_000);
+});

@@ -4,7 +4,7 @@ import type {
   AppModelStore, BuildPaths, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, HarnessConfig,
   IntakeItem, JobName, ModelPort, PictureService, Processes, RequestService, StateStore, ToolBox, TrialService, Workspace,
 } from '../contracts/index.ts';
-import { HARNESS_ROOT } from '../core/index.ts';
+import { HARNESS_ROOT, currentVersions } from '../core/index.ts';
 import { createAppModelStore, pickExamples, pickHardScreen, planGroups } from '../app-model/index.ts';
 import { createBackend } from '../backend/index.ts';
 import { createChanges, createRequests, routeDone } from '../changes/index.ts';
@@ -14,7 +14,7 @@ import { Tasks } from '../conductor/tasks.ts';
 import { createContext } from '../context/index.ts';
 import { createGate } from '../gate/index.ts';
 import { createGenerators } from '../generators/index.ts';
-import { runIntake } from '../intake/index.ts';
+import { readBook, runIntake } from '../intake/index.ts';
 import { createModelPort, createPracticeModel, defaultPractice, type PracticeAnswers } from '../models/index.ts';
 import { createPhone, type PhoneService } from '../phone/index.ts';
 import { roleOf } from '../roles/index.ts';
@@ -86,7 +86,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
   const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
-  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf });
+  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf, ask: modelPort.ask });
   const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
   const tables = createBackend({ processes, state });
   const requests = createRequests(forChanges);
@@ -103,8 +103,10 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
     paths, state, workspace, models, trials, gate, backend: tables,
     newTask: (part) => new Tasks(state, clock, roleOf).fromPartial(part),
   });
+  // so a build begun with another builder or another book is not simply continued (design 4.14)
+  const builtWith = async (bookDir: string) => ({ versions: await currentVersions(), bookHash: (await readBook(bookDir, config.settings.intake.file_max)).bookHash });
   const conductor = endable(createConductor({
-    paths, config, clock, state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
+    builtWith, paths, config, clock, state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
     intake: intakeOfBuild(state, runIntake), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
   }), state, lock.held);
   return {

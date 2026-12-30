@@ -9,5 +9,5 @@ export const data: RoleDefinition = {
   noRead: () => [],
   mayReadInputs: true,
   copyHasTests: true,
-  skills: ['demo-data'],
+  skills: ['demo-data', 'pictures'],
 };

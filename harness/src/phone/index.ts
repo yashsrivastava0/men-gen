@@ -21,17 +21,20 @@ export type { PhoneTool, ToolState } from './tools.ts';
 export type Platform = 'ios' | 'android';
 export interface PhoneResult { verdict: Verdict; say: string; log: string }
 export interface FlowResult extends PhoneResult { flows: { journey: string; verdict: Verdict; say: string; gaps: string[] }[] }
-export interface PhoneDeps { paths: BuildPaths; config: HarnessConfig; clock: Clock; state: StateStore; processes: Processes; [more: string]: unknown }
+export interface PhoneDeps { paths: BuildPaths; config: HarnessConfig; clock: Clock; state: StateStore; processes: Processes; /** this computer's networks; tests give their own */ nets?: Parameters<typeof phoneLink>[2]; [more: string]: unknown }
 export interface PhoneService {
   tools(): Promise<ToolState[]>;
-  /** a development build on this computer, from the copy in `appDir` (never live itself: prebuild writes native folders) */
-  build(appDir: string, platform: Platform): Promise<PhoneResult>;
+  /**
+   * A preview build on this computer, from the copy in `appDir` (never live itself: prebuild writes native folders).
+   * `server` is the address of the app's server, built into the app.
+   */
+  build(appDir: string, platform: Platform, server?: string): Promise<PhoneResult>;
   runFlows(model: AppModel, platform: Platform, appId: string): Promise<FlowResult>;
   link(port: number, model: AppModel): ReturnType<typeof phoneLink>;
   /** the link for a phone to a running preview; the preview is reachable from the network until `stop` */
   open(previewUrl: string, model: AppModel, nets?: Parameters<typeof phoneLink>[2]): Promise<PhoneOpen>;
-  /** the development build of a copy of the published app, then the phone tests on it */
-  test(model: AppModel, platform: Platform): Promise<{ build: PhoneResult; flows: FlowResult }>;
+  /** the preview build of a copy of the published app, then the phone tests on it; `previewUrl` is where the app's server runs */
+  test(model: AppModel, platform: Platform, previewUrl?: string): Promise<{ build: PhoneResult; flows: FlowResult }>;
 }
 export type PhoneOpen = { ok: true; url: string; app: string; say: string; stop(): Promise<void> } | { ok: false; say: string };
 
@@ -53,17 +56,19 @@ export function createPhone(deps: PhoneDeps): PhoneService {
     return r;
   };
 
-  async function build(appDir: string, platform: Platform): Promise<PhoneResult> {
+  async function build(appDir: string, platform: Platform, server?: string): Promise<PhoneResult> {
     const lacks = await missing(NEEDS[platform]);
     if (lacks) return report('phone build', { verdict: 'did-not-run', say: lacks, log: '' });
     if (appDir === paths.live) return report('phone build', { verdict: 'did-not-run', say: 'A phone build needs its own copy of the app, not the published one.', log: '' });
     const steps = [
       ['node_modules/.bin/expo', 'prebuild', '--platform', platform, '--no-install'],
-      platform === 'ios' ? ['node_modules/.bin/expo', 'run:ios', '--no-bundler'] : ['node_modules/.bin/expo', 'run:android', '--no-bundler'],
+      // a release build holds the app's code and settings; a debug build would fetch both from a bundler nobody runs
+      platform === 'ios' ? ['node_modules/.bin/expo', 'run:ios', '--no-bundler', '--configuration', 'Release'] : ['node_modules/.bin/expo', 'run:android', '--no-bundler', '--variant', 'release'],
     ];
+    const env = { EXPO_NO_TELEMETRY: '1', EXPO_PUBLIC_MDE_MODE: 'preview', ...(server ? { EXPO_PUBLIC_MDE_SERVER: server } : {}) };
     let log = '';
     for (const cmd of steps) {
-      const r = await processes.run(cmd, { cwd: appDir, timeoutMs: 30 * 60_000, lowPriority: true, env: { EXPO_NO_TELEMETRY: '1' } });
+      const r = await processes.run(cmd, { cwd: appDir, timeoutMs: 30 * 60_000, lowPriority: true, env });
       log += redact(`${cmd.join(' ')}\n${r.stdout}\n${r.stderr}\n`);
       if (r.timedOut || r.code !== 0) return report('phone build', { verdict: 'fail', say: r.timedOut ? 'The phone build took too long.' : `The phone build failed: ${firstError(log)}`, log });
     }
@@ -98,13 +103,21 @@ export function createPhone(deps: PhoneDeps): PhoneService {
     return to;
   }
 
-  async function test(model: AppModel, platform: Platform): Promise<{ build: PhoneResult; flows: FlowResult }> {
+  async function test(model: AppModel, platform: Platform, previewUrl?: string): Promise<{ build: PhoneResult; flows: FlowResult }> {
     const lacks = await missing(NEEDS[platform]);
-    const built: PhoneResult = lacks ? report('phone build', { verdict: 'did-not-run', say: lacks, log: '' })
-      : await copyOfLive().then((copy) => build(copy, platform), (error: unknown) => report('phone build', { verdict: 'did-not-run', say: `The app could not be copied: ${redact(messageOf(error))}`, log: '' }));
-    const flows: FlowResult = lacks || built.verdict === 'pass' ? await runFlows(model, platform, appIdOf(model))
-      : { verdict: 'did-not-run', say: 'The phone tests did not run, because the phone build did not pass.', log: '', flows: [] };
-    return { build: built, flows };
+    // a preview that listens on this computer only is opened to the network while the phone needs it
+    const way = !lacks && previewUrl && new URL(previewUrl).hostname === '127.0.0.1' ? await openPreview(previewUrl, model.app.scheme, deps.nets) : null;
+    // with no network at all a simulator still reaches this computer; the Android one calls it 10.0.2.2
+    const server = way?.ok ? way.url : platform === 'android' ? previewUrl?.replace('127.0.0.1', '10.0.2.2') : previewUrl;
+    try {
+      const built: PhoneResult = lacks ? report('phone build', { verdict: 'did-not-run', say: lacks, log: '' })
+        : await copyOfLive().then((copy) => build(copy, platform, server), (error: unknown) => report('phone build', { verdict: 'did-not-run', say: `The app could not be copied: ${redact(messageOf(error))}`, log: '' }));
+      const flows: FlowResult = lacks || built.verdict === 'pass' ? await runFlows(model, platform, appIdOf(model))
+        : { verdict: 'did-not-run', say: 'The phone tests did not run, because the phone build did not pass.', log: '', flows: [] };
+      return { build: built, flows };
+    } finally {
+      if (way?.ok) await way.stop();
+    }
   }
 
   return { tools, build, runFlows, link: (port, model) => phoneLink(port, model.app.scheme), open: (url, model, nets) => openPreview(url, model.app.scheme, nets), test };

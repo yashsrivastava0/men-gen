@@ -18,4 +18,22 @@ export const secureKept: Kept = withNames({
 });
 export const firstRun = (): void => { clearOnFirstRun(phoneKept, secureKept); };
 export const phoneSlot = (): string => '1';
-export const serverBase = (): string => (process.env.EXPO_PUBLIC_MDE_SERVER ?? '').replace(/\/$/, '');
+
+// The server of a phone build: built in (EXPO_PUBLIC_MDE_SERVER), or brought by the QR code's link, so that a computer
+// with a new address needs one scan and no new build. Only a plain address of the home network is ever taken.
+const SERVER = 'mde-server'; // not under the app's own prefix, so a data reset keeps it
+const HOME = /^http:\/\/(?:(?:10|127)(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|localhost)(?::\d{1,5})?\/?$/;
+
+/** `<scheme>://?server=http://192.168.1.5:4000`: keeps that address. A finished app takes none: nobody may move it. */
+export function keepServer(link: string): boolean {
+  if (process.env.EXPO_PUBLIC_MDE_MODE !== 'preview' && process.env.EXPO_PUBLIC_MDE_MODE !== 'test') return false;
+  const given = /[?&]server=([^&#]+)/.exec(link)?.[1];
+  let address = '';
+  try {
+    address = decodeURIComponent(given ?? '');
+  } catch { /* not an address */ }
+  if (!HOME.test(address)) return false;
+  phoneKept.write(SERVER, address);
+  return true;
+}
+export const serverBase = (): string => (phoneKept.read(SERVER) ?? process.env.EXPO_PUBLIC_MDE_SERVER ?? '').replace(/\/$/, '');

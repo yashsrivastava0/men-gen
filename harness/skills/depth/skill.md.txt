@@ -1,0 +1,35 @@
+---
+name: depth
+description: "A feature with all its steps, states and links, and surfaces that lie on each other and hold on every phone."
+roles: [kit, example, screen, shared-fixer, editor, test-writer]
+version: 1
+source: ours
+---
+Two kinds of depth. A flat app shows one happy view of each feature, and every surface at one height.
+
+A feature in depth: follow each button of the sheet past the touch.
+1. before: when it works, and what it says when it does not;
+2. during: busy, and a second touch;
+3. after: what changes here, and where else the same thing now shows (loads again, empties, others see);
+4. wrong: each failure code, no internet, a lost answer;
+5. again: open the screen once more. Is it still true? Undo it, if the sheet can.
+- Every mode and moment of the sheet is a state of its own, not only the typical one.
+- A figure that two screens show comes from the same call or the same rule. Do not count it twice or copy it into state.
+- What the sheet leaves open is a question in done, not an invention. Nothing beyond the sheet.
+
+Depth of the look: the look's depth line says how. Three heights are enough: the ground, a card on it, and what lies over both (Sheet, Dialog, Menu; they dim what is under them by themselves).
+
+```tsx
+<Column tone="card" corner pad={1} gap={0.5}>
+  <Txt tone="onCard">{name}</Txt>
+  <Rule />
+  <Row><Txt role="note" tone="onCard">{detail}</Txt></Row>
+</Column>
+```
+- One card level. A card in a card reads as a fault; inside, use a Rule or space.
+- A look with no card colour paints the card like the ground. Then a line has to show it.
+- check refuses a shadow written by hand, and the theme has no shadow class. Where the look says shadow, lift with tone and a line.
+- check also refuses the blur, glass, mesh and gradient libraries, in the kit as in a screen. A soft fade is drawn in a kit part: Drawing with LinearGradient, Stop and Rect, all from '@kit'.
+- Draw the fade only when useTheme().effects is 'full', else the flat tone. The browser preview and phones that ask for less motion get the flat one.
+- Tone and line are the same on iPhone, Android and web, so the screen is finished with them alone. Never ask which phone it is.
+- Nothing measures a slow phone: keep a drawing small, one on a screen, never under a list.
