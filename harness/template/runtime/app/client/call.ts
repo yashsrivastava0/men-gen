@@ -15,7 +15,7 @@ export interface ClientPorts {
   fetch: Fetch;
   clock: Pick<Clock, 'after' | 'ms' | 'learnServerTime'>;
   idle: Pick<Idle, 'begin'>;
-  session: { user(): string | null; count(): number; signInAs(id: string): void; end(): void };
+  session: { user(): string | null; count(): number; signInAs(id: string): void; signOut(): void; end(): void };
   base(): string; // '' on the web: the same origin
   phoneId: string;
   version: string;
@@ -60,6 +60,13 @@ export function signedInUser(spec: CallSpec, value: unknown, flagged = false): s
   const named = Object.entries(v).filter(([k, x]) => k.endsWith('_id') && typeof x === 'string' && x !== '').map(([, x]) => x);
   const only = new Set(ids.length > 0 ? ids : named);
   return only.size === 1 ? ([...only][0] as string) : null;
+}
+/**
+ * The call that ends the sign-in on this phone. No screen handles a sign-in (design 3.2, rule 8), so the runtime drops the ID itself.
+ * The generated calls carry no flag for it: a write of a signed-in person that is named, or addressed, as signing out.
+ */
+export function signsOut(spec: CallSpec): boolean {
+  return spec.writes && spec.signIn && [spec.name, spec.path.split('/').pop() ?? ''].some((text) => /^(sign|log)[_-]?out$/i.test(text));
 }
 export function envelopeOf(text: string): Envelope | null {
   try {
@@ -156,6 +163,7 @@ export function createCaller(ports: ClientPorts) {
       const user = result.ok ? signedInUser(spec, result.value, flagged) : null;
       if (result.ok && spec.signsIn && !user) ports.log({ level: 'error', kind: 'call', call: name, request, text: 'the sign-in answered without saying who signed in' });
       if (user) ports.session.signInAs(user); // rule 8
+      if (result.ok && signsOut(spec)) ports.session.signOut(); // rule 8
       if (!result.ok && result.code === 'signed_out') ports.session.end(); // rule 7: the counter moves on, so it happens once
       ports.answered?.(spec, result, sentAt);
       if (result.ok || result.code !== '') return result;

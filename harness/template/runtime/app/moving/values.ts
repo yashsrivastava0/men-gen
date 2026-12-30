@@ -67,6 +67,9 @@ export function parseValues(needs: RouteSpec['needs'], raw: Values): Parsed {
   return { values, wrong };
 }
 
+/** The route file of a main screen inside app/(main), as the generator names it: `/a/:id` is `a/[id]`, `/` is `index`. */
+export const tabName = (path: string): string => path.slice(1).replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, '[$1]') || 'index';
+
 function asText(value: unknown): string {
   return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
 }

@@ -23,9 +23,10 @@ const notForTheApp = ['runtime/server', 'runtime/testing', 'tests', 'backend', '
 const before = config.resolver.blockList;
 config.resolver.blockList = [...(Array.isArray(before) ? before : before ? [before] : []), ...notForTheApp];
 
-if (process.env.MDE_METRO_CACHE) {
-  config.cacheStores = [new FileStore({ root: path.resolve(process.env.MDE_METRO_CACHE) })];
-}
+// One cache for each app folder, always. The libraries are one shared install and Expo Router writes the app's own
+// place into one of its files, so Metro's machine-wide cache can put another folder's screens into this export.
+const cache = process.env.MDE_METRO_CACHE ?? path.join(root, '.expo', 'metro-cache');
+config.cacheStores = [new FileStore({ root: path.resolve(cache) })];
 
 // The import names of tsconfig.json. `@server` and `@demo` are left out on purpose: they are server code.
 const names = {
