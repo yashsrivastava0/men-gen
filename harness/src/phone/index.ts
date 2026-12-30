@@ -2,17 +2,20 @@
  * The phone: which tools are here, a local development build, phone tests, and the address for a phone on the same Wi-Fi
  * (design 3.10, 7, 8.4). Nothing is uploaded, nothing goes to a store. What cannot run answers `did-not-run` with the reason.
  */
-import { join } from 'node:path';
+import { cp, rm, symlink } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
 import type { AppModel, BuildPaths, Clock, HarnessConfig, Processes, StateStore, Verdict } from '../contracts/index.ts';
-import { redact, writeAtomic } from '../core/index.ts';
+import { messageOf, redact, writeAtomic } from '../core/index.ts';
 import { phoneLink } from './address.ts';
 import { flowsOf } from './flows.ts';
+import { openRelay } from './relay.ts';
 import type { PhoneTool, ToolState } from './tools.ts';
 import { findTools } from './tools.ts';
 
 export { flowOf, flowsOf } from './flows.ts';
 export type { Flow } from './flows.ts';
 export { lanAddress, phoneLink } from './address.ts';
+export { openRelay } from './relay.ts';
 export type { PhoneTool, ToolState } from './tools.ts';
 
 export type Platform = 'ios' | 'android';
@@ -25,9 +28,21 @@ export interface PhoneService {
   build(appDir: string, platform: Platform): Promise<PhoneResult>;
   runFlows(model: AppModel, platform: Platform, appId: string): Promise<FlowResult>;
   link(port: number, model: AppModel): ReturnType<typeof phoneLink>;
+  /** the link for a phone to a running preview; the preview is reachable from the network until `stop` */
+  open(previewUrl: string, model: AppModel, nets?: Parameters<typeof phoneLink>[2]): Promise<PhoneOpen>;
+  /** the development build of a copy of the published app, then the phone tests on it */
+  test(model: AppModel, platform: Platform): Promise<{ build: PhoneResult; flows: FlowResult }>;
+}
+export type PhoneOpen = { ok: true; url: string; app: string; say: string; stop(): Promise<void> } | { ok: false; say: string };
+
+/** The same rule as template/app.config.ts. */
+export function appIdOf(model: AppModel): string {
+  const scheme = model.app.scheme.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'app';
+  return `app.mobigen.${scheme.replace(/^[0-9]+/, '') || 'app'}`;
 }
 
 const NEEDS: Record<Platform, PhoneTool[]> = { ios: ['xcode', 'simulator'], android: ['android', 'java'] };
+const NOT_COPIED = new Set(['.git', 'node_modules', '.out', '.expo']);
 
 export function createPhone(deps: PhoneDeps): PhoneService {
   const { processes, paths, state } = deps;
@@ -74,7 +89,40 @@ export function createPhone(deps: PhoneDeps): PhoneService {
     return report('phone tests', { verdict, say: `${out.filter((f) => f.verdict === 'pass').length} of ${out.length} journeys passed on the phone.`, log, flows: out });
   }
 
-  return { tools, build, runFlows, link: (port, model) => phoneLink(port, model.app.scheme) };
+  /** prebuild writes native folders, so it works on a copy that keeps the installed libraries by a link */
+  async function copyOfLive(): Promise<string> {
+    const to = join(paths.trial, 'phone-build');
+    await rm(to, { recursive: true, force: true });
+    await cp(paths.live, to, { recursive: true, filter: (path) => !NOT_COPIED.has(relative(paths.live, path).split(sep)[0]!) });
+    await symlink(paths.libraries, join(to, 'node_modules'));
+    return to;
+  }
+
+  async function test(model: AppModel, platform: Platform): Promise<{ build: PhoneResult; flows: FlowResult }> {
+    const lacks = await missing(NEEDS[platform]);
+    const built: PhoneResult = lacks ? report('phone build', { verdict: 'did-not-run', say: lacks, log: '' })
+      : await copyOfLive().then((copy) => build(copy, platform), (error: unknown) => report('phone build', { verdict: 'did-not-run', say: `The app could not be copied: ${redact(messageOf(error))}`, log: '' }));
+    const flows: FlowResult = lacks || built.verdict === 'pass' ? await runFlows(model, platform, appIdOf(model))
+      : { verdict: 'did-not-run', say: 'The phone tests did not run, because the phone build did not pass.', log: '', flows: [] };
+    return { build: built, flows };
+  }
+
+  return { tools, build, runFlows, link: (port, model) => phoneLink(port, model.app.scheme), open: (url, model, nets) => openPreview(url, model.app.scheme, nets), test };
+}
+
+/** Makes a running preview reachable from the network and says the address. `stop` closes it again. */
+export async function openPreview(previewUrl: string, scheme: string, nets?: Parameters<typeof phoneLink>[2]): Promise<PhoneOpen> {
+  const first = phoneLink(Number(new URL(previewUrl).port), scheme, nets);
+  if (!first.ok) return first;
+  try {
+    const relay = await openRelay(previewUrl, new URL(first.url).hostname);
+    const link = phoneLink(relay.port, scheme, nets);
+    if (link.ok) return { ok: true, url: link.url, app: link.qr, say: link.say, stop: relay.stop };
+    await relay.stop();
+    return link;
+  } catch (error) {
+    return { ok: false, say: `The phone cannot be given the app: ${redact(messageOf(error))}` };
+  }
 }
 
 const firstError = (log: string): string => redact(log.split('\n').find((l) => /error|fail/i.test(l))?.trim().slice(0, 300) ?? 'no reason was given');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fake, flush } from './fake';
+import { call, calls, fake, flush } from './fake';
 
 const NONE = { ok: false, code: '', value: null };
 describe('calls that never throw (design 3.2)', () => {
@@ -108,5 +108,20 @@ describe('refresh and load again', () => {
     expect(rt.answers.view('list', {}).value).toBeNull();
     await sent[2]!.answer({ value: { rows: 'new' } }); await r;
     expect(rt.answers.view('list', {}).value).toEqual({ rows: 'new' });
+  });
+});
+
+describe('which call signs out', () => {
+  it('rule 8: a yes to the sign-out call ends the sign-in; a no, or another write, does not', async () => {
+    const which = { ...calls, signOut: call('signOut', { method: 'POST', writes: true, path: '/sign-out' }) };
+    const { rt, sent } = fake({ calls: which });
+    rt.session.signInAs('anna');
+    const no = rt.caller.send('signOut', {}); await flush(); await sent[0]!.answer({ code: 'failed' });
+    expect(await no).toMatchObject({ ok: false });
+    const other = rt.caller.send('add', {}); await flush(); await sent[1]!.answer({ value: { id: 'x' } }); await other;
+    expect(rt.session.user()).toBe('anna');
+    const yes = rt.caller.send('signOut', {}); await flush(); await sent[2]!.answer({ value: {} });
+    expect(await yes).toMatchObject({ ok: true });
+    expect(rt.session.user()).toBeNull();
   });
 });

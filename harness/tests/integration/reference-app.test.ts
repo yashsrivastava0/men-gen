@@ -28,6 +28,9 @@ function run(command: string, args: string[], env: Record<string, string> = {}):
   });
 }
 const bin = (name: string) => join(app, 'node_modules/.bin', name);
+/** One heavy step at a time on a shared machine: a Mac has `lockf`, Linux has `flock`. */
+const heavy = (command: string, args: string[], env: Record<string, string> = {}) =>
+  process.platform === 'darwin' ? run('lockf', ['-k', LOCK, command, ...args], env) : run('flock', ['-o', LOCK, command, ...args], env);
 
 beforeAll(async () => {
   app = join(await realpath(await mkdtemp(join(tmpdir(), 'reference-app-'))), 'app');
@@ -51,7 +54,7 @@ test('what code writes and what is written by hand fit: no type error', async ()
 });
 
 test('the web export is made', async () => {
-  const { code, text } = await run('lockf', ['-k', LOCK, bin('expo'), 'export', '--platform', 'web', '--output-dir', '.out/web'], { EXPO_PUBLIC_MDE_MODE: 'test' });
+  const { code, text } = await heavy(bin('expo'), ['export', '--platform', 'web', '--output-dir', '.out/web'], { EXPO_PUBLIC_MDE_MODE: 'test' });
   expect(code, text).toBe(0);
   expect(existsSync(join(app, '.out/web/index.html'))).toBe(true);
 });
@@ -78,7 +81,7 @@ test('its calls keep their rules without a browser', async () => {
 
 test('its browser tests pass', async () => {
   expect(address, 'no app server, so the browser tests did not run').not.toBe('');
-  const { code, text } = await run('lockf', ['-k', LOCK, bin('playwright'), 'test'], { MDE_URL: address });
+  const { code, text } = await heavy(bin('playwright'), ['test'], { MDE_URL: address });
   expect(code, text).toBe(0);
   const report = JSON.parse(await readFile(join(app, '.out/tests/report.json'), 'utf8')) as { stats: { expected: number; skipped: number; unexpected: number } };
   expect(report.stats).toMatchObject({ skipped: 0, unexpected: 0 });

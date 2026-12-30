@@ -78,6 +78,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
 9. CALLS, SHARED VALUES, CLOCK, INTERNET  (design 3.2)
   server.<call>(values): Promise<Result>           const r = await server.addTask({ title })
      Besides its own codes a call may answer 'failed', 'signed_out' and 'not_valid'. The runtime handles 'signed_out'.
+     The runtime signs the person in and out by itself (also after signOut or logOut): a screen only jumps.
   useCall(server.<call>, values): { value, loadedAt, state, code, refreshing, again() }
      state: 'loading' | 'ready' | 'failed' | 'no_internet'. The last good value stays while it loads again.
      value is null only when nothing was ever loaded. Live calls ask again by themselves.

@@ -42,7 +42,21 @@ export function drawChat(state) {
     const rows = state.chat.map((/** @type {any} */ m) => el('li', { class: `from-${m.from}` }, el('p', {}, m.text), el('time', {}, time(m.at))));
     const open = state.snapshot.changes.filter((/** @type {any} */ c) => !['done', 'cancelled'].includes(c.status));
     rows.push(...open.map((/** @type {any} */ c) => el('li', { class: 'change' }, el('p', {}, el('b', {}, c.status), ` ${c.say || c.wish}`))));
+    rows.push(...state.snapshot.changes.filter((/** @type {any} */ c) => c.look && !c.look.decided).map(lookCard));
     return rows.length ? rows : [el('li', { class: 'quiet' }, 'Say what you want to change, as soon as you can try the app. Until then, watch the screens.')];
   });
   if (atEnd) box.scrollTop = box.scrollHeight;
+}
+/** A change of looks: before and after, and the user decides, because no test proves a look.
+ * @param {any} c */
+function lookCard(c) {
+  const { before, after, changed, size, can_undo: canUndo } = c.look;
+  const picture = (/** @type {string} */ src, /** @type {string} */ name) => el('figure', {}, el('img', { src, alt: `${name} the change` }), el('figcaption', {}, name));
+  const say = (/** @type {'keep' | 'undo'} */ what) => (/** @type {any} */ e) => act({ do: what, change: c.id }, e.currentTarget);
+  return el('li', { class: 'look' }, el('p', {}, el('b', {}, c.wish)), el('p', {}, 'No test proves a look. Compare, then keep it or undo it.'),
+    before && after ? el('div', { class: 'pair' }, picture(before, 'Before'), picture(after, 'After')) : el('p', { class: 'quiet' }, 'No pictures could be taken. Please look at the app.'),
+    changed === false && el('p', { class: 'quiet' }, 'I saw no difference on the screens I compared.'),
+    size && el('p', { class: 'quiet' }, `What you pointed at: ${size.before} before, ${size.after} after.`),
+    el('p', { class: 'actions' }, el('button', { class: 'main', 'data-key': `keep-${c.id}`, onclick: say('keep') }, 'Keep'),
+      canUndo ? el('button', { 'data-key': `undo-${c.id}`, onclick: say('undo') }, 'Undo') : el('span', { class: 'quiet' }, 'There is a newer version since: say what to change.')));
 }

@@ -8,19 +8,25 @@ import { join } from 'node:path';
 import { serve } from '@hono/node-server';
 import type { ServerType } from '@hono/node-server';
 import { Hono } from 'hono';
-import type { BuildPaths, Conductor, HarnessConfig, IntakeReport, Processes, StateStore } from '../contracts/index.ts';
+import type { AppModelStore, BuildPaths, CheckService, Conductor, HarnessConfig, IntakeReport, Processes, StateStore } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId, readJson, redactDeep } from '../core/index.ts';
 import { createActions } from './actions.ts';
+import { checklistRows } from './book-lines.ts';
 import { versionDiff } from './diff.ts';
 import { eventStream } from './events.ts';
 import { checkHost, checkWrite, newToken, SAFE_HEADERS } from './guard.ts';
 import { readLogs } from './logs.ts';
+import { createLookActions, lookOf } from './looks.ts';
+import { createPagePhone, type PagePhone } from './phone.ts';
 import { honestReport } from './report.ts';
 import { screenDetail } from './screen.ts';
 import { readShot, shotUrl } from './shots.ts';
 
 export { coverage, honestReport, reportText } from './report.ts';
 export type { HonestReport } from './report.ts';
+export { bookReport, checklistRows } from './book-lines.ts';
+export type { BookReport, ChecklistRow } from './book-lines.ts';
+export type { PagePhone } from './phone.ts';
 
 export interface WebDeps {
   paths: BuildPaths;
@@ -29,6 +35,11 @@ export interface WebDeps {
   conductor: Conductor;
   /** only for the comparison of two versions; without it that one view says it did not run */
   processes?: Pick<Processes, 'run'>;
+  /** both together list the book's lines in the report; without them the report says they were not counted */
+  checks?: Pick<CheckService, 'checklist'>;
+  models?: Pick<AppModelStore, 'load'>;
+  /** the phone service; without it the phone panel says it is not connected */
+  phone?: PagePhone;
   port: number;
 }
 export interface WebServer { url: string; port: number; stop(): Promise<void> }
@@ -41,7 +52,10 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
   const { state, conductor, config, paths } = deps;
   const token = newToken();
   const boot = newId('bld');
-  const act = createActions(conductor, (error) => state.log({ kind: 'error', result: 'fail', where: 'web', message: messageOf(error) }));
+  const phone = createPagePhone({ paths, phone: deps.phone, models: deps.models, previewUrl: () => conductor.snapshot().preview.url });
+  const looks = createLookActions({ paths, state, conductor });
+  const act = createActions(conductor, (error) => state.log({ kind: 'error', result: 'fail', where: 'web', message: messageOf(error) }), (a) => (
+    a.do === 'phone' ? phone.set(a.on) : a.do === 'phone-test' ? phone.run(a.platform) : looks(a.do, a.change)));
   const app = new Hono();
   let port = deps.port;
   let intake: IntakeReport | null = null;
@@ -52,7 +66,11 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
     const seq = snapshot.last_seq;
     return redactDeep({
       boot, seq, practice: !config.live, intake, chat: state.chat(),
-      snapshot: { ...snapshot, tiles: snapshot.tiles.map((tile) => ({ ...tile, group: groups[tile.group]?.name || tile.group, shot: shotUrl(tile.shot) })) },
+      snapshot: {
+        ...snapshot,
+        tiles: snapshot.tiles.map((tile) => ({ ...tile, group: groups[tile.group]?.name || tile.group, shot: shotUrl(tile.shot) })),
+        changes: snapshot.changes.map((c) => ({ ...c, look: lookOf({ paths, state }, c, { version: snapshot.build.app_version, changes: snapshot.changes }) })),
+      },
     });
   };
 
@@ -106,7 +124,8 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
     const shot = await readShot(paths.shots, c.req.param('screen'), c.req.param('file'));
     return shot ? c.body(shot.bytes, 200, { 'content-type': shot.type }) : c.notFound();
   });
-  app.get('/api/report', (c) => c.json(honestReport({ conductor, state, config })));
+  app.get('/api/report', async (c) => c.json(honestReport({ conductor, state, config, ...await checklistRows({ paths, checks: deps.checks, models: deps.models }) })));
+  app.get('/api/phone', (c) => c.json(phone.status()));
   app.get('/api/logs', async (c) => {
     const q = c.req.query();
     const lines = Math.min(500, Math.max(1, Math.trunc(Number(q.lines ?? 200)) || 200));
@@ -132,9 +151,12 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
   return {
     url: `http://127.0.0.1:${port}`,
     port,
-    stop: () => new Promise((resolve) => {
-      server.close(() => resolve());
-      if ('closeAllConnections' in server) server.closeAllConnections();
-    }),
+    stop: async () => {
+      await phone.stop();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+        if ('closeAllConnections' in server) server.closeAllConnections();
+      });
+    },
   };
 }

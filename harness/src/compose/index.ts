@@ -41,7 +41,7 @@ export async function composeHarness(o: ComposeOptions): Promise<Harness> {
   return {
     config, paths, state, conductor, parts,
     async web(port) {
-      const page = await createWeb({ paths, config, state, conductor, processes, port });
+      const page = await createWeb({ paths, config, state, conductor, processes, port, checks: parts.checks, models: parts.models, phone: parts.phone });
       pages.push(page);
       return page;
     },

@@ -5,6 +5,7 @@ import { canonicalJson, exists, HarnessError, messageOf, newId, sha256File, writ
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask } from '../deps.ts';
 import { judgeInChange } from './judge.ts';
+import { proveLook } from './look-proof.ts';
 import type { Plan } from './plan-file.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
 import { readWish } from './read-wish.ts';
@@ -240,20 +241,13 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
     return [];
   }
 
-  /** Design 8.5: a look is proven changed by comparing pictures; nothing changed means it is not reported as done. */
-  async function proofOf(change: ChangeRecord, p: Plan): Promise<ChangeRecord['proven'] | 'unchanged'> {
-    if (p.reading!.kind !== 'look') return tasksOf(change.id).some((t) => t.role === 'test-writer' && t.status === 'done') ? 'test' : 'not proven';
-    const screen = change.at_screen ?? p.screens[0];
-    if (!screen) return 'not proven';
-    const shot = async (appDir: string) => deps.trials.look({ task: copyTask(change.id, p.copy), model: await models.load(appDir), testsDir: paths.live, appDir, screen, device: 'web-small' });
-    const [before, after] = [await shot(paths.live), await shot(p.copy!)];
-    if (!before.picture || !after.picture) return 'not proven';
-    return before.picture.base64 === after.picture.base64 ? 'unchanged' : 'measured';
-  }
-
   async function publish(change: ChangeRecord, p: Plan): Promise<void> {
-    const proven = await proofOf(change, p);
-    if (proven === 'unchanged') return hold(change.id, 'Nothing looks different after it.');
+    const isLook = p.reading!.kind === 'look';
+    // design 8.5: a look is proven changed by comparing before and after; nothing changed is not reported as done
+    const look = isLook ? await proveLook(deps, change, { screens: p.screens, copy: p.copy!, task: copyTask(change.id, p.copy) }) : null;
+    if (look?.hold) return hold(change.id, look.hold);
+    const proven: ChangeRecord['proven'] = look ? look.proven : tasksOf(change.id).some((t) => t.role === 'test-writer' && t.status === 'done') ? 'test' : 'not proven';
+    if (look) await savePlan(deps, { ...p, proof: look.proof }); // the page shows these two pictures, with Keep and Undo
     const copy = p.copy!;
     if (p.reading!.kind !== 'bug') {
       const note = {
@@ -298,7 +292,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       return hold(id, 'It did not pass all its checks.');
     }
     const version = state.publications().findLast((x) => p.publish_task !== null && x.tasks.includes(p.publish_task))?.app_version ?? state.build().app_version;
-    await end(id, 'done', p.restore ? `${version} is ready: the app is as it was in ${p.restore.version}.` : doneText(p.reading!.understanding, version, change.proven), { after_version: version });
+    await end(id, 'done', p.restore ? `${version} is ready: the app is as it was in ${p.restore.version}.` : doneText(p.reading!.understanding, version, change.proven, p.reading!.kind === 'look'), { after_version: version });
   }
 
   async function checkPublishing(change: ChangeRecord): Promise<void> {
@@ -378,7 +372,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       if (get(id).status !== 'held') return;
       for (const t of tasksOf(id)) await state.saveTask({ ...t, change: null });
       const p = await loadPlan(deps, id);
-      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, impact: null, publish_task: null });
+      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, impact: null, publish_task: null, proof: null });
       await update(id, { status: 'queued', task: null, say: 'I will try this again.' });
     },
     async idle() {

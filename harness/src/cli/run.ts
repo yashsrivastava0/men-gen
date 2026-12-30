@@ -7,6 +7,7 @@ import { clean } from './commands/clean.ts';
 import { helpText, USAGE } from './commands/help.ts';
 import { models } from './commands/models.ts';
 import { open } from './commands/open.ts';
+import { phone, platformOf } from './commands/phone.ts';
 import { report } from './commands/report.ts';
 import { resume } from './commands/resume.ts';
 import { status } from './commands/status.ts';
@@ -18,12 +19,12 @@ import { plain } from './live-lines.ts';
 const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
-  json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+  json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
 } as const;
 const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash'],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers'],
-  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash'], status: ['json'], wish: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [],
+  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash'], status: ['json'], wish: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -69,6 +70,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
         return await restore(ctx, { app: first, version: second, data });
       }
       case 'report': return await report(ctx, { app: first });
+      case 'phone': return await phone(ctx, { app: first, platform: platformOf(v.platform) });
       case 'open': return await open(ctx, { app: first, port: go.port });
       case 'clean': return await clean(ctx, { app: first, yes: v.yes ?? false });
       default: return await models(ctx);

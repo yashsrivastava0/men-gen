@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { front } from '../app/moving/front';
 import { allRoutes, jumpTo, nav } from '../app/moving/go';
+import { tabName } from '../app/moving/values';
 import { useLook } from '../app/words/look';
 import { hasWord, sayAny } from '../app/words/say';
 import { me } from './seam';
@@ -54,5 +55,11 @@ function PlainBar({ places, onGo }: BarProps) {
 }
 
 export function MainPlaces() {
-  return <Tabs screenOptions={{ headerShown: false }} tabBar={() => <MainBar />} />;
+  // Every main screen is declared by name: Expo Router's Tabs draws only declared screens, and nothing at all with none.
+  const tabs = Object.values(allRoutes).filter((route) => route.main).map((route) => tabName(route.path));
+  return (
+    <Tabs screenOptions={{ headerShown: false }} tabBar={() => <MainBar />}>
+      {tabs.map((name) => <Tabs.Screen key={name} name={name} />)}
+    </Tabs>
+  );
 }

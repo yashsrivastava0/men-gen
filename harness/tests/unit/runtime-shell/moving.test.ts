@@ -4,13 +4,25 @@ import type { NavigationSpec, RouteSpec } from '../../../template/runtime/contra
 import { askGate, createRedirectLimit } from '../../../template/runtime/app/moving/gate-order.ts';
 import { createJumpLock } from '../../../template/runtime/app/moving/jump-lock.ts';
 import { matchLink, splitAddress } from '../../../template/runtime/app/moving/link-match.ts';
-import { addressOf, parseValue, parseValues } from '../../../template/runtime/app/moving/values.ts';
+import { addressOf, parseValue, parseValues, tabName } from '../../../template/runtime/app/moving/values.ts';
+import type { ScreenModel } from '../../../src/contracts/index.ts';
+import { placeOf } from '../../../src/generators/app/places.ts';
 
 const route = (o: Partial<RouteSpec>): RouteSpec => ({
   screen: 'SCR-1', name: 'here', title: 'Here', path: '/here', needs: [], roles: [], signIn: 'needed', fallback: null, main: false, jumps: [], ...o,
 });
 const navigation: NavigationSpec = { kind: 'bottom-bar', places: { owner: ['list'] }, barOn: [], first: { owner: 'list' }, start: 'welcome' };
 const owner = { id: 'u1', role: 'owner' };
+
+describe('the places of the bar', () => {
+  // Expo Router's Tabs draws only the screens its layout declares by file name, so these two must never drift apart.
+  it('each main screen is declared under the name of the route file the generator writes', () => {
+    for (const path of ['/', '/tools', '/tools/mine', '/lists/:list_id', '/lists/{list_id}/items']) {
+      const place = placeOf({ id: 'SCR-1', name: 'here', path } as ScreenModel, true);
+      expect(place.file).toBe(`app/(main)/${tabName(place.path)}.tsx`);
+    }
+  });
+});
 
 describe('values from the address', () => {
   it('turns text into the real type and refuses what does not fit', () => {
