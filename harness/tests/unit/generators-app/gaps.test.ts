@@ -57,3 +57,23 @@ describe('whenMissingKey', () => {
     expect(routes.match(/whenMissingKey: .*/g)).toEqual(['whenMissingKey: "note_show.go.not_found",']);
   });
 });
+
+describe('a sentence with one and many', () => {
+  const counted = () => {
+    const app = small();
+    app.words.en!['home.left.one'] = { text: 'One note left in {folder}', at: '', placeholders: ['folder'], by: 'book' };
+    app.words.en!['home.left.other'] = { text: '{count} notes left in {folder}', at: '', placeholders: ['count', 'folder'], by: 'book' };
+    return app;
+  };
+  const use = (line: string) => typeProblems(counted(), { 'frontend/screens/SCR-001/use.ts': `import { say } from '../../../runtime/app';\n${line}` });
+
+  it('is said by its plain key with a count, which picks the form while running', () => {
+    expect(use(`export const text = say('home.left', { count: 2, folder: 'In' });`)).toEqual([]);
+  });
+
+  it('cannot be said without the count, or with a word in its place', () => {
+    expect(use(`export const text = say('home.left', { folder: 'In' });`)).not.toEqual([]);
+    expect(use(`export const text = say('home.left', { count: 'two', folder: 'In' });`)).not.toEqual([]);
+    expect(use(`export const text = say('home.left');`)).not.toEqual([]);
+  });
+});

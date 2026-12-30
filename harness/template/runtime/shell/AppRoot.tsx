@@ -27,6 +27,11 @@ import { connect, me, mode, RuntimeProvider, startRuntime } from './seam';
 
 connect();
 const demo = mode === 'preview' || mode === 'test';
+// Listening from the start: the preview page asks as soon as its frame has loaded. A production bundle does not hold it.
+if (process.env.EXPO_OS === 'web' && typeof window !== 'undefined'
+  && (process.env.EXPO_PUBLIC_MDE_MODE === 'preview' || process.env.EXPO_PUBLIC_MDE_MODE === 'test')) {
+  (require('./pick') as typeof import('./pick')).listenForPick(window, () => front.get().screen);
+}
 const base = kit as unknown as Record<string, ComponentType | undefined>;
 const AskHost = base.AskHost ?? Fragment;
 const ToastHost = base.MessageHost ?? base.ToastHost ?? Fragment;

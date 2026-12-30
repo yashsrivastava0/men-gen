@@ -6,12 +6,14 @@
 | --- | --- |
 | 1 Green ground | **passed**: types, layers, 723 unit tests; 2 skipped (they need the macOS box) |
 | 2 One app opens | **passed**: the reference app builds, serves, 14 browser tests pass; screens in `shots/reference-app/` |
+| 3 Every screen opens | **passed**: all 35 routes of the three books open with a clean console; screens in `shots/`. They are placeholder pages: no real screen has been written yet |
 | A One key is enough | **passed offline**: unit tests with a fake env; no real call |
-| C Second sample app (gym classes, 8 screens) | book written and passes `check`; phases 3 and 4 not yet run on it |
+| C Second sample app (gym classes, 8 screens) | book passes `check` and phase 3; phase 4 not yet |
 | 6 Database switch | **passed**: 6 of 6; the store also passes on a PostgreSQL 16 server with the `pg` driver (80 tests). Not seen: a whole app on a server |
 | D12, intake checks | written, unit tests; default taste rules in `harness/inputs/`, `build --inputs` |
 | D6, D8, D10 (report counts book lines, looks Keep/Undo, `phone`) | written, unit tests; not tried on a real build or a phone |
-| 3 to 5, rest of D | in work or not started |
+| 4, 5 | in work |
+| Rest of D | a second session has it (its page: `LANE-2.md`) |
 
 Everything below is older: the state at the 02:30 stop of 2026-12-27, and the note of 2026-12-31.
 

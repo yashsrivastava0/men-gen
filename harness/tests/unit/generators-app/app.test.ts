@@ -152,6 +152,14 @@ describe('seeds, placeholder, shell', () => {
     expect(isStub('export const isStub: boolean = true as const;')).toBe(true);
   });
 
+  it('marks a component stub for the shell too, which passes over a bar that is not built yet', () => {
+    const app = small();
+    app.components.PlaceBar = { job: 'The bar of the main places.', holds: '', states: ['normal'], reader: '' } as never;
+    const stub = appSeeds(app).get('frontend/kit/PlaceBar.tsx');
+    expect(stub).toContain('PlaceBar.isStub = isStub;');
+    expect(typeProblems(app)).toEqual([]);
+  });
+
   it('the shell has every ID a test may look for on the page; the placeholder has only the root, its sentence and a way on', () => {
     const app = small();
     const ids = idsOf(app.screens['SCR-001']!);

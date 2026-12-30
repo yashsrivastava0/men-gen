@@ -20,10 +20,10 @@ export function wordFiles(model: AppModel): Map<string, string> {
     }
     out.set(`shared/generated/words/${language}.json`, canonicalJson(Object.fromEntries(texts)));
   }
-  const plural = pluralKeys(keys, values);
+  const plain = pluralKeys(keys, values);
   const sorted = [...keys].sort(compare);
   const typed = [...values].sort(([a], [b]) => compare(a, b)).map(([key, names]) =>
-    `  ${property(key)}: { ${[...names].sort(compare).map((name) => `${property(name)}: ${name === 'count' && plural.has(key) ? 'number' : 'WordValue'}`).join('; ')} };`);
+    `  ${property(key)}: { ${[...names].sort(compare).map((name) => `${property(name)}: ${plain.has(key) && name === 'count' ? 'number | null | undefined' : 'WordValue'}`).join('; ')} };`);
   out.set('shared/generated/words/index.ts', file([
     ...languages.map((language, i) => imports(`words${i}`, `./${language}.json`)),
     '',
@@ -45,23 +45,27 @@ export function wordFiles(model: AppModel): Map<string, string> {
   return out;
 }
 
+const FORM = /^(.+)\.(zero|one|two|few|many|other)$/;
+
 /**
- * `x.one` and `x.other` are said as `say('x', { count })`: the runtime picks the form (app/words/fill.ts). So `x` is a
- * key too, and it needs `count`, a number, and every value of its forms. Added here; returns the keys it added.
+ * `say('tasks.count', { count })` picks `tasks.count.one` or `.other` while running (runtime/app/words/fill.ts), so the
+ * plain key is a key too, wherever there is an `.other` form. It takes `count` and every value of its forms.
  */
 function pluralKeys(keys: Set<string>, values: Map<string, Set<string>>): Set<string> {
-  const added = new Set<string>();
-  for (const other of [...keys]) {
-    if (!other.endsWith('.other')) continue;
-    const base = other.slice(0, -'.other'.length);
-    // a choice that happens to be called "other" is no plural
-    if (keys.has(base) || (!keys.has(`${base}.one`) && !values.get(other)?.has('count'))) continue;
-    const names = ['zero', 'one', 'two', 'few', 'many', 'other'].flatMap((form) => [...(values.get(`${base}.${form}`) ?? [])]);
-    values.set(base, new Set(['count', ...names]));
-    added.add(base);
+  const plain = new Set<string>();
+  for (const key of keys) {
+    const match = FORM.exec(key);
+    if (match?.[2] === 'other') plain.add(match[1]!);
   }
-  for (const base of added) keys.add(base);
-  return added;
+  for (const key of [...keys]) {
+    const base = FORM.exec(key)?.[1];
+    if (!base || !plain.has(base)) continue;
+    const known = values.get(base) ?? new Set(['count']);
+    for (const name of values.get(key) ?? []) known.add(name);
+    values.set(base, known.add('count'));
+  }
+  for (const base of plain) keys.add(base);
+  return plain;
 }
 
 /** `en`, `pt-BR`. It becomes a file name, so nothing else is let through. */

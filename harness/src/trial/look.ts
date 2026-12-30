@@ -6,6 +6,7 @@ import { DEVICES, contextOptions } from './browser.ts';
 import type { WebDevice } from './browser.ts';
 import { problem } from './common.ts';
 import type { TrialDeps } from './common.ts';
+import { shootElement } from './element.ts';
 import { front, go, idle, listen, loadState, openApp, rootOf, usersFor, valuesFor } from './drive.ts';
 import type { Ears } from './drive.ts';
 import { measureScreen } from './measure.ts';
@@ -75,15 +76,19 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
         shot = `shots/${o.screen}/${name}`;
         deps.state.emit('shot.taken', { path: shot, state, device }, { task: o.task.id, screen: o.screen });
       }
+      // another screen in front means the element is not on the asked one, whatever carries its ID there
+      const element = o.element === undefined ? undefined
+        : shown && shown.screen !== o.screen ? null : await shootElement(page, o.screen, o.element, deps.config.settings.pictures.max_side_px);
       const text = [
         `look: ${o.screen}, state ${state}, ${device} (browser picture, not a phone)`,
         ...(shown && shown.screen !== o.screen ? [`the app shows ${shown.screen || 'no screen'} instead`] : []),
         `elements: ${measured.elements.map((e) => `${e.id}${e.kind ? ` ${e.kind}` : ''}${e.text ? ` "${e.text}"` : ''}`).join('; ') || 'none with a testID'}`,
         `measured: ${[...measured.faults, measured.blank ? 'blank' : 'not blank', ...(rest.idle ? [] : [`never at rest (${rest.waitingFor.join(', ')})`])].join('; ')}`,
         `console: ${errors.join(' | ') || 'none'}`,
+        ...(element === undefined ? [] : [`element ${o.element}: ${element ? `${Math.round(element.width)} by ${Math.round(element.height)} at ${Math.round(element.x)}, ${Math.round(element.y)}` : 'not on the screen'}`]),
         'not shown in a browser: blur, haptics, native tabs, the real keyboard',
       ].join('\n');
-      return { ok: true, picture, text, shot, problems };
+      return { ok: true, picture, text, shot, problems, ...(element === undefined ? {} : { element }) };
     }), fail, o.appDir);
   };
 }
