@@ -596,7 +596,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 
 - [x] Prepared for cloud machines: setup and reference scripts, the start page, `harness/CLAUDE.md`, practice mode runs on Linux (not yet run on one)
 - [x] 1 Green ground: `pnpm check` passes on Linux: 723 pass, 2 skipped, the macOS box (33eedb5)
-- [ ] 2 One app opens: the reference app and its browser tests
+- [x] 2 One app opens: the reference app and its browser tests: 5/5, 14 browser tests, on Linux (0f92296)
 - [ ] 3 Every screen of both sample books opens
 - [ ] 4 One whole practice build reaches the first preview
 - [ ] 5 Five wishes and a restore land

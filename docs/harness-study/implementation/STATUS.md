@@ -5,9 +5,11 @@
 | Phase (START-HERE) | State |
 | --- | --- |
 | 1 Green ground | **passed**: types, layers, 723 unit tests; 2 skipped (they need the macOS box) |
+| 2 One app opens | **passed**: the reference app builds, serves, 14 browser tests pass; screens in `shots/reference-app/` |
 | A One key is enough | **passed offline**: unit tests with a fake env; no real call |
 | C Second sample app (gym classes, 8 screens) | book written and passes `check`; phases 3 and 4 not yet run on it |
-| 2 to 6, D | in work or not started |
+| D6, D8, D10 (report counts book lines, looks Keep/Undo, `phone`) | written, unit tests; not tried on a real build or a phone |
+| 3 to 6, rest of D | in work or not started |
 
 Everything below is older: the state at the 02:30 stop of 2026-12-27, and the note of 2026-12-31.
 
