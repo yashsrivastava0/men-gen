@@ -87,6 +87,28 @@ After phases 3 and 4, save a picture of every screen under `docs/harness-study/i
 7. Fonts without a font file; thin example data.
 8. From the requirements, not in the code: phone preview by QR code, tapping an element to get its file, calendar, biometrics, keep-awake.
 
+**Added by the comparison of the night run (2026-12-30: read from the code, about 110 rules of the design, nothing run).** Most important first:
+
+| # | Not written or not wired | Where (`harness/src/`) | State |
+| --- | --- | --- | --- |
+| D1 | A fix task gets only the IDs of faults and findings, never their text, so review and preview fixes are blind | `context/task-block.ts`, `conductor/effects/verify.ts` | open |
+| D2 | Errors of the running preview are read only when a gate batch runs; phases preview1, 6 and preview2 never repair | `gate/index.ts`, `conductor/decide` | open |
+| D3 | The third-try prompt is never set (`brief.try3`) | `context/index.ts`, `conductor/worker.ts` | open |
+| D4 | `brief.strong` and `stop_first` are read by nobody; two oscillation detectors can each make a task for one file | `conductor/decide`, `changes/requests/freeze.ts` | open |
+| D5 | A test writer may skip a money, permission, no-call-button or rule-value line and still pass | `gate/judge/still.ts`, `checks/checklist.ts` | open |
+| D6 | `checks.checklist()` has no caller; the report does not count book lines with no result | `web/report.ts` | open |
+| D7 | The second model that compares money, permission and saved-data tests with the book is never called (`test-compare`) | `gate/judge/red-first.ts` | open |
+| D8 | A change of looks: no check of the pointed element, before and after are not shown, no Keep and Undo | `changes/wishes`, `web/ui` | open |
+| D9 | No journey runs with motion on and nothing is recorded | `trial` | open |
+| D10 | The phone service (QR link, development build, flows) is written but no command or page calls it | `cli`, `web/actions.ts` | open |
+| D11 | The art director is never given the looks of recent apps, though its prompt expects them | `conductor/phases/shared.ts` | open |
+| D12 | No default reference pictures or taste rules; the owner's pictures are used only if placed in the build folder by hand | `harness/`, `cli` | open |
+| D13 | After a restart the fixer and editor do not replay their conversation | `conductor/worker.ts` | open |
+| D14 | The shared fixer makes no one commit for each request, so it cannot drop only the failing one | `gate/steps/apply-task.ts` | open |
+| D15 | Child processes have a time limit and no memory limit | `workspace/processes.ts` | open |
+| D16 | Four settings are read by no code (`look_axes_min`, `ready_ttl`, `builds_max`, `anchor_picture`) | `config` | open |
+| D17 | Later: no outside tools (MCP) or plugins; no skills of their own for layout, depth, pictures, journeys | `harness/skills` | later |
+
 What needs a phone to be seen is written and marked "not proven".
 
 ## What the owner finds in the morning
