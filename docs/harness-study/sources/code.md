@@ -29,4 +29,4 @@ git clone https://github.com/earendil-works/pi.git pi
 git -C pi checkout 99807607b652a36197568751315ed14405b5c9d4
 ```
 
-On the Mac they are in `harness-references/`, beside the repository. Page references in the study (`file:line`) are to these commits. The full list of files read, one line each, is in the `.tsv` files of [the sweep](../analysis/sweep/README.md).
+On the Mac they are in `harness-references/` inside the main checkout: not in git (`.gitignore`, and `.git/info/exclude` for older branches), with a shortcut at the old place beside the repository. Page references in the study (`file:line`) are to these commits. The full list of files read, one line each, is in the `.tsv` files of [the sweep](../analysis/sweep/README.md).

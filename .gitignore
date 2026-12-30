@@ -37,3 +37,6 @@ Thumbs.db
 # Research app runtime data (file store, spend record, cassettes, logs)
 /agents/research/.runtime/
 /agents/spec/.runtime/
+
+# study copies of Pi, Cline and the OpenHands SDK: large, not ours, never committed
+/harness-references/

@@ -2,6 +2,14 @@
 
 **In one line:** every part of the harness is written and pushed, most parts pass their own offline tests, but no screen of a generated app has been seen working in a browser yet, no app has been built from start to end, and no real model has ever answered.
 
+## Measured on 2026-12-31, on a quiet Mac
+
+Type check clean, layer check 0 problems. Unit tests: 678 pass, 3 fail, 7 skipped (`changes/wishes` failed gate and undo; `generators-data` upgrade steps use `structuredClone`; `intake` B17). Database switch (`tests/integration/backend-join`): 2 pass, 2 fail (moving the data, same answers from both stores). The other whole-pipeline tests were stopped on the owner's word and have not run.
+
+About 85% of the fourth design is written and about a quarter of its 12 build steps has been seen working (an estimate). None of the five "version one is done when" points is met. The tables below are from the 02:30 stop.
+
+## At the 02:30 stop
+
 Branch: `claude/harness-study-implementation-33189d` (not merged to `main`). Code: `harness/`. Plan and folder map: [PLAN.md](PLAN.md). How to run it: `harness/README.md`.
 
 The type check of the whole harness project passed at 02:27, and the layer check has 0 problems.
