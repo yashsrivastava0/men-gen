@@ -57,6 +57,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is built here; its design is in the folder above.
 
+- [research/context-readiness/README.md](research/context-readiness/README.md): **the context-readiness report (2026-12-30)**: can agents 1 to 4 give agent 5 enough for 20, 60 and 120 screens? Verdict, scorecard, every MUST with its owner's call, the trace, the bugs, and the morning test
 - [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
 - [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
 - [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1
