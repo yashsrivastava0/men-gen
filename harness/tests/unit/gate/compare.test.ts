@@ -1,0 +1,77 @@
+/** A second model compares the money, permission and saved-data tests with their book lines (design 7.7 step 7, B9). */
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { checklist } from '../../../src/checks/checklist.ts';
+import type { AppModel, ModelPort, ScreenModel } from '../../../src/contracts/index.ts';
+import { systemClock } from '../../../src/core/index.ts';
+import { createGate, type GateDeps } from '../../../src/gate/index.ts';
+import { createModelPort, createPracticeModel, type PracticeRequest } from '../../../src/models/index.ts';
+import { fakeState, testConfig } from '../models/helpers.ts';
+import { world, type World } from './world.ts';
+
+vi.setConfig({ testTimeout: 90_000 }); // real git
+
+const screen = (id: string, more: Partial<ScreenModel> = {}): ScreenModel => ({
+  id, main: id === 'SCR-1', opened_from: [], modes: {}, parts: {}, inputs: {}, actions: {}, moments: {}, tests: {},
+  order: { parts: [], inputs: [], actions: [] }, ...more,
+}) as unknown as ScreenModel;
+const line = (given: string, when: string, then: string) => ({ given, when, then, rules: [] });
+const model = {
+  screens: Object.fromEntries(['SCR-1', 'SCR-2', 'SCR-3', 'SCR-4', 'SCR-5'].map((id) => [id, screen(id, id === 'SCR-1'
+    ? { tests: { t1: line('a box costs 12', 'she pays', 'the fee of 12 is charged'), t2: line('the list is open', 'she looks', 'the boxes are listed') } }
+    : {})])),
+  rules: {}, calls: {}, journeys: {}, removed: [],
+} as unknown as AppModel;
+
+const SPEC = "test('SCR-1.t1 pays', async () => { await expect(phone.id('SCR-1')).toContainText('21'); });\n";
+
+let w: World;
+let asked: PracticeRequest[];
+beforeEach(async () => { w = await world(); asked = []; });
+afterEach(async () => { await w.clean(); });
+
+/** The real model port; the practice model answers. */
+function second(reply: string): ModelPort['ask'] {
+  return createModelPort({
+    config: testConfig(), state: fakeState().state, clock: systemClock, env: {},
+    practice: createPracticeModel((r) => { asked.push(r); return { text: reply }; }),
+  }).ask;
+}
+function judging(ask: ModelPort['ask'] | undefined, spec = SPEC) {
+  w.mem.build.id = 'bld_1'; // the port writes the build on its spend line
+  const deps = { ...w.deps, checks: { ...w.deps.checks, checklist }, models: { ...w.deps.models, load: async () => model }, ...(ask ? { ask } : {}) } as GateDeps;
+  const gate = createGate(deps);
+  return async () => {
+    const t = await w.task('SCR-1', { 'tests/SCR-1/screen.spec.ts': spec }, { role: 'test-writer', lease: ['tests/SCR-1/'] });
+    return { t, verdict: await gate.submit(t.id) };
+  };
+}
+const text = (r: PracticeRequest): string => JSON.stringify(r.messages);
+
+describe('a test writer’s money test', () => {
+  test('that expects another amount than the book is sent back with the difference', async () => {
+    const { t, verdict } = await judging(second('WRONG SCR-1.t1: the test expects 21, the book says 12'))();
+    expect([verdict.verdict, t.done_failures, w.calls.moves]).toEqual(['fail', 1, 0]);
+    expect(verdict.text).toContain('the test expects 21, the book says 12');
+    expect(asked.map((r) => [r.job, r.tools.length])).toEqual([['test-compare', 0]]);
+    expect(text(asked[0]!)).toContain('the fee of 12 is charged'); // the book line
+    expect(text(asked[0]!)).toContain("toContainText('21')"); // the test
+    expect(text(asked[0]!)).not.toContain('the boxes are listed'); // no money, permission or saved data in that line
+  });
+  test('that the second model agrees with is published', async () => {
+    const { verdict } = await judging(second('yes'))();
+    expect([verdict.verdict, w.calls.moves, asked.length]).toEqual(['pass', 1, 1]);
+  });
+  test('is not passed on an answer nobody can read', async () => {
+    const { verdict } = await judging(second('These look mostly fine to me.'))();
+    expect([verdict.verdict, w.calls.moves]).toEqual(['did-not-run', 0]);
+  });
+  test('is not passed when no second model is connected', async () => {
+    const { verdict } = await judging(undefined)();
+    expect([verdict.verdict, w.calls.moves]).toEqual(['did-not-run', 0]);
+    expect(verdict.text).toContain('second model');
+  });
+  test('costs no model call when no tagged line is named', async () => {
+    const { verdict } = await judging(second('yes'), "test('SCR-1.t2 lists', async () => {});\n")();
+    expect([verdict.verdict, asked.length]).toEqual(['pass', 0]);
+  });
+});

@@ -8,12 +8,15 @@ const MONEY = /\b(prices?|pays?|paid|payments?|amounts?|refund\w*|charged?|fees?
 const PERMISSION = /\b(not allowed|may not|only the|signed out|sign[- ]?in|permission|another (person|user)|not_allowed|signed_out)\b/i;
 const SAVED = /\b(is saved|was saved|were saved|answer (got|is|was) lost|(second|other) phone|sent twice|still there)\b/i;
 
+/** the book quotes a button's label */
+const quotes = (text: string, label: string): boolean => Boolean(label) && [`“${label}”`, `"${label}"`].some((said) => text.includes(said));
+
 /** the tags of design 7.6: a tagged line is a necessary test */
 export function tagsOf(model: AppModel, screen: ScreenModel, line: ScreenModel['tests'][string]): string[] {
   const text = [line.given, line.when, line.then].join(' ');
   const rules = line.rules.map((r) => model.rules[r]).filter((r) => r !== undefined);
   const tags = new Set<string>();
-  const used = Object.entries(screen.actions).filter(([, a]) => a.label && [`“${a.label}”`, `"${a.label}"`].some((said) => text.includes(said))); // the book quotes a button's label
+  const used = Object.entries(screen.actions).filter(([, a]) => quotes(text, a.label));
   const first = screen.order.actions[0];
   if (used.some(([k]) => k === first)) tags.add('main action');
   if (used.some(([, a]) => !a.call)) tags.add('no server call');
@@ -23,6 +26,27 @@ export function tagsOf(model: AppModel, screen: ScreenModel, line: ScreenModel['
   if (SAVED.test(text)) tags.add('saved data');
   if (rules.some((r) => r.formula)) tags.add('worked out on screen');
   return [...tags].sort();
+}
+
+const NEVER_SKIPPED = ['money', 'permission', 'no server call', 'worked out on screen'];
+
+/**
+ * What the test writer of a screen may not leave out (design 7.6): every line with one of these tags, and where no line
+ * covers it, the button that calls no server and the rule whose value the screen shows.
+ */
+export function neededTests(model: AppModel, screen: ScreenModel): { id: string; why: string }[] {
+  const lines = Object.entries(screen.tests).filter(([, t]) => !t.replaced_by);
+  const out = lines.flatMap(([k, t]) => {
+    const why = tagsOf(model, screen, t).filter((tag) => NEVER_SKIPPED.includes(tag));
+    return why.length ? [{ id: fullId(screen.id, k), why: why.join(', ') }] : [];
+  });
+  for (const [k, a] of Object.entries(screen.actions)) {
+    if (!a.call && !lines.some(([, t]) => quotes(`${t.given} ${t.when} ${t.then}`, a.label))) out.push({ id: fullId(screen.id, k), why: 'a button with no server call' });
+  }
+  for (const rule of new Set(Object.values(screen.parts).flatMap((p) => p.rules))) {
+    if (model.rules[rule]?.formula && !lines.some(([, t]) => t.rules.includes(rule))) out.push({ id: rule, why: 'a value this rule works out on the screen' });
+  }
+  return out;
 }
 
 export function checklist(model: AppModel): ChecklistRow[] {

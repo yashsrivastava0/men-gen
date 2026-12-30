@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import type { AppModel, Problem } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
+import { neededTests } from './checklist.ts';
 import { fullId, problem, sortProblems } from './deps.ts';
 import { knownIds } from './house/acting.ts';
 import { dotted, isStringy, openSource, walk } from './source.ts';
@@ -34,6 +35,7 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
   for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) for (const why of stateProblems(await readFile(join(appDir, path), 'utf8'), model)) say(path, null, why);
 
   let count = 0;
+  const tested = new Set<string>(); // the lines and records some test names
   for (const path of files.filter((f) => /\.(spec|test)\.[jt]sx?$/.test(f))) {
     const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
     file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
@@ -60,9 +62,14 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       const title = isStringy(arg) ? arg.text : '';
       const before = (ts.getLeadingCommentRanges(file.text, n.parent.pos) ?? []).map((r) => file.text.slice(r.pos, r.end)).join(' ');
       const named = [...`${title} ${before}`.matchAll(LINE)].map((m) => m[1]!);
+      named.forEach((l) => tested.add(l));
       if (!named.length) say(path, file.line(n), `The test "${title.slice(0, 60)}" names no line of the book. Start its title with the line, such as ${screen ?? 'SCR-…'}.t1.`, title);
       else if (!named.some((l) => lines.has(l))) say(path, file.line(n), `The book has no line ${named.join(', ')}.`, title);
     });
+  }
+  const sheet = screen ? model.screens[screen] : undefined;
+  for (const need of sheet ? neededTests(model, sheet) : []) {
+    if (!tested.has(need.id)) out.push(problem('TL', `tests/${screen}/`, null, `No test names ${need.id}, which needs one (${need.why}). Start a test's title with ${need.id}; it may not be left out.`, { symbol: need.id, book_lines: [need.id], screen: screen! }));
   }
   if (max !== null && screen && count > max) say(`tests/${screen}/`, null, `${count} tests are more than the ${max} allowed. Keep the money, permission and saved-data lines.`);
   return sortProblems(out);

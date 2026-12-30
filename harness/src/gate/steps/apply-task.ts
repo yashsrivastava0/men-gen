@@ -5,6 +5,7 @@ import type { AppModel, OpActor, SharedNote, TaskRecord } from '../../contracts/
 import type { GateDeps } from '../types.ts';
 import { isPicture, isSharedChange } from '../kinds.ts';
 import { sharedNote } from '../notes.ts';
+import { changesOf } from '../requests.ts';
 
 export type Applied =
   | { kind: 'ok'; commit: string; model: AppModel; note: SharedNote | null }
@@ -20,13 +21,21 @@ export async function applyTask(d: GateDeps, task: TaskRecord, model: AppModel, 
   if (from) for (const f of task.files) {
     if (f.action === 'write' && !(await exists(join(from, f.path)))) return { kind: 'harness', why: `${f.path} is on the task's list but not in its copy.` };
   }
+  const trailers = { 'Task-ID': task.id, Screen: task.screen ?? (task.screens.join(' ') || 'none'), Attempt: String(task.attempt) };
   if (task.files.length) {
     if (!task.base_commit) return { kind: 'conflict', why: 'The copy has no known starting point.' };
     const moved = task.base_commit === base ? [] : await d.workspace.changedPaths(d.paths.live, task.base_commit, base);
     const names = new Set(task.files.map((f) => f.path.toLowerCase()));
     const both = moved.filter((m) => names.has(m.path.toLowerCase()));
     if (both.length) return { kind: 'conflict', why: `The published app changed these files meanwhile: ${both.map((b) => b.path).join(', ')}` };
-    await d.workspace.applyFiles(from!, d.paths.staging, task.files);
+    // a shared fixer's requests each get a commit of their own; what no request claims goes into the task's commit
+    const changes = changesOf(task);
+    const apart = changes.length > 1 ? changes.filter((c) => c.files.length) : [];
+    for (const c of apart) {
+      await d.workspace.applyFiles(from!, d.paths.staging, c.files);
+      await d.workspace.commitAll(d.paths.staging, `${task.role}: ${c.key}`, { ...trailers, Request: c.requests.join(' ') });
+    }
+    await d.workspace.applyFiles(from!, d.paths.staging, task.files.filter((f) => !apart.some((c) => c.files.includes(f))));
   }
   let now = model;
   if (task.model_ops.length) {
@@ -48,8 +57,7 @@ export async function applyTask(d: GateDeps, task: TaskRecord, model: AppModel, 
   const note = shared ? sharedNote(d, task, revision) : null;
   if (note) await writeAtomic(join(d.paths.staging, 'shared/changes', `${revision}.json`), canonicalJson(note));
   const commit = await d.workspace.commitAll(d.paths.staging, `${task.role}: ${task.title}`, {
-    'Task-ID': task.id, Screen: task.screen ?? (task.screens.join(' ') || 'none'), Attempt: String(task.attempt),
-    Revision: String(note ? revision : d.state.build().shared_revision),
+    ...trailers, Revision: String(note ? revision : d.state.build().shared_revision),
   });
   return { kind: 'ok', commit, model: now, note };
 }

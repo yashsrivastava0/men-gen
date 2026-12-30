@@ -1,0 +1,89 @@
+/** A test writer may not leave out a money, permission, no-call-button or rule-value line (design 7.6): `done` and the gate refuse. */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createChecks } from '../../../src/checks/index.ts';
+import type { AppModel, CheckService, Generators, HarnessConfig, Problem, Processes, StateStore, TaskRecord } from '../../../src/contracts/index.ts';
+import { buildPaths, systemClock } from '../../../src/core/index.ts';
+import { createGate } from '../../../src/gate/index.ts';
+import { world } from '../gate/world.ts';
+import { referenceModel } from './model.ts';
+
+vi.setConfig({ testTimeout: 90_000 }); // the gate uses real git
+
+const model = referenceModel();
+let dir: string; let checks: CheckService;
+const put = (path: string, text: string) => { const p = join(dir, path); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
+const spec = (screen: string, ...titles: string[]) => put(`tests/${screen}/screen.spec.ts`, titles.map((t) => `test('${t} holds', async () => {});`).join('\n'));
+const make = (at: string): CheckService => createChecks({
+  paths: { ...buildPaths(at, 'app'), template: join(at, 'template') }, clock: systemClock, processes: {} as Processes,
+  config: { settings: { tests: { per_screen_max: null }, repairs: { per_group: 5 } } } as unknown as HarnessConfig,
+  state: { requests: () => [], hasBuild: () => false } as unknown as StateStore,
+  generators: { isGenerated: () => false, isStub: () => false } as unknown as Generators,
+});
+const missing = (problems: Problem[]): string[] => problems.filter((p) => p.message.startsWith('No test names')).map((p) => p.symbol!).sort();
+const lint = async (screen: string, m: AppModel = model) => missing(await checks.lintTests(dir, m, screen));
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'needed-'));
+  mkdirSync(join(dir, 'template'));
+  writeFileSync(join(dir, 'template/tsconfig.json'), '{"include":["**/*.ts"]}');
+  checks = make(dir);
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('necessary tests (design 7.6)', () => {
+  it('names every money, permission and rule-value line the spec files leave out', async () => {
+    spec('SCR-003', 'T-007', 'T-008');
+    // T-006: a value the rule works out; T-010: permission; RUL-002: a value on screen no line covers. T-009 (saved data only) may be chosen freely
+    expect(await lint('SCR-003')).toEqual(['RUL-002', 'T-006', 'T-010']);
+  });
+  it('accepts them named in a title or in the comment above a test', async () => {
+    put('tests/SCR-003/screen.spec.ts', "// T-006, RUL-002\ntest('borrows', async () => {});\ntest('T-010 keeper only', async () => {});\n");
+    expect(await lint('SCR-003')).toEqual([]);
+  });
+  it('asks for a test of a button that calls no server', async () => {
+    spec('SCR-002', 'T-003');
+    expect(await lint('SCR-002')).toEqual(['SCR-002.open']);
+    spec('SCR-002', 'SCR-002.open');
+    expect(await lint('SCR-002')).toEqual([]);
+  });
+  it('asks for nothing of a line the book replaced', async () => {
+    const changed = structuredClone(model);
+    changed.screens['SCR-003']!.tests['T-010']!.replaced_by = 'T-099';
+    spec('SCR-003', 'T-006', 'RUL-002');
+    expect(await lint('SCR-003', changed)).toEqual([]);
+  });
+  it('`check`, which `done` runs, fails a test writer that left one out', async () => {
+    spec('SCR-003', 'T-007');
+    const task = { id: 'tsk_1', role: 'test-writer', screen: 'SCR-003', screens: [], change: null, lease: ['tests/SCR-003/'], files: [{ path: 'tests/SCR-003/screen.spec.ts', action: 'write', sha256: null }] } as unknown as TaskRecord;
+    const report = await checks.check({ appDir: dir, task, model });
+    const book = report.steps.find((s) => s.name === 'book')!;
+    expect([book.verdict, missing(book.problems)]).toEqual(['fail', ['RUL-002', 'T-006', 'T-010']]);
+  });
+});
+
+describe('the gate', () => {
+  let w: Awaited<ReturnType<typeof world>>;
+  afterEach(async () => { await w.clean(); });
+
+  it('sends a test writer back for a permission line it skipped', async () => {
+    w = await world();
+    const real = make(w.paths.root);
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: real.lintTests }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task('SCR-003', { 'tests/SCR-003/screen.spec.ts': "test('T-006 RUL-002 borrows', async () => {});\n" }, { role: 'test-writer', lease: ['tests/SCR-003/'] });
+    const verdict = await gate.submit(t.id);
+    expect([verdict.verdict, t.done_failures]).toEqual(['fail', 1]);
+    expect(verdict.text).toContain('No test names T-010');
+  });
+
+  it('does not ask a journey writer for the tests of the screens it walks through', async () => {
+    w = await world();
+    const real = make(w.paths.root);
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: real.lintTests }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('SCR-003.title is reached', async () => {});\n" },
+      { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
+    expect((await gate.submit(t.id)).text).not.toContain('No test names');
+  });
+});
