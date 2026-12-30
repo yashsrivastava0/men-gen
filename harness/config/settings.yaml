@@ -1,6 +1,12 @@
 # config/settings.yaml: what each job uses. Money is in micro-dollars.
-# change one tier to move every job that uses it; "other" is another vendor, for review and backup
-tiers: {strong: claude-opus-5-6, middle: claude-sonnet-5-6, cheap: claude-haiku-5-5, other: gpt-6.1-sol}
+# A tier is a list in order of choice: a job gets the first model whose vendor has a key, so one vendor's key is enough.
+# A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
+# where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
+tiers:
+  strong: [claude-opus-5-6,   gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra]
+  middle: [claude-sonnet-5-6, gpt-6.1-terra]
+  cheap:  [claude-haiku-5-5,  gpt-6-luna]
+  other:  [gpt-6.1-sol,       claude-opus-5-6, claude-sonnet-5-6, gpt-6.1-terra]
 jobs:                        # pictures: required | allowed | no
   art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   rules:        {model: strong, level: high,   backup: other,  output: 32000, pictures: no,       parallel: 1}

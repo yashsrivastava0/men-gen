@@ -1,19 +1,16 @@
 /** A small state and config for the tests of models and runner. No disk, no network. */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parse } from 'yaml';
 import type { CallIdentity, HarnessConfig, LedgerLine, StateStore, TaskRecord } from '../../../src/contracts/index.ts';
-import { FakeClock, HARNESS_ROOT } from '../../../src/core/index.ts';
+import { loadConfig } from '../../../src/config/index.ts';
+import { FakeClock } from '../../../src/core/index.ts';
 
-export function testConfig(change: (c: HarnessConfig) => void = () => undefined): HarnessConfig {
-  const read = (name: string): string => readFileSync(join(HARNESS_ROOT, 'config', name), 'utf8');
-  const settings = parse(read('settings.yaml'), { merge: true }) as HarnessConfig['settings'];
-  const models = parse(read('models.yaml'), { merge: true }) as HarnessConfig['models'];
-  for (const [id, record] of Object.entries(models)) record.id = id;
-  const config: HarnessConfig = { settings, models, live: false, keys: { anthropic: true, openai: true, google: false, pexels: false } };
+/** The shipped files, chosen as on a machine with these keys (default: both vendors). No .env is read. */
+export function testConfig(change: (c: HarnessConfig) => void = () => undefined, env: Record<string, string> = BOTH_KEYS): HarnessConfig {
+  const config = loadConfig({ envFile: '/nonexistent/.env', env });
   change(config);
   return config;
 }
+// The library takes an OpenAI key without "sk-" for a ChatGPT sign-in and sends another request: keep the shape of a real key.
+export const BOTH_KEYS = { ANTHROPIC_API_KEY: 'practice-key-1', OPENAI_API_KEY: 'sk-fake-openai' };
 
 export function fakeState(): { state: StateStore; lines: LedgerLine[]; logs: Record<string, unknown>[]; rows: Map<string, unknown[]>; tasks: TaskRecord[] } {
   const lines: LedgerLine[] = [];

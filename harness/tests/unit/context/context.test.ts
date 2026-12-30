@@ -5,18 +5,17 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AppModel, HarnessConfig, SharedNote, TaskRecord } from '../../../src/contracts/index.ts';
 import { ROLES } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT, buildPaths, newId, readJson } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, buildPaths, newId } from '../../../src/core/index.ts';
 import { createContext } from '../../../src/context/index.ts';
 import { fence } from '../../../src/context/text.ts';
 import { roleOf } from '../../../src/roles/index.ts';
 import { createSkills } from '../../../src/skills/index.ts';
+import { sampleModel, sampleNames, type SampleName } from '../intake/samples.ts';
 
-const MODELS = process.env['MDE_SAMPLE_MODELS'] ?? '/private/tmp/claude-501/s/643452006639/scratchpad/models';
-const samples = ['box-by-box', 'morning-bread'].filter((n) => existsSync(join(MODELS, `${n}.json`)));
 const SECRET = 'state-content-nobody-may-see';
 
-async function setUp(name: string) {
-  const model = await readJson<AppModel>(join(MODELS, `${name}.json`));
+async function setUp(name: SampleName) {
+  const model = await sampleModel(name);
   const paths = buildPaths(await mkdtemp(join(tmpdir(), 'ctx-')), name);
   for (const file of ['runtime/api-sheet.txt', 'frontend/base/api.txt']) {
     if (existsSync(join(paths.template, file))) await cp(join(paths.template, file), join(paths.live, file));
@@ -39,9 +38,7 @@ function task(o: Partial<TaskRecord>): TaskRecord {
 }
 const note = (revision: number, what: string): SharedNote => ({ kind: 'shared_note', revision, change: '', commit: '', area: 'look', files: [], what, replaces: '', how: '', requests: [], at: '' });
 
-if (!samples.length) console.warn(`No sample models in ${MODELS}: the context tests on real books did not run.`);
-
-describe.skipIf(!samples.length).each(samples.length ? samples : ['none'])('context of %s', (name) => {
+describe.each(sampleNames)('context of %s', (name) => {
   it('two tasks of one group share blocks 2 to 4 byte for byte, and nothing volatile is in them', async () => {
     const { model, paths, context } = await setUp(name);
     const group = Object.keys(model.groups).sort().find((g) => model.groups[g]!.screens.length > 1)!;

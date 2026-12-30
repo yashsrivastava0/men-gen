@@ -1,0 +1,6425 @@
+{
+  "schema": "spec.book.v1",
+  "meta": {
+    "name": "Gym Classes",
+    "language": "en",
+    "languages": [
+      "en"
+    ],
+    "size": "small",
+    "research": "none",
+    "only": [],
+    "label": "STAND-IN",
+    "chosen_look": 1,
+    "look_chosen_by": "recommended"
+  },
+  "lines": [],
+  "not_needed": [],
+  "refused": [],
+  "decisions": [],
+  "names": [],
+  "name_requests": [],
+  "ideas": [],
+  "research": [],
+  "page": {
+    "in_short": "A booking app for gym classes: see the week, book a place, join a waiting list, cancel, and see the monthly allowance.",
+    "will_be_built": [
+      "Sign in with an email code.",
+      "See this week's classes, filter them, open one, book or join the waiting list.",
+      "See My bookings, open one and cancel it after a confirmation.",
+      "See the profile with the monthly allowance and a short settings screen."
+    ],
+    "differs": [],
+    "looks": [
+      "A clear bench look: pale grey, white cards, one blue main button."
+    ],
+    "research_note": "Written by hand as a stand-in. Not written by the Spec agent."
+  },
+  "app": [
+    {
+      "id": "APP.name",
+      "text": "Gym Classes",
+      "topic": "name"
+    },
+    {
+      "id": "APP.sentence",
+      "text": "Book your place in this week's gym classes.",
+      "topic": "sentence"
+    }
+  ],
+  "people": [
+    {
+      "id": "ROL-001",
+      "name": "member",
+      "first_screen": "SCR-001",
+      "main_places": [
+        "SCR-002",
+        "SCR-005",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "lines": []
+    }
+  ],
+  "open_points": [],
+  "offers": [],
+  "things": [
+    {
+      "id": "ENT-001",
+      "name": "GymClass",
+      "label": "Gym class",
+      "means": "One class at the gym: a day, a start time, a room and a number of places.",
+      "how_many": "14 in the week",
+      "whose": "the gym",
+      "screens": [
+        "SCR-002",
+        "SCR-003",
+        "SCR-004"
+      ],
+      "fields": [
+        {
+          "id": "ENT-001.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the class.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.name",
+          "name": "name",
+          "type": "text",
+          "means": "The name of the class, like Morning Flow.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "2 to 40 letters",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.kind",
+          "name": "kind",
+          "type": "choice",
+          "means": "What sort of class it is.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "yoga",
+            "strength",
+            "cardio",
+            "dance",
+            "pilates"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.teacher_name",
+          "name": "teacher_name",
+          "type": "text",
+          "means": "The name of the person who teaches the class.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.day",
+          "name": "day",
+          "type": "date",
+          "means": "The day of the class.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.starts_at",
+          "name": "starts_at",
+          "type": "time",
+          "means": "The start time, 24 hour clock, local time.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.length_minutes",
+          "name": "length_minutes",
+          "type": "whole_number",
+          "means": "How long the class lasts, in minutes.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.room",
+          "name": "room",
+          "type": "text",
+          "means": "The room the class is in.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.capacity",
+          "name": "capacity",
+          "type": "whole_number",
+          "means": "How many members the class holds.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.booked_count",
+          "name": "booked_count",
+          "type": "whole_number",
+          "means": "How many places are booked now.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.waiting_count",
+          "name": "waiting_count",
+          "type": "whole_number",
+          "means": "How many members are on the waiting list.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [],
+      "moves": []
+    },
+    {
+      "id": "ENT-002",
+      "name": "Booking",
+      "label": "Booking",
+      "means": "One member's place in one class, or a place on that class's waiting list.",
+      "how_many": "one per member per class",
+      "whose": "the member",
+      "screens": [
+        "SCR-004",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "fields": [
+        {
+          "id": "ENT-002.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the booking.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.gym_class",
+          "name": "gym_class",
+          "type": "reference",
+          "means": "The class this booking is for.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "GymClass",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.member",
+          "name": "member",
+          "type": "reference",
+          "means": "The member who booked.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "Member",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.state",
+          "name": "state",
+          "type": "choice",
+          "means": "Whether the place is booked, waiting or cancelled.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "booked",
+            "waiting",
+            "cancelled"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.waiting_place",
+          "name": "waiting_place",
+          "type": "whole_number",
+          "means": "The place in the waiting list. Empty when booked.",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.booked_at",
+          "name": "booked_at",
+          "type": "moment",
+          "means": "When the member booked, in UTC.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.cancelled_at",
+          "name": "cancelled_at",
+          "type": "moment",
+          "means": "When the booking was cancelled. Empty while it stands.",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [
+        {
+          "id": "STA-001",
+          "name": "booked",
+          "label": "Booked",
+          "means": "The member has a place.",
+          "start": true,
+          "final": false
+        },
+        {
+          "id": "STA-002",
+          "name": "waiting",
+          "label": "Waiting",
+          "means": "The member is on the waiting list.",
+          "start": false,
+          "final": false
+        },
+        {
+          "id": "STA-003",
+          "name": "cancelled",
+          "label": "Cancelled",
+          "means": "The booking is cancelled.",
+          "start": false,
+          "final": true
+        }
+      ],
+      "moves": []
+    },
+    {
+      "id": "ENT-003",
+      "name": "Member",
+      "label": "Member",
+      "means": "A person who signs in with an email address and books classes.",
+      "how_many": "one per account",
+      "whose": "the member",
+      "screens": [
+        "SCR-001",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "fields": [
+        {
+          "id": "ENT-003.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the member.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.name",
+          "name": "name",
+          "type": "text",
+          "means": "The name the member gave.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.email",
+          "name": "email",
+          "type": "email",
+          "means": "The address the member signs in with.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.plan_allowance",
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "means": "Classes the member may book each calendar month.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.joined_on",
+          "name": "joined_on",
+          "type": "date",
+          "means": "The day the member joined.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.reminder_evening",
+          "name": "reminder_evening",
+          "type": "yes_no",
+          "means": "Whether the evening reminder is on.",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.waiting_alert",
+          "name": "waiting_alert",
+          "type": "yes_no",
+          "means": "Whether to be told when a waiting place opens.",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [],
+      "moves": []
+    }
+  ],
+  "routes": [
+    {
+      "id": "SCR-001",
+      "name": "welcome",
+      "path": "/welcome",
+      "needs": [],
+      "works_on": [
+        "requestCode",
+        "signIn"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "The address stays on this phone until the member signs in.",
+      "opened_from": [
+        "SCR-007"
+      ],
+      "from_outside": [
+        "the app is opened while signed out"
+      ],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-002",
+      "name": "week",
+      "path": "/week",
+      "needs": [],
+      "works_on": [
+        "listClasses"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-001"
+      ],
+      "from_outside": [],
+      "main_place": 1,
+      "main_for": [
+        "ROL-001"
+      ]
+    },
+    {
+      "id": "SCR-003",
+      "name": "class_details",
+      "path": "/classes/:class_id",
+      "needs": [
+        {
+          "name": "class_id",
+          "type": "id",
+          "means": "The class the member opened.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getClass"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "A class that has started cannot be booked.",
+      "when_missing": "",
+      "back": "Back to the week's list.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-002"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-004",
+      "name": "booking_confirmed",
+      "path": "/bookings/:booking_id/confirmed",
+      "needs": [
+        {
+          "name": "booking_id",
+          "type": "id",
+          "means": "The booking just made.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getBooking"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "Back to the class.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-003"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-005",
+      "name": "my_bookings",
+      "path": "/bookings",
+      "needs": [],
+      "works_on": [
+        "listMyBookings"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-004",
+        "SCR-006"
+      ],
+      "from_outside": [],
+      "main_place": 2,
+      "main_for": [
+        "ROL-001"
+      ]
+    },
+    {
+      "id": "SCR-006",
+      "name": "booking_details",
+      "path": "/bookings/:booking_id",
+      "needs": [
+        {
+          "name": "booking_id",
+          "type": "id",
+          "means": "The booking the member opened.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getBooking",
+        "cancelBooking"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "Back to my bookings.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-005"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-007",
+      "name": "profile",
+      "path": "/profile",
+      "needs": [],
+      "works_on": [
+        "getProfile"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-008"
+      ],
+      "from_outside": [],
+      "main_place": 3,
+      "main_for": [
+        "ROL-001"
+      ]
+    },
+    {
+      "id": "SCR-008",
+      "name": "settings",
+      "path": "/settings",
+      "needs": [],
+      "works_on": [
+        "getProfile",
+        "updateSettings"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-007"
+      ],
+      "from_outside": [],
+      "main_place": 4,
+      "main_for": [
+        "ROL-001"
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "id": "SHD-01",
+      "name": "me",
+      "means": "The member who is signed in on this phone.",
+      "kept": "until the member signs out",
+      "written_by": [
+        "SCR-001"
+      ],
+      "read_by": [
+        "SCR-002",
+        "SCR-005",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "emptied_when": [
+        "after “Sign out”: all of me"
+      ],
+      "reload_after": [
+        "after “Come in”: all of me, before the next screen is chosen"
+      ],
+      "fields": [
+        {
+          "name": "member_id",
+          "type": "id",
+          "many": false,
+          "means": "The member's code.",
+          "refers_to": "Member",
+          "choices": []
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "means": "The member's name.",
+          "refers_to": "",
+          "choices": []
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "means": "Classes a month.",
+          "refers_to": "",
+          "choices": []
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "OPR-001",
+      "name": "requestCode",
+      "method": "POST",
+      "path": "/sign-in/codes",
+      "does": "Sends a 6-digit sign-in code to the email address.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "Member.email",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "sent_to",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "invalid_email",
+          "when": "the address is not a real address form",
+          "status": 400
+        },
+        {
+          "code": "too_many_codes",
+          "when": "more than 5 codes in 10 minutes",
+          "status": 429
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-001"
+      ]
+    },
+    {
+      "id": "OPR-002",
+      "name": "signIn",
+      "method": "POST",
+      "path": "/sign-in",
+      "does": "Checks the code and signs the member in on this phone.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "Member.email",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "member_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Member.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "wrong_code",
+          "when": "the code is not the one sent",
+          "status": 401
+        },
+        {
+          "code": "code_expired",
+          "when": "the code is older than 10 minutes",
+          "status": 410
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-001"
+      ]
+    },
+    {
+      "id": "OPR-003",
+      "name": "listClasses",
+      "method": "GET",
+      "path": "/classes",
+      "does": "Gives the classes of the week, in time order, filtered by kind and day.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "week_start",
+          "type": "date",
+          "many": false,
+          "required": true,
+          "ref": "GymClass.day",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "kind",
+          "type": "choice",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "day",
+          "type": "choice",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "classes",
+          "type": "GymClass",
+          "many": true,
+          "required": true,
+          "ref": "GymClass.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    {
+      "id": "OPR-004",
+      "name": "getClass",
+      "method": "GET",
+      "path": "/classes/{class_id}",
+      "does": "Gives one class, with the places left and the member's allowance left.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "class_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "GymClass.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "kind",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "teacher_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "day",
+          "type": "date",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "starts_at",
+          "type": "time",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "length_minutes",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "room",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "capacity",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "booked_count",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "waiting_count",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "seats_left",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "allowance_left",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "class_not_found",
+          "when": "no class has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-003"
+      ]
+    },
+    {
+      "id": "OPR-005",
+      "name": "bookClass",
+      "method": "POST",
+      "path": "/classes/{class_id}/bookings",
+      "does": "Books one place in a class, or a place on its waiting list when it is full.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "class_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "GymClass.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "booking_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Booking.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "waiting_place",
+          "type": "whole_number",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "no_allowance",
+          "when": "the member has used the classes of the month",
+          "status": 409
+        },
+        {
+          "code": "already_booked",
+          "when": "the member already has this class",
+          "status": 409
+        },
+        {
+          "code": "class_started",
+          "when": "the class has started",
+          "status": 409
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-003",
+        "SCR-004"
+      ]
+    },
+    {
+      "id": "OPR-006",
+      "name": "getBooking",
+      "method": "GET",
+      "path": "/bookings/{booking_id}",
+      "does": "Gives one booking with its class.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "booking_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Booking.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "waiting_place",
+          "type": "whole_number",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "day",
+          "type": "date",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "starts_at",
+          "type": "time",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "room",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "teacher_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "booking_not_found",
+          "when": "no booking has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-004",
+        "SCR-006"
+      ]
+    },
+    {
+      "id": "OPR-007",
+      "name": "cancelBooking",
+      "method": "DELETE",
+      "path": "/bookings/{booking_id}",
+      "does": "Cancels a booking. A place on the waiting list is given to the next person.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "booking_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Booking.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "booking_not_found",
+          "when": "no booking has this code",
+          "status": 404
+        },
+        {
+          "code": "already_cancelled",
+          "when": "the booking was cancelled before",
+          "status": 409
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-006"
+      ]
+    },
+    {
+      "id": "OPR-008",
+      "name": "listMyBookings",
+      "method": "GET",
+      "path": "/me/bookings",
+      "does": "Gives the member's bookings, booked ones first, then waiting ones, soonest first.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [],
+      "outs": [
+        {
+          "name": "bookings",
+          "type": "Booking",
+          "many": true,
+          "required": true,
+          "ref": "Booking.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-005"
+      ]
+    },
+    {
+      "id": "OPR-009",
+      "name": "getProfile",
+      "method": "GET",
+      "path": "/me",
+      "does": "Gives the member's name, email, allowance, classes booked this month and the settings.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [],
+      "outs": [
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "used_this_month",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "allowance_left",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "reminder_evening",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "waiting_alert",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-007",
+        "SCR-008"
+      ]
+    },
+    {
+      "id": "OPR-010",
+      "name": "updateSettings",
+      "method": "PUT",
+      "path": "/me/settings",
+      "does": "Saves the two switches of the settings.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "reminder_evening",
+          "type": "yes_no",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "waiting_alert",
+          "type": "yes_no",
+          "many": false,
+          "required": false,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "saved",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-008"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "RUL-001",
+      "text": "Each member has a monthly class allowance. Classes left = the allowance minus the classes booked in that calendar month. Waiting places do not count.",
+      "exceptions": "A cancelled class does not count.",
+      "figures": [
+        "classes left this month"
+      ],
+      "screens": [
+        "SCR-003",
+        "SCR-007"
+      ],
+      "operations": [
+        "getClass",
+        "getProfile",
+        "bookClass"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "allowance - booked",
+        "inputs": [
+          "allowance=8",
+          "booked=5"
+        ],
+        "expected": "3",
+        "text": "8 classes a month and 5 booked leaves 3."
+      }
+    },
+    {
+      "id": "RUL-002",
+      "text": "A class holds up to its capacity. A place is free while the booked count is below the capacity. When no place is free, the class offers the waiting list.",
+      "exceptions": "",
+      "figures": [
+        "places left"
+      ],
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "operations": [
+        "listClasses",
+        "getClass"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "capacity - booked",
+        "inputs": [
+          "capacity=12",
+          "booked=12"
+        ],
+        "expected": "0",
+        "text": "12 places and 12 booked leaves no place, so the waiting list is offered."
+      }
+    },
+    {
+      "id": "RUL-003",
+      "text": "A full class has a waiting list in the order of joining. When a booked member cancels, the first person on the waiting list gets the place and a message.",
+      "exceptions": "A member cannot wait for a class they already have a place in.",
+      "figures": [],
+      "screens": [
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "operations": [
+        "bookClass",
+        "cancelBooking"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-004",
+      "text": "A member can cancel up to the start of the class. Cancelling 2 hours or more before the start gives the class back to the allowance. Later cancelling is allowed, but the class is not given back.",
+      "exceptions": "",
+      "figures": [
+        "2 hours"
+      ],
+      "screens": [
+        "SCR-004",
+        "SCR-006"
+      ],
+      "operations": [
+        "cancelBooking"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-005",
+      "text": "A class cannot be booked once it has started.",
+      "exceptions": "",
+      "figures": [],
+      "screens": [
+        "SCR-003"
+      ],
+      "operations": [
+        "bookClass"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-006",
+      "text": "Each member has two switches in Settings: the evening reminder and the waiting list alert. Nothing else is set there.",
+      "exceptions": "",
+      "figures": [],
+      "screens": [
+        "SCR-008"
+      ],
+      "operations": [
+        "updateSettings"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-007",
+      "text": "A sign-in code is valid for 10 minutes. At most 5 codes are sent in 10 minutes to one address.",
+      "exceptions": "",
+      "figures": [
+        "10 minutes"
+      ],
+      "screens": [
+        "SCR-001"
+      ],
+      "operations": [
+        "requestCode",
+        "signIn"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    }
+  ],
+  "everywhere": [
+    {
+      "id": "EVR-001",
+      "text": "Something went wrong on our side. Try again in a minute.",
+      "topic": "server"
+    },
+    {
+      "id": "EVR-002",
+      "text": "No internet. Try again when you are online.",
+      "topic": "network"
+    }
+  ],
+  "phone": [
+    {
+      "id": "PHN-01",
+      "ability": "push_remote",
+      "asked_when": "after the first booking, when the member turns a reminder on",
+      "asks_with": "the phone's own question about notifications",
+      "if_refused": "The reminders stay off. The app still works.",
+      "iphone": "The usual notification question.",
+      "android": "The usual notification question.",
+      "expo_part": "expo-notifications",
+      "screens": [
+        "SCR-008"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "MSG-001",
+      "when": "a place on the waiting list opens and the member is moved into the class",
+      "to": [
+        "ROL-001"
+      ],
+      "to_whom": "the member who was waiting",
+      "channel": "push",
+      "text_key": "message.msg_001",
+      "text": "A place opened in {class_name}. You are booked in.",
+      "opens": "SCR-005",
+      "with_values": [
+        "getBooking.name"
+      ],
+      "switch": "The alert switch in Settings must be on.",
+      "if_refused": "The booking still stands; the member sees it in My bookings."
+    },
+    {
+      "id": "MSG-002",
+      "when": "the evening before a booked class, when the reminder is on",
+      "to": [
+        "ROL-001"
+      ],
+      "to_whom": "the booked member",
+      "channel": "push",
+      "text_key": "message.msg_002",
+      "text": "{class_name} is tomorrow at {starts_at}. Your place is booked.",
+      "opens": "SCR-006",
+      "with_values": [
+        "booking_id"
+      ],
+      "switch": "The evening reminder must be on.",
+      "if_refused": "Nothing is sent. The class still stands."
+    }
+  ],
+  "paths": [
+    {
+      "id": "FLW-001",
+      "name": "First booking",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-001",
+      "left_half_way": "The code is typed but not checked: the member can come back and type it.",
+      "others_see": "Nothing: the app is for one member on one phone.",
+      "done_when": [
+        {
+          "id": "FLW-001.done.1",
+          "text": "The member has a booking or a waiting place, and sees it in My bookings.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.send_code",
+          "does": "Types the email and asks for a code.",
+          "hands_over": "email",
+          "worries": "No code arrives."
+        },
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.come_in",
+          "does": "Types the code and comes in.",
+          "hands_over": "",
+          "worries": "The code is wrong."
+        },
+        {
+          "screen": "SCR-002",
+          "action": "SCR-002.open_class",
+          "does": "Taps a class.",
+          "hands_over": "class_id",
+          "worries": "Full classes."
+        },
+        {
+          "screen": "SCR-003",
+          "action": "SCR-003.book",
+          "does": "Books the class.",
+          "hands_over": "booking_id",
+          "worries": "No allowance left."
+        },
+        {
+          "screen": "SCR-004",
+          "action": "SCR-004.see_bookings",
+          "does": "Sees the booking and goes to My bookings.",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-005",
+          "action": "",
+          "does": "Sees the booking in the list.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": [
+        {
+          "id": "FLW-001.branch.1",
+          "at": 3,
+          "case": "The class is full.",
+          "way_out": "The member joins the waiting list.",
+          "leads_to": "SCR-004"
+        }
+      ]
+    },
+    {
+      "id": "FLW-002",
+      "name": "Cancel a booking",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-005",
+      "left_half_way": "The dialog is open: nothing is cancelled until Yes, cancel.",
+      "others_see": "Nothing.",
+      "done_when": [
+        {
+          "id": "FLW-002.done.1",
+          "text": "The booking is gone from My bookings.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-005",
+          "action": "SCR-005.open_booking",
+          "does": "Taps a booking.",
+          "hands_over": "booking_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-006",
+          "action": "SCR-006.ask_cancel",
+          "does": "Presses Cancel booking.",
+          "hands_over": "",
+          "worries": "Late cancelling."
+        },
+        {
+          "screen": "SCR-006",
+          "action": "SCR-006.confirm_cancel",
+          "does": "Presses Yes, cancel.",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-005",
+          "action": "",
+          "does": "Sees the list without the booking.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": [
+        {
+          "id": "FLW-002.branch.1",
+          "at": 2,
+          "case": "The member changes their mind.",
+          "way_out": "Keep booking closes the dialog.",
+          "leads_to": "SCR-006"
+        }
+      ]
+    }
+  ],
+  "briefs": [
+    {
+      "id": "SCR-001",
+      "name": "Welcome",
+      "main": true,
+      "kind": "start",
+      "family": "auth",
+      "rules": [
+        "RUL-007"
+      ]
+    },
+    {
+      "id": "SCR-002",
+      "name": "Classes this week",
+      "main": true,
+      "kind": "list",
+      "family": "list",
+      "rules": [
+        "RUL-002"
+      ]
+    },
+    {
+      "id": "SCR-003",
+      "name": "Class details",
+      "main": false,
+      "kind": "detail",
+      "family": "detail",
+      "rules": [
+        "RUL-001",
+        "RUL-002",
+        "RUL-003",
+        "RUL-005"
+      ]
+    },
+    {
+      "id": "SCR-004",
+      "name": "Booking confirmed",
+      "main": false,
+      "kind": "confirm",
+      "family": "confirm",
+      "rules": [
+        "RUL-003",
+        "RUL-004"
+      ]
+    },
+    {
+      "id": "SCR-005",
+      "name": "My bookings",
+      "main": true,
+      "kind": "list",
+      "family": "list",
+      "rules": [
+        "RUL-003"
+      ]
+    },
+    {
+      "id": "SCR-006",
+      "name": "Booking details",
+      "main": false,
+      "kind": "form",
+      "family": "form",
+      "rules": [
+        "RUL-003",
+        "RUL-004"
+      ]
+    },
+    {
+      "id": "SCR-007",
+      "name": "Profile",
+      "main": true,
+      "kind": "profile",
+      "family": "profile",
+      "rules": [
+        "RUL-001"
+      ]
+    },
+    {
+      "id": "SCR-008",
+      "name": "Settings",
+      "main": true,
+      "kind": "settings",
+      "family": "settings",
+      "rules": [
+        "RUL-006"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "id": "SCR-001",
+      "job": "A new member learns what the app does, gives an email address and comes in.",
+      "first_question": "What is this, and how do I come in?",
+      "kind": "start",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the code is sent or checked"
+        },
+        {
+          "name": "error",
+          "when": "the code could not be sent or checked"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-001.title",
+          "what": "The app name and a short welcome.",
+          "says": "Welcome to Gym Classes",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "normal"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.intro",
+          "what": "One line on what the app does.",
+          "says": "Book your place in this week's gym classes in a few taps.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.email_label",
+          "what": "The label of the email field.",
+          "says": "Your email address",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.code_note",
+          "what": "Shown once a code is sent.",
+          "says": "We sent a 6-digit code to this address. It is valid for 10 minutes.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "code_sent"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.loading",
+          "what": "Shown while the code is sent or checked.",
+          "says": "Sending your code...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.error",
+          "what": "Shown when sending or checking fails for a reason that is not the code.",
+          "says": "Something went wrong. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-001.email",
+          "label": "Email address",
+          "what": "Email address",
+          "type": "email",
+          "required": true,
+          "limits": "Up to 120 letters, with one @",
+          "starts_as": "empty",
+          "when_wrong": "Says: Please type a valid email address, like name@example.com.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "requestCode.email"
+        },
+        {
+          "id": "SCR-001.code",
+          "label": "6-digit code",
+          "what": "6-digit code",
+          "type": "text",
+          "required": true,
+          "limits": "Exactly 6 digits",
+          "starts_as": "empty",
+          "when_wrong": "Says: That code is not right. Check the email and try again.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "signIn.code"
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-001.send_code",
+          "label": "Send me a code",
+          "does": "Asks the server to send a sign-in code to the typed address.",
+          "stands": "",
+          "works_when": [
+            {
+              "condition": "the email address is typed",
+              "says_otherwise": "The button stays grey. Type your email address first."
+            }
+          ],
+          "operation": "requestCode",
+          "sends": [
+            {
+              "name": "email",
+              "comes_from": "typed.email"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Code sent. Type it below.",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-001.send_code.fail.invalid_email",
+              "code": "invalid_email",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "That email address does not look right.",
+              "next": "Type it again.",
+              "leads_to": "SCR-001"
+            },
+            {
+              "id": "SCR-001.send_code.fail.too_many_codes",
+              "code": "too_many_codes",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "Too many codes were sent. Wait 10 minutes and try again.",
+              "next": "Wait, then try again.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-001.come_in",
+          "label": "Come in",
+          "does": "Checks the code and signs the member in on this phone.",
+          "stands": "",
+          "works_when": [
+            {
+              "condition": "six digits are typed",
+              "says_otherwise": "The button stays grey until six digits are typed."
+            }
+          ],
+          "operation": "signIn",
+          "sends": [
+            {
+              "name": "email",
+              "comes_from": "typed.email"
+            },
+            {
+              "name": "code",
+              "comes_from": "typed.code"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [
+            "getProfile"
+          ],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-001.come_in.fail.wrong_code",
+              "code": "wrong_code",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "That code is not right. Check it and try again.",
+              "next": "Type the code again.",
+              "leads_to": "SCR-001"
+            },
+            {
+              "id": "SCR-001.come_in.fail.code_expired",
+              "code": "code_expired",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "That code has run out. Send a new one.",
+              "next": "Press Send me a code.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-001.moment.new_phone",
+          "moment": "the app opens on a phone that was never signed in",
+          "happens": "The welcome screen shows with both fields empty.",
+          "says": "Welcome to Gym Classes",
+          "can_do": "Type the email address",
+          "question": "How do I come in?",
+          "leads_to": "SCR-001"
+        }
+      ],
+      "rules": [
+        "RUL-007"
+      ],
+      "handover": [
+        {
+          "id": "SCR-001.handover.1",
+          "text": "The first screen a new member sees.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-001.handover.2",
+          "text": "Two steps: the email, then the code.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-001.title",
+        "SCR-001.intro",
+        "SCR-001.email_label",
+        "SCR-001.code_note",
+        "SCR-001.loading",
+        "SCR-001.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-001.test.1",
+          "given": "a phone that was never signed in",
+          "when": "the email address is typed and Send me a code is pressed",
+          "then": "the code field shows, and Come in works once six digits are typed",
+          "rules": [
+            "RUL-007"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-002",
+      "job": "A member sees this week's classes, filters them by kind and day, and opens one.",
+      "first_question": "Which classes are on this week, and which can I still get?",
+      "kind": "list",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the classes load"
+        },
+        {
+          "name": "empty",
+          "when": "no class matches the filters"
+        },
+        {
+          "name": "error",
+          "when": "the classes could not be loaded"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-002.title",
+          "what": "The screen title.",
+          "says": "Classes this week",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "normal"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.week",
+          "what": "The week the list shows.",
+          "says": "Week of {monday}",
+          "sources": [
+            "fixed.monday"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.kind_label",
+          "what": "The label of the kind filter.",
+          "says": "Kind",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.day_label",
+          "what": "The label of the day filter.",
+          "says": "Day",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.list",
+          "what": "The classes in time order. Each row: name, day and start time, room, and places left or Full.",
+          "says": "Each row shows the class name, the day and start time, the room, and the places left or Full.",
+          "sources": [
+            "listClasses.classes"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.loading",
+          "what": "Shown while the classes load.",
+          "says": "Loading the week...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.empty",
+          "what": "Shown when no class matches.",
+          "says": "No classes match. Try another kind or day.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "empty"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.error",
+          "what": "Shown when the classes do not load.",
+          "says": "The classes did not load. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-002.kind",
+          "label": "Kind",
+          "what": "Kind",
+          "type": "choice",
+          "required": false,
+          "limits": "One of yoga, strength, cardio, dance, pilates, or All",
+          "starts_as": "All",
+          "when_wrong": "Says: Pick one kind from the list.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "listClasses.kind"
+        },
+        {
+          "id": "SCR-002.day",
+          "label": "Day",
+          "what": "Day",
+          "type": "choice",
+          "required": false,
+          "limits": "One of the seven days, or All",
+          "starts_as": "All",
+          "when_wrong": "Says: Pick one day from the list.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "listClasses.day"
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-002.open_class",
+          "label": "Open class",
+          "does": "Opens the class the member taps.",
+          "stands": "a row of the list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-003",
+          "hands_over": [
+            "class_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-002.apply_filter",
+          "label": "Show these classes",
+          "does": "Asks for the classes that match the kind and day chosen.",
+          "stands": "",
+          "works_when": [],
+          "operation": "listClasses",
+          "sends": [
+            {
+              "name": "week_start",
+              "comes_from": "fixed.monday"
+            },
+            {
+              "name": "kind",
+              "comes_from": "typed.kind"
+            },
+            {
+              "name": "day",
+              "comes_from": "typed.day"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Classes shown.",
+          "leads_to": "SCR-002",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-002.moment.full",
+          "moment": "a class fills up while the list is open",
+          "happens": "The row changes from places left to Full.",
+          "says": "Full",
+          "can_do": "Join the waiting list",
+          "question": "Is there still a place?",
+          "leads_to": "SCR-003"
+        }
+      ],
+      "rules": [
+        "RUL-002"
+      ],
+      "handover": [
+        {
+          "id": "SCR-002.handover.1",
+          "text": "Lists the week's classes.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-002.handover.2",
+          "text": "Filters keep their choice until the app closes.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-002.title",
+        "SCR-002.week",
+        "SCR-002.kind_label",
+        "SCR-002.day_label",
+        "SCR-002.list",
+        "SCR-002.loading",
+        "SCR-002.empty",
+        "SCR-002.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-002.test.1",
+          "given": "fourteen classes this week",
+          "when": "Kind is set to yoga",
+          "then": "only the yoga classes show, in time order",
+          "rules": [
+            "RUL-002"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-003",
+      "job": "A member reads one class, sees whether a place is left, and books it or joins the waiting list.",
+      "first_question": "Can I book this class, and what does it cost me?",
+      "kind": "detail",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the class loads"
+        },
+        {
+          "name": "full",
+          "when": "no place is left"
+        },
+        {
+          "name": "error",
+          "when": "the class could not be found"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-003.title",
+          "what": "The class name.",
+          "says": "{name}",
+          "sources": [
+            "getClass.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.when",
+          "what": "Day, start time and length.",
+          "says": "{day} at {starts_at}, {length_minutes} minutes",
+          "sources": [
+            "getClass.day",
+            "getClass.starts_at",
+            "getClass.length_minutes"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.where",
+          "what": "Room and teacher.",
+          "says": "{room} with {teacher_name}",
+          "sources": [
+            "getClass.room",
+            "getClass.teacher_name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.seats",
+          "what": "Places left.",
+          "says": "{seats_left} places left of {capacity}",
+          "sources": [
+            "getClass.seats_left",
+            "getClass.capacity"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.waiting",
+          "what": "How many are waiting.",
+          "says": "{waiting_count} people on the waiting list",
+          "sources": [
+            "getClass.waiting_count"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.allowance",
+          "what": "The member's allowance left this month.",
+          "says": "You have {allowance_left} classes left this month.",
+          "sources": [
+            "getClass.allowance_left"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-003.full_note",
+          "what": "Shown when the class is full.",
+          "says": "This class is full. Join the waiting list and you get the place if one opens.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "full"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.loading",
+          "what": "Shown while the class loads.",
+          "says": "Loading the class...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.error",
+          "what": "Shown when the class is not found.",
+          "says": "This class could not be found. Go back and pick another.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-003.book",
+          "label": "Book this class",
+          "does": "Books one place in this class for the member.",
+          "stands": "a full-width button at the bottom",
+          "works_when": [
+            {
+              "condition": "the class has a free place",
+              "says_otherwise": "Hidden. The Join the waiting list button shows instead."
+            }
+          ],
+          "operation": "bookClass",
+          "sends": [
+            {
+              "name": "class_id",
+              "comes_from": "route.class_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "booking_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-003.book.fail.no_allowance",
+              "code": "no_allowance",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "You have used all your classes for this month. Cancel one to book again.",
+              "next": "See My bookings.",
+              "leads_to": "SCR-005"
+            },
+            {
+              "id": "SCR-003.book.fail.already_booked",
+              "code": "already_booked",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "You already have a place in this class.",
+              "next": "See it in My bookings.",
+              "leads_to": "SCR-005"
+            },
+            {
+              "id": "SCR-003.book.fail.class_started",
+              "code": "class_started",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "This class has already started.",
+              "next": "Go back to the list.",
+              "leads_to": "SCR-002"
+            }
+          ],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-003.join_waiting",
+          "label": "Join the waiting list",
+          "does": "Puts the member on the waiting list of a full class.",
+          "stands": "",
+          "works_when": [
+            {
+              "condition": "the class is full",
+              "says_otherwise": "Hidden while places are free."
+            }
+          ],
+          "operation": "bookClass",
+          "sends": [
+            {
+              "name": "class_id",
+              "comes_from": "route.class_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "booking_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-003.join_waiting.fail.no_allowance",
+              "code": "no_allowance",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "You have used all your classes for this month.",
+              "next": "See My bookings.",
+              "leads_to": "SCR-005"
+            },
+            {
+              "id": "SCR-003.join_waiting.fail.already_booked",
+              "code": "already_booked",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "You already have a place in this class.",
+              "next": "See it in My bookings.",
+              "leads_to": "SCR-005"
+            },
+            {
+              "id": "SCR-003.join_waiting.fail.class_started",
+              "code": "class_started",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "This class has already started.",
+              "next": "Go back to the list.",
+              "leads_to": "SCR-002"
+            }
+          ],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-003.back_to_list",
+          "label": "Back to classes",
+          "does": "Goes back to the week's list.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-003.moment.last_place",
+          "moment": "the last place goes while the member reads",
+          "happens": "The places line shows 0 places left.",
+          "says": "This class is full now.",
+          "can_do": "Join the waiting list",
+          "question": "",
+          "leads_to": "SCR-003"
+        }
+      ],
+      "rules": [
+        "RUL-001",
+        "RUL-002",
+        "RUL-003",
+        "RUL-005"
+      ],
+      "handover": [
+        {
+          "id": "SCR-003.handover.1",
+          "text": "Shows one class and its places.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-003.handover.2",
+          "text": "The button depends on whether a place is left.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-003.title",
+        "SCR-003.when",
+        "SCR-003.where",
+        "SCR-003.seats",
+        "SCR-003.waiting",
+        "SCR-003.allowance",
+        "SCR-003.full_note",
+        "SCR-003.loading",
+        "SCR-003.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-003.test.1",
+          "given": "a class with four places left",
+          "when": "Book this class is pressed",
+          "then": "the booking confirmed screen opens",
+          "rules": [
+            "RUL-002"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-004",
+      "job": "A member sees that the place is booked, or that it is on the waiting list, and what to do next.",
+      "first_question": "Am I in, and what happens now?",
+      "kind": "confirm",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the booking loads"
+        },
+        {
+          "name": "error",
+          "when": "the booking could not be found"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-004.title_booked",
+          "what": "Title when the place is booked.",
+          "says": "You are booked in",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "booked"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.title_waiting",
+          "what": "Title when the member is on the waiting list.",
+          "says": "You are on the waiting list",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "waiting"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.class",
+          "what": "The class name and time.",
+          "says": "{name}, {day} at {starts_at}",
+          "sources": [
+            "getBooking.name",
+            "getBooking.day",
+            "getBooking.starts_at"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.where",
+          "what": "Room and teacher.",
+          "says": "{room} with {teacher_name}",
+          "sources": [
+            "getBooking.room",
+            "getBooking.teacher_name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.place",
+          "what": "The place on the waiting list.",
+          "says": "You are place {waiting_place} on the waiting list. We tell you if a place opens.",
+          "sources": [
+            "getBooking.waiting_place"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "waiting"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.note",
+          "what": "The cancel rule in short.",
+          "says": "Cancel 2 hours or more before the class to get the class back in your allowance.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.loading",
+          "what": "Shown while the booking loads.",
+          "says": "Loading your booking...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.error",
+          "what": "Shown when the booking is not found.",
+          "says": "This booking could not be found. See My bookings for your classes.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-004.see_bookings",
+          "label": "See my bookings",
+          "does": "Opens the list of the member's bookings.",
+          "stands": "a full-width button",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-005",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.back_to_classes",
+          "label": "Back to classes",
+          "does": "Goes back to the week's list.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-003",
+        "RUL-004"
+      ],
+      "handover": [
+        {
+          "id": "SCR-004.handover.1",
+          "text": "Confirms the booking or the waiting place.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-004.title_booked",
+        "SCR-004.title_waiting",
+        "SCR-004.class",
+        "SCR-004.where",
+        "SCR-004.place",
+        "SCR-004.note",
+        "SCR-004.loading",
+        "SCR-004.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-004.test.1",
+          "given": "a booking that was just made",
+          "when": "the screen opens",
+          "then": "the class, the day and the time are shown",
+          "rules": [
+            "RUL-004"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-005",
+      "job": "A member sees the classes they have booked and the ones they wait for, and opens one.",
+      "first_question": "Which classes am I in, and which am I waiting for?",
+      "kind": "list",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the bookings load"
+        },
+        {
+          "name": "empty",
+          "when": "the member has no bookings"
+        },
+        {
+          "name": "error",
+          "when": "the bookings could not be loaded"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-005.title",
+          "what": "The screen title.",
+          "says": "My bookings",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "normal"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.list",
+          "what": "Each row: class name, day and start time, and Booked or Waiting place number.",
+          "says": "Each row shows the class name, the day and start time, and Booked or Waiting place number.",
+          "sources": [
+            "listMyBookings.bookings"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.empty",
+          "what": "Shown when there is no booking.",
+          "says": "You have no bookings yet. Find a class for this week.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "empty"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.loading",
+          "what": "Shown while the bookings load.",
+          "says": "Loading your bookings...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.error",
+          "what": "Shown when the bookings do not load.",
+          "says": "Your bookings did not load. Try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-005.open_booking",
+          "label": "Open",
+          "does": "Opens the booking the member taps.",
+          "stands": "a row of the list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-006",
+          "hands_over": [
+            "booking_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-005.find_class",
+          "label": "Find a class",
+          "does": "Goes to this week's classes.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-003"
+      ],
+      "handover": [
+        {
+          "id": "SCR-005.handover.1",
+          "text": "Lists the member's bookings.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-005.title",
+        "SCR-005.list",
+        "SCR-005.empty",
+        "SCR-005.loading",
+        "SCR-005.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-005.test.1",
+          "given": "two bookings and one waiting place",
+          "when": "the screen opens",
+          "then": "booked classes come first, then the waiting one",
+          "rules": [
+            "RUL-003"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-006",
+      "job": "A member sees one booking and can cancel it after a confirmation.",
+      "first_question": "Can I cancel this, and what do I lose?",
+      "kind": "form",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the booking loads"
+        },
+        {
+          "name": "confirm",
+          "when": "the cancel dialog is open"
+        },
+        {
+          "name": "error",
+          "when": "the booking could not be found"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-006.title",
+          "what": "The class name.",
+          "says": "{name}",
+          "sources": [
+            "getBooking.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.when",
+          "what": "Day, start time and room.",
+          "says": "{day} at {starts_at}, {room}",
+          "sources": [
+            "getBooking.day",
+            "getBooking.starts_at",
+            "getBooking.room"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.state",
+          "what": "The state of the booking.",
+          "says": "Status: {state}",
+          "sources": [
+            "getBooking.state"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.place",
+          "what": "The waiting place, when on the waiting list.",
+          "says": "You are place {waiting_place} on the waiting list.",
+          "sources": [
+            "getBooking.waiting_place"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "waiting"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.late_note",
+          "what": "Warns about late cancelling.",
+          "says": "Cancelling less than 2 hours before the class does not give the class back to your allowance.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-006.confirm_title",
+          "what": "Dialog title.",
+          "says": "Cancel this booking?",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "confirm"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.confirm_text",
+          "what": "Dialog text.",
+          "says": "You can book the class again if a place is free.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "confirm"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.loading",
+          "what": "Shown while the booking loads.",
+          "says": "Loading your booking...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.error",
+          "what": "Shown when the booking is not found.",
+          "says": "This booking could not be found.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-006.ask_cancel",
+          "label": "Cancel booking",
+          "does": "Opens the confirm dialog.",
+          "stands": "a button under the details",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-006",
+          "hands_over": [
+            "booking_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-006.keep",
+          "label": "Keep booking",
+          "does": "Closes the dialog and keeps the booking.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-006",
+          "hands_over": [
+            "booking_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-006.confirm_cancel",
+          "label": "Yes, cancel",
+          "does": "Cancels the booking on the server.",
+          "stands": "",
+          "works_when": [],
+          "operation": "cancelBooking",
+          "sends": [
+            {
+              "name": "booking_id",
+              "comes_from": "route.booking_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Booking cancelled.",
+          "leads_to": "SCR-005",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-006.confirm_cancel.fail.booking_not_found",
+              "code": "booking_not_found",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "This booking could not be found. It may be gone already.",
+              "next": "Go to My bookings.",
+              "leads_to": "SCR-005"
+            },
+            {
+              "id": "SCR-006.confirm_cancel.fail.already_cancelled",
+              "code": "already_cancelled",
+              "mode": "message under the button",
+              "kept": "The screen stays as it is.",
+              "says": "This booking was cancelled before.",
+              "next": "Go to My bookings.",
+              "leads_to": "SCR-005"
+            }
+          ],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-006.back",
+          "label": "Back to my bookings",
+          "does": "Goes back to the list.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-005",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-006.moment.class_started",
+          "moment": "the class starts while the dialog is open",
+          "happens": "Cancel is no longer possible.",
+          "says": "This class has started. You cannot cancel it now.",
+          "can_do": "Close the dialog",
+          "question": "",
+          "leads_to": "SCR-006"
+        }
+      ],
+      "rules": [
+        "RUL-003",
+        "RUL-004"
+      ],
+      "handover": [
+        {
+          "id": "SCR-006.handover.1",
+          "text": "Shows one booking and the cancel step.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-006.title",
+        "SCR-006.when",
+        "SCR-006.state",
+        "SCR-006.place",
+        "SCR-006.late_note",
+        "SCR-006.confirm_title",
+        "SCR-006.confirm_text",
+        "SCR-006.loading",
+        "SCR-006.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-006.test.1",
+          "given": "a booked class six hours away",
+          "when": "Yes, cancel is pressed",
+          "then": "the booking goes and the list shows again",
+          "rules": [
+            "RUL-004"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-007",
+      "job": "A member sees their name, their monthly allowance and how many classes are left.",
+      "first_question": "How many classes can I still book this month?",
+      "kind": "profile",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the profile loads"
+        },
+        {
+          "name": "error",
+          "when": "the profile could not be loaded"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-007.title",
+          "what": "The screen title.",
+          "says": "Profile",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "normal"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.name",
+          "what": "The member's name.",
+          "says": "{name}",
+          "sources": [
+            "getProfile.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.email",
+          "what": "The member's email address.",
+          "says": "{email}",
+          "sources": [
+            "getProfile.email"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.plan_title",
+          "what": "Heading of the membership.",
+          "says": "Your membership",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.plan",
+          "what": "The monthly allowance.",
+          "says": "{plan_allowance} classes a month",
+          "sources": [
+            "getProfile.plan_allowance"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.used",
+          "what": "What is used and left.",
+          "says": "Used this month: {used_this_month}. Left: {allowance_left}.",
+          "sources": [
+            "getProfile.used_this_month",
+            "getProfile.allowance_left"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-007.rule",
+          "what": "The allowance rule in plain words.",
+          "says": "Classes left = your monthly classes minus the classes you booked this month. Waiting places do not count.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-007.example",
+          "what": "A worked example.",
+          "says": "For example: 8 classes a month and 5 booked leaves 3.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.loading",
+          "what": "Shown while the profile loads.",
+          "says": "Loading your profile...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.error",
+          "what": "Shown when the profile does not load.",
+          "says": "Your profile did not load. Try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-007.open_settings",
+          "label": "Settings",
+          "does": "Opens the settings.",
+          "stands": "a row under the membership",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-008",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-007.sign_out",
+          "label": "Sign out",
+          "does": "Clears the sign-in on this phone.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [
+            "me"
+          ],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-001"
+      ],
+      "handover": [
+        {
+          "id": "SCR-007.handover.1",
+          "text": "Shows the member and the allowance.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-007.title",
+        "SCR-007.name",
+        "SCR-007.email",
+        "SCR-007.plan_title",
+        "SCR-007.plan",
+        "SCR-007.used",
+        "SCR-007.rule",
+        "SCR-007.example",
+        "SCR-007.loading",
+        "SCR-007.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-007.test.1",
+          "given": "eight a month and two booked",
+          "when": "the screen opens",
+          "then": "it says six classes left",
+          "rules": [
+            "RUL-001"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-008",
+      "job": "A member turns two reminders on or off.",
+      "first_question": "Which reminders do I want?",
+      "kind": "settings",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the settings load"
+        },
+        {
+          "name": "saved",
+          "when": "the switches are saved"
+        },
+        {
+          "name": "error",
+          "when": "the switches did not save"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-008.title",
+          "what": "The screen title.",
+          "says": "Settings",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "normal"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.language",
+          "what": "Says the app has no language choice.",
+          "says": "The app is in English only. There is no language choice.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.reminder_label",
+          "what": "The label of the first switch.",
+          "says": "Remind me the evening before a class",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.waiting_label",
+          "what": "The label of the second switch.",
+          "says": "Tell me when a place opens on my waiting list",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.saved",
+          "what": "Shown after the switches save.",
+          "says": "Saved.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "saved"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.loading",
+          "what": "Shown while the settings load.",
+          "says": "Loading your settings...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-008.error",
+          "what": "Shown when the switches do not save.",
+          "says": "Your settings did not save. Try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-008.reminder",
+          "label": "Evening reminder",
+          "what": "Evening reminder",
+          "type": "yes_no",
+          "required": true,
+          "limits": "On or off",
+          "starts_as": "the saved setting",
+          "when_wrong": "",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "updateSettings.reminder_evening"
+        },
+        {
+          "id": "SCR-008.waiting_alert",
+          "label": "Waiting list alert",
+          "what": "Waiting list alert",
+          "type": "yes_no",
+          "required": true,
+          "limits": "On or off",
+          "starts_as": "the saved setting",
+          "when_wrong": "",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": "updateSettings.waiting_alert"
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-008.save_settings",
+          "label": "Save settings",
+          "does": "Saves both switches on the server.",
+          "stands": "",
+          "works_when": [],
+          "operation": "updateSettings",
+          "sends": [
+            {
+              "name": "reminder_evening",
+              "comes_from": "typed.reminder"
+            },
+            {
+              "name": "waiting_alert",
+              "comes_from": "typed.waiting_alert"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Saved.",
+          "leads_to": "SCR-008",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-008.back_to_profile",
+          "label": "Back to profile",
+          "does": "Goes back to the profile.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-007",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is booked twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-006"
+      ],
+      "handover": [
+        {
+          "id": "SCR-008.handover.1",
+          "text": "Two switches. No language choice.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-008.title",
+        "SCR-008.language",
+        "SCR-008.reminder_label",
+        "SCR-008.waiting_label",
+        "SCR-008.saved",
+        "SCR-008.loading",
+        "SCR-008.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-008.test.1",
+          "given": "reminder is on",
+          "when": "the switch is turned off and saved",
+          "then": "the saved message shows",
+          "rules": [
+            "RUL-006"
+          ]
+        }
+      ],
+      "still_open": []
+    }
+  ],
+  "pretend": [
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-01",
+        "name": "Morning Flow",
+        "kind": "yoga",
+        "teacher_name": "Priya Nair",
+        "day": "2027-01-04",
+        "starts_at": "07:00",
+        "length_minutes": 45,
+        "room": "Studio A",
+        "capacity": 12,
+        "booked_count": 9,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-02",
+        "name": "Lunch Lift",
+        "kind": "strength",
+        "teacher_name": "Tom Becker",
+        "day": "2027-01-04",
+        "starts_at": "12:15",
+        "length_minutes": 40,
+        "room": "Weights Room",
+        "capacity": 10,
+        "booked_count": 10,
+        "waiting_count": 2
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-03",
+        "name": "Evening Spin",
+        "kind": "cardio",
+        "teacher_name": "Maya Ross",
+        "day": "2027-01-05",
+        "starts_at": "18:30",
+        "length_minutes": 45,
+        "room": "Bike Room",
+        "capacity": 14,
+        "booked_count": 12,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-04",
+        "name": "Core and Stretch",
+        "kind": "pilates",
+        "teacher_name": "Elena Ruiz",
+        "day": "2027-01-05",
+        "starts_at": "07:30",
+        "length_minutes": 50,
+        "room": "Studio B",
+        "capacity": 10,
+        "booked_count": 4,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-05",
+        "name": "Dance Party",
+        "kind": "dance",
+        "teacher_name": "Leo Park",
+        "day": "2027-01-06",
+        "starts_at": "19:00",
+        "length_minutes": 60,
+        "room": "Studio A",
+        "capacity": 20,
+        "booked_count": 15,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-06",
+        "name": "Strength Basics",
+        "kind": "strength",
+        "teacher_name": "Tom Becker",
+        "day": "2027-01-06",
+        "starts_at": "06:45",
+        "length_minutes": 45,
+        "room": "Weights Room",
+        "capacity": 10,
+        "booked_count": 6,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-07",
+        "name": "Power Yoga",
+        "kind": "yoga",
+        "teacher_name": "Priya Nair",
+        "day": "2027-01-07",
+        "starts_at": "18:00",
+        "length_minutes": 60,
+        "room": "Studio A",
+        "capacity": 12,
+        "booked_count": 11,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-08",
+        "name": "Interval Run",
+        "kind": "cardio",
+        "teacher_name": "Maya Ross",
+        "day": "2027-01-07",
+        "starts_at": "07:00",
+        "length_minutes": 30,
+        "room": "Bike Room",
+        "capacity": 14,
+        "booked_count": 8,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-09",
+        "name": "Pilates Plus",
+        "kind": "pilates",
+        "teacher_name": "Elena Ruiz",
+        "day": "2027-01-08",
+        "starts_at": "12:00",
+        "length_minutes": 50,
+        "room": "Studio B",
+        "capacity": 10,
+        "booked_count": 7,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-10",
+        "name": "Friday Dance",
+        "kind": "dance",
+        "teacher_name": "Leo Park",
+        "day": "2027-01-08",
+        "starts_at": "18:45",
+        "length_minutes": 60,
+        "room": "Studio A",
+        "capacity": 20,
+        "booked_count": 18,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-11",
+        "name": "Long Yoga",
+        "kind": "yoga",
+        "teacher_name": "Priya Nair",
+        "day": "2027-01-09",
+        "starts_at": "09:00",
+        "length_minutes": 75,
+        "room": "Studio A",
+        "capacity": 12,
+        "booked_count": 3,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-12",
+        "name": "Kettlebell Saturday",
+        "kind": "strength",
+        "teacher_name": "Tom Becker",
+        "day": "2027-01-09",
+        "starts_at": "11:00",
+        "length_minutes": 45,
+        "room": "Weights Room",
+        "capacity": 10,
+        "booked_count": 10,
+        "waiting_count": 1
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-13",
+        "name": "Sunday Stretch",
+        "kind": "pilates",
+        "teacher_name": "Elena Ruiz",
+        "day": "2027-01-10",
+        "starts_at": "10:00",
+        "length_minutes": 45,
+        "room": "Studio B",
+        "capacity": 10,
+        "booked_count": 2,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "GymClass",
+      "set": "typical",
+      "values": {
+        "id": "CLS-14",
+        "name": "Sunday Cycle",
+        "kind": "cardio",
+        "teacher_name": "Maya Ross",
+        "day": "2027-01-10",
+        "starts_at": "16:00",
+        "length_minutes": 45,
+        "room": "Bike Room",
+        "capacity": 14,
+        "booked_count": 13,
+        "waiting_count": 0
+      }
+    },
+    {
+      "thing": "Member",
+      "set": "typical",
+      "values": {
+        "id": "MEM-001",
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com",
+        "plan_allowance": 8,
+        "joined_on": "2026-11-02",
+        "reminder_evening": true,
+        "waiting_alert": true
+      }
+    },
+    {
+      "thing": "Booking",
+      "set": "typical",
+      "values": {
+        "id": "BKG-001",
+        "gym_class": "CLS-01",
+        "member": "MEM-001",
+        "state": "booked",
+        "waiting_place": null,
+        "booked_at": "2026-12-28T18:20:00Z",
+        "cancelled_at": null
+      }
+    },
+    {
+      "thing": "Booking",
+      "set": "typical",
+      "values": {
+        "id": "BKG-002",
+        "gym_class": "CLS-03",
+        "member": "MEM-001",
+        "state": "booked",
+        "waiting_place": null,
+        "booked_at": "2026-12-29T09:05:00Z",
+        "cancelled_at": null
+      }
+    },
+    {
+      "thing": "Booking",
+      "set": "typical",
+      "values": {
+        "id": "BKG-003",
+        "gym_class": "CLS-02",
+        "member": "MEM-001",
+        "state": "waiting",
+        "waiting_place": 2,
+        "booked_at": "2026-12-30T07:40:00Z",
+        "cancelled_at": null
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "thing": "GymClass",
+      "more": "Add a class of the week: a new id, a day from the seven days, a start time, a room and a teacher.",
+      "empty": "The week shows No classes match."
+    },
+    {
+      "thing": "Booking",
+      "more": "Add a booking for MEM-001: a class with places left, state booked, or a class that is full with a waiting place.",
+      "empty": "My bookings shows You have no bookings yet."
+    },
+    {
+      "thing": "Member",
+      "more": "Add a member with a name, an address and a monthly allowance.",
+      "empty": "Profile shows Loading your profile first, then the name."
+    }
+  ],
+  "character": {
+    "in_short": "Gym Classes is a calm, plain booking app. It shows this week's classes and lets a member book one place or join a waiting list.",
+    "answers": [],
+    "world": "A gym's own timetable, on a phone.",
+    "must_hold": [
+      "Words are plain and short.",
+      "Every number of places is shown as a count.",
+      "Cancelling is always one confirm away."
+    ],
+    "must_not": [
+      "No payment, no coach role, no language choice.",
+      "No words that blame the member."
+    ]
+  },
+  "looks": [
+    {
+      "number": 1,
+      "name": "Clear bench",
+      "idea": "A plain gym notice board: pale grey ground, white paper cards, one strong blue for the main button.",
+      "recommended": true,
+      "colours": [
+        {
+          "role": "ground",
+          "light": "#F4F6F8",
+          "dark": "#15181D",
+          "used_for": "The screen behind everything."
+        },
+        {
+          "role": "card",
+          "light": "#FFFFFF",
+          "dark": "#1F242C",
+          "used_for": "Cards, rows and dialogs."
+        },
+        {
+          "role": "text",
+          "light": "#1B2230",
+          "dark": "#EEF2F7",
+          "used_for": "Main text."
+        },
+        {
+          "role": "quiet_text",
+          "light": "#4B5566",
+          "dark": "#AEB7C6",
+          "used_for": "Small notes and labels."
+        },
+        {
+          "role": "line",
+          "light": "#D5DBE3",
+          "dark": "#353C48",
+          "used_for": "Thin dividers."
+        },
+        {
+          "role": "main",
+          "light": "#1A5FB4",
+          "dark": "#7FB2FF",
+          "used_for": "The main button."
+        },
+        {
+          "role": "text_on_main",
+          "light": "#FFFFFF",
+          "dark": "#0B1220",
+          "used_for": "Words on the main button."
+        },
+        {
+          "role": "second",
+          "light": "#6B3FA0",
+          "dark": "#C4A7FF",
+          "used_for": "Waiting list tags."
+        },
+        {
+          "role": "text_on_second",
+          "light": "#FFFFFF",
+          "dark": "#1A0F33",
+          "used_for": "Words on a waiting list tag."
+        },
+        {
+          "role": "success",
+          "light": "#1E7A3C",
+          "dark": "#5FD08A",
+          "used_for": "Booked and saved."
+        },
+        {
+          "role": "text_on_success",
+          "light": "#FFFFFF",
+          "dark": "#0B1F12",
+          "used_for": "Words on a booked tag."
+        },
+        {
+          "role": "warning",
+          "light": "#8A5A00",
+          "dark": "#F2B84B",
+          "used_for": "Few places left."
+        },
+        {
+          "role": "text_on_warning",
+          "light": "#FFFFFF",
+          "dark": "#241700",
+          "used_for": "Words on a warning tag."
+        },
+        {
+          "role": "error",
+          "light": "#B42318",
+          "dark": "#FF8A80",
+          "used_for": "Errors."
+        },
+        {
+          "role": "text_on_error",
+          "light": "#FFFFFF",
+          "dark": "#2A0B09",
+          "used_for": "Words on an error banner."
+        }
+      ],
+      "own_colours": [],
+      "other_colours": [],
+      "other_name": "",
+      "shares": "",
+      "mend": "",
+      "first_sight": "Phone of 390 x 844.",
+      "fonts": [
+        {
+          "name": "System text",
+          "why": "The phone's own font: no font file needed.",
+          "uses": [
+            {
+              "role": "display",
+              "family": "Georgia",
+              "points": 28,
+              "weight": 700,
+              "line_height": 1.2,
+              "note": "The screen title."
+            },
+            {
+              "role": "body",
+              "family": "system-ui",
+              "points": 17,
+              "weight": 400,
+              "line_height": 1.4,
+              "note": "Rows and sentences."
+            },
+            {
+              "role": "label",
+              "family": "system-ui",
+              "points": 14,
+              "weight": 600,
+              "line_height": 1.3,
+              "note": "Labels and tags."
+            }
+          ]
+        }
+      ],
+      "shapes": "Rounded cards, 12 points",
+      "corner_points": 12,
+      "spacing": "8 point grid",
+      "spacing_points": 8,
+      "depth": "Flat, with a thin line",
+      "icons": "The system's outline icons",
+      "pictures": "None",
+      "touch_feedback": "A light press shade",
+      "sound": "None",
+      "motion": [
+        {
+          "what": "A new list appears",
+          "why": "Shows the list changed",
+          "how_fast": "150 ms",
+          "without_motion": "It appears at once."
+        }
+      ],
+      "parts": [
+        {
+          "component": "PrimaryButton",
+          "looks": "Full width, main colour, words in white.",
+          "states": "normal, pressed, grey"
+        }
+      ],
+      "spoilers": [],
+      "patterns": []
+    }
+  ],
+  "patterns": [
+    {
+      "id": "PAT-01",
+      "topic": "bar",
+      "name": "Four places",
+      "how": "The bottom edge shows Classes, My bookings, Profile and Settings, in this order, each with a sign and a word.",
+      "for_looks": [
+        1
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "CMP-01",
+      "name": "TitleBlock",
+      "job": "Shows the screen title and one line under it.",
+      "holds": "A title in Georgia and an optional line.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-02",
+      "name": "TextField",
+      "job": "Takes one typed value.",
+      "holds": "A label, the typed text and a message under it.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-03",
+      "name": "PrimaryButton",
+      "job": "Runs the main action of a screen.",
+      "holds": "One label in white on the main colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-04",
+      "name": "SecondaryButton",
+      "job": "Runs a smaller action.",
+      "holds": "One label in the main colour on the card colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-05",
+      "name": "ClassRow",
+      "job": "One class or booking in a list.",
+      "holds": "Name, day and time, room, and a tag.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-005"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-06",
+      "name": "FilterChips",
+      "job": "Chooses a kind or a day.",
+      "holds": "Small chips in a row; one is chosen.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-07",
+      "name": "StatusTag",
+      "job": "Shows Booked, Waiting, Full or a count of places.",
+      "holds": "A small coloured tag.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-08",
+      "name": "PlaceBar",
+      "job": "Leads to the four places of the app.",
+      "holds": "Four places in a fixed order, each with a sign and a word.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-005",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-09",
+      "name": "Toggle",
+      "job": "An on and off switch.",
+      "holds": "A label and a switch.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-10",
+      "name": "Banner",
+      "job": "Shows a message about loading, saving or an error.",
+      "holds": "One line of text on a coloured strip.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-11",
+      "name": "InfoCard",
+      "job": "A card with facts or one rule.",
+      "holds": "Label and value pairs on the card colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-006",
+        "SCR-007",
+        "SCR-008"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-12",
+      "name": "ConfirmDialog",
+      "job": "Asks one yes or no question.",
+      "holds": "A question, a short line and two buttons.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-13",
+      "name": "KeyFacts",
+      "job": "Shows label and value pairs in a column.",
+      "holds": "Labels in the quiet colour, values in the text colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-14",
+      "name": "EmptyNote",
+      "job": "Explains that a list is empty and what to do.",
+      "holds": "One sentence and one button.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-005"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    }
+  ],
+  "screen_looks": [
+    {
+      "id": "SCR-001",
+      "came_for": "A new member learns what the app does, gives an email address and comes in.",
+      "layouts": [
+        {
+          "id": "SCR-001.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.intro",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.email_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.code_note",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.error",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.email",
+                  "component": "TextField",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.code",
+                  "component": "TextField",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.send_code",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-001.come_in",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-002",
+      "came_for": "A member sees this week's classes, filters them by kind and day, and opens one.",
+      "layouts": [
+        {
+          "id": "SCR-002.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "The four places at the bottom edge",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-002.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-002.week",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.kind_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.day_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.list",
+                  "component": "ClassRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.empty",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.error",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.kind",
+                  "component": "FilterChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.day",
+                  "component": "FilterChips",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-002.open_class",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-002.apply_filter",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom edge"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-003",
+      "came_for": "A member reads one class, sees whether a place is left, and books it or joins the waiting list.",
+      "layouts": [
+        {
+          "id": "SCR-003.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-003.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-003.when",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.where",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.seats",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.waiting",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.allowance",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.full_note",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-003.book",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-003.join_waiting",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-003.back_to_list",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-004",
+      "came_for": "A member sees that the place is booked, or that it is on the waiting list, and what to do next.",
+      "layouts": [
+        {
+          "id": "SCR-004.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-004.title_booked",
+                  "component": "TitleBlock",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-004.title_waiting",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-004.class",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.where",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.place",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.note",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-004.see_bookings",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-004.back_to_classes",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-005",
+      "came_for": "A member sees the classes they have booked and the ones they wait for, and opens one.",
+      "layouts": [
+        {
+          "id": "SCR-005.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "The four places at the bottom edge",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-005.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-005.list",
+                  "component": "ClassRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.empty",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-005.open_booking",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-005.find_class",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom edge"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-006",
+      "came_for": "A member sees one booking and can cancel it after a confirmation.",
+      "layouts": [
+        {
+          "id": "SCR-006.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-006.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-006.when",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.state",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.place",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.late_note",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.confirm_title",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.confirm_text",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-006.ask_cancel",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-006.keep",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-006.confirm_cancel",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-006.back",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-007",
+      "came_for": "A member sees their name, their monthly allowance and how many classes are left.",
+      "layouts": [
+        {
+          "id": "SCR-007.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "The four places at the bottom edge",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.name",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.email",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan_title",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.used",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.rule",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.example",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.open_settings",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-007.sign_out",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom edge"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-008",
+      "came_for": "A member turns two reminders on or off.",
+      "layouts": [
+        {
+          "id": "SCR-008.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "The four places at the bottom edge",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-008.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-008.language",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.reminder_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.waiting_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.saved",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.error",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.reminder",
+                  "component": "Toggle",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-008.waiting_alert",
+                  "component": "Toggle",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-008.save_settings",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-008.back_to_profile",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom edge"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "The last filter stays until the app is closed."
+        }
+      ],
+      "same_in_all": []
+    }
+  ],
+  "words": [
+    {
+      "key": "SCR-001.title",
+      "language": "en",
+      "text": "Welcome to Gym Classes",
+      "where": "SCR-001.title"
+    },
+    {
+      "key": "SCR-001.intro",
+      "language": "en",
+      "text": "Book your place in this week's gym classes in a few taps.",
+      "where": "SCR-001.intro"
+    },
+    {
+      "key": "SCR-001.email_label",
+      "language": "en",
+      "text": "Your email address",
+      "where": "SCR-001.email_label"
+    },
+    {
+      "key": "SCR-001.code_note",
+      "language": "en",
+      "text": "We sent a 6-digit code to this address. It is valid for 10 minutes.",
+      "where": "SCR-001.code_note"
+    },
+    {
+      "key": "SCR-001.loading",
+      "language": "en",
+      "text": "Sending your code...",
+      "where": "SCR-001.loading"
+    },
+    {
+      "key": "SCR-001.error",
+      "language": "en",
+      "text": "Something went wrong. Check your connection and try again.",
+      "where": "SCR-001.error"
+    },
+    {
+      "key": "SCR-001.send_code",
+      "language": "en",
+      "text": "Send me a code",
+      "where": "SCR-001.send_code"
+    },
+    {
+      "key": "SCR-001.send_code.fail.invalid_email",
+      "language": "en",
+      "text": "That email address does not look right.",
+      "where": "SCR-001.send_code.fail.invalid_email"
+    },
+    {
+      "key": "SCR-001.send_code.fail.too_many_codes",
+      "language": "en",
+      "text": "Too many codes were sent. Wait 10 minutes and try again.",
+      "where": "SCR-001.send_code.fail.too_many_codes"
+    },
+    {
+      "key": "SCR-001.come_in",
+      "language": "en",
+      "text": "Come in",
+      "where": "SCR-001.come_in"
+    },
+    {
+      "key": "SCR-001.come_in.fail.wrong_code",
+      "language": "en",
+      "text": "That code is not right. Check it and try again.",
+      "where": "SCR-001.come_in.fail.wrong_code"
+    },
+    {
+      "key": "SCR-001.come_in.fail.code_expired",
+      "language": "en",
+      "text": "That code has run out. Send a new one.",
+      "where": "SCR-001.come_in.fail.code_expired"
+    },
+    {
+      "key": "SCR-002.title",
+      "language": "en",
+      "text": "Classes this week",
+      "where": "SCR-002.title"
+    },
+    {
+      "key": "SCR-002.week",
+      "language": "en",
+      "text": "Week of {monday}",
+      "where": "SCR-002.week"
+    },
+    {
+      "key": "SCR-002.kind_label",
+      "language": "en",
+      "text": "Kind",
+      "where": "SCR-002.kind_label"
+    },
+    {
+      "key": "SCR-002.day_label",
+      "language": "en",
+      "text": "Day",
+      "where": "SCR-002.day_label"
+    },
+    {
+      "key": "SCR-002.list",
+      "language": "en",
+      "text": "Each row shows the class name, the day and start time, the room, and the places left or Full.",
+      "where": "SCR-002.list"
+    },
+    {
+      "key": "SCR-002.loading",
+      "language": "en",
+      "text": "Loading the week...",
+      "where": "SCR-002.loading"
+    },
+    {
+      "key": "SCR-002.empty",
+      "language": "en",
+      "text": "No classes match. Try another kind or day.",
+      "where": "SCR-002.empty"
+    },
+    {
+      "key": "SCR-002.error",
+      "language": "en",
+      "text": "The classes did not load. Check your connection and try again.",
+      "where": "SCR-002.error"
+    },
+    {
+      "key": "SCR-002.open_class",
+      "language": "en",
+      "text": "Open class",
+      "where": "SCR-002.open_class"
+    },
+    {
+      "key": "SCR-002.apply_filter",
+      "language": "en",
+      "text": "Show these classes",
+      "where": "SCR-002.apply_filter"
+    },
+    {
+      "key": "SCR-003.title",
+      "language": "en",
+      "text": "{name}",
+      "where": "SCR-003.title"
+    },
+    {
+      "key": "SCR-003.when",
+      "language": "en",
+      "text": "{day} at {starts_at}, {length_minutes} minutes",
+      "where": "SCR-003.when"
+    },
+    {
+      "key": "SCR-003.where",
+      "language": "en",
+      "text": "{room} with {teacher_name}",
+      "where": "SCR-003.where"
+    },
+    {
+      "key": "SCR-003.seats",
+      "language": "en",
+      "text": "{seats_left} places left of {capacity}",
+      "where": "SCR-003.seats"
+    },
+    {
+      "key": "SCR-003.waiting",
+      "language": "en",
+      "text": "{waiting_count} people on the waiting list",
+      "where": "SCR-003.waiting"
+    },
+    {
+      "key": "SCR-003.allowance",
+      "language": "en",
+      "text": "You have {allowance_left} classes left this month.",
+      "where": "SCR-003.allowance"
+    },
+    {
+      "key": "SCR-003.full_note",
+      "language": "en",
+      "text": "This class is full. Join the waiting list and you get the place if one opens.",
+      "where": "SCR-003.full_note"
+    },
+    {
+      "key": "SCR-003.loading",
+      "language": "en",
+      "text": "Loading the class...",
+      "where": "SCR-003.loading"
+    },
+    {
+      "key": "SCR-003.error",
+      "language": "en",
+      "text": "This class could not be found. Go back and pick another.",
+      "where": "SCR-003.error"
+    },
+    {
+      "key": "SCR-003.book",
+      "language": "en",
+      "text": "Book this class",
+      "where": "SCR-003.book"
+    },
+    {
+      "key": "SCR-003.book.fail.no_allowance",
+      "language": "en",
+      "text": "You have used all your classes for this month. Cancel one to book again.",
+      "where": "SCR-003.book.fail.no_allowance"
+    },
+    {
+      "key": "SCR-003.book.fail.already_booked",
+      "language": "en",
+      "text": "You already have a place in this class.",
+      "where": "SCR-003.book.fail.already_booked"
+    },
+    {
+      "key": "SCR-003.book.fail.class_started",
+      "language": "en",
+      "text": "This class has already started.",
+      "where": "SCR-003.book.fail.class_started"
+    },
+    {
+      "key": "SCR-003.join_waiting",
+      "language": "en",
+      "text": "Join the waiting list",
+      "where": "SCR-003.join_waiting"
+    },
+    {
+      "key": "SCR-003.join_waiting.fail.no_allowance",
+      "language": "en",
+      "text": "You have used all your classes for this month.",
+      "where": "SCR-003.join_waiting.fail.no_allowance"
+    },
+    {
+      "key": "SCR-003.join_waiting.fail.already_booked",
+      "language": "en",
+      "text": "You already have a place in this class.",
+      "where": "SCR-003.join_waiting.fail.already_booked"
+    },
+    {
+      "key": "SCR-003.join_waiting.fail.class_started",
+      "language": "en",
+      "text": "This class has already started.",
+      "where": "SCR-003.join_waiting.fail.class_started"
+    },
+    {
+      "key": "SCR-003.back_to_list",
+      "language": "en",
+      "text": "Back to classes",
+      "where": "SCR-003.back_to_list"
+    },
+    {
+      "key": "SCR-004.title_booked",
+      "language": "en",
+      "text": "You are booked in",
+      "where": "SCR-004.title_booked"
+    },
+    {
+      "key": "SCR-004.title_waiting",
+      "language": "en",
+      "text": "You are on the waiting list",
+      "where": "SCR-004.title_waiting"
+    },
+    {
+      "key": "SCR-004.class",
+      "language": "en",
+      "text": "{name}, {day} at {starts_at}",
+      "where": "SCR-004.class"
+    },
+    {
+      "key": "SCR-004.where",
+      "language": "en",
+      "text": "{room} with {teacher_name}",
+      "where": "SCR-004.where"
+    },
+    {
+      "key": "SCR-004.place",
+      "language": "en",
+      "text": "You are place {waiting_place} on the waiting list. We tell you if a place opens.",
+      "where": "SCR-004.place"
+    },
+    {
+      "key": "SCR-004.note",
+      "language": "en",
+      "text": "Cancel 2 hours or more before the class to get the class back in your allowance.",
+      "where": "SCR-004.note"
+    },
+    {
+      "key": "SCR-004.loading",
+      "language": "en",
+      "text": "Loading your booking...",
+      "where": "SCR-004.loading"
+    },
+    {
+      "key": "SCR-004.error",
+      "language": "en",
+      "text": "This booking could not be found. See My bookings for your classes.",
+      "where": "SCR-004.error"
+    },
+    {
+      "key": "SCR-004.see_bookings",
+      "language": "en",
+      "text": "See my bookings",
+      "where": "SCR-004.see_bookings"
+    },
+    {
+      "key": "SCR-004.back_to_classes",
+      "language": "en",
+      "text": "Back to classes",
+      "where": "SCR-004.back_to_classes"
+    },
+    {
+      "key": "SCR-005.title",
+      "language": "en",
+      "text": "My bookings",
+      "where": "SCR-005.title"
+    },
+    {
+      "key": "SCR-005.list",
+      "language": "en",
+      "text": "Each row shows the class name, the day and start time, and Booked or Waiting place number.",
+      "where": "SCR-005.list"
+    },
+    {
+      "key": "SCR-005.empty",
+      "language": "en",
+      "text": "You have no bookings yet. Find a class for this week.",
+      "where": "SCR-005.empty"
+    },
+    {
+      "key": "SCR-005.loading",
+      "language": "en",
+      "text": "Loading your bookings...",
+      "where": "SCR-005.loading"
+    },
+    {
+      "key": "SCR-005.error",
+      "language": "en",
+      "text": "Your bookings did not load. Try again.",
+      "where": "SCR-005.error"
+    },
+    {
+      "key": "SCR-005.open_booking",
+      "language": "en",
+      "text": "Open",
+      "where": "SCR-005.open_booking"
+    },
+    {
+      "key": "SCR-005.find_class",
+      "language": "en",
+      "text": "Find a class",
+      "where": "SCR-005.find_class"
+    },
+    {
+      "key": "SCR-006.title",
+      "language": "en",
+      "text": "{name}",
+      "where": "SCR-006.title"
+    },
+    {
+      "key": "SCR-006.when",
+      "language": "en",
+      "text": "{day} at {starts_at}, {room}",
+      "where": "SCR-006.when"
+    },
+    {
+      "key": "SCR-006.state",
+      "language": "en",
+      "text": "Status: {state}",
+      "where": "SCR-006.state"
+    },
+    {
+      "key": "SCR-006.place",
+      "language": "en",
+      "text": "You are place {waiting_place} on the waiting list.",
+      "where": "SCR-006.place"
+    },
+    {
+      "key": "SCR-006.late_note",
+      "language": "en",
+      "text": "Cancelling less than 2 hours before the class does not give the class back to your allowance.",
+      "where": "SCR-006.late_note"
+    },
+    {
+      "key": "SCR-006.confirm_title",
+      "language": "en",
+      "text": "Cancel this booking?",
+      "where": "SCR-006.confirm_title"
+    },
+    {
+      "key": "SCR-006.confirm_text",
+      "language": "en",
+      "text": "You can book the class again if a place is free.",
+      "where": "SCR-006.confirm_text"
+    },
+    {
+      "key": "SCR-006.loading",
+      "language": "en",
+      "text": "Loading your booking...",
+      "where": "SCR-006.loading"
+    },
+    {
+      "key": "SCR-006.error",
+      "language": "en",
+      "text": "This booking could not be found.",
+      "where": "SCR-006.error"
+    },
+    {
+      "key": "SCR-006.ask_cancel",
+      "language": "en",
+      "text": "Cancel booking",
+      "where": "SCR-006.ask_cancel"
+    },
+    {
+      "key": "SCR-006.keep",
+      "language": "en",
+      "text": "Keep booking",
+      "where": "SCR-006.keep"
+    },
+    {
+      "key": "SCR-006.confirm_cancel",
+      "language": "en",
+      "text": "Yes, cancel",
+      "where": "SCR-006.confirm_cancel"
+    },
+    {
+      "key": "SCR-006.confirm_cancel.fail.booking_not_found",
+      "language": "en",
+      "text": "This booking could not be found. It may be gone already.",
+      "where": "SCR-006.confirm_cancel.fail.booking_not_found"
+    },
+    {
+      "key": "SCR-006.confirm_cancel.fail.already_cancelled",
+      "language": "en",
+      "text": "This booking was cancelled before.",
+      "where": "SCR-006.confirm_cancel.fail.already_cancelled"
+    },
+    {
+      "key": "SCR-006.back",
+      "language": "en",
+      "text": "Back to my bookings",
+      "where": "SCR-006.back"
+    },
+    {
+      "key": "SCR-007.title",
+      "language": "en",
+      "text": "Profile",
+      "where": "SCR-007.title"
+    },
+    {
+      "key": "SCR-007.name",
+      "language": "en",
+      "text": "{name}",
+      "where": "SCR-007.name"
+    },
+    {
+      "key": "SCR-007.email",
+      "language": "en",
+      "text": "{email}",
+      "where": "SCR-007.email"
+    },
+    {
+      "key": "SCR-007.plan_title",
+      "language": "en",
+      "text": "Your membership",
+      "where": "SCR-007.plan_title"
+    },
+    {
+      "key": "SCR-007.plan",
+      "language": "en",
+      "text": "{plan_allowance} classes a month",
+      "where": "SCR-007.plan"
+    },
+    {
+      "key": "SCR-007.used",
+      "language": "en",
+      "text": "Used this month: {used_this_month}. Left: {allowance_left}.",
+      "where": "SCR-007.used"
+    },
+    {
+      "key": "SCR-007.rule",
+      "language": "en",
+      "text": "Classes left = your monthly classes minus the classes you booked this month. Waiting places do not count.",
+      "where": "SCR-007.rule"
+    },
+    {
+      "key": "SCR-007.example",
+      "language": "en",
+      "text": "For example: 8 classes a month and 5 booked leaves 3.",
+      "where": "SCR-007.example"
+    },
+    {
+      "key": "SCR-007.loading",
+      "language": "en",
+      "text": "Loading your profile...",
+      "where": "SCR-007.loading"
+    },
+    {
+      "key": "SCR-007.error",
+      "language": "en",
+      "text": "Your profile did not load. Try again.",
+      "where": "SCR-007.error"
+    },
+    {
+      "key": "SCR-007.open_settings",
+      "language": "en",
+      "text": "Settings",
+      "where": "SCR-007.open_settings"
+    },
+    {
+      "key": "SCR-007.sign_out",
+      "language": "en",
+      "text": "Sign out",
+      "where": "SCR-007.sign_out"
+    },
+    {
+      "key": "SCR-008.title",
+      "language": "en",
+      "text": "Settings",
+      "where": "SCR-008.title"
+    },
+    {
+      "key": "SCR-008.language",
+      "language": "en",
+      "text": "The app is in English only. There is no language choice.",
+      "where": "SCR-008.language"
+    },
+    {
+      "key": "SCR-008.reminder_label",
+      "language": "en",
+      "text": "Remind me the evening before a class",
+      "where": "SCR-008.reminder_label"
+    },
+    {
+      "key": "SCR-008.waiting_label",
+      "language": "en",
+      "text": "Tell me when a place opens on my waiting list",
+      "where": "SCR-008.waiting_label"
+    },
+    {
+      "key": "SCR-008.saved",
+      "language": "en",
+      "text": "Saved.",
+      "where": "SCR-008.saved"
+    },
+    {
+      "key": "SCR-008.loading",
+      "language": "en",
+      "text": "Loading your settings...",
+      "where": "SCR-008.loading"
+    },
+    {
+      "key": "SCR-008.error",
+      "language": "en",
+      "text": "Your settings did not save. Try again.",
+      "where": "SCR-008.error"
+    },
+    {
+      "key": "SCR-008.save_settings",
+      "language": "en",
+      "text": "Save settings",
+      "where": "SCR-008.save_settings"
+    },
+    {
+      "key": "SCR-008.back_to_profile",
+      "language": "en",
+      "text": "Back to profile",
+      "where": "SCR-008.back_to_profile"
+    },
+    {
+      "key": "message.msg_001",
+      "language": "en",
+      "text": "A place opened in {class_name}. You are booked in.",
+      "where": "MSG-001"
+    },
+    {
+      "key": "message.msg_002",
+      "language": "en",
+      "text": "{class_name} is tomorrow at {starts_at}. Your place is booked.",
+      "where": "MSG-002"
+    }
+  ],
+  "flags": []
+}

@@ -1,4 +1,17 @@
-# Status of the coding harness at the 02:30 stop, 2026-12-27
+# Status of the coding harness
+
+## Night run in the cloud, from 2026-12-30 (Linux, no key)
+
+| Phase (START-HERE) | State |
+| --- | --- |
+| 1 Green ground | **passed**: types, layers, 723 unit tests; 2 skipped (they need the macOS box) |
+| A One key is enough | **passed offline**: unit tests with a fake env; no real call |
+| C Second sample app (gym classes, 8 screens) | book written and passes `check`; phases 3 and 4 not yet run on it |
+| 2 to 6, D | in work or not started |
+
+Everything below is older: the state at the 02:30 stop of 2026-12-27, and the note of 2026-12-31.
+
+## At the start of the night run (2026-12-27 to 2026-12-31)
 
 **In one line:** every part of the harness is written and pushed, most parts pass their own offline tests, but no screen of a generated app has been seen working in a browser yet, no app has been built from start to end, and no real model has ever answered.
 

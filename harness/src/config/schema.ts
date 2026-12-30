@@ -16,8 +16,13 @@ const job = z.strictObject({
 });
 const perRole = (value: z.ZodNumber) => z.strictObject(Object.fromEntries(ROLES.map((r) => [r, value])) as Record<(typeof ROLES)[number], z.ZodNumber>);
 
-export const settingsSchema: z.ZodType<Settings> = z.strictObject({
-  tiers: z.record(z.string(), z.string().min(1)),
+/** A tier is one model or a list in order of choice; the file may write either. */
+const choices = z.union([z.string().min(1).transform((id) => [id]), z.array(z.string().min(1)).min(1)]);
+/** The settings as the file holds them, before `choose-models.ts` picks one model for each tier. */
+export type FileSettings = Omit<Settings, 'tiers'> & { tiers: Record<string, string[]> };
+
+export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
+  tiers: z.record(z.string(), choices),
   jobs: z.strictObject(Object.fromEntries(JOBS.map((j) => [j, job])) as Record<(typeof JOBS)[number], typeof job>),
   context: z.strictObject({ reserve: count, margin: z.number().min(0).max(0.9), handovers_per_task: count }),
   pictures: z.strictObject({ max: count, max_side_px: z.number().int().min(64).max(8000) }),
@@ -60,6 +65,7 @@ export const modelSchema: z.ZodType<Omit<ModelRecord, 'id'>> = z.strictObject({
   system_mid_conversation: z.boolean(), note_role: z.enum(['system', 'user']), levels: z.array(level).min(1),
   level_floor: level.optional(),
   pictures: z.strictObject({ input: z.boolean(), in_results: z.boolean(), patch_px: some, max_per_request: count }),
-  price: z.strictObject({ input: count, output: count, read: count, write_short: count, write_long: count }),
+  // above zero: a price that is missing or zero would let a call count as free against the money limit
+  price: z.strictObject({ input: some, output: some, read: some, write_short: some, write_long: some }),
   price_step: z.strictObject({ above: some, input_times: z.number().min(1), output_times: z.number().min(1) }).optional(),
 });

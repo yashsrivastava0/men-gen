@@ -5,3 +5,4 @@ export { createPracticeModel } from './practice/model.ts';
 export type { PracticeModel, PracticeReply, PracticeRequest, PracticeScript } from './practice/model.ts';
 export { defaultPractice } from './practice/default.ts';
 export type { PracticeAnswer, PracticeAnswers } from './practice/default.ts';
+export { keyNamesOf, listedPrice, noKeyHelp, vendorNames } from './vendors.ts';

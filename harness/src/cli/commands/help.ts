@@ -24,7 +24,7 @@ const SAYS: Record<string, string> = {
   report: 'what works, what is a placeholder, what was not run',
   open: 'opens the page of a build',
   clean: 'lists, then removes work folders, trials, old pictures and old builds',
-  models: 'which model each job uses, prices, keys present or not',
+  models: 'which model each job uses and its backup, prices, which keys are set',
   help: 'this text',
 };
 

@@ -23,6 +23,24 @@ function vendorOf(record: ModelRecord): Vendor {
   return vendor;
 }
 
+/** The variables a vendor's key may stand in; the first is the usual one. */
+export const keyNamesOf = (vendor: string): string[] => VENDORS[vendor]?.keys ?? [];
+export const vendorNames = (): string[] => Object.keys(VENDORS);
+
+/** What to do when no model has a key. */
+export function noKeyHelp(models: Record<string, ModelRecord>): string {
+  const names = [...new Set(Object.values(models).flatMap((m) => keyNamesOf(m.vendor).slice(0, 1)))];
+  return `Put one key in harness/.env: ${names.join(' or ')}. One vendor is enough.`;
+}
+
+/** Whether the installed library lists the price of our table. Our table is what the money limit uses. */
+export function listedPrice(record: ModelRecord): 'same' | 'different' | 'not listed' {
+  const cost = (vendorOf(record).catalog[record.id] as Model<Api> | undefined)?.cost;
+  if (!cost) return 'not listed';
+  const same = (usd: number, micro: number): boolean => Math.round(usd * 1_000_000) === micro;
+  return same(cost.input, record.price.input) && same(cost.output, record.price.output) && same(cost.cacheRead, record.price.read) ? 'same' : 'different';
+}
+
 /** Starts from Pi's catalog; our record wins where both speak. The vendor may never swap the model by itself (6.10). */
 export function piModel(record: ModelRecord): Model<Api> {
   const vendor = vendorOf(record);
@@ -49,5 +67,5 @@ export function keyFor(record: ModelRecord, env: Record<string, string | undefin
       return value;
     }
   }
-  throw new HarnessError('key', `No key for the model ${record.id}: set ${vendorOf(record).keys[0]} in .env.`);
+  throw new HarnessError('key', `No key for the model ${record.id}: set ${vendorOf(record).keys[0]} in harness/.env.`);
 }

@@ -18,7 +18,7 @@ claude-haiku-5-5:
   level_floor: medium        # measured in this repository's gateway: low extracted worse
   price_step: {above: 100000, input_times: 5, output_times: 5}
   price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 200000}
-gpt-6.1-sol:
+gpt-6.1-sol: &gpt
   vendor: openai
   window: 1050000
   max_output: 128000
@@ -29,3 +29,11 @@ gpt-6.1-sol:
   pictures: {input: true, in_results: true, patch_px: 32, max_per_request: 1500}
   price_step: {above: 272000, input_times: 2, output_times: 1.5}
   price: {input: 2000000, output: 10000000, read: 100000, write_short: 2500000, write_long: 5000000}
+gpt-6.1-terra:             # window and prices of these two: the catalogue of the installed pi-ai 1.12.0
+  <<: *gpt
+  window: 272000
+  price: {input: 1000000, output: 5000000, read: 50000, write_short: 1250000, write_long: 2500000}
+gpt-6-luna:
+  <<: *gpt
+  window: 272000
+  price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 250000}
