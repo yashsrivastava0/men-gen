@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-31 (newest, D-452): every branch is in `main`, and `feat/combined-work` is at the same commit; work goes on on `feat/combined-work`.** This includes the part-built harness (`harness/`) and Meta as a fourth model vendor (D-451, never called live). The harness unit tests were not run on the merged code. The `claude/*` branches hold no commit that `main` lacks.
+> **2026-12-31 (newest, D-452): every branch is in `main`, and `feat/combined-work` is at the same commit; work goes on on `feat/combined-work`.** This includes the part-built harness (`harness/`) and Meta as a fourth model vendor (D-451, never called live). The harness unit tests were not run on the merged code. The `claude/*` branches were removed the same day on the owner's yes; D-452 lists their tips.
 
 > **2026-12-27: the coding harness, agent 5, is being built in TypeScript in `harness/` (D-448 to D-450).** On `main` since 2026-12-31. What works and what is not proven: `docs/harness-study/implementation/STATUS.md`. No real model has run: there was no key. How to start it: `harness/README.md`.
 
@@ -154,7 +154,7 @@ How it got here, in order (decisions in `DECISIONS.md`, progress in `PROGRESS.md
 
 ## 3. Branches and the remote
 
-`origin` is the GitHub remote. The two branches to use are **`main`** and **`feat/combined-work`**. After D-434 they held the same commit; new work goes on `feat/combined-work` and reaches `main` with the owner's yes. Since 2026-12-31 every `claude/*` branch's commits are in both; D-452 lists their tips.
+`origin` is the GitHub remote. The two branches to use are **`main`** and **`feat/combined-work`**. After D-434 they held the same commit; new work goes on `feat/combined-work` and reaches `main` with the owner's yes. Since 2026-12-31 these are the only two branches; the `claude/*` branches were removed, and D-452 lists their tips.
 
 Tags: `pre/<task>-<yyyymmdd-hhmm>` are safe points taken before risky work (go back with `git switch -c recover/<name> <tag>`); `compass/*` and `research/*` mark finished phases; `checkpoint/*` are named restore points. `git tag -n1` prints each tag's description.
 

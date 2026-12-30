@@ -588,4 +588,4 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 
 - [x] Three unmerged lines merged (5e987e00, aeea9e27, f103e168), rule-test wording fixed (a9000b38); unit, integration and end-to-end run
 - [ ] Harness unit tests on a quiet machine
-- [ ] Owner's approval, then remove the other branches
+- [x] Owner approved; 10 branches removed on GitHub and 6 on the Mac, each tip checked to be in `main` first
