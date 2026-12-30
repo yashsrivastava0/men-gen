@@ -20,7 +20,7 @@ export type LinkHook = (link: { route: string; values: Values; user: Person | nu
 export function openLink(address: string): boolean {
   const hit = matchLink(links as readonly LinkSpec[], address, app.scheme);
   if (!hit) return false;
-  const hook = (rules as { links?: Record<string, LinkHook> }).links?.[hit.route];
+  const hook = (rules as unknown as { links?: Record<string, LinkHook> }).links?.[hit.route];
   let to: { route: string; values?: Values } | null = hit;
   if (hook) {
     try {
