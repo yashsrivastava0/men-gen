@@ -32,6 +32,12 @@ test('look, tap and logs on one slot', { timeout: 50_000 }, async () => {
     expect(existsSync(join(f.paths.root, seen.shot ?? 'none'))).toBe(true);
     expect((await f.trials.look({ ...at, screen: 'SCR-001', device: 'web-small', state: 'nope' })).text).toMatch(/^error not_found: SCR-001 has no starting state 'nope'\. Use one of: typical/);
     expect((await f.trials.look({ ...at, screen: 'SCR-001', device: 'phone' })).text).toMatch(/^look: did-not-run/);
+    // one element is measured only when it is asked for: its box and its own picture, or null when it is not there
+    expect('element' in seen).toBe(false);
+    const pointed = await f.trials.look({ ...at, screen: 'SCR-001', device: 'web-small', element: 'SCR-001.add' });
+    expect(pointed.element).toMatchObject({ width: 120, height: 48 });
+    expect(pointed.element!.picture.length).toBeGreaterThan(100);
+    expect((await f.trials.look({ ...at, screen: 'SCR-001', device: 'web-small', element: 'SCR-001.none' })).element).toBeNull();
     expect((await f.trials.tap({ ...at, action: 'press', id: 'SCR-001.add' })).text).toContain('calls: addTask(a=1) ok');
     expect((await f.trials.tap({ ...at, action: 'press', id: 'SCR-001.dead' })).text).toContain('nothing changed');
     expect((await f.trials.tap({ ...at, action: 'press', id: 'SCR-001.none' })).text).toMatch(/^error not_found/);

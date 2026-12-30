@@ -288,14 +288,17 @@ export interface TrialService {
   /** tests without a browser: tests/rules, tests/calls, tests/generated/rules. A skipped test counts as waiting, never as a pass */
   runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun>;
   try(o: { task: TaskRecord; testsDir: string; model: AppModel; tests: 'all' | 'none'; only?: string[]; signal?: AbortSignal }): Promise<{ verdict: Verdict; run: TestRun | null; text: string }>;
-  look(o: LookInput): Promise<{ ok: boolean; picture: Picture | null; text: string; shot: string | null; problems: Problem[] }>;
+  /** `element` only when LookInput named one and it was measured: null = it is not on the screen; absent = not measured */
+  look(o: LookInput): Promise<{ ok: boolean; picture: Picture | null; text: string; shot: string | null; problems: Problem[]; element?: ElementShot | null }>;
   tap(o: { task: TaskRecord; model: AppModel; testsDir: string; action: 'press' | 'type' | 'swipe' | 'scroll' | 'back' | 'wait'; id?: string; text?: string; direction?: string; screen?: string; state?: string }): Promise<{ ok: boolean; text: string }>;
   logs(task: TaskRecord, o: { source: string; contains?: string; request_id?: string; lines?: number }): Promise<string>;
   closeTask(task: string): Promise<void>;
   closeAll(): Promise<void>;
   queueLength(): number;
 }
-export interface LookInput { task: TaskRecord; model: AppModel; testsDir: string; appDir?: string; screen: string; state?: string; device: 'web-small' | 'web-large' | 'phone'; dark?: boolean; large_text?: boolean; full_page?: boolean; words_only?: boolean; signal?: AbortSignal }
+export interface LookInput { task: TaskRecord; model: AppModel; testsDir: string; appDir?: string; screen: string; state?: string; device: 'web-small' | 'web-large' | 'phone'; dark?: boolean; large_text?: boolean; full_page?: boolean; words_only?: boolean; element?: string /* a test ID */; signal?: AbortSignal }
+/** One element of a screen: its box in the window, in points, and a picture of only it. */
+export interface ElementShot { x: number; y: number; width: number; height: number; picture: string /* base64 PNG */ }
 export interface TestRun { verdict: Verdict; results: { id: string; title: string; screen: string | null; verdict: Verdict; unsteady: boolean; ms: number; message?: string; expected?: string; got?: string; book_lines: string[]; guards: ('money' | 'permission' | 'saved-data' | 'duplicate')[] }[]; console: string[] }
 
 // ---------------------------------------------------------------- the gate (src/gate): createGate(deps)

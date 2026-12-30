@@ -15,9 +15,12 @@ import { me } from './seam';
 export interface Place { route: string; label: string; testID: string; active: boolean }
 export interface BarProps { places: readonly Place[]; onGo: (route: string) => void }
 
-/** The app's own bar when the kit has one named PlaceBar or Bar, else the ready one of frontend/base, else the plain one below. */
-const parts = kit as unknown as Record<string, ComponentType<BarProps> | undefined>;
-const OwnBar = parts.PlaceBar ?? parts.Bar;
+/**
+ * The app's own bar when the kit has one named PlaceBar or Bar, else the ready one of frontend/base, else the plain one below.
+ * A part that is still the stub code wrote (`isStub`) draws its name and no place to press, so it is passed over.
+ */
+const parts = kit as unknown as Record<string, (ComponentType<BarProps> & { isStub?: boolean }) | undefined>;
+const OwnBar = [parts.PlaceBar, parts.Bar].find((part) => part && !part.isStub);
 
 /** The places of a role, at most 5; without a role those of the only role there is. Empty: no bar. */
 export function placesFor(role: string | null): string[] {

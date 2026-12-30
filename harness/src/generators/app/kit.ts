@@ -54,7 +54,7 @@ function kitStub(name: string, component: ComponentRecord): string {
   const touched = /touch|press|tap|button|chosen|selected|switch/i.test([component.job, ...component.states].join(' '));
   const typed = /typed|typing|keyboard|field|letters are written/i.test([component.job, ...component.states].join(' '));
   return file([
-    `// ${name}: a stub made by code. Build the real part here, then take the line with isStub out.`,
+    `// ${name}: a stub made by code. Build the real part here, then take both lines with isStub out.`,
     ...note('Job', component.job),
     ...note('Holds', component.holds, 1200),
     ...note('Screen reader', component.reader),
@@ -89,6 +89,10 @@ function kitStub(name: string, component: ComponentRecord): string {
     '    </base.Column>',
     '  );',
     '}',
+    '',
+    // MainPlaces.tsx reads it: a stub named as the bar must not take the place of the ready bar, or no tab can be pressed
+    '/** The shell knows by this that the part is not built yet. Take it out together with the other isStub line. */',
+    `${name}.isStub = isStub;`,
   ], null);
 }
 

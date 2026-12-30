@@ -41,7 +41,8 @@ export function screenRoute<P extends object>(routeName: string, Screen: Compone
     useFocusEffect(useCallback(() => {
       const now = parseValues(route!.needs, JSON.parse(asText) as Values);
       const user = me.get();
-      const own = (rules as { gate?: Gate }).gate;
+      // `unknown` first: what the rules worker's file exports is not known here, and a direct cast is a type error
+      const own = (rules as unknown as { gate?: Gate }).gate;
       const answer = askGate({
         route: route!, wrong: now.wrong, person: user, navigation: nav,
         gate: own ? () => own({ route: routeName, user, role: user?.role ?? null, shared: host.shared() }) : undefined,
