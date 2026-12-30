@@ -597,12 +597,12 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Prepared for cloud machines: setup and reference scripts, the start page, `harness/CLAUDE.md`, practice mode runs on Linux (not yet run on one)
 - [x] 1 Green ground: `pnpm check` passes on Linux: 723 pass, 2 skipped, the macOS box (33eedb5)
 - [x] 2 One app opens: the reference app and its browser tests: 5/5, 14 browser tests, on Linux (0f92296)
-- [ ] 3 Every screen of both sample books opens
+- [x] 3 Every screen of both sample books opens: skeleton.test.ts 18/18, Box by Box 20/20, Morning Bread 7/7, gym classes 8/8 (f042019)
 - [ ] 4 One whole practice build reaches the first preview
 - [ ] 5 Five wishes and a restore land
 - [x] 6 The database switch passes and the data survives: 6/6; store on PostgreSQL 16 with the pg driver 80/80 (f0541b5)
 - [x] A One vendor's key is enough for a live build: by unit tests with a fake env, no real call (63b5231, D-455)
-- [ ] C A second sample app of about 8 screens passes check (done, e9f7d50), phase 3 and phase 4 (not yet)
+- [ ] C A second sample app of about 8 screens passes check (e9f7d50) and phase 3 (f042019); phase 4 not yet
 - [ ] D What is not written is written
 - [ ] `MORNING.md`: what is done, what is not, how to test with a key
 - [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
