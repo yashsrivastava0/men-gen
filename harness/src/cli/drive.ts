@@ -17,6 +17,8 @@ export interface DriveOptions {
   moveOver?: boolean;
   /** opens the page in the browser */
   show?: boolean;
+  /** serve Studio too, give its address, and keep it open when the build breaks */
+  studio?: boolean;
   /** one thing to do as soon as the build has been recovered; its refusal ends the command */
   first?: UserAction;
 }
@@ -63,19 +65,33 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
   let forget = async () => {};
   let first = o.first ?? null;
   const given = new Map<string, number>();
+  let fault: string | null = null; // Studio only: why the builder broke
+  const exit = () => (fault ? EXIT.broke : exitOf(conductor.snapshot()));
   try {
     if (o.web) {
-      page = await harness.web(o.port ?? harness.config.settings.preview.port - 1);
+      page = await harness.web(o.port ?? harness.config.settings.preview.port - 1, o.studio ? { studio: true, log: ctx.out } : undefined);
       forget = await notePage(harness.paths, page.url);
-      ctx.out(`Page: ${page.url}`);
-      if (o.show) await ctx.openUrl(page.url);
     }
+    const address = page && o.studio ? `${page.url}/studio` : page?.url;
+    if (address) {
+      ctx.out(`${o.studio ? 'Studio' : 'Page'}: ${address}`);
+      if (o.show) await ctx.openUrl(address);
+    }
+    if (halt) return EXIT.paused; // Ctrl+C while the page was being prepared
     if (o.moveOver) ctx.out(plain((await conductor.act({ do: 'move-over' })).say));
     if (o.resume) ctx.out(plain((await conductor.act({ do: 'resume' })).say));
     for (;;) {
-      await conductor.start(); // comes back when nothing runs any more
+      try {
+        await conductor.start(); // comes back when nothing runs any more
+        fault = null;
+      } catch (error) {
+        if (!o.studio || !page) throw error;
+        const why = plain(messageOf(error));
+        if (why !== fault) ctx.err(`The harness stopped: ${why}`);
+        fault = why; // the files, the log and the faults can still be read
+      }
       const s = conductor.snapshot();
-      if (halt) return exitOf(s);
+      if (halt) return exit();
       if (first) {
         const answer = await conductor.act(first);
         first = null;
@@ -97,7 +113,8 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         continue;
       }
       if (!page || o.yes) return exitOf(s);
-      ctx.out(`${s.build.status === 'finished' ? 'Finished. The page stays open' : 'Waiting for you on the page'}: ${page.url}  (Ctrl+C closes it)`);
+      const stays = fault ? 'The build broke. Studio stays open' : s.build.status === 'finished' ? 'Finished. The page stays open' : 'Waiting for you on the page';
+      ctx.out(`${stays}: ${address}  (Ctrl+C closes it)`);
       const before = mark(s);
       waiting = true;
       await new Promise<void>((resolve) => {
@@ -111,7 +128,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         if (halt || mark(conductor.snapshot()) !== before) wake();
       });
       waiting = false;
-      if (halt) return exitOf(conductor.snapshot());
+      if (halt) return exit();
     }
   } catch (error) {
     ctx.err(`The harness stopped: ${plain(messageOf(error))}`);

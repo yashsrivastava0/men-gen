@@ -2,6 +2,8 @@
 import type { BuildPaths, Conductor, HarnessConfig, IntakeResult, StateStore } from '../contracts/index.ts';
 import { buildPaths, systemClock } from '../core/index.ts';
 import { loadConfig } from '../config/index.ts';
+import { prepareStudio } from '../studio/build.ts';
+import { mountStudio } from '../studio/routes.ts';
 import { createWeb } from '../web/index.ts';
 import { appFolderName } from './build-options.ts';
 import { closeInOrder } from './close.ts';
@@ -25,7 +27,8 @@ export interface Harness {
   state: StateStore;
   conductor: Conductor;
   parts: Parts;
-  web(port: number): Promise<{ url: string; stop(): Promise<void> }>;
+  /** `studio` also serves Studio under /studio, building its page first when it has to */
+  web(port: number, o?: { studio?: boolean; log?: (line: string) => void }): Promise<{ url: string; stop(): Promise<void> }>;
   /** phase 0 only; takes (folder, options) or one object with `bookDir`, as the commands call it */
   intake(book: string | IntakeRequest, options?: IntakeOptions): Promise<IntakeResult>;
   close(): Promise<void>;
@@ -40,8 +43,12 @@ export async function composeHarness(o: ComposeOptions): Promise<Harness> {
   let closing: Promise<void> | null = null;
   return {
     config, paths, state, conductor, parts,
-    async web(port) {
-      const page = await createWeb({ paths, config, state, conductor, processes, port, checks: parts.checks, models: parts.models, phone: parts.phone });
+    async web(port, o = {}) {
+      const dist = o.studio ? await prepareStudio({ log: o.log }) : null;
+      const page = await createWeb({
+        paths, config, state, conductor, processes, port, checks: parts.checks, models: parts.models, phone: parts.phone,
+        ...(dist ? { mount: (app, { token }) => mountStudio(app, { paths, state, token, dist }) } : {}),
+      });
       pages.push(page);
       return page;
     },

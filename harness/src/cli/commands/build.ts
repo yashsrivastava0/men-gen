@@ -18,6 +18,7 @@ export interface BuildCommand {
   port: number | null;
   yes: boolean;
   inputs?: string; // the user's own pictures, taste rules and assets (design 2.1)
+  studio?: boolean; // the `studio` command: its page, opened in the browser
 }
 
 export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
@@ -48,7 +49,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
         versions: { harness: '0.1.0', runtime: '0.1.0', template: '0.1.0', node: process.versions.node }, created: now, updated: now,
       });
     }
-    return await drive(ctx, harness, { web: o.web, port: o.port, yes: o.yes });
+    return await drive(ctx, harness, { web: o.web, port: o.port, yes: o.yes, ...(o.studio ? { studio: true, show: true } : {}) });
   } finally {
     await harness.close();
   }
