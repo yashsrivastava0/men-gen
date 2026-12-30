@@ -26,6 +26,7 @@ VENDOR_KEYS: dict[str, tuple[str, str]] = {
     "openai": ("openai_api_key", "OPENAI_API_KEY"),
     "anthropic": ("anthropic_api_key", "ANTHROPIC_API_KEY"),
     "gemini": ("gemini_api_key", "GEMINI_API_KEY"),
+    "meta": ("meta_api_key", "META_API_KEY"),
 }
 
 

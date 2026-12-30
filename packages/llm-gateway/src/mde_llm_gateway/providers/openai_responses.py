@@ -160,7 +160,8 @@ def extract_answer(resp: Response) -> tuple[str, str | None, list[Citation]]:
     """
     messages = [item for item in resp.output if item.type == "message"]
     finals = [m for m in messages if m.phase == "final_answer"]
-    chosen = finals or messages
+    # A vendor may label only the commentary (Meta does): then every unlabelled message is the answer.
+    chosen = finals or [m for m in messages if m.phase != "commentary"] or messages
     texts: list[str] = []
     refusals: list[str] = []
     citations: list[Citation] = []
@@ -245,7 +246,7 @@ def _retry_after_seconds(headers: Mapping[str, str]) -> float | None:
     return None
 
 
-def map_error(exc: Exception) -> ProviderCallError:
+def map_error(exc: Exception, vendor: str = "OpenAI") -> ProviderCallError:
     """SDK exception -> :class:`ProviderCallError` (retryable only for 429, 5xx, 408, timeouts and
     connection errors; the message is scrubbed of key-like text)."""
     text = hide_data(redact_text(str(exc))[0])
@@ -258,7 +259,7 @@ def map_error(exc: Exception) -> ProviderCallError:
         retryable = status in (408, 429) or status >= 500
         retry_after = _retry_after_seconds(exc.response.headers) if retryable else None
         return ProviderCallError(
-            f"OpenAI returned HTTP {status}: {text}",
+            f"{vendor} returned HTTP {status}: {text}",
             status=status,
             retryable=retryable,
             retry_after=retry_after,
@@ -269,6 +270,7 @@ def map_error(exc: Exception) -> ProviderCallError:
 
 class OpenAIResponsesProvider:
     name = "openai-responses"
+    vendor_label = "OpenAI"  # named in HTTP errors
     billable = True
 
     def __init__(
@@ -286,17 +288,21 @@ class OpenAIResponsesProvider:
         self._include_sources = include_sources
         register_secrets(settings.secret_values())
 
-    async def complete(self, request: ProviderRequest) -> ProviderResponse:
-        kwargs = build_create_kwargs(
+    def build_kwargs(self, request: ProviderRequest) -> dict[str, object]:
+        """The request for ``responses.create``; a compatible vendor overrides what differs."""
+        return build_create_kwargs(
             request, store=self._store, include_sources=self._include_sources
         )
+
+    async def complete(self, request: ProviderRequest) -> ProviderResponse:
+        kwargs = self.build_kwargs(request)
         try:
             resp = await self._client.responses.create(**kwargs)
         except ProviderCallError:
             raise
         except Exception as exc:
             if isinstance(exc, (openai.OpenAIError, OSError, TimeoutError)):
-                raise map_error(exc) from None
+                raise map_error(exc, self.vendor_label) from None
             raise
         try:
             return parse_response(resp)

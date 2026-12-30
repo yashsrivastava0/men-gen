@@ -578,3 +578,8 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 ## Trace and eval (2026-12-26, D-440)
 
 - [x] `just trace` and `just eval`; errors shown by `just flow`; checked on one offline walk (196 calls, three agents) (c0b31a2e)
+
+## Meta as a model vendor (2026-12-26, D-451)
+
+- [x] Meta provider, prices, key, doctor probe, offline tests and docs; full offline unit run: 15,309 passed, 8 skipped, 46 xfailed, 0 failed
+- [ ] Live, not run: no call to Meta has been made

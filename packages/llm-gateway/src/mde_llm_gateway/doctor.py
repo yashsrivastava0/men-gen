@@ -18,6 +18,7 @@ from mde_core.redact import redact_text
 from mde_core.settings import ROUTES, Settings
 from mde_llm_gateway.gating import VENDOR_KEYS, require_api_key, require_live
 from mde_llm_gateway.pricing import Pricing
+from mde_llm_gateway.providers.meta_responses import META_BASE_URL
 
 
 def probe_model(
@@ -25,6 +26,7 @@ def probe_model(
     *,
     client: openai.OpenAI | None = None,
     anthropic_client: anthropic.Anthropic | None = None,
+    meta_client: openai.OpenAI | None = None,
 ) -> str:
     """``"<model>: available"`` (or a one-line reason it is not) for each distinct routed model."""
     require_live(settings)
@@ -45,21 +47,30 @@ def probe_model(
             lines.append(_probe_anthropic(settings, model, anthropic_client))
         elif vendor == "openai":
             lines.append(_probe_openai(settings, model, client))
+        elif vendor == "meta":
+            lines.append(_probe_openai(settings, model, meta_client, "meta", META_BASE_URL))
         else:
             lines.append(f"{model}: no probe for vendor {vendor!r}")
     return "; ".join(lines)
 
 
-def _probe_openai(settings: Settings, model: str, client: openai.OpenAI | None) -> str:
+def _probe_openai(
+    settings: Settings,
+    model: str,
+    client: openai.OpenAI | None,
+    vendor: str = "openai",
+    base_url: str | None = None,
+) -> str:
+    """Also used for a vendor whose API speaks the same protocol (``base_url`` says where it is)."""
     api = client or openai.OpenAI(
-        api_key=require_api_key(settings, "openai"), max_retries=0, timeout=15.0
+        api_key=require_api_key(settings, vendor), base_url=base_url, max_retries=0, timeout=15.0
     )
     try:
         api.models.retrieve(model)
     except openai.NotFoundError:
         return f"{model}: NOT available on this key (HTTP 404); do not fall back to another model"
     except openai.AuthenticationError:
-        return f"{model}: authentication failed (HTTP 401); check {VENDOR_KEYS['openai'][1]}"
+        return f"{model}: authentication failed (HTTP 401); check {VENDOR_KEYS[vendor][1]}"
     except openai.PermissionDeniedError:
         return f"{model}: not permitted for this project (HTTP 403)"
     except openai.APIStatusError as exc:
