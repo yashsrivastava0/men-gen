@@ -601,5 +601,9 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] 4 One whole practice build reaches the first preview
 - [ ] 5 Five wishes and a restore land
 - [ ] 6 The database switch passes and the data survives
+- [ ] A One vendor's key is enough for a live build
+- [ ] C A second sample app of about 8 screens passes check, phase 3 and phase 4
+- [ ] D What is not written is written
+- [ ] `MORNING.md`: what is done, what is not, how to test with a key
 - [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
 - [ ] 8 The app on a real phone (needs the owner)

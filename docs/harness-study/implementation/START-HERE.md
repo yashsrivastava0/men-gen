@@ -1,22 +1,30 @@
-# Start here: make the harness work, one phase at a time
+# Start here: the night run on the harness
 
-Written 2026-12-31 for the next implementation sessions, on a Claude Code cloud machine or the Mac. What works today: [STATUS.md](STATUS.md). The design behind the code: [design/](../design/README.md). The folder map: [PLAN.md](PLAN.md).
+Written 2026-12-31 for a Claude Code cloud session that works while the owner is away. What works today: [STATUS.md](STATUS.md). The design behind the code: [design/](../design/README.md), whose [decisions page](../design/00-decisions.md) wins. The folder map: [PLAN.md](PLAN.md).
 
-## The idea
+## The goal
 
-The code is mostly written. Its parts pass alone and were never made to work together. So the job is **joining, not writing**, and joining is done in order: each fix shows the next fault.
+By morning the harness is **completely written** and **works as far as it can without an API key**, so that the owner adds a key on the Mac and tests it.
 
-Do not rewrite, do not redesign, do not add features.
+Today: about 85% written, about 25% seen working. Raise both. The code exists mostly in parts that pass alone and were never made to work together, so most of the work is joining them. No rewrite, no redesign, nothing beyond what the requirements and the design ask.
+
+## Who does what (usage is limited)
+
+| Who | Does |
+| --- | --- |
+| the lead (the session) | gives out jobs with their files, reads every diff, runs the proofs, commits, keeps the pages current |
+| Sonnet subagents | the important work: code, fixes, finding the cause of a fault |
+| Haiku subagents | the cheap work: searching, listing, writing the sample app book, collecting results |
+
+At most 4 subagents at once, each with its own files. They do not commit. No agent for what a few commands do. Ask for short reports. If a subagent fails twice on a job, the lead or a Sonnet agent does it.
 
 ## How to work
 
-- **One lead session.** It does the phases in order, itself.
-- **A phase is done when its proof has been seen.** "The code is written" and "the unit tests pass" are not proof.
-- **At most 3 subagents, and only for separate faults in separate files.** No crew of builders. Searching and checking facts may go to a cheaper model.
-- **Small commits.** Commit and push after every fix, on the branch you are on. Tick the phase in `docs/implementation/PROGRESS.md` and change [STATUS.md](STATUS.md) in the same commit.
-- **Run only the proof of the phase you are on**, plus `pnpm check` before you close it.
-- **No real model.** `LLM_MODE` stays unset: a scripted practice model plays the workers. It proves the machine, not the quality of an app.
-- **Do not stop to ask.** Write what needs the owner under "For the owner" below and go on with what does not depend on it.
+- **A phase is done when its proof has been seen.** "The code is written" is not proof.
+- **Commit and push after every fix.** Tick the box in `docs/implementation/PROGRESS.md` and change [STATUS.md](STATUS.md) with it.
+- **Run only the proof of what you are on**, plus `pnpm check` before closing a phase.
+- **No real model.** `LLM_MODE` stays unset: a scripted practice model plays the workers.
+- **Do not stop to ask.** Write what needs the owner under "For the owner" and go on with what does not depend on it. Stuck on a phase after real tries: write the error down and go on with work that does not depend on it.
 - **Do not lower a check to make it pass.** A test that is wrong is fixed with a sentence saying why.
 
 ## Set up
@@ -34,37 +42,58 @@ cdn.playwright.dev
 playwright.download.prss.microsoft.com
 ```
 
+**Looking at the studied harnesses.** If the whole copies cannot be fetched, take single files: `bash scripts/fetch-references.sh file pi packages/agent/src/agent-loop.ts`. Which files matter: [the blueprint](../analysis/blueprint.md). Pi is also installed under `harness/node_modules/@earendil-works/`. Copy code only with its licence notice.
+
 **What is different on a cloud machine** ([Anthropic's page](https://code.claude.com/docs/en/cloud-environments), read 2026-12-31):
 
 - Node 22 is the default. Start every command with `export PATH=/opt/node24/bin:$PATH`.
-- A command is cut off after 10 minutes at most. Run proofs 3 and 4 in the background.
+- A command is cut off after 10 minutes at most. Run long proofs in the background.
 - Tags cannot be pushed. Skip the `pre/` tags there; the commit before is the way back.
-- The session works on its own branch. Stay on it and push it; it goes to `main` when the owner says so.
-- GitHub may refuse the three studied harnesses, which are not this session's repository. The script says so. Go on with the study pages.
-- There is no macOS safety box. In practice mode the harness runs its build, lint and test steps without it. With a real model it refuses, and the cloud keeps some model keys from commands, so **a real-model build runs on the Mac**, for now.
+- PostgreSQL 16 is installed, not running, and will not start as root. If a step needs a server, run a private one as the `postgres` user on port 54329, never 5432.
+- There is no macOS safety box. In practice mode the harness runs its build, lint and test steps without it. With a real model it refuses, and the cloud keeps some model keys from commands, so **the real-model test is on the Mac**.
 
-## The phases
+## Order of work
 
 All commands from `harness/`. `V` stands for `node_modules/.bin/vitest run --project integration`.
+
+### The main line, in order
 
 | # | Phase | The proof | Command | Known at the start |
 | --- | --- | --- | --- | --- |
 | 1 | Green ground | types, layers and unit tests all pass | `pnpm check` | 3 unit tests fail: `changes/wishes` (failed gate and undo), `generators-data` (`structuredClone` in upgrade steps), `intake` B17. Never run on Linux |
-| 2 | One app opens | the hand-written reference app builds, serves, and its browser tests pass | `V tests/integration/reference-app.test.ts` | 2 of its 14 browser tests failed on an export older than a later fix |
+| 2 | One app opens | the reference app builds, serves, and its browser tests pass | `V tests/integration/reference-app.test.ts` | 2 of its 14 browser tests failed on an export older than a later fix |
 | 3 | Every screen opens | both sample books: every route opens with a clean console | `V tests/integration/skeleton.test.ts` | every route showed the error page at the last look; the fix since has not been seen |
 | 4 | One whole build | a practice build of Box by Box reaches the first preview | `V tests/integration/practice-build.test.ts`, then `node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book --country DE --currency EUR --allow-unverified-hash --answers yes` | phase 1 of a build did not end in 86 seconds on an overloaded Mac; no complete check has ever passed |
 | 5 | Changes land | five different wishes on that app, then `restore` | `node src/cli/main.ts wish <app> "<text>"` | never run with the real gate |
-| 6 | Data survives | the database switch passes, and the data is there after a hard stop | `V tests/integration/backend-join.test.ts` | 2 of 4 fail. Its files are separate (`src/backend`, `template/runtime/server/store`), so one subagent may do it beside phases 2 to 5 |
-| 7 | A real model | one small live build with a spend limit | | **needs the owner:** keys, limit, the Mac |
-| 8 | A real phone | the app opened and tapped through on a phone | | **needs the owner:** not possible in the cloud |
 
-**For one night:** phases 1 to 4 are the target, 5 and 6 if there is time, 7 and 8 are not for a night.
+After phases 3 and 4, save a picture of every screen under `docs/harness-study/implementation/shots/`.
 
-After phases 3 and 4, save a picture of every screen under `docs/harness-study/implementation/shots/`, so the owner can see the result without running anything.
+### Side jobs, beside the main line (separate files)
 
-## At the end of a session
+**A. A key must be enough.** Today every job and its backup needs its own vendor's key, so a live build is blocked unless both an Anthropic and an OpenAI key are there (`src/models/probe.ts`, `config/settings.yaml`). One key of either vendor must be enough, by settings, and `models` must say which models will be used.
 
-In [STATUS.md](STATUS.md), at the top: the date, what was **seen** working, what fails with its error, what was not run, and the next phase. Commit, push.
+**B. The database (phase 6).** `V tests/integration/backend-join.test.ts`: 2 of 4 fail. Four proofs have no runner (`contract_memory`, `contract_pg`, `calls_pg`, `restart_killed`), so the switch refuses. Then: the same store on a Postgres server, PGlite staying the default. Files: `src/backend`, `template/runtime/server/store`.
+
+**C. A second sample app.** A detailed book of about 8 screens for a different kind of app (for example booking gym classes), in the same format as Box by Box, under `docs/spec-agent/outputs/stand-in-2026-12-31/<name>/book/`. Every screen with its fields, buttons, states, errors, rules, words and demo rows. It is done when `node src/cli/main.ts check <folder> --country DE --currency EUR --allow-unverified-hash` shows no blocker and it passes phase 3 and 4. It is the cheap first test with a real model.
+
+**D. What is not written.** First one Sonnet agent compares `design/00-decisions.md` with the code and adds what is missing to this list. Already known, most important first:
+
+1. Type error in `template/runtime/shell/screenRoute.tsx` once a worker has written the rules; `say()` with plurals is a type error; the runner does not call the tools' `prepareArguments` (`src/runner/tools.ts`).
+2. The gate does not restart a preview server that dies.
+3. The conductor has no gallery review of the kit, no block when harness or book versions change, no hold on Mac sleep; cancel, restore and "change the look" have no test.
+4. `try`, `tap` and `logs` have no test; a Pexels key that is only in `.env` may be missed.
+5. Intake checks that answer "did not run": B21, M6, font licences, free memory, the build lock.
+6. Base components use React Native's own Modal; `template/` already lists TrueSheet, sonner and HeroUI Native.
+7. Fonts without a font file; thin example data.
+8. From the requirements, not in the code: phone preview by QR code, tapping an element to get its file, calendar, biometrics, keep-awake.
+
+What needs a phone to be seen is written and marked "not proven".
+
+## What the owner finds in the morning
+
+1. `docs/harness-study/implementation/MORNING.md`: a short table of done, not done and not proven; then the exact commands to test on the Mac with a key, cheapest first (the second sample app), with a money cap set (`budget.build` in `config/settings.yaml`, USD 60 today), how to open the app, and which log to send back when it fails.
+2. [STATUS.md](STATUS.md) with today's measure at the top: how much is written, how many of the 12 steps were seen working (the count of 2026-12-31).
+3. Screen pictures, and everything pushed.
 
 ## For the owner
 
@@ -75,12 +104,22 @@ Open decisions. Sessions add to this list.
 3. A real-model build needs a spend limit from you. The design guesses USD 25 to 50 for a 20-screen app, and it could be double. The repository's own ceiling for live calls is USD 8.
 4. Real-model builds on a cloud machine need a Linux safety box first. Build one, or keep real builds on the Mac?
 
-## The message to start a session with
+## The message to start the night session with
 
 ```text
-Read harness/CLAUDE.md and docs/harness-study/implementation/START-HERE.md.
-Run the setup, then do the phases in order until you cannot go further.
-A phase is done only when you have seen its proof. Commit and push after every fix.
-No real model calls. Do not stop to ask me: write open decisions on that page and go on.
-At the end, tell me in plain words what works, what does not, and show me the screen pictures.
+This is a night run on agent 5, our coding harness in harness/. I am away until morning: do not stop to ask me anything.
+
+Read harness/CLAUDE.md and docs/harness-study/implementation/START-HERE.md (on main), then run: bash scripts/cloud-setup.sh
+
+Goal: by morning the harness is completely written and works as far as it can without an API key, so that I can add a key on my Mac and test it. Follow the order of work on that page.
+
+Keep usage low. You lead: give out jobs, read every diff, run the proofs, commit. Important work (code, fixes, finding causes) goes to Sonnet subagents; cheap work (searching, listing, writing the sample app, collecting results) goes to Haiku subagents. At most 4 at a time, each with its own files.
+
+For how Pi, Cline and the OpenHands SDK do a thing, use scripts/fetch-references.sh (its "file" mode if the whole copy fails) and docs/harness-study/analysis/blueprint.md.
+
+PostgreSQL is there if a step needs it. No real model calls.
+
+Commit and push after every fix. Each time a phase's proof passes, merge your branch into main and feat/combined-work and push: this is my yes. Never merge a state whose proof failed.
+
+Before you end, write docs/harness-study/implementation/MORNING.md as that page describes, then tell me in a few plain lines what is done, what is not, and how to test it.
 ```
