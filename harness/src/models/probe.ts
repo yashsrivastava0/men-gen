@@ -3,6 +3,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import type { CallIdentity, HarnessConfig, IntakeItem, JobName, ModelPort, Picture, ResolvedModel } from '../contracts/index.ts';
 import { messageOf } from '../core/index.ts';
 import { askOnce } from './ask.ts';
+import { noKeyHelp } from './vendors.ts';
 
 const ANSWER = { name: 'answer', description: 'Gives the answer.', parameters: { type: 'object', properties: { word: { type: 'string' } }, required: ['word'] } };
 
@@ -25,6 +26,11 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor'>
   if (!items.some((i) => i.id === 'R1')) items.push({ id: 'R1', level: 'block', verdict: 'pass', say: 'Every job and its backup has a model record with window, largest answer and price.' });
   if (!config.live) {
     items.push({ id: 'R2', level: 'info', verdict: 'did-not-run', say: 'Practice mode: no real model was called, so R2 to R6 did not run.' });
+    return items;
+  }
+  const keys = config.keys as Record<string, boolean>;
+  if (![...models.values()].some(({ model }) => keys[model.record.vendor])) {
+    items.push({ id: 'R2', level: 'block', verdict: 'fail', say: 'No AI key is set for any model of this build, so no model can be asked.', do: noKeyHelp(config.models) });
     return items;
   }
   for (const { model, looks } of models.values()) {

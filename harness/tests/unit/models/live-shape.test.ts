@@ -39,10 +39,11 @@ it('Claude: one request without a library retry, no message thread, no attributi
   expect(clockPort.waitBeforeRetry(clockPort.sort(reply), 1, reply.errorMessage)).toBe(7000);
 });
 it('OpenAI: the build is the cache key, and the app block, role text and group message end with a breakpoint', async () => {
-  const { sent } = await send('reviewer', { OPENAI_API_KEY: 'practice-key-2' });
+  const { sent } = await send('reviewer', { OPENAI_API_KEY: 'sk-fake-openai' });
   expect(sent).toHaveLength(1);
   const { body } = sent[0]!;
   expect(body['prompt_cache_key']).toBe('bld_1');
+  expect(body['max_output_tokens']).toBe(32000);
   const input = body['input'] as unknown as { role: string; content?: { text: string; prompt_cache_breakpoint?: object }[] }[];
   const front = input.filter((m) => m.role === 'developer' || m.role === 'user').flatMap((m) => (m.content ?? []).map((c) => [c.text, Boolean(c.prompt_cache_breakpoint)]));
   expect(front).toEqual([['APP', true], ['ROLE', true], ['GROUP', true], ['TASK', false]]);

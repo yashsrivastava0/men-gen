@@ -18,11 +18,15 @@ export function costOf(record: ModelRecord, t: Tokens): number {
   return Number((total + unit - 1n) / unit);
 }
 
-/** The most a request can cost: what the cache holds at the read price, the rest at the dearest write price, a full answer. */
+/** The most a request can cost: what the cache holds at the read price, the rest at the dearest input price, a full answer. */
 export function worstCase(record: ModelRecord, inputTokens: number, cached: number, output: number): number {
   const read = Math.min(cached, inputTokens);
   const fresh = inputTokens - read;
-  return costOf(record, { input: 0, output, cacheRead: read, cacheWrite: fresh, cacheWrite1h: fresh });
+  const { input, write_short, write_long } = record.price;
+  const dearest = Math.max(input, write_short, write_long);
+  const rest = dearest === write_long ? { input: 0, cacheWrite: fresh, cacheWrite1h: fresh }
+    : dearest === write_short ? { input: 0, cacheWrite: fresh } : { input: fresh, cacheWrite: 0 };
+  return costOf(record, { ...rest, output, cacheRead: read });
 }
 
 /** Pi's rule: 3.5 characters a token, 4,800 characters a picture. */
