@@ -12,7 +12,7 @@
   },
   "scripts": {
     "harness": "node src/cli/main.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p studio",
     "test": "vitest run --project unit",
     "test:int": "vitest run --project integration",
     "layers": "node scripts/check-layers.ts",
