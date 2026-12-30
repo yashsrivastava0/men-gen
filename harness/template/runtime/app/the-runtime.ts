@@ -18,7 +18,7 @@ export const runtime = createRuntime({
   calls: calls as Record<string, CallSpec>,
   schemas: { outputs: outputs as unknown as ClientPorts['schemas']['outputs'] },
   sharedSpecs: specs,
-  keep: ((stateKeep as { keep?: unknown }).keep ?? {}) as KeepRules,
+  keep: ((stateKeep as unknown as { keep?: unknown }).keep ?? {}) as KeepRules,
   fetch: (url, init) => fetch(url, init),
   phone: phoneKept,
   secure: secureKept,

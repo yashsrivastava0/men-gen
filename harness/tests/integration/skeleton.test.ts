@@ -1,16 +1,20 @@
-/** Phase 1 on the two sample books, with the real parts and no model (design 2.9, proofs 1 to 4). */
+/** Phase 1 on the sample books, with the real parts and no model (design 2.9, proofs 1 to 4): every route opens (START-HERE phase 3). */
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BuiltApp } from '../../src/contracts/index.ts';
-import { exists } from '../../src/core/index.ts';
+import { exists, HARNESS_ROOT } from '../../src/core/index.ts';
 import { createGenerators } from '../../src/generators/index.ts';
 import { makeSkeleton, type SkeletonResult } from '../../scripts/skeleton.ts';
 import { BOOKS, fingerprintOf, tempFolder } from './books.ts';
 import { trialParts } from './parts.ts';
 
+/** The second sample app (START-HERE C): another kind of app than the two above. */
+const GYM = join(HARNESS_ROOT, '../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book');
+
 describe.each([
   ['Box by Box', BOOKS.boxByBox, 20],
   ['Morning Bread', BOOKS.second, 7],
+  ['the gym classes', GYM, 8],
 ])('the skeleton of %s', (_name, book, screens) => {
   let temp: Awaited<ReturnType<typeof tempFolder>>;
   let made: SkeletonResult;
