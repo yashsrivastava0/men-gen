@@ -583,3 +583,9 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 
 - [x] Meta provider, prices, key, doctor probe, offline tests and docs; full offline unit run: 15,309 passed, 8 skipped, 46 xfailed, 0 failed
 - [ ] Live, not run: no call to Meta has been made
+
+## All branches into main (2026-12-31, D-452)
+
+- [x] Three unmerged lines merged (5e987e00, aeea9e27, f103e168), rule-test wording fixed (a9000b38); unit, integration and end-to-end run
+- [ ] Harness unit tests on a quiet machine
+- [ ] Owner's approval, then remove the other branches
