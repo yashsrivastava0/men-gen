@@ -6,7 +6,20 @@ module.exports = {
   modulePathIgnorePatterns: ['<rootDir>/.out/'],
   passWithNoTests: true,
   maxWorkers: 1,
+  // what the native libraries need to load in Node: their own test set-ups, and the packages Babel must still turn into JavaScript
+  setupFiles: ['react-native-gesture-handler/jestSetup'],
+  resolver: 'react-native-reanimated/jest/resolver.js',
+  transformIgnorePatterns: [
+    '/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|uniwind|heroui-native|lucide-react-native|@shopify|@lodev09|sonner-native|@lottiefiles|victory-native|standard-navigation|react-navigation|@react-navigation))',
+    '/node_modules/react-native-reanimated/plugin/',
+    '/node_modules/@react-native/babel-preset/',
+  ],
   moduleNameMapper: {
+    '^react-native-worklets$': '<rootDir>/node_modules/react-native-worklets/lib/module/mock.js',
+    '^react-native-keyboard-controller$': 'react-native-keyboard-controller/jest',
+    '^expo-sqlite/kv-store$': '<rootDir>/tests/generated/kv-store.js',
+    '^lucide-react-native/icons$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/index.js',
+    '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
     '^@runtime$': '<rootDir>/runtime/app/index',
     '^@runtime/shell$': '<rootDir>/runtime/shell/index',
     '^@kit$': '<rootDir>/shared/generated/kit',
