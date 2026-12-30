@@ -14,10 +14,25 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 
 | Item | What | Proof | Commit |
 | --- | --- | --- | --- |
+| D1 | A fix task gets the text of its faults and findings | `context/fault-text`, `conductor/handed-to-worker` | `9b2a418` |
+| D2 | Errors of the running preview open faults; preview1, 6 and preview2 repair | `gate/preview-errors`, `conductor/preview-repair` | `9b2a418` |
+| D3 | The third-try page is set on the third try | `conductor/handed-to-worker` | `9b2a418` |
+| D4 | `brief.strong` and `brief.stop_first` are obeyed; one task for one oscillating file | `conductor/strong-and-frozen` | `9b2a418` |
+| D11 | The art director is given the looks of recent builds | `context/recent-looks` | `9b2a418` |
+| D13 | A restarted fixer or editor goes on in its saved conversation | `conductor/replay-after-restart` | `9b2a418` |
+| Item 1 | A generated app type-checks once rules are written; plural words by their plain key (the other session fixed both too: theirs are kept); the runner calls `prepareArguments` | `generators-app/generated-types`, `runner/prepare` | `d9cdb4d` |
+| D9 | One journey of each screen group runs with motion on and is recorded | `trial/motion` (small fixture app) | `d9cdb4d` |
+| Item 4 | `try`, `tap`, `logs` have tests on a real server and browser; three faults in `tap` and `logs` fixed. The Pexels key in `.env` was already read | `tools/trial-real` | `d9cdb4d` |
+| D5 | A test writer may not skip a money, permission, no-server-call or worked-out line | `checks/needed-tests` | `77aae23` |
+| D7 | A second model compares money, permission and saved-data tests with the book | `gate/compare` | `77aae23` |
+| D14 | The shared fixer makes one commit for each request and drops only the failing one | `gate/requests` | `77aae23` |
+| D15 | A child process group is stopped above half the machine's memory (2 to 8 GB) | `workspace/memory` | `77aae23` |
+| Item 2 | Already written before this session: a dead preview server is restarted (`trial/serve.ts`) | its own test | |
 
 ## Written, not proven
 
-Nothing yet.
+- D1, D3: that a real model repairs better from the fault text. D11: that looks come out different. D13: that a real provider accepts a replayed transcript. D7: what a real second model answers.
+- D9: recordings seen only on the small fixture app. D15: the limit on macOS, and against a real build's peak.
 
 ## What the requirements comparison found (step 1)
 
@@ -47,4 +62,7 @@ Filled in at the end.
 
 ## Decisions taken in this session
 
-Nothing yet.
+- D3: any role but the reviewer gets the third-try page on its third try.
+- D5: only money, permission, no-server-call and worked-out lines are forced. The practice test writer names them in its first test, because a stand-in cannot test them.
+- D7: with no second model, or an answer nobody can read, the step is "did not run", never a pass.
+- D15: the limit is not a setting.
