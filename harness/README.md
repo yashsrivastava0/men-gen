@@ -28,7 +28,7 @@ pnpm install && (cd template && pnpm install) && pnpm exec playwright install ch
 node src/cli/main.ts studio ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash
 ```
 
-Open the same build again with `node src/cli/main.ts studio gym-classes`. **This practice build stops at phase 1 today, so it shows files, code and the fault, but no running app.** What works and what was not tried: [LANE-3.md](../docs/harness-study/implementation/LANE-3.md).
+Open the same build again with `node src/cli/main.ts studio gym-classes`. **This practice build stops at phase 1 today, so it shows files, code and the fault, but no running app.** For a running app in the preview, use the Box by Box book (command in the status page). What works and what was not tried: [LANE-3.md](../docs/harness-study/implementation/LANE-3.md).
 
 ## How it works, in eight lines
 

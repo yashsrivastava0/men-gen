@@ -20,24 +20,29 @@ Run the last command from `harness/`. Node 24.3 or newer. It prints one `http://
 
 ## Verdict: does a preview appear?
 
-| Book (practice model) | On today's `main` | Why |
+| Book (practice model) | Preview | What stops it |
 | --- | --- | --- |
-| `gym-classes` | **No preview.** Files, code, the question and the fault show | Phase 1 stops: "The plan points to things it does not have: ref.mode at SCR-001.title, …" |
-| Box by Box | **No preview** | Phase 1 stops: "unit did-not-run: vitest ended without an answer (code 0)" |
-| Box by Box with a one-line patch to the unit check | **Preview appears** (empty screens), then "Choosing the look" fails its checks | patch not committed, see below |
+| Box by Box | **Yes**, the empty screens run (seen in Studio with the committed code) | "Choosing the look" fails: the practice model says it is done without having set a look ("done: the look is unchanged. Set it with model_op first.") |
+| `gym-classes` | **No.** Files, code, the question and the fault show | Phase 1: "The plan points to things it does not have: ref.mode at SCR-001.title, …" |
 
-So in the morning the `gym-classes` command shows Studio, but **no running app**. Neither stop is in Studio; both are in the build engine, which this session was told not to change.
+To see a running app in Studio, use Box by Box:
 
-**The unit check bug** (`harness/src/checks/steps/unit.ts`): it reads Vitest's JSON answer from the output, but the template's Vitest 5.1.2 writes it to a file. `harness/src/trial/units.ts` already passes `--outputFile=…` for the same reason. The fix is to do the same here and read that file. Tried once as a temporary local patch: Box by Box then passed phase 1 and the preview ran.
+```bash
+node src/cli/main.ts studio ../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book --country DE --currency EUR --allow-unverified-hash
+```
+
+Neither stop is in Studio; both are in the build engine.
+
+**Fixed after the first report** (the owner's request): the unit check in `harness/src/checks/steps/unit.ts` read Vitest's answer from the output, while Vitest 5.1.2 writes it to a file, so every practice build of Box by Box stopped at phase 1. It now names the file and reads it (`tests/unit/checks/unit-step.test.ts`). The night-run branch (lane 1) holds its own version of this fix in the same lines; keep one of the two when it merges.
 
 ## What was seen working
 
-- `pnpm check`: green (types for the harness and the page, layers 0 problems, 817 unit tests passed, 33 skipped).
+- `pnpm check`: green (types for the harness and the page, layers 0 problems, 820 unit tests passed, 33 skipped).
 - `tests/integration/studio.test.ts`: 6 passed in Chromium. It uses the real page server, Studio's routes and the reference app really exported and served; only the conductor is the pretend build of `scripts/demo-build.ts`. Covered: the tree (no `.env`, no `node_modules`), a file in Monaco, a change on disk appearing and marked, the preview frame, "Point at something", answering a question, dark and light with no console error and no policy refusal.
-- Real `studio` runs on both books: files, code, activity, problems, question banner, phases; no console or policy errors. Reopening by app name showed the preview and the failed steps.
+- Real `studio` runs on both books: files, code, activity, problems, question banner, phases; no console or policy errors. Box by Box showed its preview. Reopening by app name showed the preview and the failed steps (tried on a build made with a trial patch).
 - File routes refuse `..`, absolute paths, links that lead out, `.env` and keys, files over 1 MB and binary files (unit tests).
 
-Screenshots, dark and light, in [shots/studio](shots/studio/): `real-gym-classes-*` (today's code), `real-box-by-box-*` (the build made with the temporary patch, reopened with today's code), `test-build-*` (the browser test).
+Screenshots, dark and light, in [shots/studio](shots/studio/): `real-gym-classes-*` (today's code), `real-box-by-box-*` (the committed code), `test-build-*` (the browser test).
 
 ## Not tried
 
@@ -69,6 +74,6 @@ Small edits to shared files, so merges with the other lanes stay easy: `src/web/
 
 ## Next, in order
 
-1. Fix the unit check (above), then the `gym-classes` references, so a preview appears on a practice build.
+1. The practice model's look step (Box by Box) and the `gym-classes` references.
 2. Try Studio on the Mac.
 3. Walk one build to the first version and check compare, keep/undo and approval for real.
