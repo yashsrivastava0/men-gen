@@ -310,7 +310,7 @@ def test_a_record_changed_by_hand_is_kept_when_everything_is_written_again(
 
 @pytest.mark.parametrize(
     ("screens", "size"),
-    [(0, "small"), (20, "small"), (21, "medium"), (60, "medium"), (61, "large")],
+    [(0, "small"), (20, "small"), (21, "medium"), (39, "medium"), (40, "large"), (61, "large")],
 )
 def test_the_size_follows_the_screens(screens: int, size: str) -> None:
     assert size_of(screens) == size

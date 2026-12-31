@@ -74,7 +74,7 @@ from mde_compass.engine.ports import Ports, TurnContext, WireCall
 log = logging.getLogger(__name__)
 
 SMALL_SCREENS = 20
-MEDIUM_SCREENS = 60
+MEDIUM_SCREENS = 39  # one table with size_bands.yaml: up to 20, 21 to 39, 40 and more
 MAX_ASSUMED = 40  # what the person reads through; every other guess keeps its mark in the document
 MAX_LOOK_UPS = 8
 

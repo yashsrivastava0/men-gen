@@ -114,7 +114,7 @@
     "ask_more", "mode_answer_all"
   ],
   "stored_event_keys": ["direction", "type", "event_id", "turn_id", "seq", "payload"],
-  "card_origins": ["planner", "followup", "fallback", "frame", "closing", "look"],
+  "card_origins": ["planner", "followup", "fallback", "frame", "closing", "look", "package"],
   "card_types": [
     "choose_one", "pick_many", "priority", "confirm", "look_signals", "quick_form", "upload_or_link",
     "open_prompt"
