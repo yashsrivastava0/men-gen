@@ -16,7 +16,7 @@ from typing import Any
 import yaml
 
 from mde_compass.domain.cards import Card, CardOption, CustomInput, SkipSpec, YouDecide
-from mde_compass.domain.package import PAYMENTS, PLATFORMS, Package
+from mde_compass.domain.package import PAYMENTS, PLATFORMS, Line, Package
 from mde_compass.engine import feature_card as fc
 from mde_compass.engine.package_text import has_phrase
 
@@ -167,11 +167,14 @@ def _pay_labels() -> list[str]:
 
 
 def agree(package: Package) -> None:
-    """The list of features says the same as the answer about paying."""
+    """The line about devices and the list of features say the same as the two answers."""
+    lang = package.language
+    if package.app.platform and package.app.devices.mark != "said":
+        phones = label(PLATFORM, package.app.platform, lang)
+        package.app.devices = Line(text=phones, mark="usual")
     payment = package.app.payment
     if not payment:
         return
-    lang = package.language
     if payment in IN_APP:
         if not _pay_lines([f.name for f in package.features]):
             line = data()["pay_line"]

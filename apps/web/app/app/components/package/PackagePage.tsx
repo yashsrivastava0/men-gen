@@ -83,6 +83,7 @@ export function PackagePage({
               <Line key={line.target ?? i} line={line} lead={i === 0} />
             ))}
           </div>
+          {view.pretendNote && <p className="t-small mt-2 text-ink-soft">{view.pretendNote}</p>}
           <Button look="tone" size="sm" className="mt-3" onClick={() => setReading(true)}>
             <FileText className="h-4 w-4" aria-hidden="true" /> Read the full document
           </Button>

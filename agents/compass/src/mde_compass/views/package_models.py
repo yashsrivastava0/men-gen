@@ -96,6 +96,7 @@ class PackageView(Strict):
     language: str = "en"
     title: str = ""
     summary: list[ViewLine] = Field(default_factory=list)  # the app in two lines, then for whom
+    pretend_note: str = ""  # what the preview only pretends (signing in, paying)
     please_check: list[ViewCheck] = Field(default_factory=list)
     groups: list[ViewFeatureGroup] = Field(default_factory=list)
     left_out: list[ViewLeftOut] = Field(default_factory=list)

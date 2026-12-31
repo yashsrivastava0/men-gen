@@ -389,6 +389,8 @@ export interface PackageView {
   basicNote?: string;
   redoLabel?: string;
   summary: PackageLine[];
+  /** What the preview only pretends (signing in, paying). */
+  pretendNote?: string;
   pleaseCheck: PackageCheck[];
   groups: { name: string; features: PackageFeature[] }[];
   leftOut: PackageLeftOut[];

@@ -107,9 +107,6 @@ def _choices_and_people(pack: Package) -> list[ViewLine]:
         )
         for w in pack.people
     ]
-    out.append(
-        ViewLine(label=t(lang, "view.pretend_label"), text=t(lang, "view.pretend"), mark="usual")
-    )
     return out
 
 
@@ -171,6 +168,7 @@ def approval_view(brief: Brief) -> PackageView:
         language=pack.language,
         title=pack.app.name.text or t(pack.language, "doc.no_name"),
         summary=summary,
+        pretend_note=t(pack.language, "view.pretend"),
         please_check=[
             ViewCheck(
                 target=c.id,

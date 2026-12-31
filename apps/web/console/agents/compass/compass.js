@@ -97,7 +97,7 @@
   "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper"],
   "package_view_keys": [
     "ready", "version", "title", "summary", "summary[].label", "summary[].text", "summary[].mark", "summary[].target",
-    "summary[].action", "summary[].reason", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
+    "summary[].action", "summary[].reason", "pretend_note", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
     "please_check[].answers", "please_check[].answers[].id", "please_check[].answers[].text", "please_check[].proposal",
     "please_check[].answer", "please_check[].own_words", "groups", "groups[].name", "groups[].features",
     "groups[].features[].target", "groups[].features[].name", "groups[].features[].sentence",
@@ -2360,6 +2360,7 @@ CONTRACT*/
           : (!fixed && pv.redo_label) ? smallButton(pv.redo_label, function () { touchPackage("redo", "redo_basic", ""); }, pv.redo_label) : null));
     }
     (pv.summary || []).forEach(function (line) { page.appendChild(packLine(line, fixed)); });
+    if (pv.pretend_note) { page.appendChild(h("p", { class: "hint", text: pv.pretend_note })); }
     page.appendChild(h("button", { class: "btn-link", type: "button", "aria-expanded": state.packDoc === null ? "false" : "true",
       text: t(state.packDoc === null ? "ui.pkg.document" : "ui.pkg.document_close"), on: { click: openDocument } }));
     if (state.packDoc !== null) { page.appendChild(h("pre", { class: "pack-doc", tabindex: "0", text: state.packDoc })); }

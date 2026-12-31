@@ -112,6 +112,19 @@ doc:
   colour_text_on_main: {en: text on the main colour, hi: मुख्य रंग पर अक्षर}
   colour_second: {en: second colour, hi: दूसरा रंग}
   colour_text_on_second: {en: text on the second colour, hi: दूसरे रंग पर अक्षर}
+  colour_success: {en: done, hi: पूरा हुआ}
+  colour_warning: {en: take care, hi: ध्यान दें}
+  colour_error: {en: gone wrong, hi: गड़बड़ी}
+  colour_notice: {en: for your information, hi: जानकारी}
+  effects: {en: Effects, hi: प्रभाव}
+  motion: {en: How things move, hi: चीज़ें कैसे चलें}
+  channel: {en: Arrives as, hi: कैसे पहुँचे}
+  if_refused: {en: If not allowed, hi: अनुमति न मिले तो}
+  state_loading: {en: "While loading:", hi: "लोड होते समय:"}
+  state_empty: {en: "With nothing to show:", hi: "दिखाने को कुछ न हो:"}
+  state_error: {en: "When it fails:", hi: "गड़बड़ी होने पर:"}
+  state_retry: {en: "To try again:", hi: "फिर कोशिश के लिए:"}
+  picture: {en: "Picture:", hi: "तस्वीर:"}
   strength_rule: {en: it must be so, hi: यही होना चाहिए}
   strength_wish: {en: a wish, hi: एक इच्छा}
   main_place: {en: "main place {n}", hi: "मुख्य जगह {n}"}
@@ -278,8 +291,7 @@ view:
   person: {en: Kind of person, hi: व्यक्ति का प्रकार}
   added: {en: added by us, hi: हमने जोड़ा}
   choose: {en: "Choose one: {choices}", hi: "इनमें से एक: {choices}"}
-  pretend_label: {en: Signing in and paying, hi: साइन-इन और भुगतान}
-  pretend: {en: Both are only pretended in the preview, hi: प्रीव्यू में दोनों केवल दिखावे के होंगे}
+  pretend: {en: "Signing in and paying are only pretended in the preview.", hi: "प्रीव्यू में साइन-इन और भुगतान केवल दिखावे के होंगे।"}
 
 error:
   not_a_choice: {en: "Please write one of these: {choices}", hi: "कृपया इनमें से एक लिखें: {choices}"}

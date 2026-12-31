@@ -68,6 +68,7 @@ export function packageView(x: unknown): PackageView | null {
     language: text(o.language) || "en",
     title: plain(o.title),
     ...given("basicNote", plain(o.basic_note)),
+    ...given("pretendNote", plain(o.pretend_note)),
     ...given("redoLabel", plain(o.redo_label)),
     summary: rows(o.summary).flatMap(lineOf),
     pleaseCheck: rows(o.please_check).flatMap((c) =>

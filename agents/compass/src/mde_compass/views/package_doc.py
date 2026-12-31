@@ -11,6 +11,7 @@ from collections.abc import Iterable, Sequence
 
 from mde_compass.domain.package import (
     PALETTE_ROLES,
+    STATUS_ROLES,
     FeatureCard,
     LifeState,
     Line,
@@ -24,6 +25,7 @@ from mde_compass.domain.package import (
     ScreenSheet,
     ThingRecord,
 )
+from mde_compass.engine import fixed_cards
 from mde_compass.engine.package_text import areas, t
 
 
@@ -94,6 +96,9 @@ class Printer:
             )
             if getattr(a, name).filled()
         ]
+        if a.payment:
+            choice = fixed_cards.label(fixed_cards.MONEY, a.payment, self.lang)
+            rows.append((self.t("app_payment"), choice))
         size = self.t(
             "size_line",
             features=len(self.p.features),
@@ -144,7 +149,8 @@ class Printer:
 
     def feature(self, f: FeatureCard) -> list[str]:
         own = self.source(f.mark, f.words)
-        head = " · ".join(x for x in (self.people(f.people), _join(f.screens), own) if x)
+        added = t(self.lang, "view.added") if f.added else ""
+        head = " · ".join(x for x in (self.people(f.people), _join(f.screens), own, added) if x)
         out = [f"**{f.id} {f.name}** · {head}"]
         body = [
             self.line(f.sentence, own),
@@ -233,8 +239,13 @@ class Printer:
         )
 
     def messages(self, rows: Sequence[MessageRecord] | None = None) -> list[str]:
+        mine = self.p.messages if rows is None else rows
+        more = [k for k in ("channel", "if_refused") if any(getattr(m, k) for m in mine)]
         return _table(
-            ("#", *(self.t(k) for k in ("when", "to", "text", "opens", "switch", "from_col"))),
+            (
+                "#",
+                *(self.t(k) for k in ("when", "to", "text", "opens", "switch", "from_col", *more)),
+            ),
             (
                 (
                     m.id,
@@ -244,8 +255,9 @@ class Printer:
                     m.opens,
                     m.switch or self.t("always"),
                     self.source(m.mark, m.words),
+                    *(getattr(m, k) for k in more),
                 )
-                for m in (self.p.messages if rows is None else rows)
+                for m in mine
             ),
         )
 
@@ -312,7 +324,9 @@ class Printer:
         ]
         if look.palette is not None:
             colours = ", ".join(
-                f"{self.t(f'colour_{r}')} {getattr(look.palette, r)}" for r in PALETTE_ROLES
+                f"{self.t(f'colour_{r}')} {getattr(look.palette, r)}"
+                for r in (*PALETTE_ROLES, *STATUS_ROLES)
+                if getattr(look.palette, r)
             )
             rows.append((self.t("palette"), colours))
         rows += [
@@ -320,6 +334,8 @@ class Printer:
             for name in ("first_sight", "letters", "tone", "pictures")
         ]
         rows.append((self.t("look_avoid"), self.many(look.avoid)))
+        rows.append((self.t("effects"), "; ".join(look.effects)))
+        rows.append((self.t("motion"), "; ".join(look.motion)))
         return _table(("", ""), [r for r in rows if r[1]])
 
     def screen(self, s: ScreenSheet) -> list[str]:
@@ -345,6 +361,12 @@ class Printer:
             out.append(f"{self.t('can_do')} {_stop('; '.join(acts))}")
         if s.special:
             out.append(f"{self.t('special')} {_stop(self.many(s.special, own))}")
+        states = [(n, getattr(s, n)) for n in ("loading", "empty", "error", "retry")]
+        if said := " ".join(f"{self.t(f'state_{n}')} {_stop(v)}" for n, v in states if v):
+            out.append(said)
+        if p := s.picture:
+            what = "; ".join(x for x in (p.subject.rstrip("."), p.mood, p.shape, p.source) if x)
+            out.append(f"{self.t('picture')} {_stop(what)}")
         return out
 
     def screens(self) -> list[str]:
