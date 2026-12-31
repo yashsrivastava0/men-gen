@@ -70,7 +70,7 @@ def read_book(folder: Path) -> Book:
 
 
 async def _run(args: argparse.Namespace) -> int:
-    from mde_research_agent.compose import build_book_ports, build_gateway
+    from mde_research_agent.compose import LiveNotReady, build_book_ports, build_gateway
     from mde_research_agent.devtools import book_ports_offline
 
     given = read_book_input(json.loads(args.export.read_text(encoding="utf-8")))
@@ -88,7 +88,11 @@ async def _run(args: argparse.Namespace) -> int:
         gone = StepStore(folder).forget_from(args.redo_from)
         say(f"forgotten: {', '.join(gone) or 'nothing'}")
     settings, clock = load_research_settings(), SystemClock()
-    ports = book_ports_offline() if args.mock else build_book_ports(settings, clock=clock)
+    try:
+        ports = book_ports_offline() if args.mock else build_book_ports(settings, clock=clock)
+    except LiveNotReady as exc:
+        say(f"No search key: set {', '.join(exc.missing)}. Nothing was researched.")
+        return 2
     gateway = (
         None
         if args.search_only

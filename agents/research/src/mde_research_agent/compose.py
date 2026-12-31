@@ -29,7 +29,7 @@ from mde_research_agent.adapters.services import (
     book_services,
     default_service,
     engine_services,
-    keyless_title,
+    missing_book_key,
     missing_engine_key,
     services,
 )
@@ -47,7 +47,7 @@ from mde_research_agent.config import (
 from mde_research_agent.ids import Ids, UlidIds
 from mde_research_agent.ports.bundle import BookPorts
 from mde_research_agent.ports.fetch import FetchPort
-from mde_research_agent.ports.search import SearchPort
+from mde_research_agent.ports.search import SearchError, SearchPort, SearchRequest
 from mde_research_agent.service import ResearchService
 from mde_research_agent.spend.credits import FILE_NAME as CREDITS_FILE
 from mde_research_agent.spend.credits import CreditLedger, current_run_id
@@ -137,9 +137,9 @@ def build_book_ports(
     client: httpx.AsyncClient | None = None,
     credits: CreditLedger | None = None,
 ) -> BookPorts:
-    """The outside world of a book run: the services of ``data/providers.yaml`` that have a key (or work without one),
-    in their order, each the reserve of the one before; the store search; the page reader and the picture reader. Never
-    raises for a missing key."""
+    """The outside world of a book run: the services of ``data/providers.yaml`` that have a key, in their order, each the
+    reserve of the one before; the store search; the page reader and the picture reader. No service is asked without a
+    key: with none at all it raises ``LiveNotReady``."""
     from mde_research_agent.adapters.fetch.chain import ChainFetch
     from mde_research_agent.adapters.fetch.http import HttpFetcher
     from mde_research_agent.adapters.fetch.keenable import KeenableReader
@@ -149,8 +149,13 @@ def build_book_ports(
         AppStoreSearch,
         AppStoreService,
     )
+    from mde_research_agent.adapters.search.caching import CachingSearch
     from mde_research_agent.adapters.search.failover import FailoverSearch
-    from mde_research_agent.adapters.search.keenable import KeenableClient, KeenableSearch
+    from mde_research_agent.adapters.search.keenable import (
+        NOTE_NO_KEY,
+        KeenableClient,
+        KeenableSearch,
+    )
     from mde_research_agent.adapters.search.metered import MeteredSearch
     from mde_research_agent.book.limits import limits_for
 
@@ -168,13 +173,12 @@ def build_book_ports(
     chain: list[SearchPort] = []
     reader: KeenableReader | None = None
     for service in book_services():
-        if service.keyless:  # Keenable: searches and reads pages
+        if service.reads_pages:  # Keenable: searches and reads pages
+            if not (key := settings.key_of(service.key_field)):
+                notes.append(NOTE_NO_KEY)
+                continue
             keenable = KeenableClient(
-                settings.key_of(service.key_field) or None,
-                client=fixed,
-                base_url=service.base_url,
-                title=keyless_title(),
-                on_note=notes.append,
+                key, client=fixed, base_url=service.base_url, on_note=notes.append
             )
             chain.append(MeteredSearch(KeenableSearch(keenable), ledger, service.name))
             reader = KeenableReader(
@@ -182,17 +186,31 @@ def build_book_ports(
             )
         elif (adapter := _engine_adapter(service.name, settings, fixed)) is not None:
             chain.append(MeteredSearch(adapter, ledger, service.name))
-    if not chain:  # only when the data names no service that works without a key
-        raise LiveNotReady([missing_engine_key()])
+    if not chain:
+        raise LiveNotReady([missing_book_key()])
     search = chain[-1]
     for first in reversed(chain[:-1]):
         # a reserve, not a second opinion: asked only when the one before fails
         search = FailoverSearch(first, search, thin_below=0)
+    search = CachingSearch(search)  # no search is paid for twice in a run
     store = AppStoreService(fixed)
     fetch: FetchPort = fetch_own
     if reader is not None:
         fetch = ChainFetch(reader, fetch_own, AppStoreReviews(store))
+
+    async def check() -> str:
+        """One small search before any model call: a run that could not search must not start."""
+        try:
+            await search.search(SearchRequest(query="help center", max_results=1))
+        except SearchError as exc:
+            return (
+                f"No search key works ({exc.kind.replace('_', ' ')}). Set a working {missing_book_key()}. "
+                "Nothing was researched."
+            )
+        return ""
+
     return LivePorts(
+        check=check,
         search=search,
         fetch=fetch,
         store=AppStoreSearch(store),
@@ -431,7 +449,7 @@ def compose_app(
         return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir, for_book=for_book)
 
     missing = readiness(cfg, core)
-    if cfg.book_enabled:  # a book run needs no search key; an older export without one is refused
+    if cfg.book_enabled:  # a book run has services of its own, which it checks when it starts
         missing = [m for m in missing if m != missing_engine_key()]
     primary_pref = _saved_provider(data) or cfg.research_search_provider
     chosen = primary_pref if primary_pref != "auto" else choose_provider(cfg, DEFAULT_PROVIDER)

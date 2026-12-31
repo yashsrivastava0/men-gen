@@ -8,6 +8,7 @@ never cached. Bounded size (oldest entries dropped).
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections import OrderedDict
 from collections.abc import Callable
@@ -36,6 +37,7 @@ class CachingSearch:
         self._clock = clock
         self._max = max_entries
         self._store: OrderedDict[tuple[object, ...], tuple[float, SearchResult]] = OrderedDict()
+        self._locks: dict[tuple[object, ...], asyncio.Lock] = {}
         self.hits = 0
         self.misses = 0
 
@@ -61,6 +63,10 @@ class CachingSearch:
 
     async def search(self, request: SearchRequest) -> SearchResult:
         key = self._key(request)
+        async with self._locks.setdefault(key, asyncio.Lock()):  # not twice at the same time
+            return await self._search(key, request)
+
+    async def _search(self, key: tuple[object, ...], request: SearchRequest) -> SearchResult:
         now = self._clock()
         got = self._store.get(key)
         if got is not None and now - got[0] < self._ttl(request):

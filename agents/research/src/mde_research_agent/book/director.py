@@ -62,6 +62,9 @@ async def _orders(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> 
 
 
 async def _cast(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
+    check = ctx.pool.ports.check
+    if check is not None and (why := await check()):
+        raise Stop(why)
     await guarded(ctx, state, "choosing the apps", choose_cast(ctx, state))
     down = _service_down(ctx)
     if down:

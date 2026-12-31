@@ -15,17 +15,19 @@ from support.compose import build_service
 
 import mde_research_agent.service as service_module
 from mde_research_agent.adapters.fetch.chain import ChainFetch
+from mde_research_agent.adapters.search.caching import CachingSearch
 from mde_research_agent.adapters.search.failover import FailoverSearch
 from mde_research_agent.adapters.search.keenable import NOTE_NO_KEY
 from mde_research_agent.adapters.search.metered import MeteredSearch
 from mde_research_agent.adapters.services import (
     book_services,
     engine_services,
+    missing_book_key,
     missing_engine_key,
     services,
 )
 from mde_research_agent.book.director import BookOutcome
-from mde_research_agent.compose import build_book_ports
+from mde_research_agent.compose import LiveNotReady, build_book_ports
 from mde_research_agent.config import ResearchSettings, choose_provider, keys_present
 from mde_research_agent.domain.book import BOOK_FILE, BOOK_PRINT, Book
 from mde_research_agent.domain.book_run import BookState
@@ -76,10 +78,12 @@ async def test_book_ports_are_keenable_first_with_the_keyed_services_as_reserve(
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(answer))
     ledger = CreditLedger(tmp_path / "c.json")
-    ports = build_book_ports(settings(tavily_api_key="t" * 12), client=client, credits=ledger)
-    assert isinstance(ports.search, FailoverSearch) and ports.search.name == "keenable"
+    keys = settings(keenable_api_key="k" * 12, tavily_api_key="t" * 12)
+    ports = build_book_ports(keys, client=client, credits=ledger)
+    assert isinstance(ports.search, CachingSearch) and ports.search.name == "keenable"
+    assert isinstance(ports.search.inner, FailoverSearch)
     assert isinstance(ports.fetch, ChainFetch) and ports.store is not None
-    assert ports.pictures is not None and ports.notes == [NOTE_NO_KEY]
+    assert ports.pictures is not None and ports.notes == []
     result = await ports.search.search(SearchRequest(query="q"))
     assert result.provider == "tavily" and calls == ["api.keenable.ai", "api.tavily.com"]
     await ports.aclose()
@@ -94,7 +98,8 @@ async def test_nothing_a_book_run_sends_names_us() -> None:
         return httpx.Response(404, json={})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
-        ports = build_book_ports(settings(), client=client, credits=None)
+        keys = settings(keenable_api_key="k" * 12)
+        ports = build_book_ports(keys, client=client, credits=None)
         assert ports.pictures is not None and ports.store is not None
         for port in (ports.search, ports.store):
             with contextlib.suppress(SearchError):
@@ -111,9 +116,10 @@ async def test_nothing_a_book_run_sends_names_us() -> None:
     assert (settings().book_agent.split("/")[0], chosen.book_agent) == ("page-reader", "mine/2.0")
 
 
-async def test_without_any_key_the_book_still_searches_and_closes_its_clients() -> None:
-    ports = build_book_ports(settings())
-    assert isinstance(ports.search, MeteredSearch) and len(ports.closers) == 2
+async def test_with_one_key_the_book_has_one_service_and_closes_its_clients() -> None:
+    ports = build_book_ports(settings(tavily_api_key="t" * 12))
+    assert isinstance(ports.search, CachingSearch) and len(ports.closers) == 2
+    assert isinstance(ports.search.inner, MeteredSearch) and ports.notes == [NOTE_NO_KEY]
     await ports.aclose()
 
 
@@ -212,14 +218,42 @@ async def test_an_older_export_and_a_switched_off_book_take_the_older_engine(
     await svc.aclose()
 
 
-async def test_preflight_is_ready_for_books_without_a_search_key(tmp_path: Path) -> None:
+async def test_preflight_is_ready_for_books_with_a_key_of_one_book_service(tmp_path: Path) -> None:
     from mde_core.settings import load_settings
 
     svc = book_service(tmp_path)
     checks = {
-        c["id"]: c for c in run_preflight(svc, load_settings(llm_mode="mock"), settings())["checks"]
+        c["id"]: c
+        for c in run_preflight(
+            svc, load_settings(llm_mode="mock"), settings(tavily_api_key="t" * 12)
+        )["checks"]
     }
     assert checks["search"]["ok"] and missing_engine_key() in checks["search"]["detail"]
-    assert checks["key:keenable"]["ok"] and "keyless" in checks["key:keenable"]["detail"]
-    assert not checks["key:tavily"]["ok"]
+    assert checks["key:keenable"]["ok"] and "no key" in checks["key:keenable"]["detail"]
+    none = run_preflight(svc, load_settings(llm_mode="mock"), settings())["checks"]
+    assert not {c["id"]: c for c in none}["search"]["ok"]
     await svc.aclose()
+
+
+async def test_without_any_search_key_no_service_is_asked(tmp_path: Path) -> None:
+    with pytest.raises(LiveNotReady) as caught:
+        build_book_ports(settings(), credits=None)
+    assert caught.value.missing == [missing_book_key()]
+
+
+async def test_keys_that_are_all_refused_stop_the_run_before_any_model_call(tmp_path: Path) -> None:
+    hosts: list[str] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        hosts.append(request.url.host)
+        assert "/public" not in request.url.path
+        return httpx.Response(401, json={"code": "invalid_api_key"})
+
+    keys = settings(keenable_api_key="k" * 12, tavily_api_key="t" * 12)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+        ledger = CreditLedger(tmp_path / "c.json")
+        ports = build_book_ports(keys, client=client, credits=ledger)
+        assert ports.check is not None
+        why = await ports.check()
+    assert why.startswith("No search key works (auth)") and "TAVILY_API_KEY" in why
+    assert hosts == ["api.keenable.ai", "api.tavily.com"]

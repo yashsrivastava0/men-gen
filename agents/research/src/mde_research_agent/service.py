@@ -39,7 +39,11 @@ from mde_core.errors import (
 from mde_core.hashing import hash_json
 from mde_core.logging import get_logger
 from mde_core.money import micros_to_usd
-from mde_research_agent.adapters.services import missing_engine_key
+from mde_research_agent.adapters.services import (
+    book_services,
+    missing_book_key,
+    missing_engine_key,
+)
 from mde_research_agent.assemble.output import assemble_output
 from mde_research_agent.assemble.store import compact_view
 from mde_research_agent.book.context import BookContext, Events, Waiting
@@ -254,6 +258,8 @@ class ResearchService:
     def _require_ready(self, *, book: bool = False) -> None:
         # a book run has services of its own, some without a key: a missing key of the older engine does not stop it
         missing = [m for m in self.missing if not (book and m == missing_engine_key())]
+        if book and not any(self.settings.key_of(x.key_field) for x in book_services()):
+            missing.append(missing_book_key())
         if self.gateway is None or missing:
             raise NotReady(missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
         if not book and self.search is None:
