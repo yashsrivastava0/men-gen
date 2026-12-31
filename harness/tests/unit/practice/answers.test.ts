@@ -223,7 +223,7 @@ describe('a button that sends what only the phone keeps (design 7.7)', () => {
     model.calls[action.call]!.in[key]!.ref = `${row.thing}.${field}`;
     model.shared = { kept: { id: 'SHD-099', fields: { [key]: { type: 'text', many: false, means: '', refers_to: '', choices: [] } } } } as never;
     const made = practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', screen: id }));
-    const state = made.files.find((f) => f.path === `tests/${id}/states/${name}.json`);
+    const state = made.files.find((f) => f.path === `tests/${id}/states/${name.replace(`${id}.`, '')}.json`);
     expect(typeof (JSON.parse(state!.content) as { shared: Record<string, Record<string, unknown>> }).shared['kept']![key]).toBe('string');
   });
 });

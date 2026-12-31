@@ -59,6 +59,23 @@ export function keptValue(model: AppModel, user: string | null, ref: string): st
   return has.sort((a, b) => rank(a) - rank(b))[0]?.values[field] as string | undefined;
 }
 
+/** A demo row for a value named like a thing's ID: `class_id` asks for a GymClass too when no thing is called a class. */
+export function demoIdFor(model: AppModel, pick: Pick, name: string): unknown {
+  const wanted = name.replace(/_?id$/, '');
+  const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
+  const thing = (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
+  return thing ? pick(thing)?.values['id'] : undefined;
+}
+
+/** What the signed-in person's own row has for a value the phone keeps about them: `me.move_id` is the move of that row. */
+export function ownValue(model: AppModel, user: string | null, key: string): unknown {
+  const person = personThing(model) ?? '';
+  const points = model.shared['me']?.fields[key]?.refers_to;
+  const field = Object.entries(model.things[person]?.fields ?? {}).find(([name, f]) => name === key || (!!points && points !== person && f.refers_to === points))?.[0];
+  const value = field ? demoSets(model).sets.typical.find((r) => r.thing === person && r.values['id'] === user)?.values[field] : undefined;
+  return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
 export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   // a call that can answer "already in one" wants a person who is in none
   const alone = Object.values(s.actions).some((a) => Object.keys(model.calls[a.call]?.errors ?? {}).some((code) => /^already_in_/.test(code)));
@@ -66,11 +83,7 @@ export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   const values: Record<string, unknown> = {};
   for (const need of needsOfScreen(model, s.id)) {
     if (!need.required) continue;
-    // `class_id` asks for a GymClass too when no thing is called a class: the screens call a thing by its last word
-    const wanted = need.name.replace(/_?id$/, '');
-    const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
-    const thing = (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
-    values[need.name] = (thing ? pick(thing)?.values['id'] : undefined) ?? '';
+    values[need.name] = demoIdFor(model, pick, need.name) ?? '';
   }
   const user = s.sign_in === 'not_needed' ? null : id || null;
   return { user, pick, values, ...(user && alone ? freed(model, user) : {}) };
