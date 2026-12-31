@@ -22,8 +22,8 @@ def test_the_three_tiers_map_to_small_medium_and_large() -> None:
 
 def test_the_owners_screen_ranges() -> None:
     bands = sb.load_size_bands().bands
-    assert bands["small"].screens == (8, 15)
-    assert bands["medium"].screens == (20, 30)
+    assert bands["small"].screens == (8, 20)  # no gaps between sizes (D-476)
+    assert bands["medium"].screens == (21, 39)
     assert bands["large"].screens == (40, 60)
     assert bands["large"].open_upper and not bands["small"].open_upper
 
@@ -51,11 +51,11 @@ def test_a_bigger_band_never_ends_below_a_smaller_one() -> None:
 def test_size_checks_are_guidance() -> None:
     data = sb.load_size_bands()
     small, large = data.bands["small"], data.bands["large"]
-    assert small.in_range("screens", 8) and small.in_range("screens", 15)
-    assert not small.in_range("screens", 16)
+    assert small.in_range("screens", 8) and small.in_range("screens", 20)
+    assert not small.in_range("screens", 21)
     assert large.in_range("screens", 75)  # "60 or more"
-    assert small.over_limit(19, data.over_band_factor) is True  # 15 x 1.25 = 18.75
-    assert small.over_limit(18, data.over_band_factor) is False
+    assert small.over_limit(26, data.over_band_factor) is True  # 20 x 1.25 = 25
+    assert small.over_limit(25, data.over_band_factor) is False
     assert (
         large.over_limit(500, data.over_band_factor) is False
     )  # the top band has nothing above it

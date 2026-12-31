@@ -91,6 +91,7 @@ from mde_compass.domain.events import (
 from mde_compass.domain.situation import SituationProfile
 from mde_compass.domain.structure import STRUCTURE_SECTIONS
 from mde_compass.engine import assumptions as assumptions_mod
+from mde_compass.engine import basic_parts
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import document_flow as docflow
 from mde_compass.engine import facts as facts_mod
@@ -104,6 +105,7 @@ from mde_compass.engine import structure_actions as actions_mod
 from mde_compass.engine import structure_derive as derive_mod
 from mde_compass.engine import voi as voi_mod
 from mde_compass.engine.app_structure import expand_structure
+from mde_compass.engine.basic_parts import TurnCalls
 from mde_compass.engine.brief_builder import apply_slots, empty_brief, slots_from_brief
 from mde_compass.engine.expr import holds
 from mde_compass.engine.feature_card import leaves_all_to_us
@@ -173,6 +175,10 @@ log = get_logger(__name__)
 _TENANT: contextvars.ContextVar[str | None] = contextvars.ContextVar("compass_tenant", default=None)
 _TURN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar(
     "compass_turn_id", default=None
+)
+# what the calls of the running turn did: one object per turn, shared by the calls that run side by side
+_CALLS: contextvars.ContextVar[TurnCalls | None] = contextvars.ContextVar(
+    "compass_turn_calls", default=None
 )
 
 
@@ -335,6 +341,7 @@ class _Turn:
     situation: Any = None  # the idea turn reads the situation in parallel with the understanding (ADR 0016: speed)
     scan_findings: Any = None  # the ambiguity scan, read in parallel with research seeding
     followup_candidates: list[str] = field(default_factory=list)
+    calls: TurnCalls = field(default_factory=TurnCalls)
 
     @property
     def turn_id(self) -> str:
@@ -434,6 +441,8 @@ class Service(FlowHooks):
 
     # ------------------------------------------------------------------ call log sink
     async def log_call(self, session_id: str, entry: CallLogEntry) -> None:
+        if (calls := _CALLS.get()) is not None:
+            calls.record(entry.spec_id, entry.outcome, entry.reason)
         tenant = _TENANT.get()
         if tenant is None:
             return
@@ -609,6 +618,7 @@ class Service(FlowHooks):
         self, caller: Caller, session_id: str, event: InboundEvent
     ) -> InboundEvent | None:
         turn = await self._load(caller.tenant_id, session_id, event)
+        _CALLS.set(turn.calls)
         if isinstance(event, UserMessage):
             await self._on_user_message(turn, event)
         elif isinstance(event, CardAnswer):
@@ -699,6 +709,7 @@ class Service(FlowHooks):
 
     async def _commit(self, turn: _Turn) -> None:
         sid = turn.session.id
+        turn.brief.meta.basic_parts = basic_parts.merged(turn.brief.meta.basic_parts, turn.calls)
         new_hash = brief_hash(turn.brief)
         # The interview audit block is outside the hash by design, but a change to it (the presentation mode,
         # counts) must still be saved, so it also counts as a change here.
@@ -706,6 +717,7 @@ class Service(FlowHooks):
             new_hash != turn.rec.hash
             or turn.brief.meta.interview != turn.rec.brief.meta.interview
             or turn.brief.meta.compile_digests != turn.rec.brief.meta.compile_digests
+            or turn.brief.meta.basic_parts != turn.rec.brief.meta.basic_parts
         )
         async with self.store.begin(turn.tenant) as uow:
             version = turn.rec.version

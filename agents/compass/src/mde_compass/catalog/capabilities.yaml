@@ -3,7 +3,7 @@ capabilities:
   label:
     en: Real push notifications
     hi: असली पुश सूचनाएँ
-  kind: tier_b
+  kind: built
   keywords:
     en:
     - push notification
@@ -35,7 +35,7 @@ capabilities:
   label:
     en: Fingerprint or face unlock
     hi: फ़िंगरप्रिंट या चेहरे से खोलना
-  kind: tier_b
+  kind: built
   keywords:
     en:
     - fingerprint
@@ -70,7 +70,7 @@ capabilities:
   label:
     en: Camera and photo capture
     hi: कैमरा और फ़ोटो लेना
-  kind: tier_b
+  kind: built
   keywords:
     en:
     - camera
@@ -151,6 +151,107 @@ capabilities:
     hinglish:
     - video call karna
     - live video chat
+- id: contacts
+  label:
+    en: The phone's contacts
+    hi: फ़ोन के संपर्क
+  kind: tier_b
+  keywords:
+    en:
+    - phone contacts
+    - address book
+    - import contacts
+    - contact list on the phone
+    hi:
+    - फ़ोन के संपर्क
+    - कॉन्टैक्ट लिस्ट
+    hinglish:
+    - phone contacts se
+    - address book se
+- id: microphone
+  label:
+    en: Recording with the microphone
+    hi: माइक से रिकॉर्डिंग
+  kind: tier_b
+  keywords:
+    en:
+    - microphone
+    - record audio
+    - voice recording
+    - voice note
+    hi:
+    - माइक्रोफ़ोन
+    - आवाज़ रिकॉर्ड
+    hinglish:
+    - voice record karna
+    - mic se record
+- id: nfc
+  label:
+    en: NFC (tap the phone)
+    hi: NFC (फ़ोन टैप करना)
+  kind: tier_b
+  keywords:
+    en:
+    - nfc
+    - tap to pay
+    - tap the phone
+    hi:
+    - एनएफ़सी
+    - फ़ोन टैप करके भुगतान
+    hinglish:
+    - nfc se
+    - tap karke pay
+- id: health_data
+  label:
+    en: Health data from the phone or a watch
+    hi: फ़ोन या घड़ी का स्वास्थ्य डेटा
+  kind: tier_b
+  keywords:
+    en:
+    - health data
+    - heart rate
+    - step counter
+    - apple health
+    - google fit
+    hi:
+    - दिल की धड़कन
+    - कदम गिनना
+    hinglish:
+    - step count karna
+    - health data lena
+- id: speech
+  label:
+    en: Speaking to the app or having it speak
+    hi: ऐप से बोलकर काम
+  kind: tier_b
+  keywords:
+    en:
+    - speech to text
+    - voice command
+    - voice input
+    - text to speech
+    hi:
+    - बोलकर लिखना
+    - आवाज़ से चलाना
+    hinglish:
+    - bolkar likhna
+    - bolkar chalana
+- id: background_location
+  label:
+    en: Location while the app is closed
+    hi: ऐप बंद होने पर लोकेशन
+  kind: tier_b
+  keywords:
+    en:
+    - background location
+    - location in the background
+    - track location when closed
+    hi:
+    - बैकग्राउंड लोकेशन
+    - बंद ऐप में लोकेशन
+    hinglish:
+    - app band hone par location
+    - background location chahiye
 - id: games
   label:
     en: Games of any kind

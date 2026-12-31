@@ -58,6 +58,8 @@ def write_input(brief: Brief, talk: Talk) -> WriteInput:
 def base_package(brief: Brief, words: Sequence[UserWords], *, language: str = "en") -> Package:
     old = brief.package
     pack = Package(language=language, words=[u.model_copy(deep=True) for u in words])
+    if old is not None:  # what code decided about the app stands through every writing
+        pack.app.platform, pack.app.payment = old.app.platform, old.app.payment
     if old is None or not (old.features or old.not_included):
         _from_scope(pack, brief)
         if old is not None:
@@ -91,6 +93,7 @@ def base_package(brief: Brief, words: Sequence[UserWords], *, language: str = "e
                 mark=f.mark,
                 words=[w for w in f.words if w in known],
                 reason=f.reason if not old.written or f.mark != "guess" else "",
+                added=f.added,
                 sentence=keep.model_copy(deep=True),
             )
         )

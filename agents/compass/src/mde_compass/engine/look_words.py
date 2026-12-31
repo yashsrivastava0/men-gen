@@ -5,6 +5,7 @@ All cue words are data (``catalog/look.yaml``). Code only matches them.
 
 from __future__ import annotations
 
+import colorsys
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -142,6 +143,25 @@ def refusals(text: str, *, about_look: bool = True) -> list[tuple[str, str]]:
 
 def refused_colours(texts: list[str]) -> list[str]:
     return [value for t in texts for _, value in refusals(t, about_look=False)]
+
+
+def temperature(words: str) -> str:
+    """ "warm", "cool" or "": what is asked for when no colour is named."""
+    return next(
+        (kind for kind, cues in data()["temperature_words"].items() if has_cue(words, cues)), ""
+    )
+
+
+def fits_temperature(palette: Palette, kind: str) -> bool:
+    red, green, blue = (int(palette.main[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    hue, _, saturation = colorsys.rgb_to_hls(red, green, blue)
+    degrees = hue * 360
+    if saturation < 0.15:  # a grey is neither
+        return False
+    if kind == "warm":
+        ground_red, ground_blue = int(palette.ground[1:3], 16), int(palette.ground[5:7], 16)
+        return (degrees <= 65 or degrees >= 320) and ground_red >= ground_blue
+    return 150 <= degrees <= 270
 
 
 def is_refused(palette: Palette, refused: list[str]) -> bool:

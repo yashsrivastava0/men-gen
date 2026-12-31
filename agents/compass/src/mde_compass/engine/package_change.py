@@ -37,6 +37,7 @@ from mde_compass.domain.package import (
     NotIncluded,
     Package,
     PackageRecord,
+    PersonRecord,
     ReadingResult,
     RuleRecord,
     ScreenAction,
@@ -44,11 +45,12 @@ from mde_compass.domain.package import (
     SizeName,
     UserWords,
 )
-from mde_compass.engine import look_words
+from mde_compass.engine import fixed_cards, look_words
 from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_back import Earlier, bring_back
 from mde_compass.engine.package_checks import came_back, names_it, run_checks
+from mde_compass.engine.package_details import complete_details, detail_checks
 from mde_compass.engine.package_marks import NUMERAL, open_lines, settle_marks, take_out_invented
 from mde_compass.engine.package_plan import (
     feature_in,
@@ -219,8 +221,8 @@ def _settled(old: Package, pack: Package, w: Work) -> None:
     """A fault that is mended, or whose line is gone or was just changed by the person, leaves the page."""
     if pack.reading is None:
         return
-    before = {(f.code, tuple(f.ids)) for f in run_checks(old)}
-    now = {(f.code, tuple(f.ids)) for f in run_checks(pack)}
+    before = {(f.code, tuple(f.ids)) for f in [*run_checks(old), *detail_checks(old)]}
+    now = {(f.code, tuple(f.ids)) for f in [*run_checks(pack), *detail_checks(pack)]}
     pack.reading.left = [
         f
         for f in pack.reading.left
@@ -491,6 +493,25 @@ def _change_line(w: Work) -> None:
             raise Refused("error.name_too_long")
     if text == before:
         return
+    fixed = {"app.platform": fixed_cards.PLATFORM, "app.payment": fixed_cards.MONEY}
+    if kind := fixed.get(
+        w.action.target
+    ):  # a choice, not a sentence: only one of the choices will do
+        lang = w.pack.language
+        code = fixed_cards.read_choice(kind, text)
+        if not code:
+            raise Refused("error.not_a_choice", choices=" · ".join(fixed_cards.labels(kind, lang)))
+        if code == before:
+            return
+        was, now = (fixed_cards.label(kind, x, lang) for x in (before, code))
+        w.say(now, was or w.t("change.asked_line", what=w.action.target))
+        setattr(owner, name, code)
+        if kind == fixed_cards.PLATFORM:
+            w.pack.app.devices = Line(text=now, mark="said", words=[w.pack.words[-1].id])
+        else:
+            fixed_cards.agree(w.pack)
+        w.asked.append(w.t("change.line", what=w.action.target, old=was, new=now))
+        return
     number = w.say(text, before or w.t("change.asked_line", what=w.action.target))
     if isinstance(value, Line):
         value.text, value.mark, value.words, value.reason = text, "said", [number], ""
@@ -568,7 +589,59 @@ def _set_size(w: Work) -> None:
     w.notices.append(w.t("notice.size", size=size))
 
 
+def _remove_person(w: Work) -> None:
+    """A kind of person goes: with them what only they used. What others use too just stops naming them.
+
+    The first kind of person is who the app is for, and stays."""
+    pack = w.pack
+    who = pack.find(w.action.target)
+    if not isinstance(who, PersonRecord):
+        raise Refused("error.no_target")
+    theirs = [who.id]
+    features = [f for f in pack.features if f.people == theirs]
+    if who.id == pack.people[0].id or len(features) == len(pack.features):
+        raise Refused("error.main_person", name=who.name)
+    speaks = _dependants(pack, who.id, name=who.name)
+    number = w.say(w.t("change.person_out", name=who.name), who.name)
+    for card in features:
+        _take_out(w, card, "no", number)
+    for f in pack.features:
+        f.people = [x for x in f.people if x != who.id]
+    gone = {who.id}
+    lost = [s for s in pack.screens if s.people == theirs]
+    for s in lost:
+        pack.screens.remove(s)
+        gone.add(s.id)
+    for s in pack.screens:
+        s.people = [x for x in s.people if x != who.id]
+    for r in list(pack.rules):
+        if r.applies_to == theirs:  # left empty it would mean everybody
+            pack.rules.remove(r)
+            gone.add(r.id)
+        else:
+            r.applies_to = [x for x in r.applies_to if x != who.id]
+    for m in list(pack.messages):
+        if who.id in numbers_in(m.to) or fold(m.to) == fold(who.name) or m.opens in gone:
+            pack.messages.remove(m)
+            gone.add(m.id)
+    for p in list(pack.paths):
+        if p.people == theirs:
+            pack.paths.remove(p)
+            gone.add(p.id)
+        else:
+            p.people = [x for x in p.people if x != who.id]
+    pack.people.remove(who)
+    _clean(pack, gone)
+    w.speak += [x for x in (*speaks, "app") if x not in gone]
+    w.asked.append(w.t("change.person_out", name=who.name))
+    w.notices.append(w.t("notice.person_gone", name=who.name))
+    if lost:
+        names = ", ".join(f'"{s.name}"' for s in lost)
+        w.notices.append(w.t("notice.screens_gone", names=names))
+
+
 TOUCHES = {
+    "remove_person": _remove_person,
     "set_feature": _set_feature,
     "answer_check": _answer_check,
     "assumed": _assumed,
@@ -888,6 +961,7 @@ def _join(old: Package, pack: Package) -> None:
     take_out_invented(pack)
     open_lines(pack)
     join.mend_links(pack)
+    complete_details(pack, old)
 
 
 def _new_faults(old: Package, new: Package) -> list[Finding]:

@@ -97,7 +97,7 @@
   "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper"],
   "package_view_keys": [
     "ready", "version", "title", "summary", "summary[].label", "summary[].text", "summary[].mark", "summary[].target",
-    "summary[].action", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
+    "summary[].action", "summary[].reason", "summary[].remove_label", "pretend_note", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
     "please_check[].answers", "please_check[].answers[].id", "please_check[].answers[].text", "please_check[].proposal",
     "please_check[].answer", "please_check[].own_words", "groups", "groups[].name", "groups[].features",
     "groups[].features[].target", "groups[].features[].name", "groups[].features[].sentence",
@@ -114,7 +114,7 @@
     "ask_more", "mode_answer_all"
   ],
   "stored_event_keys": ["direction", "type", "event_id", "turn_id", "seq", "payload"],
-  "card_origins": ["planner", "followup", "fallback", "frame", "closing", "look"],
+  "card_origins": ["planner", "followup", "fallback", "frame", "closing", "look", "package"],
   "card_types": [
     "choose_one", "pick_many", "priority", "confirm", "look_signals", "quick_form", "upload_or_link",
     "open_prompt"
@@ -2321,6 +2321,10 @@ CONTRACT*/
     var key = line.target || line.text;
     var el = h("div", { class: "pack-line" });
     el.appendChild(h("div", null, line.label ? h("strong", { text: line.label + " " }) : null, line.text));
+    // for a choice and a kind of person the line below says what may be written, or who is meant
+    if (line.reason && /^(app\.(platform|payment)|W\d+\.name)$/.test(line.target || "")) {
+      el.appendChild(h("div", { class: "hint", text: line.reason }));
+    }
     var tools = h("div", { class: "row-actions" }, markText(line.mark));
     el.appendChild(tools);
     if (state.packBusy[key]) { tools.appendChild(h("span", { class: "hint", role: "status", text: t("ui.pkg.working") })); return el; }
@@ -2335,6 +2339,9 @@ CONTRACT*/
     tools.appendChild(smallButton(t("ui.pkg.change"), function () {
       el.appendChild(textRow(t("ui.pkg.change"), t("ui.pkg.save"), function (v) { touchPackage(key, line.action, line.target, "", v); }));
     }, line.text));
+    if (line.remove_label) {
+      tools.appendChild(smallButton(line.remove_label, function () { touchPackage(key, "remove_person", line.target.split(".")[0]); }, line.text));
+    }
     return el;
   }
   function packChoices(name, current, fixed, onPick) {
@@ -2349,7 +2356,14 @@ CONTRACT*/
     var fixed = isApproved();
     var page = h("div", { class: "pack", lang: pv.language || null });
     page.appendChild(h("h2", { text: pv.title }));
+    if (pv.basic_note) {
+      // a step no model wrote is never silent
+      page.appendChild(h("div", { class: "pack-check", role: "status" }, h("div", { text: pv.basic_note }),
+        state.packBusy.redo ? h("span", { class: "hint", text: t("ui.pkg.working") })
+          : (!fixed && pv.redo_label) ? smallButton(pv.redo_label, function () { touchPackage("redo", "redo_basic", ""); }, pv.redo_label) : null));
+    }
     (pv.summary || []).forEach(function (line) { page.appendChild(packLine(line, fixed)); });
+    if (pv.pretend_note) { page.appendChild(h("p", { class: "hint", text: pv.pretend_note })); }
     page.appendChild(h("button", { class: "btn-link", type: "button", "aria-expanded": state.packDoc === null ? "false" : "true",
       text: t(state.packDoc === null ? "ui.pkg.document" : "ui.pkg.document_close"), on: { click: openDocument } }));
     if (state.packDoc !== null) { page.appendChild(h("pre", { class: "pack-doc", tabindex: "0", text: state.packDoc })); }

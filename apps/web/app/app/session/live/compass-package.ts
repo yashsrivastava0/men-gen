@@ -28,6 +28,7 @@ function lineOf(x: Json): PackageLine[] {
       ...given("reason", plain(x.reason)),
       ...given("target", text(x.target)),
       ...(action && text(x.target) ? { action } : {}),
+      ...given("removeLabel", plain(x.remove_label)),
     },
   ];
 }
@@ -67,6 +68,9 @@ export function packageView(x: unknown): PackageView | null {
     briefHash: text(o.brief_hash),
     language: text(o.language) || "en",
     title: plain(o.title),
+    ...given("basicNote", plain(o.basic_note)),
+    ...given("pretendNote", plain(o.pretend_note)),
+    ...given("redoLabel", plain(o.redo_label)),
     summary: rows(o.summary).flatMap(lineOf),
     pleaseCheck: rows(o.please_check).flatMap((c) =>
       text(c.target) && text(c.question)

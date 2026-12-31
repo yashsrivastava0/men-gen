@@ -17,7 +17,7 @@ from mde_compass.domain.package import (
     Package,
 )
 from mde_compass.engine.package_join import has, uncited
-from mde_compass.engine.package_marks import NUMERAL, invented_facts
+from mde_compass.engine.package_marks import GUESSABLE, NUMERAL, invented_facts
 from mde_compass.engine.package_text import areas, content_words, fact_words, fold, has_phrase, stem
 from mde_compass.engine.package_walk import (
     lines,
@@ -268,10 +268,12 @@ def _screens(pack: Package) -> Iterator[Finding]:
     walked = {s for p in pack.paths for s in p.screens}
     first = {w.first_screen for w in pack.people}
     start = pack.screens[0].id if pack.screens else ""
+    # a link in an email or a tapped notification leads there from outside
+    linked = {m.opens for m in pack.messages if m.channel != "in the app"}
     for s in pack.screens:
         if s.id not in walked:
             yield _f("screen_on_no_path", f"{s.id} {s.name} is on no path", s.id)
-        if not s.comes_from and not s.main_place and s.id not in first and s.id != start:
+        if not s.comes_from and not s.main_place and s.id not in first | linked | {start}:
             yield _f("screen_unreachable", f"nothing leads to {s.id} {s.name}", s.id)
         if not s.features:
             yield _f("screen_without_feature", f"{s.id} {s.name} serves no feature", s.id)
@@ -319,6 +321,8 @@ def _marks(pack: Package) -> Iterator[Finding]:
         if (spot.owner[0] in "NCOL" and spot.owner[1:].isdigit()) or id(spot.holder) in held:
             continue
         for kind, words in invented_facts(spot.value, said):
+            if kind in GUESSABLE:
+                continue
             yield _f("invented_fact", f'{spot.owner}: nobody said "{words}" ({kind})', spot.owner)
 
 

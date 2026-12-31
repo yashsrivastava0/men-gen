@@ -86,3 +86,8 @@ typed:
   filler:
     en: [please, take, taking, get, rid, of, any, a, an, the, i, we, you, want, need, do, does, should, be, is, it, this, that, one, there, in, "on", at, all, app, thanks, feature, make, put, for, "now", "yet", can, comes, come]
     hi: [कृपया, को, का, की, के, में, से, है, यह, वह, इसे, इसको, दो, दें, करो, करें, कर, चाहिए, मुझे, हमें, अभी, ऐप, लिए, रखो, रखें, ko, ka, ki, ke, me, mein, se, hai, yeh, isko, isse, do, karo, chahiye, mujhe, abhi, rakho]
+
+# words of a text a screen shows in answer to what somebody just did: such a text is not a message
+on_screen:
+  en: [no internet, wrong, too many, could not, fewer than, is typed, is tapped, already used]
+  hi: [इंटरनेट नहीं, गलत, बहुत बार, नहीं हो सका]

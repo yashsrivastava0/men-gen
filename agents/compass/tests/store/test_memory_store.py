@@ -195,8 +195,8 @@ def test_numbered_ids_follow_the_highest_number() -> None:
     assert id_number("FCT-", "FCT-0042") == 42
 
 
-def test_stale_turn_threshold_is_two_minutes() -> None:
-    assert STALE_TURN_SECONDS == 120
+def test_stale_turn_threshold_is_the_website_turn_limit() -> None:
+    assert STALE_TURN_SECONDS == 900
 
 
 def test_the_engine_helper_refuses_other_databases() -> None:

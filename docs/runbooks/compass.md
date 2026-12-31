@@ -150,7 +150,15 @@ LLM_MODE=live uv run python -m mde_compass --memory --port 8110
 
 The caps in the code: the Compass total is USD 3.00 at most (`COMPASS_LIVE_BUDGET_USD` can only lower it), a call stops at 95% of it, one session may spend USD 1.00, and all live spend of the repository is capped by `LLM_BUDGET_USD` (default 6.00, ceiling 8.00). To hold a trial under one dollar, start with `COMPASS_LIVE_BUDGET_USD` set to what the ledger already shows for Compass plus 1.00 (the counter includes earlier Compass spend, see below). Check `just budget` before and after.
 
-No package talk has run live yet. The driver for it plays three scripted talks (small, medium, a whole document; `evals/compass/talks/`) from the first line to the yes, all together under USD 1.00 (`--limit`), and writes each package to `data/package-talks/<name>/out/`:
+Compass is tried on one model only for now (D-475): every live command carries `MODEL_ROUTES`, for example
+
+```bash
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 COMPASS_LIVE_BUDGET_USD=3.00 uv run python -m evals.compass.live_talk small medium
+```
+
+Thinking counts against a call's output limit, and a live call may run for several minutes (`C/config.py`, `LIVE_ROUTE_TIMEOUT_S`). Writing the package is the slow step.
+
+The driver for it plays three scripted talks (small, medium, a whole document; `evals/compass/talks/`) from the first line to the yes, all together under USD 1.00 (`--limit`), and writes each package to `data/package-talks/<name>/out/`:
 
 ```bash
 uv run python -m evals.compass.live_talk                    # offline first: the mock, free

@@ -61,6 +61,7 @@ def brief_hash(brief: Brief) -> str:
         meta.pop(
             "compile_digests", None
         )  # what the compile was last run on: bookkeeping (ADR 0016)
+        meta.pop("basic_parts", None)  # which calls failed: about the writing, never content
         plan = meta.get("plan")
         if isinstance(plan, dict) and plan.get("interview_budget") is None:
             plan.pop(

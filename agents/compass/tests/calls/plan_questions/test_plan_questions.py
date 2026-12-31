@@ -67,7 +67,7 @@ def _request(inp: PlanInput, **changes: object) -> PlanRequest:
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
     assert s.id == "cmp.plan_questions" and s.version == 8
-    assert s.reasoning_effort == "low" and s.max_output_tokens == 5000 and s.route == "standard"
+    assert s.reasoning_effort == "medium" and s.max_output_tokens == 12000 and s.route == "standard"
     assert s.untrusted_inputs and not s.tools and SPEC.lane == "writer"
     assert "focus_answer" in s.untrusted_inputs and "fact_digest" in s.untrusted_inputs
 
@@ -515,7 +515,13 @@ def test_the_mock_never_trips_type_fit_a_list_need_with_a_single_choice_card_nam
     )
     questions = handle(inp).questions
     by_need = {q.serves[0]: q for q in questions}
-    assert all(q.type == "choose_one" and len(q.options) == 3 for q in questions)
+    # sign-in takes more than one way; the mock writes no checklist, so it asks that one in words
+    assert by_need["auth.methods"].type == "text"
+    assert all(
+        q.type == "choose_one" and len(q.options) == 3
+        for need, q in by_need.items()
+        if need != "auth.methods"
+    )
     assert by_need["apps.list"].serves == ["apps.list", "domain:apps_list_choice"]
     assert by_need["idea.business_model"].serves == ["idea.business_model"]
     cards = to_batch(CATALOG, handle(inp), _request(base, mode="replan", next_card_n=1)).cards()

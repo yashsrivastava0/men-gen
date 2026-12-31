@@ -30,8 +30,8 @@ FRAME_IDS = [
 ]  # fmt: skip
 
 TIER_B_IDS = [
-    "real_push", "live_location", "biometrics", "payment_sdks", "camera", "offline_sync",
-    "in_app_purchases", "bluetooth", "video_calls",
+    "live_location", "payment_sdks", "offline_sync", "in_app_purchases", "bluetooth", "video_calls",
+    "contacts", "microphone", "nfc", "health_data", "speech", "background_location",
 ]  # fmt: skip
 
 DECLINED_IDS = [

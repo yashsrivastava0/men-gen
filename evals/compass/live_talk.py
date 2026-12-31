@@ -63,7 +63,9 @@ async def play(script: Script, work: Path, left_micros: int) -> dict[str, Any]:
         log = await uow.call_log.list(conv.session_id, limit=1000)
     result["calls"] = len(log)
     result["cost_micros"] = sum(e.cost_micros for e in log)
-    result["fallbacks"] = [e.spec_id for e in log if e.outcome in ("fallback", "error")]
+    failed = [e for e in log if e.outcome in ("fallback", "error")]
+    result["fallbacks"] = [e.spec_id for e in failed]
+    result["fallback_reasons"] = [f"{e.spec_id}: {e.reason}" for e in failed]
     result["seconds"] = round(time.monotonic() - began, 1)
     return result
 

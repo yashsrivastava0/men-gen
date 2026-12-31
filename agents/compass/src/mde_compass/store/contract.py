@@ -302,7 +302,7 @@ async def check_turn_stale_takeover(factory: StoreFactory) -> None:
     clock.advance(60)
     async with store.begin(A) as uow:
         assert await uow.sessions.try_begin_turn(rec.id) is False  # still fresh
-    clock.advance(61)  # 121 s since the turn began
+    clock.advance(841)  # 901 s since the turn began
     async with store.begin(A) as uow:
         assert await uow.sessions.try_begin_turn(rec.id) is True  # taken over
     async with store.begin(A) as uow:

@@ -96,7 +96,7 @@ rules:
           en: "Signing in with a code needs a screen to enter it."
           hi: "कोड से साइन इन के लिए उसे डालने की स्क्रीन चाहिए।"
   - id: sign_in
-    when: {auth_any: [phone_otp, email_password]}
+    when: {auth_any: [phone_otp, email_password, social_login]}
     requires:
       - id: sign_in_screen
         words:

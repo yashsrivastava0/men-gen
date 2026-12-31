@@ -623,3 +623,15 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Book checked against the package by a second reader: it goes against it in places; a sheet now also gets what other records say about it (D-473, not proven live)
 - [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
 
+## Agent 1, Compass: captures, assumes, details, shows and lets change (2026-12-31, D-475, D-476; safe point `pre/compass-20261231-2308`)
+
+- [x] Haiku limits; a failed step is named and can be redone (28d6bc4f)
+- [x] Money and platform cards, guest and social sign-in, a picture question, assumptions instead of questions (28d6bc4f, f0d05070)
+- [x] Only certain features pre-ticked, additions marked, admin side, only what can be built (7fe8a4c1)
+- [x] Screen states and pictures, message channel and refusal, status colours, effects; the later agents read them (28d6bc4f, c91c3904)
+- [x] One size table (4a4a7801); phones, paying and people changeable at approval (64520a43, f7c886cb)
+- [x] Live talks on Haiku 5.5 (2027-01-01): both reach approval, 6 questions or fewer about the app, every screen with content, actions, rules and the four states; code now mends what they showed (4c604bcc, 93804cdf). Last runs: village bread oven 19 screens, USD 0.35; trekking 18 screens, USD 0.48; each about 20 minutes; Compass spent USD 1.55 in all
+- [x] Mended what those runs showed (D-477): more calls at once and a lighter outline, a screen budget, screen errors no longer messages, the missing record and the double question, the seed research fallback (bc0ca35d); a kind of person can be removed (8299d41d)
+- [ ] Not proven live (spend guard at 80%): the speed (about 12 minutes expected, not measured), the steadier size, the message list and the seed research fix
+- [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are still in the code
+

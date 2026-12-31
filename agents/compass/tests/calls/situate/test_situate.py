@@ -66,7 +66,7 @@ def test_strict_schemas() -> None:
 
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.situate" and s.reasoning_effort == "high" and s.max_output_tokens == 6000
+    assert s.id == "cmp.situate" and s.reasoning_effort == "high" and s.max_output_tokens == 12000
     assert s.fallback == "compass.situate" and "user_text" in s.untrusted_inputs and not s.tools
 
 
