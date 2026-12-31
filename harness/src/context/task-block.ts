@@ -12,8 +12,8 @@ import { clean, cut, fence, line, tokensOf } from './text.ts';
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
 const SHEETS_ROOM = 24_000;
 const BRIEF_ROOM = 8000;
-/** Keys of the brief that steer the harness and say nothing to a worker. */
-const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay']);
+/** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
+const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'untold']);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
 async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> {
@@ -90,6 +90,13 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   const calls = Object.keys(model.calls).sort().filter((c) => model.calls[c]!.area === area).flatMap((c) => callText(model, c));
   const rules = area === 'rules' ? Object.keys(model.rules).sort().flatMap((r) => ruleText(model, r)) : [];
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
+}
+
+/** Faults that joined a task after its worker began, in the words of the task message. */
+export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir: string, paths: BuildPaths): Promise<string> {
+  const ids = faults.map((f) => f.id);
+  const { text } = wrong({ ...task, tries: {}, brief: { faults: ids } }, faults, [], appDir, await reportTails(paths, ids));
+  return clean(['Message from the build system.', 'More is wrong than your task message says. Repair this too before you call `done`.', ...text].join('\n'));
 }
 
 export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {

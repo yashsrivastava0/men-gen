@@ -78,8 +78,12 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (o.show) await ctx.openUrl(address);
     }
     if (halt) return EXIT.paused; // Ctrl+C while the page was being prepared
-    if (o.moveOver) ctx.out(plain((await conductor.act({ do: 'move-over' })).say));
-    if (o.resume) ctx.out(plain((await conductor.act({ do: 'resume' })).say));
+    const moved = o.moveOver ? await conductor.act({ do: 'move-over' }) : null;
+    if (moved) ctx.out(plain(moved.say));
+    if (o.resume) {
+      const said = await conductor.act({ do: 'resume' });
+      if (!moved) ctx.out(plain(said.say)); // after a move-over it could only say "already running", or the refusal again
+    }
     for (;;) {
       try {
         await conductor.start(); // comes back when nothing runs any more

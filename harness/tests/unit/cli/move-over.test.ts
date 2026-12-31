@@ -21,8 +21,13 @@ it('asks to move over before it resumes, and without the flag it does not', asyn
     await run(['resume', 'demo', '--no-web'], ctx);
     expect(demo.acts.map((a) => a.do)).toEqual(['resume']);
     demo.acts.length = 0;
+    lines.length = 0;
+    const said = (await demo.conductor.act({ do: 'move-over' })).say;
+    demo.acts.length = 0;
     await run(['resume', 'demo', '--no-web', '--move-over'], ctx);
     expect(demo.acts.map((a) => a.do).slice(0, 2)).toEqual(['move-over', 'resume']);
+    // one answer for the two: "already running" after a move, or the same refusal twice, would read as a fault
+    expect(lines.filter((l) => l === said)).toHaveLength(1);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

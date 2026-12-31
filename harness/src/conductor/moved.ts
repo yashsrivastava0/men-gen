@@ -1,5 +1,6 @@
 /** A build begun with another builder or another book is not simply continued (design 4.14). Its published app stays. */
 import type { BuildRecord } from '../contracts/index.ts';
+import { messageOf } from '../core/index.ts';
 import { FINAL } from './decide/view.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 import { end } from './worker.ts';
@@ -43,14 +44,24 @@ async function comeBack(p: Parts): Promise<void> {
   }
 }
 
-/** The operator's yes: the build is now one of today's builder. False when nothing had changed. */
-export async function moveOver(p: Parts): Promise<boolean> {
+/** The operator's yes: the newer template's files go in, then the build is one of today's builder. */
+export async function moveOver(p: Parts): Promise<{ ok: boolean; say: string }> {
   const { d } = p;
   const build = d.state.build();
   const now = p.memory.moved ? await d.builtWith?.(build.book_dir) : undefined;
-  if (!now) return false;
+  if (!now) return { ok: false, say: 'Nothing has changed since this build began.' };
+  const moved = await d.gate.moveTemplate().catch((error: unknown) => ({ ok: false, say: messageOf(error) }));
+  if (!moved.ok) {
+    const say = `I did not move this build over. ${moved.say} Your published app stays as it is.`;
+    p.memory.moved = say;
+    if (build.status !== 'finished') {
+      await d.state.saveBuild({ status: 'paused', paused_because: say });
+      d.state.emit('build.changed', { status: 'paused', because: say });
+    }
+    return { ok: false, say };
+  }
   await d.state.saveBuild({ versions: now.versions, ...(now.bookHash ? { book_hash: now.bookHash } : {}), ...(build.status === 'finished' ? {} : { status: 'running' as const, paused_because: null }) });
   await comeBack(p);
   p.memory.moved = null;
-  return true;
+  return { ok: true, say: 'The build goes on with the builder of today.' };
 }

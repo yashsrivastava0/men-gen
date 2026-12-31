@@ -7,6 +7,7 @@ import { Preview } from './preview.ts';
 import { GateQueue } from './queue.ts';
 import { recoverPublication } from './recover.ts';
 import { restoreVersion } from './restore.ts';
+import { moveTemplate } from './template.ts';
 import { publish, sendBack, type Line } from './split.ts';
 import { recordedCommit, verifyLive } from './steps/verify-live.ts';
 import type { GateDeps } from './types.ts';
@@ -111,6 +112,7 @@ export function createGate(d: GateDeps): Gate {
       stopped = '';
     }),
     restore: (version, data) => work.run(() => restoreVersion(d, preview, version, data)),
+    moveTemplate: () => work.run(() => moveTemplate(d, preview, live)),
     startPreview: () => work.run(async () => {
       const checked = await verifyLive(d);
       if (!checked.ok) throw new HarnessError('live_changed', checked.why);

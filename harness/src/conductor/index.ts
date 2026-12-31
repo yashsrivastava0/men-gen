@@ -148,7 +148,11 @@ export function createConductor(d: ConductorDeps): Conductor {
       return go();
     },
     act(action: UserAction) {
-      if (!ready) { // before `start` only a resume makes sense, and recovery comes first
+      if (!ready) { // before `start` only a resume and the operator's move-over make sense, and recovery comes first
+        if (action.do === 'move-over') { // the command line says it here; what moved is known only after recovery
+          ready = prepare();
+          return ready.then(() => act(p, action));
+        }
         if (action.do !== 'resume') return Promise.resolve({ ok: false, say: 'The builder is not running yet.' });
         resumeWanted = true;
         return Promise.resolve({ ok: true, say: 'Going on.' });
