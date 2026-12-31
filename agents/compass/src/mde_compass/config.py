@@ -71,7 +71,9 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.propose_features", "high", 16000, "writer", "standard", 420),
         _p("cmp.propose_look", "high", 12000, "writer", "standard", 420),
         # Measured 2026-12-31: at high effort these think past 24,000 tokens before the answer ends.
-        _p("cmp.package_outline", "high", 56000, "writer", "deep", 600),
+        # medium, not high: in both live talks the high attempt ran to 56,000 tokens, was cut off after four minutes
+        # and was thrown away; what was used came from the low-effort second try.
+        _p("cmp.package_outline", "medium", 56000, "writer", "deep", 600),
         _p("cmp.package_slice", "high", 56000, "writer", "standard", 600),
         _p("cmp.package_shared", "high", 48000, "writer", "standard", 600),
         _p("cmp.package_read", "high", 32000, "critic", "deep", 600),
@@ -85,6 +87,9 @@ CALL_PROFILES: dict[str, CallProfile] = {
 # A live attempt is cut at the smaller of its route's limit and its call's own, so the routes are raised as well
 # (the gateway's own figures are 30, 60 and 120 s).
 LIVE_ROUTE_TIMEOUT_S: dict[str, float] = {"fast": 90.0, "standard": 420.0, "deep": 420.0}
+# Writing a package sends many long calls side by side. The gateway's own figures (deep: 2 at a time) made the
+# second reading wait in a queue for minutes.
+LIVE_CONCURRENCY: dict[str, int] = {"fast": 8, "standard": 16, "deep": 10}
 # the gateway gives up on retries after 60 s, shorter than one slow attempt
 LIVE_RETRY_WINDOW_S = 600.0
 

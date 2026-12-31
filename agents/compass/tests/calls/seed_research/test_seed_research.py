@@ -530,7 +530,7 @@ def test_the_prompt_names_the_depth_and_the_cap_and_the_input_comes_from_the_bri
     rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "Research depth for this app is deep (large app)" in rendered.system
     assert "At most 20 requests" in rendered.system
-    assert SPEC.spec.version == 3
+    assert SPEC.spec.version == 4
 
     brief = _brief()
     assert (

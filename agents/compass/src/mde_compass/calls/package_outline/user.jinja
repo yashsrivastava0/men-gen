@@ -14,7 +14,9 @@ What they chose about the look:
 {% for x in look %}{{ x }}
 {% endfor %}{% if not look %}(none){% endif %}
 
-What the talk settled so far:
+{% if screens %}screens: {{ screens }}
+
+{% endif %}What the talk settled so far:
 {% for x in known %}{{ x }}
 {% endfor %}{% if not known %}(none){% endif %}
 

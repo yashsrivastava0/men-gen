@@ -18,6 +18,7 @@ from mde_compass.calls.registry import all_specs, build_ports
 from mde_compass.catalog import load_catalog
 from mde_compass.config import (
     DEFAULT_CONFIG,
+    LIVE_CONCURRENCY,
     LIVE_RETRY_WINDOW_S,
     LIVE_ROUTE_TIMEOUT_S,
     PRODUCT_INTERVIEW_POLICY,
@@ -110,6 +111,7 @@ def build_service(
         if mode == "mock"
         else GatewayConfig(
             timeout_s=LIVE_ROUTE_TIMEOUT_S,
+            concurrency=LIVE_CONCURRENCY,
             retry=RetryPolicy(max_total_seconds=LIVE_RETRY_WINDOW_S),
         )
     )

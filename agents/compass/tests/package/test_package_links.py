@@ -4,11 +4,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from mde_compass.domain.package import Line, Package
+from mde_compass.domain.package import Line, OpenPoint, Package
 from mde_compass.engine.feature_card import later_in, take_in
 from mde_compass.engine.package_checks import run_checks
-from mde_compass.engine.package_details import link_basics
-from mde_compass.engine.package_write import _drop_short_names, _same_question
+from mde_compass.engine.package_details import link_basics, on_screen_text
+from mde_compass.engine.package_plan import screen_budget
+from mde_compass.engine.package_write import (
+    _asked_once,
+    _drop_short_names,
+    _name_missing,
+    _same_question,
+)
 
 
 def test_every_person_gets_a_first_screen_and_every_message_a_screen(example: Package) -> None:
@@ -68,3 +74,39 @@ def test_a_short_name_left_in_a_sentence_is_taken_out(example: Package) -> None:
     example.paths[0].done_when = Line(text="The session ends (new1 one session per phone).")
     _drop_short_names(example)
     assert example.paths[0].done_when.text == "The session ends (one session per phone)."
+
+
+def test_an_error_on_a_screen_is_not_a_message() -> None:
+    wrong = "Sign in on S04 with a wrong password"
+    assert on_screen_text(wrong, "Email or password is not right.", "push")
+    assert on_screen_text("Send is tapped with no internet on S15", "No internet.", "push")
+    assert not on_screen_text("A reset is asked on S15", "Tap the link.", "email")
+    assert not on_screen_text("The keeper lets the villager in (R02)", "You are in.", "push")
+
+
+def test_the_screens_an_app_comes_to_follow_from_its_features() -> None:
+    assert screen_budget(5) == (11, 16)
+    assert screen_budget(10) == (16, 24)
+    assert screen_budget(45)[1] == 60
+
+
+def test_a_record_nobody_wrote_is_said_in_words(example: Package) -> None:
+    example.rules[0].text = "Each appeal is a T91 record (T91), and T91 keeps it."
+    _name_missing(example)
+    assert example.rules[0].text == "Each appeal is a separate record, and that record keeps it."
+
+
+def test_what_is_to_be_checked_is_not_asked_a_second_time(example: Package) -> None:
+    check = example.please_check[0]
+    check.question = "How is the first team admin account made, when only an admin makes them?"
+    example.open_points.append(
+        OpenPoint(
+            id="O91",
+            question='Only you can know this: "The first team admin account is made by someone."',
+            about=[example.rules[0].id],
+        )
+    )
+    example.rules[0].mark = "open"
+    _asked_once(example)
+    assert "O91" not in [o.id for o in example.open_points]
+    assert example.rules[0].mark == "guess"

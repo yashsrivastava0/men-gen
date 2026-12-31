@@ -35,7 +35,7 @@ from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import names_it
-from mde_compass.engine.package_details import MAX_SCREENS_BUILT
+from mde_compass.engine.package_details import MAX_SCREENS_BUILT, on_screen_text
 from mde_compass.engine.package_marks import supported
 from mde_compass.engine.package_text import areas, fold, t
 from mde_compass.engine.package_wire import (
@@ -55,7 +55,7 @@ from mde_compass.engine.package_wire import (
     blocks,
 )
 
-MAX_ADDED = 5
+MAX_ADDED = 3
 MAX_FEATURES = 6  # a bigger group is split
 MAX_SCREENS = 9  # and so is one with many screens
 SPLIT_SHARED = 10  # from here the shared call runs as two, side by side
@@ -115,6 +115,14 @@ def feature_in(pack: Package, f: FeatureCard) -> FeatureIn:
     )
 
 
+def screen_budget(features: int) -> tuple[int, int]:
+    """How many screens an app with this many chosen features comes to. Without a figure the same answers gave 10
+    screens in one run and 19 in the next."""
+    low = min(features + 6, MAX_SCREENS_BUILT - 8)
+    high = min(features * 3 // 2 + 9, MAX_SCREENS_BUILT)
+    return low, max(high, low + 3)
+
+
 def outline_input(inp: WriteInput) -> OutlineInput:
     pack = inp.package
     return OutlineInput(
@@ -128,6 +136,7 @@ def outline_input(inp: WriteInput) -> OutlineInput:
         keep=blocks(
             f"{r.id} {r.model_dump_json(exclude_defaults=True)}" for r in _edited(inp.before)
         ),
+        screens="{} to {}".format(*screen_budget(len(pack.features))),
     )
 
 
@@ -243,7 +252,7 @@ def _new_numbers(
         ("W", out.people, "name"),
         ("S", out.screens, "name"),
         ("R", out.rules, "text"),
-        ("M", out.messages, "when"),
+        ("M", [m for m in out.messages if not on_screen_text(m.when, m.text, "")], "when"),
         ("T", out.things, "name"),
         ("P", out.paths, "name"),
     )

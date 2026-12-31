@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from mde_compass.domain.package import CHANNELS, MAX_MOTION, PICTURE_SOURCES, Finding, Package
 from mde_compass.engine.look_contrast import with_status
 from mde_compass.engine.look_words import refused_colours
-from mde_compass.engine.package_text import fold, t
+from mde_compass.engine.package_text import fact_words, fold, has_phrase, t
 
 STATES: tuple[str, ...] = ("loading", "empty", "error", "retry")
 MAX_SCREENS_BUILT = 60  # the builder takes no more
@@ -93,6 +93,13 @@ def _checks(pack: Package) -> Iterator[Finding]:
             "too_many_screens",
             f"{len(pack.screens)} screens; at most {MAX_SCREENS_BUILT} can be built",
         )
+
+
+def on_screen_text(when: str, words: str, channel: str) -> bool:
+    """An error or a "saved" that the writer filed as a message: it happens on a screen and reaches nobody elsewhere."""
+    if channel not in ("", "push", "in the app") or not re.search(r"\bS\d+\b", when):
+        return False
+    return has_phrase(f"{when} {words}", fact_words().on_screen)
 
 
 def link_basics(pack: Package, skip: frozenset[str] = frozenset()) -> None:
