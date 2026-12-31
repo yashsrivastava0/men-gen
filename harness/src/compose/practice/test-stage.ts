@@ -41,6 +41,24 @@ export function demoPerson(model: AppModel, who: string[], not = '', alone = fal
   return { id: String(found?.values['id'] ?? ''), pick };
 }
 
+/**
+ * A value that only the phone keeps (the key of a link that was followed), as a demo row has it: best from a row that is
+ * not this person's own, for that is what one comes to hold from somebody else.
+ */
+export function keptValue(model: AppModel, user: string | null, ref: string): string | undefined {
+  const [thing = '', field = ''] = ref.split('.');
+  const rows: Row[] = demoSets(model).sets.typical;
+  const person = personThing(model);
+  const me = rows.find((r) => r.thing === person && r.values['id'] === user);
+  const links = Object.entries(model.things[person ?? '']?.fields ?? {}).filter(([, f]) => f.type === 'reference').map(([name]) => me?.values[name]);
+  const mine = new Set([user, ...links].filter((v): v is string => typeof v === 'string' && v !== ''));
+  const start = model.things[thing]?.states.find((x) => x.start)?.name;
+  const state = model.things[thing] ? stateField(model.things[thing]!) : null;
+  const has = rows.filter((r) => r.thing === thing && typeof r.values[field] === 'string' && r.values[field] !== '');
+  const rank = (r: Row) => (Object.values(r.values).some((v) => mine.has(v as string)) ? 2 : 0) + (state && start && r.values[state] !== start ? 1 : 0);
+  return has.sort((a, b) => rank(a) - rank(b))[0]?.values[field] as string | undefined;
+}
+
 export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   // a call that can answer "already in one" wants a person who is in none
   const alone = Object.values(s.actions).some((a) => Object.keys(model.calls[a.call]?.errors ?? {}).some((code) => /^already_in_/.test(code)));

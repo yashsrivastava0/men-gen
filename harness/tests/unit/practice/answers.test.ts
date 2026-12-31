@@ -210,3 +210,20 @@ describe('a practice journey test (design 7.7: it must fail where nothing works)
     }
   });
 });
+
+describe('a button that sends what only the phone keeps (design 7.7)', () => {
+  it('gets a starting state named after it, in which the phone keeps a demo value', async () => {
+    const model = structuredClone((await models())[0]![1]);
+    const sends = (call: string) => Object.entries(model.calls[call]?.in ?? {}).find(([, f]) => f.required && !f.of)?.[0];
+    const [id, screen] = Object.entries(model.screens).find(([, x]) => !x.needs.length && Object.values(x.actions).some((a) => sends(a.call)))!;
+    const [name, action] = Object.entries(screen.actions).find(([, a]) => sends(a.call))!;
+    const key = sends(action.call)!;
+    const row = model.demo.rows.find((r) => r.set === 'typical' && Object.entries(r.values).some(([n, v]) => n !== 'id' && typeof v === 'string' && v !== ''))!;
+    const field = Object.entries(row.values).find(([n, v]) => n !== 'id' && typeof v === 'string' && v !== '')![0];
+    model.calls[action.call]!.in[key]!.ref = `${row.thing}.${field}`;
+    model.shared = { kept: { id: 'SHD-099', fields: { [key]: { type: 'text', many: false, means: '', refers_to: '', choices: [] } } } } as never;
+    const made = practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', screen: id }));
+    const state = made.files.find((f) => f.path === `tests/${id}/states/${name}.json`);
+    expect(typeof (JSON.parse(state!.content) as { shared: Record<string, Record<string, unknown>> }).shared['kept']![key]).toBe('string');
+  });
+});

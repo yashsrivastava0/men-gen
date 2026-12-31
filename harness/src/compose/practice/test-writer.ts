@@ -6,7 +6,7 @@ import { kindOf } from './screen-inputs.ts';
 import { ScreenScope, Words } from './screen-values.ts';
 import { senseOf, targetState } from './sense.ts';
 import { areaTests } from './test-areas.ts';
-import { stage, type Pick } from './test-stage.ts';
+import { keptValue, needsOfScreen, stage, type Pick } from './test-stage.ts';
 import { file, q, safe, sorted, tail } from './text.ts';
 import { answer, type PracticeAnswer, type PracticeFile } from './types.ts';
 
@@ -103,10 +103,31 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   const another = on.user !== null && other.user !== null && other.user !== on.user;
   const second = { about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user, route: { name: s.name, values: another ? other.values : on.values } };
   return [
+    ...keptStates(model, s, state),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
     { path: `tests/${s.id}/states/ready.json`, content: `${JSON.stringify(state, null, 2)}\n` },
   ];
+}
+
+/**
+ * A button whose call needs a value the phone keeps, such as the key of a link one followed: the typed checks look for a
+ * state named after the button, so it gets one in which the phone keeps a demo value.
+ */
+function keptStates(model: AppModel, s: ScreenModel, ready: { user: string | null }): PracticeFile[] {
+  const asked = new Set(needsOfScreen(model, s.id).map((n) => n.name));
+  return ordered(s).flatMap((name) => {
+    const kept: Record<string, Record<string, unknown>> = {};
+    for (const [key, f] of sorted(model.calls[s.actions[name]!.call]?.in ?? {})) {
+      if (f.of || !f.required || asked.has(key)) continue;
+      const holder = sorted(model.shared).find(([, record]) => record.fields[key])?.[0];
+      const value = holder && holder !== 'me' ? keptValue(model, ready.user, f.ref) : undefined; // 'me' comes with the sign-in
+      if (holder && value !== undefined) kept[holder] = { ...kept[holder], [key]: value };
+    }
+    if (!Object.keys(kept).length || name === 'ready' || name === 'second') return [];
+    const state = { ...ready, about: `The phone keeps what “${name}” sends.`, shared: kept };
+    return [{ path: `tests/${s.id}/states/${name}.json`, content: `${JSON.stringify(state, null, 2)}\n` }];
+  });
 }
 
 interface Shown { word: string; row: boolean; input: boolean; sometimes: boolean }
