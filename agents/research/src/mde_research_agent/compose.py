@@ -314,6 +314,7 @@ def assemble_service(
         ),
         sleep=sleep,
         closers=closers,
+        core=core,
         **extra,
     )
 

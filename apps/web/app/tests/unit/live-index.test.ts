@@ -18,6 +18,7 @@ class Agent {
   answers: RunStarted[] = [];
   sent: StudioCommand[] = [];
   takes: string[] = [];
+  yeses: string[] = [];
 
   constructor(readonly name: string) {}
 
@@ -25,6 +26,7 @@ class Agent {
     this.started.push(brief);
     return this.answers.shift() ?? { ok: true, run: `${this.name}-${this.started.length}`, research: true };
   };
+  yes = async (run: string) => void this.yeses.push(run);
   follow = (run: string, sink: AgentSink) => {
     this.following = run;
     this.sink = sink;
@@ -263,6 +265,7 @@ describe("from the Brief to the plan", () => {
     expect(await transport.send({ type: "write_plan" })).toEqual({ ok: true });
     await soon();
     expect(spec.started).toEqual([{ ...BRIEF, research: "research-1" }]);
+    expect(research.yeses).toEqual(["research-1"]);
     expect(notices()).toEqual([]);
     // pressed twice
     await transport.send({ type: "write_plan" });

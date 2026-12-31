@@ -62,7 +62,7 @@ export function problemText(status, body) {
   } else if (code === "not_ready") {
     out.kind = "not_ready";
     out.text = message || "Research cannot start yet.";
-  } else if (code === "budget_tripwire" || code === "budget_exhausted") {
+  } else if (code === "budget_tripwire" || code === "budget_exhausted" || code === "budget_short") {
     out.kind = "budget";
     out.text = message || "The budget does not allow a new run.";
   } else if (code === "run_active") {

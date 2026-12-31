@@ -159,6 +159,11 @@ async def test_an_export_with_a_package_becomes_a_book(
     assert (await svc.result("demo", row.run_id))["schema"] == "research.book.v1"
     events = await svc.store.events_after(row.run_id, 0, limit=100)
     assert [e.type for e in events] == ["run.started", "run.finished"]
+    assert done.meta is not None and done.meta["cost"]["actual"]["fallbacks"] == 0
+    assert done.meta["cost"]["expected"]["model_calls"] > 0 and (folder / "cost.json").is_file()
+    yes = await svc.say_yes("demo", row.run_id)
+    assert yes["content_hash"] == done.content_hash and yes["found"]["screens"] > 0
+    assert await svc.say_yes("demo", row.run_id) == yes
     again = FileStore(tmp_path / "data", lock=False)  # a restart finds the book
     assert (await again.get_result(row.run_id) or {})["schema"] == "research.book.v1"
     assert BOOK_PRINT  # written by the printer when it can print

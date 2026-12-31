@@ -1,0 +1,28 @@
+# What a research book is expected to use, before it starts (book/estimate.py). Numbers, never topics. They are a guess
+# from the calls of past runs; a run records what it really used in cost.json, and these are set from that.
+#
+# unit: what the calls are counted by. per_unit: calls for each one. in / out: tokens of one call (out: with thinking).
+room: 1.25                    # a run starts only when the money left holds this many times the expected model cost
+pages_per_order: 3            # pages a run is expected to read for each order, at most the page limit
+searches_per_question: 1.2
+searches_per_app: 10          # learning an app: its help pages, screens and reviews
+searches_extra: 12            # choosing the apps and the gap round
+calls:
+  cast_words: {route: standard, unit: one, per_unit: 1, in: 2500, out: 2000}
+  cast: {route: standard, unit: one, per_unit: 1, in: 6000, out: 4000}
+  features: {route: standard, unit: app, per_unit: 1, in: 10000, out: 5000}
+  profile: {route: standard, unit: app, per_unit: 1.2, in: 5000, out: 3000}
+  see_screen: {route: standard, unit: picture, per_unit: 1, in: 2500, out: 1000}
+  read_page: {route: fast, unit: page, per_unit: 0.6, in: 7000, out: 2000}
+  check_finds: {route: standard, unit: order, per_unit: 0.3, in: 6000, out: 3000}
+  questions: {route: standard, unit: order, per_unit: 0.4, in: 8000, out: 5000}
+  write_full: {route: deep, unit: full, per_unit: 1, in: 10000, out: 7000}
+  write_short: {route: deep, unit: short, per_unit: 0.25, in: 9000, out: 5000}
+  write_rest: {route: deep, unit: one, per_unit: 6, in: 9000, out: 4000}   # content, build hints, look-ups
+  builder_check: {route: standard, unit: full, per_unit: 0.45, in: 11000, out: 2500}
+  enhance_full: {route: deep, unit: full, per_unit: 1, in: 13000, out: 9000}
+  enhance_short: {route: deep, unit: short, per_unit: 0.25, in: 11000, out: 6000}
+  enhance_rest: {route: deep, unit: one, per_unit: 6, in: 11000, out: 4000}
+  look: {route: deep, unit: one, per_unit: 1, in: 12000, out: 6000}
+  summary: {route: standard, unit: one, per_unit: 1, in: 8000, out: 2000}
+  pictures_of_layouts: {route: standard, unit: one, per_unit: 4, in: 8000, out: 2000}

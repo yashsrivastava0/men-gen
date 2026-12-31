@@ -367,7 +367,9 @@ export function mount(root, ctx) {
     const p = input.preview || {};
     const b = ctx.state.budget;
     const est = estimateParts(p.estimate);
-    const advice = b && b.enabled ? estimateAdvice(p.estimate, b.remaining_micros) : null;
+    // a research book says its own numbers: model calls, searches and money
+    const bk = p.book_estimate;
+    const advice = !bk && b && b.enabled ? estimateAdvice(p.estimate, b.remaining_micros) : null;
     const m = modal("Start research?");
     const errorBox = h("div", { class: "dlg-error", role: "alert" });
     put(m.body, 
@@ -376,17 +378,22 @@ export function mount(root, ctx) {
       h(
         "dl",
         { class: "facts" },
-        ...row("Likely cost", est ? est.cost : "unknown"),
-        ...row("Likely time", est && est.time ? est.time : "unknown"),
+        ...(bk
+          ? [
+              ...row("Sheets to write", bk.full_sheets + " full, " + bk.short_sheets + " short"),
+              ...row("Model calls", "about " + bk.model_calls + " (about " + usd(bk.model_usd * 1e6) + ")"),
+              ...row("Searches", "about " + bk.searches + " (free on the first service; up to " + usd(bk.search_usd_if_reserve * 1e6) + " on the paid reserve)"),
+            ]
+          : [...row("Likely cost", est ? est.cost : "unknown"), ...row("Likely time", est && est.time ? est.time : "unknown")]),
         ...row("Left in the budget", b && b.enabled ? usd(b.remaining_micros) + " of " + usdNum(b.total_micros) : "not tracked")
       ),
-      est ? h("p", { class: "muted small" }, est.note.charAt(0).toUpperCase() + est.note.slice(1) + ".") : null
+      !bk && est ? h("p", { class: "muted small" }, est.note.charAt(0).toUpperCase() + est.note.slice(1) + ".") : null
     );
     if (advice) {
       for (const line of advice.lines) m.body.appendChild(h("p", { class: "dlg-line " + (advice.partial || advice.strong ? "tone-" + (advice.strong ? "bad" : "warn") : "") }, line));
     }
     // Search credits: advice only. The Start button below is never disabled because of them.
-    const credit = creditAdvice(p.estimate, ctx.state.credits);
+    const credit = bk ? { lines: [] } : creditAdvice(p.estimate, ctx.state.credits);
     for (const line of credit.lines) m.body.appendChild(h("p", { class: "dlg-line credit-advice" + (credit.partial ? " tone-warn" : "") }, line));
     m.body.appendChild(errorBox);
     const cancel = h("button", { type: "button", class: "btn", "data-autofocus": "1", onclick: () => m.close("no") }, "Cancel");

@@ -1,5 +1,5 @@
 """Reading a committed run: overview, paged review, sources, report, metrics, decisions, compact view, the research book
-and the spot-check.
+and the spot-check. The one thing written about a book is the person's yes to it.
 
 All need the dev token. A run that is not committed yet answers 404. The page and the filters are served from an index
 built once per committed run, so filters answer in memory.
@@ -44,8 +44,18 @@ def make_results_router() -> APIRouter:
         result = await svc.result(who.tenant_id, run_id)  # from the store; no path from the caller
         if result.get("schema") != BOOK_SCHEMA:
             raise NotFound("this run wrote no research book")
+        row = await svc.get_row(who.tenant_id, run_id)
+        meta = row.meta or {}
+        said = meta.get("yes") or {}
+        view = book_view(Book.model_validate(result))
+        view["cost"] = meta.get("cost") or None
+        view["yes"] = said if said.get("content_hash") == row.content_hash else None
+        return JSONResponse(view, headers={"Cache-Control": "no-store"})
+
+    @router.post(f"{runs}/{{run_id}}/yes")
+    async def yes(run_id: str, who: Auth, svc: Svc) -> Any:
         return JSONResponse(
-            book_view(Book.model_validate(result)), headers={"Cache-Control": "no-store"}
+            await svc.say_yes(who.tenant_id, run_id), headers={"Cache-Control": "no-store"}
         )
 
     @router.get(f"{runs}/{{run_id}}/overview")

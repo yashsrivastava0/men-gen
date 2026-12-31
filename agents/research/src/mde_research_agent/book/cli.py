@@ -15,12 +15,23 @@ import json
 import sys
 from collections.abc import Sequence
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from mde_core.clock import SystemClock
 from mde_core.settings import load_settings
 from mde_research_agent.book.director import BookOutcome, run_book
+from mde_research_agent.book.estimate import (
+    actual,
+    cost_said,
+    estimate,
+    money_left,
+    read_cost,
+    said,
+    too_dear,
+    write_cost,
+)
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.setup import open_book_run, read_book_input
 from mde_research_agent.book.steps import NAMES, StepStore
@@ -112,7 +123,19 @@ async def _run(args: argparse.Namespace) -> int:
             only=[x.strip() for x in args.only.split(",") if x.strip()],
             earlier=args.from_run,
         )
-        out = await run_book(ctx, until=args.until)
+        expected = estimate(ctx, core)
+        routes = sorted({core.model_for_route(r) for r in ("fast", "standard", "deep")})
+        say(said(expected, ", ".join(routes)))
+        if not args.mock and not args.search_only:
+            paid = actual(folder).model_usd
+            left = money_left(core, settings.research_live_budget_usd - Decimal(str(paid)))
+            if why_not := too_dear(expected, left, already=paid):
+                say(why_not)
+                return 2
+        try:
+            out = await run_book(ctx, until=args.until)
+        finally:
+            write_cost(folder, expected)
     finally:
         await ports.aclose()
     if out.book is not None:
@@ -132,6 +155,7 @@ def report(folder: Path, out: BookOutcome) -> str:
         f"folder: {folder}",
         f"searches: {n('search')}   pages: {n('page')}   pictures: {n('picture')}   model calls: {n('call')}",
         f"spent on search: USD {sum(x.cost_micros for x in lines if x.kind == 'search') / 1_000_000:.3f}",
+        cost_said(actual(folder), read_cost(folder).get("expected")),
     ]
     if out.waiting:
         rows.append(
