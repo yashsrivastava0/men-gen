@@ -54,7 +54,8 @@ export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: st
     '(allow network-bind (local ip "localhost:*"))',
     '(allow network-inbound (local ip "localhost:*"))',
     '(allow network-outbound (remote ip "localhost:*"))',
-    `(allow network* (local unix-socket ${folders(mine)}) (remote unix-socket ${folders(mine)}))`,
+    // one filter for each folder: sandbox-exec reads only the first path inside one (unix-socket ...)
+    ...mine.map((p) => `(allow network* (local unix-socket ${folders([p])}) (remote unix-socket ${folders([p])}))`),
     '(deny signal)', '(allow signal (target same-sandbox))',
     '(deny appleevent-send)', '(deny lsopen)', // another app would run outside the box
     '(deny mach-lookup (global-name "com.apple.SecurityServer") (global-name "com.apple.securityd.xpc") (global-name "com.apple.secd"))',

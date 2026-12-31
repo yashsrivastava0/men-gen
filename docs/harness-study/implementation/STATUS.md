@@ -1,5 +1,15 @@
 # Status of the coding harness
 
+## First run with a real model, 2027-01-01 (Mac, Claude)
+
+**Today's measure (estimates):** about 90% written, about 40% seen working, 0 of the 6 "version one is done" points.
+
+- Offline on the Mac: types and layers clean, 1095 unit tests passed, 31 skipped, 1 failed (the memory limit, on a loaded machine; it passed when run again).
+- **Mac bug fixed:** the safety box allowed a local socket only in the first of its folders, so the app server never started and no live build got past phase 1.
+- Gym classes, with the three job levels set to Sonnet, Sonnet and Haiku: look, rules, demo data, server calls with their tests, and the component kit were written and published. 199 model calls, none failed, USD 4.43. Stopped at the money cap while improving the kit. **All 8 screens are still placeholders.**
+- With Haiku in every job the rules worker never wrote: its room (100,000 tokens) filled while it read, and each handover ended as a failed try.
+- Not tried: screen writing, review, changes, database switch, phone.
+
 ## Night run in the cloud, from 2026-12-30 (Linux, no key)
 
 **Today's measure:** the written part is nearly complete (what is still missing is listed at the end of [LANE-2](LANE-2.md)). Seen working with the practice model: from the book to the first preview, on one app, with 2 of 20 screens real and 18 placeholders. The 12 build steps of the estimate below were not recounted: no list of them was found. No real model, no Mac, no phone.
