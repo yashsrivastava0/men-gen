@@ -191,6 +191,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [compass/build-prompts/02-compass-ai-interview-prompt.md](compass/build-prompts/02-compass-ai-interview-prompt.md): the owner's build prompt for the AI-planned interview (verbatim copy); evidence: [compass/evidence/before-first-questions.json](compass/evidence/before-first-questions.json)
 - [implementation/HANDOFF-agents-1-4.md](implementation/HANDOFF-agents-1-4.md): **read first when building agents 1 to 4** (2026-12-31): what was decided and why, facts checked, order of work, budget, testing
 - [implementation/PROMPT-agents-1-4.md](implementation/PROMPT-agents-1-4.md): the implementation prompt for agents 1 to 4 (2026-12-31): three steps, one stop for the owner, the money. Not approved yet
+- [implementation/PROMPT-research-agent.md](implementation/PROMPT-research-agent.md): the prompt for building the Research agent alone (2026-12-31)
 - [implementation/AGENTS-CHECKLIST.md](implementation/AGENTS-CHECKLIST.md): **agents 1 to 4, the owner's decisions and the work they create** (2026-12-31): Compass, Research, Spec and Verify checklists, what is parked, how to test
 - [implementation/PROGRESS.md](implementation/PROGRESS.md): checklist, ticked with commit hashes
 - [implementation/DECISIONS.md](implementation/DECISIONS.md): decision log (D-001 onward)

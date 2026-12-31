@@ -39,6 +39,8 @@ One lead and at most four helpers (`AGENT_PROTOCOL.md`), one per agent folder, e
 The lead owns the gateway, `pricing.yaml`, `contracts`, `spec-core`, `compass-intake`, `flow.py`, the website and docs.
 Helpers that write code use the lead's model; helpers that only search or check use Sonnet.
 
+Research alone has its own prompt: [PROMPT-research-agent.md](PROMPT-research-agent.md).
+
 ## Step 1: one real 10-screen run
 
 | Order | Items | Note |
