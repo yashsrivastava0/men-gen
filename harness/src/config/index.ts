@@ -1,5 +1,5 @@
 /** Reads config/*.yaml and .env, and refuses a wrong value before any work starts (design 6.11). */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { z } from 'zod';
@@ -35,7 +35,7 @@ export function loadConfig(input: ConfigInput = {}): HarnessConfig {
   const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels'), openrouter: isSet('openrouter'), groq: isSet('groq') };
 
   const chosen = chooseModels(file, models, (vendor) => (keys as Record<string, boolean>)[vendor] === true);
-  const problems = [...chosen.problems, ...together(chosen.settings)];
+  const problems = [...chosen.problems, ...together(chosen.settings), ...unknownSkills(chosen.settings.skills)];
   if (problems.length > 0) throw refused(input.overlayFile ?? settingsFile, problems);
   return {
     settings: chosen.settings, models,
@@ -95,14 +95,24 @@ function checked<T>(file: string, schema: z.ZodType<T>, value: unknown, inside =
   throw refused(file, problems);
 }
 
-/** The names the schema knows at one place. */
+/** The names the schema knows at one place. Under a map of free names (`plugins`) every entry has the same ones. */
 function namesAt(schema: unknown, path: PropertyKey[]): string[] {
-  let at = schema as { shape?: Record<string, unknown>; unwrap?: () => unknown } | undefined;
+  let at = schema as { shape?: Record<string, unknown>; valueType?: unknown; unwrap?: () => unknown } | undefined;
   for (const step of path) {
-    at = at?.shape?.[String(step)] as typeof at;
+    at = (at?.shape ? at.shape[String(step)] : at?.valueType) as typeof at;
     while (at && !at.shape && at.unwrap) at = at.unwrap() as typeof at;
   }
   return Object.keys(at?.shape ?? {});
+}
+
+/** `skills:` names folders of skills/. */
+function unknownSkills(wanted: Settings['skills']): string[] {
+  if (!wanted) return [];
+  const there = readdirSync(join(HARNESS_ROOT, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  return Object.entries(wanted).flatMap(([job, names]) => names.filter((name) => !there.includes(name)).map((name) => {
+    const near = nearest(name, there);
+    return `skills.${job}: there is no skill "${name}".${near ? ` Did you mean "${near}"?` : ''}`;
+  }));
 }
 
 /** Rules between two settings. */

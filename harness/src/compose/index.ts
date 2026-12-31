@@ -26,6 +26,8 @@ export interface ComposeOptions {
   settingsFile?: string;
   /** `--max-usd`: the most this process may spend */
   maxRunMicroUsd?: number;
+  /** a line for the terminal (a plug-in that is not there); standard error when left out */
+  tell?: (line: string) => void;
 }
 
 export interface Harness {
@@ -49,7 +51,7 @@ export async function composeHarness(o: ComposeOptions): Promise<Harness> {
   const kept = join(paths.state, 'settings-overlay.yaml');
   const overlayFile = o.settingsFile ?? (existsSync(kept) ? kept : undefined);
   const config = loadConfig({ env: o.env, ...(overlayFile ? { overlayFile } : {}) });
-  const parts = await makeParts({ config, paths, env: o.env, clock: systemClock, practice: o.practice, maxRunMicroUsd: o.maxRunMicroUsd });
+  const parts = await makeParts({ config, paths, env: o.env, clock: systemClock, practice: o.practice, maxRunMicroUsd: o.maxRunMicroUsd, tell: o.tell });
   const { state, conductor, runner, trials, gate, processes, lock } = parts;
   const pages: { stop(): Promise<void> }[] = [];
   let closing: Promise<void> | null = null;
@@ -73,6 +75,7 @@ export async function composeHarness(o: ComposeOptions): Promise<Harness> {
         { name: 'page', run: () => Promise.all(pages.map((page) => page.stop())) },
         { name: 'conductor', run: () => conductor.end() },
         { name: 'workers', run: () => runner.stopAll() },
+        { name: 'plug-ins', run: () => parts.plugins.close() },
         { name: 'preview', run: () => gate.stopPreview() },
         { name: 'trials', run: () => trials.closeAll() },
         { name: 'processes', run: () => processes.killAll() },

@@ -13,9 +13,23 @@ export interface JobSettings {
   soft_cap?: number;
 }
 
+/** One MCP server (`plugins:`): the roles named here get the tools named here, beside their own. */
+export interface PluginSettings {
+  command: string[];
+  /** names of variables the server is given, besides PATH and HOME */
+  env?: string[];
+  jobs: RoleName[];
+  tools: string[];
+  /** for the start, and for each call */
+  timeout_s?: number;
+}
+
 export interface Settings {
   tiers: Record<string, string>;
   jobs: Record<JobName, JobSettings>;
+  plugins?: Record<string, PluginSettings>;
+  /** skills a role reads besides its own (`skills:`) */
+  skills?: Partial<Record<RoleName, string[]>>;
   context: { reserve: number; margin: number; handovers_per_task: number };
   pictures: { max: number; max_side_px: number };
   cache: { life_front: string; life_turns: string; anchor_picture: boolean };

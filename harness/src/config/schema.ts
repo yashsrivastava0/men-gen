@@ -16,6 +16,17 @@ const job = z.strictObject({
 });
 const perRole = (value: z.ZodNumber) => z.strictObject(Object.fromEntries(ROLES.map((r) => [r, value])) as Record<(typeof ROLES)[number], z.ZodNumber>);
 
+/** An MCP server and who may use which of its tools. The plug-in's name stands before every tool name, so it is short and plain. */
+const pluginName = z.string().max(32).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const plugin = z.strictObject({
+  command: z.array(z.string().min(1)).min(1),
+  env: z.array(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'the name of a variable, never its value')).optional(),
+  jobs: z.array(z.enum(ROLES, { error: (issue) => `there is no job "${String(issue.input)}". There are: ${ROLES.join(', ')}` })).min(1),
+  tools: z.array(z.string().min(1)).min(1),
+  timeout_s: z.number().int().min(1).max(600).optional(),
+});
+const skillNames = z.array(z.string().min(1)).optional();
+
 /** A tier is one model or a list in order of choice; the file may write either. */
 const choices = z.union([z.string().min(1).transform((id) => [id]), z.array(z.string().min(1)).min(1)]);
 /** The settings as the file holds them, before `choose-models.ts` picks one model for each tier. */
@@ -61,6 +72,9 @@ export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
     search_uses: z.number().int().min(1).max(5),
     search_price: count, // micro-USD the vendor charges for one search, on top of the tokens
   }).optional(),
+  plugins: z.record(pluginName, plugin, { error: (issue) => (issue.code === 'invalid_key' ? 'a plug-in is named with small letters, digits and -, at most 32' : undefined) }).optional(),
+  // which skills exist is seen in skills/ (src/config/index.ts); a third try reads those of its task's own role
+  skills: z.strictObject(Object.fromEntries(ROLES.map((r) => [r, skillNames])) as Record<(typeof ROLES)[number], typeof skillNames>).optional(),
 });
 
 export const modelSchema: z.ZodType<Omit<ModelRecord, 'id'>> = z.strictObject({

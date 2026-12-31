@@ -4,7 +4,7 @@
  * every other part as an argument. Only `src/compose` knows them all. `pnpm layers` checks this.
  */
 import type { AppModel, ModelOp, OpContext, OpResult } from './app-model.ts';
-import type { JobName, Phase, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
+import type { JobName, Phase, PluginToolName, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
 import type {
   BuildLogLine, BuildRecord, ChangeRecord, ChatMessage, DoneNotes, FaultRecord, Finding, HarnessEvent, HarnessEventType,
   LedgerLine, PublicationRecord, QuestionRecord, RecordedFile, RequestItem, RequestRecord, SharedNote, TaskRecord,
@@ -216,7 +216,7 @@ export interface ToolResult {
 }
 
 export interface ToolDefinition {
-  name: ToolName;
+  name: ToolName | PluginToolName;
   description: string;
   parameters: Record<string, unknown>; // JSON Schema object, simple
   mode: 'parallel' | 'sequential';
@@ -225,6 +225,16 @@ export interface ToolDefinition {
 }
 
 export interface ToolBox { toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] }
+
+// ---------------------------------------------------------------- plug-ins (src/plugins): createPlugins(deps)
+
+export interface PluginHost {
+  /** starts the servers and reads their tool lists, once; never fails: what is missing is told and left out */
+  start(): Promise<void>;
+  /** the same list, in the same order, every time after `start` */
+  toolsFor(role: RoleName): ToolDefinition[];
+  close(): Promise<void>;
+}
 
 // ---------------------------------------------------------------- the runner (src/runner): createRunner(deps)
 
