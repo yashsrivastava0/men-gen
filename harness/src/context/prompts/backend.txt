@@ -4,9 +4,9 @@ The user has approved the app. Its behaviour is fixed in shared/ and in the hand
 
 Work like this
 1. Read the handlers of your area, the rules they use and the screens that call them. The book speaks only where these are silent.
-2. Tables come from the app model. Code writes the database ones at the join, after every area is done, so there may be none to read yet. Only backend/<area>/indexes.json of your folder is read: an index for a list people open often.
+2. Tables come from the app model and code writes the database ones. Read them if your copy has backend/migrations. Only backend/<area>/indexes.json of your folder is read: an index for a list people open often.
 3. Write in backend/<area>/ only. A change of a table, or a condition the store must hold and the model does not have, is a request. A task that repairs the join names wider folders, which hold for that task.
-4. Run the call tests of your area and try its screens. The harness runs the same calls on the database at the join; only a task that repairs the join has the tables to run them there itself.
+4. Run the call tests of your area and try its screens. If your copy has backend/migrations, run the same calls on the database too; the harness runs them again at the join.
 
 Take care with
 - a limit or a next number under two writes at once: lock the parent, and let a unique key be the second net;

@@ -42,7 +42,7 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 
 Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed), then `8f687c3` (pnpm check 982 passed; the same 11 passed), then `fae2d12` (pnpm check 1015 passed; reference-app, backend-join, typed-phone and skeleton 36 passed), then `d4cc162` (pnpm check 1049 passed; those four and studio 42 passed), then `9c6ed23` (pnpm check 1066 passed; the same 42 passed on the same code).
 
-The practice build has not been seen to reach the first preview (phase 4, the other session's). With the `gate/preview.ts` fix, then only in a scratch copy, it stopped at art direction: the practice art director keeps the look and `done` refuses that (`tools/done.ts`, "the look is unchanged"). That fix is now merged; a run on the merged code was not finished when this was written. So no whole build has run the code written here after phase 2a.
+**A whole practice build, run on the merged code (`9c6ed23`): it does not reach the first preview.** 5 of 8 tests passed; the build paused in phase 2a. The reason was not captured in that run. An earlier run of the same kind shows "Choosing the look" failing again and again until the pretend money is used up (the practice art director keeps the look and `done` refuses that). The phase session says its branch (`2958e6e`) now reaches the first preview; that is not in `main` and was not seen here.
 
 ## Written, not proven
 
@@ -103,5 +103,5 @@ One agent read the requirements against the code (nothing run). Beyond what STAR
 - D16: `look_axes_min` stays `null`: how many of 7 things a new look must differ in is the owner's choice.
 - R4: the gradient draws on Android at full effects; blur and glass only on an iPhone.
 - A preview error that names no screen goes to the shared fixer. Cost: noise in the log can pay for a run, held by `repairs.per_group`.
-- Backend: the words were changed to fit the order, not the order. No worker is told of `backend/<area>/services/`, which nothing loads. The changed template README means a build begun earlier asks for `--move-over`.
+- Backend: the worker's words now hold whether or not its copy has the tables (the phase session changes the order on its branch: tables first). No worker is told of `backend/<area>/services/`, which nothing loads. The changed template README means a build begun earlier asks for `--move-over`.
 - R5: a repair of the join may write the backend, the shared calls and rules, and screens; never a test, a generated file or a migration.
