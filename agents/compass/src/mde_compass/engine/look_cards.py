@@ -699,7 +699,8 @@ def apply_look_answer(
     drawn = taken.look
     wanted = lw.temperature(words) if question == "colours" and option is None else ""
     if wanted:
-        offered = [o.look.palette for o in usable if o.look and o.look.palette]
+        offered = [o.look.palette for o in card.options if o.look and o.look.palette]
+        offered = [p for p in offered if not lw.is_refused(p, _refused_of(package))]
         more = lf.palettes(words, language, refused=_refused_of(package), count=24)
         fits = next((p for p in [*offered, *more] if lw.fits_temperature(p, wanted)), None)
         if fits is not None:
