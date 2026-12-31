@@ -51,6 +51,7 @@ function Question({ question: q, snapshot, next }: { question: BuildSnapshot['qu
   const more = APPROVALS[kind];
   const look = kind === 'examples'; // the words typed here go to the art director
   const hint = look ? 'What should look different? Colours, corners, spacing' : 'Or in your own words';
+  const held = kind === 'held'; // a change on hold: one of its two buttons, nothing in own words
   const options = look ? q.options.slice(0, 1) : q.options;
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -63,11 +64,11 @@ function Question({ question: q, snapshot, next }: { question: BuildSnapshot['qu
       <div className="flex flex-wrap items-center gap-2">
         {options.map((option, i) => (
           <Button key={option} look={i === 0 && next ? 'go' : 'paper'} className="h-auto min-h-9 py-1.5 text-left whitespace-normal" onPress={() => act({ do: 'answer', question: q.id, text: option })}>
-            {i === 0 && !more ? `${option} (recommended)` : option}
+            {i === 0 && !more && !held ? `${option} (recommended)` : option}
           </Button>
         ))}
         {more && <Button look="quiet" aria-expanded={report} onPress={() => setReport((open) => !open)}>{report ? 'Close the report' : 'Read the honest report'}</Button>}
-        {(look || !more) && (
+        {(look || (!more && !held)) && (
           <form onSubmit={send} className="flex min-w-[min(100%,18rem)] flex-1 gap-2">
             <input
               value={own}

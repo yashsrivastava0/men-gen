@@ -104,6 +104,43 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     await drive(w, service);
     expect(only(w, 2)).toMatchObject({ status: 'done', after_version: 'v3', say: expect.stringContaining('as it was in v1') });
   });
+  it('a look the editor set as a theme needs no screen worker', async () => {
+    const w = await world({ impact: { screens: ['SCR-001', 'SCR-002', 'SCR-004'].map((id) => ({ id, why: ['the look changed'] })) } });
+    const service = createChanges(w.deps);
+    await service.wish('use a warmer colour');
+    const roles: string[] = [];
+    for (let i = 0; i < 12; i += 1) {
+      for (const t of await service.tick()) {
+        roles.push(`${t.role}:${String(t.brief!.stage)}`);
+        await w.add({ ...t, status: 'done', ...(t.role === 'editor' ? { model_ops: [{ op: 'look.set', corner: 16, why: 'warmer' }] } : {}) });
+      }
+      await w.settleDown();
+      await service.idle();
+    }
+    expect(roles).toEqual(['editor:shape']);
+  });
+  it('tests only for the screens that show something new', async () => {
+    const w = await world({ impact: { screens: [{ id: 'SCR-001', why: ['its parts changed: SCR-001.note'] }, { id: 'SCR-002', why: ['the call addTask carries changed data'] }] } });
+    const service = createChanges(w.deps);
+    await service.wish('show how long each task takes');
+    expect((await drive(w, service)).filter((t) => t.role === 'test-writer').map((t) => t.screen)).toEqual(['SCR-001']);
+  });
+  it('a held change can be tried again: the tasks of the first try are kept as its own, and do not count', async () => {
+    let ok = false;
+    const w = await world({ gate: () => ({ verdict: ok ? 'pass' : 'fail' }) });
+    const service = createChanges(w.deps);
+    const { id } = await service.wish('show how long each task takes');
+    await drive(w, service);
+    expect(only(w).status).toBe('held');
+    const first = w.state.tasks().filter((t) => !t.brief['by_code']).map((t) => t.id);
+    ok = true;
+    await service.retry(id);
+    const again = await drive(w, service);
+    expect(again.map((t) => t.role)).toEqual(['editor', 'test-writer', 'editor']);
+    expect(only(w)).toMatchObject({ status: 'done', after_version: 'v2' });
+    // a task without a change that is failed or cancelled would be asked about as a stuck task of the build
+    expect(first.map((t) => w.state.task(t).change)).toEqual(first.map(() => id));
+  });
   it('a second wish waits; cancelling the first in the middle throws its copy away and frees the second', async () => {
     const w = await world();
     const service = createChanges(w.deps);

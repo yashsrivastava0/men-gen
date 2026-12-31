@@ -12,10 +12,16 @@ import { answer, type PracticeAnswer, type PracticeFile } from './types.ts';
 
 const MOST_FAILURES = 4;
 
-export function testWriter(model: AppModel, task: TaskRecord): PracticeAnswer {
+/** `before`: inside a change, the app as it is now. A new test must fail on it (design 8.5, Tests). */
+export function testWriter(model: AppModel, task: TaskRecord, before?: AppModel): PracticeAnswer {
   if (task.area) return areaTests(model, task.area);
   const ids = [...new Set(task.screen ? [task.screen] : task.screens)].filter((id) => model.screens[id]).sort();
-  const files = ids.flatMap((id) => screenTests(model, model.screens[id]!));
+  const files = ids.flatMap((id) => {
+    const own = screenTests(model, model.screens[id]!);
+    const shown = before && task.change ? changeTest(before, model, model.screens[id]!) : null;
+    // in the screen's own file, which this writer writes whole: a later change drops the old lines with it
+    return shown ? own.map((f) => (f.path.endsWith('/screen.spec.ts') ? { ...f, content: `${f.content}\n${shown}\n` } : f)) : own;
+  });
   const count = files.reduce((n, f) => n + (f.content.match(/^test\(/gm)?.length ?? 0), 0);
   return answer(files, `${count} necessary tests for ${ids.join(', ')}.`, {
     assumptions: ['A practice test proves that a call is made and that a named failure is told; it does not check the sentences of the book.'],
@@ -101,6 +107,58 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
     { path: `tests/${s.id}/states/ready.json`, content: `${JSON.stringify(state, null, 2)}\n` },
   ];
+}
+
+interface Shown { word: string; row: boolean; input: boolean; sometimes: boolean }
+
+/** What a person sees on a screen, by ID. `row`: drawn once for each row of a list, and not at all without rows. `sometimes`: only in some states. */
+function shownOn(model: AppModel, s: ScreenModel): Map<string, Shown> {
+  const scope = new ScreenScope(model, s);
+  const inRows = (sources: string[]): boolean => sources.some((x) => scope.listOf(x) !== null);
+  return new Map([
+    ...Object.entries(s.parts).map(([name, p]): [string, Shown] => [fullId(s.id, name), { word: p.word, row: inRows(p.sources), input: false, sometimes: p.modes.length > 0 || !!p.in_place_of }]),
+    ...Object.entries(s.inputs).map(([name, i]): [string, Shown] => [fullId(s.id, name), { word: i.word, row: false, input: true, sometimes: false }]),
+    ...Object.entries(s.actions).map(([name, a]): [string, Shown] => [fullId(s.id, name), { word: a.word, row: inRows([...Object.values(a.sends), ...Object.values(a.hands_over)]), input: false, sometimes: false }]),
+  ]);
+}
+
+/**
+ * One test of what this change shows on a screen, which the version before does not: an element that is new, one that is
+ * gone, words that are others. A practice build reads no wish, so it looks at the two models. A new screen needs none.
+ */
+function changeTest(before: AppModel, model: AppModel, s: ScreenModel): string | null {
+  const old = before.screens[s.id];
+  if (!old) return null;
+  const textIn = (m: AppModel, word: string | undefined): string => (word ? m.words[m.app.languages[0] ?? 'en']?.[word]?.text ?? '' : '');
+  /** the longest piece without a placeholder: what stands on the page as it is written */
+  const plain = (text: string): string => text.split(/\{[^}]*\}/).map((x) => x.trim()).sort((a, b) => b.length - a.length)[0] ?? '';
+  const was = shownOn(before, old);
+  const is = shownOn(model, s);
+  const stays = [...is.values()].map((e) => textIn(model, e.word));
+  const seen: string[] = [];
+  for (const [id, now] of is) {
+    if (now.sometimes) continue; // the ready state of a test would not show it
+    const prior = was.get(id);
+    if (!prior) {
+      if (!now.row) seen.push(`  await expect(phone.id(${q(id)})).toBeAttached();`);
+      continue;
+    }
+    const [from, to] = [textIn(before, prior.word), textIn(model, now.word)];
+    const piece = plain(to);
+    if (from === to || !piece) continue;
+    const alone = !now.row && !now.input;
+    if (alone && from.includes(to) && piece === to) seen.push(`  await expect(phone.id(${q(id)})).toHaveText(${q(to)});`);
+    else if (!from.includes(piece)) seen.push(`  await expect(phone.id(${q(alone ? id : s.id)})${now.row ? '.first()' : ''}).toContainText(${q(piece)});`);
+  }
+  for (const [id, prior] of was) {
+    const text = textIn(before, prior.word);
+    // the ID is gone with the element, so the screen is asked for its words (a test may name only IDs of the sheet)
+    if (!prior.sometimes && !is.has(id) && text && plain(text) === text && !stays.some((x) => x.includes(text))) seen.push(`  await expect(phone.id(${q(s.id)})).not.toContainText(${q(text)});`);
+  }
+  if (!seen.length) return null;
+  const on = stage(model, s);
+  return [`// ${s.id}`, `test(${q(`${s.id} shows what was asked for`)}, async ({ world }) => {`, `  await world.load('${s.id}/ready');`,
+    `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});`, `  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`, ...seen, '});'].join('\n');
 }
 
 /** The row whose button is touched, or null for a button of the page itself. */

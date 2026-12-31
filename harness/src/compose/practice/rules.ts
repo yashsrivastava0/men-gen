@@ -14,7 +14,7 @@ export function rules(model: AppModel): PracticeAnswer {
         '/** The rules of the app as plain functions, one file for each topic. */',
         counted.length ? "export * from './sums';" : null,
         "export { gate } from './gate';",
-        "export { stillCounts } from './state-keep';",
+        "export { keep } from './state-keep';",
       ]),
     },
     {
@@ -29,8 +29,16 @@ export function rules(model: AppModel): PracticeAnswer {
     {
       path: 'shared/rules/state-keep.ts',
       content: file([
-        '/** shared value -> does it still count? `false` empties it. A value that is not named here stays until its own settings end it. */',
-        'export const stillCounts: Record<string, (value: Record<string, unknown>, now: string) => boolean> = {',
+        '/** What is asked, and when. `event` is what just happened; `now` is the app clock. */',
+        'export interface Asked { event: string; now: string; user: string | null; call?: string }',
+        ...(endings(model).length ? [
+          'const over = (value: never, field: string, now: string): boolean => {',
+          '  const at = (value as Record<string, unknown>)[field];',
+          "  return typeof at === 'string' && at <= now;",
+          '};',
+        ] : []),
+        '/** shared value -> keep it or empty it; a value that is not named here follows its settings in the model. */',
+        "export const keep: Record<string, (value: never, asked: Asked) => 'keep' | 'empty'> = {",
         ...endings(model),
         '};',
       ]),
@@ -72,11 +80,16 @@ export function rules(model: AppModel): PracticeAnswer {
   });
 }
 
-/** A value with a moment that says when it ends (`expires_at`, `valid_until`) stops to count then. */
+/**
+ * A value with a moment that says when it ends (`expires_at`, `valid_until`) stops to count then. A function here stands in
+ * for the settings of the value in the model, so it empties on what they name too (`call_ok` empties nothing by itself).
+ */
 function endings(model: AppModel): string[] {
   return Object.keys(model.shared).sort().flatMap((name) => {
-    const field = Object.keys(model.shared[name]!.fields).sort()
-      .find((f) => /^(expires|valid|ends|runs)_?(at|until|out_at|on)$/.test(f) && model.shared[name]!.fields[f]!.type === 'moment');
-    return field ? [`  ${q(name)}: (value, now) => typeof value[${q(field)}] !== 'string' || value[${q(field)}] > now,`] : [];
+    const shared = model.shared[name]!;
+    const field = Object.keys(shared.fields).sort()
+      .find((f) => /^(expires|valid|ends|runs)_?(at|until|out_at|on)$/.test(f) && shared.fields[f]!.type === 'moment');
+    const on = (shared.empty_on ?? []).filter((event) => event !== 'call_ok');
+    return field ? [`  ${q(name)}: (value, asked) => (over(value, ${q(field)}, asked.now)${on.length ? ` || [${on.map(q).join(', ')}].includes(asked.event)` : ''} ? 'empty' : 'keep'),`] : [];
   });
 }

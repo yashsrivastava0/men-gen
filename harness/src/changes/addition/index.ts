@@ -10,7 +10,7 @@ import type { ChangesDeps } from '../deps.ts';
 import { questionFor, seriousIn } from '../wishes/must-ask.ts';
 import { loadPlan, type Reading } from '../wishes/plan-file.ts';
 import { LEAVE_IT } from '../wishes/say.ts';
-import { chosenLayouts, merge, notCarried, testLines, view, type Clash } from './merge.ts';
+import { chosenLayouts, merge, notCarried, testLines, view, withoutRemoved, type Clash } from './merge.ts';
 import { opsBetween, type View } from './ops.ts';
 
 /** what the chat shows as the wish of this change; only this text picks up the waiting files */
@@ -73,9 +73,10 @@ export function createAdditions(deps: ChangesDeps, convert: Convert): Additions 
 }
 
 export function readAgainst(models: AppModelStore, books: Books, now: AppModel, answer: string | null, change: string): Read {
-  const before = view(books.before, books.before);
   const have = view(now, books.before);
-  const after = chosenLayouts(view(books.after, books.before), before);
+  const built = view(books.before, books.before);
+  const before = withoutRemoved(built, built, have);
+  const after = withoutRemoved(chosenLayouts(view(books.after, books.before), built), built, have);
   const clashes: Clash[] = [];
   // until the user has answered, this is what the plan would do: that is what the questions are about
   const keep = answer !== null && answer !== USE_PLAN;
