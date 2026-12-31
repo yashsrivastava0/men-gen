@@ -1,4 +1,4 @@
-/** The two previews, phase 6 (the user's changes) and phase 7 (the backend). The first two wait for a person. */
+/** The two previews, phase 6 (changes, after a first preview that was not approved) and phase 7 (the backend). */
 import { byKey, FINAL, type View } from '../decide/view.ts';
 import { empty, passed, type PhaseDefinition, type PhasePlan } from './plan.ts';
 
@@ -11,29 +11,45 @@ function withChanges(v: View): PhasePlan {
   return plan;
 }
 
-function preview(which: 'preview1' | 'preview2', ask: { text: string; options: string[] }): (v: View) => PhasePlan {
+const CARDS = {
+  preview1: { text: 'Your app is ready to try. Is it right?', options: ['Approve and build the backend', 'I want changes'] },
+  preview2: { text: 'Your app now runs on its own database. Is it right?', options: ['Approve', 'I want changes'] },
+};
+/** A preview's card, asked again after each finished change. */
+const card = (v: View, which: keyof typeof CARDS) => ({ id: v.changes.length ? `${which}:${v.changes.length}` : which, ...CARDS[which] });
+
+function preview(which: keyof typeof CARDS): (v: View) => PhasePlan {
   return (v) => {
     const plan = withChanges(v);
     const shown = v.run.jobs.includes(which) || v.questions.some((q) => q.id === which);
     if (!shown) plan.jobs.push({ key: which, kind: 'preview' });
-    // asked again after each finished change
-    const again = v.changes.length ? `${which}:${v.changes.length}` : which;
-    if (shown && v.build.approvals[which] === null && !changing(v)) plan.asks.push({ id: again, ...ask });
+    if (shown && v.build.approvals[which] === null && !changing(v)) plan.asks.push(card(v, which));
     plan.done = v.build.approvals[which] !== null && !changing(v);
     return plan;
   };
 }
 
+/** The first preview's card was answered with something else than the yes. */
+const declined = (v: View): boolean => v.build.approvals.preview1 === null && v.questions.some((q) => q.id.split(':')[0] === 'preview1' && q.answer !== null);
+
 export const preview1: PhaseDefinition = {
   phase: 'preview1', name: 'First preview', says: 'Try your app.',
-  plan: preview('preview1', { text: 'Your app is ready to try. Is it right?', options: ['Approve and build the backend', 'I want changes'] }),
+  plan: (v) => {
+    const plan = preview('preview1')(v);
+    return declined(v) && !changing(v) ? { ...plan, asks: [], done: true, next: '6' } : plan;
+  },
 };
-export const preview2: PhaseDefinition = {
-  phase: 'preview2', name: 'Second preview', says: 'Try it with the real database.',
-  plan: preview('preview2', { text: 'Your app now runs on its own database. Is it right?', options: ['Approve', 'I want changes'] }),
+export const preview2: PhaseDefinition = { phase: 'preview2', name: 'Second preview', says: 'Try it with the real database.', plan: preview('preview2') };
+/** Phase 6 is the open door for wishes. It ends only by a user action: "build the backend" or the yes to the first preview. */
+export const phase6: PhaseDefinition = {
+  phase: '6', name: 'Changes', says: 'Making your change.',
+  plan: (v) => {
+    const plan = withChanges(v);
+    if (v.changes.length && v.build.approvals.preview1 === null && !changing(v)) plan.asks.push(card(v, 'preview1'));
+    plan.done = v.build.approvals.preview1 !== null && !changing(v);
+    return plan;
+  },
 };
-/** Phase 6 is the open door for wishes. It ends only by a user action: "build the backend" or the second yes. */
-export const phase6: PhaseDefinition = { phase: '6', name: 'Changes', says: 'Making your change.', plan: withChanges };
 
 /** A repair of the join may mend the frontend too; the gate then checks every screen on both stores again. */
 const JOIN_PATHS = ['backend/', 'shared/calls/', 'shared/rules/', 'frontend/screens/'];

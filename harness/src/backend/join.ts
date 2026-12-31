@@ -84,12 +84,13 @@ export const PROOFS = {
 export type Proof = keyof typeof PROOFS;
 export type JoinEvidence = Partial<Record<Proof, Verdict>>;
 
-export function ready(o: { evidence: JoinEvidence; openTasks?: string[]; gate?: GateVerdict | null; model?: AppModel }): { ready: boolean; blocked: string[] } {
+/** `excused`: proofs with nothing to try (no journey that can be walked). They do not block, and they never count as passed. */
+export function ready(o: { evidence: JoinEvidence; excused?: Proof[]; openTasks?: string[]; gate?: GateVerdict | null; model?: AppModel }): { ready: boolean; blocked: string[] } {
   const blocked = (o.openTasks ?? []).map((title) => `Not finished yet: ${title}.`);
   for (const [name, what] of Object.entries(PROOFS) as [Proof, string][]) {
     const verdict = o.evidence[name] ?? 'did-not-run';
     if (verdict === 'fail') blocked.push(`Failed: ${what}.`);
-    if (verdict === 'did-not-run') blocked.push(`Not tried yet: ${what}.`);
+    if (verdict === 'did-not-run' && !o.excused?.includes(name)) blocked.push(`Not tried yet: ${what}.`);
   }
   if (o.gate === null || (o.gate && o.gate.verdict !== 'pass')) blocked.push('The last check before publishing has not passed.');
   return { ready: blocked.length === 0, blocked };

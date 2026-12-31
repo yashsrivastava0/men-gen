@@ -9,8 +9,9 @@ import type {
 export interface BackendPart {
   plan(model: AppModel): Promise<Partial<TaskRecord>[]> | Partial<TaskRecord>[];
   ready(): Promise<{ ok: boolean; say: string }>;
-  /** `problems`: what a proof that ran and failed found (check `join:…`). Without them a person is asked. */
-  join(): Promise<{ ok: boolean; say: string; problems?: Problem[] }>;
+  /** `problems`: what a proof that ran and failed found (check `join:…`). Without them a person is asked.
+   *  `not_run`: the journeys nobody could try; they are recorded as not run, never as passed. */
+  join(): Promise<{ ok: boolean; say: string; problems?: Problem[]; not_run?: { journey: string; why: string }[] }>;
 }
 
 export interface ConductorDeps {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { AppModel, GateVerdict, Processes, StateStore, TaskRecord } from '../contracts/index.ts';
 import { exists, HarnessError, redact } from '../core/index.ts';
 import type { DiffOptions } from './diff.ts';
-import { ready, sameAnswers, type JoinEvidence } from './join.ts';
+import { ready, sameAnswers, type JoinEvidence, type Proof } from './join.ts';
 import { migrate, MIGRATIONS, type MigrateResult } from './migrate.ts';
 import { planBackend } from './plan.ts';
 import { runTestProof, type ProofResult, type TestProof } from './proofs.ts';
@@ -38,7 +38,7 @@ export interface Backend {
   /** restart_clean or restart_killed, on a data folder of its own */
   restarts(o: RestartOptions): Promise<ProofResult>;
   /** the one switch. To the database: only with every proof and the gate's pass. Back: only after the user's yes */
-  switchStore(o: { to: 'pg'; evidence: JoinEvidence; gate: GateVerdict } | { to: 'memory'; yes: boolean }): Promise<{ ok: boolean; say: string }>;
+  switchStore(o: { to: 'pg'; evidence: JoinEvidence; excused?: Proof[]; gate: GateVerdict } | { to: 'memory'; yes: boolean }): Promise<{ ok: boolean; say: string }>;
 }
 const MOVE_LIMIT_MS = 300_000;
 
@@ -73,7 +73,7 @@ export function createBackend(deps: BackendDeps): Backend {
         return { ok: true, say: 'The app runs on the saved file again.' };
       }
       if (!o.gate) throw new HarnessError('harness', 'The switch needs the verdict of the gate.');
-      const check = ready({ evidence: o.evidence, gate: o.gate });
+      const check = ready({ evidence: o.evidence, gate: o.gate, ...(o.excused ? { excused: o.excused } : {}) });
       if (!check.ready) return { ok: false, say: `The app stays on the saved file. ${check.blocked.join(' ')}` };
       await deps.state.saveBuild({ store: 'pg' });
       return { ok: true, say: 'The app now runs on the database.' };

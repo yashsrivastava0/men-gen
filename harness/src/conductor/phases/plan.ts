@@ -8,6 +8,8 @@ export interface PhasePlan {
   asks: Ask[];
   /** its own exit check; "every task final, gate empty, fixers idle" is added by `decide` */
   done: boolean;
+  /** where a done phase goes, when that is not the next one in order */
+  next?: Phase;
   /** no new screen starts while this is set: a person must speak first */
   holdScreens: string | null;
 }

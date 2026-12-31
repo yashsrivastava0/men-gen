@@ -50,6 +50,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
         ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
         ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
         ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),
+        ...[...latest.values()].filter((r) => r.check === 'journey' && r.verdict === 'did-not-run').map((r) => `Journey ${r.item} ${r.message ?? 'was not run'}`),
         ...done.flatMap((t) => t.outcome?.notes?.exceptions.map((e) => `Exception to ${e.rule}: ${t.title}`) ?? []),
         ...done.flatMap((t) => t.outcome?.notes?.assumptions.map((a) => `Assumed: ${a}`) ?? []),
       ],
