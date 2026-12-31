@@ -7,6 +7,12 @@ import { HARNESS_ROOT, messageOf } from '../core/index.ts';
 import type { CliContext } from './context.ts';
 import { loadPart } from './load.ts';
 
+// `trace <app> | head` closes the pipe early: that is not a fault
+process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EPIPE') process.exit(0);
+  throw error;
+});
+
 const ctx: CliContext = {
   out: (line) => console.log(line),
   err: (line) => console.error(line),

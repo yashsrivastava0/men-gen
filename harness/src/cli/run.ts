@@ -6,6 +6,7 @@ import { add } from './commands/add.ts';
 import { build } from './commands/build.ts';
 import { check } from './commands/check.ts';
 import { clean } from './commands/clean.ts';
+import { evalApp } from './commands/eval.ts';
 import { helpText, USAGE } from './commands/help.ts';
 import { models } from './commands/models.ts';
 import { open } from './commands/open.ts';
@@ -14,6 +15,7 @@ import { report } from './commands/report.ts';
 import { resume } from './commands/resume.ts';
 import { status } from './commands/status.ts';
 import { studio } from './commands/studio.ts';
+import { trace } from './commands/trace.ts';
 import { restore, wish } from './commands/wish.ts';
 import type { CliContext } from './context.ts';
 import { EXIT, UsageError } from './exit.ts';
@@ -30,7 +32,7 @@ const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash', ...SPENDS],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs', ...SPENDS],
   resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over', ...SPENDS], status: ['json'], wish: SPENDS, add: SPENDS, restore: ['data', ...SPENDS], report: [], open: ['port', ...SPENDS], clean: ['yes'], models: ['settings'], help: [], phone: ['platform'],
-  studio: ['country', 'currency', 'allow-unverified-hash', 'port', ...SPENDS],
+  studio: ['country', 'currency', 'allow-unverified-hash', 'port', ...SPENDS], trace: [], eval: [],
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -57,7 +59,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
     ctx = overridden(ctx, v.settings, maxUsdOf(v['max-usd']));
-    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : 1;
+    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : command === 'trace' && positionals.length > 1 ? 2 : 1;
     if (positionals.length !== wanted) throw new UsageError(positionals.length < wanted ? 'Something is missing.' : `Too much: "${plain(positionals[wanted]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
     const common = { country: code(v.country, 2, 'country'), currency: code(v.currency, 3, 'currency'), allowUnverifiedHash: v['allow-unverified-hash'] ?? false };
@@ -78,6 +80,8 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
         return await restore(ctx, { app: first, version: second, data });
       }
       case 'report': return await report(ctx, { app: first });
+      case 'trace': return await trace(ctx, { app: first, task: second || null });
+      case 'eval': return await evalApp(ctx, { app: first });
       case 'phone': return await phone(ctx, { app: first, platform: platformOf(v.platform) });
       case 'open': return await open(ctx, { app: first, port: go.port });
       case 'studio': return await studio(ctx, { target: first, ...common, port: go.port });
