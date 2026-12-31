@@ -8,6 +8,7 @@ import { appOutputs, appSeeds } from '../../../src/generators/app/index.ts';
 const ROOT = '/app';
 const STAND_INS: Record<string, string> = {
   'env.d.ts': `
+declare module '*.css' {}
 declare namespace React { type ReactNode = string | number | boolean | null | undefined | object }
 declare module 'react' { export type ReactNode = React.ReactNode; export type ComponentType<P> = (p: P) => object | null; export function useState<T>(v: T): [T, (v: T) => void] }
 declare namespace JSX { type Element = object; interface ElementChildrenAttribute { children: object } interface IntrinsicAttributes { key?: string } }
