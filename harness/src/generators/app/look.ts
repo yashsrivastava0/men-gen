@@ -3,7 +3,7 @@ import type { AppModel } from '../../contracts/index.ts';
 import { HarnessError } from '../../core/index.ts';
 import { block, commentText, file, quote, sortedEntries, sortedKeys } from '../shared/text.ts';
 import { imports } from './code.ts';
-import { boldInTheFile, drawnFamily, FONT_LINE, missingFonts, PHONE_LETTERS } from './fonts.ts';
+import { boldInTheFile, drawnFamily, FONT_LINE, missingFonts, PHONE_LETTERS, stoodIn } from './fonts.ts';
 import { COLOUR } from './contrast.ts';
 
 /** LookSpec of template/runtime/contract.ts. The first font of a role wins. */
@@ -29,7 +29,10 @@ function colour(role: string, value: string): string {
 export function lookFiles(model: AppModel): Map<string, string> {
   const spec = block(lookSpec(model));
   const missing = missingFonts(model);
-  const said = Object.keys(missing).length ? [`// No file for ${Object.keys(missing).map((family) => commentText(quote(family))).join(', ')}: ${FONT_LINE} ("${PHONE_LETTERS}").`] : [];
+  const said = [
+    ...(Object.keys(missing).length ? [`// No file for ${Object.keys(missing).map((family) => commentText(quote(family))).join(', ')}: ${FONT_LINE} ("${PHONE_LETTERS}").`] : []),
+    ...Object.entries(stoodIn(model)).map(([asked, drawn]) => `// ${commentText(quote(asked))} is not shipped: ${commentText(quote(drawn))} stands in.`),
+  ];
   return new Map([
     ['frontend/theme/values.ts', file([imports('type { LookSpec }', '../../runtime/contract'), '', ...said, `export const values: LookSpec = ${spec};`])],
     ['shared/generated/look.ts', file([imports('type { LookSpec }', '../../runtime/contract'), '', ...said, `export const look: LookSpec = ${spec};`, '',

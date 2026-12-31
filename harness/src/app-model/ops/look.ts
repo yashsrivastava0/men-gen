@@ -1,5 +1,6 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
+import catalogue from '../../../fonts/catalogue.json' with { type: 'json' };
 import { MAX_PLACES } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
@@ -25,9 +26,27 @@ export function nearestReadable(front: string, ground: string): string {
   return target ? '#ffffff' : '#000000';
 }
 
+const SAYS: Record<string, string> = catalogue.says;
+const SHIPPED = catalogue.families.map((one) => one.family);
+/** "Inter: neutral interface sans; body. Lora: …": the list a worker chooses from. */
+export const FONT_LIST = SHIPPED.map((family) => `${family} (${SAYS[family] ?? 'no description'})`).join(', ');
+const PHONE_FONT = /^system(-ui)?$/i;
+
+/** A worker may only name letters the app can draw: a family the harness ships, the owner's own file, or the phone's. */
+function checkFamilies(fonts: { family: string }[], owned: string[]): void {
+  const known = new Map([...SHIPPED, ...owned].map((family) => [family.trim().toLowerCase(), family]));
+  for (const font of fonts) {
+    const wanted = font.family.trim();
+    if (PHONE_FONT.test(wanted)) continue;
+    const found = known.get(wanted.toLowerCase());
+    if (!found) refuse('font_missing', `The app has no font "${wanted}". Choose one of these: ${[...owned, ...SHIPPED].join(', ')}; or system-ui for the phone's own letters.`);
+    font.family = found;
+  }
+}
+
 export const lookOps: Operation[] = [
   operation({
-    op: 'look.set', about: 'Changes the look. `colours`, `motion`, `parts`, `patterns` are merged by name; every other value is replaced.', who: ['art-director', 'editor', 'code'],
+    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}.`, who: ['art-director', 'editor', 'code'],
     args: lookRecord.omit({ by: true, colours: true, motion: true, navigation: true }).partial().extend({
       colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
       navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
@@ -36,6 +55,9 @@ export const lookOps: Operation[] = [
     run(d, { colours = {}, motion = [], parts, navigation, patterns, drop_colours: drop = [], ...rest }) {
       const look = d.model.look;
       const before = structuredClone(look);
+      if (rest.fonts && (d.ctx.actor === 'art-director' || d.ctx.actor === 'editor')) {
+        checkFamilies(rest.fonts, Object.values(d.model.assets).filter((asset) => asset.kind === 'font').map((asset) => asset.title.replace(/ w[1-9]00$/i, '')));
+      }
       for (const [role, pair] of Object.entries(colours)) {
         const now = look.colours[role];
         if (!now && (!pair.light || !pair.dark)) refuse('bad_args', `The new colour ${role} needs \`light\` and \`dark\`.`);
