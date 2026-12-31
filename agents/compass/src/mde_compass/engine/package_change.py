@@ -49,6 +49,7 @@ from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_back import Earlier, bring_back
 from mde_compass.engine.package_checks import came_back, names_it, run_checks
+from mde_compass.engine.package_details import complete_details, detail_checks
 from mde_compass.engine.package_marks import NUMERAL, open_lines, settle_marks, take_out_invented
 from mde_compass.engine.package_plan import (
     feature_in,
@@ -219,8 +220,8 @@ def _settled(old: Package, pack: Package, w: Work) -> None:
     """A fault that is mended, or whose line is gone or was just changed by the person, leaves the page."""
     if pack.reading is None:
         return
-    before = {(f.code, tuple(f.ids)) for f in run_checks(old)}
-    now = {(f.code, tuple(f.ids)) for f in run_checks(pack)}
+    before = {(f.code, tuple(f.ids)) for f in [*run_checks(old), *detail_checks(old)]}
+    now = {(f.code, tuple(f.ids)) for f in [*run_checks(pack), *detail_checks(pack)]}
     pack.reading.left = [
         f
         for f in pack.reading.left
@@ -888,6 +889,7 @@ def _join(old: Package, pack: Package) -> None:
     take_out_invented(pack)
     open_lines(pack)
     join.mend_links(pack)
+    complete_details(pack, old)
 
 
 def _new_faults(old: Package, new: Package) -> list[Finding]:

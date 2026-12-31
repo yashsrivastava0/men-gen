@@ -105,8 +105,8 @@ def _wire(mode: str = "simplify", card: Card | None = None) -> RephraseInput:
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
     assert s.id == "cmp.rephrase_question" and s.version == 1
-    assert s.reasoning_effort == "medium" and s.max_output_tokens == 1500 and s.route == "standard"
-    assert SPEC.lane == "writer" and SPEC.timeout_s == 45 and not s.tools
+    assert s.reasoning_effort == "medium" and s.max_output_tokens == 4000 and s.route == "standard"
+    assert SPEC.lane == "writer" and SPEC.timeout_s == 90 and not s.tools
     assert s.untrusted_inputs == ("recent_user_words",)
     assert set(s.untrusted_inputs) <= set(RephraseInput.model_fields)
 

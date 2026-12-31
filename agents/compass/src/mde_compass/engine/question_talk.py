@@ -28,6 +28,7 @@ from mde_compass.domain.common import Provenance
 from mde_compass.domain.events import Notice
 from mde_compass.domain.interview import (
     BatchGroup,
+    BatchRecord,
     Fact,
     FactEffect,
     NeedStatus,
@@ -36,7 +37,7 @@ from mde_compass.domain.interview import (
 )
 from mde_compass.domain.package import Package
 from mde_compass.engine import feature_card as fc
-from mde_compass.engine import interview_policy, look_cards
+from mde_compass.engine import fixed_cards, interview_policy, look_cards
 from mde_compass.engine import question_checklist as qc
 from mde_compass.engine.feature_wire import FeaturesInput
 from mde_compass.engine.interview_support import next_card_number
@@ -50,6 +51,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from mde_compass.engine.service import _Turn
 
 FEATURES_GROUP = "G0"
+FIXED_GROUP = "FIXED"
 FEATURES_SLOT = "scope.features"
 IDEA_SLOT = "idea.summary"
 REFUSAL_SLOTS = ("scope.must_not", "constraints.must_not")
@@ -68,7 +70,7 @@ def is_look(card: Card) -> bool:
 
 def is_special(card: Card) -> bool:
     """Read by code of its own, never by the ordinary path (needs, facts, follow-ups)."""
-    return is_features(card) or is_look(card)
+    return is_features(card) or is_look(card) or fixed_cards.is_fixed(card)
 
 
 def _strings(value: JsonValue) -> list[str]:
@@ -231,9 +233,11 @@ class PackageTalk:
         if unknown and not sized:
             low = high = 1  # what the app is about; every other question waits for the answer
         places = room.last_room if base.pivot_from is not None else room.base_room
-        want = base.want_max if sized else min(high, places) - (1 if card else 0)
-        want = max(0, min(want, room.last_room - (1 if card else 0)))
-        fewest = base.want_min if sized else low - (1 if card else 0)
+        # the next batch also carries the cards code asks itself
+        kept = len(self.due(turn, statuses)) if base.mode == "replan" and not (sized or last) else 0
+        want = base.want_max if sized else min(high, places) - (1 if card else 0) - kept
+        want = max(0, min(want, room.last_room - (1 if card else 0) - kept))
+        fewest = base.want_min if sized else low - (1 if card else 0) - kept
         fields = {name: getattr(base, name) for name in PlanRequest.model_fields}
         fields |= {
             "want_max": want,
@@ -441,19 +445,95 @@ class PackageTalk:
         rounds = {
             q.batch_id for q in turn.memory.qa if q.asked_at is not None and not is_look(q.card)
         }
+        due = self.due(turn, statuses)
         if (
             len(rounds) < policy.package_batches
-            and room.base_room > 0
-            and (self._owed(turn) or qc.open_lines(self.marks(turn, statuses)))
+            and (room.base_room > 0 or due)
+            and (due or self._owed(turn) or qc.open_lines(self.marks(turn, statuses)))
         ):
             result, _ = await ctl.plan(turn, "replan", statuses)
-            if self._put(turn, result.batch):
+            if self._put(turn, self._with_fixed(turn, result.batch, due)):
                 return "asked"
         unclear = [] if self.you_decide_all(turn) else self._unclear(turn)
         if unclear and room.last_room > 0 and await self.ask_last(turn, statuses, unclear):
             return "asked"
         ctl.finish(turn, "coverage_reached" if room.last_room else "budget_reached", [])
         return "done"
+
+    # ----------------------------------------------------------------------------------- the cards code asks itself
+    def due(self, turn: _Turn, statuses: dict[str, NeedStatus]) -> list[str]:
+        """Which of the two fixed questions are still to be asked: how paying works (only when money is talked about
+        and the person has not said it), and which phones (unless they named them)."""
+        if self.you_decide_all(turn):
+            return []
+        asked = {q.card.frame for q in turn.memory.qa if fixed_cards.is_fixed(q.card)}
+        said = [text for _, text in turn.messages]
+        package = turn.brief.package
+        out: list[str] = []
+        if (
+            fixed_cards.MONEY not in asked
+            and not (package and package.app.payment)
+            and self.marks(turn, statuses)["money"] != "said"
+            and self._money_matters(turn, said)
+        ):
+            out.append(fixed_cards.MONEY)
+        if (
+            fixed_cards.PLATFORM not in asked
+            and not (package and package.app.platform)
+            and not fixed_cards.named_platform(said)
+        ):
+            out.append(fixed_cards.PLATFORM)
+        return out[: self.room(turn).last_room]
+
+    def _money_matters(self, turn: _Turn, said: Sequence[str]) -> bool:
+        answers = [said_text(q, turn.lang) for q in turn.memory.qa if q.status == "answered"]
+        card = self.features_qa(turn)
+        ticked = (
+            card is not None
+            and card.status in CLOSED
+            and fixed_cards.money_on_the_card(card.card, card.answer)
+        )
+        return ticked or fixed_cards.money_talked_of([*said, *answers])
+
+    def _with_fixed(self, turn: _Turn, batch: PlannedBatch, due: Sequence[str]) -> PlannedBatch:
+        """The batch with the fixed cards first; a batch of their own when the planner has nothing to ask."""
+        if not due:
+            return batch
+        mem = turn.memory
+        batch_id = batch.batch_id if batch.cards() else mem.next_batch_id()
+        number = next_card_number(turn.asked_cards(), mem.qa)
+        cards: list[Card] = []
+        for offset, kind in enumerate(due):
+            card = fixed_cards.build(kind, language=turn.lang, card_id=f"Q-{number + offset:03d}")
+            card = card.model_copy(update={"batch_id": batch_id, "group_id": FIXED_GROUP})
+            mem.put_qa(
+                QaRecord(
+                    card_id=card.id,
+                    batch_id=batch_id,
+                    group_id=FIXED_GROUP,
+                    mode="replan",
+                    card=card,
+                    status="open",
+                )
+            )
+            cards.append(card)
+        group = BatchGroup(id=FIXED_GROUP, title=fixed_cards.group_title(turn.lang), cards=cards)
+        # the feature card stays first: what paying means depends on what is ticked there
+        first = [g for g in batch.groups if g.id == FEATURES_GROUP]
+        rest = [g for g in batch.groups if g.id != FEATURES_GROUP]
+        made = batch.model_copy(update={"batch_id": batch_id, "groups": [*first, group, *rest]})
+        if not batch.cards():
+            record = BatchRecord(
+                id=batch_id,
+                mode="replan",
+                inputs_hash=f"fixed:{turn.turn_id}",
+                output=made.model_dump(mode="json"),
+                accepted=[c.id for c in cards],
+                created_at=self.ctl._now(),
+            )
+            mem.batches.append(record)
+            mem.batch_writes.append(record)
+        return made
 
     def _put(self, turn: _Turn, batch: PlannedBatch) -> bool:
         if not batch.cards():
@@ -579,6 +659,14 @@ class PackageTalk:
                 source=card.id,
                 asked=card.question.strip(),
             )
+        if fixed_cards.is_fixed(card):
+            fixed_cards.apply(
+                package,
+                card,
+                action="you_decide" if action == "you_decide" else action,
+                value=value,
+            )
+            return
         if is_look(card):
             look_cards.apply_look_answer(
                 package,

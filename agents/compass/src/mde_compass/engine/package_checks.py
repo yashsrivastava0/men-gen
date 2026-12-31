@@ -17,7 +17,7 @@ from mde_compass.domain.package import (
     Package,
 )
 from mde_compass.engine.package_join import has, uncited
-from mde_compass.engine.package_marks import NUMERAL, invented_facts
+from mde_compass.engine.package_marks import GUESSABLE, NUMERAL, invented_facts
 from mde_compass.engine.package_text import areas, content_words, fact_words, fold, has_phrase, stem
 from mde_compass.engine.package_walk import (
     lines,
@@ -319,6 +319,8 @@ def _marks(pack: Package) -> Iterator[Finding]:
         if (spot.owner[0] in "NCOL" and spot.owner[1:].isdigit()) or id(spot.holder) in held:
             continue
         for kind, words in invented_facts(spot.value, said):
+            if kind in GUESSABLE:
+                continue
             yield _f("invented_fact", f'{spot.owner}: nobody said "{words}" ({kind})', spot.owner)
 
 

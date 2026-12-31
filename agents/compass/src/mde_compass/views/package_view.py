@@ -12,6 +12,7 @@ import re
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.hashing import brief_hash
 from mde_compass.domain.package import PACKAGE_ID_RE, Line, Package
+from mde_compass.engine.basic_parts import MONEY, PACKAGE_PARTS
 from mde_compass.engine.package_text import t
 from mde_compass.views.package_models import (
     PackageView,
@@ -53,6 +54,18 @@ def plain(pack: Package, text: str) -> str:
 
     # one number at a time, with what stands behind it up to the next number
     return _NUMBER.sub(name, _BRACKET.sub(bracket, text))
+
+
+def basic_note(brief: Brief, language: str) -> tuple[str, str]:
+    """What to say about the parts no model wrote, and the label of the button that writes them again."""
+    basic = brief.meta.basic_parts
+    if not basic:
+        return "", ""
+    money = MONEY in basic.values()
+    parts = ", ".join(t(language, f"basic.part_{part}") for part in sorted(basic))
+    note = t(language, "basic.money" if money else "basic.note", parts=parts)
+    again = not money and any(part in PACKAGE_PARTS for part in basic)
+    return note, t(language, "basic.redo") if again else ""
 
 
 def approval_view(brief: Brief) -> PackageView:
@@ -102,7 +115,10 @@ def approval_view(brief: Brief) -> PackageView:
     assumed = sorted(pack.assumed, key=lambda a: (a.state != "shown", not a.figure))
     checks = sorted(pack.please_check, key=lambda c: bool(c.answer or c.own_words))
     look = pack.look
+    note, redo = basic_note(brief, pack.language)
     return PackageView(
+        basic_note=note,
+        redo_label=redo,
         ready=True,
         version=brief.version,
         brief_hash=brief_hash(brief),
@@ -182,4 +198,4 @@ def approval_view(brief: Brief) -> PackageView:
     )
 
 
-__all__ = ["approval_view", "plain"]
+__all__ = ["approval_view", "basic_note", "plain"]

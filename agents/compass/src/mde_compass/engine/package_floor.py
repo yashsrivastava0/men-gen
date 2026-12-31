@@ -242,8 +242,13 @@ def floor_screen(lang: str, s: PlanScreen, names: dict[str, str]) -> ScreenOut:
         if s.goal
         else _line(lang, "goal", name=s.name),
         shows=[_line(lang, "shows", name=s.name)],
-        does=[ActionOut(text=t(lang, "floor.open", name=names.get(to, to)), to=to) for to in s.to],
+        does=[ActionOut(text=t(lang, "floor.open", name=names.get(to, to)), to=to) for to in s.to]
+        or [ActionOut(text=t(lang, "details.back"), follows=t(lang, "details.back"))],
         special=[_line(lang, "empty")],
+        loading=t(lang, "details.loading"),
+        empty=t(lang, "details.empty"),
+        error=t(lang, "details.error"),
+        retry=t(lang, "details.retry"),
     )
 
 

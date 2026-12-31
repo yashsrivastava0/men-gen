@@ -70,6 +70,9 @@ class ChecklistLine:
     slots: tuple[str, ...]
     facts: tuple[str, ...]
     also: tuple[str, ...] = ()
+    never_ask: bool = (
+        False  # assumed, always on, or asked by a card of code: the planner never asks it
+    )
 
     @property
     def need_id(self) -> str:
@@ -97,6 +100,7 @@ def _line(raw: Any) -> ChecklistLine:
         slots=tuple(raw.get("slots") or ()),
         facts=tuple(raw.get("facts") or ()),
         also=tuple(raw.get("also") or ()),
+        never_ask=bool(raw.get("never_ask")),
     )
     where = f"needs_checklist.yaml {line.id or raw!r}"
     if not (line.id and line.n and line.what):
@@ -322,7 +326,7 @@ def settle(
 
 def can_ask(line: ChecklistLine, mark: str) -> bool:
     """Only what nobody else can know, or a costly thing we are half sure of."""
-    if line.who not in ("user", "usual"):
+    if line.who not in ("user", "usual") or line.never_ask:
         return False
     return mark == "only_user" or (mark == "half_sure" and line.wrong == "high")
 
@@ -330,7 +334,7 @@ def can_ask(line: ChecklistLine, mark: str) -> bool:
 def opens_with(line: ChecklistLine, shown: str | None) -> Opens:
     """What the planner may mark to ask about this line, exactly as ``verified_marks``, ``merge_marks`` and ``can_ask``
     let it through: the prompt prints it, so prompt and code say the same. ``shown`` is the ledger's own mark."""
-    if line.who not in ("user", "usual") or shown not in (None, "half_sure"):
+    if line.who not in ("user", "usual") or line.never_ask or shown not in (None, "half_sure"):
         return ""
     if line.wrong == "high" or (line.who == "user" and line.wrong != "low"):
         return "half_sure"

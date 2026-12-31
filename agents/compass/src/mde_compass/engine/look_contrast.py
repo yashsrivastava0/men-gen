@@ -162,6 +162,28 @@ def repair(palette: Palette) -> Palette | None:
     return fix_text(clean)
 
 
+# the colours that say "done", "careful", "wrong" and "take note": code picks them, readable on ground and card
+STATUS_BASE: dict[str, str] = {
+    "success": "#1E7F4F",
+    "warning": "#8A5A00",
+    "error": "#B3261E",
+    "notice": "#1F5FBF",
+}
+
+
+def with_status(palette: Palette) -> Palette:
+    grounds = [clean_hex(palette.ground), clean_hex(palette.card)]
+    if not all(grounds):
+        return palette
+    solid = [g for g in grounds if g]
+    return palette.model_copy(
+        update={
+            role: _nearest_readable(base, solid) or _nearest_readable(base, solid[:1]) or base
+            for role, base in STATUS_BASE.items()
+        }
+    )
+
+
 def differ(a: Palette, b: Palette) -> bool:
     """Clearly another set: another main colour, or another ground."""
     return distance(a.main, b.main) >= MAIN_APART or distance(a.ground, b.ground) >= GROUND_APART
@@ -172,6 +194,7 @@ __all__ = [
     "GROUND_APART",
     "MAIN_APART",
     "MIN_CONTRAST",
+    "STATUS_BASE",
     "TEXT_PAIRS",
     "TEXT_ROLES",
     "clean_hex",
@@ -184,4 +207,5 @@ __all__ = [
     "repair",
     "rgb",
     "told_apart",
+    "with_status",
 ]

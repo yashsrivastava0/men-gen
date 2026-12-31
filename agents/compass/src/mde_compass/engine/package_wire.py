@@ -87,6 +87,14 @@ class ScreenOut(Marked):
     shows: list[LineOut] = Field(default_factory=list)
     does: list[ActionOut] = Field(default_factory=list)
     special: list[LineOut] = Field(default_factory=list)
+    loading: str = ""
+    empty: str = ""
+    error: str = ""
+    retry: str = ""
+    picture: str = ""  # what the picture shows; "" = the screen needs none
+    picture_mood: str = ""
+    picture_shape: str = ""
+    picture_source: str = ""  # stock, upload or placeholder
 
 
 class FigureOut(Wire):
@@ -109,6 +117,8 @@ class MessageOut(Marked):
     text: str = ""
     opens: str = ""
     switch: str = ""
+    channel: str = ""  # push, text message, sms, email, in the app, inbox
+    if_refused: str = ""
 
 
 class StateOut(Wire):
@@ -220,6 +230,7 @@ class AppOut(Wire):
     money: LineOut = Field(default_factory=LineOut)
     devices: LineOut = Field(default_factory=LineOut)
     apps: LineOut = Field(default_factory=LineOut)
+    payment: str = ""  # one of PAYMENTS, only when money moves
 
 
 class ConsequenceOut(LineOut):
@@ -394,6 +405,8 @@ class SharedOutput(Wire):
     tone: LineOut = Field(default_factory=LineOut)
     pictures: LineOut = Field(default_factory=LineOut)
     avoid: list[LineOut] = Field(default_factory=list)
+    effects: list[str] = Field(default_factory=list)
+    motion: list[str] = Field(default_factory=list)  # at most 3
     assumed: list[AssumedOut] = Field(default_factory=list)
     doubts: list[DoubtOut] = Field(default_factory=list)
     open_points: list[OpenOut] = Field(default_factory=list)

@@ -28,12 +28,14 @@ from mde_compass.domain.package import (
     PathRecord,
     PathStep,
     PersonRecord,
+    Picture,
     RuleRecord,
     ScreenAction,
     ScreenSheet,
     ServiceRecord,
     ThingRecord,
 )
+from mde_compass.engine.package_details import channel, picture_source
 from mde_compass.engine.package_text import content_words, fold
 from mde_compass.engine.package_walk import (
     look_words,
@@ -191,7 +193,9 @@ def fill_feature(card: Any, out: FeatureOut) -> None:
         given = [x for x in getattr(out, name) if x]
         setattr(card, name, list(dict.fromkeys(given or getattr(card, name))))
     # links are added from the other side later, so a line that has something is never "does not apply"
-    card.not_applicable = [n for n in out.not_applicable if n in FEATURE_LINES and not has(card, n)]
+    card.not_applicable = [  # every "what if" has an answer, so it is never "does not apply"
+        n for n in out.not_applicable if n in FEATURE_LINES and n != "what_if" and not has(card, n)
+    ]
     for w in u_numbers(out.words):
         if w not in card.words:
             card.words.append(w)
@@ -221,8 +225,24 @@ def screen(out: ScreenOut, number: str, old: ScreenSheet | None = None) -> Scree
         ]
         or (old.does if old else []),
         special=lines(out.special, old.special if old else ()),
+        loading=out.loading.strip() or (old.loading if old else ""),
+        empty=out.empty.strip() or (old.empty if old else ""),
+        error=out.error.strip() or (old.error if old else ""),
+        retry=out.retry.strip() or (old.retry if old else ""),
+        picture=_picture(out, old),
         **_meta(out, old),
         **_l(out, old, "purpose"),
+    )
+
+
+def _picture(out: ScreenOut, old: ScreenSheet | None) -> Picture | None:
+    if not out.picture.strip():
+        return old.picture if old else None
+    return Picture(
+        subject=out.picture.strip(),
+        mood=out.picture_mood.strip(),
+        shape=out.picture_shape.strip(),
+        source=picture_source(out.picture_source),
     )
 
 
@@ -253,6 +273,8 @@ def message(out: MessageOut, number: str, old: MessageRecord | None = None) -> M
         text=out.text.strip() or (old.text if old else ""),
         opens=out.opens.strip() or (old.opens if old else ""),
         switch=out.switch.strip(),
+        channel=channel(out.channel) or (old.channel if old else ""),
+        if_refused=out.if_refused.strip() or (old.if_refused if old else ""),
         **_meta(out, old),
     )
 

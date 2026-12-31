@@ -49,13 +49,9 @@ def test_said_without_a_number_is_a_guess() -> None:
 @pytest.mark.parametrize(
     ("line", "kind"),
     [
-        ("It costs ₹499 a month", "price"),
-        ("Pay 12 euros to join", "price"),
         ("Write to help@example.com", "contact"),
-        ("The office is open from 9:00 to 18:00", "hours"),
         ("We are licensed by the ministry", "legal"),
         ("In partnership with the city bank", "partner"),
-        ("महीने के 499 रुपये", "price"),
     ],
 )
 def test_an_invented_fact_becomes_a_stand_in_and_a_question(line: str, kind: str) -> None:
@@ -69,6 +65,23 @@ def test_an_invented_fact_becomes_a_stand_in_and_a_question(line: str, kind: str
     assert marks.take_out_invented(pack) == []  # doing it again changes nothing
     marks.open_lines(pack)
     assert pack.model_dump_json() == before
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "It costs ₹499 a month",
+        "Pay 12 euros to join",
+        "The office is open from 9:00 to 18:00",
+        "महीने के 499 रुपये",
+    ],
+)
+def test_a_price_or_opening_time_nobody_named_stays_as_a_visible_guess(line: str) -> None:
+    pack = says("An app for my block")
+    pack.rules = [RuleRecord(id="R01", text=line, mark="said")]
+    assert marks.take_out_invented(pack) == [] and not pack.open_points
+    assert pack.rules[0].text == line and pack.rules[0].mark == "guess"
+    assert marks.guessed_values(pack) == [("R01", line)]
 
 
 @pytest.mark.parametrize(

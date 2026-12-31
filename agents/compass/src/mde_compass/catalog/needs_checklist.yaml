@@ -1,6 +1,7 @@
 # The 48 things every app needs (AGENT-DUTIES.md, sections 2 and 13). A checklist, never a list of questions: before each
 # batch the planner puts a mark on every line, and only a line that nobody but the person can know, or a costly one it is
 # only half sure of, may become a question. The same for every app; what stands in a line comes from the idea.
+# never_ask: the planner never asks it (assumed, always on, or asked by a card of code: catalog/fixed_cards.yaml).
 #
 #   part   the part of the package the answer lands in
 #   who    who can know it: user (only the person), usual (a sensible default exists), card (the feature card asks it),
@@ -20,8 +21,8 @@ lines:
   - {id: place, n: N05, part: app, who: user, wrong: medium, slots: [context.geo], what: "country, city, money and time zone it starts in"}
   - {id: languages, n: N06, part: app, who: usual, wrong: high, slots: [locales], what: "which languages people read in it"}
   - {id: name, n: N07, part: app, who: user, wrong: low, slots: [brand.name], what: "its name"}
-  - {id: money, n: N08, part: app, who: user, wrong: high, slots: [idea.business_model], what: "who pays whom, for what and when, or that it is free"}
-  - {id: amounts, n: N09, part: rules, who: user, wrong: medium, slots: [], facts: [number], what: "the amounts, and how a sum is worked out"}
+  - {id: money, n: N08, part: app, who: user, wrong: high, never_ask: true, slots: [idea.business_model], what: "who pays whom, for what and when, or that it is free"}
+  - {id: amounts, n: N09, part: rules, who: user, wrong: medium, never_ask: true, slots: [], facts: [number], what: "the amounts, and how a sum is worked out"}
   - {id: rules, n: N10, part: rules, who: user, wrong: high, slots: [], facts: [rule], what: "the own rules: limits, deadlines, who may and who may not"}
   - {id: trouble, n: N11, part: rules, who: usual, wrong: high, slots: [], what: "what happens when something goes wrong between people"}
   - {id: law_and_safety, n: N12, part: look_ups, who: outside, wrong: high, slots: [data.sensitive], what: "what the law and safety ask for"}
@@ -37,7 +38,7 @@ lines:
   - {id: messages, n: N22, part: messages, who: usual, wrong: medium, slots: [], what: "which messages reach the phone, whom and when"}
   - {id: buttons, n: N23, part: screens, who: later, wrong: low, slots: [], what: "what each button does and what follows"}
   - {id: empty_and_failed, n: N24, part: screens, who: later, wrong: low, slots: [], what: "the words for empty, failed, closed and too late"}
-  - {id: offline, n: N25, part: offline, who: usual, wrong: medium, slots: [constraints.offline], what: "what must work without internet"}
+  - {id: offline, n: N25, part: offline, who: usual, wrong: medium, never_ask: true, slots: [constraints.offline], what: "what must work without internet"}
   - {id: things_kept, n: N26, part: things, who: later, wrong: medium, slots: [], what: "the things the app remembers, with their details"}
   - {id: field_limits, n: N27, part: things, who: later, wrong: low, slots: [], what: "limits and sizes of the details"}
   - {id: how_many, n: N28, part: things, who: user, wrong: low, slots: [context.scale_launch, constraints.performance], what: "how many there are, usually and at most"}
@@ -55,7 +56,7 @@ lines:
   - {id: stand_in_pictures, n: N40, part: look, who: later, wrong: low, slots: [], what: "stand-in pictures and icons"}
   - {id: own_words, n: N41, part: app, who: usual, wrong: medium, slots: [glossary.terms], facts: [glossary], what: "the words these people use for things"}
   - {id: texts, n: N42, part: screens, who: later, wrong: low, slots: [], what: "the texts of titles, buttons and messages"}
-  - {id: readable, n: N43, part: look, who: usual, wrong: low, slots: [constraints.accessibility], what: "readable for everybody"}
+  - {id: readable, n: N43, part: look, who: usual, wrong: low, never_ask: true, slots: [constraints.accessibility], what: "readable for everybody"}
   - {id: tool_versions, n: N44, part: app, who: later, wrong: low, slots: [devices.profile], what: "the versions of the tools and the devices"}
   - {id: building_order, n: N45, part: screens, who: later, wrong: low, slots: [], what: "the order of building"}
   - {id: done_when, n: N46, part: features, who: later, wrong: low, slots: [goals.success_measures], what: "how one sees that something is done"}

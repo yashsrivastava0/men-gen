@@ -140,6 +140,23 @@ doc:
   origin_document: {en: (from the document), hi: (दस्तावेज़ से)}
   origin_change: {en: (change on the page), hi: (पन्ने पर बदलाव)}
 
+basic:
+  note: {en: "A step did not work, so these parts are basic: {parts}.", hi: "एक कदम नहीं चला, इसलिए ये हिस्से साधारण हैं: {parts}।"}
+  money: {en: "The spending limit was reached, so these parts are basic: {parts}.", hi: "खर्च की सीमा पूरी हो गई, इसलिए ये हिस्से साधारण हैं: {parts}।"}
+  redo: {en: Write those parts again, hi: वे हिस्से फिर लिखें}
+  part_outline: {en: the plan of the app, hi: ऐप की योजना}
+  part_screens: {en: features and screens, hi: सुविधाएँ और स्क्रीन}
+  part_shared: {en: "rules, messages and what the app remembers", hi: "नियम, सूचनाएँ और ऐप क्या याद रखता है"}
+  part_second_read: {en: the second check, hi: दूसरी जाँच}
+  part_repair: {en: the corrections, hi: सुधार}
+  part_change: {en: your last change, hi: आपका पिछला बदलाव}
+  part_look: {en: colours and style, hi: रंग और शैली}
+  part_features: {en: the list of features to choose from, hi: चुनने के लिए सुविधाओं की सूची}
+  part_questions: {en: the questions, hi: सवाल}
+  part_answers: {en: the reading of your answers, hi: आपके जवाबों को पढ़ना}
+  part_documents: {en: the reading of your document, hi: आपके दस्तावेज़ को पढ़ना}
+  part_summary: {en: the summary, hi: सारांश}
+
 size:
   small: {en: small, hi: छोटा}
   medium: {en: medium, hi: मध्यम}
@@ -266,3 +283,16 @@ error:
   there_already: {en: "\"{name}\" is in the first version already.", hi: "\"{name}\" पहले संस्करण में पहले से है।"}
   so_already: {en: "The package says so already.", hi: "पैकेज में पहले से यही है।"}
   not_said: {en: "It is not clear what exactly should stand there. Please touch the line and write it.", hi: "यह साफ़ नहीं है कि वहाँ ठीक-ठीक क्या होना चाहिए। कृपया उस पंक्ति को छूकर लिखें।"}
+
+# what stands on a screen when the writer said nothing about it, and what a message does when it is not allowed
+details:
+  loading: {en: A quiet placeholder in the shape of the content, hi: "सामग्री के आकार में हल्की झलक"}
+  empty: {en: "One sentence says what will stand here, with the button that starts it", hi: "एक वाक्य बताता है कि यहाँ क्या आएगा, साथ में शुरू करने का बटन"}
+  error: {en: "Says in plain words that it did not work; what was typed stays", hi: "साफ़ शब्दों में बताता है कि काम नहीं हुआ; लिखा हुआ बना रहता है"}
+  retry: {en: A "Try again" button, hi: "“फिर से कोशिश करें” बटन"}
+  back: {en: Goes back, hi: पीछे जाते हैं}
+  effect_shadow: {en: soft shadows under cards, hi: "कार्ड के नीचे हल्की छाया"}
+  effect_press: {en: a gentle answer to every touch, hi: "हर स्पर्श पर हल्का जवाब"}
+  motion_fade: {en: gentle fade, hi: "धीरे से उभरना"}
+  motion_slide: {en: slide between screens, hi: "स्क्रीन के बीच खिसकना"}
+  if_refused: {en: The same news stands in the app the next time it is opened, hi: "वही ख़बर अगली बार ऐप खोलने पर अंदर दिखती है"}

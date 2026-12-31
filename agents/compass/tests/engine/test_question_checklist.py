@@ -60,7 +60,7 @@ def test_only_what_the_person_alone_knows_or_a_costly_half_sure_line_may_be_aske
     for line in qc.checklist():
         for mark in qc.MARKS:
             asked = qc.can_ask(line, mark)
-            if line.who in ("card", "look", "outside", "later"):
+            if line.who in ("card", "look", "outside", "later") or line.never_ask:
                 assert not asked, line.id
             else:
                 assert asked == (

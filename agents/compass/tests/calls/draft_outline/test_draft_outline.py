@@ -38,8 +38,8 @@ def _output(raw: dict[str, object]) -> OutlineOutput:
 def test_spec_is_short_standard_route_and_has_no_tools() -> None:
     s = SPEC.spec
     assert s.id == "cmp.draft_outline" and s.version == 1
-    assert s.reasoning_effort == "low" and s.route == "standard" and not s.tools
-    assert SPEC.lane == "writer" and SPEC.timeout_s <= 60  # the gateway caps one attempt at 60 s
+    assert s.reasoning_effort == "medium" and s.route == "standard" and not s.tools
+    assert SPEC.lane == "writer" and SPEC.timeout_s <= 40
     assert set(s.untrusted_inputs) <= set(OutlineInput.model_fields)
     assert {
         "features",

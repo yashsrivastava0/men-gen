@@ -109,6 +109,9 @@ class PackageView(Strict):
     features: int = 0
     size: SizeName = "small"
     size_from: Literal["features", "user"] = "features"
+    # a failed step is never silent: which parts the code wrote alone, and the button that writes them again
+    basic_note: str = ""
+    redo_label: str = ""  # "" = writing again would change nothing (or a money cap stops it)
 
 
 class PackageDocument(Strict):
