@@ -61,6 +61,7 @@ class PFeature(_Record):
     remembers: tuple[str, ...] = ()
     needs: tuple[str, ...] = ()
     leads_to: tuple[str, ...] = ()
+    added: bool = False  # nobody asked for it: Compass added it
 
 
 class PFigure(_P):
@@ -94,6 +95,11 @@ class PScreen(_Record):
     shows: tuple[PLine, ...] = ()
     does: tuple[PAction, ...] = ()
     special: tuple[PLine, ...] = ()
+    loading: str = ""
+    empty: str = ""
+    error: str = ""
+    retry: str = ""
+    picture: dict[str, Any] | None = None  # subject, mood, shape, source
 
 
 class PMessage(_Record):
@@ -102,6 +108,8 @@ class PMessage(_Record):
     text: str = ""
     opens: str = ""
     switch: str = ""
+    channel: str = ""  # push, text message, sms, email, in the app, inbox
+    if_refused: str = ""
 
 
 class PState(_P):
@@ -168,6 +176,8 @@ class PLook(_P):
     tone: PLine = PLine()
     pictures: PLine = PLine()
     avoid: tuple[PLine, ...] = ()
+    effects: tuple[str, ...] = ()
+    motion: tuple[str, ...] = ()
 
 
 class PAssumed(_Record):

@@ -125,7 +125,8 @@ def people_line(pack: Pack, numbers: Iterable[str]) -> str:
 
 
 def _feature(pack: Pack, f: PFeature) -> list[str]:
-    out = [f"{f.id} {f.name} ({'must-have' if f.must else 'useful'} feature)"]
+    kind = "must-have" if f.must else "useful"
+    out = [f"{f.id} {f.name} ({kind} feature{', added by us' if f.added else ''})"]
     _add(out, "Group", _group_line(pack, f.group))
     _add(out, "In short", f.sentence)
     _add(out, "Who", people_line(pack, f.people))
@@ -193,6 +194,14 @@ def _screen(pack: Pack, sc: PScreen) -> list[str]:
             to = f" -> {a.to} {pack.name_of(a.to)}" if a.to else ""
             out.append(f"- {a.text}: {a.follows}{to}" if a.follows else f"- {a.text}{to}")
     _list(out, "Special cases", sc.special)
+    _add(out, "While it loads", sc.loading)
+    _add(out, "While there is nothing", sc.empty)
+    _add(out, "When it did not work", sc.error)
+    _add(out, "To try again", sc.retry)
+    if sc.picture:
+        subject, mood, shape, source = sc.picture
+        more = ", ".join(x for x in (mood, shape, f"source: {source}" if source else "") if x)
+        _add(out, "Picture", f"{subject} ({more})" if more else subject)
     _list(out, "Features on it", _refs(pack, sc.features))
     _list(out, "Outside services", _services(pack, sc.features))
     _list(out, "Rules", _refs(pack, sc.rules, full=True))
@@ -306,7 +315,9 @@ def _message_line(pack: Pack, m: PMessage) -> str:
     to = f" to {pack.name_of(m.to)}" if pack.name_of(m.to) else ""
     opens = f" It opens {m.opens} {pack.name_of(m.opens)}." if m.opens else ""
     off = f" Can be turned off with the switch “{m.switch}”." if m.switch else ""
-    return f"{m.id}{to}: “{m.text}” {m.when}{opens}{off}".strip()
+    how = f" Arrives as: {m.channel}." if m.channel else ""
+    refused = f" If not allowed: {m.if_refused}" if m.if_refused else ""
+    return f"{m.id}{to}: “{m.text}” {m.when}{opens}{off}{how}{refused}".strip()
 
 
 def _open_here(pack: Pack, number: str) -> list[str]:
@@ -394,6 +405,8 @@ def app_card(pack: Pack, *, offline: bool = False) -> str:
     _add(out, "Languages of the app", a.languages)
     _add(out, "Money", a.money)
     _add(out, "Phones", a.devices)
+    _add(out, "Built for", a.platform)
+    _add(out, "How paying works", a.payment.replace("_", " "))
     _add(out, "How many apps", a.apps)
     _add(out, "How the app speaks", pack.look.tone)
     _add(out, "For whom", n.who)
@@ -488,6 +501,10 @@ def look_card(pack: Pack) -> str:
     _add(out, "Tone", lk.tone)
     _add(out, "Pictures", lk.pictures)
     _list(out, "Stay away from", lk.avoid)
+    if lk.effects:
+        out.append("Effects it may use: " + ", ".join(lk.effects))
+    if lk.motion:
+        out.append("How things move: " + ", ".join(lk.motion))
     if lk.places:
         out.append("Bottom row: " + ", ".join(lk.places))
     return "\n".join(out)

@@ -139,6 +139,43 @@ def _action(value: Mapping[str, Any], mark: Any) -> dict[str, Any]:
     return {**line, "kind": "action", "case": button[1] if button else does}
 
 
+PHONES = {"iphone": "iPhone only", "android": "Android only", "both": "iPhone and Android"}
+PAYING = {
+    "in_app": "pay in the app, for a service or product (the preview only pretends)",
+    "at_place": "pay at the place",
+    "pay_later": "pay later, by bill or transfer",
+    "app_features": "pay in the app, for extra features of the app (the preview only pretends)",
+    "none": "nothing is paid",
+}
+# what a screen shows while loading, while empty, after a failure and how one tries again
+STATES = {"loading": "While it loads", "empty": "Nothing there yet", "error": "It did not work",
+          "retry": "Trying again"}  # fmt: skip
+
+
+def _chosen(words: Mapping[str, str], value: Any) -> tuple[str, ...]:
+    said = words.get(s(value))
+    return (said,) if said else ()
+
+
+def _plain(kind: str, label: str, values: Iterable[str]) -> list[dict[str, Any]]:
+    text = ", ".join(v for v in values if v)
+    return [{"kind": kind, "mark": "usual", "text": f"{label}: {text}"}] if text else []
+
+
+def _states(screen: Mapping[str, Any]) -> list[dict[str, Any]]:
+    out = [
+        {"kind": "special", "mark": "usual", "case": case, "text": s(screen.get(name))}
+        for name, case in STATES.items()
+        if s(screen.get(name))
+    ]
+    picture = m(screen.get("picture"))
+    if s(picture.get("subject")):
+        more = ", ".join(x for x in (s(picture.get(k)) for k in ("mood", "shape", "source")) if x)
+        text = s(picture.get("subject")) + (f" ({more})" if more else "")
+        out.append({"kind": "pictures", "mark": "usual", "text": f"Picture: {text}"})
+    return out
+
+
 # -------------------------------------------------------------------------------------------------------- the records
 def _look(look: Mapping[str, Any]) -> dict[str, Any]:
     def pick(name: str) -> dict[str, Any]:
@@ -155,7 +192,12 @@ def _look(look: Mapping[str, Any]) -> dict[str, Any]:
         **{k: pick(k) for k in ("style", "colours", "main_screen", "liked_app")},
         "palette": look.get("palette"),
         "layout": look.get("main_layout"),
-        "lines": [*lines, *_sketch(m(look.get("sketch")))],
+        "lines": [
+            *lines,
+            *_sketch(m(look.get("sketch"))),
+            *_plain("effects", "Effects it may use", strs(look.get("effects"))),
+            *_plain("motion", "How things move", strs(look.get("motion"))),
+        ],
         **{k: shape.get(k) for k in ("round", "density", "dark")},
     }
 
@@ -248,6 +290,8 @@ def as_long(raw: Mapping[str, Any]) -> dict[str, Any]:
                     | {"money": "money", "devices": "devices", "apps": "how_many"},
                 ),
                 *_named(raw, {"pretend_world": "pretend_world"}),
+                *_plain("devices", "Built for", _chosen(PHONES, app.get("platform"))),
+                *_plain("money", "How paying works", _chosen(PAYING, app.get("payment"))),
             ],
         },
         "niche": {
@@ -333,6 +377,7 @@ def as_long(raw: Mapping[str, Any]) -> dict[str, Any]:
                     *_named(r, {"purpose": "purpose", "shows": "shows"}),
                     *[_action(x, r.get("mark")) for x in rows(r.get("does"), "text")],
                     *_named(r, {"special": "special"}),
+                    *_states(r),
                 ],
             }
             for r in screens

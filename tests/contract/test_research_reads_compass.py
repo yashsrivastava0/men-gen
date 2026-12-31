@@ -85,6 +85,7 @@ class _Filler:
 
 _PALETTE = {
     "ground", "card", "text_on_main", "quiet_text", "main", "text_on_second", "second",
+    "success", "warning", "error", "notice",
 }  # fmt: skip
 
 
