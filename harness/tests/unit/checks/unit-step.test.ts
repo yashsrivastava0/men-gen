@@ -45,6 +45,7 @@ describe('the unit test step', () => {
   it('a copy with no tests borrows those in reach from live, runs them and removes them again', async () => {
     const part = 'tests/generated/kit/Card.unit.test.tsx';
     await put(part, '// a test\n');
+    await put('tests/generated/safe-area.js', '// set-up the tool names\n');
     await put('tests/SCR-001/screen.spec.ts', '// a screen test\n');
     const copy = await mkdtemp(join(tmpdir(), 'mde-unit-copy-'));
     await mkdir(join(copy, 'node_modules/.bin'), { recursive: true });
@@ -52,6 +53,7 @@ describe('the unit test step', () => {
     let held: string[] = [];
     const seeing = { run: async (cmd: string[]) => {
       held = cmd.filter((a) => a.endsWith('.tsx'));
+      await readFile(join(copy, 'tests/generated/safe-area.js')); // there while the tool runs
       const out = cmd.find((a) => a.startsWith('--outputFile='))!.slice('--outputFile='.length);
       await writeFile(out, JSON.stringify({ testResults: [{ name: join(copy, part), status: 'passed', assertionResults: [{ status: 'passed', fullName: 'draws' }] }] }));
       return { code: 0, stdout: '', stderr: '', timedOut: false, ms: 1 };

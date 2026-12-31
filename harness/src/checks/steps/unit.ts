@@ -37,12 +37,17 @@ const callArea = (test: string): string => /^tests\/(?:generated\/)?calls\/([^/]
  */
 async function borrowTests(appDir: string, live: string, reach: string[]): Promise<boolean> {
   if (live === appDir || await exists(join(appDir, 'tests'))) return false;
-  const wanted = (await listFiles(join(live, 'tests'))).map((f) => `tests/${f}`).filter((f) => reach.some((d) => f.startsWith(d)));
+  // the files straight under tests/generated/ are what the test tools are set up with (jest.config.js names them)
+  const support = (f: string): boolean => /^tests\/generated\/[^/]+$/.test(f);
+  const all = (await listFiles(join(live, 'tests'))).map((f) => `tests/${f}`);
+  const wanted = all.filter((f) => reach.some((d) => f.startsWith(d)));
+  if (!wanted.length) return false;
+  wanted.push(...all.filter(support));
   for (const f of wanted) {
     await mkdir(dirname(join(appDir, f)), { recursive: true });
     await copyFile(join(live, f), join(appDir, f));
   }
-  return wanted.length > 0;
+  return true;
 }
 
 type UnitInput = { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal };
