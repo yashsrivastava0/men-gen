@@ -28,7 +28,12 @@ class MessageRow(BookOut):
     id: str = Field(description="MSG number as given")
     to: list[str] = Field(default=[], description="ROL numbers who receive it")
     to_whom: str = Field(description="which of them, in words")
-    channel: Literal["push", "text_message", "inside_app"]
+    channel: Literal["push", "text_message", "email", "inside_app"]
+    when: str = Field(
+        default="",
+        description="exactly when it is sent: the change that sends it, or the time, like: the day before at 18:00. Keep "
+        "what the package says; where it names no time, take the usual one",
+    )
     text: str = Field(
         description="exact text in the first language of the app; placeholders {name}"
     )

@@ -1,0 +1,58 @@
+# What the builder's runtime can do, copied from harness/template/runtime/capabilities.json and
+# harness/template/package.json. agents/spec/tests/book/test_builder_fit.py fails when they drift apart.
+version: 1
+phone: ["push_remote", "push_local", "notifications", "camera", "photos", "photo_library", "photo_picker", "files", "file_picker", "share", "share_sheet", "clipboard", "copy_text", "haptics", "open_link", "open_email_app", "mail", "phone_call", "link_to_the_app", "invitation_link", "deep_link", "location", "place", "secure_storage", "secure_store", "offline_storage", "network_state", "connection_state", "time_zone", "dynamic_type", "sound", "audio_playback", "calendar", "biometrics", "keep_awake"]
+missing: ["contacts", "microphone", "bluetooth", "background_location", "health", "nfc", "in_app_purchase", "speech"]
+channels: ["push", "text message", "sms", "email", "mail", "in the app", "in_app", "inbox"]
+libraries: ["@electric-sql/pglite", "@expo/metro-runtime", "@expo/ui", "@formatjs/intl-pluralrules", "@hono/node-server", "@hookform/resolvers", "@lodev09/react-native-true-sheet", "@lottiefiles/dotlottie-react", "@radix-ui/react-dialog", "@radix-ui/react-presence", "@shopify/flash-list", "@shopify/react-native-skia", "@tanstack/react-query", "drizzle-orm", "expo", "expo-asset", "expo-audio", "expo-blur", "expo-calendar", "expo-camera", "expo-clipboard", "expo-constants", "expo-crypto", "expo-device", "expo-document-picker", "expo-file-system", "expo-font", "expo-glass-effect", "expo-haptics", "expo-image", "expo-image-picker", "expo-keep-awake", "expo-linear-gradient", "expo-linking", "expo-local-authentication", "expo-localization", "expo-location", "expo-mesh-gradient", "expo-network", "expo-notifications", "expo-router", "expo-secure-store", "expo-sharing", "expo-splash-screen", "expo-sqlite", "expo-status-bar", "expo-symbols", "expo-system-ui", "heroui-native", "hono", "lottie-react-native", "lucide-react-native", "pg", "pino", "react", "react-dom", "react-hook-form", "react-native", "react-native-gesture-handler", "react-native-keyboard-controller", "react-native-maps", "react-native-reanimated", "react-native-safe-area-context", "react-native-screens", "react-native-svg", "react-native-web", "react-native-worklets", "sharp", "sonner-native", "tailwind-merge", "tailwind-variants", "tailwindcss", "uniwind", "victory-native", "zod", "zustand", "React Native Share"]
+places_max: 5
+# other words a writer may use for an ability of the list above
+same_as:
+  maps: place
+  map: place
+  gps: location
+  geolocation: location
+  photo: photos
+  gallery: photo_library
+  media_library: photo_library
+  image_picker: photo_picker
+  push: push_remote
+  push_notifications: push_remote
+  local_notifications: push_local
+  reminders: push_local
+  notification: notifications
+  phone: phone_call
+  call: phone_call
+  calling: phone_call
+  email: open_email_app
+  link: open_link
+  links: open_link
+  browser: open_link
+  in_app_purchases: in_app_purchase
+  speech_recognition: speech
+  healthkit: health
+# the usual library of an ability, when the writer names one the template does not have
+library_of:
+  camera: expo-camera
+  push_remote: expo-notifications
+  push_local: expo-notifications
+  notifications: expo-notifications
+  photos: expo-image-picker
+  photo_library: expo-image-picker
+  photo_picker: expo-image-picker
+  location: expo-location
+  place: react-native-maps
+  haptics: expo-haptics
+  secure_storage: expo-secure-store
+  secure_store: expo-secure-store
+  biometrics: expo-local-authentication
+  calendar: expo-calendar
+  clipboard: expo-clipboard
+  share: expo-sharing
+  files: expo-document-picker
+  sound: expo-audio
+# looks and movement, not an ability of the phone: the look says them, so no phone row
+ui_only: [animated_transitions, gesture_handling, canvas_2d_graphics, vector_animation_clips, predictive_back, edge_to_edge,
+  glass_materials, shared_element_transitions]
+# approved or not, the builder cannot run these: left out, and said on the page of the second yes
+left_out: [passkeys, wallet_payments, live_activities, home_screen_widgets, real_time_game_engine]

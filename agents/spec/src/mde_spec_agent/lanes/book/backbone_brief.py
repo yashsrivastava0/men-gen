@@ -471,8 +471,13 @@ async def repair_settle(run: BookRun, findings: list[Finding]) -> None:
 
 
 def mark_ruled_out(run: BookRun) -> None:
-    whys = [x.id for x in run.book.lines if x.kind == "why" and x.record[:3] == "FTR"]
-    drop(run, [DropRow(lines=whys, because="It says why the feature is there; nothing is built for it.")])  # fmt: skip
+    for x in run.book.lines:
+        if x.kind == "why" and x.record[:3] == "FTR":  # carried by the screens that build it
+            screens = ", ".join(b.id for b in run.book.briefs if x.record in b.features)
+            because = "It says why the feature is there; nothing is built for it."
+            if screens:
+                because = f"It says why the feature is there; {screens} build it."
+            drop(run, [DropRow(lines=[x.id], because=because)])
     drop(run, [DropRow(lines=[x.id], because="Agent 1 says it does not apply here.") for x in ruled_out(run.book)])  # fmt: skip
 
 

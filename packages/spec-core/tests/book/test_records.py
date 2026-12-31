@@ -148,5 +148,5 @@ def test_the_name_book_is_read_off_the_records(appendix: Book):
 
 
 def test_every_check_has_a_name():
-    assert sorted(NAMES) == list(range(1, 21))
+    assert sorted(NAMES) == list(range(1, 24))
     assert set(numbers([])) <= {str(n) for n in NAMES}
