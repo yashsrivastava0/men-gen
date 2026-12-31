@@ -214,6 +214,10 @@ export class Words {
     const here = this.all.filter(([, w]) => w.at === at);
     return here.find(([, w]) => w.text === text)?.[0] ?? here[0]?.[0] ?? (text ? this.all.find(([, w]) => w.text === text && !w.placeholders.length)?.[0] : null) ?? null;
   }
+  /** The sentence of a button for one way its call ends, whatever place the book wrote it at. */
+  ending(button: string, suffix: string, text = ''): string | null {
+    return this.key('', `${button}.${suffix}`, text) ?? this.all.find(([k, w]) => w.at === button && k.endsWith(`.${suffix}`))?.[0] ?? null;
+  }
   named(test: RegExp): string | null {
     return this.all.find(([k, w]) => test.test(k) && !w.placeholders.length)?.[0] ?? null;
   }

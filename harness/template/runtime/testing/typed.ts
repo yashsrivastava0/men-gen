@@ -1,6 +1,6 @@
 /**
  * The functions the generated typed checks call (design 7.5, 7.13). Each one throws with what is wrong and where.
- * An ID that ends in `:*` means every repeated item of that part.
+ * An ID that ends in `:*` means every repeated item of that part, one that ends in `:?` also the part itself.
  */
 import { expect, type Locator } from '@playwright/test';
 import type { CallLogRow } from '../contract';
@@ -162,6 +162,9 @@ export async function noBrokenText(phone: Phone, typedByPeople: string[] = []): 
 /** Both touches in the same moment, before the app can draw again. */
 const twoTaps = (button: Locator) => button.evaluate((el) => { (el as HTMLElement).click(); (el as HTMLElement).click(); });
 
+/** The sentence of a button's end; for a row button it carries the row too: `SCR-006.done.answer_lost:task-1`. */
+const endOf = (button: string, end: string): string => `${button.split(':')[0]}.${end}${button.includes(':') ? ':?' : ''}`;
+
 /** TC-06: two fast taps send one call. */
 export async function twoTapsSendOnce(world: World, phone: Phone, button: string, call: string): Promise<void> {
   const user = phone.user ?? undefined;
@@ -178,7 +181,7 @@ export async function lostAnswerIsSafe(world: World, phone: Phone, button: strin
   const before = (await world.calls(call, user)).length;
   await world.fail(call, '', 1);
   await phone.id(button).first().click();
-  await expect(phone.id(`${button.split(':')[0]}.answer_lost`), 'the words for a lost answer').toBeVisible();
+  await expect(phone.id(endOf(button, 'answer_lost')).first(), 'the words for a lost answer').toBeVisible();
   await world.clock.advance(30_000);
   const once: CallLogRow[] = (await world.calls(call, user)).slice(before);
   expect(once.length, `${call} was sent again by itself`).toBe(1);
@@ -188,13 +191,18 @@ export async function lostAnswerIsSafe(world: World, phone: Phone, button: strin
   if (keyField) expect(both[1]!.values[keyField], `the second try should carry the same ${keyField}`).toBe(both[0]!.values[keyField]);
 }
 
-/** TC-11: with no internet the words are there, nothing is sent, also not later. */
-export async function noInternetSendsNothing(world: World, phone: Phone, button: string, call: string): Promise<void> {
+/**
+ * TC-11 (design 7.5): with no internet the button is grey with the book's words (`not_N`), or says so when it is touched
+ * (`no_internet`); either way nothing is sent, also not later.
+ */
+export async function noInternetSendsNothing(world: World, phone: Phone, button: string, call: string, grey = ''): Promise<void> {
   const user = phone.user ?? undefined;
   const before = (await world.calls(call, user)).length;
   await phone.internet('off');
   await phone.id(button).first().click({ force: true });
-  await expect(phone.id(`${button.split(':')[0]}.no_internet`), 'the words for no internet').toBeVisible();
+  const said = phone.id(endOf(button, 'no_internet'));
+  const words = grey ? said.or(phone.id(endOf(button, grey))) : said;
+  await expect(words.first(), 'the words for no internet').toBeVisible();
   await phone.internet('on');
   await world.clock.advance(15_000);
   expect((await world.calls(call, user)).length, `${call} was sent although there was no internet`).toBe(before);

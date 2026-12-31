@@ -2,6 +2,8 @@ import { chmod, lstat, readFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exists, sha256 } from '../../../src/core/index.ts';
+import { createGit } from '../../../src/workspace/git.ts';
+import { recordedCommit } from '../../../src/workspace/live.ts';
 import { newWorkspace, put, task } from './setup.ts';
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 }); // real git and real processes, also on a busy machine
@@ -82,6 +84,18 @@ describe('staging and live (design 4.12)', () => {
     const apply = (path: string, sha: string | null) => b.workspace.applyFiles(copy, b.paths.staging, [{ path, action: 'write', sha256: sha }]);
     await expect(apply('frontend/screens/SCR-001/hosts.ts', null)).rejects.toMatchObject({ code: 'outside_lease' });
     await expect(apply('frontend/screens/SCR-001/Screen.tsx', sha256('other'))).rejects.toMatchObject({ code: 'stale_file' });
+  });
+});
+
+describe('which version a new copy is made from (rule A8)', () => {
+  it('the one before while a preview is still on trial, the new one from the moment it is verified', async () => {
+    const head = await b.workspace.head(b.paths.live);
+    const line = (state: string) => ({ id: 'pub_9', state, tasks: [], commit: head, previous_commit: 'before', revision: null, app_version: null, at: '' });
+    const seen: string[] = [];
+    for (const state of ['committed', 'activated', 'verified', 'recorded']) {
+      seen.push(await createGit(b.processes).session((git) => recordedCommit(git, b.paths.live, [line(state) as never])));
+    }
+    expect(seen).toEqual(['before', 'before', head, head]);
   });
 });
 

@@ -2,7 +2,8 @@
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { demoSets } from './once.ts';
 import { refOf } from './sense.ts';
-import { demoPerson, needsOfScreen, stage, type Pick } from './test-stage.ts';
+import { demoPerson, type Pick } from './test-stage.ts';
+import { proofOfWork } from './test-writer.ts';
 import { file, q, sorted } from './text.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
@@ -29,34 +30,42 @@ function ruleTests(model: AppModel): PracticeAnswer {
   }], 'One test for the gate.');
 }
 
-function journeyTests(model: AppModel, area: string, group: string): PracticeAnswer {
-  const all = sorted(model.journeys).filter(([, j]) => !model.groups[group] || j.steps.some((x) => model.groups[group]!.screens.includes(x.screen)));
+/** One journey (`journeys/<id>`), or those of a group, or all. A practice test walks the first working step only. */
+function journeyTests(model: AppModel, area: string, which: string): PracticeAnswer {
+  const all = sorted(model.journeys).filter(([id, j]) => (model.journeys[which] ? id === which
+    : !model.groups[which] || j.steps.some((x) => model.groups[which]!.screens.includes(x.screen))));
   const walks = all.flatMap(([id, j]) => {
-    const start = j.steps.map((x) => model.screens[x.screen]).find((s) => s && !needsOfScreen(model, s.id).some((n) => n.required));
-    if (!start) return [];
-    const { user } = stage(model, start);
-    return [[
-      `// ${id}`, `test(${q(`${id} starts on ${start.id}`)}, async ({ world }) => {`, "  await world.load({ base: 'typical' });",
-      `  const phone = await world.phone(${user === null ? 'null' : q(user)});`, `  await phone.open(${q(start.name)});`,
-      `  expect((await phone.screen()).screen).toBe(${q(start.id)});`, '});',
-    ].join('\n')];
+    for (const step of j.steps) {
+      const s = model.screens[step.screen];
+      const proof = s ? proofOfWork(model, s) : null; // a screen that needs a value is opened with a demo one
+      if (proof) return [[`// ${id}`, `test(${q(`${id} begins on ${s!.id}`)}, async ({ world }) => {`, `  await world.load(${JSON.stringify(proof.state)});`, proof.phone, ...proof.body, '});'].join('\n')];
+    }
+    return [];
   });
-  if (!walks.length) return answer([], 'No journey of the book starts on a screen that opens by itself.');
+  if (!walks.length) return answer([], 'No journey of the book has a screen that does something a test can see.');
   const up = '../'.repeat(area.split('/').length + 1);
   return answer([{
     path: `tests/${area}/start.spec.ts`,
-    content: file(['/** Every journey of the book can begin. The later steps are not walked. */', `import { expect, test } from '${up}runtime/testing';`, '', walks.join('\n\n')]),
-  }], `${walks.length} journeys can begin.`, { assumptions: ['A practice journey test opens the first screen only.'] });
+    content: file(['/** The journeys can begin: their first working step is done. The later steps are not walked. */', `import { expect, test } from '${up}runtime/testing';`, '', walks.join('\n\n')]),
+  }], `${walks.length} journeys can begin.`, { assumptions: ['A practice journey test does the first step only.'] });
 }
 
 /** The answers that a call gives before its handler is asked, and the one of a placeholder that is not written yet. */
 const NOT_FROM_THE_HANDLER = ['failed', 'not_allowed', 'not_valid', 'signed_out'];
 
 /** A value for one input, from the demo rows the person may see. */
+/** A demo value written as a distance from the story day, as the date or moment a call takes. */
+export function dated(value: unknown, storyDay: string): unknown {
+  const found = typeof value === 'string' ? /^@(day|moment)([+-]\d+)(?:T(\d{2}:\d{2}))?$/.exec(value) : null;
+  if (!found) return value;
+  const day = new Date(Date.parse(`${storyDay}T00:00:00Z`) + Number(found[2]) * 86_400_000).toISOString().slice(0, 10);
+  return found[1] === 'day' ? day : `${day}T${found[3] ?? '00:00'}:00Z`;
+}
+
 function valueFor(model: AppModel, field: CallField, pick: Pick): unknown {
   const ref = refOf(model, field.ref);
   const found = ref ? (pick(ref.thing) ?? demoSets(model).sets.typical.find((r) => r.thing === ref.thing))?.values[ref.field] : undefined;
-  if (found !== undefined && found !== null) return found;
+  if (found !== undefined && found !== null) return dated(found, model.app.story_day);
   const today = model.app.story_day;
   const plain: Partial<Record<CallField['type'], unknown>> = {
     date: today, moment: `${today}T09:00:00Z`, time: '09:00', choice: field.choices[0], yes_no: false, whole_number: 1, number: 1, money: 1,

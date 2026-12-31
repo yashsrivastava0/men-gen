@@ -12,10 +12,19 @@ export function screen(model: AppModel, task: TaskRecord): PracticeAnswer {
   const ids = [...new Set(task.screen ? [task.screen] : task.screens)].filter((id) => model.screens[id]).sort();
   const made = ids.map((id) => ({ id, ...screenFile(model, model.screens[id]!) }));
   const names = ids.map((id) => model.screens[id]!.title || id).join(', ');
-  return answer(made.map((m) => ({ path: `frontend/screens/${m.id}/Screen.tsx`, content: m.content })), `${names}: every part, field and button of the sheet is there.`, {
+  const written = answer(made.map((m) => ({ path: `frontend/screens/${m.id}/Screen.tsx`, content: m.content })), `${names}: every part, field and button of the sheet is there.`, {
     assumptions: made.flatMap((m) => m.left),
     states: { loading: 'its own line while the first answer is on its way', empty: 'its own line for a list with no rows', error: 'a line and "again"', offline: 'a line on top; what was loaded stays' },
   });
+  // which mode is showing is said in the book's own words, and plain code cannot read them: a placeholder stands in
+  const modes = ids.flatMap((id) => Object.keys(model.screens[id]!.modes).sort());
+  // a label nobody wrote a word for may not be typed into the code; a real model asks for the word
+  const words = new Words(model);
+  const unnamed = ids.flatMap((id) => Object.entries(model.screens[id]!.inputs).filter(([name, input]) => !words.key(input.word, fullId(id, name), input.label)).map(([, input]) => input.label));
+  const why = modes.length ? `it has several modes (${modes.join(', ')}), and only the words of the book say when each one shows`
+    : unnamed.length ? `the app has no text for the label of ${unnamed.join(', ')}` : '';
+  if (!why) return written;
+  return { ...written, cannot: { reason: 'blocked_by_fault', explanation: `A practice build cannot make this screen: ${why}. A real model builds it.`, tried: 'Read the sheet of the screen in the app model.' } };
 }
 
 interface Drawn { page: string[]; hooks: string[]; rows: Map<ListRef, { body: string[]; hooks: string[] }>; left: string[] }
@@ -88,7 +97,8 @@ interface Button { id: string; short: string; action: ActionRecord; here: Here; 
 function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: string, here: Here) => string, b: Button, target: { body: string[]; hooks: string[] }, left: string[]): void {
   const { action, here } = b;
   const call = action.call ? model.calls[action.call] : undefined;
-  const reason = words.key('', `${b.id}.no_internet`, action.no_internet);
+  const grey = action.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
+  const reason = grey < 0 ? null : words.ending(b.id, `not_${grey + 1}`, action.works_when[grey]!.says_otherwise);
   const jump = action.leads_to ? jumpOf(model, scope, action.leads_to, action.hands_over, call?.writes ? { ...here, answered: action.call } : here) : null;
   if (action.leads_to && !jump) left.push(`${b.id} does not open ${action.leads_to}: a value that screen needs is not known here.`);
   if (!call) {
@@ -117,7 +127,7 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
     return to && f.code ? [`if (end?.code === ${q(f.code)}) ${to};`] : [];
   });
   const run = `${b.short}.run(${sent.length ? `{ ${sent.join(', ')} } as never` : ''})`;
-  target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} busy={${b.short}.busy}${reason ? ` blocked={online ? null : ${speak(reason, here)}}` : ''} onPress={${ends.length ? `async () => { const end = await ${run}; ${[...new Set(ends)].join(' ')} }` : `() => ${run}`}} />`);
+  target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} busy={${b.short}.busy}${reason ? ` blocked={online ? null : ${speak(reason, here)}}${grey ? ` reasonNumber={${grey + 1}}` : ''}` : ''} onPress={${ends.length ? `async () => { const end = await ${run}; ${[...new Set(ends)].join(' ')} }` : `() => ${run}`}} />`);
   const said: string[] = [];
   const add = (suffix: string, at: string, text: string): void => {
     const word = words.key('', at, text);
@@ -125,8 +135,11 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   };
   add('done', `${b.id}.done`, action.says);
   for (const [name, f] of Object.entries(action.failures)) add(f.code || name.split('.').at(-1)!, fullId(b.id, name), f.says);
-  add('answer_lost', `${b.id}.answer_lost`, action.answer_lost);
-  add('no_internet', `${b.id}.no_internet`, action.no_internet);
+  // without a connection the run ends at once with "no_internet", so the button stays touchable and then says so
+  for (const [suffix, text] of [['answer_lost', action.answer_lost], ['no_internet', action.no_internet]] as const) {
+    const word = words.ending(b.id, suffix, text);
+    if (word) said.push(`${suffix}: ${speak(word, here)}`);
+  }
   if (said.length) target.body.push(`<Said of={${b.short}} words={{ ${said.join(', ')} }} />`);
 }
 

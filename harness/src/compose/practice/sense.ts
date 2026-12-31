@@ -89,6 +89,9 @@ export function senseOf(model: AppModel, call: CallRecord): CallSense {
   }
   if (!call.writes) return { kind: 'answer', thing: byOut ?? answers, idInput: inPath ?? null };
   if (call.method === 'DELETE') return { kind: 'remove', thing: (inPath ? idOf(inPath) : null) ?? byPath ?? personThing(model), idInput: inPath ?? null };
+  // `/classes/{class_id}/bookings` answering the ID of a thing no value points at makes one of those, it changes no class
+  const made = outs.map(([, f]) => (f.many ? null : refOf(model, f.ref))).find((ref) => ref?.field === 'id' && !inputs.some(([name]) => idOf(name) === ref.thing));
+  if (call.method === 'POST' && inPath && made && !call.path.endsWith('}') && call.path.split('/').at(-1)!.endsWith('s')) return { kind: 'add', thing: made.thing, idInput: null };
   if (inPath) return { kind: 'change', thing: idOf(inPath), idInput: inPath };
   const thing = byOut ?? written ?? answers ?? byPath;
   const id = inputs.find(([name]) => idOf(name) === thing && thing !== null)?.[0] ?? null;
@@ -139,7 +142,7 @@ export function plainValue(type: FieldType, choices: string[], many: boolean, qu
     case 'yes_no': return 'false';
     case 'date': return 'now.slice(0, 10)';
     case 'moment': return 'now';
-    case 'time': return quote('09:00');
+    case 'time': return 'now.slice(11, 16)'; // never a written time: HR-18 reads that as a demo value
     case 'choice': return quote(choices[0] ?? '');
     case 'record': case 'place': return '{}';
     default: return quote('');

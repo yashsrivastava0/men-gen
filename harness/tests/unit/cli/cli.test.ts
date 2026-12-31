@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CliContext, Harness } from '../../../src/cli/context.ts';
-import { exitOf, nextYes } from '../../../src/cli/drive.ts';
+import { exitOf, nextOpen, nextYes } from '../../../src/cli/drive.ts';
 import { createInterrupt } from '../../../src/cli/interrupt.ts';
 import { plain } from '../../../src/cli/live-lines.ts';
 import { run } from '../../../src/cli/run.ts';
@@ -66,8 +66,10 @@ it('--answers yes approves only what waits, and takes the recommended option', (
   expect(nextYes(s)).toBeNull();
   Object.assign(s.build, { phase: '6', status: 'needs_user' });
   expect(nextYes(s)).toEqual({ do: 'build-backend' });
+  expect(nextOpen(s)).toBeNull(); // answering the rest of the open questions never starts a step by itself
   s.questions.push({ id: 'q', task: null, text: '?', options: ['A', 'B'], answer: null, asked: '', answered: null });
   expect(nextYes(s)).toEqual({ do: 'answer', question: 'q', text: 'A' });
+  expect(nextOpen(s)).toEqual({ do: 'answer', question: 'q', text: 'A' });
 });
 
 it('clean removes only finished work, and nothing without a yes', async () => {

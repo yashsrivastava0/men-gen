@@ -105,7 +105,7 @@ export default {
   projects: [${projects.join(', ')}], ${grep}
   outputDir: ${JSON.stringify(o.out)}, reporter: [['json', { outputFile: ${JSON.stringify(o.report)} }]],
   workers: 1, fullyParallel: false, retries: ${o.retries}, timeout: 45000, globalTimeout: ${LIMIT_MS - 60_000}, expect: { timeout: 5000 },
-  use: { baseURL: ${JSON.stringify(o.url)}, connectOptions: { wsEndpoint: ${JSON.stringify(o.endpoint)} }, trace: 'off', video: 'off', screenshot: 'off' },
+  use: { actionTimeout: 10_000, baseURL: ${JSON.stringify(o.url)}, connectOptions: { wsEndpoint: ${JSON.stringify(o.endpoint)} }, trace: 'off', video: 'off', screenshot: 'off' },
 };
 `;
 }

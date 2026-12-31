@@ -45,7 +45,8 @@ async function work(p: Parts, id: string, job: JobName, conversation: string): P
   const from = sourceOf(p, task);
   if (!task.copy) {
     const copy = await d.workspace.makeCopy(task, from);
-    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(from), seen_revision: d.state.build().shared_revision });
+    // what the copy was made from, not where live stands now: it may have moved meanwhile
+    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(copy), seen_revision: d.state.build().shared_revision });
   } else {
     const base = await d.workspace.syncCopy(task, from);
     task = await tasks.patch(id, { base_commit: base, seen_revision: d.state.build().shared_revision });
@@ -97,6 +98,8 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
   const stopped = flights.stoppedBy(id);
   flights.end(id);
   if (['done', 'placeholder', 'failed', 'cancelled'].includes(task.status)) return finish(p, id);
+  // the gate blocked it while the conversation went on: that stands, however the conversation ended
+  if (task.status === 'blocked') return;
   if (!['provider', 'cancelled', 'paused', 'harness_fault'].includes(r.kind)) p.memory.outage = null;
   if (stopped === 'cancel') return end(p, id, 'cancelled', 'You cancelled it.');
   if (stopped === 'stop') return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
@@ -108,7 +111,8 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
     case 'cannot': {
       // the reason is kept, and a person chooses: try again, a placeholder, or stop
       const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
-      await tasks.patch(id, { status: 'needs_user', step: 'needs you', waiting_on: asked?.id ?? null, outcome: { kind: 'cannot', say: r.why, notes: null, commit: null } });
+      const say = task.outcome?.kind === 'cannot' ? task.outcome.say : r.why; // the worker's own words, not the tool's answer
+      await tasks.patch(id, { status: 'needs_user', step: 'needs you', waiting_on: asked?.id ?? null, outcome: { kind: 'cannot', say, notes: null, commit: null } });
       return;
     }
     case 'tries_used':

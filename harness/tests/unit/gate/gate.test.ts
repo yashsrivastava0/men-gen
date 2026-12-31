@@ -88,6 +88,19 @@ describe('a batch (design 4.12)', () => {
     const [v] = await all(w, [t]);
     expect(v!.text).toContain('U-weak: error proves_nothing');
   });
+  test('a journey writer is judged on its journey alone, on empty screens of every screen it walks', async () => {
+    const t = await w.task(null, { 'tests/journeys/flw-1/start.spec.ts': 'x' }, { role: 'test-writer', kind: 'journey-tests', screens: ['SCR-1', 'SCR-2'], lease: ['tests/journeys/flw-1/'] });
+    await all(w, [t]);
+    expect(w.calls.asked.map((o) => o.screens)).toEqual([[], []]); // the empty screen, then the shell
+    expect(w.calls.asked.map((o) => o.journeys)).toEqual([['flw-1'], ['flw-1']]); // the folder's journey, not every `start.spec.ts`
+  });
+  test('test writers judged side by side do not share the folder with the empty handlers', async () => {
+    const tasks = await Promise.all(['a', 'b', 'c'].map((n) => w.task(null, { [`tests/calls/${n}.test.ts`]: 'good' }, { role: 'test-writer', lease: ['tests/calls/'] })));
+    const verdicts = await all(w, tasks);
+    expect(verdicts.map((v) => `${v.verdict} ${v.verdict === 'pass' ? '' : v.text}`)).toEqual(['pass ', 'pass ', 'pass ']);
+    const stubs = w.calls.unitApps.filter((dir) => dir.includes('gate-stubs'));
+    expect([stubs.length, new Set(stubs).size]).toEqual([3, 3]);
+  });
   test('shared changes go first, but not before a screen that waited max_wait_s; tests go before their screen', async () => {
     const shared = await w.task(null, { 'shared/rules/a.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/rules/'] });
     const screen = await w.screenTask('SCR-1', 'good');

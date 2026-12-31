@@ -2,6 +2,9 @@
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { practiceAnswers } from '../../../src/compose/practice/index.ts';
+import { senseOf } from '../../../src/compose/practice/sense.ts';
+import { dated } from '../../../src/compose/practice/test-areas.ts';
+import type { AppModel, CallRecord } from '../../../src/contracts/index.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { idsOf } from '../../../src/generators/app/ids.ts';
 import { isStub } from '../../../src/generators/app/stub.ts';
@@ -53,6 +56,23 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(missing).toEqual([]);
   });
 
+  it('a screen with modes, or with a label nobody wrote, is left to a real model: plain code cannot read the book', () => {
+    const wrong = Object.values(model.screens).filter((s) => {
+      const answered = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: s.id }));
+      const unnamed = !answered.cannot && /label=\{'/.test(answered.files[0]!.content);
+      return (Object.keys(s.modes).length > 0 && !answered.cannot) || unnamed;
+    });
+    expect(wrong.map((s) => s.id)).toEqual([]);
+  });
+
+  it('a demo row that is copied keeps every unique rule, so the full set can be loaded', () => {
+    const [file] = practiceAnswers(model, task({ role: 'data', kind: 'data' })).files;
+    const rows = [...file!.content.matchAll(/\{ thing: "?'?(\w+)'?"?, values: (\{.*\}) \},/g)].map((m) => ({ thing: m[1]!, values: JSON.parse(m[2]!) as Record<string, unknown> }));
+    const twice = rows.flatMap((row, i) => model.things[row.thing]!.unique.filter((rule) => !rule.when && rows.some((other, j) => j < i && other.thing === row.thing
+      && rule.fields.every((f) => row.values[f] !== null && other.values[f] === row.values[f]))).map((rule) => `${row.thing} ${rule.fields.join('+')} ${String(row.values['id'])}`));
+    expect(twice).toEqual([]);
+  });
+
   it('every call area gets a test file with its own imports: done refuses a test writer with nothing, and Vitest has no globals here (design 7.7)', () => {
     for (const area of new Set(Object.values(model.calls).map((c) => c.area))) {
       const { files } = practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', area: `calls/${area}` }));
@@ -102,7 +122,42 @@ describe.each(all)('practice answers for %s', (_name, model) => {
   });
 
   it('a reviewer without eyes never says that a screen is good', () => {
-    const { done } = practiceAnswers(model, task({ role: 'reviewer', kind: 'review', screens: Object.keys(model.screens), brief: { questions: ['first look'] } }));
+    const review = task({ role: 'reviewer', kind: 'review', screens: Object.keys(model.screens), brief: { questions: ['first look'] } });
+    const { done, verdicts } = practiceAnswers(model, review);
     expect(done.decisions).toEqual(['first look: not judged, a practice model cannot see.']);
+    expect(verdicts).toEqual([{ question: '1', answer: 'not_seen', note: 'a practice model cannot see' }]);
+    // the usual nine when the task brings none: `done` refuses a review that leaves one out
+    expect(practiceAnswers(model, task({ role: 'reviewer', kind: 'review', screens: [] })).verdicts).toHaveLength(9);
+  });
+});
+
+describe('what a call does, read from its shape (design 7.7)', () => {
+  const field = (ref: string) => ({ ref, of: '', type: 'id', many: false, with_error: '' });
+  const thing = { fields: {}, field_order: [] };
+  const small = { things: { Booking: thing, GymClass: thing }, calls: {}, roles: {} } as unknown as AppModel;
+  const call = (path: string, out: Record<string, unknown>) => ({ method: 'POST', path, writes: true, in: { class_id: field('GymClass.id') }, out }) as unknown as CallRecord;
+
+  it('a POST under one thing that answers the ID of another makes one of those, else it changes the one in the path', () => {
+    expect(senseOf(small, call('/classes/{class_id}/bookings', { booking_id: field('Booking.id') }))).toEqual({ kind: 'add', thing: 'Booking', idInput: null });
+    expect(senseOf(small, call('/classes/{class_id}/cancel', { booking_id: field('Booking.id') }))).toMatchObject({ kind: 'change', thing: 'GymClass' });
+    expect(senseOf(small, call('/classes/{class_id}', {}))).toMatchObject({ kind: 'change', thing: 'GymClass' });
+  });
+  it('a demo value written as a distance from the story day is sent as that day or moment, never as it is written', () => {
+    expect([dated('@day+5', '2026-12-31'), dated('@moment-1T18:30', '2026-12-31'), dated('@moment+0', '2026-12-31'), dated('box-1', '2026-12-31')]).toEqual(['2027-01-05', '2026-12-30T18:30:00Z', '2026-12-31T00:00:00Z', 'box-1']);
+  });
+});
+
+describe('a practice journey test (design 7.7: it must fail where nothing works)', () => {
+  it('walks only its own journey and asserts that something happens, not only that a screen opened', async () => {
+    for (const [, model] of await models()) {
+      // every journey gets one: a test writer that writes nothing is refused, and the build would stand
+      for (const id of Object.keys(model.journeys)) {
+        const [file] = practiceAnswers(model, task({ role: 'test-writer', kind: 'journey-tests', area: `journeys/${id}` })).files;
+        expect([id, file?.path]).toEqual([id, `tests/journeys/${id}/start.spec.ts`]);
+        if (!file) continue;
+        expect(file.content.match(/^test\(/gm)).toHaveLength(1);
+        expect(file.content).toMatch(/world\.calls\(|\.click\(\)/);
+      }
+    }
   });
 });

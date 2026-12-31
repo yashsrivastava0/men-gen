@@ -46,6 +46,7 @@ export async function revertLiveTo(git: GitRun, live: string, to: string, messag
 /** The newest version whose tasks are finished. Workers never see one that may still be taken back (rule A8). */
 export async function recordedCommit(git: GitRun, live: string, publications: PublicationRecord[]): Promise<string> {
   const last = publications.at(-1);
-  if (last && (last.state === 'committed' || last.state === 'activated' || last.state === 'verified')) return last.previous_commit;
+  // `verified` is never taken back, and its tasks are marked done before `recorded` is written: what starts then must see them
+  if (last && (last.state === 'committed' || last.state === 'activated')) return last.previous_commit;
   return headOf(git, live);
 }
