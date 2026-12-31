@@ -96,11 +96,13 @@ export async function judgeInChange(deps: ChangesDeps, id: string): Promise<Gate
   if (task.role === 'test-writer') {
     const lint = await deps.checks.lintTests(copy, model, task.screen);
     if (lint.length) return fail(lint, lint.map((p) => p.message).join('\n'));
-    // a new test must fail on the version before the change (design 8.5, Tests)
-    const before = await runOn(deps, deps.paths.live, copy, task.screen ? [task.screen] : [], `${task.id}-before`, false);
-    if (!before.run || before.run.verdict === 'did-not-run') return notRun('the version before the change could not be tested');
-    if (task.files.length && !before.run.results.some((r) => r.verdict === 'fail')) {
-      return fail([{ check: 'tests-before', file: task.files[0]!.path, line: null, symbol: task.screen, message: 'The new tests pass on the version before the change, so they prove nothing.' }], 'error refused: every new test already passes on the version before this change. Make at least one test check what the wish changes.');
+    // a new test must fail on the version before the change (design 8.5, Tests); a screen the change adds was not there
+    if (!task.screen || (await deps.models.load(deps.paths.live)).screens[task.screen]) {
+      const before = await runOn(deps, deps.paths.live, copy, task.screen ? [task.screen] : [], `${task.id}-before`, false);
+      if (!before.run || before.run.verdict === 'did-not-run') return notRun('the version before the change could not be tested');
+      if (task.files.length && !before.run.results.some((r) => r.verdict === 'fail')) {
+        return fail([{ check: 'tests-before', file: task.files[0]!.path, line: null, symbol: task.screen, message: 'The new tests pass on the version before the change, so they prove nothing.' }], 'error refused: every new test already passes on the version before this change. Make at least one test check what the wish changes.');
+      }
     }
   } else {
     const screens = task.screen ? [task.screen] : task.screens.filter((s) => model.screens[s]);

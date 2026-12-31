@@ -1,6 +1,7 @@
 /** Reads the command line and calls one command. Everything it needs comes in, so tests need no real harness. */
 import { parseArgs } from 'node:util';
 import { HarnessError, messageOf } from '../core/index.ts';
+import { add } from './commands/add.ts';
 import { build } from './commands/build.ts';
 import { check } from './commands/check.ts';
 import { clean } from './commands/clean.ts';
@@ -26,7 +27,7 @@ const OPTIONS = {
 const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash'],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
-  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over'], status: ['json'], wish: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
+  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over'], status: ['json'], wish: [], add: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
   studio: ['country', 'currency', 'allow-unverified-hash', 'port'],
 };
 
@@ -53,7 +54,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (name !== 'builds' && !ALLOWED[command]!.includes(name)) throw new UsageError(`"${command}" has no option --${name}.`);
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
-    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' ? 2 : 1;
+    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : 1;
     if (positionals.length !== wanted) throw new UsageError(positionals.length < wanted ? 'Something is missing.' : `Too much: "${plain(positionals[wanted]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
     const common = { country: code(v.country, 2, 'country'), currency: code(v.currency, 3, 'currency'), allowUnverifiedHash: v['allow-unverified-hash'] ?? false };
@@ -66,6 +67,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       case 'wish':
         if (!second.trim()) throw new UsageError('The wish is empty.');
         return await wish(ctx, { app: first, text: second.trim() });
+      case 'add': return await add(ctx, { app: first, folder: second });
       case 'restore': {
         if (!/^v\d+$/.test(second)) throw new UsageError(`"${plain(second)}" is not a version. Versions look like v3.`);
         const data = v.data ?? 'keep';

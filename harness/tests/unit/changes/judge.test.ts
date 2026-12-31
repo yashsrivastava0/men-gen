@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { TaskRecord, Verdict } from '../../../src/contracts/index.ts';
+import type { AppModel, TaskRecord, Verdict } from '../../../src/contracts/index.ts';
 import { createChanges, routeDone } from '../../../src/changes/index.ts';
 import { world } from './fakes.ts';
 
 /** A world whose trials answer what the test says. */
-async function judging(verdict: Verdict, task: Partial<TaskRecord>) {
-  const w = await world();
+async function judging(verdict: Verdict, task: Partial<TaskRecord>, options: Parameters<typeof world>[0] = {}) {
+  const w = await world(options);
   const steps: string[] = [];
   Object.assign(w.deps.workspace, { syncCopy: async (_t: unknown, from: string) => void steps.push(`sync ${from}`), applyFiles: async (from: string, to: string) => void steps.push(`apply ${from} ${to}`), commitAll: async (dir: string) => { steps.push(`commit ${dir}`); return 'c9'; } });
   w.deps.checks = {
@@ -44,6 +44,10 @@ describe('a task inside a change', { timeout: 60_000 }, () => {
   it('new tests that already pass on the version before the change are refused', async () => {
     expect((await judging('pass', { role: 'test-writer' })).answer).toMatchObject({ verdict: 'fail', text: expect.stringContaining('already passes on the version before') });
     expect((await judging('fail', { role: 'test-writer' })).answer.verdict).toBe('pass');
+  });
+  it('tests of a screen the change adds are not asked to fail on a version that has no such screen', async () => {
+    const added = { after: (m: AppModel) => { m.screens['SCR-009'] = { ...m.screens['SCR-001']!, id: 'SCR-009' }; } };
+    expect((await judging('pass', { role: 'test-writer', screen: 'SCR-009' }, added)).answer.verdict).toBe('pass');
   });
   it('a shared fixer that renames an export while screens are built never reaches the gate', async () => {
     const w = await world();
