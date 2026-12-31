@@ -31,6 +31,12 @@ function ofARow(model: AppModel, source: string): boolean {
   return field.length > 0 && Object.entries(model.calls[call]?.out ?? {}).some(([name, f]) => f.many && !f.of && name.split('.').at(-1) === list);
 }
 
+/** A source that is a list itself (`listClasses.classes`): the screen draws rows of it, the book names no field of them. */
+function isAList(model: AppModel, source: string): boolean {
+  const [call = '', list = '', more] = source.split('.');
+  return more === undefined && Object.entries(model.calls[call]?.out ?? {}).some(([name, f]) => f.many && !f.of && name === list);
+}
+
 /** A source a screen shows as soon as it opens: an answer of a read that needs nothing a person has to type first. */
 function shownAtOnce(model: AppModel, source: string, given: string[]): boolean {
   const call = model.calls[source.split('.')[0]!];
@@ -46,8 +52,10 @@ export function typedSpec(model: AppModel, screenId: string): string {
   // an ID ending in `:?` also means its repeated items, `SCR-006.done:task-1` (design 7.12)
   const each = (sources: string[]) => (sources.some((x) => ofARow(model, x)) ? ':?' : '');
   const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), at: fullId(s.id, k) + each(p.sources), p }));
+  // on a screen that lists such rows, a button that hands something to the next screen is drawn in each row
+  const lists = Object.values(s.parts).some((p) => p.sources.some((x) => isAList(model, x)));
   const actions = Object.entries(s.actions).map(([k, a]) => {
-    const rows = each([...Object.values(a.sends), ...Object.values(a.hands_over)]);
+    const rows = each([...Object.values(a.sends), ...Object.values(a.hands_over)]) || (lists && a.leads_to && Object.keys(a.hands_over).length ? ':?' : '');
     return { id: fullId(s.id, k), at: fullId(s.id, k) + rows, rows, key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] };
   });
   const out: string[] = [];
