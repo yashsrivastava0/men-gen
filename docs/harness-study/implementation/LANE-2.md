@@ -37,8 +37,11 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 | R5, R8, R14 | A failed database join is repaired (3 tries, then asks); fault reports hold log lines, a picture, the last change and earlier tries; Verify's report is kept in `/spec`; the gallery review can look at the gallery | `conductor/join-repair`, `compose/join-problems`, `gate/fault-report`, `conductor/verify-report`, `tools/gallery`, `trial/gallery-look` | `168b58f` |
 | R10 | `add <app> <folder>` takes a new piece of the book into a built app (design 2.13, the harness side), as one change; earlier user changes stay or are asked about. Also: a new screen's tests are not asked to fail on a version without it | `changes/addition`, `intake/addition`, `changes/judge` | `9db03ab` |
 | R2, R12, R15 | The main places always have a working bar; screen tests for dark mode (TC-18) and a refused permission (TC-19); `phone.sound.play`; written starting states are found again, so skipped typed checks now run | `base/main-bar`, `checks/typed-phone`, `generators-app/bar`, integration `typed-phone` | `7e49ec0` |
+| R7, R9, R13 | A log line for each tool call, and screen and try on the other lines; `web_fetch` and `web_search` for the fixer, off by default; a phone picture of each screen beside the browser one. Also: screen tiles showed no browser picture on a real build | `gate/log`, `tools/log`, `tools/web`, `models/search`, `phone/shots`, `web/phone-pictures`, `compose` | `cf4edbb` |
 
-Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed), then `8f687c3` (pnpm check 982 passed; the same 11 passed).
+Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed), then `8f687c3` (pnpm check 982 passed; the same 11 passed), then `fae2d12` (pnpm check 1015 passed; reference-app, backend-join, typed-phone and skeleton 36 passed), then `d4cc162` (pnpm check 1049 passed; those four and studio 42 passed).
+
+The practice build does **not** reach the first preview yet (phase 4, the other session's). With their fix of `gate/preview.ts` added in a scratch copy it stops at art direction: the practice art director keeps the look and `done` refuses that (`tools/done.ts`, "the look is unchanged"). Neither file of that pair changed in this session. So no whole build has run the code written here after phase 2a.
 
 ## Written, not proven
 
@@ -50,6 +53,8 @@ Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; r
 - R5, R8: a real database failure; a report picture from a real browser; a real model on the gallery.
 - R10: never run through the real gate. Agent 3 cannot write an added piece yet. A new role, a change to a shared part, and a field added in the middle of a thing are held with a message.
 - R2, R12, R15: no phone, no real system dialog, no sound heard; an iPhone cannot play `ogg` (intake still takes it). With navigation `none`, nothing checks that buttons reach the main places.
+- R9: no real website, model or search. Check the search tool's request format and price (`web.search_price`) before turning it on. `web_fetch` does not use `HTTPS_PROXY`; turned on, it reads real pages also in a practice build.
+- R13: Maestro, a simulator and a device were all stand-ins. A real iPhone is not supported.
 
 ## What the requirements comparison found (step 1)
 
@@ -75,7 +80,12 @@ One agent read the requirements against the code (nothing run). Beyond what STAR
 
 ## Still missing
 
-Filled in at the end.
+- A whole build. The practice build does not reach the first preview, so nothing written here has run in a build past phase 2a, and no real model has seen any of it.
+- A real phone: every phone item above is tested with the phone's libraries faked.
+- R2 to R15, what is left over: no map part; a tool call the runner refuses before the tool is not logged (`runner/tools.ts`); agent 3 cannot write an added piece.
+- From the requirements comparison, not decided by anyone: ready-made skill packs are not copied (licences); native tabs, TanStack Query and `expo-dev-client` are in the template and unused; the owner's logo is not used as the app icon.
+- Noticed and left: the sheet's test-line tags and `neededTests` differ; tests written inside a user's change are not compared by the second model; the web page does not list journey recordings.
+- For the phase 3 to 5 session: the practice rules export `stillCounts` with other arguments than the runtime reads (`compose/practice/rules.ts`); the practice art director's "no change" is refused by `done`.
 
 ## Decisions taken in this session
 
