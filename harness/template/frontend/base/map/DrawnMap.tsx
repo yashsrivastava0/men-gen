@@ -88,7 +88,7 @@ function Streets() {
         <Rect x={-20} y={-20} width={440} height={300} fill={alpha(ink, theme.dark ? 0.03 : 0.055)} />
         <Rect x={50} y={104} width={66} height={46} rx={10} fill={alpha(theme.tone.success, 0.18)} />
         <Path d="M314 6 C356 -4 396 14 400 46 C404 66 380 62 352 58 C322 54 302 20 314 6z" fill={alpha(theme.tone.success, 0.18)} />
-        <Path d="M-20 196 C40 180 78 234 150 236 S262 190 330 196 S400 226 420 220 L420 280 L-20 280z" fill={alpha(theme.tone.second, theme.dark ? 0.26 : 0.2)} />
+        <Path d="M-20 196 C40 180 78 234 150 236 S262 190 330 196 S400 226 420 220 L420 280 L-20 280z" fill={theme.dark ? alpha('#3D7EA6', 0.28) : alpha('#6FA8C9', 0.34)} />
         <Path d={side} fill="none" stroke={road} strokeWidth={5} />
         <G fill="none" strokeLinecap="round">
           {main.map((d) => <Path key={d} d={d} stroke={edge} strokeWidth={13} />)}

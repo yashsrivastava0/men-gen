@@ -40,10 +40,10 @@ export function kitGallery(parts: GalleryPart[]): ComponentType {
           const examples = (part.examples ?? {}) as Record<string, Record<string, unknown>>;
           return (
             <View key={name} testID={`kit.${name}`} style={{ gap: 12 }}>
-              <Text style={{ fontWeight: '700', color: colour.letters ?? '#111' }}>{name}</Text>
+              <Text style={{ fontWeight: '700', color: colour.text ?? '#111' }}>{name}</Text>
               {(states.length ? states : ['normal']).map((state) => (
                 <View key={state} testID={`kit.${name}:${state}`} style={{ gap: 4 }}>
-                  <Text style={{ fontSize: 12, color: colour.letters ?? '#111' }}>{state}</Text>
+                  <Text style={{ fontSize: 12, color: colour.text ?? '#111' }}>{state}</Text>
                   {Part ? <ErrorFence where={`kit.${name}:${state}`} canGoBack={false}><Part {...(examples[state] ?? { state })} /></ErrorFence>
                     : <Text testID={`kit.${name}.missing`}>{`${name} is not exported`}</Text>}
                 </View>

@@ -39,7 +39,7 @@ export function Stepper({ testID, label, value, onChange, min = 0, max = Number.
       <Press testID={subId(testID, part)} label={words} blocked={off ? (blocked ?? words) : null} onPress={() => onChange(next)} give={0.9} haptic
         style={[{ width: 44, height: 44, borderRadius: theme.buttonCorner, alignItems: 'center' },
           off ? null : { backgroundColor: theme.dark ? alpha(theme.tone.onGround, 0.16) : theme.tone.card, ...raised(theme) }]}>
-        <View style={{ opacity: off ? 0.35 : 1 }}><Icon name={icon} size={20} tone={off ? 'quiet' : 'main'} thickness={2.5} /></View>
+        <View style={{ opacity: off ? 0.35 : 1 }}><Icon name={icon} size={20} tone={off ? 'quiet' : theme.dark ? 'onGround' : 'main'} thickness={2.5} /></View>
       </Press>
     );
   };
