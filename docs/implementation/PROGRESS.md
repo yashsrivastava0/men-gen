@@ -640,3 +640,15 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Live talks on Haiku 5.5 (2027-01-01): both reach approval, 6 questions or fewer about the app, every screen with content, actions, rules and the four states; code now mends what they showed (4c604bcc, 93804cdf). Last runs: village bread oven 19 screens, USD 0.35; trekking 18 screens, USD 0.48; each about 20 minutes; Compass spent USD 1.55 in all
 - [ ] Weak in the last runs: a reference to a record that was never written (T11) is left and shown at review; `cmp.seed_research` (older background call, not shown to the user) falls back; the writer sometimes leaves a gap it could have decided; no talk of 40 or more screens has run; Hindi not run live; the small talk was not run again after the last mends
 
+
+## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-485; branch `claude/spec-agent-improvements-5edd0b`)
+
+- [x] Sonnet 5.6 priced, every call priced by its route, the two screen writers on the cheap route (24abcf67)
+- [x] A live book is never silently basic: a failed foundation part ends the run as partial (d9962c5e)
+- [x] The book written the way the builder reads it, three more checks, a bench yes recorded as test approval (598eb4fe)
+- [x] Signed in and out, lists, forms and design said once by code; "More" screen, motion, plural words (b9e069fe)
+- [x] Room to think for a cheap model on the big calls (6f173c32, 9105913e, a5cc0d1f)
+- [ ] Live run A read through: every screen, and what the builder would still make up
+- [ ] Research and Compass merged, everything they send used (needs both branches finished)
+- [ ] The estimate on the website before a run (needs the two merges)
+- [ ] Live runs B and C (need the owner's yes: the shared USD 8)
