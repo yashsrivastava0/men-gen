@@ -6,6 +6,7 @@ import { HarnessError, exists, readJson, writeAtomic, canonicalJson } from '../c
 import { nextVersion, publishStaged } from './publication.ts';
 import type { Preview } from './preview.ts';
 import { buildAndStart, startScreens } from './steps/build-batch.ts';
+import { templateOwned } from './template.ts';
 import { publications, verifyLive } from './steps/verify-live.ts';
 import type { GateDeps } from './types.ts';
 
@@ -27,7 +28,7 @@ export async function restoreVersion(d: GateDeps, preview: Preview, version: str
   const aside = join(d.paths.trial, 'gate-restore', 'app');
   await d.workspace.resetStaging(live.commit);
   const all = await d.workspace.changedPaths(staging, live.commit, old.commit);
-  const files = all.filter((f) => !KEPT.test(f.path));
+  const files = all.filter((f) => !KEPT.test(f.path) && !templateOwned(f.path)); // the template's files go with the builder, not the version
   await d.workspace.resetStaging(old.commit);
   await rm(aside, { recursive: true, force: true });
   for (const f of files) if (f.action === 'write') await cp(join(staging, f.path), join(aside, f.path), { recursive: true });

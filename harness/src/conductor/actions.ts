@@ -19,7 +19,7 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
   if (p.memory.moved && !['pause', 'stop', 'move-over'].includes(a.do)) return no(p.memory.moved);
   switch (a.do) {
     case 'move-over':
-      return (await moveOver(p)) ? yes('The build goes on with the builder of today.') : no('Nothing has changed since this build began.');
+      return moveOver(p);
     case 'pause':
       if (build.status === 'paused') return no('It is already paused.');
       await pause(p);

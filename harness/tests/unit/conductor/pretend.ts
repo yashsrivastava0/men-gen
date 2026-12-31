@@ -93,7 +93,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
   const jobOf = new Map<string, string>();
 
   const gate = {
-    queueLength: () => queued, idle: () => queued === 0, tick: () => {}, startPreview: async () => ({ url: 'http://localhost:1' }), stopPreview: async () => {}, restore: async () => ({ app_version: 'v2' }),
+    queueLength: () => queued, idle: () => queued === 0, tick: () => {}, startPreview: async () => ({ url: 'http://localhost:1' }), stopPreview: async () => {}, restore: async () => ({ app_version: 'v2' }), moveTemplate: async () => ({ ok: true, say: '' }),
     recover: async () => { for (const x of disk.publications) for (const id of x.tasks) await record(id, x.commit); },
     submit: async (id: string) => {
       queued += 1;
@@ -168,7 +168,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     generators: { generate: async () => ({ files: {} }), seed: async () => [], verify: async () => ({ same: true, different: [] }), placeholder: () => 'placeholder', isStub: () => false },
     intake: async () => ({ report: { result: 'ready', blockers: [], questions: [], warnings: [], info: [], not_built: [], guessed: [], estimate: { cost_micro_usd: 0, minutes: 0, note: '' } }, model, bookHash: 'h' }),
     modelPort: { resolve: (job: string, o?: { backup?: boolean }) => ({ record: { vendor: o?.backup ? 'v' : 'v', price: { input: 0, output: 0 } }, output: 0, job }), room: () => true, warmed: () => true, probe: async () => [] },
-    context: { build: async () => ({ system: [], group: null, task: '', hash: 'h', tokens: 1, pictures: [] }), noteText: () => 'note', handover: async () => 'handover' },
+    context: { build: async () => ({ system: [], group: null, task: '', hash: 'h', tokens: 1, pictures: [] }), noteText: () => 'note', faultNote: async () => 'fault note', handover: async () => 'handover' },
     roleOf: (name: string) => ({ name, tools: [], lease: LEASES[name] ?? (() => []), noRead: () => [], mayReadInputs: false, copyHasTests: false, skills: [] }), toolbox: { toolsFor: () => [] },
     runner: { run: (spec: WorkerSpec) => {
       let stop: (r: WorkerResult) => void = () => {};

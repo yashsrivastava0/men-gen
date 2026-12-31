@@ -1,8 +1,10 @@
 /** Errors of the running preview open faults while the app is being used, not only when a batch is judged (design 4.13, requirement 12). */
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeClock } from '../../../src/core/index.ts';
 import { createGate, type GateDeps } from '../../../src/gate/index.ts';
-import { world, type World } from './world.ts';
+import { all, world, type World } from './world.ts';
 
 vi.setConfig({ testTimeout: 90_000 }); // real git: slow when the machine is busy
 
@@ -33,5 +35,35 @@ describe('the running preview', () => {
     lines.push(JSON.stringify({ level: 'error', screen: 'SCR-3', error: 'crash' }));
     await pass();
     expect(w.mem.faults).toHaveLength(1);
+  });
+
+  test('a server that stopped answering is not handed out again: a new one is started', async () => {
+    const dead = new Set<string>();
+    let started = 0;
+    const serve = async () => ({ url: `http://127.0.0.1:${(started += 1)}`, port: started, stop: async () => {}, logs: () => [], errors: () => [] });
+    const health = async (url: string) => (dead.has(url) ? null : { ok: true });
+    const gate = createGate({ ...w.deps, clock: new FakeClock(), health, trials: { ...w.deps.trials, serve } as unknown as GateDeps['trials'] });
+    const first = await gate.startPreview();
+    expect(await gate.startPreview()).toEqual(first); // one that answers is kept
+    dead.add(first.url); // the watch gave up restarting it
+    expect((await gate.startPreview()).url).not.toBe(first.url);
+    await gate.stopPreview();
+  });
+
+  test('the check before a version counts never copies the running server\'s lock on the data folder', async () => {
+    const trial: string[][] = [];
+    const serve = async (app: { dir: string }, o: { dataDir: string }) => {
+      await mkdir(o.dataDir, { recursive: true });
+      if (o.dataDir.includes('gate-verify')) trial.push(await readdir(o.dataDir));
+      else await writeFile(join(o.dataDir, 'store.lock'), String(process.pid)); // as the app server does with the memory store
+      return { url: app.dir, port: 1, stop: async () => {}, logs: () => [], errors: () => [] };
+    };
+    const gate = createGate({ ...w.deps, trials: { ...w.deps.trials, serve } as unknown as GateDeps['trials'] });
+    Object.assign(w.mem.build, { phase: '6', app_version: 'v1' });
+    await gate.startPreview();
+    await writeFile(join(w.paths.data, 'v1', 'store.json'), '{}');
+    expect((await all({ ...w, gate }, [await w.screenTask('SCR-2', 'works')])).map((v) => v.verdict)).toEqual(['pass']);
+    expect(trial).toEqual([['store.json']]);
+    await gate.stopPreview();
   });
 });

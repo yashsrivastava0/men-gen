@@ -58,6 +58,20 @@ describe('a repair worker reads what is wrong, not only its ID', () => {
     expect((await context.build(task({ brief: {} }), o)).pictures).toEqual([]);
   });
 
+  it('holds the handover once', async () => {
+    const { context, task, o } = await setUp();
+    const handover = 'HANDOVER  a text the conductor wrote';
+    const c = await context.build(task({ brief: { handover } }), { ...o, handover });
+    expect(c.task.split(handover)).toHaveLength(2);
+  });
+
+  it('says a fault that joined a running repair in the same words as the task message', async () => {
+    const { context, paths, task, fault, o } = await setUp();
+    await writeAtomic(join(paths.logs, 'faults', 'flt_9.md'), 'flt_9  group: x\nlog:      (last 1 lines)\n  TypeError: tools is undefined\nsorted as: not yet\n');
+    const note = await context.faultNote(task({ brief: { faults: ['flt_1'] } }), [fault('flt_9')], o);
+    for (const words of ['Message from the build system.', 'pressing Book saves nothing (flt_9)', 'booked false (flt_9)', 'TypeError: tools is undefined']) expect(note).toContain(words);
+  });
+
   it('the third try carries its own page, whatever the role', async () => {
     const { context, task, o } = await setUp();
     const t = task({ kind: 'screen', role: 'screen' });

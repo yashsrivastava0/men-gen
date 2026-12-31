@@ -42,7 +42,9 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
     case 'unblock': await tasks.patch(a.task, { status: 'pending', step: 'waiting' }); return true;
     case 'join-faults': {
       const t = d.state.task(a.task);
-      await tasks.patch(a.task, { brief: { ...t.brief, faults: [...((t.brief.faults as string[] | undefined) ?? []), ...a.faults] } });
+      const more = (key: string) => [...((t.brief[key] as string[] | undefined) ?? []), ...a.faults];
+      // `untold`: a worker already at work hears of them between two turns (worker `notes`)
+      await tasks.patch(a.task, { brief: { ...t.brief, faults: more('faults'), untold: more('untold') } });
       return true;
     }
     case 'close-faults':

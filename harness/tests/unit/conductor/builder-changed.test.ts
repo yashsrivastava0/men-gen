@@ -66,6 +66,43 @@ describe('the builder or the book changed under a build', () => {
     for (const [id, before] of conversations) expect(disk.tasks.find((t) => t.id === id)!.conversations.length).toBeGreaterThanOrEqual(before);
   }, 120_000);
 
+  it('the yes counts before the build has started, which is when the command line says it', async () => {
+    const disk = await halfBuilt();
+    let moves = 0;
+    hooks.change = (deps) => {
+      builtWith({ ...SAME, harness: '2' })(deps);
+      (deps as ConductorDeps).gate.moveTemplate = async () => { moves += 1; return { ok: true, say: '' }; };
+    };
+    const l = live(disk);
+    let said: { ok: boolean; say: string } | null = null;
+    // the order of cli/drive: move over, resume, start
+    const first = l.conductor.act({ do: 'move-over' }).then((s) => (said = s));
+    const second = l.conductor.act({ do: 'resume' });
+    await drive(l, Promise.all([first, second]));
+    expect(said).toMatchObject({ ok: true });
+    await play(l);
+    expect([disk.build.status, disk.build.versions.harness, moves]).toEqual(['finished', '2', 1]);
+  }, 120_000);
+
+  it('when the newer template cannot be taken over, the pause stays and says why', async () => {
+    const disk = await halfBuilt();
+    hooks.change = (deps) => {
+      builtWith({ ...SAME, harness: '2' })(deps);
+      (deps as ConductorDeps).gate.moveTemplate = async () => ({ ok: false, say: 'The runtime does not fit this app.' });
+    };
+    const l = live(disk);
+    await drive(l, l.conductor.start());
+    const open = openTasks(disk).map((t) => t.status);
+    let said: { ok: boolean; say: string } | null = null;
+    await drive(l, l.conductor.act({ do: 'move-over' }).then((s) => (said = s)));
+    expect(said).toMatchObject({ ok: false, say: expect.stringContaining('The runtime does not fit this app.') });
+    expect([disk.build.status, disk.build.versions, l.starts.length]).toEqual(['paused', SAME, 0]);
+    expect(disk.build.paused_because).toContain('The runtime does not fit this app.');
+    expect(openTasks(disk).map((t) => t.status)).toEqual(open);
+    await drive(l, l.conductor.act({ do: 'resume' }).then((s) => (said = s)));
+    expect(said).toMatchObject({ ok: false });
+  }, 120_000);
+
   it('the same builder and book, or only a newer patch of node, go on as usual', async () => {
     const disk = await halfBuilt();
     disk.build.book_hash = 'h';

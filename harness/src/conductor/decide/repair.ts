@@ -5,6 +5,10 @@ import { byKey, FINAL, type Action, type View } from './view.ts';
 
 const SHARED = /^(shared|frontend\/(kit|theme))\//;
 export const areaOfFile = (file: string): 'look' | 'behaviour' => (file.startsWith('frontend/') ? 'look' : 'behaviour');
+/** A broken kit part of the gallery names its place, not a file. */
+const areaOfFault = (f: FaultRecord): 'look' | 'behaviour' => areaOfFile(f.file ?? (f.screen?.startsWith('kit.') ? 'frontend/kit/' : 'shared/'));
+/** An error of the running preview (or its server staying down) that no screen of the app owns: no screen fixer can take it. */
+const noScreen = (f: FaultRecord, v: View): boolean => (f.check === 'preview' || f.check === 'process') && !(f.screen && (!v.model || v.model.screens[f.screen]));
 
 export function isShared(f: FaultRecord, all: FaultRecord[]): boolean {
   if (f.sorted_as === 'shared') return true;
@@ -62,20 +66,21 @@ export function repair(v: View): Action[] {
 
   const settling = new Set(busy.map(settles));
   const rest = open.filter((f) => !spent.includes(f) && !(f.file && settling.has(f.file))); // the settling task has those
-  const shared = rest.filter((f) => isShared(f, rest));
+  // one that a task has spent tries on stays with that task
+  const shared = rest.filter((f) => isShared(f, rest) || (noScreen(f, v) && !busy.some((t) => t.tries[f.id] !== undefined)));
   for (const area of ['behaviour', 'look'] as const) {
-    const faults = shared.filter((f) => areaOfFile(f.file ?? 'shared/') === area);
+    const faults = shared.filter((f) => areaOfFault(f) === area);
     if (faults.length === 0 || busy.some((t) => t.kind === 'shared-fix' && t.area === area)) continue;
     actions.push({ do: 'create', task: {
-      key: nextKey(v, `shared-fix:${area}`), kind: 'shared-fix', role: 'shared-fixer', phase, title: 'Repairing a shared part', area, screens: [...new Set(faults.map((f) => f.screen).filter((s): s is string => !!s))],
+      key: nextKey(v, `shared-fix:${area}`), kind: 'shared-fix', role: 'shared-fixer', phase, title: 'Repairing a shared part', area, screens: [...new Set(faults.filter((f) => !noScreen(f, v)).map((f) => f.screen).filter((s): s is string => !!s))],
       brief: { shared_fault: true, faults: faults.map((f) => f.id) },
     } });
   }
 
-  const sharedFiles = new Set(shared.map((f) => f.file));
+  const sharedFiles = new Set(shared.flatMap((f) => f.file ?? []));
   const byScreen = new Map<string, FaultRecord[]>();
   for (const f of rest) {
-    if (shared.includes(f) || !f.screen || sharedFiles.has(f.file)) continue; // most of these vanish with the shared fix
+    if (shared.includes(f) || noScreen(f, v) || !f.screen || (f.file && sharedFiles.has(f.file))) continue; // most of these vanish with the shared fix
     byScreen.set(f.screen, [...(byScreen.get(f.screen) ?? []), f]);
   }
   for (const [screen, faults] of byScreen) {
