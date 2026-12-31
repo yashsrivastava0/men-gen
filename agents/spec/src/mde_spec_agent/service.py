@@ -53,6 +53,7 @@ from mde_spec_agent.compose import (
     build_gateway,
     period_ledger_path,
     prices_of,
+    route_prices_of,
     spend_record,
 )
 from mde_spec_agent.config import (
@@ -632,7 +633,8 @@ class SpecService:
             )
         remaining = self.record.snapshot()["remaining_micros"]
         profile = self.profiles.get("weak-default")
-        preview = book_preview(package, profile, remaining, only=only)
+        by_route = route_prices_of(self.core)
+        preview = book_preview(package, profile, remaining, only=only, by_route=by_route)
         preview["research"] = research_path is not None
         if offline:
             preview["refused"] = False

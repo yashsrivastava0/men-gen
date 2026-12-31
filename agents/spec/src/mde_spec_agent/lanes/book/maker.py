@@ -83,7 +83,7 @@ def make(
     validators: tuple[Validator, ...] = (),
     effort: str = "medium",
     max_output_tokens: int = 16000,
-    timeout_s: float = 300.0,
+    timeout_s: float = 900.0,  # covers the retries too; one attempt is cut by the route's own limit
 ) -> SpecCallSpec[I, O]:
     """``here`` is the folder's name; the call's id is ``spec.book.<here>``."""
     return SpecCallSpec(

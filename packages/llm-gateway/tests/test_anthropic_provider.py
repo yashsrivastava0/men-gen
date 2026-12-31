@@ -322,6 +322,14 @@ def test_a_context_window_stop_is_incomplete_under_its_own_reason() -> None:
     assert resp.status == "incomplete" and resp.incomplete_reason == "model_context_window_exceeded"
 
 
+def test_an_answer_that_missed_its_schema_is_a_failed_one() -> None:
+    msg = make_message(text='{"answer": 1}')
+    msg.stop_reason = "schema_enforcement_failed"  # type: ignore[assignment]
+    resp = parse_response(msg)
+    assert resp.status == "incomplete" and resp.incomplete_reason == "schema_enforcement_failed"
+    assert resp.usage is not None
+
+
 def test_a_refusal_carries_the_category_and_keeps_the_usage() -> None:
     resp = parse_response(
         make_message(

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from mde_compass_intake.book_package import Package, package_of_export
+from mde_spec_agent.compose import route_prices_of
 from mde_spec_agent.lanes.book.engine import CHANGES, PREVIOUS
 from mde_spec_agent.lanes.book.step_print import (
     SELF_CHECK,
@@ -195,7 +196,8 @@ def _change_estimate(service: SpecService, run_id: str, asked: _Asked) -> dict[s
     assert package is not None  # a book run was started from one
     named, reached, looks = _screens_about(asked, package)
     writer, left = service.profiles.get("weak-default"), service.record.left_for(run_id)
-    return change_preview(package, writer, left, named, reached, looks=looks)
+    by_route = route_prices_of(service.core)
+    return change_preview(package, writer, left, named, reached, looks=looks, by_route=by_route)
 
 
 def preview_change(service: SpecService, run_id: str, payload: Mapping[str, Any]) -> dict[str, Any]:

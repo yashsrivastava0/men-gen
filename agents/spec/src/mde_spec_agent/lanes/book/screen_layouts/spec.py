@@ -54,7 +54,7 @@ CALL = make(
     version=1,
     given=ScreenLayoutsIn,
     answer=ScreenLayoutsOut,
-    route="deep",
+    route="standard",
     effort="high",
     untrusted=(
         "order",
@@ -73,5 +73,5 @@ CALL = make(
     fallback=handle,
     validators=(layouts_fit, components_asked, short_enough),
     max_output_tokens=32000,
-    timeout_s=600.0,
+    timeout_s=900.0,
 )

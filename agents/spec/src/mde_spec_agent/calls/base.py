@@ -191,6 +191,7 @@ class CallRunner:
                 max_output_tokens=int(cs.spec.max_output_tokens),
                 label=cs.id,
                 run_id=self._run_id,
+                route=cs.spec.route,
             )
         except BaseException as exc:
             if limiter is not None and getattr(exc, "status", None) == RATE_LIMIT_STATUS:

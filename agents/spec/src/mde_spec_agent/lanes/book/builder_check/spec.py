@@ -24,7 +24,7 @@ CALL = make(
     given=BuilderCheckIn,
     answer=BuilderCheckOut,
     route="standard",
-    effort="medium",
+    effort="high",
     untrusted=(
         "order",
         "sheets",

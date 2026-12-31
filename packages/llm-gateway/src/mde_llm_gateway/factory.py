@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -187,6 +188,34 @@ def route_problems(settings: Settings, pricing: Pricing | None = None) -> list[s
         if key is None or not key.get_secret_value():
             problems.append(f"{env_name} ({why})")
     return problems
+
+
+@dataclass(frozen=True)
+class RoutePrice:
+    """What one route costs, without saying which model or vendor serves it (rule 14)."""
+
+    input_usd_per_million: str
+    output_usd_per_million: str
+    long_prompt_threshold_tokens: int
+    long_prompt_multiplier: str  # the higher of the two, so that a reservation is never too low
+
+
+def route_prices(settings: Settings, pricing: Pricing | None = None) -> dict[str, RoutePrice]:
+    """``{route: price}`` for the routes whose model has a price row; an engine uses it for estimates and reservations."""
+    the_pricing = pricing or Pricing.load()
+    out: dict[str, RoutePrice] = {}
+    for route in ROUTES:
+        try:
+            p = the_pricing.price_for(settings.model_for_route(route))
+        except UnknownModelPrice:
+            continue  # such a route cannot run live (route_problems says so)
+        out[route] = RoutePrice(
+            str(p.input_per_m),
+            str(p.output_per_m),
+            p.long_context_threshold,
+            str(max(p.long_input_multiplier, p.long_output_multiplier)),
+        )
+    return out
 
 
 def route_fingerprint(settings: Settings, pricing: Pricing | None = None) -> str:
