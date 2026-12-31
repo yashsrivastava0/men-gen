@@ -114,6 +114,8 @@ class SpecCallSpec(Generic[I, O]):
     timeout_s: float
     fallback: Callable[[I], O]
     validators: tuple[Validator, ...] = ()
+    # worth one re-ask; what is still wrong after it stays with the answer and is found by the book's checks
+    asks_again: tuple[Validator, ...] = ()
     split_reask: bool = False  # a re-ask that is cut off says so, and the caller halves the order
 
     @property
@@ -246,17 +248,20 @@ class CallRunner:
                 raise Truncated(str(exc)) from exc
             errors = [f"{type(exc).__name__}: {str(exc)[:160]}"]
         out = getattr(result, "output", None) if result is not None else None
+        wanting: list[str] = []
         if out is not None:
             for v in cs.validators:
                 errors.extend(v(inp, out))
-        first_errors = list(errors)
+            for v in cs.asks_again:
+                wanting.extend(v(inp, out))
+        first_errors = [*errors, *wanting]
         reasked = False
-        if errors and node_ids and not any(self.ledger.has_used(n) for n in node_ids):
+        if first_errors and node_ids and not any(self.ledger.has_used(n) for n in node_ids):
             reasked = True
             for n in node_ids:
                 self.ledger.mark(n)
             try:
-                result2 = await self._once(cs, inp.model_copy(update={"reask": errors[:20]}))
+                result2 = await self._once(cs, inp.model_copy(update={"reask": first_errors[:20]}))
                 take(result2)
                 out2 = getattr(result2, "output", None)
                 errs2: list[str] = []
@@ -269,7 +274,7 @@ class CallRunner:
                 raise
             except (GatewayError, TimeoutError) as exc2:
                 stop_on_provider_refusal(exc2)
-                if cs.split_reask and is_truncation(exc2):
+                if errors and cs.split_reask and is_truncation(exc2):
                     raise Truncated(str(exc2)) from exc2
         live = getattr(result, "mode", "") == "live"
         if out is None or errors:

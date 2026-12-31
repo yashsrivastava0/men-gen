@@ -21,6 +21,7 @@ PATH = Path(__file__).parents[1] / "data" / "fonts" / "typefaces.yaml"
 SYSTEM = "system"
 WESTERN = ("Latin", "Latin extended", "Vietnamese", "Greek", "Cyrillic")
 WEIGHTS = tuple(range(100, 1000, 100))
+SHIPPED_ENOUGH = 6  # with fewer of them writing the scripts, the whole list is offered
 
 
 class Script(Rec):
@@ -99,6 +100,13 @@ def missing_scripts(family: str, scripts: Iterable[str]) -> list[str]:
     return [s for s in scripts if known is None or s not in known.scripts]
 
 
+@cache
+def shipped() -> frozenset[str]:
+    """The families the builder has the files of; a look that names another one is drawn in the phone's letters."""
+    path = Path(__file__).parents[1] / "data" / "fonts" / "shipped.yaml"
+    return frozenset(yaml.safe_load(path.read_text(encoding="utf-8"))["families"])
+
+
 def families_for(scripts: Sequence[str]) -> list[Typeface]:
     """Every family that has all of these scripts, by name."""
     return [
@@ -152,6 +160,8 @@ def shown(scripts: Sequence[str], *, turn: int = 0) -> str:
     """The list as a writer reads it, only what can write these scripts. ``turn`` rotates the order: a reader tends to take
     what stands first, and each look should begin somewhere else."""
     rows = [x for x in families_for(scripts) if not _for_others(x, scripts)]
+    sent = [x for x in rows if x.name in shipped()]
+    rows = sent if len(sent) >= SHIPPED_ENOUGH else rows
     if not rows:
         return ""
     # neighbours in the alphabet are often sisters; a fixed stride mixes them without chance

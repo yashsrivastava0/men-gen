@@ -55,7 +55,8 @@ CALL = make(
     given=ScreenLayoutsIn,
     answer=ScreenLayoutsOut,
     route="standard",
-    effort="high",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
     untrusted=(
         "order",
         "pieces",

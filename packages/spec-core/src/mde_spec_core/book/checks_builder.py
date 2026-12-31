@@ -211,7 +211,11 @@ def signed_and_whole(ci: CheckInput) -> list[Finding]:
 # -------------------------------------------------------------------------------------- 23 journeys and said sentences
 def _journeys(book: Book) -> list[Finding]:
     out: list[Finding] = []
+    roles = {x.id for x in book.people}
     for p in book.paths:
+        if gone := [x for x in p.who if x not in roles]:
+            what = f"The journey “{p.name}” needs {', '.join(gone)}, which no kind of person of the book is."
+            out.append(_hole(23, p.id, what, "Name people of the book.", f"paths:{p.id}"))
         fields = [
             ("how it starts", p.starts.strip()),
             ("what else can happen", p.branches),

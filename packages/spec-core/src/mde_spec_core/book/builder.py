@@ -14,7 +14,7 @@ import yaml
 from .base import Line, Rec
 from .book import Book
 from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
-from .screens import ScreenWorks
+from .screens import Motion, ScreenWorks
 from .texts import snake
 from .works import Decision, Message, Operation, PhonePart, Rule
 
@@ -278,6 +278,72 @@ def _look(book: Book) -> None:
         c.must_hold.append(f"{_SOUND}{look.sound.strip()}")
 
 
+def choices_of(book: Book, ref: str) -> list[str]:
+    """The values of a choice field, named ``Thing.field``; empty for anything else."""
+    thing, _, name = ref.partition(".")
+    return next(
+        (
+            list(f.choices)
+            for t in book.things
+            if t.name == thing
+            for f in t.fields
+            if f.name == name
+        ),
+        [],
+    )
+
+
+def _choices(book: Book) -> None:
+    """The builder takes the values of a choice from the field it stands for: a call value names that field, and an
+    input on a screen says its values."""
+    fields = [(t, f) for t in book.things for f in t.fields if f.choices]
+    for op in book.operations:
+        for v in (*op.ins, *op.outs):
+            if v.type == "choice" and not v.ref:
+                same = [f"{t.name}.{f.name}" for t, f in fields if f.name == v.name]
+                v.ref = same[0] if len(same) == 1 else ""
+    calls = {op.name: op for op in book.operations}
+    for works in book.works:
+        for box in works.inputs:
+            if box.type != "choice":
+                continue
+            typed = f"typed.{box.id.rsplit('.', 1)[-1]}"
+            refs = [box.writes] + [
+                v.ref
+                for a in works.actions
+                if a.operation in calls
+                for sent in a.sends
+                if sent.comes_from == typed
+                for v in calls[a.operation].ins
+                if v.name == sent.name
+            ]
+            values = next((c for r in refs if (c := choices_of(book, r))), [])
+            said = f"{box.limits} {box.what}".casefold()
+            if values and not all(c.casefold() in said for c in values):
+                box.limits = "; ".join(x for x in (box.limits, "one of: " + ", ".join(values)) if x)
+
+
+_ADDED_MOTION = "added: every screen answers with one short movement"
+
+
+def _motion(book: Book) -> None:
+    """Movement is not optional: a layout nothing moves in gets the chosen look's own, and a main screen with nothing to
+    remember it by gets the look's one moment."""
+    look = chosen_look(book)
+    if look is None or not look.motion:
+        return
+    usual, moment = look.motion[0], look.motion[-1]
+    main = {b.id for b in book.briefs if b.main}
+    for screen in book.screen_looks:
+        for layout in screen.layouts:
+            if not layout.moves:
+                layout.moves = [
+                    Motion(what=usual.what, why=_ADDED_MOTION, without_motion=usual.without_motion)
+                ]
+            if screen.id in main and not layout.remembered_for.strip():
+                layout.remembered_for = moment.what
+
+
 def fit_for_builder(book: Book) -> None:
     """Every rule of the builder that code can keep without a writer."""
     if not any(_PLATFORM.search(x.text) for x in book.app if x.id != PLATFORM_LINE):
@@ -287,3 +353,5 @@ def fit_for_builder(book: Book) -> None:
     _messages(book)
     _states_and_worries(book)
     _look(book)
+    _motion(book)
+    _choices(book)

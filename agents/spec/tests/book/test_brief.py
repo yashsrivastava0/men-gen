@@ -31,7 +31,11 @@ from mde_spec_agent.lanes.book.loosen.spec import every_screen, lost_lines, noth
 from mde_spec_agent.lanes.book.settle.mock import handle as settle_baseline
 from mde_spec_agent.lanes.book.settle.schema import AddedFactRow, DecisionRow, NewRuleRow, SettleOut
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
-from mde_spec_agent.lanes.book.settle.spec import every_line, what_does_not_work_says_what_it_was
+from mde_spec_agent.lanes.book.settle.spec import (
+    every_line,
+    says_something,
+    what_does_not_work_says_what_it_was,
+)
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.checks import run_checks
 
@@ -348,3 +352,8 @@ def test_the_prompts_show_what_is_needed_and_no_empty_part(small, open_book):
     settle = render(SETTLE.spec, by_call[SETTLE.id])
     assert "CHK-001 May one book" in settle.user and "Chat between neighbours" in settle.user
     assert "WHAT RESEARCH FOUND" not in settle.user  # there is no research in this run
+
+
+def test_lines_left_out_are_asked_for_once_and_do_not_fail_the_part() -> None:
+    assert every_line in SETTLE.asks_again and every_line not in SETTLE.validators
+    assert says_something in SETTLE.validators

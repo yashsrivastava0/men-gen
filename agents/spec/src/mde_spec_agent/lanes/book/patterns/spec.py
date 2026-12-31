@@ -43,7 +43,8 @@ CALL = make(
     given=PatternsIn,
     answer=PatternsOut,
     route="deep",
-    effort="high",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
     untrusted=("looks", "character", "facts", "places", "everywhere", "research", "questions"),
     fallback=handle,
     validators=(enough_options, names_of_components),

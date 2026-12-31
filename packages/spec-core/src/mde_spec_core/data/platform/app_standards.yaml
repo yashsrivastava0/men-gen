@@ -1,0 +1,109 @@
+# What every app does without anybody asking for it (D-483). Code adds these to "behaviour everywhere" as
+# added lines (origin "usual"), so they are stated once and every screen and builder reads them. A sheet, a package
+# line or the chosen look that says otherwise holds instead. Plain descriptions only: the words the app shows are
+# written screen by screen, in the app's language.
+#
+# when:  always | sign_in (somebody signs in) | payment (paying in the app) | paying_outside (paying, but not in the app)
+#        | tabs (a role has two main places or more)
+version: 1
+
+lines:
+  - topic: entry
+    when: sign_in
+    text: >-
+      Signed out, the app opens on the welcome or sign-in screen. Signed in, it opens on the first screen of that
+      person's role, never on sign-in. Signing out leads back to the welcome screen.
+  - topic: pretend_sign_in
+    when: sign_in
+    text: >-
+      Signing in is pretend: any filled-in value signs in and any filled-in code is right. Nothing is really sent.
+  - topic: pretend_payment
+    when: payment
+    text: >-
+      Paying is pretend: any filled-in card pays and nothing is charged. The app still shows paying, paid and, where a
+      screen says so, not paid.
+  - topic: paying_outside
+    when: paying_outside
+    text: >-
+      Nobody pays inside the app: where something costs, the screen says the price and how and where it is paid, and
+      never asks for a card.
+  - topic: top_bar
+    when: always
+    text: >-
+      A screen reached from another has a top bar with a way back at its start and the screen's title; the first screen
+      of a main place has the title and no way back. At most two actions stand at the end of the bar.
+  - topic: bottom_bar
+    when: tabs
+    text: >-
+      The main places stand in a bar at the foot, each an icon with its word under it, the present one marked, never
+      more than five. Every other screen is reached from one of them and leads back to it.
+  - topic: buttons
+    when: always
+    text: >-
+      A screen has one main button, with the same shape and place everywhere; other buttons are quieter. A button that
+      deletes or cancels something asks first and names what goes.
+  - topic: cards_and_rows
+    when: always
+    text: >-
+      The same thing looks the same wherever it stands: one card or row for it, touchable as a whole, with the picture,
+      name and details in the same order.
+  - topic: search
+    when: always
+    text: >-
+      A list that can grow past one screenful has a search field at its top that searches while one types and is
+      cleared with one touch; the same field everywhere.
+  - topic: lists
+    when: always
+    text: >-
+      Every list says in which order its rows stand. While it loads it shows grey shapes of its rows. With nothing there
+      yet it says so in one sentence, with the button that adds the first one when this person can add one. With nothing
+      found by a search or a filter it says so and clears it with one touch. When loading fails it says so and tries
+      again at a touch. More rows load when one reaches the end, and pulling it down loads it again.
+  - topic: forms
+    when: always
+    text: >-
+      Every input has a limit and the keyboard that fits it (number, phone, e-mail, name, date) and says at the input
+      what is wrong when one leaves it. While a form is sent its button shows that it waits and cannot be pressed
+      again. Success is said. A failure keeps everything typed and says what to do. When the answer got lost, the app
+      first looks whether it arrived before it sends again. What can be undone offers undo for a few seconds.
+  - topic: place_time
+    when: always
+    text: >-
+      A day or a time is that of the place the app is about, also when the phone is set to another one.
+  - topic: outside_down
+    when: always
+    text: >-
+      When a service outside the app (a map, sending a message, paying) does not answer, the screen says so, keeps what
+      was typed and offers to try again; the rest of the app goes on working.
+  - topic: counts
+    when: always
+    text: >-
+      A text that holds a count has one form for one and one for every other number.
+  - topic: icons_and_pictures
+    when: always
+    text: >-
+      One set of icons, the same icon for the same thing, and with its word wherever it stands for a place. Pictures
+      keep their shape and are never stretched; while one loads or is missing, a drawn stand-in of the same size holds
+      its place.
+  - topic: spacing_and_text
+    when: always
+    text: >-
+      Distances from the edge, spaces between things and text sizes come from the chosen look and are the same on every
+      screen.
+  - topic: motion_and_gestures
+    when: always
+    text: >-
+      Pages come in from the side and go back with a swipe; sheets come from below and close with a drag down. What one
+      does is answered at once with a short movement or a change one can see. With motion turned off in the phone,
+      nothing moves and everything still works.
+  - topic: phone_sizes
+    when: always
+    text: >-
+      It works on a small phone (320 points wide) and a large one: nothing is cut off, long pages scroll, and on a large
+      phone the content stays in a column instead of stretching.
+  - topic: app_icon_and_start
+    when: always
+    text: >-
+      The app icon and the opening screen are one simple drawing from the world of the app on the main colour of the
+      chosen look, with the app's name on the opening screen; the opening screen stays only until the first screen is
+      ready.

@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from evals.spec_book.appendix_a import book as appendix_a
+from mde_spec_agent.lanes.book.sorting import _more_screens
 from mde_spec_core.book import CheckInput, NotNeeded
 from mde_spec_core.book.builder import (
     PLATFORM_LINE,
@@ -22,6 +23,10 @@ from mde_spec_core.book.builder import (
 )
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.looks import LookMotion
+from mde_spec_core.book.screens import Input, ScreenBrief
+from mde_spec_core.book.standards import add_standards
+from mde_spec_core.book.texts import texts_of
+from mde_spec_core.book.typefaces import shipped, shown
 from mde_spec_core.book.works import Message
 
 HARNESS = Path(__file__).parents[4] / "harness"
@@ -122,3 +127,63 @@ def test_the_platform_is_said() -> None:
         for f in run_checks(CheckInput(book=book), only=(22,))
         if f.where == "APP" and "phones" in f.what
     ]
+
+
+def test_the_shipped_typefaces_are_the_ones_the_builder_has() -> None:
+    catalogue = json.loads((HARNESS / "fonts" / "catalogue.json").read_text())
+    assert shipped() == {f["family"] for f in catalogue["families"]}
+    offered = shown(["Latin"]).splitlines()
+    assert offered and all(row.partition(" (")[0] in shipped() for row in offered)
+
+
+def test_every_book_gets_what_every_app_does_and_running_twice_changes_nothing() -> None:
+    book = appendix_a()
+    add_standards(book, signs_in=True)
+    once = [x.id for x in book.everywhere]
+    add_standards(book, signs_in=True)
+    assert [x.id for x in book.everywhere] == once
+    assert {"EVW.entry", "EVW.lists", "EVW.forms", "EVW.pretend_sign_in"} <= set(once)
+    assert "EVW.pretend_payment" not in once  # the package says nothing about paying
+
+
+def test_a_counted_text_stands_for_one_and_for_every_other_count() -> None:
+    book = appendix_a()
+    part = book.works[0].parts[0]
+    part.says = "{count} are in your order."
+    keys = {w.key for w in texts_of(book)}
+    forms = {k for k in keys if k.endswith((".one", ".other"))}
+    assert len(forms) == 2 and all(k.rsplit(".", 1)[0] in keys for k in forms)
+
+
+def test_a_layout_nothing_moves_in_gets_the_looks_own_movement() -> None:
+    book = appendix_a()
+    screen = book.screen_looks[0]
+    for layout in screen.layouts:
+        layout.moves, layout.remembered_for = [], ""
+    fit_for_builder(book)
+    assert all(layout.moves for layout in book.screen_looks[0].layouts)
+
+
+def test_a_choice_keeps_its_values_on_the_screen_and_in_the_call() -> None:
+    book = appendix_a()
+    field = book.things[0].fields[0]
+    field.type, field.choices = "choice", ["small", "large"]
+    box = Input(id="SCR-003.size", what="size", type="choice", writes=f"Order.{field.name}")
+    book.works[0].inputs = [box]
+    fit_for_builder(book)
+    assert "one of: small, large" in book.works[0].inputs[0].limits
+    fit_for_builder(book)
+    assert book.works[0].inputs[0].limits.count("one of:") == 1
+
+
+def test_a_person_with_more_than_five_places_gets_a_more_screen() -> None:
+    book = appendix_a()
+    person = book.people[0]
+    book.briefs = [
+        ScreenBrief(id=f"SCR-00{n}", name=f"Place {n}", main_place=min(n, 5)) for n in range(1, 8)
+    ]
+    person.main_places = [b.id for b in book.briefs]
+    _more_screens(book)
+    assert person.main_places == ["SCR-001", "SCR-002", "SCR-003", "SCR-004", "SCR-008"]
+    assert book.briefs[-1].name == "More" and "Place 7 (SCR-007)" in book.briefs[-1].facts[0].text
+    assert book.briefs[6].main_place == 0
