@@ -32,7 +32,7 @@ LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass
 
 **Cost and yes.** Every book run says first what it expects: sheets, model calls, searches and USD (`book/estimate.py`; on Research's page in the start dialog). A live run that the money left cannot finish (the estimate times 1.25) does not start. After the run, `cost.json` in the run folder holds the estimate beside what was used, with the number of calls that got no answer (fallbacks). On the book page of Research, **Yes, go on with this research** records the person's yes; on the website, **Write my plan** records it.
 
-For the small laundry-room package on `claude-haiku-5-5` the estimate is about USD 1.07 and 150 searches; no live run has measured it yet. A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
+For the small laundry-room package on `claude-haiku-5-5` the estimate is about USD 1.96 and 150 searches. It is set from one live run (2027-01-01) that did not finish, so part of it is still a guess (`data/book/estimate.yaml` marks which rows). A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
 
 | Wish | How |
 | --- | --- |

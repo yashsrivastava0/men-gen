@@ -31,6 +31,7 @@ from mde_research_agent.book.questions import allowances
 from mde_research_agent.book.trace import read_trace
 from mde_research_agent.domain.book_run import Order
 from mde_research_agent.intake.pack import Pack
+from mde_research_agent.spend import ledger_run_spend
 
 COST_FILE = "cost.json"
 GUARD_SHARE = Decimal(
@@ -170,8 +171,9 @@ def said(e: Estimate, model: str = "") -> str:
     )
 
 
-def actual(folder: Path) -> Actual:
-    """What a run used, from its trace (a run that went on counts every part of it once)."""
+def actual(folder: Path, *, ledger: Path | None = None, run_id: str = "") -> Actual:
+    """What a run used, from its trace (a run that went on counts every part of it once). The money is what the gateway's
+    ledger holds for the run: the trace has only the answer a call ended with, not its tries and the longer retry."""
     lines = read_trace(folder)
     calls = [x for x in lines if x.kind == "call" and not x.cached]
     searches = [x for x in lines if x.kind == "search" and not x.cached and not x.error]
@@ -180,7 +182,9 @@ def actual(folder: Path) -> Actual:
         fallbacks=sum(1 for x in calls if x.error),
         input_tokens=sum(x.tokens_in for x in calls),
         output_tokens=sum(x.tokens_out for x in calls),
-        model_usd=round(sum(x.cost_micros for x in calls) / 1e6, 4),
+        model_usd=round(
+            max(sum(x.cost_micros for x in calls), ledger_run_spend(ledger, run_id)) / 1e6, 4
+        ),
         searches=len(searches),
         search_usd=round(sum(x.cost_micros for x in lines if x.kind == "search") / 1e6, 4),
         pages=sum(1 for x in lines if x.kind == "page" and not x.cached and not x.error),
@@ -196,12 +200,14 @@ def cost_said(used: Actual, expected: Mapping[str, Any] | None) -> str:
     )
 
 
-def write_cost(folder: Path, expected: Estimate | None) -> Actual:
+def write_cost(
+    folder: Path, expected: Estimate | None, *, ledger: Path | None = None, run_id: str = ""
+) -> Actual:
     """``cost.json``: the estimate of the first start beside what the run has used so far."""
     path = Path(folder) / COST_FILE
     old = read_cost(folder)
     before = old.get("expected") or (expected.model_dump() if expected else None)
-    used = actual(folder)
+    used = actual(folder, ledger=ledger, run_id=run_id)
     path.write_text(
         json.dumps({"expected": before, "actual": used.model_dump()}, indent=1) + "\n",
         encoding="utf-8",

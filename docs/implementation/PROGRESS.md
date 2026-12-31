@@ -616,5 +616,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Cost before the run, `cost.json`, the recorded yes on Research's page and the website (6c3f014d)
 - [x] High and medium reasoning effort, higher output and time limits (f77bd130); stop when the model never answers (72ddecd3)
 - [x] Offline runs: both stand-in packages, one offline Compass talk, one enlarged package (largest prompt 26k tokens)
-- [ ] Two live runs on Haiku and the quality bar (blocked: the Anthropic key in `.env` is rejected; no money spent)
+- [x] First live run, up to the money cap: partial book, USD 2.01 (`data/book-runs/laundry-haiku-a`)
+- [x] Fixes from that run, offline: wait for a half-open breaker, `enhance_sheet` at medium, real cost from the ledger, estimate set from the measured calls (D-472)
+- [ ] Finish that run, make the second one, pass the quality bar (needs the owner's yes for more money)
 
