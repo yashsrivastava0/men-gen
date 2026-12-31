@@ -310,7 +310,7 @@ The capability record says how a note travels: `note_role: system` sends a syste
 Run before every request:
 
 ```text
-cap   = min(model window, price step, job soft cap)
+cap   = min(model window, the record's context_cap or else its price step, job soft cap)
 held  = last request as the vendor counted it (input + cache read + cache write) + its output
 added = our estimate of everything appended since
 left  = cap − held − added × 1.15 − output limit of the job      (thinking is inside the output limit)
@@ -320,7 +320,7 @@ if left < context.reserve (20,000, guess): hand over
 | Model (examples) | Window | Price step | Job soft cap (guess) | Cap used |
 | --- | --- | --- | --- | --- |
 | Claude Sonnet 5.6, screen | 1,000,000 | none | 180,000 | 180,000 |
-| Claude Haiku 5.5 | 1,000,000 | 100,000 (5 times the price above it) | none | 100,000 |
+| Claude Haiku 5.5 | 1,000,000 | 100,000 (5 times the price above it) | none | 200,000 (its `context_cap`, D-465) |
 | GPT-6.1 Sol | 1,050,000 | 272,000 (input 2 times, output 1.5 times) | 180,000 as screen backup | 180,000 |
 
 With a 1M window the window is rarely the limit. Money and attention are (quality loss in very long conversations is a guess).
@@ -369,7 +369,7 @@ When `done` was given (a fixer after a failed try), the last part holds: summary
 
 ## 6.11 The two config files
 
-Model names are examples from today's catalogs, not advice. The owner's rule: strong for shared work, examples and hard repairs; cheaper for plain screens.
+Model names are examples from today's catalogs, not advice. The owner's rule: strong for shared work, examples and hard repairs; cheaper for plain screens. Since 2027-01-01 Haiku writes the screens and most other jobs (D-465): the shipped choice is `harness/config/settings.yaml`, not the copy below.
 
 ```yaml
 # config/settings.yaml: what each job uses. Money is in micro-dollars.

@@ -246,7 +246,7 @@ A call parked by a test delay on a held clock does not count; a test waits for t
 | Screen reader | heading first; `announce()` after a change (web: live region); focus to the first wrong field; marks are words, not only colour; a button names its item (`about=`); a grey button says why |
 | Touch, direction | targets at least 44 pt; only start/end styles, never left/right, so right-to-left languages work |
 | Reduced motion | kit motion reads the setting; each of the 4 styles has a still form |
-| Effects | `effects.level`: full, light or none (platform, slow phone, reduced motion, web). Every effect has a fallback; a switch forces `none` so fallbacks are seen |
+| Effects | `effects.level`: full, light or none (slow phone; a switch). The browser draws gradients and blur (D-465); glass is plain on Android. Every effect has a fallback; a switch forces `none` so fallbacks are seen |
 | Skia on web | its engine is loaded before first use; fallback until then |
 | Keyboard, safe areas | handled by the kit's screen frame, never by a screen |
 | Long lists | kit list on FlashList: key is the entity ID; first load, empty, next page, failed page; next page asked once; scroll place kept on back. Rows off screen do not exist, so the test driver scrolls with `__mde.scrollTo(testID)` |

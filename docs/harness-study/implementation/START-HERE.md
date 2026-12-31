@@ -1,5 +1,7 @@
 # Start here: the night run on the harness
 
+**Since 2027-01-01 the work goes in the four phases at the top of [STATUS.md](STATUS.md)** (Phase 1 done). The page below is the night run of 2026-12-31: its set-up and rules of proof still hold.
+
 Written 2026-12-31 for a Claude Code cloud session that works while the owner is away. What works today: [STATUS.md](STATUS.md). The design behind the code: [design/](../design/README.md), whose [decisions page](../design/00-decisions.md) wins. The folder map: [PLAN.md](PLAN.md).
 
 ## The goal

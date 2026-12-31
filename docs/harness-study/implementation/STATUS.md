@@ -1,5 +1,25 @@
 # Status of the coding harness
 
+## Phase 1: what blocked a real run, 2027-01-01 (Mac, Claude)
+
+No model call was made. 1099 unit tests passed, 31 skipped, 1 failed (the memory limit on a busy machine; passed alone). Types and layers clean.
+
+| Blocker | Now | Proof |
+| --- | --- | --- |
+| Haiku ran out of room | its conversation may grow to 200,000; Haiku writes most jobs, Sonnet the consistency work (D-465) | unit tests; not yet run live |
+| Design decisions were lost | every later worker reads them | on the stopped gym build: 7 decisions, about 2,000 tokens |
+| The browser preview was flat | gradients and blur are drawn, also in the screenshots | seen in a headless browser on a test screen; not on a phone |
+| Keys in the repository's `.env` were not found | read after `harness/.env` | `models` shows the Anthropic and picture keys |
+
+## The phases from here (owner, 2027-01-01)
+
+1. **Blockers:** done, above.
+2. **Premium screens:** kit on HeroUI Native, motion, transitions and gestures, chart, map and drawing parts, the Expo and Callstack skills and a short anti-slop list, an MCP point for the design and kit workers, one sample screen.
+3. **The gym app end to end:** all screens, a change request, Build backend, a phone.
+4. **The golden test:** a 10-screen app with test data and a pass list; the harness is fixed, not the app.
+
+Phases 3 and 4 need real model money beyond the repository's USD 8 ceiling (a guess: about USD 30), which only the owner raises.
+
 ## First run with a real model, 2027-01-01 (Mac, Claude)
 
 **Today's measure (estimates):** about 90% written, about 40% seen working, 0 of the 6 "version one is done" points.
