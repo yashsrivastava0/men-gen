@@ -52,4 +52,13 @@ export { Confirm, type ConfirmProps } from './motion/Confirm';
 export { useMotion, usePressMotion, type Move } from './motion/motion';
 
 export { Bar, type BarPlace, type BarProps } from './Bar';
+export { Segmented, type SegmentedProps } from './controls/Segmented';
+export { Avatar, type AvatarProps } from './controls/Avatar';
+export { ProgressRing, type ProgressRingProps } from './controls/ProgressRing';
+export { Stepper, type StepperProps } from './controls/Stepper';
+export { Slider, type SliderProps } from './controls/Slider';
+export { Rating, type RatingProps } from './controls/Rating';
+export { Pager, type PagerProps } from './controls/Pager';
+export { Celebrate, type CelebrateProps } from './controls/Celebrate';
+
 export { itemId, subId } from './ids';

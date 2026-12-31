@@ -39,6 +39,16 @@ INPUT   (with react-hook-form: value={field.value} onChange={field.onChange} onB
 <TimeField testID label value:'HH:mm'|null onChange(time) step?=15 min? max? format?(time) placeholder? hint? error? blocked? icon?/>
 <PictureField testID label value:uri|null onChange(uri|null) pick:()=>Promise<uri|null> words={{add,change,there,remove?}} icon? ratio?=4/3 error? blocked?/>
 
+CONTROLS
+<Segmented testID label options=[{value,label,blocked?}] value onChange(value) showLabel? blocked?/>   two to four in one track; each: <testID>:<value>
+<Avatar testID name source? size?=44 label? decorative? onPress?/>   picture, or the initials of name; source as in Picture
+<ProgressRing testID label value:0..1 words? note? size?=132 thickness? tone?='main'>{children?}</ProgressRing>   a ring that fills, words in the middle
+<Stepper testID label value onChange(number) lessLabel moreLabel min?=0 max? step?=1 shown?(value) showLabel?=true blocked?/>   <testID>.less .more .value
+<Slider testID label value onChange(number) min?=0 max?=100 step?=1 shown?(value) showLabel?=true ends?=[low,high] blocked?/>   drag, tap, arrows
+<Rating testID label value onChange?(stars) max?=5 shown? starLabel?(n) size? tone?='main' blocked?/>   no onChange: read only, parts of stars; each: <testID>:<n>
+<Pager testID label value:page from 0 onChange(page) pageLabel(n,of) peek?=0 gap?=1>{one child per page}</Pager>   swipe sideways, dots <testID>:<page>; peek: carousel
+<Celebrate testID when label title? note? size?=104 tone?='main' haptic?=true/>   the one special moment of a journey; nothing until `when`, then plays once
+
 LIST
 <List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
    scrolls itself; the first rows arrive one after another and a new row fades in by itself. inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
