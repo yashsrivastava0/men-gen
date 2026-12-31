@@ -210,6 +210,7 @@ def screen(out: Writer, s: b.ScreenSheet, book: b.Book, nf: dict[str, b.NotFound
     tags = [w["main_screen"]] if s.main else []
     tags += [w["depth_short"]] if s.depth == "short" else []
     sheet_head(out, s, tags)
+    app_ways(out, at, s.ways, {a.id: a.name for a in book.apps})
     if s.first_question:
         out.para(marked(s.first_question, w["first_question"]), f"{at} first_question")
     if s.content:
@@ -223,6 +224,9 @@ def screen(out: Writer, s: b.ScreenSheet, book: b.Book, nf: dict[str, b.NotFound
             more += f" {w['follows']}: {esc(x.follows)}" if x.follows else ""
             out.item(f"{esc(x.button)}: {esc(x.text)}{more} {mark_of(x)}", f"{at} buttons[{i}]")
     states(out, at, s.states)
+    lines(out, w["rules"], s.rules, at, "rules")
+    lines(out, w["data"], s.data, at, "data")
+    lines(out, w["pictures"], s.pictures, at, "pictures")
     lines(out, w["filter_sort"], s.filter_sort, at, "filter_sort")
     if s.components:
         out.label(w["components"], at)

@@ -18,7 +18,7 @@ from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book.writing import TEMPLATES, WriteIn
 
 CALL_ID = "rsch.book.write_sheet"
-VERSION = 1
+VERSION = 2
 
 
 def sheet_spec(

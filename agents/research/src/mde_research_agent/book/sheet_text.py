@@ -141,7 +141,11 @@ def sheet_text(s: SheetBase) -> str:
     elif isinstance(s, ScreenSheet):
         out += [f"first_question: {_marked(s.first_question)}"] if s.first_question else []
         out += _rows("content", s.content, "part") + _rows("buttons", s.buttons, "button")
-        out += _rows("states", s.states, "state") + _rows("filter_sort", s.filter_sort)
+        for i, way in enumerate(s.ways):
+            out += _rows(f"ways[{i}] {way.app}", way.steps)
+        out += _rows("states", s.states, "state") + _rows("rules", s.rules)
+        out += _rows("data", s.data) + _rows("pictures", s.pictures)
+        out += _rows("filter_sort", s.filter_sort)
         out += _rows("components", s.components, "part", "option")
         out += [f"references: {', '.join(s.references)}"] if s.references else []
         out += [f"no_reference: {s.no_reference}"] if s.no_reference else []

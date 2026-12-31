@@ -11,7 +11,7 @@ from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book.write_sheet import sheet_spec
 
 CALL_ID = "rsch.book.enhance_sheet"
-VERSION = 1
+VERSION = 2
 _T = "book_enhance_sheet"
 
 FEATURE = sheet_spec(
