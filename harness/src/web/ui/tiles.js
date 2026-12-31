@@ -40,12 +40,17 @@ export async function openScreen(id) {
   /** @param {string} title @param {any[]} items @param {(x: any) => Node} row */
   const list = (title, items, row) => (items?.length ? el('section', {}, el('h3', {}, title), el('ul', { class: 'rows' }, ...items.map(row))) : null);
   const stuck = d.task && ['blocked', 'failed', 'placeholder', 'needs_user'].includes(d.task.status);
+  /** @param {string} url @param {string} where @param {string} caption */
+  const picture = (url, where, caption) => el('figure', {}, el('img', { src: url, alt: `${where} picture of ${d.title}` }), el('figcaption', {}, caption));
   dialog.replaceChildren(
     el('header', {}, el('div', {}, el('h2', {}, d.title), el('p', { class: 'quiet' }, `${d.screen} · ${d.group} · ${d.state}`)),
       el('button', { onclick: () => dialog.close() }, 'Close')),
     el('div', { class: 'detail-body' },
-      el('div', { class: 'shots' }, ...(d.shots.length ? d.shots.slice(0, 6).map((/** @type {any} */ x) => el('figure', {}, el('img', { src: x.url, alt: `Picture of ${d.title}` }), el('figcaption', {}, x.file)))
-        : [el('p', { class: 'quiet' }, 'No picture yet.')])),
+      el('div', { class: 'shots' },
+        el('div', {}, el('h3', {}, 'Browser'), ...(d.shots.length ? d.shots.slice(0, 6).map((/** @type {any} */ x) => picture(x.url, 'Browser', x.file))
+          : [el('p', { class: 'quiet' }, 'No picture yet.')])),
+        el('div', {}, el('h3', {}, 'Phone'), ...d.phone.pictures.map((/** @type {any} */ x) => picture(x.url, 'Phone', x.label)),
+          d.phone.say && el('p', { class: 'quiet' }, d.phone.say))),
       el('div', {},
         d.sheet && el('p', { class: 'job' }, d.sheet.job),
         d.task?.say && el('p', {}, d.task.say),

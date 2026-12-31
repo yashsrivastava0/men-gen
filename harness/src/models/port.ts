@@ -1,5 +1,5 @@
 /** createModelPort: every model call of the harness goes through here. `config.live` is the only switch for real calls. */
-import type { Clock, HarnessConfig, ModelPort, ResolvedModel, StateStore } from '../contracts/index.ts';
+import type { CallIdentity, Clock, HarnessConfig, JobName, ModelPort, ResolvedModel, StateStore } from '../contracts/index.ts';
 import { ask } from './ask.ts';
 import { Breaker } from './breaker.ts';
 import { Limiter } from './limiter.ts';
@@ -11,7 +11,7 @@ import { probeModels } from './probe.ts';
 import { resolveModel } from './resolve.ts';
 import { sortProblem, waitMs } from './sort.ts';
 import { streamFor } from './stream.ts';
-import type { StreamParts } from './stream.ts';
+import type { SearchOptions, StreamParts } from './stream.ts';
 import { WarmFronts } from './warm.ts';
 
 export interface ModelPortDeps {
@@ -23,7 +23,12 @@ export interface ModelPortDeps {
   random?: () => number;
 }
 
-export function createModelPort(deps: ModelPortDeps): ModelPort {
+/** ModelPort plus one question answered with the vendor's own web search (web_search, src/tools). */
+export type ModelPortWithSearch = ModelPort & {
+  search(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string }, o: Omit<SearchOptions, 'done'>): Promise<{ text: string; cost_micro_usd: number; searches: number }>;
+};
+
+export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
   const { config, state, clock } = deps;
   const { settings } = config;
   const random = deps.random ?? Math.random;
@@ -36,12 +41,18 @@ export function createModelPort(deps: ModelPortDeps): ModelPort {
     limiter: (m) => keep(limiters, `${m.record.vendor}|${m.record.id}`, () => new Limiter({ clock, max: settings.workers.max, calmMs: settings.rate.calm_s * 1000, ageMs: settings.queue.age_step_min * 60_000 })),
     breaker: (m) => keep(breakers, m.record.vendor, () => new Breaker(clock, settings.outage.max_min * 60_000)),
   };
-  const port: ModelPort = {
+  const spent = (job: JobName, who: Omit<CallIdentity, 'job'>) => () => state.ledger.spent(who.task ? { task: who.task } : { job });
+  const port: ModelPortWithSearch = {
     resolve: (job, o) => resolveModel(config, job, o?.backup),
     streamFor: (model: ResolvedModel, who) => streamFor(parts, model, who),
     sort: sortProblem,
     waitBeforeRetry: (problem, attempt, message = '') => waitMs(problem, attempt, message, settings.retry, random()),
-    ask: (job, who, prompt) => ask(port, clock, () => state.ledger.spent(who.task ? { task: who.task } : { job }), job, who, prompt),
+    ask: (job, who, prompt) => ask(port, clock, spent(job, who), job, who, prompt),
+    search: async (job, who, prompt, o) => {
+      let searches = 0;
+      const answer = await ask(port, clock, spent(job, who), job, who, prompt, { search: { ...o, done: (found) => (searches = found) } });
+      return { ...answer, searches };
+    },
     probe: (jobs) => probeModels(port, config, state.hasBuild() ? state.build().id : 'probe', jobs),
     room: (job) => parts.limiter(resolveModel(config, job)).admits(),
     warmed: (job, key) => parts.warm.has(resolveModel(config, job).record, job, key),

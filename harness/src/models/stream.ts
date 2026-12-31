@@ -11,7 +11,8 @@ import type { PracticeModel } from './practice/model.ts';
 import { costOf, estimateTokens, worstCase } from './price.ts';
 import { SilenceWatch } from './silence.ts';
 import { sortProblem } from './sort.ts';
-import { keyFor, piModel, streamsOf } from './vendors.ts';
+import { keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
+import type { SearchLimits } from './vendors.ts';
 import type { WarmFronts } from './warm.ts';
 
 export interface StreamParts {
@@ -19,8 +20,12 @@ export interface StreamParts {
   practice: PracticeModel; money: Money; warm: WarmFronts;
   limiter(m: ResolvedModel): Limiter; breaker(m: ResolvedModel): Breaker;
 }
+/** A web search inside one request: its limits, the price of one search, and how many came back with something. */
+export type SearchOptions = SearchLimits & { price_micro_usd: number; done(found: number): void };
 /** `onWait` tells the runner that the time now passing is a queue, not a silent model; `front` is WorkerContext.hash. */
-export type PortOptions = SimpleStreamOptions & { onWait?: (waiting: boolean) => void; front?: string };
+export type PortOptions = SimpleStreamOptions & { onWait?: (waiting: boolean) => void; front?: string; search?: SearchOptions };
+
+const TOKENS_A_SEARCH = 15_000; // what one search's results may add to the input: for the money check only
 
 const LEVEL_IS_HIGH = new Set(['high', 'xhigh', 'max']);
 
@@ -43,8 +48,12 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     };
     const breaker = parts.breaker(model);
     const limiter = parts.limiter(model);
+    const search = options.search;
+    const searcher = search ? searchOf(record.vendor) : undefined;
+    if (search && !searcher) return fail(`error bad_request: ${record.id} has no web search of its own that can be held to a list of sites.`); // never an answer without the search
     const input = estimateTokens(context.messages);
-    const worst = worstCase(record, input, cached, model.output);
+    const worst = worstCase(record, input + (search?.uses ?? 0) * TOKENS_A_SEARCH, cached, model.output) + (search?.uses ?? 0) * (search?.price_micro_usd ?? 0);
+    const searched = { asked: 0, found: 0 };
     options.onWait?.(true);
     let ticket: Ticket;
     let settle: () => void;
@@ -78,12 +87,21 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     let end: Extract<AssistantMessageEvent, { type: 'done' | 'error' }> | null = null;
     let sawStart = false;
     try {
-      const { onWait: _wait, front: _front, ...rest } = options;
+      const { onWait: _wait, front: _front, search: _search, ...rest } = options;
       const sent: SimpleStreamOptions = {
         ...rest, signal: cut.signal, reasoning: model.level, maxTokens: model.output, cacheRetention: 'short', sessionId,
         disableContinuation: true, maxRetries: 0, maxRetryDelayMs: 0, identity: { attribution: null },
-        onPayload: (payload) => placeMarks(payload, record, context.messages, settings.cache),
-        onProviderStreamEvent: () => watch.beat(),
+        onPayload: (payload) => {
+          const marked = placeMarks(payload, record, context.messages, settings.cache);
+          return search ? searcher!.add(marked, search) : marked;
+        },
+        onProviderStreamEvent: (event) => {
+          watch.beat();
+          if (!searcher) return;
+          const seen = searcher.seen(event);
+          searched.asked += seen.asked;
+          searched.found += seen.found;
+        },
         onResponse: ({ headers }) => {
           requestId = headers['request-id'] ?? headers['x-request-id'] ?? '';
           retryAfter = retryAfterMs(headers, clock);
@@ -111,7 +129,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
       watch.stop();
       options.signal?.removeEventListener('abort', abort);
       try {
-        if (end) await account(end, context, ticket.sentAt, sawStart, requestId, input);
+        if (end) await account(end, context, ticket.sentAt, sawStart, requestId, input, searched.asked, searched.asked * (search?.price_micro_usd ?? 0));
       } finally {
         settle();
         ticket.release();
@@ -123,6 +141,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
       parts.warm.mark(record, who, ticket.sentAt, options.front);
       const u = end.message.usage;
       cached = u.input + u.cacheRead + u.cacheWrite;
+      search?.done(searched.found);
       out.push(end);
       return out.end();
     }
@@ -140,7 +159,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
   }
 
   /** One ledger line for every attempt that reached the vendor: a cut stream is still billed. */
-  async function account(end: Extract<AssistantMessageEvent, { type: 'done' | 'error' }>, context: TranscriptContext, sentAt: number, sawStart: boolean, requestId: string, input: number): Promise<void> {
+  async function account(end: Extract<AssistantMessageEvent, { type: 'done' | 'error' }>, context: TranscriptContext, sentAt: number, sawStart: boolean, requestId: string, input: number, searches: number, searchCost: number): Promise<void> {
     const message = end.type === 'done' ? end.message : end.error;
     const u = message.usage;
     let estimated = false;
@@ -155,7 +174,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
         estimated = true;
       }
     }
-    const cost = costOf(record, u);
+    const cost = costOf(record, u) + searchCost;
     const ok = end.type === 'done';
     await state.ledger.add({
       ts: clock.now().toISOString(), build: who.build, phase: who.phase, task: who.task, role: who.role, job: who.job,
@@ -165,8 +184,11 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     });
     const front = frontOf(context.messages);
     const parts4 = [context.messages[0], front.group ? context.messages.find((m) => m.role === 'user') : null];
+    const task = who.task ? state.tasks().find((t) => t.id === who.task) : undefined;
     state.log({
       kind: 'model', result: ok ? 'ok' : 'fail', task: who.task, conversation: who.conversation, job: who.job, model: record.id, attempt,
+      role: who.role, ...(task?.screen ? { screen: task.screen } : task?.screens?.length ? { screens: task.screens } : {}),
+      ...(task ? { try: (task.done_failures ?? 0) + 1 } : {}), ...(searches ? { searches } : {}),
       input: u.input, output: u.output, cache_read: u.cacheRead, cache_write: u.cacheWrite, cache_write_1h: u.cacheWrite1h ?? 0,
       cost_micro_usd: cost, estimated, stop: message.stopReason, ms: Math.round(clock.ms() - sentAt), request_id: requestId,
       prefix: sha256(JSON.stringify(parts4, (key, value: unknown) => (key === 'timestamp' ? undefined : value))),

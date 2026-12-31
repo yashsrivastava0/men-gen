@@ -81,6 +81,7 @@ export async function phone(ctx: CliContext, o: { app: string; platform: Platfor
         const line = (name: string, x: { verdict: Verdict; say: string }) => ctx.out(`${name}    ${x.verdict.replaceAll('-', ' ')}: ${plain(x.say)}`);
         line('Build', r.build);
         line('Tests', r.flows);
+        line('Pictures', r.shots);
         passed = r.build.verdict === 'pass' && r.flows.verdict === 'pass';
       }
       const shown = await hold(ctx, made);

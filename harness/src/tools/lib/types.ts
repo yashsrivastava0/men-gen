@@ -1,9 +1,20 @@
 /** What every tool gets: the other parts of the harness, and the memory of one conversation. */
 import type {
-  AppModelStore, BuildPaths, CheckService, Clock, Gate, Generators, HarnessConfig, ModelOpName, PictureService, Processes,
-  RequestService, RoleDefinition, StateStore, TaskRecord, ToolDefinition, ToolName, ToolResult, TrialService, Workspace,
+  AppModelStore, BuildPaths, CallIdentity, CheckService, Clock, Gate, Generators, HarnessConfig, JobName, ModelOpName, ModelPort,
+  PictureService, Processes, RequestService, RoleDefinition, StateStore, TaskRecord, ToolDefinition, ToolName, ToolResult,
+  TrialService, Workspace,
 } from '../../contracts/index.ts';
 import type { Seats } from '../../core/index.ts';
+import type { WebNet } from './web.ts';
+
+/** `web` of config/settings.yaml (the shape is checked in src/config/schema.ts). */
+export interface WebSettings { enabled: boolean; domains: string[]; calls_max: number; max_bytes: number; timeout_s: number; search_uses: number; search_price: number }
+
+/** A model with no tools of ours: it reads a page for the fixer, or searches with the vendor's own search (src/models). */
+export interface WebModel {
+  ask: ModelPort['ask'];
+  search?(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string }, o: { uses: number; domains: string[]; price_micro_usd: number }): Promise<{ text: string; searches: number }>;
+}
 
 export interface ToolDeps {
   paths: BuildPaths;
@@ -23,6 +34,10 @@ export interface ToolDeps {
   opHelp?: (op: ModelOpName) => string;
   /** the skill store of src/skills; read opens `skill:<name>` through it */
   skills?: SkillStore;
+  /** for web_fetch and web_search; without it they answer did-not-run */
+  modelPort?: WebModel;
+  /** the network web_fetch reads from; the real one when left out */
+  web?: WebNet;
 }
 export interface SkillStore { load(name: string): Promise<{ name: string; text: string }> }
 
@@ -41,6 +56,7 @@ export interface Session {
   lastShot: string | null;
   cannotRefused: boolean;
   reported: { question: string; screen: string }[];
+  webCalls: number; // web.calls_max for each conversation
 }
 
 export interface Call { signal: AbortSignal; task: TaskRecord }

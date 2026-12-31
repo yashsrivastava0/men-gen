@@ -25,6 +25,29 @@ export function shotUrl(shot: string | null): string | null {
   return SCREEN.test(screen) && FILE.test(file) ? `/api/shot/${screen}/${encodeURIComponent(file)}` : null;
 }
 
+/** Pictures from a simulator or phone, written by src/phone (shots.ts), with the record of its last run beside them. */
+const REAL = { ios: 'real-phone-ios.png', android: 'real-phone-android.png' } as const;
+const NAMES = { ios: 'iPhone', android: 'Android' } as const;
+export const isPhonePicture = (file: string): boolean => Object.values(REAL).includes(file as 'real-phone-ios.png');
+
+interface Kept { say: string; screens: Record<string, { verdict: string; say: string; version: string }> }
+
+export async function phoneShots(paths: { shots: string; state: string }, screen: string): Promise<{ pictures: { url: string; label: string; at: string }[]; say: string }> {
+  if (!SCREEN.test(screen)) return { pictures: [], say: '' };
+  const record = await readFile(join(paths.state, 'phone-shots.json'), 'utf8').then((t) => JSON.parse(t) as Partial<Record<keyof typeof REAL, Kept>>).catch(() => ({}) as Partial<Record<keyof typeof REAL, Kept>>);
+  const pictures: { url: string; label: string; at: string }[] = [];
+  const why: string[] = [];
+  for (const platform of ['ios', 'android'] as const) {
+    const info = await stat(join(paths.shots, screen, REAL[platform])).catch(() => null);
+    const run = record[platform];
+    const one = run?.screens[screen];
+    if (info) pictures.push({ url: `/api/shot/${screen}/${REAL[platform]}`, label: `${NAMES[platform]}${one?.version ? `, app ${one.version}` : ''}`, at: info.mtime.toISOString() });
+    else if (run) why.push(`${NAMES[platform]}: did not run. ${one && one.verdict !== 'pass' ? one.say : run.say}`);
+  }
+  if (!pictures.length && !why.length) why.push('Did not run: no picture from a simulator or a phone yet. "Build and test" under "On my phone" takes them.');
+  return { pictures, say: why.join(' ') };
+}
+
 export async function listShots(shotsDir: string, screen: string): Promise<{ file: string; url: string; at: string }[]> {
   if (!SCREEN.test(screen)) return [];
   const names = (await readdir(join(shotsDir, screen)).catch(() => [])).filter((name) => FILE.test(name));

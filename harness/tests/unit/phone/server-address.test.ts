@@ -71,7 +71,7 @@ describe('the server address of a phone', () => {
       gate: { startPreview: async () => (did.push('start'), { url: 'http://127.0.0.1:5290' }), stopPreview: async () => void did.push('stop') },
       phone: {
         tools: async () => [],
-        test: async (_m: unknown, _p: unknown, server?: string) => (did.push(`build with ${server}`), { build: { verdict: 'pass', say: 'built' }, flows: { verdict: 'pass', say: 'passed' } }),
+        test: async (_m: unknown, _p: unknown, server?: string) => (did.push(`build with ${server}`), { build: { verdict: 'pass', say: 'built' }, flows: { verdict: 'pass', say: 'passed' }, shots: { verdict: 'pass', say: 'taken' } }),
         open: async () => ({ ok: true, url: 'http://192.168.1.5:5290', app: 'shelf://?server=x', say: 'Open it.', stop: async () => void did.push('closed') }),
       },
     };
@@ -93,7 +93,7 @@ describe('the server address of a phone', () => {
     const got: unknown[] = [];
     const web = await createWeb({
       ...demo, port: 0, models: { load: async () => model },
-      phone: { tools: async () => [], open: async () => ({ ok: false, say: 'no' }), test: async (_m, _p, server) => (got.push(server), { build: { verdict: 'pass', say: '' }, flows: { verdict: 'pass', say: '' } }) },
+      phone: { tools: async () => [], open: async () => ({ ok: false, say: 'no' }), test: async (_m, _p, server) => (got.push(server), { build: { verdict: 'pass', say: '' }, flows: { verdict: 'pass', say: '' }, shots: { verdict: 'pass', say: '' } }) },
     });
     stops.push(() => web.stop());
     const token = /content="([\w-]{20,})"/.exec(await (await fetch(web.url)).text())![1]!;

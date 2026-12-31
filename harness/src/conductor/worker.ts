@@ -162,8 +162,9 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
 
 /** A lost worker goes again over its files; five times without progress and it is blocked. */
 async function restart(p: Parts, id: string, why: string): Promise<void> {
-  const restarts = p.d.state.task(id).restarts + 1;
-  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, why });
+  const task = p.d.state.task(id);
+  const restarts = task.restarts + 1;
+  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), why });
   if (restarts >= RESTARTS_MAX) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
   await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
 }
@@ -237,6 +238,7 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
     tries[fault.id] = (tries[fault.id] ?? 0) + 1;
     charged.push(fault);
   }
+  d.state.log({ kind: 'check', result: 'fail', what: 'a try counted at a limit', task: id, role: task.role, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), try: task.done_failures + 1, files: task.files.slice(0, 20).map((f) => f.path) });
   await writeReports(p, charged, { task: await tasks.patch(id, { tries, done_failures: task.done_failures + 1 }), picture: false });
 }
 

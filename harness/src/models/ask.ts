@@ -4,29 +4,31 @@ import type { Api, AssistantMessage, AssistantMessageEventStream, Model, Tool, T
 import type { CallIdentity, Clock, JobName, ModelPort, Picture, ResolvedModel } from '../contracts/index.ts';
 import { HarnessError } from '../core/index.ts';
 import type { PortOptions } from './stream.ts';
+import { searchOf } from './vendors.ts';
 
 type Fn = (model: Model<Api>, context: TranscriptContext, options?: PortOptions) => AssistantMessageEventStream;
 
-export async function askOnce(port: Pick<ModelPort, 'streamFor'>, model: ResolvedModel, who: CallIdentity, prompt: { system: string; user: string; pictures?: Picture[] }, tools: Tool[] = []): Promise<AssistantMessage> {
+export async function askOnce(port: Pick<ModelPort, 'streamFor'>, model: ResolvedModel, who: CallIdentity, prompt: { system: string; user: string; pictures?: Picture[] }, tools: Tool[] = [], options?: PortOptions): Promise<AssistantMessage> {
   const pi = port.streamFor(model, who);
   const user: UserMessage = {
     role: 'user', timestamp: 0,
     content: [{ type: 'text', text: prompt.user }, ...(prompt.pictures ?? []).map((p) => ({ type: 'image' as const, data: p.base64, mimeType: p.mime }))],
   };
-  return (pi.streamFn as Fn)(pi.model as Model<Api>, normalizeContext({ systemPrompt: prompt.system, messages: [user], tools })).result();
+  return (pi.streamFn as Fn)(pi.model as Model<Api>, normalizeContext({ systemPrompt: prompt.system, messages: [user], tools }), options).result();
 }
 
 export async function ask(
   port: Pick<ModelPort, 'streamFor' | 'resolve' | 'sort' | 'waitBeforeRetry'>, clock: Clock, costOfTask: () => number,
-  job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] },
+  job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }, options?: PortOptions,
 ): Promise<{ text: string; cost_micro_usd: number }> {
   const before = costOfTask();
   const main = port.resolve(job);
   const other = port.resolve(job, { backup: true });
-  let last = '';
-  for (const model of other.record.vendor === main.record.vendor ? [main] : [main, other]) {
+  let last = 'no model of this job has a web search';
+  const models = other.record.vendor === main.record.vendor ? [main] : [main, other];
+  for (const model of models.filter((m) => !options?.search || searchOf(m.record.vendor))) {
     for (let attempt = 1; ; attempt += 1) {
-      const reply = await askOnce(port, model, { ...who, job }, prompt);
+      const reply = await askOnce(port, model, { ...who, job }, prompt, [], options);
       if (reply.stopReason !== 'error' && reply.stopReason !== 'aborted') {
         const text = reply.content.flatMap((c) => (c.type === 'text' ? [c.text] : [])).join('\n').trim();
         if (text) return { text, cost_micro_usd: costOfTask() - before };

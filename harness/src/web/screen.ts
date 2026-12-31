@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { BuildPaths, Conductor, ScreenModel, StateStore } from '../contracts/index.ts';
 import { readJson, redactDeep } from '../core/index.ts';
 import { coverage } from './report.ts';
-import { listShots, shotUrl } from './shots.ts';
+import { isPhonePicture, listShots, phoneShots, shotUrl } from './shots.ts';
 
 export async function screenDetail(o: { paths: BuildPaths; state: StateStore; conductor: Conductor }, id: string): Promise<Record<string, unknown> | null> {
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return null;
@@ -26,7 +26,8 @@ export async function screenDetail(o: { paths: BuildPaths; state: StateStore; co
     group: tile.group,
     state: tile.state,
     shot: shotUrl(tile.shot),
-    shots: await listShots(o.paths.shots, id),
+    shots: (await listShots(o.paths.shots, id)).filter((s) => !isPhonePicture(s.file)),
+    phone: await phoneShots(o.paths, id),
     checklist: [...lines, ...rest],
     faults: o.state.faults().filter((f) => f.screen === id && f.status !== 'dropped')
       .map((f) => ({ id: f.id, check: f.check, message: f.message, status: f.status, attempts: f.attempts, expected: f.expected, got: f.got })),

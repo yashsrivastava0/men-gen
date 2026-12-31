@@ -5,6 +5,7 @@ import { exists, messageOf, newId, readJson } from '../core/index.ts';
 import { closeFaults } from './faults.ts';
 import { isPlaceholder } from './kinds.ts';
 import type { Preview } from './preview.ts';
+import { logFiles } from './text.ts';
 import type { GateDeps, Staged } from './types.ts';
 import { problem } from './types.ts';
 import type { BuiltApp } from '../contracts/index.ts';
@@ -104,6 +105,7 @@ async function record(d: GateDeps, preview: Preview, pub: PublicationRecord): Pr
   await d.state.addPublication(line(d, pub, { state: 'recorded' }));
   await preview.clean([pub.commit, pub.previous_commit]);
   d.state.emit('published', { publication: pub.id, tasks: pub.tasks, commit: pub.commit, version: pub.app_version });
-  d.state.log({ kind: 'publish', result: 'pass', tasks: pub.tasks, commit: pub.commit, version: pub.app_version });
+  const screens = [...new Set(done.flatMap((t) => (t.screen ? [t.screen] : t.screens ?? [])))].sort();
+  d.state.log({ kind: 'publish', result: 'pass', tasks: pub.tasks, commit: pub.commit, version: pub.app_version, ...(screens.length ? { screens } : {}), ...logFiles(done.flatMap((t) => t.files ?? [])) });
   await d.onRecorded?.(done, pub.revision);
 }
