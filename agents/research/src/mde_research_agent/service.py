@@ -744,7 +744,8 @@ class ResearchService:
             finally:
                 self.service_notes = list(ports.notes)
                 self._book_costs(rid, entry_id, ctx, ports, run_gateway)
-                write_cost(folder, expected)
+                ledger = self.core.llm_budget_ledger if self.core is not None else None
+                write_cost(folder, expected, ledger=ledger, run_id=rid)
             status = await asyncio.shield(self._commit_book(live, ctx, outcome, folder))
         except CallCancelled:
             status = "skipped"

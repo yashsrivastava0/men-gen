@@ -39,6 +39,8 @@ most:
   screen_facts_of_things: 150  # the same for the real content and for the build hints
   screen_fact_chars: 480      # an app in two languages gives each sentence twice
   neighbour_chars: 420         # a neighbour in short
+  said_elsewhere_chars: 8000   # lines of other records that name this one, all together
+  said_elsewhere_from: 60      # a shorter line only lists a number and a name
   profile_finds: 60
   reviews: 120                 # reviews one profile call reads, the newest first
   review_chars: 400

@@ -23,6 +23,7 @@ from mde_core.clock import SystemClock
 from mde_core.settings import load_settings
 from mde_research_agent.book.director import BookOutcome, run_book
 from mde_research_agent.book.estimate import (
+    Actual,
     actual,
     cost_said,
     estimate,
@@ -124,10 +125,11 @@ async def _run(args: argparse.Namespace) -> int:
             earlier=args.from_run,
         )
         expected = estimate(ctx, core)
+        spent = {"ledger": core.llm_budget_ledger, "run_id": args.run_id or folder.name}
         routes = sorted({core.model_for_route(r) for r in ("fast", "standard", "deep")})
         say(said(expected, ", ".join(routes)))
         if not args.mock and not args.search_only:
-            paid = actual(folder).model_usd
+            paid = actual(folder, **spent).model_usd
             left = money_left(core, settings.research_live_budget_usd - Decimal(str(paid)))
             if why_not := too_dear(expected, left, already=paid):
                 say(why_not)
@@ -135,7 +137,7 @@ async def _run(args: argparse.Namespace) -> int:
         try:
             out = await run_book(ctx, until=args.until)
         finally:
-            write_cost(folder, expected)
+            write_cost(folder, expected, **spent)
     finally:
         await ports.aclose()
     if out.book is not None:
@@ -155,7 +157,10 @@ def report(folder: Path, out: BookOutcome) -> str:
         f"folder: {folder}",
         f"searches: {n('search')}   pages: {n('page')}   pictures: {n('picture')}   model calls: {n('call')}",
         f"spent on search: USD {sum(x.cost_micros for x in lines if x.kind == 'search') / 1_000_000:.3f}",
-        cost_said(actual(folder), read_cost(folder).get("expected")),
+        cost_said(
+            Actual(**cost["actual"]) if (cost := read_cost(folder)) else actual(folder),
+            cost.get("expected"),
+        ),
     ]
     if out.waiting:
         rows.append(

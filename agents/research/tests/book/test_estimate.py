@@ -10,7 +10,7 @@ import pytest
 
 from mde_core.settings import load_settings
 from mde_research_agent.book.cli import main
-from mde_research_agent.book.estimate import COST_FILE, estimate, planned, too_dear
+from mde_research_agent.book.estimate import COST_FILE, actual, estimate, planned, too_dear
 from mde_research_agent.book.setup import read_book_input
 
 PACKAGES = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
@@ -62,3 +62,30 @@ def test_a_run_writes_what_it_used_beside_what_was_expected(
     assert cost["actual"]["model_calls"] > 0 and cost["actual"]["model_usd"] == 0
     text = capsys.readouterr().out
     assert "expected: " in text and "fallbacks: 0" in text
+
+
+def test_the_cost_of_a_run_is_what_the_ledger_holds_with_its_retries(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger.jsonl"
+    rows = [
+        {
+            "event": "reserve",
+            "reservation_id": "r1",
+            "scopes": ["research_run:mine"],
+            "cost_micros": 9,
+        },
+        {
+            "event": "commit",
+            "reservation_id": "r1",
+            "scopes": ["research_run:mine"],
+            "cost_micros": 700_000,
+        },
+        {
+            "event": "commit",
+            "reservation_id": "r2",
+            "scopes": ["research_run:other"],
+            "cost_micros": 500_000,
+        },
+    ]
+    ledger.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert actual(tmp_path, ledger=ledger, run_id="mine").model_usd == 0.7
+    assert actual(tmp_path).model_usd == 0

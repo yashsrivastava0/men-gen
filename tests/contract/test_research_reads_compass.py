@@ -19,7 +19,7 @@ from mde_research_agent.intake.pack import read_pack
 from mde_research_agent.intake.pack_cards import app_card, card, look_card, screens_card
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "agents/research/tests"))
-from support.package_reads import NOT_READ, _matches, unread_keys
+from support.package_reads import NOT_READ, _matches, unread_keys  # pyright: ignore[reportMissingImports]
 
 # Text that is read and deliberately never shown to a model.
 NOT_SHOWN: dict[str, str] = {

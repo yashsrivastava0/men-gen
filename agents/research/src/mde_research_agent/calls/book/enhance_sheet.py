@@ -15,15 +15,15 @@ VERSION = 2
 _T = "book_enhance_sheet"
 
 FEATURE = sheet_spec(
-    f"{CALL_ID}.feature", VERSION, a.FeatureOut, "sheet_mocks:mock_feature", mocks.feature_from_finds, templates=_T, max_tokens=28000
+    f"{CALL_ID}.feature", VERSION, a.FeatureOut, "sheet_mocks:mock_feature", mocks.feature_from_finds, templates=_T, effort="medium", max_tokens=28000
 )  # fmt: skip
 JOURNEY = sheet_spec(
-    f"{CALL_ID}.journey", VERSION, a.JourneyOut, "sheet_mocks:mock_journey", mocks.journey_from_finds, templates=_T, max_tokens=28000
+    f"{CALL_ID}.journey", VERSION, a.JourneyOut, "sheet_mocks:mock_journey", mocks.journey_from_finds, templates=_T, effort="medium", max_tokens=28000
 )  # fmt: skip
 SCREEN = sheet_spec(
-    f"{CALL_ID}.screen", VERSION, a.FinalScreenOut, "sheet_mocks:mock_screen", mocks.screen_from_finds, templates=_T, max_tokens=32000
+    f"{CALL_ID}.screen", VERSION, a.FinalScreenOut, "sheet_mocks:mock_screen", mocks.screen_from_finds, templates=_T, effort="medium", max_tokens=32000
 )  # fmt: skip
 SHORT = sheet_spec(
-    f"{CALL_ID}.short", VERSION, a.ShortOut, "sheet_mocks:mock_short", mocks.short_from_finds, templates=_T, max_tokens=28000
+    f"{CALL_ID}.short", VERSION, a.ShortOut, "sheet_mocks:mock_short", mocks.short_from_finds, templates=_T, effort="medium", max_tokens=28000
 )  # fmt: skip
 SPECS: list[ResearchCallSpec[Any, Any]] = [FEATURE, JOURNEY, SCREEN, SHORT]

@@ -180,8 +180,10 @@ export function mount(root, ctx) {
     const est = estimateParts(p.estimate);
     const active = input.active_run;
     const title = idea.category || input.name;
-    const badges = [sizeBadge(p.size_class, p.size_label)];
-    if (p.light) badges.push(h("span", { class: "chip chip-plain" }, "Light mode"));
+    // a research book has a size, limits and numbers of its own; the older engine's plan does not apply to it
+    const bk = p.book_estimate;
+    const badges = [bk ? sizeBadge(bk.size) : sizeBadge(p.size_class, p.size_label)];
+    if (p.light && !bk) badges.push(h("span", { class: "chip chip-plain" }, "Light mode"));
     if (active) badges.push(statusChip(active.status));
     if (input.changed_since_last_run) badges.push(h("span", { class: "chip chip-warn", title: "The file was edited after the last run. A run uses its own copy of the file as it was when it started." }, "Changed since last run"));
     if (isLast) badges.push(h("span", { class: "chip chip-plain" }, "Last used"));
@@ -190,13 +192,22 @@ export function mount(root, ctx) {
     facts.append(
       ...row("Place", placeText(p.place), true),
       ...row("Languages", (p.languages || []).join(", ") || "not stated", true),
-      ...row("Contains", countsText(p.counts)),
-      ...row("Size", (p.size_label || sizeWord(p.size_class)) + (p.load ? " (load: " + p.load.class + ", score " + p.load.score + ")" : "")),
+      ...row("Contains", countsText(p.counts))
+    );
+    if (bk) {
+      facts.append(
+        ...row("Size", sizeWord(bk.size)),
+        ...row("Estimate", "a research book of " + (bk.full_sheets + bk.short_sheets) + " sheets: about USD " + bk.model_usd.toFixed(2) + " for about " + bk.model_calls + " model calls, about " + bk.searches + " searches")
+      );
+    } else {
+      facts.append(
+        ...row("Size", (p.size_label || sizeWord(p.size_class)) + (p.load ? " (load: " + p.load.class + ", score " + p.load.score + ")" : "")),
       ...row("Light mode", p.light ? "yes: a very small app, so only a quick look" : "no"),
       ...row("Trust checks", h("span", null, h("strong", null, p.trust && p.trust.on ? "on" : "off"), " — ", untrusted((p.trust && p.trust.why) || ""))),
       ...row("Topics planned", topicSummary(p.topics))
-    );
-    if (est) {
+      );
+    }
+    if (est && !bk) {
       facts.append(
         ...row(
           "Estimate",
@@ -374,7 +385,7 @@ export function mount(root, ctx) {
     const errorBox = h("div", { class: "dlg-error", role: "alert" });
     put(m.body, 
       h("p", { class: "dlg-line" }, h("strong", null, "This will start real searches and real model calls, and it costs money.")),
-      h("p", null, untrusted((p.idea && p.idea.category) || input.name, "", "strong"), " — ", sizeWord(p.size_class), " size"),
+      h("p", null, untrusted((p.idea && p.idea.category) || input.name, "", "strong"), " — ", sizeWord(bk ? bk.size : p.size_class), " size"),
       h(
         "dl",
         { class: "facts" },

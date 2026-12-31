@@ -328,6 +328,9 @@ class _Maker:
         if group.missing:
             return
         for o in group.orders:
+            # an open point the model asked nothing about: only its owner knows it, and a made-up search finds nothing
+            if o.kind == "look_up" and o.depth == "short" and o.id not in served:
+                continue
             open_ = [g.number for g in o.guesses[:GUESSES_PER_ORDER] if g.number not in settled]
             spare = self.patterns(o, 1 + len(o.guesses)) if open_ or o.id not in served else []
             for q in spare:
