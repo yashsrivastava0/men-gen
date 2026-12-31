@@ -204,6 +204,8 @@ The owner asks about this. Read from code; no real-model run has shown it.
 
 ## 9. Order of work
 
+**Research (checklist B) is built first and alone** ([its prompt](PROMPT-research-agent.md)); then the steps below for the rest.
+
 0. **Baseline.** Run the offline tests and write down the result. The last recorded state had the type check red (486
    errors) and 9,694 unit tests passing; neither was run after the 2026-12-31 merge.
 1. **Step one, for one real 10-screen run:** C1, C2, C5, C17 (write for the harness), A13, A21 (with deadlines), B3, B2,
@@ -235,21 +237,18 @@ SPEC_DATA_DIR=<folder> uv run python -m mde_spec_agent bench run \
   --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
 ```
 
-**Live, in this order.** Set the caps so they add up to 7: a cap counts all runs in its period, and nothing adds the
-three together. Sum the spend after every run.
+**Live.** The order of runs is in [the agents prompt](PROMPT-agents-1-4.md); Research is built first, with
+[its own prompt](PROMPT-research-agent.md). The limits do not work the same way for each agent:
 
-| Cap | Value |
-| --- | --- |
-| `COMPASS_LIVE_BUDGET_USD` | 1.00 |
-| `RESEARCH_LIVE_BUDGET_USD`, `RESEARCH_TRIPWIRE_USD` | 2.00, 1.80 |
-| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.00, 3.80 |
+| Cap | Value | What it covers |
+| --- | --- | --- |
+| `LLM_BUDGET_USD` | 3.00 (2.50 for the Research work alone) | the shared ledger: Compass and Research, all runs; ordinary calls stop at 80% |
+| `COMPASS_LIVE_BUDGET_USD` | 1.00 | Compass |
+| `RESEARCH_LIVE_BUDGET_USD` | 2.00 | one Research `book run` only; `RESEARCH_TRIPWIRE_USD` is not applied there |
+| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.00, 3.80 | Spec, all runs of a period, on its own record |
 
-1. A 10-screen app, everything on Haiku (Spec about USD 0.5).
-2. The same input, Spec with Sonnet for the app-wide calls (about USD 2.2). **Start a new run.** Saved answers do not
-   record the model or effort, so a resume or `--from-run` returns the old ones.
-3. Compare the two. If Sonnet is not clearly better, stay on Haiku.
-4. With what is left: a 20-screen run (Spec on Haiku about USD 0.9). A 60-screen run (about USD 2.3) only if the money
-   still allows: all of the above plus it does not fit in 7. Compass's and Research's live costs on Haiku are not known.
+Paid searches are on no ledger. A **new Spec run** is needed after any change of model or effort: saved answers record
+neither, so a resume or `--from-run` returns the old ones.
 
 Commands used before (agent 2 into agent 3 worked offline; agent 1 into agent 2 was never run):
 

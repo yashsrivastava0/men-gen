@@ -13,6 +13,9 @@ Working and realistic: not over-complicated, not over-simplified. Each agent doe
 Read fully first: [HANDOFF-agents-1-4.md](HANDOFF-agents-1-4.md), then the checklist. This page adds the owner's last
 answers, the order, the stop point and the money. Where this page and they differ, this page wins.
 
+**Research (checklist B) is built first,** by [PROMPT-research-agent.md](PROMPT-research-agent.md). Start this page only
+when that work is finished and committed. Do none of B1 to B10 here.
+
 ## Fixed by the owner
 
 - **Models:** Claude Haiku 5.5 everywhere. Claude Sonnet 5.6 only for Spec's app-wide calls: `look`, `look_ideas`,
@@ -26,12 +29,13 @@ answers, the order, the stop point and the money. Where this page and they diffe
 
 ## Before writing code
 
-1. Check that `HEAD` holds commit `3c213030`. Tag `pre/agents-1-4-<yyyymmdd-hhmm>`.
-2. Stay on this branch. No new branch, no push, no change to `main` without the owner's word.
-3. Baseline, offline: the four test commands in handoff section 10, plus lint, typecheck and layers. Write down what
+1. Work in the main folder, on `feat/combined-work`. Tag `pre/agents-1-4-<yyyymmdd-hhmm>`. No new branch, no push, no
+   change to `main` without the owner's word.
+2. Baseline, offline: the four test commands in handoff section 10, plus lint, typecheck and layers. Write down what
    fails already, so it is not counted against this work. No green claim for anything not run.
-4. `just` is not installed: use `uv run`. A worktree has no `.env`: set `MDE_ENV_FILE` to the main folder's, and never
-   read or print it.
+3. `just` is not installed: use `uv run`. Never read or print `.env`.
+4. Run `pnpm install` in `harness/` and `harness/template/`, or the harness `check` reports the bare template as not
+   building. No harness code is changed.
 
 ## Team
 
@@ -39,15 +43,12 @@ One lead and at most four helpers (`AGENT_PROTOCOL.md`), one per agent folder, e
 The lead owns the gateway, `pricing.yaml`, `contracts`, `spec-core`, `compass-intake`, `flow.py`, the website and docs.
 Helpers that write code use the lead's model; helpers that only search or check use Sonnet.
 
-Research alone has its own prompt: [PROMPT-research-agent.md](PROMPT-research-agent.md).
-
 ## Step 1: one real 10-screen run
 
 | Order | Items | Note |
 | --- | --- | --- |
 | 1 | C1, C2 | Sonnet price row, estimate priced per route, the two calls moved, `judge` and `builder_check` to `high` |
 | 2 | A13, A21 | a failed step is shown; reasoning, output limits and time limits raised together |
-| 2 | B3, B2 | keyed search only; cost estimate before a book run |
 | 2 | C5, C3, C17 | channel name; no said line lost; `records.json` the way the harness reads it |
 | 3 | C15, D3 | estimate and yes before Spec; free checks as book checks |
 
@@ -65,7 +66,7 @@ from the book step with D2.
 
 **Step 1 is done when:** the offline tests pass (apart from the baseline); a free offline book from the sample package
 passes `check` (handoff section 7, `LLM_MODE` unset); a test that fails one Compass call shows it on the review page; an
-unused `said` line fails a code check; a missing search key stops Research with a clear message.
+unused `said` line fails a code check; and Compass's output goes into Research, and Research's into Spec, once offline.
 
 ### Live run 1 (all Haiku)
 
@@ -80,20 +81,15 @@ same shared parts on every screen; nothing basic without a warning; estimate clo
 
 Report to the owner: does it work, what is weak (with examples from the book), spend per agent, time. Ask to go on.
 
-On yes, **live run 2**: Spec only, the same package and research, `deep=claude-sonnet-5-6`, `fast` and `standard` on
-Haiku. **A new run, never a resume or `--from-run`:** saved answers do not record the model. Put the two books side by
-side on look, data, routes and patterns, and say plainly whether Sonnet is worth it.
-
 ## Step 2: quality
 
 Define the new package fields first (platform, payment, "added by us", status colours, pictures, effects, channel,
 refusal line) with defaults, and thread each through **every** reader named in checklist A. A missed reader loses the
-field without an error.
+field without an error. In Research's folder, edit only `intake/pack.py`, until its unread-key test passes again.
 
 | Agent | Items |
 | --- | --- |
 | Compass | A1 to A12, A14 to A19 |
-| Research | B1, B4 to B8, B10 |
 | Spec | C4, C6 to C12 |
 | Verify | D1, D2, D4 to D13 |
 
@@ -104,29 +100,41 @@ the estimate.
 **Done when:** each item's own "done when" holds; an offline book passes `check`; an export with changed platform, price
 and admin role shows all three; a book with a planted thin screen is fixed by Verify and a good one is left unchanged.
 
+### Live runs 2 and 3 (the Sonnet question, on the finished code)
+
+- **Run 2:** a new 10-screen chain (Compass, Research, Spec), all Haiku.
+- **Run 3:** Spec only, on run 2's package and research, `deep=claude-sonnet-5-6`, `fast` and `standard` on Haiku. **A
+  new run, never a resume or `--from-run`:** saved answers do not record the model.
+
+Put the two books side by side on look, data, routes and patterns, and say plainly whether Sonnet is worth it.
+
 ## Step 3: cleanup and size
 
-A20, C13, C14, B9. Skip C16 unless a stopped run leaves a server behind. Then **live run 3**: 20 screens, all Haiku.
+A20, C13, C14. Skip C16 unless a stopped run leaves a server behind. Offline tests and an offline `check` after. A live
+20-screen run (all Haiku) only if money is left, which it probably is not.
 
 ## Money
 
 | Cap (set all before the first live run) | USD |
 | --- | --- |
 | `COMPASS_LIVE_BUDGET_USD` | 1.00 |
-| `RESEARCH_LIVE_BUDGET_USD`, `RESEARCH_TRIPWIRE_USD` | 2.00, 1.80 |
-| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.00, 3.80 |
-| `LLM_BUDGET_USD` (shared ledger; it stops at 95%) | 7.00 |
+| `LLM_BUDGET_USD` (Compass and Research together; ordinary calls stop at 80% of it) | 3.00 |
+| `RESEARCH_LIVE_BUDGET_USD` (one Research run only; its tripwire is not applied to `book run`) | 2.00 |
+| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` (Spec keeps its own record) | 4.00, 3.80 |
 
-| Run | Spec, estimated | Compass and Research |
-| --- | --- | --- |
-| 1: 10 screens, Haiku | 0.5 | not measured |
-| 2: same, Sonnet app-wide | 2.2 | none |
-| 3: 20 screens, Haiku | 0.9 | not measured |
+| Run | Spec, estimated |
+| --- | --- |
+| 1: 10 screens, Haiku | 0.5 |
+| 2: 10 screens, Haiku, finished code | 0.5 plus Verify |
+| 3: run 2's input, Sonnet app-wide | 2.2 plus Verify |
 
-- Spec totals about 3.6 of a 3.80 tripwire. That is little room: if a run must be repeated, drop run 3 first.
-- **A 60-screen run does not fit** (about 2.3 more), and neither does a 20-screen Sonnet run (about 3.2).
-- Run every live test from one checkout, since spend records are per checkout. Read every record before the first run
-  and after each one, and report the sum. Never raise a cap; if a run cannot finish inside one, stop and ask.
+- `LLM_BUDGET_USD` includes what the Research work already spent. Read `uv run mde budget` first; if little is left, ask.
+- Spec comes to about 3.2 before Verify and the higher reasoning, under a 3.80 tripwire. These are estimates, not
+  measurements.
+- Compass's and Research's live costs on Haiku are not measured. Paid searches are on no ledger: report each run's
+  "spent on search" line.
+- Run every live test from the main folder. Report the sum after each run. Never raise a cap; if a run cannot finish
+  inside one, stop and ask.
 - Live means `LLM_MODE=live` in the launch shell. Nothing else.
 
 ## Keeping records
