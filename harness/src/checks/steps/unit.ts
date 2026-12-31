@@ -1,5 +1,6 @@
 /** Step 7, unit tests in reach: rules, calls and kit parts. A test whose subject is not built yet is waiting: neither pass nor fail. */
-import { join, relative, sep } from 'node:path';
+import { mkdir, readFile, rm } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
 import { exists, listFiles, messageOf, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
@@ -48,15 +49,24 @@ export async function unitTests(o: { appDir: string; live: string; files: string
 async function runSet(o: { appDir: string; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
   const program = join(o.appDir, 'node_modules/.bin', tool);
   if (!(await exists(program))) return { why: `${tool} is not in the libraries of the copy` };
+  // Vitest 5 writes its JSON report to a file, not to the output: it is named here and read below. Jest answers on the output.
+  const report = tool === 'vitest' ? join(o.appDir, '.out', 'unit-vitest.json') : null;
+  if (report) {
+    await mkdir(dirname(report), { recursive: true });
+    await rm(report, { force: true }); // the answer of an earlier run is never read as this one's
+  }
   const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', '--silent', '--forceExit', '--runTestsByPath', ...here]
-    : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', ...here];
+    : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', `--outputFile=${report}`, ...here];
   let run;
   try {
     run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });
   } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
   if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: JestAnswer;
-  try { answer = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))) as JestAnswer; } catch { return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` }; }
+  try {
+    const text = report ? await readFile(report, 'utf8') : run.stdout.slice(run.stdout.indexOf('{'));
+    answer = JSON.parse(text) as JestAnswer;
+  } catch { return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` }; }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
   for (const file of answer.testResults) {
