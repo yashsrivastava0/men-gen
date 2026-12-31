@@ -510,7 +510,7 @@ SHARED = [
 
 OPS = [
     op(
-        "OPR-001",
+        "OP-001",
         "requestCode",
         "POST",
         "/sign-in/codes",
@@ -526,7 +526,7 @@ OPS = [
         ["SCR-001"],
     ),
     op(
-        "OPR-002",
+        "OP-002",
         "signIn",
         "POST",
         "/sign-in",
@@ -546,7 +546,7 @@ OPS = [
         ["SCR-001"],
     ),
     op(
-        "OPR-003",
+        "OP-003",
         "listClasses",
         "GET",
         "/classes",
@@ -562,7 +562,7 @@ OPS = [
         ["SCR-002"],
     ),
     op(
-        "OPR-004",
+        "OP-004",
         "getClass",
         "GET",
         "/classes/{class_id}",
@@ -591,7 +591,7 @@ OPS = [
         ["SCR-003"],
     ),
     op(
-        "OPR-005",
+        "OP-005",
         "bookClass",
         "POST",
         "/classes/{class_id}/bookings",
@@ -612,7 +612,7 @@ OPS = [
         ["SCR-003", "SCR-004"],
     ),
     op(
-        "OPR-006",
+        "OP-006",
         "getBooking",
         "GET",
         "/bookings/{booking_id}",
@@ -635,7 +635,7 @@ OPS = [
         ["SCR-004", "SCR-006"],
     ),
     op(
-        "OPR-007",
+        "OP-007",
         "cancelBooking",
         "DELETE",
         "/bookings/{booking_id}",
@@ -651,7 +651,7 @@ OPS = [
         ["SCR-006"],
     ),
     op(
-        "OPR-008",
+        "OP-008",
         "listMyBookings",
         "GET",
         "/me/bookings",
@@ -663,7 +663,7 @@ OPS = [
         ["SCR-005"],
     ),
     op(
-        "OPR-009",
+        "OP-009",
         "getProfile",
         "GET",
         "/me",
@@ -683,7 +683,7 @@ OPS = [
         ["SCR-007", "SCR-008"],
     ),
     op(
-        "OPR-010",
+        "OP-010",
         "updateSettings",
         "PUT",
         "/me/settings",
@@ -1896,8 +1896,8 @@ PHONE = [
 ]
 
 EVERYWHERE = [
-    line("EVR-001", "Something went wrong on our side. Try again in a minute.", "server"),
-    line("EVR-002", "No internet. Try again when you are online.", "network"),
+    line("EVW.failed", "Something went wrong on our side. Try again in a minute.", "server"),
+    line("EVW.no_internet", "No internet. Try again when you are online.", "network"),
 ]
 
 PATHS = [
