@@ -393,7 +393,7 @@ async def test_a_call_waits_while_another_one_tries_the_provider(monkeypatch) ->
                 model="m",
             )
 
-    res = await base.CallRunner(Probing(), run_id="t").run(
+    res = await base.CallRunner(Probing(), run_id="t").run(  # type: ignore[arg-type]
         check_call.SPEC, check_call.CheckIn(items=[])
-    )  # type: ignore[arg-type]
+    )
     assert calls["n"] == 21 and not res.used_fallback
