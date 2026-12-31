@@ -7,7 +7,7 @@ Content, build hints and look-ups have no second writing of another form: with n
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -18,7 +18,7 @@ from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book.writing import TEMPLATES, WriteIn
 
 CALL_ID = "rsch.book.write_sheet"
-VERSION = 1
+VERSION = 2
 
 
 def sheet_spec(
@@ -30,7 +30,8 @@ def sheet_spec(
     *,
     templates: str,
     max_tokens: int,
-    timeout_s: float = 600.0,
+    timeout_s: float = 1200.0,
+    effort: Literal["medium", "high"] = "high",
 ) -> ResearchCallSpec[WriteIn, Any]:
     return ResearchCallSpec(
         spec=CallSpec(
@@ -42,7 +43,7 @@ def sheet_spec(
             user_template=f"{templates}.user.jinja",
             template_root=TEMPLATES,
             route="deep",
-            reasoning_effort="medium",
+            reasoning_effort=effort,
             max_output_tokens=max_tokens,
             mock_handler=f"mde_research_agent.calls.book.{mock}",
             untrusted_inputs=("text",),
@@ -82,18 +83,18 @@ def _without_layouts(out: a.FinalScreenOut) -> a.ScreenOut:
 
 
 FEATURE = _draft(
-    "feature", a.FeatureOut, "sheet_mocks:mock_feature", mocks.feature_from_finds, 9000
+    "feature", a.FeatureOut, "sheet_mocks:mock_feature", mocks.feature_from_finds, 24000
 )
 JOURNEY = _draft(
-    "journey", a.JourneyOut, "sheet_mocks:mock_journey", mocks.journey_from_finds, 9000
+    "journey", a.JourneyOut, "sheet_mocks:mock_journey", mocks.journey_from_finds, 24000
 )
-SCREEN = _draft("screen", a.ScreenOut, "write_sheet:draft_screen", draft_screen_from_finds, 9000)
-SHORT = _draft("short", a.ShortOut, "sheet_mocks:mock_short", mocks.short_from_finds, 9000)
+SCREEN = _draft("screen", a.ScreenOut, "write_sheet:draft_screen", draft_screen_from_finds, 24000)
+SHORT = _draft("short", a.ShortOut, "sheet_mocks:mock_short", mocks.short_from_finds, 24000)
 CONTENT = _draft(
-    "content", a.ContentOut, "sheet_mocks:mock_content", mocks.content_from_finds, 9000
+    "content", a.ContentOut, "sheet_mocks:mock_content", mocks.content_from_finds, 24000
 )
-HINTS = _draft("hints", a.HintsOut, "sheet_mocks:hints_from_finds", mocks.hints_from_finds, 7000)
-LOOK_UP = _draft("look_up", a.LookUpOut, "sheet_mocks:look_up_from_finds", mocks.look_up_from_finds, 6000)  # fmt: skip
+HINTS = _draft("hints", a.HintsOut, "sheet_mocks:hints_from_finds", mocks.hints_from_finds, 16000)
+LOOK_UP = _draft("look_up", a.LookUpOut, "sheet_mocks:look_up_from_finds", mocks.look_up_from_finds, 14000)  # fmt: skip
 SPECS: list[ResearchCallSpec[Any, Any]] = [
     FEATURE,
     JOURNEY,

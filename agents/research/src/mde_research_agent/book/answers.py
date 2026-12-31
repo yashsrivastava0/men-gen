@@ -314,6 +314,10 @@ def screen(
     return b.ScreenSheet(
         **_common(ctx, state, order, out, shown),  # type: ignore[arg-type]
         main=order.main,
+        ways=ways(out.ways, out.way_notes, shown),
+        rules=shown.lines(out.rules),
+        data=shown.lines(out.data),
+        pictures=shown.lines(out.pictures),
         first_question=shown.line(out.first_question),
         content=[
             b.ContentPart(**fields_of(x), part=clean(r.part))  # type: ignore[arg-type]

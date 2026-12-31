@@ -89,14 +89,14 @@ SPEC: ResearchCallSpec[BuilderIn, BuilderOut] = ResearchCallSpec(
         template_root=TEMPLATES,
         route="standard",
         reasoning_effort="medium",
-        max_output_tokens=5000,
+        max_output_tokens=12000,
         mock_handler="mde_research_agent.calls.book.builder_check:mock_builder",
         untrusted_inputs=("text",),
         cacheable=True,
         repair=True,
         fallback="research.book.no_questions",
     ),
-    timeout_s=300.0,
+    timeout_s=600.0,
     fallback=no_questions,
 )
 SPECS: list[ResearchCallSpec[Any, Any]] = [SPEC]

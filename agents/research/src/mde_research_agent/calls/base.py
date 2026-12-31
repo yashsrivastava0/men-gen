@@ -90,6 +90,7 @@ class RunResult(Generic[O]):
 
 CIRCUIT_WAITS = 3  # how many times a call waits out an open circuit before it uses its fallback
 CIRCUIT_WAIT_CAP_S = 45.0  # the longest single wait
+PROBE_WAIT_S = 5.0  # how often a call looks again while another one tries the provider
 
 
 class CallRunner:
@@ -151,9 +152,18 @@ class CallRunner:
                 # fallback cannot extract facts, so a run that skipped every call during that window ended with no
                 # results after one provider hiccup (2026-11-13, Medium run, 134 refused calls in a minute): wait out the
                 # window, once the breaker lets a probe through the work resumes.
-                retry_in = float(
-                    (getattr(exc, "details", None) or {}).get("retry_in_seconds", 0) or 0
-                )
+                details = getattr(exc, "details", None) or {}
+                retry_in = float(details.get("retry_in_seconds", 0) or 0)
+                # One call is out to see whether the provider answers again. A long answer takes minutes, and that is
+                # no sign against the provider: wait for it, or every other call of the run gives up (2027-01-01, a
+                # book run: 31 sheets left empty while one was being written).
+                if (
+                    details.get("state") == "half_open"
+                    and time.monotonic() - started < cs.timeout_s
+                ):
+                    await asyncio.sleep(PROBE_WAIT_S)
+                    self._cancel.check()
+                    continue
                 if waits >= CIRCUIT_WAITS or retry_in > CIRCUIT_WAIT_CAP_S:
                     return self._fallback(cs, inp, started, type(exc).__name__)
                 waits += 1

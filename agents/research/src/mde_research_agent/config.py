@@ -156,8 +156,11 @@ def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str
     )
 
 
+# A book's calls think hard and write long sheets: one provider call may take minutes. The gateway's own limits (30, 60,
+# 120 seconds) would cut them, and a call that is cut answers with its fallback text.
+BOOK_TIMEOUTS_S = {"fast": 420.0, "standard": 600.0, "deep": 600.0}
 BOOK_RETRY = RetryPolicy(
-    max_attempts=5, max_delay=40.0, max_total_seconds=330.0, wait_out_limits=True
+    max_attempts=5, max_delay=40.0, max_total_seconds=900.0, wait_out_limits=True
 )
 """A book asks many calls side by side: a limit per minute is waited out, because a call that is given up leaves a hole."""
 
@@ -180,7 +183,9 @@ def gateway_config(
         rpm={"fast": 600, "standard": 240, "deep": 120},
         max_untrusted_chars=UNTRUSTED_CHARS,
     )
-    return replace(config, retry=BOOK_RETRY) if for_book else config
+    if not for_book:
+        return config
+    return replace(config, retry=BOOK_RETRY, timeout_s=dict(BOOK_TIMEOUTS_S))
 
 
 def repo_root() -> Path:

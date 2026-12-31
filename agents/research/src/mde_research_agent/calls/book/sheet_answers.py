@@ -145,6 +145,11 @@ class ScreenOut(Common):
     components: list[OptionRow] = Field(default_factory=list)
     references: list[str] = Field(default_factory=list)  # Y numbers that were shown
     no_reference: str = ""
+    rules: list[Row] = Field(default_factory=list)
+    data: list[Row] = Field(default_factory=list)
+    pictures: list[Row] = Field(default_factory=list)
+    ways: list[WayRow] = Field(default_factory=list)
+    way_notes: list[WayNote] = Field(default_factory=list)
 
 
 class ZoneRow(W):

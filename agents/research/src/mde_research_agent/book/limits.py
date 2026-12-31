@@ -53,8 +53,12 @@ def _raw() -> dict[str, Any]:
     return yaml.safe_load((DATA / "limits.yaml").read_text(encoding="utf-8"))  # type: ignore[no-any-return]
 
 
-def limits_for(size: str, changes: Mapping[str, Any] | None = None) -> Limits:
-    """``small`` or ``medium``; everything else (a large app) takes the medium ones."""
+def limits_for(size: str, changes: Mapping[str, Any] | None = None, *, parts: int = 0) -> Limits:
+    """``small``, ``medium`` or ``large``; an unknown size counts as large. ``parts``: the features, paths and screens of
+    the app, by which a large app's ceilings of searches and pages grow."""
     raw = _raw()
-    own = raw["small"] if size == "small" else raw["medium"]
+    own = dict(raw.get(size) or raw["large"])
+    for name in ("searches", "pages"):
+        each = own.pop(f"{name}_per_part", 0)
+        own[name] = max(own[name], each * parts)
     return Limits.model_validate({**raw["common"], **own, **(changes or {})})

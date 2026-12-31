@@ -9,7 +9,7 @@ The second agent of the Context Engine. It writes one of two results, and code p
 
 ## The research book (`book/`)
 
-Twelve steps in plain code, with fixed limits: orders, cast, take each app apart, must-have check, questions, search and read, check each find, first draft, play agent 5, gap round, enhance, final checks. How each works, what was taken from others and what the runs taught: [AGENT-2-DESIGN](../../docs/frontend-engine/AGENT-2-DESIGN.md). Commands: [runbook](../../docs/runbooks/research-agent.md#the-research-book-agent-2-d-300).
+Twelve steps in plain code, with limits by the size of the app: orders, cast, take each app apart, must-have check, questions, search and read, check each find, first draft, play agent 5, gap round, enhance, final checks. How each works, what was taken from others and what the runs taught: [AGENT-2-DESIGN](../../docs/frontend-engine/AGENT-2-DESIGN.md). Commands: [runbook](../../docs/runbooks/research-agent.md#the-research-book-agent-2-d-300).
 
 ```bash
 uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-run --search-only
@@ -26,7 +26,14 @@ uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand
 | `book/assemble.py`, `printer*.py` | the JSON, and the text printed from it |
 | `calls/book/`, `calls/templates/book_*.jinja` | the twelve model calls |
 | `domain/book.py`, `intake/pack*.py`, `data/book/*.yaml` | the shape of the book, the reader of the package, and all limits, words and patterns |
+| `book/estimate.py`, `data/book/estimate.yaml` | the cost said before a run, the check that the money can finish it, `cost.json` |
 | `adapters/search/keenable.py`, `adapters/search/app_store.py`, `data/providers.yaml` | the search services of the book |
+
+**What it takes in.** Everything in the package. `tests/book/test_reads_compass.py` fails when a package holds a key nothing reads. **What it adds** is marked as a suggestion; what the user said or chose is not changed.
+
+**Depth.** Size sets how wide the search goes (small 150 searches and 250 pages, medium 360 and 550, large from 600 and 900, scaled by features, paths and screens). Every feature the user asked for or that is a must, every main path and every screen with its own data or actions gets a full sheet at every size.
+
+**Models.** High reasoning effort for the search words, the cast, the features, the questions, the check of finds, the sheets and the look; medium for reading pages and the rest.
 
 Other agents read a book only through `packages/compass-intake` (`sheet_for`, `ideas_for`). Its measures and the STAND-IN tool are in `evals/research_book/`.
 
@@ -87,7 +94,7 @@ The test doubles (fake search and fetch, the in-memory store, a scripted gateway
 | `tests/` | unit, scenario, validator, determinism, generality, contract, store, API and CLI tests; `support/` (doubles), `e2e/` (the fake app), `fixtures/` |
 | `.runtime/` | the app's data (git-ignored): runs, spend record, uploads, spot-checks, logs |
 
-`rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for the ten jobs (the tenth is `platform`), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge`, `rsch.eval_probe`, `rsch.eval_judge`. Routes: writers use `fast` and `deep`; the **`standard` route is reserved for the checker** (D-127), flagged `checker_vendor: same` when the gateway serves the checker route and the writer route from one vendor (a Haiku writer with a Sonnet checker is still "same"; a cross-vendor checker is `different`). Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. The gateway's cap on untrusted text is raised to 120,000 characters (a checker batch is longer than the 20,000 default).
+`rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for the ten jobs (the tenth is `platform`), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge`, `rsch.eval_probe`, `rsch.eval_judge`. Routes of the older engine: writers use `fast` and `deep`; its **`standard` route is reserved for the checker** (D-127; the book uses all three routes by the kind of work, not as writer and checker), flagged `checker_vendor: same` when the gateway serves the checker route and the writer route from one vendor (a Haiku writer with a Sonnet checker is still "same"; a cross-vendor checker is `different`). Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. The gateway's cap on untrusted text is raised to 120,000 characters (a checker batch is longer than the 20,000 default).
 
 ## Configuration (environment, never code)
 

@@ -1,7 +1,6 @@
 """KeenableReader: ``POST /v1/fetch`` as a ``FetchPort``.
 
-Calls of ``fetch`` that come within about 30 ms of each other go out as one request (up to 20 pages, 10 on the keyless
-address). Every page comes back with its text as markdown, its pictures (with the text around each) and its links with
+Calls of ``fetch`` that come within about 30 ms of each other go out as one request (up to 20 pages). Every page comes back with its text as markdown, its pictures (with the text around each) and its links with
 the tracking noise cut off. A page the service cannot read comes back with a reason; ``fetch`` never raises.
 """
 
@@ -19,7 +18,6 @@ from mde_research_agent.adapters.fetch.extract import content_hash, detect_soft_
 from mde_research_agent.adapters.search.common import default_today, parse_published, text_of
 from mde_research_agent.adapters.search.keenable import (
     KeenableClient,
-    Keyless,
     PageRefused,
     usage_of,
 )
@@ -28,7 +26,7 @@ from mde_research_agent.core.urls import public_url_problem
 from mde_research_agent.ports.fetch import FetchedPage, PageImage, PageLink, SkipReason
 from mde_research_agent.ports.search import SearchError
 
-BATCH_KEYED, BATCH_KEYLESS = 20, 10
+BATCH = 20
 GATHER_S = 0.03
 MAX_CHARS = 50_000
 MAX_IMAGES = 25
@@ -120,16 +118,12 @@ class KeenableReader:
     def __repr__(self) -> str:
         return f"KeenableReader({self.client!r})"
 
-    @property
-    def batch_size(self) -> int:
-        return BATCH_KEYLESS if self.client.keyless else BATCH_KEYED
-
     async def fetch(self, url: str) -> FetchedPage:
         if public_url_problem(url) is not None:
             return _failed(url, "private")
         waiting: asyncio.Future[FetchedPage] = asyncio.get_running_loop().create_future()
         self._open.setdefault(url, []).append(waiting)
-        if len(self._open) >= self.batch_size:
+        if len(self._open) >= BATCH:
             self._send_open()
         elif self._timer is None:
             self._timer = asyncio.create_task(self._later())
@@ -163,11 +157,10 @@ class KeenableReader:
                     w.set_result(page)
 
     async def _pages(self, urls: list[str]) -> dict[str, FetchedPage]:
-        size = self.batch_size
-        if len(urls) > size:
+        if len(urls) > BATCH:
             out: dict[str, FetchedPage] = {}
-            for i in range(0, len(urls), size):
-                out.update(await self._pages(urls[i : i + size]))
+            for i in range(0, len(urls), BATCH):
+                out.update(await self._pages(urls[i : i + BATCH]))
             return out
         body = {
             "urls": urls,
@@ -175,8 +168,6 @@ class KeenableReader:
         }
         try:
             data = await self.client.post("/v1/fetch", body)
-        except Keyless:
-            return await self._pages(urls)  # keyless now: perhaps in smaller batches
         except PageRefused as exc:
             # the whole call fails when every page of it fails the same way
             reason = _REASONS.get(exc.code) or ("no_content" if exc.status == 422 else "error")

@@ -21,6 +21,7 @@ head:
 how_to_read:
   - "Every statement carries one mark: [Found K..] was read on a page, the K numbers are the finds in part 11."
   - "[Usual] is well known for this kind of app but no page was found. [Advice K..] is our conclusion and names the finds it rests on."
+  - "Usual and Advice lines are suggestions of this research. What the user said or chose stands as in the package."
   - "A layout is Seen (from a picture), Described (from text) or Basic structure (our own thinking, nobody's app)."
   - "Sizes of a layout are percent of the screen's height or width. All layouts are text; no picture is kept."
 contents: Contents
@@ -166,6 +167,9 @@ words:
   buttons: Buttons
   follows: then
   filter_sort: Filter and sort
+  rules: Rules on this screen
+  data: What it reads and saves
+  pictures: Pictures and icons
   components: Component options
   fits_when: fits when
   references: Look at
@@ -264,6 +268,6 @@ words:
 
 # How an open point names an entry of a sheet: its kind, and the first of these fields that says something.
 pointers:
-  kinds: {ways: way of an app, steps: step, states: state, limits: limit, special: special case, goes_wrong: what goes wrong, other_side: other side, gives_up: reason to give up, what_if: case, messages: message, stories: user story, content: part, buttons: button, filter_sort: filter, components: component, layouts: layout, open_points: open point, advice: advice, guesses: guess, against_user: note against the user}
+  kinds: {ways: way of an app, steps: step, states: state, limits: limit, special: special case, goes_wrong: what goes wrong, other_side: other side, gives_up: reason to give up, what_if: case, messages: message, stories: user story, content: part, buttons: button, rules: rule, data: data, pictures: picture, filter_sort: filter, components: component, layouts: layout, open_points: open point, advice: advice, guesses: guess, against_user: note against the user}
   names: [state, case, when, step, part, button, idea, question, guess, name, wants, text]
   longest: 90

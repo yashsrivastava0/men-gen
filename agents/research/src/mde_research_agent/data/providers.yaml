@@ -1,6 +1,6 @@
 # The search services, as data: no code asks "is it this one or that one".
 #   keys        names of the key variables, the first one that holds a value wins
-#   keyless     true when the service also answers without a key
+#   reads_pages true when the service also reads the pages of a book run
 #   book        place in the order of a book run (the next one is the reserve of the one before)
 #   engine      place in the order of the older engine (left out: the older engine does not use it)
 #   price       row of provider_prices.yaml
@@ -11,7 +11,7 @@ services:
   - name: keenable
     label: Keenable
     keys: [KEENABLE_API_KEY, keenable]
-    keyless: true
+    reads_pages: true
     book: 1
     price: keenable
     base_url: https://api.keenable.ai
@@ -37,8 +37,6 @@ store_search:
   shelf: us
   calls_per_minute: 20
   snippet_chars: 4000
-# What the keyless address of a service is told about the caller: a neutral name.
-keyless_title: page-reader
 # How a book run introduces itself to the sites it reads: neutral too. RESEARCH_USER_AGENT replaces it.
 book_user_agent: page-reader/1.0 (reads public help pages)
 # Query parameters that only track a reader; they are cut from links.

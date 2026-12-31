@@ -62,6 +62,15 @@ class PGroup:
 
 
 @dataclass(frozen=True)
+class PArea:
+    """One of the areas every app has: ``in``, ``not_needed`` or ``asked``, and why."""
+
+    area: str
+    state: str = "in"
+    reason: str = ""
+
+
+@dataclass(frozen=True)
 class PFeature(PRecord):
     name: str = ""
     group: str = ""
@@ -81,6 +90,7 @@ class PFeature(PRecord):
     remembers: tuple[str, ...] = ()
     needs: tuple[str, ...] = ()
     leads_to: tuple[str, ...] = ()
+    not_applicable: tuple[str, ...] = ()  # the lines that honestly do not exist here
 
 
 @dataclass(frozen=True)
@@ -124,6 +134,7 @@ class PMessage(PRecord):
     to: str = ""
     text: str = ""
     opens: str = ""
+    switch: str = ""  # the switch in the settings that turns it off; "" = it always comes
 
 
 @dataclass(frozen=True)
@@ -131,6 +142,8 @@ class PState:
     name: str
     how: str = ""
     others: str = ""
+    message: str = ""  # the number of the message that goes out then
+    mark: str = "guess"
 
 
 @dataclass(frozen=True)
@@ -146,6 +159,7 @@ class PService(PRecord):
     name: str = ""
     used_for: str = ""
     features: tuple[str, ...] = ()
+    in_preview: str = ""  # how the preview pretends the service
 
 
 @dataclass(frozen=True)
@@ -179,6 +193,12 @@ class PLook:
     tone: PLine = PLine()
     pictures: PLine = PLine()
     avoid: tuple[PLine, ...] = ()
+    palette_name: str = ""
+    # the small drawing of the user's own main screen
+    sketch_title: str = ""
+    sketch_layout: str = ""
+    sketch_items: tuple[tuple[str, str, str], ...] = ()  # (title, line, badge)
+    sketch_action: str = ""
     places: tuple[str, ...] = ()  # the row at the bottom
 
 
@@ -209,6 +229,7 @@ class PAssumed(PRecord):
     text: str = ""
     about: tuple[str, ...] = ()
     figure: bool = False
+    state: str = "shown"  # shown | accepted | changed: what the user did with it
 
 
 @dataclass(frozen=True)
@@ -217,6 +238,13 @@ class PCheck(PRecord):
     why: str = ""
     about: tuple[str, ...] = ()
     answers: tuple[str, ...] = ()
+    proposal: str = ""  # the words of the answer that counts until the user answers
+    answer: str = ""  # the words of the answer the user took
+    own_words: str = ""
+
+    def chosen(self) -> str:
+        """What the user answered, "" when nobody did."""
+        return " ".join(x for x in (self.answer, self.own_words) if x)
 
 
 @dataclass(frozen=True)
@@ -231,6 +259,17 @@ class PLookUp(PRecord):
     question: str = ""
     helps: tuple[str, ...] = ()
     here: str = ""
+
+
+@dataclass(frozen=True)
+class PLeftover:
+    """A note Compass could not clear (``reading.left``). ``id`` is our own: the notes have no number."""
+
+    id: str
+    code: str = ""
+    text: str = ""
+    ids: tuple[str, ...] = ()
+    serious: bool = True
 
 
 @dataclass(frozen=True)
@@ -251,7 +290,7 @@ class PNiche:
     who: PLine = PLine()
     situation: PLine = PLine()
     gap: PLine = PLine()
-    consequences: tuple[tuple[str, tuple[str, ...]], ...] = ()
+    consequences: tuple[tuple[PLine, tuple[str, ...]], ...] = ()  # (what follows, where it shows)
 
 
 @dataclass(frozen=True)
@@ -279,6 +318,8 @@ class Pack:
     please_check: tuple[PCheck, ...] = ()
     open_points: tuple[POpen, ...] = ()
     look_ups: tuple[PLookUp, ...] = ()
+    areas: tuple[PArea, ...] = ()
+    leftovers: tuple[PLeftover, ...] = ()
     words: tuple[
         str, ...
     ] = ()  # the user's own sentences: for the privacy guard only, never printed
@@ -293,7 +334,17 @@ class Pack:
         return out
 
     def find(self, number: str) -> Any | None:
-        return self.index().get(number)
+        rec = self.index().get(number)
+        return rec or next((x for x in self.leftovers if x.id == number), None)
+
+    def asked(self) -> list[PLookUp]:
+        """What the web is asked about on its own: the look-ups, then the open points and the notes nobody could clear,
+        which it may or may not be able to answer."""
+        return [
+            *self.look_ups,
+            *(PLookUp(id=x.id, question=x.question, helps=x.about) for x in self.open_points),
+            *(PLookUp(id=x.id, question=x.text, helps=x.ids) for x in self.leftovers),
+        ]
 
     def name_of(self, number: str) -> str:
         """The short words of a record: its name, or its text cut."""
@@ -393,6 +444,7 @@ def _look(value: Any) -> PLook:
         for k, c in m(v.get("palette")).items()
         if isinstance(c, str) and s(c).startswith("#")
     }
+    sketch = m(v.get("sketch"))
     return PLook(
         style=_choice(v.get("style")),
         corners=to_int(style.get("round"), 1),
@@ -409,8 +461,39 @@ def _look(value: Any) -> PLook:
         tone=_line(v.get("tone")),
         pictures=_line(v.get("pictures")),
         avoid=_lines(v.get("avoid")),
-        places=strs(m(v.get("sketch")).get("places")),
+        palette_name=s(m(v.get("palette")).get("name")),
+        sketch_title=s(sketch.get("title")),
+        sketch_layout=s(sketch.get("layout")),
+        sketch_items=tuple(
+            (s(i.get("title")), s(i.get("line")), s(i.get("badge")))
+            for i in rows(sketch.get("items"), "title")
+        ),
+        sketch_action=s(sketch.get("main_action")),
+        places=strs(sketch.get("places")),
     )
+
+
+def _leftovers(value: Any) -> tuple[PLeftover, ...]:
+    """The notes of the second reading that were still there after its repair, each once."""
+    out: dict[str, PLeftover] = {}
+    for row in rows(m(value).get("left"), "text"):
+        text = s(row.get("text"))
+        if text and text not in out:
+            out[text] = PLeftover(
+                id=f"note{len(out) + 1:02d}",
+                code=s(row.get("code")),
+                text=text,
+                ids=strs(row.get("ids")),
+                serious=row.get("serious") is not False,
+            )
+    return tuple(out.values())
+
+
+def _answer_words(check: Mapping[str, Any], key: str) -> str:
+    """The words of the ready answer that ``proposal`` or ``answer`` points to."""
+    wanted = s(check.get(key))
+    answers = rows(check.get("answers"), "text")
+    return next((s(a.get("text")) for a in answers if s(a.get("id")) == wanted and wanted), "")
 
 
 def _digest(pack: Mapping[str, Any]) -> str:
@@ -447,8 +530,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
             situation=_line(niche.get("situation")),
             gap=_line(niche.get("gap")),
             consequences=tuple(
-                (s(c.get("text")), strs(c.get("points")))
-                for c in rows(niche.get("consequences"), "text")
+                (_line(c), strs(c.get("points"))) for c in rows(niche.get("consequences"), "text")
             ),
         ),
         people=_tuple(
@@ -478,6 +560,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 remembers=strs(x.get("remembers")),
                 needs=strs(x.get("needs")),
                 leads_to=strs(x.get("leads_to")),
+                not_applicable=strs(x.get("not_applicable")),
             )
             for x in r("features", "name")
         ),
@@ -526,6 +609,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 to=s(x.get("to")),
                 text=s(x.get("text")),
                 opens=s(x.get("opens")),
+                switch=s(x.get("switch")),
             )
             for x in r("messages")
         ),
@@ -536,7 +620,13 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 details=strs(x.get("details")),
                 how_many=_line(x.get("how_many")),
                 states=tuple(
-                    PState(s(t.get("name")), s(t.get("how")), s(t.get("others")))
+                    PState(
+                        s(t.get("name")),
+                        s(t.get("how")),
+                        s(t.get("others")),
+                        s(t.get("message")),
+                        s(t.get("mark")) if s(t.get("mark")) in MARKS else "guess",
+                    )
                     for t in rows(x.get("states"), "name")
                 ),
             )
@@ -549,6 +639,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 name=s(x.get("name")),
                 used_for=s(x.get("used_for")),
                 features=strs(x.get("features")),
+                in_preview=s(x.get("in_preview")),
             )
             for x in r("services", "name")
         ),
@@ -580,6 +671,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 text=s(x.get("text")),
                 about=strs(x.get("about")),
                 figure=x.get("figure") is True,
+                state=s(x.get("state")) or "shown",
             )
             for x in r("assumed", "text")
         ),
@@ -590,6 +682,9 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 why=s(x.get("why")),
                 about=strs(x.get("about")),
                 answers=tuple(s(a.get("text")) for a in rows(x.get("answers"), "text")),
+                proposal=_answer_words(x, "proposal"),
+                answer=_answer_words(x, "answer"),
+                own_words=s(x.get("own_words")),
             )
             for x in r("please_check", "question")
         ),
@@ -611,6 +706,11 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
             )
             for x in r("look_ups", "question")
         ),
+        areas=tuple(
+            PArea(s(a.get("area")), s(a.get("state")) or "in", s(a.get("reason")))
+            for a in rows(p.get("areas"), "area")
+        ),
+        leftovers=_leftovers(p.get("reading")),
         words=tuple(s(x.get("text")) for x in rows(p.get("words"), "text")),
         digest=_digest(p),
     )

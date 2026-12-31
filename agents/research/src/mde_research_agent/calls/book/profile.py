@@ -128,14 +128,14 @@ SPEC: ResearchCallSpec[ProfileIn, ProfileOut] = ResearchCallSpec(
         template_root=TEMPLATES,
         route="standard",
         reasoning_effort="medium",
-        max_output_tokens=7000,
+        max_output_tokens=12000,
         mock_handler="mde_research_agent.calls.book.profile:mock_profile",
         untrusted_inputs=("text",),
         cacheable=True,
         repair=True,
         fallback="research.book.profile_from_finds",
     ),
-    timeout_s=300.0,
+    timeout_s=600.0,
     fallback=from_finds,
 )
 SPECS: list[ResearchCallSpec[Any, Any]] = [SPEC]

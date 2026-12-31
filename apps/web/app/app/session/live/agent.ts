@@ -44,6 +44,8 @@ export type RunStarted =
 
 /** Research and Spec work in runs: one is started from the approved Brief, then followed by its id. */
 export interface RunAgent {
+  /** The person goes on with what a run found: the agent keeps that yes. Only Research takes one. */
+  yes?(run: string): Promise<unknown>;
   start: (brief: ApprovedBrief) => Promise<RunStarted>;
   follow: (run: string, sink: AgentSink) => AgentPart;
 }

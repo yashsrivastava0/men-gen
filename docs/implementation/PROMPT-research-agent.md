@@ -58,8 +58,9 @@ Important things are deep at **every** size. Size changes how wide the search go
 - Today a large app gets medium's limits (`book/limits.py`), and no app gets more than 9 main screens
   (`data/book/orders.yaml`). Give `large` its own limits, scaled by features, paths and screens.
 - The limits are ceilings. Do not search just to reach them.
-- The owner raised them by about a quarter (D-464): change `data/book/limits.yaml`, today 120 / 300 searches and
-  200 / 480 pages. The 20 extra searches stay on top. App store searches are free and do not count as Keenable's.
+- Change `data/book/limits.yaml` (today 120 / 300 searches and 200 / 480 pages). The 20 extra searches stay on top.
+  App store searches are free and are not Keenable's.
+- Do not cut these to save money. Keenable costs nothing at this volume, and fewer pages means thinner sheets (D-466).
 
 ## 4. Search
 
@@ -67,6 +68,12 @@ Important things are deep at **every** size. Size changes how wide the search go
   the main folder's `.env`.
 - Today a missing or refused Keenable key silently uses a free address, for search and for page reading. Remove that.
   Fail over to Tavily; if neither key works, stop and say so.
+- **Keep Keenable as the page reader.** Tested 2026-12-31: our own free reader alone found only 498 of the 741 quotes
+  of two past books (67%). Accuracy comes first.
+- **Faster, same results:** `adapters/fetch/chain.py` reads a page with Keenable and only then opens it itself, to see
+  that it still stands (it waits up to 8 seconds). Do both at the same time.
+- **Send no search twice in a run:** `adapters/search/caching.py` does this for the older engine; wire it into
+  `build_book_ports`.
 
 ## 5. Cost and yes
 
@@ -98,8 +105,10 @@ Do not change Compass, Spec or the harness. No privacy, security or safety items
   credit (its free plan gives 1,000 a month). Report each run's "spent on search" line.
 - Offline first, free: `book run --mock` on both `docs/compass/outputs/stand-in-package-*.json` files, and on the export
   of one offline Compass talk (`uv run python -m evals.compass.live_talk small`, `LLM_MODE` unset).
-- Then **two live runs of one small app** (a real Compass export if there is one, else the small stand-in). Give each run
-  its own `--out` folder: a reused folder returns saved answers and spends nothing.
+- Then **two live runs of one small app**, each into its own `--out` folder: a reused folder returns saved answers and
+  spends nothing. Use the laundry-room stand-in, so the result can be compared (see the quality bar).
+- **Check the searches before paying for the rest:** run with `--until questions`, read the searches it planned, fix
+  what is vague or off the point, then run the same folder again without `--until`.
 
 ```bash
 LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BUDGET_USD=2.50 uv run python -m mde_research_agent.book run --export <export.json> --out data/book-runs/<name>
@@ -114,7 +123,26 @@ LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BU
 - The estimate is shown before the run and is close to the real cost.
 - In the live book: the comparable apps are right, the searches are sensible, every important feature, path and screen
   is deep, and nothing the user chose has changed. Read the book yourself and show examples, weak ones included.
-- The two runs give results of similar quality, and every fallback is explained.
+- The two runs give results of similar quality, and both meet the quality bar.
+
+## Quality bar (Haiku)
+
+No book has been written by Haiku yet, so prove it. The yardstick is the book of 2026-12-25 for the same small app:
+`docs/research-agent/outputs/stand-in-2026-12-25-book/small-laundry-room/`. Its answers came from a different model.
+
+```bash
+uv run python -m evals.research_book.report data/book-runs/<name> --export docs/compass/outputs/stand-in-package-small-laundry-room.json
+```
+
+At least as good as the yardstick on each:
+
+- every order has a sheet (44 of 44);
+- 300 or more facts kept, and no quote missing from its page;
+- 3 or more of the 6 main screens show examples from two apps;
+- no fallbacks.
+
+Then read five screen sheets beside the old ones: as detailed, as exact, nothing made up. If Haiku falls short, raise the
+reasoning, then the limits. If it still falls short, show the owner the examples and ask before using a bigger model.
 
 ## How to work
 

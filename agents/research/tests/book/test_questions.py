@@ -102,8 +102,22 @@ async def test_what_the_model_forgets_is_filled_in_and_what_the_user_refused_is_
     assert questions[0].text == "How does one borrow in one tap?"
     assert [s.query for s in questions[0].searches] == ["borrow tool one tap help"]
     assert not [q for q in questions if "ratings" in q.text.casefold()]
-    assert all(of(questions, o.id) for o in state.orders)
+    assert all(
+        of(questions, o.id) for o in state.orders if o.kind != "look_up" or o.depth == "full"
+    )
     assert [q for q in of(questions, "F02") if "3 tools" in q.text]  # its guessed figure
+
+
+async def test_no_search_is_made_up_for_an_open_point_the_model_asked_nothing_about(
+    tmp_path: Path,
+) -> None:
+    ctx, state = begin(tmp_path)
+    opens = [o.id for o in state.orders if o.kind == "look_up" and o.depth == "short"]
+    assert opens
+    answers(ctx)
+    questions = await ask(ctx, state, state.orders)
+    assert not [o for o in opens if of(questions, o)]
+    assert of(questions, "L01")  # a real look-up is never left out
 
 
 async def test_a_question_whose_searches_are_all_refused_gets_those_of_the_pattern(
@@ -153,7 +167,7 @@ async def test_an_open_place_is_asked_without_a_place(tmp_path: Path) -> None:
 
 def test_fewer_searches_mean_fewer_questions_but_nobody_goes_without(tmp_path: Path) -> None:
     ctx, state = begin(tmp_path)
-    rich, poor = allowances(ctx, state.orders, 0), allowances(ctx, state.orders, 110)
+    rich, poor = allowances(ctx, state.orders, 100), allowances(ctx, state.orders, 140)
     assert sum(poor.values()) < sum(rich.values())
     assert min(poor.values()) >= 1
     assert rich["S01"] > rich["S04"]

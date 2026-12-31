@@ -115,6 +115,9 @@ def make_api_router() -> APIRouter:
         if svc.estimates is not None:
             entries = svc.record.data["entries"] if svc.record else []
             prev["estimate"] = svc.estimates.for_class(prev["size_class"], entries)
+        if svc.inputs is not None and (loaded := svc.inputs.load_export(entry["id"])):
+            expected = svc.book_estimate(loaded[1])
+            prev["book_estimate"] = expected.model_dump() if expected else None
         return entry
 
     async def _all_runs(svc: Any, tenant: str) -> list[dict[str, Any]]:

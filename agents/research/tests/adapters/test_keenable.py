@@ -15,7 +15,6 @@ import pytest
 from mde_research_agent.adapters.fetch.keenable import KeenableReader, clean_link, near_text
 from mde_research_agent.adapters.search.keenable import (
     NOTE_BAD_KEY,
-    NOTE_NO_KEY,
     Brake,
     KeenableClient,
     KeenableSearch,
@@ -43,10 +42,8 @@ class Server:
     async def sleep(self, seconds: float) -> None:
         self.waits.append(seconds)
 
-    def client(self, key: str | None = KEY) -> KeenableClient:
-        return KeenableClient(
-            key, client=self.http, sleeper=self.sleep, on_note=self.notes.append, title="t"
-        )
+    def client(self) -> KeenableClient:
+        return KeenableClient(KEY, client=self.http, sleeper=self.sleep, on_note=self.notes.append)
 
     def body(self, i: int = 0) -> dict[str, Any]:
         return json.loads(self.requests[i].content)
@@ -69,8 +66,8 @@ def hits(n: int = 2, **usage: Any) -> httpx.Response:
     return httpx.Response(200, json=data)
 
 
-def search(server: Server, key: str | None = KEY) -> KeenableSearch:
-    return KeenableSearch(server.client(key), today=lambda: TODAY)
+def search(server: Server) -> KeenableSearch:
+    return KeenableSearch(server.client(), today=lambda: TODAY)
 
 
 async def test_a_good_search_maps_the_request_and_counts_the_credits() -> None:
@@ -118,28 +115,16 @@ async def test_a_paid_search_costs_4000_micros_and_several_sites_go_into_the_que
     assert "operators" in result.applied["domains_as"] and "site" not in server.body()
 
 
-async def test_a_wrong_key_switches_to_the_keyless_address_once_and_for_good() -> None:
-    def answer(request: httpx.Request, _n: int) -> httpx.Response:
-        if "X-API-Key" in request.headers:
-            return httpx.Response(401, json={"code": "invalid_api_key", "message": KEY})
-        return hits(1)
-
-    server = Server(answer)
+async def test_a_wrong_key_is_sent_once_and_never_replaced_by_a_call_without_a_key() -> None:
+    server = Server(lambda _r, _n: httpx.Response(401, json={"code": "invalid_api_key"}))
     port = search(server)
-    results = await asyncio.gather(*(port.search(SearchRequest(query=f"q{i}")) for i in range(5)))
-    assert all(r.credits == 0 and r.cost_micros == 0 for r in results)
-    keyed = [r for r in server.requests if "X-API-Key" in r.headers]
-    assert len(keyed) == 1  # the wrong key was sent once, also with calls side by side
-    last = server.requests[-1]
-    assert str(last.url).endswith("/v1/search/public") and last.headers["X-Keenable-Title"] == "t"
+    results = await asyncio.gather(
+        *(port.search(SearchRequest(query=f"q{i}")) for i in range(5)), return_exceptions=True
+    )
+    assert [r.kind for r in results if isinstance(r, SearchError)] == ["auth"] * 5
+    assert len(server.requests) == 1  # sent once, also with calls side by side
+    assert "/public" not in str(server.requests[0].url)
     assert server.notes == [NOTE_BAD_KEY] and port.client.key_refused
-
-
-async def test_no_key_uses_the_keyless_address_and_says_so() -> None:
-    server = Server(lambda _r, _n: hits(1))
-    await search(server, None).search(SearchRequest(query="q"))
-    assert str(server.requests[0].url).endswith("/public") and server.notes == [NOTE_NO_KEY]
-    assert "X-API-Key" not in server.requests[0].headers
 
 
 @pytest.mark.parametrize(
@@ -249,17 +234,12 @@ async def test_fetches_side_by_side_go_out_as_one_request_of_at_most_twenty() ->
     assert all(p.ok for p in pages) and pages[-2] == pages[-1] and sum(credits) == 25
 
 
-async def test_keyless_reading_sends_ten_pages_a_call_also_after_a_refused_key() -> None:
-    def answer(request: httpx.Request, n: int) -> httpx.Response:
-        if "X-API-Key" in request.headers:
-            return httpx.Response(401, json={"code": "invalid_api_key"})
-        return reads(request, n)
-
-    server = Server(answer)
+async def test_a_refused_key_reads_no_page_without_a_key() -> None:
+    server = Server(lambda _r, _n: httpx.Response(401, json={"code": "invalid_api_key"}))
     reader = KeenableReader(server.client())
     pages = await asyncio.gather(*(reader.fetch(f"https://a.example/{i}") for i in range(20)))
-    assert all(p.ok for p in pages)
-    assert [len(server.body(i)["urls"]) for i in range(len(server.requests))] == [20, 10, 10]
+    assert not any(p.ok for p in pages) and {p.reason for p in pages} == {"error"}
+    assert [str(r.url) for r in server.requests] == ["https://api.keenable.ai/v1/fetch"]
 
 
 async def test_a_page_comes_with_text_pictures_links_and_date() -> None:

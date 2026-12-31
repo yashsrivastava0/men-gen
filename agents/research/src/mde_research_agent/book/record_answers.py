@@ -131,8 +131,9 @@ def look_ups(
     ctx: BookContext, state: BookState, orders: Sequence[Order], out: a.LookUpOut, shown: Shown
 ) -> list[b.LookUpAnswer]:
     done = []
+    asked = {x.id: x for x in ctx.pack.asked()}
     for order in orders:
-        rec = ctx.pack.find(order.id)
+        rec = asked.get(order.id)
         done.append(
             b.LookUpAnswer(
                 number=order.id,

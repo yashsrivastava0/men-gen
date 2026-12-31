@@ -361,6 +361,10 @@ class ComponentOption(Line):
 
 class ScreenSheet(SheetBase):
     main: bool = False
+    ways: list[AppWay] = Field(default_factory=list)  # how good apps solve this screen
+    rules: list[Line] = Field(default_factory=list)
+    data: list[Line] = Field(default_factory=list)  # what the screen reads and saves
+    pictures: list[Line] = Field(default_factory=list)
     first_question: Line | None = None
     content: list[ContentPart] = Field(default_factory=list)  # in order of importance
     buttons: list[ButtonNote] = Field(default_factory=list)
