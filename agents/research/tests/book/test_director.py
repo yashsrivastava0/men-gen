@@ -20,6 +20,7 @@ from mde_research_agent.book.director import BookOutcome, run_book
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.steps import NAMES, StepStore
 from mde_research_agent.book.trace import read_trace
+from mde_research_agent.calls.base import RunResult
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import sheets_of
 from mde_research_agent.domain.book_run import BookState
@@ -557,3 +558,16 @@ async def test_an_earlier_run_without_sheets_is_no_ground_to_build_on(tmp_path: 
 def test_every_step_has_its_function_and_its_words() -> None:
     texts = load("steering")["texts"]["steps"]
     assert tuple(director.RUN) == NAMES == tuple(texts)
+
+
+async def test_a_model_that_never_answers_stops_the_run_before_the_research(tmp_path: Path) -> None:
+    ctx = open_run(tmp_path)
+
+    async def refused(cs: Any, inp: Any, **_: object) -> RunResult[Any]:
+        ctx.trace.line("call", cs.spec.id, error="ProviderCallError")
+        return RunResult(output=cs.fallback(inp), used_fallback=True, reason="ProviderCallError")
+
+    ctx.call = refused  # type: ignore[method-assign]
+    out = await run_book(ctx)
+    assert "gave no answer" in (out.reason or "") and out.book is None
+    assert not StepStore(tmp_path).done("cast")
