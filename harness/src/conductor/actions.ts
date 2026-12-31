@@ -33,6 +33,8 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
       return yes('Stopped. Everything published is kept.');
     case 'approve': {
       if (build.approvals[a.what]) return no('You already said yes.');
+      // an early yes to the second preview would finish the build without anybody seeing it
+      if (a.what === 'preview2' && !d.state.questions().some((q) => q.answer === null && q.id.split(':')[0] === 'preview2')) return no('The second preview has not been shown to you yet.');
       await d.state.saveBuild({ approvals: { ...build.approvals, [a.what]: tasks.now() }, ...(build.status === 'needs_user' ? { status: 'running' as const } : {}) });
       await answerCard(p, a.what);
       return yes(a.what === 'examples' ? 'Good. Building the rest in this look.' : 'Good.');

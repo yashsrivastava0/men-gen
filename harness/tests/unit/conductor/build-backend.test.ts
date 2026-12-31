@@ -66,6 +66,13 @@ describe('after the first preview', () => {
     await finish(l);
   }, 120_000);
 
+  it('takes no yes to the second preview before it was shown', async () => {
+    hooks.change = () => {};
+    const l = await atPreview();
+    const early = await l.conductor.act({ do: 'approve', what: 'preview2' });
+    expect([early.ok, l.disk.build.approvals.preview2]).toEqual([false, null]);
+  }, 120_000);
+
   it('a journey the join could not try is recorded as not run, and the report says so', async () => {
     hooks.change = (deps) => {
       (deps as ConductorDeps).backend.join = async () => ({ ok: true, say: '', not_run: [{ journey: 'FLW-001', why: 'it walks over SCR-004, which is not built' }] });
