@@ -2,7 +2,9 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-31 (newest, D-459, D-460): the next work is agents 1 to 4 (Compass, Research, Spec, Verify); the harness is not being changed for now. Read `docs/implementation/HANDOFF-agents-1-4.md`, then `AGENTS-CHECKLIST.md`.** The implementation prompt is `docs/implementation/PROMPT-agents-1-4.md` (D-461), waiting for the owner's approval. Build order: `PROMPT-research-agent.md`, then `PROMPT-agents-1-4.md` (D-463). Nothing on them is built yet. The banners below are older.
+> **2026-12-31 (newest, D-467 to D-471): the Research agent (agent 2) is built and tested offline. Its two live runs are NOT done: the `ANTHROPIC_API_KEY` in `.env` is rejected (401), so no book has been written by Haiku and no money was spent.** Next: a working key, then the two runs and the quality bar of `PROMPT-research-agent.md` (command in that file; read the planned searches with `--until questions` first). After that, agents 1, 3 and 4.
+>
+> **2026-12-31 (D-459, D-460): the next work is agents 1 to 4 (Compass, Research, Spec, Verify); the harness is not being changed for now. Read `docs/implementation/HANDOFF-agents-1-4.md`, then `AGENTS-CHECKLIST.md`.** The implementation prompt is `docs/implementation/PROMPT-agents-1-4.md` (D-461), waiting for the owner's approval. Build order: `PROMPT-research-agent.md`, then `PROMPT-agents-1-4.md` (D-463). Nothing on them is built yet. The banners below are older.
 
 > **2026-12-31 (D-453): the active work is making agent 5's harness work, phase by phase. Start at `docs/harness-study/implementation/START-HERE.md`; tick `PROGRESS.md`, "Agent 5: make it work".** It is prepared for a Claude Code cloud machine (`bash scripts/cloud-setup.sh`) and has not run on one yet.
 

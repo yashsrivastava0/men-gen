@@ -30,7 +30,9 @@ uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand
 LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run
 ```
 
-**What a live run will probably cost.** Not measured, only calculated from run A of 2026-12-25 (241 calls, about 2.9 million tokens in and 0.8 million out, without what a model thinks to itself). With the small default model, or `MODEL_ROUTES=claude-haiku-5-5`, that is about USD 0.70, with its thinking perhaps 1.20. A bigger model for the writing route costs many times that: about USD 9 for `deep` at USD 2 in and 10 out. `LLM_BUDGET_USD` is the limit that holds for everything together. A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
+**Cost and yes.** Every book run says first what it expects: sheets, model calls, searches and USD (`book/estimate.py`; on Research's page in the start dialog). A live run that the money left cannot finish (the estimate times 1.25) does not start. After the run, `cost.json` in the run folder holds the estimate beside what was used, with the number of calls that got no answer (fallbacks). On the book page of Research, **Yes, go on with this research** records the person's yes; on the website, **Write my plan** records it.
+
+For the small laundry-room package on `claude-haiku-5-5` the estimate is about USD 1.07 and 150 searches; no live run has measured it yet. A cheap first try is a slice: `--only F02,P02,S02,look --set pages=60`.
 
 | Wish | How |
 | --- | --- |
@@ -44,7 +46,9 @@ LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass
 | Print the text again | `uv run python -m mde_research_agent.book print data/book-runs/my-run` |
 | Measure a book | `uv run python -m evals.research_book.report data/book-runs/my-run` |
 
-**Search key.** Keenable is used first, under the name `KEENABLE_API_KEY` or `keenable` (the first wins). Without a key, or when it is refused, its open address is used, slower. Tavily and Serper are the reserve. The Apple store search needs no key.
+**Search key.** A book run searches only with a key: Keenable first (`KEENABLE_API_KEY` or `keenable`, the first wins), then Tavily, then Serper. A service without a key, or whose key is refused, is skipped. When no key works the run stops before any model call and says which names to set. Keenable also reads the pages, while our own fetcher opens each page at the same time. The Apple store search needs no key.
+
+**A model key that does not work** stops the run after the first step, with a message. On a machine where an app sets `ANTHROPIC_BASE_URL` in the shell (the Claude desktop app does), unset it for the run (`env -u ANTHROPIC_BASE_URL ...`) if it points anywhere else than Anthropic.
 
 **Without a model key** a run can be written by hand or by subagents (STAND-IN): `uv run python -m evals.research_book.stand_in run --work data/stand-in/my-run --export <file>` writes the open requests; put the answers beside them and run it again. Such a book is labelled STAND-IN.
 

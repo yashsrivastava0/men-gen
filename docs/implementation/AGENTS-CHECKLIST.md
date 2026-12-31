@@ -127,42 +127,46 @@ so a missed one is lost without an error.
 
 ## Checklist B: Research (agent 2)
 
+Built 2026-12-31 (D-467 to D-471); the "Now" lines below are how it was before. **Open: B8** (no live run: the model key
+was rejected). B1: Compass's later fields do not exist yet; the unread-key test names them when they arrive. B10: Spec's
+estimate is shown beside the yes with the Spec work.
+
 `R` = `agents/research/src/mde_research_agent`. Caps today: USD 5.00 and tripwire 4.50 per period
 (`RESEARCH_LIVE_BUDGET_USD`, `RESEARCH_TRIPWIRE_USD`).
 
-- [ ] **B1. Read Compass completely.** Every record of the two hand-written packages already reaches the model. Make that
+- [x] **B1. Read Compass completely.** Every record of the two hand-written packages already reaches the model. Make that
   a test, run it on a real export, and read the new fields (platform, payment, "added by us", status colours, pictures,
   channel, refusal line).
   - Now: `R/intake/pack.py` drops unknown keys without a word.
-- [ ] **B2. Cost estimate before a run:** model calls, searches, USD. Do not start a run the budget cannot finish. Record
+- [x] **B2. Cost estimate before a run:** model calls, searches, USD. Do not start a run the budget cannot finish. Record
   the real cost. (G-1103)
   - Now: an estimate exists only for the old engine (`R/inputs/preview.py:135`, `R/data/estimates.yaml`, the console's
     `views/inputs.js`). Nothing for book runs.
   - Watch: the old one uses tiny, small, medium, big; books use small, medium, large.
-- [ ] **B3. No search without a key.** Fail over to Tavily, and if neither key works, stop and say so. (B-1103, G-1101)
+- [x] **B3. No search without a key.** Fail over to Tavily, and if neither key works, stop and say so. (B-1103, G-1101)
   - Now: a missing or refused Keenable key silently uses a free address (`R/adapters/search/keenable.py:63`, `:175`, and
     the page reader `adapters/fetch/keenable.py`). Failover and credit counting already exist.
   - Watch: `tests/adapters/test_keenable.py`, `test_search_credits.py`, `docs/runbooks/research-agent.md`.
-- [ ] **B4. Size limits.** A `large` size scaled by features, paths and screens, starting at 600 searches and 900 pages;
+- [x] **B4. Size limits.** A `large` size scaled by features, paths and screens, starting at 600 searches and 900 pages;
   small 150 and 250, medium 360 and 550 (D-466). Then measure.
   - Now: large gets medium's 300 and 480 (`R/book/limits.py:56`, `R/data/book/limits.yaml`).
   - Watch: the limits model refuses unknown keys; main screens are capped at 9 (`R/book/orders.py:71`).
-- [ ] **B5. Full sheets where they matter:** every screen with its own data or actions and every feature the user asked
+- [x] **B5. Full sheets where they matter:** every screen with its own data or actions and every feature the user asked
   for. Short only for plain screens such as About.
   - Now: short when "ordinary" by name, or not main with one non-must feature (`R/book/orders.py:217`); whether the user
     asked is not looked at. `tests/book/test_orders.py` fixes today's depths. More full sheets cost more.
-- [ ] **B6. Each screen sheet is enough to build from:** what is shown and done, states, rules, data, pictures, and how
+- [x] **B6. Each screen sheet is enough to build from:** what is shown and done, states, rules, data, pictures, and how
   good apps solve it, with sources.
   - Now: content, buttons, states, sorting, components and references are asked (`R/calls/book/write_sheet.py`); no own
     fields for rules, data, pictures or how good apps do it.
   - Watch: a new field needs `ScreenOut`, `ScreenSheet`, the printer and a call version bump. Spec picks it up itself.
-- [ ] **B7. Reasoning levels:** `high` for query and question writing, `cast`, `features`, `write_sheet`, `check_finds`
+- [x] **B7. Reasoning levels:** `high` for query and question writing, `cast`, `features`, `write_sheet`, `check_finds`
   and `look`; `medium` for `read_page` and the rest. Raise output limits.
   - Now: low or medium everywhere; `R/calls/book/asking.py:55` allows no `high`. Gap searches reuse the questions call.
 - [ ] **B8. Quality test on Haiku:** right comparable apps, good searches, keeps only what its quote supports. Compare two
   runs of one input. (P-1101)
-- [ ] **B9. Fix the readme's route sentence** (`agents/research/README.md:90`). (B-1101)
-- [ ] **B10. A recorded yes after Research,** showing what was found and Spec's estimate.
+- [x] **B9. Fix the readme's route sentence** (`agents/research/README.md:90`). (B-1101)
+- [x] **B10. A recorded yes after Research,** showing what was found and Spec's estimate.
   - Now: the website waits for "Write my plan" (`apps/web/app/app/components/research/index.tsx:42`) but records nothing
     and shows no estimate. Elsewhere Spec picks the newest usable run itself.
 

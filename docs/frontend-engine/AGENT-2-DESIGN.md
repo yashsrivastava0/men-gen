@@ -66,7 +66,7 @@ Code judges every answer. A quote has to stand on the stored page, letter by let
 
 ## 5. Limits, a stop, and going on
 
-All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run. Small: 5 apps, 120 searches and 20 more for holes, 200 pages, 40 pictures, one gap round. Medium: 8 apps, 300 and 20 searches, 480 pages, 90 pictures, two gap rounds. A large app takes the medium limits and says so; `areas_of` in `book/orders.py` is the place where it will be cut into areas.
+**Changed 2026-12-31 (D-467):** limits are now by size (small 150 searches and 250 pages, medium 360 and 550, large from 600 and 900 and scaled by features, paths and screens), main screens are no longer capped at 9, a sheet is short only for a plain screen or an ordinary feature the user did not ask for, and screen sheets carry rules, data, pictures and how good apps do it. The text below is the design as first built. All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run. Small: 5 apps, 120 searches and 20 more for holes, 200 pages, 40 pictures, one gap round. Medium: 8 apps, 300 and 20 searches, 480 pages, 90 pictures, two gap rounds. A large app takes the medium limits and says so; `areas_of` in `book/orders.py` is the place where it will be cut into areas.
 
 - **Every search, page and picture is stored once,** under its address, before anything reads it. **Every finished call is stored** under the hash of its request. **Every step is stored** when it is complete.
 - The same command on the same folder goes on where it stopped: nothing is searched or paid for twice.

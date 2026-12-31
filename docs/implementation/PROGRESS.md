@@ -607,3 +607,14 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] `MORNING.md`: what is done, what is not, how to test with a key
 - [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
 - [ ] 8 The app on a real phone (needs the owner)
+
+## Agent 2, Research: reads all of Compass, deeper, cost and yes (2026-12-31, D-467 to D-471; safe point `pre/research-20261231-2206`)
+
+- [x] Every package field read, with a test for unread keys (5aa1e560)
+- [x] Depth by size and richer screen sheets; open points and leftover notes searched (96cf049f, 5136e255, 1dd52271)
+- [x] Search only with a key; pages checked in parallel; no search twice (6e1c7beb)
+- [x] Cost before the run, `cost.json`, the recorded yes on Research's page and the website (6c3f014d)
+- [x] High and medium reasoning effort, higher output and time limits (f77bd130); stop when the model never answers (72ddecd3)
+- [x] Offline runs: both stand-in packages, one offline Compass talk, one enlarged package (largest prompt 26k tokens)
+- [ ] Two live runs on Haiku and the quality bar (blocked: the Anthropic key in `.env` is rejected; no money spent)
+
