@@ -96,3 +96,10 @@ export function thingLine(model: AppModel, name: string): string {
   const states = thing.states.map((s) => s.name + (s.start ? ' (start)' : '')).join(', ');
   return `- ${name} { ${fields.join(', ')} }${states ? `  states: ${states}` : ''}`;
 }
+
+/** The ways out of a journey that start or end on one of these screens. */
+export function branchLines(model: AppModel, journey: string, screens: string[], mark = ''): string[] {
+  const j = model.journeys[journey]!;
+  return j.branches.filter((b) => screens.includes(j.steps[b.at - 1]?.screen ?? '') || screens.includes(b.leads_to))
+    .flatMap((b) => line(`${mark}or at ${b.at}`, `${b.case}: ${b.way_out}`, '    '));
+}

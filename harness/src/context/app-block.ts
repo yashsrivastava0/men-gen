@@ -4,13 +4,15 @@ import { join } from 'node:path';
 import type { AppModel } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
 import { commonErrors, shortSignature, thingLine } from './records.ts';
+import { signatures } from './signatures.ts';
 import { clean, cut, fence, line, oneLine } from './text.ts';
 
 const names = (records: Record<string, unknown>) => Object.keys(records).sort();
 /** Tokens of the parts that grow with the app (design 6.3); past these the full text is read from its file. */
-const ROOM = { calls: 6000, types: 4000, decided: 6000, kit: 5000, base: 6000, runtime: 7000 };
+const ROOM = { calls: 6000, types: 4000, decided: 6000, kit: 8000, base: 6000, runtime: 7000 };
 
-function look(model: AppModel): string[] {
+/** Once the kit is written it carries how its parts look, so the book's description of them is not said again. */
+function look(model: AppModel, built: boolean): string[] {
   const l = model.look;
   return [
     ...line('look', `${l.name}: ${l.idea}`), ...line('character', l.character.in_short),
@@ -19,8 +21,9 @@ function look(model: AppModel): string[] {
     ...l.fonts.map((f) => `font ${f.role}: ${f.family} ${f.points}/${f.line_height}, weight ${f.weight}. ${oneLine(f.note)}`),
     `corner ${l.corner}, spacing ${l.spacing}. ${oneLine(l.spacing_text)}`,
     ...line('shapes', l.shapes), ...line('depth', l.depth), ...line('icons', l.icons), ...line('pictures', l.pictures),
-    ...l.motion.map((m) => `motion ${m.name} (${m.duration_ms} ms, ${m.easing}): ${oneLine(m.what)} ${oneLine(m.why)} Without motion: ${oneLine(m.without_motion)}`),
-    ...names(l.patterns).map((p) => `pattern ${l.patterns[p]!.name}: ${oneLine(l.patterns[p]!.how)}`),
+    ...l.motion.map((m) => `motion ${m.name} (${m.duration_ms} ms, ${m.easing}): ${oneLine(m.what)} ${built ? '' : `${oneLine(m.why)} `}Without motion: ${oneLine(m.without_motion)}`),
+    ...names(l.patterns).filter((p) => !(built && l.patterns[p]!.topic === 'component')).map((p) => `pattern ${l.patterns[p]!.name}: ${oneLine(l.patterns[p]!.how)}`),
+    ...line('built into the kit, use its parts', built ? names(l.patterns).filter((p) => l.patterns[p]!.topic === 'component').map((p) => l.patterns[p]!.name).join(', ') : ''),
   ];
 }
 
@@ -40,13 +43,12 @@ const routes = (model: AppModel) => names(model.screens).map((id) => {
   return `- go.${s.name}(${values ? `{ ${values} }` : ''})  ${id} "${s.title}"${s.main ? ', main place' : ''}`;
 });
 
-/** Exported signatures of the kit: comments and props, no bodies. */
+/** Exported signatures of the kit: comments and props, no bodies. Empty until the kit is written. */
 async function kitSignatures(appDir: string): Promise<string> {
   const files = (await listFiles(join(appDir, 'frontend/kit'))).filter((f) => f.endsWith('.tsx'));
   const out: string[] = [];
   for (const file of files) {
-    const text = await readFile(join(appDir, 'frontend/kit', file), 'utf8');
-    const found = text.match(/^\/\*\*[\s\S]*?\*\/|^(?:export )?(?:interface|type) \w+[\s\S]*?^\}|^export (?:default )?function [^\n]*/gm) ?? [];
+    const found = signatures(file, await readFile(join(appDir, 'frontend/kit', file), 'utf8'));
     if (found.length) out.push(`${file}\n${found.join('\n')}`);
   }
   return out.join('\n\n');
@@ -72,9 +74,10 @@ async function decided(appDir: string): Promise<string> {
 export async function appBlock(model: AppModel, appDir: string, fixed: string): Promise<string> {
   const file = (path: string) => readFile(join(appDir, path), 'utf8').catch(() => '');
   const [base, runtime, kit, choices] = await Promise.all([file('frontend/base/api.txt'), file('runtime/api-sheet.txt'), kitSignatures(appDir), decided(appDir)]);
-  const components = names(model.components).map((c) => `- ${c}: ${oneLine(model.components[c]!.job)} States: ${model.components[c]!.states.join(', ') || 'one'}.`);
+  const components = kit ? [`${names(model.components).join(', ')}: written, their signatures stand under "The kit, as written".`]
+    : names(model.components).map((c) => `- ${c}: ${oneLine(model.components[c]!.job)} States: ${model.components[c]!.states.join(', ') || 'one'}.`);
   const book = [
-    'THE APP', ...facts(model), '', 'THE LOOK', ...look(model), '', 'ROUTES (all there are)', ...routes(model), '',
+    'THE APP', ...facts(model), '', 'THE LOOK', ...look(model, !!kit), '', 'ROUTES (all there are)', ...routes(model), '',
     'COMPONENTS OF THE KIT', ...components, '',
     'CALLS (? may be missing, [] is a list; after | the failure codes; exact types in shared/generated/calls/<area>.ts)',
     cut(names(model.calls).map((c) => `- ${shortSignature(model, c)}`).join('\n'), ROOM.calls, 'shared/generated/calls/'),

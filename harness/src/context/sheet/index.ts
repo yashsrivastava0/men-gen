@@ -1,7 +1,7 @@
 /** The screen sheet: everything the book says about one screen, for one of three readers (design 2.10). */
 import type { AppModel, ScreenModel } from '../../contracts/index.ts';
 import { HarnessError } from '../../core/index.ts';
-import { callText, people, ruleText, sharedText } from '../records.ts';
+import { branchLines, callText, people, ruleText, sharedText } from '../records.ts';
 import { clean, line } from '../text.ts';
 import { callsOf, reloadedOnly, rulesOf, sharedOf } from '../used.ts';
 import { actions, inputs, moments, parts, words } from './behaviour.ts';
@@ -47,6 +47,8 @@ export function renderSheet(model: AppModel, id: string, reader: SheetReader, in
     section('INPUTS', inputs(model, s)),
     section('BUTTONS AND TOUCHES', actions(model, s)),
     section('MOMENTS', moments(s)),
+    // a test writer and a reviewer get the branches with the journeys of their group block
+    section('WHEN A JOURNEY GOES ANOTHER WAY HERE', reader === 'screen' ? Object.keys(model.journeys).sort().flatMap((j) => branchLines(model, j, [s.id], `${j} `)) : []),
     section('FOR EVERYBODY', [...s.for_everybody.map((t) => `- ${t}`), ...line('screen reader order', s.reader_order.join(', '))]),
   ];
   if (reader !== 'reviewer') {
