@@ -61,7 +61,7 @@ OVERLAY   (Escape, Android back and a touch beside it close it; focus stays insi
 
 STATES
 <Loading label testID? rows?=3 afterMs?=300>{own shapes from Bone}</Loading>   <Bone width? height? corner?/>
-<CouldNotLoad text again={{testID,label,onPress,busy?,blocked?}} title? drawing? testID?/>   <Empty text title? drawing? action?={{testID,label,onPress}} testID?/>
+<CouldNotLoad text again={{testID,label,onPress,busy?,blocked?}} title? drawing? testID?/>   <Empty text title? drawing? action?={{testID,label,onPress}} testID?/>   both bring a small drawing of the look; drawing={null}: none
 <NoInternetLine text testID? again?/>  shows itself only without internet   <Stale text testID? again?/>  you decide when
 <Outcome of={action} words?(outcome)=>text values? showDone?=true/>   the book's sentence of what the touch brought; testID <button ID>.done | .<code> | .answer_lost | .no_internet
 

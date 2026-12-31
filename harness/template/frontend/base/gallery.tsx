@@ -16,6 +16,7 @@ import { Stepper } from './controls/Stepper';
 import { MeshSurface } from './effects/MeshSurface';
 import { Column, Row } from './layout/pieces';
 import { Txt } from './layout/Txt';
+import { CouldNotLoad, Empty } from './states/places';
 import { MapView } from './map/MapView';
 import { ButtonBase } from './press/ButtonBase';
 
@@ -88,6 +89,8 @@ export const readyParts = [
   part('ProgressRing', () => <ProgressRing testID="ready.ring" label="This month" value={0.6} words="6 of 10" note="done" />),
   part('Pager', () => <Pages />),
   part('Celebrate', () => <Moment />),
+  part('Empty', () => <Empty testID="ready.empty" title="Nothing here yet" text="What you add shows up on this page." />),
+  part('CouldNotLoad', () => <CouldNotLoad testID="ready.failed" text="This page could not be loaded." again={{ testID: 'ready.again', label: 'Try again', onPress: () => {} }} />),
   part('LineChart', () => <LineChart testID="ready.line" label="Per month" items={MONTHS} />),
   part('DonutChart', () => <DonutChart testID="ready.donut" label="By kind" items={HOURS} total={{ label: 'in all', shown: '31' }} />),
   part('MapView', () => <MapView testID="ready.map" label="Places" selected="north" pins={PLACES} />),
