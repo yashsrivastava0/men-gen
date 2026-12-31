@@ -1,4 +1,5 @@
 /** Which phone tools this computer has. Nothing is installed; what is missing is said in plain words (design 8.4). */
+import { existsSync } from 'node:fs';
 import type { Processes } from '../contracts/index.ts';
 
 export const PHONE_TOOLS = ['xcode', 'simulator', 'android', 'java', 'maestro', 'eas'] as const;
@@ -20,6 +21,8 @@ export async function findTools(processes: Processes, cwd: string): Promise<Tool
     const r = await processes.run(cmd, { cwd, timeoutMs: 20_000 }).catch(() => null); // a missing program is an answer
     const line = `${r?.stdout ?? ''}\n${r?.stderr ?? ''}`;
     const found = r !== null && r.code === 0 && good.test(line);
-    return { tool, found, say: found ? (line.trim().split('\n')[0] ?? tool) : missing };
+    // Installed but not chosen looks the same as not installed, and the cure is another one.
+    const unselected = !found && tool === 'xcode' && /active developer directory/.test(line) && existsSync('/Applications/Xcode.app');
+    return { tool, found, say: found ? (line.trim().split('\n')[0] ?? tool) : unselected ? 'Xcode is installed but not selected. Run: sudo xcode-select -s /Applications/Xcode.app' : missing };
   }));
 }
