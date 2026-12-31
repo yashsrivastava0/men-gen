@@ -13,4 +13,5 @@ export const fixer: RoleDefinition = {
   mayReadInputs: false,
   copyHasTests: false,
   skills: ['repair-a-fault', 'build-a-screen', 'journeys', 'write-a-handler', 'write-rules', 'forms', 'lists', 'motion', 'phone-abilities', 'large-text-and-dark', 'uniwind-and-base', 'skia-and-effects'],
+  listed: ['native-feel', 'touch-and-motion', 'smooth-lists'],
 };

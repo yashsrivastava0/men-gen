@@ -1,0 +1,47 @@
+---
+name: smooth-lists
+description: "Open for a list, grid or search that can grow long, or when scrolling stutters, typing lags or a row shows another row's state."
+roles: [kit, example, screen, shared-fixer, fixer, editor]
+version: 1
+source: "adapted from callstackincubator/agent-skills and expo/skills (MIT), LICENSE.txt beside"
+---
+Goes further than the skill lists. A list stutters or lies for a few reasons; each can be checked.
+
+What holds the rows
+- A handful that cannot grow: List with inScreen, inside a scrolling Screen.
+- More than a screenful, or unknown: List, and Screen scroll={false}. What stands above the rows goes into the list's head, what stands below into its foot, so both scroll along.
+- Never map a long list inside a Screen or Scroll that scrolls: every row is built before the first one shows.
+- Never a scrolling list inside a scroll of the same direction.
+- A grid: give List the items in groups of two and draw one Row for each group. The group's key is the ID of its first item; the test ID of each cell goes on the cell.
+
+Rows are used again
+On a phone, a row that left the screen is drawn again for another item. The web preview does not do this, so the fault shows only on a phone.
+- What a row keeps in its own useState (opened, ticked, typed) can appear on another item. Keep it in the screen by item ID, pass it down, and give it to List as `extra`, so the rows redraw.
+- useAction with about: item.id is safe inside a row.
+- The key is the item's ID, never its place.
+- No Appear in a row: List already brings rows in and out.
+
+```tsx
+const [openId, setOpenId] = useState<string | null>(null);
+
+<List testID={tid('SCR-006.list')} items={rows} keyOf={(t) => t.id} extra={openId}
+  row={(t) => <TaskRow task={t} open={openId === t.id} onOpen={() => setOpenId(t.id)} />} />
+```
+
+Light rows
+- Filter, sort and total once above the list, not inside row.
+- Copy before sorting: [...items].sort(…). Sorting what a call answered changes it in place.
+- The React Compiler is on: write no memo, useMemo or useCallback for speed. It works only while drawing changes nothing.
+- No useCall, Sheet or Dialog for each row. One Sheet on the screen, told which item.
+- A picture in a row has the same size in every row and a standIn.
+
+Typing over many rows
+Filtering rows that are already loaded: the field keeps its own value and the list filters by the deferred one, so letters never wait for rows.
+
+```tsx
+const [query, setQuery] = useState('');
+const asked = useDeferredValue(query).trim().toLocaleLowerCase();
+const shown = rows.filter((t) => t.title.toLocaleLowerCase().includes(asked));
+```
+
+Before done: look at the screen with the full starting state (many rows, longest values), on the small phone and with large text.

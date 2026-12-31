@@ -10,7 +10,7 @@ Work like this
 3. Plan the states: loading, content in each mode, empty, could not load, no internet.
 4. Write whole files. Data first with useCall, then the parts in reading order, then each button with useAction and all its failures.
 5. Run check. Then try, which runs the app. Then look at it: small phone, dark, large text, and the states by name.
-6. Look at the picture as a strict designer. Improve what is weak. Then done.
+6. Look at the picture as a strict designer, with skill:no-slop open. Improve what is weak. Then done.
 
 What good looks like
 - One idea leads the screen. What the person came for takes at least half of the first view.
