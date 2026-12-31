@@ -366,3 +366,34 @@ async def test_an_open_circuit_is_waited_out_and_the_call_then_succeeds() -> Non
     res2 = await CallRunner(Stuck(), run_id="t").run(check_call.SPEC, check_call.CheckIn(items=[]))  # type: ignore[arg-type]
     assert res2.used_fallback and long_wait is not None
     await asyncio.sleep(0)
+
+
+async def test_a_call_waits_while_another_one_tries_the_provider(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The one probe of a half-open breaker can take minutes. The others must not give up on it (2027-01-01)."""
+    from types import SimpleNamespace
+
+    from mde_core.errors import CircuitOpen
+    from mde_research_agent.calls import base
+    from mde_research_agent.calls import check as check_call
+
+    monkeypatch.setattr(base, "PROBE_WAIT_S", 0.001)
+    calls = {"n": 0}
+
+    class Probing:
+        async def run(self, spec, inp, ctx):  # type: ignore[no-untyped-def]
+            calls["n"] += 1
+            if calls["n"] <= 20:
+                raise CircuitOpen("open", details={"retry_in_seconds": 0, "state": "half_open"})
+            return SimpleNamespace(
+                output=check_call.CheckOut(verdicts=[]),
+                usage=SimpleNamespace(input_tokens=5, output_tokens=5, cost_micros=1),
+                mode="live",
+                repaired=False,
+                cache_hit=False,
+                model="m",
+            )
+
+    res = await base.CallRunner(Probing(), run_id="t").run(  # type: ignore[arg-type]
+        check_call.SPEC, check_call.CheckIn(items=[])
+    )
+    assert calls["n"] == 21 and not res.used_fallback

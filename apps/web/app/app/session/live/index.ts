@@ -340,8 +340,11 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
       again();
       return Promise.resolve(OK);
     }
-    if ((command.type === "write_plan" || command.type === "skip") && mayPlan)
+    if ((command.type === "write_plan" || command.type === "skip") && mayPlan) {
+      // "write my plan" under a finished research is the person's yes to it
+      if (command.type === "write_plan" && found) void agents.research.yes?.(found);
       return Promise.resolve(toPlan());
+    }
     if (command.type === "say" && brief)
       return Promise.resolve(
         no("Your Brief is approved, and a plan cannot be changed with a message yet. Nothing was sent."),

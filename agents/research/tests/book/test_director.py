@@ -20,6 +20,7 @@ from mde_research_agent.book.director import BookOutcome, run_book
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.steps import NAMES, StepStore
 from mde_research_agent.book.trace import read_trace
+from mde_research_agent.calls.base import RunResult
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import sheets_of
 from mde_research_agent.domain.book_run import BookState
@@ -360,8 +361,8 @@ async def test_one_sheet_that_fails_is_named_and_all_others_are_written(
 # --- special packages and webs ---------------------------------------------------------------------------------------------
 async def test_a_package_without_look_paths_and_look_ups_gives_a_book(tmp_path: Path) -> None:
     export = tool_shelf_export()
-    for name in ("look", "paths", "look_ups"):
-        export["brief"]["package"].pop(name)
+    for name in ("look", "paths", "look_ups", "open_points"):
+        export["brief"]["package"].pop(name, None)
     _, out = await whole(tmp_path, export=export)
     assert out.book is not None and out.book.journeys == [] and out.book.look_ups == []
     assert out.book.screens and out.book.features
@@ -413,15 +414,15 @@ async def test_a_refused_feature_that_everybody_praises_gets_nowhere(tmp_path: P
     assert not [m for m in out.book.must_haves if m.ours != "refused" and names_refused(m.feature, refused)]  # fmt: skip
 
 
-async def test_a_large_package_is_worked_through_with_the_medium_limits_and_says_so(
+async def test_a_large_package_has_its_own_higher_limits(
     tmp_path: Path,
 ) -> None:
     export = tool_shelf_export()
     export["brief"]["package"]["size"] = "large"
     ctx = open_run(tmp_path, export=export)
     out = await run_book(ctx, until="orders")
-    assert ctx.limits.apps == 8
-    assert [g for g in out.state.gaps if "large" in g]
+    assert (ctx.limits.apps, ctx.limits.searches, ctx.limits.pages) == (8, 600, 900)
+    assert not [g for g in out.state.gaps if "large" in g]
 
 
 # --- only searching --------------------------------------------------------------------------------------------------------
@@ -557,3 +558,16 @@ async def test_an_earlier_run_without_sheets_is_no_ground_to_build_on(tmp_path: 
 def test_every_step_has_its_function_and_its_words() -> None:
     texts = load("steering")["texts"]["steps"]
     assert tuple(director.RUN) == NAMES == tuple(texts)
+
+
+async def test_a_model_that_never_answers_stops_the_run_before_the_research(tmp_path: Path) -> None:
+    ctx = open_run(tmp_path)
+
+    async def refused(cs: Any, inp: Any, **_: object) -> RunResult[Any]:
+        ctx.trace.line("call", cs.spec.id, error="ProviderCallError")
+        return RunResult(output=cs.fallback(inp), used_fallback=True, reason="ProviderCallError")
+
+    ctx.call = refused  # type: ignore[method-assign]
+    out = await run_book(ctx)
+    assert "gave no answer" in (out.reason or "") and out.book is None
+    assert not StepStore(tmp_path).done("cast")

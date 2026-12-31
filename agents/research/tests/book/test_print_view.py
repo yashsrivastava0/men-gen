@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -39,6 +40,9 @@ class Store:
     async def result(self, tenant_id: str, run_id: str) -> dict:
         return self.answer
 
+    async def get_row(self, tenant_id: str, run_id: str) -> SimpleNamespace:
+        return SimpleNamespace(meta={"yes": {"content_hash": "old"}}, content_hash="new")
+
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
@@ -59,3 +63,4 @@ async def test_the_route_serves_a_book_from_the_store_and_nothing_else(
     assert got.status_code == status and anonymous.status_code == 401
     if status == 200:
         assert got.json()["label"] == "MOCK" and got.headers["cache-control"] == "no-store"
+        assert got.json()["yes"] is None  # a yes to another book is not a yes to this one

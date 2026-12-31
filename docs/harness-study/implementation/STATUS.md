@@ -32,7 +32,7 @@ No model call was made. 1099 unit tests passed, 31 skipped, 1 failed (the memory
 
 | Blocker | Now | Proof |
 | --- | --- | --- |
-| Haiku ran out of room | its conversation may grow to 200,000; Haiku writes most jobs, Sonnet the consistency work (D-465) | unit tests; not yet run live |
+| Haiku ran out of room | its conversation may grow to 200,000; Haiku writes most jobs, Sonnet the consistency work (D-475) | unit tests; not yet run live |
 | Design decisions were lost | every later worker reads them | on the stopped gym build: 7 decisions, about 2,000 tokens |
 | The browser preview was flat | gradients and blur are drawn, also in the screenshots | seen in a headless browser on a test screen; not on a phone |
 | Keys in the repository's `.env` were not found | read after `harness/.env` | `models` shows the Anthropic and picture keys |

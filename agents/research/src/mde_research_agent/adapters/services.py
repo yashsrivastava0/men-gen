@@ -19,7 +19,7 @@ class Service:
     label: str
     keys: tuple[str, ...]  # names of the key variables, in order of preference
     price: str
-    keyless: bool = False
+    reads_pages: bool = False  # it also reads the pages of a book run
     book: int | None = None  # place in the order of a book run
     engine: int | None = None  # place in the order of the older engine
     balance: bool = False  # the service can be asked for its own credit count
@@ -88,10 +88,6 @@ def store_search() -> StoreSearch:
     return StoreSearch(**raw_services()["store_search"])
 
 
-def keyless_title() -> str:
-    return str(raw_services()["keyless_title"])
-
-
 def book_user_agent() -> str:
     return str(raw_services()["book_user_agent"])
 
@@ -99,3 +95,8 @@ def book_user_agent() -> str:
 def tracking() -> tuple[frozenset[str], tuple[str, ...]]:
     raw = raw_services()
     return frozenset(raw["tracking_params"]), tuple(raw["tracking_prefixes"])
+
+
+def missing_book_key() -> str:
+    """What a book run asks for when none of its services has a key."""
+    return " or ".join(s.variable for s in book_services())

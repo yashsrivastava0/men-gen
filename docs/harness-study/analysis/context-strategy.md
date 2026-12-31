@@ -25,7 +25,7 @@ Where Box by Box's screen worker spends it:
 - Global: the look 7,700; the book's kit components 5,100; the app's facts and routes 3,600; the runtime's names 3,300.
 - Group: journeys 7,700; calls 5,400; shared values 2,300; rules 1,800.
 
-By the arithmetic (not seen), at the old 100,000 limit such a screen worker would hand over after one answer: 100,000 − 66,000 opening − 16,000 answer leaves less than the 20,000 reserve. Haiku's 200,000 limit (D-465) must stay until the blocks shrink.
+By the arithmetic (not seen), at the old 100,000 limit such a screen worker would hand over after one answer: 100,000 − 66,000 opening − 16,000 answer leaves less than the 20,000 reserve. Haiku's 200,000 limit (D-475) must stay until the blocks shrink.
 
 ## Why the rules worker ran out (gym run)
 
@@ -60,7 +60,7 @@ It is `src/context`; it needs these, not a second component.
 5. **A handover that remembers**: files read and what they gave, written by code.
 6. **No regex for code facts**: the kit's signatures are picked out by a pattern (`app-block.ts`, `kitSignatures`). It worked on the gym kit, and would silently miss a component written as `export const`. Use the TypeScript compiler.
 
-## Built the same day (Phase 1, D-466)
+## Built the same day (Phase 1, D-476)
 
 Items 1 to 6 are built, in part for item 4: one smaller read limit for every model (24 KB a file, 6 KB for the whole book or app model), not one by room.
 

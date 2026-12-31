@@ -52,7 +52,7 @@ def make_spec(
     takes: type[I],
     gives: type[O],
     route: Literal["fast", "standard"],
-    effort: Literal["none", "low", "medium"],
+    effort: Literal["none", "low", "medium", "high"],
     tokens: int,
     timeout_s: float,
     handler: str,

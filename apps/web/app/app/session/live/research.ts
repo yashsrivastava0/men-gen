@@ -74,4 +74,5 @@ export const research: RunAgent = {
     };
   },
   follow,
+  yes: (run) => ask("POST", `/research/runs/${run}/yes`, { body: {}, timeoutMs: MINUTE }),
 };

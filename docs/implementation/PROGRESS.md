@@ -608,7 +608,22 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
 - [ ] 8 The app on a real phone (needs the owner)
 
-### The owner's five phases (2027-01-01, D-465, D-466)
+## Agent 2, Research: reads all of Compass, deeper, cost and yes (2026-12-31, D-467 to D-471; safe point `pre/research-20261231-2206`)
+
+- [x] Every package field read, with a test for unread keys (5aa1e560)
+- [x] Depth by size and richer screen sheets; open points and leftover notes searched (96cf049f, 5136e255, 1dd52271)
+- [x] Search only with a key; pages checked in parallel; no search twice (6e1c7beb)
+- [x] Cost before the run, `cost.json`, the recorded yes on Research's page and the website (6c3f014d)
+- [x] High and medium reasoning effort, higher output and time limits (f77bd130); stop when the model never answers (72ddecd3)
+- [x] Offline runs: both stand-in packages, one offline Compass talk, one enlarged package (largest prompt 26k tokens)
+- [x] First live run, up to the money cap: partial book, USD 2.01 (`data/book-runs/laundry-haiku-a`)
+- [x] Fixes from that run, offline: wait for a half-open breaker, `enhance_sheet` at medium, real cost from the ledger, estimate set from the measured calls (D-472)
+- [x] Second sitting on the same run (owner's yes, caps 3.50 and 5.00): all 12 screen sheets written, USD 2.64 in all
+- [x] Third sitting (owner's yes, shared cap 6.00): every sheet written, USD 3.22 for the book; status partial
+- [x] Book checked against the package by a second reader: it goes against it in places; a sheet now also gets what other records say about it (D-473, not proven live)
+- [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
+
+### The owner's five phases (2027-01-01, D-475, D-476)
 
 - [x] Before them, the four blockers of a real run: Haiku's room and jobs (8597546d), earlier decisions reach later workers (2245b14c), effects in the browser (3a2c09af), the repository's `.env` (c4fe7ffc)
 - [x] Phase 1, context: smaller packages, a size limit per job, fewer re-reads, a handover that remembers, the kit read by the compiler

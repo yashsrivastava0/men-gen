@@ -1,23 +1,34 @@
-# The limits of a book run (D-300 point 4). Numbers, never topics. `large` takes the medium limits until a book is
-# written area by area (book/orders.py, `areas_of`).
+# The limits of a book run (D-300 point 4, D-466, D-467). Numbers, never topics. They are ceilings: nothing is searched
+# only to reach them. A large app's searches and pages also grow with its features, paths and screens.
 small:
   apps: 5
-  searches: 120
+  searches: 150
   extra_searches: 20        # only for a hole in a must-have, a main screen or a main path
   store_searches: 40        # the store search is free and has its own limit
-  pages: 200
+  pages: 250
   gap_rounds: 1
   pictures: 40
   book_pages_from: 50       # what is expected when every number gets a real sheet; never filled up to reach it
 medium:
   apps: 8
-  searches: 300
+  searches: 360
   extra_searches: 20
   store_searches: 80
-  pages: 480
+  pages: 550
   gap_rounds: 2
   pictures: 90
   book_pages_from: 110
+large:
+  apps: 8
+  searches: 600             # at least this; more when there are many features, paths and screens
+  searches_per_part: 6
+  extra_searches: 20
+  store_searches: 120
+  pages: 900                # at least this
+  pages_per_part: 9
+  gap_rounds: 2
+  pictures: 160
+  book_pages_from: 220
 common:
   chars_per_book_page: 3000
   page_chars: 50000         # how much of one page is kept

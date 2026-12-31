@@ -4,8 +4,8 @@
 :class:`KeenableClient` is what search and page reading share: the key, one brake of 10 calls a second, and what a
 failure means for every later call:
 
-* ``401``: the key is wrong. Both adapters switch to the keyless address (``/public`` and ``X-Keenable-Title``) once and
-  for good; the wrong key is never sent again, and ``notes`` says so.
+* ``401``: the key is wrong. It is not tried again, by any later call either, and ``notes`` says so: the search goes to
+  the reserve and our own fetcher reads the pages. There is no call without a key.
 * ``402`` (credits used up) and a ``403`` that is about the key: not tried again, by any later call either.
 * ``429``: wait ``Retry-After`` (at most 30 s), at most 3 tries.
 
@@ -60,18 +60,18 @@ RETRY_AFTER_CAP_S = 30.0
 MAX_RESULTS = 50
 OBJECTIVE_CHARS = 1000
 SNIPPET_MIN, SNIPPET_MAX = 180, 10_000
-NOTE_NO_KEY = "search and page reading: no key, the keyless address is used"
-NOTE_BAD_KEY = "search and page reading: the key was refused, the keyless address is used"
+NOTE_NO_KEY = (
+    "Keenable has no key: the next search service is used and our own fetcher reads the pages"
+)
+NOTE_BAD_KEY = (
+    "Keenable refused the key: the next search service is used and our own fetcher reads the pages"
+)
 # 4xx codes that are about one page or one request, not about the key
 _NOT_THE_KEY = ("target_", "private_url", "public_domain", "invalid_")
 
 CAPABILITIES = Capabilities(domain_restrict=True, exact_match=True, time_range=True)
 
 Sleeper = Callable[[float], Awaitable[None]]
-
-
-class Keyless(Exception):
-    """The key was just refused: build the call again for the keyless address."""
 
 
 class Brake:
@@ -107,36 +107,31 @@ class KeenableClient:
 
     def __init__(
         self,
-        api_key: str | None,
+        api_key: str,
         *,
         client: httpx.AsyncClient,
         base_url: str = KEENABLE_BASE_URL,
-        title: str = "page-reader",
         timeout_s: float = 30.0,
         clock: Callable[[], float] = time.monotonic,
         sleeper: Sleeper = asyncio.sleep,
         on_note: Callable[[str], None] | None = None,
     ) -> None:
-        self._key = Secret(api_key) if api_key else None
-        self.fingerprint = key_fingerprint(api_key) if api_key else None
+        self._key = Secret(api_key)
+        self.fingerprint = key_fingerprint(api_key)
         self._client = client
         self._base = base_url.rstrip("/")
-        self._title = title
         self._timeout = timeout_s
         self._sleep = sleeper
         self._brake = Brake(CALLS_PER_SECOND, 1.0, clock=clock, sleeper=sleeper)
         self._note = on_note
-        self.keyless = self._key is None
         self.key_refused = False
         self.down: str = ""  # "quota" or "auth": nothing more is asked
         self._confirmed = False  # the key was accepted once
         self._probe = asyncio.Lock()
         self.notes: list[str] = []
-        if self.keyless:
-            self._tell(NOTE_NO_KEY)
 
     def __repr__(self) -> str:
-        return f"KeenableClient(keyless={self.keyless})"
+        return f"KeenableClient(down={self.down!r})"
 
     def _tell(self, note: str) -> None:
         self.notes.append(note)
@@ -144,27 +139,28 @@ class KeenableClient:
             self._note(note)
 
     async def post(self, path: str, body: dict[str, Any]) -> Any:
-        """The JSON of a ``200``. Raises ``SearchError``, or :class:`Keyless` when the key has just been refused."""
+        """The JSON of a ``200``. Raises ``SearchError``."""
+        self._switched_off()
+        if self._confirmed:
+            return await self._post(path, body)
+        # Until the key was accepted once, calls go one at a time: a wrong key is then sent only once.
+        async with self._probe:
+            self._switched_off()
+            return await self._post(path, body)
+
+    def _switched_off(self) -> None:
         if self.down:
             raise SearchError(
                 "quota" if self.down == "quota" else "auth", "Keenable is switched off"
             )
-        if self.keyless or self._confirmed:
-            return await self._post(path, body, keyless=self.keyless)
-        # Until the key was accepted once, calls go one at a time: a wrong key is then sent only once.
-        async with self._probe:
-            if self.keyless:
-                raise Keyless()
-            return await self._post(path, body, keyless=False)
 
-    async def _post(self, path: str, body: dict[str, Any], *, keyless: bool) -> Any:
+    async def _post(self, path: str, body: dict[str, Any]) -> Any:
         for attempt in range(1, MAX_TRIES + 1):
             await self._brake.wait()
-            response = await self._send(path, body, keyless)
+            response = await self._send(path, body)
             status = response.status_code
             if 200 <= status < 300:
-                if not keyless:
-                    self._confirmed = True
+                self._confirmed = True
                 try:
                     return response.json()
                 except ValueError as exc:
@@ -172,11 +168,11 @@ class KeenableClient:
                         "bad_response", "Keenable answered without JSON", status=status
                     ) from exc
             code = _error_code(response)
-            if status == 401 and not keyless:
-                if not self.keyless:
-                    self.keyless, self.key_refused = True, True
+            if status == 401:
+                if not self.key_refused:
+                    self.key_refused, self.down = True, "auth"
                     self._tell(NOTE_BAD_KEY)
-                raise Keyless()
+                raise SearchError("auth", "Keenable refused the key", status=status)
             if status == 429:
                 wait = parse_retry_after(response.headers.get("retry-after"))
                 if attempt < MAX_TRIES and code != "public_domain_requires_api_key":
@@ -201,15 +197,9 @@ class KeenableClient:
         kind = "bad_request" if 400 <= status < 500 else "http_error"
         return PageRefused(kind, f"Keenable answered HTTP {status}", status=status, code=code)
 
-    async def _send(self, path: str, body: dict[str, Any], keyless: bool) -> httpx.Response:
-        headers = {"Accept": "application/json"}
-        if keyless:
-            url = f"{self._base}{path}/public"
-            headers["X-Keenable-Title"] = self._title
-        else:
-            assert self._key is not None
-            url = f"{self._base}{path}"
-            headers["X-API-Key"] = check_key(self._key)
+    async def _send(self, path: str, body: dict[str, Any]) -> httpx.Response:
+        headers = {"Accept": "application/json", "X-API-Key": check_key(self._key)}
+        url = f"{self._base}{path}"
         try:
             return await self._client.post(
                 url, json=body, headers=headers, timeout=self._timeout, follow_redirects=False
@@ -317,10 +307,7 @@ class KeenableSearch:
         started = time.monotonic()
         try:
             body, applied, weak = self._plan(request)
-            try:
-                data = await self.client.post("/v1/search", body)
-            except Keyless:
-                data = await self.client.post("/v1/search", body)
+            data = await self.client.post("/v1/search", body)
             hits = self._hits(data, body["max_results"])
         except SearchError:
             raise
@@ -334,8 +321,7 @@ class KeenableSearch:
             applied=applied,
             locale_weak=weak,
             latency_ms=int((time.monotonic() - started) * 1000),
-            # a keyless call costs nothing; a keyed one without a count falls back to the price table
-            credits=credits if reported else (0 if self.client.keyless else None),
+            credits=credits if reported else None,  # without a count the price table is used
         )
 
     def _hits(self, data: object, limit: int) -> tuple[SearchHit, ...]:

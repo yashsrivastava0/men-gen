@@ -22,7 +22,8 @@ class BookPorts:
     )
     notes: list[str] = field(
         default_factory=list
-    )  # what the trace must say: "no key: the keyless address is used"
+    )  # what the trace must say: "Keenable has no key: ..."
+    check: Callable[[], Awaitable[str]] | None = None  # "" when a search works, else why none does
     closers: list[Callable[[], Awaitable[None]]] = field(default_factory=list)
 
     async def aclose(self) -> None:

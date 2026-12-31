@@ -12,6 +12,7 @@ from typing import Any
 
 from mde_core.money import micros_to_usd
 from mde_core.settings import Settings
+from mde_research_agent.adapters.search.keenable import NOTE_NO_KEY
 from mde_research_agent.adapters.services import book_services, missing_engine_key, services
 from mde_research_agent.config import (
     ResearchSettings,
@@ -74,16 +75,18 @@ def run_preflight(
     checks: list[dict[str, Any]] = []
     keys = keys_present(cfg)
     books = service.book_ports is not None and cfg.book_enabled
+    book_key = books and any(keys[x.name] for x in book_services())
     for x in services():
-        if x.keyless:  # a key is welcome, not needed
-            detail = "present" if keys[x.name] else "missing: the keyless address is used"
-            said = [n for n in service.service_notes if keys[x.name]]
+        if x.reads_pages:  # without it the next service searches and our own fetcher reads
+            detail = "present" if keys[x.name] else f"missing: {NOTE_NO_KEY}"
+            said = service.service_notes if keys[x.name] else []
             checks.append(
                 _check(
                     f"key:{x.name}",
                     f"Search key: {x.label}",
-                    True,
+                    keys[x.name] or book_key,
                     "; ".join([detail, *said]),
+                    f"Set {x.variable} in the app's environment.",
                 )
             )
         else:
@@ -96,15 +99,14 @@ def run_preflight(
                     f"Set {x.variable} in the app's environment (at least one search key is needed).",
                 )
             )
-    keyless_books = books and any(x.keyless for x in book_services())
     name = service.search.name if service.search else "none"
-    if service.search is None and keyless_books:
+    if service.search is None and book_key:
         name = f"research books only; other inputs need {missing_engine_key()}"
     checks.append(
         _check(
             "search",
             "A search provider is ready",
-            service.search is not None or keyless_books,
+            service.search is not None or book_key,
             name,
             f"Set {missing_engine_key()}.",
         )
