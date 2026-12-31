@@ -36,7 +36,7 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 | R1, R3, R4 | On a phone a stored picture is asked of the app's server; a picked photo travels as its bytes; gradient, glass and bar-chart parts with a plain form. No map part | `base/phone-media`, `runtime-app/picked-files`, `checks/effect-parts` | `ea2bf6d` |
 | R5, R8, R14 | A failed database join is repaired (3 tries, then asks); fault reports hold log lines, a picture, the last change and earlier tries; Verify's report is kept in `/spec`; the gallery review can look at the gallery | `conductor/join-repair`, `compose/join-problems`, `gate/fault-report`, `conductor/verify-report`, `tools/gallery`, `trial/gallery-look` | `168b58f` |
 
-Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed).
+Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed), then `8f687c3` (pnpm check 982 passed; the same 11 passed).
 
 ## Written, not proven
 
