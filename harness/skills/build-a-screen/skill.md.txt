@@ -46,6 +46,7 @@ Buttons
 - What follows a yes, such as a jump, goes into onDone. It runs only after a clear yes, also when the person has already left.
 
 Drawing
+- One look: what is pressed, chosen or typed comes from the kit. From base you use layout and words (Screen, Column, Row, Txt, Section, List, Appear). check refuses Press in a screen, and style, className, fill or letters on any other part of base.
 - Screen gets testID, header, head and foot. The main action sits in foot when the sheet's layout places it low.
 - The title and the way back are `header`: `header={{ title: say(…), testID: tid('SCR-007.title'), back: { testID: tid('SCR-007.back'), label: say(…) } }}`. A main place takes `large: true`. Draw no back button and no header of your own. Where the sheet asks for a title block of the kit, give header only the back.
 - Every part of the sheet has tid(id) on the element that shows its value. A part that belongs to a mode is drawn only in that mode.

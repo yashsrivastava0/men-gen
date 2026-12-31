@@ -3,6 +3,8 @@ Rules: testID = the book's ID (SCR-007.book); a repeated item adds ":<entity ID>
 tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError disabled onDisabled focus.
 Numbers for gap, pad, padX, padY, size of Spacer are steps of the look's spacing (0.5 = half). `?` = may be left out. style and className work on all but a few.
 blocked = the reason why it cannot be used now (string) or null: it turns grey, says why, and never fires.
+In a screen only layout and words take a look (Screen Column Row Txt Section List Appear Picture Icon Drawing …). Press, and style/className/fill/letters on any
+other part below, belong to the kit: check refuses them in a screen (HR-32).
 
 THEME (@theme)
 useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, motion[name], textScale, largeText, reducedMotion, effects }

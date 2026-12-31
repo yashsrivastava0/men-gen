@@ -4,7 +4,7 @@ import type { Problem } from '../../contracts/index.ts';
 import type { SourceView } from '../source.ts';
 import { dotted, isStringy, possibleTexts, walk } from '../source.ts';
 import { appTarget, importsOf } from './imports.ts';
-import { APP, at, DRAWN, type HouseRule } from './rule.ts';
+import { APP, at, DRAWN, type HouseRule, type RuleContext } from './rule.ts';
 
 const COLOUR = /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\(.*\))$/i;
 const COLOUR_KEY = /(^|[a-z])(colou?r|tint|fill|stroke)$/i;
@@ -104,6 +104,47 @@ function classNames(file: SourceView, theme: Set<string>): Problem[] {
   return out;
 }
 
+// ---------------------------------------------------------------- one look: parts of base in a screen
+
+/** Parts of base a screen may give a look: they lay things out, are words, or draw. Every other part of base brings the app's look with it. */
+const MAY_STYLE = new Set(('Screen Column Row Spacer Rule Divider Scroll Txt Section List Appear Swap Confirm Bone Loading Picture Icon Lottie GradientSurface GlassSurface '
+  + 'Drawing Path Circle Rect Line G Ellipse Polygon Polyline Defs LinearGradient RadialGradient Stop').split(' '));
+const LOOK_PROP = /^(style|className|contentStyle|boxStyle|textStyle|optionStyle|optionClassName|itemClassName|fill|letters|font|veil|option|mark|draw)$/;
+
+/** A screen that restyles a button, or builds its own out of Press, gives the app a second look: that is what the kit is for. */
+function ownLooks(file: SourceView, ctx: RuleContext): Problem[] {
+  const own = new Set(Object.keys(ctx.model.components));
+  const kitParts = [...own].sort().slice(0, 14).join(', ') || 'ask for one with request';
+  const out: Problem[] = [];
+  /** local name -> the part of base it is; '*' for the whole module under one name */
+  const base = new Map<string, string>();
+  for (const statement of file.sf.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) || !statement.importClause?.namedBindings) continue;
+    const target = appTarget(file.path, statement.moduleSpecifier.text);
+    const fromKit = /^shared\/generated\/kit(\/|\.ts|$)/.test(target);
+    if (!fromKit && !/^frontend\/base(\/|$)/.test(target)) continue;
+    const bindings = statement.importClause.namedBindings;
+    if (ts.isNamespaceImport(bindings)) { base.set(bindings.name.text, '*'); continue; }
+    for (const one of bindings.elements) {
+      const name = (one.propertyName ?? one.name).text;
+      if (one.isTypeOnly || (fromKit && own.has(name))) continue;
+      base.set(one.name.text, name);
+      if (name === 'Press') out.push(at(file, 'HR-32', one, `Press is the bare touch: a screen builds no button or row of its own. Use a part of the kit (${kitParts}).`));
+    }
+  }
+  walk(file.sf, (n) => {
+    if (!ts.isJsxOpeningElement(n) && !ts.isJsxSelfClosingElement(n)) return;
+    const tag = n.tagName;
+    const part = ts.isIdentifier(tag) ? base.get(tag.text)
+      : ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression) && base.get(tag.expression.text) === '*' && !own.has(tag.name.text) ? tag.name.text : undefined;
+    if (!part || part === '*' || MAY_STYLE.has(part)) return;
+    for (const a of n.attributes.properties) {
+      if (ts.isJsxAttribute(a) && LOOK_PROP.test(keyOf(a.name))) out.push(at(file, 'HR-32', a, `${part} brings the app's look with it: a screen may not give it ${keyOf(a.name)}. Use a part of the kit (${kitParts}), or leave ${keyOf(a.name)} out.`));
+    }
+  });
+  return out;
+}
+
 const OWN_BAR = /^(App|Screen|Top|Page|Custom|My)?(Header|HeaderBar|AppBar|NavBar|NavigationBar|TopBar|TabBar|BottomBar|BottomTabs|Navigator)$/;
 
 export const lookRules: HouseRule[] = [
@@ -132,6 +173,7 @@ export const lookRules: HouseRule[] = [
       return out;
     },
   },
+  { id: 'HR-32', covers: ['screen'], what: 'a part with a second look', find: ownLooks },
   {
     id: 'HR-23', covers: DRAWN, what: 'motion outside the app\'s motion styles',
     find: (f) => {
