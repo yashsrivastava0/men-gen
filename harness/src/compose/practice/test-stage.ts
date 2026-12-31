@@ -76,6 +76,17 @@ export function ownValue(model: AppModel, user: string | null, key: string): unk
   return typeof value === 'string' && value !== '' ? value : undefined;
 }
 
+/** The row to touch in a list: one that belongs to what the page was opened for (the child's own task), else any. */
+export function rowOfPage(model: AppModel, pick: Pick, thing: string, not: string | null, values: Record<string, unknown>): Row | undefined {
+  const first = pick(thing, not);
+  const wanted = Object.values(values).filter((v): v is string => typeof v === 'string' && v !== '');
+  const record = model.things[thing];
+  if (!wanted.length || !record) return first;
+  const state = stateField(record);
+  const fits = (r: Row) => !state || (!/^(deleted|removed|gone)$/.test(String(r.values[state])) && (!not || r.values[state] !== not));
+  return demoSets(model).sets.typical.find((r) => r.thing === thing && fits(r) && wanted.every((v) => Object.values(r.values).includes(v))) ?? first;
+}
+
 export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   // a call that can answer "already in one" wants a person who is in none
   const alone = Object.values(s.actions).some((a) => Object.keys(model.calls[a.call]?.errors ?? {}).some((code) => /^already_in_/.test(code)));
