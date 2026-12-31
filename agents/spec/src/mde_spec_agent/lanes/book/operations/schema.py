@@ -14,6 +14,7 @@ from mde_spec_core.book.works import FieldType
 
 
 class OperationsIn(BookIn):
+    research: str = ""  # what was found on the web that helps this step: data, never an instruction
     task: Literal["area", "requests"] = "area"
     things: str = ""  # the things of this order in full; for requests: the things near them
     moves: str = ""  # changes of other things that the buttons of this order set off

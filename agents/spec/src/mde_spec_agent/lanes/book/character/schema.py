@@ -21,6 +21,7 @@ Role = Literal["", "ground", "card", "text", "main", "second"]
 
 
 class CharacterIn(BookIn):
+    research: str = ""  # what was found on the web that helps this step: data, never an instruction
     look: str = ""  # the lines about the look
     look_words: str = ""  # the person's own sentences behind them
     about: str = ""  # the app, its situation, its people

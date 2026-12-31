@@ -55,6 +55,7 @@ CALL = make(
         "people",
         "faults",
         "now",
+        "research",
     ),
     fallback=handle,
     validators=(every_thing, sources_hold),

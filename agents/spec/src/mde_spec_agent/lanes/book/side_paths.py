@@ -82,6 +82,9 @@ def _given(run: BookRun, paths: list[PathSheet], questions: str = "") -> PathsIn
         around="\n".join(x for x in around if x),
         refused=refused_text(book),
         questions=questions,
+        research=run.research.parts(
+            ids, ("in_short", "ways", "steps", "gives_up", "what_if", "messages")
+        ),
         known_screens=[b.id for b in book.briefs],
     )
 

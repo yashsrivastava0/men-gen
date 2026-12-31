@@ -32,6 +32,7 @@ CALL = make(
         "points",
         "refused",
         "questions",
+        "research",
     ),
     fallback=handle,
     validators=(sources_hold, every_question),

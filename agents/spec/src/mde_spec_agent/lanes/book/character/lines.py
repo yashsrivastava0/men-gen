@@ -94,7 +94,7 @@ def typed(pick: Pick) -> bool:
     return pick.mark == "said" and bool(pick.description)
 
 
-def character_in(book: Book) -> CharacterIn:
+def character_in(book: Book, research: str = "") -> CharacterIn:
     """Everything the character rests on, and nothing else: whatever stands here makes the looks new when it changes."""
     look = [x for x in book.lines if x.record == LOOK]
     screens = [
@@ -116,4 +116,5 @@ def character_in(book: Book) -> CharacterIn:
         rules="\n".join(f"{x.id} {x.text}" for x in rules),
         points=points_text(book, [LOOK, *ABOUT]),
         refused=refused_text(book),
+        research=research,
     )

@@ -624,14 +624,15 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
 
 
-## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-485; branch `claude/spec-agent-improvements-5edd0b`)
+## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-487; branch `claude/spec-agent-improvements-5edd0b`)
 
 - [x] Sonnet 5.6 priced, every call priced by its route, the two screen writers on the cheap route (24abcf67)
 - [x] A live book is never silently basic: a failed foundation part ends the run as partial (d9962c5e)
 - [x] The book written the way the builder reads it, three more checks, a bench yes recorded as test approval (598eb4fe)
 - [x] Signed in and out, lists, forms and design said once by code; "More" screen, motion, plural words (b9e069fe)
 - [x] Room to think for a cheap model on the big calls (6f173c32, 9105913e, a5cc0d1f)
-- [ ] Live run A read through: every screen, and what the builder would still make up
-- [ ] Research and Compass merged, everything they send used (needs both branches finished)
+- [ ] Live run A read through: stopped for money at 7 of 12 screens; those written are rich
+- [x] Research merged from main and its data given to every step that can use it (0a656f6b)
+- [ ] Compass merged and its new fields used (needs that branch finished)
 - [ ] The estimate on the website before a run (needs the two merges)
 - [ ] Live runs B and C (need the owner's yes: the shared USD 8)

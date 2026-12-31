@@ -61,6 +61,7 @@ CALL = make(
         "holes",
         "faults",
         "stands",
+        "research",
     ),
     fallback=handle,
     validators=(every_screen, sources_hold),

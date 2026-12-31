@@ -46,4 +46,9 @@ WHAT IS WRONG WITH THESE THINGS AS THEY STAND NOW. Write them once more, complet
 THE THINGS AS THEY STAND NOW. Take over what is right word for word:
 {{ now }}
 {% endif %}
+{% if research|striptags|trim %}
+
+WHAT GOOD APPS DO (found on the web. Use what fits; the package and the person's words count first)
+{{ research }}
+{% endif %}
 {% include "shared/reask.jinja" %}

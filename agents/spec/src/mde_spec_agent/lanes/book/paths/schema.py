@@ -8,6 +8,7 @@ from mde_spec_agent.lanes.book.maker import BookIn, BookOut
 
 
 class PathsIn(BookIn):
+    research: str = ""  # what was found on the web that helps this step: data, never an instruction
     paths: str = ""  # the path lines of the package, one block per path
     screens: str = ""  # the screens they walk, with their buttons by their words
     rules: str = ""

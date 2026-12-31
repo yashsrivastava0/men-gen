@@ -171,6 +171,9 @@ def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequenc
         shared=_shared_text(book.shared),
         people=people_text(run),
         rules=rules_text(book, rules),
+        research=run.research.parts(
+            [*sorted(features), *screens], ("data", "rules", "limits", "goes_wrong")
+        ),
         settled=settled_text(book, [*things, *screens, *features, *rules]),
         standard=_standard(run, things, account),
         taken=taken,
