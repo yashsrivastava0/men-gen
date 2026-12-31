@@ -127,6 +127,7 @@ export function secondYesOf(view: unknown): SecondYes | null {
     holes: rows(v.holes)
       .map((h) => text(h.text))
       .filter(Boolean),
+    secondRead: texts(v.second_read),
     researchNote: text(v.research_note),
     practice: text(v.label) === "MOCK",
   };

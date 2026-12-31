@@ -59,6 +59,8 @@ export interface SecondYes {
   answered: { id: string; question: string; answer: string }[];
   /** What the plan could not finish, said plainly. */
   holes: string[];
+  /** What the second reader found, changed and left. */
+  secondRead: string[];
   researchNote: string;
   /** A practice run: no AI wrote this. */
   practice: boolean;

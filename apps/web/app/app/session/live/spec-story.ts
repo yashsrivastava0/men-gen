@@ -58,6 +58,7 @@ const BOOK: Record<string, readonly [PlanPhase, string]> = {
   book_connect: ["rules", "Checking that every button leads somewhere"],
   book_deepen: ["rules", "Asking what a builder would still have to guess"],
   book_family: ["rules", "Making screens of one kind behave alike"],
+  book_verify: ["checks", "Reading the screens against each other"],
   book_words: ["rules", "Finishing every text in the app"],
   book_check: ["checks", "Checking the whole plan"],
   book_page: ["checks", "Preparing your choices"],

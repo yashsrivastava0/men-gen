@@ -50,6 +50,7 @@ const PAGE = {
   answered: [],
   differs: [],
   holes: Array.from({ length: 9 }, (_, i) => ({ text: `Hole ${i}`, code: "B-01", details: [] })),
+  second_read: ["Every screen was read a second time: 1 things to mend or add, 1 screens changed."],
   label: "MOCK",
 };
 
@@ -69,6 +70,7 @@ describe("the page Spec sends", () => {
     expect(page?.points[0]?.options.map((o) => o.text)).toEqual(["Tomorrow"]);
     // none is left out without a word: the page folds a long list
     expect(page?.holes).toHaveLength(9);
+    expect(page?.secondRead).toHaveLength(1);
     expect(page?.practice).toBe(true);
   });
 
@@ -84,7 +86,13 @@ describe("the page Spec sends", () => {
 
   it("holds up when there is nothing", () => {
     expect(secondYesOf(null)).toBeNull();
-    expect(secondYesOf({ looks: [] })).toMatchObject({ looks: [], offers: [], points: [], holes: [] });
+    expect(secondYesOf({ looks: [] })).toMatchObject({
+      looks: [],
+      offers: [],
+      points: [],
+      holes: [],
+      secondRead: [],
+    });
   });
 
   it("counts as a change only what differs from the plan", () => {

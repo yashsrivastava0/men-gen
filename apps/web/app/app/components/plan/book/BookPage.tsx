@@ -97,6 +97,11 @@ export function BookPage() {
             <LongLines lines={book.holes} />
           </Part>
         )}
+        {book.secondRead.length > 0 && (
+          <Part title="Checked by a second reader">
+            <LongLines lines={book.secondRead} />
+          </Part>
+        )}
       </div>
     </Scroll>
   );
