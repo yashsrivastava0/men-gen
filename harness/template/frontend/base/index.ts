@@ -38,9 +38,13 @@ export { Icon, iconExists, type IconProps } from './media/Icon';
 export * from './media/Drawing';
 export { Lottie, type LottieProps } from './media/Lottie';
 export { BarChart, type BarChartProps } from './media/BarChart';
+export { LineChart, type LineChartProps } from './charts/LineChart';
+export { DonutChart, type DonutChartProps } from './charts/DonutChart';
+export { MapView, type MapPin, type MapViewProps } from './map/MapView';
 
 export { GradientSurface, type GradientSurfaceProps } from './effects/GradientSurface';
 export { GlassSurface, type GlassSurfaceProps } from './effects/GlassSurface';
+export { MeshSurface, type MeshSurfaceProps } from './effects/MeshSurface';
 
 export { Appear, type AppearProps } from './motion/Appear';
 export { Swap, type SwapProps } from './motion/Swap';

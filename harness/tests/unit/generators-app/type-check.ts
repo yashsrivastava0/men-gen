@@ -33,6 +33,8 @@ export declare function Field(p: { testID: string; label: string; value: string;
 export interface BarPlace { route: string; label: string; active: boolean; testID?: string }
 export interface BarProps { places: readonly BarPlace[]; onGo: (route: string) => void; label?: string; className?: string; style?: object }
 export declare function Bar(p: BarProps): JSX.Element;`,
+  'frontend/base/gallery.ts': `
+export declare const readyParts: { name: string; states: string[]; part: object }[];`,
   'runtime/shell/index.ts': `
 import type { RouteName, RouteValues } from '../../shared/generated/routes';
 type Part = () => JSX.Element;

@@ -61,11 +61,15 @@ MEDIA
 <Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 label?/>   Lucide names; no label = decoration
 <Drawing field=[w,h] width? label?>…Path, Circle, Rect, Line, G, Ellipse, Polygon, Polyline, Defs, LinearGradient, RadialGradient, Stop…</Drawing>
 <Lottie source width height standIn? loop? stillAt?=1 label? onEnd?/>   stands still with reduced motion; standIn when it cannot be loaded
-<BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value. No map part.
+<BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value
+<LineChart testID label items=[{label,value,shown?}] height?=160 tone?='main' empty?/>   oldest first; smooth line over a soft area, last value marked and written
+<DonutChart testID label items=[{label,value,shown?,tone?}] total?={label,shown?} size?=184 thickness?=22 empty?/>   a ring, the total in the middle, a legend with each value
+<MapView testID label pins=[{id,label,latitude,longitude}] onPin?(id) selected?=id height?=240 empty?/>   iPhone: its own map; web and Android: a drawn one, same pins; a pin: <testID>:<id>
 
 EFFECTS   (never an effect library; each has a plain form that must look finished, so look at both)
 <GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (slow phone) the flat `from`
 <GlassSurface strength?=40 …Column/>   blur over a picture or list (glass on iPhone, blur in the browser); Android, slow phone: a plain card with a line
+<MeshSurface …Column/>   a soft mesh of the look's colours behind a greeting or the card that matters; effects not 'full': the flat card colour
 
 MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
 <Appear motion?='enter' from?=12 order?=0>   something arrives; order lets rows follow each other

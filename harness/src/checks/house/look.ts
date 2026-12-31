@@ -107,7 +107,7 @@ function classNames(file: SourceView, theme: Set<string>): Problem[] {
 // ---------------------------------------------------------------- one look: parts of base in a screen
 
 /** Parts of base a screen may give a look: they lay things out, are words, or draw. Every other part of base brings the app's look with it. */
-const MAY_STYLE = new Set(('Screen Column Row Spacer Rule Divider Scroll Txt Section List Appear Swap Confirm Bone Loading Picture Icon Lottie GradientSurface GlassSurface '
+const MAY_STYLE = new Set(('Screen Column Row Spacer Rule Divider Scroll Txt Section List Appear Swap Confirm Bone Loading Picture Icon Lottie GradientSurface GlassSurface MeshSurface '
   + 'Drawing Path Circle Rect Line G Ellipse Polygon Polyline Defs LinearGradient RadialGradient Stop').split(' '));
 const LOOK_PROP = /^(style|className|contentStyle|boxStyle|textStyle|optionStyle|optionClassName|itemClassName|fill|letters|font|veil|option|mark|draw)$/;
 

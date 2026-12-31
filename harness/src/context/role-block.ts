@@ -34,6 +34,6 @@ export async function roleBlock(deps: ContextDeps, role: RoleDefinition, model: 
     ops && `# Operations of model_op\n${ops}`,
     SEES_EXAMPLES.has(role.name) ? await examples(model, appDir) : '',
     ...skills.map((s) => `# Skill: ${s.name}\n${s.text}`),
-    listed.length ? `# More skills\nOpen one with read, path skill:<name>, when your task needs it.\n${listed.map((s) => `- ${s.name}: ${s.description}`).join('\n')}` : '',
+    listed.length ? `# More skills\nOpen one with read, path skill:<name>, when your task needs it.\n${listed.map((s) => `- ${s.name}: ${s.description ?? ''}`).join('\n')}` : '',
   ].filter(Boolean).join('\n\n'));
 }

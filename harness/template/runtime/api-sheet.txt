@@ -58,7 +58,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
 7. LOOK
   useLook(): { dark, colour: Record<name, string>, letters, space, corner, motion, reducedMotion, textScale, largeText, effects }
      The names are the look's own (generated/look.ts). largeText: put side by side below each other. effects false: plain fallback.
-  Effects: GradientSurface and GlassSurface of @kit, never a library. Each has its plain form. Small charts: BarChart. No map part.
+  Effects: GradientSurface and GlassSurface of @kit, never a library. Each has its plain form. Charts: BarChart, LineChart, DonutChart. Places: MapView.
 
 8. PHONE: phone.<ability>
   With a permission: status() and ask() -> 'not_asked' | 'granted' | 'denied' | 'blocked' | 'unavailable'
