@@ -255,6 +255,8 @@ approval. Spec may add things, marked as added.
 
 ## Checklist D: Verify (agent 4)
 
+> **2027-01-01:** Verify's side for the book is built offline (D-490 to D-493, `1fd6a070`), not yet a step of a book run. No box below is ticked until a live book proves it. Where `PROMPT-verify.md` differs from this list, that page wins.
+
 `V` = `agents/verify/src/mde_verify_agent`.
 
 **Job:** the last reader before the harness. It finds what is missing, wrong or thin and fixes or adds it. It changes

@@ -621,3 +621,12 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Second sitting on the same run (owner's yes, caps 3.50 and 5.00): all 12 screen sheets written, USD 2.64 in all
 - [ ] Finish that run (4 features, 8 paths, look, summary; about USD 0.50), make the second one, pass the quality bar
 
+## Agent 4, Verify for the build book (2027-01-01, D-490 to D-493; safe point `pre/verify-20270101-0207`)
+
+- [x] Research and Spec up to `b9e069fe` merged into Verify's copy (`fa9d3944`)
+- [x] Verify's own side, offline: port, four calls, the person's choices by code, `verify.json`, planted faults, tests (`1fd6a070`)
+- [ ] Wired as `book_verify` between `book_family` and `book_words`, the estimate, what approval shows, `book verify <run>`: waits for Spec to be finished
+- [ ] Compass branch merged (its D-472 renumbered)
+- [ ] Live test: planted faults and one book, USD 1 at most
+- [ ] Spec's own test `test_the_planted_faults_that_have_their_check_are_found` fails on Spec's branch (check 10 says nothing): for Spec to fix
+
