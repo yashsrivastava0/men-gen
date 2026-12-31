@@ -93,6 +93,7 @@ CALL = make(
     ),
     fallback=handle,
     validators=(rows_fit, names_asked, every_question, sources_hold, short_enough),
-    max_output_tokens=32000,
+    # one main screen on a cheap model filled 32,000 and was asked twice (live run A)
+    max_output_tokens=48000,
     timeout_s=900.0,
 )

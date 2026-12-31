@@ -64,5 +64,6 @@ CALL = make(
     ),
     fallback=handle,
     validators=(every_screen, sources_hold),
-    max_output_tokens=24000,
+    # a cheap model thinks far into its cap on the big app-wide calls (live run A, 2027-01-01)
+    max_output_tokens=40000,
 )

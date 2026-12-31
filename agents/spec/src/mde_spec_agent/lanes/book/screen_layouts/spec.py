@@ -73,6 +73,7 @@ CALL = make(
     ),
     fallback=handle,
     validators=(layouts_fit, components_asked, short_enough),
-    max_output_tokens=32000,
+    # three layouts of a main screen on a cheap model filled 32,000 twice (live run A)
+    max_output_tokens=48000,
     timeout_s=900.0,
 )
