@@ -57,6 +57,14 @@ describe('after the first preview', () => {
     await finish(l);
   }, 120_000);
 
+  it('after a change the card is shown once, not the earlier one beside it', async () => {
+    hooks.change = () => {};
+    const l = await atPreview();
+    l.disk.changes.push({ id: 'chg_1', status: 'done' } as ChangeRecord);
+    await drive(l, l.conductor.start());
+    expect(l.conductor.snapshot().questions.filter((q) => q.answer === null).map((q) => q.id)).toEqual(['preview1:1']);
+  }, 120_000);
+
   it('a plain yes to the first preview in phase 6 also goes on to the backend', async () => {
     hooks.change = () => {};
     const l = await atPreview();
