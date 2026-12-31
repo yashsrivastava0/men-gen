@@ -618,5 +618,6 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Offline runs: both stand-in packages, one offline Compass talk, one enlarged package (largest prompt 26k tokens)
 - [x] First live run, up to the money cap: partial book, USD 2.01 (`data/book-runs/laundry-haiku-a`)
 - [x] Fixes from that run, offline: wait for a half-open breaker, `enhance_sheet` at medium, real cost from the ledger, estimate set from the measured calls (D-472)
-- [ ] Finish that run, make the second one, pass the quality bar (needs the owner's yes for more money)
+- [x] Second sitting on the same run (owner's yes, caps 3.50 and 5.00): all 12 screen sheets written, USD 2.64 in all
+- [ ] Finish that run (4 features, 8 paths, look, summary; about USD 0.50), make the second one, pass the quality bar
 

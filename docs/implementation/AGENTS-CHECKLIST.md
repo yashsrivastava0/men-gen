@@ -127,8 +127,8 @@ so a missed one is lost without an error.
 
 ## Checklist B: Research (agent 2)
 
-Built 2026-12-31 (D-467 to D-472); the "Now" lines below are how it was before. **Open: B8** (the first live Haiku run
-stopped at the money cap; the second has not been made). B1: Compass's later fields do not exist yet; the unread-key test
+Built 2026-12-31 (D-467 to D-472); the "Now" lines below are how it was before. **Open: B8** (the first live Haiku book
+is still partial: the money cap stopped it twice; the second run has not been made). B1: Compass's later fields do not exist yet; the unread-key test
 names them when they arrive. B10: Spec's estimate is shown beside the yes with the Spec work.
 
 `R` = `agents/research/src/mde_research_agent`. Caps today: USD 5.00 and tripwire 4.50 per period

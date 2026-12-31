@@ -20,11 +20,11 @@ calls:
   questions: {route: standard, unit: order, per_unit: 0.4, in: 12000, out: 11000}
   write_full: {route: deep, unit: full, per_unit: 1, in: 12000, out: 15000}
   write_short: {route: deep, unit: short, per_unit: 0.25, in: 9000, out: 7000}   # guess
-  write_rest: {route: deep, unit: one, per_unit: 8, in: 9000, out: 7000}   # content, build hints, look-ups; guess
+  write_rest: {route: deep, unit: one, per_unit: 8, in: 20000, out: 25000}   # content, build hints, look-ups; guess
   builder_check: {route: standard, unit: full, per_unit: 0.5, in: 28000, out: 13000}
-  enhance_full: {route: deep, unit: full, per_unit: 1, in: 35000, out: 20000}   # guess
-  enhance_short: {route: deep, unit: short, per_unit: 0.25, in: 20000, out: 12000}   # guess
-  enhance_rest: {route: deep, unit: one, per_unit: 6, in: 20000, out: 12000}   # guess
+  enhance_full: {route: deep, unit: full, per_unit: 1, in: 40000, out: 45000}
+  enhance_short: {route: deep, unit: short, per_unit: 0.25, in: 25000, out: 20000}   # guess
+  enhance_rest: {route: deep, unit: one, per_unit: 6, in: 30000, out: 30000}   # guess
   look: {route: deep, unit: one, per_unit: 1, in: 12000, out: 10000}   # guess
   summary: {route: standard, unit: one, per_unit: 1, in: 8000, out: 3000}   # guess
   pictures_of_layouts: {route: standard, unit: one, per_unit: 4, in: 8000, out: 2500}   # guess
