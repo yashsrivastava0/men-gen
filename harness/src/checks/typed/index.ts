@@ -3,7 +3,7 @@
  * A check whose starting state is missing skips itself with "did-not-run: …": it is never a pass.
  */
 import type { AppModel } from '../../contracts/index.ts';
-import { HarnessError } from '../../core/index.ts';
+import { HarnessError, personThing } from '../../core/index.ts';
 import { fullId } from '../deps.ts';
 import { knownIds } from '../house/acting.ts';
 import { typedHead } from './head.ts';
@@ -17,7 +17,7 @@ const PERMISSION: Record<string, string> = {
 
 /** The demo person of the book's typical rows who has one of the screen's roles, else the first person there. */
 function demoUser(model: AppModel, who: string[]): string | null {
-  const thing = model.shared['me']?.fields['id']?.refers_to ?? '';
+  const thing = personThing(model) ?? '';
   const roles = who.map((role) => model.roles[role]?.name.toLowerCase());
   const people = model.demo.rows.filter((row) => row.set === 'typical' && row.thing === thing);
   const found = people.find((row) => Object.values(row.values).some((value) => typeof value === 'string' && roles.includes(value.toLowerCase()))) ?? people[0];
