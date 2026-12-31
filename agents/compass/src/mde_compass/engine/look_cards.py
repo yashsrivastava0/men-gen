@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from pydantic import JsonValue
 
@@ -51,7 +52,13 @@ from mde_compass.engine.look_data import data, note, text
 from mde_compass.engine.look_wire import LookInput, LookOutput
 from mde_compass.engine.ports import Ports, TurnContext
 
-QUESTIONS: tuple[LookQuestion, ...] = ("style", "colours", "main_screen", "liked_app")
+QUESTIONS: tuple[LookQuestion, ...] = (
+    "style",
+    "colours",
+    "main_screen",
+    "pictures",
+    "liked_app",
+)
 NAME_LIMIT, LINE_LIMIT, REASON_LIMIT = 32, 80, 120
 MAX_FEATURES, MAX_SAID = 40, 12
 # a price or an amount of money in the little picture would be an invented fact
@@ -138,6 +145,10 @@ def already_answered(brief: Brief, extra: Sequence[str] = ()) -> set[str]:
     if brief.package:
         look = brief.package.look
         for name in QUESTIONS:
+            if name == "pictures":
+                if look.pictures.mark == "said":
+                    found.add(name)
+                continue
             choice: LookChoice = getattr(look, name)
             if choice.label or choice.own_words or choice.mark == "open":  # open: skipped
                 found.add(name)
@@ -448,6 +459,9 @@ def build_look_cards(
         if question in done:
             continue
         words = data()["cards"][question]
+        if question == "pictures":
+            cards.append(_picture_card(words, language, new_id()))
+            continue
         options = [] if question == "liked_app" else _options(question, proposal)
         ask = words["question"]
         if question == "liked_app" and "colours" not in done:
@@ -477,6 +491,53 @@ def build_look_cards(
             )
         )
     return cards
+
+
+def _picture_card(words: dict[str, Any], language: str, card_id: str) -> Card:
+    """What kind of pictures: a plain choice, the same for every app."""
+    options = [
+        CardOption(
+            id=o["id"],
+            label=str(text(o["label"], language)),
+            description=str(text(o["line"], language)),
+            recommended=bool(o.get("recommended")),
+        )
+        for o in words["options"]
+    ]
+    return Card(
+        id=card_id,
+        frame="look",
+        slots=[],
+        type="choose_one",
+        question=str(text(words["question"], language)),
+        why_we_ask=str(text(words["why"], language)),
+        options=options,
+        custom_input=CustomInput(
+            enabled=True, placeholder=str(text(words["placeholder"], language))
+        ),
+        you_decide=YouDecide(enabled=True, assumes=next(o.id for o in options if o.recommended)),
+        skip=SkipSpec(enabled=True),
+        language=language,
+        origin="look",
+        look_question="pictures",
+    )
+
+
+def _apply_pictures(
+    look: LookPart, card: Card, value: JsonValue, words: str, word_id: str, you_decide: bool
+) -> None:
+    chosen = card.you_decide.assumes if you_decide else value
+    option = next((o for o in card.options if o.id == chosen), None)
+    said = [x for x in (option.label if option else "", words) if x]
+    if not said:
+        return
+    by_person = bool(words) or (option is not None and not you_decide)
+    look.pictures = Line(
+        text=": ".join(said),
+        mark="said" if by_person and word_id else "guess",
+        words=[word_id] if by_person and word_id else [],
+        reason="" if by_person else note("nobody_said", card.language),
+    )
 
 
 def shown_palettes(card: Card) -> list[Palette]:
@@ -561,6 +622,11 @@ def apply_look_answer(
     if question is None:
         return
     look = package.look
+    if question == "pictures":
+        if not skipped:
+            typed = (custom_text or "").strip()
+            _apply_pictures(look, card, value, typed, word_id, you_decide)
+        return
     choice: LookChoice = getattr(look, question)
     language = card.language
     if isinstance(value, list):

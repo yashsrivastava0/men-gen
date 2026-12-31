@@ -91,6 +91,8 @@ enum_phrases:
   auth.methods:
     no_sign_in: ["no login", "no sign in", "no signin", "no sign up", "without login", "without sign in", "no accounts", "no registration", "bina login", "login nahi", "sign in nahi", "बिना लॉगिन", "लॉगिन नहीं"]
     phone_otp: [otp, "phone otp", "phone code", "mobile number login", "ओटीपी", "फ़ोन कोड"]
+    social_login: ["social login", "social account", "sign in with a social account", "सोशल खाता"]
+    guest: ["as a guest", "guest mode", "guest login", "guest checkout", "मेहमान बनकर"]
     email_password: ["email and password", "password login", "username and password", "password se login"]
   constraints.offline:
     full_offline: ["works offline", "work offline", "fully offline", "offline mode", "without internet", "no internet", "bina internet", "बिना इंटरनेट"]

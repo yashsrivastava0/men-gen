@@ -109,13 +109,14 @@ def all_readable_and_different(palettes: list[Palette]) -> None:
 
 @pytest.mark.parametrize("idea", list(IDEAS))
 @pytest.mark.parametrize("ports", ["mock", "no model"])
-async def test_four_cards_with_four_readable_palettes(idea: str, ports: str) -> None:
+async def test_five_cards_with_four_readable_palettes(idea: str, ports: str) -> None:
     brief = brief_of(idea)
     proposal = await propose_look(brief, mock_ports() if ports == "mock" else no_model(), ctx())
     assert proposal.used_fallback == (ports == "no model")
     cards = build_look_cards(proposal, brief, language="en", new_id=ids())
     q = by_question(cards)
-    assert list(q) == ["style", "colours", "main_screen", "liked_app"]
+    assert list(q) == ["style", "colours", "main_screen", "pictures", "liked_app"]
+    assert q["pictures"].type == "choose_one" and len(q["pictures"].options) == 4
     all_readable_and_different(shown_palettes(q["colours"]))
     assert len(q["style"].options) == 4
     assert (
@@ -270,7 +271,7 @@ def test_the_call_fallback_is_a_usable_answer() -> None:
 def test_a_question_already_answered_is_not_asked(said: str, dropped: str) -> None:
     asked = [str(c.look_question) for c in cards_for(brief_of("x", ["One"], said))]
     assert dropped not in asked
-    assert len(asked) == 3, asked
+    assert len(asked) == 4, asked
 
 
 @pytest.mark.parametrize(
@@ -283,7 +284,7 @@ def test_a_question_already_answered_is_not_asked(said: str, dropped: str) -> No
     ],
 )
 def test_words_about_the_business_answer_no_look_question(said: str) -> None:
-    assert len(cards_for(brief_of("x", ["One"], said))) == 4
+    assert len(cards_for(brief_of("x", ["One"], said))) == 5
 
 
 def test_the_argument_for_words_outside_the_brief() -> None:

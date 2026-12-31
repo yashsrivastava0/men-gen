@@ -30,7 +30,7 @@ QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing", 
 """Where a question came from: the planner, a follow-up, a flagged fallback, the legacy frame path, or the look
 batch (its questions never count among the 8). ``package`` is a question code asks in its own words (how paying works,
 which phones): it counts, and code reads its answer."""
-LookQuestion = Literal["style", "colours", "main_screen", "liked_app"]
+LookQuestion = Literal["style", "colours", "main_screen", "pictures", "liked_app"]
 CARD_TYPES: tuple[str, ...] = (
     "choose_one",
     "pick_many",

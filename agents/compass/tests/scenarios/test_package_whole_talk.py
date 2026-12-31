@@ -125,7 +125,7 @@ async def test_a_whole_talk_from_the_first_line_to_the_yes() -> None:
     asked = [c for c in w.cards.values() if c.origin != "look"]
     look = [c for c in w.cards.values() if c.origin == "look"]
     assert 5 <= len(asked) <= 8
-    assert 3 <= len(look) <= 4
+    assert 4 <= len(look) <= 5
     assert asked[0].type == "features"
     assert not any(e.type == "probe_result" for e in w.events)
 

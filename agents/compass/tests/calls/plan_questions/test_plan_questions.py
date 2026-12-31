@@ -515,7 +515,13 @@ def test_the_mock_never_trips_type_fit_a_list_need_with_a_single_choice_card_nam
     )
     questions = handle(inp).questions
     by_need = {q.serves[0]: q for q in questions}
-    assert all(q.type == "choose_one" and len(q.options) == 3 for q in questions)
+    # sign-in takes more than one way; the mock writes no checklist, so it asks that one in words
+    assert by_need["auth.methods"].type == "text"
+    assert all(
+        q.type == "choose_one" and len(q.options) == 3
+        for need, q in by_need.items()
+        if need != "auth.methods"
+    )
     assert by_need["apps.list"].serves == ["apps.list", "domain:apps_list_choice"]
     assert by_need["idea.business_model"].serves == ["idea.business_model"]
     cards = to_batch(CATALOG, handle(inp), _request(base, mode="replan", next_card_n=1)).cards()
