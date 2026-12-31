@@ -186,6 +186,8 @@ class Writer:
             for q, s, text in numbered(batch, asked):
                 if q in done and not got.flagged:
                     closed.setdefault(s, []).append(text)
+        if asked:  # a failed second writing changes nothing: the sheet that stands is better than a stand-in
+            todo = [(mine, got) for mine, got in todo if not got.flagged]
         rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
         names = await ask_names(self.run, [(r.screen, r.kind, r.needs, r.why, r.placeholder) for _, r in rows], wave=wave)  # fmt: skip
         for n, (mine, got) in enumerate(todo):

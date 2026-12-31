@@ -69,6 +69,7 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.refused import strip_input, strip_research
+from mde_spec_agent.lanes.book.research_in import ResearchIn, UnreadableResearch
 from mde_spec_agent.lanes.book.sorting import TooManyScreens, check_size
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.handover import verify_brief
@@ -631,6 +632,12 @@ class SpecService:
                 f"The package has no screen {', '.join(unknown)}.",
                 "Name screens of the package, or none for the whole app.",
             )
+        try:
+            ResearchIn.load(research_path)
+        except UnreadableResearch as exc:
+            raise BadRequest(
+                str(exc), "Pick another research run, or start without research."
+            ) from exc
         remaining = self.record.snapshot()["remaining_micros"]
         profile = self.profiles.get("weak-default")
         by_route = route_prices_of(self.core)
@@ -1267,11 +1274,22 @@ class SpecService:
             )
         if not rec.get("offline", True):
             self._live_gate(None, run_id)
+            if rec.get("book") and self._has_stand_ins(run_id):
+                # from the top: what was answered comes back free, the failed parts and what rests on them are written
+                self.store.update_run(run_id, done_steps=[])
         self.store.update_run(run_id, status="queued", partial_reason=None)
         self.store.append_event(run_id, "run.queued", data={"resume": True})
         self._ctx.pop(run_id, None)
         self._spawn(run_id)
         return self.snapshot(run_id)
+
+    def _has_stand_ins(self, run_id: str) -> bool:
+        """Does the book, as far as it was saved, hold a part the model never answered?"""
+        try:
+            records = json.loads(self.store.read_text(run_id, "book/records.json"))
+        except (StoreNotFound, ValueError):
+            return False
+        return any(f.get("code") == "fallback" for f in records.get("flags", []))
 
     # ------------------------------------------------------------------------------------ gates
     @staticmethod

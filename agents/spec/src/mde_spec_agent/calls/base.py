@@ -67,6 +67,22 @@ def stop_on_provider_refusal(exc: BaseException) -> None:
         raise CircuitOpen(f"provider is rate limiting: {str(exc)[:120]}") from exc
 
 
+class NothingAnswers(RuntimeError):
+    """The first calls of a live run all failed: the run stops before it pays for more."""
+
+
+class FailedParts(RuntimeError):
+    """A live book run has parts the model never answered. A stand-in is never offered for approval."""
+
+    def __init__(self, parts: Sequence[str]) -> None:
+        more = f" and {len(parts) - 12} more" if len(parts) > 12 else ""
+        super().__init__(
+            f"{len(parts)} part(s) failed and are only stand-ins: {', '.join(parts[:12])}{more}. "
+            "Resume the run: only these are written again."
+        )
+        self.parts = list(parts)
+
+
 class Truncated(RuntimeError):
     """The model's output hit its limit: the caller redoes the unfinished items in smaller batches."""
 

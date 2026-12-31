@@ -7,7 +7,9 @@
   repeat everything.
 * :meth:`BookRun.ask_all` does the same for a list of items in portions, side by side; an answer that is cut off, or an
   input that is too long, is asked again in halves. Nothing is cut silently.
-* A call that fails twice ends in its fallback: a flagged baseline from the package lines, never invented text.
+* A call that fails twice ends in its fallback: a flagged baseline from the package lines, never invented text. In a
+  live run it is tried once more first, a book with such a stand-in is not offered for approval, and a resume writes it
+  again.
 """
 
 from __future__ import annotations
@@ -23,7 +25,14 @@ from typing import Any, Generic, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from mde_compass_intake.book_package import Package
-from mde_spec_agent.calls.base import CallInput, RunResult, SpecCallSpec, Truncated
+from mde_spec_agent.calls.base import (
+    CallInput,
+    FailedParts,
+    NothingAnswers,
+    RunResult,
+    SpecCallSpec,
+    Truncated,
+)
 from mde_spec_agent.lanes.book.maker import lane_version, prompt_version, schema_version
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_agent.lanes.book.research_in import ResearchIn
@@ -44,6 +53,10 @@ PREVIOUS = "book-previous.json"  # the records before a change: names that exist
 FROZEN = "book-frozen.json"  # the records when the names were frozen: what the steps before that left behind
 BEFORE_FREEZE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
 WHOLE = "whole app"
+# what everything else rests on: when one of these ends in a stand-in, the run stops before it pays for more
+FOUNDATION = ("loosen", "settle", "settle_join", "things", "ways", "operations", "character", "look_ideas", "look", "patterns")  # fmt: skip
+FIRST_FAILURES = 2  # so many failed calls before the first good one stop a live run
+LAST = "book_print"  # after it, no part of the whole book may be a stand-in
 CHANGES = (
     "changes.json"  # {"answers": {"CHK-001": "..."}, "offers": {"OFF-01": true}} of the second yes
 )
@@ -105,7 +118,13 @@ class BookRun:
         an order that is one piece gets the stand-in and says so, and the run goes on. ``order`` names what it writes (``SCR-003``, ``whole app``); together with ``round`` it is the unit of
         the one re-ask, so every round needs its own number. ``about`` holds the numbers for the trace."""
         try:
-            return await self._ask(call, given, order=order, about=about, round=round, parent=parent, splits=splits)  # fmt: skip
+            try:
+                return await self._ask(call, given, order=order, about=about, round=round, parent=parent, splits=splits)  # fmt: skip
+            except TooLong as too_long:
+                if splits:
+                    raise  # fewer items in one call
+                shorter = self._shorter_research(given, order, too_long)
+                return await self._ask(call, shorter, order=order, about=about, round=round, parent=parent, splits=splits)  # fmt: skip
         except Truncated as exc:
             if splits:
                 raise
@@ -158,13 +177,19 @@ class BookRun:
         else:
             paid = {"call": call.id, "order": order, "round": round, "round_of": self.round_of, "material": material}  # fmt: skip
             try:
-                res = await self._pay(call, given, f"{call.id}:{order}:{round}", said)
+                node = f"{call.id}:{order}:{round}"
+                res = await self._pay(call, given, node, said)
+                if res.flagged and not offline:
+                    res = await self._once_more(call, given, node, said, res)
             except Truncated as exc:  # paid for as well: a resumed run halves at once
                 cut = {**paid, "cut": True, "reason": str(exc)[:200]}
+                self.memo.setdefault("failed_here", set()).add(key)
                 self.ctx.store.put_checkpoint(self.ctx.run_id, key, cut)
                 self.trace.line("call", call.id, error=f"cut off: {str(exc)[:200]}", **said)
                 raise
             came_out = _sizes(res.output)
+            if res.flagged:
+                self.memo.setdefault("failed_here", set()).add(key)
             self.ctx.store.put_checkpoint(
                 self.ctx.run_id,
                 key,
@@ -193,6 +218,8 @@ class BookRun:
             got = Answer(
                 output=res.output, trace_id=line.id, flagged=res.flagged, reason=res.reason
             )
+            if not offline:
+                self._watch(res.flagged, res.reason)
         if got.flagged:
             why = got.reason or "no usable answer"
             numbers = "+".join(dict.fromkeys([order, *about]))
@@ -266,9 +293,36 @@ class BookRun:
                 self.trace.line("call", call.id, error=f"{type(exc).__name__}: {exc}", **said)
                 raise
 
+    async def _once_more(
+        self,
+        call: SpecCallSpec[Any, O],
+        given: CallInput,
+        node: str,
+        said: dict[str, Any],
+        first: RunResult[O],
+    ) -> RunResult[O]:
+        """One fresh try for a failed live call, before it counts as a part that failed."""
+        res = await self._pay(call, given, f"{node}:again", said)
+        res.cost_micros += first.cost_micros
+        res.tokens_in += first.tokens_in
+        res.tokens_out += first.tokens_out
+        return res
+
+    def _watch(self, failed: bool, reason: str) -> None:
+        """A live run whose first calls all fail stops: something is wrong that more calls do not mend."""
+        seen: dict[str, int] = self.memo.setdefault("calls", {"good": 0, "failed": 0})
+        seen["failed" if failed else "good"] += 1
+        if not seen["good"] and seen["failed"] >= FIRST_FAILURES:
+            raise NothingAnswers(f"the first {seen['failed']} calls all failed: {reason[:200]}")
+
+    def broken(self, calls: Sequence[str] | None = None) -> list[str]:
+        """The parts that ended in a stand-in (of these calls, or of all), as ``look (LOOK-2)``."""
+        rows = [(f.order.partition(":")[0].rsplit(".", 1)[-1], f.where) for f in self.book.flags if f.code == "fallback"]  # fmt: skip
+        return sorted({f"{n} ({where})" for n, where in rows if calls is None or n in calls})
+
     def _saved(self, key: str, *, one: bool) -> dict[str, Any] | None:
-        """What this very order gave before. A failure of an earlier round gets a new chance: a fallback always, an answer
-        that was cut off unless it can be halved right away (``one``: a single item cannot)."""
+        """What this very order gave before. A failure (a stand-in, or an answer that was cut off and cannot be halved:
+        ``one``) counts only while the run that met it still goes: a resume or a later run tries it again."""
         store, run = self.ctx.store, self.ctx.run_id
         hit = store.get_checkpoint(run, key)
         taken = hit is None and bool(self.from_run)
@@ -277,7 +331,7 @@ class BookRun:
         if hit is None:
             return None
         failed = hit.get("flagged") or (hit.get("cut") and one)
-        if failed and (taken or hit.get("round_of", self.round_of) != self.round_of):
+        if failed and key not in self.memo.get("failed_here", ()):
             return None
         if taken:
             store.put_checkpoint(run, key, hit)
@@ -318,6 +372,20 @@ class BookRun:
             for text in value if isinstance(value, list) else [value]:
                 if isinstance(text, str) and len(text) > cap:
                     raise TooLong(f"{call.id}: input {name} has {len(text)} characters, {cap} fit")
+
+    def _shorter_research(self, given: CallInput, order: str, too_long: TooLong) -> CallInput:
+        """One item whose research alone is longer than a field: first the quoted finds behind the facts go, then whole
+        blocks from the end. What the package and the user said is never cut; if it is that, the run stops."""
+        text, cap = str(getattr(given, "research", "")), self.limits.field_chars_max
+        if len(text) <= cap:
+            raise too_long
+        blocks = [b for b in text.split("\n\n") if b.strip()]
+        kept = [b.split("\nfinds:\n")[0] for b in blocks]
+        while len(kept) > 1 and len("\n\n".join(kept)) > cap:
+            kept.pop()
+        shorter = "\n\n".join(kept)[:cap]
+        self.note("research", f"shortened from {len(text)} to {len(shorter)} characters: {len(blocks) - len(kept)} of {len(blocks)} blocks left out", [order])  # fmt: skip
+        return given.model_copy(update={"research": shorter})
 
     # ---- what stays --------------------------------------------------------------------------------------------
     def screens(self) -> list[ScreenBrief]:
@@ -485,6 +553,8 @@ def book_step(name: str) -> Callable[[BookStep], Callable[[RunContext], Awaitabl
                 await fn(run)
                 out["came_out"] = _sizes(run.book)
             run.done()
+            if not ctx.offline and (bad := run.broken(None if name == LAST else FOUNDATION)):
+                raise FailedParts(bad)
 
         return step
 
