@@ -172,7 +172,7 @@ names them when they arrive. B10: Spec's estimate is shown beside the yes with t
 
 ## Checklist C: Spec (agent 3)
 
-2027-01-01: the ticked items are built and tested offline on `claude/spec-agent-improvements-5edd0b` (D-480 to D-487); no complete live book has confirmed them. Open: C3 (needs Compass's fields), C13 (not measured on a whole book), C14, C15 (website), C16.
+2027-01-01: the ticked items are built and tested offline on `claude/spec-agent-improvements-5edd0b` (D-480 to D-488); no complete live book has confirmed them. Open: C3 (needs Compass's fields), C13 (not measured on a whole book), C14, C15 (website), C16.
 
 `S` = `agents/spec/src/mde_spec_agent`, `L` = `S/lanes/book`, `K` = `packages/spec-core/src/mde_spec_core`. Caps today:
 USD 5.00 and tripwire 4.50 (`SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD`).

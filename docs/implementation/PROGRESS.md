@@ -624,7 +624,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
 
 
-## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-487; branch `claude/spec-agent-improvements-5edd0b`)
+## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-488; branch `claude/spec-agent-improvements-5edd0b`)
 
 - [x] Sonnet 5.6 priced, every call priced by its route, the two screen writers on the cheap route (24abcf67)
 - [x] A live book is never silently basic: a failed foundation part ends the run as partial (d9962c5e)
