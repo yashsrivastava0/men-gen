@@ -172,6 +172,8 @@ names them when they arrive. B10: Spec's estimate is shown beside the yes with t
 
 ## Checklist C: Spec (agent 3)
 
+2027-01-01: the ticked items are built and tested offline on `claude/spec-agent-improvements-5edd0b` (D-480 to D-487); no complete live book has confirmed them. Open: C3 (needs Compass's fields), C13 (not measured on a whole book), C14, C15 (website), C16.
+
 `S` = `agents/spec/src/mde_spec_agent`, `L` = `S/lanes/book`, `K` = `packages/spec-core/src/mde_spec_core`. Caps today:
 USD 5.00 and tripwire 4.50 (`SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD`).
 
@@ -182,12 +184,12 @@ builder stays free to make it beautiful. 120 screens and more is a later job.
 **The user's word wins.** Spec changes what the user said or chose only when it cannot work as said, and shows that at
 approval. Spec may add things, marked as added.
 
-- [ ] **C1. Sonnet 5.6 price and a correct estimate.** Add `claude-sonnet-5-6` to the gateway's `pricing.yaml` (vendor
+- [x] **C1. Sonnet 5.6 price and a correct estimate.** Add `claude-sonnet-5-6` to the gateway's `pricing.yaml` (vendor
   anthropic, input "2.00", cached "0.10", output "10.00", no effort floor; check the live price page), add it to
   `packages/llm-gateway/tests/test_pricing.py`, and price the estimate and reservations per route.
   - Now: no row, so every call is refused. Spec prices every call as Haiku (`S/views/book_estimate.py:146`,
     `S/compose.py:166`), so with Sonnet the estimate is many times too low and a run stops at its cap partway.
-- [ ] **C2. Set the models** (agreed 2026-12-31, D-461): move `screen_works` and `screen_layouts` from the `deep`
+- [x] **C2. Set the models** (agreed 2026-12-31, D-461): move `screen_works` and `screen_layouts` from the `deep`
   route to `standard`, so Sonnet covers only `look`, `look_ideas`, `settle`, `things`, `ways`, `operations`, `patterns`
   (handoff section 0). Raise `judge` and `builder_check` to `high`.
   - Watch: most calls are cut at 305 s and deep ones at 420 s. Saved answers record neither model nor effort, so after a
@@ -198,41 +200,41 @@ approval. Spec may add things, marked as added.
     (`K/book/checks_base.py:34`, `:85`; writers in `L/backbone_brief.py`, `side_common.py`, `side_paths.py`,
     `backbone_operations.py`).
   - Watch: new Compass fields are dropped silently by `compass-intake/book_package.py`; spec-core records refuse extras.
-- [ ] **C4. A choice input keeps its values.** (B-3202, P-3203)
+- [x] **C4. A choice input keeps its values.** (B-3202, P-3203)
   - Now: neither operation inputs (`L/operations/schema.py`) nor screen inputs (`L/screen_works/schema.py:85`) carry
     choices. The harness takes them only through `ref` = `Thing.field`; for screen inputs write them in `what` or
     `limits`.
-- [ ] **C5. One name for the in-app channel:** `L/side_messages.py:30` writes "inside the app"; write "in the app".
+- [x] **C5. One name for the in-app channel:** `L/side_messages.py:30` writes "inside the app"; write "in the app".
   (B-3301)
   - Watch: line 122 keeps an unchanged old message, so `--from-run` keeps the old word.
-- [ ] **C6. Reminders reach the worker that sends them,** with time and receiver, assumed when not said. (B-3303)
+- [x] **C6. Reminders reach the worker that sends them,** with time and receiver, assumed when not said. (B-3303)
   - Now: no worker reads a message's time or receiver. Write them into the sending operation's `does`, or a rule that
     names that call, with the message id.
-- [ ] **C7. Signed in, signed out.** Signed out opens welcome or sign-in; signed in opens the role's home; any input signs
+- [x] **C7. Signed in, signed out.** Signed out opens welcome or sign-in; signed in opens the role's home; any input signs
   in; sign out returns to welcome; every screen has a back rule; a role's first screen is its home, never sign-in.
   (G-2001 to G-2003, P-2001, B-2001)
   - Now: the back rule is checked (`K/book/checks_works.py:72`). The rest is not stated, and the first screen is copied
     from Compass unchecked (`L/sorting.py:108`). Also `L/ways/system.jinja:10`.
-- [ ] **C8. Every list is complete:** add pull to refresh and two kinds of empty. (G-2004, G-2101 to G-2110, B-2101 to
+- [x] **C8. Every list is complete:** add pull to refresh and two kinds of empty. (G-2004, G-2101 to G-2110, B-2101 to
   B-2103, B-2105, P-2101, P-3201)
   - Now: mostly there (`K/data/book-questions.yaml`: loading, empty, very full, failed, order, next page, search, reload).
     Each new question becomes required.
-- [ ] **C9. Every form and button:** add plural words, input limits on calls, keyboard type and undo. (G-2202, G-2203,
+- [x] **C9. Every form and button:** add plural words, input limits on calls, keyboard type and undo. (G-2202, G-2203,
   P-2201, B-2002, B-2003, B-2201 to B-2203, G-3003 to G-3005, G-3208, G-3403, G-3411)
   - Now: waiting, success, failure and lost answer are already asked. The words step refuses plural keys
     (`L/words/spec.py:17`, `K/book/texts.py:170`); the harness supports `.one`/`.other`.
-- [ ] **C10. Data:** the place's time zone, an outside service down, really empty sample rows. (G-3201 to G-3203, G-3205,
+- [x] **C10. Data:** the place's time zone, an outside service down, really empty sample rows. (G-3201 to G-3203, G-3205,
   G-3209, G-3210, B-3304)
   - Now: money units, currency, worked examples, broken and full rows and a refused camera exist. Refusal words must sit
     on the screen itself.
-- [ ] **C11. App-wide design, stated once:** tabs with a word and an icon, at most five main places with the rest behind a
+- [x] **C11. App-wide design, stated once:** tabs with a word and an icon, at most five main places with the rest behind a
   "More" screen, one icon style, app icon and opening screen, movement between pages, gestures, spacing, text size,
   picture sizes, small and large phones. (G-3002, B-3002, G-3101 to G-3103, G-3105 to G-3107, G-3109, G-3407, G-3410,
   P-3404)
   - Now: look and patterns exist; places are cut to 5 (`L/backbone_ways.py:288`) and nothing writes "More". Screens come
     only from Compass briefs (`L/sorting.py:228`), so "More" needs a brief, route and sheet. The look and patterns
     prompts were not read for icons and gestures.
-- [ ] **C12. Room for the builder.** (P-3103, P-1201)
+- [x] **C12. Room for the builder.** (P-3103, P-1201)
   - Now: mostly there (3 layouts for main screens, 2 for others, one recommended). Loosen the percent-zone demands
     (`L/screen_layouts/system.jinja`) and the look prompt (`L/look/system.jinja:44`).
 - [ ] **C13. Detail without repetition.** Keep each screen's sheet well under the builder's limit (handoff section 7).
@@ -249,7 +251,7 @@ approval. Spec may add things, marked as added.
     (`S/service_book.py:296`).
 - [ ] **C16. Stopping a local run stops its fake server.** (B-4003)
   - Now: `scripts/flow.py:144` already does this on a normal stop. Skip unless it is seen again.
-- [ ] **C17. Write `records.json` the way the harness reads it** (handoff section 7): one font group, motion in
+- [x] **C17. Write `records.json` the way the harness reads it** (handoff section 7): one font group, motion in
   milliseconds with at most 3 styles, hex colours with their own names, and state meanings, worries, spoilers and sound
   moved into fields a worker reads. Done when: `check` passes on a fresh book and a code check covers each rule.
 
