@@ -699,7 +699,7 @@ The pause flag is saved, so a restart stays paused. A build stopped at screen 40
 **Publication states:** `committed` (in git) → `activated` (the preview serves it) → `verified` (start test passed on the running preview, on a copy of the saved data) → `recorded` (tasks finished), or `rolled_back` when activating or verifying fails: live moves back and the task returns. Recovery reads the last one reached. A revert is a new commit.
 
 - **Damaged state file:** stop. Never overwrite what could not be read. Say which file. Publications can be checked against the commit messages.
-- **Changed harness, book or runtime:** open tasks go to `blocked`. The user keeps the published app, or the operator moves the build over and the tasks start with new conversations. A new book version is a change (phase 6), not a resume.
+- **Changed harness, book or runtime:** open tasks go to `blocked`. The user keeps the published app, or the operator moves the build over and the tasks start with new conversations. Moving over (`resume --move-over`) first takes the newer template's own files into the published app as one version, checked like any other; the app's code, its data and what code writes stay. If that cannot be done, nothing changes and the pause stays. A new book version is a change (phase 6), not a resume.
 - **Five restarts with no progress:** that task is `blocked`, so one poisonous task cannot loop the build.
 
 ## 4.15 Phases, the user, and money

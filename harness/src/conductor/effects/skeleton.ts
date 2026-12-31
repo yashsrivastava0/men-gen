@@ -108,6 +108,7 @@ export async function startPreview(p: Parts): Promise<string | null> {
   try {
     p.memory.previewUrl = (await p.d.gate.startPreview()).url;
   } catch (error) {
+    p.memory.previewUrl = null; // the address of an earlier start is dead now
     p.d.state.log({ kind: 'error', result: 'fail', what: 'preview did not start', why: String(error) });
   }
   return p.memory.previewUrl;

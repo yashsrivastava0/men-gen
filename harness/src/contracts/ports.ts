@@ -185,6 +185,8 @@ export interface RoleDefinition {
 export interface ContextBuilder {
   /** builds and freezes the blocks; the same input gives the same bytes */
   build(task: TaskRecord, o: { appDir: string; model: AppModel; notes: SharedNote[]; handover?: string; faults?: FaultRecord[]; findings?: Finding[] }): Promise<WorkerContext>;
+  /** faults that joined a task after its conversation began, as a message for that worker */
+  faultNote(task: TaskRecord, faults: FaultRecord[], o: { appDir: string }): Promise<string>;
   sheet(model: AppModel, screen: string, reader: 'screen' | 'test-writer' | 'reviewer'): string;
   noteText(note: SharedNote): string;
   handover(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string>;
@@ -315,6 +317,8 @@ export interface Gate {
   recover(): Promise<void>;
   /** back to an older version: a new version with the old content */
   restore(version: string, data: 'keep' | 'that-day'): Promise<PublicationRecord>;
+  /** the newer template's own files into the published app, after the builder was updated; `ok: false` says why nothing changed */
+  moveTemplate(): Promise<{ ok: boolean; say: string }>;
   startPreview(): Promise<{ url: string }>;
   stopPreview(): Promise<void>;
 }

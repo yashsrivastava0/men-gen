@@ -107,7 +107,8 @@ export class Preview {
     const app = await this.prepare(commit);
     await this.point(app.dir);
     this.wanted = true;
-    if (!this.running) await this.serve(app, this.d.state.build().app_version);
+    // none runs, or one that no longer answers (the watch gave up): never hand out its address
+    if (!(await this.health())?.ok) await this.serve(app, this.d.state.build().app_version);
     return { url: this.running!.url };
   }
   /** The first version takes over what was typed before there were versions. */

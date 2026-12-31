@@ -12,7 +12,7 @@ import { handoverText, noteText } from './notes.ts';
 import { recentLooks } from './recent-looks.ts';
 import { prompt, roleBlock } from './role-block.ts';
 import { renderSheet } from './sheet/index.ts';
-import { taskBlock } from './task-block.ts';
+import { faultNote, taskBlock } from './task-block.ts';
 import { clean, tokensOf } from './text.ts';
 
 export interface SkillText { name: string; text: string }
@@ -88,6 +88,7 @@ export function createContext(deps: ContextDeps): ContextBuilder {
     },
     sheet: (model, screen, reader) => renderSheet(model, screen, reader),
     noteText,
+    faultNote: (task, faults, o) => faultNote(task, faults, o.appDir, deps.paths),
     handover: handoverText,
   };
 }

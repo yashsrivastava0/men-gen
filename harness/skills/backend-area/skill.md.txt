@@ -2,7 +2,7 @@
 name: backend-area
 description: "Move one area to the database and prove that nothing else changed."
 roles: [backend, editor]
-version: 2
+version: 3
 source: ours
 ---
 The handlers stay. They speak to tx, and tx now stands on Postgres. Your folder holds what the generated tables cannot know.
@@ -19,5 +19,4 @@ Differences that show up here
 - inside a transaction never ask the database outside of tx: there is one connection, it would wait for itself.
 
 Two at once: run the last-place case and the next-number case with two calls at the same moment. One wins, the other gets the book's code.
-Restart: write something, stop, start, read it.
-What the user entered in the first preview is still there after the move. Count the rows before and after.
+At the join the harness tries a restart, and the move of what the user entered in the first preview.

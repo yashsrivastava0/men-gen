@@ -38,12 +38,13 @@ export async function startWorker(p: Parts, id: string, job: JobName): Promise<b
   flights.add(id, attempt, job);
   const front = p.memory.fronts[job];
   p.memory.fronts[job] = { hash: front?.hash ?? '', first: front?.first ?? at, last: at, warmed: front?.warmed ?? false };
-  const { replay, ...brief } = before.brief; // set by recovery: the conversation to go on with
+  const { replay, untold, ...brief } = before.brief; // `replay`: set by recovery, the conversation to go on with
   const saved = typeof replay === 'string' ? await savedSystem(p, replay) : null;
   const conversation = saved ? String(replay) : newId('cnv');
   await tasks.patch(id, {
     status: 'running', step: before.role === 'test-writer' ? 'writing tests' : 'building', attempt, holds_lease: true, waiting_on: null,
-    conversations: saved ? before.conversations : [...before.conversations, conversation], brief: { ...brief, started_at: at, try3: thirdTry(before, d.config.settings) },
+    conversations: saved ? before.conversations : [...before.conversations, conversation],
+    brief: { ...brief, ...(saved && untold ? { untold } : {}), started_at: at, try3: thirdTry(before, d.config.settings) }, // a new conversation reads every fault in its task message
   });
   void work(p, id, job, conversation, saved).then(
     (result) => inbox.push({ is: 'worker', task: id, attempt, result }),
@@ -101,11 +102,24 @@ async function notes(p: Parts, id: string, attempt: number): Promise<string[]> {
   await flights.needSeat(id, () => inbox.push({ is: 'tick' }));
   const task = d.state.task(id);
   if (task.attempt !== attempt || task.status !== 'running') return [];
+  const joined = await joinedFaults(p, id);
   const fresh = d.state.revisions().filter((n) => n.revision > task.seen_revision);
-  if (fresh.length === 0) return [];
+  if (fresh.length === 0) return joined;
   const base = await d.workspace.syncCopy(task, sourceOf(p, task));
   await tasks.patch(id, { base_commit: base, seen_revision: fresh.at(-1)!.revision });
-  return fresh.map((n) => d.context.noteText(n));
+  return [...fresh.map((n) => d.context.noteText(n)), ...joined];
+}
+
+/** Faults that joined the task after its conversation began, said once. One it has tries on, it heard from its own `done`. */
+async function joinedFaults(p: Parts, id: string): Promise<string[]> {
+  const task = p.d.state.task(id);
+  const ids = (task.brief.untold as string[] | undefined) ?? [];
+  if (!ids.length) return [];
+  const faults = p.d.state.faults().filter((f) => ids.includes(f.id) && f.status === 'open' && task.tries[f.id] === undefined);
+  const said = faults.length ? [await p.d.context.faultNote(task, faults, { appDir: task.copy! })] : [];
+  const now = p.d.state.task(id).brief; // more may have joined meanwhile
+  await p.tasks.patch(id, { brief: { ...now, untold: (now.untold as string[]).filter((x) => !ids.includes(x)) } });
+  return said;
 }
 
 /** Maps every kind of result to the state machine of design 4.3. */
