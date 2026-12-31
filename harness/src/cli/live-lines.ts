@@ -33,10 +33,7 @@ export function lineOf(event: HarnessEvent, phaseName: (phase: string) => string
     case 'budget.warning': return typeof d.spent === 'number' && typeof d.cap === 'number' ? `Money: ${money(d.spent)} of ${money(d.cap)} is used` : 'Money: most of the limit is used';
     case 'fault.opened': return `Fault${event.screen ? ` in ${event.screen}` : ''}: ${text(d.message)}`;
     case 'change.changed': return `Change: ${text(d.say) || text(d.status)}`;
-    case 'chat.message': {
-      const message = inner(d.message);
-      return text(message.from) === 'harness' ? text(message.text) : null;
-    }
+    case 'chat.message': return text(d.from) === 'harness' ? text(d.text) : null; // the event's data is the message itself
     default: return null;
   }
 }
