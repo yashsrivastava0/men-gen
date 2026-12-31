@@ -12,7 +12,7 @@
 | 4 One whole build | **reached, not fully proven**: a clean Box by Box build got to the first preview (one resume after a memory kill). `practice-build.test.ts` has not run to its end |
 | 5 Changes land | not tried |
 | A One key is enough | **passed offline**: unit tests with a fake env; no real call |
-| C Second sample app (gym classes, 8 screens) | book passes `check` and phase 3; whole build: see MORNING |
+| C Second sample app (gym classes, 8 screens) | book passes `check` and phase 3; the practice build stops at the shared parts (the practice script skips the sign-in call tests) |
 | 6 Database switch | **passed**: 6 of 6; the store also passes on PostgreSQL 16 (80 tests). The backend step of a build is fixed; no whole build has gone through it |
 | D (unwritten items) | written by the second session: `LANE-2.md` |
 

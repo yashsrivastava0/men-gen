@@ -5,7 +5,7 @@
 | | What |
 | --- | --- |
 | **Seen working** (Linux, no key) | offline checks (1094 passed, 33 skipped); the reference app builds, serves and passes its browser tests; every screen of the sample books opens (placeholder pages); database switch; one AI key is enough (fake keys); **a clean Box by Box build to the first preview** (about 85 minutes; killed once for lack of memory, then resumed) |
-| **Not done** | the whole-build test `practice-build.test.ts` has not run to its end; the gym app (your first test) has not yet reached the first preview: its sample book had faults, now fixed, and it has not finished a run since; five changes and a restore were never tried; the backend step is fixed but no whole build has gone through it |
+| **Not done** | the whole-build test `practice-build.test.ts` has not run to its end; the gym app (your first test) has not reached the first preview: two faults in its sample book are fixed, and the free practice run still stops at the shared parts, because the practice script writes a skipped test for the sign-in calls and the harness refuses it; five changes and a restore were never tried; the backend step is fixed but no whole build has gone through it |
 | **Not proven** | any real model; the Mac's safety box; any phone; a whole app on a PostgreSQL server; screens written by a real model |
 
 The second session's work is in [LANE-2](LANE-2.md) (the unwritten items) and [LANE-3](LANE-3.md) (Studio, a window on a running build).
@@ -48,13 +48,7 @@ LLM_MODE=live node src/cli/main.ts models
 
 ### 3. The small app first (8 screens)
 
-First run it **without** `LLM_MODE=live` (free, the practice model). If that stops, do not spend money: send me the logs below.
-
-```bash
-node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash --name gym-practice
-```
-
-Then with the real model:
+No run of this app has got past the shared parts, and no real model has been tried. Watch the first minutes. If it keeps asking about the same step, pause with Ctrl+C and send me the logs. Do not add `--answers yes`: it answers "Try again" without end.
 
 ```bash
 LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash
