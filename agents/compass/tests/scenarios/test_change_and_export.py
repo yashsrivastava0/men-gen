@@ -41,7 +41,8 @@ async def test_phones_a_price_and_the_admin_role_change_and_reach_the_export() -
 
     await _act(conv, "change_line", "app.platform", "iPhone only")
     await _act(conv, "change_line", person.target, "House manager")
-    await _act(conv, "change_line", f"{feature}.sentence", "It costs 70 rupees a visit")
+    await _act(conv, "change_line", f"{feature}.sentence", "A neighbour books a visit")
+    await _act(conv, "change_line", "app.money", "A visit costs 70 rupees, paid at the door")
 
     after = {x.target: x for x in (await _view(conv)).summary if x.target}
     assert after["app.platform"].mark == "said"
@@ -52,7 +53,9 @@ async def test_phones_a_price_and_the_admin_role_change_and_reach_the_export() -
     assert package["app"]["devices"]["text"] == "iPhone only"
     assert any(w["name"] == "House manager" for w in package["people"])
     card = next(f for f in package["features"] if f["id"] == feature)
-    assert card["sentence"]["text"] == "It costs 70 rupees a visit"
+    assert card["sentence"]["text"] == "A neighbour books a visit"
+    assert package["app"]["money"]["text"] == "A visit costs 70 rupees, paid at the door"
+    assert package["app"]["money"]["mark"] == "said"
     assert card["sentence"]["mark"] == "said"
 
 
