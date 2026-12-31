@@ -217,3 +217,27 @@ describe("pictures", () => {
     expect(isPicture({ name: "menu.pdf", type: "application/pdf" })).toBe(false);
   });
 });
+
+describe("what the package gained", () => {
+  it("says which parts no model wrote and offers to write them again", () => {
+    const view = packageView({
+      ...saved,
+      basic_note: "Some parts are basic: the screens.",
+      redo_label: "Write them again",
+    });
+    expect(view?.basicNote).toBe("Some parts are basic: the screens.");
+    expect(view?.redoLabel).toBe("Write them again");
+    expect(packageView(saved)?.basicNote).toBeUndefined();
+  });
+
+  it("keeps the colours for what happened, and still takes a palette without them", () => {
+    const palette = saved.look.palette;
+    const view = packageView({
+      ...saved,
+      look: { ...saved.look, palette: { ...palette, success: "#1E7F4F", error: "not a colour" } },
+    });
+    expect(view?.look.palette?.success).toBe("#1E7F4F");
+    expect(view?.look.palette?.error).toBeUndefined();
+    expect(packageView(saved)?.look.palette?.ground).toBe(palette.ground);
+  });
+});

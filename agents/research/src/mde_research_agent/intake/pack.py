@@ -91,6 +91,7 @@ class PFeature(PRecord):
     needs: tuple[str, ...] = ()
     leads_to: tuple[str, ...] = ()
     not_applicable: tuple[str, ...] = ()  # the lines that honestly do not exist here
+    added: bool = False  # nobody asked for it: Compass added it
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,8 @@ class PMessage(PRecord):
     text: str = ""
     opens: str = ""
     switch: str = ""  # the switch in the settings that turns it off; "" = it always comes
+    channel: str = ""  # push, text message, sms, email, in the app, inbox
+    if_refused: str = ""  # what happens when the person does not allow it
 
 
 @dataclass(frozen=True)
@@ -185,6 +188,7 @@ class PLook:
     dark: bool = False
     colours: PChoice = PChoice()
     palette: Mapping[str, str] = field(default_factory=dict)  # role -> #RRGGBB
+    status_colours: tuple[tuple[str, str], ...] = ()  # Compass's "error" and "notice"
     main_screen: PChoice = PChoice()
     main_layout: str = ""
     liked_app: PChoice = PChoice()
@@ -200,6 +204,8 @@ class PLook:
     sketch_items: tuple[tuple[str, str, str], ...] = ()  # (title, line, badge)
     sketch_action: str = ""
     places: tuple[str, ...] = ()  # the row at the bottom
+    effects: tuple[str, ...] = ()  # which effects the app may use
+    motion: tuple[str, ...] = ()  # how things move
 
 
 @dataclass(frozen=True)
@@ -222,6 +228,11 @@ class PScreen(PRecord):
     shows: tuple[PLine, ...] = ()
     does: tuple[PAction, ...] = ()
     special: tuple[PLine, ...] = ()
+    loading: str = ""
+    empty: str = ""
+    error: str = ""
+    retry: str = ""
+    picture: tuple[str, ...] = ()  # (subject, mood, shape, source), or empty
 
 
 @dataclass(frozen=True)
@@ -283,6 +294,8 @@ class PApp:
     money: PLine = PLine()
     devices: PLine = PLine()
     apps: PLine = PLine()
+    platform: str = ""  # iphone, android, both
+    payment: str = ""  # in_app, at_place, pay_later, app_features, none
 
 
 @dataclass(frozen=True)
@@ -434,16 +447,26 @@ def _figure(f: Mapping[str, Any]) -> tuple[str, str, str]:
     return (str(f.get("value", "")).strip(), s(f.get("unit")), s(f.get("of")))
 
 
+def _picture(value: Any) -> tuple[str, ...]:
+    v = m(value)
+    if not s(v.get("subject")):
+        return ()
+    return (s(v.get("subject")), s(v.get("mood")), s(v.get("shape")), s(v.get("source")))
+
+
 def _look(value: Any) -> PLook:
     v = m(value)
     if not v:
         return PLook()
     style = m(v.get("style_look"))
-    palette = {
+    colours = {
         str(k): s(c)
         for k, c in m(v.get("palette")).items()
         if isinstance(c, str) and s(c).startswith("#")
     }
+    # Research's look has the eight roles, "good" and "warning"; the other status colours go beside them
+    status = tuple((k, colours.pop(k)) for k in ("error", "notice") if k in colours)
+    palette = {("good" if k == "success" else k): c for k, c in colours.items()}
     sketch = m(v.get("sketch"))
     return PLook(
         style=_choice(v.get("style")),
@@ -453,6 +476,7 @@ def _look(value: Any) -> PLook:
         dark=style.get("dark") is True,
         colours=_choice(v.get("colours")),
         palette=palette,
+        status_colours=status,
         main_screen=_choice(v.get("main_screen")),
         main_layout=s(v.get("main_layout")),
         liked_app=_choice(v.get("liked_app")),
@@ -470,6 +494,8 @@ def _look(value: Any) -> PLook:
         ),
         sketch_action=s(sketch.get("main_action")),
         places=strs(sketch.get("places")),
+        effects=strs(v.get("effects")),
+        motion=strs(v.get("motion")),
     )
 
 
@@ -524,7 +550,11 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
     pack = Pack(
         size=size if size in ("small", "medium", "large") else "small",
         language=s(p.get("language")),
-        app=PApp(**_named_lines(PApp, p.get("app"))),
+        app=PApp(
+            **_named_lines(PApp, p.get("app")),
+            platform=s(m(p.get("app")).get("platform")),
+            payment=s(m(p.get("app")).get("payment")),
+        ),
         niche=PNiche(
             who=_line(niche.get("who")),
             situation=_line(niche.get("situation")),
@@ -561,6 +591,7 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 needs=strs(x.get("needs")),
                 leads_to=strs(x.get("leads_to")),
                 not_applicable=strs(x.get("not_applicable")),
+                added=x.get("added") is True,
             )
             for x in r("features", "name")
         ),
@@ -610,6 +641,8 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                 text=s(x.get("text")),
                 opens=s(x.get("opens")),
                 switch=s(x.get("switch")),
+                channel=s(x.get("channel")),
+                if_refused=s(x.get("if_refused")),
             )
             for x in r("messages")
         ),
@@ -662,6 +695,11 @@ def read_pack(brief: Mapping[str, Any]) -> Pack | None:
                     for t in rows(x.get("does"), "text")
                 ),
                 special=_lines(x.get("special")),
+                loading=s(x.get("loading")),
+                empty=s(x.get("empty")),
+                error=s(x.get("error")),
+                retry=s(x.get("retry")),
+                picture=_picture(x.get("picture")),
             )
             for x in r("screens", "name")
         ),

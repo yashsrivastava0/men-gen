@@ -11,7 +11,9 @@ import re
 
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.hashing import brief_hash
-from mde_compass.domain.package import PACKAGE_ID_RE, Line, Package
+from mde_compass.domain.package import PACKAGE_ID_RE, FeatureCard, Line, Package
+from mde_compass.engine import fixed_cards
+from mde_compass.engine.basic_parts import MONEY, PACKAGE_PARTS
 from mde_compass.engine.package_text import t
 from mde_compass.views.package_models import (
     PackageView,
@@ -55,6 +57,61 @@ def plain(pack: Package, text: str) -> str:
     return _NUMBER.sub(name, _BRACKET.sub(bracket, text))
 
 
+def basic_note(brief: Brief, language: str) -> tuple[str, str]:
+    """What to say about the parts no model wrote, and the label of the button that writes them again."""
+    basic = brief.meta.basic_parts
+    if not basic:
+        return "", ""
+    money = MONEY in basic.values()
+    parts = ", ".join(t(language, f"basic.part_{part}") for part in sorted(basic))
+    note = t(language, "basic.money" if money else "basic.note", parts=parts)
+    again = not money and any(part in PACKAGE_PARTS for part in basic)
+    return note, t(language, "basic.redo") if again else ""
+
+
+def _feature_line(pack: Package, feature: FeatureCard) -> str:
+    text = plain(pack, feature.sentence.text)
+    if not feature.added:
+        return text
+    mark = t(pack.language, "view.added")
+    return f"{text} ({mark})" if text else mark
+
+
+def _choices_and_people(pack: Package) -> list[ViewLine]:
+    """Phones, paying and the kinds of people: each can be changed here like any other line."""
+    lang = pack.language
+    out: list[ViewLine] = []
+    for kind, value in (("platform", pack.app.platform), ("payment", pack.app.payment)):
+        if not value:
+            continue
+        card = fixed_cards.PLATFORM if kind == "platform" else fixed_cards.MONEY
+        choices = " · ".join(fixed_cards.labels(card, lang))
+        chosen = fixed_cards.label(card, value, lang)
+        theirs = any(chosen in u.text for u in pack.words)  # they chose it or wrote it themselves
+        out.append(
+            ViewLine(
+                label=t(lang, f"doc.app_{kind}"),
+                text=chosen,
+                mark="said" if theirs else "usual",
+                reason=t(lang, "view.choose", choices=choices),
+                target=f"app.{kind}",
+                action="change_line",
+            )
+        )
+    out += [
+        ViewLine(
+            label=t(lang, "view.person"),
+            text=w.name,
+            mark=w.mark,
+            reason=plain(pack, w.who.text),
+            target=f"{w.id}.name",
+            action="change_line",
+        )
+        for w in pack.people
+    ]
+    return out
+
+
 def approval_view(brief: Brief) -> PackageView:
     """What ``GET .../package`` answers. ``ready`` is False until the package is written."""
     pack = brief.package
@@ -79,6 +136,7 @@ def approval_view(brief: Brief) -> PackageView:
     ]
     if pack.niche.who.filled():
         summary.insert(2, line(pack.niche.who, "doc.niche_who", "niche.who"))
+    summary += _choices_and_people(pack)
 
     groups: list[ViewFeatureGroup] = []
     known = {g.id for g in pack.groups}
@@ -90,7 +148,7 @@ def approval_view(brief: Brief) -> PackageView:
             ViewFeature(
                 target=f.id,
                 name=f.name,
-                sentence=plain(pack, f.sentence.text),
+                sentence=_feature_line(pack, f),
                 mark=f.mark,
                 screens=len(f.screens),
             )
@@ -102,13 +160,17 @@ def approval_view(brief: Brief) -> PackageView:
     assumed = sorted(pack.assumed, key=lambda a: (a.state != "shown", not a.figure))
     checks = sorted(pack.please_check, key=lambda c: bool(c.answer or c.own_words))
     look = pack.look
+    note, redo = basic_note(brief, pack.language)
     return PackageView(
+        basic_note=note,
+        redo_label=redo,
         ready=True,
         version=brief.version,
         brief_hash=brief_hash(brief),
         language=pack.language,
         title=pack.app.name.text or t(pack.language, "doc.no_name"),
         summary=summary,
+        pretend_note=t(pack.language, "view.pretend"),
         please_check=[
             ViewCheck(
                 target=c.id,
@@ -152,11 +214,14 @@ def approval_view(brief: Brief) -> PackageView:
             )
             for o in pack.open_points
         ],
-        unsettled=[
-            plain(pack, f.text.split(" -> ")[0])
-            for f in (pack.reading.left if pack.reading else [])
-            if f.serious
-        ],
+        unsettled=list(
+            dict.fromkeys(  # every note that is left, the serious ones first
+                plain(pack, f.text.split(" -> ")[0])
+                for f in sorted(
+                    pack.reading.left if pack.reading else [], key=lambda f: not f.serious
+                )
+            )
+        ),
         look=ViewLook(
             choices=[
                 ViewLookChoice.model_validate(
@@ -182,4 +247,4 @@ def approval_view(brief: Brief) -> PackageView:
     )
 
 
-__all__ = ["approval_view", "plain"]
+__all__ = ["approval_view", "basic_note", "plain"]

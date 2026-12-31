@@ -44,11 +44,12 @@ from mde_compass.domain.package import (
     SizeName,
     UserWords,
 )
-from mde_compass.engine import look_words
+from mde_compass.engine import fixed_cards, look_words
 from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_back import Earlier, bring_back
 from mde_compass.engine.package_checks import came_back, names_it, run_checks
+from mde_compass.engine.package_details import complete_details, detail_checks
 from mde_compass.engine.package_marks import NUMERAL, open_lines, settle_marks, take_out_invented
 from mde_compass.engine.package_plan import (
     feature_in,
@@ -219,8 +220,8 @@ def _settled(old: Package, pack: Package, w: Work) -> None:
     """A fault that is mended, or whose line is gone or was just changed by the person, leaves the page."""
     if pack.reading is None:
         return
-    before = {(f.code, tuple(f.ids)) for f in run_checks(old)}
-    now = {(f.code, tuple(f.ids)) for f in run_checks(pack)}
+    before = {(f.code, tuple(f.ids)) for f in [*run_checks(old), *detail_checks(old)]}
+    now = {(f.code, tuple(f.ids)) for f in [*run_checks(pack), *detail_checks(pack)]}
     pack.reading.left = [
         f
         for f in pack.reading.left
@@ -490,6 +491,25 @@ def _change_line(w: Work) -> None:
         if len(text) > MAX_NAME:
             raise Refused("error.name_too_long")
     if text == before:
+        return
+    fixed = {"app.platform": fixed_cards.PLATFORM, "app.payment": fixed_cards.MONEY}
+    if kind := fixed.get(
+        w.action.target
+    ):  # a choice, not a sentence: only one of the choices will do
+        lang = w.pack.language
+        code = fixed_cards.read_choice(kind, text)
+        if not code:
+            raise Refused("error.not_a_choice", choices=" · ".join(fixed_cards.labels(kind, lang)))
+        if code == before:
+            return
+        was, now = (fixed_cards.label(kind, x, lang) for x in (before, code))
+        w.say(now, was or w.t("change.asked_line", what=w.action.target))
+        setattr(owner, name, code)
+        if kind == fixed_cards.PLATFORM:
+            w.pack.app.devices = Line(text=now, mark="said", words=[w.pack.words[-1].id])
+        else:
+            fixed_cards.agree(w.pack)
+        w.asked.append(w.t("change.line", what=w.action.target, old=was, new=now))
         return
     number = w.say(text, before or w.t("change.asked_line", what=w.action.target))
     if isinstance(value, Line):
@@ -888,6 +908,7 @@ def _join(old: Package, pack: Package) -> None:
     take_out_invented(pack)
     open_lines(pack)
     join.mend_links(pack)
+    complete_details(pack, old)
 
 
 def _new_faults(old: Package, new: Package) -> list[Finding]:

@@ -22,7 +22,7 @@ INP = FeaturesInput(
 
 def test_the_person_is_data_and_the_call_has_no_tools() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.propose_features" and s.version == 2 and not s.tools
+    assert s.id == "cmp.propose_features" and s.version == 3 and not s.tools
     assert set(s.untrusted_inputs) == {"idea", "facts", "own_words", "own_features", "refused"}
 
 

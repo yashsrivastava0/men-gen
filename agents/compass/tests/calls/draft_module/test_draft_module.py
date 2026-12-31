@@ -37,11 +37,11 @@ def _output(raw: dict[str, object]) -> ModuleOutput:
     return ModuleOutput.model_validate(raw["output"])
 
 
-def test_spec_is_standard_route_low_effort_and_has_no_tools() -> None:
+def test_spec_is_standard_route_and_has_no_tools() -> None:
     s = SPEC.spec
     assert s.id == "cmp.draft_module" and s.version == 1
-    assert s.reasoning_effort == "low" and s.route == "standard" and not s.tools
-    assert SPEC.lane == "writer" and SPEC.timeout_s <= 60
+    assert s.reasoning_effort == "medium" and s.route == "standard" and not s.tools
+    assert SPEC.lane == "writer" and SPEC.timeout_s <= 55
     assert set(s.untrusted_inputs) <= set(ModuleInput.model_fields)
     assert {"modules", "features", "journeys", "facts", "instruction", "issues", "existing"} <= set(
         s.untrusted_inputs

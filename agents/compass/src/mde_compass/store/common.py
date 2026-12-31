@@ -17,8 +17,9 @@ from mde_compass.domain.interview import Fact
 from mde_core.errors import Conflict
 from mde_persistence.jsonutil import strip_nul, utc
 
-STALE_TURN_SECONDS = 120
-"""A turn that started more than this long ago may be taken over (the worker that held it died)."""
+STALE_TURN_SECONDS = 900
+"""A turn that started more than this long ago may be taken over (the worker that held it died). Writing the package
+takes minutes with a model that thinks, so the figure is the website's own turn limit."""
 STALE_TURN = timedelta(seconds=STALE_TURN_SECONDS)
 
 DEFAULT_BASELINE_LABEL = "B-G1"

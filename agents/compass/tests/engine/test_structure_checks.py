@@ -77,10 +77,10 @@ def test_over_the_band_recommends_a_larger_one_and_asks_for_nothing_else() -> No
     brief = sample_app()
     issues = checks.run_checks(
         brief, get_band("small")
-    )  # 13 fits a small band; add screens to pass 18.75
+    )  # 13 fits a small band; add screens to pass 25
     assert "over_band" not in {i.code for i in issues}
     big = brief.model_copy(deep=True)
-    for n in range(14, 21):
+    for n in range(14, 28):
         big.screens.append(
             big.screens[0].model_copy(update={"id": f"SCR-{n:03d}", "name": f"Extra {n}"})
         )

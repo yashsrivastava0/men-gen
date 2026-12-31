@@ -109,13 +109,14 @@ def all_readable_and_different(palettes: list[Palette]) -> None:
 
 @pytest.mark.parametrize("idea", list(IDEAS))
 @pytest.mark.parametrize("ports", ["mock", "no model"])
-async def test_four_cards_with_four_readable_palettes(idea: str, ports: str) -> None:
+async def test_five_cards_with_four_readable_palettes(idea: str, ports: str) -> None:
     brief = brief_of(idea)
     proposal = await propose_look(brief, mock_ports() if ports == "mock" else no_model(), ctx())
     assert proposal.used_fallback == (ports == "no model")
     cards = build_look_cards(proposal, brief, language="en", new_id=ids())
     q = by_question(cards)
-    assert list(q) == ["style", "colours", "main_screen", "liked_app"]
+    assert list(q) == ["style", "colours", "main_screen", "pictures", "liked_app"]
+    assert q["pictures"].type == "choose_one" and len(q["pictures"].options) == 4
     all_readable_and_different(shown_palettes(q["colours"]))
     assert len(q["style"].options) == 4
     assert (
@@ -270,7 +271,7 @@ def test_the_call_fallback_is_a_usable_answer() -> None:
 def test_a_question_already_answered_is_not_asked(said: str, dropped: str) -> None:
     asked = [str(c.look_question) for c in cards_for(brief_of("x", ["One"], said))]
     assert dropped not in asked
-    assert len(asked) == 3, asked
+    assert len(asked) == 4, asked
 
 
 @pytest.mark.parametrize(
@@ -283,7 +284,7 @@ def test_a_question_already_answered_is_not_asked(said: str, dropped: str) -> No
     ],
 )
 def test_words_about_the_business_answer_no_look_question(said: str) -> None:
-    assert len(cards_for(brief_of("x", ["One"], said))) == 4
+    assert len(cards_for(brief_of("x", ["One"], said))) == 5
 
 
 def test_the_argument_for_words_outside_the_brief() -> None:
@@ -382,6 +383,17 @@ def test_a_refused_colour_is_kept_and_never_chosen() -> None:
     assert package.look.palette is not None and package.look.palette.main != "#D63384"
     assert lw.colours_in("pink nahi chahiye")[0].refused
     assert lw.colours_in("गुलाबी नहीं")[0].refused
+
+
+@pytest.mark.parametrize("said", ["Something warm, but no red please.", "earthy, nothing red"])
+def test_a_wish_without_a_colour_name_still_chooses_the_set(said: str) -> None:
+    package, _, _ = answered("colours", custom_text=said)
+    palette = package.look.palette
+    assert palette is not None and lw.fits_temperature(palette, "warm")
+    assert not lw.is_refused(palette, ["#C62828"])
+    assert package.look.colours.own_words == said
+    assert lc.with_status(palette, ["#C62828"]).error == lc.STATUS_ERROR_NOT_RED
+    assert lc.with_status(palette).error != lc.STATUS_ERROR_NOT_RED
 
 
 def test_refused_colours_are_not_offered() -> None:

@@ -208,11 +208,11 @@ def test_declined_is_localised() -> None:
 
 
 def test_tier_b_hits() -> None:
-    hits = tier_b_hits("I want push notifications and a fingerprint login", CATALOG)
-    assert "real_push" in hits
-    assert "biometrics" in hits
+    hits = tier_b_hits("I want Bluetooth and it should record audio from the address book", CATALOG)
+    assert {"bluetooth", "microphone", "contacts"} <= set(hits)
     assert tier_b_hits("a simple catalog", CATALOG) == []
-    assert "real_push" in screen("send push notification on orders").tier_b
+    # what the builder can do is not announced as missing
+    assert screen("send push notification, unlock with the camera and fingerprint").tier_b == []
 
 
 def test_a_long_pasted_document_skips_the_message_guard() -> None:

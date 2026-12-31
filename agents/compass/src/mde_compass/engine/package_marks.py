@@ -157,6 +157,24 @@ def _is_time(sentence: str, m: re.Match[str]) -> bool:
     )
 
 
+# a figure the person may simply change: it stays, as a visible guess. A contact, a claim or a partner is never made up
+GUESSABLE: tuple[str, ...] = ("price", "hours")
+
+
+def guessed_values(pack: Package) -> list[tuple[str, str]]:
+    """``(owner, line)`` for every price or opening time that stands in the package and that nobody said."""
+    said = " ".join([f"{u.asked} {u.text}" for u in pack.words])
+    out: list[tuple[str, str]] = []
+    for spot in text_spots(pack):
+        if spot.owner in NOT_CHECKED or spot.field == "reason":
+            continue
+        if spot.owner[0] in NOT_CHECKED_KINDS and spot.owner[1:].isdigit():
+            continue
+        if any(kind in GUESSABLE for kind, _ in invented_facts(spot.value, said)):
+            out.append((spot.owner, spot.value))
+    return out
+
+
 def invented_facts(text: str, said: str) -> list[tuple[str, str]]:
     """``(kind, the words)`` for every fact about the business in ``text`` that the person never said."""
     known = numerals(said)
@@ -203,6 +221,11 @@ def take_out_invented(pack: Package, give: Give | None = None) -> list[str]:
         text = spot.value
         facts: dict[str, list[str]] = {}
         for kind, words in invented_facts(text, said):
+            if kind in GUESSABLE:
+                holder = marked.get(id(spot.holder), spot.holder)
+                if isinstance(holder, Line | PackageRecord) and holder.mark == "said":
+                    holder.mark = "guess"
+                continue
             text = text.replace(words, t(lang, f"stand_in.{kind}"))
             facts.setdefault(kind, []).append(fold(words))
         if not facts:
@@ -262,12 +285,22 @@ def drop_answered(pack: Package) -> None:
     ]
 
 
+def _says_it(owner: str, text: str) -> bool:
+    """No gap to fill and nothing asked: a sentence that ends, or any sentence about a kind of person."""
+    if "[" in text or "?" in text:
+        return False
+    return owner.startswith("W") or text.rstrip().endswith((".", "।"))
+
+
 def open_lines(pack: Package, give: Give | None = None) -> None:
     """A line that is marked open and that nobody asks for gets its open point."""
     asked = {a for o in pack.open_points for a in o.about} | {
         a for c in pack.please_check for a in c.about
     }
     for owner, _, m in list(models(pack)):
+        if isinstance(m, Line) and m.mark == "open" and m.filled() and _says_it(owner, m.text):
+            m.mark = "guess"  # it says something whole: our guess, to be changed
+            continue
         if (owner[0] in NOT_CHECKED_KINDS and owner[1:].isdigit()) or owner in asked:
             continue
         text = ""
@@ -283,8 +316,10 @@ def open_lines(pack: Package, give: Give | None = None) -> None:
 
 
 __all__ = [
+    "GUESSABLE",
     "add_open",
     "drop_answered",
+    "guessed_values",
     "invented_facts",
     "numerals",
     "open_lines",

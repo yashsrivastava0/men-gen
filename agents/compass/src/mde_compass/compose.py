@@ -18,6 +18,8 @@ from mde_compass.calls.registry import all_specs, build_ports
 from mde_compass.catalog import load_catalog
 from mde_compass.config import (
     DEFAULT_CONFIG,
+    LIVE_RETRY_WINDOW_S,
+    LIVE_ROUTE_TIMEOUT_S,
     PRODUCT_INTERVIEW_POLICY,
     CompassConfig,
     load_budget_policy,
@@ -31,6 +33,7 @@ from mde_core.settings import Settings, load_settings
 from mde_llm_gateway import (
     GatewayConfig,
     InProcessGatewayClient,
+    RetryPolicy,
     StaticRegistry,
     create_gateway,
 )
@@ -101,10 +104,14 @@ def build_service(
         store = PostgresStore(create_store_engine(url), clock=the_clock)
 
     # Offline the provider is free and instant: lift the per-route rate limits (they protect live calls only).
+    # A live call may think for minutes: its route and the retry window give it the time its profile allows.
     config = (
         GatewayConfig(rpm={"fast": 60_000, "standard": 60_000, "deep": 60_000})
         if mode == "mock"
-        else None
+        else GatewayConfig(
+            timeout_s=LIVE_ROUTE_TIMEOUT_S,
+            retry=RetryPolicy(max_total_seconds=LIVE_RETRY_WINDOW_S),
+        )
     )
     gateway = gateway or InProcessGatewayClient(
         create_gateway(

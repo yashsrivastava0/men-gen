@@ -36,7 +36,14 @@ from mde_compass.domain.events import (
 )
 from mde_compass.domain.interview import BatchGroup, BatchRecord, PlannedBatch, QaRecord
 from mde_compass.domain.package import PACKAGE_ID_RE, Package
-from mde_compass.engine import look_cards, package_change, package_text_change, package_write
+from mde_compass.engine import (
+    fixed_cards,
+    look_cards,
+    package_change,
+    package_text_change,
+    package_write,
+)
+from mde_compass.engine.basic_parts import PACKAGE_PARTS
 from mde_compass.engine.context_pack import answer_text
 from mde_compass.engine.package_back import Earlier
 from mde_compass.engine.package_base import write_input
@@ -219,6 +226,13 @@ class PackageController:
         turn.state = "SEEDING"
         self.schedule(turn)
 
+    def redo_basic(self, turn: _Turn) -> None:
+        """Write the package once more around what was decided and changed by hand: a failed step left parts basic."""
+        if turn.state != "BRIEF_REVIEW" or not turn.brief.meta.basic_parts:
+            raise NotFound("nothing here is basic")
+        turn.state = "SEEDING"
+        self.schedule(turn)
+
     # ------------------------------------------------------------------------------------------------ writing
     def schedule(self, turn: _Turn) -> None:
         """Commit what was said, tell the person, and write in a turn of its own."""
@@ -244,6 +258,16 @@ class PackageController:
         package = svc.interview.talk.package(turn)
         package.language = turn.lang
         look_cards.complete_look(package, turn.brief)
+        if not package.app.platform:  # not asked: the phones they named, else both
+            said = [text for _, text in turn.messages]
+            package.app.platform = fixed_cards.named_platform(said) or "both"
+        fixed_cards.agree(package)
+        # everything of the package is written anew, so what failed in an earlier writing says nothing any more
+        turn.brief.meta.basic_parts = {
+            part: kind
+            for part, kind in turn.brief.meta.basic_parts.items()
+            if part not in PACKAGE_PARTS
+        }
         talk = await self._talk(turn)
         ctx = svc._ctx(turn)
         result, seed = await asyncio.gather(
@@ -251,6 +275,7 @@ class PackageController:
             svc.ports.seeder.seed(ctx, turn.brief),  # the words research may search with
         )
         turn.brief.package = result.package
+        turn.calls.not_sent(result.fallbacks)
         if again:  # the lines have other numbers now: what was changed before cannot be taken back one by one
             turn.change_set = ChangeSet(
                 id=f"CHG-{len(await svc._change_sets(turn)) + 1:03d}",
@@ -317,6 +342,9 @@ class PackageController:
         if not self.written(turn.brief):
             raise NotFound("this session has no package")
         assert self.svc.ports is not None
+        if ev.action == "redo_basic":
+            self.redo_basic(turn)
+            return
         plan = await package_change.plan_change(
             turn.brief,
             ev,

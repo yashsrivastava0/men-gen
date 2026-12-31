@@ -96,6 +96,7 @@ class PackageView(Strict):
     language: str = "en"
     title: str = ""
     summary: list[ViewLine] = Field(default_factory=list)  # the app in two lines, then for whom
+    pretend_note: str = ""  # what the preview only pretends (signing in, paying)
     please_check: list[ViewCheck] = Field(default_factory=list)
     groups: list[ViewFeatureGroup] = Field(default_factory=list)
     left_out: list[ViewLeftOut] = Field(default_factory=list)
@@ -109,6 +110,9 @@ class PackageView(Strict):
     features: int = 0
     size: SizeName = "small"
     size_from: Literal["features", "user"] = "features"
+    # a failed step is never silent: which parts the code wrote alone, and the button that writes them again
+    basic_note: str = ""
+    redo_label: str = ""  # "" = writing again would change nothing (or a money cap stops it)
 
 
 class PackageDocument(Strict):

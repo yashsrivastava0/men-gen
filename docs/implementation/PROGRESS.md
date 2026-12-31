@@ -630,3 +630,13 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] Live test: planted faults and one book, USD 1 at most
 - [ ] Spec's own test `test_the_planted_faults_that_have_their_check_are_found` fails on Spec's branch (check 10 says nothing): for Spec to fix
 
+## Agent 1, Compass: captures, assumes, details, shows and lets change (2026-12-31, D-474, D-473; safe point `pre/compass-20261231-2308`)
+
+- [x] Haiku limits; a failed step is named and can be redone (28d6bc4f)
+- [x] Money and platform cards, guest and social sign-in, a picture question, assumptions instead of questions (28d6bc4f, f0d05070)
+- [x] Only certain features pre-ticked, additions marked, admin side, only what can be built (7fe8a4c1)
+- [x] Screen states and pictures, message channel and refusal, status colours, effects; the later agents read them (28d6bc4f, c91c3904)
+- [x] One size table (4a4a7801); phones, paying and people changeable at approval (64520a43, f7c886cb)
+- [x] Live talks on Haiku 5.5 (2027-01-01): both reach approval, 6 questions or fewer about the app, every screen with content, actions, rules and the four states; code now mends what they showed (4c604bcc, 93804cdf). Last runs: village bread oven 19 screens, USD 0.35; trekking 18 screens, USD 0.48; each about 20 minutes; Compass spent USD 1.55 in all
+- [ ] Weak in the last runs: a reference to a record that was never written (T11) is left and shown at review; `cmp.seed_research` (older background call, not shown to the user) falls back; the writer sometimes leaves a gap it could have decided; no talk of 40 or more screens has run; Hindi not run live; the small talk was not run again after the last mends
+

@@ -247,18 +247,23 @@ def test_what_only_the_person_can_decide_is_asked_the_most_expensive_first(
     assert run_checks(pack) == []
 
 
-def test_an_invented_price_becomes_an_open_point(kit: Any, example: Any) -> None:
+def test_a_price_nobody_named_stays_as_a_guess_and_a_made_up_contact_is_asked(
+    kit: Any, example: Any
+) -> None:
     def slice_(req: Any, out: Any) -> Any:
         for f in out.features:
             if f.id == "F05":
                 f.does = wire.LineOut(text="Pays 49 euros and picks the days", mark="usual")
+                f.follows = wire.LineOut(text="Writes to help@acme-shop.com", mark="usual")
         return out
 
     pack = kit.write(example, kit.Player(example, slice=slice_)).package
-    does = pack.find("F05").does
-    assert "49" not in does.text and "[you tell us: price]" in does.text and does.mark == "open"
+    card = pack.find("F05")
+    assert "49 euros" in card.does.text  # seen and changeable, not taken out
+    assert any("49 euros" in a.text and "F05" in a.about for a in pack.assumed)
+    assert "[you tell us: contact]" in card.follows.text and card.follows.mark == "open"
     point = next(o for o in pack.open_points if "F05" in o.about)
-    assert point.stand_in == "[you tell us: price]"
+    assert point.stand_in == "[you tell us: contact]"
     assert run_checks(pack) == []
 
 
@@ -305,7 +310,7 @@ def test_a_record_changed_by_hand_is_kept_when_everything_is_written_again(
 
 @pytest.mark.parametrize(
     ("screens", "size"),
-    [(0, "small"), (20, "small"), (21, "medium"), (60, "medium"), (61, "large")],
+    [(0, "small"), (20, "small"), (21, "medium"), (39, "medium"), (40, "large"), (61, "large")],
 )
 def test_the_size_follows_the_screens(screens: int, size: str) -> None:
     assert size_of(screens) == size

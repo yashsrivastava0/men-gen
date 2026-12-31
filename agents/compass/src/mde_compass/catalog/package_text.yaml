@@ -35,6 +35,8 @@ doc:
   app_languages: {en: Languages, hi: भाषाएँ}
   app_money: {en: Money, hi: पैसे}
   app_devices: {en: Devices, hi: उपकरण}
+  app_platform: {en: Phones it runs on, hi: किन फ़ोन पर चलेगा}
+  app_payment: {en: How paying works, hi: भुगतान कैसे होता है}
   app_apps: {en: How many apps, hi: कितने ऐप}
   app_size: {en: Size, hi: आकार}
   size_line: {en: "{features} features, {screens} screens: {size}", hi: "{features} सुविधाएँ, {screens} स्क्रीन: {size}"}
@@ -110,6 +112,19 @@ doc:
   colour_text_on_main: {en: text on the main colour, hi: मुख्य रंग पर अक्षर}
   colour_second: {en: second colour, hi: दूसरा रंग}
   colour_text_on_second: {en: text on the second colour, hi: दूसरे रंग पर अक्षर}
+  colour_success: {en: done, hi: पूरा हुआ}
+  colour_warning: {en: take care, hi: ध्यान दें}
+  colour_error: {en: gone wrong, hi: गड़बड़ी}
+  colour_notice: {en: for your information, hi: जानकारी}
+  effects: {en: Effects, hi: प्रभाव}
+  motion: {en: How things move, hi: चीज़ें कैसे चलें}
+  channel: {en: Arrives as, hi: कैसे पहुँचे}
+  if_refused: {en: If not allowed, hi: अनुमति न मिले तो}
+  state_loading: {en: "While loading:", hi: "लोड होते समय:"}
+  state_empty: {en: "With nothing to show:", hi: "दिखाने को कुछ न हो:"}
+  state_error: {en: "When it fails:", hi: "गड़बड़ी होने पर:"}
+  state_retry: {en: "To try again:", hi: "फिर कोशिश के लिए:"}
+  picture: {en: "Picture:", hi: "तस्वीर:"}
   strength_rule: {en: it must be so, hi: यही होना चाहिए}
   strength_wish: {en: a wish, hi: एक इच्छा}
   main_place: {en: "main place {n}", hi: "मुख्य जगह {n}"}
@@ -139,6 +154,23 @@ doc:
   origin_answer: {en: (answer), hi: (जवाब)}
   origin_document: {en: (from the document), hi: (दस्तावेज़ से)}
   origin_change: {en: (change on the page), hi: (पन्ने पर बदलाव)}
+
+basic:
+  note: {en: "A step did not work, so these parts are basic: {parts}.", hi: "एक कदम नहीं चला, इसलिए ये हिस्से साधारण हैं: {parts}।"}
+  money: {en: "The spending limit was reached, so these parts are basic: {parts}.", hi: "खर्च की सीमा पूरी हो गई, इसलिए ये हिस्से साधारण हैं: {parts}।"}
+  redo: {en: Write those parts again, hi: वे हिस्से फिर लिखें}
+  part_outline: {en: the plan of the app, hi: ऐप की योजना}
+  part_screens: {en: features and screens, hi: सुविधाएँ और स्क्रीन}
+  part_shared: {en: "rules, messages and what the app remembers", hi: "नियम, सूचनाएँ और ऐप क्या याद रखता है"}
+  part_second_read: {en: the second check, hi: दूसरी जाँच}
+  part_repair: {en: the corrections, hi: सुधार}
+  part_change: {en: your last change, hi: आपका पिछला बदलाव}
+  part_look: {en: colours and style, hi: रंग और शैली}
+  part_features: {en: the list of features to choose from, hi: चुनने के लिए सुविधाओं की सूची}
+  part_questions: {en: the questions, hi: सवाल}
+  part_answers: {en: the reading of your answers, hi: आपके जवाबों को पढ़ना}
+  part_documents: {en: the reading of your document, hi: आपके दस्तावेज़ को पढ़ना}
+  part_summary: {en: the summary, hi: सारांश}
 
 size:
   small: {en: small, hi: छोटा}
@@ -254,7 +286,15 @@ notice:
   size: {en: "The app is planned as {size} now.", hi: "ऐप अब {size} माना जाता है।"}
   look_at: {en: "Something does not fit together yet, please look at: {names}.", hi: "कुछ अभी मेल नहीं खाता, कृपया देखें: {names}।"}
 
+# the review page
+view:
+  person: {en: Kind of person, hi: व्यक्ति का प्रकार}
+  added: {en: added by us, hi: हमने जोड़ा}
+  choose: {en: "Choose one: {choices}", hi: "इनमें से एक: {choices}"}
+  pretend: {en: "Signing in and paying are only pretended in the preview.", hi: "प्रीव्यू में साइन-इन और भुगतान केवल दिखावे के होंगे।"}
+
 error:
+  not_a_choice: {en: "Please write one of these: {choices}", hi: "कृपया इनमें से एक लिखें: {choices}"}
   no_target: {en: "This line is not there any more. Please open the page again.", hi: "यह पंक्ति अब नहीं है। कृपया पन्ना फिर खोलें।"}
   stays_open: {en: "That is fine. It stays open, with a stand-in in the app until you know it.", hi: "कोई बात नहीं। यह खुला रहेगा, और जब तक आपको पता न चले, ऐप में एक अस्थायी जगह रहेगी।"}
   stays_assumed: {en: "Fine, then our proposal stays, marked as a guess. You can change it at any time.", hi: "ठीक है, तो हमारा सुझाव रहेगा, अंदाज़े के रूप में। आप इसे कभी भी बदल सकते हैं।"}
@@ -266,3 +306,16 @@ error:
   there_already: {en: "\"{name}\" is in the first version already.", hi: "\"{name}\" पहले संस्करण में पहले से है।"}
   so_already: {en: "The package says so already.", hi: "पैकेज में पहले से यही है।"}
   not_said: {en: "It is not clear what exactly should stand there. Please touch the line and write it.", hi: "यह साफ़ नहीं है कि वहाँ ठीक-ठीक क्या होना चाहिए। कृपया उस पंक्ति को छूकर लिखें।"}
+
+# what stands on a screen when the writer said nothing about it, and what a message does when it is not allowed
+details:
+  loading: {en: A quiet placeholder in the shape of the content, hi: "सामग्री के आकार में हल्की झलक"}
+  empty: {en: "One sentence says what will stand here, with the button that starts it", hi: "एक वाक्य बताता है कि यहाँ क्या आएगा, साथ में शुरू करने का बटन"}
+  error: {en: "Says in plain words that it did not work; what was typed stays", hi: "साफ़ शब्दों में बताता है कि काम नहीं हुआ; लिखा हुआ बना रहता है"}
+  retry: {en: A "Try again" button, hi: "“फिर से कोशिश करें” बटन"}
+  back: {en: Goes back, hi: पीछे जाते हैं}
+  effect_shadow: {en: soft shadows under cards, hi: "कार्ड के नीचे हल्की छाया"}
+  effect_press: {en: a gentle answer to every touch, hi: "हर स्पर्श पर हल्का जवाब"}
+  motion_fade: {en: gentle fade, hi: "धीरे से उभरना"}
+  motion_slide: {en: slide between screens, hi: "स्क्रीन के बीच खिसकना"}
+  if_refused: {en: The same news stands in the app the next time it is opened, hi: "वही ख़बर अगली बार ऐप खोलने पर अंदर दिखती है"}

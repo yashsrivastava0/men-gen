@@ -44,42 +44,49 @@ def _p(
 CALL_PROFILES: dict[str, CallProfile] = {
     p.call_id: p
     for p in (
-        _p("cmp.read_chunk", "medium", 8000, "writer", "standard", 90),
-        _p("cmp.merge_claims", "high", 6000, "writer", "deep", 120),
-        _p("cmp.situate", "high", 6000, "writer", "deep", 90),
-        _p("cmp.understand_turn", "low", 3500, "writer", "standard", 60),
-        _p("cmp.answer", "medium", 1500, "writer", "standard", 45),
-        _p("cmp.write_card", "high", 2500, "writer", "deep", 60),
-        _p("cmp.scan_ambiguity", "medium", 2500, "critic", "standard", 60),
-        _p("cmp.seed_research", "low", 4500, "writer", "standard", 60),
-        _p("cmp.probe_handoff", "low", 2500, "canary", "fast", 30),
-        _p("cmp.compile_text", "high", 3500, "writer", "deep", 90),
-        _p("cmp.interpret_change", "high", 3500, "writer", "deep", 90),
-        _p("cmp.make_variants", "high", 2500, "writer", "deep", 60),
-        # the AI-planned interview (build prompt 02): starting caps, measured in the live batches
-        _p("cmp.plan_questions", "low", 5000, "writer", "standard", 90),
-        _p("cmp.audit_questions", "low", 2000, "critic", "standard", 60),
-        _p("cmp.update_summary", "medium", 2500, "writer", "standard", 60),
-        _p("cmp.decide_answers", "low", 2000, "writer", "standard", 30),
-        _p("cmp.compile_brief", "low", 12000, "writer", "standard", 120),
-        _p("cmp.rephrase_question", "medium", 1500, "writer", "standard", 45),
-        # the structure of the app (ADR 0017): starting caps, calibrated in the live program (plan 8a). The cap
-        # includes reasoning, so it is generous; the timeout stays under the gateway's 60 s per attempt.
-        _p("cmp.draft_outline", "low", 4000, "writer", "standard", 40),
-        _p("cmp.draft_module", "low", 5000, "writer", "standard", 55),
-        _p("cmp.review_structure", "low", 2500, "critic", "standard", 45),
-        # the complete package (D-285): starting values, not measured live yet
-        _p("cmp.propose_features", "low", 5000, "writer", "standard", 55),
-        _p("cmp.propose_look", "low", 5000, "writer", "standard", 55),
-        _p("cmp.package_outline", "medium", 12000, "writer", "deep", 120),
-        _p("cmp.package_slice", "low", 12000, "writer", "standard", 120),
-        _p("cmp.package_shared", "low", 12000, "writer", "standard", 120),
-        _p("cmp.package_read", "medium", 6000, "critic", "deep", 120),
-        _p("cmp.package_repair", "low", 12000, "writer", "standard", 120),
-        _p("cmp.package_change", "low", 8000, "writer", "standard", 90),
-        _p("cmp.package_text", "low", 3000, "writer", "standard", 45),
+        _p("cmp.read_chunk", "medium", 12000, "writer", "standard", 180),
+        _p("cmp.merge_claims", "high", 14000, "writer", "deep", 420),
+        _p("cmp.situate", "high", 12000, "writer", "deep", 300),
+        _p("cmp.understand_turn", "medium", 6000, "writer", "standard", 120),
+        _p("cmp.answer", "medium", 4000, "writer", "standard", 90),
+        _p("cmp.write_card", "medium", 6000, "writer", "deep", 150),
+        _p("cmp.scan_ambiguity", "medium", 6000, "critic", "standard", 150),
+        _p("cmp.seed_research", "medium", 8000, "writer", "standard", 150),
+        _p("cmp.probe_handoff", "medium", 5000, "canary", "fast", 60),
+        _p("cmp.compile_text", "medium", 8000, "writer", "deep", 180),
+        _p("cmp.interpret_change", "medium", 8000, "writer", "deep", 180),
+        _p("cmp.make_variants", "medium", 6000, "writer", "deep", 150),
+        # the AI-planned interview (build prompt 02)
+        _p("cmp.plan_questions", "medium", 12000, "writer", "standard", 240),
+        _p("cmp.audit_questions", "medium", 6000, "critic", "standard", 150),
+        _p("cmp.update_summary", "medium", 5000, "writer", "standard", 150),
+        _p("cmp.decide_answers", "medium", 5000, "writer", "standard", 90),
+        _p("cmp.compile_brief", "medium", 20000, "writer", "standard", 300),
+        _p("cmp.rephrase_question", "medium", 4000, "writer", "standard", 90),
+        # the structure of the app (ADR 0017): not used while the package is written
+        _p("cmp.draft_outline", "medium", 4000, "writer", "standard", 40),
+        _p("cmp.draft_module", "medium", 5000, "writer", "standard", 55),
+        _p("cmp.review_structure", "medium", 2500, "critic", "standard", 45),
+        # the complete package (D-285). Thinking counts against the output limit and against the time limit.
+        _p("cmp.propose_features", "high", 16000, "writer", "standard", 420),
+        _p("cmp.propose_look", "high", 12000, "writer", "standard", 420),
+        # Measured 2026-12-31: at high effort these think past 24,000 tokens before the answer ends.
+        _p("cmp.package_outline", "high", 56000, "writer", "deep", 600),
+        _p("cmp.package_slice", "high", 56000, "writer", "standard", 600),
+        _p("cmp.package_shared", "high", 48000, "writer", "standard", 600),
+        _p("cmp.package_read", "high", 32000, "critic", "deep", 600),
+        _p("cmp.package_repair", "medium", 40000, "writer", "standard", 420),
+        _p("cmp.package_change", "medium", 16000, "writer", "standard", 240),
+        _p("cmp.package_text", "medium", 6000, "writer", "standard", 120),
     )
 }
+
+
+# A live attempt is cut at the smaller of its route's limit and its call's own, so the routes are raised as well
+# (the gateway's own figures are 30, 60 and 120 s).
+LIVE_ROUTE_TIMEOUT_S: dict[str, float] = {"fast": 90.0, "standard": 420.0, "deep": 420.0}
+# the gateway gives up on retries after 60 s, shorter than one slow attempt
+LIVE_RETRY_WINDOW_S = 600.0
 
 
 @dataclass(frozen=True)

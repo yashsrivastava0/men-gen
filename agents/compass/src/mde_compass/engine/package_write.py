@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
@@ -39,6 +40,7 @@ from mde_compass.engine import package_join as join
 from mde_compass.engine import package_marks as marks
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import MAX_CHECKS, came_back, run_checks
+from mde_compass.engine.package_details import complete_details, detail_checks, link_basics
 from mde_compass.engine.package_plan import (
     SPLIT_SHARED,
     Plan,
@@ -73,8 +75,8 @@ from mde_compass.engine.ports import Ports, TurnContext, WireCall
 log = logging.getLogger(__name__)
 
 SMALL_SCREENS = 20
-MEDIUM_SCREENS = 60
-MAX_ASSUMED = 15  # what the person reads through; every other guess keeps its mark in the document
+MEDIUM_SCREENS = 39  # one table with size_bands.yaml: up to 20, 21 to 39, 40 and more
+MAX_ASSUMED = 40  # what the person reads through; every other guess keeps its mark in the document
 MAX_LOOK_UPS = 8
 
 
@@ -159,7 +161,8 @@ async def write_package(inp: WriteInput, ports: Ports, ctx: TurnContext) -> Writ
 
     settle(pack, numbers)
     _give_place(pack)
-    first = run_checks(pack, offered=inp.offered)
+    link_basics(pack)
+    first = [*run_checks(pack, offered=inp.offered), *detail_checks(pack)]
     findings = [*first, *run.gaps]
     read, by_model = await read_package(pack, run)
     findings = _merge([*findings, *read.findings])
@@ -171,8 +174,9 @@ async def write_package(inp: WriteInput, ports: Ports, ctx: TurnContext) -> Writ
     close_cards(pack)
     _finish(pack, plan, inp, numbers, run)
     settle(pack, numbers)
+    complete_details(pack)
 
-    last = run_checks(pack, offered=inp.offered)
+    last = [*run_checks(pack, offered=inp.offered), *detail_checks(pack)]
     still = {(f.code, tuple(f.ids)) for f in last}
     by_code = {(f.code, tuple(f.ids)) for f in first}  # these are looked at again, not remembered
     others = [f for f in outcome.left if (f.code, tuple(f.ids)) not in by_code]
@@ -336,6 +340,9 @@ def _take_shared(
             setattr(pack.look, name, join.line(getattr(out, name), getattr(pack.look, name)))
     if out.avoid:
         pack.look.avoid = join.lines(out.avoid, pack.look.avoid)
+    for name in ("effects", "motion"):
+        if given := [x.strip() for x in getattr(out, name) if x.strip()]:
+            setattr(pack.look, name, given)
     for o in out.open_points:
         if o.question.strip():
             marks.add_open(
@@ -378,6 +385,17 @@ def settle(pack: Package, numbers: join.Numbers) -> None:
     marks.drop_answered(pack)
     marks.open_lines(pack, numbers.give)
     join.mend_links(pack)
+    _drop_short_names(pack)
+
+
+_SHORT_NAME = re.compile(r"\bnew[FGSRMTVWPN]?\d+\b ?")
+
+
+def _drop_short_names(pack: Package) -> None:
+    """ "new1" is what a call named a record it never wrote: left in a sentence it means nothing."""
+    for spot in text_spots(pack):
+        if _SHORT_NAME.search(spot.value) and getattr(spot.holder, "mark", "") != "said":
+            spot.put(_SHORT_NAME.sub("", spot.value).replace("( ", "(").replace(" )", ")").strip())
 
 
 def _name_what_left(pack: Package, before: Package | None) -> None:
@@ -515,6 +533,8 @@ def please_check(
         if not d.question.strip() or fold(d.question) in seen or not answers:
             continue
         asked = AssumedOut(text=d.question, about=list(d.about))
+        if any(_same_question(d.question, c.question) for c in pack.please_check):
+            continue  # asked twice in other words: two proposals would contradict each other
         if any(_same_thing(asked, c) for c in pack.please_check):
             continue  # two readers met the same open point
         seen.add(fold(d.question))
@@ -535,6 +555,13 @@ def please_check(
             )
         )
     return rest
+
+
+def _same_question(a: str, b: str) -> bool:
+    """Four or more of the words that carry meaning, and most of the shorter question."""
+    x, y = content_words(a), content_words(b)
+    shared = len(x & y)
+    return shared >= 4 and shared * 5 >= min(len(x), len(y)) * 3
 
 
 def _same_thing(a: AssumedOut, asked: PleaseCheck) -> bool:
@@ -578,6 +605,11 @@ def we_assumed(
         AssumedOut(text=r.text, about=[r.id], reason=r.reason, figure=bool(r.figures))
         for r in pack.rules
         if r.mark == "guess"
+    ]
+    # a price or an opening time we chose stands with the figures, so that it is seen and can be changed
+    rows += [
+        AssumedOut(text=line, about=[owner], figure=True)
+        for owner, line in marks.guessed_values(pack)
     ]
     # what is asked on the same page is not decided behind it
     rows += [a for a in more if not any(_same_thing(a, c) for c in pack.please_check)]

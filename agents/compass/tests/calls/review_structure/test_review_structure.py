@@ -38,7 +38,7 @@ def _output(raw: dict[str, object]) -> ReviewOutput:
 def test_spec_is_a_findings_only_critic_with_no_tools() -> None:
     s = SPEC.spec
     assert s.id == "cmp.review_structure" and s.version == 1
-    assert SPEC.lane == "critic" and s.route == "standard" and not s.tools and SPEC.timeout_s <= 60
+    assert SPEC.lane == "critic" and s.route == "standard" and not s.tools and SPEC.timeout_s <= 45
     assert set(s.untrusted_inputs) == {"outline", "facts", "permissions"}
     assert s.fallback == "compass.review_structure" and s.mock_handler.endswith(
         "review_structure.mock:handle"

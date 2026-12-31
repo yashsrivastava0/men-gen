@@ -19,6 +19,7 @@ from pydantic import BaseModel
 
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.package import (
+    APP_LINES,
     AreaAnswer,
     Consequence,
     FeatureCard,
@@ -41,6 +42,7 @@ from mde_compass.domain.package import (
 from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_wire as wire
 from mde_compass.engine.package_base import WriteInput, base_package
+from mde_compass.engine.package_details import complete_details
 from mde_compass.engine.package_text import areas
 from mde_compass.engine.package_typed import floor_text
 from mde_compass.engine.package_write import WriteResult, write_package
@@ -65,6 +67,15 @@ def to_wire(model: type[BaseModel], record: BaseModel) -> Any:
         return {k: v for k, v in data.items() if k in m.model_fields}
 
     data = fit(model, _flat(record))
+    if "picture" in model.model_fields:  # one record in the package, four plain fields on the wire
+        picture = data.pop("picture", None) or {}
+        if picture:
+            data.update(
+                picture=picture["subject"],
+                picture_mood=picture["mood"],
+                picture_shape=picture["shape"],
+                picture_source=picture["source"],
+            )
     for key, value in data.items():
         if isinstance(value, dict) and "text" in value:
             data[key] = fit(wire.LineOut, value)
@@ -112,7 +123,8 @@ class Player:
         p = self.pack
         return wire.OutlineOutput(
             app=wire.AppOut(
-                **{n: to_wire(wire.LineOut, getattr(p.app, n)) for n in wire.AppOut.model_fields}
+                **{n: to_wire(wire.LineOut, getattr(p.app, n)) for n in APP_LINES},
+                payment=p.app.payment,
             ),
             niche=wire.NicheOut(
                 who=to_wire(wire.LineOut, p.niche.who),
@@ -355,12 +367,15 @@ def make_big(features: int = 24, *, words: int = 60) -> Package:
         )
     ]
     pack.last = {"F": features, "G": count, "N": 1, "U": 2}
+    complete_details(pack)
     return pack
 
 
 @pytest.fixture
 def example() -> Package:
-    return Package.model_validate(json.loads(EXAMPLE.read_text(encoding="utf-8")))
+    pack = Package.model_validate(json.loads(EXAMPLE.read_text(encoding="utf-8")))
+    complete_details(pack)  # as a written package has it: screen states, channels, status colours
+    return pack
 
 
 @pytest.fixture

@@ -2,6 +2,8 @@
 
 Written 2026-12-31. **Not approved yet. Build nothing until the owner approves this page.**
 
+**Compass has [its own prompt](PROMPT-compass-agent.md) (D-467): build none of its A items from this page.**
+
 ---
 
 ## Your job
