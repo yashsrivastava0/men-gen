@@ -83,7 +83,7 @@ CALL_PROFILES: dict[str, CallProfile] = {
 
 # A live attempt is cut at the smaller of its route's limit and its call's own, so the routes are raised as well
 # (the gateway's own figures are 30, 60 and 120 s).
-LIVE_ROUTE_TIMEOUT_S: dict[Route, float] = {"fast": 90.0, "standard": 300.0, "deep": 420.0}
+LIVE_ROUTE_TIMEOUT_S: dict[str, float] = {"fast": 90.0, "standard": 300.0, "deep": 420.0}
 LIVE_RETRY_WINDOW_S = (
     600.0  # the gateway gives up on retries after 60 s, shorter than one slow attempt
 )

@@ -158,7 +158,9 @@ def make_plan(inp: WriteInput, out: OutlineOutput, numbers: join.Numbers) -> Pla
     out = join.renumber(out, _new_numbers(pack, out, numbers, plan))
     _groups(pack, out, numbers)
     decided = pack.app
-    pack.app = AppPart(**{n: join.line(getattr(out.app, n)) for n in APP_LINES})
+    pack.app = AppPart()
+    for name in APP_LINES:
+        setattr(pack.app, name, join.line(getattr(out.app, name)))
     # the phones are asked or assumed by code; how paying works is the person's answer, else what the model read
     pack.app.platform = decided.platform or "both"
     pack.app.payment = decided.payment or (out.app.payment if out.app.payment in PAYMENTS else "")
@@ -232,7 +234,9 @@ def _new_numbers(
         refs[a.id] = number
         group = next((g.id for g in out.groups if a.id in g.features), "")
         pack.features.append(
-            FeatureCard(id=number, name=name, group=group, mark="guess", reason=a.reason.strip())
+            FeatureCard(
+                id=number, name=name, group=group, mark="guess", reason=a.reason.strip(), added=True
+            )
         )
         plan.added[number] = a.needed_by if a.needed_by in known else ""
     rows = (

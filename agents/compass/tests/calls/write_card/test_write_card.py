@@ -121,7 +121,9 @@ def test_strict_schemas() -> None:
 
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.write_card" and s.reasoning_effort == "medium" and s.max_output_tokens == 6000
+    assert (
+        s.id == "cmp.write_card" and s.reasoning_effort == "medium" and s.max_output_tokens == 6000
+    )
     assert s.fallback == "compass.write_card" and not s.tools and "evidence" in s.untrusted_inputs
 
 

@@ -231,7 +231,7 @@ class PScreen(PRecord):
     empty: str = ""
     error: str = ""
     retry: str = ""
-    picture: tuple[str, str, str, str] = ()  # (subject, mood, shape, source)
+    picture: tuple[str, ...] = ()  # (subject, mood, shape, source), or empty
 
 
 @dataclass(frozen=True)
@@ -446,7 +446,7 @@ def _figure(f: Mapping[str, Any]) -> tuple[str, str, str]:
     return (str(f.get("value", "")).strip(), s(f.get("unit")), s(f.get("of")))
 
 
-def _picture(value: Any) -> tuple[str, str, str, str]:
+def _picture(value: Any) -> tuple[str, ...]:
     v = m(value)
     if not s(v.get("subject")):
         return ()
