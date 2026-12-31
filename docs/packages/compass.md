@@ -127,7 +127,7 @@ With the package on there are no tiers and nobody is asked for a size. Code deci
 
 **Assumed, not asked:** the writers assume what a normal app of this kind does in this country (currency, tax, refunds, rounding, units, time zone, week start, how far ahead one books, who approves, what each screen shows and sends, how often each role uses the app) and mark it `guess`. Slow networks and accessibility are always on and never asked.
 
-**Speed and steadiness** (D-474): live runs take 10 `deep` and 16 `standard` calls at once (`config.LIVE_CONCURRENCY`). The outline is told how many screens the chosen features come to and may add at most 3 features of its own. A text a screen shows is not listed as a message.
+**Speed and steadiness** (D-477): live runs take 10 `deep` and 16 `standard` calls at once (`config.LIVE_CONCURRENCY`). The outline is told how many screens the chosen features come to and may add at most 3 features of its own. A text a screen shows is not listed as a message.
 
 **Removing a kind of person** (`package_action` `remove_person`): what only they used goes with them; the first kind of person, who the app is for, stays.
 

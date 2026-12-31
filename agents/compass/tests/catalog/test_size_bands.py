@@ -22,7 +22,7 @@ def test_the_three_tiers_map_to_small_medium_and_large() -> None:
 
 def test_the_owners_screen_ranges() -> None:
     bands = sb.load_size_bands().bands
-    assert bands["small"].screens == (8, 20)  # no gaps between sizes (D-473)
+    assert bands["small"].screens == (8, 20)  # no gaps between sizes (D-476)
     assert bands["medium"].screens == (21, 39)
     assert bands["large"].screens == (40, 60)
     assert bands["large"].open_upper and not bands["small"].open_upper

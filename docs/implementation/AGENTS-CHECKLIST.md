@@ -38,7 +38,7 @@ and **Watch** is what else must change with it.
 
 ## Checklist A: Compass (agent 1)
 
-Built 2026-12-31 (D-472, D-473); the "Now" lines below are how it was before. **Open: A17 and A20** (not part of that
+Built 2026-12-31 (D-475, D-476); the "Now" lines below are how it was before. **Open: A17 and A20** (not part of that
 work). A6 rests on the writing prompt, not on a check in code. A19: every line shown can be changed; a kind of person
 cannot be removed on the page.
 
