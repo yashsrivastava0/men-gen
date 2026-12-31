@@ -626,5 +626,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Screen states and pictures, message channel and refusal, status colours, effects; the later agents read them (28d6bc4f, c91c3904)
 - [x] One size table (4a4a7801); phones, paying and people changeable at approval (64520a43, f7c886cb)
 - [x] Live talks on Haiku 5.5 (2027-01-01): both reach approval, 6 questions or fewer about the app, every screen with content, actions, rules and the four states; code now mends what they showed (4c604bcc, 93804cdf). Last runs: village bread oven 19 screens, USD 0.35; trekking 18 screens, USD 0.48; each about 20 minutes; Compass spent USD 1.55 in all
-- [ ] Weak in the last runs: a reference to a record that was never written (T11) is left and shown at review; `cmp.seed_research` (older background call, not shown to the user) falls back; the writer sometimes leaves a gap it could have decided; no talk of 40 or more screens has run; Hindi not run live; the small talk was not run again after the last mends
+- [x] Mended what those runs showed (D-474): more calls at once and a lighter outline, a screen budget, screen errors no longer messages, the missing record and the double question, the seed research fallback (bc0ca35d); a kind of person can be removed (8299d41d)
+- [ ] Not proven live (spend guard at 80%): the speed (about 12 minutes expected, not measured), the steadier size, the message list and the seed research fix
+- [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are still in the code
 
