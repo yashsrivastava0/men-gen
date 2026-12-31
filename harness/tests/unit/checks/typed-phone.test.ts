@@ -32,3 +32,19 @@ describe('typed checks under real phone conditions', () => {
     expect(typedSpec(model, 'SCR-002')).not.toContain('TC-19');
   });
 });
+
+describe('typed checks of a button that needs something first', () => {
+  it('types what the button sends, and presses what stays on the screen before a button that is not there yet', async () => {
+    const model = await loadReferenceModel();
+    const screen = model.screens['SCR-003']!;
+    screen.inputs = { 'SCR-003.pin': { label: 'PIN', word: '', what: 'PIN', type: 'text', required: true, limits: 'Exactly 4 digits', starts_as: 'empty', when_wrong: '', kept: '', writes: '', by: 'book' } };
+    const [first, second] = Object.entries(screen.actions).filter(([, a]) => a.call);
+    first![1].leads_to = 'SCR-003';
+    second![1].sends = { ...second![1].sends, pin: 'typed.pin' };
+    const text = typedSpec(model, 'SCR-003');
+    const at = (key: string): string => (key.startsWith('SCR-003.') ? key : `SCR-003.${key}`);
+    expect(text).toContain('await phone.type("SCR-003.pin", "1234");'); // TC-03 types digits where only digits go in
+    expect(text).toContain(`await ready(phone, "${at(second![0])}", [["SCR-003.pin","1234"]], [["${at(first![0])}",[]]]);`);
+    expect(text).toContain('async function ready(phone: Phone');
+  });
+});
