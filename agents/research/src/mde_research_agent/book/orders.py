@@ -68,6 +68,16 @@ def _is_short(pack: Pack, sc: PScreen) -> bool:
     return len(features) == 1 and not features[0].must
 
 
+def _plain_screen(pack: Pack, sc: PScreen) -> bool:
+    """A screen with nothing of its own to work out: an About or a legal page, or one that shows and does nothing. A screen
+    of a feature the user asked for, or that is a must, never counts as plain."""
+    if any(f.must or f.mark == "said" for f in pack.features if f.id in sc.features):
+        return False
+    words = tokens(sc.name)
+    named = len(words) <= 3 and names_refused(sc.name, load("orders")["plain_pages"])
+    return bool(named) or not (sc.shows or sc.does)
+
+
 def main_screens(pack: Pack) -> set[str]:
     """The bottom row and the first screen of each kind of people; then the screens that carry most of the must-have
     features and lie on most paths, until the share of the data file is reached."""
@@ -87,7 +97,9 @@ def main_screens(pack: Pack) -> set[str]:
         first = data["first_path_weight"] if any(p.id in firsts for p in paths) else 0
         return int(carried + len(paths) + first + weight.get(_area(pack, sc.group), 0))
 
-    most = min(rule["most"], max(rule["least"], round(rule["share"] * len(pack.screens))))
+    most = min(
+        rule["most"][pack.size], max(rule["least"], round(rule["share"] * len(pack.screens)))
+    )
     others = sorted(
         (sc for sc in pack.screens if sc.id not in always and not _is_short(pack, sc)),
         key=lambda sc: (-score(sc), pack.screens.index(sc)),
@@ -217,7 +229,7 @@ class _Maker:
     def feature(self, f: PFeature) -> Order:
         pack = self.pack
         paths = [p.id for p in pack.paths if _on_path(f, p)]
-        short = _ordinary(pack, f) and not f.must
+        short = _ordinary(pack, f) and not f.must and f.mark != "said"
         return self.order(
             f.id, "feature", f.name,
             in_short=f.sentence.text, must=f.must,
@@ -243,7 +255,7 @@ class _Maker:
     def screen(self, sc: PScreen) -> Order:
         pack, main = self.pack, sc.id in self.main
         must = any(f.must for f in pack.features if f.id in sc.features)
-        short = _ordinary(pack, sc) or (not main and _is_short(pack, sc))
+        short = _plain_screen(pack, sc)
         screens = {x.id for x in pack.screens}
         near = (
             *sc.features, *(n for n in sc.comes_from if n in screens),
@@ -306,5 +318,5 @@ def make_orders(ctx: BookContext) -> tuple[list[Order], StopList]:
 
 def areas_of(orders: Sequence[Order]) -> list[list[Order]]:
     """The one place where a large app will be cut into areas, each worked through on its own. Today everything is one
-    area, and a large app gets the medium limits (``limits.limits_for``)."""
+    area; a large app has its own, higher ceilings (``limits.limits_for``)."""
     return [list(orders)]

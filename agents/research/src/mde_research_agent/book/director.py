@@ -58,11 +58,6 @@ class Stop(Exception):
 # --- the steps -----------------------------------------------------------------------------------------------------------
 async def _orders(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
     state.orders, state.stop = make_orders(ctx)
-    if ctx.pack.size not in ("small", "medium"):
-        note_gap(
-            state,
-            "The package is large. It was researched as one area with the limits of a medium one.",
-        )
     return f"{len(state.orders)} orders, {len(state.stop.refused)} refused names"
 
 

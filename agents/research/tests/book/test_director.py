@@ -413,15 +413,15 @@ async def test_a_refused_feature_that_everybody_praises_gets_nowhere(tmp_path: P
     assert not [m for m in out.book.must_haves if m.ours != "refused" and names_refused(m.feature, refused)]  # fmt: skip
 
 
-async def test_a_large_package_is_worked_through_with_the_medium_limits_and_says_so(
+async def test_a_large_package_has_its_own_higher_limits(
     tmp_path: Path,
 ) -> None:
     export = tool_shelf_export()
     export["brief"]["package"]["size"] = "large"
     ctx = open_run(tmp_path, export=export)
     out = await run_book(ctx, until="orders")
-    assert ctx.limits.apps == 8
-    assert [g for g in out.state.gaps if "large" in g]
+    assert (ctx.limits.apps, ctx.limits.searches, ctx.limits.pages) == (8, 600, 900)
+    assert not [g for g in out.state.gaps if "large" in g]
 
 
 # --- only searching --------------------------------------------------------------------------------------------------------

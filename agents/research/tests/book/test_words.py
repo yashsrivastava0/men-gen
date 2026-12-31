@@ -22,7 +22,8 @@ from mde_research_agent.ports.search import SearchRequest
 
 def run_with(folder: Path, world: BookWorld | None = None, **app: str) -> BookContext:
     """The made-up package with another name, place or sentence of the app."""
-    return open_run(folder, world=world, export=_export(**app))
+    # a fixed ceiling: the test compares two runs, and its made-up web knows only so much
+    return open_run(folder, world=world, export=_export(**app), limits={"searches": 120})
 
 
 def _export(**app: str) -> dict[str, Any]:

@@ -153,7 +153,7 @@ async def test_an_open_place_is_asked_without_a_place(tmp_path: Path) -> None:
 
 def test_fewer_searches_mean_fewer_questions_but_nobody_goes_without(tmp_path: Path) -> None:
     ctx, state = begin(tmp_path)
-    rich, poor = allowances(ctx, state.orders, 0), allowances(ctx, state.orders, 110)
+    rich, poor = allowances(ctx, state.orders, 100), allowances(ctx, state.orders, 140)
     assert sum(poor.values()) < sum(rich.values())
     assert min(poor.values()) >= 1
     assert rich["S01"] > rich["S04"]
