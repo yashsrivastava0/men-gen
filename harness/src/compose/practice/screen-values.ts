@@ -218,6 +218,10 @@ export class Words {
   ending(button: string, suffix: string, text = ''): string | null {
     return this.key('', `${button}.${suffix}`, text) ?? this.all.find(([k, w]) => w.at === button && k.endsWith(`.${suffix}`))?.[0] ?? null;
   }
+  /** a sentence with no value to fill in */
+  plain(key: string): boolean {
+    return this.all.some(([k, w]) => k === key && !w.placeholders.length);
+  }
   named(test: RegExp): string | null {
     return this.all.find(([k, w]) => test.test(k) && !w.placeholders.length)?.[0] ?? null;
   }

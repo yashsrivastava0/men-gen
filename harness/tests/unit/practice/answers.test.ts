@@ -47,6 +47,19 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(made.flatMap(({ a }) => a.files.filter((f) => isStub(f.content)).map((f) => f.path))).toEqual([]);
   });
 
+  // A thin book says what happens to a lost answer and writes no sentence for it, and the screen tests still look for one.
+  it('a button still says something when the app has no sentence for a lost answer or for no internet', () => {
+    const silent = structuredClone(model);
+    const words = silent.words[silent.app.languages[0]!]!;
+    for (const key of Object.keys(words)) if (/\.(answer_lost|no_internet)(_\d+)?$/.test(key)) delete words[key];
+    const found = Object.values(silent.screens).flatMap((s) => Object.values(s.actions).filter((a) => a.call && a.answer_lost && a.no_internet).map(() => s))
+      .map((s) => practiceAnswers(silent, task({ role: 'screen', kind: 'screen', screen: s.id })))
+      .find((a) => !a.cannot);
+    if (!found) return;
+    expect(found.files[0]!.content).toMatch(/answer_lost: ['"]/);
+    expect(found.files[0]!.content).toMatch(/no_internet: ['"]/);
+  });
+
   it('every screen carries each part, input and button by its book ID (design 7.12)', () => {
     const missing = Object.values(model.screens).flatMap((s) => {
       const text = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: s.id })).files[0]!.content;
@@ -56,13 +69,35 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(missing).toEqual([]);
   });
 
-  it('a screen with modes, or with a label nobody wrote, is left to a real model: plain code cannot read the book', () => {
+  // A screen with modes is written too (it draws all of them): a practice build of placeholders proves nothing after the screens.
+  it('only a screen with a label nobody wrote is left to a real model, and a screen with modes says what it does about them', () => {
     const wrong = Object.values(model.screens).filter((s) => {
       const answered = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: s.id }));
       const unnamed = !answered.cannot && /label=\{'/.test(answered.files[0]!.content);
-      return (Object.keys(s.modes).length > 0 && !answered.cannot) || unnamed;
+      const unsaid = Object.keys(s.modes).length > 0 && !answered.done.assumptions?.some((a) => a.includes('all its modes'));
+      return unnamed || unsaid;
     });
     expect(wrong.map((s) => s.id)).toEqual([]);
+  });
+
+  it('a screen with modes is written, not given up', () => {
+    const screen = Object.values(model.screens)[0]!;
+    const withModes = structuredClone(model);
+    withModes.screens[screen.id]!.inputs = {}; // a field nobody wrote a label for is another matter
+    withModes.screens[screen.id]!.modes = { early: { when: 'the day has not come' }, late: { when: 'the day is past' } };
+    expect(practiceAnswers(withModes, task({ role: 'screen', kind: 'screen', screen: screen.id })).cannot).toBeUndefined();
+  });
+
+  it('a field with no label of its own takes the words of the part the book names as its prompt', () => {
+    const screen = Object.values(model.screens)[0]!;
+    const asked = structuredClone(model);
+    const lang = asked.app.languages[0] ?? 'en';
+    asked.words[lang]!['practice.paste_prompt'] = { text: 'Paste the link here.', at: `${screen.id}.paste_prompt`, placeholders: [] } as never;
+    asked.screens[screen.id]!.parts = { ...screen.parts, paste_prompt: { what: 'Belongs to pasted.', says: 'Paste the link here.', word: 'practice.paste_prompt', sources: [], format: '', missing: '', longest: '', modes: [], in_place_of: '', rules: [], by: 'book' } };
+    asked.screens[screen.id]!.inputs = { pasted: { label: '', word: '', what: 'The link; with paste_prompt.', type: 'text', required: false, limits: '', starts_as: '', when_wrong: '', kept: '', writes: '', by: 'book' } };
+    const answered = practiceAnswers(asked, task({ role: 'screen', kind: 'screen', screen: screen.id }));
+    expect(answered.cannot).toBeUndefined();
+    expect(answered.files[0]!.content).toContain("label={say('practice.paste_prompt')}");
   });
 
   it('a demo row that is copied keeps every unique rule, so the full set can be loaded', () => {

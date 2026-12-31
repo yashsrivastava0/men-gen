@@ -12,19 +12,18 @@ export function screen(model: AppModel, task: TaskRecord): PracticeAnswer {
   const ids = [...new Set(task.screen ? [task.screen] : task.screens)].filter((id) => model.screens[id]).sort();
   const made = ids.map((id) => ({ id, ...screenFile(model, model.screens[id]!) }));
   const names = ids.map((id) => model.screens[id]!.title || id).join(', ');
+  // which mode is showing is said in the book's own words, and plain code cannot read them: every part is drawn at once
+  const modes = ids.filter((id) => Object.keys(model.screens[id]!.modes).length)
+    .map((id) => `${id} shows the parts of all its modes at once (${Object.keys(model.screens[id]!.modes).sort().join(', ')}).`);
   const written = answer(made.map((m) => ({ path: `frontend/screens/${m.id}/Screen.tsx`, content: m.content })), `${names}: every part, field and button of the sheet is there.`, {
-    assumptions: made.flatMap((m) => m.left),
+    assumptions: [...modes, ...made.flatMap((m) => m.left)],
     states: { loading: 'its own line while the first answer is on its way', empty: 'its own line for a list with no rows', error: 'a line and "again"', offline: 'a line on top; what was loaded stays' },
   });
-  // which mode is showing is said in the book's own words, and plain code cannot read them: a placeholder stands in
-  const modes = ids.flatMap((id) => Object.keys(model.screens[id]!.modes).sort());
   // a label nobody wrote a word for may not be typed into the code; a real model asks for the word
   const words = new Words(model);
-  const unnamed = ids.flatMap((id) => Object.entries(model.screens[id]!.inputs).filter(([name, input]) => !words.key(input.word, fullId(id, name), input.label)).map(([, input]) => input.label));
-  const why = modes.length ? `it has several modes (${modes.join(', ')}), and only the words of the book say when each one shows`
-    : unnamed.length ? `the app has no text for the label of ${unnamed.join(', ')}` : '';
-  if (!why) return written;
-  return { ...written, cannot: { reason: 'blocked_by_fault', explanation: `A practice build cannot make this screen: ${why}. A real model builds it.`, tried: 'Read the sheet of the screen in the app model.' } };
+  const unnamed = ids.flatMap((id) => Object.keys(model.screens[id]!.inputs).filter((name) => !labelWord(words, model.screens[id]!, name)).map((name) => model.screens[id]!.inputs[name]!.label || fullId(id, name)));
+  if (!unnamed.length) return written;
+  return { ...written, cannot: { reason: 'blocked_by_fault', explanation: `A practice build cannot make this screen: the app has no text for the label of ${unnamed.join(', ')}. A real model builds it.`, tried: 'Read the sheet of the screen in the app model.' } };
 }
 
 interface Drawn { page: string[]; hooks: string[]; rows: Map<ListRef, { body: string[]; hooks: string[] }>; left: string[] }
@@ -67,7 +66,7 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
   const kinds: [string, InputKind][] = [];
   for (const [name, input] of inOrder(s.inputs, s.order.inputs)) {
     const short = tail(id(name));
-    const word = words.key(input.word, id(name), input.label);
+    const word = labelWord(words, s, name);
     if (!word) out.left.push(`${id(name)}: the model has no word for its label.`);
     const kind = kindOf(model, s, scope, short, input);
     kinds.push([short, kind]);
@@ -92,7 +91,24 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
 
 const rowKey = (list: ListRef): string => (list.key ? dot('item', list.key) : 'at');
 
+/** The word a field is labelled with: its own, else that of the part the book names as its prompt, or that names the field. */
+function labelWord(words: Words, s: ScreenModel, name: string): string | null {
+  const input = s.inputs[name]!;
+  const own = words.key(input.word, fullId(s.id, name), input.label);
+  if (own) return own;
+  const short = (key: string): string => tail(fullId(s.id, key));
+  const named = (text: string, key: string): number => text.search(new RegExp(`\\b${short(key)}\\b`));
+  const prompts = Object.entries(s.parts)
+    .filter(([key, part]) => part.word && (named(input.what, key) >= 0 || named(part.what, name) >= 0))
+    // the one the field itself names first
+    .sort(([a], [b]) => ((named(input.what, a) + 1 || Infinity) - (named(input.what, b) + 1 || Infinity)) || a.localeCompare(b));
+  const found = prompts.map(([key, part]) => words.key(part.word, fullId(s.id, key), part.says)).find((word) => word && words.plain(word));
+  return found ?? null;
+}
+
 interface Button { id: string; short: string; action: ActionRecord; here: Here; label: string; testID: string; list: ListRef | null }
+
+const UNSAID = { answer_lost: 'We did not hear back. Try again.', no_internet: 'No internet. Try again when you are online.' };
 
 function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: string, here: Here) => string, b: Button, target: { body: string[]; hooks: string[] }, left: string[]): void {
   const { action, here } = b;
@@ -138,7 +154,9 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   // without a connection the run ends at once with "no_internet", so the button stays touchable and then says so
   for (const [suffix, text] of [['answer_lost', action.answer_lost], ['no_internet', action.no_internet]] as const) {
     const word = words.ending(b.id, suffix, text);
+    // a book can say what happens and give the app no sentence for it: the book's own "Says: …" then, else a plain one
     if (word) said.push(`${suffix}: ${speak(word, here)}`);
+    else if (text) said.push(`${suffix}: ${q(/^says:\s*(.+)$/is.exec(text)?.[1] ?? UNSAID[suffix])}`);
   }
   if (said.length) target.body.push(`<Said of={${b.short}} words={{ ${said.join(', ')} }} />`);
 }
