@@ -9,7 +9,7 @@ export function calls(scope: Scope): Record<string, CallRecord> {
   const areas = areasOf(scope.book.operations);
   return byKey(scope.book.operations, (o) => o.name, (o) => {
     const ins = fields(scope, o.ins);
-    const outs = fields(scope, o.outs);
+    const outs = fields(scope, wholeRows(scope, o.outs));
     const writes = o.method !== 'GET' && !/only reads|asked as often/i.test(o.second_call);
     const { repeat, key } = repeatOf(o, writes);
     const every = /every (\d+) (second|minute)/.exec(o.live);
@@ -25,6 +25,18 @@ export function calls(scope: Scope): Record<string, CallRecord> {
       paging: o.paging, live: refresh > 0, live_text: o.live, writes, repeat, key_field: key, time_limit_ms: limit,
       refresh_ms: refresh, by: 'book',
     };
+  });
+}
+
+/**
+ * An answer typed as a thing ("bookings: Booking, many") is whole rows of it: its fields are listed under it,
+ * so that the generated types and the screens know what a row holds. A list the book spells out stays as it is.
+ */
+function wholeRows(scope: Scope, outs: BookCall['outs']): BookCall['outs'] {
+  return outs.flatMap((v) => {
+    const thing = scope.book.things.find((t) => t.name === v.type);
+    if (!thing || outs.some((x) => x.of === v.name)) return [v];
+    return [v, ...thing.fields.map((f) => ({ name: f.name, type: f.type, many: f.many, required: f.required, ref: `${thing.name}.${f.name}`, means: f.means, of: v.name, with_error: '' }))];
   });
 }
 
