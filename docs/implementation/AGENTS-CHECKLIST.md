@@ -144,7 +144,7 @@ so a missed one is lost without an error.
     the page reader `adapters/fetch/keenable.py`). Failover and credit counting already exist.
   - Watch: `tests/adapters/test_keenable.py`, `test_search_credits.py`, `docs/runbooks/research-agent.md`.
 - [ ] **B4. Size limits.** A `large` size scaled by features, paths and screens, starting at 600 searches and 900 pages;
-  small 120 and 120, medium 300 and 360 (D-465). Then measure.
+  small 150 and 250, medium 360 and 550 (D-466). Then measure.
   - Now: large gets medium's 300 and 480 (`R/book/limits.py:56`, `R/data/book/limits.yaml`).
   - Watch: the limits model refuses unknown keys; main screens are capped at 9 (`R/book/orders.py:71`).
 - [ ] **B5. Full sheets where they matter:** every screen with its own data or actions and every feature the user asked

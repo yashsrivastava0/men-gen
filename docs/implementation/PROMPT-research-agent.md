@@ -50,18 +50,17 @@ Important things are deep at **every** size. Size changes how wide the search go
 | | Small | Medium | Large |
 | --- | --- | --- | --- |
 | Comparable apps | 5 | 8 | 8 |
-| Searches, at most | 120 | 300 | 600 to start |
-| Pages, at most | 120 | 360 | 900 to start |
+| Searches, at most | 150 | 360 | 600 to start |
+| Pages, at most | 250 | 550 | 900 to start |
 
 - **Full sheet:** every feature the user asked for or that is a must, every main path, and every screen with its own
   data or actions. **Short sheet:** only plain screens such as About or legal pages.
 - Today a large app gets medium's limits (`book/limits.py`), and no app gets more than 9 main screens
   (`data/book/orders.yaml`). Give `large` its own limits, scaled by features, paths and screens.
 - The limits are ceilings. Do not search just to reach them.
-- Change `data/book/limits.yaml` (today 200 / 480 pages; searches stay 120 / 300). The 20 extra searches stay on top.
+- Change `data/book/limits.yaml` (today 120 / 300 searches and 200 / 480 pages). The 20 extra searches stay on top.
   App store searches are free and are not Keenable's.
-- Why these (D-465): a complete small book was built on 80 pages and 140 searches; a medium app searched in full used
-  248 searches and read 322 pages.
+- Do not cut these to save money. Keenable costs nothing at this volume, and fewer pages means thinner sheets (D-466).
 
 ## 4. Search
 
@@ -106,9 +105,10 @@ Do not change Compass, Spec or the harness. No privacy, security or safety items
   credit (its free plan gives 1,000 a month). Report each run's "spent on search" line.
 - Offline first, free: `book run --mock` on both `docs/compass/outputs/stand-in-package-*.json` files, and on the export
   of one offline Compass talk (`uv run python -m evals.compass.live_talk small`, `LLM_MODE` unset).
-- Then **two live runs of one small app** (a real Compass export if there is one, else the small stand-in): the first
-  with the new ceilings, the second with `--set pages=200`. Keep the new ceilings only if the first book is as good.
-  Give each run its own `--out` folder: a reused folder returns saved answers and spends nothing.
+- Then **two live runs of one small app**, each into its own `--out` folder: a reused folder returns saved answers and
+  spends nothing. Use the laundry-room stand-in, so the result can be compared (see the quality bar).
+- **Check the searches before paying for the rest:** run with `--until questions`, read the searches it planned, fix
+  what is vague or off the point, then run the same folder again without `--until`.
 
 ```bash
 LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BUDGET_USD=2.50 uv run python -m mde_research_agent.book run --export <export.json> --out data/book-runs/<name>
@@ -123,7 +123,26 @@ LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BU
 - The estimate is shown before the run and is close to the real cost.
 - In the live book: the comparable apps are right, the searches are sensible, every important feature, path and screen
   is deep, and nothing the user chose has changed. Read the book yourself and show examples, weak ones included.
-- The run with 120 pages is as good as the run with 200, and every fallback is explained.
+- The two runs give results of similar quality, and both meet the quality bar.
+
+## Quality bar (Haiku)
+
+No book has been written by Haiku yet, so prove it. The yardstick is the book of 2026-12-25 for the same small app:
+`docs/research-agent/outputs/stand-in-2026-12-25-book/small-laundry-room/`. Its answers came from a different model.
+
+```bash
+uv run python -m evals.research_book.report data/book-runs/<name> --export docs/compass/outputs/stand-in-package-small-laundry-room.json
+```
+
+At least as good as the yardstick on each:
+
+- every order has a sheet (44 of 44);
+- 300 or more facts kept, and no quote missing from its page;
+- 3 or more of the 6 main screens show examples from two apps;
+- no fallbacks.
+
+Then read five screen sheets beside the old ones: as detailed, as exact, nothing made up. If Haiku falls short, raise the
+reasoning, then the limits. If it still falls short, show the owner the examples and ask before using a bigger model.
 
 ## How to work
 
