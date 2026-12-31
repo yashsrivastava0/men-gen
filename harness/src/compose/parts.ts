@@ -16,7 +16,7 @@ import { createContext } from '../context/index.ts';
 import { createGate } from '../gate/index.ts';
 import { createGenerators } from '../generators/index.ts';
 import { additionModels } from '../intake/addition.ts';
-import { readBook, runIntake } from '../intake/index.ts';
+import { readBook } from '../intake/index.ts';
 import { createModelPort, createPracticeModel, defaultPractice, type PracticeAnswers } from '../models/index.ts';
 import { createPhone, type PhoneService } from '../phone/index.ts';
 import { roleOf } from '../roles/index.ts';
@@ -32,6 +32,7 @@ import {
 } from './adapters.ts';
 import { backendPart } from './backend-join.ts';
 import { trackRunner, type TrackedRunner } from './close.ts';
+import { intakeWith } from './intake.ts';
 import { late } from './late.ts';
 import { practiceAnswers } from './practice/index.ts';
 
@@ -117,7 +118,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const building = onBuildSlot(lock, () => takeBuildSlot(config.settings.machine.builds_max, clock));
   const conductor = endable(createConductor({
     builtWith, paths, config, clock, state: building.state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
-    intake: intakeOfBuild(state, runIntake), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
+    intake: intakeOfBuild(state, intakeWith(models.check)), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
   }), state, lock.held);
   return {
     config, paths, state, processes, workspace, models, generators, modelPort, context, runner, checks, trials, gate,

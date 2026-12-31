@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IntakeInput } from '../../../src/contracts/index.ts';
+import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
 import { wrongExample } from '../../../src/intake/checks/calculator.ts';
@@ -14,6 +15,7 @@ const REPO = resolve(import.meta.dirname, '../../../..');
 const SAMPLES = join(REPO, 'docs/spec-agent/outputs/stand-in-2026-12-25');
 const BOX = join(SAMPLES, 'run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book');
 const BREAD = join(SAMPLES, 'run_01MAPJ73DC7FVQ8MSTWVDV9C6Y/book');
+const GYM = join(REPO, 'docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book');
 
 let temp = '';
 let text = '';
@@ -69,6 +71,13 @@ describe('the sample books', () => {
     expect(report.not_built.filter((t) => t.includes('no text for this screen'))).toHaveLength(23);
     expect(report.questions.map((q) => q.id)).toEqual(['country', 'currency']);
     expect((await run(BREAD, { answers: { country: 'India', currency: 'INR' } })).report.questions).toEqual([]);
+  });
+
+  it.each([['Box by Box', BOX], ['Morning Bread', BREAD], ['the gym classes', GYM]])('%s passes the app model\'s own check, the one phase 1 stops on', async (_name, bookDir) => {
+    const { check } = createAppModelStore();
+    const { model, report } = await runIntake({ bookDir, paths: buildPaths(temp, 'app'), config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine, check);
+    expect(report.blockers).toEqual([]);
+    expect(check(model!)).toEqual([]);
   });
 
   it('gives the same bytes twice', async () => {

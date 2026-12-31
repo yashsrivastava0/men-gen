@@ -1,9 +1,10 @@
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Compose } from '../../../src/cli/context.ts';
 import { composeHarness, type Harness } from '../../../src/compose/index.ts';
+import type { Book } from '../../../src/intake/index.ts';
 import type { BuildRecord, RoleDefinition, TaskRecord } from '../../../src/contracts/index.ts';
 
 const PRACTICE = { LLM_MODE: 'practice' }; // said aloud, so a harness/.env can never make a test live
@@ -52,6 +53,31 @@ describe('composeHarness', () => {
     const said = await search.run({ query: 'expo camera permission' }, { signal: new AbortController().signal, task });
     expect(said.text).not.toContain('No model with a web search is connected');
     await harness.close();
+  });
+
+  // the slow one: the machine checks of a real intake export the bare template once
+  it('refuses a book whose app model has lost references, one plain sentence for each', { timeout: 120_000 }, async () => {
+    const box = resolve(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book');
+    const book = JSON.parse(await readFile(join(box, 'records.json'), 'utf8')) as Book;
+    const screen = book.works[0]!;
+    screen.parts[0]!.modes = ['nowhere'];
+    screen.inputs[0]!.writes = 'requestCode.nothing';
+    screen.actions[0]!.failures[0]!.mode = 'under the button';
+    const broken = join(dir, 'broken');
+    await mkdir(broken);
+    await writeFile(join(broken, 'records.json'), JSON.stringify(book));
+    await cp(join(box, 'START.md'), join(broken, 'START.md'));
+
+    const harness = await composeHarness({ buildsDir: dir, app: 'demo', env: PRACTICE });
+    const { report, model } = await harness.intake(broken, { allowUnverifiedHash: true });
+    await harness.close();
+    expect(report.result).toBe('blocked');
+    expect(model).toBeNull();
+    const said = report.blockers.filter((b) => b.id.startsWith('model.')).map((b) => b.say);
+    expect(said).toHaveLength(3);
+    expect(said.join('\n')).toContain('names the mode "SCR-001: nowhere", which does not exist');
+    expect(said.join('\n')).toContain('names the call output "requestCode.nothing", which does not exist');
+    expect(said.join('\n')).toContain('names the mode "SCR-001: under the button", which does not exist');
   });
 
   it('serves the page and takes it down when it closes', async () => {
