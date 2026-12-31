@@ -1,8 +1,9 @@
-# Agents 1 to 3: decisions and checklist
+# Agents 1 to 4: decisions and checklist
 
 Agreed with the owner on 2026-12-31. **Nothing here is built yet.** The source findings are in
 [the context-readiness report](../research/context-readiness/README.md); their IDs are kept so each can be traced.
-Agent 4 is under review next. Privacy, security and safety findings are left out on the owner's order.
+The reasoning and the facts behind them are in
+[the handoff](HANDOFF-agents-1-4.md). The harness (agent 5) is not changed for now. Privacy, security and safety findings are left out on the owner's order.
 
 ## Rules for every item
 
@@ -15,17 +16,22 @@ Agent 4 is under review next. Privacy, security and safety findings are left out
 6. What Research writes must be more than enough for the next agent at 10, 20, 40 and 60 screens.
 7. In every agent, what the user said or chose is used and not changed. It is changed only when it cannot work as said,
    and the user is shown that.
+8. Agents run one after another. Each shows its cost and time and starts only on the person's clear yes.
+9. Nothing over-built and nothing over-simplified: each agent does its own job in a normal, working way.
 
-## Models and search (both agents)
+## Models, budget and search
 
-- **Model:** Claude Haiku 5.5 for every call of agents 1 and 2, through the Anthropic API key. No Claude Code. Set it
-  by configuration for these two processes only (`MODEL_ROUTES`); no engine code names a model.
-- **Reasoning:** never below `medium` (the gateway already does this for Haiku, after a measured test). `high` for the
+- **Claude Haiku 5.5 everywhere. Claude Sonnet 5.6 only in Spec, for its heavy calls.** Through the Anthropic API key.
+  No Claude Code.
+- Model names live in configuration only (`MODEL_ROUTES`, one setting per agent process), so the model or the vendor
+  can be changed later. No engine code names either.
+- **Reasoning:** never below `medium` for Haiku (the gateway already does this, after a measured test). `high` for the
   thinking steps listed below. `medium` for high-volume page reading.
 - If a step fails its quality check, raise its reasoning first. Ask the owner before moving a step to a bigger model.
 - Thinking counts against a call's output limit, so raise that limit whenever reasoning is raised.
-- Keep each prompt under 100,000 tokens (above that Haiku costs five times as much).
+- Keep each Haiku prompt under 100,000 tokens (above that it costs five times as much).
 - **Search:** Keenable first, Tavily second, always with a key.
+- **Budget:** USD 7 in all for testing these changes, every agent and every paid search together.
 
 ## Checklist A: Compass (agent 1)
 
@@ -47,7 +53,7 @@ Paths are under `agents/compass/src/mde_compass/`.
 - [ ] **A6. Admin side.** When someone has to run the app, add that role with simple screens, counted inside the chosen
   size. One app, several roles. (G-3507)
 - [ ] **A7. Guest and social sign-in** become answers. The built app only pretends to sign in, and the approval page
-  says so. Ship together with H1 below. (G-3302)
+  says so. The button simply goes on, so the harness needs no change. (G-3302)
 - [ ] **A8. Accessibility on by default,** no question: readable contrast, large enough touch targets, larger text does
   not break a screen. (G-3006, G-3408)
 - [ ] **A9. Slow network is no longer asked.** Every screen still has loading, empty, error and retry states. (G-3409)
@@ -101,6 +107,7 @@ Paths are under `agents/research/src/mde_research_agent/`.
 - [ ] **B8. Quality test on Haiku:** does it pick the right comparable apps, write good searches, and keep only what its
   quote supports? Compare two runs of the same input. (P-1101)
 - [ ] **B9. Fix the readme's cost level** while there. (B-1101)
+- [ ] **B10. A yes after Research.** Today Spec can start without one. Show what was found and Spec's estimate first.
 
 ## Checklist C: Spec (agent 3)
 
@@ -139,7 +146,7 @@ Spec changes it only when it cannot work as said, and shows that at approval. Sp
 - [ ] **C10. Data:** the place's time zone, one money format, two people changing one value, an outside service down,
   full, empty and broken sample rows, a worked example per rule, words for a refused camera or notification.
   (G-3201 to G-3203, G-3205, G-3209, G-3210, B-3304)
-- [ ] **C11. App-wide design, stated once:** tabs with a word and an icon, a "More" tab past five, one icon style, app
+- [ ] **C11. App-wide design, stated once:** tabs with a word and an icon, at most five main places with the rest behind a "More" screen that Spec writes, one icon style, app
   icon and opening screen, movement between pages, gestures, spacing scale, text that follows the phone's setting,
   picture sizes, small and large phones, what to take and avoid from example apps. (G-3002, B-3002, G-3101 to G-3103,
   G-3105 to G-3107, G-3109, G-3407, G-3410, P-3404)
@@ -155,15 +162,53 @@ Spec changes it only when it cannot work as said, and shows that at approval. Sp
   agent; a test run records "test approval", never a person's yes. (G-1205, B-1202, B-4002)
 - [ ] **C16. Stopping a local run stops its fake server.** (B-4003)
 
-## Work this creates for later agents
+## Checklist D: Verify (agent 4)
 
-- [ ] **H1 (agent 5):** draw guest, Google and Apple sign-in as pretend buttons.
-- [ ] **H2 (agent 5):** a "More" tab for screens that do not fit the bottom bar, instead of dropping them. (I-3003)
-- [ ] **H3 (agent 5):** use the status colours, pictures, effects and platform choice that Compass records.
-- [ ] **H4 (agent 5):** lock the look the user chose. Today the art director is told "it is your start, not your
-  limit", and the hand-over does not mark which colours the user picked. Keep colours, fonts, style and navigation; add
-  depth, motion, effects and spacing around them; change a colour only if text cannot be read, and say so.
-- [ ] **H5 (agent 5):** hold the worker-message limit of C13 where the message is built.
+Paths are under `agents/verify/src/mde_verify_agent/`.
+
+**Job:** the last reader before the harness. It finds what is missing, wrong or thin and fixes or adds it. It changes
+nothing when nothing is wrong. Today it reads only Spec's older output and a book run never calls it.
+
+It writes no `task.md` and does no splitting: the harness already makes the shared text and each screen's task from
+`records.json`, and would not read extra files.
+
+- [ ] **D1. Read the book** (`records.json`). Reuse what exists: `checks.py`, `repair.py` (2 rounds), `port.py`.
+- [ ] **D2. Call it** after Spec prints the book and before the person's approval; show what it found and changed.
+  (G-1204)
+- [ ] **D3. Free checks by code, every run:** every `said` line is used and unchanged (features, colours, language,
+  platform); every screen can be reached and every button leads somewhere; signed in and out work and the first screen is
+  the home; lists and forms have loading, empty and error states; one thing has one name. Last, the harness's own
+  `check <book folder>`, so a passed book is not refused. It needs the harness packages installed and changes no harness
+  code. (I-2001)
+- [ ] **D4. The same thing the same way:** search, top bar, bottom bar, cards, buttons, empty state and wording are
+  defined once and used by every screen. This keeps parallel workers consistent.
+- [ ] **D5. Depth:** find thin or vague screens and rewrite only those.
+- [ ] **D6. Design suggestions, not orders:** a few choices each for motion, transitions, effects, font pairs and a
+  highlight moment per screen; icons from Lucide, which the harness has. Blur and glass work only on iPhone today. Never
+  restrict layout or style beyond what the user chose.
+- [ ] **D7. Pictures:** subject, mood and search words for each screen that needs one. No made-up links: the harness
+  fetches real photos from Pexels.
+- [ ] **D8. A richer first screen** (the main role's home), since it is built first and sets the bar.
+- [ ] **D9. Stranger test:** Haiku gets one screen's notes and nothing else and says what it would have to guess. Fill
+  those gaps.
+- [ ] **D10. Protect the user's look:** write the chosen colours, fonts and style into the look's `must hold` list,
+  which every harness worker reads. It is an instruction, not a guarantee.
+- [ ] **D11. Limits:** changes only when something is found; Verify proposes and code applies (one writer); at most 2
+  rounds; added things are marked; the user's choices are never changed; cost and time are shown first; the text shared
+  by all screens stays within a fixed size.
+
+Verify runs inside Spec's process, so it takes Spec's model settings. Its calls are on `standard` and `fast`, which are
+Haiku there; keep them off `deep`. Use `high` reasoning, since Haiku is checking Sonnet's work.
+
+## Parked: harness changes (not now)
+
+The owner does not want the harness changed yet. These stay written down.
+
+- **H2:** a "More" tab built by the harness (I-3003). For now Spec writes a "More" screen (C11).
+- **H3:** use the status colours, pictures and platform choice as their own fields, if the first run shows they are lost.
+- **H4:** lock the user's chosen look in code. Today the art director is told "it is your start, not your limit", and
+  the hand-over does not mark which colours the user picked. For now D10.
+- **H5:** hold the size of a worker's message where it is built. For now C13 and D11.
 
 ## Not doing
 
@@ -186,13 +231,10 @@ Spec changes it only when it cannot work as said, and shows that at approval. Sp
 ## Testing, in order
 
 1. Offline and free: `just ci-fast`, both agents' tests, a mock chat (`uv run mde chat --local --memory`), the B1 test.
-2. Live, within USD 6 in all: 10 screens first, read the cost estimates, then 20, 40 and 60 as the budget allows.
+2. Live, within USD 7 in all: 10 screens first, read the cost estimates, then 20, 40 and 60 as the budget allows.
 3. Check by eye: assumptions are sensible; the money and platform questions appear only when they should; no part is
    basic without a warning; every screen has a full enough sheet; the estimate is close to the real cost.
 
 ## Open
 
-- **Agent 4 (Verify).** The owner's idea: Verify cuts the context into shared and per-screen parts. The builder already
-  does that in code, so the recommendation is that Verify only checks and returns gaps. A book run does not call Verify
-  today. (G-1204)
 - The owner mentioned "talks.md" for later. Its purpose is not yet known.
