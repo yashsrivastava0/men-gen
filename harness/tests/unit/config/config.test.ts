@@ -31,7 +31,7 @@ it('a wrong name is refused with the nearest known one, a wrong number and an un
   expect(await changed('batch_max:', 'batch_mx:')).toThrow(/gate\.batch_mx: there is no such setting\. Did you mean "batch_max"/);
   expect(await changed('stall_s: 360', 'stall_s: 300')).toThrow(/task\.stall_s: 300 must be above/);
   expect(await changed('warn_at: 0.8', 'warn_at: 8')).toThrow(/budget\.warn_at/);
-  expect(await changed('screen:       {model: middle', 'screen:       {model: midle')).toThrow(/jobs\.screen\.model: "midle" has no record.*"middle"/);
+  expect(await changed('screen:       {model: cheap', 'screen:       {model: midle')).toThrow(/jobs\.screen\.model: "midle" has no record.*"middle"/);
 });
 
 it('keys from .env are only said to be set, and are hidden everywhere after that', async () => {

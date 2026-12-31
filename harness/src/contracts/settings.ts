@@ -76,6 +76,8 @@ export interface ModelRecord {
   pictures: { input: boolean; in_results: boolean; patch_px: number; max_per_request: number };
   price: { input: number; output: number; read: number; write_short: number; write_long: number };
   price_step?: { above: number; input_times: number; output_times: number };
+  /** how many tokens a conversation may grow to; without it, the price step is the limit, else the window */
+  context_cap?: number;
 }
 
 export interface HarnessConfig {

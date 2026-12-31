@@ -76,4 +76,5 @@ export const modelSchema: z.ZodType<Omit<ModelRecord, 'id'>> = z.strictObject({
   // above zero: a price that is missing or zero would let a call count as free against the money limit
   price: z.strictObject({ input: some, output: some, read: some, write_short: some, write_long: some }),
   price_step: z.strictObject({ above: some, input_times: z.number().min(1), output_times: z.number().min(1) }).optional(),
+  context_cap: some.optional(),
 });
