@@ -6,10 +6,12 @@ with a plain line, so that nothing the builder needs is empty. A written value i
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 from mde_compass.domain.package import CHANNELS, MAX_MOTION, PICTURE_SOURCES, Finding, Package
 from mde_compass.engine.look_contrast import with_status
+from mde_compass.engine.look_words import refused_colours
 from mde_compass.engine.package_text import fold, t
 
 STATES: tuple[str, ...] = ("loading", "empty", "error", "retry")
@@ -93,13 +95,34 @@ def _checks(pack: Package) -> Iterator[Finding]:
         )
 
 
+def link_basics(pack: Package, skip: frozenset[str] = frozenset()) -> None:
+    """A first screen for every kind of person and a screen that every message opens, where the writers left none."""
+    places = sorted(pack.screens, key=lambda s: (s.main_place == 0, s.main_place))
+    if not places:
+        return
+    for w in pack.people:
+        if w.id not in skip and not w.first_screen:
+            mine = [s for s in places if w.id in s.people] or [s for s in places if not s.people]
+            w.first_screen = mine[0].id if mine else ""
+    for m in pack.messages:
+        if m.id in skip or m.opens:
+            continue
+        rules = set(re.findall(r"\bR\d+\b", m.when))
+        about = [s for s in places if rules & set(s.rules)]
+        said = fold(f"{m.text} {m.to} {m.reason}")
+        named = [s for s in about if fold(s.name) in said]
+        m.opens = (named or about or places)[0].id
+
+
 def complete_details(pack: Package, before: Package | None = None) -> None:
     """Fill what is blank. After a change (``before``) only what is new: nothing else may move under the person's eyes."""
     lang = pack.language
     old = {r.id for r in before.records()} if before else set()
+    link_basics(pack, frozenset(old))
     look = pack.look
     if look.palette is not None and (before is None or look.palette != before.look.palette):
-        look.palette = with_status(look.palette)
+        no = refused_colours([w.text for w in pack.words] + [x.text for x in look.avoid])
+        look.palette = with_status(look.palette, no)
     if before is None:
         _complete_look_motion(pack)
     for s in pack.screens:
@@ -134,5 +157,6 @@ __all__ = [
     "channel",
     "complete_details",
     "detail_checks",
+    "link_basics",
     "picture_source",
 ]

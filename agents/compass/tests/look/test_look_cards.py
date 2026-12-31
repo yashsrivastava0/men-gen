@@ -385,6 +385,17 @@ def test_a_refused_colour_is_kept_and_never_chosen() -> None:
     assert lw.colours_in("गुलाबी नहीं")[0].refused
 
 
+@pytest.mark.parametrize("said", ["Something warm, but no red please.", "earthy, nothing red"])
+def test_a_wish_without_a_colour_name_still_chooses_the_set(said: str) -> None:
+    package, _, _ = answered("colours", custom_text=said)
+    palette = package.look.palette
+    assert palette is not None and lw.fits_temperature(palette, "warm")
+    assert not lw.is_refused(palette, ["#C62828"])
+    assert package.look.colours.own_words == said
+    assert lc.with_status(palette, ["#C62828"]).error == lc.STATUS_ERROR_NOT_RED
+    assert lc.with_status(palette).error != lc.STATUS_ERROR_NOT_RED
+
+
 def test_refused_colours_are_not_offered() -> None:
     brief = brief_of("x", ["One"], "no blue please", "no green please", "no red")
     proposal = check_proposal(None, brief, language="en")

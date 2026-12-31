@@ -108,6 +108,10 @@ complete:
 
 # --------------------------------------------------------------------------- reading what somebody said
 # Latin cues match whole words; Devanagari cues match as a part of the text.
+# a wish about colour that names no colour: which of the offered sets is taken
+temperature_words:
+  warm: [warm, warmer, earthy, sunny, garam, गर्म, गुनगुने]
+  cool: [cool colours, cool colors, cool tones, cooler, thande, ठंडे]
 rule_cues: [must, has to, have to, needs to be, need to be, should always, always, never, mandatory, required,
   our brand, brand colour, brand color, zaroori, zaruri, hona chahiye, hi hona, ज़रूरी, जरूरी, होना चाहिए, ही होगा,
   हमेशा, अनिवार्य, tiene que, debe, obligatorio, siempre, doit, obligatoire, toujours, muss, immer, tem que, deve]

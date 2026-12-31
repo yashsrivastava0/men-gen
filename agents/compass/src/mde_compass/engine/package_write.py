@@ -39,7 +39,7 @@ from mde_compass.engine import package_join as join
 from mde_compass.engine import package_marks as marks
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import MAX_CHECKS, came_back, run_checks
-from mde_compass.engine.package_details import complete_details, detail_checks
+from mde_compass.engine.package_details import complete_details, detail_checks, link_basics
 from mde_compass.engine.package_plan import (
     SPLIT_SHARED,
     Plan,
@@ -160,6 +160,7 @@ async def write_package(inp: WriteInput, ports: Ports, ctx: TurnContext) -> Writ
 
     settle(pack, numbers)
     _give_place(pack)
+    link_basics(pack)
     first = [*run_checks(pack, offered=inp.offered), *detail_checks(pack)]
     findings = [*first, *run.gaps]
     read, by_model = await read_package(pack, run)
@@ -520,6 +521,8 @@ def please_check(
         if not d.question.strip() or fold(d.question) in seen or not answers:
             continue
         asked = AssumedOut(text=d.question, about=list(d.about))
+        if any(_same_question(d.question, c.question) for c in pack.please_check):
+            continue  # asked twice in other words: two proposals would contradict each other
         if any(_same_thing(asked, c) for c in pack.please_check):
             continue  # two readers met the same open point
         seen.add(fold(d.question))
@@ -540,6 +543,13 @@ def please_check(
             )
         )
     return rest
+
+
+def _same_question(a: str, b: str) -> bool:
+    """Four or more of the words that carry meaning, and most of the shorter question."""
+    x, y = content_words(a), content_words(b)
+    shared = len(x & y)
+    return shared >= 4 and shared * 5 >= min(len(x), len(y)) * 3
 
 
 def _same_thing(a: AssumedOut, asked: PleaseCheck) -> bool:

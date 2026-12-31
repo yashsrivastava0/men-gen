@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from mde_compass.domain.package import Package, RuleRecord, UserWords
+from mde_compass.domain.package import Line, Package, PersonRecord, RuleRecord, UserWords
 from mde_compass.engine import package_marks as marks
 
 
@@ -108,6 +108,17 @@ def test_a_line_marked_open_gets_its_question_once() -> None:
     marks.open_lines(pack)
     marks.open_lines(pack)
     assert len(pack.open_points) == 1 and "Who answers the letters" in pack.open_points[0].question
+
+
+def test_a_whole_sentence_about_a_person_is_a_guess_not_a_gap() -> None:
+    pack = says("An app")
+    who = PersonRecord(id="W01", name="Keeper")
+    who.signs_in = Line(text="With a name picked from the list", mark="open")
+    who.wants = Line(text="[you tell us: what the keeper is after]", mark="open")
+    pack.people = [who]
+    marks.open_lines(pack)
+    assert pack.people[0].signs_in.mark == "guess"
+    assert [o.about for o in pack.open_points] == [["W01"]]
 
 
 def test_the_example_keeps_its_open_point(example: Any) -> None:

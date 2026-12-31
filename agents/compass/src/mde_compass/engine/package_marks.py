@@ -291,6 +291,15 @@ def open_lines(pack: Package, give: Give | None = None) -> None:
         a for c in pack.please_check for a in c.about
     }
     for owner, _, m in list(models(pack)):
+        if (
+            owner.startswith("W")
+            and isinstance(m, Line)
+            and m.mark == "open"
+            and m.filled()
+            and "[" not in m.text
+        ):
+            m.mark = "guess"  # it says something whole about a person: our guess, to be changed
+            continue
         if (owner[0] in NOT_CHECKED_KINDS and owner[1:].isdigit()) or owner in asked:
             continue
         text = ""

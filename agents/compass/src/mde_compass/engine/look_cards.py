@@ -602,6 +602,19 @@ def _own_colours(look: LookPart, words: str, word_id: str, base: Palette, langua
     return True
 
 
+def _by_temperature(
+    look: LookPart, words: str, word_id: str, refused: list[str], language: str
+) -> None:
+    """ "Something warm" said in passing: a set that is warm, under their own words."""
+    wanted = lw.temperature(words)
+    if not wanted:
+        return
+    offered = lf.palettes(words, language, refused=refused, count=24)
+    if fits := next((p for p in offered if lw.fits_temperature(p, wanted)), None):
+        _own(look.colours, words, word_id)
+        look.palette, look.colours.label = fits, fits.name
+
+
 def _refused_of(package: Package) -> list[str]:
     kept = [v for a in package.look.avoid for _, v in lw.refusals(a.text)]
     return kept + lw.refused_colours([w.text for w in package.words])
@@ -684,6 +697,13 @@ def apply_look_answer(
     if taken is None or taken.look is None:
         return
     drawn = taken.look
+    wanted = lw.temperature(words) if question == "colours" and option is None else ""
+    if wanted:
+        offered = [o.look.palette for o in usable if o.look and o.look.palette]
+        more = lf.palettes(words, language, refused=_refused_of(package), count=24)
+        fits = next((p for p in [*offered, *more] if lw.fits_temperature(p, wanted)), None)
+        if fits is not None:
+            drawn = drawn.model_copy(update={"palette": fits})
 
     if option is not None:  # a tap is a wish
         choice.label, choice.mark, choice.strength = option.label, "said", "wish"
@@ -733,7 +753,8 @@ def _record_said(package: Package, brief: Brief) -> None:
             continue
         if question == "colours":
             base = look.palette or lf.palettes(_project_text(brief), package.language, count=1)[0]
-            _own_colours(look, sentence, source, base, package.language)
+            if not _own_colours(look, sentence, source, base, package.language):
+                _by_temperature(look, sentence, source, _refused_of(package), package.language)
         else:
             _own(choice, sentence, source)
             choice.label = _own_label(sentence)
