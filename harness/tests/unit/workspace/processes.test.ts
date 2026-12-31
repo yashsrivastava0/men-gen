@@ -64,6 +64,18 @@ describe('child processes (design 5.6)', () => {
 describe.skipIf(!sandboxWorks().ok)('the box for model-written code (design 5.6)', () => {
   const node = (code: string) => p.run([process.execPath, '--input-type=module', '-e', code], { cwd: cwd(), sandbox: 'model-code' });
 
+  it('the libraries stay closed, except the one file the class names of the theme are written to', async () => {
+    const styles = join(b.paths.libraries, 'uniwind');
+    await put(b.paths.libraries, { 'uniwind/uniwind.css': 'old', 'uniwind/index.js': 'kept' });
+    const written = await node(`import { renameSync, writeFileSync } from 'node:fs';
+      writeFileSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, 'new'); renameSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, ${JSON.stringify(join(styles, 'uniwind.css'))});`);
+    expect(written.code, written.stderr).toBe(0);
+    expect(await readFile(join(styles, 'uniwind.css'), 'utf8')).toBe('new');
+    const other = await node(`import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(join(styles, 'index.js'))}, 'changed');`);
+    expect(other.code).not.toBe(0);
+    expect(await readFile(join(styles, 'index.js'), 'utf8')).toBe('kept');
+  });
+
   it('writes only inside its folder, and reads no .env, no state and no other build', async () => {
     await put(b.paths.root, { '../other/secret.txt': 'x', 'state/build.json': '{}', 'work/t/.env': 'K=1', 'work/t/.git/config': 'x' });
     const r = await node(`import fs from 'node:fs';
