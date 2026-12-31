@@ -6,10 +6,8 @@ reasoning. **Nothing on the checklist is built yet.**
 
 ## 1. Where the files are
 
-- The main folder is on `feat/combined-work`, **far behind** `origin/main`. Do not build on it as it is.
-- Build on `origin/main` (`5be05056` when this was written) plus the three documentation commits made after it
-  (D-457, D-458, D-459). They were made in the worktree
-  `.claude/worktrees/agent-5-harness-requirements-924779` and were **not pushed**. Ask the owner before pushing.
+- This page and the checklist are on `main` (pushed on 2026-12-31 on the owner's word). Run `git fetch` first.
+- Work from `origin/main`. The main folder is on `feat/combined-work`, **far behind** it: do not build on it as it is.
 - Never create a branch without the owner's yes (`GLOBAL_RULES.md`). Never force-push or delete.
 
 ## 2. The owner and how to work with them
