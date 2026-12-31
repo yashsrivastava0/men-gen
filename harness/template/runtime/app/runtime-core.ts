@@ -31,6 +31,7 @@ export interface RuntimePorts {
   base(): string;
   screen(): string;
   timers: TimerPorts;
+  readLocal?: ClientPorts['readLocal'];
 }
 
 export function createRuntime(p: RuntimePorts) {
@@ -66,6 +67,7 @@ export function createRuntime(p: RuntimePorts) {
   const caller = createCaller({
     calls, schemas: p.schemas, fetch: p.fetch, clock, idle, session, base, phoneId, version: p.version, screen: p.screen,
     reachable: internet.reachable, log: log.write,
+    ...(p.readLocal ? { readLocal: p.readLocal } : {}),
     dataSet(id) {
       if (id === data) return;
       const first = data === '';

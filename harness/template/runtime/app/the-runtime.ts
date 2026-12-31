@@ -6,6 +6,7 @@ import { sharedSpecs } from '@generated/shared-values';
 import * as stateKeep from '../../shared/rules/state-keep';
 import type { CallSpec, SharedSpec } from '../contract';
 import type { ClientPorts } from './client/call';
+import { localData } from './client/local-file';
 import { front } from './moving/front';
 import { createRuntime } from './runtime-core';
 import { firstRun, phoneKept, phoneSlot, secureKept, serverBase } from './state/device';
@@ -24,6 +25,7 @@ export const runtime = createRuntime({
   secure: secureKept,
   slot: phoneSlot(),
   base: serverBase,
+  readLocal: localData,
   screen: () => front.get().screen,
   timers: { realNow: () => Date.now(), setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: (id) => clearTimeout(id as ReturnType<typeof setTimeout>) },
 });

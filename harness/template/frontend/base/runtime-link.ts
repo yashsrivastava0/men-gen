@@ -1,7 +1,7 @@
 /**
  * The one place where the ready parts touch the runtime. If the runtime names something differently, fix it here only.
  */
-import { announce, clock, phone, say, trackMotion, useAskRequest, useInternet, useShownMessages, useToasts } from '@runtime';
+import { announce, clock, phone, say, serverAddress, trackMotion, useAskRequest, useInternet, useShownMessages, useToasts } from '@runtime';
 import type { AskRequest, ShownMessage } from '@runtime';
 
 export type { AskRequest, ShownMessage };
@@ -15,6 +15,8 @@ export const moving = (what: string): (() => void) => trackMotion(what);
 /** One short, light tap of the phone; nothing on the web. */
 export const lightTap = (): void => { void phone.haptics.tap(); };
 export const useHasInternet = (): boolean => useInternet();
+/** A path of the app's server with its address in front; on the web the page is the server, so nothing is added. */
+export const onServer = (path: string): string => serverAddress(path);
 export const useAsked = (): AskRequest | null => useAskRequest();
 export const useShown = (): ShownMessage[] => useShownMessages();
 /** The last text for a screen reader; the web has no announcement of its own, so the toast host holds it. */

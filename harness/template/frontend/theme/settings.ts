@@ -2,6 +2,7 @@
  * What the phone (or a preview switch) asks of the look: dark, larger text, less motion, effects.
  * A tiny store with no import from the runtime, so the runtime's switches may call `setLookSettings` (design 3.2, 3.3).
  */
+import * as Device from 'expo-device';
 import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { Uniwind } from 'uniwind';
@@ -18,7 +19,9 @@ export interface LookSettings {
   effects: EffectsLevel;
 }
 
-let forced: LookSettings = { dark: null, textScale: 1, reducedMotion: null, effects: Platform.OS === 'web' ? 'light' : 'full' };
+/** A phone with about 3 GB of memory or less is taken as slow. It is a guess by the size, not a measurement. */
+const slow = (Device.totalMemory ?? Infinity) < 3.5e9;
+let forced: LookSettings = { dark: null, textScale: 1, reducedMotion: null, effects: Platform.OS === 'web' || slow ? 'light' : 'full' };
 let phoneReducesMotion = false;
 let snapshot = { ...forced, phoneReducesMotion };
 const listeners = new Set<() => void>();
