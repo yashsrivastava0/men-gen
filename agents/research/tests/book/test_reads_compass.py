@@ -11,6 +11,7 @@ import pytest
 from support.book_world import tool_shelf_export
 from support.package_reads import unread_keys
 
+from mde_research_agent.book.writing import said_elsewhere
 from mde_research_agent.intake import pack as pack_module
 from mde_research_agent.intake.pack import read_pack
 from mde_research_agent.intake.pack_cards import app_card, card, look_card
@@ -102,3 +103,17 @@ def test_an_answer_of_the_user_stands_as_their_word() -> None:
     pack = read_pack(brief)
     assert pack is not None
     assert "the user answered “How long is a loan?”: A week" in card(pack, "F01")
+
+
+def test_a_sheet_is_told_what_other_records_say_about_it() -> None:
+    brief = tool_shelf_export()["brief"]
+    brief["package"]["please_check"] = []
+    brief["package"]["features"][1]["what_if"] = [
+        {
+            "text": "On the screen S01 the other homes see only that the tool is out, never who has it.",
+            "mark": "usual",
+        }
+    ]
+    pack = read_pack(brief)
+    assert pack is not None and "never who has it" not in card(pack, "S01")
+    assert any("never who has it" in line for line in said_elsewhere(pack, "S01"))

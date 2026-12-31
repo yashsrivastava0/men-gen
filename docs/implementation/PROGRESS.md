@@ -619,5 +619,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] First live run, up to the money cap: partial book, USD 2.01 (`data/book-runs/laundry-haiku-a`)
 - [x] Fixes from that run, offline: wait for a half-open breaker, `enhance_sheet` at medium, real cost from the ledger, estimate set from the measured calls (D-472)
 - [x] Second sitting on the same run (owner's yes, caps 3.50 and 5.00): all 12 screen sheets written, USD 2.64 in all
-- [ ] Finish that run (4 features, 8 paths, look, summary; about USD 0.50), make the second one, pass the quality bar
+- [x] Third sitting (owner's yes, shared cap 6.00): every sheet written, USD 3.22 for the book; status partial
+- [x] Book checked against the package by a second reader: it goes against it in places; a sheet now also gets what other records say about it (D-473, not proven live)
+- [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
 

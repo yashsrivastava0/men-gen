@@ -30,7 +30,7 @@ from mde_research_agent.calls.book.writing import (
 )
 from mde_research_agent.domain.book import Find, LayoutRef, ScreenSheet
 from mde_research_agent.domain.book_run import BookState, CastApp, Order, PageRecord, SheetSet
-from mde_research_agent.intake.pack import PFeature, PPath, PScreen
+from mde_research_agent.intake.pack import Pack, PFeature, PPath, PScreen
 from mde_research_agent.intake.pack_cards import (
     card,
     fixed_words,
@@ -270,6 +270,30 @@ def language_names(codes: Iterable[str]) -> list[str]:
     return [f"{known[c].name} ({c})" for c in codes if c in known]
 
 
+def said_elsewhere(pack: Pack, number: str) -> list[str]:
+    """Lines of the other records of the package that name this record or one of its screens. A sheet gets its own card
+    only, and a rule written on another one ("the others see on S06 only ...") never reached it: it was then left open and
+    decided against the owner (2027-01-01, the first live book)."""
+    rec = pack.find(number)
+    names = {number, *getattr(rec, "screens", ())}
+    named = re.compile(rf"\b(?:{'|'.join(map(re.escape, sorted(names)))})\b")
+    own = card(pack, number)
+    out: dict[str, None] = {}
+    room = most("said_elsewhere_chars")
+    for other in (*pack.features, *pack.paths, *pack.screens):
+        if other.id == number:
+            continue
+        for line in map(str.strip, card(pack, other.id).splitlines()):
+            # short lines only list a record's number and name
+            if len(line) < most("said_elsewhere_from") or line in own or not named.search(line):
+                continue
+            said = cut(f"{other.id}: {line}", most("line_chars"))
+            if len(said) <= room and said not in out:
+                out[said] = None
+                room -= len(said)
+    return list(out)
+
+
 # --------------------------------------------------------------------------------------------------------- the input
 def order_in(
     ctx: BookContext,
@@ -304,6 +328,9 @@ def order_in(
     if order.kind in SHEETS:
         out.neighbours = neighbours(ctx, state, order, sheets)
         out.words = fixed_words(pack, order.id, _around(ctx, order))
+        if told := said_elsewhere(pack, order.id):
+            out.card += "\nSaid about this in other records of our package; it holds here too:\n"
+            out.card += "\n".join(f"- {x}" for x in told)
     if order.kind == "screen":
         out.layouts = [layout_in(y) for y in choose_layouts(state, order, most("layouts"))]
     if isinstance(rec, PPath):
