@@ -33,8 +33,15 @@ export function fontRole(fonts: AppLook['fonts'], role: string): string {
   return fonts.body ? 'body' : (Object.keys(fonts)[0] ?? role);
 }
 
+/** A look that names only display and body text still gets section headings that read as headings. */
+function headingFrom(fonts: AppLook['fonts'], role: string): AppLook['fonts'][string] | undefined {
+  if ((role !== 'heading' && role !== 'title') || fonts.heading || fonts.title || !fonts.display) return undefined;
+  const body = fonts.body?.size ?? 16;
+  return { ...fonts.display, size: Math.round(body * 1.25), lineHeight: 1.25, tracking: undefined, caps: undefined };
+}
+
 export function lettersOf(fonts: AppLook['fonts'], role: string, textScale: number): LetterStyle {
-  const font = fonts[fontRole(fonts, role)];
+  const font = headingFrom(fonts, role) ?? fonts[fontRole(fonts, role)];
   if (!font) return {};
   const size = font.size * textScale;
   // The look may give the line height as a share of the size (1.2) or in points (24).

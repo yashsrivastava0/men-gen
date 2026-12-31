@@ -3,6 +3,7 @@
  * what the app's own kit passes in. Nobody writes here during a build; `@kit` exports all of this. List with props: api.txt.
  */
 export { Screen, type ScreenProps } from './layout/Screen';
+export { type ScreenHeader } from './layout/Header';
 export { Column, Divider, Row, Rule, Scroll, Spacer, type BoxProps, type RowProps, type RuleProps, type ScrollProps } from './layout/pieces';
 export { Txt, type TxtProps } from './layout/Txt';
 

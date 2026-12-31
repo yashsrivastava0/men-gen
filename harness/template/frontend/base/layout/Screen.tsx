@@ -2,18 +2,21 @@
  * The frame of every screen: safe area, keyboard, scrolling, a head that stays, a foot that sits on the keyboard, pull
  * to refresh and the arriving motion. A screen never handles any of these itself (design 3.2).
  */
-import type { ReactNode } from 'react';
-import { Platform, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Platform, RefreshControl, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@theme';
 import { Appear } from '../motion/Appear';
+import { HeaderBar, LargeTitle, hasLargeTitle, headerFloats, type ScreenHeader } from './Header';
 
 export interface ScreenProps {
   /** the screen's book ID, for example SCR-007 */
   testID: string;
   children: ReactNode;
-  /** stays at the top */
+  /** the way back and the title; see ScreenHeader */
+  header?: ScreenHeader;
+  /** stays at the top, under the header */
   head?: ReactNode;
   /** stays at the bottom, on top of the keyboard */
   foot?: ReactNode;
@@ -34,17 +37,24 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
 }
 
-export function Screen({ testID, children, head, foot, scroll = true, pad, gap, onRefresh, refreshing = false, aboveBar, arrive = 'enter', className, style, contentStyle }: ScreenProps) {
+export function Screen({ testID, children, header, head, foot, scroll = true, pad, gap, onRefresh, refreshing = false, aboveBar, arrive = 'enter', className, style, contentStyle }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const bottom = aboveBar ? 0 : insets.bottom;
+  const [scrolled, setScrolled] = useState(false);
+  // Past this the large title is gone, so the bar takes it over; a small title only needs its line.
+  const onScroll = header ? (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const past = event.nativeEvent.contentOffset.y > (header.large ? 44 : 4);
+    if (past !== scrolled) setScrolled(past);
+  } : undefined;
   // Generous margins are most of what makes a screen look considered; a look with a very small or large step keeps within bounds.
   const room = pad === undefined ? Math.min(24, Math.max(16, theme.space(2))) : theme.space(pad);
   const between = gap === undefined ? Math.min(24, Math.max(12, theme.space(2))) : theme.space(gap);
   const inside: ViewStyle = { paddingHorizontal: room, paddingTop: room, paddingBottom: room + (foot ? 0 : bottom), gap: between };
+  const shown = hasLargeTitle(header) ? <><LargeTitle header={header} />{children}</> : children;
   const content = arrive === false
-    ? <View style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{children}</View>
-    : <Appear motion={arrive} way={theme.transition} style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{children}</Appear>;
+    ? <View style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{shown}</View>
+    : <Appear motion={arrive} way={theme.transition} style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{shown}</Appear>;
   const body = (
     <>
       {scroll ? (
@@ -53,6 +63,8 @@ export function Screen({ testID, children, head, foot, scroll = true, pad, gap, 
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tone.onGround} colors={[theme.tone.onGround]} /> : undefined}
         >
           {content}
@@ -63,8 +75,12 @@ export function Screen({ testID, children, head, foot, scroll = true, pad, gap, 
   );
   return (
     <View testID={testID} role="main" className={className} style={[{ flex: 1, paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }, className?.includes('bg-') ? null : { backgroundColor: theme.tone.ground }, style]}>
+      {header && !headerFloats(header) ? <HeaderBar header={header} scrolled={scrolled} /> : null}
       {head}
-      {Platform.OS === 'web' ? <View style={{ flex: 1 }}>{body}</View> : <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{body}</KeyboardAvoidingView>}
+      <View style={{ flex: 1 }}>
+        {header && headerFloats(header) ? <HeaderBar header={header} scrolled={scrolled} /> : null}
+        {Platform.OS === 'web' ? <View style={{ flex: 1 }}>{body}</View> : <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{body}</KeyboardAvoidingView>}
+      </View>
     </View>
   );
 }

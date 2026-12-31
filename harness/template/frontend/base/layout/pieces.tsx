@@ -44,6 +44,8 @@ function useBox(p: BoxProps): ViewStyle {
   if (p.tone) box.backgroundColor = theme.tone[p.tone];
   else if (p.raised) box.backgroundColor = theme.tone.card;
   if (p.corner) box.borderRadius = p.corner === true ? theme.corner : typeof p.corner === 'number' ? p.corner : theme.radius[p.corner];
+  // A card with round corners keeps what is in it inside them.
+  if (p.corner && (p.tone || p.raised)) box.overflow = 'hidden';
   return p.raised ? Object.assign(box, theme.elevation(p.raised)) : box;
 }
 
