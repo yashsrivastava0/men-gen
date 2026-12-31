@@ -49,8 +49,10 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
   } else if (read) body = [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]; // a screen asks by itself: not a press
   else if (jump) body = [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`];
   else return null;
-  const state = { base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}) };
-  return { state, phone: `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});\n  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`, body };
+  const ready: Ready = { base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}), route: { name: s.name, values: on.values } };
+  const own = action && typing ? buttonState(model, s, name!, ready, on.pick)?.state : undefined;
+  const { route, about: _, ...state } = own ?? ready;
+  return { state, phone: `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});\n  await phone.open(${q(s.name)}, ${JSON.stringify(route.values)});`, body };
 }
 
 const ordered = (s: ScreenModel): string[] => [...s.order.actions.filter((a) => s.actions[a]), ...Object.keys(s.actions).filter((a) => !s.order.actions.includes(a)).sort()];
@@ -61,10 +63,12 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   const words = new Words(model);
   const name = ordered(s).find((a) => model.calls[s.actions[a]!.call]?.writes);
   const line = Object.keys(s.tests).sort()[0];
+  const state: Ready = { about: `The typical demo rows; ${s.title || s.id} is open.`, base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}), route: { name: s.name, values: on.values } };
+  const main = name ? buttonState(model, s, name, state, on.pick) : null;
   const open = [
-    `  await world.load('${s.id}/ready');`,
+    `  await world.load('${s.id}/${main?.named ?? 'ready'}');`,
     `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});`,
-    `  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`,
+    `  await phone.open(${q(s.name)}, ${JSON.stringify(main?.state.route.values ?? on.values)});`,
   ];
   // a stand-in cannot test each line, so its first test names every line that may not be left out
   const needed = neededTests(model, s).map((n) => n.id);
@@ -97,7 +101,6 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];
   if (!tests.length) add(s.id, 'is on the screen', [`  await expect(phone.id(${q(part ? fullId(s.id, part) : s.id)}).first()).toBeAttached();`]);
-  const state = { about: `The typical demo rows; ${s.title || s.id} is open.`, base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}), route: { name: s.name, values: on.values } };
   // for the check that other data changes what is shown: another demo person, else more rows
   const other = stage(model, s, on.user ?? '');
   const another = on.user !== null && other.user !== null && other.user !== on.user;
@@ -109,7 +112,10 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : on.values },
   };
   return [
-    ...buttonStates(model, s, state, on.pick),
+    ...ordered(s).flatMap((action) => {
+      const own = buttonState(model, s, action, state, on.pick);
+      return own ? [{ path: `tests/${s.id}/states/${own.named}.json`, content: `${JSON.stringify(own.state, null, 2)}\n` }] : [];
+    }),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
     { path: `tests/${s.id}/states/ready.json`, content: `${JSON.stringify(state, null, 2)}\n` },
@@ -121,38 +127,44 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
  * out (the task to change), or one the phone keeps (the key of a link one followed). The typed checks look for a state
  * named after the button, so it gets one that brings these values.
  */
-function buttonStates(model: AppModel, s: ScreenModel, ready: { user: string | null; route: { name: string; values: Record<string, unknown> } }, pick: Stage['pick']): PracticeFile[] {
+function buttonState(model: AppModel, s: ScreenModel, name: string, ready: Ready, pick: Stage['pick']): { named: string; state: Ready & { shared?: Record<string, Record<string, unknown>> } } | null {
   const needs = needsOfScreen(model, s.id);
-  return ordered(s).flatMap((name) => {
-    const call = model.calls[s.actions[name]!.call];
-    const values: Record<string, unknown> = {};
-    const kept: Record<string, Record<string, unknown>> = {};
-    for (const [key, f] of sorted(call?.in ?? {})) {
-      if (f.of || !f.required) continue;
-      const need = needs.find((n) => n.name === key) ?? (pathNames(call!.path).includes(key) ? needs.find((n) => key.endsWith(`_${n.name}`) || n.name.endsWith(`_${key}`)) : undefined);
-      if (need?.required) continue; // it is in the state already
-      // 'me' comes with the sign-in; what else the phone keeps is the person's own, or what somebody sent them
-      const value = need ? demoIdFor(model, pick, key) ?? keptValue(model, ready.user, f.ref)
-        // a key that is not in the address is a new one (it keeps a second save apart): never that of a row that is there
-        : ownValue(model, ready.user, key) ?? (/_key$/.test(key) && !pathNames(call!.path).includes(key) ? 'demo-key-000001' : keptValue(model, ready.user, f.ref));
-      if (value === undefined) continue;
-      if (need) values[need.name] = value;
-      for (const [holder, record] of sorted(model.shared)) if (holder !== 'me' && record.fields[key]) kept[holder] = { ...kept[holder], [key]: value };
-    }
-    // what it hands on may come from an answer the test never gets ("the child that is there already"): a demo row then
-    for (const key of Object.keys(s.actions[name]!.hands_over)) {
-      const id = needs.some((n) => n.name === key && !n.required) && values[key] === undefined ? demoIdFor(model, pick, key) : undefined;
-      if (id !== undefined && !Object.values(call?.out ?? {}).length) values[key] = id;
-    }
-    const named = fullId(s.id, name).slice(s.id.length + 1); // as the typed checks look for it
-    if ((!Object.keys(values).length && !Object.keys(kept).length) || named === 'ready' || named === 'second') return [];
-    const state = {
-      ...ready, about: `What “${name}” needs is there.`, route: { name: ready.route.name, values: { ...ready.route.values, ...values } },
-      ...(Object.keys(kept).length ? { shared: kept } : {}),
-    };
-    return [{ path: `tests/${s.id}/states/${named}.json`, content: `${JSON.stringify(state, null, 2)}\n` }];
-  });
+  const call = model.calls[s.actions[name]!.call];
+  const values: Record<string, unknown> = {};
+  const kept: Record<string, Record<string, unknown>> = {};
+  for (const [key, f] of sorted(call?.in ?? {})) {
+    if (f.of || !f.required) continue;
+    const need = needs.find((n) => n.name === key) ?? (pathNames(call!.path).includes(key) ? needs.find((n) => key.endsWith(`_${n.name}`) || n.name.endsWith(`_${key}`)) : undefined);
+    if (need?.required) continue; // it is in the state already
+    // where the sheet says the value comes from, when that is something the phone keeps: `this_phone.id`
+    const [from = '', field = '', more] = (s.actions[name]!.sends[key] ?? '').split('.');
+    const held = more === undefined && from !== 'me' && !!model.shared[from]?.fields[field];
+    // 'me' comes with the sign-in; what else the phone keeps is the person's own, or what somebody sent them
+    const value = need ? demoIdFor(model, pick, key) ?? keptValue(model, ready.user, f.ref)
+      // a key that is not in the address is a new one (it keeps a second save apart): never that of a row that is there
+      : ownValue(model, ready.user, key) ?? (/_key$/.test(key) && !pathNames(call!.path).includes(key) ? 'demo-key-000001' : keptValue(model, ready.user, f.ref))
+        ?? (held && /_id$/.test(key) ? `demo-${key}` : undefined);
+    if (value === undefined) continue;
+    if (need) values[need.name] = value;
+    if (held) kept[from] = { ...kept[from], [field]: value };
+    else for (const [holder, record] of sorted(model.shared)) if (holder !== 'me' && record.fields[key]) kept[holder] = { ...kept[holder], [key]: value };
+  }
+  // what it hands on may come from an answer the test never gets ("the child that is there already"): a demo row then
+  for (const key of Object.keys(s.actions[name]!.hands_over)) {
+    const id = needs.some((n) => n.name === key && !n.required) && values[key] === undefined ? demoIdFor(model, pick, key) : undefined;
+    if (id !== undefined && !Object.values(call?.out ?? {}).length) values[key] = id;
+  }
+  const named = fullId(s.id, name).slice(s.id.length + 1); // as the typed checks look for it
+  // a state named like a mode is that mode's (the button "done" and the mode "done"): not one to write here
+  if ((!Object.keys(values).length && !Object.keys(kept).length) || named === 'ready' || named === 'second' || s.modes[named]) return null;
+  const state = {
+    ...ready, about: `What “${name}” needs is there.`, route: { name: ready.route.name, values: { ...ready.route.values, ...values } },
+    ...(Object.keys(kept).length ? { shared: kept } : {}),
+  };
+  return { named, state };
 }
+
+interface Ready { about?: string; base: string; now: string; user: string | null; rows?: Stage['rows']; route: { name: string; values: Record<string, unknown> } }
 
 interface Shown { word: string; row: boolean; input: boolean; sometimes: boolean }
 
@@ -228,6 +240,8 @@ function typeAll(model: AppModel, s: ScreenModel, scope: ScreenScope, action: Ac
     if (!sends || kind.start || kind.field === 'yes_no' || (!input.required && !call.in[short]?.required)) continue;
     if (kind.field === 'choice' && kind.choices[0]) lines.push(`  await phone.id(${q(`${id}:${kind.choices[0]}`)}).click();`);
     else if (['whole_number', 'number', 'money'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, '1');`);
+    // a code that must be the one that was sent: the demo row's, as the state's email is the demo row's
+    else if (/digits|code|otp|pin/i.test(short) && keptValue(model, null, call.in[short]?.ref ?? '')) lines.push(`  await phone.type(${q(id)}, ${q(keptValue(model, null, call.in[short]!.ref)!)});`);
     else if (['text', 'long_text'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, ${q(/mail/.test(short) ? 'new@example.com' : 'Something new')});`);
     else return null;
   }
