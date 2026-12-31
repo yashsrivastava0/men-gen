@@ -9,7 +9,7 @@ let mockEffects = 'full';
 let mockLiquid = false;
 jest.mock('@theme', () => ({
   useTheme: () => ({
-    dark: false, effects: mockEffects, largeText: false, corner: 12, space: (n = 1) => n * 8, letters: () => ({}),
+    dark: false, effects: mockEffects, largeText: false, corner: 12, radius: { s: 7, m: 12, l: 20, full: 999 }, buttonCorner: 12, depth: 'soft', elevation: () => ({}), space: (n = 1) => n * 8, letters: () => ({}),
     tone: new Proxy({}, { get: (_t, name) => `tone-${String(name)}` }),
   }),
 }));

@@ -19,7 +19,7 @@ export interface ScreenProps {
   foot?: ReactNode;
   /** false: the content fills the screen and does not scroll (a List inside scrolls itself) */
   scroll?: boolean;
-  /** room at the sides and between the children, in steps of the look's spacing */
+  /** room at the sides and between the children, in steps of the look's spacing; left out: 16 to 24 points, by the look */
   pad?: number;
   gap?: number;
   /** pull to refresh, only when both are given */
@@ -34,14 +34,17 @@ export interface ScreenProps {
   contentStyle?: StyleProp<ViewStyle>;
 }
 
-export function Screen({ testID, children, head, foot, scroll = true, pad = 1, gap = 1, onRefresh, refreshing = false, aboveBar, arrive = 'enter', className, style, contentStyle }: ScreenProps) {
+export function Screen({ testID, children, head, foot, scroll = true, pad, gap, onRefresh, refreshing = false, aboveBar, arrive = 'enter', className, style, contentStyle }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const bottom = aboveBar ? 0 : insets.bottom;
-  const inside: ViewStyle = { paddingHorizontal: theme.space(pad), paddingTop: theme.space(pad), paddingBottom: theme.space(pad) + (foot ? 0 : bottom), gap: theme.space(gap) };
+  // Generous margins are most of what makes a screen look considered; a look with a very small or large step keeps within bounds.
+  const room = pad === undefined ? Math.min(24, Math.max(16, theme.space(2))) : theme.space(pad);
+  const between = gap === undefined ? Math.min(24, Math.max(12, theme.space(2))) : theme.space(gap);
+  const inside: ViewStyle = { paddingHorizontal: room, paddingTop: room, paddingBottom: room + (foot ? 0 : bottom), gap: between };
   const content = arrive === false
     ? <View style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{children}</View>
-    : <Appear motion={arrive} style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{children}</Appear>;
+    : <Appear motion={arrive} way={theme.transition} style={[inside, scroll ? null : { flex: 1 }, contentStyle]}>{children}</Appear>;
   const body = (
     <>
       {scroll ? (
@@ -55,7 +58,7 @@ export function Screen({ testID, children, head, foot, scroll = true, pad = 1, g
           {content}
         </ScrollView>
       ) : content}
-      {foot ? <View style={{ paddingHorizontal: theme.space(pad), paddingTop: theme.space(0.5), paddingBottom: theme.space(0.5) + bottom }}>{foot}</View> : null}
+      {foot ? <View style={{ paddingHorizontal: room, paddingTop: theme.space(1), paddingBottom: theme.space(1) + bottom }}>{foot}</View> : null}
     </>
   );
   return (

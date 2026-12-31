@@ -1,7 +1,7 @@
 /** The plain layout pieces: Row, Column, Spacer, Rule (Divider) and Scroll. Distances are steps of the look's spacing. */
 import type { ReactNode, Ref } from 'react';
 import { ScrollView, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme, type Tones } from '@theme';
+import { useTheme, type Level, type Tones } from '@theme';
 
 type Place = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 type Spread = 'start' | 'center' | 'end' | 'between' | 'around';
@@ -21,8 +21,10 @@ export interface BoxProps {
   /** takes the room that is left */
   grow?: boolean;
   tone?: keyof Tones;
-  /** true: the look's corner; or points */
-  corner?: boolean | number;
+  /** true or 'm': the look's corner; 's' small things, 'l' cards and sheets, 'full' round; or points */
+  corner?: boolean | number | 's' | 'm' | 'l' | 'full';
+  /** lifts it off the ground in the look's own way: 1 a card, 2 floating, 3 over everything. Ground colour: card */
+  raised?: Level;
   testID?: string;
   label?: string;
   className?: string;
@@ -40,8 +42,9 @@ function useBox(p: BoxProps): ViewStyle {
   if (p.spread) box.justifyContent = JUSTIFY[p.spread];
   if (p.grow) { box.flexGrow = 1; box.flexShrink = 1; box.minWidth = 0; }
   if (p.tone) box.backgroundColor = theme.tone[p.tone];
-  if (p.corner) box.borderRadius = p.corner === true ? theme.corner : p.corner;
-  return box;
+  else if (p.raised) box.backgroundColor = theme.tone.card;
+  if (p.corner) box.borderRadius = p.corner === true ? theme.corner : typeof p.corner === 'number' ? p.corner : theme.radius[p.corner];
+  return p.raised ? Object.assign(box, theme.elevation(p.raised)) : box;
 }
 
 export function Column(props: BoxProps) {

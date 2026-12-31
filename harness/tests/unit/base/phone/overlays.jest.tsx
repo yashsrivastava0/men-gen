@@ -20,7 +20,7 @@ jest.mock('@lodev09/react-native-true-sheet', () => {
 jest.mock('sonner-native', () => ({ toast: { custom: jest.fn(), dismiss: jest.fn() }, Toaster: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@theme', () => ({
-  useTheme: () => ({ dark: false, tone: new Proxy({}, { get: () => '#000000' }), corner: 12, space: (n = 1) => n * 8, motion: {}, reducedMotion: true }),
+  useTheme: () => ({ dark: false, tone: new Proxy({}, { get: () => '#000000' }), corner: 12, radius: { s: 7, m: 12, l: 20, full: 999 }, buttonCorner: 12, depth: 'soft', elevation: () => ({}), transition: 'rise', space: (n = 1) => n * 8, motion: {}, reducedMotion: true }),
 }));
 jest.mock('../../../../template/frontend/base/motion/motion', () => ({ useMotion: () => ({ still: true, ms: 0, to: (v: number) => v, started: () => {} }) }));
 jest.mock('../../../../template/frontend/base/motion/Appear', () => ({ Appear: ({ children }: any) => children }));

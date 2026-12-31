@@ -1,8 +1,8 @@
 /** Turns a font role of the look into a text style, at the text size that is asked for (design 3.2: no cap, nothing cut). */
 import type { TextStyle } from 'react-native';
-import type { LookSpec } from '../../runtime/contract';
+import type { AppLook } from './kinds';
 
-export type LetterStyle = Pick<TextStyle, 'fontFamily' | 'fontSize' | 'lineHeight' | 'fontWeight'>;
+export type LetterStyle = Pick<TextStyle, 'fontFamily' | 'fontSize' | 'lineHeight' | 'fontWeight' | 'letterSpacing' | 'textTransform'>;
 
 /** Roles the ready parts ask for, and which role of the look stands in when it has no such name. */
 const INSTEAD: Record<string, string[]> = {
@@ -15,15 +15,25 @@ const INSTEAD: Record<string, string[]> = {
   note: ['small', 'caption', 'quiet', 'body'],
   small: ['note', 'caption', 'body'],
   number: ['display', 'title', 'body'],
+  eyebrow: ['overline', 'label', 'note', 'small', 'body'],
 };
 
-export function fontRole(fonts: LookSpec['fonts'], role: string): string {
+/** Large letters are pulled together and small ones opened, where the look says nothing. */
+function trackingOf(size: number, caps: boolean): number {
+  if (caps) return 0.08;
+  if (size >= 30) return -0.022;
+  if (size >= 22) return -0.014;
+  if (size <= 13) return 0.012;
+  return 0;
+}
+
+export function fontRole(fonts: AppLook['fonts'], role: string): string {
   if (fonts[role]) return role;
   for (const other of INSTEAD[role] ?? []) if (fonts[other]) return other;
   return fonts.body ? 'body' : (Object.keys(fonts)[0] ?? role);
 }
 
-export function lettersOf(fonts: LookSpec['fonts'], role: string, textScale: number): LetterStyle {
+export function lettersOf(fonts: AppLook['fonts'], role: string, textScale: number): LetterStyle {
   const font = fonts[fontRole(fonts, role)];
   if (!font) return {};
   const size = font.size * textScale;
@@ -34,5 +44,7 @@ export function lettersOf(fonts: LookSpec['fonts'], role: string, textScale: num
     fontSize: size,
     lineHeight: Math.ceil(Math.max(line, size)),
     fontWeight: String(font.weight) as TextStyle['fontWeight'],
+    letterSpacing: Math.round(size * (font.tracking ?? trackingOf(font.size, !!font.caps)) * 100) / 100,
+    ...(font.caps ? { textTransform: 'uppercase' as const } : null),
   };
 }

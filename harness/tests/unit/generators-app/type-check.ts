@@ -53,6 +53,7 @@ export function typeProblems(model: AppModel, more: Record<string, string> = {})
   for (const [path, data] of [...appOutputs(model), ...appSeeds(model)]) if (typeof data === 'string') put(path, data);
   for (const [path, data] of Object.entries({ ...STAND_INS, ...more })) put(path, data);
   put('runtime/contract.ts', readFileSync(join(import.meta.dirname, '../../../template/runtime/contract.ts'), 'utf8'));
+  put('frontend/theme/kinds.ts', readFileSync(join(import.meta.dirname, '../../../template/frontend/theme/kinds.ts'), 'utf8'));
 
   const options: ts.CompilerOptions = {
     strict: true, noUncheckedIndexedAccess: true, noEmit: true, skipLibCheck: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,

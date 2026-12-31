@@ -35,9 +35,11 @@ export function ButtonBase({ testID, label, about, busyLabel, onPress, blocked, 
   const colour = theme.tone[grey ? 'onDisabled' : (letters ?? on[fill] ?? 'onGround')];
   const reasonId = subId(testID, `not_${reasonNumber}`);
   const face: ViewStyle = {
-    minHeight: 48, paddingHorizontal: theme.space(1), paddingVertical: theme.space(0.5), borderRadius: theme.corner,
+    minHeight: 50, paddingHorizontal: theme.space(2), paddingVertical: theme.space(1), borderRadius: theme.buttonCorner,
     alignItems: 'center', justifyContent: 'center', alignSelf: wide ? 'stretch' : 'flex-start',
   };
+  // only the main button of a screen lies above the ground; in a look without shadows it lies flat like the rest
+  const lifted = fill === 'main' && !grey && theme.depth !== 'line' && theme.depth !== 'flat' ? theme.elevation(1) : null;
   const ground = grey ? { backgroundColor: theme.tone.disabled } : fill === 'none' || className?.includes('bg-') ? null : { backgroundColor: theme.tone[fill] };
   // Both texts lie in the same cell, so the button is always as wide as the longer one.
   const words = (text: string, shown: boolean) => (
@@ -45,7 +47,7 @@ export function ButtonBase({ testID, label, about, busyLabel, onPress, blocked, 
   );
   return (
     <View style={{ alignSelf: wide ? 'stretch' : 'flex-start', gap: theme.space(0.25) }}>
-      <Press testID={testID} label={about ?? (busy && busyLabel ? busyLabel : label)} onPress={onPress} blocked={blocked} busy={busy} describedBy={grey && showReason ? reasonId : undefined} className={className} style={[face, ground, style]} {...press}>
+      <Press testID={testID} label={about ?? (busy && busyLabel ? busyLabel : label)} onPress={onPress} blocked={blocked} busy={busy} describedBy={grey && showReason ? reasonId : undefined} className={className} style={[face, ground, lifted, style]} {...press}>
         <View style={{ flexDirection: iconAfter ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'center', gap: theme.space(0.5) }}>
           {icon || busy ? (
             <View aria-hidden style={{ minWidth: 20, alignItems: 'center' }}>
