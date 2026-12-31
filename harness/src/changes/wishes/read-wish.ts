@@ -184,8 +184,23 @@ function elementWish(change: ChangeRecord, model: AppModel, named: string[]): Re
   const where = [...new Set(hits.map((h) => `“${model.screens[h.screen]!.title}”`))];
   return {
     ...blank('behaviour', `“${text}” leaves ${where.join(' and ')}.`), screens: [...new Set(hits.map((h) => h.screen))],
-    operations: hits.map((h) => ({ op: 'element.remove', screen: h.screen, kind: h.kind, name: h.name, why: change.wish })),
+    operations: [
+      // a sentence of its own ("Copied") goes first, or the app model refuses to lose what it hangs on
+      ...[...new Set(hits.flatMap((h) => wordsOnly(model, h.screen, h.name)))].map((key): ModelOp => ({ op: 'word.remove', key, why: change.wish })),
+      ...hits.map((h): ModelOp => ({ op: 'element.remove', screen: h.screen, kind: h.kind, name: h.name, why: change.wish })),
+    ],
   };
+}
+
+/** The texts that hang on an element and are not its label, which nothing else shows. */
+function wordsOnly(model: AppModel, screen: string, name: string): string[] {
+  const id = name.startsWith(`${screen}.`) ? name : `${screen}.${name}`;
+  const s = model.screens[screen]!;
+  const elements = Object.values(model.screens).flatMap((x) => [...Object.entries(x.parts), ...Object.entries(x.inputs), ...Object.entries(x.actions)]);
+  const label = s.actions[name]?.word ?? s.parts[name]?.word;
+  return Object.entries(model.words[model.app.languages[0] ?? 'en'] ?? {})
+    .filter(([key, w]) => key !== label && (w.at === id || w.at.startsWith(`${id}.`)) && !elements.some(([other, e]) => other !== name && e.word === key))
+    .map(([key]) => key);
 }
 
 function pointedWord(change: ChangeRecord, model: AppModel): string | null {

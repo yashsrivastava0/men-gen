@@ -21,27 +21,28 @@ import { task as todo } from '../practice/models.ts';
 import { world } from './fakes.ts';
 
 const GYM = resolve(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book');
+const BOX = resolve(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book');
 /** one new screen, "How booking works", opened by a new button on the profile: what `add <app> <folder>` takes */
 const MORE = resolve(import.meta.dirname, '../../fixtures/gym-add-booking-rules');
 const store = createAppModelStore();
 let gym: AppModel;
-beforeAll(async () => {
-  const paths = buildPaths(await mkdtemp(join(tmpdir(), 'gym-intake-')), 'app');
-  const made = await runIntake({ bookDir: GYM, paths, config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine);
-  gym = made.model!;
-});
+const modelOf = async (book: string): Promise<AppModel> => {
+  const paths = buildPaths(await mkdtemp(join(tmpdir(), 'wishes-intake-')), 'app');
+  return (await runIntake({ bookDir: book, paths, config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine)).model!;
+};
+beforeAll(async () => { gym = await modelOf(GYM); });
 
 const files = async (dir: string): Promise<string[]> => (await readdir(dir, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => relative(dir, join(e.parentPath, e.name)));
 const text = (path: string): Promise<string> => readFile(path, 'utf8').catch(() => '');
 
 /** The gym app as after its first preview, and a change service whose workers are the practice ones. */
-async function gymWorld() {
+async function gymWorld(book = GYM, app: AppModel = gym) {
   const w = await world({ gate: async (task) => { await publish(task); return {}; } });
   const deps = w.deps as unknown as { models: typeof store; workspace: Record<string, (...args: never[]) => unknown> };
   deps.models = store;
-  await store.save(w.paths.live, gym);
-  for (const screen of Object.keys(gym.screens)) { // the screens of the first preview, as the practice screen worker wrote them
-    for (const f of practiceAnswers(gym, todo({ role: 'screen', kind: 'screen', screen })).files) await w.put(w.paths.live, f.path, f.content);
+  await store.save(w.paths.live, app);
+  for (const screen of Object.keys(app.screens)) { // the screens of the first preview, as the practice screen worker wrote them
+    for (const f of practiceAnswers(app, todo({ role: 'screen', kind: 'screen', screen })).files) await w.put(w.paths.live, f.path, f.content);
   }
   const copyDir = (id: string): string => join(w.paths.work, id);
   deps.workspace['makeCopy'] = (async (t: TaskRecord) => { await cp(w.paths.live, copyDir(t.id), { recursive: true }); return copyDir(t.id); }) as never;
@@ -81,10 +82,10 @@ async function gymWorld() {
     if (task.role === 'test-writer') expect(await lintTests(copy, await store.load(copy), task.screen, null)).toEqual([]);
     await w.state.saveTask({ ...task, status: 'done', model_ops: made.modelOps, files: made.files.map((f) => ({ path: f.path, action: 'write' as const, sha256: null })) });
   }
-  const { bookHash } = await readBook(GYM, 20_000_000);
+  const { bookHash } = await readBook(book, 20_000_000);
   const answers = { country: 'DE', currency: 'EUR' };
   Object.assign(w.state.build(), { book_hash: bookHash, answers });
-  await cp(join(GYM, 'records.json'), join(w.paths.live, 'spec', 'records.json'), { recursive: true });
+  await cp(join(book, 'records.json'), join(w.paths.live, 'spec', 'records.json'), { recursive: true });
   const convert = (additions: string[]) => additionModels({ book: join(w.paths.live, 'spec'), additions, bookHash, answers, paths: w.paths, config });
   const service = createChanges({ ...w.deps, additions: createAdditions(w.deps, convert) });
   const roles: string[] = [];
@@ -130,6 +131,15 @@ describe('change requests on the gym book with the practice workers', { timeout:
     expect(Object.keys((await g.model()).screens['SCR-007']!.actions)).not.toContain('SCR-007.sign_out');
     expect(await g.live('frontend/screens/SCR-007/Screen.tsx')).not.toContain('SCR-007.sign_out');
     expect(await g.live('tests/SCR-007/screen.spec.ts')).toContain('await expect(phone.id(\'SCR-007\')).not.toContainText(\'Sign out\');');
+  });
+
+  it('a removal of a button that says something after the press takes that sentence with it', async () => {
+    const g = await gymWorld(BOX, await modelOf(BOX));
+    expect(await g.ask('remove the "Copy our address" button')).toMatchObject({ status: 'done', after_version: 'v2' });
+    const model = await g.model();
+    expect(Object.keys(model.screens['SCR-018']!.actions)).not.toContain('SCR-018.copy_address');
+    expect(Object.keys(model.words['en']!).filter((k) => k.startsWith('me_show.copy_address'))).toEqual([]);
+    expect(await g.live('frontend/screens/SCR-018/Screen.tsx')).not.toContain('copy_address');
   });
 
   it('a look: the corners, with no worker at all', async () => {
