@@ -2,7 +2,7 @@
 # it really used in cost.json, and these are set from that.
 #
 # unit: what the calls are counted by. per_unit: calls for each one. in / out: tokens of one call, its tries and the
-# longer retry included (out: with thinking). Measured on a live Haiku run of one small app (2027-01-01), except the rows
+# longer retry included (out: with thinking). Measured on a live run of one small app (2027-01-01), except the rows
 # marked "guess": those calls did not finish in that run.
 room: 1.25                    # a run starts only when the money left holds this many times the expected model cost
 pages_per_order: 3            # pages a run is expected to read for each order, at most the page limit
