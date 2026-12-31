@@ -20,6 +20,7 @@ describe('the phone build', () => {
     ['sheets are TrueSheet and short messages are sonner-native', 'overlays.jest.tsx'],
     ['calendar, biometrics and keep-awake answer from their libraries', 'abilities.jest.tsx'],
     ['the server address comes by the link of the QR code', 'server-address.jest.tsx'],
+    ['a stored sound is played by the phone\'s own audio library', 'sounds.jest.tsx'],
   ])('%s', async (_what, file) => {
     const { code, said } = await jest(file);
     expect(code, said).toBe(0);

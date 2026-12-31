@@ -25,6 +25,11 @@ export function permissionOf(p: { granted: boolean; canAskAgain: boolean; status
   return p.canAskAgain ? 'denied' : 'blocked';
 }
 
+/** How often the app asked the phone about each ability: a test reads it to know which touch needs a permission. */
+const times = new Map<string, number>();
+export const noted = (ability: string): void => { times.set(ability, (times.get(ability) ?? 0) + 1); };
+export const consulted = (): Record<string, number> => Object.fromEntries(times);
+
 /** Answers forced by a test or the demo panel, by ability name. */
 const forced = new Map<string, Permission>();
 export function forcePermission(ability: string, answer: 'granted' | 'denied' | 'undetermined'): void {
@@ -42,8 +47,12 @@ export function permission(ability: string, status: () => Promise<Permission>, a
     }
   };
   return {
-    status: () => (forced.has(ability) ? Promise.resolve(forced.get(ability) ?? 'unavailable') : guard(status)),
+    status: () => {
+      noted(ability);
+      return forced.has(ability) ? Promise.resolve(forced.get(ability) ?? 'unavailable') : guard(status);
+    },
     ask: () => {
+      noted(ability);
       const set = forced.get(ability);
       if (set === 'not_asked') forced.set(ability, 'granted');
       return set ? Promise.resolve(forced.get(ability) ?? 'unavailable') : guard(ask);

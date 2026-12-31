@@ -3,24 +3,21 @@ import * as kit from '@kit';
 import { Tabs } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Bar as ReadyBar } from '../../frontend/base/Bar';
 import { front } from '../app/moving/front';
 import { allRoutes, jumpTo, nav } from '../app/moving/go';
 import { tabName } from '../app/moving/values';
-import { useLook } from '../app/words/look';
 import { hasWord, sayAny } from '../app/words/say';
+import { ownBar, type BarPart } from './bar-parts';
 import { me } from './seam';
 
 export interface Place { route: string; label: string; testID: string; active: boolean }
 export interface BarProps { places: readonly Place[]; onGo: (route: string) => void }
 
-/**
- * The app's own bar when the kit has one named PlaceBar or Bar, else the ready one of frontend/base, else the plain one below.
- * A part that is still the stub code wrote (`isStub`) draws its name and no place to press, so it is passed over.
- */
-const parts = kit as unknown as Record<string, (ComponentType<BarProps> & { isStub?: boolean }) | undefined>;
-const OwnBar = [parts.PlaceBar, parts.Bar].find((part) => part && !part.isStub);
+type KitBar = ComponentType<BarProps> & BarPart;
+/** The app's own bar (a part named PlaceBar, TabBar …, see bar-parts.ts) when it draws the places, else the ready one of frontend/base. */
+export const barFor = (parts: Record<string, KitBar | undefined>): ComponentType<BarProps> => ownBar(parts) ?? ReadyBar;
+const Drawn = barFor(kit as unknown as Record<string, KitBar | undefined>);
 
 /** The places of a role, at most 5; without a role those of the only role there is. Empty: no bar. */
 export function placesFor(role: string | null): string[] {
@@ -38,23 +35,7 @@ export function MainBar() {
     route: name, active: name === route, testID: `bar.${name}`,
     label: hasWord(`bar.${name}`) ? sayAny(`bar.${name}`) : allRoutes[name]?.title ?? name,
   }));
-  const Drawn = OwnBar ?? PlainBar;
   return <Drawn places={places} onGo={(name) => void jumpTo(name)} />;
-}
-
-function PlainBar({ places, onGo }: BarProps) {
-  const { colour } = useLook();
-  const { bottom } = useSafeAreaInsets();
-  return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', paddingBottom: bottom, backgroundColor: colour.ground ?? '#fff' }}>
-      {places.map((p) => (
-        <Pressable key={p.route} testID={p.testID} onPress={() => onGo(p.route)} accessibilityRole="tab" accessibilityState={{ selected: p.active }}
-          style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
-          <Text numberOfLines={2} style={{ textAlign: 'center', fontWeight: p.active ? '700' : '400', color: (p.active ? colour.main : colour.letters) ?? '#111' }}>{p.label}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
 }
 
 export function MainPlaces() {

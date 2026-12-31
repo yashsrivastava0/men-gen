@@ -1,5 +1,5 @@
 /**
- * TC-01 to TC-17 (design 7.5): one Playwright file for one screen, from structured fields only. It lies at tests/<SCR>/typed.spec.ts.
+ * TC-01 to TC-19 (design 7.5): one Playwright file for one screen, from structured fields only. It lies at tests/<SCR>/typed.spec.ts.
  * A check whose starting state is missing skips itself with "did-not-run: …": it is never a pass.
  */
 import type { AppModel } from '../../contracts/index.ts';
@@ -9,6 +9,11 @@ import { knownIds } from '../house/acting.ts';
 import { typedHead } from './head.ts';
 
 const q = (v: unknown): string => JSON.stringify(v);
+/** What a person can refuse, by the ability's name in the book -> the permission the runtime asks. Photos need none: the phone's own chooser is used. */
+const PERMISSION: Record<string, string> = {
+  biometrics: 'biometrics', calendar: 'calendar', camera: 'camera', location: 'location', place: 'location',
+  notifications: 'push_remote', push_local: 'push_remote', push_remote: 'push_remote',
+};
 
 export function typedSpec(model: AppModel, screenId: string): string {
   const s = model.screens[screenId];
@@ -18,9 +23,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
   const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), p }));
   const actions = Object.entries(s.actions).map(([k, a]) => ({ id: fullId(s.id, k), key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] }));
   const out: string[] = [];
-  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = []) => out.push(
+  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = [], permissions?: Record<string, string>) => out.push(
     `test(${q(`${tc} ${item} ${what}`)}${tags.length ? `, { tag: ${q(tags)} }` : ''}, async ({ world }) => {`,
-    `  const phone = await start(world, ${q(states)});`, ...body.map((l) => `  ${l}`), '});', '');
+    `  const phone = await start(world, ${q(states)}${permissions ? `, ${q(permissions)}` : ''});`, ...body.map((l) => `  ${l}`), '});', '');
   const guards = (a: (typeof actions)[number], ...more: string[]) => [...new Set([...(a.call?.writes ? ['@saved-data'] : []), ...(Object.values(a.call?.in ?? {}).some((f) => f.type === 'money') ? ['@money'] : []), ...more])];
 
   for (const mode of modes.length ? modes : ['typical']) {
@@ -83,6 +88,16 @@ export function typedSpec(model: AppModel, screenId: string): string {
     `const found = await phone.id(${q(s.id)}).first().locator('[role="button"], button, input, textarea, [role="switch"], [role="checkbox"]').evaluateAll((all) => all.map((el) => el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'));`,
     "expect(found.map((id) => id.split(':')[0]!).filter((id) => !known.has(id))).toEqual([]);"]);
   test('TC-17', s.id, 'keeps its layout on a small phone and with large text', [first], ['await atSmallAndLargeText(phone, async (p) => { await noSidewaysScroll(p); await nothingCutOff(p); });', 'await enoughContrast(phone);']);
+  test('TC-18', s.id, 'keeps its text readable in dark mode', [first], ['await inDarkMode(phone, async (p) => { await enoughContrast(p); });']);
+  const refusable = new Set(Object.entries(model.phone).filter(([, p]) => p.screens.includes(s.id)).flatMap(([ability]) => PERMISSION[ability] ?? []));
+  for (const permission of [...refusable].sort()) {
+    const denied = { [permission]: 'denied' };
+    test('TC-19', s.id, `stands when ${permission} is refused`, [first], ['await standsRefused(phone);'], ['@permission'], denied);
+    for (const a of actions) {
+      test('TC-19', a.id, `answers when ${permission} is refused`, [a.key, first], [
+        'test.slow();', `await refusalIsAnswered(phone, ${q(a.id)}, ${q(permission)}, () => start(world, ${q([a.key, first])}, ${q({ [permission]: 'granted' })}));`], ['@permission'], denied);
+    }
+  }
   const body = out.join('\n');
   return `${typedHead(body, s.id, s.name, s.needs.filter((n) => n.required).map((n) => n.name))}\n${body}`;
 }

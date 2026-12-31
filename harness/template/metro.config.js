@@ -39,7 +39,8 @@ const names = {
 // Lottie's web player: see lottie-web.js.
 const lottieWeb = path.join(root, 'lottie-web.js');
 const lottieEngine = path.join(libraries, '@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm');
-config.resolver.assetExts = [...new Set([...config.resolver.assetExts, 'wasm'])];
+// `ogg` so that a book with such a sound still builds; an iPhone cannot play that format.
+config.resolver.assetExts = [...new Set([...config.resolver.assetExts, 'wasm', 'ogg'])];
 
 config.resolver.resolveRequest = (context, name, platform) => {
   if (name === 'mobigen-lottie-engine') return { type: 'assetFiles', filePaths: [lottieEngine] };
