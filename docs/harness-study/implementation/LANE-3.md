@@ -35,9 +35,11 @@ Neither stop is in Studio; both are in the build engine.
 
 **Fixed after the first report** (the owner's request): the unit check in `harness/src/checks/steps/unit.ts` read Vitest's answer from the output, while Vitest 5.1.2 writes it to a file, so every practice build of Box by Box stopped at phase 1. It now names the file and reads it (`tests/unit/checks/unit-step.test.ts`). The night-run branch (lane 1) holds its own version of this fix in the same lines; keep one of the two when it merges.
 
+**Fixed with it:** after lane 2 was merged, phase 1 stopped again, because the new phone-sheet library could not load in the component tests. `harness/template/jest.config.js` now points Jest to the library's own test stand-in. After that a practice build of Box by Box passed phase 1 again on the merged code; `gym-classes` still stops where it did.
+
 ## What was seen working
 
-- `pnpm check`: green (types for the harness and the page, layers 0 problems, 820 unit tests passed, 33 skipped).
+- `pnpm check`: green (types for the harness and the page, layers 0 problems; after the merge of lane 2, 933 unit tests passed, 33 skipped).
 - `tests/integration/studio.test.ts`: 6 passed in Chromium. It uses the real page server, Studio's routes and the reference app really exported and served; only the conductor is the pretend build of `scripts/demo-build.ts`. Covered: the tree (no `.env`, no `node_modules`), a file in Monaco, a change on disk appearing and marked, the preview frame, "Point at something", answering a question, dark and light with no console error and no policy refusal.
 - Real `studio` runs on both books: files, code, activity, problems, question banner, phases; no console or policy errors. Box by Box showed its preview. Reopening by app name showed the preview and the failed steps (tried on a build made with a trial patch).
 - File routes refuse `..`, absolute paths, links that lead out, `.env` and keys, files over 1 MB and binary files (unit tests).
