@@ -83,6 +83,19 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     }
   });
 
+  it('an area where every call needs a value, as signing in does, still has a test that runs: the lint refuses a skipped one', () => {
+    const area = Object.values(model.calls)[0]!.area;
+    const signingIn = structuredClone(model);
+    for (const call of Object.values(signingIn.calls).filter((c) => c.area === area)) {
+      call.method = 'POST';
+      call.in = { email: { type: 'text', book_type: 'email', required: true, many: false, ref: '', of: '', means: '', with_error: '', choices: [] } };
+      call.in_order = ['email'];
+    }
+    const [file] = practiceAnswers(signingIn, task({ role: 'test-writer', kind: 'tests', area: `calls/${area}` })).files;
+    expect(file!.content).not.toMatch(/\.(skip|todo|only)\b/);
+    expect(file!.content.match(/^\s*test\(/gm)?.length).toBeGreaterThan(0);
+  });
+
   // the shell takes a part as the bar only with the mark `drawsPlaces` (runtime/shell/bar-parts.ts), not by its name
   it('no practice part claims to draw the main places, so the ready bar stands and every place can be touched', () => {
     const files = practiceAnswers(model, task({ role: 'kit', kind: 'kit' })).files;
