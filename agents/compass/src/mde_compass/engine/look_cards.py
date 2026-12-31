@@ -602,6 +602,13 @@ def _own_colours(look: LookPart, words: str, word_id: str, base: Palette, langua
     return True
 
 
+def _first_fitting(palettes: Sequence[Palette], wanted: str) -> Palette | None:
+    """A set of that temperature, on a light ground when there is one: easier on the eyes."""
+    fitting = [p for p in palettes if lw.fits_temperature(p, wanted)]
+    light = [p for p in fitting if lc.luminance(p.ground) > 0.5]
+    return (light or fitting or [None])[0]
+
+
 def _by_temperature(
     look: LookPart, words: str, word_id: str, refused: list[str], language: str
 ) -> None:
@@ -610,7 +617,7 @@ def _by_temperature(
     if not wanted:
         return
     offered = lf.palettes(words, language, refused=refused, count=24)
-    if fits := next((p for p in offered if lw.fits_temperature(p, wanted)), None):
+    if fits := _first_fitting(offered, wanted):
         _own(look.colours, words, word_id)
         look.palette, look.colours.label = fits, fits.name
 
@@ -702,7 +709,7 @@ def apply_look_answer(
         offered = [o.look.palette for o in card.options if o.look and o.look.palette]
         offered = [p for p in offered if not lw.is_refused(p, _refused_of(package))]
         more = lf.palettes(words, language, refused=_refused_of(package), count=24)
-        fits = next((p for p in [*offered, *more] if lw.fits_temperature(p, wanted)), None)
+        fits = _first_fitting([*offered, *more], wanted)
         if fits is not None:
             drawn = drawn.model_copy(update={"palette": fits})
 

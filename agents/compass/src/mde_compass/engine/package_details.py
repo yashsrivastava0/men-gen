@@ -107,10 +107,12 @@ def link_basics(pack: Package, skip: frozenset[str] = frozenset()) -> None:
     for m in pack.messages:
         if m.id in skip or m.opens:
             continue
-        rules = set(re.findall(r"\bR\d+\b", m.when))
-        about = [s for s in places if rules & set(s.rules)]
-        said = fold(f"{m.text} {m.to} {m.reason}")
-        named = [s for s in about if fold(s.name) in said]
+        said = fold(m.text)
+        named = sorted((s for s in places if fold(s.name) in said), key=lambda s: -len(s.name))
+        numbers = set(re.findall(r"\b[RS]\d+\b", m.when))
+        about = [s for s in places if s.id in numbers] or [
+            s for s in places if numbers & set(s.rules)
+        ]
         m.opens = (named or about or places)[0].id
 
 

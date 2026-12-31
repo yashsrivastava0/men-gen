@@ -631,6 +631,7 @@ def take_in(
     word: Callable[[], str] = lambda: "",
     refused: Sequence[str] = (),
     listed: bool = False,
+    later: Sequence[str] = (),
 ) -> list[str]:
     """Features and refusals that came up outside the card (typed beside it, in a later answer, in a document): they go
     into the package too. ``word`` gives the U number of what was said; it is asked for only when something is new.
@@ -653,6 +654,8 @@ def take_in(
             or (status == "in" and is_refused(name, noes))
         ):
             continue
+        if status == "in" and any(same_feature(name, x) for x in later):
+            status = "later"  # their own "voice later" is not the first version
         fresh.append((name, {"in": "in", "later": "later"}.get(status, "refused"), ""))
     for what in (r.strip() for r in refused):
         if not what or any(same_feature(n.what, what) for n in package.not_included):

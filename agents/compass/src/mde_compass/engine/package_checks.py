@@ -268,10 +268,12 @@ def _screens(pack: Package) -> Iterator[Finding]:
     walked = {s for p in pack.paths for s in p.screens}
     first = {w.first_screen for w in pack.people}
     start = pack.screens[0].id if pack.screens else ""
+    # a link in an email or a tapped notification leads there from outside
+    linked = {m.opens for m in pack.messages if m.channel != "in the app"}
     for s in pack.screens:
         if s.id not in walked:
             yield _f("screen_on_no_path", f"{s.id} {s.name} is on no path", s.id)
-        if not s.comes_from and not s.main_place and s.id not in first and s.id != start:
+        if not s.comes_from and not s.main_place and s.id not in first | linked | {start}:
             yield _f("screen_unreachable", f"nothing leads to {s.id} {s.name}", s.id)
         if not s.features:
             yield _f("screen_without_feature", f"{s.id} {s.name} serves no feature", s.id)

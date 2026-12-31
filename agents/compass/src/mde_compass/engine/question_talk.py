@@ -784,6 +784,7 @@ class PackageTalk:
             rec.value if rec is not None and rec.status in USER_GIVEN else None,
             word=word,
             refused=[n for s in self.refused(turn) for n in fc.names_left_out(s) or [s]],
+            later=[n for u in package.words for n in fc.later_in(u.text)],
         )
         if not fresh and rec is not None and rec.value == fc.slot_value(package):
             return

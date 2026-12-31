@@ -159,7 +159,8 @@ def fits_temperature(palette: Palette, kind: str) -> bool:
     if saturation < 0.15:  # a grey is neither
         return False
     if kind == "warm":
-        return degrees <= 65 or degrees >= 320
+        ground_red, ground_blue = int(palette.ground[1:3], 16), int(palette.ground[5:7], 16)
+        return (degrees <= 65 or degrees >= 320) and ground_red >= ground_blue
     return 150 <= degrees <= 270
 
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
@@ -384,6 +385,17 @@ def settle(pack: Package, numbers: join.Numbers) -> None:
     marks.drop_answered(pack)
     marks.open_lines(pack, numbers.give)
     join.mend_links(pack)
+    _drop_short_names(pack)
+
+
+_SHORT_NAME = re.compile(r"\bnew[FGSRMTVWPN]?\d+\b ?")
+
+
+def _drop_short_names(pack: Package) -> None:
+    """ "new1" is what a call named a record it never wrote: left in a sentence it means nothing."""
+    for spot in text_spots(pack):
+        if _SHORT_NAME.search(spot.value) and getattr(spot.holder, "mark", "") != "said":
+            spot.put(_SHORT_NAME.sub("", spot.value).replace("( ", "(").replace(" )", ")").strip())
 
 
 def _name_what_left(pack: Package, before: Package | None) -> None:

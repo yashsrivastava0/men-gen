@@ -285,20 +285,21 @@ def drop_answered(pack: Package) -> None:
     ]
 
 
+def _says_it(owner: str, text: str) -> bool:
+    """No gap to fill and nothing asked: a sentence that ends, or any sentence about a kind of person."""
+    if "[" in text or "?" in text:
+        return False
+    return owner.startswith("W") or text.rstrip().endswith((".", "।"))
+
+
 def open_lines(pack: Package, give: Give | None = None) -> None:
     """A line that is marked open and that nobody asks for gets its open point."""
     asked = {a for o in pack.open_points for a in o.about} | {
         a for c in pack.please_check for a in c.about
     }
     for owner, _, m in list(models(pack)):
-        if (
-            owner.startswith("W")
-            and isinstance(m, Line)
-            and m.mark == "open"
-            and m.filled()
-            and "[" not in m.text
-        ):
-            m.mark = "guess"  # it says something whole about a person: our guess, to be changed
+        if isinstance(m, Line) and m.mark == "open" and m.filled() and _says_it(owner, m.text):
+            m.mark = "guess"  # it says something whole: our guess, to be changed
             continue
         if (owner[0] in NOT_CHECKED_KINDS and owner[1:].isdigit()) or owner in asked:
             continue
