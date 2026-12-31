@@ -60,3 +60,12 @@ machine:  {builds_max: 1}
 disk:     {free_min_gb: 5}
 preview:  {wait_for_examples: true, port: 5290}
 write:    {max_bytes: 200000}
+# web_fetch and web_search, for the fixer only (design 5.3). Off unless `enabled: true`. Only the listed sites are read.
+web:
+  enabled: false
+  domains: [docs.expo.dev, reactnative.dev, react.dev, developer.mozilla.org, typescriptlang.org, docs.swmansion.com, zod.dev, hono.dev, orm.drizzle.team, pglite.dev, tanstack.com, docs.uniwind.dev]
+  calls_max: 4           # for one conversation
+  max_bytes: 500000      # of one page
+  timeout_s: 20
+  search_uses: 3         # searches inside one call of web_search
+  search_price: 10000    # micro-USD for one search (USD 10 for 1,000; check the vendor's page before turning it on)

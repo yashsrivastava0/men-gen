@@ -53,6 +53,14 @@ export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
   disk: z.strictObject({ free_min_gb: z.number().min(0) }),
   preview: z.strictObject({ wait_for_examples: z.boolean(), port: z.number().int().min(1024).max(65_535) }),
   write: z.strictObject({ max_bytes: some }),
+  // web_fetch and web_search for the fixer (design 5.3). Left out or `enabled: false`: the fixer has no web.
+  web: z.strictObject({
+    enabled: z.boolean(),
+    domains: z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/, 'a site name such as docs.expo.dev')),
+    calls_max: count, max_bytes: some, timeout_s: some,
+    search_uses: z.number().int().min(1).max(5),
+    search_price: count, // micro-USD the vendor charges for one search, on top of the tokens
+  }).optional(),
 });
 
 export const modelSchema: z.ZodType<Omit<ModelRecord, 'id'>> = z.strictObject({

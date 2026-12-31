@@ -31,7 +31,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const holes = tasks.filter((t) => ['screen', 'example'].includes(t.kind) && t.status === 'placeholder' && tasks.findLast((x) => x.screen === t.screen && x.kind === t.kind) === t);
   return {
     build,
-    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(tasks, s.id), shot: (shots.findLast((e) => e.screen === s.id)?.data.shot as string | undefined) ?? null })),
+    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(tasks, s.id), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
     tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd })),
     questions: state.questions(),

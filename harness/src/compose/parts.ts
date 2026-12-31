@@ -104,7 +104,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const pictures = createPictures({ paths, config, clock, state, env });
   const toolbox = createTools({
     paths, config, clock, state, workspace, processes, checks, trials, gate: doneGate, requests, models, generators, pictures,
-    opHelp: opHelpLine, skills,
+    opHelp: opHelpLine, skills, modelPort,
   });
   const phone = createPhone({ paths, config, clock, state, processes });
   const backend = backendPart({

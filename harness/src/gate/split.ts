@@ -13,7 +13,7 @@ import type { GateQueue } from './queue.ts';
 import { applyTask } from './steps/apply-task.ts';
 import { buildAndStart, startScreens } from './steps/build-batch.ts';
 import { verifyLive } from './steps/verify-live.ts';
-import { verdictText } from './text.ts';
+import { logAbout, verdictText } from './text.ts';
 import type { GateDeps, Judgement, Staged } from './types.ts';
 import { didNotRun, failWith, problemKey } from './types.ts';
 
@@ -94,7 +94,7 @@ async function stage(g: Line, batch: TaskRecord[], base: string): Promise<Staged
       g.queue.settle(task.id, { verdict: 'fail', conflict: true, faults: [], commit: null, text: `fail: ${applied.why}\nThis is not your mistake and no try was counted. Your copy is up to date now. Read those files again, repeat your change where it is needed and call done.` });
       return null;
     } else {
-      d.state.log({ kind: 'error', result: 'fail', task: task.id, why: applied.why });
+      d.state.log({ kind: 'error', result: 'fail', ...logAbout(task, task.done_failures ?? 0), why: applied.why });
       await sendBack(g, task, didNotRun(`harness: ${applied.why}`));
       return null;
     }
@@ -128,7 +128,7 @@ export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise
   const rest = failed ? withoutFailing(d.state.task(task.id), j.problems) : null;
   if (rest) {
     await d.state.saveTask(rest);
-    d.state.log({ kind: 'gate', result: 'fail', task: task.id, why: `left out: ${dropped(rest).join('; ')}` });
+    d.state.log({ kind: 'gate', result: 'fail', ...logAbout(task, task.done_failures ?? 0), why: `left out: ${dropped(rest).join('; ')}` });
     return publish(g, [d.state.task(task.id)]);
   }
   const faults = failed ? await charge(d, task.id, j.problems, j.log) : [];
@@ -138,7 +138,8 @@ export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise
     : { status: 'blocked', step: 'blocked', holds_lease: false });
   await d.state.saveTask(now);
   if (!failed) await d.state.leases.release(task.id);
-  d.state.log({ kind: 'gate', result: j.verdict, task: task.id, checks: j.problems.map((p) => p.check).slice(0, 20), why: j.why });
+  // `charge` has counted this one already: the line says the try that just failed, with the files it was made of
+  d.state.log({ kind: 'gate', result: j.verdict, ...logAbout({ ...now, files: task.files }, (now.done_failures ?? 0) - (failed ? 1 : 0)), checks: j.problems.map((p) => p.check).slice(0, 20), why: j.why });
   g.queue.settle(task.id, { verdict: j.verdict, text: await verdictText(now, j), faults, commit: null });
 }
 

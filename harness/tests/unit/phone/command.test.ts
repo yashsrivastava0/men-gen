@@ -23,7 +23,7 @@ beforeEach(async () => {
     gate: { startPreview: async () => (did.push('start'), { url: 'http://127.0.0.1:5290' }), stopPreview: async () => void did.push('stop') },
     phone: {
       tools: async () => [{ tool: 'xcode', found: false, say: 'Xcode is not installed, so no iPhone app can be built here.' }],
-      test: async () => ({ build: { verdict: 'did-not-run', say: 'Xcode is not installed.' }, flows: { verdict: 'did-not-run', say: 'Maestro is not installed.' } }),
+      test: async () => ({ build: { verdict: 'did-not-run', say: 'Xcode is not installed.' }, flows: { verdict: 'did-not-run', say: 'Maestro is not installed.' }, shots: { verdict: 'did-not-run', say: 'No device to take pictures from.' } }),
       open: async () => ({ ok: true, url: 'http://192.168.1.5:5290', app: 'demo://preview?server=x', say: 'Open it on the phone.', stop: async () => void did.push('closed') }),
     },
   };
@@ -49,6 +49,7 @@ describe('phone <app>', () => {
     expect(await run(['phone', 'demo', '--platform', 'ios'], ctx)).toBe(6);
     expect(lines.join('\n')).toContain('Build    did not run: Xcode is not installed.');
     expect(lines.join('\n')).toContain('Tests    did not run: Maestro is not installed.');
+    expect(lines.join('\n')).toContain('Pictures    did not run: No device');
   });
   it('refuses a wrong platform and an app that is not finished', async () => {
     expect(await run(['phone', 'demo', '--platform', 'windows'], ctx)).toBe(5);

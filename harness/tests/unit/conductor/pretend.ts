@@ -41,6 +41,9 @@ export interface Script {
   verify?: () => 'pass' | 'did-not-run';
   settings?: (s: Settings) => void;
   cost?: number;
+  /** what the build log got, and what a stopped worker says why */
+  log?: (line: Record<string, unknown>) => void;
+  why?: string;
 }
 export interface Life {
   conductor: ReturnType<typeof createConductor>; clock: FakeClock; disk: Disk; saves: () => number; dead: () => boolean;
@@ -75,7 +78,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     faults: () => copyOf(disk.faults), saveFault: (f: FaultRecord) => put(upsert(disk.faults, f)), findings: () => copyOf(disk.findings), saveFinding: (f: Finding) => put(upsert(disk.findings, f)),
     changes: () => copyOf(disk.changes), publications: () => copyOf(disk.publications), addPublication: (x: PublicationRecord) => put(() => disk.publications.push(copyOf(x))),
     revisions: () => copyOf(disk.revisions), verifications: () => copyOf(disk.verifications), addVerifications: (v: VerificationRecord[]) => put(() => disk.verifications.push(...copyOf(v))),
-    ledger: { add: async () => {}, spent: () => disk.spent }, log: () => {}, emit: (type: string, data: Record<string, unknown>) => { if (!dead) disk.events.push({ seq: disk.events.length + 1, ts: '', type, data } as HarnessEvent); },
+    ledger: { add: async () => {}, spent: () => disk.spent }, log: (l: Record<string, unknown>) => script.log?.(l), emit: (type: string, data: Record<string, unknown>) => { if (!dead) disk.events.push({ seq: disk.events.length + 1, ts: '', type, data } as HarnessEvent); },
     events: () => disk.events, subscribe: () => () => {}, flush: async () => {},
     leases: {
       grant: async (id: string, paths: string[]) => (dead ? never<boolean>() : !disk.tasks.some((t) => t.id !== id && t.holds_lease && hit(t.lease, paths))),
@@ -121,7 +124,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
   async function work(spec: WorkerSpec): Promise<WorkerResult> {
     const id = spec.task.id;
     const key = String(spec.task.brief.key);
-    const end = (kind: WorkerResult['kind']): WorkerResult => { working.delete(id); return { kind, why: kind, used: spec.task.used, lastResults: [] }; };
+    const end = (kind: WorkerResult['kind']): WorkerResult => { working.delete(id); return { kind, why: script.why ?? kind, used: spec.task.used, lastResults: [] }; };
     starts.push({ key, job: spec.job, at: clock.ms() });
     jobOf.set(id, spec.job);
     for (const other of working) {

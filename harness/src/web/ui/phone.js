@@ -38,5 +38,6 @@ export async function drawPhone() {
     p.test?.running && el('p', {}, `Building for ${p.test.platform}. This can take many minutes.`),
     result('The phone build', p.test?.build),
     result('The phone tests', p.test?.flows),
+    result('The phone pictures', p.test?.shots),
   ].filter(Boolean).map((n) => /** @type {Node} */ (n)));
 }
