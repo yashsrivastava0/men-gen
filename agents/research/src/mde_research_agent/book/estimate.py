@@ -41,6 +41,7 @@ GUARD_SHARE = Decimal(
 class Estimate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    size: str  # the package's own size, which sets the limits of the run
     orders: int
     full_sheets: int
     short_sheets: int
@@ -128,6 +129,7 @@ def estimate(
     )
     per_credit = price_int(load_prices()["tavily"], "micros_per_credit")
     return Estimate(
+        size=ctx.pack.size,
         orders=len(orders),
         full_sheets=units["full"],
         short_sheets=units["short"],
