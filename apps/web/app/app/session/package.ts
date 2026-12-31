@@ -59,6 +59,11 @@ export function touched(view: PackageView, change: PackageChange): PackageView {
           ),
         },
       };
+    case "remove_person":
+      return {
+        ...view,
+        summary: view.summary.filter((l) => l.target !== `${target}.name`),
+      };
     case "redo_basic": // only our agents can write a part again
       return view;
     case "set_size": {

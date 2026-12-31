@@ -106,6 +106,7 @@ def _choices_and_people(pack: Package) -> list[ViewLine]:
             reason=plain(pack, w.who.text),
             target=f"{w.id}.name",
             action="change_line",
+            remove_label="" if w.id == pack.people[0].id else t(lang, "view.remove_person"),
         )
         for w in pack.people
     ]

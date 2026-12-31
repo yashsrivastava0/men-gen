@@ -35,6 +35,7 @@ class ViewLine(Strict):
     reason: str = ""
     target: str = ""  # "app.name", "A01", "O01"
     action: Literal["", "change_line", "assumed", "answer_open"] = ""
+    remove_label: str = ""  # set where the thing itself can be taken out (a kind of person)
 
 
 class ViewCheck(Strict):
