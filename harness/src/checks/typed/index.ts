@@ -15,13 +15,41 @@ const PERMISSION: Record<string, string> = {
   notifications: 'push_remote', push_local: 'push_remote', push_remote: 'push_remote',
 };
 
+/** The demo person of the book's typical rows who has one of the screen's roles, else the first person there. */
+function demoUser(model: AppModel, who: string[]): string | null {
+  const thing = model.shared['me']?.fields['id']?.refers_to ?? '';
+  const roles = who.map((role) => model.roles[role]?.name.toLowerCase());
+  const people = model.demo.rows.filter((row) => row.set === 'typical' && row.thing === thing);
+  const found = people.find((row) => Object.values(row.values).some((value) => typeof value === 'string' && roles.includes(value.toLowerCase()))) ?? people[0];
+  const id = found?.values['id'];
+  return typeof id === 'string' ? id : null;
+}
+
+/** A source of a row of a list: `listBoxes.boxes.number`. What shows it is drawn once for each row. */
+function ofARow(model: AppModel, source: string): boolean {
+  const [call = '', list = '', ...field] = source.split('.');
+  return field.length > 0 && Object.entries(model.calls[call]?.out ?? {}).some(([name, f]) => f.many && !f.of && name.split('.').at(-1) === list);
+}
+
+/** A source a screen shows as soon as it opens: an answer of a read that needs nothing a person has to type first. */
+function shownAtOnce(model: AppModel, source: string, given: string[]): boolean {
+  const call = model.calls[source.split('.')[0]!];
+  return !!call && !call.writes && Object.entries(call.in).every(([name, f]) => !f.required || given.includes(name));
+}
+
 export function typedSpec(model: AppModel, screenId: string): string {
   const s = model.screens[screenId];
   if (!s) throw new HarnessError('not_found', `There is no screen ${screenId} in the app model.`);
   const modes = Object.keys(s.modes).sort();
-  const first = modes[0] ?? 'typical';
-  const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), p }));
-  const actions = Object.entries(s.actions).map(([k, a]) => ({ id: fullId(s.id, k), key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] }));
+  // buttons and layout are tried in the everyday world; a screen that cannot be opened by plain data falls back to a mode
+  const everyday = ['typical', ...modes.slice(0, 1)];
+  // an ID ending in `:?` also means its repeated items, `SCR-006.done:task-1` (design 7.12)
+  const each = (sources: string[]) => (sources.some((x) => ofARow(model, x)) ? ':?' : '');
+  const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), at: fullId(s.id, k) + each(p.sources), p }));
+  const actions = Object.entries(s.actions).map(([k, a]) => {
+    const rows = each([...Object.values(a.sends), ...Object.values(a.hands_over)]);
+    return { id: fullId(s.id, k), at: fullId(s.id, k) + rows, rows, key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] };
+  });
   const out: string[] = [];
   const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = [], permissions?: Record<string, string>) => out.push(
     `test(${q(`${tc} ${item} ${what}`)}${tags.length ? `, { tag: ${q(tags)} }` : ''}, async ({ world }) => {`,
@@ -32,33 +60,34 @@ export function typedSpec(model: AppModel, screenId: string): string {
     const item = modes.length ? `${s.id}.mode.${mode}` : s.id;
     test('TC-01', item, 'opens without an error', [mode], [`expect((await phone.screen()).screen).toBe(${q(s.id)});`]);
     // a part that may be missing, or stands in place of another, is left to the written tests
-    const here = parts.filter(({ p }) => (p.modes.length ? p.modes.includes(mode) : !p.missing && !p.in_place_of)).map((x) => x.id);
-    const gone = parts.filter(({ p }) => p.modes.length > 0 && !p.modes.includes(mode)).map((x) => x.id);
+    const here = parts.filter(({ p }) => (p.modes.length ? p.modes.includes(mode) : !p.missing && !p.in_place_of)).map((x) => x.at);
+    const gone = parts.filter(({ p }) => p.modes.length > 0 && !p.modes.includes(mode)).map((x) => x.at);
     if (here.length + gone.length) test('TC-02', item, 'shows the parts of this mode and not the others', [mode], [`await everyPartDrawn(phone, ${q(here)}, ${q(gone)});`]);
     test('TC-16', item, 'shows no left-over of the code', [mode], ['await noBrokenText(phone);']);
   }
   for (const [k, i] of Object.entries(s.inputs)) {
     const id = fullId(s.id, k);
-    if (/^(text|long[_ ]text)$/i.test(i.type)) test('TC-03', id, 'takes what is typed', [id.slice(s.id.length + 1), first], [`await phone.type(${q(id)}, 'Abc');`, `await expect(phone.id(${q(id)}).first()).toHaveValue('Abc');`]);
+    if (/^(text|long[_ ]text)$/i.test(i.type)) test('TC-03', id, 'takes what is typed', [id.slice(s.id.length + 1), ...everyday], [`await phone.type(${q(id)}, 'Abc');`, `await expect(phone.id(${q(id)}).first()).toHaveValue('Abc');`]);
   }
   if (actions.length) {
-    test('TC-04', s.id, 'every button can be reached and is large enough', [first], [
-      'const here: string[] = [];', `for (const id of ${q(actions.map((a) => a.id))}) if ((await phone.id(id).count()) > 0) here.push(id);`,
+    test('TC-04', s.id, 'every button can be reached and is large enough', everyday, [
+      'const here: string[] = [];', `for (const id of ${q(actions.map((a) => a.at))}) if ((await phone.id(id).count()) > 0) here.push(id);`,
       "expect(here.length, 'no button of the sheet is on the screen').toBeGreaterThan(0);", 'await buttonsReachable(phone, here);', 'await targetsLargeEnough(phone, here);', 'await everyPartNamed(phone, here);']);
   }
   for (const a of actions) {
-    const states = [a.key, first];
+    const states = [a.key, ...everyday];
     if (a.call) {
       const name = a.a.call;
       const sends = Object.keys(a.a.sends).filter((f) => a.call!.in[f]?.required).sort();
       test('TC-05', a.id, `sends ${name} once`, states, [
-        `const before = (await world.calls(${q(name)}, phone.user ?? undefined)).length;`, `await phone.id(${q(a.id)}).first().click();`, 'await phone.idle();',
+        `const before = (await world.calls(${q(name)}, phone.user ?? undefined)).length;`, `await phone.id(${q(a.at)}).first().click();`, 'await phone.idle();',
         `const rows = (await world.calls(${q(name)}, phone.user ?? undefined)).slice(before);`, 'expect(rows.length).toBe(1);',
         ...(sends.length ? [`expect(Object.keys(rows[0]!.values)).toEqual(expect.arrayContaining(${q(sends)}));`] : [])], guards(a));
       if (a.call.writes) {
-        test('TC-06', a.id, 'two fast taps send one call', states, [`await twoTapsSendOnce(world, phone, ${q(a.id)}, ${q(name)});`], guards(a, '@duplicate'));
-        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', states, [`await lostAnswerIsSafe(world, phone, ${q(a.id)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'));
-        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', states, [`await noInternetSendsNothing(world, phone, ${q(a.id)}, ${q(name)});`], guards(a));
+        test('TC-06', a.id, 'two fast taps send one call', states, [`await twoTapsSendOnce(world, phone, ${q(a.at)}, ${q(name)});`], guards(a, '@duplicate'));
+        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', states, [`await lostAnswerIsSafe(world, phone, ${q(a.at)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'));
+        const grey = a.a.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
+        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', states, [`await noInternetSendsNothing(world, phone, ${q(a.at)}, ${q(name)}${grey < 0 ? '' : `, ${q(`not_${grey + 1}`)}`});`], guards(a));
       }
       for (const [k, f] of Object.entries(a.a.failures)) {
         const code = f.code || k.split('.').pop()!;
@@ -67,37 +96,39 @@ export function typedSpec(model: AppModel, screenId: string): string {
         const target = model.screens[f.leads_to];
         if (!f.says && !target) { out.push(`test.skip(${q(`TC-07 ${id} did-not-run: book gap, no words for ${code}`)}, () => undefined);`, ''); continue; }
         test('TC-07', id, target ? `leads to ${target.id}` : 'shows its words', states, [
-          `await world.fail(${q(name)}, ${q(code)}, 1);`, `await phone.id(${q(a.id)}).first().click();`,
-          target ? `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(target.id)});` : `await expect(phone.id(${q(id)}).first()).toBeVisible();`],
+          `await world.fail(${q(name)}, ${q(code)}, 1);`, `await phone.id(${q(a.at)}).first().click();`,
+          target ? `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(target.id)});` : `await expect(phone.id(${q(id + a.rows)}).first()).toBeVisible();`],
         guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])));
       }
     } else if (model.screens[a.a.leads_to]) {
-      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', states, [`await phone.id(${q(a.id)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`]);
+      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', states, [`await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`]);
     }
   }
   for (const base of ['typical', 'empty', 'full', 'broken']) test('TC-10', s.id, `stands with ${base} data`, [`data-${base}`, `=${base}`], ['await noBrokenText(phone);', 'await noSidewaysScroll(phone);']);
   const writing = Object.entries(model.calls).filter(([, c]) => c.writes).map(([n]) => n).sort();
-  test('TC-12', s.id, 'opening sends no writing call', [first], [`await openingWritesNothing(world, phone, ${q(writing)}, () => phone.open(${q(s.name)}, routeValues(${q([first])})));`], ['@saved-data']);
+  test('TC-12', s.id, 'opening sends no writing call', everyday, [`await openingWritesNothing(world, phone, ${q(writing)}, () => phone.open(${q(s.name)}, routeValues(${q(everyday)})));`], ['@saved-data']);
   if (s.sign_in === 'needed') out.push(
     `test(${q(`TC-13 ${s.id} signed out does not see it`)}, { tag: ["@permission"] }, async ({ world }) => {`, "  await world.load({ base: 'typical', user: null });", '  const phone = await world.phone(null);',
-    `  await phone.open(${q(s.name)}, routeValues(${q([first])}));`, `  await expect.poll(async () => (await phone.screen()).screen).not.toBe(${q(s.id)});`, '});', '');
-  test('TC-14', s.id, 'other data changes what is shown', [first], [
+    `  await phone.open(${q(s.name)}, routeValues(${q(everyday)}));`, `  await expect.poll(async () => (await phone.screen()).screen).not.toBe(${q(s.id)});`, '});', '');
+  // only a screen that shows what was saved, as soon as it opens, can show other data
+  const given = s.needs.map((n) => n.name);
+  if (parts.some(({ p }) => p.sources.some((x) => shownAtOnce(model, x, given)))) test('TC-14', s.id, 'other data changes what is shown', everyday, [
     `const one = (await phone.id(${q(s.id)}).first().innerText()).trim();`, 'const two = await start(world, ["second"]);', `expect((await two.id(${q(s.id)}).first().innerText()).trim()).not.toBe(one);`]);
-  test('TC-15', s.id, 'has nothing to press that the sheet does not name', [first], [
+  test('TC-15', s.id, 'has nothing to press that the sheet does not name', everyday, [
     `const known = new Set<string>(${q([...knownIds(s)].sort())});`,
     `const found = await phone.id(${q(s.id)}).first().locator('[role="button"], button, input, textarea, [role="switch"], [role="checkbox"]').evaluateAll((all) => all.map((el) => el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'));`,
     "expect(found.map((id) => id.split(':')[0]!).filter((id) => !known.has(id))).toEqual([]);"]);
-  test('TC-17', s.id, 'keeps its layout on a small phone and with large text', [first], ['await atSmallAndLargeText(phone, async (p) => { await noSidewaysScroll(p); await nothingCutOff(p); });', 'await enoughContrast(phone);']);
-  test('TC-18', s.id, 'keeps its text readable in dark mode', [first], ['await inDarkMode(phone, async (p) => { await enoughContrast(p); });']);
+  test('TC-17', s.id, 'keeps its layout on a small phone and with large text', everyday, ['await atSmallAndLargeText(phone, async (p) => { await noSidewaysScroll(p); await nothingCutOff(p); });', 'await enoughContrast(phone);']);
+  test('TC-18', s.id, 'keeps its text readable in dark mode', everyday, ['await inDarkMode(phone, async (p) => { await enoughContrast(p); });']);
   const refusable = new Set(Object.entries(model.phone).filter(([, p]) => p.screens.includes(s.id)).flatMap(([ability]) => PERMISSION[ability] ?? []));
   for (const permission of [...refusable].sort()) {
     const denied = { [permission]: 'denied' };
-    test('TC-19', s.id, `stands when ${permission} is refused`, [first], ['await standsRefused(phone);'], ['@permission'], denied);
+    test('TC-19', s.id, `stands when ${permission} is refused`, everyday, ['await standsRefused(phone);'], ['@permission'], denied);
     for (const a of actions) {
-      test('TC-19', a.id, `answers when ${permission} is refused`, [a.key, first], [
-        'test.slow();', `await refusalIsAnswered(phone, ${q(a.id)}, ${q(permission)}, () => start(world, ${q([a.key, first])}, ${q({ [permission]: 'granted' })}));`], ['@permission'], denied);
+      test('TC-19', a.id, `answers when ${permission} is refused`, [a.key, ...everyday], [
+        'test.slow();', `await refusalIsAnswered(phone, ${q(a.at)}, ${q(permission)}, () => start(world, ${q([a.key, ...everyday])}, ${q({ [permission]: 'granted' })}));`], ['@permission'], denied);
     }
   }
   const body = out.join('\n');
-  return `${typedHead(body, s.id, s.name, s.needs.filter((n) => n.required).map((n) => n.name))}\n${body}`;
+  return `${typedHead(body, s.id, s.name, s.needs.filter((n) => n.required).map((n) => n.name), s.sign_in === 'needed' ? demoUser(model, s.who) : null)}\n${body}`;
 }

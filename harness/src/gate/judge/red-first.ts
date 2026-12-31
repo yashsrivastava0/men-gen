@@ -1,4 +1,5 @@
 /** A test proves something only if it fails on the empty placeholder and on the shell (design 7.7, decision B9). */
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
 import { writeAtomic } from '../../core/index.ts';
@@ -10,6 +11,10 @@ import { PASS, didNotRun, failWith, problem } from '../types.ts';
 import { compareWithBook } from './compare.ts';
 import { callTestsMustFail } from './units.ts';
 
+/** `tests/journeys/<name>/…` or `tests/journeys/<name>.spec.ts`: the folder names the journey, not the file in it. */
+const journeyNames = (task: TaskRecord): string[] =>
+  [...new Set(task.files.flatMap((f) => (f.path.startsWith('tests/journeys/') ? [f.path.split('/')[2]!.split('.')[0]!] : [])))];
+
 /** A test task passes when its tests fail where nothing works (step 6) and expect what the book says (step 7). */
 export async function judgeTests(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
   const red = await testsMustFail(d, task, staged);
@@ -20,24 +25,28 @@ export async function judgeTests(d: GateDeps, task: TaskRecord, staged: Staged):
 
 async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
   const screens = testedScreens(task).filter((s) => s in staged.model.screens);
-  const journeys = task.files.flatMap((f) => (f.path.startsWith('tests/journeys/') ? [f.path.split('/').pop()!.split('.')[0]!] : []));
+  const journeys = journeyNames(task);
   if (task.files.some((f) => f.path.startsWith('tests/calls/'))) {
-    const calls = await callTestsMustFail(d, staged);
+    const calls = await callTestsMustFail(d, task, staged);
     if (calls.verdict !== 'pass') return calls;
   }
   if (!screens.length) return task.files.some((f) => f.path.startsWith('tests/calls/')) ? PASS : { ...PASS, notes: ['not run: these tests name no screen, so they were not tried on an empty one'] };
+  // a journey's writer is judged on the journey: the tests of its screens were tried when they were written, and are not its to change
+  const tried = journeys.length ? screens.filter((s) => task.files.some((f) => f.path.startsWith(`tests/${s}/`))) : screens;
   const problems: Problem[] = [];
   for (const kind of ['placeholder', 'shell'] as const) {
-    const dir = join(d.paths.trial, `gate-${kind}`, 'app');
+    const slot = join(`gate-${kind}`, task.id); // the test writers of a batch are judged side by side
+    const dir = join(d.paths.trial, slot, 'app');
     await copyApp(d, d.paths.staging, dir);
     for (const s of screens) {
       const source = kind === 'shell' ? d.generators.shell(staged.model, s) : d.generators.placeholder(staged.model, s, 'This screen is not built yet.');
       await writeAtomic(join(dir, 'frontend/screens', s, 'Screen.tsx'), source);
     }
-    const app = await buildAndStart(d, dir, staged.model, `gate-${kind}`, screens);
+    // nothing of the whole check is used here, and it costs minutes for each writer of the batch
+    const app = await buildAndStart(d, dir, staged.model, slot, screens, false);
     if (app.kind !== 'ok') return didNotRun(`The ${kind} of ${screens.join(', ')} could not be built, so the tests were not tried on it.`);
     try {
-      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, model: staged.model });
+      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens: tried, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, model: staged.model });
       if (run.verdict === 'did-not-run' || !run.results.length) return didNotRun(run.console.slice(-3).join(' ') || `No test ran on the ${kind}.`);
       for (const r of run.results) {
         const more = { ...(r.screen ? { screen: r.screen } : {}), book_lines: r.book_lines };
@@ -46,6 +55,7 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
       }
     } finally {
       await app.built.running.stop();
+      await rm(join(d.paths.trial, slot), { recursive: true, force: true });
     }
   }
   return problems.length ? failWith(problems) : PASS;

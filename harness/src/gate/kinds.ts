@@ -24,7 +24,9 @@ export function isSharedChange(task: TaskRecord): boolean {
 }
 
 export function goesAlone(task: TaskRecord): boolean {
-  return task.change !== null || task.role === 'editor' || isSharedChange(task);
+  // a backend task is judged by the screens on both stores: each test loads its own data into the server, and only one
+  // server opens a database folder, so it is never judged beside another, also when it wrote nothing
+  return task.change !== null || task.role === 'editor' || task.role === 'backend' || isSharedChange(task);
 }
 
 export function isPlaceholder(task: TaskRecord): boolean {

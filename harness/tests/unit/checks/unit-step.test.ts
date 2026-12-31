@@ -1,7 +1,7 @@
-/** The unit test step reads each tool's answer where the tool puts it: Vitest 5 in a file, Jest on its output. */
+/** The unit test step (design 7.3, step 7) reads each tool's answer from the report file it names: Vitest 5 writes there, not to the output. */
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { unitTests } from '../../../src/checks/steps/unit.ts';
 import type { Processes } from '../../../src/contracts/index.ts';
@@ -9,19 +9,22 @@ import type { Processes } from '../../../src/contracts/index.ts';
 let app = '';
 const RULE_TEST = 'tests/rules/RUL-001.test.ts';
 
+async function put(file: string, text: string): Promise<void> {
+  await mkdir(dirname(join(app, file)), { recursive: true });
+  await writeFile(join(app, file), text);
+}
+
 beforeEach(async () => {
   app = await mkdtemp(join(tmpdir(), 'mde-unit-step-'));
-  await mkdir(join(app, 'tests/rules'), { recursive: true });
-  await mkdir(join(app, 'node_modules/.bin'), { recursive: true });
-  await writeFile(join(app, RULE_TEST), '// a test\n');
-  await writeFile(join(app, 'node_modules/.bin/vitest'), '');
+  await put(RULE_TEST, '// a test\n');
+  await put('node_modules/.bin/vitest', '');
 });
 afterEach(() => rm(app, { recursive: true, force: true }));
 
-const answer = (status: string) => JSON.stringify({ testResults: [{ name: join(app, RULE_TEST), assertionResults: [{ status, fullName: 'the rule holds', failureMessages: status === 'failed' ? ['expected 1 to be 2'] : [] }] }] });
+const answer = (status: string, file = RULE_TEST) => JSON.stringify({ testResults: [{ name: join(app, file), status, assertionResults: [{ status, fullName: 'the rule holds', failureMessages: status === 'failed' ? ['expected 1 to be 2'] : [] }] }] });
 
 /** A runner that answers as Vitest 5 does: the report goes to the file named in the call, and words go to the output. */
-function vitest(report: string | null): Processes {
+function runner(report: string | null): Processes {
   return {
     run: async (cmd: string[]) => {
       const file = cmd.find((a) => a.startsWith('--outputFile='))?.slice('--outputFile='.length);
@@ -31,21 +34,38 @@ function vitest(report: string | null): Processes {
   } as unknown as Processes;
 }
 
-const run = (processes: Processes) => unitTests({ appDir: app, live: app, files: ['shared/rules/one.ts'], writesTests: false, processes });
+const run = (processes: Processes, files = ['shared/rules/one.ts'], isStub: (text: string) => boolean = () => false) =>
+  unitTests({ appDir: app, live: app, files, writesTests: false, isStub, processes });
 
-describe('the unit test step with Vitest', () => {
+describe('the unit test step', () => {
   it('reads the report file, not the output', async () => {
-    expect(await run(vitest(answer('passed')))).toEqual({ problems: [], waiting: 0, ran: 1 });
+    expect(await run(runner(answer('passed')))).toEqual({ problems: [], waiting: 0, ran: 1 });
+  });
+
+  it('asks Jest for a report file too', async () => {
+    const part = 'tests/generated/kit/Card.unit.test.tsx';
+    await put(part, '// a test\n');
+    await put('node_modules/.bin/jest', '');
+    expect(await run(runner(answer('passed', part)), ['frontend/kit/Card.tsx'])).toEqual({ problems: [], waiting: 0, ran: 1 });
   });
 
   it('gives a failed test as a problem', async () => {
-    const result = await run(vitest(answer('failed')));
+    const result = await run(runner(answer('failed')));
     expect(result).toMatchObject({ ran: 1, problems: [{ file: RULE_TEST }] });
   });
 
   it('never reads the report of an earlier run: no new report is no answer', async () => {
-    await mkdir(join(app, '.out'), { recursive: true });
-    await writeFile(join(app, '.out/unit-vitest.json'), answer('passed'));
-    expect(await run(vitest(null))).toEqual({ why: 'vitest ended without an answer (code 0)' });
+    await put('.out/unit-vitest.json', answer('passed'));
+    expect(await run(runner(null))).toEqual({ why: 'vitest ended without an answer (code 0)' });
+  });
+
+  it('a failing test of a call whose handler is still the stub waits; the same failure counts once it is written', async () => {
+    const test = 'tests/calls/auth/a.test.ts';
+    await put(test, '// a test\n');
+    await put('shared/calls/auth/signOut.ts', 'STUB');
+    const call = () => run(runner(answer('failed', test)), ['shared/calls/auth/signOut.ts'], (text) => text === 'STUB');
+    expect(await call()).toEqual({ problems: [], waiting: 1, ran: 0 });
+    await put('shared/calls/auth/signOut.ts', 'written');
+    expect(await call()).toMatchObject({ waiting: 0, ran: 1, problems: [{ check: 'unit' }] });
   });
 });

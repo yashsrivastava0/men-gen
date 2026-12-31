@@ -22,12 +22,38 @@ export function testWriter(model: AppModel, task: TaskRecord): PracticeAnswer {
   });
 }
 
+/**
+ * What shows that a screen does its work, so that it fails where the parts are only drawn: its main action, else what it
+ * reads, else its way on. Null when the sheet has none of these.
+ */
+export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<string, unknown>; phone: string; body: string[] } | null {
+  const on = stage(model, s);
+  const scope = new ScreenScope(model, s);
+  const name = ordered(s).find((a) => model.calls[s.actions[a]!.call]?.writes);
+  const action = name ? s.actions[name]! : null;
+  const typing = action ? typeAll(model, s, scope, action) : null;
+  const read = scope.reads[0];
+  const jump = ordered(s).find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
+  let body: string[];
+  if (action && typing) {
+    const target = touched(model, scope, action, on.pick);
+    const id = fullId(s.id, name!);
+    body = [...typing, `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
+      `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"];
+  } else if (read) body = [`  expect((await world.calls(${q(read)})).length).toBeGreaterThan(0);`];
+  else if (jump) body = [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`];
+  else return null;
+  const state = { base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}) };
+  return { state, phone: `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});\n  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`, body };
+}
+
+const ordered = (s: ScreenModel): string[] => [...s.order.actions.filter((a) => s.actions[a]), ...Object.keys(s.actions).filter((a) => !s.order.actions.includes(a)).sort()];
+
 function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   const on = stage(model, s);
   const scope = new ScreenScope(model, s);
   const words = new Words(model);
-  const ordered = [...s.order.actions.filter((a) => s.actions[a]), ...Object.keys(s.actions).filter((a) => !s.order.actions.includes(a)).sort()];
-  const name = ordered.find((a) => model.calls[s.actions[a]!.call]?.writes);
+  const name = ordered(s).find((a) => model.calls[s.actions[a]!.call]?.writes);
   const line = Object.keys(s.tests).sort()[0];
   const open = [
     `  await world.load('${s.id}/ready');`,
@@ -61,12 +87,17 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   }
   const read = scope.reads[0];
   if (!tests.length && read) add(s.id, `asks ${read}`, [`  expect((await world.calls(${q(read)})).length).toBeGreaterThan(0);`]);
-  const jump = ordered.find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
+  const jump = ordered(s).find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];
   if (!tests.length) add(s.id, 'is on the screen', [`  await expect(phone.id(${q(part ? fullId(s.id, part) : s.id)}).first()).toBeAttached();`]);
-  const state = { about: `The typical demo rows; ${s.title || s.id} is open.`, base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, route: { name: s.name, values: on.values } };
+  const state = { about: `The typical demo rows; ${s.title || s.id} is open.`, base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}), route: { name: s.name, values: on.values } };
+  // for the check that other data changes what is shown: another demo person, else more rows
+  const other = stage(model, s, on.user ?? '');
+  const another = on.user !== null && other.user !== null && other.user !== on.user;
+  const second = { about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user, route: { name: s.name, values: another ? other.values : on.values } };
   return [
+    { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
     { path: `tests/${s.id}/states/ready.json`, content: `${JSON.stringify(state, null, 2)}\n` },
   ];

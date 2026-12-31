@@ -118,4 +118,10 @@ describe('the build as a whole', () => {
     const next = { ...v, tasks: [v.tasks[0]!, { ...v.tasks[1]!, status: 'blocked' as const, brief: { key: 'rules', blocked_by: 'dependency' } }] };
     expect(decide(next, NOW)).toMatchObject([{ do: 'ask', ask: { id: 'task:art', options: ['Try again', 'Stop'] } }]);
   });
+  it('the recommended way out of a screen: again, but a placeholder when the worker said it cannot', () => {
+    const offered = (outcome: TaskRecord['outcome']) => decide(view({ build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { kind: 'screen', screen: 'SCR-001', group: 'G1', status: 'needs_user', outcome })] }), NOW)
+      .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));
+    expect(offered(null)).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
+    expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Leave a placeholder', 'Try again', 'Stop']]);
+  });
 });

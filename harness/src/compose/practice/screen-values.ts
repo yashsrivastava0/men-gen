@@ -5,6 +5,7 @@ import { needsOf } from '../../generators/app/routes.ts';
 import { placesOf } from './once.ts';
 import { outputTree } from './call-outputs.ts';
 import { pathNames } from './sense.ts';
+import { wholeRow } from '../../generators/data/fields.ts';
 import { camel, dot, last, q, sorted, tail } from './text.ts';
 
 export interface Found { code: string; type: FieldType; many: boolean }
@@ -91,7 +92,10 @@ export class ScreenScope {
         return f && i === path.length - 1 ? { code: dot(`${code}?`, step), type: f.type, many: f.many } : null;
       }
       code = dot(`${code}?`, node.name);
-      if (i === path.length - 1) return { code, type: node.field.type, many: node.field.many };
+      // a whole row handed on as a reference is its ID
+      if (i === path.length - 1) {
+        return this.wholeThing(call, node.name) && node.field.type === 'record' ? { code: dot(`${code}?`, 'id'), type: 'id', many: false } : { code, type: node.field.type, many: node.field.many };
+      }
       if (node.field.many) return null;
       nodes = node.children;
     }
@@ -99,7 +103,8 @@ export class ScreenScope {
   }
   private wholeThing(call: string, name: string | undefined): string | null {
     const f: CallField | undefined = name ? this.model.calls[call]!.out[name] : undefined;
-    return f?.type === 'reference' && f.ref.endsWith('.id') ? f.ref.split('.')[0]! : null;
+    const thing = f && !f.many ? wholeRow(f, name!.slice(name!.lastIndexOf('.') + 1)) : '';
+    return thing && Object.hasOwn(this.model.things, thing) ? thing : null;
   }
 
   /** The value of one source of the book, or null when this place does not have it. */
@@ -208,6 +213,10 @@ export class Words {
     if (given && this.all.some(([k]) => k === given)) return given;
     const here = this.all.filter(([, w]) => w.at === at);
     return here.find(([, w]) => w.text === text)?.[0] ?? here[0]?.[0] ?? (text ? this.all.find(([, w]) => w.text === text && !w.placeholders.length)?.[0] : null) ?? null;
+  }
+  /** The sentence of a button for one way its call ends, whatever place the book wrote it at. */
+  ending(button: string, suffix: string, text = ''): string | null {
+    return this.key('', `${button}.${suffix}`, text) ?? this.all.find(([k, w]) => w.at === button && k.endsWith(`.${suffix}`))?.[0] ?? null;
   }
   named(test: RegExp): string | null {
     return this.all.find(([k, w]) => test.test(k) && !w.placeholders.length)?.[0] ?? null;

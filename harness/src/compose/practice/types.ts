@@ -8,6 +8,8 @@ export interface PracticeAnswer {
   modelOps: ModelOp[];
   done: DoneNotes;
   say: string;
+  /** what this practice worker honestly cannot make; a run of it ends with `cannot` and writes nothing */
+  cannot?: { reason: 'blocked_by_fault'; explanation: string; tried: string };
 }
 
 export type PracticeRole = (model: AppModel, task: TaskRecord) => PracticeAnswer;

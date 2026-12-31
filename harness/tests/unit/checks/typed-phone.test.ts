@@ -24,8 +24,9 @@ describe('typed checks under real phone conditions', () => {
       `TC-19 SCR-003.borrow answers when ${permission} is refused`,
       `TC-19 SCR-003.give_back answers when ${permission} is refused`,
     ]));
-    expect(text).toContain('const phone = await start(world, ["borrow","free"], {"location":"denied"});');
-    expect(text).toContain('() => start(world, ["borrow","free"], {"location":"granted"})');
+    // the action's own state, then the everyday world, then a mode: as every other check of a button (TC-05)
+    expect(text).toContain('const phone = await start(world, ["borrow","typical","free"], {"location":"denied"});');
+    expect(text).toContain('() => start(world, ["borrow","typical","free"], {"location":"granted"})');
     expect(text).toContain("import { atSmallAndLargeText, ");
     expect(text).toMatch(/import \{[^}]*refusalIsAnswered, standsRefused[^}]*\} from '..\/..\/runtime\/testing\/typed';/);
     expect(typedSpec(model, 'SCR-002')).not.toContain('TC-19');

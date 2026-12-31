@@ -7,29 +7,62 @@ import { personThing, scopeOf, stateField } from './sense.ts';
 
 export interface Row { thing: string; values: Record<string, unknown> }
 export type Pick = (thing: string, not?: string | null) => Row | undefined;
-export interface Stage { user: string | null; pick: Pick; values: Record<string, unknown> }
+export interface Stage { user: string | null; pick: Pick; values: Record<string, unknown>; rows?: Record<string, Record<string, unknown>[]> }
 
 export const needsOfScreen = (model: AppModel, id: string) => needsOf(placesOf(model).find((p) => p.screen.id === id)!);
 
-export function stage(model: AppModel, s: ScreenModel): Stage {
+/**
+ * The demo person who has one of these roles (else the first person), and the rows that person may see. With `not`, another
+ * one than that, best one who belongs somewhere else, so that other rows are seen. With `alone`, best one who belongs
+ * nowhere yet, for a screen that makes or joins a group.
+ */
+export function demoPerson(model: AppModel, who: string[], not = '', alone = false): { id: string; pick: Pick } {
   const rows: Row[] = demoSets(model).sets.typical;
   const person = personThing(model);
-  const roles = s.who.map((r) => model.roles[r]?.name.toLowerCase());
-  const people = rows.filter((r) => r.thing === person);
-  const who = people.find((r) => Object.values(r.values).some((v) => typeof v === 'string' && roles.includes(v.toLowerCase()))) ?? people[0];
+  const roles = who.map((r) => model.roles[r]?.name.toLowerCase());
+  const before = rows.find((r) => r.thing === person && r.values['id'] === not);
+  const record = model.things[person ?? ''];
+  const links = Object.entries(record?.fields ?? {}).filter(([, f]) => f.type === 'reference').map(([name]) => name);
+  const apart = (r: Row) => !!before && links.some((name) => r.values[name] !== before.values[name]);
+  const state = record ? stateField(record) : null;
+  const gone = (r: Row) => !!state && /^(deleted|removed|gone)$/.test(String(r.values[state]));
+  const others = rows.filter((r) => r.thing === person && r !== before && (!before || !gone(r)));
+  const nowhere = (r: Row) => alone && links.every((name) => r.values[name] === null || r.values[name] === undefined);
+  const people = [...others.filter(nowhere), ...others.filter((r) => !nowhere(r) && apart(r)), ...others.filter((r) => !nowhere(r) && !apart(r))];
+  const found = people.find((r) => Object.values(r.values).some((v) => typeof v === 'string' && roles.includes(v.toLowerCase()))) ?? people[0];
   const pick: Pick = (thing, not = null) => {
     const record = model.things[thing];
     if (!record) return undefined;
     const scope = scopeOf(model, thing);
     const state = stateField(record);
-    return rows.find((r) => r.thing === thing && (!scope || !who || r.values[scope.field] === (scope.mine ? who.values[scope.mine] : who.values['id']))
+    return rows.find((r) => r.thing === thing && (!scope || !found || r.values[scope.field] === (scope.mine ? found.values[scope.mine] : found.values['id']))
       && (!state || !/^(deleted|removed|gone)$/.test(String(r.values[state]))) && (!state || !not || r.values[state] !== not));
   };
+  return { id: String(found?.values['id'] ?? ''), pick };
+}
+
+export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
+  // a call that can answer "already in one" wants a person who is in none
+  const alone = Object.values(s.actions).some((a) => Object.keys(model.calls[a.call]?.errors ?? {}).some((code) => /^already_in_/.test(code)));
+  const { id, pick } = demoPerson(model, s.who, not, alone);
   const values: Record<string, unknown> = {};
   for (const need of needsOfScreen(model, s.id)) {
     if (!need.required) continue;
     const thing = Object.keys(model.things).sort().find((t) => need.name.replace(/_?id$/, '') === t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase());
     values[need.name] = (thing ? pick(thing)?.values['id'] : undefined) ?? '';
   }
-  return { user: s.sign_in === 'not_needed' ? null : String(who?.values['id'] ?? '') || null, pick, values };
+  const user = s.sign_in === 'not_needed' ? null : id || null;
+  return { user, pick, values, ...(user && alone ? freed(model, user) : {}) };
+}
+
+/** Where every demo person is in a group already, the state takes this one out of it, back to the first state. */
+function freed(model: AppModel, user: string): { rows?: NonNullable<Stage['rows']> } {
+  const thing = personThing(model) ?? '';
+  const record = model.things[thing];
+  const row = demoSets(model).sets.typical.find((r) => r.thing === thing && r.values['id'] === user);
+  const links = Object.entries(record?.fields ?? {}).filter(([name, f]) => f.type === 'reference' && !f.required && !f.many && row?.values[name]).map(([name]) => name);
+  if (!record || !links.length) return {};
+  const state = stateField(record);
+  const start = record.states.find((x) => x.start)?.name;
+  return { rows: { [thing]: [{ id: user, ...Object.fromEntries(links.map((name) => [name, null])), ...(state && start ? { [state]: start } : {}) }] } };
 }

@@ -103,6 +103,13 @@ describe('from the model', () => {
     expect(text).toMatch(/test\("TC-01 /);
     expect(checks.typedSpec(model, id)).toBe(text);
   });
+  it('typed checks read the states of tests/<SCR>/ wherever they run from, and sign somebody in where the screen needs it (design 7.5, 7.8)', () => {
+    for (const s of Object.values(model.screens)) {
+      const text = checks.typedSpec(model, s.id);
+      expect(text).toContain(`process.env.MDE_TESTS_DIR ?? join(dirname(test.info().file), '..'), "${s.id}", 'states'`);
+      expect(/^const USER: string \| null = null;$/m.test(text)).toBe(s.sign_in !== 'needed' || !model.demo.rows.some((row) => row.set === 'typical' && row.thing === model.shared['me']?.fields['id']?.refers_to));
+    }
+  });
   it('lists every part; a result on an old fingerprint is stale', () => {
     const row = checks.checklist(model).find((r) => r.item === 'SCR-003.title')!;
     expect(row.kind).toBe('part');

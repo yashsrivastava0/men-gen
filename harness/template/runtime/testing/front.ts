@@ -20,8 +20,9 @@ export function useFrontLookup(): Promise<void> {
       if (id === name) return front ? [front] : [];
       return marked.filter((el) => {
         const own = el.getAttribute('data-testid') ?? '';
-        // `SCR-002.open:*` finds every repeated item of that part.
-        if (id.endsWith(':*') ? !own.startsWith(id.slice(0, -1)) : own !== id) return false;
+        // `SCR-002.open:*` finds every repeated item of that part; `SCR-002.open:?` the part itself too.
+        const bare = id.slice(0, -2);
+        if (id.endsWith(':*') ? !own.startsWith(id.slice(0, -1)) : id.endsWith(':?') ? own !== bare && !own.startsWith(`${bare}:`) : own !== id) return false;
         const home = roots.find((root) => root.contains(el));
         return home ? !!front?.contains(el) : !el.closest('[aria-hidden="true"], [inert]');
       });

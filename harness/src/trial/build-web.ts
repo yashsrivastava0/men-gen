@@ -12,7 +12,7 @@ export type BuildMode = 'test' | 'preview';
 export interface BuildOptions { signal?: AbortSignal; lowPriority?: boolean; mode?: BuildMode }
 export type BuildResult = { ok: true; app: BuiltApp } | { ok: false; problems: Problem[] };
 
-const KEEP = 4;
+const KEEP = 32; // about 8 MB each; the copies of one gate batch must not push out what the next one asks for
 const KEEP_METRO = 16; // more than the copies that can be open at once
 const LIMIT_MS = 600_000;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
@@ -28,15 +28,31 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
   const { paths, processes, workspace, state } = deps;
   const cache = join(paths.trial, 'builds');
   const perFolder = new Map<string, SerialQueue>();
+  /** By key: folders with the same sources that ask at the same time wait for one export, then copy it. */
+  const exporting = new Map<string, Promise<void>>();
 
   async function build(appDir: string, o: BuildOptions): Promise<BuildResult> {
     o.signal?.throwIfAborted();
     const mode = o.mode ?? (appDir === paths.staging || appDir === paths.live ? 'preview' : 'test');
     const key = await sourceKey(appDir, mode);
-    const out = join(appDir, '.out');
-    const webDir = join(out, 'web');
-    const mark = join(out, 'web.key');
+    const webDir = join(appDir, '.out', 'web');
     const app: BuiltApp = { dir: appDir, webDir, key };
+    while (exporting.has(key)) await exporting.get(key);
+    o.signal?.throwIfAborted();
+    let free = (): void => {};
+    exporting.set(key, new Promise<void>((done) => { free = done; })); // claimed before anything else is awaited
+    try {
+      return await make(app, mode, o);
+    } finally {
+      exporting.delete(key);
+      free();
+    }
+  }
+
+  async function make(app: BuiltApp, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
+    const { dir: appDir, webDir, key } = app;
+    const out = join(appDir, '.out');
+    const mark = join(out, 'web.key');
     const here = await readFile(mark, 'utf8').catch(() => '');
     if (here === key && (await exists(join(webDir, 'index.html')))) return { ok: true, app };
     await rm(mark, { force: true });

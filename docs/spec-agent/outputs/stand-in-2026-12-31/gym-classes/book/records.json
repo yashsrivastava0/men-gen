@@ -2154,6 +2154,10 @@
           "when": "while the code is sent or checked"
         },
         {
+          "name": "code_sent",
+          "when": "a code was sent to the address"
+        },
+        {
           "name": "error",
           "when": "the code could not be sent or checked"
         }
@@ -2167,9 +2171,7 @@
           "format": "text",
           "missing": "",
           "longest": "",
-          "modes": [
-            "normal"
-          ],
+          "modes": [],
           "in_place_of": "",
           "rules": []
         },
@@ -2251,7 +2253,7 @@
           "starts_as": "empty",
           "when_wrong": "Says: Please type a valid email address, like name@example.com.",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "requestCode.email"
+          "writes": ""
         },
         {
           "id": "SCR-001.code",
@@ -2263,7 +2265,7 @@
           "starts_as": "empty",
           "when_wrong": "Says: That code is not right. Check the email and try again.",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "signIn.code"
+          "writes": ""
         }
       ],
       "actions": [
@@ -2298,18 +2300,18 @@
           "empties": [],
           "failures": [
             {
-              "id": "SCR-001.send_code.fail.invalid_email",
+              "id": "SCR-001.send_code.invalid_email",
               "code": "invalid_email",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "That email address does not look right.",
               "next": "Type it again.",
               "leads_to": "SCR-001"
             },
             {
-              "id": "SCR-001.send_code.fail.too_many_codes",
+              "id": "SCR-001.send_code.too_many_codes",
               "code": "too_many_codes",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "Too many codes were sent. Wait 10 minutes and try again.",
               "next": "Wait, then try again.",
@@ -2358,18 +2360,18 @@
           "empties": [],
           "failures": [
             {
-              "id": "SCR-001.come_in.fail.wrong_code",
+              "id": "SCR-001.come_in.wrong_code",
               "code": "wrong_code",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "That code is not right. Check it and try again.",
               "next": "Type the code again.",
               "leads_to": "SCR-001"
             },
             {
-              "id": "SCR-001.come_in.fail.code_expired",
+              "id": "SCR-001.come_in.code_expired",
               "code": "code_expired",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "That code has run out. Send a new one.",
               "next": "Press Send me a code.",
@@ -2459,9 +2461,7 @@
           "format": "text",
           "missing": "",
           "longest": "",
-          "modes": [
-            "normal"
-          ],
+          "modes": [],
           "in_place_of": "",
           "rules": []
         },
@@ -2571,7 +2571,7 @@
           "starts_as": "All",
           "when_wrong": "Says: Pick one kind from the list.",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "listClasses.kind"
+          "writes": ""
         },
         {
           "id": "SCR-002.day",
@@ -2583,7 +2583,7 @@
           "starts_as": "All",
           "when_wrong": "Says: Pick one day from the list.",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "listClasses.day"
+          "writes": ""
         }
       ],
       "actions": [
@@ -2892,27 +2892,27 @@
           "empties": [],
           "failures": [
             {
-              "id": "SCR-003.book.fail.no_allowance",
+              "id": "SCR-003.book.no_allowance",
               "code": "no_allowance",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "You have used all your classes for this month. Cancel one to book again.",
               "next": "See My bookings.",
               "leads_to": "SCR-005"
             },
             {
-              "id": "SCR-003.book.fail.already_booked",
+              "id": "SCR-003.book.already_booked",
               "code": "already_booked",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "You already have a place in this class.",
               "next": "See it in My bookings.",
               "leads_to": "SCR-005"
             },
             {
-              "id": "SCR-003.book.fail.class_started",
+              "id": "SCR-003.book.class_started",
               "code": "class_started",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "This class has already started.",
               "next": "Go back to the list.",
@@ -2957,27 +2957,27 @@
           "empties": [],
           "failures": [
             {
-              "id": "SCR-003.join_waiting.fail.no_allowance",
+              "id": "SCR-003.join_waiting.no_allowance",
               "code": "no_allowance",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "You have used all your classes for this month.",
               "next": "See My bookings.",
               "leads_to": "SCR-005"
             },
             {
-              "id": "SCR-003.join_waiting.fail.already_booked",
+              "id": "SCR-003.join_waiting.already_booked",
               "code": "already_booked",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "You already have a place in this class.",
               "next": "See it in My bookings.",
               "leads_to": "SCR-005"
             },
             {
-              "id": "SCR-003.join_waiting.fail.class_started",
+              "id": "SCR-003.join_waiting.class_started",
               "code": "class_started",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "This class has already started.",
               "next": "Go back to the list.",
@@ -3079,6 +3079,14 @@
         {
           "name": "loading",
           "when": "while the booking loads"
+        },
+        {
+          "name": "booked",
+          "when": "the member has a place"
+        },
+        {
+          "name": "waiting",
+          "when": "the member is on the waiting list"
         },
         {
           "name": "error",
@@ -3320,9 +3328,7 @@
           "format": "text",
           "missing": "",
           "longest": "",
-          "modes": [
-            "normal"
-          ],
+          "modes": [],
           "in_place_of": "",
           "rules": []
         },
@@ -3480,6 +3486,10 @@
         {
           "name": "loading",
           "when": "while the booking loads"
+        },
+        {
+          "name": "waiting",
+          "when": "the member is on the waiting list"
         },
         {
           "name": "confirm",
@@ -3704,18 +3714,18 @@
           "empties": [],
           "failures": [
             {
-              "id": "SCR-006.confirm_cancel.fail.booking_not_found",
+              "id": "SCR-006.confirm_cancel.booking_not_found",
               "code": "booking_not_found",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "This booking could not be found. It may be gone already.",
               "next": "Go to My bookings.",
               "leads_to": "SCR-005"
             },
             {
-              "id": "SCR-006.confirm_cancel.fail.already_cancelled",
+              "id": "SCR-006.confirm_cancel.already_cancelled",
               "code": "already_cancelled",
-              "mode": "message under the button",
+              "mode": "",
               "kept": "The screen stays as it is.",
               "says": "This booking was cancelled before.",
               "next": "Go to My bookings.",
@@ -3825,9 +3835,7 @@
           "format": "text",
           "missing": "",
           "longest": "",
-          "modes": [
-            "normal"
-          ],
+          "modes": [],
           "in_place_of": "",
           "rules": []
         },
@@ -4078,9 +4086,7 @@
           "format": "text",
           "missing": "",
           "longest": "",
-          "modes": [
-            "normal"
-          ],
+          "modes": [],
           "in_place_of": "",
           "rules": []
         },
@@ -4174,7 +4180,7 @@
           "starts_as": "the saved setting",
           "when_wrong": "",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "updateSettings.reminder_evening"
+          "writes": ""
         },
         {
           "id": "SCR-008.waiting_alert",
@@ -4186,7 +4192,7 @@
           "starts_as": "the saved setting",
           "when_wrong": "",
           "kept": "The typed value stays until the screen is left.",
-          "writes": "updateSettings.waiting_alert"
+          "writes": ""
         }
       ],
       "actions": [
@@ -5851,559 +5857,595 @@
   ],
   "words": [
     {
-      "key": "SCR-001.title",
+      "key": "welcome.title",
       "language": "en",
       "text": "Welcome to Gym Classes",
       "where": "SCR-001.title"
     },
     {
-      "key": "SCR-001.intro",
+      "key": "welcome.intro",
       "language": "en",
       "text": "Book your place in this week's gym classes in a few taps.",
       "where": "SCR-001.intro"
     },
     {
-      "key": "SCR-001.email_label",
+      "key": "welcome.email_label",
       "language": "en",
       "text": "Your email address",
       "where": "SCR-001.email_label"
     },
     {
-      "key": "SCR-001.code_note",
+      "key": "welcome.code_note",
       "language": "en",
       "text": "We sent a 6-digit code to this address. It is valid for 10 minutes.",
       "where": "SCR-001.code_note"
     },
     {
-      "key": "SCR-001.loading",
+      "key": "welcome.loading",
       "language": "en",
       "text": "Sending your code...",
       "where": "SCR-001.loading"
     },
     {
-      "key": "SCR-001.error",
+      "key": "welcome.error",
       "language": "en",
       "text": "Something went wrong. Check your connection and try again.",
       "where": "SCR-001.error"
     },
     {
-      "key": "SCR-001.send_code",
+      "key": "welcome.email.label",
+      "language": "en",
+      "text": "Email address",
+      "where": "SCR-001.email"
+    },
+    {
+      "key": "welcome.code.label",
+      "language": "en",
+      "text": "6-digit code",
+      "where": "SCR-001.code"
+    },
+    {
+      "key": "welcome.send_code",
       "language": "en",
       "text": "Send me a code",
       "where": "SCR-001.send_code"
     },
     {
-      "key": "SCR-001.send_code.fail.invalid_email",
+      "key": "welcome.send_code.invalid_email",
       "language": "en",
       "text": "That email address does not look right.",
-      "where": "SCR-001.send_code.fail.invalid_email"
+      "where": "SCR-001.send_code.invalid_email"
     },
     {
-      "key": "SCR-001.send_code.fail.too_many_codes",
+      "key": "welcome.send_code.too_many_codes",
       "language": "en",
       "text": "Too many codes were sent. Wait 10 minutes and try again.",
-      "where": "SCR-001.send_code.fail.too_many_codes"
+      "where": "SCR-001.send_code.too_many_codes"
     },
     {
-      "key": "SCR-001.come_in",
+      "key": "welcome.come_in",
       "language": "en",
       "text": "Come in",
       "where": "SCR-001.come_in"
     },
     {
-      "key": "SCR-001.come_in.fail.wrong_code",
+      "key": "welcome.come_in.wrong_code",
       "language": "en",
       "text": "That code is not right. Check it and try again.",
-      "where": "SCR-001.come_in.fail.wrong_code"
+      "where": "SCR-001.come_in.wrong_code"
     },
     {
-      "key": "SCR-001.come_in.fail.code_expired",
+      "key": "welcome.come_in.code_expired",
       "language": "en",
       "text": "That code has run out. Send a new one.",
-      "where": "SCR-001.come_in.fail.code_expired"
+      "where": "SCR-001.come_in.code_expired"
     },
     {
-      "key": "SCR-002.title",
+      "key": "week.title",
       "language": "en",
       "text": "Classes this week",
       "where": "SCR-002.title"
     },
     {
-      "key": "SCR-002.week",
+      "key": "week.week",
       "language": "en",
       "text": "Week of {monday}",
       "where": "SCR-002.week"
     },
     {
-      "key": "SCR-002.kind_label",
+      "key": "week.kind_label",
       "language": "en",
       "text": "Kind",
       "where": "SCR-002.kind_label"
     },
     {
-      "key": "SCR-002.day_label",
+      "key": "week.day_label",
       "language": "en",
       "text": "Day",
       "where": "SCR-002.day_label"
     },
     {
-      "key": "SCR-002.list",
+      "key": "week.list",
       "language": "en",
       "text": "Each row shows the class name, the day and start time, the room, and the places left or Full.",
       "where": "SCR-002.list"
     },
     {
-      "key": "SCR-002.loading",
+      "key": "week.loading",
       "language": "en",
       "text": "Loading the week...",
       "where": "SCR-002.loading"
     },
     {
-      "key": "SCR-002.empty",
+      "key": "week.empty",
       "language": "en",
       "text": "No classes match. Try another kind or day.",
       "where": "SCR-002.empty"
     },
     {
-      "key": "SCR-002.error",
+      "key": "week.error",
       "language": "en",
       "text": "The classes did not load. Check your connection and try again.",
       "where": "SCR-002.error"
     },
     {
-      "key": "SCR-002.open_class",
+      "key": "week.kind.label",
+      "language": "en",
+      "text": "Kind",
+      "where": "SCR-002.kind"
+    },
+    {
+      "key": "week.day.label",
+      "language": "en",
+      "text": "Day",
+      "where": "SCR-002.day"
+    },
+    {
+      "key": "week.open_class",
       "language": "en",
       "text": "Open class",
       "where": "SCR-002.open_class"
     },
     {
-      "key": "SCR-002.apply_filter",
+      "key": "week.apply_filter",
       "language": "en",
       "text": "Show these classes",
       "where": "SCR-002.apply_filter"
     },
     {
-      "key": "SCR-003.title",
+      "key": "class_details.title",
       "language": "en",
       "text": "{name}",
       "where": "SCR-003.title"
     },
     {
-      "key": "SCR-003.when",
+      "key": "class_details.when",
       "language": "en",
       "text": "{day} at {starts_at}, {length_minutes} minutes",
       "where": "SCR-003.when"
     },
     {
-      "key": "SCR-003.where",
+      "key": "class_details.where",
       "language": "en",
       "text": "{room} with {teacher_name}",
       "where": "SCR-003.where"
     },
     {
-      "key": "SCR-003.seats",
+      "key": "class_details.seats",
       "language": "en",
       "text": "{seats_left} places left of {capacity}",
       "where": "SCR-003.seats"
     },
     {
-      "key": "SCR-003.waiting",
+      "key": "class_details.waiting",
       "language": "en",
       "text": "{waiting_count} people on the waiting list",
       "where": "SCR-003.waiting"
     },
     {
-      "key": "SCR-003.allowance",
+      "key": "class_details.allowance",
       "language": "en",
       "text": "You have {allowance_left} classes left this month.",
       "where": "SCR-003.allowance"
     },
     {
-      "key": "SCR-003.full_note",
+      "key": "class_details.full_note",
       "language": "en",
       "text": "This class is full. Join the waiting list and you get the place if one opens.",
       "where": "SCR-003.full_note"
     },
     {
-      "key": "SCR-003.loading",
+      "key": "class_details.loading",
       "language": "en",
       "text": "Loading the class...",
       "where": "SCR-003.loading"
     },
     {
-      "key": "SCR-003.error",
+      "key": "class_details.error",
       "language": "en",
       "text": "This class could not be found. Go back and pick another.",
       "where": "SCR-003.error"
     },
     {
-      "key": "SCR-003.book",
+      "key": "class_details.book",
       "language": "en",
       "text": "Book this class",
       "where": "SCR-003.book"
     },
     {
-      "key": "SCR-003.book.fail.no_allowance",
+      "key": "class_details.book.no_allowance",
       "language": "en",
       "text": "You have used all your classes for this month. Cancel one to book again.",
-      "where": "SCR-003.book.fail.no_allowance"
+      "where": "SCR-003.book.no_allowance"
     },
     {
-      "key": "SCR-003.book.fail.already_booked",
+      "key": "class_details.book.already_booked",
       "language": "en",
       "text": "You already have a place in this class.",
-      "where": "SCR-003.book.fail.already_booked"
+      "where": "SCR-003.book.already_booked"
     },
     {
-      "key": "SCR-003.book.fail.class_started",
+      "key": "class_details.book.class_started",
       "language": "en",
       "text": "This class has already started.",
-      "where": "SCR-003.book.fail.class_started"
+      "where": "SCR-003.book.class_started"
     },
     {
-      "key": "SCR-003.join_waiting",
+      "key": "class_details.join_waiting",
       "language": "en",
       "text": "Join the waiting list",
       "where": "SCR-003.join_waiting"
     },
     {
-      "key": "SCR-003.join_waiting.fail.no_allowance",
+      "key": "class_details.join_waiting.no_allowance",
       "language": "en",
       "text": "You have used all your classes for this month.",
-      "where": "SCR-003.join_waiting.fail.no_allowance"
+      "where": "SCR-003.join_waiting.no_allowance"
     },
     {
-      "key": "SCR-003.join_waiting.fail.already_booked",
+      "key": "class_details.join_waiting.already_booked",
       "language": "en",
       "text": "You already have a place in this class.",
-      "where": "SCR-003.join_waiting.fail.already_booked"
+      "where": "SCR-003.join_waiting.already_booked"
     },
     {
-      "key": "SCR-003.join_waiting.fail.class_started",
+      "key": "class_details.join_waiting.class_started",
       "language": "en",
       "text": "This class has already started.",
-      "where": "SCR-003.join_waiting.fail.class_started"
+      "where": "SCR-003.join_waiting.class_started"
     },
     {
-      "key": "SCR-003.back_to_list",
+      "key": "class_details.back_to_list",
       "language": "en",
       "text": "Back to classes",
       "where": "SCR-003.back_to_list"
     },
     {
-      "key": "SCR-004.title_booked",
+      "key": "booking_confirmed.title_booked",
       "language": "en",
       "text": "You are booked in",
       "where": "SCR-004.title_booked"
     },
     {
-      "key": "SCR-004.title_waiting",
+      "key": "booking_confirmed.title_waiting",
       "language": "en",
       "text": "You are on the waiting list",
       "where": "SCR-004.title_waiting"
     },
     {
-      "key": "SCR-004.class",
+      "key": "booking_confirmed.class",
       "language": "en",
       "text": "{name}, {day} at {starts_at}",
       "where": "SCR-004.class"
     },
     {
-      "key": "SCR-004.where",
+      "key": "booking_confirmed.where",
       "language": "en",
       "text": "{room} with {teacher_name}",
       "where": "SCR-004.where"
     },
     {
-      "key": "SCR-004.place",
+      "key": "booking_confirmed.place",
       "language": "en",
       "text": "You are place {waiting_place} on the waiting list. We tell you if a place opens.",
       "where": "SCR-004.place"
     },
     {
-      "key": "SCR-004.note",
+      "key": "booking_confirmed.note",
       "language": "en",
       "text": "Cancel 2 hours or more before the class to get the class back in your allowance.",
       "where": "SCR-004.note"
     },
     {
-      "key": "SCR-004.loading",
+      "key": "booking_confirmed.loading",
       "language": "en",
       "text": "Loading your booking...",
       "where": "SCR-004.loading"
     },
     {
-      "key": "SCR-004.error",
+      "key": "booking_confirmed.error",
       "language": "en",
       "text": "This booking could not be found. See My bookings for your classes.",
       "where": "SCR-004.error"
     },
     {
-      "key": "SCR-004.see_bookings",
+      "key": "booking_confirmed.see_bookings",
       "language": "en",
       "text": "See my bookings",
       "where": "SCR-004.see_bookings"
     },
     {
-      "key": "SCR-004.back_to_classes",
+      "key": "booking_confirmed.back_to_classes",
       "language": "en",
       "text": "Back to classes",
       "where": "SCR-004.back_to_classes"
     },
     {
-      "key": "SCR-005.title",
+      "key": "my_bookings.title",
       "language": "en",
       "text": "My bookings",
       "where": "SCR-005.title"
     },
     {
-      "key": "SCR-005.list",
+      "key": "my_bookings.list",
       "language": "en",
       "text": "Each row shows the class name, the day and start time, and Booked or Waiting place number.",
       "where": "SCR-005.list"
     },
     {
-      "key": "SCR-005.empty",
+      "key": "my_bookings.empty",
       "language": "en",
       "text": "You have no bookings yet. Find a class for this week.",
       "where": "SCR-005.empty"
     },
     {
-      "key": "SCR-005.loading",
+      "key": "my_bookings.loading",
       "language": "en",
       "text": "Loading your bookings...",
       "where": "SCR-005.loading"
     },
     {
-      "key": "SCR-005.error",
+      "key": "my_bookings.error",
       "language": "en",
       "text": "Your bookings did not load. Try again.",
       "where": "SCR-005.error"
     },
     {
-      "key": "SCR-005.open_booking",
+      "key": "my_bookings.open_booking",
       "language": "en",
       "text": "Open",
       "where": "SCR-005.open_booking"
     },
     {
-      "key": "SCR-005.find_class",
+      "key": "my_bookings.find_class",
       "language": "en",
       "text": "Find a class",
       "where": "SCR-005.find_class"
     },
     {
-      "key": "SCR-006.title",
+      "key": "booking_details.title",
       "language": "en",
       "text": "{name}",
       "where": "SCR-006.title"
     },
     {
-      "key": "SCR-006.when",
+      "key": "booking_details.when",
       "language": "en",
       "text": "{day} at {starts_at}, {room}",
       "where": "SCR-006.when"
     },
     {
-      "key": "SCR-006.state",
+      "key": "booking_details.state",
       "language": "en",
       "text": "Status: {state}",
       "where": "SCR-006.state"
     },
     {
-      "key": "SCR-006.place",
+      "key": "booking_details.place",
       "language": "en",
       "text": "You are place {waiting_place} on the waiting list.",
       "where": "SCR-006.place"
     },
     {
-      "key": "SCR-006.late_note",
+      "key": "booking_details.late_note",
       "language": "en",
       "text": "Cancelling less than 2 hours before the class does not give the class back to your allowance.",
       "where": "SCR-006.late_note"
     },
     {
-      "key": "SCR-006.confirm_title",
+      "key": "booking_details.confirm_title",
       "language": "en",
       "text": "Cancel this booking?",
       "where": "SCR-006.confirm_title"
     },
     {
-      "key": "SCR-006.confirm_text",
+      "key": "booking_details.confirm_text",
       "language": "en",
       "text": "You can book the class again if a place is free.",
       "where": "SCR-006.confirm_text"
     },
     {
-      "key": "SCR-006.loading",
+      "key": "booking_details.loading",
       "language": "en",
       "text": "Loading your booking...",
       "where": "SCR-006.loading"
     },
     {
-      "key": "SCR-006.error",
+      "key": "booking_details.error",
       "language": "en",
       "text": "This booking could not be found.",
       "where": "SCR-006.error"
     },
     {
-      "key": "SCR-006.ask_cancel",
+      "key": "booking_details.ask_cancel",
       "language": "en",
       "text": "Cancel booking",
       "where": "SCR-006.ask_cancel"
     },
     {
-      "key": "SCR-006.keep",
+      "key": "booking_details.keep",
       "language": "en",
       "text": "Keep booking",
       "where": "SCR-006.keep"
     },
     {
-      "key": "SCR-006.confirm_cancel",
+      "key": "booking_details.confirm_cancel",
       "language": "en",
       "text": "Yes, cancel",
       "where": "SCR-006.confirm_cancel"
     },
     {
-      "key": "SCR-006.confirm_cancel.fail.booking_not_found",
+      "key": "booking_details.confirm_cancel.booking_not_found",
       "language": "en",
       "text": "This booking could not be found. It may be gone already.",
-      "where": "SCR-006.confirm_cancel.fail.booking_not_found"
+      "where": "SCR-006.confirm_cancel.booking_not_found"
     },
     {
-      "key": "SCR-006.confirm_cancel.fail.already_cancelled",
+      "key": "booking_details.confirm_cancel.already_cancelled",
       "language": "en",
       "text": "This booking was cancelled before.",
-      "where": "SCR-006.confirm_cancel.fail.already_cancelled"
+      "where": "SCR-006.confirm_cancel.already_cancelled"
     },
     {
-      "key": "SCR-006.back",
+      "key": "booking_details.back",
       "language": "en",
       "text": "Back to my bookings",
       "where": "SCR-006.back"
     },
     {
-      "key": "SCR-007.title",
+      "key": "profile.title",
       "language": "en",
       "text": "Profile",
       "where": "SCR-007.title"
     },
     {
-      "key": "SCR-007.name",
+      "key": "profile.name",
       "language": "en",
       "text": "{name}",
       "where": "SCR-007.name"
     },
     {
-      "key": "SCR-007.email",
+      "key": "profile.email",
       "language": "en",
       "text": "{email}",
       "where": "SCR-007.email"
     },
     {
-      "key": "SCR-007.plan_title",
+      "key": "profile.plan_title",
       "language": "en",
       "text": "Your membership",
       "where": "SCR-007.plan_title"
     },
     {
-      "key": "SCR-007.plan",
+      "key": "profile.plan",
       "language": "en",
       "text": "{plan_allowance} classes a month",
       "where": "SCR-007.plan"
     },
     {
-      "key": "SCR-007.used",
+      "key": "profile.used",
       "language": "en",
       "text": "Used this month: {used_this_month}. Left: {allowance_left}.",
       "where": "SCR-007.used"
     },
     {
-      "key": "SCR-007.rule",
+      "key": "profile.rule",
       "language": "en",
       "text": "Classes left = your monthly classes minus the classes you booked this month. Waiting places do not count.",
       "where": "SCR-007.rule"
     },
     {
-      "key": "SCR-007.example",
+      "key": "profile.example",
       "language": "en",
       "text": "For example: 8 classes a month and 5 booked leaves 3.",
       "where": "SCR-007.example"
     },
     {
-      "key": "SCR-007.loading",
+      "key": "profile.loading",
       "language": "en",
       "text": "Loading your profile...",
       "where": "SCR-007.loading"
     },
     {
-      "key": "SCR-007.error",
+      "key": "profile.error",
       "language": "en",
       "text": "Your profile did not load. Try again.",
       "where": "SCR-007.error"
     },
     {
-      "key": "SCR-007.open_settings",
+      "key": "profile.open_settings",
       "language": "en",
       "text": "Settings",
       "where": "SCR-007.open_settings"
     },
     {
-      "key": "SCR-007.sign_out",
+      "key": "profile.sign_out",
       "language": "en",
       "text": "Sign out",
       "where": "SCR-007.sign_out"
     },
     {
-      "key": "SCR-008.title",
+      "key": "settings.title",
       "language": "en",
       "text": "Settings",
       "where": "SCR-008.title"
     },
     {
-      "key": "SCR-008.language",
+      "key": "settings.language",
       "language": "en",
       "text": "The app is in English only. There is no language choice.",
       "where": "SCR-008.language"
     },
     {
-      "key": "SCR-008.reminder_label",
+      "key": "settings.reminder_label",
       "language": "en",
       "text": "Remind me the evening before a class",
       "where": "SCR-008.reminder_label"
     },
     {
-      "key": "SCR-008.waiting_label",
+      "key": "settings.waiting_label",
       "language": "en",
       "text": "Tell me when a place opens on my waiting list",
       "where": "SCR-008.waiting_label"
     },
     {
-      "key": "SCR-008.saved",
+      "key": "settings.saved",
       "language": "en",
       "text": "Saved.",
       "where": "SCR-008.saved"
     },
     {
-      "key": "SCR-008.loading",
+      "key": "settings.loading",
       "language": "en",
       "text": "Loading your settings...",
       "where": "SCR-008.loading"
     },
     {
-      "key": "SCR-008.error",
+      "key": "settings.error",
       "language": "en",
       "text": "Your settings did not save. Try again.",
       "where": "SCR-008.error"
     },
     {
-      "key": "SCR-008.save_settings",
+      "key": "settings.reminder.label",
+      "language": "en",
+      "text": "Evening reminder",
+      "where": "SCR-008.reminder"
+    },
+    {
+      "key": "settings.waiting_alert.label",
+      "language": "en",
+      "text": "Waiting list alert",
+      "where": "SCR-008.waiting_alert"
+    },
+    {
+      "key": "settings.save_settings",
       "language": "en",
       "text": "Save settings",
       "where": "SCR-008.save_settings"
     },
     {
-      "key": "SCR-008.back_to_profile",
+      "key": "settings.back_to_profile",
       "language": "en",
       "text": "Back to profile",
       "where": "SCR-008.back_to_profile"

@@ -33,6 +33,12 @@ export function nextYes(s: BuildSnapshot): UserAction | null {
   return null;
 }
 
+/** The next question that is still open, without the steps that a yes starts by itself. */
+export function nextOpen(s: BuildSnapshot): UserAction | null {
+  const next = nextYes(s);
+  return next?.do === 'answer' ? next : null;
+}
+
 export function exitOf(s: BuildSnapshot): number {
   if (s.build.status === 'finished') return EXIT.ok;
   if (s.build.status === 'failed') return EXIT.broke;
@@ -103,17 +109,21 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         if (!answer.ok) return EXIT.refused;
         continue;
       }
-      const yes = o.yes ? nextYes(s) : null;
+      let yes = o.yes ? nextYes(s) : null;
       if (yes) {
-        const about = yes.do === 'answer' ? yes.question.split(':').slice(0, 2).join(':') : yes.do;
-        given.set(about, (given.get(about) ?? 0) + 1);
-        if (given.get(about)! > SAME_ANSWER_MAX) {
-          ctx.out('The same question came back again. A person has to look.');
-          return EXIT.waits;
+        // every open question is answered before work goes on: what follows the answers then runs side by side
+        while (yes) {
+          const about: string = yes.do === 'answer' ? yes.question.split(':').slice(0, 2).join(':') : yes.do;
+          given.set(about, (given.get(about) ?? 0) + 1);
+          if (given.get(about)! > SAME_ANSWER_MAX) {
+            ctx.out('The same question came back again. A person has to look.');
+            return EXIT.waits;
+          }
+          const answer = await conductor.act(yes);
+          ctx.out(`Answered for you: ${yes.do === 'answer' ? plain(yes.text) : 'build the backend'}. ${plain(answer.say)}`);
+          if (!answer.ok) return EXIT.waits;
+          yes = yes.do === 'answer' ? nextOpen(conductor.snapshot()) : null;
         }
-        const answer = await conductor.act(yes);
-        ctx.out(`Answered for you: ${yes.do === 'answer' ? plain(yes.text) : 'build the backend'}. ${plain(answer.say)}`);
-        if (!answer.ok) return EXIT.waits;
         continue;
       }
       if (!page || o.yes) return exitOf(s);

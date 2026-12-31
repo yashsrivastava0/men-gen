@@ -53,17 +53,25 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   }
   const built = await d.trials.buildWeb(live);
   if (!built.ok) { await writeReports(p, await openFaults(p, built.problems, null), { picture: false }); return finish('fail'); }
+  // a placeholder has none of its screen's parts, so its tests cannot pass: they are listed as not run, never as passed
+  const empty = new Set(d.state.tasks().flatMap((t) => (t.status === 'placeholder' && t.screen ? [t.screen] : [])));
+  const asked = job.screens ?? (empty.size && job.journeys ? Object.keys(model.screens).filter((s) => !model.removed.includes(s)) : undefined);
+  const screens = asked?.filter((s) => !empty.has(s));
+  const walks = job.journeys?.filter((id) => !model.journeys[id]?.steps.some((step) => empty.has(step.screen)));
+  const nothing = empty.size > 0 && screens?.length === 0 && !walks?.length; // every one asked for stands on a placeholder
   const running = await d.trials.serve(built.app, { mode: 'test', dataDir: join(trial, 'verify') });
   let run: TestRun;
   const found: FaultRecord[] = [];
   try {
     const problems = await d.trials.startTest(running, model, job.whole ? undefined : job.screens);
     for (const x of problems) found.push(...(await openFaults(p, [x], x.screen ?? null)));
-    run = await d.trials.runTests(running, { appDir: live, testsDir: join(live, 'tests'), typed: true, model, ...(job.screens ? { screens: job.screens } : {}), ...(job.journeys ? { journeys: job.journeys } : {}) });
+    run = nothing ? { verdict: 'did-not-run', results: [], console: [] }
+      : await d.trials.runTests(running, { appDir: live, testsDir: join(live, 'tests'), typed: true, model, ...(screens ? { screens } : {}), ...(walks ? { journeys: walks } : {}) });
   } finally {
     await running.stop();
   }
-  if (run.verdict === 'did-not-run') return { ok: false, ran: false, say: 'The tests of the app could not run.' };
+  // the marker is written although nothing ran, or the same job would be asked for ever; the verdict says what happened
+  if (run.verdict === 'did-not-run' && !nothing) return { ok: false, ran: false, say: 'The tests of the app could not run.' };
   const rows: VerificationRecord[] = [];
   for (const r of run.results) {
     const guards = r.guards.length > 0;
@@ -72,6 +80,8 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     }
     rows.push(mark(r.id, r.screen, r.verdict, { unsteady: r.unsteady, fingerprint: r.screen ? await d.checks.fingerprint(live, model, r.screen) : '', ...(r.message ? { message: r.message } : {}) }));
   }
+  for (const screen of asked?.filter((s) => empty.has(s)) ?? []) rows.push(mark(`${check}:${screen}`, screen, 'did-not-run', { message: 'a placeholder stands here: its tests were not run' }));
+  for (const id of job.journeys?.filter((j) => !walks!.includes(j)) ?? []) rows.push(mark(`${check}:${id}`, null, 'did-not-run', { message: 'it walks over a placeholder: it was not run' }));
   await writeReports(p, found, { seen: run.console });
   for (const screen of job.whole ? [] : job.screens ?? []) {
     const mine = run.results.filter((r) => r.screen === screen);

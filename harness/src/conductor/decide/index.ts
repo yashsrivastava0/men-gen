@@ -97,8 +97,14 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
       id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
-      options: ['Try again', ...(t.screen && ['screen', 'example'].includes(t.kind) ? ['Leave a placeholder'] : []), 'Stop'],
+      options: offered(t),
     }));
+}
+
+/** The first one is the recommended one. A worker that said it cannot would say it again, so there the placeholder comes first. */
+function offered(t: View['tasks'][number]): string[] {
+  if (!t.screen || !['screen', 'example'].includes(t.kind)) return ['Try again', 'Stop'];
+  return t.outcome?.kind === 'cannot' ? ['Leave a placeholder', 'Try again', 'Stop'] : ['Try again', 'Leave a placeholder', 'Stop'];
 }
 
 function failedJobs(v: View): { id: string; text: string; options: string[] }[] {

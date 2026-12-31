@@ -35,7 +35,7 @@ export async function world() {
     build: { phase: '4', app_version: 'v0', shared_revision: 0, store: 'memory', status: 'running' } as Record<string, unknown>,
     tasks: [] as TaskRecord[], pubs: [] as PublicationRecord[], faults: [] as FaultRecord[], notes: [] as SharedNote[], seen: [] as VerificationRecord[],
   };
-  const calls = { moves: 0, builds: 0, tests: 0 };
+  const calls = { moves: 0, builds: 0, tests: 0, unitApps: [] as string[], asked: [] as { screens: string[]; journeys?: string[] }[] };
   const control = { crashAt: null as CrashPoint | null, previewFails: false };
   let crashed: (() => void) | null = null;
   const state = {
@@ -75,18 +75,23 @@ export async function world() {
       return { url: app.dir, port: 1, mode: o.mode, stop: async () => {}, logs: () => [], errors: () => [] };
     },
     startTest: async (r: { mode: string }) => (r.mode === 'preview' && control.previewFails ? [bad('start', 'the page is blank')] : []),
-    runTests: async (r: { url: string }, o: { screens: string[] }): Promise<TestRun> => {
+    runTests: async (r: { url: string }, o: { screens: string[]; journeys?: string[] }): Promise<TestRun> => {
       calls.tests += 1;
+      calls.asked.push(o);
       const results = await Promise.all(o.screens.map(async (s) => {
         const text = await readFile(join(r.url, `frontend/screens/${s}/Screen.tsx`), 'utf8');
         const weak = await exists(join(r.url, `tests/${s}/weak.ts`));
         const works = !/TESTBAD|empty|FLAKY/.test(text) && (text !== 'shell' || weak);
         return { id: `T-${s}`, title: s, screen: s, verdict: text.includes('SKIP') ? 'did-not-run' : works ? 'pass' : 'fail', unsteady: text.includes('FLAKY'), ms: 1, book_lines: [`${s}.t1`], guards: text.includes('MONEY') ? ['money'] : [] };
       }));
+      for (const j of o.journeys ?? []) results.push({ id: `T-${j}`, title: j, screen: null as never, verdict: 'fail', unsteady: false, ms: 1, book_lines: [], guards: [] });
       return { verdict: results.some((x) => x.verdict === 'did-not-run') ? 'did-not-run' : 'pass', results, console: ['no browser'] } as TestRun;
     },
     /** NORULE in a shared file breaks a test; one test passes on empty handlers when WEAK is in it */
-    runUnits: async (o: { appDir: string }) => {
+    runUnits: async (o: { appDir: string; testsDir: string }) => {
+      // like Vitest: a test file outside the app it runs in is not found
+      if (!o.testsDir.startsWith(o.appDir)) return { verdict: 'did-not-run', results: [{ id: 'tests', title: 'tests', screen: null, verdict: 'did-not-run', message: 'the runner found no test', unsteady: false, ms: 0, book_lines: [], guards: [] }], console: [] };
+      calls.unitApps.push(o.appDir);
       const files = (await listFiles(o.appDir)).filter((f) => f.startsWith('shared/calls/') || f.startsWith('tests/calls/'));
       const text = (await Promise.all(files.map((f) => readFile(join(o.appDir, f), 'utf8')))).join(' ');
       const one = (id: string, verdict: string) => ({ id, title: id, screen: null, verdict, unsteady: false, ms: 1, book_lines: [], guards: [] });

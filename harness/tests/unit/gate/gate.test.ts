@@ -1,4 +1,4 @@
-import { readlink } from 'node:fs/promises';
+import { readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { exists } from '../../../src/core/index.ts';
@@ -73,6 +73,22 @@ describe('a batch (design 4.12)', () => {
     expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
     expect(weak!.text).toContain('proves_nothing');
   });
+  test('backend tasks are judged one at a time, each on a new database', async () => {
+    const serve = w.deps.trials.serve;
+    const open = new Set<string>(), found: string[][] = [];
+    w.deps.trials.serve = async (app, o) => {
+      if (o.store !== 'pg') return serve(app, o);
+      if (open.has(o.dataDir)) throw new Error('error in_use'); // the app server lets one process into a data folder
+      open.add(o.dataDir);
+      found.push(await readdir(o.dataDir).catch(() => [])); // an old database may refuse the migrations of today
+      await put(o.dataDir, 'pg/made', 'x');
+      return { ...(await serve(app, o)), stop: async () => void open.delete(o.dataDir) };
+    };
+    const nothing = (area: string) => w.task(null, {}, { role: 'backend', lease: [`backend/${area}/`] }); // a worker with nothing to add
+    const verdicts = await all(w, [await nothing('a'), await nothing('b')]);
+    expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass']);
+    expect(found).toEqual([[], []]);
+  });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });
     expect((await all(w, [t]))[0]!.verdict).toBe('pass');
@@ -87,6 +103,19 @@ describe('a batch (design 4.12)', () => {
     const t = await w.task(null, { 'tests/calls/a.test.ts': 'WEAK' }, { role: 'test-writer', lease: ['tests/calls/'] });
     const [v] = await all(w, [t]);
     expect(v!.text).toContain('U-weak: error proves_nothing');
+  });
+  test('a journey writer is judged on its journey alone, on empty screens of every screen it walks', async () => {
+    const t = await w.task(null, { 'tests/journeys/flw-1/start.spec.ts': 'x' }, { role: 'test-writer', kind: 'journey-tests', screens: ['SCR-1', 'SCR-2'], lease: ['tests/journeys/flw-1/'] });
+    await all(w, [t]);
+    expect(w.calls.asked.map((o) => o.screens)).toEqual([[], []]); // the empty screen, then the shell
+    expect(w.calls.asked.map((o) => o.journeys)).toEqual([['flw-1'], ['flw-1']]); // the folder's journey, not every `start.spec.ts`
+  });
+  test('test writers judged side by side do not share the folder with the empty handlers', async () => {
+    const tasks = await Promise.all(['a', 'b', 'c'].map((n) => w.task(null, { [`tests/calls/${n}.test.ts`]: 'good' }, { role: 'test-writer', lease: ['tests/calls/'] })));
+    const verdicts = await all(w, tasks);
+    expect(verdicts.map((v) => `${v.verdict} ${v.verdict === 'pass' ? '' : v.text}`)).toEqual(['pass ', 'pass ', 'pass ']);
+    const stubs = w.calls.unitApps.filter((dir) => dir.includes('gate-stubs'));
+    expect([stubs.length, new Set(stubs).size]).toEqual([3, 3]);
   });
   test('shared changes go first, but not before a screen that waited max_wait_s; tests go before their screen', async () => {
     const shared = await w.task(null, { 'shared/rules/a.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/rules/'] });
@@ -128,6 +157,20 @@ describe('publication and recovery (design 4.14)', () => {
       if (!published) expect((await again.submit(t.id)).verdict).toBe('pass');
     });
   }
+  test('the check of a new build gets the saved data without the lock of the running server', async () => {
+    w.mem.build.phase = 'preview1';
+    await w.gate.startPreview();
+    await put(w.paths.data, 'v1/store.json', 'saved');
+    await put(w.paths.data, 'v1/store.lock', String(process.pid)); // the preview server holds it
+    const seen: boolean[][] = [];
+    const serve = w.deps.trials.serve.bind(w.deps.trials);
+    w.deps.trials.serve = async (app, o) => {
+      if (o.dataDir.includes('gate-verify')) seen.push([await exists(`${o.dataDir}/store.json`), await exists(`${o.dataDir}/store.lock`)]);
+      return serve(app, o);
+    };
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    expect(seen).toEqual([[true, false]]);
+  });
   for (const data of ['keep', 'that-day'] as const) {
     test(`going back to v1 is a new version, data ${data}`, async () => {
       w.mem.build.phase = 'preview1';

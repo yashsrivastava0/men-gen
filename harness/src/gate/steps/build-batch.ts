@@ -11,11 +11,12 @@ export type BatchBuild =
   | { kind: 'fail'; problems: Problem[] }
   | { kind: 'did-not-run'; why: string };
 
-export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[]): Promise<BatchBuild> {
+/** `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. */
+export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked = true): Promise<BatchBuild> {
   let why = '';
   for (let attempt = 0; attempt < 3; attempt += 1) { // a step that did not run gets 2 retries
     try {
-      const whole = await d.checks.whole(appDir, model);
+      const whole = checked ? await d.checks.whole(appDir, model) : { verdict: 'pass' as const, steps: [] };
       if (whole.verdict === 'did-not-run') { why = whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run'; continue; }
       const web = await d.trials.buildWeb(appDir);
       if (!web.ok) return { kind: 'fail', problems: web.problems };

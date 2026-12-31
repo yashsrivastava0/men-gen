@@ -27,12 +27,16 @@ export async function judgeUnits(d: GateDeps, live: Baseline, task: TaskRecord):
 }
 
 /** Call tests are tried on empty handlers: one that passes there proves nothing (design 7.7, step 6). */
-export async function callTestsMustFail(d: GateDeps, staged: Staged): Promise<Judgement> {
-  const dir = join(d.paths.trial, 'gate-stubs', 'app');
+export async function callTestsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
+  // a folder of its own: the test writers of a batch are judged side by side
+  const own = join(d.paths.trial, 'gate-stubs', task.id);
+  const dir = join(own, 'app');
   await copyApp(d, d.paths.staging, dir);
   await rm(join(dir, 'shared/calls'), { recursive: true, force: true });
   await d.generators.seed(staged.model, dir);
-  const run = await d.trials.runUnits({ appDir: dir, testsDir: d.paths.staging, folders: ['calls'] });
+  // the copy's own tests: Vitest finds nothing outside the app it runs in, and their helpers must load the empty handlers
+  const run = await d.trials.runUnits({ appDir: dir, testsDir: dir, folders: ['calls'] });
+  await rm(own, { recursive: true, force: true });
   if (none(run)) return PASS;
   if (ranNothing(run)) return didNotRun(run.results[0]?.message ?? 'The call tests did not run.');
   const weak = run.results.filter((r) => r.verdict === 'pass')

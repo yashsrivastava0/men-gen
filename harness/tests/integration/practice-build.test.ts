@@ -5,7 +5,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { nextYes } from '../../src/cli/drive.ts';
+import { nextOpen, nextYes } from '../../src/cli/drive.ts';
 import { buildOptions, composeHarness, type Harness } from '../../src/compose/index.ts';
 import type { BuildSnapshot, PublicationRecord } from '../../src/contracts/index.ts';
 import { newId } from '../../src/core/index.ts';
@@ -50,11 +50,14 @@ describe('a practice build of Box by Box', () => {
       await conductor.start();
       end = conductor.snapshot();
       if (end.build.phase === 'preview1' || end.build.status !== 'needs_user') break;
-      const yes = nextYes(end);
-      if (!yes) break;
-      expect((await conductor.act(yes)).ok, JSON.stringify(yes)).toBe(true);
+      const first = nextYes(end);
+      if (!first) break;
+      // as `--answers yes` does: every open question before work goes on, so that what follows runs side by side
+      for (let yes: typeof first | null = first; yes; yes = yes.do === 'answer' ? nextOpen(conductor.snapshot()) : null) {
+        expect((await conductor.act(yes)).ok, JSON.stringify(yes)).toBe(true);
+      }
     }
-  }, 3_600_000);
+  }, 7_200_000); // measured on 4 Linux cores: the shared parts take 17 minutes and each later phase about 20; it is slow, not stuck
 
   afterAll(async () => {
     await harness?.close();

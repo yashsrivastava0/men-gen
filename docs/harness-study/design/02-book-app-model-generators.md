@@ -133,6 +133,7 @@ Each check ends **pass, fail or did-not-run**. Levels: **block** stops the build
 | B24 | chosen look: fonts available with a usable licence; contrast of colour pairs; ≤ 5 bottom entries if native tabs | warn | |
 | B25 | a right-to-left language: styles use start and end, but it is not tested | warn | pass |
 | B26 | holes: `flags`, `still_open`, open points with no answer, stand-ins, guesses | warn or info | 13 flags (5 are failures with no words), 4 open items on screens, 4 open points |
+| model | the app model made from the book passes the model's own check, the one phase 1 stops on (a screen mode, a call input or output, a shared field and so on that does not exist). One line for each fault. Compose hands the check to intake, which may not import it | block | |
 
 **B3 in detail.** The hash is SHA-256 over canonical JSON of `{path: file text}`: sorted keys, LF, one final newline ([canon.py](../../../packages/spec-core/src/mde_spec_core/canon.py)). Recomputing it on **both** sample folders does **not** give the hash in their `run.json`. A later commit changed two drawings, but undoing that alone does not fix it; the cause is not known. So the harness needs `intake.allow_unverified_hash` (default no, only for stand-in books), and agent 3 should print the samples again.
 

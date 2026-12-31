@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import type { AppModel, HarnessConfig, SharedNote, TaskRecord } from '../../../src/contracts/index.ts';
 import { ROLES } from '../../../src/contracts/index.ts';
@@ -38,6 +39,20 @@ function task(o: Partial<TaskRecord>): TaskRecord {
   };
 }
 const note = (revision: number, what: string): SharedNote => ({ kind: 'shared_note', revision, change: '', commit: '', area: 'look', files: [], what, replaces: '', how: '', requests: [], at: '' });
+
+describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
+  it('a webp and a gif reach the art director like a png; a ready asset and a film do not', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const dot = sharp({ create: { width: 4, height: 4, channels: 3, background: '#336699' } });
+    await mkdir(join(paths.inputs, 'assets'), { recursive: true });
+    for (const [file, format] of [['a.webp', 'webp'], ['b.gif', 'gif'], ['c.png', 'png'], ['assets/logo.png', 'png']] as const) {
+      await writeFile(join(paths.inputs, file), await dot.clone().toFormat(format).toBuffer());
+    }
+    await writeFile(join(paths.inputs, 'd.mp4'), 'not a picture');
+    const seen = await context.build(task({ role: 'art-director', kind: 'art-direction' }), { appDir: paths.live, model, notes: [] });
+    expect(seen.pictures.map((p) => p.mime)).toEqual(['image/jpeg', 'image/jpeg', 'image/jpeg']);
+  });
+});
 
 describe.each(sampleNames)('context of %s', (name) => {
   it('two tasks of one group share blocks 2 to 4 byte for byte, and nothing volatile is in them', async () => {

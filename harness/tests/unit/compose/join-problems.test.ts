@@ -30,7 +30,7 @@ async function joinWith(s: Script) {
       task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t),
       faults: () => faults, saveFault: async (f: FaultRecord) => void faults.splice(faults.findIndex((x) => x.id === f.id), 1, f),
     } as never,
-    workspace: { makeCopy: async () => { const dir = await mkdtemp(join(tmpdir(), 'copy-')); await mkdir(join(dir, 'backend'), { recursive: true }); return dir; } } as never,
+    workspace: { makeCopy: async () => { const dir = await mkdtemp(join(tmpdir(), 'copy-')); await mkdir(join(dir, 'backend'), { recursive: true }); return dir; }, head: async () => 'c' } as never,
     models: { load: async () => ({ journeys: { 'J-1': {} }, things: {} }) } as never,
     trials: {
       buildWeb: async () => ({ ok: true, app: {} }), serve: async () => ({ url, stop: async () => {} }),
@@ -68,7 +68,7 @@ it('names every proof that ran and failed, and none that nobody could run', asyn
 it('a failed gate on the tables is repaired the same way, and leaves no task or fault behind', async () => {
   const { answer, faults, task } = await joinWith({ gate: 'fail' });
   expect(short(answer.problems)).toEqual(['join:tables | T-9 | T-9 on SCR-002: the list is empty on the pg store']);
-  expect([task.status, faults[0]!.status]).toEqual(['failed', 'dropped']);
+  expect([task.status, task.holds_lease, faults[0]!.status]).toEqual(['failed', false, 'dropped']); // its folders are free for the repair
   const unrun = await joinWith({ gate: 'did-not-run' });
   expect([unrun.answer.problems, unrun.task.status]).toEqual([undefined, 'failed']);
 });

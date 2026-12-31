@@ -1,5 +1,6 @@
 /** The half of judging that needs the built app: screens, everything a shared change can reach, tests that must fail. */
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Baseline } from '../baseline.ts';
 import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
@@ -48,7 +49,9 @@ async function withoutLive(live: Baseline, screen: string, now: Judgement): Prom
 
 /** The app must open and its screens pass on the database as they do in memory. */
 async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
-  const pg = await d.trials.serve(built.app, { mode: 'test', dataDir: join(d.paths.trial, 'gate-pg', 'data'), store: 'pg' });
+  const dataDir = join(d.paths.trial, 'gate-pg', 'data');
+  await rm(dataDir, { recursive: true, force: true }); // an old one refuses a migration that was written anew since
+  const pg = await d.trials.serve(built.app, { mode: 'test', dataDir, store: 'pg' });
   try {
     const screens = [...new Set(d.state.tasks().filter((t) => t.status === 'done').flatMap(ownScreens))].filter((s) => s in staged.model.screens);
     const out: Judgement[] = [];

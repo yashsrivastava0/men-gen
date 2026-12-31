@@ -18,9 +18,12 @@ export function calls(model: AppModel, task: TaskRecord): PracticeAnswer {
 interface Steps { lines: string[]; sent: Set<string> }
 
 export function handlerOf(model: AppModel, name: string, call: CallRecord): { area: string; content: string; unsent: string[] } {
-  const sense = senseOf(model, call);
   const person = personThing(model);
   const group = groupOf(model);
+  const read = senseOf(model, call);
+  // what a signed-in person does to the own row, whatever else the fields point at: leaving, or "adding" who is there already
+  const own = !!person && call.sign_in && call.writes && (leaves(name) || (read.kind === 'add' && read.thing === person));
+  const sense: CallSense = own ? { kind: 'change', thing: person, idInput: null } : read;
   const scope = sense.thing ? scopeOf(model, sense.thing) : null;
   const a: Around = { model, call, thing: sense.thing, row: null, rows: null, person, scope, group: group?.thing ?? null, groupField: group?.field ?? '' };
   const steps: Steps = { lines: [], sent: new Set() };
@@ -52,6 +55,8 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
       `import { ${/\baddDays\(/.test(all) ? 'addDays, ' : ''}${/\bdaysBetween\(/.test(all) ? 'daysBetween, ' : ''}handle } from '@server';`,
       '',
       `export default handle(${q(name)}, async (${given.length ? `{ ${given.join(', ')} }` : ''}) => {`,
+      // the book check asks for every named failure: what a practice handler cannot tell is written down, never made up
+      ...unsent.map((code) => `  // impossible: ${code}, only in this practice handler: the model does not say how to see it`),
       ...all.split('\n').filter((line) => line.trim()),
       '});',
     ]),
@@ -179,7 +184,9 @@ function newRow(a: Around, thing: string): string {
   const inputs = Object.entries(a.call.in).filter(([, f]) => !f.of);
   const lines = byName(record).flatMap((f) => {
     if (f.name === 'id') return [];
-    const sent = inputs.find(([, x]) => x.ref === `${thing}.${f.name}`) ?? inputs.find(([n, x]) => n === f.name && !refOf(a.model, x.ref));
+    const sent = inputs.find(([, x]) => x.ref === `${thing}.${f.name}`) ?? inputs.find(([n, x]) => n === f.name && !refOf(a.model, x.ref))
+      // a new row of one thing made "for" another: the sent ID of that other one
+      ?? (f.type === 'reference' && !f.many ? inputs.find(([, x]) => { const to = refOf(a.model, x.ref); return to?.thing === f.refers_to && to.field === 'id' && x.required; }) : undefined);
     const plain = plainValue(f.type, f.choices, f.many, q);
     const set = (value: string): string[] => [`    ${key(f.name)}: ${value},`];
     if (sent) return set(sent[1].required ? dot('input', sent[0]) : `${dot('input', sent[0])} ?? ${f.required || f.many ? plain : 'null'}`);
@@ -250,6 +257,7 @@ function changeSteps(a: Around, name: string, sense: CallSense, s: Steps): void 
   s.lines.push('  const patch: Record<string, unknown> = {};');
   for (const [n, f] of sent) s.lines.push(`  if (${dot('input', n)} !== undefined) ${dot('patch', refOf(a.model, f.ref)!.field)} = ${dot('input', n)};`);
   if (state && target) s.lines.push(`  ${dot('patch', state)} = ${q(target)};`);
+  if (thing === a.person && a.groupField && leaves(name)) s.lines.push(`  ${dot('patch', a.groupField)} = null;`);
   for (const f of byName(record)) {
     if (sent.some(([, x]) => refOf(a.model, x.ref)!.field === f.name) || f.many) continue;
     const stem = f.name.replace(/_(at|by|on)$/, '');
@@ -306,9 +314,11 @@ function removeSteps(a: Around, sense: CallSense, s: Steps): void {
   a.row = null;
 }
 
+const leaves = (name: string): boolean => /^(leave|quit)/.test(wordsOf(name)[0] ?? '');
+
 /** Calls that change the person's own place, or nothing the model names. */
 function otherSteps(a: Around, name: string, s: Steps): void {
-  if (a.call.writes && a.groupField && a.person && /^(leave|quit)/.test(wordsOf(name)[0] ?? '')) {
+  if (a.call.writes && a.groupField && a.person && leaves(name)) {
     s.lines.push(`  if (mine) await tx.change(${q(a.person)}, mine.id, { ${key(a.groupField)}: null } as never);`);
   }
 }

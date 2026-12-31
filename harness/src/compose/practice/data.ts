@@ -19,7 +19,7 @@ export function data(model: AppModel): PracticeAnswer {
     const model0 = own[0];
     if (!model0 || own.length >= MORE * 2) continue;
     for (let n = 1; n <= MORE; n += 1) {
-      const values = another(record, own[(n - 1) % own.length]!.values, n);
+      const values = another(record, own.map((row) => row.values), (n - 1) % own.length, n);
       if (values) rows.push({ thing, values });
     }
   }
@@ -40,20 +40,23 @@ export function data(model: AppModel): PracticeAnswer {
 }
 
 /** The same row again with its own ID and its own unique values; null when a unique value cannot be changed safely. */
-function another(record: ThingRecord, from: Record<string, unknown>, n: number): Record<string, unknown> | null {
+function another(record: ThingRecord, rows: Record<string, unknown>[], at: number, n: number): Record<string, unknown> | null {
+  const from = rows[at]!;
   const values: Record<string, unknown> = { ...from, id: `${String(from['id'])}-more-${n}` };
+  // above every number that is there, so two copies never meet
+  const fresh = (name: string): number => Math.max(0, ...rows.map((row) => Number(row[name]) || 0)) + n;
   for (const rule of record.unique) {
+    if (rule.fields.includes('id')) continue;
     // one changed field is enough; a reference would point at nothing
     const field = rule.fields.map((name) => record.fields[name]).find((f) => f && f.name !== 'id' && ['text', 'long_text', 'whole_number', 'id'].includes(f.type));
-    if (rule.fields.includes('id')) continue;
     if (!field) return null;
     const old = values[field.name];
     if (old === null || old === undefined) continue;
-    values[field.name] = typeof old === 'number' ? 1000 + n + old : `${String(old)} ${n + 1}`;
+    values[field.name] = typeof old === 'number' ? fresh(field.name) : `${String(old)} ${n + 1}`;
   }
   for (const f of Object.values(record.fields)) {
     if (/_key$/.test(f.name) && typeof values[f.name] === 'string') values[f.name] = `${String(values[f.name])}-more-${n}`;
-    if (f.type === 'whole_number' && /^(number|position|order|rank)$/.test(f.name) && values[f.name] === from[f.name]) values[f.name] = 1000 + n + Number(from[f.name] ?? 0);
+    if (f.type === 'whole_number' && /^(number|position|order|rank)$/.test(f.name) && values[f.name] === from[f.name]) values[f.name] = fresh(f.name);
   }
   return values;
 }

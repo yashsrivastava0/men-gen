@@ -1,7 +1,7 @@
 /** The top of a typed check file: imports, and the helper that finds the first starting state that is there. */
 const HELPERS = ['atSmallAndLargeText', 'buttonsReachable', 'enoughContrast', 'everyPartDrawn', 'everyPartNamed', 'inDarkMode', 'lostAnswerIsSafe', 'noBrokenText', 'noInternetSendsNothing', 'noSidewaysScroll', 'nothingCutOff', 'openingWritesNothing', 'refusalIsAnswered', 'standsRefused', 'targetsLargeEnough', 'twoTapsSendOnce'];
 
-export function typedHead(body: string, screen: string, route: string, needs: string[]): string {
+export function typedHead(body: string, screen: string, route: string, needs: string[], user: string | null): string {
   const used = HELPERS.filter((n) => body.includes(`${n}(`));
   return `// GENERATED from shared/model/. Do not edit.
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,13 +10,16 @@ import { test, expect, type Phone, type StartingState, type World } from '../../
 import { ${used.join(', ')} } from '../../runtime/testing/typed';
 
 const NEEDS: string[] = ${JSON.stringify(needs)};
-// the harness runs this file from a folder of its own and says where the tests lie; lying beside them, it looks there
-const fileOf = (name: string) => join(process.env.MDE_TESTS_DIR ? join(process.env.MDE_TESTS_DIR, ${JSON.stringify(screen)}) : dirname(test.info().file), 'states', \`\${name}.json\`);
+// who a plain data set is opened as: a demo person of the book for a screen that needs a sign-in, else nobody
+const USER: string | null = ${JSON.stringify(user)};
+// the test writer's states, wherever this file itself lies: the harness runs it from a folder of its own and says where the tests are
+const fileOf = (name: string) => join(process.env.MDE_TESTS_DIR ?? join(dirname(test.info().file), '..'), ${JSON.stringify(screen)}, 'states', \`\${name}.json\`);
 // "=full" is a plain data set: it needs no file when the screen needs no values
 function stateOf(names: string[]): StartingState | null {
   for (const name of names) {
     if (existsSync(fileOf(name))) return JSON.parse(readFileSync(fileOf(name), 'utf8')) as StartingState;
-    if ((name.startsWith('=') || name === 'typical') && NEEDS.length === 0) return { base: name.replace(/^=/, '') as StartingState['base'] };
+    // the empty set has no rows, so it has nobody to sign in
+    if ((name.startsWith('=') || name === 'typical') && NEEDS.length === 0) return { base: name.replace(/^=/, '') as StartingState['base'], user: name === '=empty' ? null : USER };
   }
   return null;
 }

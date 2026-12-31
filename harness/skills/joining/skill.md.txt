@@ -18,7 +18,7 @@ A proof that did not run stops the switch like one that failed.
 
 What you can prove yourself
 - check, then try. try runs the demo store: it shows that the app still works, nothing about the database.
-- backend/migrations is written by code at the join. If your copy has it, run the call tests on the database:
+- backend/migrations is written by code before the backend workers start. If your copy has it, run the call tests on the database:
 ```sh
 node_modules/.bin/vitest run --config runtime/server/store/proofs/vitest.config.ts tests/calls
 ```

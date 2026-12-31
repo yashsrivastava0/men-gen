@@ -128,7 +128,7 @@ export function createChecks(deps: ChecksDeps): CheckService {
     await step('lint', broken, () => lintFiles({ appDir: s.appDir, template: deps.paths.template, files: s.files, processes, ...(s.signal ? { signal: s.signal } : {}) }));
     await step('book', broken, async () => ({ problems: [...(await book(s)), ...(s.task?.role === 'test-writer' ? await lintTests(s.appDir, s.model, s.task.screen, deps.config.settings.tests.per_screen_max) : [])] }));
     await step('unit', broken ?? (typed ? null : 'the types are not right yet'), async () => {
-      const r = await unitTests({ appDir: s.appDir, live: s.whole ? s.appDir : deps.paths.live, files: s.files, writesTests: s.task?.role === 'test-writer' || Boolean(s.task?.change), processes, ...(s.signal ? { signal: s.signal } : {}) });
+      const r = await unitTests({ appDir: s.appDir, live: s.whole ? s.appDir : deps.paths.live, files: s.files, writesTests: s.task?.role === 'test-writer' || Boolean(s.task?.change), isStub: (text) => deps.generators.isStub(text), processes, ...(s.signal ? { signal: s.signal } : {}) });
       return 'why' in r ? r : { problems: r.problems, ...(r.waiting ? { note: `unit: ${r.waiting} tests are waiting for something not built yet` } : {}) };
     });
     return { verdict: verdictOf(steps), steps, text: reportText(steps, notes) };

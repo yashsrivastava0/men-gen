@@ -33,14 +33,6 @@ export async function runIntakeJob(p: Parts): Promise<JobResult> {
   return { ok: true, ran: true, say: 'ready' };
 }
 
-/** The checking step's report lies beside the book, where intake reads it (B21); it is kept with the book (design 2.1). */
-async function keepReport(book: string, spec: string): Promise<void> {
-  for (const place of [['verify.json'], ['evidence', 'verify.json']]) {
-    const file = join(dirname(book), ...place);
-    if (await exists(file)) return cp(file, join(spec, 'verify.json'));
-  }
-}
-
 async function firstModel(p: Parts): Promise<AppModel | null> {
   const { d } = p;
   let model = p.memory.model;
@@ -53,6 +45,16 @@ async function firstModel(p: Parts): Promise<AppModel | null> {
   const examples = model.examples.length ? model.examples : d.pickExamples(model);
   const next = { ...model, groups, examples };
   return { ...next, hard_screen: next.hard_screen ?? d.pickHardScreen(next) };
+}
+
+/** The report of the checking step lies beside the book, where intake reads it, not in it; the app keeps it with its plan (design 2.1, B21). */
+export async function keepReport(bookDir: string, specDir: string): Promise<void> {
+  for (const place of ['verify.json', 'evidence/verify.json']) {
+    const report = join(dirname(bookDir), place);
+    if (!(await exists(report))) continue;
+    await cp(report, join(specDir, 'verify.json'));
+    return;
+  }
 }
 
 const texts = (problems: Problem[]): string => problems.slice(0, 5).map((x) => x.message).join(' ');

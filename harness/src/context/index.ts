@@ -30,11 +30,15 @@ export interface ContextDeps {
 const WANTS_PICTURES = new Set<RoleName>(['art-director', 'kit', 'reviewer']);
 const PICTURES_AT_START = 6;
 
+/** every still picture intake takes as a reference; of a moving gif the first frame is seen, films are not */
+const PICTURE_ENDINGS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
+
 /** The owner's reference pictures, made small before they enter a conversation (design 6.9). */
 async function references(deps: ContextDeps, role: RoleName): Promise<Picture[]> {
   if (!WANTS_PICTURES.has(role)) return [];
   const side = deps.config.settings.pictures.max_side_px;
-  const files = (await listFiles(deps.paths.inputs)).filter((f) => ['.png', '.jpg', '.jpeg'].includes(extname(f).toLowerCase()));
+  // `assets/` holds what goes into the app, not what to learn from (design 2.1)
+  const files = (await listFiles(deps.paths.inputs)).filter((f) => !f.startsWith('assets/') && PICTURE_ENDINGS.has(extname(f).toLowerCase())).sort();
   return Promise.all(files.slice(0, PICTURES_AT_START).map(async (f) => {
     const small = await sharp(await readFile(join(deps.paths.inputs, f))).resize(side, side, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
     return { mime: 'image/jpeg', base64: small.toString('base64') } satisfies Picture;

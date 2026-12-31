@@ -1,7 +1,7 @@
 /** Calls: the call table, their types and Zod schemas, and the server's registry (design 2.7, 3.2, 3.5). */
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { block, compare, doc, file, fileName, ident, ordered, property, quote, sortedEntries, union, importLine } from '../shared/text.ts';
-import { thingBehind, typeOf, zodOf, type Shape } from './fields.ts';
+import { thingBehind, typeOf, wholeRow, zodOf, type Shape } from './fields.ts';
 import { signsIn } from './reload.ts';
 
 type Fields = Record<string, CallField>;
@@ -27,9 +27,8 @@ export function tree(fields: Fields, order: string[], keep: (field: CallField) =
 
 /** `task` that refers to Task.id is the whole task as stored; `doer`, `sent_order` and every row's reference are IDs. */
 function wholeThing(model: AppModel, node: Node, nested: boolean): string {
-  if (nested || node.field.type !== 'reference' || !node.field.ref.endsWith('.id')) return '';
-  const thing = thingBehind(model, node.field.ref);
-  return thing.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase() === node.name ? thing : '';
+  const thing = nested ? '' : wholeRow(node.field, node.name);
+  return thing && Object.hasOwn(model.things, thing) ? thing : '';
 }
 const shapeOf = (model: AppModel, field: CallField): Shape => ({ type: field.type, choices: field.choices, limits: '', unit: '', thing: thingBehind(model, field.ref) });
 

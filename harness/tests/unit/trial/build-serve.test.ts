@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { cp, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { parseBuildErrors } from '../../../src/trial/build-errors.ts';
@@ -14,6 +14,17 @@ test('an unchanged app is not built again; a changed one is', { timeout: 45_000 
   await writeFile(join(f.app, 'other.ts'), 'export {};');
   await f.trials.buildWeb(f.app);
   expect(await readFile(join(f.app, '.out/expo-runs'), 'utf8')).toBe('xx');
+});
+
+test('two folders with the same sources that ask at the same time share one export', { timeout: 45_000 }, async () => {
+  const f = await fixture();
+  const other = join(f.paths.trial, 'twin');
+  await cp(f.app, other, { recursive: true, verbatimSymlinks: true });
+  const [one, two] = await Promise.all([f.trials.buildWeb(f.app), f.trials.buildWeb(other)]);
+  expect(one.ok && two.ok && one.app.key === two.app.key).toBe(true);
+  const runs = await Promise.all([f.app, other].map((d) => readFile(join(d, '.out/expo-runs'), 'utf8').catch(() => '')));
+  expect(runs.join('')).toBe('x');
+  expect(await readFile(join(other, '.out/web/index.html'), 'utf8')).toBeTruthy();
 });
 
 test('build errors name file and line, without the machine path', { timeout: 45_000 }, async () => {
