@@ -39,11 +39,24 @@ from mde_core.errors import (
 from mde_core.hashing import hash_json
 from mde_core.logging import get_logger
 from mde_core.money import micros_to_usd
-from mde_research_agent.adapters.services import missing_engine_key
+from mde_core.settings import Settings
+from mde_research_agent.adapters.services import (
+    book_services,
+    missing_book_key,
+    missing_engine_key,
+)
 from mde_research_agent.assemble.output import assemble_output
 from mde_research_agent.assemble.store import compact_view
 from mde_research_agent.book.context import BookContext, Events, Waiting
 from mde_research_agent.book.director import BookOutcome, run_book
+from mde_research_agent.book.estimate import (
+    Estimate,
+    estimate,
+    planned,
+    read_cost,
+    too_dear,
+    write_cost,
+)
 from mde_research_agent.book.setup import BookInput, open_book_run, read_book_input
 from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls import assemble as asm_call
@@ -99,6 +112,14 @@ class NotReady(Conflict):
             details={"missing": list(missing)},
         )
         self.missing = list(missing)
+
+
+class BudgetShort(Conflict):
+    """The money left cannot finish this run, so it does not start."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text, details={"reason": "budget_short"})
+        self.code = "budget_short"
 
 
 class BudgetBlocked(Conflict):
@@ -193,6 +214,7 @@ class ResearchService:
         credits_http: Any = None,
         second_search: SearchPort | None = None,
         book_ports: Callable[[], BookPorts] | None = None,
+        core: Settings | None = None,
     ) -> None:
         self.store = store
         self.catalog = catalog
@@ -204,6 +226,7 @@ class ResearchService:
         self.fetch = fetch
         # builds the outside world of one book run; None (test doubles): every export takes the older engine
         self.book_ports = book_ports
+        self.core = core  # the model routes, for the estimate of a book; None: no estimate
         self.service_notes: list[str] = []  # what the book services said, e.g. a refused key
         self.clock = clock or SystemClock()
         self.ids = ids or UlidIds()
@@ -254,6 +277,8 @@ class ResearchService:
     def _require_ready(self, *, book: bool = False) -> None:
         # a book run has services of its own, some without a key: a missing key of the older engine does not stop it
         missing = [m for m in self.missing if not (book and m == missing_engine_key())]
+        if book and not any(self.settings.key_of(x.key_field) for x in book_services()):
+            missing.append(missing_book_key())
         if self.gateway is None or missing:
             raise NotReady(missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
         if not book and self.search is None:
@@ -265,6 +290,44 @@ class ResearchService:
         if self.book_ports is None or not self.settings.book_enabled:
             return None
         return read_book_input(export)
+
+    def book_estimate(self, export: dict[str, Any]) -> Estimate | None:
+        """What a book about this export is expected to use; None: no book for it, or no way to say."""
+        given = self._book_input(export)
+        if given is None or self.core is None:
+            return None
+        return estimate(planned(given.pack), self.core)
+
+    def _require_room(self, given: BookInput) -> None:
+        """A live book starts only when the money left can finish it."""
+        if self.mode != "live" or self.core is None or self.control is None:
+            return
+        left = min(
+            self.settings.research_live_budget_usd,
+            Decimal(self.control.state().remaining_micros) / Decimal(1_000_000),
+        )
+        if why_not := too_dear(estimate(planned(given.pack), self.core), left):
+            raise BudgetShort(why_not)
+
+    async def say_yes(self, tenant_id: str, run_id: str) -> dict[str, Any]:
+        """The person's yes to what a book found. Said again about the same book, the first yes stands."""
+        book = await self.result(tenant_id, run_id)
+        if book.get("schema") != BOOK_SCHEMA:
+            raise NotFound("this run wrote no research book")
+        row = await self.get_row(tenant_id, run_id)
+        meta = row.meta or {}
+        if (meta.get("yes") or {}).get("content_hash") == row.content_hash:
+            return meta["yes"]
+        yes = {
+            "at": self.clock.now().isoformat(),
+            "content_hash": row.content_hash,
+            "found": {
+                key: len(book.get(key) or [])
+                for key in ("features", "journeys", "screens", "finds", "sources", "apps")
+            },
+        }
+        await self.store.update_run(tenant_id, run_id, meta={**meta, "yes": yes})
+        return yes
 
     def _require_budget(self) -> None:
         if self.control is not None:
@@ -363,6 +426,7 @@ class ResearchService:
             or hash_json(brief)
         )
         given = replace(given, program_id=pid, brief_hash=brief_hash)
+        self._require_room(given)
         row = RunRow(
             run_id=self.ids.new("rrn"),
             tenant_id=tenant_id,
@@ -664,17 +728,23 @@ class ResearchService:
                 )
                 self.record.set_meta(entry_id, {"size_class": meta.get("size_class")})
             size = live.given.pack.size
+            expected = estimate(ctx, self.core) if self.core is not None else None
             await writer.emit(
                 "run.started",
                 phase="intake",
                 params={"depth_word": writer.labels.depth_word("standard")},
-                detail={"load_class": size, "depth_word": writer.labels.depth_word("standard")},
+                detail={
+                    "load_class": size,
+                    "depth_word": writer.labels.depth_word("standard"),
+                    "expected": expected.model_dump() if expected is not None else None,
+                },
             )
             try:
                 outcome = await run_book(ctx)
             finally:
                 self.service_notes = list(ports.notes)
                 self._book_costs(rid, entry_id, ctx, ports, run_gateway)
+                write_cost(folder, expected)
             status = await asyncio.shield(self._commit_book(live, ctx, outcome, folder))
         except CallCancelled:
             status = "skipped"
@@ -756,20 +826,20 @@ class ResearchService:
         digest = hash_json(dumped)
         await self.store.save_result(rid, dumped, evidence, digest)
         _write_json(folder, dumped)
-        extra: dict[str, Any] = {}
+        row = await self.get_row(live.tenant_id, rid)
+        meta = {**(row.meta or {}), "cost": read_cost(folder)}
         if run_credits:
-            row = await self.get_row(live.tenant_id, rid)
-            extra["meta"] = {**(row.meta or {}), "credits": run_credits}
+            meta["credits"] = run_credits
         await self.store.update_run(
             live.tenant_id,
             rid,
+            meta=meta,
             status=book.status,
             finished_at=self.clock.now(),
             result_status=book.status,
             content_hash=digest,
             reason=outcome.reason
             or (("; ".join(book.gaps)[:300] or None) if book.status == "partial" else None),
-            **extra,
         )
         counts = {
             "status": book.status,

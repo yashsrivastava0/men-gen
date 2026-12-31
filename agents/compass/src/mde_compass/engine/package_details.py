@@ -1,4 +1,4 @@
-"""What every screen and message must have, and whether the app can be walked through (D-468).
+"""What every screen and message must have, and whether the app can be walked through (D-473).
 
 ``detail_checks`` names what is missing, for the repair call. ``complete_details`` fills what is still blank after it
 with a plain line, so that nothing the builder needs is empty. A written value is never replaced.

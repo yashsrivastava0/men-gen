@@ -57,11 +57,15 @@ def with_a_queue(export: dict[str, Any], *, main: bool = False) -> dict[str, Any
     return export
 
 
+# ceilings for the made-up web: with more, other questions find its pages first
+FEW = {"searches": 120, "pages": 200}
+
+
 @pytest.fixture(scope="module")
 def norway(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A finished run for one street in Norway. Nobody may change it: a test that has to takes a copy."""
     folder = tmp_path_factory.mktemp("norway")
-    out = asyncio.run(run_book(open_run(folder, export=package())))
+    out = asyncio.run(run_book(open_run(folder, export=package(), limits=FEW)))
     assert out.book is not None
     write_book(folder, out.book)
     return folder
@@ -139,7 +143,7 @@ async def test_after_a_move_nobody_works_with_what_was_found_for_the_old_place(
     assert asked
     world = BookWorld.made_up()
     export = package("Greece, one street in Athens.")
-    out = await run_book(open_run(tmp_path, world=world, export=export, earlier=norway))
+    out = await run_book(open_run(tmp_path, world=world, export=export, earlier=norway, limits=FEW))
     assert out.book is not None and out.book.country.casefold() == "greece"
     queries = [r.query.casefold() for r in world.searches]
     assert [q for q in queries if "greece" in q] and not [q for q in queries if "norway" in q]

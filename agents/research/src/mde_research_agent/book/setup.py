@@ -119,7 +119,8 @@ def open_book_run(
         )
     pack = given.pack
     trace = Trace(folder, clock=the_clock)
-    the_limits = limits_for(pack.size, limits)
+    parts = len(pack.features) + len(pack.paths) + len(pack.screens)
+    the_limits = limits_for(pack.size, limits, parts=parts)
     pool = Pool(
         folder,
         ports,

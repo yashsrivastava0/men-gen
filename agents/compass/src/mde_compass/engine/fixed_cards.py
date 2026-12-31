@@ -1,4 +1,4 @@
-"""The two questions code asks in its own words: how paying works, and which phones (D-468).
+"""The two questions code asks in its own words: how paying works, and which phones (D-473).
 
 Which features touch money is decided on the feature card; how money moves is a second thing, and a wrong guess there
 builds the wrong screens. So it is asked once, only when money is talked about. The phones are asked unless the person

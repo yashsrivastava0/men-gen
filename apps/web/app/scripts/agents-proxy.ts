@@ -164,6 +164,7 @@ const RULES: Rule[] = [
   research("GET", "/events", STREAM),
   research("GET", "/result", { patience: MINUTE }),
   research("POST", "/skip", { largest: KB }),
+  research("POST", "/yes", { largest: KB }),
 ];
 
 // ---- answers of our own -----------------------------------------------------------------------------

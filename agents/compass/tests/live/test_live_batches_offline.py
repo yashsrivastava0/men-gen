@@ -188,9 +188,9 @@ def test_a_script_mistake_is_refused_with_the_file_named(tmp_path: Path) -> None
         )
 
 
-# the output limits grew for Claude Haiku (D-468): at the default model's prices the worst case of these two old
+# the output limits grew for Claude Haiku (D-473): at the default model's prices the worst case of these two old
 # batches no longer fits their allowance. The allowances are money caps and are not raised without the owner.
-OVER = pytest.mark.xfail(strict=True, reason="worst case over the batch allowance since D-468")
+OVER = pytest.mark.xfail(strict=True, reason="worst case over the batch allowance since D-473")
 
 
 @pytest.mark.parametrize(

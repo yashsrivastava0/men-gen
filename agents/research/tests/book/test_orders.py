@@ -33,12 +33,15 @@ def test_every_feature_path_screen_and_look_up_gets_an_order_and_the_whole_app_t
     tmp_path: Path,
 ) -> None:
     orders = orders_of(tmp_path)
-    ids = ["F01", "F02", "F03", "F04", "P01", "P02", "S01", "S02", "S03", "S04", "look", "content", "hints", "L01"]  # fmt: skip
+    ids = ["F01", "F02", "F03", "F04", "P01", "P02", "S01", "S02", "S03", "S04", "look", "content", "hints", "L01", "O01"]  # fmt: skip
     assert list(orders) == ids
-    assert [o.depth for o in orders.values() if o.id in ("F04", "S04")] == ["short", "short"]
+    # an ordinary feature nobody asked for is short; a screen with its own data and actions never is
+    assert (orders["F04"].depth, orders["S04"].depth) == ("short", "full")
     assert orders["F02"].must and orders["F02"].rank == 0
     assert {"S02", "S03", "F01", "F03", "P01"} <= set(orders["F02"].neighbours)
     assert orders["L01"].kind == "look_up"
+    # an open point is asked about on the web too, once
+    assert (orders["O01"].kind, orders["O01"].depth) == ("look_up", "short")
 
 
 def test_the_stop_list_names_what_the_user_said_no_to(tmp_path: Path) -> None:
@@ -58,7 +61,7 @@ def test_the_main_screens_are_the_bottom_row_and_the_first_screens() -> None:
         ("stand-in-package-small-laundry-room.json", "S01 S02 S03 S04 S05 S06"),
         (
             "stand-in-package-medium-trek-partners.json",
-            "S01 S07 S08 S09 S11 S12 S13 S17 S24",
+            "S01 S02 S03 S05 S06 S07 S08 S09 S11 S12 S13 S17 S24",
         ),
     ],
 )
@@ -67,11 +70,26 @@ def test_the_main_screens_of_the_two_real_packages(name: str, main: str) -> None
     assert sorted(main_screens(pack_of(export))) == main.split()
 
 
-def test_an_ordinary_screen_in_the_bottom_row_is_main_but_stays_short(tmp_path: Path) -> None:
+def test_a_plain_page_in_the_bottom_row_is_main_but_stays_short(tmp_path: Path) -> None:
     export = tool_shelf_export()
-    export["brief"]["package"]["screens"][3]["main_place"] = 3
-    settings = orders_of(tmp_path, export)["S04"]
-    assert settings.main and settings.depth == "short" and settings.rank == 4
+    export["brief"]["package"]["screens"][3] |= {"main_place": 3, "name": "About"}
+    about = orders_of(tmp_path, export)["S04"]
+    assert about.main and about.depth == "short" and about.rank == 4
+
+
+def test_what_the_user_asked_for_is_never_short(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    pack = export["brief"]["package"]
+    pack["features"][3]["mark"] = "said"
+    pack["screens"][3]["name"] = "About"
+    orders = orders_of(tmp_path, export)
+    assert (orders["F04"].depth, orders["S04"].depth) == ("full", "full")
+
+
+def test_a_screen_that_shows_and_does_nothing_is_short(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["screens"][3] |= {"shows": [], "does": []}
+    assert orders_of(tmp_path, export)["S04"].depth == "short"
 
 
 def test_the_first_path_and_the_first_screen_of_each_kind_of_people_come_first(
@@ -146,7 +164,7 @@ def test_a_stamp_names_the_languages_and_where_it_counts_the_place(tmp_path: Pat
 def test_a_package_without_look_paths_and_look_ups(tmp_path: Path) -> None:
     export = tool_shelf_export()
     pack = export["brief"]["package"]
-    for name in ("look", "paths", "look_ups"):
+    for name in ("look", "paths", "look_ups", "open_points"):
         pack.pop(name, None)
     orders = orders_of(tmp_path, export)
     assert not [o for o in orders.values() if o.kind in ("path", "look_up")]
@@ -157,7 +175,7 @@ def test_a_package_with_one_feature_and_nothing_else(tmp_path: Path) -> None:
     export = tool_shelf_export()
     pack = export["brief"]["package"]
     pack["features"] = pack["features"][:1]
-    for name in ("screens", "paths", "look_ups", "people", "rules", "things"):
+    for name in ("screens", "paths", "look_ups", "open_points", "people", "rules", "things"):
         pack[name] = []
     assert list(orders_of(tmp_path, export)) == ["F01", "look", "content", "hints"]
 
@@ -169,3 +187,12 @@ def test_a_pilot_works_on_the_named_orders_only(tmp_path: Path) -> None:
 def test_everything_is_one_area_today(tmp_path: Path) -> None:
     orders = list(orders_of(tmp_path).values())
     assert areas_of(orders) == [orders]
+
+
+def test_a_note_nobody_could_clear_is_asked_about_once(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["reading"] = {
+        "left": [{"code": "x", "text": "Two lines differ on the loan days.", "ids": ["F01"]}]
+    }
+    note = orders_of(tmp_path, export)["note01"]
+    assert (note.kind, note.depth, note.neighbours) == ("look_up", "short", ["F01"])

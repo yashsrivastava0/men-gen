@@ -367,6 +367,12 @@ def test_limits_come_from_the_file_and_can_be_changed_for_one_run() -> None:
         8,
         8,
     )
+    assert (limits_for("small").searches, limits_for("medium").searches) == (150, 360)
+    assert (limits_for("small").pages, limits_for("medium").pages) == (250, 550)
+    assert (limits_for("large").searches, limits_for("large").pages) == (600, 900)
+    grown = limits_for("large", parts=150)
+    assert (grown.searches, grown.pages) == (900, 1350)
+    assert limits_for("small", parts=500).searches == 150  # only a large app grows
     assert limits_for("small", {"pages": 80}).pages == 80
     with pytest.raises(ValueError):
         limits_for("small", {"pagez": 80})

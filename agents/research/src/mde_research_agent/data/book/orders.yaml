@@ -1,10 +1,13 @@
 # How a package is cut into orders (book/orders.py). Lists and weights, never a word of an app type or a place.
 # Areas are the ten areas agent 1 sorts every app into; an area that is not named here weighs 0.
-short_areas: [settings]       # their screens and useful features get a short sheet
+short_areas: [settings]       # their features get a short sheet, unless the user asked for them or they are a must
 short_names: [settings, preferences, help, about, terms, legal, imprint, licences, licenses, faq]
+# Screens that only show a standing text. Every other screen with its own data or actions gets a full sheet.
+plain_pages: [help, about, terms, legal, imprint, licences, licenses, faq, privacy, conditions]
 area_weight: {main_thing: 3, between_people: 2, special: 2, own_profile: 1, money: 1, behind_the_scenes: -2}
 first_path_weight: 2          # a screen on the first path of a kind of people
-main_screens: {least: 5, share: 0.5, most: 9}   # at least 5, else half of all screens, at most 9; the bottom row always counts
+# at least 5, else half of all screens, at most by size; the bottom row always counts
+main_screens: {least: 5, share: 0.5, most: {small: 9, medium: 15, large: 24}}
 neighbours: 10                # the most package numbers named beside one order
 
 # "About which place" of a look-up: with one of these words the answer may come from anywhere.

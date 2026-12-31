@@ -116,14 +116,17 @@ def screen_from_finds(inp: WriteIn, name: str = "") -> a.FinalScreenOut:
         a.ContentRow(part=f"as {f.app or 'one page'} shows it", **found(f, name).model_dump())
         for f in of_kind(o, *HOW)
     ]
+    way_rows = ways(inp, o, name)
     return a.FinalScreenOut(
         in_short=in_short(o),
+        ways=way_rows,
+        rules=[found(f, name) for f in of_kind(o, *LIMITS)],
         first_question=a.Row(text="", mark="usual"),
         content=content,
         buttons=[_button(o, x.does, x.follows, x.to) for x in o.acts],
         states=states(o, name),
         references=[y.id for y in o.layouts],
-        advice=[found(f, name) for f in of_kind(o, *LIMITS, *WRONG)],
+        advice=[found(f, name) for f in of_kind(o, *WRONG)],
     )
 
 
@@ -375,6 +378,10 @@ def mock_screen(inp: WriteIn) -> a.FinalScreenOut:
         out.in_short = _usual(f"{o.name} answers one question and offers one next step.")
     out.first_question = _ours(o, f"What does {o.name} tell me now")
     out.states += _waiting(o)
+    out.data += [_ours(o, f"{o.name} reads the list of its entries")]
+    out.pictures += [_ours(o, f"{o.name} shows a small picture beside each entry")]
+    if not out.rules:
+        out.rules = [_ours(o, f"{o.name} lets one person change one entry at a time")]
     out.components = [
         a.OptionRow(
             part="Entry",

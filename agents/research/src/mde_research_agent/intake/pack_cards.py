@@ -13,11 +13,20 @@ from typing import Any
 from mde_research_agent.intake.pack import (
     SOFT,
     Pack,
+    PAssumed,
+    PCheck,
     PFeature,
+    PLeftover,
     PLine,
     PLookUp,
+    PMessage,
+    PNot,
+    POpen,
     PPath,
+    PPerson,
+    PRule,
     PScreen,
+    PService,
     PThing,
 )
 
@@ -57,8 +66,58 @@ def _refs(pack: Pack, numbers: Iterable[str], *, full: bool = False) -> list[str
             continue
         text = pack.name_of(n)
         soft = " (our guess)" if full and getattr(rec, "mark", "") in SOFT else ""
-        out.append(f"{n}: {text}{soft}")
+        more = _rule_detail(pack, rec) if full and isinstance(rec, PRule) else ""
+        out.append(f"{n}: {text}{more}{soft}")
     return out
+
+
+def _rule_detail(pack: Pack, rule: PRule) -> str:
+    """For whom a rule holds and its figures, when its words alone do not say them."""
+    parts = [f"holds for {who}"] if (who := people_line(pack, rule.applies_to)) else []
+    figures = ", ".join(" ".join(x for x in f if x) for f in rule.figures)
+    if figures and not all(f[0] in rule.text for f in rule.figures):
+        parts.append(f"figures: {figures}")
+    return f" [{'; '.join(parts)}]" if parts else ""
+
+
+def _group_line(pack: Pack, group: str) -> str:
+    found = next((g for g in pack.groups if g.id == group), None)
+    if found is None:
+        return ""
+    return f"{found.name} ({found.area.replace('_', ' ')})" if found.area else found.name
+
+
+def _person_lines(p: PPerson) -> list[str]:
+    out: list[str] = []
+    _add(out, "Who they are", p.who)
+    _add(out, "What they want", p.wants)
+    _add(out, "How they sign in", p.signs_in)
+    _add(out, "They may see", p.may_see)
+    _add(out, "They may change", p.may_change)
+    _add(out, "They never see", p.never_sees)
+    return out
+
+
+def _person(pack: Pack, p: PPerson) -> list[str]:
+    first = f"{p.first_screen} {pack.name_of(p.first_screen)}" if p.first_screen else ""
+    out = [f"{p.id} {p.name} (kind of people)", *_person_lines(p)]
+    _add(out, "Their first screen", first.strip())
+    return out
+
+
+def _rule(pack: Pack, r: PRule) -> list[str]:
+    out = [f"{r.id} {r.text}{_rule_detail(pack, r)} (rule)"]
+    _list(out, "Features it holds for", _refs(pack, r.features))
+    _list(out, "Screens it holds on", _refs(pack, r.screens))
+    return out
+
+
+def _not_included_line(x: PNot) -> str:
+    more = [x.why] if x.why else []
+    more += [f"instead: {x.instead}"] if x.instead else []
+    more += [f"also called: {', '.join(x.also_called)}"] if x.also_called else []
+    more += [f"with it falls away: {', '.join(x.falls_away)}"] if x.falls_away else []
+    return f"{x.what} ({'; '.join(more)})" if more else x.what
 
 
 def people_line(pack: Pack, numbers: Iterable[str]) -> str:
@@ -67,6 +126,7 @@ def people_line(pack: Pack, numbers: Iterable[str]) -> str:
 
 def _feature(pack: Pack, f: PFeature) -> list[str]:
     out = [f"{f.id} {f.name} ({'must-have' if f.must else 'useful'} feature)"]
+    _add(out, "Group", _group_line(pack, f.group))
     _add(out, "In short", f.sentence)
     _add(out, "Who", people_line(pack, f.people))
     _add(out, "Why", f.why)
@@ -81,7 +141,25 @@ def _feature(pack: Pack, f: PFeature) -> list[str]:
     _list(out, "Screens", _refs(pack, f.screens))
     _list(out, "Keeps", _refs(pack, f.remembers))
     _list(out, "Belongs together with", _refs(pack, (*f.needs, *f.leads_to)))
+    if f.not_applicable:
+        out.append("Does not exist for this feature: " + ", ".join(_words(f.not_applicable)))
+    _list(out, "Outside services", _services(pack, (f.id,)))
     return out
+
+
+def _words(names: Iterable[str]) -> list[str]:
+    return [n.replace("_", " ") for n in names]
+
+
+def _service_line(x: PService) -> str:
+    preview = f" In the preview: {x.in_preview}" if x.in_preview else ""
+    return f"{x.id} {x.name}: {x.used_for}{preview}".rstrip(" :")
+
+
+def _services(pack: Pack, features: Iterable[str]) -> list[str]:
+    """The outside services these features use, with how the preview pretends each."""
+    wanted = set(features)
+    return [_service_line(x) for x in pack.services if wanted & set(x.features)]
 
 
 def _path(pack: Pack, p: PPath) -> list[str]:
@@ -104,6 +182,7 @@ def _path(pack: Pack, p: PPath) -> list[str]:
 def _screen(pack: Pack, sc: PScreen) -> list[str]:
     place = f"place {sc.main_place} in the bottom row" if sc.main_place else "not in the bottom row"
     out = [f"{sc.id} {sc.name} (screen, {place})"]
+    _add(out, "Group", _group_line(pack, sc.group))
     _add(out, "What it is for", sc.purpose)
     _add(out, "Who", people_line(pack, sc.people))
     _list(out, "One comes from", _refs(pack, sc.comes_from))
@@ -115,6 +194,7 @@ def _screen(pack: Pack, sc: PScreen) -> list[str]:
             out.append(f"- {a.text}: {a.follows}{to}" if a.follows else f"- {a.text}{to}")
     _list(out, "Special cases", sc.special)
     _list(out, "Features on it", _refs(pack, sc.features))
+    _list(out, "Outside services", _services(pack, sc.features))
     _list(out, "Rules", _refs(pack, sc.rules, full=True))
     return out
 
@@ -144,7 +224,21 @@ def _thing(pack: Pack, t: PThing) -> list[str]:
     out = [f"{t.id} {t.name} (something the app keeps)"]
     _list(out, "Details", t.details)
     _add(out, "How many", t.how_many)
-    _list(out, "Its life", [f"{x.name}: {x.how}" if x.how else x.name for x in t.states])
+    life = []
+    for x in t.states:
+        line = f"{x.name}: {x.how}" if x.how else x.name
+        line += f". For the others: {x.others}" if x.others else ""
+        line += f". Message {x.message} goes out" if x.message else ""
+        life.append(line + (" (our guess)" if x.mark in SOFT else ""))
+    _list(out, "Its life", life)
+    return out
+
+
+def _service(pack: Pack, x: PService) -> list[str]:
+    out = [f"{x.id} {x.name} (outside service)"]
+    _add(out, "Used for", x.used_for)
+    _add(out, "In the preview", x.in_preview)
+    _list(out, "Features that use it", _refs(pack, x.features))
     return out
 
 
@@ -155,16 +249,34 @@ def _look_up(pack: Pack, lu: PLookUp) -> list[str]:
     return out
 
 
+def _open(pack: Pack, x: POpen) -> list[str]:
+    out = [_open_point(x.id, x.question, x.stand_in)]
+    _list(out, "About", _refs(pack, x.about))
+    return out
+
+
+def _leftover(pack: Pack, x: PLeftover) -> list[str]:
+    out = [f"{x.id} a note about the package nobody could clear yet: {x.text}"]
+    _list(out, "About", _refs(pack, x.ids))
+    return out
+
+
 def _other(pack: Pack, rec: Any) -> list[str]:
     return [f"{rec.id}: {pack.name_of(rec.id)}"]
 
 
 _PRINT: dict[type, Callable[[Pack, Any], list[str]]] = {
+    PCheck: lambda pack, x: [_check_line(x)],
     PFeature: _feature,
     PPath: _path,
     PScreen: _screen,
     PThing: _thing,
     PLookUp: _look_up,
+    POpen: _open,
+    PLeftover: _leftover,
+    PService: _service,
+    PPerson: _person,
+    PRule: _rule,
 }
 
 
@@ -174,6 +286,7 @@ def card(pack: Pack, number: str) -> str:
     if rec is None:
         return ""
     lines = _PRINT.get(type(rec), _other)(pack, rec)
+    _list(lines, "Still open or assumed here", _open_here(pack, number))
     _list(lines, "Messages that belong to it", _messages(pack, number, "\n".join(lines)))
     _list(lines, "Rules named above", rules_named(pack, "\n".join(lines)))
     return "\n".join(lines)
@@ -185,10 +298,44 @@ def _messages(pack: Pack, number: str, text: str) -> list[str]:
     out: list[str] = []
     for m in pack.messages:
         if m.id in named or (m.opens and m.opens == number):
-            to = f" to {pack.name_of(m.to)}" if pack.name_of(m.to) else ""
-            opens = f" It opens {m.opens} {pack.name_of(m.opens)}." if m.opens else ""
-            out.append(f"{m.id}{to}: “{m.text}” {m.when}{opens}".strip())
+            out.append(_message_line(pack, m))
     return out
+
+
+def _message_line(pack: Pack, m: PMessage) -> str:
+    to = f" to {pack.name_of(m.to)}" if pack.name_of(m.to) else ""
+    opens = f" It opens {m.opens} {pack.name_of(m.opens)}." if m.opens else ""
+    off = f" Can be turned off with the switch “{m.switch}”." if m.switch else ""
+    return f"{m.id}{to}: “{m.text}” {m.when}{opens}{off}".strip()
+
+
+def _open_here(pack: Pack, number: str) -> list[str]:
+    """What the package leaves open about this record, what was assumed about it and what nobody could clear yet. An answer
+    of the user is a decision; anything else holds only until somebody answers."""
+    out = [_open_point(x.id, x.question, x.stand_in) for x in pack.open_points if number in x.about]
+    out += [_check_line(x) for x in pack.please_check if number in x.about]
+    out += [_assumed_line(x) for x in pack.assumed if number in x.about]
+    out += [f"Note to clear: {x.text}" for x in pack.leftovers if number in x.ids]
+    return out
+
+
+def _open_point(id_: str, question: str, stand_in: str) -> str:
+    until = f" Until the user answers it stands as: {stand_in}" if stand_in else ""
+    return f"{id_} only the user can know: {question}{until}"
+
+
+def _check_line(x: PCheck) -> str:
+    why = f" It matters because: {x.why}" if x.why else ""
+    if chosen := x.chosen():
+        return f"{x.id} the user answered “{x.question}”: {chosen}{why}"
+    until = f" Until the user answers: {x.proposal}" if x.proposal else ""
+    choices = f" (answers offered: {'; '.join(x.answers)})" if x.answers else ""
+    return f"{x.id} not answered: {x.question}{choices}{until}{why}"
+
+
+def _assumed_line(x: PAssumed) -> str:
+    said = {"accepted": " (the user accepted it)", "changed": " (the user's own words)"}
+    return f"{x.id} assumed: {x.text}{said.get(x.state, '')}"
 
 
 def rules_named(pack: Pack, text: str, known: str = "") -> list[str]:
@@ -217,6 +364,24 @@ def fixed_words(pack: Pack, number: str, others: Iterable[str]) -> list[str]:
 ASSUMED = 25  # so many assumptions go into the card of the app
 
 
+def _open_of_the_app(pack: Pack, numbers: set[str]) -> list[str]:
+    """Open points and questions that belong to no record."""
+    out = [
+        _open_point(x.id, x.question, x.stand_in)
+        for x in pack.open_points
+        if not numbers & set(x.about)
+    ]
+    return out + [_check_line(x) for x in pack.please_check if not numbers & set(x.about)]
+
+
+def _areas(pack: Pack, state: str) -> list[str]:
+    return [
+        f"{a.area.replace('_', ' ')}" + (f": {a.reason}" if a.reason else "")
+        for a in pack.areas
+        if a.state == state
+    ]
+
+
 def app_card(pack: Pack, *, offline: bool = False) -> str:
     """The app as a whole: for every call that needs to know what kind of app this is. Without its name. ``offline``: also what
     holds on every screen without a connection, for those who write or judge a sheet."""
@@ -234,18 +399,51 @@ def app_card(pack: Pack, *, offline: bool = False) -> str:
     _add(out, "For whom", n.who)
     _add(out, "Their situation", n.situation)
     _add(out, "What usual apps do wrong for them", n.gap)
-    _list(out, "What follows from that", [t for t, _ in n.consequences])
+    _list(
+        out,
+        "What follows from that",
+        [f"{_soft(c)} (why: {c.reason})" if c.reason else c for c, _ in n.consequences],
+    )
     _list(
         out,
         "Kinds of people",
         [f"{p.id} {p.name}" + (f": {p.wants.text}" if p.wants else "") for p in pack.people],
     )
+    if offline:
+        for p in pack.people:
+            lines = _person(pack, p)[1:]
+            _list(out, f"More about {p.id} {p.name}", lines)
     _list(
         out,
         "The user said no to",
-        [x.what for x in pack.not_included if x.kind != "later"],
+        [
+            _not_included_line(x) if offline else x.what
+            for x in pack.not_included
+            if x.kind != "later"
+        ],
     )
     if offline:
+        _list(
+            out,
+            "Wanted later, not now",
+            [_not_included_line(x) for x in pack.not_included if x.kind == "later"],
+        )
+    _list(
+        out, "Areas of an app that ours has, and why", [t for t in _areas(pack, "in") if ":" in t]
+    )
+    _list(out, "Areas of an app that ours does without", _areas(pack, "not_needed"))
+    _list(out, "Areas still asked about", _areas(pack, "asked"))
+    numbers = set(pack.index())
+    _list(
+        out,
+        "Notes about the package nobody could clear yet",
+        [x.text for x in pack.leftovers if not numbers & set(x.ids)],
+    )
+    _list(out, "Still open for the whole app", _open_of_the_app(pack, numbers))
+    if offline:
+        _list(out, "Messages the app sends", [_message_line(pack, x) for x in pack.messages])
+        _list(out, "Outside services", [_service_line(x) for x in pack.services])
+        _add(out, "What the preview is filled with", pack.pretend_world)
         _list(out, "Without a connection, everywhere in the app", pack.offline)
         _list(
             out,
@@ -276,7 +474,15 @@ def look_card(pack: Pack) -> str:
         _add(out, "Corners", corners)
         _add(out, "Density", lk.density)
     if lk.palette:
-        out.append("Palette: " + ", ".join(f"{k} {v}" for k, v in lk.palette.items()))
+        name = f" ({lk.palette_name})" if lk.palette_name else ""
+        out.append(f"Palette{name}: " + ", ".join(f"{k} {v}" for k, v in lk.palette.items()))
+    if lk.sketch_title or lk.sketch_items or lk.sketch_action:
+        layout = f", drawn as {lk.sketch_layout.replace('_', ' ')}" if lk.sketch_layout else ""
+        out.append(f"The user's main screen as sketched: {lk.sketch_title}{layout}".rstrip())
+        for title, line, badge in lk.sketch_items:
+            extra = ", ".join(x for x in (line, badge) if x)
+            out.append(f"- item: {title}" + (f" ({extra})" if extra else ""))
+        _add(out, "Its main button", lk.sketch_action)
     _add(out, "What catches the eye first", lk.first_sight)
     _add(out, "Letters", lk.letters)
     _add(out, "Tone", lk.tone)

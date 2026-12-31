@@ -56,6 +56,7 @@ async def test_the_mock_model_drafts_every_kind_of_sheet(tmp_path: Path) -> None
 async def test_short_sheets_share_a_call_and_paths_are_never_short(tmp_path: Path) -> None:
     runner = Scripted()
     ctx, state = await run_with(tmp_path, runner)
+    state.order("S04").depth = "short"  # type: ignore[union-attr]  # as if it were a legal page
     out = await draft(ctx, _clean(state), state.orders)
     [short] = runner.inputs("write_sheet.short")
     assert short.numbers == ["F04", "S04"]

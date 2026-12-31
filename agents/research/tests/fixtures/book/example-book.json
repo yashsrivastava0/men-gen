@@ -1058,6 +1058,10 @@
    "advice": [],
    "not_found": [],
    "main": true,
+   "ways": [],
+   "rules": [],
+   "data": [],
+   "pictures": [],
    "first_question": {
     "text": "Is the tool there, and if not, who has it?",
     "mark": "advice",
@@ -1428,6 +1432,49 @@
    "advice": [],
    "not_found": [],
    "main": true,
+   "ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "Choose the day, then press Borrow.",
+       "mark": "found",
+       "finds": [
+        "K01"
+       ]
+      }
+     ],
+     "good": "One decision on one page.",
+     "weak": ""
+    }
+   ],
+   "rules": [
+    {
+     "text": "Nobody may have more than the allowed number of tools at once.",
+     "mark": "found",
+     "finds": [
+      "K02"
+     ]
+    }
+   ],
+   "data": [
+    {
+     "text": "Tool: name (text), photo, state (There or Out), and who has it (from the loan).",
+     "mark": "advice",
+     "finds": [
+      "K07"
+     ]
+    }
+   ],
+   "pictures": [
+    {
+     "text": "The photo of the tool fills the top; an empty hook stands for a missing photo.",
+     "mark": "advice",
+     "finds": [
+      "K20"
+     ]
+    }
+   ],
    "first_question": {
     "text": "Can I have it, and until when?",
     "mark": "advice",
@@ -1815,6 +1862,10 @@
    "advice": [],
    "not_found": [],
    "main": true,
+   "ways": [],
+   "rules": [],
+   "data": [],
+   "pictures": [],
    "first_question": {
     "text": "What must go back next?",
     "mark": "advice",
@@ -2111,6 +2162,10 @@
    "advice": [],
    "not_found": [],
    "main": false,
+   "ways": [],
+   "rules": [],
+   "data": [],
+   "pictures": [],
    "first_question": {
     "text": "Are my reminders on?",
     "mark": "usual",

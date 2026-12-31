@@ -181,15 +181,15 @@ SPEC: ResearchCallSpec[LookIn, LookOut] = ResearchCallSpec(
         user_template="book_look.user.jinja",
         template_root=TEMPLATES,
         route="deep",
-        reasoning_effort="medium",
-        max_output_tokens=12000,
+        reasoning_effort="high",
+        max_output_tokens=24000,
         mock_handler="mde_research_agent.calls.book.look:mock_look",
         untrusted_inputs=("text",),
         cacheable=True,
         repair=True,
         fallback="research.book.look_from_finds",
     ),
-    timeout_s=600.0,
+    timeout_s=1200.0,
     fallback=from_finds,
 )
 SPECS: list[ResearchCallSpec[Any, Any]] = [SPEC]

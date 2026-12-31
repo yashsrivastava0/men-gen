@@ -31,6 +31,7 @@ from mde_research_agent.book.questions import ask
 from mde_research_agent.book.reading import DOWN, answer
 from mde_research_agent.book.steering import knob, load
 from mde_research_agent.book.steps import NAMES, StepStore
+from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls.base import CallRunner, ResearchCallSpec, RunResult
 from mde_research_agent.core.text import tokens
 from mde_research_agent.domain.book import Book, Contradiction
@@ -38,6 +39,12 @@ from mde_research_agent.domain.book_run import BookState, Order, SheetSet
 
 log = get_logger(__name__)
 SEARCH_ONLY = ("orders", "cast", "apps", "questions", "finds")
+
+
+NO_MODEL_ANSWER = (
+    "The model gave no answer to any call: its key may be wrong or refused, or the service is down. Nothing more was "
+    "researched."
+)
 
 
 @dataclass
@@ -58,20 +65,27 @@ class Stop(Exception):
 # --- the steps -----------------------------------------------------------------------------------------------------------
 async def _orders(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
     state.orders, state.stop = make_orders(ctx)
-    if ctx.pack.size not in ("small", "medium"):
-        note_gap(
-            state,
-            "The package is large. It was researched as one area with the limits of a medium one.",
-        )
     return f"{len(state.orders)} orders, {len(state.stop.refused)} refused names"
 
 
 async def _cast(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
+    check = ctx.pool.ports.check
+    if check is not None and (why := await check()):
+        raise Stop(why)
     await guarded(ctx, state, "choosing the apps", choose_cast(ctx, state))
     down = _service_down(ctx)
     if down:
         raise Stop(f"The search service does not answer ({down}). Nothing was researched.")
+    if _no_model(ctx):
+        raise Stop(NO_MODEL_ANSWER)
     return f"{len(state.cast)} apps of {len(state.candidates)} candidates"
+
+
+def _no_model(ctx: BookContext) -> bool:
+    """Every model call so far was refused or unanswered: a wrong key, or a model that is down. Going on would pay for
+    searches and write a book of fallback text."""
+    calls = [x for x in read_trace(ctx.folder) if x.kind == "call"]
+    return bool(calls) and all(x.error in ("ProviderCallError", "CircuitOpen") for x in calls)
 
 
 async def _apps(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
