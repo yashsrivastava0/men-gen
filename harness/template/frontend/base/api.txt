@@ -60,8 +60,8 @@ MEDIA
 <BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value. No map part.
 
 EFFECTS   (never an effect library; each has a plain form that must look finished, so look at both)
-<GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (web preview) the flat `from`
-<GlassSurface strength?=40 …Column/>   blur or glass on iPhone over a picture or list; Android, web, slow phone: a plain card with a line
+<GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (slow phone) the flat `from`
+<GlassSurface strength?=40 …Column/>   blur over a picture or list (glass on iPhone, blur in the browser); Android, slow phone: a plain card with a line
 
 MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
 <Appear motion?='enter' from?=12 order?=0>   something arrives; order lets rows follow each other

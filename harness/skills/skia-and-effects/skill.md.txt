@@ -9,7 +9,7 @@ An effect is worth it when it carries the idea of the look: a paper edge, a ligh
 
 - Effects live in the kit. A screen uses the kit component and does not know how it is drawn.
 - Every effect has a plain form that looks finished by itself: a tone instead of blur, two flat colours instead of a mesh, a still drawing instead of a moving one. Build the plain form first.
-- The browser preview, slow phones and reduced motion show the plain form. So nothing important may exist only in the effect.
+- Slow phones show the plain form, and so does glass on every Android. So nothing important may exist only in the effect.
 - One effect on a screen. Never behind small text, never under a list that scrolls.
 - Text on a picture needs a calm area or a tone beneath it. Measure contrast at the brightest place.
 - Ready in '@kit', each with its plain form: <GradientSurface from="main" to="second">, <GlassSurface>, and <BarChart> for a small chart. Use them before drawing your own.
