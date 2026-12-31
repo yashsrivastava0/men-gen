@@ -35,6 +35,7 @@ Parsing:
   WITHOUT constrained decoding, once, with the schema written into the instructions, remembers that this schema
   needs it (by ``schema_hash``, for the life of the provider) and strips markdown fences from the answer; the
   gateway still validates every answer locally and repairs it as for any vendor;
+* ``stop_reason == "schema_enforcement_failed"`` -> ``incomplete`` (not repairable inside the gateway)
 * ``stop_reason == "max_tokens"`` -> ``incomplete`` with the reason the gateway escalates on
   (``max_output_tokens``); ``"refusal"`` -> a refusal; anything that would need another call
   (``tool_use``, ``pause_turn``) is an error, because a provider makes exactly one call.
@@ -422,6 +423,15 @@ def parse_response(msg: Message) -> ProviderResponse:
             usage=usage,
             status="incomplete",
             incomplete_reason="max_output_tokens" if stop == "max_tokens" else stop,
+            response_id=msg.id,
+        )
+    if str(stop) == "schema_enforcement_failed":
+        # newer models say so when the answer does not match the schema: a failed answer, never a normal one
+        return ProviderResponse(
+            text=_answer_text(msg),
+            usage=usage,
+            status="incomplete",
+            incomplete_reason="schema_enforcement_failed",
             response_id=msg.id,
         )
     return ProviderResponse(text=_answer_text(msg), usage=usage, response_id=msg.id)

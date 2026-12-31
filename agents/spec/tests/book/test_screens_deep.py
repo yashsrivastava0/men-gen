@@ -237,14 +237,14 @@ def test_a_request_points_at_another_one_by_its_number(small, open_book):
     assert c.why == f"As {b.id}, and like NEW-7" and b.id != a.id
 
 
-def test_small_slips_are_closed_and_real_holes_are_written_once_more(small, written):
+def test_small_slips_are_closed_and_flat_zones_are_written_once_more(small, written):
     def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
         out = layouts_mock.handle(given)
         for z in out.zones if not given.asked else []:
             if z.layout == "A" and z.from_percent:
                 z.from_percent += 2  # a slip
             if z.layout == "B" and z.name == "rest":
-                z.from_percent += 20  # a hole
+                z.to_percent = z.from_percent  # a zone without height
         if given.asked:
             again = layouts_mock.handle(given.model_copy(update={"asked": []}))
             for table in ("layouts", "zones", "places"):
@@ -253,7 +253,7 @@ def test_small_slips_are_closed_and_real_holes_are_written_once_more(small, writ
 
     run = written(small, "book_anchors", answers={L: script})
     assert holes(run, 10) == [] and inputs(run, L, 2)
-    assert all("a hole between 62 and 82 percent" in g.questions for g in inputs(run, L, 2))
+    assert all("has no height" in g.questions for g in inputs(run, L, 2))
     assert all("layout.A" not in g.questions for g in inputs(run, L, 2))
 
 

@@ -49,7 +49,7 @@ CALL = make(
     given=MessagesIn,
     answer=MessagesOut,
     route="standard",
-    effort="low",
+    effort="medium",
     untrusted=(
         "messages",
         "app",

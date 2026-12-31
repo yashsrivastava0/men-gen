@@ -23,11 +23,13 @@ from mde_spec_agent.lanes.book.messages.spec import CALL as MESSAGES
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.side_common import add_decision
 from mde_spec_core.book.book import put
+from mde_spec_core.book.builder import ability_name, library_for, runtime
 from mde_spec_core.book.texts import message_key
 from mde_spec_core.book.works import PhonePart
 
 SHEET = Path(mde_spec_core.__file__).parent / "data" / "platform" / "capability_sheet.yaml"
-CHANNELS = {"push": "push", "text_message": "text message", "inside_app": "inside the app"}
+# the words the builder reads
+CHANNELS = {"push": "push", "text_message": "text message", "email": "email", "inside_app": "in the app"}  # fmt: skip
 
 
 @cache
@@ -41,6 +43,8 @@ def _abilities() -> str:
     for x in sheet().values():
         note = str(x.get("note", "")).split(". ")[0]
         out.append(f"{x['id']} (tier {x['tier']}; {', '.join(x.get('platforms', [])) or 'none'}): {x['label']}. {note}")  # fmt: skip
+    can = runtime()
+    out.append(f"Call an ability by one of these names, others cannot be built: {', '.join(can.phone)}. Looks and movement are no ability.")  # fmt: skip
     return "\n".join(out)
 
 
@@ -106,7 +110,7 @@ def _part(run: BookRun, number: str, row: PhoneRow) -> PhonePart:
         if_refused=row.if_refused,
         iphone=row.iphone,
         android=row.android,
-        expo_part=row.expo_part,
+        expo_part=library_for(row.ability, row.expo_part),
         link=str(known.get("source_url") or hint.get("link") or ""),
         read_on=str(known.get("checked_on") or hint.get("read") or ""),
         screens=[s for s in row.screens if s in screens],
@@ -132,6 +136,7 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
                     "to": row.to or m.to,
                     "to_whom": row.to_whom,
                     "channel": CHANNELS[row.channel],
+                    "when": row.when.strip() or m.when,
                     "text": row.text,
                     "text_key": message_key(m.id),
                     "opens": row.opens,
@@ -145,7 +150,15 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
     numbers = {p.ability: p.id for p in before.phone} if before else {}
     parts: list[PhonePart] = []
     for row in out.phone:
-        if any(p.ability == row.ability for p in parts):
+        row = row.model_copy(update={"ability": ability_name(row.ability)})
+        if not row.ability or any(p.ability == row.ability for p in parts):
+            continue
+        if row.ability not in runtime().phone:  # the builder cannot run it: left out, and said
+            known = sheet().get(row.ability, {})
+            wanted = known.get("label") or row.ability.replace("_", " ")
+            why = f"Expo cannot do it ({known['source_url']})." if known.get("tier") == "C" else "The builder cannot run it."  # fmt: skip
+            if not any(row.ability in x.wanted for x in out.cannot):
+                made.append(add_decision(run, "messages", f"Can this be built: {wanted}?", "It is left out; the screens work without it.", why, about=row.screens, kind="cannot_work", show=True))  # fmt: skip
             continue
         number = numbers.get(row.ability) or next(f"PHN-{n:02d}" for n in range(1, 99) if f"PHN-{n:02d}" not in {*numbers.values(), *(p.id for p in parts)})  # fmt: skip
         parts.append(_part(run, number, row))
@@ -153,8 +166,4 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
     made += [p.id for p in parts]
     for x in out.cannot:
         made.append(add_decision(run, "messages", f"Can this be built: {x.wanted}?", x.instead, x.reason, about=x.about, kind="cannot_work", show=True))  # fmt: skip
-    for p in parts:
-        known = sheet().get(p.ability, {})
-        if known.get("tier") == "C" and not any(p.ability in x.wanted for x in out.cannot):
-            made.append(add_decision(run, "messages", f"Can this be built: {known['label']}?", "It is left out; the screens work without it.", f"Expo cannot do it ({known['source_url']}).", about=p.screens, kind="cannot_work", show=True))  # fmt: skip
     run.made(got, made)

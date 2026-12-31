@@ -8,8 +8,28 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from mde_compass_intake.book_package import Package
+from mde_spec_agent.lanes.book.builder_check.spec import CALL as BUILDER_CHECK
+from mde_spec_agent.lanes.book.character.spec import CALL as CHARACTER
+from mde_spec_agent.lanes.book.family_check.spec import CALL as FAMILY_CHECK
+from mde_spec_agent.lanes.book.judge.spec import CALL as JUDGE
+from mde_spec_agent.lanes.book.look.spec import CALL as LOOK
+from mde_spec_agent.lanes.book.look_ideas.spec import CALL as LOOK_IDEAS
+from mde_spec_agent.lanes.book.loosen.spec import CALL as LOOSEN
+from mde_spec_agent.lanes.book.messages.spec import CALL as MESSAGES
+from mde_spec_agent.lanes.book.operations.spec import CALL as OPERATIONS
+from mde_spec_agent.lanes.book.paths.spec import CALL as PATHS
+from mde_spec_agent.lanes.book.patterns.spec import CALL as PATTERNS
+from mde_spec_agent.lanes.book.pretend_data.spec import CALL as PRETEND_DATA
+from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as SCREEN_LAYOUTS
+from mde_spec_agent.lanes.book.screen_works.spec import CALL as SCREEN_WORKS
+from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
+from mde_spec_agent.lanes.book.settle_join.spec import CALL as SETTLE_JOIN
 from mde_spec_agent.lanes.book.sorting import main_screen
-from mde_spec_agent.spend.worst_case import worst_case_micros
+from mde_spec_agent.lanes.book.things.spec import CALL as THINGS
+from mde_spec_agent.lanes.book.user_page.spec import CALL as USER_PAGE
+from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
+from mde_spec_agent.lanes.book.words.spec import CALL as WORDS
+from mde_spec_agent.spend.worst_case import Prices, worst_case_micros
 from mde_spec_core.book import limits
 from mde_spec_core.profiles import ConsumerProfile
 
@@ -18,6 +38,38 @@ from .estimate import prices_from_profile
 from .names import usd_text
 
 PROFILES = {"small": "compact", "medium": "standard", "large": "deep"}
+# the call behind each kind of the estimate: its route says which price it has
+KIND_CALLS = {
+    "loosen": LOOSEN,
+    "settle": SETTLE,
+    "settle_join": SETTLE_JOIN,
+    "things": THINGS,
+    "ways": WAYS,
+    "operations": OPERATIONS,
+    "name_requests": OPERATIONS,
+    "shared_repaired": OPERATIONS,
+    "character": CHARACTER,
+    "look_ideas": LOOK_IDEAS,
+    "look": LOOK,
+    "looks_again": LOOK,
+    "patterns": PATTERNS,
+    "judge": JUDGE,
+    "screen_works": SCREEN_WORKS,
+    "works_again": SCREEN_WORKS,
+    "works_deepened": SCREEN_WORKS,
+    "works_repaired": SCREEN_WORKS,
+    "reasks": SCREEN_WORKS,
+    "screen_layouts": SCREEN_LAYOUTS,
+    "layouts_again": SCREEN_LAYOUTS,
+    "layouts_repaired": SCREEN_LAYOUTS,
+    "builder_check": BUILDER_CHECK,
+    "family_check": FAMILY_CHECK,
+    "paths": PATHS,
+    "messages": MESSAGES,
+    "words": WORDS,
+    "pretend_data": PRETEND_DATA,
+    "user_page": USER_PAGE,
+}
 
 
 def _up(a: int, b: int) -> int:
@@ -143,16 +195,24 @@ def _tokens(kind: str) -> tuple[int, int]:
     return int(row["in"]), int(row["out"])
 
 
-def price(calls: Mapping[str, int], writer: ConsumerProfile) -> dict[str, Any]:
-    """What so many calls cost and how long they take: ``low`` as expected, ``high`` with more read and twice written."""
+def price(
+    calls: Mapping[str, int],
+    writer: ConsumerProfile,
+    by_route: Mapping[str, Prices] | None = None,
+) -> dict[str, Any]:
+    """What so many calls cost and how long they take: ``low`` as expected, ``high`` with more read and twice written.
+    Each kind is priced at its call's route (``by_route``); without that, at the writer profile's price."""
     t = estimate_table()
     worst, tm = t["worst_case"], t["time"]
-    prices = prices_from_profile(writer)
+    default = prices_from_profile(writer)
     calls = {k: n for k, n in calls.items() if n > 0}
     low = high = total_in = total_out = 0
     for kind, n in calls.items():
         tin, tout = _tokens(kind)
         total_in, total_out = total_in + n * tin, total_out + n * tout
+        call = KIND_CALLS.get(kind)
+        prices = (by_route or {}).get(call.spec.route) if call else None
+        prices = prices or default
         if prices is None:
             continue
         lo = worst_case_micros(tin, tout, prices)
@@ -172,7 +232,7 @@ def price(calls: Mapping[str, int], writer: ConsumerProfile) -> dict[str, Any]:
         "high_micros": int(high),
         "minutes_low": minutes(tm["call_seconds_low"], tm["workers_cap_low"]),
         "minutes_high": minutes(tm["call_seconds_high"], 3),
-        "priced": prices is not None,
+        "priced": default is not None or bool(by_route),
         "calls_by_step": calls,
         "total_calls": n_calls,
         "tokens_in": total_in,
@@ -186,8 +246,9 @@ def book_estimate(
     *,
     screens: int | None = None,
     only: Collection[str] = (),
+    by_route: Mapping[str, Prices] | None = None,
 ) -> dict[str, Any]:
-    return price(book_calls(package, screens=screens, only=only), writer)
+    return price(book_calls(package, screens=screens, only=only), writer, by_route)
 
 
 def _shown(est: Mapping[str, Any]) -> dict[str, Any]:
@@ -201,8 +262,9 @@ def book_preview(
     remaining_micros: int | None,
     *,
     only: Collection[str] = (),
+    by_route: Mapping[str, Prices] | None = None,
 ) -> dict[str, Any]:
-    est = book_estimate(package, writer, only=only)
+    est = book_estimate(package, writer, only=only, by_route=by_route)
     n = len(only) or len(package.screens)
     band = package.size_band or "small"
     out: dict[str, Any] = {
@@ -239,13 +301,14 @@ def change_preview(
     reached: Collection[str],
     *,
     looks: bool = False,
+    by_route: Mapping[str, Prices] | None = None,
 ) -> dict[str, Any]:
     """The same for a change of a book that waits for the yes: only what it can write again is counted. ``named`` are the
     screens it is about, ``reached`` also those that show a thing it is about. The low end is the named ones; the high
     end the dearer of two bad cases: the named ones at worst, or every screen it can reach as expected. Both at once is
     next to a whole run and would refuse changes that cost a quarter of it."""
-    few = price(change_calls(package, named, looks=looks), writer)
-    many = price(change_calls(package, reached, looks=looks), writer)
+    few = price(change_calls(package, named, looks=looks), writer, by_route)
+    many = price(change_calls(package, reached, looks=looks), writer, by_route)
     est = {
         **many,
         "low_micros": few["low_micros"],

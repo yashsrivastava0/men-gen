@@ -59,6 +59,7 @@ from mde_spec_core.book.contract import openapi
 from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.names import collect, doubles
 from mde_spec_core.book.screens import Action, ScreenWorks
+from mde_spec_core.book.standards import ADDED
 from mde_spec_core.book.works import Operation, OpError, SharedField, SharedState, Value
 from mde_spec_core.contract import validate_openapi
 
@@ -120,7 +121,8 @@ def test_without_a_model_every_thing_and_screen_has_its_record(name: str, small,
         assert set(lines) <= {n for f in fields for n in f.from_lines}
     unused = [f.where for f in run_checks(CheckInput(book=book), [1]) if f.where.startswith("ENT")]
     assert unused == []
-    assert len(book.everywhere) == 8
+    assert len([x for x in book.everywhere if x.reason != ADDED]) == 8  # the writer's eight topics
+    assert {"EVW.lists", "EVW.forms"} <= {x.id for x in book.everywhere}  # and what code adds
     assert dumps(go(open_book(export)).book) == dumps(book)
 
 
@@ -293,7 +295,8 @@ def test_ways_that_are_cut_off_come_back_in_halves(small, open_book):
 
     run = go(open_book(small, answers={WAYS.id: cut}))
     assert [r.id for r in run.book.routes] == [f"SCR-00{n}" for n in range(1, 7)]
-    assert [s.name for s in run.book.shared] == ["me", "day"] and len(run.book.everywhere) == 8
+    assert [s.name for s in run.book.shared] == ["me", "day"]
+    assert len([x for x in run.book.everywhere if x.reason != ADDED]) == 8
     every_name_holds(run.book)
 
 

@@ -81,9 +81,10 @@ def make(
     untrusted: tuple[str, ...],
     fallback: Callable[[I], O],
     validators: tuple[Validator, ...] = (),
+    asks_again: tuple[Validator, ...] = (),
     effort: str = "medium",
     max_output_tokens: int = 16000,
-    timeout_s: float = 300.0,
+    timeout_s: float = 900.0,  # covers the retries too; one attempt is cut by the route's own limit
 ) -> SpecCallSpec[I, O]:
     """``here`` is the folder's name; the call's id is ``spec.book.<here>``."""
     return SpecCallSpec(
@@ -108,6 +109,7 @@ def make(
         timeout_s=timeout_s,
         fallback=fallback,
         validators=validators,
+        asks_again=asks_again,
         split_reask=True,
     )
 

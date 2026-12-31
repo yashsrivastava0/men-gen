@@ -71,8 +71,9 @@ CALL = make(
     version=1,
     given=ScreenWorksIn,
     answer=ScreenWorksOut,
-    route="deep",
-    effort="high",
+    route="standard",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
     untrusted=(
         "order",
         "everywhere",
@@ -93,5 +94,5 @@ CALL = make(
     fallback=handle,
     validators=(rows_fit, names_asked, every_question, sources_hold, short_enough),
     max_output_tokens=32000,
-    timeout_s=600.0,
+    timeout_s=900.0,
 )

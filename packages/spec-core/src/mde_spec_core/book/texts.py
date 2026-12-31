@@ -49,6 +49,7 @@ def permission_key(ability: str) -> str:
 
 def kind_of(key: str, book: Book) -> str:
     """What sort of text a key stands for, for the writer of the words and for the length of a button."""
+    key = re.sub(r"\.(one|other)$", "", key)  # the two forms of a counted text
     head = key.split(".")
     if head[0] in ("message", "permission", "main_place"):
         return head[0]
@@ -249,9 +250,19 @@ def places(book: Book, worded: Iterable[Word] = ()) -> list[Place]:
 
 
 def texts_of(book: Book, worded: Iterable[Word] = ()) -> list[Word]:
-    """The texts as the writers drafted them, in the app's first language."""
+    """The texts as the writers drafted them, in the app's first language. A text that holds a count stands twice more,
+    as ``<key>.one`` and ``<key>.other``: the app picks by the count."""
     lang = book.meta.language
-    return [Word(key=p.key, language=lang, text=p.text, where=p.where) for p in places(book, worded)]  # fmt: skip
+    found = places(book, worded)
+    taken = {p.key for p in found}
+    out: list[Word] = []
+    for p in found:
+        forms = [f"{p.key}.{form}" for form in ("one", "other")] if "{count}" in p.text else []
+        out += [
+            Word(key=key, language=lang, text=p.text, where=p.where)
+            for key in (p.key, *(k for k in forms if k not in taken))
+        ]
+    return out
 
 
 def with_words(book: Book) -> Book:

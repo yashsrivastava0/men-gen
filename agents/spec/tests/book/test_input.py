@@ -12,7 +12,7 @@ import pytest
 from evals.spec_book import mock_inputs
 from mde_compass_intake.book_package import package_of_export, read_book_package
 from mde_spec_agent.lanes.book.package_lines import package_lines
-from mde_spec_agent.lanes.book.research_in import ResearchIn, short_number
+from mde_spec_agent.lanes.book.research_in import ResearchIn, UnreadableResearch, short_number
 from mde_spec_agent.lanes.book.sorting import (
     families,
     fill_from_package,
@@ -125,9 +125,18 @@ def test_research_is_read_in_one_place(research_file: Path):
 
 
 def test_without_a_research_book_every_question_has_an_empty_answer(tmp_path: Path):
-    for r in (ResearchIn(), ResearchIn.load(tmp_path / "nothing.json")):
+    for r in (ResearchIn(), ResearchIn.load(None)):
         assert r.mode == "none"
         assert not (r.sheet("SCR-001") or r.layouts("SCR-001") or r.look() or r.offers() or r.against() or r.look_ups())  # fmt: skip
+    (tmp_path / "torn.json").write_text('{"items": [', encoding="utf-8")
+    (tmp_path / "other.json").write_text('{"name": "no research"}', encoding="utf-8")
+    for name in (
+        "nothing.json",
+        "torn.json",
+        "other.json",
+    ):  # a named file that cannot be used stops the run
+        with pytest.raises(UnreadableResearch):
+            ResearchIn.load(tmp_path / name)
     facts = ResearchIn({"items": [{"id": "RES-1", "statement": "A wash takes 90 minutes."}]})
     assert facts.mode == "facts" and facts.look_ups()[0]["answer"].startswith("A wash")
     assert facts.offers() == []

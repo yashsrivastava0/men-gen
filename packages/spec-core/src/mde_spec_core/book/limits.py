@@ -91,6 +91,7 @@ class BookLimits(Rec):
     page: PageLimits
     texts: TextLimits
     portion_tokens_max: int
+    sheet_tokens_max: int
     chars_per_token: float
     chars_per_page: int
     touch_points: TouchPoints

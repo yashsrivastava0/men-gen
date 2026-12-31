@@ -47,6 +47,13 @@ models:
     cached_input_usd_per_million: "0.10"
     output_usd_per_million: "10.00"
 
+  # Price read 2026-12-31 (platform.claude.com model page and migration guide: same price per token as Sonnet 5.5).
+  claude-sonnet-5-6:
+    vendor: anthropic
+    input_usd_per_million: "2.00"
+    cached_input_usd_per_million: "0.10"
+    output_usd_per_million: "10.00"
+
   claude-opus-5-5:
     vendor: anthropic
     input_usd_per_million: "4.00"

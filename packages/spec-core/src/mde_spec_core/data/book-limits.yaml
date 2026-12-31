@@ -58,6 +58,7 @@ texts:
   slack: 0.1                    # so much more is let through before the answer goes back
 
 portion_tokens_max: 28000       # what one worker of the front-end engine reads
+sheet_tokens_max: 20000         # one screen's sheet: the builder shrinks sheets past about 24000 to one line
 chars_per_token: 3.0
 chars_per_page: 3000
 

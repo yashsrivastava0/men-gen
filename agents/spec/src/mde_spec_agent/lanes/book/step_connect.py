@@ -19,6 +19,7 @@ from mde_spec_agent.lanes.book.engine import FROZEN, BookRun, book_step
 from mde_spec_agent.lanes.book.screen_keep import Keep, names_given_later
 from mde_spec_agent.lanes.book.sorting import apply_changes, check_size, fill_from_package
 from mde_spec_core.book import CheckInput, Finding, dumps
+from mde_spec_core.book.builder import fit_for_builder
 from mde_spec_core.book.checks import numbers, run_checks
 from mde_spec_core.book.names import collect, doubles
 
@@ -95,6 +96,7 @@ def checked(
 async def check_step(run: BookRun) -> None:
     """All checks, one repair, then what is still open is flagged: a flagged hole is honest, a hidden one is a bug."""
     connect(run.book)
+    fit_for_builder(run.book)
     told = step_screens.told_by_others(run)
     stood = step_screens.in_name_book(run, told)
     await repair(run, [*checked(run), *told])
@@ -102,6 +104,7 @@ async def check_step(run: BookRun) -> None:
     if run.book.words:  # a repaired sheet says other sentences than the ones that were worded
         await side_words.write(run, round=2)
     connect(run.book)
+    fit_for_builder(run.book)  # a repaired part is written for the builder again
     flag_holes(run, checked(run))
 
 

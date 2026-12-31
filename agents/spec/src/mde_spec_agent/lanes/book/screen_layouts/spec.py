@@ -54,8 +54,9 @@ CALL = make(
     version=1,
     given=ScreenLayoutsIn,
     answer=ScreenLayoutsOut,
-    route="deep",
-    effort="high",
+    route="standard",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
     untrusted=(
         "order",
         "pieces",
@@ -73,5 +74,5 @@ CALL = make(
     fallback=handle,
     validators=(layouts_fit, components_asked, short_enough),
     max_output_tokens=32000,
-    timeout_s=600.0,
+    timeout_s=900.0,
 )

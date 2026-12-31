@@ -46,7 +46,9 @@ class KindRow(BookOut):
 
 class DropRow(BookOut):
     lines: list[str] = Field(description="numbers of lines")
-    because: str = Field(description="why the app needs nothing for them")
+    because: str = Field(
+        description="why the app needs nothing for them; for a sentence the person said, the number of the record that carries it"
+    )
 
 
 class LoosenOut(BookOut):

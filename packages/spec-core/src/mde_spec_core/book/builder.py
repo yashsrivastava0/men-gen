@@ -1,0 +1,357 @@
+"""Write the book so the builder reads it. The builder reads ``records.json``, ignores keys it does not know and only takes
+some values in one form; :func:`fit_for_builder` puts every fact where it looks, in that form. It can run any number of
+times: what it added before is taken out first. ``checks_builder`` holds the checks of the same rules."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from functools import cache
+from pathlib import Path
+
+import yaml
+
+from .base import Line, Rec
+from .book import Book
+from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
+from .screens import Motion, ScreenWorks
+from .texts import snake
+from .works import Decision, Message, Operation, PhonePart, Rule
+
+PATH = Path(__file__).parents[1] / "data" / "platform" / "builder_runtime.yaml"
+
+
+class Runtime(Rec):
+    version: int
+    phone: list[str]
+    missing: list[str]
+    channels: list[str]
+    libraries: list[str]
+    places_max: int
+    same_as: dict[str, str]
+    library_of: dict[str, str]
+    ui_only: list[str]
+    left_out: list[str]
+
+
+@cache
+def runtime() -> Runtime:
+    return Runtime.model_validate(yaml.safe_load(PATH.read_text(encoding="utf-8")))
+
+
+# ------------------------------------------------------------------------------------------------------- names and words
+ROLE_NAMES: frozenset[str] = frozenset(
+    {*COLOUR_ROLES, *BUTTON_ROLES, "info", "text_on_info", "dark_ground"}
+)
+CHANNEL_WORDS = {"inside the app": "in the app", "text_message": "text message", "inside_app": "in the app"}  # fmt: skip
+_PLATFORM = re.compile(
+    r"(?i)\b(iphone|ipad|ios|android|web browser|smartphones?|phones? and tablets?)\b"
+)
+PLATFORM_LINE = "APP.platform"
+PLATFORM_TEXT = "The app runs on iPhone and Android phones."
+_REFUSAL = re.compile(r"(?i)refus|not allow|denied|did not allow|without (the )?permission|switched off|turned off")  # fmt: skip
+_ABILITY_WORDS = {
+    "camera": r"camera|photo|picture",
+    "photos": r"photo|picture|gallery",
+    "photo_library": r"photo|picture|gallery",
+    "photo_picker": r"photo|picture|gallery",
+    "location": r"location|where you are|position|near",
+    "place": r"location|map|where",
+    "push_remote": r"message|notif|remind",
+    "push_local": r"message|notif|remind",
+    "notifications": r"message|notif|remind",
+    "calendar": r"calendar",
+}
+
+
+def ability_name(wanted: str) -> str:
+    """The name the runtime knows an ability by; "" when it is no ability of the phone at all (looks and movement)."""
+    name = snake(wanted)
+    name = runtime().same_as.get(name, name)
+    return "" if name in runtime().ui_only else name
+
+
+def library_for(ability: str, wanted: str) -> str:
+    """The library the writer named when the template has it, else the usual one, else none."""
+    known = runtime().libraries
+    if wanted.strip() in known:
+        return wanted.strip()
+    return runtime().library_of.get(ability, "")
+
+
+def refusal_id(screen: str, part: PhonePart) -> str:
+    """The moment code writes when no writer said what stands there."""
+    return f"{screen}.m.{snake(part.ability)}_not_allowed"
+
+
+def says_refusal(works: ScreenWorks, part: PhonePart) -> bool:
+    """Does this screen already say what stands there when the phone was not allowed?"""
+    if any(m.id == refusal_id(works.id, part) and m.says.strip() for m in works.moments):
+        return True
+    about = re.compile(_ABILITY_WORDS.get(part.ability, re.escape(part.ability.replace("_", " "))), re.I)  # fmt: skip
+    rows = [(f"{m.moment} {m.happens} {m.can_do}", m.says) for m in works.moments]
+    rows += [(f"{f.code} {f.next}", f.says) for a in works.actions for f in a.failures]
+    return any(
+        says.strip() and _REFUSAL.search(f"{what} {says}") and about.search(f"{what} {says}")
+        for what, says in rows
+    )
+
+
+# -------------------------------------------------------------------------------------------------------------- motion
+_TIME = re.compile(r"(\d+(?:\.\d+)?)\s*(ms\b|milliseconds?\b|seconds?\b|s\b)")
+MOTION_MAX = 3
+MS_MIN, MS_MAX = 40, 600
+
+
+def times_ms(text: str) -> list[int]:
+    return [round(float(n) * (1 if u.startswith("m") else 1000)) for n, u in _TIME.findall(text)]
+
+
+def has_time(text: str) -> bool:
+    """The builder reads ``N ms`` between 40 and 600; seconds it does not read."""
+    return any(
+        MS_MIN <= int(n) <= MS_MAX for n in re.findall(r"(\d+)(?= ?(?:ms|milliseconds))", text)
+    )
+
+
+def has_curve(text: str) -> bool:
+    """ "spring" or "linear" picks the curve; "no spring" alone picks nothing."""
+    if re.search(r"(?i)\blinear\b", text):
+        return True
+    return bool(re.search(r"(?i)\bspring\b", text)) and not re.search(r"(?i)\bno spring\b", text)
+
+
+def fit_motion(m: LookMotion) -> LookMotion:
+    text = m.how_fast.strip().rstrip(".")
+    if not has_time(text):
+        found = times_ms(text)
+        ms = min(max(found[0], MS_MIN), MS_MAX) if found else 220
+        text = f"{ms} ms, {text}" if text else f"{ms} ms"
+    if not has_curve(text):
+        fades = re.search(r"(?i)fade|dim|colou?r|opacity|no spring|no bounce", f"{m.what} {text}")
+        text = f"{text}, {'linear' if fades else 'spring'}"
+    return m.model_copy(update={"how_fast": text})
+
+
+# ------------------------------------------------------------------------------------------------------------- colours
+def own_name(name: str) -> str:
+    """A colour of a look's own never has the name of a role: the builder would overwrite the role with it."""
+    return f"{name.strip()} tone" if snake(name) in ROLE_NAMES else name.strip()
+
+
+def chosen_look(book: Book) -> Look | None:
+    looks = book.looks
+    return (
+        next((x for x in looks if x.number == book.meta.chosen_look), None)
+        or next((x for x in looks if x.recommended), None)
+        or (looks[0] if looks else None)
+    )
+
+
+# ------------------------------------------------------------------------------------------------------------ messages
+_ADDED_MESSAGE = "added: the builder reads a message's time and receiver here"
+_ADDED_STATES = "added: the builder reads what each state means here"
+_ADDED_TIME = "added: the package names no time"
+_SENDS = re.compile(r"\s*\[MSG-\d+: sends [^\]]*\]")
+_WORRY = re.compile(r"\s*\[Worry: [^\]]*\]")
+
+
+def senders(book: Book, message: Message) -> list[Operation]:
+    """The server calls that carry out a change which sends this message."""
+    actions = {a.id: a.operation for w in book.works for a in w.actions}
+    calls = {o.name: o for o in book.operations}
+    found: dict[str, Operation] = {}
+    for thing in book.things:
+        for move in thing.moves:
+            if move.message == message.id and (name := actions.get(move.by) or move.by) in calls:
+                found[name] = calls[name]
+    return list(found.values())
+
+
+def receiver(book: Book, message: Message) -> str:
+    if message.to_whom.strip():
+        return message.to_whom.strip().rstrip(".")
+    names = [p.name for p in book.people if p.id in message.to]
+    return " and ".join(names) if names else "the person it concerns"
+
+
+def send_time(message: Message) -> tuple[str, bool]:
+    """``(when, assumed)``: a reminder nobody gave a time gets the usual one."""
+    when = message.when.strip().rstrip(".")
+    reminder = re.search(r"(?i)remind", f"{when} {message.text}")
+    if not when:
+        return ("the day before at 18:00" if reminder else "as soon as it happens"), True
+    if reminder and not re.search(r"\d|hour|minute", when, re.I):
+        if re.search(r"(?i)day before|evening", when):
+            return f"{when} at 18:00", True
+        if re.search(r"(?i)morning|same day|that day", when):
+            return f"{when} at 09:00", True
+    return when, False
+
+
+def _sentence(book: Book, m: Message) -> str:
+    when, _ = send_time(m)
+    text = m.text.replace("]", ")").replace("[", "(")
+    return f"[{m.id}: sends a {m.channel} message to {receiver(book, m)}, {when}: “{text}”]"
+
+
+def _next_rule(book: Book) -> str:
+    used = [int(r.id[4:]) for r in book.rules if re.fullmatch(r"RUL-\d+", r.id)]
+    return f"RUL-{max(used, default=0) + 1:03d}"
+
+
+def _add_rule(book: Book, text: str, screens: Iterable[str], reason: str) -> None:
+    here = [s for s in dict.fromkeys(screens) if s]
+    rule = Rule(id=_next_rule(book), text=text, screens=here, origin="decided", reason=reason)
+    book.rules.append(rule)
+    for works in book.works:
+        if works.id in here:
+            works.rules.append(rule.id)
+
+
+def _take_back_added_rules(book: Book) -> None:
+    mine = {r.id for r in book.rules if r.reason in (_ADDED_MESSAGE, _ADDED_STATES)}
+    book.rules = [r for r in book.rules if r.id not in mine]
+    for works in book.works:
+        works.rules = [r for r in works.rules if r not in mine]
+
+
+def _screens_of_message(book: Book, m: Message) -> list[str]:
+    if m.opens:
+        return [m.opens]
+    of_thing = [s for t in book.things for mv in t.moves if mv.message == m.id for s in t.screens]
+    if of_thing:
+        return of_thing[:3]
+    first = [p.first_screen for p in book.people if p.id in m.to and p.first_screen]
+    return first or [p.first_screen for p in book.people[:1] if p.first_screen]
+
+
+def _messages(book: Book) -> None:
+    for o in book.operations:
+        o.does = _SENDS.sub("", o.does)
+    book.decisions = [d for d in book.decisions if d.reason != _ADDED_TIME]
+    for i, m in enumerate(book.messages):
+        channel = CHANNEL_WORDS.get(m.channel, m.channel)
+        if channel != m.channel:
+            book.messages[i] = m = m.model_copy(update={"channel": channel})
+        when, assumed = send_time(m)
+        if assumed:
+            used = [int(d.id[4:]) for d in book.decisions if re.fullmatch(r"DEC-\d+", d.id)]
+            book.decisions.append(Decision(id=f"DEC-{max(used, default=0) + 1:03d}", kind="guess", question=f"When is {m.id} sent?", decision=when, about=[m.id], decided_in="paths", origin="usual", reason=_ADDED_TIME))  # fmt: skip
+        sentence, calls = _sentence(book, m), senders(book, m)
+        for o in calls:
+            o.does = f"{o.does.rstrip()} {sentence}"
+        if not calls:
+            _add_rule(book, sentence.strip("[]"), _screens_of_message(book, m), _ADDED_MESSAGE)
+
+
+# ------------------------------------------------------------------------------------- what the builder would not read
+def _states_and_worries(book: Book) -> None:
+    for thing in book.things:
+        meanings = "; ".join(f"{s.name} = {s.means.rstrip('.')}" for s in thing.states if s.means.strip())  # fmt: skip
+        if meanings:
+            _add_rule(book, f"What each state of {thing.name} means: {meanings}.", thing.screens, _ADDED_STATES)  # fmt: skip
+    for path in book.paths:
+        for step in path.steps:
+            step.does = _WORRY.sub("", step.does)
+            if step.worries.strip():
+                worry = step.worries.strip().replace("]", ")").replace("[", "(")
+                step.does = f"{step.does.rstrip()} [Worry: {worry}]"
+
+
+_SPOILS, _SOUND = "In the chosen look, not: ", "Sound in the chosen look: "
+
+
+def _look(book: Book) -> None:
+    for i, look in enumerate(book.looks):
+        own = [OwnColour(**{**c.model_dump(), "name": own_name(c.name)}) for c in look.own_colours]
+        motion = [fit_motion(m) for m in look.motion[:MOTION_MAX]]
+        book.looks[i] = look.model_copy(update={"own_colours": own, "motion": motion})
+    c = book.character
+    c.must_not = [x for x in c.must_not if not x.startswith(_SPOILS)]
+    c.must_hold = [x for x in c.must_hold if not x.startswith(_SOUND)]
+    look = chosen_look(book)
+    if look is None:
+        return
+    c.must_not += [f"{_SPOILS}{s.would_spoil.rstrip('.')} (better: {s.better.rstrip('.')})" for s in look.spoilers]  # fmt: skip
+    if look.sound.strip():
+        c.must_hold.append(f"{_SOUND}{look.sound.strip()}")
+
+
+def choices_of(book: Book, ref: str) -> list[str]:
+    """The values of a choice field, named ``Thing.field``; empty for anything else."""
+    thing, _, name = ref.partition(".")
+    return next(
+        (
+            list(f.choices)
+            for t in book.things
+            if t.name == thing
+            for f in t.fields
+            if f.name == name
+        ),
+        [],
+    )
+
+
+def _choices(book: Book) -> None:
+    """The builder takes the values of a choice from the field it stands for: a call value names that field, and an
+    input on a screen says its values."""
+    fields = [(t, f) for t in book.things for f in t.fields if f.choices]
+    for op in book.operations:
+        for v in (*op.ins, *op.outs):
+            if v.type == "choice" and not v.ref:
+                same = [f"{t.name}.{f.name}" for t, f in fields if f.name == v.name]
+                v.ref = same[0] if len(same) == 1 else ""
+    calls = {op.name: op for op in book.operations}
+    for works in book.works:
+        for box in works.inputs:
+            if box.type != "choice":
+                continue
+            typed = f"typed.{box.id.rsplit('.', 1)[-1]}"
+            refs = [box.writes] + [
+                v.ref
+                for a in works.actions
+                if a.operation in calls
+                for sent in a.sends
+                if sent.comes_from == typed
+                for v in calls[a.operation].ins
+                if v.name == sent.name
+            ]
+            values = next((c for r in refs if (c := choices_of(book, r))), [])
+            said = f"{box.limits} {box.what}".casefold()
+            if values and not all(c.casefold() in said for c in values):
+                box.limits = "; ".join(x for x in (box.limits, "one of: " + ", ".join(values)) if x)
+
+
+_ADDED_MOTION = "added: every screen answers with one short movement"
+
+
+def _motion(book: Book) -> None:
+    """Movement is not optional: a layout nothing moves in gets the chosen look's own, and a main screen with nothing to
+    remember it by gets the look's one moment."""
+    look = chosen_look(book)
+    if look is None or not look.motion:
+        return
+    usual, moment = look.motion[0], look.motion[-1]
+    main = {b.id for b in book.briefs if b.main}
+    for screen in book.screen_looks:
+        for layout in screen.layouts:
+            if not layout.moves:
+                layout.moves = [
+                    Motion(what=usual.what, why=_ADDED_MOTION, without_motion=usual.without_motion)
+                ]
+            if screen.id in main and not layout.remembered_for.strip():
+                layout.remembered_for = moment.what
+
+
+def fit_for_builder(book: Book) -> None:
+    """Every rule of the builder that code can keep without a writer."""
+    if not any(_PLATFORM.search(x.text) for x in book.app if x.id != PLATFORM_LINE):
+        book.app = [x for x in book.app if x.id != PLATFORM_LINE]
+        book.app.append(Line(id=PLATFORM_LINE, topic="platform", text=PLATFORM_TEXT, origin="usual", reason="added: the package says nothing about the platform"))  # fmt: skip
+    _take_back_added_rules(book)
+    _messages(book)
+    _states_and_worries(book)
+    _look(book)
+    _motion(book)
+    _choices(book)

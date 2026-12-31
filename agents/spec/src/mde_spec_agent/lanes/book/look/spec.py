@@ -28,7 +28,8 @@ CALL = make(
     given=LookIn,
     answer=LookOut,
     route="deep",
-    effort="high",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
     untrusted=(
         "character",
         "chosen",

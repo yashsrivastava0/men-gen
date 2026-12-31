@@ -10,9 +10,10 @@ import re
 
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_core.book import Book, CheckInput, Finding
+from mde_spec_core.book.builder import refusal_id, says_refusal
 from mde_spec_core.book.checks import STRUCTURE, run_checks
 from mde_spec_core.book.names import collect
-from mde_spec_core.book.screens import Action, ScreenWorks
+from mde_spec_core.book.screens import Action, Moment, ScreenWorks
 
 _ON_SCREEN = re.compile(r"^(SCR-\d+)\s*[:.]\s*(.+)$")
 
@@ -68,7 +69,24 @@ def connect(book: Book) -> None:
             move.by = linked(book, move.by)
     _routes(book)
     _calls_and_state(book)
+    _refused_abilities(book)
     book.names = collect(book)
+
+
+def _refused_abilities(book: Book) -> None:
+    """What the person reads when the phone did not allow something stands on the screen: the builder reads it nowhere
+    else."""
+    works = _screens_of(book)
+    for part in book.phone:
+        if not (part.asked_when and part.if_refused.strip()):
+            continue
+        for screen in part.screens:
+            sheet = works.get(screen)
+            if sheet is None or says_refusal(sheet, part):
+                continue
+            what = "notifications" if "push" in part.ability else part.ability.replace("_", " ")
+            words = part.if_refused.strip()
+            sheet.moments.append(Moment(id=refusal_id(screen, part), moment=f"The phone did not allow {what}", happens=words, says=words, origin="usual", reason="added: the words must stand on the screen itself"))  # fmt: skip
 
 
 def _routes(book: Book) -> None:

@@ -56,7 +56,7 @@ CALL = make(
     given=WordsIn,
     answer=WordsOut,
     route="standard",
-    effort="low",
+    effort="medium",
     untrusted=(
         "texts",
         "about",

@@ -1,0 +1,23 @@
+# The families the builder can draw, copied from harness/fonts/catalogue.json. A test fails when they drift apart.
+families:
+  - Andika
+  - Atkinson Hyperlegible Next
+  - Big Shoulders
+  - Bricolage Grotesque
+  - Commissioner
+  - Familjen Grotesk
+  - Inter
+  - Lora
+  - Nunito
+  - Patrick Hand
+  - Playfair Display
+  - Radio Canada
+  - Schibsted Grotesk
+  - Secular One
+  - Shantell Sans
+  - Space Grotesk
+  - Stardos Stencil
+  - Suez One
+  - Young Serif
+  - Zen Maru Gothic
+  - Zilla Slab

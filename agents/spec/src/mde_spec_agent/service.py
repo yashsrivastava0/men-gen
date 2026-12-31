@@ -53,6 +53,7 @@ from mde_spec_agent.compose import (
     build_gateway,
     period_ledger_path,
     prices_of,
+    route_prices_of,
     spend_record,
 )
 from mde_spec_agent.config import (
@@ -68,6 +69,7 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.refused import strip_input, strip_research
+from mde_spec_agent.lanes.book.research_in import ResearchIn, UnreadableResearch
 from mde_spec_agent.lanes.book.sorting import TooManyScreens, check_size
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.handover import verify_brief
@@ -630,9 +632,16 @@ class SpecService:
                 f"The package has no screen {', '.join(unknown)}.",
                 "Name screens of the package, or none for the whole app.",
             )
+        try:
+            ResearchIn.load(research_path)
+        except UnreadableResearch as exc:
+            raise BadRequest(
+                str(exc), "Pick another research run, or start without research."
+            ) from exc
         remaining = self.record.snapshot()["remaining_micros"]
         profile = self.profiles.get("weak-default")
-        preview = book_preview(package, profile, remaining, only=only)
+        by_route = route_prices_of(self.core)
+        preview = book_preview(package, profile, remaining, only=only, by_route=by_route)
         preview["research"] = research_path is not None
         if offline:
             preview["refused"] = False
@@ -1265,11 +1274,22 @@ class SpecService:
             )
         if not rec.get("offline", True):
             self._live_gate(None, run_id)
+            if rec.get("book") and self._has_stand_ins(run_id):
+                # from the top: what was answered comes back free, the failed parts and what rests on them are written
+                self.store.update_run(run_id, done_steps=[])
         self.store.update_run(run_id, status="queued", partial_reason=None)
         self.store.append_event(run_id, "run.queued", data={"resume": True})
         self._ctx.pop(run_id, None)
         self._spawn(run_id)
         return self.snapshot(run_id)
+
+    def _has_stand_ins(self, run_id: str) -> bool:
+        """Does the book, as far as it was saved, hold a part the model never answered?"""
+        try:
+            records = json.loads(self.store.read_text(run_id, "book/records.json"))
+        except (StoreNotFound, ValueError):
+            return False
+        return any(f.get("code") == "fallback" for f in records.get("flags", []))
 
     # ------------------------------------------------------------------------------------ gates
     @staticmethod
@@ -1461,6 +1481,7 @@ class SpecService:
                 blocking_checks_total=len(blockers),
             )
         record: dict[str, Any] = {"content_hash": content_hash, "at": self.clock.now().isoformat()}
+        record["approved_by"] = service_book.approved_by(payload or {})
         if blockers:
             record["acknowledged_blockers"] = [
                 {"code": b["code"], "where": b["where"]} for b in blockers
@@ -1472,7 +1493,12 @@ class SpecService:
         if isinstance(choices, dict):
             record["suggestion_choices"] = {str(k): bool(v) for k, v in choices.items()}
         Orchestrator(self.store, []).approve_gate(run_id, "g2", record)
-        self.store.update_run(run_id, status="approved", approved_hash=content_hash)
+        self.store.update_run(
+            run_id,
+            status="approved",
+            approved_hash=content_hash,
+            approved_by=record["approved_by"],
+        )
         self.store.append_event(
             run_id,
             "run.finished",
@@ -1651,7 +1677,7 @@ async def _run_to_end(
         if status == "paused_g15":
             # headless only: the terminal helper stands in for the person at G1.5 and G2
             service.approve_g15(rid, {"decision": "approve"})
-            gates["g15"] = "approved (headless)"
+            gates["g15"] = service_book.TEST_APPROVAL
             continue
         if status == "awaiting_g2":
             # the terminal helper is a test harness, not a person: it approves, and when some checks failed as blockers
@@ -1660,9 +1686,13 @@ async def _run_to_end(
             said = service.approve_g2(
                 rid,
                 str(rec.get("content_hash")),
-                {"acknowledge_blockers": bool(failed), "acknowledged_by": "headless helper"},
+                {
+                    "acknowledge_blockers": bool(failed),
+                    "acknowledged_by": "headless helper",
+                    "test": True,
+                },
             )
-            gates["g2"] = "approved (headless)" + (
+            gates["g2"] = service_book.TEST_APPROVAL + (
                 f", {len(failed)} blocker check(s) acknowledged" if failed else ""
             )
             if said.get("look_chosen_by") == "recommended":
