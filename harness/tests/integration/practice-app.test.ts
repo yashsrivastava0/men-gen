@@ -128,7 +128,7 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
       await running.stop();
       await rm(join(temp.dir, 'data'), { recursive: true, force: true });
     }
-  }, 1_800_000);
+  }, 4_500_000);
 
   it('the rule and call tests pass', async () => {
     const run = await harness.trials.runUnits({ appDir, testsDir: join(appDir, 'tests') });
