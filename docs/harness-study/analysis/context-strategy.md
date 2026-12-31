@@ -60,6 +60,22 @@ It is `src/context`; it needs these, not a second component.
 5. **A handover that remembers**: files read and what they gave, written by code.
 6. **No regex for code facts**: the kit's signatures are picked out by a pattern (`app-block.ts`, `kitSignatures`). It worked on the gym kit, and would silently miss a component written as `export const`. Use the TypeScript compiler.
 
+## Built the same day (Phase 1, D-466)
+
+Items 1 to 6 are built, in part for item 4: one smaller read limit for every model (24 KB a file, 6 KB for the whole book or app model), not one by room.
+
+Screen worker's opening, with a written kit of real size, the same kit before and after, tool texts not counted:
+
+| Book | Before | After |
+| --- | --- | --- |
+| Box by Box | 59,600 | 51,100 |
+| Morning Bread | 75,300 | 65,800 |
+
+- **The target of 30,000 was not met.** What is left is the book's own text, the screen's sheet (up to 19,000 for the richest screen) and the skills (7,900). Cutting those loses information or quality.
+- Test writer and reviewer are about 5,000 smaller. Rules, calls, data, kit and art director are **not** smaller; they should only read less afterwards.
+- A fault found on the way: the books here name 30 and 32 components, and the kit's signatures were capped at 5,000 tokens, so part of such a kit would have been cut off. The cap is 8,000.
+- `tests/unit/context/size.test.ts` holds a limit for each job; `CONTEXT_SIZES=1` prints the table.
+
 ## Not checked
 
 - No size was measured on a live screen worker; no screen has been written.

@@ -1,6 +1,32 @@
 # Status of the coding harness
 
-## Phase 1: what blocked a real run, 2027-01-01 (Mac, Claude)
+## Phase 1 of five: context, 2027-01-01 (Mac, Claude)
+
+No model call was made. 1107 unit tests passed, 31 skipped, 1 failed (a gate test that waits 8 seconds, on a busy machine; passed 3 of 3 alone). Types and layers clean.
+
+| Change | Proof |
+| --- | --- |
+| A screen worker opens with about 14% less: 51,100 tokens on Box by Box, 65,800 on Morning Bread (was 59,600 and 75,300) | measured, [context-strategy](../analysis/context-strategy.md) |
+| A kit of 30 or more components is no longer cut off in what workers see; it is read by the TypeScript compiler | unit tests |
+| Workers are told not to read the whole book; one read of a file is at most 24 KB, of the book 6 KB; rules, calls and data workers are shown their files | unit tests |
+| A fresh conversation is told what the earlier one read and searched | unit tests |
+| Each job's opening size has a limit a test holds | unit test |
+
+**Not seen:** whether workers now re-read less, and whether quality holds. Only a real model shows that (Phase 5).
+
+**Weak spot:** a screen worker opens at 58,000 to 73,000 tokens with its tools, and Haiku's price is five times higher once a request passes 100,000. A rich screen may pass it.
+
+## The five phases (owner, 2027-01-01)
+
+1. **Context:** done, above.
+2. **The whole flow, with the practice model:** book, screens, preview, change requests, Build backend, database. Done when one 20-screen build runs to the end and changes land.
+3. **Premium look:** kit on HeroUI Native, motion, transitions and gestures, chart, map and drawing parts, pictures and fonts, the Expo and Callstack skills and a short anti-slop list. Done when the owner calls one sample screen premium.
+4. **Plug-ins and watching:** MCP tools, libraries and skills added by settings, tracing and quality checks. Done when a worker uses an MCP tool in a test.
+5. **Real testing:** the gym app end to end, then a 10-screen golden app with test data and a pass list (the harness is fixed, not the app), then a phone.
+
+Phase 5 needs real model money beyond the repository's USD 8 ceiling (a guess: about USD 30), which only the owner raises.
+
+## Before the phases: what blocked a real run, 2027-01-01
 
 No model call was made. 1099 unit tests passed, 31 skipped, 1 failed (the memory limit on a busy machine; passed alone). Types and layers clean.
 
@@ -10,15 +36,6 @@ No model call was made. 1099 unit tests passed, 31 skipped, 1 failed (the memory
 | Design decisions were lost | every later worker reads them | on the stopped gym build: 7 decisions, about 2,000 tokens |
 | The browser preview was flat | gradients and blur are drawn, also in the screenshots | seen in a headless browser on a test screen; not on a phone |
 | Keys in the repository's `.env` were not found | read after `harness/.env` | `models` shows the Anthropic and picture keys |
-
-## The phases from here (owner, 2027-01-01)
-
-1. **Blockers:** done, above.
-2. **Premium screens:** kit on HeroUI Native, motion, transitions and gestures, chart, map and drawing parts, the Expo and Callstack skills and a short anti-slop list, an MCP point for the design and kit workers, one sample screen.
-3. **The gym app end to end:** all screens, a change request, Build backend, a phone.
-4. **The golden test:** a 10-screen app with test data and a pass list; the harness is fixed, not the app.
-
-Phases 3 and 4 need real model money beyond the repository's USD 8 ceiling (a guess: about USD 30), which only the owner raises.
 
 ## First run with a real model, 2027-01-01 (Mac, Claude)
 

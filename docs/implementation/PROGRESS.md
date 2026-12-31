@@ -608,9 +608,11 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] 7 One small real-model build (needs the owner: keys, spend limit, the Mac)
 - [ ] 8 The app on a real phone (needs the owner)
 
-### The owner's four phases (2027-01-01, D-465)
+### The owner's five phases (2027-01-01, D-465, D-466)
 
-- [x] Phase 1, the four blockers of a real run: Haiku's room and jobs (8597546d), earlier decisions reach later workers (2245b14c), effects in the browser (3a2c09af), the repository's `.env` (c4fe7ffc)
-- [ ] Phase 2, premium screens
-- [ ] Phase 3, the gym app end to end
-- [ ] Phase 4, the golden test app
+- [x] Before them, the four blockers of a real run: Haiku's room and jobs (8597546d), earlier decisions reach later workers (2245b14c), effects in the browser (3a2c09af), the repository's `.env` (c4fe7ffc)
+- [x] Phase 1, context: smaller packages, a size limit per job, fewer re-reads, a handover that remembers, the kit read by the compiler
+- [ ] Phase 2, the whole flow with the practice model, to the backend
+- [ ] Phase 3, premium look
+- [ ] Phase 4, plug-ins and watching
+- [ ] Phase 5, real testing: gym app, golden app, phone
