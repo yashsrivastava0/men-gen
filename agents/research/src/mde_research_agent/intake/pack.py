@@ -188,6 +188,7 @@ class PLook:
     dark: bool = False
     colours: PChoice = PChoice()
     palette: Mapping[str, str] = field(default_factory=dict)  # role -> #RRGGBB
+    status_colours: tuple[tuple[str, str], ...] = ()  # Compass's "error" and "notice"
     main_screen: PChoice = PChoice()
     main_layout: str = ""
     liked_app: PChoice = PChoice()
@@ -458,11 +459,14 @@ def _look(value: Any) -> PLook:
     if not v:
         return PLook()
     style = m(v.get("style_look"))
-    palette = {
+    colours = {
         str(k): s(c)
         for k, c in m(v.get("palette")).items()
         if isinstance(c, str) and s(c).startswith("#")
     }
+    # Research's look has the eight roles, "good" and "warning"; the other status colours go beside them
+    status = tuple((k, colours.pop(k)) for k in ("error", "notice") if k in colours)
+    palette = {("good" if k == "success" else k): c for k, c in colours.items()}
     sketch = m(v.get("sketch"))
     return PLook(
         style=_choice(v.get("style")),
@@ -472,6 +476,7 @@ def _look(value: Any) -> PLook:
         dark=style.get("dark") is True,
         colours=_choice(v.get("colours")),
         palette=palette,
+        status_colours=status,
         main_screen=_choice(v.get("main_screen")),
         main_layout=s(v.get("main_layout")),
         liked_app=_choice(v.get("liked_app")),

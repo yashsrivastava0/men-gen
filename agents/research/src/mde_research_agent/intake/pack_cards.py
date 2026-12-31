@@ -488,7 +488,8 @@ def look_card(pack: Pack) -> str:
         _add(out, "Density", lk.density)
     if lk.palette:
         name = f" ({lk.palette_name})" if lk.palette_name else ""
-        out.append(f"Palette{name}: " + ", ".join(f"{k} {v}" for k, v in lk.palette.items()))
+        roles = [*lk.palette.items(), *lk.status_colours]
+        out.append(f"Palette{name}: " + ", ".join(f"{k} {v}" for k, v in roles))
     if lk.sketch_title or lk.sketch_items or lk.sketch_action:
         layout = f", drawn as {lk.sketch_layout.replace('_', ' ')}" if lk.sketch_layout else ""
         out.append(f"The user's main screen as sketched: {lk.sketch_title}{layout}".rstrip())
