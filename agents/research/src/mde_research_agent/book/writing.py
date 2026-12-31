@@ -91,7 +91,7 @@ def helpers(state: BookState, ctx: BookContext, order: Order) -> set[str]:
     """The look-ups that were asked for this order, for one of its rules or for one of its guesses."""
     rec = ctx.pack.find(order.id)
     own = {order.id, *getattr(rec, "rules", ()), *(g.number for g in order.guesses)}
-    return {lu.id for lu in ctx.pack.look_ups if own & set(lu.helps)}
+    return {lu.id for lu in ctx.pack.asked() if own & set(lu.helps)}
 
 
 def choose_finds(

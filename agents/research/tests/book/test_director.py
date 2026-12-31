@@ -360,8 +360,8 @@ async def test_one_sheet_that_fails_is_named_and_all_others_are_written(
 # --- special packages and webs ---------------------------------------------------------------------------------------------
 async def test_a_package_without_look_paths_and_look_ups_gives_a_book(tmp_path: Path) -> None:
     export = tool_shelf_export()
-    for name in ("look", "paths", "look_ups"):
-        export["brief"]["package"].pop(name)
+    for name in ("look", "paths", "look_ups", "open_points"):
+        export["brief"]["package"].pop(name, None)
     _, out = await whole(tmp_path, export=export)
     assert out.book is not None and out.book.journeys == [] and out.book.look_ups == []
     assert out.book.screens and out.book.features

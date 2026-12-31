@@ -381,6 +381,8 @@ def _holes(ctx: BookContext, book: Book) -> Iterator[Problem]:
     have |= {"content"} if book.content else set()
     have |= {"hints"} if book.hints else set()
     have |= {"look"}  # its own check counts the directions
+    # an open point or a leftover note may have no answer on any page: that is no hole
+    have |= {x.id for x in ctx.pack.asked()} - {x.id for x in ctx.pack.look_ups}
     for o in book.orders:
         if o.id not in have:
             yield problem("no_sheet", o.id)

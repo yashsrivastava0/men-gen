@@ -16,6 +16,8 @@ from mde_research_agent.intake.pack import (
     PAssumed,
     PCheck,
     PFeature,
+    PLeftover,
+    POpen,
     PLine,
     PLookUp,
     PMessage,
@@ -247,6 +249,18 @@ def _look_up(pack: Pack, lu: PLookUp) -> list[str]:
     return out
 
 
+def _open(pack: Pack, x: POpen) -> list[str]:
+    out = [_open_point(x.id, x.question, x.stand_in)]
+    _list(out, "About", _refs(pack, x.about))
+    return out
+
+
+def _leftover(pack: Pack, x: PLeftover) -> list[str]:
+    out = [f"{x.id} a note about the package nobody could clear yet: {x.text}"]
+    _list(out, "About", _refs(pack, x.ids))
+    return out
+
+
 def _other(pack: Pack, rec: Any) -> list[str]:
     return [f"{rec.id}: {pack.name_of(rec.id)}"]
 
@@ -258,6 +272,8 @@ _PRINT: dict[type, Callable[[Pack, Any], list[str]]] = {
     PScreen: _screen,
     PThing: _thing,
     PLookUp: _look_up,
+    POpen: _open,
+    PLeftover: _leftover,
     PService: _service,
     PPerson: _person,
     PRule: _rule,

@@ -222,7 +222,7 @@ class _Maker:
         words = " ".join((name, o.in_short, *(g.text for g in guesses)))
         if kind != "look_up" and names_place(words, self.language):
             o.place_matters = True
-        placed = o.place_matters or kind in PLACED
+        placed = o.place_matters or (kind in PLACED and o.depth != "short")
         o.stamp = "-".join((o.stamp, self.languages, *((self.place,) if placed else ())))
         return o
 
@@ -290,13 +290,20 @@ class _Maker:
         ]  # fmt: skip
 
     def look_ups(self) -> list[Order]:
+        own = {
+            lu.id for lu in self.pack.look_ups
+        }  # the others are answered for the place of the app
         return [
             self.order(
                 lu.id, "look_up", lu.question, rank=1,
-                neighbours=_unique(lu.helps, self.most), place_matters=not is_open_place(lu.here),
+                neighbours=_unique(lu.helps, self.most), depth="full" if lu.id in own else "short",
+                place_matters=(
+                    not is_open_place(lu.here) if lu.id in own
+                    else names_place(lu.question, self.language)
+                ),
                 stamp=_stamp_of(self.pack, lu.id),
             )
-            for lu in self.pack.look_ups
+            for lu in self.pack.asked()
         ]  # fmt: skip
 
 

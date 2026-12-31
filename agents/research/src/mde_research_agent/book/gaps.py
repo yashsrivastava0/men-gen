@@ -32,7 +32,8 @@ def holes(state: BookState, orders: Sequence[Order]) -> list[MissingIn]:
     for o in orders:
         served = bool(state.finds_for(o.id))
         if o.kind == "look_up":
-            if not served:
+            # an open point or a leftover note ("short") is asked about once: no page may be able to answer it
+            if not served and o.depth != "short":
                 out.append(MissingIn(order=o.id, text=o.name, why="look_up"))
             continue
         if not served:

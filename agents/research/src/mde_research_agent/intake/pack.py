@@ -334,7 +334,17 @@ class Pack:
         return out
 
     def find(self, number: str) -> Any | None:
-        return self.index().get(number)
+        rec = self.index().get(number)
+        return rec or next((x for x in self.leftovers if x.id == number), None)
+
+    def asked(self) -> list[PLookUp]:
+        """What the web is asked about on its own: the look-ups, then the open points and the notes nobody could clear,
+        which it may or may not be able to answer."""
+        return [
+            *self.look_ups,
+            *(PLookUp(id=x.id, question=x.question, helps=x.about) for x in self.open_points),
+            *(PLookUp(id=x.id, question=x.text, helps=x.ids) for x in self.leftovers),
+        ]
 
     def name_of(self, number: str) -> str:
         """The short words of a record: its name, or its text cut."""
