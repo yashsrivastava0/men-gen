@@ -5,7 +5,7 @@ import { front } from '../app/moving/front';
 import { jumpLock, jumpTo } from '../app/moving/go';
 import type { Values } from '../app/moving/values';
 import { arrive, makeMessage, touch } from '../app/messages';
-import { forcePermission } from '../app/phone/types';
+import { consulted, forcePermission } from '../app/phone/types';
 import { switchLook } from '../app/words/look';
 import { installSwitches } from './seam';
 
@@ -30,6 +30,7 @@ export const shellSwitches = {
     if (!jumpTo(route, values)) throw new Error(`No route is named "${route}".`);
   },
   permission: forcePermission,
+  consulted,
   message: (id: string, values: Values = {}) => {
     const message = makeMessage(id, values);
     if (!message) throw new Error(`No message has the ID "${id}".`);

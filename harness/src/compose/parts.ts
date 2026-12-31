@@ -7,6 +7,7 @@ import type {
 import { HARNESS_ROOT, currentVersions } from '../core/index.ts';
 import { createAppModelStore, pickExamples, pickHardScreen, planGroups } from '../app-model/index.ts';
 import { createBackend } from '../backend/index.ts';
+import { createAdditions } from '../changes/addition/index.ts';
 import { createChanges, createRequests, routeDone } from '../changes/index.ts';
 import { createChecks } from '../checks/index.ts';
 import { createConductor } from '../conductor/index.ts';
@@ -14,6 +15,7 @@ import { Tasks } from '../conductor/tasks.ts';
 import { createContext } from '../context/index.ts';
 import { createGate } from '../gate/index.ts';
 import { createGenerators } from '../generators/index.ts';
+import { additionModels } from '../intake/addition.ts';
 import { readBook, runIntake } from '../intake/index.ts';
 import { createModelPort, createPracticeModel, defaultPractice, type PracticeAnswers } from '../models/index.ts';
 import { createPhone, type PhoneService } from '../phone/index.ts';
@@ -91,8 +93,13 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
   const tables = createBackend({ processes, state });
   const requests = createRequests(forChanges);
+  // a new piece of the book, added to the built app (design 2.13)
+  const additions = createAdditions(forChanges, (folders) => {
+    const { book_hash: bookHash, answers } = state.build();
+    return additionModels({ book: join(paths.live, 'spec'), additions: folders, bookHash, answers, paths, config });
+  });
   // on the database a change of the data needs its next migration, or it is held and never published
-  const changes = createChanges({ ...forChanges, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
+  const changes = createChanges({ ...forChanges, additions, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
   const doneGate = routeDone(gate, changes, state); // a task inside a user's change is judged on the change copy (design 4.10)
   const pictures = createPictures({ paths, config, clock, state, env });
   const toolbox = createTools({

@@ -73,6 +73,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
   secure      get(key)  set(key, value)  remove(key)
   calendar    status ask add({ title, start, end, notes? }): Result   (start, end: moments; the phone asks to save)
   biometrics  status ask check(reason): Result   (face or finger)   awake  on()  off(): the screen does not sleep
+  sound       play(asset('ast_…')): Result   (a stored sound of the app, asset from '@generated/assets'; after a touch)
   Picked = { uri, name, type, width?, height?, size? }. Codes: 'not_available', 'not_allowed', 'cancelled', 'failed'.
   A picked uri given to a writing call as a picture or file value is uploaded; the server stores it and keeps its ID.
   Everything but haptics answers a Promise.

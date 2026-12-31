@@ -8,9 +8,10 @@ import { clipboard, haptics, open, share } from './outside';
 import { camera, photos } from './pictures';
 import { location } from './place';
 import { secure } from './secure';
+import { sound } from './sounds';
 
 export const phone = {
-  push_remote, push_local, camera, photos, files, share, clipboard, haptics, open, location, calendar, biometrics, secure, awake,
+  push_remote, push_local, camera, photos, files, share, clipboard, haptics, open, location, calendar, biometrics, secure, awake, sound,
 };
 export type { Permission, PhoneCode, PhoneResult, Picked } from './types';
 export type { CalendarEvent } from './event';

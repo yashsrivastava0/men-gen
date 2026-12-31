@@ -70,5 +70,6 @@ const { style, handlers } = usePressMotion(depth?=0.97)   {...handlers} on Press
 useMotion(name) -> { still, ms, to(value), started() }   for your own shared values: call started() with each move
 
 BAR
-<Bar places=[{route,label,icon?,active,badge?,testID?}] onGo(route) label?/>   an app's own PlaceBar takes the same props
+<Bar places=[{route,label,icon?,active,badge?,testID?}] onGo(route) label?/>   an app's own PlaceBar/TabBar takes the same props,
+   puts testID={place.testID} on each button and keeps `PlaceBar.drawsPlaces = true` (without it the app shows this ready one)
 itemId('SCR-006.done', task.id) -> SCR-006.done:<id>   subId('SCR-006.done:7', 'no') -> SCR-006.done.no:7

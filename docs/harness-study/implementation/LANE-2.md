@@ -35,8 +35,10 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 | Item 7, D16 | Font files from 21 pinned open-licence packages; a very full "full" demo set; `machine.builds_max` held (a second build is refused); `quality.look_axes_min` readable (left off); plural words in checks | `intake/font-library`, `generators-data/demo-full`, `state/machine-lock`, `checks/look-variety`, `checks/plural-words` | `7f80aee` |
 | R1, R3, R4 | On a phone a stored picture is asked of the app's server; a picked photo travels as its bytes; gradient, glass and bar-chart parts with a plain form. No map part | `base/phone-media`, `runtime-app/picked-files`, `checks/effect-parts` | `ea2bf6d` |
 | R5, R8, R14 | A failed database join is repaired (3 tries, then asks); fault reports hold log lines, a picture, the last change and earlier tries; Verify's report is kept in `/spec`; the gallery review can look at the gallery | `conductor/join-repair`, `compose/join-problems`, `gate/fault-report`, `conductor/verify-report`, `tools/gallery`, `trial/gallery-look` | `168b58f` |
+| R10 | `add <app> <folder>` takes a new piece of the book into a built app (design 2.13, the harness side), as one change; earlier user changes stay or are asked about. Also: a new screen's tests are not asked to fail on a version without it | `changes/addition`, `intake/addition`, `changes/judge` | `9db03ab` |
+| R2, R12, R15 | The main places always have a working bar; screen tests for dark mode (TC-18) and a refused permission (TC-19); `phone.sound.play`; written starting states are found again, so skipped typed checks now run | `base/main-bar`, `checks/typed-phone`, `generators-app/bar`, integration `typed-phone` | `7e49ec0` |
 
-Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed).
+Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed), then `8f687c3` (pnpm check 982 passed; the same 11 passed).
 
 ## Written, not proven
 
@@ -46,6 +48,8 @@ Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; r
 - Item 3: the sleep hold on a Mac. The anchor picture's effect on caching.
 - R1, R3, R4: nothing seen on a phone (pictures, upload, HEIC photos, effects, the 3.5 GB "slow phone" limit, which is a guess). Blur, glass and gradient never seen drawn.
 - R5, R8: a real database failure; a report picture from a real browser; a real model on the gallery.
+- R10: never run through the real gate. Agent 3 cannot write an added piece yet. A new role, a change to a shared part, and a field added in the middle of a thing are held with a message.
+- R2, R12, R15: no phone, no real system dialog, no sound heard; an iPhone cannot play `ogg` (intake still takes it). With navigation `none`, nothing checks that buttons reach the main places.
 
 ## What the requirements comparison found (step 1)
 

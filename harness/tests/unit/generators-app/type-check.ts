@@ -9,10 +9,18 @@ const ROOT = '/app';
 const STAND_INS: Record<string, string> = {
   'env.d.ts': `
 declare namespace React { type ReactNode = string | number | boolean | null | undefined | object }
-declare module 'react' { export type ReactNode = React.ReactNode; export function useState<T>(v: T): [T, (v: T) => void] }
+declare module 'react' { export type ReactNode = React.ReactNode; export type ComponentType<P> = (p: P) => object | null; export function useState<T>(v: T): [T, (v: T) => void] }
 declare namespace JSX { type Element = object; interface ElementChildrenAttribute { children: object } interface IntrinsicAttributes { key?: string } }
-declare module '@testing-library/react-native' { export function render(e: object): Promise<void> }
-interface TestRun { each(rows: string[]): (name: string, run: (row: string) => Promise<void>) => void }
+declare module '@testing-library/react-native' {
+  export function render(e: object): Promise<void>;
+  export const fireEvent: { press(e: object): Promise<void> };
+  export const screen: { getByTestId(id: string): object; queryByTestId(id: string): object | null; queryByText(text: string): object | null; queryByLabelText(text: string): object | null };
+}
+declare const jest: { fn(): () => void; mock(name: string, factory: () => object): void };
+declare function require(name: string): { default: object };
+declare function setTimeout(run: () => void, ms: number): void;
+declare function expect(value: unknown): { toHaveBeenLastCalledWith(...values: unknown[]): void };
+interface TestRun { (name: string, run: () => Promise<void>): void; each(rows: string[]): (name: string, run: (row: string) => Promise<void>) => void }
 declare const it: TestRun & { skip: TestRun };
 declare function describe(name: string, run: () => void): void;`,
   'frontend/base/index.ts': `
@@ -21,7 +29,10 @@ export declare function Screen(p: { testID: string; children: ReactNode }): JSX.
 export declare function Column(p: { testID?: string; children?: ReactNode }): JSX.Element;
 export declare function Txt(p: { testID?: string; role?: string; heading?: 1; children: ReactNode }): JSX.Element;
 export declare function ButtonBase(p: { testID: string; label: string; onPress?: () => void }): JSX.Element;
-export declare function Field(p: { testID: string; label: string; value: string; onChange: (text: string) => void }): JSX.Element;`,
+export declare function Field(p: { testID: string; label: string; value: string; onChange: (text: string) => void }): JSX.Element;
+export interface BarPlace { route: string; label: string; active: boolean; testID?: string }
+export interface BarProps { places: readonly BarPlace[]; onGo: (route: string) => void; label?: string; className?: string; style?: object }
+export declare function Bar(p: BarProps): JSX.Element;`,
   'runtime/shell/index.ts': `
 import type { RouteName, RouteValues } from '../../shared/generated/routes';
 type Part = () => JSX.Element;

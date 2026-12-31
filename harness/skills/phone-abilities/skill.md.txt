@@ -22,6 +22,7 @@ const take = async () => {
 - Read the status again when the person comes back to the app.
 - unavailable is an answer too, in the browser for example. Draw it.
 - Choosing a photo needs no permission: phone.photos.pick().
+- A stored sound is played with phone.sound.play(asset('ast_…')), asset from @generated/assets, as the answer to a touch. What it says stands on the screen too.
 - Cancelling is not a failure. Say nothing.
 - Sharing cannot always tell whether it was sent. Do not claim it.
 - useInternet() says whether the phone has a network. What the screen shows then stands in the sheet under no internet.

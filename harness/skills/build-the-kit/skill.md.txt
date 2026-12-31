@@ -42,6 +42,11 @@ Views for a whole screen
 - Empty: one line about what this place will hold, one button to begin. A small drawing in the app's style, if the look has one.
 - Error: what did not work, what the person can do now, a button to try again. No code numbers.
 
+The bar of the main places (PlaceBar, TabBar, BottomBar or NavigationBar)
+- The app gives it places and onGo. Draw one button for every place: testID={place.testID}, the label, role tab, the one that is active marked by more than colour, onGo(place.route) on a touch.
+- Its stub is a whole bar already. Give it the look of this app and keep the props and the line with drawsPlaces = true. Without that line the app shows the ready bar, and with it the test demands every button.
+- It keeps clear of the lower edge of the phone (the ready Bar of base does), and with very large text five words do not stand side by side.
+
 Props
 - Name what it holds: title, amount, person, due. Not big, blue or variant2.
 - At most one choice of size or tone. If a screen wants more, the screen or the look is wrong.

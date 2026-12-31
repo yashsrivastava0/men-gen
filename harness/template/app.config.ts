@@ -74,6 +74,8 @@ const config: ExpoConfig = {
     'expo-sqlite',
     splash ? ['expo-splash-screen', { image: splash }] : 'expo-splash-screen',
     'expo-notifications',
+    // only playing: no microphone, no recording, nothing that goes on with the app closed
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     ['expo-camera', { cameraPermission: camera, recordAudioAndroid: false }],
     ['expo-image-picker', { photosPermission: photos, cameraPermission: camera, microphonePermission: false }],
     ['expo-location', { locationWhenInUsePermission: location }],
