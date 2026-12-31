@@ -62,8 +62,7 @@ so a missed one is lost without an error.
   - Now: money is one free line (`C/domain/package.py:67`). Copy the forced feature-card pattern in
     `C/engine/question_talk.py`.
   - Watch: the 8-question cap (`C/config.py:193`); `feature_card.yaml` already has "Pay inside the app", default no.
-- [ ] **A4. One platform question:** iPhone, Android or both (both if unanswered). Whether "web" is a fourth answer is
-  for the owner. (G-3405)
+- [ ] **A4. One platform question:** iPhone, Android or both (both if unanswered). No "web" answer (D-461). (G-3405)
   - Now: `devices.profile` asks phones, tablets or low-end (`C/catalog/slots.yaml:1373`); there is no platform field.
   - Watch: `book_package_short.py:248`, Research `intake/pack.py:245`; `C/views/package_view.py:27` hides devices.
 - [ ] **A5. Necessary features come pre-ticked** and marked "added by us"; the user can untick. Add one only when 110%
@@ -183,7 +182,7 @@ approval. Spec may add things, marked as added.
   `packages/llm-gateway/tests/test_pricing.py`, and price the estimate and reservations per route.
   - Now: no row, so every call is refused. Spec prices every call as Haiku (`S/views/book_estimate.py:146`,
     `S/compose.py:166`), so with Sonnet the estimate is many times too low and a run stops at its cap partway.
-- [ ] **C2. Set the models. Proposed, needs the owner's yes:** move `screen_works` and `screen_layouts` from the `deep`
+- [ ] **C2. Set the models** (agreed 2026-12-31, D-461): move `screen_works` and `screen_layouts` from the `deep`
   route to `standard`, so Sonnet covers only `look`, `look_ideas`, `settle`, `things`, `ways`, `operations`, `patterns`
   (handoff section 0). Raise `judge` and `builder_check` to `high`.
   - Watch: most calls are cut at 305 s and deep ones at 420 s. Saved answers record neither model nor effort, so after a
@@ -341,5 +340,5 @@ Order, caps and commands are in [the handoff](HANDOFF-agents-1-4.md), section 10
 
 ## Open
 
-- The Sonnet split (C2), and "web" as a platform answer (A4): the owner decides.
-- The owner mentioned "talks.md" for later. Its purpose is not yet known.
+- Nothing is waiting on the owner (D-461). The plan to approve is [PROMPT-agents-1-4.md](PROMPT-agents-1-4.md).
+- "talks.md" is left out of this work.

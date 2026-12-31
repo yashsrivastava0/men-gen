@@ -17,9 +17,9 @@ whole Spec run in USD. Nothing was measured; more thinking adds to these.
 | 20 | 0.87 | 3.16 | 14.16 |
 | 60 | 2.26 | 6.93 | 36.95 |
 
-**Proposed, not yet agreed by the owner:** Sonnet only for the app-wide decisions (`look`, `look_ideas`, `settle`,
+**Agreed by the owner on 2026-12-31 (D-461):** Sonnet only for the app-wide decisions (`look`, `look_ideas`, `settle`,
 `things`, `ways`, `operations`, `patterns`). Haiku writes each screen: move `screen_works` and `screen_layouts` from the
-`deep` route to `standard`. **Ask the owner before building this.**
+`deep` route to `standard`.
 
 **2. The harness will not be changed, and it reads only part of what Spec writes.** It drops unknown keys without a
 word. Section 7.
@@ -269,8 +269,8 @@ calls at about 305 s, deep ones at 420 s. A timed-out Compass call silently beco
 
 ## 11. Open and unproven
 
-- **For the owner:** the Sonnet split (section 0); whether "web" is a fourth answer to the platform question (they
-  mentioned web apps, and the harness builds them); what "talks.md" is for.
+- **Answered (D-461):** the Sonnet split in section 0 is agreed; no "web" platform answer; "talks.md" is left out. The
+  plan to approve is [PROMPT-agents-1-4.md](PROMPT-agents-1-4.md).
 - All costs are estimates. No real model has run the chain from the new package to a built app.
 - Most of the report's findings are unchecked (`docs/research/context-readiness/`; its files still hold privacy items,
   which the owner does not want raised). Extra prompt ideas sit in its `notes/lens-*.md` (P-3001 to P-3404).
