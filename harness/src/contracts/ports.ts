@@ -248,6 +248,7 @@ export interface WorkerResult {
   problem?: VendorProblem;
   used: TaskRecord['used'];
   lastResults: string[]; // short texts for a handover
+  looked?: string[]; // one line for each read and search, for a handover
 }
 export interface Runner { run(spec: WorkerSpec): WorkerHandle }
 

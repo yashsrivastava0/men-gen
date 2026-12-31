@@ -7,6 +7,7 @@ import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
 const CHECK_RUNS = 3; // one run and 2 retries, then `blocked`
+const LOOKED_MOST = 40;
 const NEEDS_NO_STUB = new Set(['kit', 'rules', 'calls', 'data']);
 
 /** Inside a change the change copy takes live's place (A2). */
@@ -125,7 +126,7 @@ async function joinedFaults(p: Parts, id: string): Promise<string[]> {
 /** Maps every kind of result to the state machine of design 4.3. */
 export async function afterWorker(p: Parts, id: string, attempt: number, r: WorkerResult): Promise<void> {
   const { d, tasks, flights } = p;
-  const task = d.state.task(id);
+  let task = d.state.task(id);
   if (task.attempt !== attempt || flights.attemptOf(id) !== attempt) {
     d.state.log({ kind: 'decision', result: 'ok', what: 'dropped an answer of an old attempt', task: id, attempt });
     return;
@@ -138,6 +139,8 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
   if (!['provider', 'cancelled', 'paused', 'harness_fault'].includes(r.kind)) p.memory.outage = null;
   if (stopped === 'cancel') return end(p, id, 'cancelled', 'You cancelled it.');
   if (stopped === 'stop') return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+  // what this conversation read or searched stays with the task, for whichever conversation comes next
+  if (r.looked?.length) task = await tasks.patch(id, { brief: { ...task.brief, looked: [...new Set([...((task.brief.looked as string[] | undefined) ?? []), ...r.looked])].slice(-LOOKED_MOST) } });
 
   switch (r.kind) {
     case 'done':

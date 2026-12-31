@@ -95,6 +95,14 @@ describe('how a conversation ends (5.1)', () => {
     const s = start(() => ({ ...say('write', { path: 'a' }), usage: { input: 150_000, output: 100 } }));
     expect((await end(s)).kind).toBe('handover');
   });
+  it('keeps one line for each read and search, for the next conversation', async () => {
+    const answers: Record<string, string> = { read: 'frontend/kit/Card.tsx  lines 1-20 of 20\nbody', grep: 'runtime/a.ts:3: useCall\nruntime/a.ts:9: useCall', glob: 'a.tsx\nb.tsx' };
+    const tools = [...Object.entries(answers).map(([name, text]) => tool(name, () => ({ text }))), tool('done', () => ({ text: 'done', ends: 'done' }))];
+    const calls = [say('read', { path: 'frontend/kit/Card.tsx' }), say('grep', { pattern: 'useCall' }), say('glob', { pattern: '*.tsx' }), say('done')];
+    const result = await end(start((_r, n) => calls[n - 1]!, { tools }));
+    expect(result.looked).toEqual(['frontend/kit/Card.tsx lines 1-20 of 20', 'grep "useCall": runtime/a.ts', 'glob *.tsx: 2 found']);
+    expect(result.lastResults.join('\n')).not.toContain('lines 1-20');
+  });
   it('tries_used: a fault failed done twice', async () => {
     const s = start(() => say('done'), { tools: [tool('done', () => {
       const t = s.fake.tasks[0]!;
