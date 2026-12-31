@@ -242,15 +242,15 @@ def _spec(
             user_template=f"{name}.user.jinja",
             template_root=Path(__file__).resolve().parent.parent / "templates",
             route="standard",
-            reasoning_effort="low",
-            max_output_tokens=9000,
+            reasoning_effort="medium",
+            max_output_tokens=12000,
             mock_handler=f"mde_research_agent.calls.book.see_screen:{handler}",
             untrusted_inputs=untrusted,
             cacheable=True,
             repair=True,
             fallback="research.book.see_screen",
         ),
-        timeout_s=120.0,
+        timeout_s=600.0,
         fallback=nothing,
     )
 

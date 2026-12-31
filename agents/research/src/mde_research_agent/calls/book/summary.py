@@ -107,14 +107,14 @@ SPEC: ResearchCallSpec[SummaryIn, SummaryOut] = ResearchCallSpec(
         template_root=TEMPLATES,
         route="standard",
         reasoning_effort="medium",
-        max_output_tokens=3000,
+        max_output_tokens=8000,
         mock_handler="mde_research_agent.calls.book.summary:mock_summary",
         untrusted_inputs=("text",),
         cacheable=True,
         repair=True,
         fallback="research.book.summary_from_finds",
     ),
-    timeout_s=240.0,
+    timeout_s=600.0,
     fallback=from_finds,
 )
 SPECS: list[ResearchCallSpec[Any, Any]] = [SPEC]
