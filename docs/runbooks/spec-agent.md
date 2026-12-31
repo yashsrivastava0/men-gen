@@ -173,6 +173,34 @@ uv run python -m evals.spec_book.stand_in round --work <folder> --compass <expor
 
   It writes the open questions to `<folder>/requests/`, takes the answers from `<folder>/answers/`, and is started again until nothing is pending. `--ahead` does not stop at the first open question: what has no answer is asked and filled with placeholders, so that the questions of later steps can be seen and answered at the same time (D-378). `check` tells which answers do not fit; `carry` takes over answers when only the wording of a prompt changed. Such a book says STAND-IN on every page that a person reads first.
 
+## The second reader (agent 4, Verify)
+
+A book run has the step `book_verify` before the words, the checks and the printing ([what it does](../packages/verify-agent.md)). It writes, in the run folder:
+
+| File | What |
+| --- | --- |
+| `verify.json` | what is left open; the builder reads it beside `book/` |
+| `verify-state.json` | what it found, changed and left; the page of the second yes says it under "Checked by a second reader" |
+| `book-before-verify.json` | the records as it got them |
+
+Verify alone, on a copy of a finished book (the source stays as it is, nothing is approved):
+
+```
+uv run python -m mde_spec_agent book verify <run_id> --offline
+```
+
+Live, on the same money record as every Spec run:
+
+```
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50 uv run python -m mde_spec_agent book verify <run_id>
+```
+
+Planted faults, to see what it finds (the copy of a saved book gets six faults; which ones is written to `faults.json`):
+
+```
+uv run python -m evals.spec_book.planted_verify <run folder>/book --out <folder>
+```
+
 ## Saving an output under docs/
 
 A finished run lives in `agents/spec/.runtime/runs/<run_id>/`, which is not in git. To keep a copy where it can be read, run:

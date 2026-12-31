@@ -8,9 +8,9 @@ Test: `uv run pytest agents/verify`.
 
 By code, with no model call: a refused thing that is back (in the graph or in a screen file of the pack), a lost feature and a lost rule are reported as defects (`checks.py`, with `mde_spec_core.refused` and `handover`).
 
-## The build book (D-490 to D-493)
+## The build book (D-490 to D-497)
 
-`mde_verify_agent.book` reads Spec's finished book before the builder does. It never writes a sheet: it returns a `BookReview`, Spec's screen writers answer its notes and `apply_review` puts the rest in. Found through the entry point group `mde.spec.verify.book`. **Built and tested offline with scripted answers; not wired into a book run yet, and no real model has been asked.**
+`mde_verify_agent.book` reads Spec's finished book before the builder does. It never writes a sheet: it returns a `BookReview`, Spec's screen writers answer its notes and `apply_review` puts the rest in. Found through the entry point group `mde.spec.verify.book`; Spec runs it as the step `book_verify` (`lanes/book/step_verify.py`, D-494, D-495).
 
 | Step | What it does |
 | --- | --- |

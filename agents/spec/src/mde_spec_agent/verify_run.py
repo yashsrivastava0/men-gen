@@ -11,6 +11,7 @@ import contextlib
 import json
 from typing import Any
 
+from mde_core.ids import new_ulid
 from mde_spec_agent.lanes.book.engine import FROZEN, RECORDS
 from mde_spec_agent.lanes.book.maker import lane_version
 from mde_spec_agent.lanes.book.screen_keep import VERIFIED
@@ -54,9 +55,8 @@ def _copy(service: SpecService, source: str, *, offline: bool) -> str:
             break
         before.append(stage.name)
     fields = {k: rec.get(k) for k in _SAME} | {"from_run": source, "offline": offline}
-    run_id = store.create_run(
-        f"{rec['program_id']}-verify", f"verify-{source}-{offline}", fields
-    ).run_id
+    # a program of its own: every copy is a new run, also while an earlier one still waits for its yes
+    run_id = store.create_run(f"verify-{new_ulid()}", f"verify-{source}", fields).run_id
     store.write_text(run_id, RECORDS, store.read_text(source, RECORDS))
     with contextlib.suppress(NotFound):
         store.write_text(run_id, FROZEN, store.read_text(source, FROZEN))
