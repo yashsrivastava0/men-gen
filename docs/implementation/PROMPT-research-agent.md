@@ -50,14 +50,16 @@ Important things are deep at **every** size. Size changes how wide the search go
 | | Small | Medium | Large |
 | --- | --- | --- | --- |
 | Comparable apps | 5 | 8 | 8 |
-| Searches, at most | 120 | 300 | 500 to start |
-| Pages, at most | 200 | 480 | 800 to start |
+| Searches, at most | 150 | 360 | 600 to start |
+| Pages, at most | 250 | 550 | 900 to start |
 
 - **Full sheet:** every feature the user asked for or that is a must, every main path, and every screen with its own
   data or actions. **Short sheet:** only plain screens such as About or legal pages.
 - Today a large app gets medium's limits (`book/limits.py`), and no app gets more than 9 main screens
   (`data/book/orders.yaml`). Give `large` its own limits, scaled by features, paths and screens.
 - The limits are ceilings. Do not search just to reach them.
+- The owner raised them by about a quarter (D-464): change `data/book/limits.yaml`, today 120 / 300 searches and
+  200 / 480 pages. The 20 extra searches stay on top. App store searches are free and do not count as Keenable's.
 
 ## 4. Search
 
@@ -88,10 +90,10 @@ Do not change Compass, Spec or the harness. No privacy, security or safety items
 
 ## Money and live runs
 
-- Research's share of the owner's USD 7 is **USD 2.00, paid searches included.**
-- Set `LLM_BUDGET_USD=2.50` and `RESEARCH_LIVE_BUDGET_USD=2.00`, and never raise them. For `book run`, the second caps
+- Research's share of the owner's USD 8 is **USD 2.50, paid searches included.**
+- Set `LLM_BUDGET_USD=3.00` and `RESEARCH_LIVE_BUDGET_USD=2.50`, and never raise them. For `book run`, the second caps
   one run only and `RESEARCH_TRIPWIRE_USD` is not applied. `LLM_BUDGET_USD` adds all runs together and stops ordinary
-  calls at USD 2.00 (80% of it). Read `uv run mde budget` before and after each run.
+  calls at USD 2.40 (80% of it). Read `uv run mde budget` before and after each run.
 - Searches are not in that ledger. With a key, Keenable is free up to 100,000 requests a month; Tavily is USD 0.008 a
   credit (its free plan gives 1,000 a month). Report each run's "spent on search" line.
 - Offline first, free: `book run --mock` on both `docs/compass/outputs/stand-in-package-*.json` files, and on the export
@@ -100,7 +102,7 @@ Do not change Compass, Spec or the harness. No privacy, security or safety items
   its own `--out` folder: a reused folder returns saved answers and spends nothing.
 
 ```bash
-LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=2.50 RESEARCH_LIVE_BUDGET_USD=2.00 uv run python -m mde_research_agent.book run --export <export.json> --out data/book-runs/<name>
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BUDGET_USD=2.50 uv run python -m mde_research_agent.book run --export <export.json> --out data/book-runs/<name>
 ```
 
 - A medium live run only if money is left and the owner says yes. No large live run.

@@ -25,7 +25,7 @@ when that work is finished and committed. Do none of B1 to B10 here.
 - **talks.md:** not part of this work.
 - **The harness is not changed.** Write into the fields it reads (handoff section 7).
 - **No privacy, security or safety items** in the work, the findings or the reports.
-- **All testing together: USD 7,** model calls and paid searches. Start with 10 screens on Haiku only.
+- **All testing together: USD 8,** model calls and paid searches. Start with 10 screens on Haiku only.
 
 ## Before writing code
 
@@ -111,16 +111,16 @@ Put the two books side by side on look, data, routes and patterns, and say plain
 ## Step 3: cleanup and size
 
 A20, C13, C14. Skip C16 unless a stopped run leaves a server behind. Offline tests and an offline `check` after. A live
-20-screen run (all Haiku) only if money is left, which it probably is not.
+20-screen run (all Haiku) only if money is left (Spec about 0.9 more).
 
 ## Money
 
 | Cap (set all before the first live run) | USD |
 | --- | --- |
 | `COMPASS_LIVE_BUDGET_USD` | 1.00 |
-| `LLM_BUDGET_USD` (Compass and Research together; ordinary calls stop at 80% of it) | 3.00 |
-| `RESEARCH_LIVE_BUDGET_USD` (one Research run only; its tripwire is not applied to `book run`) | 2.00 |
-| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` (Spec keeps its own record) | 4.00, 3.80 |
+| `LLM_BUDGET_USD` (Compass and Research together; ordinary calls stop at 80% of it) | 3.50 |
+| `RESEARCH_LIVE_BUDGET_USD` (one Research run only; its tripwire is not applied to `book run`) | 2.50 |
+| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` (Spec keeps its own record) | 4.50, 4.30 |
 
 | Run | Spec, estimated |
 | --- | --- |
@@ -129,7 +129,7 @@ A20, C13, C14. Skip C16 unless a stopped run leaves a server behind. Offline tes
 | 3: run 2's input, Sonnet app-wide | 2.2 plus Verify |
 
 - `LLM_BUDGET_USD` includes what the Research work already spent. Read `uv run mde budget` first; if little is left, ask.
-- Spec comes to about 3.2 before Verify and the higher reasoning, under a 3.80 tripwire. These are estimates, not
+- Spec comes to about 3.2 before Verify and the higher reasoning, under a 4.30 tripwire. These are estimates, not
   measurements.
 - Compass's and Research's live costs on Haiku are not measured. Paid searches are on no ledger: report each run's
   "spent on search" line.

@@ -34,7 +34,7 @@ and **Watch** is what else must change with it.
 - Thinking counts against a call's output limit and its time limit, so raise both when reasoning is raised.
 - Keep each Haiku prompt under 100,000 tokens (above that it costs five times as much).
 - **Search:** Keenable first, Tavily second, always with a key.
-- **Budget:** USD 7 in all for testing these changes, every agent and every paid search together.
+- **Budget:** USD 8 in all for testing these changes, every agent and every paid search together.
 
 ## Checklist A: Compass (agent 1)
 
@@ -143,7 +143,8 @@ so a missed one is lost without an error.
   - Now: a missing or refused Keenable key silently uses a free address (`R/adapters/search/keenable.py:63`, `:175`, and
     the page reader `adapters/fetch/keenable.py`). Failover and credit counting already exist.
   - Watch: `tests/adapters/test_keenable.py`, `test_search_credits.py`, `docs/runbooks/research-agent.md`.
-- [ ] **B4. A `large` size,** scaled by features, paths and screens. Start at 500 searches and 800 pages, then measure.
+- [ ] **B4. Size limits.** A `large` size scaled by features, paths and screens, starting at 600 searches and 900 pages;
+  small up to 150 and 250, medium up to 360 and 550 (D-464). Then measure.
   - Now: large gets medium's 300 and 480 (`R/book/limits.py:56`, `R/data/book/limits.yaml`).
   - Watch: the limits model refuses unknown keys; main screens are capped at 9 (`R/book/orders.py:71`).
 - [ ] **B5. Full sheets where they matter:** every screen with its own data or actions and every feature the user asked

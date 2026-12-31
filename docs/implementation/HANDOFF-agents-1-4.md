@@ -8,7 +8,7 @@ For the next chat. It writes the implementation prompt for agents 1 to 4, and bu
 
 ## 0. Four things to know before planning
 
-**1. Sonnet on all of Spec's heavy calls does not fit the USD 7.** Spec's own estimator, with its token guesses, for the
+**1. Sonnet on all of Spec's heavy calls does not fit the testing money.** Spec's own estimator, with its token guesses, for the
 whole Spec run in USD. Nothing was measured; more thinking adds to these.
 
 | Screens | All Haiku | Sonnet for look, data, routes and patterns | Sonnet for all nine heavy calls |
@@ -130,7 +130,7 @@ The website (port 5180) is a second front end over the same agents. Start them t
 - **Sonnet 5.6 has no row in `pricing.yaml`: every call to it is refused until there is one** (C1).
 - Prices per million tokens: Haiku 0.10 in, 0.50 out (five times that above 100,000 prompt tokens); Sonnet 2 and 10.
 - Reasoning: the gateway accepts `none`, `low`, `medium`, `high`; it already runs Haiku's `low` as `medium`.
-- **Money: USD 7 in all** for testing these changes. Project ceiling USD 8.
+- **Money: USD 8 in all** for testing these changes (raised from 7, D-464). That is also the project ceiling.
 - Live needs `LLM_MODE=live` in the launch shell. There is no other switch.
 - `.env` in the main folder's root has the Anthropic, Keenable and Tavily keys (presence checked only; never read or print
   it). A worktree has none: set `MDE_ENV_FILE` to the main folder's.
@@ -219,7 +219,7 @@ app) and **defines the new package fields first** (platform, payment, "added by 
 channel, refusal line), because Compass writes them and the others read them. Helpers that only search or check run on
 Sonnet (the owner's rule for coding sessions; it is not about the product's models).
 
-## 10. Testing within USD 7
+## 10. Testing within USD 8
 
 **Offline and free first:**
 
@@ -242,10 +242,10 @@ SPEC_DATA_DIR=<folder> uv run python -m mde_spec_agent bench run \
 
 | Cap | Value | What it covers |
 | --- | --- | --- |
-| `LLM_BUDGET_USD` | 3.00 (2.50 for the Research work alone) | the shared ledger: Compass and Research, all runs; ordinary calls stop at 80% |
+| `LLM_BUDGET_USD` | 3.50 (3.00 for the Research work alone) | the shared ledger: Compass and Research, all runs; ordinary calls stop at 80% |
 | `COMPASS_LIVE_BUDGET_USD` | 1.00 | Compass |
-| `RESEARCH_LIVE_BUDGET_USD` | 2.00 | one Research `book run` only; `RESEARCH_TRIPWIRE_USD` is not applied there |
-| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.00, 3.80 | Spec, all runs of a period, on its own record |
+| `RESEARCH_LIVE_BUDGET_USD` | 2.50 | one Research `book run` only; `RESEARCH_TRIPWIRE_USD` is not applied there |
+| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.50, 4.30 | Spec, all runs of a period, on its own record |
 
 Paid searches are on no ledger. A **new Spec run** is needed after any change of model or effort: saved answers record
 neither, so a resume or `--from-run` returns the old ones.
