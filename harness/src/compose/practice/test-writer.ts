@@ -127,7 +127,8 @@ function buttonStates(model: AppModel, s: ScreenModel, ready: { user: string | n
       if (need?.required) continue; // it is in the state already
       // 'me' comes with the sign-in; what else the phone keeps is the person's own, or what somebody sent them
       const value = need ? demoIdFor(model, pick, key) ?? keptValue(model, ready.user, f.ref)
-        : ownValue(model, ready.user, key) ?? keptValue(model, ready.user, f.ref) ?? (/_key$/.test(key) ? 'demo-key-000001' : undefined);
+        // a key that is not in the address is a new one (it keeps a second save apart): never that of a row that is there
+        : ownValue(model, ready.user, key) ?? (/_key$/.test(key) && !pathNames(call!.path).includes(key) ? 'demo-key-000001' : keptValue(model, ready.user, f.ref));
       if (value === undefined) continue;
       if (need) values[need.name] = value;
       for (const [holder, record] of sorted(model.shared)) if (holder !== 'me' && record.fields[key]) kept[holder] = { ...kept[holder], [key]: value };
