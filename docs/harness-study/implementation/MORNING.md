@@ -1,11 +1,11 @@
 # Morning note, 2026-12-31
 
-**Verdict:** a practice build of Box by Box now reaches the first preview, but it writes only 2 of its 20 screens; the other 18 are placeholders. No real model has ever answered, and nothing ran on a Mac or a phone. **These fixes are on the branch `claude/practical-feynman-s6p0q5`, not on `main`.**
+**Verdict:** a practice build of Box by Box now reaches the first preview, but it writes only 2 of its 20 screens; the other 18 are placeholders. No real model has ever answered, and nothing ran on a Mac or a phone.
 
 | | What |
 | --- | --- |
-| **Seen working** (Linux, no key) | offline checks (1090 passed, 33 skipped); the reference app builds, serves and passes its browser tests; every screen of the sample books opens (placeholder pages); database switch; one AI key is enough (fake keys); **a clean Box by Box build to the first preview** (about 85 minutes; killed once for lack of memory, then resumed) |
-| **Not done** | the whole-build test `practice-build.test.ts` has not run to its end; five changes and a restore were never tried; the backend step is fixed but no whole build has gone through it |
+| **Seen working** (Linux, no key) | offline checks (1094 passed, 33 skipped); the reference app builds, serves and passes its browser tests; every screen of the sample books opens (placeholder pages); database switch; one AI key is enough (fake keys); **a clean Box by Box build to the first preview** (about 85 minutes; killed once for lack of memory, then resumed) |
+| **Not done** | the whole-build test `practice-build.test.ts` has not run to its end; the gym app (your first test) has not yet reached the first preview: its sample book had faults, now fixed, and it has not finished a run since; five changes and a restore were never tried; the backend step is fixed but no whole build has gone through it |
 | **Not proven** | any real model; the Mac's safety box; any phone; a whole app on a PostgreSQL server; screens written by a real model |
 
 The second session's work is in [LANE-2](LANE-2.md) (the unwritten items) and [LANE-3](LANE-3.md) (Studio, a window on a running build).
@@ -17,7 +17,7 @@ Run everything from `harness/`. Node 24.3 or newer. Expect faults: your first ru
 ### 1. Free
 
 ```bash
-git fetch origin && git checkout claude/practical-feynman-s6p0q5 && git pull
+git checkout main && git pull
 ```
 
 ```bash
@@ -47,6 +47,14 @@ LLM_MODE=live node src/cli/main.ts models
 ```
 
 ### 3. The small app first (8 screens)
+
+First run it **without** `LLM_MODE=live` (free, the practice model). If that stops, do not spend money: send me the logs below.
+
+```bash
+node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash --name gym-practice
+```
+
+Then with the real model:
 
 ```bash
 LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash

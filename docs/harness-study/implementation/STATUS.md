@@ -6,7 +6,7 @@
 
 | Phase (START-HERE) | State |
 | --- | --- |
-| 1 Green ground | **passed**: types, layers, 1090 unit tests, 33 skipped |
+| 1 Green ground | **passed**: types, layers, 1094 unit tests, 33 skipped |
 | 2 One app opens | **passed**: the reference app builds, serves, 14 browser tests pass; screens in `shots/reference-app/` |
 | 3 Every screen opens | **passed**: all 35 routes of the three books open with a clean console (placeholder pages) |
 | 4 One whole build | **reached, not fully proven**: a clean Box by Box build got to the first preview (one resume after a memory kill). `practice-build.test.ts` has not run to its end |

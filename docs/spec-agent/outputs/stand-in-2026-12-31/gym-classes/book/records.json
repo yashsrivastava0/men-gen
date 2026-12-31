@@ -823,7 +823,7 @@
   ],
   "operations": [
     {
-      "id": "OPR-001",
+      "id": "OP-001",
       "name": "requestCode",
       "method": "POST",
       "path": "/sign-in/codes",
@@ -884,7 +884,7 @@
       ]
     },
     {
-      "id": "OPR-002",
+      "id": "OP-002",
       "name": "signIn",
       "method": "POST",
       "path": "/sign-in",
@@ -975,7 +975,7 @@
       ]
     },
     {
-      "id": "OPR-003",
+      "id": "OP-003",
       "name": "listClasses",
       "method": "GET",
       "path": "/classes",
@@ -1046,7 +1046,7 @@
       ]
     },
     {
-      "id": "OPR-004",
+      "id": "OP-004",
       "name": "getClass",
       "method": "GET",
       "path": "/classes/{class_id}",
@@ -1222,7 +1222,7 @@
       ]
     },
     {
-      "id": "OPR-005",
+      "id": "OP-005",
       "name": "bookClass",
       "method": "POST",
       "path": "/classes/{class_id}/bookings",
@@ -1309,7 +1309,7 @@
       ]
     },
     {
-      "id": "OPR-006",
+      "id": "OP-006",
       "name": "getBooking",
       "method": "GET",
       "path": "/bookings/{booking_id}",
@@ -1426,7 +1426,7 @@
       ]
     },
     {
-      "id": "OPR-007",
+      "id": "OP-007",
       "name": "cancelBooking",
       "method": "DELETE",
       "path": "/bookings/{booking_id}",
@@ -1487,7 +1487,7 @@
       ]
     },
     {
-      "id": "OPR-008",
+      "id": "OP-008",
       "name": "listMyBookings",
       "method": "GET",
       "path": "/me/bookings",
@@ -1527,7 +1527,7 @@
       ]
     },
     {
-      "id": "OPR-009",
+      "id": "OP-009",
       "name": "getProfile",
       "method": "GET",
       "path": "/me",
@@ -1628,7 +1628,7 @@
       ]
     },
     {
-      "id": "OPR-010",
+      "id": "OP-010",
       "name": "updateSettings",
       "method": "PUT",
       "path": "/me/settings",
@@ -1865,12 +1865,12 @@
   ],
   "everywhere": [
     {
-      "id": "EVR-001",
+      "id": "EVW.failed",
       "text": "Something went wrong on our side. Try again in a minute.",
       "topic": "server"
     },
     {
-      "id": "EVR-002",
+      "id": "EVW.no_internet",
       "text": "No internet. Try again when you are online.",
       "topic": "network"
     }
