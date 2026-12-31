@@ -123,9 +123,21 @@ def _folder_hash(folder: str) -> str:
     return h.hexdigest()[:8]
 
 
+@cache
+def _outside_hash(root: str, folder: str) -> str:
+    """A call whose templates lie elsewhere (Verify's): its own folder and what its calls share."""
+    h = hashlib.sha256()
+    for p in [*sorted(Path(root, folder).glob("*.jinja")), *sorted(Path(root).glob("*.jinja"))]:
+        h.update(p.name.encode() + p.read_bytes())
+    return h.hexdigest()[:8]
+
+
 def prompt_version(call: SpecCallSpec[Any, Any]) -> str:
     """Changes with the templates of the call and with what all calls share."""
-    return _folder_hash(call.id.rsplit(".", 1)[-1])
+    name, root = call.id.rsplit(".", 1)[-1], call.spec.template_root
+    if root is not None and Path(root) != LANE:
+        return _outside_hash(str(root), name)
+    return _folder_hash(name)
 
 
 @cache

@@ -5,6 +5,7 @@ earlier sheet still fits the server calls and values of today."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterable, Sequence
 from typing import Any, TypeVar
 
@@ -22,6 +23,19 @@ from mde_spec_core.book.works import OpenPoint
 R = TypeVar("R", bound=BaseModel)
 MINE = ("spec.book.screen_works", "spec.book.screen_layouts")
 SAID = ("critic", "judge")  # flags of these steps that go with a sheet
+VERIFIED = "verify-state.json"  # what agent 4 found, changed and left, beside the book
+
+
+def rewritten(run: BookRun) -> set[str]:
+    """The screens agent 4 changed in this run: nothing that comes after it puts their earlier sheet back."""
+    if "verify_rewrote" not in run.memo:
+        try:
+            state = json.loads(run.ctx.store.read_text(run.ctx.run_id, VERIFIED))
+        except NotFound:
+            state = {}
+        mine = state.get("round_of") == run.round_of
+        run.memo["verify_rewrote"] = set(state.get("rewrote", [])) if mine else set()
+    return run.memo["verify_rewrote"]
 
 
 def put(items: list[Any], new: Any) -> None:
@@ -72,6 +86,8 @@ class Keep:
         return self.run.final
 
     def untouched(self, screen: str) -> bool:
+        if screen in rewritten(self.run):
+            return False
         if screen not in self._same:
             self._same[screen] = self.finished and self._as_before(screen)
         return self._same[screen] and self._fits(screen)

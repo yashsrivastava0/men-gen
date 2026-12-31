@@ -225,14 +225,15 @@ def _enrich_row(book: Book, may: dict[str, list[str]], row: EnrichRow, part: _Pa
 
 # ------------------------------------------------------------------------------------------------ what Spec left open
 def left_open(book: Book) -> list[BookNote]:
+    """What a sheet leaves open, at most ``LEFT_PER_SCREEN`` lines of a screen: the critic's questions first
+    (``left_open``), then unanswered lines of Spec's checklist (``checklist``)."""
     out = []
     for w in book.works:
-        asked = sorted(
-            dict.fromkeys(w.still_open), key=lambda q: _NOT_SAID in q
-        )  # the critic's first
+        asked = sorted(dict.fromkeys(w.still_open), key=lambda q: _NOT_SAID in q)
         for q in asked[:LEFT_PER_SCREEN]:
+            source = "checklist" if _NOT_SAID in q else "left_open"
             question = f"Nobody has answered this yet: {facts.clip(q.split(_NOT_SAID, 1)[-1], 500)} Decide it the way a normal app of this kind would, write it on the sheet and say that you decided it."  # fmt: skip
-            out.append(BookNote(screen=w.id, half="works", source="left_open", question=question))
+            out.append(BookNote(screen=w.id, half="works", source=source, question=question, about=q))  # fmt: skip
     return out
 
 
@@ -283,6 +284,15 @@ def questions(book: Book, ask: BookAsk) -> list[Any]:
     return out
 
 
+async def _all(asked: Sequence[Any]) -> list[_Part]:
+    """All run to the end, then the first failure is raised: no call goes on spending after the step stopped."""
+    results = await asyncio.gather(*asked, return_exceptions=True)
+    for r in results:
+        if isinstance(r, BaseException):
+            raise r
+    return [r for r in results if isinstance(r, _Part)]
+
+
 async def review(book: Book, ask: BookAsk) -> BookReview:
     """The whole of it. Code first: the person's choices and what Spec left open; then the questions, side by side. The
     parts are joined in the order of the questions, so the same answers give the same review."""
@@ -291,13 +301,16 @@ async def review(book: Book, ask: BookAsk) -> BookReview:
     out.hold, out.refuse = restored.hold, restored.refuse
     out.open = [_report("B", n, why, change, source="code") for n, why, change in restored.open]
     out.notes = left_open(book)
-    for part in await asyncio.gather(*questions(book, ask)):
+    for part in await _all(questions(book, ask)):
         out.notes += part.out.notes
         out.added += part.out.added
         out.open += part.out.open
         out.not_checked += part.out.not_checked
         out.dropped += part.out.dropped
     out.notes = list({(n.screen, n.half, n.question): n for n in out.notes}.values())
+    # a screen is not written again for the checklist alone: its lines ride along where something else is asked
+    other = {n.screen for n in out.notes if n.source != "checklist"}
+    out.notes = [n for n in out.notes if n.source != "checklist" or n.screen in other]
     for n, d in enumerate(out.open, 1):
         d.id = f"V-{n:03d}"
     return out

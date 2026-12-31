@@ -101,6 +101,8 @@ class BookRun:
     step: str = ""  # the step that runs now; steps side by side set their own copy
     memo: dict[str, Any] = field(default_factory=dict)  # worked out once for all steps
     memory_path: str = ""  # the looks already given out, this run's own copy (section 6.4)
+    # a step whose failed calls are said by the step itself (book_verify): they flag nothing and stop nothing
+    quiet: bool = False
 
     # ---- asking ----------------------------------------------------------------------------------------------
     async def ask(
@@ -218,9 +220,9 @@ class BookRun:
             got = Answer(
                 output=res.output, trace_id=line.id, flagged=res.flagged, reason=res.reason
             )
-            if not offline:
+            if not offline and not self.quiet:
                 self._watch(res.flagged, res.reason)
-        if got.flagged:
+        if got.flagged and not self.quiet:
             why = got.reason or "no usable answer"
             numbers = "+".join(dict.fromkeys([order, *about]))
             self.flag("fallback", order, f"{call.id} gave no usable answer ({why}).", f"{call.id}:{numbers}")  # fmt: skip
@@ -274,7 +276,10 @@ class BookRun:
             flagged=True,
             error=f"cut off and cannot be split: {exc}",
         )
-        self.flag("fallback", order, f"The answer of {call.id} was cut off.", f"{call.id}:{order}")
+        if not self.quiet:
+            self.flag(
+                "fallback", order, f"The answer of {call.id} was cut off.", f"{call.id}:{order}"
+            )
         return Answer(call.fallback(given), line.id, flagged=True, reason="cut off")
 
     async def _pay(

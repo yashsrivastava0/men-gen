@@ -29,6 +29,7 @@ from mde_spec_core.callkit import json_candidates
 from mde_spec_core.config import SpecConfig, default_config
 from mde_spec_core.graph import SpecGraph
 from mde_spec_core.profiles import ConsumerProfile, ProfileSet, load_profiles
+from mde_spec_core.verify_port import load_book_verifier
 
 UNTRUSTED_CHARS = (
     120_000  # a module's slice and research pack are long; a silent cut would drop the tail
@@ -76,7 +77,11 @@ def build_gateway(
         # is never touched, so the owner's USD 5.00 for Spec is really available (same arrangement as Research).
         ledger_path.parent.mkdir(parents=True, exist_ok=True)
         mode_core = mode_core.model_copy(update={"llm_budget_ledger": ledger_path})
+    verifier = (
+        load_book_verifier()
+    )  # agent 4's calls for a build book are its own; Spec only registers them
     specs = [c.spec for c in all_calls()] + list(extra_specs or [])
+    specs += [c.spec for c in verifier.calls] if verifier else []
     return InProcessGatewayClient(
         create_gateway(
             mode_core,

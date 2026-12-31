@@ -32,12 +32,15 @@ from mde_spec_agent.lanes.book.words.spec import CALL as WORDS
 from mde_spec_agent.spend.worst_case import Prices, worst_case_micros
 from mde_spec_core.book import limits
 from mde_spec_core.profiles import ConsumerProfile
+from mde_spec_core.verify_port import load_book_verifier
 
 from ._data import estimate_table
 from .estimate import prices_from_profile
 from .names import usd_text
 
 PROFILES = {"small": "compact", "medium": "standard", "large": "deep"}
+_VERIFIER = load_book_verifier()  # agent 4: counted only when it is installed
+VERIFY_READS = ("verify_same", "verify_clash", "verify_thin", "verify_enrich")
 # the call behind each kind of the estimate: its route says which price it has
 KIND_CALLS = {
     "loosen": LOOSEN,
@@ -69,6 +72,9 @@ KIND_CALLS = {
     "words": WORDS,
     "pretend_data": PRETEND_DATA,
     "user_page": USER_PAGE,
+    "works_verified": SCREEN_WORKS,
+    "layouts_verified": SCREEN_LAYOUTS,
+    **{f"verify_{c.spec.id.rsplit('.', 1)[-1]}": c for c in (_VERIFIER.calls if _VERIFIER else ())},
 }
 
 
@@ -126,6 +132,7 @@ def book_calls(
         "pretend_data": part(things, p.pretend_things),
     }
     calls = {**backbone, **looks, **_sheets(orders, main, n), **side, "user_page": 1}
+    calls.update(_verify(orders, n))
     # looks: the ideas, the looks, the looks once more
     calls["judge"] += 3
     return _with_repairs(calls)
@@ -152,6 +159,21 @@ def _sheets(orders: int, main: int, n: int) -> dict[str, int]:
         # asked once, and once more whether the questions are answered now
         "builder_check": 2 * _up(n, p.critic_screens),
         "family_check": anchors,
+    }
+
+
+def _verify(orders: int, n: int) -> dict[str, int]:
+    """Agent 4: what it reads across the ``n`` screens, and the writings it sends back."""
+    if _VERIFIER is None or not n:
+        return {}
+    t = estimate_table()["book"]
+    return {
+        "verify_same": _up(n, t["verify_screens_per_same"]),
+        "verify_clash": _up(n, t["verify_screens_per_clash"]),
+        "verify_thin": _up(n, t["verify_screens_per_read"]),
+        "verify_enrich": 1,
+        "works_verified": _share(orders, t["verify_works_percent"]),
+        "layouts_verified": _share(orders, t["verify_layouts_percent"]),
     }
 
 
@@ -182,6 +204,10 @@ def change_calls(package: Package, screens: Collection[str], *, looks: bool = Fa
         "words": _up(texts, limits().portions.words),
         **{k: min(v, all_of[k]) for k, v in sheets.items()},
     }
+    if screens:  # agent 4 reads the whole book again, and writes back only what the change reached
+        calls.update({k: all_of[k] for k in VERIFY_READS if k in all_of})
+        back = _verify(orders, len(screens))
+        calls.update({k: n for k, n in back.items() if k.endswith("_verified")})
     if looks:
         again = ("character", "look_ideas", "look", "looks_again", "patterns")
         calls.update({k: all_of[k] for k in again})

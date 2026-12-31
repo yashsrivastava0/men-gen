@@ -255,7 +255,16 @@ async def test_only_a_few_left_open_lines_reach_a_writer_the_critic_s_first() ->
     ]
     notes = (await review(book, Asked())).notes
     assert len(notes) == 6
-    assert "May a booking be moved?" in notes[0].question
+    assert (
+        "May a booking be moved?" in notes[0].question
+        and notes[0].about == "May a booking be moved?"
+    )
+
+
+async def test_the_checklist_alone_never_writes_a_screen_again() -> None:
+    book = sample()
+    book.work("SCR-003").still_open = [f"SCR-003: not said: q{n}: what then?" for n in range(20)]
+    assert (await review(book, Asked())).notes == []
 
 
 async def test_a_failed_call_is_not_checked_and_never_nothing_wrong() -> None:

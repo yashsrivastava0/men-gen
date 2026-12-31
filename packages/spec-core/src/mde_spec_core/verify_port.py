@@ -478,8 +478,9 @@ class BookNote(_M):
 
     screen: str
     half: Half
-    source: str  # same, clash, thin, left_open
+    source: str  # same, clash, thin, enrich, left_open, checklist
     question: str
+    about: str = ""  # left_open: the line of the sheet that is asked again
 
 
 class BookAdd(_M):
