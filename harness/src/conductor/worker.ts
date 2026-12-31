@@ -10,6 +10,8 @@ const CHECK_RUNS = 3; // one run and 2 retries, then `blocked`
 const LOOKED_MOST = 40;
 const NEEDS_NO_STUB = new Set(['kit', 'rules', 'calls', 'data']);
 
+const screensOf = (task: TaskRecord): { screen?: string; screens?: string[] } => (task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {});
+
 /** Inside a change the change copy takes live's place (A2). */
 export function sourceOf(p: Parts, task: TaskRecord): string {
   const change = task.change ? p.d.state.changes().find((c) => c.id === task.change) : undefined;
@@ -133,6 +135,12 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
   }
   const stopped = flights.stoppedBy(id);
   flights.end(id);
+  // why each conversation ended: `trace` shows it. `stalled`, `capped` and `handover` leave no other trace of the reason
+  const fine = ['done', 'cannot', 'paused', 'cancelled'].includes(r.kind);
+  d.state.log({
+    kind: 'decision', result: fine ? 'ok' : 'fail', what: 'worker ended', task: id, role: task.role, ...screensOf(task),
+    attempt, end: r.kind, why: r.why, ...(r.problem ? { problem: r.problem } : {}), turns: r.used?.turns ?? 0, cost_micro_usd: r.used?.cost_micro_usd ?? 0,
+  });
   if (['done', 'placeholder', 'failed', 'cancelled'].includes(task.status)) return finish(p, id);
   // the gate blocked it while the conversation went on: that stands, however the conversation ended
   if (task.status === 'blocked') return;
@@ -185,7 +193,7 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
 async function restart(p: Parts, id: string, why: string): Promise<void> {
   const task = p.d.state.task(id);
   const restarts = task.restarts + 1;
-  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), why });
+  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...screensOf(task), why });
   if (restarts >= RESTARTS_MAX) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
   await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
 }
@@ -213,6 +221,7 @@ async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
     return;
   }
   if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true } }));
+  if (r.why.startsWith('error total')) return pauseBuild(p, 'A spend limit over all builds is reached. Raise budget.vendor_total in the settings to go on.');
   await pauseBuild(p, passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
 }
 
@@ -238,6 +247,7 @@ async function judge(p: Parts, id: string): Promise<void> {
   if (!report || report.verdict === 'did-not-run') return end(p, id, 'blocked', 'A check could not run.');
   const pass = report.verdict === 'pass' && task.files.length + task.model_ops.length > 0 && !(NEEDS_NO_STUB.has(task.role) && report.steps.some((s) => s.problems.length > 0));
   if (pass) {
+    d.state.log({ kind: 'check', result: 'pass', what: 'finished by code at a limit', task: id, role: task.role, ...screensOf(task) });
     await tasks.patch(id, { status: 'publishing', step: 'publishing', outcome: { kind: 'done', say: 'Finished by code at a limit.', notes: { summary: 'Finished at a limit; the checks pass.', decisions: [], assumptions: [], exceptions: [], states: {}, questions: [] }, commit: null } });
     return; // `decide` hands it to the gate
   }
@@ -259,7 +269,7 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
     tries[fault.id] = (tries[fault.id] ?? 0) + 1;
     charged.push(fault);
   }
-  d.state.log({ kind: 'check', result: 'fail', what: 'a try counted at a limit', task: id, role: task.role, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), try: task.done_failures + 1, files: task.files.slice(0, 20).map((f) => f.path) });
+  d.state.log({ kind: 'check', result: 'fail', what: 'a try counted at a limit', task: id, role: task.role, ...screensOf(task), try: task.done_failures + 1, files: task.files.slice(0, 20).map((f) => f.path) });
   await writeReports(p, charged, { task: await tasks.patch(id, { tries, done_failures: task.done_failures + 1 }), picture: false });
 }
 
@@ -287,6 +297,8 @@ async function handover(p: Parts, task: TaskRecord): Promise<string> {
 /** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */
 export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency' | 'versions'): Promise<void> {
   const { d, tasks } = p;
+  const ending = d.state.task(id);
+  d.state.log({ kind: 'decision', result: 'fail', what: `task ${status}`, task: id, role: ending.role, ...screensOf(ending), why: say });
   if (status === 'blocked') {
     await tasks.patch(id, { status, step: 'blocked', holds_lease: false, brief: { ...d.state.task(id).brief, why: say, blocked_by: by ?? 'task' } });
     await d.state.leases.release(id);
