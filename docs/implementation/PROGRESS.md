@@ -618,3 +618,12 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Offline runs: both stand-in packages, one offline Compass talk, one enlarged package (largest prompt 26k tokens)
 - [ ] Two live runs on Haiku and the quality bar (blocked: the Anthropic key in `.env` is rejected; no money spent)
 
+## Agent 1, Compass: captures, assumes, details, shows and lets change (2026-12-31, D-472, D-473; safe point `pre/compass-20261231-2308`)
+
+- [x] Haiku limits; a failed step is named and can be redone (28d6bc4f)
+- [x] Money and platform cards, guest and social sign-in, a picture question, assumptions instead of questions (28d6bc4f, f0d05070)
+- [x] Only certain features pre-ticked, additions marked, admin side, only what can be built (7fe8a4c1)
+- [x] Screen states and pictures, message channel and refusal, status colours, effects; the later agents read them (28d6bc4f, c91c3904)
+- [x] One size table (4a4a7801); phones, paying and people changeable at approval (64520a43, f7c886cb)
+- [ ] Live small and medium talks on Haiku and the quality bar
+

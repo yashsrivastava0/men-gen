@@ -38,6 +38,10 @@ and **Watch** is what else must change with it.
 
 ## Checklist A: Compass (agent 1)
 
+Built 2026-12-31 (D-472, D-473); the "Now" lines below are how it was before. **Open: A17 and A20** (not part of that
+work). A6 rests on the writing prompt, not on a check in code. A19: every line shown can be changed; a kind of person
+cannot be removed on the page.
+
 `C` = `agents/compass/src/mde_compass`. Pages: `apps/web/console/agents/compass/compass.js` (`/ui/`) and
 `apps/web/app/app/session/live` (website). Spend cap today: USD 3.00 (`C/config.py:282`); it can only be lowered.
 
@@ -46,7 +50,7 @@ the prompt, **every reader** (`packages/compass-intake/.../book_package.py` and 
 `package.py`, `agents/research/.../intake/pack.py`), then the view, document and both pages. Readers copy fields by name,
 so a missed one is lost without an error.
 
-- [ ] **A1. Assumption rules.** Currency, tax, refunds, rounding, units, time zone, week start, booking horizon,
+- [x] **A1. Assumption rules.** Currency, tax, refunds, rounding, units, time zone, week start, booking horizon,
   already-started items, who approves, what each screen shows and sends, and how often each role uses the app are assumed
   from the country and the kind of app, marked `guess`, and shown on the review page.
   (G-3207, G-2204, G-3404, G-2104, G-2105, G-2111, P-3501, G-1003, G-3001, P-3003)
@@ -54,65 +58,65 @@ so a missed one is lost without an error.
     version in `spec.py`).
   - Watch: `C/engine/package_marks.py:160` with `catalog/package_facts.yaml` turns an unsaid money amount, opening time,
     contact or partner claim into an open "you tell us" point, which undoes the assumption. The review list shows 15.
-- [ ] **A2. A missing "what if" gets a sensible default,** never a silent "not applicable" and not a new question. (P-1002)
+- [x] **A2. A missing "what if" gets a sensible default,** never a silent "not applicable" and not a new question. (P-1002)
   - Now: `C/calls/package_slice/system.jinja:14` lets any line be "not applicable"; code closes some
     (`C/engine/package_write.py:424`).
-- [ ] **A3. One money question, only when money is involved:** pay in the app, at the place, later, or no payment; and
+- [x] **A3. One money question, only when money is involved:** pay in the app, at the place, later, or no payment; and
   whether the thing paid for is an app feature or a real service or product. (G-2201, P-3302)
   - Now: money is one free line (`C/domain/package.py:67`). Copy the forced feature-card pattern in
     `C/engine/question_talk.py`.
   - Watch: the 8-question cap (`C/config.py:193`); `feature_card.yaml` already has "Pay inside the app", default no.
-- [ ] **A4. One platform question:** iPhone, Android or both (both if unanswered). No "web" answer (D-461). (G-3405)
+- [x] **A4. One platform question:** iPhone, Android or both (both if unanswered). No "web" answer (D-461). (G-3405)
   - Now: `devices.profile` asks phones, tablets or low-end (`C/catalog/slots.yaml:1373`); there is no platform field.
   - Watch: `book_package_short.py:248`, Research `intake/pack.py:245`; `C/views/package_view.py:27` hides devices.
-- [ ] **A5. Necessary features come pre-ticked** and marked "added by us"; the user can untick. Add one only when 110%
+- [x] **A5. Necessary features come pre-ticked** and marked "added by us"; the user can untick. Add one only when 110%
   sure the app is broken without it. Anything else is offered unticked.
   - Now: ticked means the model said "first" (`C/engine/feature_card.py:338`, `C/calls/propose_features/`). The outline
     can already add up to 5 needed features shown as "We added X" (`C/engine/package_plan.py:209`).
-- [ ] **A6. Admin side.** When someone has to run the app, add that role with simple screens, inside the chosen size.
+- [x] **A6. Admin side.** When someone has to run the app, add that role with simple screens, inside the chosen size.
   Both customer and admin sides when both are needed. (G-3507)
   - Now: the outline already asks for the people who look after the app; nothing enforces it and the page shows no roles.
     Size is worked out from the screen count after writing (`C/engine/package_write.py:203`).
-- [ ] **A7. Guest and social sign-in** become answers. The built app only pretends, and the approval page says so. The
+- [x] **A7. Guest and social sign-in** become answers. The built app only pretends, and the approval page says so. The
   button simply goes on. (G-3302)
   - Now: phone code, email and password, or none (`C/catalog/slots.yaml:920`); the page has no sign-in line.
-- [ ] **A8. Accessibility on by default,** no question: readable contrast, large enough touch targets, larger text does
+- [x] **A8. Accessibility on by default,** no question: readable contrast, large enough touch targets, larger text does
   not break a screen. (G-3006, G-3408)
   - Now: a default exists but it can still be asked (`slots.yaml:1766`); palette contrast is already checked.
-- [ ] **A9. Slow network is no longer asked.** Every screen still has loading, empty, error and retry states. (G-3409)
+- [x] **A9. Slow network is no longer asked.** Every screen still has loading, empty, error and retry states. (G-3409)
   - Now: can still be asked (`slots.yaml:561`, `:1712`; `needs_checklist.yaml:43`).
-- [ ] **A10. Colours:** every palette also carries success, warning, error and info. Ask for modern, premium palettes
+- [x] **A10. Colours:** every palette also carries success, warning, error and info. Ask for modern, premium palettes
   that are easy on the eyes. (G-1004, P-1003)
   - Now: 8 roles, no status colours (`C/domain/package.py:258`, `C/calls/propose_look/`).
   - Watch: the harness has no `info` role, so give info its own colour name. New roles need defaults or saved Briefs
     fail. Also `look_fallback.py`, `look_contrast.py`, `views/package_doc.py`, `catalog/package_text.yaml`, and the
     website's `looks.ts:19`, which drops roles it does not list.
-- [ ] **A11. One picture-style question** in the look step, and **one picture record per screen** that needs one: subject,
+- [x] **A11. One picture-style question** in the look step, and **one picture record per screen** that needs one: subject,
   mood, shape, source (stock, upload or placeholder). (I-1003, G-1005)
   - Now: missing (`C/engine/look_cards.py:54`, `C/domain/package.py:321`). Spec must carry it on (D7).
-- [ ] **A12. The look states the effects it allows.** (G-3108)
+- [x] **A12. The look states the effects it allows.** (G-3108)
   - Now: no field (`C/domain/package.py:321`, `C/calls/propose_look`).
-- [ ] **A13. A failed step is never silent.** Say which parts are basic and offer to redo them. Done when: a test that
+- [x] **A13. A failed step is never silent.** Say which parts are basic and offer to redo them. Done when: a test that
   fails one call shows it on the review page. (B-1002)
   - Now: the gateway already limits parallel calls (standard 8, deep 2), retries and repairs once; a failed call still
     becomes basic text, with only a generic notice in live mode (`C/engine/package_write.py:111`).
   - Watch: a new view field, the page's key list (`compass.js:98`), English and Hindi strings,
     `apps/web/tests/test_ui_contract.py`.
-- [ ] **A14. Messages carry a channel and a refusal line,** both assumed. Spell channels as the harness does (handoff
+- [x] **A14. Messages carry a channel and a refusal line,** both assumed. Spell channels as the harness does (handoff
   section 7). (P-3301)
   - Now: a message has when, to, text, opens, switch (`C/domain/package.py:208`).
-- [ ] **A15. Promise only what can be built.** Contacts are "not in this build". The device calendar works. Compass and
+- [x] **A15. Promise only what can be built.** Contacts are "not in this build". The device calendar works. Compass and
   Spec must say the same about camera and biometrics. (G-3301, B-3305)
   - Now: Compass says they need extra engineering (`C/engine/service.py:944`, `catalog/capabilities.yaml`); Spec's
     `capability_sheet.yaml:78` says standard. "Not in this build" already has a route (`C/engine/package_base.py:174`).
-- [ ] **A16. One size table** with no gaps between sizes. (B-1001)
+- [x] **A16. One size table** with no gaps between sizes. (B-1001)
   - Now: three: `C/engine/package_write.py:75`, `C/catalog/size_bands.yaml` (8-15, 20-30, 40-60), Research
     `book/limits.py:56`. Also `compass-intake/formats.py:53`.
 - [ ] **A17. The package is the contract.** No later reader uses the older Brief sections. (G-1001)
   - Now: Research `intake/reader.py` and compass-intake `reader.py` (used by Spec) still read them.
-- [ ] **A18. Compass clears its own leftover notes** (`package.reading.left`, please-check and open points): fix them or
+- [x] **A18. Compass clears its own leftover notes** (`package.reading.left`, please-check and open points): fix them or
   show them at review.
-- [ ] **A19. Everything marked `guess` can be changed at approval,** and the change reaches the package. Done when: a test
+- [x] **A19. Everything marked `guess` can be changed at approval,** and the change reaches the package. Done when: a test
   changes the platform, a price and the admin role and sees all three in the export.
   - Now: a guessed line can be changed or confirmed, not removed (`C/engine/package_change.py`); people and admin are not
     shown; a size change does not rewrite screens; after approval the page is fixed.
@@ -120,7 +124,7 @@ so a missed one is lost without an error.
   `engine/structure_*.py`; **not** `package_outline`), the old interview path, the two accessibility options.
   Old Brief sections only after A17. (C-1001 to C-1003, C-3402)
   - Watch: `agents/compass/tests/domain/test_contract_modules_import.py:30` pins the number of calls.
-- [ ] **A21. Reasoning levels** (`C/config.py:46`): `high` for `merge_claims`, `situate`, `propose_features`,
+- [x] **A21. Reasoning levels** (`C/config.py:46`): `high` for `merge_claims`, `situate`, `propose_features`,
   `propose_look`, `package_outline`, `package_slice`, `package_shared`, `package_read`; `medium` for the rest.
   - Now: the first two are already high. Raise output limits **and the time limits** (55 s for features and look, 120 s
     for package, `C/calls/base.py:117`), or calls time out into basic text.
