@@ -50,7 +50,7 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
       if (run.verdict === 'did-not-run' || !run.results.length) return didNotRun(run.console.slice(-3).join(' ') || `No test ran on the ${kind}.`);
       for (const r of run.results) {
         const more = { ...(r.screen ? { screen: r.screen } : {}), book_lines: r.book_lines };
-        if (r.verdict === 'pass') problems.push(problem(r.id, `error proves_nothing: "${r.title}" passes on ${kind === 'shell' ? 'a screen where every part is drawn and nothing works' : 'an empty screen'}. Assert on what the book line promises.`, more));
+        if (r.verdict === 'pass') problems.push(problem(r.id, `error proves_nothing: "${r.title}" passes on ${kind === 'shell' ? 'a screen where every part is drawn and nothing works: a part being there proves nothing by itself. Assert what a touch changes (hidden before it, visible after), what is saved, or what was sent' : 'an empty screen. Assert on what the book line promises'}.`, more));
         else if (r.verdict === 'did-not-run') problems.push(problem(r.id, `error state: "${r.title}" could not start: ${r.message ?? 'no reason'}. Correct its starting state.`, more));
       }
     } finally {

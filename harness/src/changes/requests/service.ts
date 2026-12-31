@@ -122,6 +122,13 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
         says.push({ status: 'refused', say, revision: null });
         continue;
       }
+      // the asker's own folder: nobody else may write it while the asker waits, so waiting would end only at the time limit
+      if (!task.change && item.kind === 'component' && task.lease.some((l) => contains(l, targetOf(item)))) {
+        const say = `${targetOf(item)} is in your own folder: nobody else can change it while you hold it. Change it yourself, or leave it and say so in done under questions.`;
+        await finish(await save(task, where, [item]), 'refused', say);
+        says.push({ status: 'refused', say, revision: null });
+        continue;
+      }
       if (!task.change && heldBy(item, task.id)) {
         const say = `${targetOf(item)} is owned by another task now. Go on with what exists and note it in done; it is added later.`;
         await finish(await save(task, where, [item]), 'answered', say);
