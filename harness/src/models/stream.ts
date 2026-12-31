@@ -12,7 +12,7 @@ import { costOf, estimateTokens, worstCase } from './price.ts';
 import type { VendorTotals } from './totals.ts';
 import { SilenceWatch } from './silence.ts';
 import { isBadToolCall, sortProblem } from './sort.ts';
-import { keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
+import { fixRequest, keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
 import type { SearchLimits } from './vendors.ts';
 import type { WarmFronts } from './warm.ts';
 
@@ -102,7 +102,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
         ...rest, signal: cut.signal, reasoning: model.level, maxTokens: model.output, cacheRetention: 'short', sessionId,
         disableContinuation: true, maxRetries: 0, maxRetryDelayMs: 0, identity: { attribution: null },
         onPayload: (payload) => {
-          const marked = placeMarks(payload, record, context.messages, settings.cache);
+          const marked = fixRequest(record.vendor, placeMarks(payload, record, context.messages, settings.cache));
           return search ? searcher!.add(marked, search) : marked;
         },
         onProviderStreamEvent: (event) => {

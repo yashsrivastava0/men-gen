@@ -1,0 +1,11 @@
+# Google Gemini only, backups too: nothing here calls another vendor. Use with --settings (it lays over settings.yaml).
+# Needs GEMINI_API_KEY. On the free tier the daily limit per model is small: a build then pauses, and `resume` goes on
+# the next day, or with other settings.
+tiers:
+  strong: [gemini-helium, gemini-3.8-flash]
+  middle: [gemini-helium, gemini-3.8-flash]
+  cheap:  [gemini-3.5-flash-lite, gemini-3.8-flash]
+  other:  [gemini-3.8-flash, gemini-helium]
+# Fewer at once than the default: a free tier counts requests a minute.
+workers: {max: 2}
+retry:   {per_request: 8, first_wait_s: 5, max_wait_s: 600}

@@ -51,7 +51,12 @@ describe('the choice by keys', () => {
   it('no key, or only a key with no model set up: the first choices stand, so practice mode works', () => {
     const both = table(load({ ...A, ...O }));
     expect(table(load({}))).toEqual(both);
-    expect(table(load({ GEMINI_API_KEY: 'fake-key-g-123' }))).toEqual(both);
+    expect(table(load({ GROQ_API_KEY: 'fake-key-q-123' }))).toEqual(both);
+  });
+  it('a Gemini key alone builds too: the lists end with its models', () => {
+    const c = load({ GEMINI_API_KEY: 'fake-key-g-123' });
+    expect(vendors(c)).toEqual(new Set(['google']));
+    expect(table(c)).toMatchObject({ kit: ['gemini-helium', 'gemini-3.8-flash'], screen: ['gemini-3.5-flash-lite', 'gemini-helium'] });
   });
   it('takes a key from .env, and one in the process environment counts beside it', async () => {
     const envFile = join(dir, '.env');
@@ -78,10 +83,10 @@ describe('what the files may not hold', () => {
     expect(await changed('models.yaml', `  ${luna}`, '  price: null')).toThrow(/gpt-6-luna\.price/);
   });
   it('a wrong choice further down a list is refused even where these keys would not pick it', async () => {
-    expect(await changed('settings.yaml', 'gpt-6-luna]', 'gpt-6-lunar]')).toThrow(/jobs\.data\.model: "gpt-6-lunar" has no record.*"gpt-6-luna"/);
+    expect(await changed('settings.yaml', 'gpt-6-luna,', 'gpt-6-lunar,')).toThrow(/jobs\.data\.model: "gpt-6-lunar" has no record.*"gpt-6-luna"/);
   });
   it('a tier may still be one model, without a list', async () => {
-    const c = (await changed('settings.yaml', 'cheap:  [claude-haiku-5-5,  gpt-6-luna]', 'cheap:  claude-haiku-5-5'))();
+    const c = (await changed('settings.yaml', 'cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]', 'cheap:  claude-haiku-5-5'))();
     expect(c.settings.jobs.data.model).toBe('claude-haiku-5-5');
   });
 });

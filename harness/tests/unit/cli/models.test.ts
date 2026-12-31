@@ -28,6 +28,6 @@ describe('models', () => {
   it('with none: says so, and what to do', async () => {
     const text = (await lines({})).join('\n');
     expect(text).toContain('No key for any model below');
-    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY. One vendor is enough.');
+    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
   });
 });

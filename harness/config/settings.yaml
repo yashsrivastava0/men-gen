@@ -3,10 +3,10 @@
 # A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
 # where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
 tiers:
-  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra]
-  middle: [claude-sonnet-5-6, gpt-6.1-terra]
-  cheap:  [claude-haiku-5-5,  gpt-6-luna]
-  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra]
+  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
+  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra, gemini-3.8-flash]
 # The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
 # consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no

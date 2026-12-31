@@ -17,6 +17,7 @@ export interface ConfigInput { settingsFile?: string; overlayFile?: string; mode
 export type KeyName = keyof HarnessConfig['keys'];
 const KEY_NAMES: Record<KeyName, string[]> = {
   anthropic: ['ANTHROPIC_API_KEY'], openai: ['OPENAI_API_KEY'], google: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], pexels: ['PEXELS_API_KEY'],
+  openrouter: ['OPENROUTER_API_KEY'], groq: ['GROQ_API_KEY'],
 };
 const ENV_FILES = envFiles(HARNESS_ROOT);
 
@@ -31,7 +32,7 @@ export function loadConfig(input: ConfigInput = {}): HarnessConfig {
   for (const [id, raw] of Object.entries(readYaml(modelsFile))) models[id] = { id, ...checked(modelsFile, modelSchema, raw, id) };
   const env = readEnv(input.envFile ?? ENV_FILES, input.env ?? process.env);
   const isSet = (key: KeyName): boolean => KEY_NAMES[key].some((name) => Boolean(env[name]));
-  const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels') };
+  const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels'), openrouter: isSet('openrouter'), groq: isSet('groq') };
 
   const chosen = chooseModels(file, models, (vendor) => (keys as Record<string, boolean>)[vendor] === true);
   const problems = [...chosen.problems, ...together(chosen.settings)];

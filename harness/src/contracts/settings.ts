@@ -76,6 +76,8 @@ export interface ModelRecord {
   level_floor?: Level;
   pictures: { input: boolean; in_results: boolean; patch_px: number; max_per_request: number };
   price: { input: number; output: number; read: number; write_short: number; write_long: number };
+  /** a model the vendor gives away: only then may a price be zero */
+  free?: boolean;
   price_step?: { above: number; input_times: number; output_times: number };
   /** how many tokens a conversation may grow to; without it, the price step is the limit, else the window */
   context_cap?: number;
@@ -87,7 +89,7 @@ export interface HarnessConfig {
   /** true only when LLM_MODE=live: the one switch for paid calls (repository rule 13) */
   live: boolean;
   /** names of the keys that are set; values are read only by src/models and src/tools/find-image */
-  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean };
+  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean; openrouter?: boolean; groq?: boolean };
   /** the file in which the spend of all builds is added up; only real calls write it */
   spend_file?: string;
   /** the file given with `--settings`, laid over config/settings.yaml */
