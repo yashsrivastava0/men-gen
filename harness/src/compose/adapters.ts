@@ -1,15 +1,14 @@
 /** Small bridges between what one part gives and what another part asks for. Each says why it is needed. */
-import { join } from 'node:path';
 import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, RoleName, StateStore } from '../contracts/index.ts';
 import { opHelp, opHelpText } from '../app-model/index.ts';
 import { tooAlike } from '../checks/look-variety.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
 import { lookProblems } from '../generators/app/index.ts';
-import { readEnv, type Env } from '../config/env-file.ts';
+import { envFiles, readEnv, type Env } from '../config/env-file.ts';
 
-/** The model port reads its keys from an env object; `loadConfig` reads harness/.env too but says only which keys are set. */
+/** The model port reads its keys from an env object; `loadConfig` reads the same files but says only which keys are set. */
 export function envWithFile(env: Env): Env {
-  return readEnv(join(HARNESS_ROOT, '.env'), env);
+  return readEnv(envFiles(HARNESS_ROOT), env);
 }
 
 /**

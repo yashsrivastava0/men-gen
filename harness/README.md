@@ -14,7 +14,7 @@ pnpm install && (cd template && pnpm install)
 node src/cli/main.ts help
 ```
 
-Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key (Anthropic or OpenAI; with both, review and backup go to the other vendor) and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use.
+Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key (Anthropic or OpenAI; with both, review and backup go to the other vendor) and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. Keys may also sit in the `.env` at the top of the repository (in a git worktree, the main checkout's); `harness/.env` wins over it.
 
 ## Studio: watch a build in one window
 

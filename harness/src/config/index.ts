@@ -6,7 +6,7 @@ import type { z } from 'zod';
 import type { HarnessConfig, ModelRecord, Settings } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError, messageOf } from '../core/index.ts';
 import { chooseModels } from './choose-models.ts';
-import { readEnv, type Env } from './env-file.ts';
+import { envFiles, readEnv, type Env } from './env-file.ts';
 import { nearest } from './nearest.ts';
 import { modelSchema, settingsSchema } from './schema.ts';
 
@@ -17,7 +17,7 @@ export type KeyName = keyof HarnessConfig['keys'];
 const KEY_NAMES: Record<KeyName, string[]> = {
   anthropic: ['ANTHROPIC_API_KEY'], openai: ['OPENAI_API_KEY'], google: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], pexels: ['PEXELS_API_KEY'],
 };
-const ENV_FILE = join(HARNESS_ROOT, '.env');
+const ENV_FILES = envFiles(HARNESS_ROOT);
 
 export function loadConfig(input: ConfigInput = {}): HarnessConfig {
   const settingsFile = input.settingsFile ?? join(HARNESS_ROOT, 'config/settings.yaml');
@@ -25,7 +25,7 @@ export function loadConfig(input: ConfigInput = {}): HarnessConfig {
   const file = checked(settingsFile, settingsSchema, readYaml(settingsFile));
   const models: Record<string, ModelRecord> = {};
   for (const [id, raw] of Object.entries(readYaml(modelsFile))) models[id] = { id, ...checked(modelsFile, modelSchema, raw, id) };
-  const env = readEnv(input.envFile ?? ENV_FILE, input.env ?? process.env);
+  const env = readEnv(input.envFile ?? ENV_FILES, input.env ?? process.env);
   const isSet = (key: KeyName): boolean => KEY_NAMES[key].some((name) => Boolean(env[name]));
   const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels') };
 
@@ -41,7 +41,7 @@ export function loadConfig(input: ConfigInput = {}): HarnessConfig {
 
 /** The key values, for src/models and the picture search only. Never store, print or pass them to a child process. */
 export function loadKeys(input: Pick<ConfigInput, 'envFile' | 'env'> = {}): Partial<Record<KeyName, string>> {
-  const env = readEnv(input.envFile ?? ENV_FILE, input.env ?? process.env);
+  const env = readEnv(input.envFile ?? ENV_FILES, input.env ?? process.env);
   const found: Partial<Record<KeyName, string>> = {};
   for (const [key, names] of Object.entries(KEY_NAMES) as [KeyName, string[]][]) {
     const value = names.map((n) => env[n]).find(Boolean);
