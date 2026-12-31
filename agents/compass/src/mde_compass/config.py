@@ -70,11 +70,12 @@ CALL_PROFILES: dict[str, CallProfile] = {
         # the complete package (D-285). Thinking counts against the output limit and against the time limit.
         _p("cmp.propose_features", "high", 16000, "writer", "standard", 420),
         _p("cmp.propose_look", "high", 12000, "writer", "standard", 420),
-        _p("cmp.package_outline", "high", 24000, "writer", "deep", 480),
-        _p("cmp.package_slice", "high", 24000, "writer", "standard", 480),
-        _p("cmp.package_shared", "high", 24000, "writer", "standard", 480),
-        _p("cmp.package_read", "high", 16000, "critic", "deep", 480),
-        _p("cmp.package_repair", "medium", 24000, "writer", "standard", 420),
+        # Measured 2026-12-31: at high effort these think past 24,000 tokens before the answer ends.
+        _p("cmp.package_outline", "high", 56000, "writer", "deep", 600),
+        _p("cmp.package_slice", "high", 56000, "writer", "standard", 600),
+        _p("cmp.package_shared", "high", 48000, "writer", "standard", 600),
+        _p("cmp.package_read", "high", 32000, "critic", "deep", 600),
+        _p("cmp.package_repair", "medium", 40000, "writer", "standard", 420),
         _p("cmp.package_change", "medium", 16000, "writer", "standard", 240),
         _p("cmp.package_text", "medium", 6000, "writer", "standard", 120),
     )
@@ -83,10 +84,9 @@ CALL_PROFILES: dict[str, CallProfile] = {
 
 # A live attempt is cut at the smaller of its route's limit and its call's own, so the routes are raised as well
 # (the gateway's own figures are 30, 60 and 120 s).
-LIVE_ROUTE_TIMEOUT_S: dict[str, float] = {"fast": 90.0, "standard": 300.0, "deep": 420.0}
-LIVE_RETRY_WINDOW_S = (
-    600.0  # the gateway gives up on retries after 60 s, shorter than one slow attempt
-)
+LIVE_ROUTE_TIMEOUT_S: dict[str, float] = {"fast": 90.0, "standard": 420.0, "deep": 420.0}
+# the gateway gives up on retries after 60 s, shorter than one slow attempt
+LIVE_RETRY_WINDOW_S = 600.0
 
 
 @dataclass(frozen=True)

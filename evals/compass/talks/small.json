@@ -5,6 +5,13 @@
  "otherwise": "you_decide",
  "answers": [
   {
+   "about": "how should people pay",
+   "pick": [
+    "at the place"
+   ],
+   "say": "Two euros per baking for the wood. You put it in the box at the oven, not in the app."
+  },
+  {
    "about": "type:features",
    "no": [
     "chat",

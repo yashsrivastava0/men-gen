@@ -86,11 +86,13 @@ def _choices_and_people(pack: Package) -> list[ViewLine]:
             continue
         card = fixed_cards.PLATFORM if kind == "platform" else fixed_cards.MONEY
         choices = " · ".join(fixed_cards.labels(card, lang))
+        chosen = fixed_cards.label(card, value, lang)
+        theirs = any(chosen in u.text for u in pack.words)  # they chose it or wrote it themselves
         out.append(
             ViewLine(
                 label=t(lang, f"doc.app_{kind}"),
-                text=fixed_cards.label(card, value, lang),
-                mark="usual",
+                text=chosen,
+                mark="said" if theirs else "usual",
                 reason=t(lang, "view.choose", choices=choices),
                 target=f"app.{kind}",
                 action="change_line",

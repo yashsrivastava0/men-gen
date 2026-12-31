@@ -43,6 +43,9 @@ async def test_phones_a_price_and_the_admin_role_change_and_reach_the_export() -
     await _act(conv, "change_line", person.target, "House manager")
     await _act(conv, "change_line", f"{feature}.sentence", "It costs 70 rupees a visit")
 
+    after = {x.target: x for x in (await _view(conv)).summary if x.target}
+    assert after["app.platform"].mark == "said"
+
     export: Any = await conv.service.export_full(conv.caller, conv.session_id)
     package = export["brief"]["package"]
     assert package["app"]["platform"] == "iphone"

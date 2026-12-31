@@ -117,7 +117,15 @@ With the package on there are no tiers and nobody is asked for a size. Code deci
 
 **Writing** (`engine/package_write.py`): one outline call gives every number and name; then one call per feature group and a shared call write side by side; code joins them, mends the links in both directions and settles the marks; `engine/package_checks.py` checks everything by code; a second reading sees only the printed package (`engine/package_repair.py`); one repair, where each finding goes to the one call that may write the record that should change; code checks again. There is no loop of model calls. What is still wrong goes to "Please check these" (at most 5) or to `package.reading.left`. A call that fails is replaced by the floor (`engine/package_floor.py`): thin, marked as a guess, and in live mode the person is told (`package_thin`).
 
-**Size** is from the finished screen count (small up to 20, medium up to 60, then large). The person can change it on the page (`set_size`).
+**Size** is from the finished screen count: small up to 20, medium 21 to 39, large 40 and more, at most 60 screens. The same table stands in `catalog/size_bands.yaml`. The person can change it on the page (`set_size`).
+
+**Two questions written by code** (`catalog/fixed_cards.yaml`, `engine/fixed_cards.py`): how people pay (only when money is talked of: pay in the app, at the place, later, extra app features, nothing) and which phones (iPhone and Android, or one of them; both when unanswered). They are inside the 8 questions. The answer about paying and the list of features are made to agree.
+
+**What a record carries** beyond its text: the app its phones (`platform`) and how paying works (`payment`); a feature that the person did not name and that the app is broken without is marked `added`; a screen its loading, empty, error and retry states and one picture record (subject, mood, shape, source: stock, upload or placeholder); a message its channel and what happens when it is not allowed; the look the allowed effects and at most 3 ways things move (never none); a palette the colours `success`, `warning`, `error` and `notice`, chosen by code and checked for contrast. All are left out of the saved form while empty. The logic checks (`engine/package_details.py`) add: every screen has a way to act, every action a result, every path ends, at most 60 screens, every message a channel.
+
+**Assumed, not asked:** the writers assume what a normal app of this kind does in this country (currency, tax, refunds, rounding, units, time zone, week start, how far ahead one books, who approves, what each screen shows and sends, how often each role uses the app) and mark it `guess`. Slow networks and accessibility are always on and never asked.
+
+**A failed step is never silent.** `meta.basic_parts` (outside the hash) names the parts no model wrote, a reached money cap among the reasons; the approval page says so and offers to write the package again (`redo_basic`).
 
 **Changes, undo, the yes.** One touch (`package_action`) or one typed sentence (`cmp.package_text`, `engine/package_text_change.py`) is one change set. Code does what it can (the line itself, a feature leaving with its screens and rules); one call rewrites only the records that speak of the change (`engine/package_change.py`); the words become a `U` record. A sentence that is only a question changes nothing and is answered. "No waiting list", when there is none, is kept as refused (touch `refuse_new`), so no later agent brings it. Without a model code reads the plain sentences ("take X out", "no X", "make the buttons green") and says for every other piece that it was not understood. An answer about the country or the town also settles the open line about the place (`app.place`), which Spec and Research read the country from; a gap that one open point asks for is not asked for twice (D-310). Undo restores the same hash. A changed answer of the talk is a new version of that answer, and undo gives the old one back. A refused thing comes back only by the person's own touch. The yes is Gate 1 as before; because assumptions and open points stand on the page itself, they no longer block it. Any change after the yes, an undo too, opens the approval again.
 
@@ -159,6 +167,9 @@ All in `engine/` unless said otherwise.
 | `look_fallback.py` | palettes, styles and layouts without a model |
 | `look_wire.py`, `feature_wire.py` | wire models of the two proposals |
 | `question_checklist.py` | the 48 lines, their marks and the number of questions |
+| `fixed_cards.py` | the two cards code writes: paying and phones |
+| `basic_parts.py` | which parts no model wrote |
+| `package_details.py` | screen states, pictures, channels, effects, status colours and their checks |
 | `question_talk.py` | which questions and when, and what the card decides |
 | `feature_card.py` | makes the card and reads its answer |
 
