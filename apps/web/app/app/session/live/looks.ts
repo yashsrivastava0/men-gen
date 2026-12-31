@@ -26,11 +26,13 @@ export const PALETTE_ROLES = [
   "second",
   "text_on_second",
 ] as const;
+const STATUS_ROLES = ["success", "warning", "error", "notice"] as const;
 
 export function paletteOf(x: unknown): Palette | undefined {
   const o = object(x);
   if (!PALETTE_ROLES.every((role) => HEX.test(text(o[role])))) return undefined;
-  const colours = Object.fromEntries(PALETTE_ROLES.map((role) => [role, text(o[role])]));
+  const roles = [...PALETTE_ROLES, ...STATUS_ROLES.filter((role) => HEX.test(text(o[role])))];
+  const colours = Object.fromEntries(roles.map((role) => [role, text(o[role])]));
   return { ...(colours as unknown as Palette), ...(text(o.name) ? { name: plain(o.name) } : {}) };
 }
 

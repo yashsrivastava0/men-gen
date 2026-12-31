@@ -59,6 +59,8 @@ export function touched(view: PackageView, change: PackageChange): PackageView {
           ),
         },
       };
+    case "redo_basic": // only our agents can write a part again
+      return view;
     case "set_size": {
       const size = (["small", "medium", "large"] as SizeId[]).find((s) => s === value);
       return size ? { ...view, size, sizeFrom: "user" } : view;

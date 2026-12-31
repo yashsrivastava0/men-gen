@@ -87,6 +87,11 @@ export interface Palette {
   text_on_main: string;
   second: string;
   text_on_second: string;
+  /** Colours for what happened. A palette saved before they existed has none. */
+  success?: string;
+  warning?: string;
+  error?: string;
+  notice?: string;
 }
 
 export interface StyleLook {
@@ -380,6 +385,9 @@ export interface PackageView {
   briefHash: string;
   language: string;
   title: string;
+  /** Which parts no model wrote, and the button that writes them again. A failed step is never silent. */
+  basicNote?: string;
+  redoLabel?: string;
   summary: PackageLine[];
   pleaseCheck: PackageCheck[];
   groups: { name: string; features: PackageFeature[] }[];
@@ -404,7 +412,8 @@ export interface PackageChange {
     | "answer_open"
     | "change_line"
     | "change_look"
-    | "set_size";
+    | "set_size"
+    | "redo_basic";
   target?: string;
   value?: string;
   text?: string;

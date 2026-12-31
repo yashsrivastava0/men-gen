@@ -35,6 +35,8 @@ doc:
   app_languages: {en: Languages, hi: भाषाएँ}
   app_money: {en: Money, hi: पैसे}
   app_devices: {en: Devices, hi: उपकरण}
+  app_platform: {en: Phones it runs on, hi: किन फ़ोन पर चलेगा}
+  app_payment: {en: How paying works, hi: भुगतान कैसे होता है}
   app_apps: {en: How many apps, hi: कितने ऐप}
   app_size: {en: Size, hi: आकार}
   size_line: {en: "{features} features, {screens} screens: {size}", hi: "{features} सुविधाएँ, {screens} स्क्रीन: {size}"}
@@ -271,7 +273,16 @@ notice:
   size: {en: "The app is planned as {size} now.", hi: "ऐप अब {size} माना जाता है।"}
   look_at: {en: "Something does not fit together yet, please look at: {names}.", hi: "कुछ अभी मेल नहीं खाता, कृपया देखें: {names}।"}
 
+# the review page
+view:
+  person: {en: Kind of person, hi: व्यक्ति का प्रकार}
+  added: {en: added by us, hi: हमने जोड़ा}
+  choose: {en: "Choose one: {choices}", hi: "इनमें से एक: {choices}"}
+  pretend_label: {en: Signing in and paying, hi: साइन-इन और भुगतान}
+  pretend: {en: Both are only pretended in the preview, hi: प्रीव्यू में दोनों केवल दिखावे के होंगे}
+
 error:
+  not_a_choice: {en: "Please write one of these: {choices}", hi: "कृपया इनमें से एक लिखें: {choices}"}
   no_target: {en: "This line is not there any more. Please open the page again.", hi: "यह पंक्ति अब नहीं है। कृपया पन्ना फिर खोलें।"}
   stays_open: {en: "That is fine. It stays open, with a stand-in in the app until you know it.", hi: "कोई बात नहीं। यह खुला रहेगा, और जब तक आपको पता न चले, ऐप में एक अस्थायी जगह रहेगी।"}
   stays_assumed: {en: "Fine, then our proposal stays, marked as a guess. You can change it at any time.", hi: "ठीक है, तो हमारा सुझाव रहेगा, अंदाज़े के रूप में। आप इसे कभी भी बदल सकते हैं।"}

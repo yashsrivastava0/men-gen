@@ -111,6 +111,32 @@ def apply(package: Package, card: Card, *, action: str, value: object) -> None:
         package.app.platform = chosen
 
 
+def label(kind: str, value: str, language: str) -> str:
+    option = next((o for o in data()[kind]["options"] if o["value"] == value), None)
+    return _in(option["label"], language) if option else ""
+
+
+def labels(kind: str, language: str) -> list[str]:
+    return [_in(o["label"], language) for o in data()[kind]["options"]]
+
+
+def read_choice(kind: str, text: str) -> str:
+    """Which choice somebody means who types it on the approval page ("" when code cannot tell)."""
+    wanted = fc.key(text)
+    for o in data()[kind]["options"]:
+        if wanted in (fc.key(o["value"]), *(fc.key(x) for x in o["label"].values())):
+            return o["value"]
+    if kind == PLATFORM:
+        if has_phrase(text, ("both", "dono", "दोनों")):
+            return "both"
+        return named_platform([text])
+    for value in PAYMENTS:  # the order matters: "extra features in the app" before "in the app"
+        cues = data()["typed"].get(value, ())
+        if has_phrase(text, tuple(cues)):
+            return value
+    return ""
+
+
 def decided_rows(package: Package) -> list[str]:
     """What code settled about the app, as lines the writers read."""
     out: list[str] = []
@@ -175,7 +201,10 @@ __all__ = [
     "decided_rows",
     "group_title",
     "is_fixed",
+    "label",
+    "labels",
     "money_on_the_card",
     "money_talked_of",
     "named_platform",
+    "read_choice",
 ]

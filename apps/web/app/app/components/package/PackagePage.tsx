@@ -77,6 +77,7 @@ export function PackagePage({
       >
         <article lang={view.language} className="px-4 py-5 md:px-8 md:py-7">
           <h1 className="t-page">{view.title}</h1>
+          {view.basicNote && <BasicNote note={view.basicNote} redo={view.redoLabel} />}
           <div className="mt-2 space-y-2">
             {view.summary.map((line, i) => (
               <Line key={line.target ?? i} line={line} lead={i === 0} />
@@ -147,6 +148,21 @@ export function PackagePage({
       </Scroll>
       <LongDocument open={reading} onOpenChange={setReading} />
     </Context>
+  );
+}
+
+/** A step no model wrote is never silent. */
+function BasicNote({ note, redo }: { note: string; redo?: string }) {
+  const { busy, fixed, change } = useContext(Context);
+  return (
+    <div role="status" className="mt-2 rounded-[12px] bg-warn-tint px-3 py-2 text-warn-ink">
+      <p className="t-small">{note}</p>
+      {busy.has("redo") ? (
+        <Working />
+      ) : (
+        !fixed && redo && <Small onClick={() => void change("redo", { action: "redo_basic" })}>{redo}</Small>
+      )}
+    </div>
   );
 }
 

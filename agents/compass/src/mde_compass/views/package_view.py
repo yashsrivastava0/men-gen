@@ -11,7 +11,8 @@ import re
 
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.hashing import brief_hash
-from mde_compass.domain.package import PACKAGE_ID_RE, Line, Package
+from mde_compass.domain.package import PACKAGE_ID_RE, FeatureCard, Line, Package
+from mde_compass.engine import fixed_cards
 from mde_compass.engine.basic_parts import MONEY, PACKAGE_PARTS
 from mde_compass.engine.package_text import t
 from mde_compass.views.package_models import (
@@ -68,6 +69,50 @@ def basic_note(brief: Brief, language: str) -> tuple[str, str]:
     return note, t(language, "basic.redo") if again else ""
 
 
+def _feature_line(pack: Package, feature: FeatureCard) -> str:
+    text = plain(pack, feature.sentence.text)
+    if not feature.added:
+        return text
+    mark = t(pack.language, "view.added")
+    return f"{text} ({mark})" if text else mark
+
+
+def _choices_and_people(pack: Package) -> list[ViewLine]:
+    """Phones, paying and the kinds of people: each can be changed here like any other line."""
+    lang = pack.language
+    out: list[ViewLine] = []
+    for kind, value in (("platform", pack.app.platform), ("payment", pack.app.payment)):
+        if not value:
+            continue
+        card = fixed_cards.PLATFORM if kind == "platform" else fixed_cards.MONEY
+        choices = " · ".join(fixed_cards.labels(card, lang))
+        out.append(
+            ViewLine(
+                label=t(lang, f"doc.app_{kind}"),
+                text=fixed_cards.label(card, value, lang),
+                mark="usual",
+                reason=t(lang, "view.choose", choices=choices),
+                target=f"app.{kind}",
+                action="change_line",
+            )
+        )
+    out += [
+        ViewLine(
+            label=t(lang, "view.person"),
+            text=w.name,
+            mark=w.mark,
+            reason=plain(pack, w.who.text),
+            target=f"{w.id}.name",
+            action="change_line",
+        )
+        for w in pack.people
+    ]
+    out.append(
+        ViewLine(label=t(lang, "view.pretend_label"), text=t(lang, "view.pretend"), mark="usual")
+    )
+    return out
+
+
 def approval_view(brief: Brief) -> PackageView:
     """What ``GET .../package`` answers. ``ready`` is False until the package is written."""
     pack = brief.package
@@ -92,6 +137,7 @@ def approval_view(brief: Brief) -> PackageView:
     ]
     if pack.niche.who.filled():
         summary.insert(2, line(pack.niche.who, "doc.niche_who", "niche.who"))
+    summary += _choices_and_people(pack)
 
     groups: list[ViewFeatureGroup] = []
     known = {g.id for g in pack.groups}
@@ -103,7 +149,7 @@ def approval_view(brief: Brief) -> PackageView:
             ViewFeature(
                 target=f.id,
                 name=f.name,
-                sentence=plain(pack, f.sentence.text),
+                sentence=_feature_line(pack, f),
                 mark=f.mark,
                 screens=len(f.screens),
             )
@@ -168,11 +214,14 @@ def approval_view(brief: Brief) -> PackageView:
             )
             for o in pack.open_points
         ],
-        unsettled=[
-            plain(pack, f.text.split(" -> ")[0])
-            for f in (pack.reading.left if pack.reading else [])
-            if f.serious
-        ],
+        unsettled=list(
+            dict.fromkeys(  # every note that is left, the serious ones first
+                plain(pack, f.text.split(" -> ")[0])
+                for f in sorted(
+                    pack.reading.left if pack.reading else [], key=lambda f: not f.serious
+                )
+            )
+        ),
         look=ViewLook(
             choices=[
                 ViewLookChoice.model_validate(
