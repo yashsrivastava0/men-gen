@@ -133,7 +133,7 @@ An export of agent 1 that holds a `package` becomes a **build book** (what it is
 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-medium-bakery.json --offline
 ```
 
-**The same with a real model** (never run so far: the session that built it had no key). Set the launch shell as in "Offline or Live", then leave out `--offline`; expected cost: USD 1.19 to 1.94 for this package, USD 0.84 to 1.37 for the small one (`stand-in-package-small-moving.json`). Start with the small one:
+**The same with a real model** (first run 2027-01-01, a cheap model: about USD 2 and over an hour for the small laundry app; screens were written rich, but the run was stopped for money before the last five screens). Set the launch shell as in "Offline or Live", then leave out `--offline`; the preview says the cost and time before it starts (from measured calls, D-486). Start with the small one:
 
 ```
 LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-moving.json
