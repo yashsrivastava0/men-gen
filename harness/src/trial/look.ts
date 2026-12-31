@@ -17,9 +17,16 @@ import type { Page } from 'playwright';
 
 const MIN_TARGET = 44;
 const TALLEST = 3000;
+/** The page of parts (template/runtime/shell `kitGallery`): a page of the app, no screen of the book, so it has no starting state. */
+const GALLERY = '__kit';
+const rootIdOf = (screen: string): string => (screen === GALLERY ? 'kit_gallery' : screen);
 
 /** Opens the app on a screen in a named state; shared by look and tap. */
 export async function openAt(page: Page, running: RunningApp, o: { model: AppModel; testsDir: string; screen: string; state?: string }): Promise<string> {
+  if (o.screen === GALLERY) {
+    await openApp(page, running, `/${GALLERY}`);
+    return 'gallery';
+  }
   const screen = o.model.screens[o.screen];
   if (!screen) throw new HarnessError('not_found', `there is no screen ${o.screen}. Use a screen ID of the app`);
   const { name, state } = await findState(o.testsDir, o.screen, o.state);
@@ -33,7 +40,7 @@ export async function openAt(page: Page, running: RunningApp, o: { model: AppMod
 }
 
 /** Known before the browser context is made: a zone cannot be changed afterwards. */
-export const zoneFor = async (o: { testsDir: string; screen: string; state?: string }): Promise<string> => zoneOf((await findState(o.testsDir, o.screen, o.state)).state);
+export const zoneFor = async (o: { testsDir: string; screen: string; state?: string }): Promise<string> => (o.screen === GALLERY ? 'UTC' : zoneOf((await findState(o.testsDir, o.screen, o.state)).state));
 
 export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'] {
   return async (o: LookInput) => {
@@ -49,8 +56,8 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       if (o.dark || o.large_text) await page.evaluate((l) => (window as unknown as { __mde: Switches }).__mde.look(l), { dark: Boolean(o.dark), largeText: Boolean(o.large_text) });
       const rest = await idle(page);
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const shown = await front(page).catch(() => null);
-      const measured = await page.evaluate(measureScreen, [o.screen, MIN_TARGET] as const);
+      const shown = o.screen === GALLERY ? null : await front(page).catch(() => null); // no screen is in front of the gallery
+      const measured = await page.evaluate(measureScreen, [rootIdOf(o.screen), MIN_TARGET] as const);
       const errors = [...new Set(ears.take())];
       trials.logs.add(o.task.id, 'console', errors);
       const at = (check: string, message: string) => problem(check, message, { screen: o.screen });
@@ -64,7 +71,7 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       let picture = null;
       let shot: string | null = null;
       if (!o.words_only) {
-        if (o.full_page) await growToContent(page, o.screen, DEVICES[device].width);
+        if (o.full_page) await growToContent(page, rootIdOf(o.screen), DEVICES[device].width);
         const raw = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
         const side = deps.config.settings.pictures.max_side_px;
         const png = await sharp(raw).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
@@ -78,9 +85,9 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       }
       // another screen in front means the element is not on the asked one, whatever carries its ID there
       const element = o.element === undefined ? undefined
-        : shown && shown.screen !== o.screen ? null : await shootElement(page, o.screen, o.element, deps.config.settings.pictures.max_side_px);
+        : shown && shown.screen !== o.screen ? null : await shootElement(page, rootIdOf(o.screen), o.element, deps.config.settings.pictures.max_side_px);
       const text = [
-        `look: ${o.screen}, state ${state}, ${device} (browser picture, not a phone)`,
+        `look: ${o.screen === GALLERY ? 'the gallery of parts' : `${o.screen}, state ${state}`}, ${device} (browser picture, not a phone)`,
         ...(shown && shown.screen !== o.screen ? [`the app shows ${shown.screen || 'no screen'} instead`] : []),
         `elements: ${measured.elements.map((e) => `${e.id}${e.kind ? ` ${e.kind}` : ''}${e.text ? ` "${e.text}"` : ''}`).join('; ') || 'none with a testID'}`,
         `measured: ${[...measured.faults, measured.blank ? 'blank' : 'not blank', ...(rest.idle ? [] : [`never at rest (${rest.waitingFor.join(', ')})`])].join('; ')}`,

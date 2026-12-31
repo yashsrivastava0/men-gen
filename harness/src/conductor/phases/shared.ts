@@ -5,9 +5,9 @@ import { empty, passed, settled, type PhaseDefinition, type PhasePlan } from './
 
 /** The page with every part in every state (template/runtime/shell `kitGallery`); a finding about it carries this as its screen. */
 export const GALLERY = '__kit';
-const GALLERY_ASK = `Not a screen: the gallery, one page with every part of this app in every state it declares. Open it with look, screen "${GALLERY}", also dark and with large text. `
-  + `Answer the questions below instead of the screen questions. Give every finding the screen "${GALLERY}" and the part's name in where. `
-  + 'If the page cannot be shown to you, answer every question not_seen, say why in the note and end with done, not cannot.';
+const GALLERY_ASK = `Not a screen: the gallery, one page with every part of this app in every state it declares. Look at it with look, screen "${GALLERY}": `
+  + 'full_page shows the whole page, part (a part\'s name) shows one part close up. Look also dark and with large text. '
+  + `Answer the questions below instead of the screen questions. Give every finding the screen "${GALLERY}" and the part's name in where.`;
 const GALLERY_QUESTIONS = [
   'Is the main button the clearest part, and is there only one kind of it?',
   'Do all parts look like one family: height, corner, depth, space?',

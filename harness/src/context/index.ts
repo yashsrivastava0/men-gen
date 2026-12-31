@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import sharp from 'sharp';
-import type { BuildPaths, ContextBuilder, HarnessConfig, Picture, RoleDefinition, RoleName } from '../contracts/index.ts';
+import type { BuildPaths, ContextBuilder, FaultRecord, HarnessConfig, Picture, RoleDefinition, RoleName, TaskRecord } from '../contracts/index.ts';
 import { listFiles, sha256 } from '../core/index.ts';
 import { anchorPicture } from './anchor.ts';
 import { appBlock } from './app-block.ts';
@@ -41,6 +41,22 @@ async function references(deps: ContextDeps, role: RoleName): Promise<Picture[]>
   }));
 }
 
+const FAULT_PICTURES = 2;
+/** The failing screens, as their fault reports kept them (design 7.17). */
+async function failing(deps: ContextDeps, task: TaskRecord, faults: FaultRecord[]): Promise<Picture[]> {
+  const named = (task.brief['faults'] as string[] | undefined) ?? [];
+  const side = deps.config.settings.pictures.max_side_px;
+  const out: Picture[] = [];
+  for (const f of faults) {
+    if (out.length === FAULT_PICTURES) break;
+    if (!f.screen || !(named.includes(f.id) || (task.tries[f.id] !== undefined && f.status === 'open'))) continue;
+    const small = await readFile(join(deps.paths.shots, f.screen, `${f.id}.png`))
+      .then((bytes) => sharp(bytes).resize(side, side, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer()).catch(() => null);
+    if (small) out.push({ mime: 'image/jpeg', base64: small.toString('base64') });
+  }
+  return out;
+}
+
 export function createContext(deps: ContextDeps): ContextBuilder {
   const store = new BlockStore(deps.paths.state);
   return {
@@ -60,7 +76,7 @@ export function createContext(deps: ContextDeps): ContextBuilder {
         notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
       const anchor = await anchorPicture(deps, task, model);
-      const pictures = anchor ? [anchor.picture] : await references(deps, task.role);
+      const pictures = [...(anchor ? [anchor.picture] : await references(deps, task.role)), ...(await failing(deps, task, faults ?? []))];
       const together = anchor ? `${shared.text}\n\n${anchor.words}` : shared.text;
       const system = [app.text, text.text];
       const all = [deps.toolText?.(task.role) ?? '', ...system, together, own].join('');

@@ -1,7 +1,8 @@
 /** One worker from task to result: copy, context, conversation, and what each result means (design 4.3, 5.1). */
-import type { CheckReport, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
+import type { CheckReport, FaultRecord, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId } from '../core/index.ts';
 import { afterTries, thirdTry } from './decide/retry.ts';
+import { writeReports } from './effects/reports.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
@@ -228,13 +229,15 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
   const task = d.state.task(id);
   const at = tasks.now();
   const tries = { ...task.tries };
+  const charged: FaultRecord[] = [];
   for (const draft of d.checks.faultsOf(report.steps.flatMap((s) => s.problems), task.screen)) {
     const known = d.state.faults().findLast((f) => f.key === draft.key && f.status === 'open');
     const fault = { ...draft, id: known?.id ?? newId('flt'), status: 'open' as const, attempts: (known?.attempts ?? 0) + 1, first_seen: known?.first_seen ?? at, last_seen: at };
     await d.state.saveFault(fault);
     tries[fault.id] = (tries[fault.id] ?? 0) + 1;
+    charged.push(fault);
   }
-  await tasks.patch(id, { tries, done_failures: task.done_failures + 1 });
+  await writeReports(p, charged, { task: await tasks.patch(id, { tries, done_failures: task.done_failures + 1 }), picture: false });
 }
 
 /** After a counted failure: again, the strong model, the test writer, a question, a stand-in, or failed. */

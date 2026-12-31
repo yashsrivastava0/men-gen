@@ -2,9 +2,10 @@
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import type { FaultRecord, Finding, HarnessConfig, TaskRecord } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT, buildPaths, newId } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, buildPaths, newId, writeAtomic } from '../../../src/core/index.ts';
 import { createContext } from '../../../src/context/index.ts';
 import { roleOf } from '../../../src/roles/index.ts';
 import { createSkills } from '../../../src/skills/index.ts';
@@ -45,6 +46,16 @@ describe('a repair worker reads what is wrong, not only its ID', () => {
     const c = await context.build(task({ kind: 'screen', role: 'screen', tries: { flt_2: 1, flt_3: 1 } }), { ...o, faults: [fault('flt_2'), fault('flt_3', { status: 'fixed' })] });
     expect(c.task).toContain('pressing Book saves nothing (flt_2)');
     expect(c.task).not.toContain('pressing Book saves nothing (flt_3)');
+  });
+
+  it('holds what the fault report adds: log lines, the earlier tries and the picture of the failing screen', async () => {
+    const { context, paths, screen, task, fault, o } = await setUp();
+    await writeAtomic(join(paths.logs, 'faults', 'flt_1.md'), `flt_1  group: x\nwhere:    Screen.tsx\nlog:      (last 1 lines)   picture: shots/${screen}/flt_1.png\n  TypeError: tools is undefined\nlast change: write Screen.tsx\ntry 1: reloaded on focus\nsorted as: not yet\n`);
+    await writeAtomic(join(paths.shots, screen, 'flt_1.png'), await sharp({ create: { width: 20, height: 20, channels: 3, background: '#ff0000' } }).png().toBuffer());
+    const c = await context.build(task({ brief: { faults: ['flt_1'] } }), { ...o, faults: [fault('flt_1')] });
+    for (const words of ['TypeError: tools is undefined', 'try 1: reloaded on focus', 'last change: write Screen.tsx']) expect(c.task).toContain(words);
+    expect(c.pictures).toHaveLength(1);
+    expect((await context.build(task({ brief: {} }), o)).pictures).toEqual([]);
   });
 
   it('the third try carries its own page, whatever the role', async () => {

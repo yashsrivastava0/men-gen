@@ -5,7 +5,7 @@
 import { cp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type {
-  AppModel, AppModelStore, BuildPaths, GateVerdict, RunningApp, StateStore, TaskRecord, Verdict, Workspace,
+  AppModel, AppModelStore, BuildPaths, GateVerdict, Problem, RunningApp, StateStore, TaskRecord, TestRun, Verdict, Workspace,
 } from '../contracts/index.ts';
 import { exists, HarnessError, messageOf, newId, sha256File } from '../core/index.ts';
 import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type ProofResult, type ReplayCall } from '../backend/index.ts';
@@ -22,7 +22,18 @@ export interface JoinDeps {
   backend: ReturnType<typeof createBackend>;
   newTask(part: Partial<TaskRecord>): Promise<TaskRecord>;
 }
-type Answer = { ok: boolean; say: string };
+type Answer = { ok: boolean; say: string; problems?: Problem[] };
+
+/** What a proof that ran and failed found: the conductor opens a fault for each and has it repaired. */
+const found = (proof: string, message: string, more: Partial<Problem> = {}): Problem => ({ check: `join:${proof}`, file: null, line: null, symbol: null, message, book_lines: [], ...more });
+
+/** One for each failed test; a failed run that names none is one. */
+function failedTests(proof: string, run: TestRun): Problem[] {
+  if (run.verdict !== 'fail') return [];
+  const each = run.results.filter((r) => r.verdict === 'fail').map((r) => found(proof, `${r.title}${r.screen ? ` on ${r.screen}` : ''}: ${r.message ?? 'failed'}`,
+    { symbol: r.id, ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}) }));
+  return each.length ? each : [found(proof, run.console.slice(-10).join(' | ') || 'The tests failed and named none.')];
+}
 
 export function backendPart(d: JoinDeps): BackendPart {
   const { paths, backend } = d;
@@ -50,11 +61,11 @@ export function backendPart(d: JoinDeps): BackendPart {
       const model = await d.models.load(paths.live);
       const published = await publishTables(d, model);
       if ('ok' in published) return published;
-      const evidence = await gather(d, model);
+      const { evidence, problems } = await gather(d, model);
       const decide = () => backend.switchStore({ to: 'pg', evidence, gate: published.gate });
       const answer = backend.ready({ evidence, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
       d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, say: answer.say });
-      return answer;
+      return answer.ok || !problems.length ? answer : { ...answer, problems };
     },
   };
 }
@@ -100,24 +111,34 @@ async function publishTables(d: JoinDeps, model: AppModel): Promise<Answer | { g
   const files = await Promise.all(plan.files.map(async (path) => ({ path, action: 'write' as const, sha256: await sha256File(join(copy, path)) })));
   await d.state.saveTask({ ...d.state.task(task.id), copy, files, status: 'publishing', step: 'publishing' });
   const gate = await d.gate.submit(task.id);
-  return gate.verdict === 'pass' ? { gate } : { ok: false, say: `The tables were not published. ${gate.text}` };
+  if (gate.verdict === 'pass') return { gate };
+  const say = `The tables were not published. ${gate.text}`;
+  await d.state.saveTask({ ...d.state.task(task.id), status: 'failed', outcome: { kind: 'failed', say, notes: null, commit: null } });
+  if (gate.verdict !== 'fail') return { ok: false, say };
+  // the join's own repair takes what the gate found, so that no screen fixer starts beside it
+  const seen = d.state.faults().filter((f) => gate.faults.includes(f.id));
+  for (const f of seen) await d.state.saveFault({ ...f, status: 'dropped' });
+  const problems = seen.map((f) => found('tables', `${f.check}${f.screen ? ` on ${f.screen}` : ''}: ${f.message}`, { symbol: f.symbol }));
+  return { ok: false, say, problems: problems.length ? problems : [found('tables', gate.text)] };
 }
 
 const APP_PROOFS = ['contract_memory', 'contract_pg', 'calls_pg'] as const;
 
-async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
+async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvidence; problems: Problem[] }> {
   const { paths, trials, backend } = d;
   const evidence: JoinEvidence = {};
+  const problems: Problem[] = [];
   const note = (what: string, error: unknown) => d.state.log({ kind: 'trial', result: 'did-not-run', what, message: messageOf(error) });
   const prove = async (name: keyof JoinEvidence, run: () => Promise<ProofResult>): Promise<void> => {
     try {
       const made = await run();
       evidence[name] = made.verdict;
       if (made.verdict !== 'pass') d.state.log({ kind: 'trial', result: made.verdict, what: name, message: made.say });
+      if (made.verdict === 'fail') problems.push(found(name, made.say));
     } catch (error) { note(name, error); }
   };
   const built = await trials.buildWeb(paths.live);
-  if (!built.ok) return evidence;
+  if (!built.ok) return { evidence, problems };
   for (const proof of APP_PROOFS) await prove(proof, () => backend.prove({ appDir: paths.live, proof }));
   const folder = join(paths.trial, 'join');
   await rm(folder, { recursive: true, force: true });
@@ -129,7 +150,9 @@ async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
   };
   let calls: ReplayCall[] = [];
   try {
-    evidence.calls_memory = (await trials.runUnits({ appDir: paths.live, testsDir: paths.live, folders: ['calls'] })).verdict;
+    const units = await trials.runUnits({ appDir: paths.live, testsDir: paths.live, folders: ['calls'] });
+    evidence.calls_memory = units.verdict;
+    problems.push(...failedTests('calls_memory', units));
     const memory = await serve('memory');
     const pg = await serve('pg'); // runs every migration in an empty database before it answers
     evidence.migrations = 'pass';
@@ -137,7 +160,9 @@ async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
     const run = (app: RunningApp) => trials.runTests(app, { appDir: paths.live, testsDir: paths.live, journeys, typed: false, model });
     if (journeys.length) {
       await run(memory);
-      evidence.journeys_pg = (await run(pg)).verdict;
+      const onPg = await run(pg);
+      evidence.journeys_pg = onPg.verdict;
+      problems.push(...failedTests('journeys_pg', onPg));
     }
     calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
     const both = [memory, pg];
@@ -145,7 +170,9 @@ async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
     // both clocks stand at one moment, so "now" in an answer cannot differ
     const { now } = await ask<{ now: string }>(memory, 'POST', '/__test/clock', { hold: true });
     await Promise.all(both.map((app) => ask(app, 'POST', '/__test/clock', { set: now, hold: true })));
-    evidence.same_answers = (await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls })).verdict;
+    const same = await backend.sameAnswers({ memoryUrl: memory.url, pgUrl: pg.url, calls });
+    evidence.same_answers = same.verdict;
+    if (same.verdict === 'fail') problems.push(found('same_answers', same.say, same.first ? { symbol: same.first.call, expected: JSON.stringify(same.first.memory) ?? 'nothing', got: JSON.stringify(same.first.pg) ?? 'nothing' } : {}));
   } catch (error) {
     note('the join on both stores', error);
   } finally {
@@ -156,7 +183,8 @@ async function gather(d: JoinDeps, model: AppModel): Promise<JoinEvidence> {
   }
   // a rehearsal of the move into a folder of its own; the real one comes only when every proof passed
   evidence.data_moved = await moveSavedData(d, join(folder, 'moved')).catch((error: unknown): Verdict => (note('moving the saved data', error), 'did-not-run'));
-  return evidence;
+  if (evidence.data_moved === 'fail') problems.push(found('data_moved', 'What the user entered in the preview does not move into the database unchanged.'));
+  return { evidence, problems };
 }
 
 /** What the user entered in the preview, moved into a fresh database. The preview stands still while its file is read. */
