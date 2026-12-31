@@ -2,7 +2,9 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-31 (newest, D-453): the active work is making agent 5's harness work, phase by phase. Start at `docs/harness-study/implementation/START-HERE.md`; tick `PROGRESS.md`, "Agent 5: make it work".** It is prepared for a Claude Code cloud machine (`bash scripts/cloud-setup.sh`) and has not run on one yet.
+> **2026-12-31 (newest, D-459, D-460): the next work is agents 1 to 4 (Compass, Research, Spec, Verify); the harness is not being changed for now. Read `docs/implementation/HANDOFF-agents-1-4.md`, then `AGENTS-CHECKLIST.md`.** Nothing on them is built yet. The banners below are older.
+
+> **2026-12-31 (D-453): the active work is making agent 5's harness work, phase by phase. Start at `docs/harness-study/implementation/START-HERE.md`; tick `PROGRESS.md`, "Agent 5: make it work".** It is prepared for a Claude Code cloud machine (`bash scripts/cloud-setup.sh`) and has not run on one yet.
 
 > **2026-12-31 (D-452): every branch is in `main`, and `feat/combined-work` is at the same commit; work goes on on `feat/combined-work`.** This includes the part-built harness (`harness/`) and Meta as a fourth model vendor (D-451, never called live). The harness unit tests were not run on the merged code. The `claude/*` branches were removed the same day on the owner's yes; D-452 lists their tips.
 

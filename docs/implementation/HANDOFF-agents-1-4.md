@@ -1,14 +1,44 @@
-# Handoff: agents 1 to 4 (2026-12-31)
+# Handoff: agents 1 to 4 (2026-12-31, second version, checked against the code)
 
-For the next chat. It writes the implementation prompt, and builds when the owner says so. Read this page, then
-[AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md), which holds every task with its ID. This page holds the context and the
-reasoning. **Nothing on the checklist is built yet.**
+For the next chat. It writes the implementation prompt for agents 1 to 4, and builds when the owner says so.
+
+**Read two files:** this page (context, decisions, traps, order, testing) and
+[AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md) (every task: what to do, what the code does today, where, what to watch).
+**Nothing on the checklist is built yet.** "Checked" below means read in the code on 2026-12-31; no real model was run.
+
+## 0. Four things to know before planning
+
+**1. Sonnet on all of Spec's heavy calls does not fit the USD 7.** Spec's own estimator, with its token guesses, for the
+whole Spec run in USD. Nothing was measured; more thinking adds to these.
+
+| Screens | All Haiku | Sonnet for look, data, routes and patterns | Sonnet for all nine heavy calls |
+| --- | --- | --- | --- |
+| 10 | 0.51 | 2.18 | 8.00 |
+| 20 | 0.87 | 3.16 | 14.16 |
+| 60 | 2.26 | 6.93 | 36.95 |
+
+**Proposed, not yet agreed by the owner:** Sonnet only for the app-wide decisions (`look`, `look_ideas`, `settle`,
+`things`, `ways`, `operations`, `patterns`). Haiku writes each screen: move `screen_works` and `screen_layouts` from the
+`deep` route to `standard`. **Ask the owner before building this.**
+
+**2. The harness will not be changed, and it reads only part of what Spec writes.** It drops unknown keys without a
+word. Section 7.
+
+**3. Verify is more new work than it looked.** Its checks and prompts read Spec's old output. Much of what it should do
+already exists in Spec's book steps. Build it there; do not write a second copy.
+
+**4. The default model is OpenAI's** (`gpt-6-luna`, `packages/core/.../settings.py:26`). A route that `MODEL_ROUTES`
+does not name falls back to it. Name all three, for every agent.
 
 ## 1. Where the files are
 
-- This page and the checklist are on `main` (pushed on 2026-12-31 on the owner's word). Run `git fetch` first.
-- Work from `origin/main`. The main folder is on `feat/combined-work`, **far behind** it: do not build on it as it is.
-- Never create a branch without the owner's yes (`GLOBAL_RULES.md`). Never force-push or delete.
+- Work from `origin/main`; `feat/combined-work` is kept at the same commit. The main folder's local copy may be behind:
+  `git fetch`, then `git pull --ff-only`.
+- This version was written in `.claude/worktrees/agent-5-harness-requirements-924779`. If `origin/main` has a page with
+  no section 7, it is the old one: read the worktree's copy.
+- Only two branches, `main` and `feat/combined-work`. No new branch without the owner's yes. Never force-push or delete.
+- Before medium or major work: commit what is pending and tag `pre/<task>-<yyyymmdd-hhmm>` (`CLAUDE.md`).
+- `just` is not installed on this Mac: use the `uv run` forms. Node is 24.14.1 (the harness needs 24.3 or later).
 
 ## 2. The owner and how to work with them
 
@@ -22,129 +52,228 @@ reasoning. **Nothing on the checklist is built yet.**
 
 ## 3. The product and the flow
 
-Each agent runs after the one before, and each step waits for the person's yes.
-
 `Compass → yes → Research → yes → Spec → Verify → yes → Harness (builds the app)`
 
-| Agent | Folder | Own page (`just flow`) | Takes | Gives |
+| Agent | Folder | Own page | Takes | Gives |
 | --- | --- | --- | --- | --- |
-| 1 Compass | `agents/compass` | port 8110, `/ui/` | the idea and the answers | the package (14 parts, every line marked) |
-| 2 Research | `agents/research` | port 8120 | the approved package | the research book |
-| 3 Spec | `agents/spec` | port 8130 | package and research | the build book; `records.json` is the hand-over |
-| 4 Verify | `agents/verify` | none, runs inside Spec | the build book | gaps found and fixed |
+| 1 Compass | `agents/compass` | 8110 `/ui/` | the idea and the answers | the package (14 parts, every line marked said, usual, guess or open) |
+| 2 Research | `agents/research` | 8120 | the approved package | the research book |
+| 3 Spec | `agents/spec` | 8130 | package and research | the build book; `records.json` is the hand-over |
+| 4 Verify | `agents/verify` | none | the build book | gaps found and fixed |
 | 5 Harness | `harness` (TypeScript) | its own studio | a book folder | an Expo app: Android, iPhone, web |
 
-The website is on port 5180. Gaps in the flow today: no yes is asked after Research; a book run never calls Verify;
-and the website flow ends at an approved plan, so the harness is started by hand (`build <book folder>`).
+The website (port 5180) is a second front end over the same agents. Start them together with
+`uv run python scripts/flow.py compass research spec web`; it gives every agent the same environment.
 
-## 4. What was decided
+**Approval today:**
 
-**For every agent**
+- After Compass: real (version and hash), on `/ui/` and on the website.
+- After Research: the website has a "Write my plan" button but records no yes and shows no estimate. Elsewhere Spec
+  needs no yes and picks the newest usable research run itself.
+- After Spec: real; the run waits at `awaiting_g2` (looks view, then `POST /api/runs/{id}/g2`). The test bench approves
+  by itself.
+- Verify is never called for a book. The harness is started by hand with a book folder.
 
-1. Assume what a normal app would do, show it, and let the person change it at approval. Ask only when a wrong guess
-   would change which screens get built.
-2. What the person said or chose is used and not changed, unless it cannot work as said; then they are told.
-3. The app must be logically right and look premium, never generic or "AI slop". Effects, animation, motion,
-   transitions, layout, fonts and images are compulsory, and consistent across all screens.
-4. The harness gets more than enough context **and stays free on design.** Suggestions, never hard-coded looks: the
-   product makes any kind of app.
-5. Up to 60 screens now. 120 and more later. Screen 60 is as deep as screen 1. The first screen is the best one.
-6. English first, Hindi later.
+## 4. What the owner asked for, in plain words
 
-**Models and budget** (the owner's words: Sonnet only in Spec and only where it matters; Haiku otherwise; the model or
-vendor must be changeable later)
+**Every agent**
 
-- Claude Haiku 5.5 (`claude-haiku-5-5`) for Compass, Research, Verify and Spec's lighter calls.
-- Claude Sonnet 5.6 (`claude-sonnet-5-6`) only for Spec's `deep` calls: `look`, `look_ideas`, `screen_layouts`,
-  `screen_works`, `operations`, `patterns`, `settle`, `things`, `ways`. The other eleven are `standard`.
-- Engines name a route (`fast`, `standard`, `deep`), never a model. The setting is per process: Spec gets
-  `fast=claude-haiku-5-5,standard=claude-haiku-5-5,deep=claude-sonnet-5-6`; Compass and Research get
-  `claude-haiku-5-5`. `scripts/flow.py` hands every agent the same environment, so start them one at a time with their
-  own `MODEL_ROUTES`, or add a per-agent setting there.
-- **Sonnet 5.6 has no row in `pricing.yaml`, so every call to it is refused today.** Add the row first.
+- Working, normal and realistic. Not over-complicated, not over-simplified.
+- Assume what a normal app does, show it, let the person change it. Ask only what matters.
+- The app is logically right and never defective or bad-looking. It is modern and advanced: effects, animation, motion,
+  transitions, layout, structure, fonts, pictures and premium colours. Never generic or "AI slop".
+- Every screen is deep, and all screens are consistent with each other, at 10, 20 and 60 screens. 120 and more is later.
+- What the person said or chose counts everywhere, not only for features.
+- The harness gets more than enough context, with choices to pick from, and is never tied down in design. Nothing is
+  hard-coded to one kind of app.
+- Agents run one after another, each with its own page, its cost and time shown, and the person's yes. Any clear yes moves on.
+- Result quality first, without wasting tokens. The model or vendor can be changed later.
+- Only Spec uses Sonnet, and only where it matters; Haiku otherwise. No Claude Code as a model.
+
+**Compass**
+
+- Price, tax, refunds, who approves, what a screen shows, success messages: assume, from the country and kind of app.
+- Both the admin side and the customer side when the app needs both, if it does not complicate it.
+- Offer features as choices; add the necessary ones itself only when 110% sure (more come from Research).
+- Ask iPhone, Android or both, nicely. Guest and social sign-in are there. English now, Hindi lower. Accessibility added.
+- Ask the design questions together, with eye-pleasing, premium colours.
+
+**Research**
+
+- Read Compass's output correctly, write good searches, get correct results.
+- Show a cost estimate. Search always with a key (Keenable, Tavily).
+- Write more than enough detail for the next agent at 10, 20, 40 and 60 screens.
+
+**Spec**
+
+- Under 60 screens: more than sufficient, detailed and correct, split into shared context and per-screen context.
+- Enhance the person's input only where it is logically wrong; features may be added.
+- Consider the first screen with care: correct routing, signed in and out, sign-in and payment pretend, loading and error
+  states, and the layout and structure of the whole app.
+- Make it detailed from what Compass and Research gathered. Add reminder times.
+
+**Verify**
+
+- Not compulsory to act: it works only when it finds something missing, wrong or thin, and then fixes or adds it.
+- It is the last source of context: a shared part that is neither too long nor too short, the same search button, top
+  bar and bottom bar everywhere (screens are built in parallel), a more advanced first screen, more logic, design and
+  picture suggestions, good icons. The owner mentioned using design "skills".
+- It gives freedom: suggestions, never a design that binds the builder.
+
+## 5. Models, money, keys
+
+- **Models.** Claude Haiku 5.5 (`claude-haiku-5-5`) for Compass, Research, Verify and most of Spec. Claude Sonnet 5.6
+  (`claude-sonnet-5-6`) for Spec's chosen `deep` calls. Engines name a route (`fast`, `standard`, `deep`), never a model.
+  - Compass and Research: `MODEL_ROUTES=claude-haiku-5-5`
+  - Spec: `MODEL_ROUTES=fast=claude-haiku-5-5,standard=claude-haiku-5-5,deep=claude-sonnet-5-6`
+  - `flow.py` hands all agents one environment: start them one at a time, or add a per-agent setting to it.
+- **Sonnet 5.6 has no row in `pricing.yaml`: every call to it is refused until there is one** (C1).
 - Prices per million tokens: Haiku 0.10 in, 0.50 out (five times that above 100,000 prompt tokens); Sonnet 2 and 10.
-- **USD 7 in all** for testing these changes. Each agent keeps its own cap and spend record, and nothing adds them up:
-  set each cap, and sum them after every run. Spec is the only costly one. Check `just budget` before the first run.
-  Spec's own record showed nothing spent. The project ceiling is USD 8 (D-125).
-- Live needs `LLM_MODE=live`, set in the launch shell with the caps. No other switch.
-- `.env` in the main folder's root has the Anthropic, Keenable and Tavily keys (presence checked only; never read or
-  print it). A worktree has none: point `MDE_ENV_FILE` at the main folder's.
+- Reasoning: the gateway accepts `none`, `low`, `medium`, `high`; it already runs Haiku's `low` as `medium`.
+- **Money: USD 7 in all** for testing these changes. Project ceiling USD 8.
+- Live needs `LLM_MODE=live` in the launch shell. There is no other switch.
+- `.env` in the main folder's root has the Anthropic, Keenable and Tavily keys (presence checked only; never read or print
+  it). A worktree has none: set `MDE_ENV_FILE` to the main folder's.
 
-**Per agent** (tasks: checklists A to D)
+## 6. Agent by agent: the picture
 
-- **Compass:** still at most 8 questions, plus the look pictures. Two new questions: how money is paid (only when money
-  is involved) and Android, iPhone or both. Necessary features come pre-ticked, marked "added by us". Admin side when
-  someone must run the app. A failed writing step is never silent.
-- **Research:** reads the whole package, shows a cost estimate, searches only with a key, gets a `large` size, writes a
-  full sheet for every working screen.
-- **Spec:** every screen deep and consistent; everything said is placed; signed-in and signed-out rules; a checklist for
-  every list and form; one hand-over file.
-- **Verify:** the owner wants it to **fix and add, not only report**, and to do nothing when nothing is wrong. It is the
-  last source of context. It defines shared parts once, deepens thin screens, gives design and picture suggestions and
-  protects the person's choices. It does not split context or write `task.md`.
+Task detail is on the checklist; this is the shape of each job.
 
-## 5. How context reaches each harness worker
+**Compass (A1 to A21).** Keeps its eight-question limit. Already there: the four-part look step, a contrast check, an
+outline that adds needed features and asks who looks after the app, editing a guessed line at approval, and caps and
+retries in the gateway. Main new work: named assumptions; a money question; a platform question; "added by us"; guest and
+social sign-in; status colours, picture and effect fields; channel and refusal line on messages; telling the person when
+a part is basic. **Watch:** a new package field must be added in Compass, then in every reader (compass-intake's two book
+readers and Research's intake), or it is silently lost. The package is not in the frozen contracts. There are two
+approval pages.
 
-The owner thinks about this a lot. Read from code; no real-model run has shown it.
+**Research (B1 to B10).** Already there: a full-sheet structure, Tavily failover and credit counting, a "Write my plan"
+button. Main new work: keyed search only; a cost estimate for book runs; a `large` size; full sheets for everything the
+user asked; higher reasoning on the thinking steps; a recorded yes.
 
-- **Shared by all, cached:** app facts, look, routes, the shared parts (kit, base, runtime) and up to two approved
-  example screens.
-- **Shared by a group:** the data and rules that group uses.
-- **Own task:** that screen's content, actions, recommended layout and states, and notes about shared changes.
+**Spec (C1 to C17).** Already there: whole layouts with a recommended one, many per-screen questions (states, double
+press, lost answer), 20 code checks on the book, an estimate screen, critics that ask what a builder would have to make
+up. Main new work: the Sonnet price and an estimate priced per route; said lines never set aside; choice values; the
+channel name; reminders where the harness reads them; signed-in rules; plural words; a "More" screen.
+
+**Verify (D1 to D13).** Today it never sees a book. Plan: a new book step in `agents/spec/.../run/pipeline.py` before
+`book_check`, so the 20 free checks run on the edited book and the book is printed and hashed once. It reuses Spec's
+screen writer for rewrites (as `book_deepen` does) and Spec's saved-answer call runner, so a resume does not pay twice.
+A book run gets no Verify today even if it were wired: the profile follows the size (small `compact`, medium `standard`,
+large `deep`) and only `deep` runs it.
+
+## 7. Writing for the harness (it will not be changed)
+
+The harness reads `records.json`, builds its own context for each worker, and ignores keys it does not know. So a fact
+must be written where the harness already looks, in the form it accepts.
+
+| Topic | What to do | Why |
+| --- | --- | --- |
+| Message channel | only `push`, `text message`, `sms`, `email`, `mail`, `in the app`, `in_app`, `inbox` | anything else blocks the whole book; Spec writes "inside the app" today |
+| Reminder time and receiver | write them in the sending operation's `does`, or in a rule that names that call, with the message id | no worker reads a message's `when` or `to` |
+| Fonts | put everything in the look's first font group | later groups are dropped |
+| Motion | at most 3 styles; times as `N ms` between 40 and 600; the words "spring" or "linear" pick the curve | seconds are not read (220 ms is used) |
+| Colours | every one `#RRGGBB`; own colour names unlike `ground`, `card`, `text`, `quiet_text`, `main`, `second`, `success`, `warning`, `error`; there is no `info` role | a bad value breaks the build; a same name overwrites the role |
+| Choice values | on operation inputs, `ref` = `Thing.field` with choices; on screen inputs, list the values in `what` or `limits` | otherwise a free text box |
+| State meanings, step worries, look spoilers and sound | move the text into `app`, `everywhere`, a rule, a step's `does` or `done_when`, `must_hold` or `must_not` | these fields reach no worker |
+| Must-have look facts | `character.must_hold` and `must_not` | every worker reads them; the art director may change colours, fonts and motion otherwise |
+| Refused camera or notification | words on the screen itself (moments or failures) with word rows | the phone list's `if_refused` is not read |
+| Phone abilities | only those in `harness/template/runtime/capabilities.json`; contacts, microphone, Bluetooth, NFC, health, speech, background location and in-app purchase are missing; the calendar works | others block |
+| Main places | at most 5 per role; the bar component is named `TabBar`, `BottomBar` or similar | more blocks the book |
+| Screens | at most 60; each written screen has a route, a brief and a layout | more blocks |
+| Sheet size | in a task with several screens, sheets past about 24,000 tokens shrink to one line | keep each screen's sheet well under that |
+| Currency and country | not read from the book: pass `--currency` and `--country` to the harness | |
+| `verify.json` | a finding marked blocker stops the harness | Verify must not leave one in a book meant to build |
+| Hash | `run.json` holds a hash of every book file | change the book before it is printed, never after |
+
+Checking a book: `cd harness && env -u LLM_MODE node src/cli/main.ts check <book folder> --country DE --currency EUR`.
+**Unset `LLM_MODE`, and make sure `harness/.env` does not set it to live: otherwise `check` calls models and costs money.**
+Exit 0 ready, 2 blocked. If only the hash is wrong, `--allow-unverified-hash`.
+
+## 8. How the harness feeds each worker
+
+The owner asks about this. Read from code; no real-model run has shown it.
+
+- **Shared by all, cached:** app facts, look, routes, the shared parts, and up to two approved example screens.
+- **Shared by a group** (at most 7 screens): journeys, data, calls and rules that group uses.
+- **Own task:** that screen's content, actions, recommended layout and states.
 - Order: the main role's first screen, one detail screen and one form; the person approves the look; the hardest screen
-  alone; then the rest by group, the writers of shared data first. At most 6 workers at once.
-- The shared cached text stays the same within a step. It does not grow with each screen; that is what makes it cheap.
-- Workers see the two examples, not every earlier screen. Keep it so.
+  alone; then the rest by group. At most 6 workers at once.
+- The shared text does not grow with each screen; that is what makes it cheap. Workers see the examples, not every
+  earlier screen. It writes no `task.md` from us: Spec and Verify put good content into `records.json`.
 
-## 6. Facts read in the code
+## 9. Order of work
 
-| Fact | Where |
-| --- | --- |
-| Compass starts all writing calls at once with no cap; a failed one gets basic text and the person is not told | `agents/compass/.../engine/package_write.py` |
-| Compass already offers 4 styles, 4 palettes and 2 or 3 layouts, and asks no platform question | `calls/propose_look/`, `catalog/slots.yaml` |
-| Every record of two hand-written sample packages reaches Research's model calls; raw sentences are left out on purpose | `agents/research/.../intake/pack.py` |
-| A large app gets the medium research limits; a missing or refused Keenable key falls back to keyless without stopping; no estimate in book mode | `book/limits.py`, `compose.py`, `adapters/search/keenable.py` |
-| Gateway lifts Haiku to `medium`: at `low`, 33% of extracted items needed a second look, 12% one level up | `packages/llm-gateway/.../pricing.yaml` |
-| Spec writes "inside the app", the harness accepts "in the app", so such a book is refused | `lanes/book/side_messages.py:30`, `harness/template/runtime/capabilities.json` |
-| Report's figure, not rechecked: Spec's size limit counts prose only, so a main screen file was 68,340 characters against 26,000 | report item B-1201 |
-| Report's figure, not rechecked: on a sample, 264 of 677 lines sit in no screen or rule and reach the harness as "undecided", some of them things the user said | report item B-4001 |
-| The harness can change the chosen colours; the hand-over does not mark which the user chose | `harness/src/context/prompts/art-director.txt`, `intake/book-schema.ts` |
-| Each worker reads the look's `must hold` list | `harness/src/context/app-block.ts` |
-| The harness has Lucide icons, Pexels photos, motion, gradient, Lottie and Skia; blur and glass on iPhone only (from the harness notes) | `harness/template/package.json`, `src/tools/pictures.ts` |
-
-**Settled or corrected, so do not bring them back:** the report's "book fingerprint mismatch" and "sample world dropped"
-claims are false. Social sign-in needs no harness change, because the button only moves on. Verify using Sonnet was
-proposed and dropped by the owner's model rule.
-
-## 7. Order of work
-
-1. **Step one, enough for one real 10-screen run:** Sonnet price row and model settings (C1, C2); the channel name (C5);
-   search only with a key (B3); cost estimates (B2, C15); nothing said is lost (C3); Verify reads the book, is called and
-   runs its free checks (D1 to D3); a failed Compass step is shown (A13). Rough guess: 2 to 4 hours of agent time.
-2. **Quality:** Compass's assumptions and questions (A1 to A12, A14 to A19), Research's depth (B1, B4 to B8, B10),
-   Spec's lists, forms, data and design (C6 to C13), Verify D4 to D11.
-3. **Cleanup and size:** cuts (A20, C14), small items, then runs at 20, 40 and 60 screens.
+0. **Baseline.** Run the offline tests and write down the result. The last recorded state had the type check red (486
+   errors) and 9,694 unit tests passing; neither was run after the 2026-12-31 merge.
+1. **Step one, for one real 10-screen run:** C1, C2, C5, C17 (write for the harness), A13, A21 (with deadlines), B3, B2,
+   C15 (cost shown), C3, and Verify's free checks as book checks (D3). Then the live run.
+2. **Quality:** A1 to A12, A14 to A19; B1, B4 to B8, B10; C4, C6 to C12; D1, D2, D4 to D13.
+3. **Cleanup and size:** A20, C13, C14, B9, then runs at 20 and 60 screens.
 
 **Splitting the work** (`AGENT_PROTOCOL.md`): one lead and at most four helpers, one per agent folder, each editing only
-its own. The lead owns the shared places (gateway, `pricing.yaml`, `spec-core`, `compass-intake`, `flow.py`, contracts)
-and settles **new package fields first**, because Compass writes them and the others read them. Helpers that only search
-or check run on Sonnet (the owner's standing rule for coding sessions; it is not about the product's models).
+its own. The lead owns the shared places (gateway, `pricing.yaml`, `spec-core`, `compass-intake`, `flow.py`, the web
+app) and **defines the new package fields first** (platform, payment, "added by us", status colours, pictures, effects,
+channel, refusal line), because Compass writes them and the others read them. Helpers that only search or check run on
+Sonnet (the owner's rule for coding sessions; it is not about the product's models).
 
-## 8. Testing
+## 10. Testing within USD 7
 
-1. **Baseline first.** The last recorded state (`CURRENT_STATE.md`) had `just typecheck` red with 486 errors and 9,694
-   unit tests passing. It was not run again after the 2026-12-31 merge. Record today's before changing anything.
-2. Offline and free: the agents' tests, then a practice run of the flow (Research's practice findings are made up).
-3. The harness `check` needs its packages installed; the worktree's install is stale.
-4. Live with Haiku and Sonnet as above: 10 screens first. Read the estimates before any larger run.
-5. Look at: sensible assumptions; money and platform asked only when they should be; nothing basic without a warning;
-   choices unchanged; full sheets; consistent shared parts; estimate close to real cost.
+**Offline and free first:**
 
-## 9. Not proven, and open
+```text
+uv run pytest agents/compass -m "not integration and not live" -q
+uv run pytest agents/research -m "not integration and not live" -q
+uv run pytest agents/spec packages/spec-core packages/llm-gateway -m "not integration and not live" -q
+uv run pytest agents/verify -q
+```
 
-- Most of the report's 218 findings are unchecked (`docs/research/context-readiness/`; its files still hold privacy
-  items, which the owner does not want raised).
-- No real model has yet run the chain from the new package to a built app. The harness practice build stops at the
-  shared parts.
+A free book from a sample (placeholder text), to try `records.json` and the harness check:
+
+```text
+SPEC_DATA_DIR=<folder> uv run python -m mde_spec_agent bench run \
+  --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
+```
+
+**Live, in this order.** Set the caps so they add up to 7: a cap counts all runs in its period, and nothing adds the
+three together. Sum the spend after every run.
+
+| Cap | Value |
+| --- | --- |
+| `COMPASS_LIVE_BUDGET_USD` | 1.00 |
+| `RESEARCH_LIVE_BUDGET_USD`, `RESEARCH_TRIPWIRE_USD` | 2.00, 1.80 |
+| `SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD` | 4.00, 3.80 |
+
+1. A 10-screen app, everything on Haiku (Spec about USD 0.5).
+2. The same input, Spec with Sonnet for the app-wide calls (about USD 2.2). **Start a new run.** Saved answers do not
+   record the model or effort, so a resume or `--from-run` returns the old ones.
+3. Compare the two. If Sonnet is not clearly better, stay on Haiku.
+4. With what is left: a 20-screen run (Spec on Haiku about USD 0.9). A 60-screen run (about USD 2.3) only if the money
+   still allows: all of the above plus it does not fit in 7. Compass's and Research's live costs on Haiku are not known.
+
+Commands used before (agent 2 into agent 3 worked offline; agent 1 into agent 2 was never run):
+
+```text
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 uv run python -m evals.compass.live_talk small
+LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 uv run python -m mde_research_agent.book run \
+  --export data/package-talks/small/out/export.json --out data/book-runs/morning
+LLM_MODE=live MODEL_ROUTES=<Spec's line, section 5> uv run python -m mde_spec_agent bench run \
+  --input data/package-talks/small/out/export.json --research data/book-runs/morning/research_book.json
+```
+
+**Look at:** sensible assumptions; money and platform asked only when they should be; nothing basic without a warning;
+choices unchanged; every screen's sheet full; the same shared parts everywhere; the estimate close to the real cost.
+
+**Time limits can bite** when reasoning is raised: Compass calls stop at 55 s (features, look) and 120 s (package); Spec
+calls at about 305 s, deep ones at 420 s. A timed-out Compass call silently becomes basic text.
+
+## 11. Open and unproven
+
+- **For the owner:** the Sonnet split (section 0); whether "web" is a fourth answer to the platform question (they
+  mentioned web apps, and the harness builds them); what "talks.md" is for.
+- All costs are estimates. No real model has run the chain from the new package to a built app.
+- Most of the report's findings are unchecked (`docs/research/context-readiness/`; its files still hold privacy items,
+  which the owner does not want raised). Extra prompt ideas sit in its `notes/lens-*.md` (P-3001 to P-3404).
+- Settled, so do not bring back: the report's "book fingerprint mismatch" and "sample world dropped" claims are false.
+  Social sign-in needs no harness change. Verify on Sonnet was dropped by the owner's model rule.
 - The harness (agent 5) is **not to be changed now**; parked items are on the checklist.
-- The owner mentioned "talks.md" for later; its purpose is unknown.
