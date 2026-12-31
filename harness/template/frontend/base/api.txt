@@ -20,7 +20,7 @@ LAYOUT
 <Rule thickness?=1 tone?='line' upright?/>  (also Divider)   <Spacer size?/>  no size: takes all room left   <Scroll sideways? contentStyle?>
 
 PRESS
-<Press testID label onPress blocked? onBlocked? busy? role?='button' selected? checked? expanded? haptic? veil?=true|false|0..1 onPressIn? onPressOut? style?=style|(state)=>style>{children | ({pressed,focused,blocked,busy}) => …}</Press>
+<Press testID label onPress blocked? onBlocked? busy? role?='button' selected? checked? expanded? haptic? veil?=true|false|0..1 give?=0.98 onPressIn? onPressOut? style?=style|(state)=>style>{children | ({pressed,focused,blocked,busy}) => …}</Press>
    the base of everything touchable: one touch counts once (until a returned promise ends), 44x44 at least, veil, keyboard ring
 <ButtonBase testID label onPress about? busyLabel? busy? blocked? icon? iconAfter? fill?='main'|tone|'none' letters?=tone font?='button' wide?=true showReason?=true reasonNumber?=1 haptic?>
    keeps its width while busy; the reason line has testID <testID>.not_<n>
@@ -41,7 +41,7 @@ INPUT   (with react-hook-form: value={field.value} onChange={field.onChange} onB
 
 LIST
 <List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
-   scrolls itself; inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
+   scrolls itself; the first rows arrive one after another and a new row fades in by itself. inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
 <Section title note? side? level?=2 gap?>   <SwipeRow testID actions=[MenuItem] moreIcon moreLabel>  swipe on the phone, and a button for everyone
 
 OVERLAY   (Escape, Android back and a touch beside it close it; focus stays inside and comes back)

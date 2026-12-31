@@ -14,7 +14,7 @@ jest.mock('@kit', () => {
 jest.mock('expo-router', () => ({ Tabs: () => null }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('@theme', () => ({
-  useTheme: () => ({ tone: new Proxy({}, { get: () => '#000000' }), space: (n = 1) => n * 8, letters: () => ({}), corner: 8, radius: { s: 5, m: 8, l: 14, full: 999 }, buttonCorner: 8, depth: 'soft', elevation: () => ({}), largeText: false, reducedMotion: true }),
+  useTheme: () => ({ tone: new Proxy({}, { get: () => '#000000' }), space: (n = 1) => n * 8, letters: () => ({}), corner: 8, motion: {}, radius: { s: 5, m: 8, l: 14, full: 999 }, buttonCorner: 8, depth: 'soft', elevation: () => ({}), largeText: false, reducedMotion: true }),
 }));
 jest.mock('@runtime', () => ({ announce: () => {}, clock: {}, phone: { haptics: { tap: () => {} } } }));
 jest.mock('../../../../template/runtime/app/moving/go', () => ({

@@ -47,7 +47,7 @@ export function ButtonBase({ testID, label, about, busyLabel, onPress, blocked, 
   );
   return (
     <View style={{ alignSelf: wide ? 'stretch' : 'flex-start', gap: theme.space(0.25) }}>
-      <Press testID={testID} label={about ?? (busy && busyLabel ? busyLabel : label)} onPress={onPress} blocked={blocked} busy={busy} describedBy={grey && showReason ? reasonId : undefined} className={className} style={[face, ground, lifted, style]} {...press}>
+      <Press give={0.97} testID={testID} label={about ?? (busy && busyLabel ? busyLabel : label)} onPress={onPress} blocked={blocked} busy={busy} describedBy={grey && showReason ? reasonId : undefined} className={className} style={[face, ground, lifted, style]} {...press}>
         <View style={{ flexDirection: iconAfter ? 'row-reverse' : 'row', alignItems: 'center', justifyContent: 'center', gap: theme.space(0.5) }}>
           {icon || busy ? (
             <View aria-hidden style={{ minWidth: 20, alignItems: 'center' }}>
