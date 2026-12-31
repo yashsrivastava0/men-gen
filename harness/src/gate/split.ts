@@ -131,7 +131,7 @@ export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise
     d.state.log({ kind: 'gate', result: 'fail', task: task.id, why: `left out: ${dropped(rest).join('; ')}` });
     return publish(g, [d.state.task(task.id)]);
   }
-  const faults = failed ? await charge(d, task.id, j.problems) : [];
+  const faults = failed ? await charge(d, task.id, j.problems, j.log) : [];
   const now = d.state.task(task.id);
   Object.assign(now, restored(now), failed
     ? { status: g.queue.isHeard(task.id) ? 'running' : 'pending', step: 'building' }

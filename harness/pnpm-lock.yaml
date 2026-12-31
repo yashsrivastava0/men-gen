@@ -17,6 +17,69 @@ importers:
       '@earendil-works/pi-schema':
         specifier: 1.12.0
         version: 1.12.0
+      '@expo-google-fonts/andika':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/atkinson-hyperlegible-next':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/big-shoulders':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/bricolage-grotesque':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/commissioner':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/familjen-grotesk':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/inter':
+        specifier: 0.4.3
+        version: 0.4.3
+      '@expo-google-fonts/lora':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/nunito':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/patrick-hand':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/playfair-display':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/radio-canada':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/schibsted-grotesk':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/secular-one':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/shantell-sans':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/space-grotesk':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/stardos-stencil':
+        specifier: 0.4.0
+        version: 0.4.0
+      '@expo-google-fonts/suez-one':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/young-serif':
+        specifier: 0.4.0
+        version: 0.4.0
+      '@expo-google-fonts/zen-maru-gothic':
+        specifier: 0.4.2
+        version: 0.4.2
+      '@expo-google-fonts/zilla-slab':
+        specifier: 0.4.1
+        version: 0.4.1
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.6)
@@ -321,6 +384,69 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
+
+  '@expo-google-fonts/andika@0.4.1':
+    resolution: {integrity: sha512-S9uvDEZZpZ2jw0FBb/iJj62I5DVXrqdrOPILN4x4cm1j2AglnnUh9Xax7FZ/+1nGStBN7W1vsRoLAQ2o+wTLjw==}
+
+  '@expo-google-fonts/atkinson-hyperlegible-next@0.4.1':
+    resolution: {integrity: sha512-tA5NUQCrb4GnQ8kvghyF6Kqw72zr4zSNmMwhCTcHlsu/jE5JoF8Fje5/WwL44y17Lue99pG9cyq3PW5X/7ZDng==}
+
+  '@expo-google-fonts/big-shoulders@0.4.1':
+    resolution: {integrity: sha512-LTjUsdCZaH6cMq6ztLdmmEGKrDOz5szrPrIaS5/zlY7UPXjG3VL4DKYI+jP/Oa145irQ5e6dloqbvt5Phkl96Q==}
+
+  '@expo-google-fonts/bricolage-grotesque@0.4.2':
+    resolution: {integrity: sha512-3GubQsba64icub09CnJJgpgMGjHKRfUuGNzeGZfX9TNLDJMiMXxt6FpeqkbRq5PuizFUHDBwKgsnRp4zxff4iA==}
+
+  '@expo-google-fonts/commissioner@0.4.1':
+    resolution: {integrity: sha512-M+Gdbq507GnODV/+Sc99BD+1X9e7L89n7GTthA373wL3NANFa2s57nOFrGjbciZfrVeVzB2iJKqq8lTO6eEnwA==}
+
+  '@expo-google-fonts/familjen-grotesk@0.4.2':
+    resolution: {integrity: sha512-nQZEXinenR7wYvMCCEm2dxzpGHnFgLSPruXTx5cqfaSYNxsnFWVtS6o/5bNLJaLk5Gp9CBAvWFlAQBiHTrjggw==}
+
+  '@expo-google-fonts/inter@0.4.3':
+    resolution: {integrity: sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw==}
+
+  '@expo-google-fonts/lora@0.4.2':
+    resolution: {integrity: sha512-Bnofh2mIOUKp4KUS48VjaBgug4lQOcw/ftU0NFv5OPtiutL422//G1v63xDZEMUEL6ft4fi5q94/uKcpDjbPag==}
+
+  '@expo-google-fonts/nunito@0.4.2':
+    resolution: {integrity: sha512-1KCWphw/I2ugqfs9iRHUCkPTnomNgGPtF4AvqVquoEKxr0EL+mcLNLgeixsslbaSFevRR6/KJAE3sc8g0VaY0Q==}
+
+  '@expo-google-fonts/patrick-hand@0.4.1':
+    resolution: {integrity: sha512-Z/gioyynhzrsF6Od8E2QKpQooHnEzUmfen9ohVT6uaeWAmQy3pkl9r7AGdJx9ersDSLUciCNFV442leHIieJqQ==}
+
+  '@expo-google-fonts/playfair-display@0.4.2':
+    resolution: {integrity: sha512-mWhBV59RUjSS3aYpytUb7UyHHTnXcHh7epAn7gq+M4XAEh5PuMKUrP8eiUfkJLb6UwHZCi7EhQpUzxHu5OL96w==}
+
+  '@expo-google-fonts/radio-canada@0.4.1':
+    resolution: {integrity: sha512-lXPgBkIb9oLQuwJ9R6gaaR722DnIPW5nqOU+srrERrLxwZIFIwKVebQuPSRvCuGsdN5fxzI2vYBvqNLe3cmFvg==}
+
+  '@expo-google-fonts/schibsted-grotesk@0.4.2':
+    resolution: {integrity: sha512-OqscHDqXmG/noftZFsGvGXiYoJGIZ1HFKXO7dNNEuitIKVA/qzNhrfoBK7upnxsVlC/AubnYEWeTS5QNw2A+HA==}
+
+  '@expo-google-fonts/secular-one@0.4.1':
+    resolution: {integrity: sha512-rm8aKurQfcQJsTRIZ9FVKTq7zd9cVp9uH9RgnQ0bLx6qsVhAAPCIRc0ZNlK4e8g0v+nQg7J6D7ZwUc91atyaeQ==}
+
+  '@expo-google-fonts/shantell-sans@0.4.1':
+    resolution: {integrity: sha512-Xt8cLcp2SPHiTMvtAQETebIBTqSKLmTzHrssik8LIsm0//49PC4o904ewysbh7oo9DQlfj3KTLPyXKg7hoK7fw==}
+
+  '@expo-google-fonts/space-grotesk@0.4.1':
+    resolution: {integrity: sha512-ZVQYw4Ok/pgcSJiufP8oRZE3AVxS9xtmKEUfsurbHkHNdMc/GA1gDXP9G4Cr7KL4KqSc0haexR2TuMigotCn4Q==}
+
+  '@expo-google-fonts/stardos-stencil@0.4.0':
+    resolution: {integrity: sha512-Y/NAaKnIP9zX72FmjGJEHURwxHoj9VwlN/nW0gKjKQEFdn+e972biE1N4qlCA6S3duC2R58g2J1WPb+qs+TUtQ==}
+
+  '@expo-google-fonts/suez-one@0.4.1':
+    resolution: {integrity: sha512-aIAjCsOm27Zf+Mryof+uXHxmls08V4fXqosp9uMznUtNg998fvOHWXXL427WD5s6juJ28hRVVGZjKs4JkydIQw==}
+
+  '@expo-google-fonts/young-serif@0.4.0':
+    resolution: {integrity: sha512-u/139l82R0MbkHp0iboRUyR5NzGboR7LVHEy3ezAFTcvhLWhytVtkWcL20oYIQfguohqmO9i69JHMp0tGMiW2Q==}
+
+  '@expo-google-fonts/zen-maru-gothic@0.4.2':
+    resolution: {integrity: sha512-Vwb2z+DjCfx1HlT9ij/fbSSu7z3rloiyKAR0N+iWRYkFG1S24VPKHCJKf+jrPvS9x1sMKR2HjdFvE1In1bFhnA==}
+
+  '@expo-google-fonts/zilla-slab@0.4.1':
+    resolution: {integrity: sha512-OE760KbokUfXAHC6n1bKfxVKdBxErlSgYPYS52gTPt6g43yLWMRek4LeyYq6rH6gdCk6EmgtGHBHTLaUGtd6Pg==}
 
   '@floating-ui/core@1.8.1':
     resolution: {integrity: sha512-ICELHXRERaMRzWhB8/3NbOyS+2C/bCmb1xblaZnXoI8Uv5L1vRLtw7ZHKKWC3OXstsWfBxQQRYFWnJbE4pR1lA==}
@@ -1743,6 +1869,48 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@expo-google-fonts/andika@0.4.1': {}
+
+  '@expo-google-fonts/atkinson-hyperlegible-next@0.4.1': {}
+
+  '@expo-google-fonts/big-shoulders@0.4.1': {}
+
+  '@expo-google-fonts/bricolage-grotesque@0.4.2': {}
+
+  '@expo-google-fonts/commissioner@0.4.1': {}
+
+  '@expo-google-fonts/familjen-grotesk@0.4.2': {}
+
+  '@expo-google-fonts/inter@0.4.3': {}
+
+  '@expo-google-fonts/lora@0.4.2': {}
+
+  '@expo-google-fonts/nunito@0.4.2': {}
+
+  '@expo-google-fonts/patrick-hand@0.4.1': {}
+
+  '@expo-google-fonts/playfair-display@0.4.2': {}
+
+  '@expo-google-fonts/radio-canada@0.4.1': {}
+
+  '@expo-google-fonts/schibsted-grotesk@0.4.2': {}
+
+  '@expo-google-fonts/secular-one@0.4.1': {}
+
+  '@expo-google-fonts/shantell-sans@0.4.1': {}
+
+  '@expo-google-fonts/space-grotesk@0.4.1': {}
+
+  '@expo-google-fonts/stardos-stencil@0.4.0': {}
+
+  '@expo-google-fonts/suez-one@0.4.1': {}
+
+  '@expo-google-fonts/young-serif@0.4.0': {}
+
+  '@expo-google-fonts/zen-maru-gothic@0.4.2': {}
+
+  '@expo-google-fonts/zilla-slab@0.4.1': {}
 
   '@floating-ui/core@1.8.1':
     dependencies:

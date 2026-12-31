@@ -88,7 +88,7 @@ export const importRules: HouseRule[] = [
       return bad.length ? `${bad.join(', ')} does nothing or something else on the web. Use ask() or phone.<ability> from "@runtime".` : null;
     }),
   },
-  { id: 'HR-24', covers: ['screen', 'kit'], what: 'an effect without a fallback', find: (f) => each(f, 'HR-24', (i) => (EFFECTS.test(i.module) && !i.typeOnly ? `"${i.module}" has no fallback here. Use the effect part of "@kit", which has one.` : null)) },
+  { id: 'HR-24', covers: ['screen', 'kit'], what: 'an effect without a fallback', find: (f) => each(f, 'HR-24', (i) => (EFFECTS.test(i.module) && !i.typeOnly ? `"${i.module}" has no fallback here. Use GradientSurface or GlassSurface of "@kit", which have one.` : null)) },
   {
     id: 'HR-30', covers: ['call'], what: 'storage outside the store contract',
     find: (f) => each(f, 'HR-30', (i) => (STORAGE.test(i.module) || /^runtime\/server\/./.test(appTarget(f.path, i.module)) ? `A call may not reach "${i.module}". Read and write through tx.` : null)),

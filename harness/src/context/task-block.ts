@@ -1,4 +1,5 @@
 /** Block 5: this one task. The sheet, news since the blocks were made, what the caller hands over (design 6.3). */
+import { readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { AppModel, BuildPaths, FaultRecord, Finding, RoleDefinition, SharedNote, TaskRecord } from '../contracts/index.ts';
 import { listFiles, redact } from '../core/index.ts';
@@ -22,8 +23,21 @@ async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> 
 
 const idsIn = (value: unknown): string[] => (Array.isArray(value) ? (value as string[]) : []);
 
+const LOG_LINES = 10;
+/** What the fault report adds to the record's own fields: log lines, the picture's place, the last change, the tries before. */
+async function reportTails(paths: BuildPaths, ids: string[]): Promise<Map<string, string[]>> {
+  return new Map(await Promise.all(ids.map(async (id): Promise<[string, string[]]> => {
+    const lines = (await readFile(join(paths.logs, 'faults', `${id}.md`), 'utf8').catch(() => '')).split('\n');
+    const from = lines.findIndex((l) => l.startsWith('log:'));
+    if (from < 0) return [id, []];
+    const rest = lines.slice(from + 1).filter((l) => l && !l.startsWith('sorted as:'));
+    const log = rest.filter((l) => l.startsWith('  ')).slice(-LOG_LINES);
+    return [id, [lines[from]!, ...log, ...rest.filter((l) => !l.startsWith('  '))]];
+  })));
+}
+
 /** The faults the task names or has spent tries on, and the review's findings, in words (design 6.3, 7.17). `said`: brief keys no longer needed. */
-function wrong(task: TaskRecord, faults: FaultRecord[], findings: Finding[], appDir: string): { text: string[]; said: Set<string> } {
+function wrong(task: TaskRecord, faults: FaultRecord[], findings: Finding[], appDir: string, reports: ReadonlyMap<string, string[]>): { text: string[]; said: Set<string> } {
   const named = idsIn(task.brief.faults);
   const mine = [
     ...faults.filter((f) => named.includes(f.id)),
@@ -41,6 +55,7 @@ function wrong(task: TaskRecord, faults: FaultRecord[], findings: Finding[], app
         ...line('problem', f.message, '    '), ...line('expected', f.expected ?? '', '    '), ...line('got', f.got ?? '', '    '),
         ...line('book lines', f.book_lines.join(', '), '    '), ...line('sorted as', f.sorted_as === 'unsorted' ? '' : f.sorted_as, '    '),
         ...line('tries of this task on it', String(task.tries[f.id] ?? ''), '    '), ...line('no longer open', f.status === 'open' ? '' : f.status, '    '),
+        ...(reports.get(f.id) ?? []).map((l) => `    ${l}`),
       ])),
       ...part('What the review found', 'findings', seen.flatMap((f) => [
         `- ${f.id} (${f.weight}): ${f.screen}${f.where ? `, ${f.where}` : ''}`, ...line('asked', f.question, '    '), ...line('seen', f.note, '    '),
@@ -81,7 +96,8 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
-  const faults = wrong(task, o.faults ?? [], o.findings ?? [], o.appDir);
+  const reports = await reportTails(o.paths, [...new Set([...idsIn(task.brief.faults), ...Object.keys(task.tries)])]);
+  const faults = wrong(task, o.faults ?? [], o.findings ?? [], o.appDir, reports);
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',

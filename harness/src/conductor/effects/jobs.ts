@@ -1,11 +1,12 @@
 /** Runs one code job and says how it ended. A job that throws did not run; it never counts as passed. */
 import type { TaskRecord } from '../../contracts/index.ts';
 import { messageOf } from '../../core/index.ts';
-import type { JobResult, JobSpec } from '../decide/view.ts';
+import { FINAL, type JobResult, type JobSpec } from '../decide/view.ts';
 import { lastRecorded, passedJob, type Parts } from '../parts.ts';
 import { ask } from '../questions.ts';
 import { runIntakeJob, runSkeleton, startPreview } from './skeleton.ts';
-import { runVerify } from './verify.ts';
+import { writeReports } from './reports.ts';
+import { openFaults, runVerify } from './verify.ts';
 
 export function startJob(p: Parts, job: JobSpec): void {
   p.memory.jobs.add(job.key);
@@ -31,8 +32,16 @@ async function run(p: Parts, job: JobSpec): Promise<JobResult> {
       return r.ok ? mark(p, job.key) : { ok: false, ran: true, say: r.say };
     }
     case 'backend-join': {
+      // this run judges anew: what still fails is opened again below
+      for (const f of p.d.state.faults()) if (f.status === 'open' && f.check.startsWith('join:')) await p.d.state.saveFault({ ...f, status: 'fixed' });
       const r = await p.d.backend.join();
-      if (!r.ok) return { ok: false, ran: true, say: r.say };
+      if (!r.ok) {
+        // a proof nobody could run is no fault and no try; after the last repair a person decides
+        const tried = p.d.state.tasks().filter((t) => t.brief.join_fix === true && FINAL.has(t.status)).length;
+        if (!r.problems?.length || tried >= p.d.config.settings.tries.per_fault) return { ok: false, ran: true, say: r.say };
+        await writeReports(p, await openFaults(p, r.problems, null, true), { picture: false });
+        return passedJob; // no mark: phase 7 repairs, then joins again
+      }
       if (p.d.state.build().store !== 'pg') await p.d.state.saveBuild({ store: 'pg' });
       return mark(p, job.key);
     }

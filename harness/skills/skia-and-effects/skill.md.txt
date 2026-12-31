@@ -2,7 +2,7 @@
 name: skia-and-effects
 description: "Blur, glass, gradients and drawn effects, always with a fallback."
 roles: [kit, example, screen, shared-fixer, fixer, editor]
-version: 1
+version: 2
 source: ours
 ---
 An effect is worth it when it carries the idea of the look: a paper edge, a light, a chart that grows. It is not worth it as decoration.
@@ -12,5 +12,6 @@ An effect is worth it when it carries the idea of the look: a paper edge, a ligh
 - The browser preview, slow phones and reduced motion show the plain form. So nothing important may exist only in the effect.
 - One effect on a screen. Never behind small text, never under a list that scrolls.
 - Text on a picture needs a calm area or a tone beneath it. Measure contrast at the brightest place.
+- Ready in '@kit', each with its plain form: <GradientSurface from="main" to="second">, <GlassSurface>, and <BarChart> for a small chart. Use them before drawing your own.
 - Simple shapes, marks and small charts: Drawing is enough and works everywhere.
 - Look at both forms, with effects and without, before done.

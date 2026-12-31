@@ -53,9 +53,15 @@ STATES
 
 MEDIA
 <Picture source (alt | decorative) (ratio width? | width height) standIn? fit?='cover'|'contain' corner? testID?/>
+   source: a picture's ID from the data, `/files/<ID>`, an address, a picked uri or asset(…); on a phone the server's address is added
 <Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 label?/>   Lucide names; no label = decoration
 <Drawing field=[w,h] width? label?>…Path, Circle, Rect, Line, G, Ellipse, Polygon, Polyline, Defs, LinearGradient, RadialGradient, Stop…</Drawing>
 <Lottie source width height standIn? loop? stillAt?=1 label? onEnd?/>   stands still with reduced motion; standIn when it cannot be loaded
+<BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value. No map part.
+
+EFFECTS   (never an effect library; each has a plain form that must look finished, so look at both)
+<GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (web preview) the flat `from`
+<GlassSurface strength?=40 …Column/>   blur or glass on iPhone over a picture or list; Android, web, slow phone: a plain card with a line
 
 MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
 <Appear motion?='enter' from?=12 order?=0>   something arrives; order lets rows follow each other

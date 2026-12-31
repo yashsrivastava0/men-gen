@@ -28,11 +28,24 @@ The other session has phases 3, 4 and 5 (screens open, one whole build, changes)
 | D14 | The shared fixer makes one commit for each request and drops only the failing one | `gate/requests` | `77aae23` |
 | D15 | A child process group is stopped above half the machine's memory (2 to 8 GB) | `workspace/memory` | `77aae23` |
 | Item 2 | Already written before this session: a dead preview server is restarted (`trial/serve.ts`) | its own test | |
+| Item 3 | The kit's gallery is reviewed; a changed builder or book pauses the build (`resume --move-over`); a Mac is kept awake; cancel and restore fixed | `conductor/gallery-review`, `builder-changed`, `sleep-held`, `cancel-restore-look`, `cli/move-over` | `dd7b451` |
+| D16 (part) | `cache.anchor_picture` is read | `context/anchor-picture` | `dd7b451` |
+| Items 6, 8 | TrueSheet and sonner on a phone; calendar, biometrics, keep-awake; a QR code; a tapped element names its file; the phone app gets the server's address | `base/phone-parts` (9 Jest cases), `runtime-app/phone-web`, `phone/qr`, `phone/server-address`, `web/element-file` | `5af35c8` |
+| Skills (D17 part, R11) | layout, depth, pictures, journeys, joining, each loaded by the roles that need it | `skills/needed-skills` | `b2a37a5` |
+| Item 7, D16 | Font files from 21 pinned open-licence packages; a very full "full" demo set; `machine.builds_max` held (a second build is refused); `quality.look_axes_min` readable (left off); plural words in checks | `intake/font-library`, `generators-data/demo-full`, `state/machine-lock`, `checks/look-variety`, `checks/plural-words` | `7f80aee` |
+| R1, R3, R4 | On a phone a stored picture is asked of the app's server; a picked photo travels as its bytes; gradient, glass and bar-chart parts with a plain form. No map part | `base/phone-media`, `runtime-app/picked-files`, `checks/effect-parts` | `ea2bf6d` |
+| R5, R8, R14 | A failed database join is repaired (3 tries, then asks); fault reports hold log lines, a picture, the last change and earlier tries; Verify's report is kept in `/spec`; the gallery review can look at the gallery | `conductor/join-repair`, `compose/join-problems`, `gate/fault-report`, `conductor/verify-report`, `tools/gallery`, `trial/gallery-look` | `168b58f` |
+
+Merged into `main` and `feat/combined-work`: `1cba50d` (pnpm check 930 passed; reference-app and backend-join 11 passed).
 
 ## Written, not proven
 
 - D1, D3: that a real model repairs better from the fault text. D11: that looks come out different. D13: that a real provider accepts a replayed transcript. D7: what a real second model answers.
 - D9: recordings seen only on the small fixture app. D15: the limit on macOS, and against a real build's peak.
+- Items 6 and 8: nothing was seen on a phone or simulator (sheet, toasts, calendar, Face ID, keep-awake, the release build, a camera reading the QR code). The `.ics` download and the wake lock were not seen in a browser.
+- Item 3: the sleep hold on a Mac. The anchor picture's effect on caching.
+- R1, R3, R4: nothing seen on a phone (pictures, upload, HEIC photos, effects, the 3.5 GB "slow phone" limit, which is a guess). Blur, glass and gradient never seen drawn.
+- R5, R8: a real database failure; a report picture from a real browser; a real model on the gallery.
 
 ## What the requirements comparison found (step 1)
 
@@ -66,3 +79,10 @@ Filled in at the end.
 - D5: only money, permission, no-server-call and worked-out lines are forced. The practice test writer names them in its first test, because a stand-in cannot test them.
 - D7: with no second model, or an answer nobody can read, the step is "did not run", never a pass.
 - D15: the limit is not a setting.
+- Item 6: the web preview keeps React Native's Modal (TrueSheet's web side drops test IDs). Dialogs stay Modal everywhere. HeroUI Native is not used.
+- Item 8: the app takes `?server=` only in preview or test builds, and only a local-network address. The phone build is now a release build. The one old test that said "no QR library" now requires the QR code.
+- A build that another worker or session cut in two: `77aae23` holds half of the version block; `dd7b451` completes it.
+- D16: a second build on one machine is now refused with "locked" (`machine.builds_max` is 1), also for two practice builds side by side.
+- D16: `look_axes_min` stays `null`: how many of 7 things a new look must differ in is the owner's choice.
+- R4: the gradient draws on Android at full effects; blur and glass only on an iPhone.
+- R5: a repair of the join may write the backend, the shared calls and rules, and screens; never a test, a generated file or a migration.

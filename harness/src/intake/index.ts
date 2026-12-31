@@ -20,6 +20,7 @@ export { reportText } from './report.ts';
 export { readBook, hashOf } from './read-book.ts';
 export { selfCheck } from './self-check.ts';
 export type { Book } from './book-schema.ts';
+export { shippedFonts, thisMachine } from './checks/machine.ts';
 export type { Machine } from './checks/machine.ts';
 
 /** The model is given whenever the book could be read and every name in it resolves, also when a blocker stops the build. */
@@ -39,7 +40,7 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
       await checkFoundation(read.dir, input.paths), checkDemo(book), checkFormulas(book));
     const verified = await checkVerify(read.dir);
     const owner = await readInputs(input.inputsDir, input.paths.inputs, settings.intake.file_max);
-    items.push(...verified.items, ...owner.items, checkFonts(book, owner.assets));
+    items.push(...verified.items, ...owner.items, checkFonts(book, owner.assets, (await machine.fontLibrary?.()) ?? []));
     asked = verified.questions;
     if (book.works.length && book.looks.length) {
       const made = convertBook(book, { bookHash: read.bookHash, answers: input.answers, assets: owner.assets, taste: owner.taste });

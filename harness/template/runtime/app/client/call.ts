@@ -23,10 +23,23 @@ export interface ClientPorts {
   screen(): string;
   reachable(): boolean;
   log(line: Values): void;
+  /** the bytes of a picked file as a `data:` address */
+  readLocal?(uri: string): Promise<string>;
   /** Before the answer is handed on: the data set it came from, and what a good write brings with it. */
   dataSet?(id: string): void;
   answered?(call: CallSpec, result: AnyResult, sentAt: number): void;
   sending?(call: CallSpec): number;
+}
+
+/** What a picker hands out: an address only this phone or page can read, so the bytes themselves have to travel. */
+const LOCAL = /^(?:blob:|file:\/\/|content:\/\/)\S+$/;
+const isLocal = (v: unknown): v is string => typeof v === 'string' && LOCAL.test(v);
+const holdsLocal = (values: Values): boolean => Object.values(values).some((v) => isLocal(v) || (Array.isArray(v) && v.some(isLocal)));
+async function carried(values: Values, read: (uri: string) => Promise<string>): Promise<Values> {
+  const one = async (v: unknown) => (isLocal(v) ? read(v) : v);
+  const out: Values = {};
+  for (const [name, v] of Object.entries(values)) out[name] = Array.isArray(v) ? await Promise.all(v.map(one)) : await one(v);
+  return out;
 }
 
 const NO_ANSWER = { ok: false, code: '', value: null } as const;
@@ -148,12 +161,14 @@ export function createCaller(ports: ClientPorts) {
       const count = ports.session.count();
       const sentAt = ports.sending?.(spec) ?? 0;
       let result: AnyResult = NO_ANSWER;
-      if (ports.reachable()) {
-        const first = await once(spec, values, meta, request);
+      // a read sends no file; a file is read before the time limit starts
+      const given = ports.readLocal && spec.method !== 'GET' && spec.method !== 'DELETE' && holdsLocal(values) ? await carried(values, ports.readLocal) : values;
+      if (ports.reachable() && ports.session.count() === count) {
+        const first = await once(spec, given, meta, request);
         result = first.result;
         // Rule 4: a write is never sent again by itself; a read once more, but not after its time was up.
         if (!spec.writes && !result.ok && result.code === '' && !first.late && ports.session.count() === count && ports.reachable()) {
-          result = (await once(spec, values, meta, request)).result;
+          result = (await once(spec, given, meta, request)).result;
         }
       }
       if (ports.session.count() !== count) { // rule 6: an answer from before a sign-out or a user switch

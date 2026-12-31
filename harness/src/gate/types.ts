@@ -48,6 +48,7 @@ export interface Judgement {
   problems: Problem[];
   why: string;
   notes: string[]; // unsteady and waiting lines, shown, never blocking
+  log?: string[]; // console lines when the app was run to judge it; they go into the fault reports
 }
 
 export const PASS: Judgement = { verdict: 'pass', problems: [], why: '', notes: [] };

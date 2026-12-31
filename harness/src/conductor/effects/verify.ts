@@ -1,20 +1,32 @@
 /** Checks live as it is published: a recheck after a shared change, or the whole app in phase 5 (design 4.11, 7.18). */
 import { join } from 'node:path';
-import type { Problem, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
+import type { FaultRecord, Problem, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
 import { newId } from '../../core/index.ts';
 import type { JobResult, JobSpec } from '../decide/view.ts';
 import { lastRecorded, type Parts } from '../parts.ts';
+import { writeReports } from './reports.ts';
 
-async function openFaults(p: Parts, problems: Problem[], screen: string | null): Promise<void> {
+/** `again`: what still fails is reopened although it was closed as unfixed, or nothing would be left to repair. */
+export async function openFaults(p: Parts, problems: Problem[], screen: string | null, again = false): Promise<FaultRecord[]> {
   const { d, tasks } = p;
   const at = tasks.now();
+  const opened: FaultRecord[] = [];
   for (const draft of d.checks.faultsOf(problems, screen)) {
     const known = d.state.faults().findLast((f) => f.key === draft.key);
-    if (known && known.status !== 'fixed') { if (known.status === 'open') await d.state.saveFault({ ...known, last_seen: at }); continue; }
+    if (known && known.status !== 'fixed') {
+      if (known.status === 'open' || again) {
+        const seen = { ...known, status: 'open' as const, last_seen: at };
+        await d.state.saveFault(seen);
+        opened.push(seen);
+      }
+      continue;
+    }
     const fault = { ...draft, id: newId('flt'), status: 'open' as const, attempts: known?.attempts ?? 0, first_seen: at, last_seen: at };
     await d.state.saveFault(fault);
     d.state.emit('fault.opened', { fault: fault.id, message: fault.message }, fault.screen ? { screen: fault.screen } : undefined);
+    opened.push(fault);
   }
+  return opened;
 }
 
 /** The marker with the job's key is written last. Without it the job runs again; a check that did not run writes none. */
@@ -35,17 +47,18 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     const whole = await d.checks.whole(live, model);
     if (whole.verdict === 'did-not-run') return { ok: false, ran: false, say: 'The checks of the whole app could not run.' };
     if (whole.verdict === 'fail') {
-      await openFaults(p, whole.steps.flatMap((s) => s.problems), null);
+      await writeReports(p, await openFaults(p, whole.steps.flatMap((s) => s.problems), null), { picture: false });
       return finish('fail');
     }
   }
   const built = await d.trials.buildWeb(live);
-  if (!built.ok) { await openFaults(p, built.problems, null); return finish('fail'); }
+  if (!built.ok) { await writeReports(p, await openFaults(p, built.problems, null), { picture: false }); return finish('fail'); }
   const running = await d.trials.serve(built.app, { mode: 'test', dataDir: join(trial, 'verify') });
   let run: TestRun;
+  const found: FaultRecord[] = [];
   try {
     const problems = await d.trials.startTest(running, model, job.whole ? undefined : job.screens);
-    for (const x of problems) await openFaults(p, [x], x.screen ?? null);
+    for (const x of problems) found.push(...(await openFaults(p, [x], x.screen ?? null)));
     run = await d.trials.runTests(running, { appDir: live, testsDir: join(live, 'tests'), typed: true, model, ...(job.screens ? { screens: job.screens } : {}), ...(job.journeys ? { journeys: job.journeys } : {}) });
   } finally {
     await running.stop();
@@ -55,10 +68,11 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   for (const r of run.results) {
     const guards = r.guards.length > 0;
     if (r.verdict === 'fail' && (!r.unsteady || guards)) {
-      await openFaults(p, [{ check: r.id, file: r.screen ? `frontend/screens/${r.screen}/Screen.tsx` : null, line: null, symbol: r.id, message: r.message ?? r.title, book_lines: r.book_lines, ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}), ...(r.screen ? { screen: r.screen } : {}) }], r.screen);
+      found.push(...(await openFaults(p, [{ check: r.id, file: r.screen ? `frontend/screens/${r.screen}/Screen.tsx` : null, line: null, symbol: r.id, message: r.message ?? r.title, book_lines: r.book_lines, ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}), ...(r.screen ? { screen: r.screen } : {}) }], r.screen)));
     }
     rows.push(mark(r.id, r.screen, r.verdict, { unsteady: r.unsteady, fingerprint: r.screen ? await d.checks.fingerprint(live, model, r.screen) : '', ...(r.message ? { message: r.message } : {}) }));
   }
+  await writeReports(p, found, { seen: run.console });
   for (const screen of job.whole ? [] : job.screens ?? []) {
     const mine = run.results.filter((r) => r.screen === screen);
     const verdict: Verdict = mine.some((r) => r.verdict === 'fail') ? 'fail' : mine.length && mine.every((r) => r.verdict === 'pass') ? 'pass' : 'did-not-run';

@@ -1,9 +1,9 @@
 /** Everything code writes from the app model (design 2.7): made again on every change, seeded once, checked byte by byte. */
 import { readFile, rm } from 'node:fs/promises';
-import { isAbsolute, join, resolve } from 'node:path';
+import { basename, isAbsolute, join, resolve } from 'node:path';
 import type { AppModel, GeneratedManifest, Generators } from '../contracts/index.ts';
-import { HarnessError, appPath, canonicalJson, exists, listFiles, readJson, sha256, writeAtomic } from '../core/index.ts';
-import { appOutputs, appSeeds, isStub, placeholder, shell } from './app/index.ts';
+import { HARNESS_ROOT, HarnessError, appPath, canonicalJson, exists, listFiles, readJson, sha256, writeAtomic } from '../core/index.ts';
+import { appOutputs, appSeeds, isStub, placeholder, shell, withLibraryFonts, type LibraryFamily } from './app/index.ts';
 import { assetFile, dataOutputs, dataSeeds } from './data/index.ts';
 import { compare } from './shared/text.ts';
 
@@ -13,10 +13,25 @@ const FILES = ['global.css', 'frontend/theme/values.ts'];
 
 type Files = Map<string, string | Uint8Array>;
 
-export function createGenerators(): Generators {
+/** The font families the harness can draw: the catalogue names their files in the packages harness/package.json pins. */
+const FONTS = join(HARNESS_ROOT, 'fonts');
+const PACKAGES = join(HARNESS_ROOT, 'node_modules');
+type Installed = LibraryFamily & { licenceText: string };
+
+export function createGenerators(fonts: string = FONTS, packages: string = PACKAGES): Generators {
+  let library: Promise<Installed[]> | undefined;
+  /** The model as it is drawn, with the library's files for the fonts of the look, and the licence that goes with them. */
+  const drawn = async (given: AppModel) => {
+    const all = await (library ??= fontLibrary(fonts, packages));
+    const model = withLibraryFonts(given, all);
+    const used = new Set(Object.values(model.assets).map((asset) => asset.source));
+    const licences = all.filter((f) => used.has(f.from)).map((f): [string, string] => [`shared/generated/assets/licences/${basename(f.dir)}.OFL.txt`, f.licenceText]);
+    return { model, licences };
+  };
   return {
-    async generate(model, appDir) {
-      const files = allOutputs(model);
+    async generate(given, appDir) {
+      const { model, licences } = await drawn(given);
+      const files = new Map([...allOutputs(model), ...licences]);
       const manifest = manifestOf(files, model);
       const before = await oldManifest(appDir);
       for (const [path, data] of files) await writeIfChanged(join(appDir, path), data);
@@ -40,8 +55,9 @@ export function createGenerators(): Generators {
       return written;
     },
 
-    async verify(model, appDir) {
-      const wanted = manifestOf(allOutputs(model), model).files;
+    async verify(given, appDir) {
+      const { model, licences } = await drawn(given);
+      const wanted = manifestOf(new Map([...allOutputs(model), ...licences]), model).files;
       wanted[MANIFEST] = sha256(canonicalJson({ files: { ...wanted } }));
       const different: string[] = [];
       for (const path of Object.keys(wanted).sort(compare)) {
@@ -56,6 +72,20 @@ export function createGenerators(): Generators {
 
     shell, placeholder, isGenerated, isStub,
   };
+}
+
+/** A family whose package is not installed, or holds other bytes, is left out: the app then says its font is missing. */
+async function fontLibrary(dir: string, packages: string): Promise<Installed[]> {
+  const catalogue = join(dir, 'catalogue.json');
+  if (!(await exists(catalogue))) return [];
+  const { families } = await readJson<{ families: Omit<LibraryFamily, 'dir'>[] }>(catalogue);
+  const found = await Promise.all(families.map(async (family) => {
+    const home = join(packages, family.from.slice(0, family.from.lastIndexOf('@')));
+    const licenceText = await readFile(join(home, family.notice), 'utf8').catch(() => null);
+    const whole = await Promise.all(family.files.map((file) => readFile(join(home, file.file)).then((bytes) => sha256(bytes) === file.sha256, () => false)));
+    return licenceText !== null && whole.every(Boolean) ? { ...family, dir: home, licenceText } : null;
+  }));
+  return found.filter((family) => family !== null);
 }
 
 export function isGenerated(path: string): boolean {

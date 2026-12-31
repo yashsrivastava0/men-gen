@@ -1,6 +1,6 @@
 /** HR-07, HR-08, HR-18: every text a person sees comes from the words of the app. */
 import ts from 'typescript';
-import type { Problem } from '../../contracts/index.ts';
+import type { AppModel, Problem } from '../../contracts/index.ts';
 import type { SourceView } from '../source.ts';
 import { isStringy, possibleTexts, walk } from '../source.ts';
 import { at, DRAWN, type HouseRule, type RuleContext } from './rule.ts';
@@ -19,7 +19,26 @@ export function sayCalls(file: SourceView): { node: ts.CallExpression; keys: { t
   return out;
 }
 
-export const wordsOf = (ctx: Pick<RuleContext, 'model'>) => ctx.model.words[ctx.model.app.languages[0] ?? ''] ?? {};
+export const PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
+const FORM = new RegExp(`^(.+)\\.(${PLURAL_FORMS.join('|')})$`);
+
+/**
+ * The plain keys of plural words, as the generator makes them (src/generators/app/words.ts, pluralKeys): wherever there is
+ * an `.other` form, `say('x.count', { count })` picks a form while running. It takes `count` and every value of its forms.
+ */
+export function pluralWords(all: AppModel['words']): AppModel['words'][string] {
+  const entries = Object.values(all).flatMap((words) => Object.entries(words));
+  const plain: AppModel['words'][string] = {};
+  for (const [key, word] of entries) if (key.endsWith('.other')) plain[key.slice(0, -'.other'.length)] = { ...word, placeholders: ['count'] };
+  for (const [key, word] of entries) {
+    const base = Object.hasOwn(plain, key) ? key : FORM.exec(key)?.[1] ?? '';
+    if (Object.hasOwn(plain, base)) plain[base]!.placeholders = [...new Set([...plain[base]!.placeholders, ...word.placeholders])];
+  }
+  return plain;
+}
+
+/** The words of the app's main language, and the plain keys of its plurals. */
+export const wordsOf = (ctx: Pick<RuleContext, 'model'>): AppModel['words'][string] => ({ ...ctx.model.words[ctx.model.app.languages[0] ?? ''], ...pluralWords(ctx.model.words) });
 
 export function nearest(name: string, known: string[]): string {
   const score = (a: string, b: string) => {

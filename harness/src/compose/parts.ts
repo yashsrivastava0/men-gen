@@ -21,11 +21,12 @@ import { roleOf } from '../roles/index.ts';
 import { createRunner } from '../runner/index.ts';
 import { createSkills } from '../skills/index.ts';
 import { createState } from '../state/index.ts';
+import { takeBuildSlot } from '../state/lock.ts';
 import { createPictures, createTools } from '../tools/index.ts';
 import { createTrials } from '../trial/index.ts';
 import { createProcesses, createWorkspace } from '../workspace/index.ts';
 import {
-  endable, envWithFile, intakeOfBuild, lookProblemsOf, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
+  endable, envWithFile, intakeOfBuild, lookProblemsOf, onBuildSlot, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
 } from './adapters.ts';
 import { backendPart } from './backend-join.ts';
 import { trackRunner, type TrackedRunner } from './close.ts';
@@ -86,7 +87,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
   const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
-  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf, ask: modelPort.ask });
+  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf(paths, config.settings.quality.look_axes_min), ask: modelPort.ask });
   const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
   const tables = createBackend({ processes, state });
   const requests = createRequests(forChanges);
@@ -105,12 +106,14 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   });
   // so a build begun with another builder or another book is not simply continued (design 4.14)
   const builtWith = async (bookDir: string) => ({ versions: await currentVersions(), bookHash: (await readBook(bookDir, config.settings.intake.file_max)).bookHash });
+  // a build takes one of the computer's places (machine.builds_max); the other commands that lock a build do not
+  const building = onBuildSlot(lock, () => takeBuildSlot(config.settings.machine.builds_max, clock));
   const conductor = endable(createConductor({
-    builtWith, paths, config, clock, state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
+    builtWith, paths, config, clock, state: building.state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
     intake: intakeOfBuild(state, runIntake), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
   }), state, lock.held);
   return {
     config, paths, state, processes, workspace, models, generators, modelPort, context, runner, checks, trials, gate,
-    requests, changes, pictures, toolbox, conductor, phone, lock, probe: (jobs) => modelPort.probe(jobs),
+    requests, changes, pictures, toolbox, conductor, phone, lock: building, probe: (jobs) => modelPort.probe(jobs),
   };
 }

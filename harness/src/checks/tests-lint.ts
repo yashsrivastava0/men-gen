@@ -8,6 +8,7 @@ import { listFiles } from '../core/index.ts';
 import { neededTests } from './checklist.ts';
 import { fullId, problem, sortProblems } from './deps.ts';
 import { knownIds } from './house/acting.ts';
+import { pluralWords } from './house/words.ts';
 import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
 
@@ -29,7 +30,7 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
   const files = (await listFiles(join(appDir, 'tests'))).map((f) => `tests/${f}`)
     .filter((f) => !f.startsWith('tests/generated/') && !f.endsWith('/typed.spec.ts') && (!screen || f.startsWith(`tests/${screen}/`)));
   const { lines, ids } = bookLines(model);
-  const words = new Set(Object.values(model.words).flatMap((w) => Object.keys(w)));
+  const words = new Set([...Object.values(model.words), pluralWords(model.words)].flatMap((w) => Object.keys(w)));
   const say = (file: string, line: number | null, message: string, symbol: string | null = null) => out.push(problem('TL', file, line, message, { symbol, ...(screen ? { screen } : {}) }));
 
   for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) for (const why of stateProblems(await readFile(join(appDir, path), 'utf8'), model)) say(path, null, why);

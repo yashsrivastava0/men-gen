@@ -40,7 +40,7 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
       ...(r.message ? { message: r.message } : {}),
     }));
   });
-  const judged: Judgement = problems.length ? { ...failWith(problems), notes }
+  const judged: Judgement = problems.length ? { ...failWith(problems), notes, log: first.console.slice(-20) }
     : missing.length ? { ...didNotRun(missing.join('; ')), notes } : { ...PASS, notes };
   rows.push({ item: o.screen, check: WHOLE, screen: o.screen, verdict: judged.verdict, unsteady: false, fingerprint, commit: o.commit, at });
   await d.state.addVerifications(rows);
