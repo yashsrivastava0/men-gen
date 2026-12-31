@@ -45,10 +45,16 @@ function callsNamed(model: AppModel, sentences: string[]): string[] {
 
 const TOKEN = /(^|_)(access|refresh|session|id)_?token$/i;
 
+/** The thing a signed-in person is a row of, as `me` names it: its `id`, or a `member_id`, `user_id` … field. */
+function personOfMe(model: AppModel): string {
+  const fields = model.shared.me?.fields ?? {};
+  return fields.id?.refers_to || ['user_id', 'member_id', 'person_id', 'account_id'].map((name) => fields[name]?.refers_to).find(Boolean) || '';
+}
+
 /** A write open to everybody whose answer names the person. One that is given a token only renews a sign-in. */
 export function signsIn(model: AppModel, call: CallRecord): boolean {
   if (call.sign_in || !call.writes || Object.keys(call.in).some((name) => TOKEN.test(name))) return false;
-  const person = model.shared.me?.fields.id?.refers_to ?? '';
+  const person = personOfMe(model);
   return Object.entries(call.out).some(([name, field]) => {
     if (field.of || field.with_error || field.many || (field.type !== 'id' && field.type !== 'reference') || !field.ref.endsWith('.id')) return false;
     return name === 'user_id' || (person !== '' && thingBehind(model, field.ref) === person);

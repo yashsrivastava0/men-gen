@@ -89,6 +89,9 @@ test('only what the model says about loading and signing in becomes a setting', 
   expect(reloadFacts(model, { ...me, reload_on: ['online'], reload_after: [] })).toEqual({ filledBy: 'getMe' });
   expect(reloadFacts(model, { ...me, reload_on: [] })).toEqual({});
   expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
+  // a book may name the person by `member_id` in `me` and in the answer of signing in (seen in a live build)
+  const byMember = { ...model, shared: { me: { fields: { member_id: { refers_to: 'Person' } } } }, calls: { signIn: call({ method: 'POST', writes: true, sign_in: false, out: { member_id: field('id', 'Person.id') } }) } } as unknown as AppModel;
+  expect(signsIn(byMember, byMember.calls['signIn']!)).toBe(true);
 });
 
 describe.each(models)('%s', (name, load) => {
