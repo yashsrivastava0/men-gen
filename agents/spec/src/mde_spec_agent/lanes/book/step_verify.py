@@ -19,8 +19,9 @@ from mde_spec_agent.lanes.book.screen_write import Writer, portions, with_questi
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_agent.lanes.book.step_screens import CRITIC, STILL
 from mde_spec_agent.run.store import NotFound
-from mde_spec_core.book import dumps
+from mde_spec_core.book import Book, dumps
 from mde_spec_core.book.checks import STRUCTURE
+from mde_spec_core.book.screens import ScreenWorks
 from mde_spec_core.verify_port import (
     BookAsk,
     BookNote,
@@ -120,6 +121,28 @@ async def _rewrite(run: BookRun, w: Writer, notes: Sequence[BookNote]) -> tuple[
     return closed, failed
 
 
+def _keep_open(book: Book, was: Mapping[str, ScreenWorks]) -> list[str]:
+    """What waits for the person stays theirs to answer: a line with a stand-in that a writer closed, reworded or left
+    out is put back as it was."""
+    kept: list[str] = []
+    for screen, old in was.items():
+        new = book.work(screen)
+        for name in ("parts", "inputs", "actions", "moments"):
+            rows: list[Any] = getattr(new, name)
+            for line in getattr(old, name):
+                if not line.stand_in:
+                    continue
+                at = next((i for i, x in enumerate(rows) if x.id == line.id), None)
+                if at is None:
+                    rows.append(line)
+                elif rows[at].stand_in != line.stand_in:
+                    rows[at] = line
+                else:
+                    continue
+                kept.append(line.id)
+    return kept
+
+
 def _close(run: BookRun, notes: Sequence[BookNote], closed: Mapping[str, Sequence[str]]) -> None:
     """A line that was left open and is now answered is open no more."""
     done = {(n.screen, n.about) for n in notes if n.about and n.question in closed.get(n.screen, ())}  # fmt: skip
@@ -184,7 +207,10 @@ async def verify_step(run: BookRun) -> None:
     writable = set(written) if earlier is None else set(written) - settled
     notes = [n for n in review.notes if n.screen in writable]
     before = _sheets(w, written)
+    was = {s: run.book.work(s).model_copy(deep=True) for s in written}
     closed, failed = await _rewrite(run, w, notes)
+    if kept := _keep_open(run.book, was):
+        run.note("verify", "kept open for the person, as before", kept)
     review.added = [a for a in review.added if a.screen in writable]
     apply_review(run.book, review)
     _close(run, notes, closed)

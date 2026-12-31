@@ -40,6 +40,14 @@ def test_a_run_asks_verify_and_writes_what_is_left_open(small, whole_run) -> Non
     assert (folder / VERIFIED).is_file() and (folder / BEFORE).is_file()
 
 
+def _go(run: Any, *names: str) -> None:
+    async def go() -> None:
+        for name in names:
+            await STEPS[name](run.ctx)
+
+    asyncio.run(go())
+
+
 class _Finds:
     """A verifier that finds one thing on the first screen, or what the test gives it."""
 
@@ -54,17 +62,8 @@ class _Finds:
 
 def _written(open_book, small, **answers: Any):
     run = open_book(small, answers=answers)
-    for name in (
-        "book_loosen",
-        "book_backbone",
-        "book_looks",
-        "book_freeze",
-        "book_anchors",
-        "book_screens",
-        "book_deepen",
-        "book_family",
-    ):
-        asyncio.run(STEPS[name](run.ctx))
+    _go(run, "book_loosen", "book_backbone", "book_looks", "book_freeze")
+    _go(run, "book_anchors", "book_screens", "book_deepen", "book_family")
     return run
 
 
@@ -79,7 +78,7 @@ def _one_note(book: Any) -> BookReview:
 def _verify(run: Any, monkeypatch: pytest.MonkeyPatch, find: Callable[[Any], BookReview]) -> dict[str, Any]:  # fmt: skip
     monkeypatch.setattr(step_verify, "load_book_verifier", lambda: _Finds(find))
     run.ctx.runner.asked.clear()
-    asyncio.run(STEPS["book_verify"](run.ctx))
+    _go(run, "book_verify")
     store, run_id = run.ctx.store, run.ctx.run_id
     return {
         "report": json.loads(store.read_text(run_id, REPORT)),
@@ -122,3 +121,22 @@ def test_a_check_that_did_not_run_is_said(open_book, small, monkeypatch) -> None
     run = _written(open_book, small)
     out = _verify(run, monkeypatch, lambda book: BookReview(not_checked=["ver.book.same"]))
     assert out["report"]["findings"][0]["reason"].startswith("Verify did not check ver.book.same")
+
+
+def test_what_waits_for_the_person_is_not_closed_by_a_writer(open_book, small) -> None:
+    run = _written(open_book, small)
+    screen = run.book.works[0].id
+    one, two = run.book.work(screen).parts[:2]
+    for line, words in ((one, "Hello"), (two, "Bye")):
+        line.origin, line.stand_in, line.says = "open", f"until you decide: {words}", words
+    was = {screen: run.book.work(screen).model_copy(deep=True)}
+    now = run.book.work(
+        screen
+    )  # as a writer might leave it: one line closed and reworded, one left out
+    now.parts[0].origin, now.parts[0].stand_in, now.parts[0].says = "decided", "", "App name"
+    del now.parts[1]
+    assert step_verify._keep_open(run.book, was) == [one.id, two.id]
+    after = {p.id: (p.origin, p.stand_in, p.says) for p in run.book.work(screen).parts}
+    assert after[one.id] == ("open", "until you decide: Hello", "Hello")
+    assert after[two.id] == ("open", "until you decide: Bye", "Bye")
+    assert step_verify._keep_open(run.book, was) == []
