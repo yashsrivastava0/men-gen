@@ -45,7 +45,7 @@ export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
   request: z.strictObject({ max: count, timeout_min: some }),
   change: z.strictObject({ editor_screens: count }),
   task: z.strictObject({ turns_max: perRole(some), cost_max: perRole(money), minutes_max: some, stall_s: some, disputes_max: count }),
-  budget: z.strictObject({ build: money, phase: money, warn_at: share }),
+  budget: z.strictObject({ build: money, phase: money, warn_at: share, vendor_total: z.record(z.string(), money).optional() }),
   intake: z.strictObject({ screens_max: some, file_max: some, ready_ttl: some, allow_unverified_hash: z.boolean() }),
   backpressure: z.strictObject({ trial_queue: some, fixer_queue: some, gate_queue: some }),
   queue: z.strictObject({ age_step_min: some }),

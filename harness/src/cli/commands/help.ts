@@ -2,9 +2,9 @@
 import { EXIT_TEXT } from '../exit.ts';
 
 export const USAGE: Record<string, string> = {
-  check: 'check <book folder> [--country DE] [--currency EUR] [--allow-unverified-hash]',
-  build: 'build <book folder> [--name <app>] [--country DE] [--currency EUR] [--allow-unverified-hash] [--inputs <folder>] [--no-web] [--port <n>] [--answers yes]',
-  resume: 'resume <app> [--allow-unverified-hash] [--move-over] [--no-web] [--port <n>] [--answers yes]',
+  check: 'check <book folder> [--country DE] [--currency EUR] [--allow-unverified-hash] [--settings <file>] [--max-usd <n>]',
+  build: 'build <book folder> [--name <app>] [--country DE] [--currency EUR] [--allow-unverified-hash] [--inputs <folder>] [--no-web] [--port <n>] [--answers yes] [--settings <file>] [--max-usd <n>]',
+  resume: 'resume <app> [--allow-unverified-hash] [--move-over] [--no-web] [--port <n>] [--answers yes] [--settings <file>] [--max-usd <n>]',
   status: 'status <app> [--json]',
   wish: 'wish <app> "<text>"',
   add: 'add <app> <folder>',
@@ -14,7 +14,7 @@ export const USAGE: Record<string, string> = {
   open: 'open <app> [--port <n>]',
   studio: 'studio <book folder|app> [--country DE] [--currency EUR] [--allow-unverified-hash] [--port <n>]',
   clean: 'clean <app> [--yes]',
-  models: 'models',
+  models: 'models [--settings <file>]',
   help: 'help',
 };
 const SAYS: Record<string, string> = {
@@ -40,6 +40,8 @@ export function helpText(): string {
     ...Object.entries(USAGE).flatMap(([name, usage]) => [`  ${usage}`, `      ${SAYS[name]}`]),
     '', 'All commands take --builds <dir> (default: harness/builds).',
     'Practice mode is the default: no real AI, no cost. LLM_MODE=live is the one switch for real models.',
+    '--settings <file> holds what differs from config/settings.yaml (see config/vendors/); the build remembers it.',
+    '--max-usd <n> stops this run when it has spent that much. budget.vendor_total caps each vendor over all builds.',
     'While a build runs: Ctrl+C once pauses and saves, twice stops now.',
     '', 'Exit numbers', ...EXIT_TEXT.map(([code, text]) => `  ${String(code).padStart(3)}  ${text}`),
   ].join('\n');

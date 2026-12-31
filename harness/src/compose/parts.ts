@@ -45,6 +45,7 @@ export interface PartsInput {
   env: Record<string, string | undefined>;
   clock: Clock;
   practice?: PracticeOptions | undefined;
+  maxRunMicroUsd?: number | undefined;
 }
 
 export interface Parts {
@@ -86,7 +87,10 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const skills = createSkills(join(HARNESS_ROOT, 'skills'));
   const context = createContext({ paths, config, skills, roleOf, opHelp: opHelpFor });
   const answers = typeof o.practice === 'object' ? o.practice.answers : practiceAnswers({ paths, state });
-  const modelPort = createModelPort({ config, state, clock, env, ...(config.live ? {} : { practice: createPracticeModel(defaultPractice(answers)) }) });
+  const modelPort = createModelPort({
+    config, state, clock, env, ...(config.live ? {} : { practice: createPracticeModel(defaultPractice(answers)) }),
+    ...(config.spend_file ? { spendFile: config.spend_file } : {}), ...(o.maxRunMicroUsd ? { maxRunMicroUsd: o.maxRunMicroUsd } : {}),
+  });
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
   const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));

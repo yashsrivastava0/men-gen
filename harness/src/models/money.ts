@@ -3,18 +3,26 @@ import type { HarnessConfig, Phase, StateStore } from '../contracts/index.ts';
 
 export class Money {
   private held = 0;
+  private ran = 0; // what this process has spent, against `--max-usd`
   private warned = false;
   private readonly budget: HarnessConfig['settings']['budget'];
   private readonly state: StateStore;
+  private readonly maxRun: number;
 
-  constructor(config: HarnessConfig, state: StateStore) {
+  constructor(config: HarnessConfig, state: StateStore, maxRun = Number.POSITIVE_INFINITY) {
     this.budget = config.settings.budget;
     this.state = state;
+    this.maxRun = maxRun;
   }
 
   fits(phase: Phase, amount: number): boolean {
     const { ledger } = this.state;
-    return ledger.spent() + this.held + amount <= this.budget.build && ledger.spent({ phase }) + this.held + amount <= this.budget.phase;
+    return ledger.spent() + this.held + amount <= this.budget.build && ledger.spent({ phase }) + this.held + amount <= this.budget.phase
+      && this.ran + this.held + amount <= this.maxRun;
+  }
+
+  add(cost: number): void {
+    this.ran += cost;
   }
 
   /** nothing is in flight, so waiting cannot make room */

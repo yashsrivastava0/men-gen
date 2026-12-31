@@ -1,6 +1,9 @@
 /** Puts the parts together: the only place, with `src/cli`, that sees them all (PLAN.md section 3). */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { BuildPaths, Conductor, HarnessConfig, IntakeResult, StateStore } from '../contracts/index.ts';
-import { buildPaths, systemClock } from '../core/index.ts';
+import { buildPaths, systemClock, writeAtomic } from '../core/index.ts';
+import { existsSync } from 'node:fs';
 import { loadConfig } from '../config/index.ts';
 import { prepareStudio } from '../studio/build.ts';
 import { mountStudio } from '../studio/routes.ts';
@@ -19,6 +22,10 @@ export interface ComposeOptions {
   app: string; // the folder name below buildsDir; buildOptions() finds a free one
   env: Record<string, string | undefined>; // LLM_MODE and the keys; never logged
   practice?: PracticeOptions;
+  /** `--settings`: laid over config/settings.yaml, and remembered by the build (see `keepSettings`) */
+  settingsFile?: string;
+  /** `--max-usd`: the most this process may spend */
+  maxRunMicroUsd?: number;
 }
 
 export interface Harness {
@@ -31,18 +38,26 @@ export interface Harness {
   web(port: number, o?: { studio?: boolean; log?: (line: string) => void }): Promise<{ url: string; stop(): Promise<void> }>;
   /** phase 0 only; takes (folder, options) or one object with `bookDir`, as the commands call it */
   intake(book: string | IntakeRequest, options?: IntakeOptions): Promise<IntakeResult>;
+  /** remembers the `--settings` file in the build folder, so a later command uses it without being told */
+  keepSettings(): Promise<void>;
   close(): Promise<void>;
 }
 
 export async function composeHarness(o: ComposeOptions): Promise<Harness> {
-  const config = loadConfig({ env: o.env });
   const paths = buildPaths(o.buildsDir, appFolderName(o.app));
-  const parts = await makeParts({ config, paths, env: o.env, clock: systemClock, practice: o.practice });
+  // a build begun with `--settings` keeps them: a bare `resume` must not move a free build to a paid vendor
+  const kept = join(paths.state, 'settings-overlay.yaml');
+  const overlayFile = o.settingsFile ?? (existsSync(kept) ? kept : undefined);
+  const config = loadConfig({ env: o.env, ...(overlayFile ? { overlayFile } : {}) });
+  const parts = await makeParts({ config, paths, env: o.env, clock: systemClock, practice: o.practice, maxRunMicroUsd: o.maxRunMicroUsd });
   const { state, conductor, runner, trials, gate, processes, lock } = parts;
   const pages: { stop(): Promise<void> }[] = [];
   let closing: Promise<void> | null = null;
   return {
     config, paths, state, conductor, parts,
+    async keepSettings() {
+      if (o.settingsFile && o.settingsFile !== kept) await writeAtomic(kept, await readFile(o.settingsFile, 'utf8'));
+    },
     async web(port, o = {}) {
       const dist = o.studio ? await prepareStudio({ log: o.log }) : null;
       const page = await createWeb({

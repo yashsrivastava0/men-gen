@@ -1,0 +1,54 @@
+/** Vendor errors as the vendors word them, and what the harness does about each. */
+import { describe, expect, it } from 'vitest';
+import type { VendorProblem } from '../../../src/contracts/index.ts';
+import { sortProblem, waitMs } from '../../../src/models/sort.ts';
+import { retryDelayIn } from '../../../src/models/stream.ts';
+
+const retry = { per_request: 5, first_wait_s: 1, max_wait_s: 600 };
+const gemini = (quota: string): string => JSON.stringify({ error: {
+  code: 429,
+  message: 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits.',
+  status: 'RESOURCE_EXHAUSTED',
+  details: [
+    { '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaMetric: 'generativelanguage.googleapis.com/generate_content_free_tier_input_token_count', quotaId: quota }] },
+    { '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '34s' },
+  ],
+} });
+const GROQ_MINUTE = '429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_x` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6100, Requested 4000. Please try again in 15.75s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing","type":"tokens","code":"rate_limit_exceeded"}}';
+const GROQ_TOO_BIG = '413 {"error":{"message":"Request too large for model `openai/gpt-oss-120b` in organization `org_x` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 61432, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing","type":"tokens","code":"rate_limit_exceeded"}}';
+const GROQ_BAD_CALL = '400 {"error":{"message":"Failed to call a function. Please adjust your prompt. See \'failed_generation\' for more details.","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"<function=read{\\"path\\": "}}';
+
+const CASES: [string, string, VendorProblem][] = [
+  ['Gemini, the minute is full (it speaks of billing)', gemini('GenerateContentInputTokensPerModelPerMinute-FreeTier'), 'try_again'],
+  ['Gemini, the day is full', gemini('GenerateRequestsPerDayPerProjectPerModel-FreeTier'), 'billing'],
+  ['Groq, the minute is full (it links to billing)', GROQ_MINUTE, 'try_again'],
+  ['Groq, one request is larger than a minute allows', GROQ_TOO_BIG, 'billing'],
+  ['Groq, a tool call it could not read', GROQ_BAD_CALL, 'try_again'],
+  ['Gemini, a tool call it could not read', 'Provider stopped with: MALFORMED_FUNCTION_CALL', 'try_again'],
+  ['OpenRouter, the free day is full', '429 {"error":{"message":"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day","code":429}}', 'billing'],
+  ['OpenRouter, the free model is busy', '429 Provider returned error\nqwen/qwen3-coder:free is temporarily rate-limited upstream. Please retry shortly, or add your own key to accumulate your rate limits', 'try_again'],
+  ['OpenRouter, no credit', '402 {"error":{"message":"This request requires more credits, or fewer max_tokens.","code":402}}', 'billing'],
+  ['Anthropic, no credit', '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits."}}', 'billing'],
+  ['Anthropic, rate limit', '429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your organization\'s rate limit of 400,000 input tokens per minute."}}', 'try_again'],
+  ['Anthropic, busy', '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', 'try_again'],
+  ['OpenAI, no money', '429 You exceeded your current quota, please check your plan and billing details. insufficient_quota', 'billing'],
+  ['a wrong key', '401 {"error":{"type":"authentication_error","message":"invalid x-api-key"}}', 'key'],
+  ['too long', '400 {"error":{"message":"prompt is too long: 1000001 tokens > 1000000 maximum"}}', 'too_long'],
+  ['Gemini blocks the words', 'Provider stopped with: BLOCKLIST', 'refused'],
+];
+
+describe('vendor errors', () => {
+  it.each(CASES)('%s', (_name, errorMessage, problem) => {
+    expect(sortProblem({ stopReason: 'error', errorMessage })).toBe(problem);
+  });
+
+  it('reads how long the vendor asks to wait, and waits that long', () => {
+    expect(retryDelayIn(gemini('PerMinute'))).toBe(34_000);
+    expect(retryDelayIn(GROQ_MINUTE)).toBe(15_750);
+    expect(retryDelayIn('Please try again in 1m7.5s.')).toBe(67_500);
+    expect(retryDelayIn('try again in 850ms')).toBe(850);
+    expect(retryDelayIn('try again in 2m')).toBe(120_000);
+    expect(retryDelayIn('please try again later')).toBeNull();
+    expect(waitMs('try_again', 1, `${gemini('PerMinute')} [retry after 34000 ms]`, retry, 0.5)).toBe(34_000);
+  });
+});

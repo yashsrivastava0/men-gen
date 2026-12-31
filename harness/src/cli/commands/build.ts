@@ -29,6 +29,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     ctx.out(`Build ${app} in ${harness.paths.root}`);
     ctx.out(modeLine(harness.config));
     if (harness.state.hasBuild()) throw new HarnessError('name_taken', `A build named "${app}" exists. Use: resume ${app}`);
+    await harness.keepSettings?.();
     // the conductor reads the book again in its own phase 0, with the settings
     if (o.allowUnverifiedHash) harness.config.settings.intake.allow_unverified_hash = true;
     const answers = { country: o.country, currency: o.currency };

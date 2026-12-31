@@ -43,7 +43,8 @@ export interface Settings {
     stall_s: number;
     disputes_max: number;
   };
-  budget: { build: number; phase: number; warn_at: number };
+  /** `vendor_total`: the most every build together may spend with a vendor, ever (kept in the spend file) */
+  budget: { build: number; phase: number; warn_at: number; vendor_total?: Record<string, number> };
   intake: { screens_max: number; file_max: number; ready_ttl: number; allow_unverified_hash: boolean };
   backpressure: { trial_queue: number; fixer_queue: number; gate_queue: number };
   queue: { age_step_min: number };
@@ -87,4 +88,8 @@ export interface HarnessConfig {
   live: boolean;
   /** names of the keys that are set; values are read only by src/models and src/tools/find-image */
   keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean };
+  /** the file in which the spend of all builds is added up; only real calls write it */
+  spend_file?: string;
+  /** the file given with `--settings`, laid over config/settings.yaml */
+  settings_overlay?: string;
 }

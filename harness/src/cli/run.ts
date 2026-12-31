@@ -1,4 +1,5 @@
 /** Reads the command line and calls one command. Everything it needs comes in, so tests need no real harness. */
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { HarnessError, messageOf } from '../core/index.ts';
 import { add } from './commands/add.ts';
@@ -22,13 +23,14 @@ const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
   json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
-  inputs: { type: 'string' }, 'move-over': { type: 'boolean' },
+  inputs: { type: 'string' }, 'move-over': { type: 'boolean' }, settings: { type: 'string' }, 'max-usd': { type: 'string' },
 } as const;
+const SPENDS = ['settings', 'max-usd']; // every command that may call a model
 const ALLOWED: Record<string, string[]> = {
-  check: ['country', 'currency', 'allow-unverified-hash'],
-  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
-  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over'], status: ['json'], wish: [], add: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
-  studio: ['country', 'currency', 'allow-unverified-hash', 'port'],
+  check: ['country', 'currency', 'allow-unverified-hash', ...SPENDS],
+  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs', ...SPENDS],
+  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over', ...SPENDS], status: ['json'], wish: SPENDS, add: SPENDS, restore: ['data', ...SPENDS], report: [], open: ['port', ...SPENDS], clean: ['yes'], models: ['settings'], help: [], phone: ['platform'],
+  studio: ['country', 'currency', 'allow-unverified-hash', 'port', ...SPENDS],
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -54,6 +56,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (name !== 'builds' && !ALLOWED[command]!.includes(name)) throw new UsageError(`"${command}" has no option --${name}.`);
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
+    ctx = overridden(ctx, v.settings, maxUsdOf(v['max-usd']));
     const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : 1;
     if (positionals.length !== wanted) throw new UsageError(positionals.length < wanted ? 'Something is missing.' : `Too much: "${plain(positionals[wanted]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
@@ -94,6 +97,18 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
   }
 }
 
+/** `--settings` and `--max-usd` go with every harness this command puts together. */
+function overridden(ctx: CliContext, settings: string | undefined, maxRunMicroUsd: number | null): CliContext {
+  if (!settings && maxRunMicroUsd === null) return ctx;
+  const extra = { ...(settings ? { settingsFile: resolve(settings) } : {}), ...(maxRunMicroUsd === null ? {} : { maxRunMicroUsd }) };
+  return { ...ctx, compose: (o) => ctx.compose({ ...o, ...extra }), loadConfig: (env) => ctx.loadConfig(env, extra.settingsFile) };
+}
+function maxUsdOf(value: string | undefined): number | null {
+  if (value === undefined) return null;
+  const usd = /^\d+(\.\d{1,2})?$/.test(value) ? Number(value) : Number.NaN;
+  if (!(usd > 0)) throw new UsageError('--max-usd is an amount in US dollars above zero, such as 2 or 0.50.');
+  return Math.round(usd * 1_000_000);
+}
 function code(value: string | undefined, length: number, name: string): string | null {
   if (value === undefined) return null;
   if (!new RegExp(`^[A-Za-z]{${length}}$`).test(value)) throw new UsageError(`--${name} is a code of ${length} letters.`);

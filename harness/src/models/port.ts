@@ -12,6 +12,7 @@ import { resolveModel } from './resolve.ts';
 import { sortProblem, waitMs } from './sort.ts';
 import { streamFor } from './stream.ts';
 import type { SearchOptions, StreamParts } from './stream.ts';
+import { VendorTotals } from './totals.ts';
 import { WarmFronts } from './warm.ts';
 
 export interface ModelPortDeps {
@@ -20,6 +21,8 @@ export interface ModelPortDeps {
   clock: Clock;
   env?: Record<string, string | undefined>; // where the vendor keys are; default: process.env
   practice?: PracticeModel; // who answers when the build is not live
+  spendFile?: string; // what every build has spent with each vendor; used only for real calls
+  maxRunMicroUsd?: number; // `--max-usd`: the most this process may spend
   random?: () => number;
 }
 
@@ -37,7 +40,8 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
   const parts: StreamParts = {
     config, state, clock, env: deps.env ?? process.env,
     practice: deps.practice ?? createPracticeModel(defaultPractice(() => null)),
-    money: new Money(config, state), warm: new WarmFronts(clock, settings.cache),
+    money: new Money(config, state, deps.maxRunMicroUsd), warm: new WarmFronts(clock, settings.cache),
+    totals: config.live && deps.spendFile ? new VendorTotals(deps.spendFile, settings.budget.vendor_total ?? {}) : null,
     limiter: (m) => keep(limiters, `${m.record.vendor}|${m.record.id}`, () => new Limiter({ clock, max: settings.workers.max, calmMs: settings.rate.calm_s * 1000, ageMs: settings.queue.age_step_min * 60_000 })),
     breaker: (m) => keep(breakers, m.record.vendor, () => new Breaker(clock, settings.outage.max_min * 60_000)),
   };
