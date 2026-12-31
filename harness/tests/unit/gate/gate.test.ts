@@ -1,4 +1,4 @@
-import { readlink } from 'node:fs/promises';
+import { readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { exists } from '../../../src/core/index.ts';
@@ -72,6 +72,22 @@ describe('a batch (design 4.12)', () => {
     const [good] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/screen.ts': 'x' }, as())]);
     expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
     expect(weak!.text).toContain('proves_nothing');
+  });
+  test('backend tasks are judged one at a time, each on a new database', async () => {
+    const serve = w.deps.trials.serve;
+    const open = new Set<string>(), found: string[][] = [];
+    w.deps.trials.serve = async (app, o) => {
+      if (o.store !== 'pg') return serve(app, o);
+      if (open.has(o.dataDir)) throw new Error('error in_use'); // the app server lets one process into a data folder
+      open.add(o.dataDir);
+      found.push(await readdir(o.dataDir).catch(() => [])); // an old database may refuse the migrations of today
+      await put(o.dataDir, 'pg/made', 'x');
+      return { ...(await serve(app, o)), stop: async () => void open.delete(o.dataDir) };
+    };
+    const nothing = (area: string) => w.task(null, {}, { role: 'backend', lease: [`backend/${area}/`] }); // a worker with nothing to add
+    const verdicts = await all(w, [await nothing('a'), await nothing('b')]);
+    expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass']);
+    expect(found).toEqual([[], []]);
   });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });

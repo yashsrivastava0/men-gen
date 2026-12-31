@@ -2,7 +2,7 @@
  * The conductor asks the backend for `plan`, `ready` and `join`; src/backend gives the single steps. This file runs them in
  * order and collects the proofs (design 3.9). A proof nobody could run stays "did not run", and then the store is not switched.
  */
-import { cp, rename, rm } from 'node:fs/promises';
+import { rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type {
   AppModel, AppModelStore, BuildPaths, GateVerdict, Problem, RunningApp, StateStore, TaskRecord, TestRun, Verdict, Workspace,
@@ -40,19 +40,13 @@ export function backendPart(d: JoinDeps): BackendPart {
   return {
     plan: (model) => backend.plan(model),
 
+    /** Code makes the tables and the first migration before any backend worker starts: the gate judges their tasks on both stores (design 3.9). */
     async ready(): Promise<Answer> {
       if (!(await exists(join(paths.libraries, '@electric-sql', 'pglite')))) {
         return { ok: false, say: 'The database library is not installed. Run "pnpm install" in harness/template.' };
       }
-      const scratch = join(paths.trial, 'backend-plan');
-      await rm(scratch, { recursive: true, force: true });
-      try {
-        if (await exists(join(paths.live, 'backend'))) await cp(join(paths.live, 'backend'), join(scratch, 'backend'), { recursive: true });
-        const plan = await backend.migrate(await d.models.load(paths.live), scratch);
-        return blocked(plan) ?? { ok: true, say: 'The tables can be made from this app.' };
-      } finally {
-        await rm(scratch, { recursive: true, force: true });
-      }
+      const published = await publishTables(d, await d.models.load(paths.live));
+      return 'ok' in published ? published : { ok: true, say: 'The tables are made.' };
     },
 
     async join(): Promise<Answer> {
@@ -109,11 +103,13 @@ async function publishTables(d: JoinDeps, model: AppModel): Promise<Answer | { g
     return stop;
   }
   const files = await Promise.all(plan.files.map(async (path) => ({ path, action: 'write' as const, sha256: await sha256File(join(copy, path)) })));
-  await d.state.saveTask({ ...d.state.task(task.id), copy, files, status: 'publishing', step: 'publishing' });
+  // the gate takes only a task that holds its folders and says what its copy was made from
+  await d.state.saveTask({ ...d.state.task(task.id), copy, base_commit: await d.workspace.head(copy), holds_lease: true, files, status: 'publishing', step: 'publishing' });
   const gate = await d.gate.submit(task.id);
   if (gate.verdict === 'pass') return { gate };
   const say = `The tables were not published. ${gate.text}`;
-  await d.state.saveTask({ ...d.state.task(task.id), status: 'failed', outcome: { kind: 'failed', say, notes: null, commit: null } });
+  // nothing tidies a task made by code: folders it kept would stop the join's repair from ever starting
+  await d.state.saveTask({ ...d.state.task(task.id), status: 'failed', holds_lease: false, outcome: { kind: 'failed', say, notes: null, commit: null } });
   if (gate.verdict !== 'fail') return { ok: false, say };
   // the join's own repair takes what the gate found, so that no screen fixer starts beside it
   const seen = d.state.faults().filter((f) => gate.faults.includes(f.id));

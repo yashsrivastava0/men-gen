@@ -2,18 +2,25 @@
  * Phase 7 from end to end on the reference app, with real processes and no model (design 3.9): tables from the model, the
  * preview's data moved into the database, the same answers from both stores, a hard stop, and the switch.
  */
-import { cp, mkdir, mkdtemp, readdir, realpath, rm } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { createAppModelStore } from '../../src/app-model/index.ts';
 import { createBackend, type Backend, type ReplayCall } from '../../src/backend/index.ts';
+import { createChecks } from '../../src/checks/index.ts';
 import { backendPart, type JoinDeps } from '../../src/compose/backend-join.ts';
+import { Tasks } from '../../src/conductor/tasks.ts';
+import { loadConfig } from '../../src/config/index.ts';
 import type { AppModel, BuildPaths, BuildRecord, Processes, RunningApp, RunningProcess, TaskRecord } from '../../src/contracts/index.ts';
-import { buildPaths, systemClock } from '../../src/core/index.ts';
+import { buildPaths, sha256File, systemClock } from '../../src/core/index.ts';
+import { createGate, type GateDeps } from '../../src/gate/index.ts';
 import { createGenerators } from '../../src/generators/index.ts';
+import { roleOf } from '../../src/roles/index.ts';
+import { createState } from '../../src/state/index.ts';
 import { createServe } from '../../src/trial/serve.ts';
 import { createRunUnits } from '../../src/trial/units.ts';
-import { createProcesses } from '../../src/workspace/index.ts';
+import { createProcesses, createWorkspace } from '../../src/workspace/index.ts';
 import { assemble, loadReferenceModel } from '../fixtures/reference-app/assemble.ts';
 
 let root = '';
@@ -168,7 +175,7 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   const join_ = backendPart({
     paths, gate,
     state: { ...state, task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
-    workspace: { makeCopy: async () => app } as never,
+    workspace: { makeCopy: async () => app, head: async () => 'c' } as never,
     models: { load: async () => model } as never,
     trials: { buildWeb: async () => ({ ok: true, app: built }), serve, runUnits: createRunUnits(trialDeps), runTests: journeys } as never,
     backend: createBackend({ processes, state }),
@@ -187,4 +194,102 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   expect(await readdir(join(paths.data, 'v1'))).toEqual(expect.arrayContaining(['pg', 'store.json']));
   expect(await join_.join()).toMatchObject({ ok: true }); // a second time moves nothing
   await gate.stopPreview();
+}, 600_000);
+
+/** The backend step in the conductor's order, with the real gate, workspace, checks and app server. Stand-ins: the browser parts. */
+test('the backend step through the real gate: the database has its tables before a backend task is judged', async () => {
+  const folder = await realpath(await mkdtemp(join(tmpdir(), 'mde-step-')));
+  const own = buildPaths(folder, 'app');
+  const generators = createGenerators();
+  const models = createAppModelStore();
+  await assemble(own.live, generators);
+  await models.save(own.live, model);
+  const own_processes = createProcesses(own, { openWhereNoBox: true });
+  const git = async (...args: string[]): Promise<void> => {
+    const done = await own_processes.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: own.live, timeoutMs: 60_000 });
+    expect(done.code, done.stderr).toBe(0);
+  };
+  await git('init', '-q', '-b', 'main');
+  await git('add', '-A', '--', '.', ':(exclude)node_modules');
+  await git('commit', '-qm', 'the app as the frontend step left it');
+
+  const state = await createState(own, systemClock);
+  await state.saveBuild({
+    id: 'bld_01JGH0000000000000000000AA', app: 'app', name: 'app', phase: '7', status: 'running', app_version: 'v1', store: 'memory', shared_revision: 0,
+  } as BuildRecord);
+  const config = await loadConfig();
+  config.settings.preview.port = 0;
+  config.settings.gate.batch_wait_s = 0.05;
+  const trialDeps = { paths: own, processes: own_processes, state, clock: systemClock, config } as never;
+  const served = new Set<string>(); // the store each server that was tested says it runs on
+  const trials = {
+    buildWeb: async (dir: string) => {
+      await mkdir(join(dir, '.out/web'), { recursive: true });
+      await writeFile(join(dir, '.out/web/index.html'), 'web');
+      return { ok: true, app: { dir, webDir: join(dir, '.out/web'), key: 'k' } };
+    },
+    serve: createServe(trialDeps),
+    startTest: async () => [],
+    runUnits: createRunUnits(trialDeps),
+    runTests: async (running: RunningApp) => { // one call that reads and writes the store, in place of the browser
+      served.add(((await (await fetch(`${running.url}/_health`)).json()) as { store: string }).store);
+      const person = (await rows(running.url, 'Person'))[0]!.id;
+      const tool = (await rows(running.url, 'Tool')).find((t) => t.state === 'free')!.id;
+      const made = await post(running.url, '/__test/as', { user: person, call: 'borrowTool', values: { tool_id: tool, days: 1, note: null, send_key: `journey-${tool}` } });
+      return { verdict: made.ok ? 'pass' : 'fail', results: [], console: [] };
+    },
+  } as unknown as GateDeps['trials'];
+  const workspace = createWorkspace(own, state, own_processes);
+  const checks = createChecks({ paths: own, config, clock: systemClock, processes: own_processes, state, generators, models });
+  const gate = createGate({ paths: own, config, clock: systemClock, state, workspace, processes: own_processes, models, generators, checks, trials });
+  const tasks = new Tasks(state, systemClock, roleOf);
+  const part = backendPart({
+    paths: own, state, workspace, models, trials: trials as never, gate,
+    backend: createBackend({ processes: own_processes, state }), newTask: (p) => tasks.fromPartial(p),
+  });
+  try {
+    await gate.startPreview();
+    const ready = await part.ready();
+    expect(ready, ready.say).toMatchObject({ ok: true });
+
+    const planned = await part.plan(model);
+    const made = (area: string, key: string): Promise<TaskRecord> => {
+      const of = planned.find((t) => t.area === area)!;
+      return tasks.fromPartial({ ...of, brief: { ...of.brief, key } });
+    };
+    // two workers with nothing to add finish together: the gate takes one after the other
+    const nothing = [await made('people', 'backend:people'), await made('tools', 'backend:tools')];
+    for (const t of nothing) await state.saveTask({ ...t, status: 'publishing', step: 'publishing' });
+    served.clear();
+    for (const v of await Promise.all(nothing.map((t) => gate.submit(t.id)))) expect(v.verdict, v.text).toBe('pass');
+    expect([...served].sort()).toEqual(['memory', 'pg']); // the database half ran
+
+    // one that wrote an index, as its worker leaves it, waiting for the gate
+    const task = await made('tools', 'backend:tools-index');
+    const copy = await workspace.makeCopy(task);
+    expect(await readdir(join(copy, 'backend/migrations'))).toContain('0001_first.sql'); // so a worker can try its calls on the database
+    const file = 'backend/tools/indexes.json';
+    await mkdir(join(copy, 'backend/tools'), { recursive: true });
+    await writeFile(join(copy, file), JSON.stringify([{ thing: 'Tool', fields: ['state'], why: 'listTools filters by state' }]));
+    await state.saveTask({
+      ...task, copy, base_commit: await workspace.head(copy), holds_lease: true, status: 'publishing', step: 'publishing',
+      files: [{ path: file, action: 'write', sha256: await sha256File(join(copy, file)) }],
+    });
+    served.clear();
+    const verdict = await gate.submit(task.id);
+    expect(verdict.verdict, verdict.text).toBe('pass');
+    expect([...served].sort()).toEqual(['memory', 'pg']);
+
+    // and the step ends: the index becomes the second migration, every proof runs, the app moves to the database
+    const joined = await part.join();
+    expect(joined, joined.say).toMatchObject({ ok: true });
+    expect(state.build().store).toBe('pg');
+    expect((await readdir(join(own.live, 'backend/migrations'))).sort()).toEqual(['0001_first.sql', '0002_model_1.sql', 'shape.json']);
+    expect(state.tasks().map((t) => t.status)).toEqual(Array(5).fill('done'));
+  } finally {
+    await gate.stopPreview();
+    await own_processes.killAll();
+    await state.flush();
+    await rm(folder, { recursive: true, force: true });
+  }
 }, 600_000);
