@@ -2,6 +2,8 @@
 
 **Status, 2026-12-25: the owner has approved this role (D-320 to D-322). It is a design; nothing of it is built. The build prompt is [prompt 16](../build-prompts/16-spec-agent-prompt.md) (D-323), with one screen written out in full.** For agent 3 this page wins over [AGENT-DUTIES.md](AGENT-DUTIES.md) (sections 5 and 6), [PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md), [CONTEXT-MAP.md](CONTEXT-MAP.md) and [DISCUSSION-SUMMARY.md](DISCUSSION-SUMMARY.md) where they differ. The agents before it: [agent 1](AGENT-1-DESIGN.md), [agent 2](../build-prompts/15-market-research-agent-prompt.md).
 
+**Since then (2026-12-31).** Part of this design differs from the code: a book run ends at PRINT and **does not run Verify** (section 9 shows it as planned). The owner's newer decisions for Spec are in [the agents checklist](../implementation/AGENTS-CHECKLIST.md), checklist C; where the two differ, the checklist wins.
+
 After Spec nobody writes any more: Verify (agent 4) only checks, and the front-end engine (agent 5) writes the real code. **What Spec leaves out, the engine has to make up. What Spec fixes too tightly, the engine cannot do better.** Both ruin the app.
 
 Today's Spec (`agents/spec`) is too thin in both directions:
@@ -163,7 +165,7 @@ package + research book
  6  CONNECT (code): sources, ways, rules, states; holes become orders
  7  DEEPEN (critic, side by side): at most 6 questions per screen, then written again
  8  FAMILY CHECK
- 9  PRINT (code) -> Verify, exact gaps come back, at most 2 rounds -> second yes
+ 9  PRINT (code) -> Verify, exact gaps come back, at most 2 rounds -> second yes   (Verify: planned, not wired)
 ```
 
 **Why two writers per screen:** the layout designer starts from a finished list of parts, so no button is forgotten; and the logic is not bent to make a layout pretty. A run can be stopped and resumed after every step.

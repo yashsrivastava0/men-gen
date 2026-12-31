@@ -1,8 +1,8 @@
-# Agents 1 and 2: decisions and checklist
+# Agents 1 to 3: decisions and checklist
 
 Agreed with the owner on 2026-12-31. **Nothing here is built yet.** The source findings are in
 [the context-readiness report](../research/context-readiness/README.md); their IDs are kept so each can be traced.
-Agent 3 is under review next. Privacy, security and safety findings are left out on the owner's order.
+Agent 4 is under review next. Privacy, security and safety findings are left out on the owner's order.
 
 ## Rules for every item
 
@@ -13,6 +13,8 @@ Agent 3 is under review next. Privacy, security and safety findings are left out
 4. Result quality comes first, then cost.
 5. English first. Hindi later.
 6. What Research writes must be more than enough for the next agent at 10, 20, 40 and 60 screens.
+7. In every agent, what the user said or chose is used and not changed. It is changed only when it cannot work as said,
+   and the user is shown that.
 
 ## Models and search (both agents)
 
@@ -100,12 +102,68 @@ Paths are under `agents/research/src/mde_research_agent/`.
   quote supports? Compare two runs of the same input. (P-1101)
 - [ ] **B9. Fix the readme's cost level** while there. (B-1101)
 
+## Checklist C: Spec (agent 3)
+
+Paths are under `agents/spec/src/mde_spec_agent/` and `packages/spec-core/src/mde_spec_core/`.
+
+**Job:** turn Compass's package and Research's book into one complete, detailed and consistent description of up to 60
+screens. Every screen is deep, screen 60 as deep as screen 1. Spec says what each screen holds, does and means; the
+builder stays free to make it beautiful. 120 screens and more is a later job.
+
+**The user's word wins.** What the user said or chose is used and not changed: features, look, language and the rest.
+Spec changes it only when it cannot work as said, and shows that at approval. Spec may add things, marked as added.
+
+**Models:** Sonnet 5.6 for the heavy writing, Haiku 5.5 for the rest, by configuration for the Spec process only
+(`MODEL_ROUTES`: `deep` to Sonnet; `standard` and `fast` to Haiku). Sonnet costs about 20 times as much per token.
+
+- [ ] **C1. Give Sonnet 5.6 a price entry** in the gateway's `pricing.yaml`. Without one every call to it is refused.
+  Then run the provider contract tests.
+- [ ] **C2. Set the models.** The `deep` calls (`look`, `look_ideas`, `screen_layouts`, `screen_works`, `operations`,
+  `patterns`, `settle`, `things`, `ways`) already are the heavy ones. Raise the two checking calls, `judge` and
+  `builder_check`, to `high`, because they check Sonnet's work.
+- [ ] **C3. Nothing the user said is lost.** On a sample app, 264 of 677 lines were put on no screen and no rule, and
+  went to the builder as "undecided". Every `said` line is used; any other unused line is listed as not needed, with a
+  reason. Done when: a code check finds no unused `said` line. Also read the new Compass fields. (B-4001, P-4001)
+- [ ] **C4. A choice input keeps its values** and points to their list. (B-3202, P-3203)
+- [ ] **C5. One name for the in-app channel:** Spec writes "inside the app", the builder accepts "in the app". (B-3301)
+- [ ] **C6. Reminders carry their time and receiver** to the worker that sends them, assumed when not said. (B-3303)
+- [ ] **C7. Signed in, signed out.** Signed out opens welcome or sign-in. Signed in opens the role's home. Sign-in is
+  pretend and any input goes on. Sign out returns to welcome. Every screen has a back rule. A role's first screen is its
+  home, never sign-in: the builder makes that screen first. (G-2001, G-2002, G-2003, P-2001, B-2001)
+- [ ] **C8. Every list, filled in without asking:** first load, loading, both kinds of empty, error with retry, pull to
+  refresh, next page, search when long, reload after a change. (G-2004, G-2101 to G-2110, B-2101 to B-2103, B-2105,
+  P-2101, P-3201)
+- [ ] **C9. Every form and button:** waiting and success words, undo or confirm, keyboard, input and file limits, plural
+  words, one name for one thing, matching error sentences. (G-2202, G-2203, P-2201, B-2002, B-2003, B-2201 to B-2203,
+  G-3003 to G-3005, G-3208, G-3403, G-3411)
+- [ ] **C10. Data:** the place's time zone, one money format, two people changing one value, an outside service down,
+  full, empty and broken sample rows, a worked example per rule, words for a refused camera or notification.
+  (G-3201 to G-3203, G-3205, G-3209, G-3210, B-3304)
+- [ ] **C11. App-wide design, stated once:** tabs with a word and an icon, a "More" tab past five, one icon style, app
+  icon and opening screen, movement between pages, gestures, spacing scale, text that follows the phone's setting,
+  picture sizes, small and large phones, what to take and avoid from example apps. (G-3002, B-3002, G-3101 to G-3103,
+  G-3105 to G-3107, G-3109, G-3407, G-3410, P-3404)
+- [ ] **C12. Room for the builder:** whole layouts with one recommended, not small patches; no layout fixed too tightly.
+  (P-3103, P-1201)
+- [ ] **C13. Detail without repetition.** A sample's main screen file was 68,340 characters. Limit the whole message a
+  worker reads (about 28,000 tokens), not only its prose. Text that repeats goes to the shared part. Never cut what a
+  screen needs. (B-1201)
+- [ ] **C14. One hand-over file, `records.json`.** The builder cuts it into parts itself. Stop printing what nobody
+  reads. Measure which fields are read before cutting any; a useful unread field gets used instead. (G-1203, C-1101,
+  C-1201 to C-1203, C-2001, C-2002, C-2101, C-2102, C-2201, C-3001, C-3403)
+- [ ] **C15. Estimate and go-ahead, in every agent:** show cost and time before running; any clear yes starts the next
+  agent; a test run records "test approval", never a person's yes. (G-1205, B-1202, B-4002)
+- [ ] **C16. Stopping a local run stops its fake server.** (B-4003)
+
 ## Work this creates for later agents
 
 - [ ] **H1 (agent 5):** draw guest, Google and Apple sign-in as pretend buttons.
 - [ ] **H2 (agent 5):** a "More" tab for screens that do not fit the bottom bar, instead of dropping them. (I-3003)
 - [ ] **H3 (agent 5):** use the status colours, pictures, effects and platform choice that Compass records.
-- [ ] **S1 (agent 3):** read the new Compass fields, and stop dropping research fields it never reads. (C-1101)
+- [ ] **H4 (agent 5):** lock the look the user chose. Today the art director is told "it is your start, not your
+  limit", and the hand-over does not mark which colours the user picked. Keep colours, fonts, style and navigation; add
+  depth, motion, effects and spacing around them; change a colour only if text cannot be read, and say so.
+- [ ] **H5 (agent 5):** hold the worker-message limit of C13 where the message is built.
 
 ## Not doing
 
@@ -119,14 +177,22 @@ Paths are under `agents/research/src/mde_research_agent/`.
 | B-1003, P-1001 more than 60 screens | Sizes go up to 60 for now |
 | G-1102 Claude's own web search | Search goes through Keenable and Tavily only |
 | B-1104, C-1102, I-1101, I-1102 | Not needed; B2 covers the spend table |
+| B-3302 app store rules | Payments are pretend; A3 already records what kind of thing is paid for |
+| G-3406 tablet layouts | Phones only |
+| G-1202 more than 60 screens in Spec | Later job |
+| G-3104 font licence record, G-3508 event list and error log | Not needed for now |
+| Agent 3's ideas (I-1201 to I-3503, C-3302, C-3303, C-3502) | Extra, not needed now; I-2001 goes to agent 4 |
 
 ## Testing, in order
 
 1. Offline and free: `just ci-fast`, both agents' tests, a mock chat (`uv run mde chat --local --memory`), the B1 test.
-2. Live with Haiku, within the budget of USD 6: one run each at 10, 20, 40 and 60 screens.
+2. Live, within USD 6 in all: 10 screens first, read the cost estimates, then 20, 40 and 60 as the budget allows.
 3. Check by eye: assumptions are sensible; the money and platform questions appear only when they should; no part is
    basic without a warning; every screen has a full enough sheet; the estimate is close to the real cost.
 
 ## Open
 
+- **Agent 4 (Verify).** The owner's idea: Verify cuts the context into shared and per-screen parts. The builder already
+  does that in code, so the recommendation is that Verify only checks and returns gaps. A book run does not call Verify
+  today. (G-1204)
 - The owner mentioned "talks.md" for later. Its purpose is not yet known.
