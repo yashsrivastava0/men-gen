@@ -48,7 +48,10 @@ export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   const values: Record<string, unknown> = {};
   for (const need of needsOfScreen(model, s.id)) {
     if (!need.required) continue;
-    const thing = Object.keys(model.things).sort().find((t) => need.name.replace(/_?id$/, '') === t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase());
+    // `class_id` asks for a GymClass too when no thing is called a class: the screens call a thing by its last word
+    const wanted = need.name.replace(/_?id$/, '');
+    const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
+    const thing = (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
     values[need.name] = (thing ? pick(thing)?.values['id'] : undefined) ?? '';
   }
   const user = s.sign_in === 'not_needed' ? null : id || null;

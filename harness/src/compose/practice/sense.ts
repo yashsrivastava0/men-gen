@@ -68,7 +68,10 @@ export function senseOf(model: AppModel, call: CallRecord): CallSense {
 
   if (call.method === 'GET') {
     if (list && !inPath) return { kind: 'list', thing: refOf(model, list[1].ref)!.thing, idInput: null };
-    const thing = (inPath ? idOf(inPath) : null) ?? byOut ?? answers;
+    // "my profile": nothing is asked with it and its values point at nothing, but they are named like the person's own
+    const me = personThing(model);
+    const own = !inputs.length && call.sign_in && me && outs.filter(([name]) => has(model.things[me]!.fields, name)).length >= 2 ? me : null;
+    const thing = (inPath ? idOf(inPath) : null) ?? byOut ?? answers ?? own;
     return { kind: thing ? 'get' : 'answer', thing, idInput: inPath ?? null };
   }
   if (!call.writes) return { kind: 'answer', thing: byOut ?? answers, idInput: inPath ?? null };
