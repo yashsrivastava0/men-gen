@@ -19,6 +19,7 @@ from mde_spec_agent.lanes.book.screen_write import Writer, portions, with_questi
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_agent.lanes.book.step_screens import CRITIC, STILL
 from mde_spec_agent.run.store import NotFound
+from mde_spec_core.book import dumps
 from mde_spec_core.book.checks import STRUCTURE
 from mde_spec_core.verify_port import (
     BookAsk,
@@ -33,6 +34,7 @@ from mde_spec_core.verify_port import (
 )
 
 REPORT = "verify.json"  # in the run folder, beside book/: what the builder reads
+BEFORE = "book-before-verify.json"  # the records as Verify got them, to see what it changed
 ROUND = 6  # the writers' own round of this step: 1 to 5 are Spec's
 PLACE = (
     10,
@@ -176,6 +178,7 @@ async def verify_step(run: BookRun) -> None:
         _again(run, earlier)
         return
     run.quiet = True
+    run.ctx.store.write_text(run.ctx.run_id, BEFORE, dumps(run.book))
     review = await verifier.review(run.book, asker(run))
     # after a change only what the change reached is written again; a book Verify has not read is open everywhere
     writable = set(written) if earlier is None else set(written) - settled
