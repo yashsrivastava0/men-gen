@@ -237,6 +237,17 @@ def left_open(book: Book) -> list[BookNote]:
     return out
 
 
+# ------------------------------------------------------------------------------------------------ bare buttons
+def bare_buttons(book: Book) -> list[BookNote]:
+    """A button whose sheet says in one or two words what it does: the builder would have to make the rest up."""
+    out = []
+    for w in book.works:
+        for a in [a for a in w.actions if len(a.does.split()) < 3][:LEFT_PER_SCREEN]:
+            question = f"A builder would have to make this up. {a.id} ({_unquoted(a.label)}) says nothing about what it does beyond: {_unquoted(a.does) or 'nothing'}. Write what happens when it is touched, where it leads and what can go wrong."  # fmt: skip
+            out.append(BookNote(screen=w.id, half="works", source="thin", question=question))
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ all of it
 async def _one(
     ask: BookAsk,
@@ -294,13 +305,13 @@ async def _all(asked: Sequence[Any]) -> list[_Part]:
 
 
 async def review(book: Book, ask: BookAsk) -> BookReview:
-    """The whole of it. Code first: the person's choices and what Spec left open; then the questions, side by side. The
+    """The whole of it. Code first: the person's choices, what Spec left open and buttons that say nothing; then the questions, side by side. The
     parts are joined in the order of the questions, so the same answers give the same review."""
     out = BookReview()
     restored = missing_choices(book)
     out.hold, out.refuse = restored.hold, restored.refuse
     out.open = [_report("B", n, why, change, source="code") for n, why, change in restored.open]
-    out.notes = left_open(book)
+    out.notes = left_open(book) + bare_buttons(book)
     for part in await _all(questions(book, ask)):
         out.notes += part.out.notes
         out.added += part.out.added

@@ -267,6 +267,18 @@ async def test_the_checklist_alone_never_writes_a_screen_again() -> None:
     assert (await review(book, Asked())).notes == []
 
 
+async def test_a_button_that_says_nothing_is_asked_about_without_a_model() -> None:
+    book = sample()
+    works = next(w for w in book.works if w.actions)
+    works.actions[0].does = "does it"
+
+    async def nobody(call: Any, given: Any, *, order: str, about: Sequence[str] = ()) -> Any:
+        return None
+
+    notes = [n for n in (await review(book, nobody)).notes if n.source == "thin"]
+    assert [n.screen for n in notes] == [works.id] and works.actions[0].id in notes[0].question
+
+
 async def test_a_failed_call_is_not_checked_and_never_nothing_wrong() -> None:
     got = await review(sample(), Asked({CLASH.id: None}))
     assert got.not_checked == ["contradictions, part 1"]
