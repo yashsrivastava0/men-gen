@@ -39,6 +39,17 @@ export function nextOpen(s: BuildSnapshot): UserAction | null {
   return next?.do === 'answer' ? next : null;
 }
 
+/**
+ * What a yes is counted against. A task tried again is a new task with a new question, so it is known by its title:
+ * counted by the question's ID, "try again" would go round until the money is gone.
+ */
+export function yesAbout(s: BuildSnapshot, yes: UserAction): string {
+  if (yes.do !== 'answer') return yes.do;
+  const task = s.questions.find((q) => q.id === yes.question)?.task;
+  const title = s.tasks.find((t) => t.id === task)?.title;
+  return title ? `task ${title}` : yes.question.split(':').slice(0, 2).join(':'); // `job:<key>:<times>`
+}
+
 export function exitOf(s: BuildSnapshot): number {
   if (s.build.status === 'finished') return EXIT.ok;
   if (s.build.status === 'failed') return EXIT.broke;
@@ -113,7 +124,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (yes) {
         // every open question is answered before work goes on: what follows the answers then runs side by side
         while (yes) {
-          const about: string = yes.do === 'answer' ? yes.question.split(':').slice(0, 2).join(':') : yes.do;
+          const about = yesAbout(conductor.snapshot(), yes);
           given.set(about, (given.get(about) ?? 0) + 1);
           if (given.get(about)! > SAME_ANSWER_MAX) {
             ctx.out('The same question came back again. A person has to look.');

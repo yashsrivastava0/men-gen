@@ -66,6 +66,8 @@ describe('requests', { timeout: 60_000 }, () => {
     const service = createRequests(w.deps);
     const fixer = await w.add({ role: 'fixer', lease: ['frontend/kit/'], holds_lease: true });
     expect(await service.make(fixer, [stepper], go())).toMatchObject({ status: 'refused', text: expect.stringContaining('in your own folder') });
+    const rule: RequestItem = { kind: 'exception', what: 'a raw font in the kit', why: 'the look names it', detail: { rule: 'HR-02', place: 'frontend/kit/TitleBlock.tsx' } };
+    expect(await service.make(w.state.task(fixer.id), [rule], go())).toMatchObject({ status: 'refused' });
     expect(w.state.task(fixer.id).status).not.toBe('waiting');
     expect(await service.tick()).toEqual([]);
   });
