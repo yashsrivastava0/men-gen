@@ -4,7 +4,7 @@ import type { ActionRecord, AppModel, ScreenModel, TaskRecord } from '../../cont
 import { fullId } from '../../generators/app/ids.ts';
 import { kindOf } from './screen-inputs.ts';
 import { ScreenScope, Words } from './screen-values.ts';
-import { pathNames, senseOf, targetState } from './sense.ts';
+import { pathNames, personThing, senseOf, targetState } from './sense.ts';
 import { areaTests } from './test-areas.ts';
 import { demoIdFor, keptValue, needsOfScreen, ownValue, stage, type Pick, type Stage } from './test-stage.ts';
 import { file, q, safe, sorted, tail } from './text.ts';
@@ -101,7 +101,13 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   // for the check that other data changes what is shown: another demo person, else more rows
   const other = stage(model, s, on.user ?? '');
   const another = on.user !== null && other.user !== null && other.user !== on.user;
-  const second = { about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user, route: { name: s.name, values: another ? other.values : on.values } };
+  // an app with one demo person: what is only theirs (a profile) does not change with more rows, so their name does
+  const person = personThing(model) ?? '';
+  const renamed = !another && on.user !== null && model.things[person]?.fields['name'] ? { [person]: [...(on.rows?.[person] ?? []).filter((r) => r['id'] !== on.user), { ...on.rows?.[person]?.find((r) => r['id'] === on.user), id: on.user, name: 'Robin Other' }] } : undefined;
+  const second = {
+    about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user,
+    ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : on.values },
+  };
   return [
     ...buttonStates(model, s, state, on.pick),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
@@ -132,6 +138,11 @@ function buttonStates(model: AppModel, s: ScreenModel, ready: { user: string | n
       if (value === undefined) continue;
       if (need) values[need.name] = value;
       for (const [holder, record] of sorted(model.shared)) if (holder !== 'me' && record.fields[key]) kept[holder] = { ...kept[holder], [key]: value };
+    }
+    // what it hands on may come from an answer the test never gets ("the child that is there already"): a demo row then
+    for (const key of Object.keys(s.actions[name]!.hands_over)) {
+      const id = needs.some((n) => n.name === key && !n.required) && values[key] === undefined ? demoIdFor(model, pick, key) : undefined;
+      if (id !== undefined && !Object.values(call?.out ?? {}).length) values[key] = id;
     }
     const named = fullId(s.id, name).slice(s.id.length + 1); // as the typed checks look for it
     if ((!Object.keys(values).length && !Object.keys(kept).length) || named === 'ready' || named === 'second') return [];

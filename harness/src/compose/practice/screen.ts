@@ -139,6 +139,8 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   for (const [name, f] of Object.entries(call.in)) {
     if (f.of) continue;
     if (name === 'changed_fields') { sent.push(`${name}: Object.keys(typed)`); continue; }
+    // a yes or no the button itself says ('fixed' in the book): yes for the one that confirms, such as "add a second one"
+    if (action.sends[name] === 'fixed' && f.type === 'yes_no') { sent.push(`${key(name)}: ${/second|confirm|anyway|yes/i.test(b.id.split('.').at(-1)!)}`); continue; }
     const found = (action.sends[name] ? scope.value(action.sends[name], here) : null) ?? (name === call.key_field ? null : scope.byName(name, here));
     if (found) sent.push(`${key(name)}: ${found.code}${f.required && !found.many ? ` ?? ${f.choices.length ? q(f.choices[0]!) : emptyOf(f.type)}` : ''}`);
     else if (f.required && name !== call.key_field) left.push(`${b.id} cannot fill "${name}" of ${action.call}: ${action.sends[name] ? `"${action.sends[name]}" is not on this screen` : 'the model does not say from where'}.`);
