@@ -12,9 +12,10 @@ import pytest
 
 from mde_spec_agent.calls.base import RunResult
 from mde_spec_agent.lanes.book import STEPS, step_verify
+from mde_spec_agent.lanes.book.screen_keep import VERIFIED
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
-from mde_spec_agent.lanes.book.step_verify import BEFORE, REPORT, VERIFIED
+from mde_spec_agent.lanes.book.step_verify import BEFORE, REPORT
 from mde_spec_agent.run.pipeline import BOOK_LAYOUT
 from mde_spec_core.book import dumps
 from mde_spec_core.book.trace import read_trace
