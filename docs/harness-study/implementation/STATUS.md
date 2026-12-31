@@ -2,18 +2,19 @@
 
 ## Night run in the cloud, from 2026-12-30 (Linux, no key)
 
+**Today's measure:** the written part is nearly complete (what is still missing is listed at the end of [LANE-2](LANE-2.md)). Seen working with the practice model: from the book to the first preview, on one app, with 2 of 20 screens real and 18 placeholders. The 12 build steps of the estimate below were not recounted: no list of them was found. No real model, no Mac, no phone.
+
 | Phase (START-HERE) | State |
 | --- | --- |
-| 1 Green ground | **passed**: types, layers, 723 unit tests; 2 skipped (they need the macOS box) |
+| 1 Green ground | **passed**: types, layers, 1090 unit tests, 33 skipped |
 | 2 One app opens | **passed**: the reference app builds, serves, 14 browser tests pass; screens in `shots/reference-app/` |
-| 3 Every screen opens | **passed**: all 35 routes of the three books open with a clean console; screens in `shots/`. They are placeholder pages: no real screen has been written yet |
+| 3 Every screen opens | **passed**: all 35 routes of the three books open with a clean console (placeholder pages) |
+| 4 One whole build | **reached, not fully proven**: a clean Box by Box build got to the first preview (one resume after a memory kill). `practice-build.test.ts` has not run to its end |
+| 5 Changes land | not tried |
 | A One key is enough | **passed offline**: unit tests with a fake env; no real call |
-| C Second sample app (gym classes, 8 screens) | book passes `check` and phase 3; phase 4 not yet |
-| 6 Database switch | **passed**: 6 of 6; the store also passes on a PostgreSQL 16 server with the `pg` driver (80 tests). Not seen: a whole app on a server |
-| D12, intake checks | written, unit tests; default taste rules in `harness/inputs/`, `build --inputs` |
-| D6, D8, D10 (report counts book lines, looks Keep/Undo, `phone`) | written, unit tests; not tried on a real build or a phone |
-| 4, 5 | in work |
-| Rest of D | a second session has it (its page: `LANE-2.md`) |
+| C Second sample app (gym classes, 8 screens) | book passes `check` and phase 3; whole build: see MORNING |
+| 6 Database switch | **passed**: 6 of 6; the store also passes on PostgreSQL 16 (80 tests). The backend step of a build is fixed; no whole build has gone through it |
+| D (unwritten items) | written by the second session: `LANE-2.md` |
 
 Everything below is older: the state at the 02:30 stop of 2026-12-27, and the note of 2026-12-31.
 
