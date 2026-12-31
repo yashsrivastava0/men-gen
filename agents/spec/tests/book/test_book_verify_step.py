@@ -18,6 +18,7 @@ from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.step_verify import BEFORE, REPORT
 from mde_spec_agent.run.pipeline import BOOK_LAYOUT
 from mde_spec_core.book import dumps
+from mde_spec_core.book.screens import Action
 from mde_spec_core.book.trace import read_trace
 from mde_spec_core.verify_port import BookNote, BookReview
 
@@ -141,3 +142,16 @@ def test_what_waits_for_the_person_is_not_closed_by_a_writer(open_book, small) -
     assert after[one.id] == ("open", "until you decide: Hello", "Hello")
     assert after[two.id] == ("open", "until you decide: Bye", "Bye")
     assert step_verify._keep_open(run.book, was) == []
+
+
+def test_a_new_line_of_a_rewrite_gets_an_id_of_its_own(open_book, small) -> None:
+    run = _written(open_book, small)
+    screen = run.book.works[0].id
+    was = {screen: run.book.work(screen).model_copy(deep=True)}
+    now = run.book.work(screen)
+    part = now.parts[0].id
+    now.actions.append(Action(id=part, label="Tick", does="sets the tick"))
+    assert step_verify._one_id_each(run.book, was) == [f"{part}_action"]
+    ids = [x.id for rows in (now.parts, now.actions) for x in rows]
+    assert ids.count(part) == 1 and f"{part}_action" in ids
+    assert step_verify._one_id_each(run.book, {screen: now.model_copy(deep=True)}) == []

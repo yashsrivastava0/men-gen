@@ -121,13 +121,33 @@ async def _rewrite(run: BookRun, w: Writer, notes: Sequence[BookNote]) -> tuple[
     return closed, failed
 
 
+_LINES = ("parts", "inputs", "actions", "moments")
+
+
+def _one_id_each(book: Book, was: Mapping[str, ScreenWorks]) -> list[str]:
+    """A rewrite never gives a new line an ID its sheet already uses: the builder refuses two of one."""
+    renamed: list[str] = []
+    for screen, old in was.items():
+        had = {(name, x.id) for name in _LINES for x in getattr(old, name)}
+        rows = [(name, x) for name in _LINES for x in getattr(book.work(screen), name)]
+        taken = {x.id for name, x in rows if (name, x.id) in had}
+        for name, line in rows:
+            if (name, line.id) in had:
+                continue
+            if line.id in taken:
+                line.id = f"{line.id}_{name[:-1]}"
+                renamed.append(line.id)
+            taken.add(line.id)
+    return renamed
+
+
 def _keep_open(book: Book, was: Mapping[str, ScreenWorks]) -> list[str]:
     """What waits for the person stays theirs to answer: a line with a stand-in that a writer closed, reworded or left
     out is put back as it was."""
     kept: list[str] = []
     for screen, old in was.items():
         new = book.work(screen)
-        for name in ("parts", "inputs", "actions", "moments"):
+        for name in _LINES:
             rows: list[Any] = getattr(new, name)
             for line in getattr(old, name):
                 if not line.stand_in:
@@ -209,6 +229,8 @@ async def verify_step(run: BookRun) -> None:
     before = _sheets(w, written)
     was = {s: run.book.work(s).model_copy(deep=True) for s in written}
     closed, failed = await _rewrite(run, w, notes)
+    if twice := _one_id_each(run.book, was):
+        run.note("verify", "a new line got an ID of its own", twice)
     if kept := _keep_open(run.book, was):
         run.note("verify", "kept open for the person, as before", kept)
     review.added = [a for a in review.added if a.screen in writable]
