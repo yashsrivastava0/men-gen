@@ -7,7 +7,7 @@ Content, build hints and look-ups have no second writing of another form: with n
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -31,6 +31,7 @@ def sheet_spec(
     templates: str,
     max_tokens: int,
     timeout_s: float = 1200.0,
+    effort: Literal["medium", "high"] = "high",
 ) -> ResearchCallSpec[WriteIn, Any]:
     return ResearchCallSpec(
         spec=CallSpec(
@@ -42,7 +43,7 @@ def sheet_spec(
             user_template=f"{templates}.user.jinja",
             template_root=TEMPLATES,
             route="deep",
-            reasoning_effort="high",
+            reasoning_effort=effort,
             max_output_tokens=max_tokens,
             mock_handler=f"mde_research_agent.calls.book.{mock}",
             untrusted_inputs=("text",),
