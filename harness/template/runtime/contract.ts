@@ -153,6 +153,7 @@ export interface MdeSwitches {
   endSession(): void;
   signInAs(user: string | null): Promise<void>;
   permission(ability: string, answer: 'granted' | 'denied' | 'undetermined'): void;
+  consulted(): Record<string, number>; // how often the app asked about each ability since it started
   background(): void;
   foreground(): void;
   message(id: string, values?: Record<string, unknown>): void; // a message arrives and is touched

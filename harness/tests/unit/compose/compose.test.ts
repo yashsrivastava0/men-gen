@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Compose } from '../../../src/cli/context.ts';
 import { composeHarness, type Harness } from '../../../src/compose/index.ts';
+import type { BuildRecord, RoleDefinition, TaskRecord } from '../../../src/contracts/index.ts';
 
 const PRACTICE = { LLM_MODE: 'practice' }; // said aloud, so a harness/.env can never make a test live
 let dir = '';
@@ -35,6 +36,22 @@ describe('composeHarness', () => {
     await mkdir(join(dir, 'builds'));
     await expect(composeHarness({ buildsDir: join(dir, 'builds'), app: '../out', env: PRACTICE })).rejects.toThrow('folder name');
     expect(await readdir(dir)).toEqual(['builds']);
+  });
+
+  it('gives the fixer\'s web tools a model, when they are turned on', async () => {
+    const harness = await composeHarness({ buildsDir: dir, app: 'demo', env: PRACTICE });
+    (harness.config.settings as unknown as { web: { enabled: boolean } }).web.enabled = true;
+    const now = new Date().toISOString();
+    await harness.state.saveBuild({
+      id: 'bld_1', app: 'demo', name: 'Demo', phase: '5', status: 'running', paused_because: null, book_dir: dir, book_hash: 'x', app_version: 'v0', shared_revision: 0,
+      answers: {}, approvals: { examples: null, preview1: null, preview2: null }, store: 'memory', versions: { harness: '0.1.0', runtime: '0.1.0', template: '0.1.0', node: '24' }, created: now, updated: now,
+    } as BuildRecord);
+    const task = { id: 'tsk_1', role: 'fixer', phase: '5', copy: dir, attempt: 1, priority: 1, files: [], tries: {}, brief: {}, lease: [], depends_on: [], status: 'running' } as unknown as TaskRecord;
+    await harness.state.saveTask(task);
+    const search = harness.parts.toolbox.toolsFor({ name: 'fixer', tools: [] } as unknown as RoleDefinition, task).find((t) => (t.name as string) === 'web_search')!;
+    const said = await search.run({ query: 'expo camera permission' }, { signal: new AbortController().signal, task });
+    expect(said.text).not.toContain('No model with a web search is connected');
+    await harness.close();
   });
 
   it('serves the page and takes it down when it closes', async () => {

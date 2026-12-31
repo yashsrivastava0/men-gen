@@ -5,7 +5,11 @@
  */
 import type { AppModel, ComponentRecord } from '../../contracts/index.ts';
 import { exportsFrom, imports } from './code.ts';
+import { barPlaces } from './places.ts';
 import { block, file, fileName, ident, note, quote, sortedKeys } from '../shared/text.ts';
+
+/** A part of one of these names is the bar of the main places: the shell gives it `places` and `onGo`. The same list is template/runtime/shell/bar-parts.ts. */
+export const BAR_NAMES: readonly string[] = ['PlaceBar', 'PlacesBar', 'TabBar', 'BottomBar', 'NavigationBar', 'Bar'];
 
 export function kitFiles(model: AppModel): Map<string, string> {
   const out = new Map<string, string>();
@@ -20,7 +24,10 @@ export function kitFiles(model: AppModel): Map<string, string> {
 }
 
 export function kitStubs(model: AppModel): Map<string, string> {
-  return new Map(sortedKeys(model.components).map((name) => [`frontend/kit/${fileName(ident(name))}.tsx`, kitStub(name, model.components[name]!)]));
+  return new Map(sortedKeys(model.components).map((name) => [
+    `frontend/kit/${fileName(ident(name))}.tsx`,
+    BAR_NAMES.includes(name) ? barStub(model, name, model.components[name]!) : kitStub(name, model.components[name]!),
+  ]));
 }
 
 function statesOf(component: ComponentRecord): string[] {
@@ -29,10 +36,17 @@ function statesOf(component: ComponentRecord): string[] {
 }
 
 function kitTest(name: string, states: string[]): string {
+  const bar = BAR_NAMES.includes(name);
   return file([
-    imports('{ render }', '@testing-library/react-native'),
+    imports(bar ? '{ fireEvent, render, screen }' : '{ render }', '@testing-library/react-native'),
+    ...(bar ? [imports('type { ComponentType }', 'react'), imports('type { BarProps }', '../../../frontend/base')] : []),
     imports('* as part', `../../../frontend/kit/${name}`),
     '',
+    ...(bar ? [
+      "// the bar keeps clear of the phone's lower edge: the library's own stand-in says how wide that edge is here",
+      "jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);",
+      '',
+    ] : []),
     `const states: string[] = ${block(states)};`,
     '// Waiting: a stub is neither a pass nor a fault. The tests count from the moment the stub mark is gone.',
     "const waiting = 'isStub' in part && part.isStub === true;",
@@ -45,8 +59,78 @@ function kitTest(name: string, states: string[]): string {
     `    if (!example) throw new Error(\`${name} has no example for the state "\${state}". Add it to \\\`examples\\\`.\`);`,
     `    await render(<${name} {...example} />);`,
     '  });',
+    ...(bar ? barTest(name) : []),
     '});',
   ]);
+}
+
+/**
+ * The bar of the main places must lead somewhere. A part with the mark `drawsPlaces` shows a button for each place and each
+ * one goes there; a part without the mark is not used by the shell, so it may not look like a bar.
+ */
+function barTest(name: string): string[] {
+  return [
+    "  (waiting ? it.skip : it)('as the bar of the main places: a button for each place, and it leads there', async () => {",
+    '    const places = [',
+    "      { route: 'first', label: 'First place', active: true, testID: 'bar.first' },",
+    "      { route: 'second', label: 'Second place', active: false, testID: 'bar.second' },",
+    '    ];',
+    '    const onGo = jest.fn();',
+    `    const Drawn = ${name} as unknown as ComponentType<BarProps> & { drawsPlaces?: boolean };`,
+    '    await render(<Drawn places={places} onGo={onGo} />);',
+    '    if (Drawn.drawsPlaces !== true) {',
+    "      const shown = screen.queryByTestId('bar.first') ?? screen.queryByText('First place') ?? screen.queryByLabelText('First place');",
+    `      if (shown) throw new Error('${name} draws the places but lacks the line "${name}.drawsPlaces = true": the app shows the ready bar in its place. Add the line.');`,
+    '      return;',
+    '    }',
+    `    if (!screen.queryByTestId('bar.first') || !screen.queryByTestId('bar.second')) throw new Error('${name} must draw one button for each of \`places\`, with testID={place.testID}.');`,
+    "    await fireEvent.press(screen.getByTestId('bar.second'));",
+    "    expect(onGo).toHaveBeenLastCalledWith('second');",
+    '    // a touch frees itself on the next frame: let that run before Jest takes its world away',
+    '    await new Promise((done) => setTimeout(() => done(null), 50));',
+    '  });',
+  ];
+}
+
+/** The stub of the bar is a whole bar already: the ready one of frontend/base, with the props the shell gives. */
+function barStub(model: AppModel, name: string, component: ComponentRecord): string {
+  const states = statesOf(component);
+  const [first] = Object.values(barPlaces(model));
+  const shown = first?.length ? first.map((id) => model.screens[id]!) : [{ name: 'first', title: 'First place' }, { name: 'second', title: 'Second place' }];
+  const places = shown.map((screen, at) => ({ route: screen.name, label: screen.title || screen.name, active: at === 0 }));
+  return file([
+    `// ${name}: a stub made by code. Build the real part here, then take both lines with isStub out.`,
+    '// This is the bar of the main places. The app gives it `places` and `onGo`: draw one button for each place, with',
+    '// testID={place.testID}, its label, the one that is `active` marked, and onGo(place.route) when it is pressed.',
+    ...note('Job', component.job),
+    ...note('Holds', component.holds, 1200),
+    ...note('Screen reader', component.reader),
+    imports('* as base', '../base'),
+    '',
+    'export const isStub = true;',
+    '',
+    `export type ${name}State =${states.map((state) => `\n  | ${quote(state)}`).join('')};`,
+    '',
+    `export interface ${name}Props extends base.BarProps {`,
+    `  state?: ${name}State;`,
+    '}',
+    '',
+    `const places: base.BarPlace[] = ${block(places)};`,
+    '',
+    '/** One set of props for each state. The gallery and the tests draw exactly these. */',
+    `export const examples: Record<${name}State, ${name}Props> = {`,
+    ...states.map((state) => `  ${quote(state)}: { state: ${quote(state)}, places, onGo: () => undefined },`),
+    '};',
+    '',
+    `export function ${name}({ places, onGo, label, className, style }: ${name}Props) {`,
+    '  return <base.Bar places={places} onGo={onGo} label={label} className={className} style={style} />;',
+    '}',
+    '',
+    '/** The shell knows by this that the part is not built yet. Take it out together with the other isStub line. */',
+    `${name}.isStub = isStub;`,
+    '/** Keep this line: only a part that carries it is used as the bar of the app; without it the ready bar stands. */',
+    `${name}.drawsPlaces = true;`,
+  ], null);
 }
 
 function kitStub(name: string, component: ComponentRecord): string {

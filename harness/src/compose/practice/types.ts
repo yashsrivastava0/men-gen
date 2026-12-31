@@ -8,8 +8,6 @@ export interface PracticeAnswer {
   modelOps: ModelOp[];
   done: DoneNotes;
   say: string;
-  /** a reviewer's `done`: one for each question it was asked */
-  verdicts?: { question: string; answer: 'not_seen'; note: string }[];
   /** what this practice worker honestly cannot make; a run of it ends with `cannot` and writes nothing */
   cannot?: { reason: 'blocked_by_fault'; explanation: string; tried: string };
 }

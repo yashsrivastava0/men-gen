@@ -25,15 +25,15 @@ export class ToolAdapter {
   }
 
   adapt(tool: ToolDefinition): AgentTool {
+    // src/tools gives each tool its own repair of common slips; it runs before the arguments are judged (design 5.3)
+    const repair = (tool as ToolDefinition & { prepareArguments?: (input: unknown) => unknown }).prepareArguments;
     return {
       name: tool.name, label: tool.name, description: tool.description, parameters: tool.parameters, executionMode: tool.mode,
       prepareArguments: (args) => {
-        // the tool's own repairs of a model's small slips come first (design 5.3), then the names are judged
-        const own = (tool as ToolDefinition & { prepareArguments?: (input: unknown) => unknown }).prepareArguments;
-        const fixed = own ? own(args) : args;
+        const fixed = repair ? repair(args) : args;
         const wrong = shortSchemaError(tool.parameters, fixed);
         if (wrong) throw new Error(`error bad_args: ${wrong} Call ${tool.name} again with corrected arguments.`);
-        return fixed as never;
+        return fixed as typeof args;
       },
       execute: async (_id, params, signal) => {
         const seat = tool.mode === 'parallel' ? await this.seats.take(signal) : null;

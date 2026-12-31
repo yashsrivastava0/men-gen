@@ -18,7 +18,7 @@ export const PHASES: Record<string, [string, string]> = {
 
 export const money = (micro: number): string => `USD ${(micro / 1e6).toFixed(2)}`;
 export const clock = (iso: string | undefined): string =>
-  iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+  iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) : '';
 
 export function sentence(s: BuildSnapshot): string {
   const b = s.build;

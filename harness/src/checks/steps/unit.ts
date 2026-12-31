@@ -62,7 +62,7 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   // The answer goes to a file: Vitest 5 writes its JSON report to a file, not to the output.
   const report = join(o.appDir, '.out', `unit-${tool}.json`);
   await mkdir(dirname(report), { recursive: true });
-  await rm(report, { force: true }); // an answer of an earlier run is never read as this one's
+  await rm(report, { force: true }); // the answer of an earlier run is never read as this one's
   const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', `--outputFile=${report}`, '--silent', '--forceExit', '--runTestsByPath', ...here]
     : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', `--outputFile=${report}`, ...here];
   let run;
@@ -71,7 +71,9 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
   if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: JestAnswer;
-  try { answer = await readJson<JestAnswer>(report); } catch { return { why: `${tool} ended without an answer (code ${run.code})` }; }
+  try { answer = await readJson<JestAnswer>(report); } catch {
+    return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` };
+  }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
   const unwritten = await unwrittenAreas(o.appDir, o.isStub);

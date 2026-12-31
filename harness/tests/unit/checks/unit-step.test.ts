@@ -1,42 +1,71 @@
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+/** The unit test step (design 7.3, step 7) reads each tool's answer from the report file it names: Vitest 5 writes there, not to the output. */
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import type { Processes } from '../../../src/contracts/index.ts';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { unitTests } from '../../../src/checks/steps/unit.ts';
+import type { Processes } from '../../../src/contracts/index.ts';
 
-/** A runner that, like Vitest 5, puts its answer in the file it was given and nothing on its output. */
-const runner = (answer: string | null): Processes => ({
-  run: async (cmd: string[]) => {
-    const report = cmd.find((a) => a.startsWith('--outputFile='))!.slice('--outputFile='.length);
-    if (answer !== null) await writeFile(report, answer);
-    return { code: 0, stdout: '', stderr: '', timedOut: false };
-  },
-}) as unknown as Processes;
+let app = '';
+const RULE_TEST = 'tests/rules/RUL-001.test.ts';
 
-describe('the unit step of the check (design 7.3, step 7)', () => {
-  it('reads the answer from the report file, and never the answer of an earlier run', async () => {
-    const appDir = await mkdtemp(join(tmpdir(), 'unit-step-'));
-    for (const file of ['tests/rules/a.test.ts', 'node_modules/.bin/vitest']) {
-      await mkdir(dirname(join(appDir, file)), { recursive: true });
-      await writeFile(join(appDir, file), '');
-    }
-    const report = JSON.stringify({ testResults: [{ name: join(appDir, 'tests/rules/a.test.ts'), status: 'passed', assertionResults: [{ status: 'passed', fullName: 'a rule holds' }] }] });
-    const o = { appDir, live: appDir, files: ['shared/rules/a.ts'], writesTests: false, isStub: () => false };
-    expect(await unitTests({ ...o, processes: runner(report) })).toEqual({ problems: [], waiting: 0, ran: 1 });
-    expect(await unitTests({ ...o, processes: runner(null) })).toEqual({ why: 'vitest ended without an answer (code 0)' });
+async function put(file: string, text: string): Promise<void> {
+  await mkdir(dirname(join(app, file)), { recursive: true });
+  await writeFile(join(app, file), text);
+}
+
+beforeEach(async () => {
+  app = await mkdtemp(join(tmpdir(), 'mde-unit-step-'));
+  await put(RULE_TEST, '// a test\n');
+  await put('node_modules/.bin/vitest', '');
+});
+afterEach(() => rm(app, { recursive: true, force: true }));
+
+const answer = (status: string, file = RULE_TEST) => JSON.stringify({ testResults: [{ name: join(app, file), status, assertionResults: [{ status, fullName: 'the rule holds', failureMessages: status === 'failed' ? ['expected 1 to be 2'] : [] }] }] });
+
+/** A runner that answers as Vitest 5 does: the report goes to the file named in the call, and words go to the output. */
+function runner(report: string | null): Processes {
+  return {
+    run: async (cmd: string[]) => {
+      const file = cmd.find((a) => a.startsWith('--outputFile='))?.slice('--outputFile='.length);
+      if (file && report !== null) await writeFile(file, report);
+      return { code: 0, stdout: file ? `JSON report written to ${file}\n` : '', stderr: '', timedOut: false, ms: 1 };
+    },
+  } as unknown as Processes;
+}
+
+const run = (processes: Processes, files = ['shared/rules/one.ts'], isStub: (text: string) => boolean = () => false) =>
+  unitTests({ appDir: app, live: app, files, writesTests: false, isStub, processes });
+
+describe('the unit test step', () => {
+  it('reads the report file, not the output', async () => {
+    expect(await run(runner(answer('passed')))).toEqual({ problems: [], waiting: 0, ran: 1 });
+  });
+
+  it('asks Jest for a report file too', async () => {
+    const part = 'tests/generated/kit/Card.unit.test.tsx';
+    await put(part, '// a test\n');
+    await put('node_modules/.bin/jest', '');
+    expect(await run(runner(answer('passed', part)), ['frontend/kit/Card.tsx'])).toEqual({ problems: [], waiting: 0, ran: 1 });
+  });
+
+  it('gives a failed test as a problem', async () => {
+    const result = await run(runner(answer('failed')));
+    expect(result).toMatchObject({ ran: 1, problems: [{ file: RULE_TEST }] });
+  });
+
+  it('never reads the report of an earlier run: no new report is no answer', async () => {
+    await put('.out/unit-vitest.json', answer('passed'));
+    expect(await run(runner(null))).toEqual({ why: 'vitest ended without an answer (code 0)' });
   });
 
   it('a failing test of a call whose handler is still the stub waits; the same failure counts once it is written', async () => {
-    const appDir = await mkdtemp(join(tmpdir(), 'unit-step-'));
-    for (const [file, text] of [['tests/calls/auth/a.test.ts', ''], ['shared/calls/auth/signOut.ts', 'STUB'], ['node_modules/.bin/vitest', '']] as const) {
-      await mkdir(dirname(join(appDir, file)), { recursive: true });
-      await writeFile(join(appDir, file), text);
-    }
-    const report = JSON.stringify({ testResults: [{ name: join(appDir, 'tests/calls/auth/a.test.ts'), status: 'failed', assertionResults: [{ status: 'failed', fullName: 'signs out', failureMessages: ["expected 'failed' to be ''"] }] }] });
-    const o = { appDir, live: appDir, files: ['shared/calls/auth/signOut.ts'], writesTests: false, isStub: (text: string) => text === 'STUB', processes: runner(report) };
-    expect(await unitTests(o)).toEqual({ problems: [], waiting: 1, ran: 0 });
-    await writeFile(join(appDir, 'shared/calls/auth/signOut.ts'), 'written');
-    expect(await unitTests(o)).toMatchObject({ waiting: 0, ran: 1, problems: [{ check: 'unit' }] });
+    const test = 'tests/calls/auth/a.test.ts';
+    await put(test, '// a test\n');
+    await put('shared/calls/auth/signOut.ts', 'STUB');
+    const call = () => run(runner(answer('failed', test)), ['shared/calls/auth/signOut.ts'], (text) => text === 'STUB');
+    expect(await call()).toEqual({ problems: [], waiting: 1, ran: 0 });
+    await put('shared/calls/auth/signOut.ts', 'written');
+    expect(await call()).toMatchObject({ waiting: 0, ran: 1, problems: [{ check: 'unit' }] });
   });
 });

@@ -1,7 +1,8 @@
 /** One worker from task to result: copy, context, conversation, and what each result means (design 4.3, 5.1). */
-import type { CheckReport, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
+import type { CheckReport, FaultRecord, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId } from '../core/index.ts';
-import { afterTries } from './decide/retry.ts';
+import { afterTries, thirdTry } from './decide/retry.ts';
+import { writeReports } from './effects/reports.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
@@ -15,6 +16,18 @@ export function sourceOf(p: Parts, task: TaskRecord): string {
   return editor?.copy ?? p.d.paths.live;
 }
 
+/** The system text a saved conversation was held with; null when it has nothing to go on with (runner `replay`). */
+async function savedSystem(p: Parts, conversation: string): Promise<string[] | null> {
+  try {
+    const rows = (await p.d.state.transcript(conversation).read()) as { message?: { role: string; content: unknown } }[];
+    const messages = rows.flatMap((r) => (r.message ? [r.message] : []));
+    if (messages[0]?.role !== 'system' || !messages.some((m) => m.role === 'user')) return null;
+    return (messages[0].content as { text: string }[]).map((c) => c.text);
+  } catch {
+    return null; // a lost transcript: a new conversation over the files
+  }
+}
+
 /** State is saved with the new attempt number before anything starts. Returns false when the lease is not free. */
 export async function startWorker(p: Parts, id: string, job: JobName): Promise<boolean> {
   const { d, tasks, flights, inbox } = p;
@@ -25,12 +38,14 @@ export async function startWorker(p: Parts, id: string, job: JobName): Promise<b
   flights.add(id, attempt, job);
   const front = p.memory.fronts[job];
   p.memory.fronts[job] = { hash: front?.hash ?? '', first: front?.first ?? at, last: at, warmed: front?.warmed ?? false };
-  const conversation = newId('cnv');
+  const { replay, ...brief } = before.brief; // set by recovery: the conversation to go on with
+  const saved = typeof replay === 'string' ? await savedSystem(p, replay) : null;
+  const conversation = saved ? String(replay) : newId('cnv');
   await tasks.patch(id, {
     status: 'running', step: before.role === 'test-writer' ? 'writing tests' : 'building', attempt, holds_lease: true, waiting_on: null,
-    conversations: [...before.conversations, conversation], brief: { ...before.brief, started_at: at },
+    conversations: saved ? before.conversations : [...before.conversations, conversation], brief: { ...brief, started_at: at, try3: thirdTry(before, d.config.settings) },
   });
-  void work(p, id, job, conversation).then(
+  void work(p, id, job, conversation, saved).then(
     (result) => inbox.push({ is: 'worker', task: id, attempt, result }),
     // the copy or the context could not be made: a lost worker, not a try
     (error) => inbox.push({ is: 'worker', task: id, attempt, result: { kind: 'paused', why: `restart: ${messageOf(error)}`, used: d.state.task(id).used, lastResults: [] } }),
@@ -38,21 +53,27 @@ export async function startWorker(p: Parts, id: string, job: JobName): Promise<b
   return true;
 }
 
-async function work(p: Parts, id: string, job: JobName, conversation: string): Promise<WorkerResult> {
+async function work(p: Parts, id: string, job: JobName, conversation: string, saved: string[] | null): Promise<WorkerResult> {
   const { d, tasks, flights } = p;
   const s = d.config.settings;
   let task = d.state.task(id);
   const from = sourceOf(p, task);
+  // a conversation that goes on has not heard what was published meanwhile: `notes` tells it, so what it has seen stays
+  const seen = (): number => (saved ? d.state.task(id).seen_revision : d.state.build().shared_revision);
   if (!task.copy) {
     const copy = await d.workspace.makeCopy(task, from);
     // what the copy was made from, not where live stands now: it may have moved meanwhile
-    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(copy), seen_revision: d.state.build().shared_revision });
+    task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(copy), seen_revision: seen() });
   } else {
     const base = await d.workspace.syncCopy(task, from);
-    task = await tasks.patch(id, { base_commit: base, seen_revision: d.state.build().shared_revision });
+    task = await tasks.patch(id, { base_commit: base, seen_revision: seen() });
   }
   const model = await d.models.load(from);
-  const context = await d.context.build(task, { appDir: task.copy!, model, notes: d.state.revisions(), ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}) });
+  const fresh = await d.context.build(task, {
+    appDir: task.copy!, model, notes: d.state.revisions(), faults: d.state.faults(), findings: d.state.findings(),
+    ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}),
+  });
+  const context = saved ? { ...fresh, system: saved } : fresh; // the same system prompt, or the saved conversation cannot go on
   const front = p.memory.fronts[job];
   if (front) front.hash = context.hash;
   const role = d.roleOf(task.role);
@@ -145,8 +166,9 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
 
 /** A lost worker goes again over its files; five times without progress and it is blocked. */
 async function restart(p: Parts, id: string, why: string): Promise<void> {
-  const restarts = p.d.state.task(id).restarts + 1;
-  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, why });
+  const task = p.d.state.task(id);
+  const restarts = task.restarts + 1;
+  p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), why });
   if (restarts >= RESTARTS_MAX) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
   await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
 }
@@ -212,13 +234,16 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
   const task = d.state.task(id);
   const at = tasks.now();
   const tries = { ...task.tries };
+  const charged: FaultRecord[] = [];
   for (const draft of d.checks.faultsOf(report.steps.flatMap((s) => s.problems), task.screen)) {
     const known = d.state.faults().findLast((f) => f.key === draft.key && f.status === 'open');
     const fault = { ...draft, id: known?.id ?? newId('flt'), status: 'open' as const, attempts: (known?.attempts ?? 0) + 1, first_seen: known?.first_seen ?? at, last_seen: at };
     await d.state.saveFault(fault);
     tries[fault.id] = (tries[fault.id] ?? 0) + 1;
+    charged.push(fault);
   }
-  await tasks.patch(id, { tries, done_failures: task.done_failures + 1 });
+  d.state.log({ kind: 'check', result: 'fail', what: 'a try counted at a limit', task: id, role: task.role, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}), try: task.done_failures + 1, files: task.files.slice(0, 20).map((f) => f.path) });
+  await writeReports(p, charged, { task: await tasks.patch(id, { tries, done_failures: task.done_failures + 1 }), picture: false });
 }
 
 /** After a counted failure: again, the strong model, the test writer, a question, a stand-in, or failed. */
@@ -243,7 +268,7 @@ async function handover(p: Parts, task: TaskRecord): Promise<string> {
 }
 
 /** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */
-export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency'): Promise<void> {
+export async function end(p: Parts, id: string, status: 'failed' | 'blocked' | 'cancelled', say: string, by?: 'dependency' | 'versions'): Promise<void> {
   const { d, tasks } = p;
   if (status === 'blocked') {
     await tasks.patch(id, { status, step: 'blocked', holds_lease: false, brief: { ...d.state.task(id).brief, why: say, blocked_by: by ?? 'task' } });

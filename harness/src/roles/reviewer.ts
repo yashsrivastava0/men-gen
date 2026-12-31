@@ -8,5 +8,5 @@ export const reviewer: RoleDefinition = {
   noRead: () => ['app/', 'backend/', 'frontend/', 'runtime/', 'shared/', 'spec/', 'tests/'],
   mayReadInputs: true,
   copyHasTests: false,
-  skills: ['review-a-screen'],
+  skills: ['review-a-screen', 'layout', 'journeys'],
 };

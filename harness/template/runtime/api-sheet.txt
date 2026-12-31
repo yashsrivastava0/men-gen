@@ -58,6 +58,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
 7. LOOK
   useLook(): { dark, colour: Record<name, string>, letters, space, corner, motion, reducedMotion, textScale, largeText, effects }
      The names are the look's own (generated/look.ts). largeText: put side by side below each other. effects false: plain fallback.
+  Effects: GradientSurface and GlassSurface of @kit, never a library. Each has its plain form. Small charts: BarChart. No map part.
 
 8. PHONE: phone.<ability>
   With a permission: status() and ask() -> 'not_asked' | 'granted' | 'denied' | 'blocked' | 'unavailable'
@@ -70,8 +71,11 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
   clipboard   copy(text)      haptics  tap()  play('light' | 'medium' | 'good' | 'bad'): void
   open        link(address)   mail({ to, subject?, text? })   call(number)   settings()
   secure      get(key)  set(key, value)  remove(key)
-  calendar, biometrics, awake: not in the template; they answer code 'not_available'
+  calendar    status ask add({ title, start, end, notes? }): Result   (start, end: moments; the phone asks to save)
+  biometrics  status ask check(reason): Result   (face or finger)   awake  on()  off(): the screen does not sleep
+  sound       play(asset('ast_…')): Result   (a stored sound of the app, asset from '@generated/assets'; after a touch)
   Picked = { uri, name, type, width?, height?, size? }. Codes: 'not_available', 'not_allowed', 'cancelled', 'failed'.
+  A picked uri given to a writing call as a picture or file value is uploaded; the server stores it and keeps its ID.
   Everything but haptics answers a Promise.
     const r = await phone.share.text({ text });  if (!r.ok && r.code === 'not_available') show the text with "Copy"
 

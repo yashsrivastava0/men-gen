@@ -5,7 +5,7 @@ The user has approved the app. Its behaviour is fixed in shared/ and in the hand
 Work like this
 1. Read the handlers of your area, the rules they use and the screens that call them. The book speaks only where these are silent.
 2. Read the generated tables. Add what code could not know: an index for a list people open often, a condition the store must hold, the files the area keeps.
-3. Write in backend/<area>/ only. Tables come from the app model; a change of a table is a request.
+3. Write in backend/<area>/ only. Tables come from the app model; a change of a table is a request. A task that repairs the join names wider folders, which hold for that task.
 4. Run the same call tests against the database store. Then try the screens of the area.
 
 Take care with

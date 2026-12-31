@@ -8,13 +8,22 @@ import { testedScreens } from '../kinds.ts';
 import { buildAndStart } from '../steps/build-batch.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
+import { compareWithBook } from './compare.ts';
 import { callTestsMustFail } from './units.ts';
 
 /** `tests/journeys/<name>/…` or `tests/journeys/<name>.spec.ts`: the folder names the journey, not the file in it. */
 const journeyNames = (task: TaskRecord): string[] =>
   [...new Set(task.files.flatMap((f) => (f.path.startsWith('tests/journeys/') ? [f.path.split('/')[2]!.split('.')[0]!] : [])))];
 
-export async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
+/** A test task passes when its tests fail where nothing works (step 6) and expect what the book says (step 7). */
+export async function judgeTests(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
+  const red = await testsMustFail(d, task, staged);
+  if (red.verdict !== 'pass') return red; // the second model costs money: it is asked only about tests that can stay
+  const compared = await compareWithBook(d, task, staged);
+  return compared.verdict === 'pass' ? red : { ...compared, notes: red.notes };
+}
+
+async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
   const screens = testedScreens(task).filter((s) => s in staged.model.screens);
   const journeys = journeyNames(task);
   if (task.files.some((f) => f.path.startsWith('tests/calls/'))) {

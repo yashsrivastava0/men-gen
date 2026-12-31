@@ -7,7 +7,7 @@ import { canonicalJson, exists, HarnessError, listFiles, sha256 } from '../core/
 import { callsOfScreen } from './book/index.ts';
 import { isCode } from './deps.ts';
 import { importsOf } from './house/imports.ts';
-import { sayCalls, wordsOf } from './house/words.ts';
+import { PLURAL_FORMS, sayCalls, wordsOf } from './house/words.ts';
 import { exportsOf } from './names.ts';
 import type { Resolver } from './resolve.ts';
 import { openSource } from './source.ts';
@@ -51,6 +51,7 @@ export async function fingerprint(appDir: string, model: AppModel, screenId: str
   const keys = new Set<string>([...Object.values(screen.parts), ...Object.values(screen.inputs), ...Object.values(screen.actions)].map((r) => r.word));
   for (const p of code.filter(isCode)) for (const call of sayCalls(openSource(p, await readFile(join(appDir, p), 'utf8')))) call.keys.forEach((k) => keys.add(k.text));
   Object.keys(words).filter((k) => k.startsWith(`${screen.name}.`)).forEach((k) => keys.add(k));
+  for (const key of [...keys]) PLURAL_FORMS.forEach((form) => keys.add(`${key}.${form}`)); // a plain plural key draws one of these
   const pick = <T>(all: Record<string, T>, names: Iterable<string>) => Object.fromEntries([...names].filter((n) => n && all[n] !== undefined).map((n) => [n, all[n]]));
   const rules = [...screen.rules, ...Object.entries(model.rules).filter(([, r]) => r.screens.includes(screenId) || r.calls.some((c) => calls.includes(c))).map(([id]) => id)];
   return sha256(canonicalJson({

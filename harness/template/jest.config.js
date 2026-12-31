@@ -17,7 +17,9 @@ module.exports = {
   moduleNameMapper: {
     '^react-native-worklets$': '<rootDir>/node_modules/react-native-worklets/lib/module/mock.js',
     '^react-native-keyboard-controller$': 'react-native-keyboard-controller/jest',
+    '^@lodev09/react-native-true-sheet$': '@lodev09/react-native-true-sheet/mock',
     '^expo-sqlite/kv-store$': '<rootDir>/tests/generated/kv-store.js',
+    '^expo-audio$': '<rootDir>/tests/generated/expo-audio.js',
     '^lucide-react-native/icons$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/index.js',
     '^lucide-react-native$': '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
     '^@runtime$': '<rootDir>/runtime/app/index',

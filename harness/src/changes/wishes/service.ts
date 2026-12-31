@@ -2,6 +2,7 @@
 import type { AppModel, ChangeRecord, ChangeService, GateVerdict, ModelOp, RecordedFile, TaskRecord } from '../../contracts/index.ts';
 import { join as pathOf } from 'node:path';
 import { canonicalJson, exists, HarnessError, messageOf, newId, sha256File, writeAtomic } from '../../core/index.ts';
+import type { Additions } from '../addition/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask } from '../deps.ts';
 import { judgeInChange } from './judge.ts';
@@ -23,7 +24,7 @@ export interface ChangeServiceMore extends ChangeService {
 const RUNNING = ['planning', 'asking', 'building', 'publishing'];
 const VALUES_ONLY = new Set(['word.set_text', 'word.add', 'look.set', 'app.set']);
 
-export function createChanges(deps: ChangesDeps): ChangeServiceMore {
+export function createChanges(deps: ChangesDeps & { additions?: Additions }): ChangeServiceMore {
   const { state, paths, workspace, models } = deps;
   const issued = new Set<string>();
   const background = new Map<string, Promise<void>>();
@@ -49,6 +50,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
     const waiting = state.changes().some((c) => c.status === 'queued' || RUNNING.includes(c.status));
     const say = waiting ? 'Noted. I will do this after the change before it.' : 'Noted. I am reading it now.';
     const c: ChangeRecord = { id: newId('chg'), wish: clean, at_screen: at.screen ?? at.element?.split('.')[0] ?? null, at_element: at.element ?? null, status: 'queued', say, task: null, screens: [], before_version: state.build().app_version, after_version: null, proven: 'not proven', created: now, updated: now };
+    await deps.additions?.claim(c); // before it is saved, so that no tick reads it as a plain wish
     await state.saveChange(c);
     await state.say({ from: 'user', text: clean, change: c.id });
     await tell(c.id, say);
@@ -89,7 +91,9 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
     try {
       const old = await loadPlan(deps, change.id);
       const model = await models.load(paths.live);
-      const reading = await readWish(deps, change, model, old.answer, stop.signal);
+      const added = await deps.additions?.read(change.id, model, old.answer); // design 2.13: a new piece of the book, not a wish
+      if (added && 'hold' in added) return await hold(change.id, added.hold);
+      const reading = added ? added.reading : await readWish(deps, change, model, old.answer, stop.signal);
       if (get(change.id).status === 'cancelled') return;
       const p: Plan = { ...old, reading };
       if (old.answer === LEAVE_IT) return await end(change.id, 'cancelled', 'I left it as it is.');
@@ -98,15 +102,15 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       if (reading.kind === 'big') return await end(change.id, 'held', tooBig);
       if (reading.kind === 'restore') return await restore(change, p);
 
-      const applied = models.apply(model, reading.operations, { actor: 'editor', by: change.id, add_only: false, user_change: true });
+      const applied = models.apply(model, reading.operations, { actor: added ? 'code' : 'editor', by: change.id, add_only: false, user_change: true });
       const ops = applied.ok ? reading.operations : []; // a refused operation goes to the editor, who sees the wish as typed
       const impact = applied.ok && ops.length ? models.impact(model, applied.model) : null; // no operations yet: known after the shared parts
-      if (impact && isBig(model, impact, applied.ok ? applied.model : model)) return await end(change.id, 'held', tooBig);
+      if (!added && impact && isBig(model, impact, applied.ok ? applied.model : model)) return await end(change.id, 'held', tooBig);
       const serious = join(applied.ok ? seriousIn(model, applied.model) : NOTHING, {
         rules: reading.overrides.filter((r) => model.rules[r]?.by === 'book'), screens: reading.kind === 'remove_screen' ? reading.screens : [],
       });
       const rules = serious.rules;
-      const question = questionFor(model, serious, reading.question);
+      const question = added && reading.question ? reading.question : questionFor(model, serious, reading.question);
       if (!old.question && question) return await ask(change.id, { ...p, covered: serious }, question.text, question.options);
       const open = without(serious, old.covered);
       if (open.rules.length || open.screens.length) return await hold(change.id, `${questionFor(model, open, null)!.text.replace(' Shall I do it?', '')} I had asked you something else, so I did not do this on my own.`);
@@ -122,7 +126,8 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
       if (ops.length) await workspace.commitAll(copy, change.wish, { Change: change.id });
       const screens = [...new Set([...(impact?.screens.map((s) => s.id) ?? []), ...reading.screens])].filter((s) => !impact?.removed.includes(s) && !(reading.kind === 'remove_screen' && reading.screens.includes(s)));
       // One task holds the change copy from here to the gate. It waits on itself, so no worker is ever started for it.
-      const holder = fullTask(deps, { kind: 'change', role: 'editor', change: change.id, status: 'waiting', step: 'building', title: change.wish, copy, base_commit: live, brief: { by_code: true, publish: true, alone: true, change_copy: copy } });
+      // the gate applies an editor's operations as an editor, who may not give the book's IDs; a role it does not know applies them as code
+      const holder = fullTask(deps, { kind: 'change', role: added ? 'reviewer' : 'editor', change: change.id, status: 'waiting', step: 'building', title: change.wish, copy, base_commit: live, brief: { by_code: true, publish: true, alone: true, change_copy: copy } });
       await state.saveTask({ ...holder, depends_on: [holder.id] });
       await savePlan(deps, { ...p, reading: { ...reading, operations: ops, overrides: rules }, copy, live_commit: live, copy_commit: start, impact, screens, supersedes, publish_task: holder.id });
       const say = `${impact ? touches(model, reading.understanding, impact) : reading.understanding}${supersedes.length ? ` This reverses your change in ${supersedes.join(', ')}.` : ''}`;
@@ -206,7 +211,7 @@ export function createChanges(deps: ChangesDeps): ChangeServiceMore {
         if (stage === 'shape' && !p.shape_checked) { // always, whatever was known before: the editor may have done more
           const [before, after] = [await models.load(paths.live), await models.load(p.copy!)];
           const impact = models.impact(before, after);
-          if (isBig(before, impact, after)) {
+          if (isBig(before, impact, after) && !(await deps.additions?.has(change.id))) {
             await end(change.id, 'held', tooBig);
             return [];
           }

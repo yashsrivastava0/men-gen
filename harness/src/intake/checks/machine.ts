@@ -4,7 +4,7 @@ import { readFile, statfs } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import type { BuildPaths, IntakeItem } from '../../contracts/index.ts';
-import { exists, readJson } from '../../core/index.ts';
+import { exists, HARNESS_ROOT, readJson } from '../../core/index.ts';
 import type { Book } from '../book-schema.ts';
 import { item, notRun } from './item.ts';
 import { checkLock, lockHeld } from './lock.ts';
@@ -22,6 +22,20 @@ export interface Machine {
   freeMemoryGb(): Promise<number | null>; // null when this computer cannot say
   lockHeld(stateDir: string): Promise<boolean | null>; // is another harness process on this build?
   buildTemplate(paths: BuildPaths): Promise<TemplateBuild>; // the bare template, exported for web
+  fontLibrary?(): Promise<ShippedFont[]>; // the families of harness/fonts/catalogue.json
+}
+
+export interface ShippedFont { family: string; package: string; installed: boolean }
+
+export async function shippedFonts(packages: string = join(HARNESS_ROOT, 'node_modules')): Promise<ShippedFont[]> {
+  const catalogue = join(HARNESS_ROOT, 'fonts/catalogue.json');
+  if (!(await exists(catalogue))) return [];
+  const { families } = await readJson<{ families: { family: string; from: string; files: { file: string }[] }[] }>(catalogue);
+  return Promise.all(families.map(async ({ family, from, files }) => {
+    const name = from.slice(0, from.lastIndexOf('@'));
+    const there = await Promise.all(files.map(({ file }) => exists(join(packages, name, file))));
+    return { family, package: name, installed: there.every(Boolean) };
+  }));
 }
 
 export const thisMachine: Machine = {
@@ -49,6 +63,7 @@ export const thisMachine: Machine = {
   freeMemoryGb: availableMemoryGb,
   lockHeld,
   buildTemplate: (paths) => buildBareTemplate(paths),
+  fontLibrary: () => shippedFonts(),
 };
 
 export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb: number; port: number; readyTtlS: number }): Promise<IntakeItem[]> {

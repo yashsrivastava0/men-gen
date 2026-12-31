@@ -36,6 +36,10 @@ export { Picture, type PictureProps } from './media/Picture';
 export { Icon, iconExists, type IconProps } from './media/Icon';
 export * from './media/Drawing';
 export { Lottie, type LottieProps } from './media/Lottie';
+export { BarChart, type BarChartProps } from './media/BarChart';
+
+export { GradientSurface, type GradientSurfaceProps } from './effects/GradientSurface';
+export { GlassSurface, type GlassSurfaceProps } from './effects/GlassSurface';
 
 export { Appear, type AppearProps } from './motion/Appear';
 export { Swap, type SwapProps } from './motion/Swap';

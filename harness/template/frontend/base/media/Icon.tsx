@@ -4,6 +4,8 @@ import type { LucideIcon } from 'lucide-react-native';
 import * as icons from 'lucide-react-native/icons';
 import { View } from 'react-native';
 import { useTheme, type Tones } from '@theme';
+import { onServer } from '../runtime-link';
+import { addressed } from './address';
 
 export interface IconProps {
   /** Lucide name, in either form: `arrow-left` or `ArrowLeft` */
@@ -27,7 +29,7 @@ export function Icon({ name, source, size = 24, tone = 'onGround', colour, thick
   const Drawn = name ? known[pascal(name)] : undefined;
   return (
     <View role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} style={{ width: size, height: size }}>
-      {source !== undefined ? <Image source={source} tintColor={paint} contentFit="contain" style={{ width: size, height: size }} /> : Drawn ? <Drawn size={size} color={paint} strokeWidth={thickness} /> : null}
+      {source !== undefined ? <Image source={addressed(source, onServer)} tintColor={paint} contentFit="contain" style={{ width: size, height: size }} /> : Drawn ? <Drawn size={size} color={paint} strokeWidth={thickness} /> : null}
     </View>
   );
 }

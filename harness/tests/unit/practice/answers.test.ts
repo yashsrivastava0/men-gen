@@ -83,11 +83,10 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     }
   });
 
-  it('a part the shell takes as the bar of the main places draws the places it is given (MainPlaces.tsx)', () => {
+  // the shell takes a part as the bar only with the mark `drawsPlaces` (runtime/shell/bar-parts.ts), not by its name
+  it('no practice part claims to draw the main places, so the ready bar stands and every place can be touched', () => {
     const files = practiceAnswers(model, task({ role: 'kit', kind: 'kit' })).files;
-    for (const bar of files.filter((f) => /frontend\/kit\/(PlaceBar|Bar)\.tsx$/.test(f.path))) {
-      expect(bar.content).toContain('<base.Bar places={places} onGo={onGo}');
-    }
+    expect(files.filter((f) => f.content.includes('drawsPlaces')).map((f) => f.path)).toEqual([]);
   });
 
   it('every call of the model has a handler that answers with each required output', () => {
@@ -122,12 +121,14 @@ describe.each(all)('practice answers for %s', (_name, model) => {
   });
 
   it('a reviewer without eyes never says that a screen is good', () => {
-    const review = task({ role: 'reviewer', kind: 'review', screens: Object.keys(model.screens), brief: { questions: ['first look'] } });
-    const { done, verdicts } = practiceAnswers(model, review);
-    expect(done.decisions).toEqual(['first look: not judged, a practice model cannot see.']);
-    expect(verdicts).toEqual([{ question: '1', answer: 'not_seen', note: 'a practice model cannot see' }]);
+    // a task's own questions are {id, text}, as the gallery review gives them: `done` matches a verdict by its id
+    const review = task({ role: 'reviewer', kind: 'review', screens: Object.keys(model.screens), brief: { questions: [{ id: '1', text: 'first look' }] } });
+    const verdictsOf = (done: object) => (done as { verdicts?: unknown[] }).verdicts;
+    const { done } = practiceAnswers(model, review);
+    expect(done.decisions).toEqual(['1: not judged, a practice model cannot see.']);
+    expect(verdictsOf(done)).toEqual([{ question: '1', answer: 'not_seen', note: 'A practice model cannot see.' }]);
     // the usual nine when the task brings none: `done` refuses a review that leaves one out
-    expect(practiceAnswers(model, task({ role: 'reviewer', kind: 'review', screens: [] })).verdicts).toHaveLength(9);
+    expect(verdictsOf(practiceAnswers(model, task({ role: 'reviewer', kind: 'review', screens: [] })).done)).toHaveLength(9);
   });
 });
 

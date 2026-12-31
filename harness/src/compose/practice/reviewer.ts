@@ -1,6 +1,5 @@
 /** The reviewer. A practice model has no eyes, so it says so: only what the sheet itself proves is answered. */
 import type { AppModel, TaskRecord } from '../../contracts/index.ts';
-import { questionsOf } from '../../tools/lib/review-questions.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
 export function reviewer(model: AppModel, task: TaskRecord): PracticeAnswer {
@@ -11,8 +10,10 @@ export function reviewer(model: AppModel, task: TaskRecord): PracticeAnswer {
     decisions: asked.map((question) => `${question}: not judged, a practice model cannot see.`),
     questions: ['A person or a real model has to look at these screens before they count as reviewed.'],
   });
-  // `done` wants one verdict for each question; `not_seen` is recorded as did-not-run
-  return { ...made, verdicts: questionsOf(task).map((question) => ({ question, answer: 'not_seen' as const, note: 'a practice model cannot see' })) };
+  // the reviewer's `done` asks for one verdict for each question (tools/lib/review-questions: nine unless the task brings its own)
+  const wanted = asked.length ? asked : Array.from({ length: 9 }, (_, i) => String(i + 1));
+  const done = { ...made.done, verdicts: wanted.map((question) => ({ question, answer: 'not_seen', note: 'A practice model cannot see.' })) };
+  return { ...made, done };
 }
 
 const textOf = (one: unknown): string => (typeof one === 'string' ? one : typeof one === 'object' && one !== null

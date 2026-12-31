@@ -5,6 +5,22 @@ import { redact, writeAtomic } from '../core/index.ts';
 import type { Judgement } from './types.ts';
 
 const MAX = 58;
+const LOG_FILES = 20;
+
+/** The files of a build log line, cut to a count. */
+export function logFiles(files: readonly { path: string }[]): { files?: string[]; more_files?: number } {
+  const paths = [...new Set(files.map((f) => f.path))].sort();
+  if (!paths.length) return {};
+  return { files: paths.slice(0, LOG_FILES), ...(paths.length > LOG_FILES ? { more_files: paths.length - LOG_FILES } : {}) };
+}
+
+/** Who and what a build log line of one task is about (requirement 15); `failed`: tries counted as failed so far. */
+export function logAbout(task: TaskRecord, failed: number): Record<string, unknown> {
+  return {
+    task: task.id, role: task.role, ...(task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {}),
+    try: failed + 1, ...logFiles(task.files ?? []),
+  };
+}
 
 export async function verdictText(task: TaskRecord, j: Judgement, head = ''): Promise<string> {
   const lines = [`${j.verdict}: ${head || (j.verdict === 'pass' ? 'published' : j.why || `${j.problems.length} problem(s) on the newest app`)}`];

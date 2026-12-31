@@ -1,5 +1,6 @@
 /** Open faults become fix tasks: shared faults first, then one fixer for each screen (design 4.13). Pure. */
-import type { FaultRecord } from '../../contracts/index.ts';
+import type { FaultRecord, TaskRecord } from '../../contracts/index.ts';
+import { overlap } from './start.ts';
 import { byKey, FINAL, type Action, type View } from './view.ts';
 
 const SHARED = /^(shared|frontend\/(kit|theme))\//;
@@ -28,6 +29,9 @@ export function oscillating(v: View): { file: string; screens: string[] } | null
   return { file, screens: touched };
 }
 
+/** The file a task settles once for all its screens: made here (`frozen`) or by the request service (`freeze`). */
+const settles = (t: TaskRecord): unknown => (t.brief.freeze as { file?: string } | undefined)?.file ?? t.brief.frozen;
+
 export function repair(v: View): Action[] {
   const actions: Action[] = [];
   const phase = v.build.phase;
@@ -35,10 +39,12 @@ export function repair(v: View): Action[] {
   const busy = v.tasks.filter((t) => !FINAL.has(t.status) && t.kind !== 'review');
 
   const fight = oscillating(v);
-  if (fight && !byKey(v, `freeze:${fight.file}`)) {
+  if (fight && !byKey(v, `freeze:${fight.file}`) && !v.tasks.some((t) => settles(t) === fight.file)) {
+    const needs = [fight.file, ...fight.screens.map((s) => `frontend/screens/${s}/`)];
+    const holders = v.tasks.filter((t) => t.holds_lease && !FINAL.has(t.status) && overlap(t.lease, needs)).map((t) => t.id);
     actions.push({ do: 'create', task: {
       key: `freeze:${fight.file}`, kind: 'shared-fix', role: 'shared-fixer', phase, title: 'Settling two screens that need opposite things', area: areaOfFile(fight.file), screens: fight.screens,
-      brief: { shared_fault: true, frozen: fight.file, faults: open.filter((f) => f.file === fight.file).map((f) => f.id), extra_paths: fight.screens.map((s) => `frontend/screens/${s}/`) },
+      brief: { shared_fault: true, frozen: fight.file, faults: open.filter((f) => f.file === fight.file).map((f) => f.id), extra_paths: fight.screens.map((s) => `frontend/screens/${s}/`), strong: true, stop_first: holders },
     } });
     return actions;
   }
@@ -46,10 +52,16 @@ export function repair(v: View): Action[] {
   // A fault group that used up its attempts is closed as unfixed and shown.
   const attempts = new Map<string, number>();
   for (const f of v.faults) attempts.set(f.group, (attempts.get(f.group) ?? 0) + f.attempts);
-  const spent = open.filter((f) => (attempts.get(f.group) ?? 0) >= v.settings.repairs.per_group && !busy.some((t) => t.tries[f.id] !== undefined));
+  // A repair that passed and did not help counts too: the preview finds such a fault again, without a failed `done`.
+  const names = (t: TaskRecord, id: string): boolean => (t.brief.faults as string[] | undefined)?.includes(id) === true;
+  const repairs = (id: string): number => v.tasks.filter((t) => t.phase === phase && (t.status === 'done' || t.status === 'failed') && names(t, id)).length;
+  const limit = v.settings.repairs.per_group;
+  const spent = open.filter((f) => ((attempts.get(f.group) ?? 0) >= limit && !busy.some((t) => t.tries[f.id] !== undefined))
+    || (repairs(f.id) >= limit && !busy.some((t) => names(t, f.id))));
   if (spent.length) actions.push({ do: 'close-faults', faults: spent.map((f) => f.id), status: 'unfixed' });
 
-  const rest = open.filter((f) => !spent.includes(f));
+  const settling = new Set(busy.map(settles));
+  const rest = open.filter((f) => !spent.includes(f) && !(f.file && settling.has(f.file))); // the settling task has those
   const shared = rest.filter((f) => isShared(f, rest));
   for (const area of ['behaviour', 'look'] as const) {
     const faults = shared.filter((f) => areaOfFile(f.file ?? 'shared/') === area);

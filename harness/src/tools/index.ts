@@ -12,8 +12,9 @@ import { glob } from './glob.ts';
 import { grep } from './grep.ts';
 import { checkArgs } from './lib/args.ts';
 import { errorResult, ToolFail } from './lib/errors.ts';
+import { beforeCall, logCall } from './lib/log.ts';
 import { cleanText } from './lib/text.ts';
-import type { Args, Session, ToolDeps, ToolSpec } from './lib/types.ts';
+import type { Args, Session, ToolDeps, ToolSpec, WebSettings } from './lib/types.ts';
 import { logs } from './logs.ts';
 import { look } from './look.ts';
 import { model_op } from './model-op.ts';
@@ -22,9 +23,11 @@ import { report } from './report.ts';
 import { request } from './request.ts';
 import { tap } from './tap.ts';
 import { try_ } from './try.ts';
+import { webTools } from './web.ts';
 import { write } from './write.ts';
 
-export type { SkillStore, ToolDeps } from './lib/types.ts';
+export type { SkillStore, ToolDeps, WebModel, WebSettings } from './lib/types.ts';
+export type { WebNet } from './lib/web.ts';
 export { createPictures } from './pictures.ts';
 
 const TOOLS: Record<ToolName, ToolSpec | ((role: RoleDefinition) => ToolSpec)> = {
@@ -43,32 +46,40 @@ function define(s: Session, spec: ToolSpec): ToolDefinition & { prepareArguments
     name: spec.name, description: spec.description, parameters: spec.parameters, mode: spec.mode, timeoutMs: spec.timeoutMs,
     prepareArguments: prepare, // for a loop that checks arguments itself before it calls run
     async run(input, call) {
-      try {
-        call.signal.throwIfAborted();
-        return finish(s, spec, await spec.run(checkArgs(spec.name, spec.parameters, prepare(input)), call, s));
-      } catch (error) {
-        if (error instanceof ToolFail) return finish(s, spec, errorResult(error.code, error.message));
-        if (call.signal.aborted) return errorResult('timeout', 'the call was stopped before it ended. Nothing more will come from it.');
-        const code = error instanceof HarnessError ? KNOWN_CODES.find((c) => c === error.code) : undefined;
-        return finish(s, spec, errorResult(code ?? 'harness', `${messageOf(error)}. ${code ? 'Try another way.' : 'This is a fault of the build system, not yours. Go on another way.'}`));
-      }
+      const before = beforeCall(s);
+      const answer = await (async (): Promise<ToolResult> => {
+        try {
+          call.signal.throwIfAborted();
+          return finish(s, spec, await spec.run(checkArgs(spec.name, spec.parameters, prepare(input)), call, s));
+        } catch (error) {
+          if (error instanceof ToolFail) return finish(s, spec, errorResult(error.code, error.message));
+          if (call.signal.aborted) return errorResult('timeout', 'the call was stopped before it ended. Nothing more will come from it.');
+          const code = error instanceof HarnessError ? KNOWN_CODES.find((c) => c === error.code) : undefined;
+          return finish(s, spec, errorResult(code ?? 'harness', `${messageOf(error)}. ${code ? 'Try another way.' : 'This is a fault of the build system, not yours. Go on another way.'}`));
+        }
+      })();
+      logCall(s, spec.name, before, answer);
+      return answer;
     },
   };
 }
 
 export function createTools(deps: ToolDeps): ToolBox {
   const seats = new Seats(deps.config.settings.checks.max);
+  const web = (deps.config.settings as { web?: WebSettings }).web;
   return {
     toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] {
       if (!task.copy) throw new HarnessError('harness', `The task ${task.id} has no copy yet, so it can have no tools.`);
       const s: Session = {
         deps, role, seats, taskId: task.id, attempt: task.attempt, copy: task.copy.replace(/\/$/, ''),
-        versions: new Map(), editMisses: new Map(), pictures: 0, lastPicture: null, lastShot: null, cannotRefused: false, reported: [],
+        versions: new Map(), editMisses: new Map(), pictures: 0, lastPicture: null, lastShot: null, cannotRefused: false, reported: [], webCalls: 0,
       };
-      return role.tools.map((name) => {
+      const own = role.tools.map((name) => {
         const spec = TOOLS[name];
         return define(s, typeof spec === 'function' ? spec(role) : spec);
       });
+      // the fixer alone, and only when the settings turn it on (design 5.3, "Optional tools")
+      return role.name === 'fixer' && web?.enabled ? [...own, ...webTools(web).map((spec) => define(s, spec))] : own;
     },
   };
 }

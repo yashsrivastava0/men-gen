@@ -26,7 +26,8 @@ export async function readLogs(paths: BuildPaths, q: LogQuery): Promise<Record<s
       } catch {
         continue; // a line still being written
       }
-      const same = (key: 'kind' | 'result' | 'screen' | 'task') => !q[key] || row[key] === q[key];
+      // a line about several screens or tasks holds them in `screens` or `tasks`
+      const same = (key: 'kind' | 'result' | 'screen' | 'task') => !q[key] || row[key] === q[key] || (Array.isArray(row[`${key}s`]) && (row[`${key}s`] as unknown[]).includes(q[key]));
       if (same('kind') && same('result') && same('screen') && same('task')) rows.push(row);
     }
     return rows.slice(-q.lines);

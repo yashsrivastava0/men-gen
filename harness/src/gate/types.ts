@@ -1,6 +1,6 @@
 /** What the parts of the gate share (design 4.12). */
 import type {
-  AppModel, AppModelStore, BuildPaths, BuiltApp, CheckService, Clock, Generators, HarnessConfig, Problem, Processes,
+  AppModel, AppModelStore, BuildPaths, BuiltApp, CheckService, Clock, Generators, HarnessConfig, ModelPort, Problem, Processes,
   RunningApp, SharedNote, StateStore, TaskRecord, TrialService, Verdict, Workspace,
 } from '../contracts/index.ts';
 
@@ -22,6 +22,8 @@ export interface GateDeps {
   trials: TrialService;
   /** contrast and other look rules of the app model; without it the art director's task is did-not-run */
   lookProblems?(model: AppModel): { id: string; at: string; why: string }[];
+  /** the second model (modelPort.ask); without it a test task with money, permission or saved-data tests is did-not-run */
+  ask?: ModelPort['ask'];
   onRecorded?(tasks: TaskRecord[], revision: number | null): void | Promise<void>;
   /** reads /_health of the running preview; a real request by default */
   health?(url: string): Promise<Health | null>;
@@ -46,6 +48,7 @@ export interface Judgement {
   problems: Problem[];
   why: string;
   notes: string[]; // unsteady and waiting lines, shown, never blocking
+  log?: string[]; // console lines when the app was run to judge it; they go into the fault reports
 }
 
 export const PASS: Judgement = { verdict: 'pass', problems: [], why: '', notes: [] };

@@ -12,7 +12,8 @@
     "location": "web stand-in", "place": "web stand-in",
     "secure_storage": "web stand-in", "secure_store": "web stand-in", "offline_storage": "works",
     "network_state": "works", "connection_state": "works", "time_zone": "works", "dynamic_type": "web stand-in",
-    "calendar": "missing", "biometrics": "missing", "keep_awake": "missing",
+    "sound": "works", "audio_playback": "works",
+    "calendar": "web stand-in", "biometrics": "web stand-in", "keep_awake": "works",
     "contacts": "missing", "microphone": "missing", "bluetooth": "missing", "background_location": "missing",
     "health": "missing", "nfc": "missing", "in_app_purchase": "missing", "speech": "missing"
   },

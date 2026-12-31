@@ -47,7 +47,7 @@ async function firstModel(p: Parts): Promise<AppModel | null> {
   return { ...next, hard_screen: next.hard_screen ?? d.pickHardScreen(next) };
 }
 
-/** The report of the checking step lies beside the book, not in it; the app keeps it with its plan (design B21). */
+/** The report of the checking step lies beside the book, where intake reads it, not in it; the app keeps it with its plan (design 2.1, B21). */
 export async function keepReport(bookDir: string, specDir: string): Promise<void> {
   for (const place of ['verify.json', 'evidence/verify.json']) {
     const report = join(dirname(bookDir), place);
@@ -70,8 +70,10 @@ export async function runSkeleton(p: Parts): Promise<JobResult> {
   await d.workspace.initLive();
   if (await exists(template)) await cp(template, live, { recursive: true, filter: (from) => !NOT_COPIED.has(basename(from)) });
   const book = d.state.build().book_dir;
-  if (await exists(book)) await cp(book, join(live, 'spec'), { recursive: true });
-  await keepReport(book, join(live, 'spec'));
+  if (await exists(book)) {
+    await cp(book, join(live, 'spec'), { recursive: true });
+    await keepReport(book, join(live, 'spec'));
+  }
   await d.workspace.linkLibraries(live);
 
   const lost = d.models.check(model);

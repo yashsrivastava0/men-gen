@@ -4,9 +4,10 @@ import type {
   AppModelStore, BuildPaths, ChangeService, CheckService, Clock, ContextBuilder, Gate, Generators, HarnessConfig,
   IntakeItem, JobName, ModelPort, PictureService, Processes, RequestService, StateStore, ToolBox, TrialService, Workspace,
 } from '../contracts/index.ts';
-import { HARNESS_ROOT } from '../core/index.ts';
+import { HARNESS_ROOT, currentVersions } from '../core/index.ts';
 import { createAppModelStore, pickExamples, pickHardScreen, planGroups } from '../app-model/index.ts';
 import { createBackend } from '../backend/index.ts';
+import { createAdditions } from '../changes/addition/index.ts';
 import { createChanges, createRequests, routeDone } from '../changes/index.ts';
 import { createChecks } from '../checks/index.ts';
 import { createConductor } from '../conductor/index.ts';
@@ -14,18 +15,20 @@ import { Tasks } from '../conductor/tasks.ts';
 import { createContext } from '../context/index.ts';
 import { createGate } from '../gate/index.ts';
 import { createGenerators } from '../generators/index.ts';
-import { runIntake } from '../intake/index.ts';
+import { additionModels } from '../intake/addition.ts';
+import { readBook, runIntake } from '../intake/index.ts';
 import { createModelPort, createPracticeModel, defaultPractice, type PracticeAnswers } from '../models/index.ts';
 import { createPhone, type PhoneService } from '../phone/index.ts';
 import { roleOf } from '../roles/index.ts';
 import { createRunner } from '../runner/index.ts';
 import { createSkills } from '../skills/index.ts';
 import { createState } from '../state/index.ts';
+import { takeBuildSlot } from '../state/lock.ts';
 import { createPictures, createTools } from '../tools/index.ts';
 import { createTrials } from '../trial/index.ts';
 import { createProcesses, createWorkspace } from '../workspace/index.ts';
 import {
-  endable, envWithFile, intakeOfBuild, lookProblemsOf, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
+  endable, envWithFile, intakeOfBuild, lookProblemsOf, onBuildSlot, opHelpFor, opHelpLine, plainQuestionIds, rememberLock, type BuildLock, type EndableConductor,
 } from './adapters.ts';
 import { backendPart } from './backend-join.ts';
 import { trackRunner, type TrackedRunner } from './close.ts';
@@ -86,29 +89,38 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
   const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
-  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf });
+  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf(paths, config.settings.quality.look_axes_min), ask: modelPort.ask });
   const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
   const tables = createBackend({ processes, state });
   const requests = createRequests(forChanges);
+  // a new piece of the book, added to the built app (design 2.13)
+  const additions = createAdditions(forChanges, (folders) => {
+    const { book_hash: bookHash, answers } = state.build();
+    return additionModels({ book: join(paths.live, 'spec'), additions: folders, bookHash, answers, paths, config });
+  });
   // on the database a change of the data needs its next migration, or it is held and never published
-  const changes = createChanges({ ...forChanges, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
+  const changes = createChanges({ ...forChanges, additions, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
   const doneGate = routeDone(gate, changes, state); // a task inside a user's change is judged on the change copy (design 4.10)
   const pictures = createPictures({ paths, config, clock, state, env });
   const toolbox = createTools({
     paths, config, clock, state, workspace, processes, checks, trials, gate: doneGate, requests, models, generators, pictures,
-    opHelp: opHelpLine, skills,
+    opHelp: opHelpLine, skills, modelPort,
   });
   const phone = createPhone({ paths, config, clock, state, processes });
   const backend = backendPart({
     paths, state, workspace, models, trials, gate, backend: tables,
     newTask: (part) => new Tasks(state, clock, roleOf).fromPartial(part),
   });
+  // so a build begun with another builder or another book is not simply continued (design 4.14)
+  const builtWith = async (bookDir: string) => ({ versions: await currentVersions(), bookHash: (await readBook(bookDir, config.settings.intake.file_max)).bookHash });
+  // a build takes one of the computer's places (machine.builds_max); the other commands that lock a build do not
+  const building = onBuildSlot(lock, () => takeBuildSlot(config.settings.machine.builds_max, clock));
   const conductor = endable(createConductor({
-    paths, config, clock, state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
+    builtWith, paths, config, clock, state: building.state, workspace, processes, models, planGroups, pickExamples, pickHardScreen, generators,
     intake: intakeOfBuild(state, runIntake), modelPort, context, roleOf, toolbox, runner, checks, trials, gate: doneGate, requests, changes, backend,
   }), state, lock.held);
   return {
     config, paths, state, processes, workspace, models, generators, modelPort, context, runner, checks, trials, gate,
-    requests, changes, pictures, toolbox, conductor, phone, lock, probe: (jobs) => modelPort.probe(jobs),
+    requests, changes, pictures, toolbox, conductor, phone, lock: building, probe: (jobs) => modelPort.probe(jobs),
   };
 }

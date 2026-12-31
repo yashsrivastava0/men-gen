@@ -6,12 +6,12 @@ import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
 import { screenResult } from '../results.ts';
 import type { BuiltBatch, GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
-import { testsMustFail } from './red-first.ts';
+import { judgeTests } from './red-first.ts';
 import { judgeUnits } from './units.ts';
 
 export async function judgeRunning(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
   if (isPlaceholder(task) || task.role === 'art-director') return PASS;
-  if (task.role === 'test-writer') return testsMustFail(d, task, staged);
+  if (task.role === 'test-writer') return judgeTests(d, task, staged);
   if (task.role === 'backend') return bothStores(d, live, task, staged, built);
   if (task.role === 'kit') { // every state of every component draws in the gallery with a clean console
     const problems = await d.trials.startTest(built.running, staged.model, ['/__kit']);
@@ -56,7 +56,7 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
       const run = await d.trials.runTests(running, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
       if (run.verdict === 'did-not-run') out.push(didNotRun(`The tests did not run on the ${store} store.`));
       const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the ${store} store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
-      if (bad.length) out.push(failWith(bad));
+      if (bad.length) out.push({ ...failWith(bad), log: run.console.slice(-20) });
     }
     return together([await judgeUnits(d, live, task), ...out]);
   } finally {
@@ -67,7 +67,7 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
 function together(parts: Judgement[]): Judgement {
   const problems = parts.flatMap((p) => p.problems);
   const notes = parts.flatMap((p) => p.notes);
-  if (problems.length) return { ...failWith(problems), notes };
+  if (problems.length) return { ...failWith(problems), notes, log: parts.flatMap((p) => p.log ?? []).slice(-20) };
   const skipped = parts.filter((p) => p.verdict === 'did-not-run');
   return skipped.length ? { ...didNotRun(skipped.map((p) => p.why).join('; ')), notes } : { ...PASS, notes };
 }

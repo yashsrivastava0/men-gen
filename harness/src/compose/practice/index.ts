@@ -43,7 +43,7 @@ export function practiceAnswers(first: AppModel | PracticeSource, task?: TaskRec
     return {
       files: made.files,
       ...(made.modelOps.length ? { calls: made.modelOps.map((op) => ({ name: 'model_op', arguments: { ...op } })) } : {}),
-      done: { ...made.done, ...(made.verdicts ? { verdicts: made.verdicts } : {}) },
+      done: { ...made.done },
       ...(made.cannot ? { cannot: { ...made.cannot } } : {}),
     };
   };

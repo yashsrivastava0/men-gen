@@ -1,9 +1,10 @@
 /** Runs Playwright spec files against one running app, one test at a time, and turns the report into a TestRun (design 7.9, 7.16). */
-import { mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { HARNESS_ROOT, exists, listFiles, newId, writeAtomic } from '../core/index.ts';
 import type { BrowserHouse } from './browser.ts';
 import { clean, short, testsRoot } from './common.ts';
+import { motionFiles } from './motion.ts';
 import type { TrialDeps } from './common.ts';
 import { readReport, summarise, broken } from './report.ts';
 import type { AppModel, RunningApp, TestRun } from './types.ts';
@@ -15,6 +16,16 @@ const SPEC = /\.(spec|test)\.tsx?$/;
 
 export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
   const { processes, checks, config } = deps;
+
+  /** shots/journeys/: for the user to watch. A newer run of the same journey takes the older one's place. */
+  async function keepRecordings(from: string): Promise<void> {
+    const to = join(deps.paths.shots, 'journeys');
+    for (const name of (await listFiles(from)).filter((f) => f.endsWith('.webm'))) {
+      await mkdir(to, { recursive: true });
+      await copyFile(join(from, name), join(to, name));
+      deps.state.emit('shot.taken', { path: `shots/journeys/${name}`, recording: true });
+    }
+  }
 
   return async function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
     o.signal?.throwIfAborted();
@@ -54,19 +65,23 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
     const dir = join(o.appDir, '.out', 'tests', run);
     await mkdir(join(dir, 'tmp'), { recursive: true });
     const before = running.errors().length;
+    // one journey of each group runs with motion on; its video is kept when the app under test is the live one (design 7.10)
+    const moving = await motionFiles(files.filter((f) => f.screen === null).map((f) => f.path), join(root, 'journeys'), o.model);
+    const videos = moving.size && o.appDir === deps.paths.live ? join(dir, 'video') : null;
     try {
       const report = join(dir, 'report.json');
       const configFile = join(dir, 'playwright.config.mjs');
       await writeAtomic(configFile, configText({
-        files: files.map((f) => f.path), report, out: join(dir, 'results'), only: o.only ?? [],
+        files: files.map((f) => f.path), moving, report, out: join(dir, 'results'), only: o.only ?? [],
         retries: o.reruns ?? config.settings.tests.reruns, endpoint: await browsers.endpoint(), url: running.url,
       }));
       const result = await processes.run([process.execPath, cli, 'test', '--config', configFile], {
         cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir],
-        env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0' },
+        env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0', ...(videos ? { MDE_VIDEO_DIR: videos } : {}) },
         ...(o.signal ? { signal: o.signal } : {}),
       });
       o.signal?.throwIfAborted();
+      if (videos) await keepRecordings(videos);
       const text = await readFile(report, 'utf8').catch(() => null);
       if (text === null) {
         const why = result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir, root).trim(), 600)}`;
@@ -94,12 +109,16 @@ async function runnerOf(appDir: string): Promise<string> {
   return join(HARNESS_ROOT, 'node_modules', 'playwright', 'cli.js');
 }
 
-function configText(o: { files: string[]; report: string; out: string; only: string[]; retries: number; endpoint: string; url: string }): string {
+function configText(o: { files: string[]; moving: Set<string>; report: string; out: string; only: string[]; retries: number; endpoint: string; url: string }): string {
   const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const grep = o.only.length ? `grep: new RegExp(${JSON.stringify(o.only.map((id) => `(?:^|[^\\w.-])${escape(id)}(?![\\w])`).join('|'))}),` : '';
-  // one project for each folder, so the runner never walks a folder nobody asked for
-  const projects = [...new Set(o.files.map((f) => dirname(f)))].map((dir, i) =>
-    `{ name: 'part-${i + 1}', testDir: ${JSON.stringify(dir)}, testMatch: [${o.files.filter((f) => dirname(f) === dir).map((f) => `new RegExp(${JSON.stringify(`${escape(f)}$`)})`).join(', ')}] }`);
+  // one project for each folder, so the runner never walks a folder nobody asked for; journeys with motion on stand apart
+  const kind = (f: string) => JSON.stringify([dirname(f), o.moving.has(f)]);
+  const projects = [...new Set(o.files.map(kind))].map((key, i) => {
+    const [dir, moving] = JSON.parse(key) as [string, boolean];
+    const match = o.files.filter((f) => kind(f) === key).map((f) => `new RegExp(${JSON.stringify(`${escape(f)}$`)})`);
+    return `{ name: 'part-${i + 1}', testDir: ${JSON.stringify(dir)}, testMatch: [${match.join(', ')}]${moving ? ', metadata: { motion: true }' : ''} }`;
+  });
   return `// Written by the harness for one run.
 export default {
   projects: [${projects.join(', ')}], ${grep}

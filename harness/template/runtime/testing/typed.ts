@@ -91,6 +91,75 @@ export async function atSmallAndLargeText(phone: Phone, measure: (phone: Phone) 
   }
 }
 
+/**
+ * TC-18: runs the measuring with the phone set to dark, both ways a screen can hear of it: the phone's own setting and
+ * the app's switch (a starting state may have set that one to light). The phone is put back afterwards.
+ */
+export async function inDarkMode(phone: Phone, measure: (phone: Phone) => Promise<void>): Promise<void> {
+  const set = async (dark: boolean) => {
+    await phone.page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
+    await phone.page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    await phone.look({ dark });
+  };
+  try {
+    await set(true);
+    await measure(phone);
+  } finally {
+    await set(false);
+  }
+}
+
+/** The screen in front and every word drawn on the page; what only a screen reader hears is left out. */
+const wordsSeen = (phone: Phone): Promise<string[]> => phone.page.evaluate(() => {
+  const seen = [JSON.stringify(window.__mde!.screen())];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const words = (node.textContent ?? '').trim();
+    const el = node.parentElement;
+    if (!words || !el || el.closest('[aria-hidden="true"], [inert]') || el.getClientRects().length === 0) continue;
+    if (el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) seen.push(words);
+  }
+  return seen;
+});
+
+/** TC-19: with the permission refused the screen still opens. */
+export async function standsRefused(phone: Phone): Promise<void> {
+  await phone.idle();
+  await expect(phone.page.locator('[data-testid$=".broken"]'), 'the screen breaks when the permission is refused').toHaveCount(0);
+  await noBrokenText(phone);
+}
+
+/**
+ * TC-19: a touch that asks for a refused permission is met with something: words, another screen, or another way to do it
+ * (the choice of a file, another window). `granted` opens the same screen with the permission given: a screen that already
+ * said when it opened that it may not, need not say it again.
+ */
+export async function refusalIsAnswered(phone: Phone, button: string, ability: string, granted: () => Promise<Phone>): Promise<void> {
+  await phone.idle();
+  const one = phone.id(button).first();
+  if (!(await one.isVisible()) || !(await one.isEnabled())) return;
+  const asks = () => phone.page.evaluate((name) => window.__mde!.consulted()[name] ?? 0, ability);
+  const [asked, before] = [await asks(), await wordsSeen(phone)];
+  let anotherWay = false;
+  const took = () => { anotherWay = true; };
+  phone.page.on('filechooser', took);
+  phone.page.on('popup', took);
+  await one.click();
+  await phone.idle();
+  const yes = phone.page.locator('[data-testid$=".yes"]').first(); // the app's own question before the phone's
+  if (await yes.isVisible()) {
+    await yes.click();
+    await phone.idle();
+  }
+  if ((await asks()) === asked || anotherWay) return; // this touch needs no permission, or goes on another way
+  const changed = await expect.poll(async () => (await wordsSeen(phone)).join('\n'), { timeout: 2_000 }).not.toBe(before.join('\n'))
+    .then(() => true, () => false);
+  if (changed || anotherWay) return;
+  const free = await wordsSeen(await granted());
+  const saidAtOpening = before.slice(1).some((words) => !free.includes(words));
+  expect(saidAtOpening, `${button} asks for ${ability}, it is refused, and nothing on the screen says so or offers another way`).toBe(true);
+}
+
 /** 7.13 "small target": at least `least` points on both sides. */
 export async function targetsLargeEnough(phone: Phone, ids: string[], least = 44): Promise<void> {
   await phone.idle();

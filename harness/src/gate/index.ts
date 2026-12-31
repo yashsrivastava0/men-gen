@@ -15,6 +15,7 @@ import { didNotRun } from './types.ts';
 export type { GateDeps, Health, CrashPoint } from './types.ts';
 
 const WITH_VERSIONS = new Set(['preview1', '6', '7', 'preview2']);
+const READ_ERRORS_MS = 3000;
 
 export function createGate(d: GateDeps): Gate {
   const queue = new GateQueue();
@@ -25,6 +26,7 @@ export function createGate(d: GateDeps): Gate {
   let busy = false;
   let stopped = '';
   let timer: AbortController | null = null;
+  let watching: AbortController | null = null;
 
   const line: Line = {
     d, queue, preview, live,
@@ -81,6 +83,20 @@ export function createGate(d: GateDeps): Gate {
     work.run(next).catch((error: unknown) => d.state.log({ kind: 'error', result: 'fail', why: messageOf(error) })).finally(() => (busy = false));
   }
 
+  /** While the preview runs its error lines are read, not only when a batch is judged (design 4.13). */
+  function watchPreview(): void {
+    watching?.abort();
+    const mine = (watching = new AbortController());
+    const read = (): Promise<void> => work.run(() => preview.readErrors())
+      .catch((error: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'preview errors not read', why: messageOf(error) }));
+    void (async () => {
+      while (!mine.signal.aborted) {
+        await d.clock.sleep(READ_ERRORS_MS, mine.signal);
+        await read();
+      }
+    })().catch(() => {}); // the preview was stopped
+  }
+
   return {
     submit(task): Promise<GateVerdict> {
       const answer = queue.add(task, d.clock.ms());
@@ -108,8 +124,13 @@ export function createGate(d: GateDeps): Gate {
         await preview.adopt('v0', 'v1');
         await d.state.saveBuild({ app_version: 'v1' });
       }
-      return preview.start(checked.commit);
+      const started = await preview.start(checked.commit);
+      watchPreview();
+      return started;
     }),
-    stopPreview: () => work.run(() => preview.stop()),
+    stopPreview: () => {
+      watching?.abort();
+      return work.run(() => preview.stop());
+    },
   };
 }

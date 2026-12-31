@@ -40,11 +40,17 @@ async function valuesOf(s: Server, c: Context, files: Row[]): Promise<Record<str
     else { const text = await c.req.text(); if (text) { const body: unknown = JSON.parse(text); if (!body || typeof body !== 'object' || Array.isArray(body)) return null; Object.assign(out, body); } }
   } catch { return null; }
   for (const [name, value] of Object.entries(out)) {
-    const data = typeof value === 'string' ? /^data:([\w/+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(value) : null;
-    if (!(value instanceof File) && !data) continue;
-    const row = value instanceof File ? await s.files.take(new Uint8Array(await value.arrayBuffer()), value.type) : await s.files.take(Buffer.from(data![2]!, 'base64'), data![1]!);
-    if (row) files.push(row);
-    out[name] = row?.id ?? null; // null: the schema answers not_valid and names the field
+    if (!Array.isArray(value)) out[name] = await kept(s, value, files);
+    else { const each: unknown[] = []; for (const one of value) each.push(await kept(s, one, files)); out[name] = each; }
   }
   return out;
+}
+
+/** A sent file (multipart, or a `data:` address) is stored and becomes its ID; everything else stays as it is. */
+async function kept(s: Server, value: unknown, files: Row[]): Promise<unknown> {
+  const data = typeof value === 'string' ? /^data:([\w/+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(value) : null;
+  if (!(value instanceof File) && !data) return value;
+  const row = value instanceof File ? await s.files.take(new Uint8Array(await value.arrayBuffer()), value.type) : await s.files.take(Buffer.from(data![2]!, 'base64'), data![1]!);
+  if (row) files.push(row);
+  return row?.id ?? null; // null: the schema answers not_valid and names the field
 }

@@ -1,0 +1,1 @@
+module.exports = { calls: { addPhoto: { name: 'addPhoto', id: 'addPhoto', method: 'POST', path: '/photos', pathFields: [], area: 'a', signIn: false, roles: [], writes: true, repeat: 'none', keyField: '', timeLimitMs: 10000, live: false, refreshMs: 0, reloads: [], errors: {} } } };

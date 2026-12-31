@@ -6,13 +6,14 @@ import { charge, openFaults } from './faults.ts';
 import { ownScreens, sharedFiles, isPicture } from './kinds.ts';
 import { judgeRunning } from './judge/running.ts';
 import { judgeStill } from './judge/still.ts';
+import { dropped, restored, withoutFailing } from './requests.ts';
 import type { Preview } from './preview.ts';
 import { publishStaged } from './publication.ts';
 import type { GateQueue } from './queue.ts';
 import { applyTask } from './steps/apply-task.ts';
 import { buildAndStart, startScreens } from './steps/build-batch.ts';
 import { verifyLive } from './steps/verify-live.ts';
-import { verdictText } from './text.ts';
+import { logAbout, verdictText } from './text.ts';
 import type { GateDeps, Judgement, Staged } from './types.ts';
 import { didNotRun, failWith, problemKey } from './types.ts';
 
@@ -53,7 +54,10 @@ export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
   }
   const failed = staged.tasks.filter((t) => judged.get(t.id)!.verdict !== 'pass');
   if (!failed.length) {
-    const texts = new Map(await Promise.all(staged.tasks.map(async (t) => [t.id, await verdictText(t, judged.get(t.id)!)] as const)));
+    const texts = new Map(await Promise.all(staged.tasks.map(async (t) => {
+      const j = judged.get(t.id)!;
+      return [t.id, await verdictText(t, { ...j, notes: [...j.notes, ...dropped(t)] })] as const;
+    })));
     const done = await publishStaged(d, g.preview, staged, build.built.app);
     if (!done.ok) return batchFailed(g, staged.tasks, done.problems, false);
     for (const t of staged.tasks) g.queue.settle(t.id, { verdict: 'pass', text: texts.get(t.id)!, faults: [], commit: staged.commit });
@@ -86,11 +90,11 @@ async function stage(g: Line, batch: TaskRecord[], base: string): Promise<Staged
       note ??= applied.note;
     } else if (applied.kind === 'conflict') {
       const now = await d.workspace.syncCopy(task);
-      await d.state.saveTask({ ...d.state.task(task.id), base_commit: now, status: 'running', step: 'building' });
+      await d.state.saveTask({ ...restored(d.state.task(task.id)), base_commit: now, status: 'running', step: 'building' });
       g.queue.settle(task.id, { verdict: 'fail', conflict: true, faults: [], commit: null, text: `fail: ${applied.why}\nThis is not your mistake and no try was counted. Your copy is up to date now. Read those files again, repeat your change where it is needed and call done.` });
       return null;
     } else {
-      d.state.log({ kind: 'error', result: 'fail', task: task.id, why: applied.why });
+      d.state.log({ kind: 'error', result: 'fail', ...logAbout(task, task.done_failures ?? 0), why: applied.why });
       await sendBack(g, task, didNotRun(`harness: ${applied.why}`));
       return null;
     }
@@ -120,14 +124,22 @@ async function batchFailed(g: Line, tasks: TaskRecord[], problems: Problem[], no
 export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise<void> {
   const { d } = g;
   const failed = j.verdict === 'fail';
-  const faults = failed ? await charge(d, task.id, j.problems) : [];
+  // a shared fixer's failing request leaves; what else it made is judged and published again
+  const rest = failed ? withoutFailing(d.state.task(task.id), j.problems) : null;
+  if (rest) {
+    await d.state.saveTask(rest);
+    d.state.log({ kind: 'gate', result: 'fail', ...logAbout(task, task.done_failures ?? 0), why: `left out: ${dropped(rest).join('; ')}` });
+    return publish(g, [d.state.task(task.id)]);
+  }
+  const faults = failed ? await charge(d, task.id, j.problems, j.log) : [];
   const now = d.state.task(task.id);
-  Object.assign(now, failed
+  Object.assign(now, restored(now), failed
     ? { status: g.queue.isHeard(task.id) ? 'running' : 'pending', step: 'building' }
     : { status: 'blocked', step: 'blocked', holds_lease: false });
   await d.state.saveTask(now);
   if (!failed) await d.state.leases.release(task.id);
-  d.state.log({ kind: 'gate', result: j.verdict, task: task.id, checks: j.problems.map((p) => p.check).slice(0, 20), why: j.why });
+  // `charge` has counted this one already: the line says the try that just failed, with the files it was made of
+  d.state.log({ kind: 'gate', result: j.verdict, ...logAbout({ ...now, files: task.files }, (now.done_failures ?? 0) - (failed ? 1 : 0)), checks: j.problems.map((p) => p.check).slice(0, 20), why: j.why });
   g.queue.settle(task.id, { verdict: j.verdict, text: await verdictText(now, j), faults, commit: null });
 }
 

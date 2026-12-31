@@ -2,7 +2,7 @@
 import type { RoleDefinition } from '../contracts/index.ts';
 import { END, READ, SEE, WRITE, screenFolders } from './groups.ts';
 
-export const SCREEN_SKILLS = ['build-a-screen', 'motion', 'forms', 'lists', 'phone-abilities', 'large-text-and-dark', 'skia-and-effects', 'uniwind-and-base'];
+export const SCREEN_SKILLS = ['build-a-screen', 'layout', 'depth', 'journeys', 'pictures', 'motion', 'forms', 'lists', 'phone-abilities', 'large-text-and-dark', 'skia-and-effects', 'uniwind-and-base'];
 
 export const screen: RoleDefinition = {
   name: 'screen',

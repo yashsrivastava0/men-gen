@@ -1,6 +1,7 @@
 // The Expo settings of the app. Name, link scheme and permission texts come from the app model;
 // a folder with no model yet (the bare template) gets safe defaults.
 import type { ExpoConfig } from 'expo/config';
+import { withAndroidManifest } from 'expo/config-plugins';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -45,6 +46,9 @@ const appId = `app.mobigen.${scheme.replace(/^[0-9]+/, '') || 'app'}`;
 const camera = permissionText(['camera'], `${name} uses the camera when you take a picture.`);
 const photos = permissionText(['photos', 'photo_library', 'photo_picker'], `${name} opens your photos when you choose a picture.`);
 const location = permissionText(['location', 'place'], `${name} uses your location when you ask for places near you.`);
+// Asked of a phone only by an app whose book names them, or every app would ask for calendar rights.
+const calendar = 'calendar' in phone ? [['expo-calendar', { calendarPermission: permissionText(['calendar'], `${name} adds events to your calendar.`) }] as [string, object]] : [];
+const face = 'biometrics' in phone ? [['expo-local-authentication', { faceIDPermission: permissionText(['biometrics'], `${name} checks that it is you.`) }] as [string, object]] : [];
 
 const icon = picture('./shared/generated/brand/icon.png');
 const splash = picture('./shared/generated/brand/splash.png');
@@ -70,12 +74,33 @@ const config: ExpoConfig = {
     'expo-sqlite',
     splash ? ['expo-splash-screen', { image: splash }] : 'expo-splash-screen',
     'expo-notifications',
+    // only playing: no microphone, no recording, nothing that goes on with the app closed
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     ['expo-camera', { cameraPermission: camera, recordAudioAndroid: false }],
     ['expo-image-picker', { photosPermission: photos, cameraPermission: camera, microphonePermission: false }],
     ['expo-location', { locationWhenInUsePermission: location }],
+    ...calendar,
+    ...face,
   ],
   // Our own generated route names are the typed ones; Expo's would write files into the folder.
   experiments: { typedRoutes: false, reactCompiler: true },
 };
 
-export default config;
+/**
+ * A preview or test build talks to the harness's server on the home network, over plain http (design 3.10, rule 3).
+ * A finished app gets none of this.
+ */
+function onHomeNetwork(built: ExpoConfig): ExpoConfig {
+  const ios = {
+    ...built.ios,
+    infoPlist: { NSAppTransportSecurity: { NSAllowsLocalNetworking: true }, NSLocalNetworkUsageDescription: `${name} shows the preview from your computer.` },
+  };
+  return withAndroidManifest({ ...built, ios }, (c) => {
+    const application = c.modResults.manifest.application?.[0];
+    if (application) application.$['android:usesCleartextTraffic'] = 'true';
+    return c;
+  });
+}
+
+const mode = process.env.EXPO_PUBLIC_MDE_MODE;
+export default mode === 'preview' || mode === 'test' ? onHomeNetwork(config) : config;

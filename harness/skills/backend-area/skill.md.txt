@@ -2,15 +2,15 @@
 name: backend-area
 description: "Move one area to the database and prove that nothing else changed."
 roles: [backend, editor]
-version: 1
+version: 2
 source: ours
 ---
 The handlers stay. They speak to tx, and tx now stands on Postgres. Your folder holds what the generated tables cannot know.
 
 1. List the calls of the area and, for each, the reads and writes. Mark every limit, next number and unique rule.
-2. Compare the generated tables with that list: is each unique rule in the database, also the ones for some rows only? Are the lists people open often supported by an index in the same order?
-3. Write what is missing as an added migration. Never edit one that has run.
-4. Run the call tests of the area against the database store. The same tests, the same answers.
+2. Code makes the tables from the things of the model (shared/generated/types, and backend/generated/schema.ts once it is there). Is each unique rule of the list among them, also the ones for some rows only? Is each list people open often served by an index in the same order?
+3. A missing index goes into backend/<area>/indexes.json as { thing, fields, why }; code makes the migration from it. You write no migration. A change of a table is a request.
+4. Where the tables are there, run the call tests of the area against the database store. The same tests, the same answers.
 
 Differences that show up here
 - order: missing values stand last, ties go by ID, text sorts by code point;

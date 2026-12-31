@@ -1,7 +1,8 @@
 /** Small bridges between what one part gives and what another part asks for. Each says why it is needed. */
 import { join } from 'node:path';
-import type { AppModel, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, RoleName, StateStore } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, RoleName, StateStore } from '../contracts/index.ts';
 import { opHelp, opHelpText } from '../app-model/index.ts';
+import { tooAlike } from '../checks/look-variety.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
 import { lookProblems } from '../generators/app/index.ts';
 import { readEnv, type Env } from '../config/env-file.ts';
@@ -57,6 +58,37 @@ export function rememberLock(state: StateStore): BuildLock & { state: StateStore
   };
 }
 
+/**
+ * A build also takes one of the computer's `machine.builds_max` places (design 4.1). The conductor's `lock` takes the build's
+ * own lock and then a place; closing the harness gives both back.
+ */
+export function onBuildSlot(lock: BuildLock & { state: StateStore }, take: () => Promise<{ release(): Promise<void> }>): BuildLock & { state: StateStore } {
+  let place: { release(): Promise<void> } | null = null;
+  const release = async (): Promise<void> => {
+    await lock.release();
+    const mine = place;
+    place = null;
+    await mine?.release();
+  };
+  return {
+    held: lock.held,
+    release,
+    state: {
+      ...lock.state,
+      async lock() {
+        await lock.state.lock();
+        try {
+          place ??= await take();
+        } catch (error) {
+          await lock.release();
+          throw error;
+        }
+        return { release };
+      },
+    },
+  };
+}
+
 export interface EndableConductor extends Conductor { end(): Promise<void> }
 
 /**
@@ -102,6 +134,9 @@ export function opHelpLine(op: ModelOpName): string {
 }
 
 /** The gate wants every look fault as { id, at, why }; the generators give the contrast faults as { code, message, … }. */
-export function lookProblemsOf(model: AppModel): { id: string; at: string; why: string }[] {
-  return lookProblems(model.look).map((p) => ({ id: `look.${p.code}`, at: [p.front, p.back, p.mode].filter(Boolean).join(' / ') || 'look', why: p.message }));
+export function lookProblemsOf(paths: Pick<BuildPaths, 'root'>, axesMin: number | null) {
+  return (model: AppModel): { id: string; at: string; why: string }[] => [
+    ...lookProblems(model.look).map((p) => ({ id: `look.${p.code}`, at: [p.front, p.back, p.mode].filter(Boolean).join(' / ') || 'look', why: p.message })),
+    ...tooAlike(paths.root, model, axesMin), // design 7.20: unlike the apps built before, where the number is set
+  ];
 }

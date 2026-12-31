@@ -1,4 +1,5 @@
 /** The test writer: one test for the main action of a screen and one for each named failure (design 7.7, 7.8). */
+import { neededTests } from '../../checks/checklist.ts';
 import type { ActionRecord, AppModel, ScreenModel, TaskRecord } from '../../contracts/index.ts';
 import { fullId } from '../../generators/app/ids.ts';
 import { kindOf } from './screen-inputs.ts';
@@ -59,9 +60,11 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});`,
     `  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`,
   ];
+  // a stand-in cannot test each line, so its first test names every line that may not be left out
+  const needed = neededTests(model, s).map((n) => n.id);
   const tests: string[] = [];
   const add = (id: string, says: string, body: string[]): void => {
-    tests.push([`// ${[id, line].filter(Boolean).join(', ')}`, `test(${q(`${id} ${says}`)}, async ({ world }) => {`, ...open, ...body, '});'].join('\n'));
+    tests.push([`// ${[id, line, ...(tests.length ? [] : needed)].filter(Boolean).join(', ')}`, `test(${q(`${id} ${says}`)}, async ({ world }) => {`, ...open, ...body, '});'].join('\n'));
   };
   if (name) {
     const action = s.actions[name]!;

@@ -42,7 +42,7 @@ repairs:  {per_group: 5}
 repair:   {placeholders_max: 3}
 tests:    {ahead: 2, per_screen_max: null, reruns: 3, min_pass_share: null}   # null: not decided
 review:   {rounds: 2}
-quality:  {look_axes_min: null}
+quality:  {look_axes_min: null}   # how many of 7 things a new look must differ in from earlier apps; null: not checked (3 is a first try)
 request:  {max: 5, timeout_min: 15}
 change:   {editor_screens: 2}
 task:     # turn and money caps are per role (chapter 5); stall_s stays above the longest silence limit
@@ -60,3 +60,12 @@ machine:  {builds_max: 1}
 disk:     {free_min_gb: 5}
 preview:  {wait_for_examples: true, port: 5290}
 write:    {max_bytes: 200000}
+# web_fetch and web_search, for the fixer only (design 5.3). Off unless `enabled: true`. Only the listed sites are read.
+web:
+  enabled: false
+  domains: [docs.expo.dev, reactnative.dev, react.dev, developer.mozilla.org, typescriptlang.org, docs.swmansion.com, zod.dev, hono.dev, orm.drizzle.team, pglite.dev, tanstack.com, docs.uniwind.dev]
+  calls_max: 4           # for one conversation
+  max_bytes: 500000      # of one page
+  timeout_s: 20
+  search_uses: 3         # searches inside one call of web_search
+  search_price: 10000    # micro-USD for one search (USD 10 for 1,000; check the vendor's page before turning it on)

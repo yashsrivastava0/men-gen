@@ -1,5 +1,5 @@
 /**
- * TC-01 to TC-17 (design 7.5): one Playwright file for one screen, from structured fields only. It lies at tests/<SCR>/typed.spec.ts.
+ * TC-01 to TC-19 (design 7.5): one Playwright file for one screen, from structured fields only. It lies at tests/<SCR>/typed.spec.ts.
  * A check whose starting state is missing skips itself with "did-not-run: …": it is never a pass.
  */
 import type { AppModel } from '../../contracts/index.ts';
@@ -9,6 +9,11 @@ import { knownIds } from '../house/acting.ts';
 import { typedHead } from './head.ts';
 
 const q = (v: unknown): string => JSON.stringify(v);
+/** What a person can refuse, by the ability's name in the book -> the permission the runtime asks. Photos need none: the phone's own chooser is used. */
+const PERMISSION: Record<string, string> = {
+  biometrics: 'biometrics', calendar: 'calendar', camera: 'camera', location: 'location', place: 'location',
+  notifications: 'push_remote', push_local: 'push_remote', push_remote: 'push_remote',
+};
 
 /** The demo person of the book's typical rows who has one of the screen's roles, else the first person there. */
 function demoUser(model: AppModel, who: string[]): string | null {
@@ -46,9 +51,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
     return { id: fullId(s.id, k), at: fullId(s.id, k) + rows, rows, key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] };
   });
   const out: string[] = [];
-  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = []) => out.push(
+  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = [], permissions?: Record<string, string>) => out.push(
     `test(${q(`${tc} ${item} ${what}`)}${tags.length ? `, { tag: ${q(tags)} }` : ''}, async ({ world }) => {`,
-    `  const phone = await start(world, ${q(states)});`, ...body.map((l) => `  ${l}`), '});', '');
+    `  const phone = await start(world, ${q(states)}${permissions ? `, ${q(permissions)}` : ''});`, ...body.map((l) => `  ${l}`), '});', '');
   const guards = (a: (typeof actions)[number], ...more: string[]) => [...new Set([...(a.call?.writes ? ['@saved-data'] : []), ...(Object.values(a.call?.in ?? {}).some((f) => f.type === 'money') ? ['@money'] : []), ...more])];
 
   for (const mode of modes.length ? modes : ['typical']) {
@@ -114,6 +119,16 @@ export function typedSpec(model: AppModel, screenId: string): string {
     `const found = await phone.id(${q(s.id)}).first().locator('[role="button"], button, input, textarea, [role="switch"], [role="checkbox"]').evaluateAll((all) => all.map((el) => el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'));`,
     "expect(found.map((id) => id.split(':')[0]!).filter((id) => !known.has(id))).toEqual([]);"]);
   test('TC-17', s.id, 'keeps its layout on a small phone and with large text', everyday, ['await atSmallAndLargeText(phone, async (p) => { await noSidewaysScroll(p); await nothingCutOff(p); });', 'await enoughContrast(phone);']);
+  test('TC-18', s.id, 'keeps its text readable in dark mode', everyday, ['await inDarkMode(phone, async (p) => { await enoughContrast(p); });']);
+  const refusable = new Set(Object.entries(model.phone).filter(([, p]) => p.screens.includes(s.id)).flatMap(([ability]) => PERMISSION[ability] ?? []));
+  for (const permission of [...refusable].sort()) {
+    const denied = { [permission]: 'denied' };
+    test('TC-19', s.id, `stands when ${permission} is refused`, everyday, ['await standsRefused(phone);'], ['@permission'], denied);
+    for (const a of actions) {
+      test('TC-19', a.id, `answers when ${permission} is refused`, [a.key, ...everyday], [
+        'test.slow();', `await refusalIsAnswered(phone, ${q(a.at)}, ${q(permission)}, () => start(world, ${q([a.key, ...everyday])}, ${q({ [permission]: 'granted' })}));`], ['@permission'], denied);
+    }
+  }
   const body = out.join('\n');
   return `${typedHead(body, s.id, s.name, s.needs.filter((n) => n.required).map((n) => n.name), s.sign_in === 'needed' ? demoUser(model, s.who) : null)}\n${body}`;
 }

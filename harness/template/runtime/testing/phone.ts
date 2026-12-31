@@ -1,5 +1,6 @@
 /** One pretend phone: its own browser context, so its own storage (design 3.3). */
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import { dirname } from 'node:path';
 import type { MdeSwitches, StartingState } from '../contract';
 import { frontLocator } from './front';
 
@@ -33,15 +34,20 @@ export interface Phone {
 export interface PhoneSetup {
   browser: Browser; url: string; number: number; user: string | null; state: StartingState;
   now(): Promise<string>; held(): boolean; fault(text: string): void;
+  motion?: boolean; // motion on, unless the starting state says otherwise
+  recordTo?: string | null; // a video of this phone, as a file name without its ending
 }
 export type OwnPhone = Phone & { end(): Promise<void>; isOpen(): boolean };
 
 export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
   const device = setup.state.device ?? {};
+  const viewport = SIZES[device.size ?? 'small'];
   const context: BrowserContext = await setup.browser.newContext({
-    viewport: SIZES[device.size ?? 'small'], deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block',
-    colorScheme: device.look ?? 'light', reducedMotion: device.reduced_motion === false ? 'no-preference' : 'reduce',
+    viewport, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block',
+    colorScheme: device.look ?? 'light', reducedMotion: (device.reduced_motion ?? !setup.motion) ? 'reduce' : 'no-preference',
+    ...(setup.recordTo ? { recordVideo: { dir: dirname(setup.recordTo), size: viewport } } : {}),
   });
+  const pages: Page[] = []; // closing the app and opening it again makes a new page, with a video of its own
   const home = new URL(setup.url);
   await context.route((address) => address.origin !== home.origin && /^https?:$/.test(address.protocol), async (route) => {
     setup.fault(`outside request: ${route.request().url()}`);
@@ -50,6 +56,7 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
 
   const start = async (): Promise<Page> => {
     const page = await context.newPage();
+    pages.push(page);
     page.on('pageerror', (error) => setup.fault(`page error: ${error.stack ?? error.message}`));
     page.on('console', (line) => {
       if (line.type() !== 'error') return;
@@ -108,7 +115,12 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
     },
     async close() { if (!phone.page.isClosed()) { await phone.idle(); await phone.page.close(); } },
     async openAgain() { await phone.close(); phone.page = await start(); await setClock(phone.page); await phone.idle(); },
-    end: () => context.close(),
+    async end() {
+      await context.close();
+      if (!setup.recordTo) return;
+      // the browser runs as a server of its own, so a video is fetched from it, after its page is closed
+      for (const [i, page] of pages.entries()) await page.video()?.saveAs(`${setup.recordTo}${i ? `-${i + 1}` : ''}.webm`);
+    },
   };
   const state: StartingState = { ...setup.state, user: setup.user };
   await phone.page.evaluate((given) => window.__mde!.load(given), state);

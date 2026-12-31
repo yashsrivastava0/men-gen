@@ -9,11 +9,44 @@ import type { Api, Model, ProviderStreams } from '@earendil-works/pi-ai';
 import type { ModelRecord } from '../contracts/index.ts';
 import { HarnessError, rememberSecret } from '../core/index.ts';
 
-interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams }
+/** What a web search may do: how many searches, and only on these sites. */
+export interface SearchLimits { uses: number; domains: string[] }
+/** A vendor's own search, run on its servers: the request to make, and what a stream event says was searched. */
+export interface VendorSearch {
+  add(payload: unknown, o: SearchLimits): unknown;
+  seen(event: unknown): { asked: number; found: number };
+}
+
+interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams; search?: VendorSearch }
+
+type Payload = { tools?: unknown[] };
+interface Event { type?: string; content_block?: { type?: string; name?: string; content?: unknown }; item?: { type?: string; status?: string } }
+const withTool = (payload: unknown, tool: object, more: object = {}): unknown => ({ ...(payload as Payload), tools: [...((payload as Payload).tools ?? []), tool], ...more });
+
+// Google's search cannot be held to a list of sites, so it has none here.
+const SEARCH: Record<string, VendorSearch> = {
+  anthropic: {
+    add: (payload, o) => withTool(payload, { type: 'web_search_20250305', name: 'web_search', max_uses: o.uses, allowed_domains: o.domains }),
+    seen: (event) => {
+      const { type, content_block: block } = event as Event;
+      if (type !== 'content_block_start') return { asked: 0, found: 0 };
+      // a search that failed answers with one object instead of a list
+      return { asked: block?.type === 'server_tool_use' && block.name === 'web_search' ? 1 : 0, found: block?.type === 'web_search_tool_result' && Array.isArray(block.content) ? 1 : 0 };
+    },
+  },
+  openai: {
+    add: (payload, o) => withTool(payload, { type: 'web_search', filters: { allowed_domains: o.domains } }, { max_tool_calls: o.uses }),
+    seen: (event) => {
+      const { type, item } = event as Event;
+      const one = type === 'response.output_item.done' && item?.type === 'web_search_call';
+      return { asked: one ? 1 : 0, found: one && item.status === 'completed' ? 1 : 0 };
+    },
+  },
+};
 
 const VENDORS: Record<string, Vendor> = {
-  anthropic: { api: 'anthropic-messages', baseUrl: 'https://api.anthropic.com', keys: ['ANTHROPIC_API_KEY'], catalog: ANTHROPIC_MODELS, streams: () => anthropicMessagesApi() as ProviderStreams },
-  openai: { api: 'openai-responses', baseUrl: 'https://api.openai.com/v1', keys: ['OPENAI_API_KEY'], catalog: OPENAI_MODELS, streams: () => openAIResponsesApi() as ProviderStreams },
+  anthropic: { api: 'anthropic-messages', baseUrl: 'https://api.anthropic.com', keys: ['ANTHROPIC_API_KEY'], catalog: ANTHROPIC_MODELS, streams: () => anthropicMessagesApi() as ProviderStreams, search: SEARCH['anthropic']! },
+  openai: { api: 'openai-responses', baseUrl: 'https://api.openai.com/v1', keys: ['OPENAI_API_KEY'], catalog: OPENAI_MODELS, streams: () => openAIResponsesApi() as ProviderStreams, search: SEARCH['openai']! },
   google: { api: 'google-generative-ai', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', keys: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], catalog: GOOGLE_MODELS, streams: () => googleGenerativeAIApi() as ProviderStreams },
 };
 
@@ -26,6 +59,7 @@ function vendorOf(record: ModelRecord): Vendor {
 /** The variables a vendor's key may stand in; the first is the usual one. */
 export const keyNamesOf = (vendor: string): string[] => VENDORS[vendor]?.keys ?? [];
 export const vendorNames = (): string[] => Object.keys(VENDORS);
+export const searchOf = (vendor: string): VendorSearch | undefined => VENDORS[vendor]?.search;
 
 /** What to do when no model has a key. */
 export function noKeyHelp(models: Record<string, ModelRecord>): string {

@@ -1,8 +1,9 @@
 /** The demo sets typical, full, broken and empty (design 2.7, 3.7): dates as distances, and only rows a store can take. */
 import type { AppModel, DemoRow, FieldRecord, ThingRecord } from '../../contracts/index.ts';
 import { block, compare, file, ordered, quote, sortedEntries, sortedKeys, importLine } from '../shared/text.ts';
+import { veryFull } from './full.ts';
 
-type Row = { thing: string; values: Record<string, unknown> };
+export type Row = { thing: string; values: Record<string, unknown> };
 export type SetName = 'typical' | 'full' | 'broken' | 'empty';
 const SETS: SetName[] = ['typical', 'full', 'broken', 'empty'];
 const DAY = 86_400_000;
@@ -106,10 +107,12 @@ export function demoSets(model: AppModel): { sets: Record<SetName, Row[]>; left:
   const left: string[] = [];
   const build = (set: SetName): Row[] => {
     if (set === 'empty') return [];
-    const single = (thing: string) => /^(there is |only |exactly |just )*(one|1)\b(?!.*\b(each|every|per|for)\b)/i.test(model.things[thing]?.how_many ?? '');
+    // "one for the whole app" is one; "one to three children" and "1 now, a handful over the years" are not
+    const single = (thing: string) => /^(there is |only |exactly |just )*(one|1)\b(?!\s+(to|or)\b)(?!\s+for (a|an)\b)(?!.*\b(each|every|per|few|handful)\b)/i.test(model.things[thing]?.how_many ?? '');
     const own = model.demo.rows.filter((row) => row.set === set);
     const base = set === 'typical' ? [] : model.demo.rows.filter((row) => row.set === 'typical' && !(single(row.thing) && own.some((other) => other.thing === row.thing)));
-    return sound(model, [...own, ...base].map((row) => shaped(model, row)).filter((row) => row !== null), left)
+    const taken = sound(model, [...own, ...base].map((row) => shaped(model, row)).filter((row) => row !== null), left);
+    return (set === 'full' ? sound(model, veryFull(model, taken), left) : taken)
       .sort((a, b) => compare(a.thing, b.thing) || compare(String(a.values.id), String(b.values.id)));
   };
   return { sets: Object.fromEntries(SETS.map((set) => [set, build(set)])) as Record<SetName, Row[]>, left: [...new Set(left)].sort(compare) };

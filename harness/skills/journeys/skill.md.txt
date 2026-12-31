@@ -1,0 +1,47 @@
+---
+name: journeys
+description: "Make the screens of one journey fit: the way in, the next step, the way back, what is carried, the one moment."
+roles: [example, screen, fixer, editor, test-writer, reviewer]
+version: 1
+source: ours
+---
+Read the whole journey before one screen of it: its steps and what each hands over, its branches, "left half way" and "done when". In the sheet: opened from, goes to ... with ..., back from there.
+
+The way in
+- A screen may be opened by the step before, the bar, a message or a link. It works from each: it takes only its route values and reads the rest with useCall.
+- openedFrom() answers a route name, 'start', 'message' or 'link'.
+
+The next step
+```tsx
+// a new thing was made: show it, and back must not lead into the filled form
+const save = useAction(server.addTask, { id: 'SCR-008.save', onDone: ({ task }) => go.task_show({ task_id: task.id }, { replace: true }) });
+```
+- A plain step: go.task_show({ task_id }).
+- After something that cannot be walked back (paid, signed up): { first: true }, so nothing stays behind.
+- A jump after a write goes into onDone, never before the yes.
+
+Back
+- go.back() and nothing else: it takes the history, else the route's own way, also from a link. A "back" made with go.<route> piles screens on each other.
+- Coming back shows what changed: the calls a write reloads load by themselves.
+
+Carried along
+- IDs go in the route. Names, prices and states are read again on the next screen, so they are never old.
+- What was typed or picked over several steps lives in a shared value of the sheet: shared.<name>.set(...), useShared('<name>'), empty() after a clear yes. So back keeps it.
+
+On the way
+- An empty view offers the step that fills it.
+- A thing that is gone (not_found): say so and give one way on.
+- A failure at the last step keeps everything; the person tries again from where they stand.
+- A route value that is missing needs no code: the frame sends the person elsewhere.
+
+The one moment
+- One on each main journey, where "done when" comes true, unless the look names another place. When the step jumps away, the moment belongs to the screen that arrives:
+
+```tsx
+const arrived = openedFrom() === 'task_write';
+<Appear motion={arrived ? 'special' : 'enter'}>{summary}</Appear>
+```
+- Not on list rows, not on every save.
+
+For the test writer: what is carried is what to check: the same thing and figure on the next screen, and after going back.
+For the reviewer: walk the journey with one thing in mind. Is it the same on each screen? Can you step back? Where did you not know what comes next?

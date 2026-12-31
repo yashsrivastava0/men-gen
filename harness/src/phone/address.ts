@@ -14,5 +14,5 @@ export function phoneLink(port: number, scheme: string, nets?: Nets): { ok: true
   const address = lanAddress(nets);
   if (!address) return { ok: false, say: 'This computer is not on a Wi-Fi or home network, so a phone cannot reach it.' };
   const url = `http://${address}:${port}`;
-  return { ok: true, url, qr: `${scheme}://preview?server=${encodeURIComponent(url)}`, say: `Open ${url} on a phone in the same Wi-Fi. If it does not open: check the firewall, a VPN, or a guest network.` };
+  return { ok: true, url, qr: `${scheme}://?server=${encodeURIComponent(url)}`, say: `Open ${url} on a phone in the same Wi-Fi. If it does not open: check the firewall, a VPN, or a guest network.` };
 }
