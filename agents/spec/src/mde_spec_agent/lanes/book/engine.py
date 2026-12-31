@@ -222,6 +222,8 @@ class BookRun:
             )
             if not offline and not self.quiet:
                 self._watch(res.flagged, res.reason)
+        if got.flagged and self.quiet:
+            self.memo.setdefault("unsaid", []).append(f"{call.id}:{order}")
         if got.flagged and not self.quiet:
             why = got.reason or "no usable answer"
             numbers = "+".join(dict.fromkeys([order, *about]))
@@ -276,7 +278,9 @@ class BookRun:
             flagged=True,
             error=f"cut off and cannot be split: {exc}",
         )
-        if not self.quiet:
+        if self.quiet:
+            self.memo.setdefault("unsaid", []).append(f"{call.id}:{order}")
+        else:
             self.flag(
                 "fallback", order, f"The answer of {call.id} was cut off.", f"{call.id}:{order}"
             )
