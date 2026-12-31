@@ -128,7 +128,9 @@ function listSteps(a: Around, s: Steps): void {
     if (f.of) continue;
     const ref = refOf(a.model, f.ref);
     const given = dot('input', name);
-    if (ref?.thing === thing && ref.field !== 'id') filters.push(`(${given} === undefined || ${given} === null || ${dot('row', ref.field)} === ${given})`);
+    // "week_start", "from_day": where a span begins or ends, not the one day a row must have
+    const bound = f.type === 'date' || f.type === 'moment' ? (/(^from_|_from$|_start$|^since$)/.test(name) ? '>=' : /(^until_|_until$|_end$|_to$)/.test(name) ? '<=' : '===') : '===';
+    if (ref?.thing === thing && ref.field !== 'id') filters.push(`(${given} === undefined || ${given} === null || ${bound === '===' ? `${dot('row', ref.field)} === ${given}` : `String(${dot('row', ref.field)}) ${bound} ${given}`})`);
     else if (/^(q|query|search|search_text|text)$/.test(name) && f.type === 'text') filters.push(`(!${given} || JSON.stringify(row).toLowerCase().includes(${given}.toLowerCase()))`);
   }
   s.lines.push(filters.length ? `  const rows = all.filter((row) => ${filters.join(' && ')});` : '  const rows = all;');

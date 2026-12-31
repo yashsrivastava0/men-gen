@@ -46,7 +46,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
     const id = fullId(s.id, name!);
     body = [...typing, `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
       `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"];
-  } else if (read) body = [`  expect((await world.calls(${q(read)})).length).toBeGreaterThan(0);`];
+  } else if (read) body = [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]; // a screen asks by itself: not a press
   else if (jump) body = [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`];
   else return null;
   const state = { base: 'typical', now: `${model.app.story_day}T09:00:00Z`, user: on.user, ...(on.rows ? { rows: on.rows } : {}) };
@@ -92,7 +92,7 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     }
   }
   const read = scope.reads[0];
-  if (!tests.length && read) add(s.id, `asks ${read}`, [`  expect((await world.calls(${q(read)})).length).toBeGreaterThan(0);`]);
+  if (!tests.length && read) add(s.id, `asks ${read}`, [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]);
   const jump = ordered(s).find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];

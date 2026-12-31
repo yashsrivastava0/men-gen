@@ -60,6 +60,11 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
       target.push(`<Column testID=${testId(id(name), here)} />`);
       out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
     }
+    // a part that is the list itself ("each row shows …"): one line for each row, of what a person can read in it
+    for (const rows of part.sources.map((x) => scope.wholeList(x)).filter((x): x is ListRef => x !== null)) {
+      const texts = scope.rowTexts(rows);
+      if (texts.length) rowsOf(rows).body.push(`<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')}</Txt>`);
+    }
   }
 
   // inputs
@@ -75,7 +80,8 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
 
   // buttons
   for (const [name, action] of inOrder(s.actions, s.order.actions)) {
-    const list = [...Object.values(action.sends), ...Object.values(action.hands_over)].map((x) => scope.listOf(x)).find(Boolean) ?? null;
+    const list = [...Object.values(action.sends), ...Object.values(action.hands_over)].map((x) => scope.listOf(x)).find(Boolean)
+      ?? (action.leads_to ? scope.listFor(action.leads_to) : null);
     const here: Here = list ? { row: list } : {};
     const target = list ? rowsOf(list) : { body: out.page, hooks: out.hooks };
     const word = words.key(action.word, id(name), action.label);
@@ -124,8 +130,9 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
     return;
   }
   if (!call.writes) {
-    // a button that reads: it asks again, then goes on
-    target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} onPress={async () => { await loadAgain(${q(action.call)}); ${jump && !jump.includes('value?') ? `${jump}; ` : ''}}} />`);
+    // a button that reads: it asks again, as a press and not as a refresh, then goes on
+    const again = scope.reads.includes(action.call) ? `${ScreenScope.readVar(action.call)}.again()` : `server.${action.call}()`;
+    target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} onPress={async () => { await ${again}; ${jump && !jump.includes('value?') ? `${jump}; ` : ''}}} />`);
     return;
   }
   const sent: string[] = [];
@@ -229,7 +236,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
   const fromBase = [...kit.filter((n) => Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? ['Screen as Page'] : [])];
   const fromKit = [...kit.filter((n) => !Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? [] : ['Screen as Page'])];
   const hooks = [...before, ...body].join('\n');
-  const runtime = ['announce', 'format', 'go', 'loadAgain', 'say', 'server', 'tid', 'useAction', 'useCall'].filter((n) => uses(n));
+  const runtime = ['announce', 'format', 'go', 'say', 'server', 'tid', 'useAction', 'useCall'].filter((n) => uses(n));
   for (const [n, test] of [['useInternet', /useInternet\(/], ['useShared', /useShared\(/], ['useToday', /useToday\(/]] as const) if (test.test(`${hooks}\n${text}`)) runtime.push(n);
   const usesValues = /(?<![\w.'"-])values\b/.test(own);
   return file([
