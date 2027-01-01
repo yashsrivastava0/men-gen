@@ -1,6 +1,6 @@
 /**
  * What every build together has spent with each vendor, in one file that no build owns. The limits come from
- * `budget.vendor_total`. This is a money limit, not a live switch: it only ever refuses a call that would cost too much.
+ * `budget.vendor_total`. This is a money limit and has no say in whether a run is live: it only refuses a call that would cost too much.
  */
 import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
