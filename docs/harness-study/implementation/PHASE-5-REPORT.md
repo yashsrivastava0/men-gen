@@ -62,3 +62,37 @@ Filled in as helpers report. "Done" means code and unit tests; **nothing here ha
   Decided after the paid proof shows the real cost.
 - A Gemini key in `.env` now lets a spent Anthropic total move work to Gemini instead of pausing.
 - Expected on Haiku, from the failed real run: USD 0.05 to 0.07 a screen (a projection, not measured).
+
+### Speed (S), B1, B3, B10
+
+All committed, offline tests only. No full build has timed them yet.
+
+| Item | State | What was done |
+| --- | --- | --- |
+| S1, S2, S3 | done | one lane per journey, up to 10 workers, only a running task holds a lane, a screen waits only for its own tests |
+| S4, S5, S7, S8 | done | 3 check and 3 trial seats, type checking off the main thread, one rerun of the failing file, no wait for an empty batch |
+| S6 | partly | a batch of screens and tests skips the whole-app check; each task is still checked at `done` and at the gate |
+| S9 | partly | a warm bundler cache (a run took 14.8 s, then 1.9 s); "one build where possible" not done |
+| S10, S11, S12 | done | one place retries "did not run"; a backend task re-tests only its screens; steps log durations |
+| B1, B3, B10 | done | a stopped task frees its files; starting data must be written; paused workers go on in their conversation |
+
+Screens at once on Box by Box, **from a simulation of the scheduler, not a build**: at most 5 before, 7 after; 7 rounds
+before, 4 after.
+
+### Layout, looks, recordings (M2, M4, M10)
+
+Committed, offline tests only; no real model has run them.
+
+| Item | State | What was done |
+| --- | --- | --- |
+| M2 | done | the recommended layout is built with its reason stored; the art director may switch; a wish switches it |
+| M4 | done | the check could never have bitten (it read one file of a split model); fixed and on |
+| M10 | done | four frames from up to three recordings reach the art director, kit worker and reviewer (needs macOS) |
+
+### Hand-off from agent 3 (H) and the golden input (O4)
+
+- H, partly: every fault found in the real books was in how agent 3 printed them, and the printing is fixed. **No real
+  book on disk passes yet.** Left: one button does two writes (`SCR-004.reminder_yes`); nothing gives
+  `Phone.device_token` or `Phone.locked_until`. That needs a new agent 3 run, which this phase did not do.
+- O4, done: a 10-screen plant shop in `docs/spec-agent/outputs/golden-2027-01-01/plant-shop/`, with its pass list.
+  `check` says Ready. Not built yet. Its plant photos need `PEXELS_API_KEY`; without it every plant shows a stand-in.

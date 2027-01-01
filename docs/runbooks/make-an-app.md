@@ -68,6 +68,7 @@ From `harness/`.
 | Is the book and this computer ready? (free) | `node src/cli/main.ts check "<book>" --country IN --currency INR` |
 | Which models will work, and which keys are seen | `node src/cli/main.ts models` |
 | Build | `LLM_MODE=live node src/cli/main.ts build "<book>" --country IN --currency INR` |
+| Build with your own pictures or screen recordings | add `--inputs <folder>` to `build` |
 | Where it is | `node src/cli/main.ts status <app>` |
 | Open its page and preview again | `node src/cli/main.ts open <app>` |
 | Say yes to what it asks | `node src/cli/main.ts approve <app>` or `answer <app> "<your answer>"` |
