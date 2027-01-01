@@ -59,7 +59,7 @@ git status --short                               # what is changed here
 
 1. Stop every process that uses the ledger (the API, the worker, any CLI).
 2. Copy `ledger.jsonl` and `ledger.jsonl.guard` somewhere safe.
-3. Reconcile the spend with the OpenAI dashboard; write the carried-over total in `docs/implementation/PROGRESS.md`.
+3. Reconcile the spend with the OpenAI dashboard; write the carried-over total into `docs/runbooks/live-llm-budget.md`.
 4. Reset on purpose: `uv run python -m mde_llm_gateway.budget_cli init --force` (or `$env:MDE_BUDGET_LEDGER_RESET = "1"` for the next start only). `init` without `--force` only creates a missing ledger and refuses when the guard says one was deleted.
 5. `just budget` to confirm.
 

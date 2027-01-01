@@ -199,7 +199,7 @@ uv run pytest agents/compass/tests/live -m live -q -s
 It skips itself unless `LLM_MODE=live` is in the environment, so it is the lead's or the owner's to run.
 
 * The allowance is USD 0.10: the test sets `COMPASS_LIVE_BUDGET_USD=0.10` for itself and asserts the spend stays under it (see "How Compass spend is remembered": that is a cap on the Compass total in the ledger). The root `conftest.py` runs `live`-marked tests only when `LLM_MODE=live` is set in the outer environment.
-* The report is printed (`-s`) and written to `agents/compass/evals/reports/live-smoke.json` (git-ignored). Read it for `fallbacks` (a call that fell back is a call the model could not satisfy: fix the prompt or the validator offline), `errors` and `cost_usd`; then `just budget` and write the new total in `docs/implementation/PROGRESS.md`.
+* The report is printed (`-s`) and written to `agents/compass/evals/reports/live-smoke.json` (git-ignored). Read it for `fallbacks` (a call that fell back is a call the model could not satisfy: fix the prompt or the validator offline), `errors` and `cost_usd`; then `just budget` for the new total.
 * The test passes only if the driver reports no errors, spend is at most 0.10 and the session ends in `BRIEF_REVIEW`, `INTERVIEWING` or `PROBING`.
 
 ### Live batches E, F, G

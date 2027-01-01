@@ -23,7 +23,7 @@ At most 4 subagents at once, each with its own files. They do not commit. No age
 ## How to work
 
 - **A phase is done when its proof has been seen.** "The code is written" is not proof.
-- **Commit and push after every fix.** Tick the box in `docs/implementation/PROGRESS.md` and change [STATUS.md](STATUS.md) with it.
+- **Commit and push after every fix.** Take the finished item out of `docs/implementation/PROGRESS.md` and change [STATUS.md](STATUS.md) with it.
 - **Run only the proof of what you are on**, plus `pnpm check` before closing a phase.
 - **No real model.** `LLM_MODE` stays unset: a scripted practice model plays the workers.
 - **Do not stop to ask.** Write what needs the owner under "For the owner" and go on with what does not depend on it. Stuck on a phase after real tries: write the error down and go on with work that does not depend on it.

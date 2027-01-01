@@ -45,7 +45,7 @@ The allowances are ceilings, the reserve is at least USD 1.00 of the effective c
 
 **After each batch, before the next:**
 
-1. `just budget`; write the new total and the batch result into `docs/implementation/PROGRESS.md`.
+1. `just budget`; the ledger keeps the total; what the batch showed goes into the commit message and the page it is about.
 2. Read the raw result (`evals/reports/live-<batch>.json`, gitignored) and the `llm_call` log lines for fallbacks, failed calls and `incomplete` responses (`reasoning_tokens` close to `output_tokens`, `attempts` above 1). Fix what they show, offline, before spending on the next batch.
 3. `uv run pytest tests/security -q` (the secret scan covers cassettes), then replay a few of the new cassettes offline with `LLM_MODE=replay`.
 

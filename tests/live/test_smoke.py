@@ -7,7 +7,7 @@ LEAD / live-runner ONLY. Never run by subagents. Needs, in the OUTER environment
     LLM_MODE=live     (the root conftest then lets .env supply the key)
 
 Run with ``just live-smoke`` (= ``uv run pytest tests/live -m live -k smoke -q``), then ``just budget``
-and write the new total into docs/implementation/PROGRESS.md.
+for the new total.
 
 Spend control: every prompt is tiny, ``max_output_tokens`` is small, all calls use the scope
 ``test:l0-smoke`` (default cap USD 0.30) and the purpose ``must-run:l0-smoke`` (allowed up to the
