@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from mde_core import paths
+from mde_core import paths, settings
 from mde_core.logging import configure_logging, get_logger, register_secrets
-from mde_core.paths import anchor_to_main_repo, git_executable, main_repo_root
-from mde_core.settings import Settings, describe_presence
+from mde_core.paths import anchor_to_main_repo, env_files, git_executable, main_repo_root
+from mde_core.settings import Settings, describe_presence, load_settings
 
 DB_PASSWORD = "S3cret" + "Passw0rd"  # synthetic
 DB_URL = f"postgresql+psycopg://appuser:{DB_PASSWORD}@db.internal/prod"
@@ -35,6 +35,28 @@ def test_a_worktree_resolves_to_the_main_checkout(tmp_path: Path) -> None:
     assert main_repo_root(main) == main.resolve()
     assert main_repo_root(worktree) == main.resolve()
     assert main_repo_root(worktree / "pkg" / "src") == main.resolve()
+
+
+def test_the_one_env_file_is_at_the_top_of_the_repository_from_any_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    main, worktree = _fake_repo(tmp_path)
+    agent = main / "agents" / "spec"
+    agent.mkdir(parents=True)
+    top = main.resolve() / ".env"
+    monkeypatch.delenv("MDE_ENV_FILE", raising=False)
+    monkeypatch.chdir(agent)  # a start from an agent's folder finds the same file
+    assert env_files(agent) == (top,)
+    assert env_files(worktree / "pkg") == (top, worktree.resolve() / ".env")
+    (agent / ".env").write_text("LOG_LEVEL=FROM-THE-START-FOLDER\n", encoding="utf-8")
+    top.write_text("LOG_LEVEL=FROM-THE-TOP\n", encoding="utf-8")
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
+    monkeypatch.setattr(settings, "env_files", lambda: env_files(agent))  # never the real file
+    assert load_settings().log_level == "FROM-THE-TOP"
+    monkeypatch.setenv("MDE_ENV_FILE", "")
+    assert env_files(agent) == ()
+    monkeypatch.setenv("MDE_ENV_FILE", str(agent / ".env"))
+    assert load_settings().log_level == "FROM-THE-START-FOLDER"
 
 
 def test_relative_paths_anchor_to_the_main_checkout_from_any_worktree_and_cwd(

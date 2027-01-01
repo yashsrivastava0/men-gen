@@ -7,6 +7,7 @@
 * :func:`anchor_to_main_repo`: a relative path is resolved against that root, never against the
   current working directory. This is the single helper behind ``LLM_BUDGET_LEDGER``: a second
   worktree or another cwd must not see an empty ledger and a fresh USD 6.
+* :func:`env_files`: the project's one ``.env``, at the top of the repository.
 * :func:`git_executable`: the absolute path of ``git``, searched on ``PATH`` only. On Windows a bare
   ``git`` (``subprocess``, ``shutil.which``) is looked up in the current directory first, so a
   planted ``git.exe`` in a checkout would be run.
@@ -77,6 +78,23 @@ def anchor_to_main_repo(path: str | Path, *, start: Path | None = None) -> Path:
         return candidate
     root = main_repo_root(start) or Path.cwd()
     return root / candidate
+
+
+def env_files(start: Path | None = None) -> tuple[Path, ...]:
+    """The one ``.env`` of the project, at the top of the repository, from whatever folder a command is started.
+
+    A git worktree has none of its own: the main checkout's is read, and one in the worktree would win (the last
+    one wins). ``MDE_ENV_FILE`` names another file instead; empty means no file (tests do this).
+    """
+    chosen = os.environ.get("MDE_ENV_FILE")
+    if chosen is not None:
+        return (Path(chosen),) if chosen else ()
+    main = main_repo_root(start)
+    if main is None:
+        return (Path(".env"),)
+    here = (start or Path(__file__)).resolve()
+    own = next((d for d in (here, *here.parents) if (d / ".git").exists()), main)
+    return (main / ".env",) if own == main else (main / ".env", own / ".env")
 
 
 @lru_cache(maxsize=1)

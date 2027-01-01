@@ -7,7 +7,6 @@ for a safe "is it set?" report (used by ``scripts/doctor.py``).
 from __future__ import annotations
 
 import json
-import os
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Annotated, Literal
@@ -16,7 +15,7 @@ from urllib.parse import urlsplit
 from pydantic import AliasChoices, Field, PrivateAttr, SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-from mde_core.paths import anchor_to_main_repo
+from mde_core.paths import anchor_to_main_repo, env_files
 
 LlmMode = Literal["mock", "replay", "live"]
 Route = Literal["fast", "standard", "deep"]
@@ -220,12 +219,8 @@ def _url_password(url: str) -> str | None:
 
 
 def load_settings(**overrides: object) -> Settings:
-    """Load settings from the process environment and (if present) the dotenv file.
-
-    ``MDE_ENV_FILE`` selects the file; an empty value disables file loading (tests do this).
-    """
-    env_file = os.environ.get("MDE_ENV_FILE", ".env")
-    return Settings(_env_file=env_file or None, **overrides)  # type: ignore[arg-type]
+    """From the process environment, and the project's ``.env`` (:func:`mde_core.paths.env_files`) if there is one."""
+    return Settings(_env_file=env_files() or None, **overrides)  # type: ignore[arg-type]
 
 
 def describe_presence(settings: Settings) -> dict[str, str]:
