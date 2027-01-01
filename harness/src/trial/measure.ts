@@ -15,7 +15,8 @@ export function measureScreen([rootId, minTarget]: readonly [string, number]): M
   const kindOf = (e: Element) => (e.matches('input,textarea') ? 'field' : (e.getAttribute('role') ?? (e.matches('button') ? 'button' : e.matches('a[href]') ? 'link' : '')));
   const elements = [...root.querySelectorAll('[data-testid]')].filter(seen).map((e) => ({
     id: e.getAttribute('data-testid') ?? '', kind: kindOf(e),
-    text: ((e as HTMLInputElement).value ?? (e as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
+    // only a field shows its value: a button's is empty and a list item's is a number
+    text: String((e.matches('input,textarea,select') ? (e as HTMLInputElement).value : (e as HTMLElement).innerText) ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
   }));
 
   const texts = [...root.querySelectorAll('*')].filter((e) => seen(e) && [...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim()));
