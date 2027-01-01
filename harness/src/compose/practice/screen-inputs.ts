@@ -30,6 +30,8 @@ export function kindOf(model: AppModel, s: ScreenModel, scope: ScreenScope, name
     field = f.type; choices = f.choices; ref = f.ref;
     break;
   }
+  // what another screen sends on for this one (the size chosen here, ordered there) has its values at that call
+  if (field === 'choice' && !choices.length) choices = Object.values(model.calls).map((c) => c.in[name]).find((f) => f?.type === 'choice')?.choices ?? [];
   const [thing = '', own = 'id'] = ref.split('.');
   const record = model.things[thing]?.fields[own];
   if (field === 'text' && record?.type === 'long_text') field = 'long_text';
@@ -37,8 +39,8 @@ export function kindOf(model: AppModel, s: ScreenModel, scope: ScreenScope, name
   const target = own === 'id' ? thing : record?.refers_to ?? '';
   const start = startOf(scope, name, input);
   const base = { start, field, choices, options: null };
-  if (field === 'yes_no') return { ...base, type: 'boolean', empty: 'false' };
-  if (field === 'whole_number' || field === 'number' || field === 'money') return { ...base, type: 'number | null', empty: 'null' };
+  if (field === 'yes_no') return { ...base, type: 'boolean', empty: String(/^(on|yes|true)\b/i.test(input.starts_as)) };
+  if (field === 'whole_number' || field === 'number' || field === 'money') return { ...base, type: 'number | null', empty: field !== 'money' && /^\d+$/.test(input.starts_as.trim()) ? input.starts_as.trim() : 'null' };
   if (field === 'date' || field === 'time') return { ...base, type: 'string | null', empty: 'null' };
   if (field === 'reference' || (field === 'id' && target)) {
     const list = scope.lists.find((l) => l.thing === target);
@@ -46,7 +48,9 @@ export function kindOf(model: AppModel, s: ScreenModel, scope: ScreenScope, name
     if (list && label) return { ...base, field: 'reference', type: 'string | null', empty: 'null', options: `(${ScreenScope.readVar(list.call)}.value?.${list.list} ?? []).map((one) => ({ value: String(${dot('one', list.key ?? 'id')}), label: ${labelIn(model, list.call, list.list, label)} }))` };
     return { ...base, field: 'text', type: 'string | null', empty: 'null' };
   }
-  return { ...base, type: 'string', empty: emptyOf('text') };
+  // a choice that must be made stands on the value of the book, else on its first one: the next screen refuses an empty one
+  const chosen = field === 'choice' ? choices.find((c) => c === input.starts_as.trim()) ?? (input.required ? choices[0] : undefined) : undefined;
+  return { ...base, type: 'string', empty: chosen === undefined ? emptyOf('text') : q(chosen) };
 }
 
 function labelOf(model: AppModel, thing: string): string | null {
