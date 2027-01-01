@@ -53,12 +53,16 @@ function shownAtOnce(model: AppModel, source: string, given: string[]): boolean 
   return !!call && !call.writes && Object.entries(call.in).every(([name, f]) => !f.required || given.includes(name));
 }
 
+// Modes in which the screen has nothing to show yet, or nothing at all: what it reads is not there.
+const NOTHING_READ = /^(loading|error|failed|not_found)$/i;
+const NOTHING_THERE = /^empty$/i;
+
 export function typedSpec(model: AppModel, screenId: string): string {
   const s = model.screens[screenId];
   if (!s) throw new HarnessError('not_found', `There is no screen ${screenId} in the app model.`);
   const modes = Object.keys(s.modes).sort();
   // buttons and layout are tried in the everyday world; a screen that cannot be opened by plain data falls back to a mode
-  const everyday = ['typical', ...modes.slice(0, 1)];
+  const everyday = ['typical', ...modes.filter((m) => !NOTHING_READ.test(m) && !NOTHING_THERE.test(m)).slice(0, 1)];
   // an ID ending in `:?` also means its repeated items, `SCR-006.done:task-1` (design 7.12)
   const each = (sources: string[]) => (sources.some((x) => ofARow(model, x)) ? ':?' : '');
   const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), at: fullId(s.id, k) + each(p.sources), p }));
@@ -76,7 +80,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
     const item = modes.length ? `${s.id}.mode.${mode}` : s.id;
     test('TC-01', item, 'opens without an error', [mode], [`expect((await phone.screen()).screen).toBe(${q(s.id)});`]);
     // a part that may be missing, or stands in place of another, is left to the written tests
-    const here = parts.filter(({ p }) => (p.modes.length ? p.modes.includes(mode) : !p.missing && !p.in_place_of)).map((x) => x.at);
+    // while loading or after a failure only the parts that name the mode are certain; an empty screen keeps what reads nothing
+    const always = (p: (typeof parts)[number]['p']): boolean => !p.missing && !p.in_place_of && !NOTHING_READ.test(mode) && !(NOTHING_THERE.test(mode) && p.sources.length > 0);
+    const here = parts.filter(({ p }) => (p.modes.length ? p.modes.includes(mode) : always(p))).map((x) => x.at);
     const gone = parts.filter(({ p }) => p.modes.length > 0 && !p.modes.includes(mode)).map((x) => x.at);
     if (here.length + gone.length) test('TC-02', item, 'shows the parts of this mode and not the others', [mode], [`await everyPartDrawn(phone, ${q(here)}, ${q(gone)});`]);
     test('TC-16', item, 'shows no left-over of the code', [mode], ['await noBrokenText(phone);']);

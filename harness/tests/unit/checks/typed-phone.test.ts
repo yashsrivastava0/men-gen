@@ -49,3 +49,16 @@ describe('typed checks of a button that needs something first', () => {
     expect(text).toContain('async function ready(phone: Phone');
   });
 });
+
+describe('typed checks of a mode with nothing to show', () => {
+  it('ask only for the parts of the mode while loading or failed, and never try buttons in that world', async () => {
+    const model = await loadReferenceModel();
+    const screen = model.screens['SCR-003']!;
+    screen.modes = { error: { when: 'x', by: 'book' }, free: { when: 'y', by: 'book' } } as unknown as typeof screen.modes;
+    screen.parts = { 'SCR-003.title': { ...Object.values(screen.parts)[0]!, modes: [], missing: '', in_place_of: '', sources: ['getItem.title'] }, 'SCR-003.gone_note': { ...Object.values(screen.parts)[0]!, modes: ['error'], missing: '', in_place_of: '', sources: [] } };
+    const text = typedSpec(model, 'SCR-003');
+    expect(text).toMatch(/TC-02 SCR-003\.mode\.error [^\n]*\n[^\n]*\n\s*await everyPartDrawn\(phone, \["SCR-003\.gone_note"\]/);
+    expect(text).not.toContain('["borrow","typical","error"]');
+    expect(text).toContain('["borrow","typical","free"]');
+  });
+});
