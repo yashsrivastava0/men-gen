@@ -35,7 +35,7 @@ Marks and words
 | A greeting, slogan or praise to fill space: "Welcome back!", "Manage with ease" | Words that name the thing and the act. A line that can go, goes |
 | A line under the title that says the title again | No line |
 | "No data", "Nothing here" | Empty says what will stand here and offers the first step |
-| Raw values: 1250, 2027-04-20T08:00 | format.money, format.relativeDay, format.number |
+| Raw values: 1250, 2027-04-20T08:00 | format.money (format.price: no zeros after a whole amount), format.relativeDay, format.number |
 | Figures ragged in a column | They end on one edge |
 
 Actions and states

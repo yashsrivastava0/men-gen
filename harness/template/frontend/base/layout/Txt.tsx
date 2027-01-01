@@ -21,6 +21,9 @@ export interface TxtProps {
   style?: StyleProp<TextStyle>;
 }
 
+/** A price, a time, a count: one short piece with a figure in it. In a row it keeps its width, and the words beside it give way. */
+const figure = (children: ReactNode): boolean => typeof children === 'number' || (typeof children === 'string' && /^[^ \n]{1,14}$/.test(children) && /\d/.test(children));
+
 export function Txt({ children, role = 'body', tone, lines, align, heading, live, testID, nativeID, className, style }: TxtProps) {
   const theme = useTheme();
   // A class name may bring the colour, so the default colour gives way to it.
@@ -35,7 +38,7 @@ export function Txt({ children, role = 'body', tone, lines, align, heading, live
       accessibilityRole={heading ? 'header' : undefined}
       aria-level={heading}
       accessibilityLiveRegion={live ? 'polite' : undefined}
-      style={[theme.letters(role), colour, place, Platform.OS === 'web' ? { overflowWrap: 'anywhere' } as unknown as TextStyle : null, style]}
+      style={[theme.letters(role), colour, place, Platform.OS === 'web' ? { overflowWrap: 'anywhere' } as unknown as TextStyle : null, figure(children) ? { flexShrink: 0 } : null, style]}
     >
       {children}
     </Text>
