@@ -1,0 +1,87 @@
+/** B1: a worker that ended with a question holds no files, and what others published meanwhile is not undone. */
+import { describe, expect, it } from 'vitest';
+import type { Parts } from '../../../src/conductor/parts.ts';
+import { recover } from '../../../src/conductor/recovery.ts';
+import { afterWorker, startWorker } from '../../../src/conductor/worker.ts';
+import type { TaskRecord } from '../../../src/contracts/index.ts';
+
+const record = (o: Partial<TaskRecord>): TaskRecord => ({
+  id: 't', build: 'b', kind: 'shared', role: 'calls', phase: '2b', status: 'running', step: 'building', attempt: 1, lease: ['shared/calls/tasks/'], holds_lease: true,
+  copy: '/work/t', files: [], model_ops: [], base_commit: 'c1', seen_revision: 0, waiting_on: null, conversations: ['cnv_1'], tries: {}, done_failures: 0, restarts: 0,
+  used: { turns: 0, active_ms: 0, cost_micro_usd: 0 }, screen: null, screens: [], brief: {}, outcome: null, change: null, ...o,
+}) as TaskRecord;
+
+/** Just enough of the conductor's parts for one worker's start and end. */
+function fake(first: TaskRecord, workspace: Record<string, unknown> = {}) {
+  let task = first;
+  const released: string[] = [];
+  const p = {
+    d: {
+      paths: { live: '/live' }, clock: { now: () => new Date(0) },
+      config: { settings: { task: { turns_max: { calls: 9 }, cost_max: { calls: 9 }, minutes_max: 9 }, tries: { per_fault: 3, per_task: 6 } } },
+      state: {
+        task: () => task, tasks: () => [task], build: () => ({ status: 'running', shared_revision: 0 }), log: () => {}, questions: () => [], revisions: () => [], faults: () => [], findings: () => [], publications: () => [], changes: () => [],
+        leases: { grant: async () => true, release: async (id: string) => void released.push(id), rebuild: async () => {} },
+      },
+      workspace, models: { load: async () => ({}) }, context: { build: async () => ({ system: [], hash: 'h' }) },
+      modelPort: { resolve: () => ({ record: { vendor: 'v' } }) }, roleOf: () => ({}), toolbox: { toolsFor: () => [] },
+      runner: { run: () => ({ result: new Promise(() => {}), pause: () => {}, stop: async () => {} }) },
+      processes: { killLeftovers: async () => {} },
+    },
+    tasks: {
+      now: () => '',
+      patch: async (_: string, change: Partial<TaskRecord>, brief?: Record<string, unknown>) => (task = { ...task, ...change, ...(brief ? { brief: { ...task.brief, ...brief } } : {}) }),
+    },
+    flights: { add: () => {}, attach: () => {}, attemptOf: () => task.attempt, stoppedBy: () => null, end: () => {} },
+    memory: { outage: null, fronts: {} }, inbox: { push: () => {} },
+  } as unknown as Parts;
+  return { p, task: () => task, released };
+}
+const settle = async (): Promise<void> => { for (let i = 0; i < 50; i += 1) await new Promise((r) => setImmediate(r)); };
+
+describe('a task that stops with a question (B1)', () => {
+  for (const kind of ['cannot', 'refused'] as const) {
+    it(`gives its files back when the worker ended with ${kind}, and keeps its copy`, async () => {
+      const f = fake(record({}));
+      await afterWorker(f.p, 't', 1, { kind, why: 'no', used: record({}).used, lastResults: [] });
+      expect(f.task()).toMatchObject({ status: 'needs_user', holds_lease: false, copy: '/work/t', brief: { let_go: true } });
+      expect(f.released).toEqual(['t']);
+    });
+  }
+
+  it('gives them back after a restart too: the worker that waited for the answer is gone', async () => {
+    const f = fake(record({ status: 'needs_user', waiting_on: 'q1' }), { cleanLeftovers: async () => {} });
+    (f.p.d.state as unknown as { build: () => unknown }).build = () => ({ status: 'paused', approvals: {} });
+    (f.p.d.state as unknown as { saveBuild: () => Promise<void> }).saveBuild = async () => {};
+    await recover(f.p, false);
+    expect(f.task()).toMatchObject({ status: 'needs_user', holds_lease: false, brief: { let_go: true } });
+  });
+
+  const copies = (changed: string[]) => {
+    const did: string[] = [];
+    return { did, workspace: {
+      head: async () => 'c2', changedPaths: async () => changed.map((path) => ({ path, action: 'write' as const })),
+      removeCopy: async () => void did.push('removed'), makeCopy: async () => { did.push('made'); return '/work/t'; }, syncCopy: async () => { did.push('synced'); return 'c2'; },
+    } };
+  };
+  const waited = () => record({ status: 'pending', holds_lease: false, brief: { let_go: true, answers_given: ['yes'] }, files: [{ path: 'shared/calls/tasks/add.ts', action: 'write', sha256: 'x' }] });
+
+  it('starts again over the published files when others wrote the same ones while it waited: their work is not undone', async () => {
+    const { did, workspace } = copies(['shared/calls/tasks/add.ts']);
+    const f = fake(waited(), workspace);
+    await startWorker(f.p, 't', 'calls');
+    await settle();
+    expect(did).toEqual(['removed', 'made', 'synced']);
+    expect(f.task()).toMatchObject({ files: [], base_commit: 'c2', brief: { let_go: false, answers_given: ['yes'] } });
+    expect(f.task().brief.handover).toContain('shared/calls/tasks/add.ts');
+  });
+
+  it('goes on in its own copy when nothing of its own was touched', async () => {
+    const { did, workspace } = copies(['shared/calls/boxes/add.ts']);
+    const f = fake(waited(), workspace);
+    await startWorker(f.p, 't', 'calls');
+    await settle();
+    expect(did).toEqual(['synced']);
+    expect(f.task().files).toHaveLength(1);
+  });
+});

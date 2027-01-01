@@ -69,9 +69,12 @@ async function work(p: Parts, id: string, job: JobName, conversation: string, sa
     // what the copy was made from, not where live stands now: it may have moved meanwhile
     task = await tasks.patch(id, { copy, base_commit: await d.workspace.head(copy), seen_revision: seen() });
   } else {
+    const lost = task.brief.let_go ? await overtaken(p, task, from) : [];
+    if (lost.length) task = await startOver(p, task, lost);
     const base = await d.workspace.syncCopy(task, from);
     task = await tasks.patch(id, { base_commit: base, seen_revision: seen() });
   }
+  if (task.brief.let_go) task = await tasks.patch(id, {}, { let_go: false });
   const model = await d.models.load(from);
   const fresh = await d.context.build(task, {
     appDir: task.copy!, model, notes: d.state.revisions(), faults: d.state.faults(), findings: d.state.findings(),
@@ -98,6 +101,38 @@ async function work(p: Parts, id: string, job: JobName, conversation: string, sa
   if (d.state.build().status === 'paused') handle.pause();
   return handle.result;
 }
+
+/** Its folders were free for a while: the files it wrote that others have published since (B1, A4). */
+async function overtaken(p: Parts, task: TaskRecord, from: string): Promise<string[]> {
+  if (!task.base_commit || !task.files.length) return [];
+  const head = await p.d.workspace.head(from);
+  if (head === task.base_commit) return [];
+  // a starting point the source no longer knows: nothing can be said about what changed, so nothing of the copy is trusted
+  const changed = await p.d.workspace.changedPaths(from, task.base_commit, head).catch(() => null);
+  const moved = changed && new Set(changed.map((m) => m.path.toLowerCase()));
+  return task.files.filter((f) => !moved || moved.has(f.path.toLowerCase())).map((f) => f.path);
+}
+
+/** Its older version would silently undo theirs, so the work starts again over the files as they are now. */
+async function startOver(p: Parts, task: TaskRecord, lost: string[]): Promise<TaskRecord> {
+  await p.d.workspace.removeCopy(task);
+  const copy = await p.d.workspace.makeCopy({ ...task, copy: null }, sourceOf(p, task));
+  const said = `While you were stopped, others published files you had written (${lost.slice(0, 10).join(', ')}). Your folders hold the published files again: write your part anew over them.`;
+  p.d.state.log({ kind: 'decision', result: 'ok', what: 'work started again over newer files', task: task.id, role: task.role, ...screensOf(task), files: lost.slice(0, 20) });
+  return p.tasks.patch(task.id, { copy, files: [], model_ops: [] }, { handover: [task.brief.handover, said].filter((x) => typeof x === 'string').join('\n') });
+}
+
+/**
+ * A worker that has ended holds nothing while a person decides: others go on (B1). The copy stays, and is looked at again
+ * before it goes on (`overtaken`). A worker that is still there and waits in `ask_user` keeps its folders.
+ */
+export async function letGo(p: Parts, id: string, change: Partial<TaskRecord>): Promise<void> {
+  await p.tasks.patch(id, { ...change, holds_lease: false }, { let_go: true });
+  await p.d.state.leases.release(id);
+}
+
+const needsUser = (p: Parts, id: string, say: string, waitingOn: string | null = null): Promise<void> =>
+  letGo(p, id, { status: 'needs_user', step: 'needs you', waiting_on: waitingOn, outcome: { kind: 'cannot', say, notes: null, commit: null } });
 
 /** Between turns: wait for a seat, bring the copy up to date, tell what changed. Only recorded revisions (A8). */
 async function notes(p: Parts, id: string, attempt: number): Promise<string[]> {
@@ -158,8 +193,7 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       // the reason is kept, and a person chooses: try again, a placeholder, or stop
       const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
       const say = task.outcome?.kind === 'cannot' ? task.outcome.say : r.why; // the worker's own words, not the tool's answer
-      await tasks.patch(id, { status: 'needs_user', step: 'needs you', waiting_on: asked?.id ?? null, outcome: { kind: 'cannot', say, notes: null, commit: null } });
-      return;
+      return needsUser(p, id, say, asked?.id ?? null);
     }
     case 'tries_used':
       return next(p, id, r.why);
@@ -177,8 +211,7 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       return provider(p, id, r);
     case 'refused':
       if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, backup: true } }));
-      await tasks.patch(id, { status: 'needs_user', step: 'needs you', outcome: { kind: 'cannot', say: 'The AI service would not do this part.', notes: null, commit: null } });
-      return;
+      return needsUser(p, id, 'The AI service would not do this part.');
     case 'cancelled':
       return end(p, id, 'cancelled', r.why || 'Cancelled.');
     case 'paused':
@@ -285,7 +318,7 @@ export async function next(p: Parts, id: string, why: string): Promise<void> {
     for (const f of d.state.faults().filter((x) => step.faults.includes(x.id))) await d.state.saveFault({ ...f, status: 'dropped' });
     return void (await tasks.patch(id, { status: 'pending', step: 'waiting', tries, done_failures: Math.max(0, task.done_failures - step.faults.length), depends_on: [...task.depends_on, helper.id] }));
   }
-  if (step.next === 'book') return void (await tasks.patch(id, { status: 'needs_user', step: 'needs you', outcome: { kind: 'cannot', say: `The plan is unclear: ${step.fault.message}`, notes: null, commit: null } }));
+  if (step.next === 'book') return needsUser(p, id, `The plan is unclear: ${step.fault.message}`);
   if (step.next === 'stand-in') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, give_up: 'This screen could not be built yet.' } }));
   return end(p, id, 'failed', why);
 }
