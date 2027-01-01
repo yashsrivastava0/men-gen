@@ -33,7 +33,12 @@ KINDS: tuple[tuple[str, bool, re.Pattern[str]], ...] = (
     ("type check", False, re.compile(r"\btsc\b|pyright|tsserver")),
     ("harness studio or build", True, re.compile(r"src/cli/main\.ts")),
     ("agent", True, re.compile(r"-m mde_\w+|scripts/flow\.py")),
-    ("tests", False, re.compile(r"vitest|\bjest\b|pytest|playwright\b.*\btest")),
+    # the last one is how a parallel test worker of pytest shows itself
+    (
+        "tests",
+        False,
+        re.compile(r"vitest|\bjest\b|pytest|playwright\b.*\btest|eval\(sys\.stdin\.readline\(\)\)"),
+    ),
     ("app build", False, re.compile(r"\bexpo\b|metro|jest-worker|lightningcss")),
     ("browser of the tests", False, re.compile(r"chrom|headless", re.I)),
     ("website or preview", True, re.compile(r"\bvite\b|react-router|runtime/server/main\.ts")),
