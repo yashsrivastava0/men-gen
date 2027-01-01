@@ -82,7 +82,7 @@ const table = (thing: string, fields: Record<string, TableField>): TableSpec =>
 
 /** The server's own tables. They live beside the app's, so one transaction covers them all. */
 export const systemTables: Record<string, TableSpec> = {
-  _meta: table('_meta', { data: f('text'), clock_offset_ms: f('whole_number') }), // one row, id 'meta'
+  _meta: table('_meta', { data: f('text'), clock_offset_ms: f('whole_number'), content: f('text') }), // one row, id 'meta'
   _once: table('_once', { call: f('text'), user: f('text'), values: f('text'), answer: f('record'), at: f('moment') }),
   _outbox: table('_outbox', {
     at: f('moment'), channel: f('text'), to: f('text'), message: f('text'), text: f('text'), values: f('record'),
