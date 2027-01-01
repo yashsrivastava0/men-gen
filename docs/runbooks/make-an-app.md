@@ -5,8 +5,9 @@ website walk (steps 1 to 7) and `check`; the rest of the table is filled in as t
 
 ## The short way, when you already have a book
 
-A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Anthropic key in
-the `.env` at the top of the repository as `ANTHROPIC_API_KEY=...`.
+A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Meta key in
+the `.env` at the top of the repository as `META_API_KEY=...`. Meta's models are the default; `node src/cli/main.ts models`
+shows which model each job would use, and another key (`ANTHROPIC_API_KEY`) works by settings.
 
 Once:
 
@@ -35,7 +36,7 @@ browser. Use your own country and currency codes.
    numbers as you like:
 
    ```bash
-   LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=8.00 SPEC_LIVE_BUDGET_USD=10.00 SPEC_TRIPWIRE_USD=9.50 uv run python scripts/flow.py --memory
+   LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 LLM_BUDGET_USD=8.00 SPEC_LIVE_BUDGET_USD=10.00 SPEC_TRIPWIRE_USD=9.50 uv run python scripts/flow.py --memory
    ```
 
    Without those two `SPEC_` settings a live Spec run is refused today: its record already holds USD 4.84 of 5.00.
