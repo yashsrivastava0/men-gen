@@ -16,7 +16,7 @@ export const PHASES: Record<string, [string, string]> = {
   preview2: ['Second try', 'Try it with the real database.'],
 };
 
-export const money = (micro: number): string => `USD ${(micro / 1e6).toFixed(2)}`;
+export const money = (micro: number): string => `USD ${(micro / 1e6).toFixed(micro > 0 && micro < 1e5 ? 4 : 2)}`;
 export const clock = (iso: string | undefined): string =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }) : '';
 

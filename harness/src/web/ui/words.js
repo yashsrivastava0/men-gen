@@ -15,7 +15,7 @@ export const PHASES = {
   preview2: ['Second try', 'Try it with the real database.'],
 };
 /** @param {number} micro */
-export const money = (micro) => `USD ${(micro / 1e6).toFixed(2)}`;
+export const money = (micro) => `USD ${(micro / 1e6).toFixed(micro > 0 && micro < 1e5 ? 4 : 2)}`;
 /** @param {string} iso */
 export const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 

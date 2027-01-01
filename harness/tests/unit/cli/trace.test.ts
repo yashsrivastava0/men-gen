@@ -57,7 +57,7 @@ describe('trace', () => {
     expect(await run(['trace', 'gym'], ctx)).toBe(0);
     const text = out.join('\n');
     expect(text).toContain('paused: The budget is used up.');
-    expect(text).toContain('Spent USD 0.04: anthropic USD 0.04 (1 calls), google USD 0.00 (1 calls)');
+    expect(text).toContain('Spent USD 0.0420: anthropic USD 0.0400 (1 calls), google USD 0.0020 (1 calls)');
     expect(text).toContain('screen SCR-002 worker ended: stalled: No progress for 16 turns.');
     expect(text).not.toContain('read');
   });
