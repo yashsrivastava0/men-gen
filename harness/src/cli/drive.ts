@@ -1,12 +1,12 @@
 /** Runs a build until it is finished, stopped or waits for a person; with the page open it goes on after each click. */
 import { setTimeout } from 'node:timers';
 import type { BuildSnapshot, UserAction } from '../contracts/index.ts';
-import { messageOf } from '../core/index.ts';
 import type { CliContext, Harness } from './context.ts';
 import { EXIT } from './exit.ts';
 import { unprovenLines } from './commands/status.ts';
 import { createInterrupt } from './interrupt.ts';
 import { followLines, plain } from './live-lines.ts';
+import { nextSteps, plainFault } from './next-step.ts';
 import { usePorts } from './ports.ts';
 import { notePage } from './running.ts';
 
@@ -69,6 +69,12 @@ export function exitOf(s: BuildSnapshot): number {
 const mark = (s: BuildSnapshot) => JSON.stringify([s.build.phase, s.build.status, s.questions.map((q) => q.answer), s.changes.length, s.tasks.map((t) => t.status)]);
 
 export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions): Promise<number> {
+  const code = await follow(ctx, harness, o);
+  if (code !== EXIT.refused) for (const line of nextSteps(harness.conductor.snapshot(), harness.config)) ctx.out(line);
+  return code;
+}
+
+async function follow(ctx: CliContext, harness: Harness, o: DriveOptions): Promise<number> {
   const { conductor, state } = harness;
   const pagePort = await usePorts(ctx, harness, o.port); // also without a page: the preview needs its own
   let moving = false;
@@ -121,7 +127,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         fault = null;
       } catch (error) {
         if (!o.studio || !page) throw error;
-        const why = plain(messageOf(error));
+        const why = plainFault(error);
         if (why !== fault) ctx.err(`The harness stopped: ${why}`);
         fault = why; // the files, the log and the faults can still be read
       }
@@ -182,7 +188,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (halt) return exit();
     }
   } catch (error) {
-    ctx.err(`The harness stopped: ${plain(messageOf(error))}`);
+    ctx.err(`The harness stopped: ${plainFault(error)}`);
     return EXIT.broke;
   } finally {
     stopLines();

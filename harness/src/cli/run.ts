@@ -21,6 +21,7 @@ import { restore, wish } from './commands/wish.ts';
 import type { CliContext } from './context.ts';
 import { EXIT, UsageError } from './exit.ts';
 import { plain } from './live-lines.ts';
+import { plainFault } from './next-step.ts';
 
 const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
@@ -63,7 +64,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
     ctx = overridden(ctx, v.settings, v.model, maxUsdOf(v['max-usd']));
     const wanted = command === 'models' ? 0 : ['wish', 'restore', 'add', 'answer'].includes(command) ? 2 : 1;
     const most = command === 'approve' || command === 'trace' ? 2 : wanted; // which card or task may be left out
-    if (positionals.length < wanted) throw new UsageError('Something is missing.');
+    if (positionals.length < wanted) throw new UsageError(`Something is missing: ${USAGE[command]!.match(/<[^>]+>/g)?.[positionals.length] ?? 'see the usage'}.`);
     if (positionals.length > most) throw new UsageError(`Too much: "${plain(positionals[most]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
     const common = { country: code(v.country, 2, 'country'), currency: code(v.currency, 3, 'currency'), allowUnverifiedHash: v['allow-unverified-hash'] ?? false };
@@ -107,7 +108,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (USAGE[command]) ctx.err(`usage: ${USAGE[command]}`);
       return EXIT.usage;
     }
-    ctx.err(plain(messageOf(error)));
+    ctx.err(plainFault(error));
     if (error instanceof HarnessError && ['not_found', 'bad_args', 'name_taken'].includes(error.code)) return EXIT.usage;
     if (error instanceof HarnessError && error.code === 'bad_book') return EXIT.blocked;
     return EXIT.broke;

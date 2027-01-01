@@ -35,7 +35,7 @@ export function checkWhole(book: Book, read: ReadBook, o: { allowUnverified: boo
   return [
     item('B2', 'warn', standIn ? [book.meta.label] : [], 'The texts of this book are stand-ins, not written by the product.', 'Use it for trying only.', 'The book is a real one.'),
     item('B3', level, same ? [] : [`expected ${read.expectedHash || 'nothing: run.json is missing'}`, `found ${read.bookHash}`],
-      'The book on disk is not the one that was approved.', `${AGAIN} For a stand-in book: set intake.allow_unverified_hash.`, 'The book is the approved one.'),
+      'The book on disk is not the one that was approved.', `${AGAIN} For a stand-in book: add --allow-unverified-hash to the command.`, 'The book is the approved one.'),
     item('B4', 'block', holes, 'Parts of the book are missing.', 'Let agent 3 finish these screens.', 'Every screen the book promises is complete.'),
     item('B4', 'warn', book.meta.only.length ? missing : [], 'This is a part of a book. These screens are not built. A part may be built for now; the owner decides later whether it should stop the build.', 'Let agent 3 write the rest for the whole app.', 'The book holds every screen.'),
     item('B5', 'block', written.length > o.screensMax ? [`${written.length} screens`] : [], `The app has more than ${o.screensMax} screens.`,

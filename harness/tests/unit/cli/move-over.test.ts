@@ -10,7 +10,7 @@ import { demoBuild } from '../../../scripts/demo-build.ts';
 
 it('asks to move over before it resumes, and without the flag it does not', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'move-'));
-  const config = { live: false, settings: { preview: { port: 5290 }, tests: { min_pass_share: null } } } as unknown as HarnessConfig;
+  const config = { live: false, settings: { preview: { port: 5290 }, tests: { min_pass_share: null }, intake: { allow_unverified_hash: false } } } as unknown as HarnessConfig;
   const demo = await demoBuild(join(dir, 'builds'), { config });
   const lines: string[] = [];
   const ctx: CliContext = {
