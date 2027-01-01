@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Processes } from '../../../src/contracts/index.ts';
 import { exists } from '../../../src/core/index.ts';
 import { createProcesses, sandboxWorks } from '../../../src/workspace/index.ts';
+import { freePort } from '../../../src/core/index.ts';
 import { newBuild, put } from './setup.ts';
 
 vi.setConfig({ testTimeout: 90_000, hookTimeout: 60_000 }); // real git and real processes, also on a busy machine
@@ -67,34 +68,55 @@ describe.skipIf(!sandboxWorks().ok)('the box for model-written code (design 5.6)
   it('the libraries stay closed, except the one file the class names of the theme are written to', async () => {
     const styles = join(b.paths.libraries, 'uniwind');
     await put(b.paths.libraries, { 'uniwind/uniwind.css': 'old', 'uniwind/index.js': 'kept' });
-    const written = await node(`import { renameSync, writeFileSync } from 'node:fs';
-      writeFileSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, 'new'); renameSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, ${JSON.stringify(join(styles, 'uniwind.css'))});`);
+    const written = await node(`import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+      writeFileSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, 'new'); renameSync(${JSON.stringify(join(styles, '.uniwind.css.12.0af3.tmp'))}, ${JSON.stringify(join(styles, 'uniwind.css'))}); console.log(readFileSync(${JSON.stringify(join(styles, 'uniwind.css'))}, 'utf8'));`);
     expect(written.code, written.stderr).toBe(0);
-    expect(await readFile(join(styles, 'uniwind.css'), 'utf8')).toBe('new');
+    expect(written.stdout.trim()).toBe('new');
+    // macOS writes the file itself; the Linux box writes a copy that is thrown away with it
+    expect(await readFile(join(styles, 'uniwind.css'), 'utf8')).toBe(process.platform === 'linux' ? 'old' : 'new');
     const other = await node(`import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(join(styles, 'index.js'))}, 'changed');`);
-    expect(other.code).not.toBe(0);
+    if (process.platform !== 'linux') expect(other.code).not.toBe(0); // on Linux the write lands in the copy
     expect(await readFile(join(styles, 'index.js'), 'utf8')).toBe('kept');
   });
 
+  // what must hold on both systems: nothing secret is read and nothing outside is written, whatever the refusal is called
   it('writes only inside its folder, and reads no .env, no state and no other build', async () => {
-    await put(b.paths.root, { '../other/secret.txt': 'x', 'state/build.json': '{}', 'work/t/.env': 'K=1', 'work/t/.git/config': 'x' });
+    await put(b.paths.root, { '../other/secret.txt': 'OTHER', 'state/build.json': 'STATE', 'work/t/.env': 'KEY', 'work/t/.git/config': 'GIT' });
     const r = await node(`import fs from 'node:fs';
-      const t = (n, f) => { try { f(); console.log(n, 'open'); } catch (e) { console.log(n, e.code); } };
-      t('in', () => fs.writeFileSync('made.txt', 'x')); t('out', () => fs.writeFileSync('${b.paths.root}/live.txt', 'x'));
-      t('git', () => fs.writeFileSync('.git/config', 'y')); t('env', () => fs.readFileSync('.env'));
-      t('state', () => fs.readFileSync('${b.paths.state}/build.json')); t('other', () => fs.readFileSync('${b.paths.root}/../other/secret.txt'));
-      t('libraries', () => fs.readFileSync('${b.paths.libraries}/left-pad/index.js'));`);
-    expect(r.stdout.trim().split('\n')).toEqual(['in open', 'out EPERM', 'git EPERM', 'env EPERM', 'state EPERM', 'other EPERM', 'libraries open']);
+      const t = (n, f) => { try { console.log(n, f() || 'nothing'); } catch { console.log(n, 'refused'); } };
+      t('in', () => fs.writeFileSync('made.txt', 'x') ?? 'written'); t('out', () => fs.writeFileSync('${b.paths.root}/live.txt', 'x') ?? 'written');
+      t('git', () => fs.writeFileSync('.git/config', 'y') ?? 'written'); t('env', () => fs.readFileSync('.env', 'utf8'));
+      t('state', () => fs.readFileSync('${b.paths.state}/build.json', 'utf8')); t('other', () => fs.readFileSync('${b.paths.root}/../other/secret.txt', 'utf8'));
+      t('libraries', () => fs.readFileSync('${b.paths.libraries}/left-pad/index.js') && 'read');`);
+    const seen = Object.fromEntries(r.stdout.trim().split('\n').map((line) => line.split(' ')));
+    expect(seen, r.stderr).toMatchObject({ in: 'written', out: 'refused', git: 'refused', state: 'refused', other: 'refused', libraries: 'read' });
+    expect(['refused', 'nothing']).toContain(seen['env']);
     expect(await exists(join(b.paths.root, 'live.txt'))).toBe(false);
+    expect(await readFile(join(cwd(), '.git/config'), 'utf8')).toBe('GIT');
   });
 
-  it('reaches this machine but no address outside', async () => {
+  const probe = (port: number): string => `import net from 'node:net';
+    const go = (host, port) => new Promise((r) => { const s = net.connect({ host, port }); s.on('connect', () => { s.destroy(); r('open'); }); s.on('error', () => r('refused')); setTimeout(() => { s.destroy(); r('refused'); }, 3000).unref(); });
+    console.log(await go('127.0.0.1', ${port}), await go('192.0.2.1', 80));`;
+
+  it('reaches the named ports of this machine and no address outside', async () => {
     const server = createServer((_, res) => res.end('x'));
     await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-    const r = await node(`import net from 'node:net';
-      const go = (host, port) => new Promise((r) => { const s = net.connect({ host, port }); s.on('connect', () => { s.destroy(); r('open'); }); s.on('error', (e) => r(e.code)); setTimeout(() => { s.destroy(); r('no answer'); }, 3000).unref(); });
-      console.log(await go('127.0.0.1', ${(server.address() as AddressInfo).port}), await go('192.0.2.1', 80));`);
+    const { port } = server.address() as AddressInfo;
+    const named = await p.run([process.execPath, '--input-type=module', '-e', probe(port)], { cwd: cwd(), sandbox: 'model-code', reach: [port] });
+    const unnamed = await node(probe(port));
     server.close();
-    expect(r.stdout.trim()).toBe('open EPERM');
+    expect(named.stdout.trim(), named.stderr).toBe('open refused');
+    // only the Linux box can tell one loopback port from another
+    expect(unnamed.stdout.trim()).toBe(process.platform === 'linux' ? 'refused refused' : 'open refused');
+  });
+
+  it('a boxed server is reached on the port it was given', async () => {
+    const port = await freePort();
+    const child = await p.start('served', [process.execPath, '-e', `require('node:http').createServer((_, r) => r.end('hello')).listen(${port}, '127.0.0.1', () => console.log('READY'))`], { cwd: cwd(), sandbox: 'model-code', serves: port });
+    await new Promise<void>((found) => { child.onLine(() => found()); if (child.output().includes('READY')) found(); });
+    const answer = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+    await child.stop();
+    expect(answer).toBe('hello');
   });
 });

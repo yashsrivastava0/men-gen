@@ -145,12 +145,13 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     try {
       const report = join(dir, 'report.json');
       const configFile = join(dir, 'playwright.config.mjs');
+      const endpoint = await browsers.endpoint();
       await writeAtomic(configFile, configText({
         files: files.map((f) => f.path), moving, report, out: join(dir, 'results'), only: o.only ?? [],
-        retries: o.reruns ?? config.settings.tests.reruns, quick: o.quick ?? false, endpoint: await browsers.endpoint(), url: running.url,
+        retries: o.reruns ?? config.settings.tests.reruns, quick: o.quick ?? false, endpoint, url: running.url,
       }));
       const result = await processes.run([process.execPath, cli, 'test', '--config', configFile], {
-        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir],
+        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir], reach: [Number(new URL(endpoint).port), Number(new URL(running.url).port)],
         env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0', ...(videos ? { MDE_VIDEO_DIR: videos } : {}) },
         ...(o.signal ? { signal: o.signal } : {}),
       });

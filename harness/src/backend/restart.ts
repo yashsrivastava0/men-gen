@@ -6,7 +6,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import type { Processes, RunningProcess, Verdict } from '../contracts/index.ts';
-import { redact } from '../core/index.ts';
+import { redact, freePort } from '../core/index.ts';
 import type { ReplayCall } from './join.ts';
 import type { ProofResult } from './proofs.ts';
 
@@ -48,8 +48,9 @@ export async function restartProof(processes: Processes, o: RestartOptions): Pro
 interface Server { url: string; process: RunningProcess }
 
 async function start(processes: Processes, o: RestartOptions): Promise<Server> {
+  const serves = await freePort();
   const child = await processes.start('server-restart-proof', [join(o.appDir, 'node_modules/.bin/tsx'), 'runtime/server/main.ts'], {
-    cwd: o.appDir, sandbox: 'model-code', writable: [o.dataDir], env: { MDE_MODE: 'test', MDE_STORE: 'pg', MDE_PORT: '0', MDE_DATA: o.dataDir },
+    cwd: o.appDir, sandbox: 'model-code', writable: [o.dataDir], serves, env: { MDE_MODE: 'test', MDE_STORE: 'pg', MDE_PORT: String(serves), MDE_DATA: o.dataDir },
     ...(o.signal ? { signal: o.signal } : {}),
   });
   let timer: NodeJS.Timeout | undefined;

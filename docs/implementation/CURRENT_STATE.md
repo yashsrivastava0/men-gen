@@ -48,6 +48,6 @@ The records are on the owner's Mac, not in git (`just budget`, `uv run python sc
 
 - **The owner's Mac:** 16 GB of memory, zsh. It has the keys (`.env`), the spend records (`data/`) and the phone. One heavy job at a time, which the scripts see to; `just ram` shows what runs.
 - **Postgres on the Mac** comes from a wheel, not from an installation: `MDE_PG_BIN=~/.local/share/mde-pg-tools/lib/python3.12/site-packages/pgserver/pginstall/bin just db-up` ([why](../runbooks/compass.md)). Port 54329, never 5432. Practice mode needs no database.
-- **Cloud machines:** Linux, no keys on purpose, except `mem-gen2` for phase 6 (a Meta key added by its proxy). Real-model builds of the harness refuse on Linux ([sessions-and-cloud.md](../runbooks/sessions-and-cloud.md)).
+- **Cloud machines:** Linux, no keys on purpose, except `mem-gen2` for phase 6 (a Meta key added by its proxy). On Linux the harness boxes model code with bubblewrap ([sessions-and-cloud.md](../runbooks/sessions-and-cloud.md)).
 - **A Windows laptop** was used earlier: the code still runs there, [troubleshooting.md](../runbooks/troubleshooting.md) has its traps.
 - Not in git: `.env`, `data/`, `agents/*/.runtime/`, `.cache/`, `harness/builds/`.

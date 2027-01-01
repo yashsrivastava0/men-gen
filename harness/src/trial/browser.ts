@@ -22,7 +22,7 @@ export class BrowserHouse {
   private async start(): Promise<Browser> {
     try {
       this.server = await chromium.launchServer({
-        headless: true, host: '127.0.0.1', args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'],
+        headless: true, host: '127.0.0.1', ...(process.env['MDE_CHROMIUM'] ? { executablePath: process.env['MDE_CHROMIUM'] } : {}), args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'],
       });
       const browser = await chromium.connect(this.server.wsEndpoint());
       browser.on('disconnected', () => (this.browser = null));
