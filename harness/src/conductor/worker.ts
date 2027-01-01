@@ -310,7 +310,9 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
 export async function next(p: Parts, id: string, why: string): Promise<void> {
   const { d, tasks } = p;
   const task = d.state.task(id);
-  const step = afterTries(task, d.state.faults(), d.config.settings);
+  // asked once and left as it was: asking again would go round for ever
+  const confirmed = d.state.tasks().some((x) => x.kind === 'tests' && x.status === 'done' && !x.files.length && String(x.brief.key ?? '').startsWith(`retest:${task.id}:`));
+  const step = afterTries(task, d.state.faults(), d.config.settings, confirmed);
   if (step.next === 'again' || step.next === 'strong') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, handover: await handover(p, task), used_before: task.used } }));
   if (step.next === 'tests') {
     const tries = Object.fromEntries(Object.entries(task.tries).filter(([f]) => !step.faults.includes(f)));
