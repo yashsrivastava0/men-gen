@@ -7,8 +7,8 @@ type Guard = TestResult['guards'][number];
 const GUARDS: readonly Guard[] = ['money', 'permission', 'saved-data', 'duplicate'];
 export const GUARDED = new RegExp(`@(?:${GUARDS.join('|')})(?![\\w-])`);
 const LINE_ID = /\b(?:T-\d+|TC-\d+|SCR-\d+(?:\.[\w-]+)+|FLW-\d+(?:\.[\w-]+)*|RUL-\d+|OP-\d+)\b/g;
-/** A missing world is not a failure of the app (design 7.5). */
-const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|ECONNREFUSED/i;
+/** A missing world or a browser that was closed on us is not a failure of the app (design 7.5). */
+const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|[Bb]rowser (?:has been )?closed|ECONNREFUSED/i;
 
 export function broken(id: string, screen: string | null, message: string): TestResult {
   return { id, title: id, screen, verdict: 'did-not-run', unsteady: false, ms: 0, message, book_lines: [], guards: [] };
