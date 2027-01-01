@@ -154,6 +154,13 @@ describe('failed replies (6.12)', () => {
     expect((await until(s.clock, s.again({ conversation: 'cnv_2' }).result)).kind).toBe('done');
     expect(s.fake.lines.at(-1)!.vendor).toBe('openai');
   });
+  it('the group\'s pictures go with the group message, a task\'s own with its task message (C7)', async () => {
+    const picture = (base64: string) => ({ mime: 'image/png' as const, base64 });
+    const s = start(() => say('done'), { spec: { context: { system: ['APP', 'ROLE'], group: 'GROUP', task: 'TASK', hash: 'h', tokens: 10, pictures: [picture('AAAA')], taskPictures: [picture('BBBB')] } } });
+    await end(s);
+    const [, group, own] = s.asked[0]!.messages.map((m) => JSON.stringify(m.content));
+    expect([group!.includes('AAAA'), group!.includes('BBBB'), own!.includes('AAAA'), own!.includes('BBBB')]).toEqual([true, false, false, true]);
+  });
   it('a refusal is tried once more by the same model before any backup (C6)', async () => {
     const s = start((_r, n) => (n === 1 ? { error: { message: 'The model refused to complete the request' } } : say('done')));
     expect((await end(s)).kind).toBe('done');

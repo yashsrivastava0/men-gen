@@ -82,11 +82,12 @@ export function createContext(deps: ContextDeps): ContextBuilder {
         notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
       const anchor = await anchorPicture(deps, task, model);
-      const pictures = [...(anchor ? [anchor.picture] : await references(deps, task.role)), ...(await failing(deps, task, faults ?? []))];
+      const pictures = anchor ? [anchor.picture] : await references(deps, task.role);
+      const taskPictures = await failing(deps, task, faults ?? []);
       const together = anchor ? `${shared.text}\n\n${anchor.words}` : shared.text;
       const system = [app.text, text.text];
       const all = [deps.toolText?.(task.role) ?? '', ...system, together, own].join('');
-      return { system, group: together, task: own, hash: sha256([...system, together].join('\u0000')), tokens: tokensOf(all, pictures.length), pictures };
+      return { system, group: together, task: own, hash: sha256([...system, together].join('\u0000')), tokens: tokensOf(all, pictures.length + taskPictures.length), pictures, ...(taskPictures.length ? { taskPictures } : {}) };
     },
     sheet: (model, screen, reader) => renderSheet(model, screen, reader),
     noteText,

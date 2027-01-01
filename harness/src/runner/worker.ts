@@ -1,7 +1,7 @@
 /** One conversation of one worker on Pi's Agent, from the first block to its result (design 5.1). */
 import { Agent } from '@earendil-works/pi-agent-core';
 import type { AgentMessage, AgentTurnContext, StreamFn } from '@earendil-works/pi-agent-core';
-import type { ResolvedModel, TaskRecord, ToolResult, WorkerResult, WorkerSpec } from '../contracts/index.ts';
+import type { Picture, ResolvedModel, TaskRecord, ToolResult, WorkerResult, WorkerSpec } from '../contracts/index.ts';
 import { messageOf, redact, redactDeep, sha256 } from '../core/index.ts';
 import type { RunnerDeps } from './index.ts';
 import { guessTokens, Room, WorkTime } from './limits.ts';
@@ -194,12 +194,12 @@ export class Conversation {
   }
 
   private firstMessages(): AgentMessage[] {
-    const { group, task, pictures } = this.spec.context;
-    const images = pictures.map((p) => ({ type: 'image' as const, data: p.base64, mimeType: p.mime }));
+    const { group, task, pictures, taskPictures = [] } = this.spec.context;
+    const image = (p: Picture) => ({ type: 'image' as const, data: p.base64, mimeType: p.mime });
     const words = (text: string): { type: 'text'; text: string } => ({ type: 'text', text });
     return [
-      ...(group ? [{ role: 'user' as const, content: [words(group), ...images], timestamp: 0 }] : []),
-      { role: 'user', content: [words(task), ...(group ? [] : images)], timestamp: 0 },
+      ...(group ? [{ role: 'user' as const, content: [words(group), ...pictures.map(image)], timestamp: 0 }] : []),
+      { role: 'user', content: [words(task), ...(group ? [] : pictures.map(image)), ...taskPictures.map(image)], timestamp: 0 },
     ];
   }
 

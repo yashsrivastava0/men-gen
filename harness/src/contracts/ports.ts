@@ -201,7 +201,8 @@ export interface WorkerContext {
   task: string; // second message
   hash: string; // of system + group
   tokens: number; // estimate
-  pictures: Picture[];
+  pictures: Picture[]; // go with the group message, so they stay cached: the same for the whole group
+  taskPictures?: Picture[]; // go with the task message: this task's own (a failing screen), which would rewrite the group's cache
 }
 
 // ---------------------------------------------------------------- tools (src/tools): createTools(deps) -> toolsFor(role, task)

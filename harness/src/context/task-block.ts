@@ -16,7 +16,10 @@ const SHOWN = new Set(['rules', 'calls', 'data']);
 const SHOWN_ROOM = 3000;
 const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
-const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold']);
+const OURS = new Set([
+  'paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
+  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup',
+]);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
 async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> {

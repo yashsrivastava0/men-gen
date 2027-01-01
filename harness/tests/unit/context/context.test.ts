@@ -53,6 +53,16 @@ describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
     const seen = await context.build(task({ role: 'art-director', kind: 'art-direction' }), { appDir: paths.live, model, notes: [] });
     expect(seen.pictures.map((p) => p.mime)).toEqual(['image/jpeg', 'image/jpeg', 'image/jpeg']);
   });
+  it('a failing screen\'s picture goes with the task message, not with the group\'s cached one (C7)', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const screen = Object.keys(model.screens).sort()[0]!;
+    await mkdir(join(paths.shots, screen), { recursive: true });
+    await writeFile(join(paths.shots, screen, 'flt_1.png'), await sharp({ create: { width: 4, height: 4, channels: 3, background: '#336699' } }).png().toBuffer());
+    const fault = { id: 'flt_1', screen, status: 'open', check: 'TC-01', message: 'broken', expected: null, got: null, book_lines: [], sorted_as: 'unsorted', file: null, symbol: null } as never;
+    const seen = await context.build(task({ role: 'fixer', screen, brief: { faults: ['flt_1'], key: 'x' } }), { appDir: paths.live, model, notes: [], faults: [fault] });
+    expect([seen.pictures.length, seen.taskPictures?.length]).toEqual([0, 1]);
+    expect(seen.task).not.toContain('# key');
+  });
 });
 
 describe('what was decided earlier (design 4.11)', () => {
