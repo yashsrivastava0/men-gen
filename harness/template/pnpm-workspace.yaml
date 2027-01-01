@@ -7,5 +7,4 @@ strictPeerDependencies: false
 allowBuilds:
   esbuild: true
   sharp: true
-  '@shopify/react-native-skia': true
   '@parcel/watcher': false
