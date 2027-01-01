@@ -306,9 +306,7 @@ def screen(
             "id": sid,
             "name": name,
             "path": path,
-            "needs": [
-                {"name": n, "type": "id", "means": m, "required": True} for n, m in needs
-            ],
+            "needs": [{"name": n, "type": "id", "means": m, "required": True} for n, m in needs],
             "works_on": list(works_on),
             "who": list(who),
             "sign_in": sign_in,
@@ -323,7 +321,14 @@ def screen(
         }
     )
     BRIEFS.append(
-        {"id": sid, "name": title, "main": place > 0, "kind": kind, "family": kind, "rules": list(rules)}
+        {
+            "id": sid,
+            "name": title,
+            "main": place > 0,
+            "kind": kind,
+            "family": kind,
+            "rules": list(rules),
+        }
     )
 
 
@@ -386,9 +391,7 @@ PLANT = thing(
         ),
         thing_field("ENT-002", "price", "money", "The price of one plant."),
         thing_field("ENT-002", "stock", "whole_number", "How many are left to sell."),
-        thing_field(
-            "ENT-002", "water_every_days", "whole_number", "Days between two waterings."
-        ),
+        thing_field("ENT-002", "water_every_days", "whole_number", "Days between two waterings."),
         thing_field(
             "ENT-002",
             "picture",
@@ -994,8 +997,16 @@ screen(
             sends=[snd("email", "typed.email"), snd("code", "typed.code")],
             when=[("six digits are typed", "Type the six digits of the code first.")],
             fails=[
-                fail("wrong_code", "That code is not right. Check it and try again.", "Type it again."),
-                fail("code_expired", "That code has run out. Send a new one.", "Press Send me a code."),
+                fail(
+                    "wrong_code",
+                    "That code is not right. Check it and try again.",
+                    "Type it again.",
+                ),
+                fail(
+                    "code_expired",
+                    "That code has run out. Send a new one.",
+                    "Press Send me a code.",
+                ),
             ],
             others=[(S10, "the account is shop staff", [])],
         ),
@@ -1011,7 +1022,12 @@ screen(
             "the shop opens",
             ("RUL-008",),
         ),
-        ("a code was sent", "a wrong code is typed and Come in pressed", "the wrong-code line shows", ()),
+        (
+            "a code was sent",
+            "a wrong code is typed and Come in pressed",
+            "the wrong-code line shows",
+            (),
+        ),
         (
             "the staff account meera.iyer@example.com",
             "she signs in",
@@ -1111,7 +1127,12 @@ screen(
     ["RUL-002"],
     tests(
         S3,
-        ("the twelve plants of the shop", "the shop opens", "all twelve show with their names and prices", ()),
+        (
+            "the twelve plants of the shop",
+            "the shop opens",
+            "all twelve show with their names and prices",
+            (),
+        ),
         (
             "the Kind filter set to succulent",
             "Show these plants is pressed",
@@ -1138,7 +1159,9 @@ screen(
     [
         part(S4, "picture", "The plant's photo, large.", "", sources=["getPlant.picture"]),
         part(S4, "name", "The plant's name.", "{name}", sources=["getPlant.name"]),
-        part(S4, "latin_name", "The botanical name.", "{latin_name}", sources=["getPlant.latin_name"]),
+        part(
+            S4, "latin_name", "The botanical name.", "{latin_name}", sources=["getPlant.latin_name"]
+        ),
         part(S4, "price", "The price.", "{price}", sources=["getPlant.price"], fmt="money"),
         part(
             S4,
@@ -1200,7 +1223,9 @@ screen(
             fails=[
                 fail("out_of_stock", "This plant just sold out.", "Pick another plant."),
                 fail("not_enough", "There are not that many left.", "Choose fewer."),
-                fail("plant_not_found", "This plant is not sold any more.", "Back to the shop.", S3),
+                fail(
+                    "plant_not_found", "This plant is not sold any more.", "Back to the shop.", S3
+                ),
             ],
         ),
         act(S4, "see_cart", "See cart", "Opens the cart.", S5),
@@ -1216,7 +1241,12 @@ screen(
             "it says 2 already in your cart",
             ("RUL-002",),
         ),
-        ("a plant with no stock", "its screen opens", "the Add to cart button cannot be used and it says Out of stock", ("RUL-002",)),
+        (
+            "a plant with no stock",
+            "its screen opens",
+            "the Add to cart button cannot be used and it says Out of stock",
+            ("RUL-002",),
+        ),
     ),
     ["One plant, with the Add to cart button at the bottom."],
     works_on=["getPlant", "addToCart"],
@@ -1280,11 +1310,18 @@ screen(
             "Sets the number of the row's plant one higher.",
             S5,
             call="changeCartLine",
-            sends=[snd("line_id", "getCart.lines.line_id"), snd("quantity", "getCart.lines.quantity")],
+            sends=[
+                snd("line_id", "getCart.lines.line_id"),
+                snd("quantity", "getCart.lines.quantity"),
+            ],
             stands="plus button of a row",
             fails=[
                 fail("not_enough", "There are no more of this plant.", "Keep the number."),
-                fail("line_not_found", "That plant is no longer in your cart.", "The cart loads again."),
+                fail(
+                    "line_not_found",
+                    "That plant is no longer in your cart.",
+                    "The cart loads again.",
+                ),
             ],
         ),
         act(
@@ -1294,11 +1331,18 @@ screen(
             "Sets the number of the row's plant one lower. At zero the row goes.",
             S5,
             call="changeCartLine",
-            sends=[snd("line_id", "getCart.lines.line_id"), snd("quantity", "getCart.lines.quantity")],
+            sends=[
+                snd("line_id", "getCart.lines.line_id"),
+                snd("quantity", "getCart.lines.quantity"),
+            ],
             stands="minus button of a row",
             fails=[
                 fail("not_enough", "There are no more of this plant.", "Keep the number."),
-                fail("line_not_found", "That plant is no longer in your cart.", "The cart loads again."),
+                fail(
+                    "line_not_found",
+                    "That plant is no longer in your cart.",
+                    "The cart loads again.",
+                ),
             ],
         ),
         act(
@@ -1312,7 +1356,11 @@ screen(
             stands="a link on a row",
             fails=[
                 fail("not_enough", "There are no more of this plant.", "Keep the number."),
-                fail("line_not_found", "That plant is no longer in your cart.", "The cart loads again."),
+                fail(
+                    "line_not_found",
+                    "That plant is no longer in your cart.",
+                    "The cart loads again.",
+                ),
             ],
         ),
         act(S5, "browse", "Find a plant", "Opens the shop.", S3),
@@ -1543,8 +1591,18 @@ screen(
     ["RUL-004"],
     tests(
         S7,
-        ("an order that is on the way", "its screen opens", "On the way is the current step and the map shows three pins", ("RUL-004",)),
-        ("a cancelled order", "its screen opens", "it says the order was cancelled and shows no steps", ()),
+        (
+            "an order that is on the way",
+            "its screen opens",
+            "On the way is the current step and the map shows three pins",
+            ("RUL-004",),
+        ),
+        (
+            "a cancelled order",
+            "its screen opens",
+            "it says the order was cancelled and shows no steps",
+            (),
+        ),
     ),
     ["Steps, map, address, plants and total."],
     works_on=["getOrder"],
@@ -1610,7 +1668,16 @@ screen(
         error(S8, "Your plants did not load. Try again."),
     ],
     [
-        inp(S8, "reminder", "Remind me to water", "yes_no", False, "On or off", "the saved value", ""),
+        inp(
+            S8,
+            "reminder",
+            "Remind me to water",
+            "yes_no",
+            False,
+            "On or off",
+            "the saved value",
+            "",
+        ),
     ],
     [
         act(
@@ -1625,7 +1692,11 @@ screen(
             says="Noted. The ring starts again.",
             fails=[
                 fail("already_watered", "Already watered today.", "Nothing to do."),
-                fail("plant_not_found", "This plant is not in your list any more.", "The list loads again."),
+                fail(
+                    "plant_not_found",
+                    "This plant is not in your list any more.",
+                    "The list loads again.",
+                ),
             ],
         ),
         act(
@@ -1642,7 +1713,13 @@ screen(
             ],
             stands="the switch of each card saves as soon as it is turned",
             says="Reminder saved.",
-            fails=[fail("plant_not_found", "This plant is not in your list any more.", "The list loads again.")],
+            fails=[
+                fail(
+                    "plant_not_found",
+                    "This plant is not in your list any more.",
+                    "The list loads again.",
+                )
+            ],
         ),
         act(S8, "to_shop", "Buy a plant", "Opens the shop.", S3),
     ],
@@ -1659,9 +1736,24 @@ screen(
     ["RUL-005", "RUL-006", "RUL-007"],
     tests(
         S8,
-        ("a plant watered 3 days ago that wants water every 4", "the screen opens", "its ring is three quarters full and it says Water in 1 days", ("RUL-006",)),
-        ("a plant that is due", "I watered it is pressed", "the ring empties and the chart's last bar grows", ("RUL-006", "RUL-007")),
-        ("a customer with no plants", "the screen opens", "it says there are no plants yet", ("RUL-005",)),
+        (
+            "a plant watered 3 days ago that wants water every 4",
+            "the screen opens",
+            "its ring is three quarters full and it says Water in 1 days",
+            ("RUL-006",),
+        ),
+        (
+            "a plant that is due",
+            "I watered it is pressed",
+            "the ring empties and the chart's last bar grows",
+            ("RUL-006", "RUL-007"),
+        ),
+        (
+            "a customer with no plants",
+            "the screen opens",
+            "it says there are no plants yet",
+            ("RUL-005",),
+        ),
     ),
     ["Care cards with a ring, a reminder switch and the weekly chart."],
     works_on=["listMyPlants", "waterPlant", "setReminder"],
@@ -1692,7 +1784,14 @@ screen(
             sources=["getMe.orders"],
         ),
         part(S9, "no_orders", "Shown when there is no order.", "No orders yet.", modes=["empty"]),
-        part(S9, "confirm_title", "Dialog title.", "Delete your account?", modes=["confirm"], rules=["RUL-009"]),
+        part(
+            S9,
+            "confirm_title",
+            "Dialog title.",
+            "Delete your account?",
+            modes=["confirm"],
+            rules=["RUL-009"],
+        ),
         part(
             S9,
             "confirm_text",
@@ -1715,7 +1814,14 @@ screen(
             stands="a row of My orders",
         ),
         act(S9, "sign_out", "Sign out", "Signs out on this phone.", S1, empties=["me"]),
-        act(S9, "delete", "Delete account", "Opens the confirm dialog.", S9, danger="Removes everything."),
+        act(
+            S9,
+            "delete",
+            "Delete account",
+            "Opens the confirm dialog.",
+            S9,
+            danger="Removes everything.",
+        ),
         act(S9, "keep", "Keep my account", "Closes the dialog.", S9),
         act(
             S9,
@@ -1740,9 +1846,24 @@ screen(
     ["RUL-009"],
     tests(
         S9,
-        ("a signed-in customer with six orders", "Me opens", "all six orders show with their states", ()),
-        ("a customer with an open order", "Yes, delete my account is pressed", "it refuses and says why", ("RUL-009",)),
-        ("a customer with no order", "the account is deleted", "the welcome screen opens", ("RUL-009",)),
+        (
+            "a signed-in customer with six orders",
+            "Me opens",
+            "all six orders show with their states",
+            (),
+        ),
+        (
+            "a customer with an open order",
+            "Yes, delete my account is pressed",
+            "it refuses and says why",
+            ("RUL-009",),
+        ),
+        (
+            "a customer with no order",
+            "the account is deleted",
+            "the welcome screen opens",
+            ("RUL-009",),
+        ),
         ("a signed-in customer", "Sign out is pressed", "the welcome screen opens", ()),
     ),
     ["Orders, sign out, delete account."],
@@ -1772,7 +1893,13 @@ screen(
             sources=["listOpenOrders.orders"],
             rules=["RUL-004"],
         ),
-        part(S10, "empty", "Shown when nothing is open.", "Nothing to pack. Well done.", modes=["empty"]),
+        part(
+            S10,
+            "empty",
+            "Shown when nothing is open.",
+            "Nothing to pack. Well done.",
+            modes=["empty"],
+        ),
         part(S10, "confirm_title", "Dialog title.", "Cancel this order?", modes=["confirm"]),
         part(
             S10,
@@ -1803,14 +1930,38 @@ screen(
             ],
         )
         for key, label, does, to, said, cond in [
-            ("start_packing", "Start packing", "Moves a placed order to Being packed.", "packing",
-             "Packing started.", "the order is Placed"),
-            ("mark_packed", "Packed", "Moves an order that is being packed to Packed.", "packed",
-             "Marked as packed.", "the order is Being packed"),
-            ("mark_sent", "Send out", "Moves a packed order to On the way; the customer is told.",
-             "on_the_way", "On its way.", "the order is Packed"),
-            ("mark_delivered", "Delivered", "Moves an order on the way to Delivered.", "delivered",
-             "Marked as delivered.", "the order is On the way"),
+            (
+                "start_packing",
+                "Start packing",
+                "Moves a placed order to Being packed.",
+                "packing",
+                "Packing started.",
+                "the order is Placed",
+            ),
+            (
+                "mark_packed",
+                "Packed",
+                "Moves an order that is being packed to Packed.",
+                "packed",
+                "Marked as packed.",
+                "the order is Being packed",
+            ),
+            (
+                "mark_sent",
+                "Send out",
+                "Moves a packed order to On the way; the customer is told.",
+                "on_the_way",
+                "On its way.",
+                "the order is Packed",
+            ),
+            (
+                "mark_delivered",
+                "Delivered",
+                "Moves an order on the way to Delivered.",
+                "delivered",
+                "Marked as delivered.",
+                "the order is On the way",
+            ),
         ]
     ]
     + [
@@ -1844,9 +1995,24 @@ screen(
     ["RUL-004", "RUL-005"],
     tests(
         S10,
-        ("a placed order", "Start packing is pressed", "the order shows Being packed and its customer sees the same", ("RUL-004",)),
-        ("an order on the way", "Delivered is pressed", "it leaves the list and its plants are in the customer's My plants", ("RUL-005",)),
-        ("a placed order", "Cancel order and then Yes, cancel it are pressed", "it leaves the list and the stock rises", ("RUL-004",)),
+        (
+            "a placed order",
+            "Start packing is pressed",
+            "the order shows Being packed and its customer sees the same",
+            ("RUL-004",),
+        ),
+        (
+            "an order on the way",
+            "Delivered is pressed",
+            "it leaves the list and its plants are in the customer's My plants",
+            ("RUL-005",),
+        ),
+        (
+            "a placed order",
+            "Cancel order and then Yes, cancel it are pressed",
+            "it leaves the list and the stock rises",
+            ("RUL-004",),
+        ),
     ),
     ["The staff's only screen."],
     who=SHOPKEEPER,
@@ -1857,7 +2023,9 @@ screen(
 )
 
 
-def rule(i, text, screens, calls, exceptions="", figures=(), formula="", inputs=(), expected="", said=""):
+def rule(
+    i, text, screens, calls, exceptions="", figures=(), formula="", inputs=(), expected="", said=""
+):
     return {
         "id": i,
         "text": text,
@@ -2204,20 +2372,32 @@ COMPONENTS = [
     ("PrimaryButton", "Runs the main action.", "One label in white on leaf green."),
     ("SecondaryButton", "Runs a smaller action.", "One label in leaf green on the card colour."),
     ("PlantCard", "One plant in the shop.", "Photo, name, price, or Out of stock."),
-    ("PlantPicture", "A large photo of a plant.", "The photo, or a leaf drawing when there is none."),
+    (
+        "PlantPicture",
+        "A large photo of a plant.",
+        "The photo, or a leaf drawing when there is none.",
+    ),
     ("CartRow", "One cart line.", "Small photo, name, minus and plus, line total, Remove."),
     ("OrderCard", "One order.", "Number, name, plants, state tag and the next-step button."),
     ("FilterChips", "Chooses one of a few.", "Small chips in a row; one is chosen."),
     ("Toggle", "An on and off switch.", "A label and a switch."),
     ("StepTrack", "The steps of an order.", "Five steps in a column, done ones ticked."),
     ("MapCard", "The shop and the door on a map.", "A map with pins on a card."),
-    ("CareCard", "One owned plant.", "Photo, nickname, care ring, watering button, reminder switch."),
+    (
+        "CareCard",
+        "One owned plant.",
+        "Photo, nickname, care ring, watering button, reminder switch.",
+    ),
     ("WaterChart", "Waterings by week.", "Six upright bars with a short title."),
     ("InfoCard", "Facts of a thing.", "Label and value pairs on the card colour."),
     ("Banner", "Loading, saving or error line.", "One line of text on a coloured strip."),
     ("EmptyNote", "An empty list and what to do.", "One sentence and one button."),
     ("ConfirmDialog", "Asks one yes or no question.", "A question, a short line and two buttons."),
-    ("PlaceBar", "Leads to the main places.", "Places in a fixed order, each with a sign and a word."),
+    (
+        "PlaceBar",
+        "Leads to the main places.",
+        "Places in a fixed order, each with a sign and a word.",
+    ),
 ]
 
 LIST_PART = {S3: "PlantCard", S5: "CartRow", S8: "CareCard", S10: "OrderCard", S9: "OrderCard"}
@@ -2260,7 +2440,7 @@ def zone(name, lo, hi, items):
 
 
 SCREEN_LOOKS, USED = [], {name: [] for name, _, _ in COMPONENTS}
-for w, r in zip(WORKS, ROUTES):
+for w, r in zip(WORKS, ROUTES):  # noqa: B905 (an old python3 has no strict=)
     sid = w["id"]
     top, middle, bottom = [], [], []
     for p in w["parts"]:
@@ -2275,7 +2455,11 @@ for w, r in zip(WORKS, ROUTES):
         bottom.append((a["id"], comp, "bottom"))
     if r["main_place"]:
         bottom.append(("", "PlaceBar", "bottom edge"))
-    zones = [zone("top", 0, 15, top), zone("middle", 15, 80, middle), zone("bottom", 80, 100, bottom)]
+    zones = [
+        zone("top", 0, 15, top),
+        zone("middle", 15, 80, middle),
+        zone("bottom", 80, 100, bottom),
+    ]
     for c in sorted({p["component"] for z in zones for p in z["parts"]}):
         USED[c].append(sid)
     SCREEN_LOOKS.append(
@@ -2340,7 +2524,12 @@ ROUTE_NAMES = {r["id"]: r["name"] for r in ROUTES}
 def word(where, text, suffix=""):
     sid, rest = where.split(".", 1)
     WORDS.append(
-        {"key": f"{ROUTE_NAMES[sid]}.{rest}{suffix}", "language": LANG, "text": text, "where": where}
+        {
+            "key": f"{ROUTE_NAMES[sid]}.{rest}{suffix}",
+            "language": LANG,
+            "text": text,
+            "where": where,
+        }
     )
 
 
@@ -2356,7 +2545,12 @@ for w in WORKS:
             word(f["id"], f["says"])
 
 # the words of the choices and of the order's steps
-for kind, said in [("all", "All"), ("foliage", "Leaves"), ("flowering", "Flowers"), ("succulent", "Succulents")]:
+for kind, said in [
+    ("all", "All"),
+    ("foliage", "Leaves"),
+    ("flowering", "Flowers"),
+    ("succulent", "Succulents"),
+]:
     word(f"{S3}.kind", said, f".{kind}")
 for card, said in [("works", "Test card that works"), ("refused", "Test card that is refused")]:
     word(f"{S6}.card", said, f".{card}")
@@ -2377,43 +2571,183 @@ def row(thing_name, **values):
 
 
 ASHA, ROHAN, MEERA = "per-asha", "per-rohan", "per-meera"
-row("Person", id=ASHA, name="Asha Verma", email="asha.verma@example.com", role="customer", joined_on="2026-09-14")
-row("Person", id=ROHAN, name="Rohan Das", email="rohan.das@example.com", role="customer", joined_on="2026-12-30")
-row("Person", id=MEERA, name="Meera Iyer", email="meera.iyer@example.com", role="staff", joined_on="2026-03-02")
+row(
+    "Person",
+    id=ASHA,
+    name="Asha Verma",
+    email="asha.verma@example.com",
+    role="customer",
+    joined_on="2026-09-14",
+)
+row(
+    "Person",
+    id=ROHAN,
+    name="Rohan Das",
+    email="rohan.das@example.com",
+    role="customer",
+    joined_on="2026-12-30",
+)
+row(
+    "Person",
+    id=MEERA,
+    name="Meera Iyer",
+    email="meera.iyer@example.com",
+    role="staff",
+    joined_on="2026-03-02",
+)
 
 # id, name, latin name, kind, light, price (paise), stock, water every days, words
 PLANTS = [
-    ("pl-monstera", "Monstera", "Monstera deliciosa", "foliage", "medium", 64900, 7, 7,
-     "Big split leaves that fill a corner. Let the top of the soil dry between waterings."),
-    ("pl-snake", "Snake plant", "Dracaena trifasciata", "succulent", "low", 34900, 12, 14,
-     "Upright sword leaves that put up with almost anything, even a dim room."),
-    ("pl-zz", "ZZ plant", "Zamioculcas zamiifolia", "foliage", "low", 44900, 5, 14,
-     "Glossy leaves, slow growth and very little water. Good for a first plant."),
-    ("pl-lily", "Peace lily", "Spathiphyllum wallisii", "flowering", "medium", 39900, 4, 5,
-     "White flowers and soft leaves that droop when it is thirsty."),
-    ("pl-pothos", "Money plant", "Epipremnum aureum", "foliage", "low", 24900, 20, 6,
-     "A quick trailing vine for a shelf or a hanging pot."),
-    ("pl-spider", "Spider plant", "Chlorophytum comosum", "foliage", "medium", 27900, 9, 6,
-     "Striped arching leaves that send out little plantlets."),
-    ("pl-jade", "Jade plant", "Crassula ovata", "succulent", "bright", 19900, 15, 12,
-     "Thick round leaves on woody stems. It likes a sunny sill."),
-    ("pl-aloe", "Aloe vera", "Aloe barbadensis", "succulent", "bright", 22900, 11, 14,
-     "Fleshy spikes full of gel. Water rarely and give it sun."),
-    ("pl-rubber", "Rubber plant", "Ficus elastica", "foliage", "medium", 54900, 3, 8,
-     "Tall with broad dark leaves. Wipe them now and then."),
-    ("pl-areca", "Areca palm", "Dypsis lutescens", "foliage", "bright", 79900, 2, 4,
-     "Feathery fronds that make any room feel green."),
-    ("pl-anthurium", "Anthurium", "Anthurium andraeanum", "flowering", "medium", 59900, 0, 5,
-     "Waxy red blooms that last for weeks."),
-    ("pl-echeveria", "Echeveria", "Echeveria elegans", "succulent", "bright", 14900, 18, 10,
-     "A small blue-grey rosette for a desk by the window."),
+    (
+        "pl-monstera",
+        "Monstera",
+        "Monstera deliciosa",
+        "foliage",
+        "medium",
+        64900,
+        7,
+        7,
+        "Big split leaves that fill a corner. Let the top of the soil dry between waterings.",
+    ),
+    (
+        "pl-snake",
+        "Snake plant",
+        "Dracaena trifasciata",
+        "succulent",
+        "low",
+        34900,
+        12,
+        14,
+        "Upright sword leaves that put up with almost anything, even a dim room.",
+    ),
+    (
+        "pl-zz",
+        "ZZ plant",
+        "Zamioculcas zamiifolia",
+        "foliage",
+        "low",
+        44900,
+        5,
+        14,
+        "Glossy leaves, slow growth and very little water. Good for a first plant.",
+    ),
+    (
+        "pl-lily",
+        "Peace lily",
+        "Spathiphyllum wallisii",
+        "flowering",
+        "medium",
+        39900,
+        4,
+        5,
+        "White flowers and soft leaves that droop when it is thirsty.",
+    ),
+    (
+        "pl-pothos",
+        "Money plant",
+        "Epipremnum aureum",
+        "foliage",
+        "low",
+        24900,
+        20,
+        6,
+        "A quick trailing vine for a shelf or a hanging pot.",
+    ),
+    (
+        "pl-spider",
+        "Spider plant",
+        "Chlorophytum comosum",
+        "foliage",
+        "medium",
+        27900,
+        9,
+        6,
+        "Striped arching leaves that send out little plantlets.",
+    ),
+    (
+        "pl-jade",
+        "Jade plant",
+        "Crassula ovata",
+        "succulent",
+        "bright",
+        19900,
+        15,
+        12,
+        "Thick round leaves on woody stems. It likes a sunny sill.",
+    ),
+    (
+        "pl-aloe",
+        "Aloe vera",
+        "Aloe barbadensis",
+        "succulent",
+        "bright",
+        22900,
+        11,
+        14,
+        "Fleshy spikes full of gel. Water rarely and give it sun.",
+    ),
+    (
+        "pl-rubber",
+        "Rubber plant",
+        "Ficus elastica",
+        "foliage",
+        "medium",
+        54900,
+        3,
+        8,
+        "Tall with broad dark leaves. Wipe them now and then.",
+    ),
+    (
+        "pl-areca",
+        "Areca palm",
+        "Dypsis lutescens",
+        "foliage",
+        "bright",
+        79900,
+        2,
+        4,
+        "Feathery fronds that make any room feel green.",
+    ),
+    (
+        "pl-anthurium",
+        "Anthurium",
+        "Anthurium andraeanum",
+        "flowering",
+        "medium",
+        59900,
+        0,
+        5,
+        "Waxy red blooms that last for weeks.",
+    ),
+    (
+        "pl-echeveria",
+        "Echeveria",
+        "Echeveria elegans",
+        "succulent",
+        "bright",
+        14900,
+        18,
+        10,
+        "A small blue-grey rosette for a desk by the window.",
+    ),
 ]
 PRICE = {}
 NAME = {}
 for pid, name, latin, kind, light, price, stock, every, about in PLANTS:
     PRICE[pid], NAME[pid] = price, name
-    row("Plant", id=pid, name=name, latin_name=latin, kind=kind, light=light, about=about, price=price,
-        stock=stock, water_every_days=every, picture=None)
+    row(
+        "Plant",
+        id=pid,
+        name=name,
+        latin_name=latin,
+        kind=kind,
+        light=light,
+        about=about,
+        price=price,
+        stock=stock,
+        water_every_days=every,
+        picture=None,
+    )
 
 row("CartLine", id="cl-1", owner=ASHA, plant="pl-pothos", quantity=1)
 row("CartLine", id="cl-2", owner=ASHA, plant="pl-jade", quantity=2)
@@ -2422,25 +2756,66 @@ DOOR = (12.9352, 77.6245)
 ADDRESS = "14 Lake View Road, Second Floor, Koramangala, Bengaluru"
 # number, state, lines, placed, packed, sent, delivered
 ORDERS = [
-    (1037, "delivered", [("pl-monstera", 1), ("pl-zz", 1), ("pl-lily", 1)], "2026-12-18T11:04:00Z",
-     "2026-12-18T15:30:00Z", "2026-12-19T09:10:00Z", "2026-12-19T13:45:00Z"),
+    (
+        1037,
+        "delivered",
+        [("pl-monstera", 1), ("pl-zz", 1), ("pl-lily", 1)],
+        "2026-12-18T11:04:00Z",
+        "2026-12-18T15:30:00Z",
+        "2026-12-19T09:10:00Z",
+        "2026-12-19T13:45:00Z",
+    ),
     (1042, "cancelled", [("pl-anthurium", 1)], "2026-12-22T17:20:00Z", None, None, None),
-    (1048, "on_the_way", [("pl-spider", 2)], "2026-12-30T10:15:00Z", "2026-12-31T09:00:00Z",
-     "2027-01-01T08:30:00Z", None),
-    (1051, "packed", [("pl-aloe", 1), ("pl-echeveria", 3)], "2026-12-30T19:40:00Z",
-     "2026-12-31T16:05:00Z", None, None),
+    (
+        1048,
+        "on_the_way",
+        [("pl-spider", 2)],
+        "2026-12-30T10:15:00Z",
+        "2026-12-31T09:00:00Z",
+        "2027-01-01T08:30:00Z",
+        None,
+    ),
+    (
+        1051,
+        "packed",
+        [("pl-aloe", 1), ("pl-echeveria", 3)],
+        "2026-12-30T19:40:00Z",
+        "2026-12-31T16:05:00Z",
+        None,
+        None,
+    ),
     (1054, "packing", [("pl-rubber", 1)], "2026-12-31T12:25:00Z", None, None, None),
     (1056, "placed", [("pl-snake", 1), ("pl-pothos", 2)], "2027-01-01T09:05:00Z", None, None, None),
 ]
 for number, order_state, lines, placed, packed, sent, delivered in ORDERS:
     oid = f"ord-{number}"
-    row("Order", id=oid, owner=ASHA, number=f"GC-{number}", state=order_state,
-        total=sum(PRICE[p] * q for p, q in lines), item_count=sum(q for _, q in lines),
-        delivery_name="Asha Verma", delivery_address=ADDRESS, door_latitude=DOOR[0],
-        door_longitude=DOOR[1], placed_at=placed, packed_at=packed, sent_at=sent, delivered_at=delivered)
+    row(
+        "Order",
+        id=oid,
+        owner=ASHA,
+        number=f"GC-{number}",
+        state=order_state,
+        total=sum(PRICE[p] * q for p, q in lines),
+        item_count=sum(q for _, q in lines),
+        delivery_name="Asha Verma",
+        delivery_address=ADDRESS,
+        door_latitude=DOOR[0],
+        door_longitude=DOOR[1],
+        placed_at=placed,
+        packed_at=packed,
+        sent_at=sent,
+        delivered_at=delivered,
+    )
     for n, (plant, quantity) in enumerate(lines, 1):
-        row("OrderLine", id=f"{oid}-{n}", of_order=oid, plant=plant, plant_name=NAME[plant],
-            quantity=quantity, price=PRICE[plant])
+        row(
+            "OrderLine",
+            id=f"{oid}-{n}",
+            of_order=oid,
+            plant=plant,
+            plant_name=NAME[plant],
+            quantity=quantity,
+            price=PRICE[plant],
+        )
 
 # days before the story day: the Monstera is due in one day, the ZZ is fine, the lily is due now
 for mid, plant, nickname, watered, remind in [
@@ -2448,14 +2823,29 @@ for mid, plant, nickname, watered, remind in [
     ("my-zz", "pl-zz", "Zed", "2026-12-28", False),
     ("my-lily", "pl-lily", "Lily", "2026-12-27", True),
 ]:
-    row("MyPlant", id=mid, owner=ASHA, plant=plant, nickname=nickname, last_watered_on=watered,
-        reminder_on=remind)
+    row(
+        "MyPlant",
+        id=mid,
+        owner=ASHA,
+        plant=plant,
+        nickname=nickname,
+        last_watered_on=watered,
+        reminder_on=remind,
+    )
 for n, (mid, day) in enumerate(
     [
-        ("my-monstera", "2026-12-26"), ("my-monstera", "2026-12-19"), ("my-zz", "2026-12-28"),
-        ("my-zz", "2026-12-19"), ("my-lily", "2026-12-27"), ("my-lily", "2026-12-22"),
-        ("my-lily", "2026-12-19"), ("my-monstera", "2026-12-05"), ("my-lily", "2026-12-12"),
-        ("my-zz", "2026-11-30"), ("my-monstera", "2026-11-25"), ("my-lily", "2026-12-02"),
+        ("my-monstera", "2026-12-26"),
+        ("my-monstera", "2026-12-19"),
+        ("my-zz", "2026-12-28"),
+        ("my-zz", "2026-12-19"),
+        ("my-lily", "2026-12-27"),
+        ("my-lily", "2026-12-22"),
+        ("my-lily", "2026-12-19"),
+        ("my-monstera", "2026-12-05"),
+        ("my-lily", "2026-12-12"),
+        ("my-zz", "2026-11-30"),
+        ("my-monstera", "2026-11-25"),
+        ("my-lily", "2026-12-02"),
     ],
     1,
 ):
