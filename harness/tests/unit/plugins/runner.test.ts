@@ -12,8 +12,8 @@ import { fake, started } from './fake.ts';
 const say = (name: string, args: Record<string, unknown> = {}): PracticeReply => ({ toolCalls: [{ name, arguments: args }] });
 
 /** One conversation of a worker of `role`, with the tools its tool box gives it. */
-async function converse(role: RoleName, own: ToolName[], replies: PracticeReply[]) {
-  const plugin = await started({ fake: fake({ tools: ['echo', 'die'] }) });
+async function converse(role: RoleName, own: ToolName[], replies: PracticeReply[], tools = ['echo', 'die']) {
+  const plugin = await started({ fake: fake({ tools }) });
   const b = await bench({ role: { name: role, tools: own }, deps: { plugins: plugin.host } });
   const log: Partial<BuildLogLine>[] = [];
   b.state.log = (line) => void log.push(line);
@@ -51,6 +51,14 @@ describe('a worker and a plug-in', () => {
     expect(c.heard(1)).toContain('<data from=\\"the plug-in fake\\" about=\\"fake__echo\\">\\necho: from the worker\\n</data>');
     expect(c.result.kind).toBe('done');
     expect(c.log).toEqual([expect.objectContaining({ kind: 'tool', tool: 'fake__echo', role: 'screen', result: 'ok' })]);
+  });
+
+  it('a picture a plug-in returns is shown to the worker', async () => {
+    const c = await converse('screen', ['read'], [say('fake__picture')], ['picture']);
+    expect(c.heard(1)).toContain('"type":"image"');
+    expect(c.heard(1)).toContain('"mimeType":"image/png"');
+    expect(c.heard(1)).toContain('a chart');
+    expect(c.result.kind).toBe('done');
   });
 
   it('an unlisted role does not see it, and calling it by name reaches no server', async () => {
