@@ -1,84 +1,43 @@
-# Subagent protocol (read this first)
+# Subagent protocol
 
-Every subagent on the Context Engine job follows this protocol. The lead (the main session) gives you a mission, owned paths and a definition of done in the prompt; this file holds the rules that are the same for everyone.
+For every subagent that changes files here. Your prompt says what to do, which paths you own and when it is done; this page holds what is the same for everyone. The older version: [archive/AGENT_PROTOCOL-to-2027-01.md](archive/AGENT_PROTOCOL-to-2027-01.md).
 
 ## 1. Where you work
 
-- Checkout: `C:\Users\<user>\Desktop\01_Projects\Mobigen` on Windows, `~/Desktop/Men-Gen Workspace/men-gen` on the Mac; the branch is the one `CURRENT_STATE.md` names (today `feat/combined-work`); tag `contracts-v1`.
-- **You work in the lead's checkout, on the branch that is checked out** (owner's order 2026-12-23, D-257: no branch and no worktree per agent; a new branch only for a complete overhaul, after the owner's yes). Never switch or create a branch. Every path you write must be one you own (listed in your prompt); commit only those paths (`git add <your paths>`).
-- Start every session with:
-  ```powershell
-  Set-Location "C:\Users\<user>\Desktop\01_Projects\Mobigen"
-  $env:Path += ";$env:USERPROFILE\.local\bin"
-  uv sync --all-packages
-  ```
-  The checkout has one `.venv`. `just` is installed (`just --list`), but plain `uv run ...` commands are fine and cheaper.
+- In the lead's checkout, on the branch that is checked out, beside other agents. Never create or switch a branch, and make no worktree of your own.
+- Change only the paths you own. The rest is read-only, also when the fix looks small: write it in your report.
+- Shared files belong to the lead: root `pyproject.toml`, `uv.lock`, `justfile`, `.importlinter`, `conftest.py`, `CLAUDE.md`, `docs/README.md`, `docs/implementation/`, `packages/contracts`, `packages/core`, `.github/`. Edit one only when your prompt gives it to you: read it again right before the edit, change only your lines, commit at once.
+- `mde_contracts` is frozen. Need a change there? Work around it in your own package and put the exact change in your report.
 
-## 2. Read first, in this order
+## 2. Read
 
-1. `CLAUDE.md` (root hard rules), your agent definition `docs/ai/agents/<role>.md`, your package's nested `CLAUDE.md`.
-2. The sections of `docs/implementation/BRIEF.md` and `docs/product/context-engine-spec.md` named in your prompt (the brief wins on *how*, the spec on *what*).
-3. `docs/implementation/DECISIONS.md` (decisions D-001..D-022 already taken).
-4. The contract modules you need in `packages/contracts/src/mde_contracts/` (frozen; see `docs/ai/rules/contracts.md`).
+`CLAUDE.md` (the hard rules hold for you too), the `CLAUDE.md` or README of the folder you work in, and the files your prompt names. Search `DECISIONS.md` for a `D-` number when the code cites one. Nothing else up front.
 
-## 3. Hard rules
+## 3. Rules
 
-1. Never read, print, log or copy `.env` or any API key. Do not open the `.env` of the checkout.
-2. **No live LLM calls, ever.** You work in mock or replay mode only. The root `conftest.py` forces `LLM_MODE=mock` and `MDE_FORBID_LIVE=1`. Only the lead runs live batches.
-3. Only `mde_llm_gateway` imports `openai`. No agent frameworks (LangChain, LangGraph, LlamaIndex, CrewAI, AutoGen, Semantic Kernel, DSPy, instructor, OpenAI Agents SDK). No SQLite anywhere (Postgres only). No `eval`/`exec` on user or model text. Content that varies by archetype/company/policy is data, never hardcoded in Python.
-4. Respect the layering enforced by `uv run lint-imports` (contracts/core at the bottom; engines never import each other; `flow` wires them through contracts ports).
-5. Money is integer micro-dollars, timestamps are timezone-aware UTC, ids are prefixed ULIDs (`mde_core.ids.new_id`). Frozen Pydantic models where practical. No `Any` in public signatures.
-6. Do **not** ask the user or the lead questions. When something is ambiguous, pick the most reasonable option and list it under "decisions made" in your report.
-7. Markdown files only under `docs/**` (and `README.md`, `CLAUDE.md`, `AGENTS.md`). Prompt templates are `.jinja`.
+1. Never read, print or copy `.env` or a key.
+2. **No live model calls, ever.** Practice, mock or replay only. Live runs are for the lead or the owner.
+3. Ask nobody. Take the sensible option and list it under "decisions" in your report. Two exceptions, where you stop and report: the task turns out to be an overhaul (`GLOBAL_RULES.md`, rule 11), or it needs something deleted that is not yours.
+4. New dependencies only if your prompt allows them.
+5. Python: frozen Pydantic models where practical, no `Any` in public signatures, ids from `mde_core.ids.new_id`. `harness/` has its own rules (`harness/CLAUDE.md`).
 
-## 4. Contracts: you do not edit them
+## 4. Tests and the computer
 
-`mde_contracts` is frozen at v1. If you need a change (a new optional field, a new model, a protocol method), **do not edit the package**: write the exact change in your report ("Requested contract changes") and work around it locally in the meantime (a small adapter in your own package). The lead applies additive changes and tells you.
+- Write the test first for subtle behavior. Tests are repeatable: fake clock, fixed ids, no network, no sleeping.
+- Run only what is near your change: `uv run pytest <files>`; before you report `just check`, or its parts for your paths (`uv run ruff check <paths>`, `uv run ruff format <paths>`, `uv run pyright <paths>`, `just layers`). Whole suites run on GitHub only. Do not run again what passed and has not changed.
+- One heavy job at a time on the computer, over all agents: `scripts/heavy.py` and the harness's own scripts wait for their turn. Do not go around them.
+- No server or background process stays behind. Stop what you started, and nothing else.
+- Database tests are marked `integration` and use the private Postgres (`just db-up`, port 54329, never 5432); each session makes its own database. Live tests are marked `live`; you never run them.
+- A worker function for a test with several processes stands in a real module (`mde_core.testing`), because children cannot import test files (D-017).
 
-## 5. Shared files you must not edit
+## 5. Commits
 
-Root `pyproject.toml`, `justfile`, `.importlinter`, `conftest.py`, `CLAUDE.md`, `docs/README.md`, `docs/implementation/{DECISIONS,PROGRESS}.md`, anything in `packages/contracts`, `packages/core`, other people's packages. You **may** edit your own package's `pyproject.toml` (third-party dependencies only from the allowed stack: pydantic, pydantic-settings, structlog, httpx, openai (gateway only), sqlalchemy, alembic, psycopg, fastapi, uvicorn, typer, rich, pyyaml, jinja2, hypothesis, pytest*, ruff, pyright, import-linter, anyio, gitpython-free: use `git` via subprocess). **Do not commit `uv.lock`** (`git add -A ':!uv.lock'`; if uv rewrote it, `git checkout -- uv.lock`); the lead regenerates it after merging.
+Small, in logical steps, **only your own paths**: `git add <paths>`, then `git commit -F - -- <paths>` (try again when `index.lock` exists). Never `git add -A`. Message as in `GLOBAL_RULES.md`, rule 5, with the last lines your prompt gives. Do not push, merge, rebase, tag, reset or delete; the lead does that.
 
-## 6. Machine etiquette (about 3 GB of RAM is free for five agents)
+## 6. A throwaway checkout
 
-- No background processes, no dev servers left running, no `just ci` or whole-repo pyright. Scope everything to your paths:
-  `uv run pytest packages/<x> -q`, `uv run ruff check packages/<x>`, `uv run ruff format packages/<x>`, `uv run pyright packages/<x>`, `uv run lint-imports`.
-- PowerShell is the primary shell; Git Bash exists. Use the Write/Edit tools for files with Windows paths (heredocs eat backslashes).
-- Nothing formats `.py` files for you after an edit (the hook was removed, D-241): run `uv run ruff format <your paths>` before you commit, or `just lint` fails.
-- PostgreSQL (only persistence/integration work): `uv run python scripts/dev_db.py up` gives a private server at `127.0.0.1:54329` (trust auth). Never use port 5432 (other projects), never touch Docker. Tests create an ephemeral database per session; never write to database `mde` from tests.
-- Multi-process tests: put the worker function in a real package module (see `mde_core.testing`), because `--import-mode=importlib` test modules cannot be imported by spawned children (D-017).
+Only to check something on clean files: `git worktree add --detach ../tmp-<name> HEAD`, and remove it in the same command that reads the result (`git worktree remove ../tmp-<name>`). Never delete a checkout by hand, and never one that holds unsaved work.
 
-## 7. Testing and quality bar
+## 7. Report (your last message, short)
 
-- Write the test first for subtle behavior. Tests are deterministic (fake clock, seeded ids, no network, no wall-clock sleeping). Offline unless marked `live` (you never run those).
-- Mark DB tests `@pytest.mark.integration`; end-to-end `@pytest.mark.e2e`.
-- Before reporting: ruff check + format clean, pyright clean on your package (strict for contracts/core/llm-gateway/flow/spec-loader `src`), `uv run lint-imports` kept, your tests green, coverage at least 85% on the targets in your prompt (`uv run pytest packages/<x> --cov=packages/<x>/src --cov-report=term-missing -q`).
-
-## 8. Commits
-
-Commit small and often on the current branch with a short prefix, only your own paths: `git add <your paths>; git commit -m "<area>: <what>"`. End the message with a blank line and:
-
-`Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
-
-Do not create, switch, merge, rebase, push, tag or delete branches. The lead pushes.
-
-## 9. Final report (your last message, under 450 words)
-
-1. **Branch and final commit hash.**
-2. **What changed** (modules, public interfaces, files).
-3. **Tests run and results** (exact commands, pass counts, coverage numbers, pyright/ruff/lint-imports status).
-4. **Open issues / known gaps.**
-5. **Decisions made** (one line each: decision, reason).
-6. **Requested contract or shared-file changes** (exact text).
-7. **Docs written** (paths).
-
-## 10. Temporary checkouts: create, use, remove
-
-Agents get no worktree of their own (D-257). The only extra checkout is a throwaway clean-checkout for a check, and it is temporary. The rules, from the project owner's request and the mistakes that led to them:
-
-1. **Use git worktrees, never `git clone`, for temporary checkouts.** A throwaway verification gets a detached one, with no branch (`git worktree add --detach ../tmp-<name> HEAD`; it contains only tracked files, so it is a faithful clean checkout). Never use the harness's automatic worktree option for agents: it builds the worktree from the repository the session started in (the home directory), not from this project.
-2. **One known place.** They live beside the main checkout in `01_Projects` with a `tmp-` prefix, so `git worktree list` shows all of them.
-3. **Remove them when the task is done, not later.** Only if the worktree is clean (`git status --porcelain`, ignoring `uv.lock`), remove it with `git worktree remove --force <path>` and then `git worktree prune`. A throwaway verification worktree is removed in the same command that reads its result.
-4. **Never delete a checkout by hand** (no manual recursive delete): `git worktree remove` is the supported way, and the tooling protects paths such as `.venv`. If a removal is blocked, do not work around it: report the exact path and the one command for the owner to run.
-5. **End-of-job sweep.** Before the final report, `git worktree list` must show only the main checkout, and `git branch` only `main` and the working branch.
-6. A worktree that still has unmerged commits or uncommitted work is never removed: merge it, or write down why it stays.
+Commits; what changed; which checks ran, with their results; what is open or was not checked; decisions you took, with the reason; changes you need in files you do not own (exact text).
