@@ -95,6 +95,17 @@ describe('how a conversation ends (5.1)', () => {
     const s = start(() => ({ ...say('write', { path: 'a' }), usage: { input: 150_000, output: 100 } }));
     expect((await end(s)).kind).toBe('handover');
   });
+  it('near the price step old tool results are cut from what is sent, and it goes on (C3, C4)', async () => {
+    const long = `frontend/kit/Card.tsx  lines 1-900 of 900\n${'const x = 1; // a long line of a kit file\n'.repeat(600)}`;
+    const calls = [say('read', { path: 'a' }), say('read', { path: 'b' }), say('write', { path: 'c' }), say('write', { path: 'd' }), say('done')];
+    const usage = [10_000, 20_000, 30_000, 84_000, 50_000];
+    const s = start((_r, n) => ({ ...calls[n - 1]!, usage: { input: usage[n - 1]!, output: 100 } }), { tools: [tool('read', () => ({ text: long }))], config: (c) => (c.settings.jobs.screen.model = 'claude-haiku-5-5') });
+    expect((await end(s)).kind).toBe('done');
+    const sent = JSON.stringify(s.asked[4]!.messages);
+    expect(sent).toContain('cut to save room');
+    expect(sent.length).toBeLessThan(JSON.stringify(s.asked[3]!.messages).length - 40_000);
+    expect(JSON.stringify(await s.fake.state.transcript('cnv_1').read())).not.toContain('cut to save room'); // the record stays whole
+  });
   it('keeps one line for each read and search, for the next conversation', async () => {
     const answers: Record<string, string> = { read: 'frontend/kit/Card.tsx  lines 1-20 of 20\nbody', grep: 'runtime/a.ts:3: useCall\nruntime/a.ts:9: useCall', glob: 'a.tsx\nb.tsx' };
     const tools = [...Object.entries(answers).map(([name, text]) => tool(name, () => ({ text }))), tool('done', () => ({ text: 'done', ends: 'done' }))];

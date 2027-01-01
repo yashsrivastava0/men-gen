@@ -17,7 +17,6 @@ claude-haiku-5-5:
   note_role: user
   level_floor: medium        # measured in this repository's gateway: low extracted worse
   price_step: {above: 100000, input_times: 5, output_times: 5}
-  context_cap: 200000        # past the price step on purpose: at 100,000 a worker had no room to write after reading; 5x is still a quarter of Sonnet
   price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 200000}
 gpt-6.1-sol: &gpt
   vendor: openai

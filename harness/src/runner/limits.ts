@@ -79,12 +79,24 @@ export class Room {
     this.counted = total;
   }
 
+  /** Tokens cut from the history (C3): the next request is that much smaller. */
+  drop(tokens: number): void {
+    this.held = Math.max(0, this.held - tokens);
+  }
+
+  /** how many real tokens one guessed token has been */
+  get measure(): number {
+    return this.ratio;
+  }
+
   left(model: ResolvedModel, context: Settings['context'], messages: readonly unknown[]): number {
     const { record } = model;
-    // a conversation stops where the price goes up, unless the model's record says how far past it may grow
-    const cap = Math.min(record.window, record.context_cap ?? record.price_step?.above ?? Infinity, model.softCap ?? Infinity);
+    // What is sent stops where the price goes up, unless the record says how far past it may grow. The answer is not
+    // priced as input, so there it does not count; the window and a job's soft cap hold the answer too.
+    const sent = record.context_cap ?? record.price_step?.above ?? Infinity;
+    const whole = Math.min(record.window, model.softCap ?? Infinity) - model.output;
     const added = guessTokens(messages.slice(this.counted)) * this.ratio;
-    return Math.floor(cap - this.held - added * (1 + context.margin) - model.output);
+    return Math.floor(Math.min(sent, whole) - this.held - added * (1 + context.margin));
   }
 }
 
