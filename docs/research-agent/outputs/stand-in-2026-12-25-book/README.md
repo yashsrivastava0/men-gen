@@ -7,7 +7,7 @@ What the Market Research agent (agent 2) wrote in the three runs that [prompt 15
 | Folder | Package | What it holds |
 | --- | --- | --- |
 | `small-laundry-room` | `docs/compass/outputs/stand-in-package-small-laundry-room.json` | Run A: the whole small app, 44 orders. Status: complete |
-| `medium-food-rescue-slice` | `evals/research_book/inputs/mock-package-medium-food-rescue.json` | Run B: a slice of a medium app in Greek and English (3 features, 2 paths, 4 screens, look). Status: partial, because its search limit was set lower on purpose and 6 questions were not searched for |
+| `medium-food-rescue-slice` | `evals/research_book/inputs/mock-package-medium-food-rescue.json` | Run B: a slice of a medium app in Greek and English (3 features, 2 paths, 4 screens, look). Status: partial, because its search limit was set lower on purpose and 6 questions were not searched for. Numbers only since 2027-01-01, because nothing used the book; it is in git history, last in commit `a10cbafb` |
 | `medium-trek-partners-search-only` | `docs/compass/outputs/stand-in-package-medium-trek-partners.json` | Run C: only searching and reading, no model at all. Numbers only |
 
 Each book is `research_book.json` (what other agents read) and `research_book.md` (printed from it by code); `numbers.json` holds the measures of `evals/research_book`. Page texts and pictures are not kept in git.

@@ -8,6 +8,8 @@ Each folder holds three files:
 * `report.md`: the readable report the app's Results page renders (status, lane quality, to-confirm list, every item with its source and quote).
 * `summary.json`: the numbers of the run (cost by step, slots, evidence labels, checker verdicts, fact rejections by reason, validation, unfilled slots).
 
+Of `small-yoga-bengaluru-1-before-effort-floor` only the numbers are kept: the second run replaced it and nothing used the rest. Its other two files are in git history, last in commit `a10cbafb`.
+
 | Folder | Input | Search | Status | Required slots | Facts (official / single / unverified) | USD |
 | --- | --- | --- | --- | --- | --- | --- |
 | `small-yoga-bengaluru-1-before-effort-floor` | `docs/compass/research-inputs/quick-yoga-studio-bengaluru.json` | Tavily | complete | 12 of 19 | 62 / 33 / 72 | 0.54 |
