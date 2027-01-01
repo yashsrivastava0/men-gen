@@ -20,7 +20,7 @@ it('has the console lines, a picture, the last change and what was tried before'
       paths, config: { settings: { tries: { per_fault: 3 } } },
       state: {
         faults: () => faults, saveFault: async (f: FaultRecord) => void faults.splice(0, faults.length, ...faults.filter((x) => x.id !== f.id), f), emit: () => {}, log: () => {},
-        tasks: () => tasks, changes: () => [], publications: () => [{ state: 'recorded', commit: 'c1', tasks: ['tsk_1'] }], addVerifications: async () => {},
+        tasks: () => tasks, changes: () => [], publications: () => [{ state: 'recorded', commit: 'c1', tasks: ['tsk_1'] }], verifications: () => [], addVerifications: async () => {},
       },
       checks: { faultsOf, report: (f: FaultRecord, o: Parameters<typeof report>[1]) => report(f, o, 5, 0), fingerprint: async () => 'f' },
       trials: {
