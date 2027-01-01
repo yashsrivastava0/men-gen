@@ -84,6 +84,8 @@ describe('tries and repair', () => {
     expect(at(1, { done_failures: 6 })).toBe('stand-in');
     expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'test' })], s).next).toBe('tests');
     expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'book' })], s).next).toBe('book');
+    // the test writer looked once and left the test: the same fault is not sent to it again
+    expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'test' })], s, true).next).toBe('strong');
   });
   it('a shared fault stops the screen faults that touch its file; other screens get one fixer each', () => {
     const kit = 'frontend/kit/Button.tsx';

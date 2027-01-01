@@ -13,10 +13,11 @@ export type AfterTries =
 
 export const canStandIn = (t: TaskRecord): boolean => t.screen !== null && ['example', 'screen'].includes(t.kind) && t.change === null;
 
-export function afterTries(t: TaskRecord, faults: FaultRecord[], s: Settings): AfterTries {
+/** `confirmed`: the test writer was asked about this task's tests once and left them as they are, so the tries count. */
+export function afterTries(t: TaskRecord, faults: FaultRecord[], s: Settings, confirmed = false): AfterTries {
   const mine = faults.filter((f) => t.tries[f.id] !== undefined && f.status === 'open');
   const wrongTests = mine.filter((f) => f.sorted_as === 'test' || f.sorted_as === 'state');
-  if (t.screen && wrongTests.length > 0 && t.role !== 'test-writer') return { next: 'tests', faults: wrongTests.map((f) => f.id) };
+  if (!confirmed && t.screen && wrongTests.length > 0 && t.role !== 'test-writer') return { next: 'tests', faults: wrongTests.map((f) => f.id) };
   const book = mine.find((f) => f.sorted_as === 'book');
   if (book) return { next: 'book', fault: book };
   const out = mostTries(t) >= s.tries.per_fault || t.done_failures >= s.tries.per_task;
