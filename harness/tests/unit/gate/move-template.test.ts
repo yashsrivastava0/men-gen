@@ -53,12 +53,21 @@ describe('moving a built app to the newer template', () => {
     expect(await git(w.paths.live, 'ls-files', 'node_modules')).toBe('');
     expect(w.mem.pubs.at(-1)).toMatchObject({ state: 'recorded', commit: await w.head(), why: 'move over' });
     // a second time there is nothing to do
-    expect(await w.gate.moveTemplate()).toMatchObject({ ok: true });
+    expect(await w.gate.moveTemplate()).toMatchObject({ ok: true, nothing: true });
     expect(await commits()).toBe(before + 1);
     // and a later template moves on from what this move gave
     await put(w.paths.template, 'frontend/theme/cx.ts', 'cx 3');
     expect(await w.gate.moveTemplate()).toMatchObject({ ok: true });
     expect(await w.live('frontend/theme/cx.ts')).toBe('cx 3');
+  });
+
+  test('what code writes comes from the newer generators, also when no template file changed', async () => {
+    Object.assign(w.deps.generators, {
+      verify: async () => ({ same: false, different: ['app/__kit.tsx'] }),
+      generate: async (_model: unknown, dir: string) => { await put(dir, 'app/__kit.tsx', 'the newer gallery'); return { files: {} }; },
+    });
+    expect(await w.gate.moveTemplate()).toEqual({ ok: true, say: '' });
+    expect(await w.live('app/__kit.tsx')).toBe('the newer gallery');
   });
 
   test('a file the app changed stays when the template did not change it', async () => {

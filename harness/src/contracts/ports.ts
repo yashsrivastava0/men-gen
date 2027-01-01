@@ -344,7 +344,7 @@ export interface Gate {
   /** back to an older version: a new version with the old content */
   restore(version: string, data: 'keep' | 'that-day'): Promise<PublicationRecord>;
   /** the newer template's own files into the published app, after the builder was updated; `ok: false` says why nothing changed */
-  moveTemplate(): Promise<{ ok: boolean; say: string }>;
+  moveTemplate(): Promise<{ ok: boolean; say: string; nothing?: boolean }>;
   startPreview(): Promise<{ url: string }>;
   stopPreview(): Promise<void>;
 }

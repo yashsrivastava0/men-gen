@@ -24,7 +24,8 @@ const FIXED = /^((runtime|frontend\/base)\/|frontend\/theme\/index\.ts$|[^/]+$)/
 /** A file of the app that only the template decides. */
 export const templateOwned = (path: string): boolean => FIXED.test(path) && !MADE.has(path);
 
-export type Moved = { ok: boolean; say: string };
+/** `nothing`: the app already has every file of today's template and generators. */
+export type Moved = { ok: boolean; say: string; nothing?: boolean };
 const no = (say: string): Moved => ({ ok: false, say: say.replace(/[. ]*$/, '.') });
 const done: Moved = { ok: true, say: '' };
 
@@ -68,11 +69,14 @@ export async function moveTemplate(d: GateDeps, preview: Preview, baseline: Base
   await d.workspace.resetStaging(live.commit);
   const { files, clash } = await changes(d);
   if (clash.length) return no(`The app changed ${clash.join(', ')}, and the newer template changed it too.`);
-  if (!files.length) return done;
-  await d.workspace.applyFiles(template, staging, files);
+  if (files.length) await d.workspace.applyFiles(template, staging, files);
+  const model = await d.models.load(staging);
+  // what code writes into an app comes from the newer generators too: it is written against the newer template
+  const generated = !(await d.generators.verify(model, staging)).same;
+  if (generated) await d.generators.generate(model, staging);
+  if (!files.length && !generated) return { ...done, nothing: true };
   const commit = await d.workspace.commitAll(staging, 'The builder was updated: the newer template files', {});
 
-  const model = await d.models.load(staging);
   const built = await buildAndStart(d, staging, model, 'gate', Object.keys(model.screens));
   if (built.kind === 'did-not-run') return no(`The newer files could not be tried: ${built.why}`);
   if (built.kind === 'ok') await built.built.running.stop();

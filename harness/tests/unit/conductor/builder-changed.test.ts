@@ -130,6 +130,24 @@ describe('the builder or the book changed under a build', () => {
     expect(disk.build.status).toBe('finished');
   }, 120_000);
 
+  it.each([
+    ['a repaired template file is taken when asked for', { ok: true, say: '' }, { ok: true, say: 'The build goes on with the builder of today.' }],
+    ['nothing new is said', { ok: true, say: '', nothing: true }, { ok: false, say: 'Nothing has changed since this build began.' }],
+    ['what does not fit does not stop the build', { ok: false, say: 'It does not fit.' }, { ok: false, say: 'I did not move this build over. It does not fit. It goes on with the files it has.' }],
+  ])('with the same versions: %s', async (_name, moved, says) => {
+    const disk = await halfBuilt();
+    hooks.change = (deps) => {
+      builtWith(SAME)(deps);
+      (deps as ConductorDeps).gate.moveTemplate = async () => moved;
+    };
+    const l = live(disk);
+    let said: { ok: boolean; say: string } | null = null;
+    await drive(l, l.conductor.act({ do: 'move-over' }).then((s) => (said = s)));
+    expect(said).toEqual(says);
+    await play(l);
+    expect(disk.build.status).toBe('finished');
+  }, 120_000);
+
   it('the versions move when what builds the app moves', async () => {
     const root = await mkdtemp(join(tmpdir(), 'root-'));
     for (const file of ['package.json', 'template/package.json', 'template/pnpm-lock.yaml', 'template/runtime/contract.ts', 'template/runtime/api-sheet.txt']) {
