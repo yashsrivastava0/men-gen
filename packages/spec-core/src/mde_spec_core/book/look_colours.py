@@ -172,7 +172,10 @@ def one_side(given: Mapping[str, str], keep: Collection[str] = ()) -> dict[str, 
     out.setdefault("line", _line(ground, out["text"]))
     tone = t.meaning_dark if dark else t.meaning_light
     for name in MEANINGS:
-        out[name], out[f"text_on_{name}"] = _meaning(name, out["main"], floors, tone)
+        if name in keep and out.get(name):  # a colour that was chosen for this meaning stays
+            out[f"text_on_{name}"] = letters_on(out[name])
+        else:
+            out[name], out[f"text_on_{name}"] = _meaning(name, out["main"], floors, tone)
     hue, strong, light = _okhsl(ground)
     # it takes the tone of the ground: a neutral grey on a warm or cold ground looks like a stain
     tint = min(max(strong * t.disabled_tint, 0.06), 0.3)

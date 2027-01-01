@@ -176,7 +176,7 @@ names them when they arrive. B10: Spec's estimate is shown beside the yes with t
 
 ## Checklist C: Spec (agent 3)
 
-2027-01-01: the ticked items are built and tested offline on `claude/spec-agent-improvements-5edd0b` (D-480 to D-488); no complete live book has confirmed them. Open: C3 (needs Compass's fields), C13 (not measured on a whole book), C14, C15 (website), C16.
+2027-01-01: the ticked items are built and tested offline on `claude/spec-agent-improvements-5edd0b` (D-480 to D-489); no complete live book has confirmed them. Open: C13 (not measured on a whole book), C14, C16.
 
 `S` = `agents/spec/src/mde_spec_agent`, `L` = `S/lanes/book`, `K` = `packages/spec-core/src/mde_spec_core`. Caps today:
 USD 5.00 and tripwire 4.50 (`SPEC_LIVE_BUDGET_USD`, `SPEC_TRIPWIRE_USD`).
@@ -198,7 +198,7 @@ approval. Spec may add things, marked as added.
   (handoff section 0). Raise `judge` and `builder_check` to `high`.
   - Watch: most calls are cut at 305 s and deep ones at 420 s. Saved answers record neither model nor effort, so after a
     change start a new run, never `--from-run`.
-- [ ] **C3. Nothing the user said is lost.** Every `said` line is used; any other unused line is listed as not needed with
+- [x] **C3. Nothing the user said is lost.** Every `said` line is used; any other unused line is listed as not needed with
   a reason. Done when: a code check finds no unused `said` line. (B-4001, P-4001)
   - Now: a said line set aside as "not needed" counts as used, and unused lines are only warnings
     (`K/book/checks_base.py:34`, `:85`; writers in `L/backbone_brief.py`, `side_common.py`, `side_paths.py`,
@@ -248,7 +248,7 @@ approval. Spec may add things, marked as added.
 - [ ] **C14. One hand-over file, `records.json`.** Low value, do last. (G-1203, C-1101, C-1201 to C-1203, C-2001, C-2002,
   C-2101, C-2102, C-2201, C-3001, C-3403)
   - Now: the harness already takes `records.json`; Spec still prints the rest, which `book show` and the hash use.
-- [ ] **C15. Estimate and go-ahead:** cost and time before running; any clear yes moves on; a test run records "test
+- [x] **C15. Estimate and go-ahead:** cost and time before running; any clear yes moves on; a test run records "test
   approval". (G-1205, B-1202, B-4002)
   - Now: a preview exists (`S/api/app.py:243`), but the website starts Spec with none
     (`apps/web/app/scripts/agents-proxy.ts:448`), and the bench's approval is stored like a person's

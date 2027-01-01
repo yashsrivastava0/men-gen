@@ -648,7 +648,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are still in the code
 
 
-## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-488; branch `claude/spec-agent-improvements-5edd0b`)
+## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-489; branch `claude/spec-agent-improvements-5edd0b`)
 
 - [x] Sonnet 5.6 priced, every call priced by its route, the two screen writers on the cheap route (24abcf67)
 - [x] A live book is never silently basic: a failed foundation part ends the run as partial (d9962c5e)
@@ -657,6 +657,6 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Room to think for a cheap model on the big calls (6f173c32, 9105913e, a5cc0d1f)
 - [ ] Live run A read through: stopped for money at 7 of 12 screens; those written are rich
 - [x] Research merged from main and its data given to every step that can use it (0a656f6b)
-- [ ] Compass merged and its new fields used (needs that branch finished)
-- [ ] The estimate on the website before a run (needs the two merges)
-- [ ] Live runs B and C (need the owner's yes: the shared USD 8)
+- [x] Compass and Verify merged from main (abdc9229); each new Compass field reaches the book, with a test
+- [x] The website says calls, USD and minutes and waits for a yes (1cf9d5b9)
+- [ ] A complete live book, then runs B and C (need money and the owner's yes: USD 0.16 left of Spec's 5)

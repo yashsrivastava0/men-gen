@@ -55,6 +55,7 @@ class FeatureSheet(Frozen):
     name: str
     group: str = ""
     mark: str = "guess"
+    added: bool = False  # nobody asked for it: agent 1 added it
     people: tuple[str, ...] = ()
     lines: tuple[Line, ...] = ()
     needs: tuple[str, ...] = ()
@@ -363,6 +364,7 @@ def read_book_package(brief: Mapping[str, Any]) -> Package | None:
                 name=s(r.get("name")),
                 group=s(r.get("group")),
                 mark=_mark(r.get("mark")),
+                added=r.get("added") is True,
                 people=strs(r.get("people")),
                 lines=_lines(r.get("lines")),
                 needs=strs(r.get("needs")),

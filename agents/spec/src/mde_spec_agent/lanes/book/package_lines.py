@@ -67,7 +67,8 @@ def _all(p: Package) -> Iterator[PackageLine]:
             )
     for x in p.features:
         about = [*x.people, *x.needs, *x.leads_to, *x.remembers]
-        yield _head(x.id, "feature", x.name, x.mark, x.words, x.reason, about)
+        reason = f"added: nobody asked for it. {x.reason}".strip() if x.added else x.reason
+        yield _head(x.id, "feature", x.name, x.mark, x.words, reason, about)
         yield from _lines(x.id, x.lines)
     for n, x in enumerate(p.not_included, 1):
         text = " ".join(t for t in (x.what, x.instead and f"Instead: {x.instead}") if t)
