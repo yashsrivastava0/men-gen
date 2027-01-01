@@ -121,8 +121,11 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   const call = action.call ? model.calls[action.call] : undefined;
   const grey = action.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
   const reason = grey < 0 ? null : words.ending(b.id, `not_${grey + 1}`, action.works_when[grey]!.says_otherwise);
-  const jump = action.leads_to ? jumpOf(model, scope, action.leads_to, action.hands_over, call?.writes ? { ...here, answered: action.call } : here) : null;
-  if (action.leads_to && !jump) left.push(`${b.id} does not open ${action.leads_to}: a value that screen needs is not known here.`);
+  // "leads to" the page it is on, with nothing new for it: one stays, and what was typed and said stays too
+  const self = b.id.split('.')[0]!;
+  const to = action.leads_to === self && !Object.keys(action.hands_over).length ? '' : action.leads_to;
+  const jump = to ? jumpOf(model, scope, to, action.hands_over, call?.writes ? { ...here, answered: action.call } : here) : null;
+  if (to && !jump) left.push(`${b.id} does not open ${action.leads_to}: a value that screen needs is not known here.`);
   if (!call) {
     const back = /^(back|go back)$/i.test(action.label) || /(^|\.)back$/.test(b.id);
     if (!jump && !back) left.push(`${b.id} only says its own words: the model gives it no call and no screen to open.`);
@@ -148,7 +151,7 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   const about = b.list ? `, about: ${rowKey(b.list)}` : '';
   target.hooks.push(`const ${b.short} = useAction(server.${action.call}, { id: ${q(b.id)}${about}${jump ? `, onDone: (${jump.includes('value?') ? 'value' : ''}) => ${jump}` : ''} });`);
   const ends = Object.entries(action.failures).flatMap(([, f]) => {
-    const to = f.leads_to ? jumpOf(model, scope, f.leads_to, {}, here) : null;
+    const to = f.leads_to && f.leads_to !== self ? jumpOf(model, scope, f.leads_to, {}, here) : null;
     return to && f.code ? [`if (end?.code === ${q(f.code)}) ${to};`] : [];
   });
   const run = `${b.short}.run(${sent.length ? `{ ${sent.join(', ')} } as never` : ''})`;

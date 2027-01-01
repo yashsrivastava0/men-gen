@@ -69,6 +69,13 @@ describe.each(all)('practice answers for %s', (_name, model) => {
     expect(missing).toEqual([]);
   });
 
+  // The gate refuses a test that passes on a screen where nothing works: "after the press one is still here" does.
+  it('no written test expects that a press leaves one on the screen it began on', () => {
+    const idle = Object.values(model.screens).flatMap((s) => practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', screen: s.id })).files
+      .flatMap((f) => (f.content.includes(` opens ${s.id}'`) ? [f.path] : [])));
+    expect(idle).toEqual([]);
+  });
+
   // A screen with modes is written too (it draws all of them): a practice build of placeholders proves nothing after the screens.
   it('only a screen with a label nobody wrote is left to a real model, and a screen with modes says what it does about them', () => {
     const wrong = Object.values(model.screens).filter((s) => {

@@ -41,7 +41,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
   const own = name ? buttonState(model, s, name, ready, on.pick)?.state : undefined;
   const typing = action ? typeAll(model, s, scope, action, startsFilled(model, s, (own ?? ready).route.values)) : null;
   const read = scope.reads[0];
-  const jump = ordered(s).find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
+  const jump = ordered(s).find((a) => !s.actions[a]!.call && away(model, s, s.actions[a]!.leads_to));
   let body: string[];
   if (action && typing) {
     const target = touched(model, scope, action, on.pick, (own ?? ready).route.values);
@@ -54,6 +54,9 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
   const { route, about: _, ...state } = (action && typing ? own : undefined) ?? ready;
   return { state, phone: `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});\n  await phone.open(${q(s.name)}, ${JSON.stringify(route.values)});`, body };
 }
+
+/** Whether a press leaves this screen for another one: a test that it "opens" the page it is on would prove nothing. */
+const away = (model: AppModel, s: ScreenModel, to: string): boolean => to !== s.id && !!model.screens[to];
 
 const ordered = (s: ScreenModel): string[] => [...s.order.actions.filter((a) => s.actions[a]), ...Object.keys(s.actions).filter((a) => !s.order.actions.includes(a)).sort()];
 
@@ -88,17 +91,18 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     for (const [f, failure] of sorted(action.failures)) {
       if (!failure.code || failure.code === 'not_valid' || made >= MOST_FAILURES) continue;
       const full = fullId(id, f);
-      if (!failure.leads_to && !words.key('', full, failure.says)) continue;
+      const goes = away(model, s, failure.leads_to);
+      if (!goes && !words.key('', full, failure.says)) continue;
       made += 1;
-      add(full, failure.leads_to ? `opens ${failure.leads_to}` : 'is told on the page', [
+      add(full, goes ? `opens ${failure.leads_to}` : 'is told on the page', [
         `  await world.fail(${q(action.call)}, ${q(failure.code)});`, ...press,
-        failure.leads_to ? `  expect((await phone.screen()).screen).toBe(${q(failure.leads_to)});` : `  await expect(phone.id(${q(`${id}.${failure.code}`)})).toBeVisible();`,
+        goes ? `  expect((await phone.screen()).screen).toBe(${q(failure.leads_to)});` : `  await expect(phone.id(${q(`${id}.${failure.code}`)})).toBeVisible();`,
       ]);
     }
   }
   const read = scope.reads[0];
   if (!tests.length && read) add(s.id, `asks ${read}`, [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]);
-  const jump = ordered(s).find((a) => !s.actions[a]!.call && model.screens[s.actions[a]!.leads_to]);
+  const jump = ordered(s).find((a) => !s.actions[a]!.call && away(model, s, s.actions[a]!.leads_to));
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];
   if (!tests.length) add(s.id, 'is on the screen', [`  await expect(phone.id(${q(part ? fullId(s.id, part) : s.id)}).first()).toBeAttached();`]);
