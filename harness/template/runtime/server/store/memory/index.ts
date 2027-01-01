@@ -80,7 +80,7 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
         if (existsSync(from)) copyFileSync(from, join(options.folder, `store.shape-${file.shape}.json`));
         for (const step of steps) rows = (await step.up(rows)) ?? rows;
       }
-      content = fromDump(tables, rows, file.shape < options.shapeVersion);
+      content = fromDump(tables, rows, file.shape < options.shapeVersion, true);
       saved = content;
       if (file.shape < options.shapeVersion) await save();
     }
@@ -91,11 +91,12 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
 const empty = (tables: Tables): Content => new Map(Object.keys(tables).map((t) => [t, new Map()]));
 const toDump = (content: Content): Dump => Object.fromEntries([...content].map(([t, rows]) => [t, [...rows.values()]]));
 
-function fromDump(tables: Tables, rows: Dump, strict: boolean): Content {
+/** `keep`: rows of the saved file for which this version has no table stay in it, also while the others are upgraded. */
+function fromDump(tables: Tables, rows: Dump, strict: boolean, keep = false): Content {
   const content = empty(tables);
   const changes: Change[] = [];
   for (const [thing, list] of Object.entries(rows)) {
-    if (!tables[thing] && !strict) { content.set(thing, new Map(list.map((r) => [r.id, r]))); continue; } // a newer version's table
+    if (!tables[thing] && (keep || !strict)) { content.set(thing, new Map(list.map((r) => [r.id, r]))); continue; } // a newer version's table
     const spec = specOf(tables, thing), into = content.get(thing)!, seen = new Set<string>();
     for (const given of list) {
       const known = Object.fromEntries(Object.entries(given).filter(([k]) => !strict || k in spec.fields || thing.startsWith('_')));

@@ -9,6 +9,14 @@ export interface MoveReport {
   say: string;
 }
 /**
+ * Whether the saved file holds data of a newer version. Its number says so only until the first write after going back,
+ * which writes this version's number over a file that still has the newer tables.
+ */
+export function isNewer(saved: { shape: number; tables: Dump }, shapeVersion: number, tables: StoreOptions['tables']): boolean {
+  return saved.shape > shapeVersion || Object.keys(saved.tables).some((thing) => !thing.startsWith('_') && !Object.hasOwn(tables, thing));
+}
+
+/**
  * Saved data of a newer version (the app was taken back and the data kept): what this version has is moved. The newer
  * tables and values stay in the saved file, which is only read; older code never showed them.
  */

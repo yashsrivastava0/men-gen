@@ -74,7 +74,10 @@ async function takeDataAndSwitch(d: JoinDeps, decide: () => Promise<Answer>): Pr
     // what an earlier switch left there is kept aside, never written over
     if (await exists(database)) await rename(database, `${database}.before-${newId('pub').slice(4)}`);
     const moved = await d.backend.moveData({ appDir: d.paths.live, storeFile: join(dataDir, 'store.json'), dataDir });
-    if (moved.ok) return await decide();
+    if (moved.ok) {
+      const decided = await decide();
+      return decided.ok ? { ...decided, say: `${decided.say} ${moved.say}` } : decided; // the person hears what stayed behind
+    }
     await rm(database, { recursive: true, force: true });
     return { ok: false, say: `The app stays on the saved file. ${moved.say}` };
   } finally {
