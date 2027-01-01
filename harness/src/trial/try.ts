@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { AppModel } from '../contracts/index.ts';
 import type { StartTest } from './index.ts';
 import type { RunTestsOptions } from './run-tests.ts';
+import type { Tried } from './tried.ts';
 import { problemLines } from './session.ts';
 import type { Trials } from './session.ts';
 import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
@@ -11,7 +12,7 @@ import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
 /** One rerun is enough to call a test unsteady while a worker waits; the gate uses the full number of the settings. */
 const RERUNS = 1;
 
-export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>, isStub: (source: string) => boolean = () => false): TrialService['try'] {
+export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>, isStub: (source: string) => boolean = () => false, tried?: Tried): TrialService['try'] {
   return (o) => trials.withApp<{ verdict: Verdict; run: TestRun | null; text: string }>('try', o, async (running, app) => {
     const screens = [...new Set([...(o.task.screen ? [o.task.screen] : []), ...o.task.screens])];
     const gallery = o.task.kind === 'kit' || o.task.area === 'look' ? ['/__kit'] : [];
@@ -21,12 +22,14 @@ export function createTry(trials: Trials, startTest: StartTest, runTests: (r: Ru
     // a worker on shared parts has no screen of its own: the finished ones are its proof. The tests of a stand-in fail whatever it does, and slowly
     const proof = screens.length || journeys || o.tests === 'none' ? screens : await finished(app.dir, o.model, isStub);
     const nothing = o.tests !== 'none' && !proof.length && !journeys;
+    const keep = o.tests === 'none' || !screens.length || o.only?.length ? undefined : await tried?.watch(app, o.testsDir, screens);
     const run = o.tests === 'none' || nothing ? null : await runTests(running, {
       appDir: app.dir, testsDir: o.testsDir, typed: !journeys, model: o.model, reruns: RERUNS,
       // with every screen finished all tests run, the journeys too
       ...(journeys ? { screens: [], journeys } : screens.length || proof.length < Object.keys(o.model.screens).length - o.model.removed.length ? { screens: proof } : {}),
       ...(o.only?.length ? { only: o.only } : {}), ...(o.signal ? { signal: o.signal } : {}),
     });
+    if (run && !opened.length) await keep?.(run);
     const silent = opened.some((p) => p.message.startsWith('did-not-run'));
     const failed = opened.some((p) => !p.message.startsWith('did-not-run')) || run?.verdict === 'fail';
     const verdict: Verdict = failed ? 'fail' : silent || run?.verdict === 'did-not-run' ? 'did-not-run' : 'pass';

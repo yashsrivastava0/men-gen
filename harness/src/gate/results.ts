@@ -5,6 +5,12 @@ import { PASS, didNotRun, failWith, problem } from './types.ts';
 
 const WHOLE = 'gate.screen';
 
+/** A test skipped on purpose (a book gap, a world no starting state can make) is listed as not run; it is not a run that broke. */
+export const leftOut = (r: TestRun['results'][number]): boolean => r.verdict === 'did-not-run' && /^waiting|skipped/i.test(r.message ?? '');
+
+/** Nothing ran, or something should have run and did not. */
+export const brokeOff = (run: TestRun): boolean => run.results.every((r) => r.verdict === 'did-not-run') || run.results.some((r) => r.verdict === 'did-not-run' && !leftOut(r));
+
 /** One screen's typed checks and necessary tests on one build. The trial runs a failure again and says when it is unsteady (design 7.16). */
 export async function screenResult(d: GateDeps, o: { screen: string; appDir: string; model: AppModel; commit: string; app(): Promise<BuiltBatch | null> }): Promise<Judgement> {
   const fingerprint = await d.checks.fingerprint(o.appDir, o.model, o.screen);
@@ -15,7 +21,7 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
   const built = await o.app();
   if (!built) return didNotRun('The app did not run, so nothing was tested.');
   const run = (): Promise<TestRun> =>
-    d.trials.runTests(built.running, { appDir: o.appDir, testsDir: o.appDir, screens: [o.screen], typed: true, model: o.model });
+    d.trials.runTests(built.running, { appDir: o.appDir, testsDir: o.appDir, screens: [o.screen], typed: true, tried: true, model: o.model });
   let first = await run();
   const nothing = () => first.results.every((r) => r.verdict === 'did-not-run');
   for (let i = 0; i < 2 && nothing(); i += 1) first = await run(); // what did not run gets 2 retries
@@ -32,7 +38,7 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
     } else if (r.unsteady) notes.push(`unsteady, not counted as passed: ${r.id} ${r.title}`);
     else if (r.verdict === 'fail') problems.push(problem(r.id, `${r.title}: ${r.message ?? 'failed'}`, more));
     else if (r.verdict === 'did-not-run') {
-      if (/^waiting|skipped/i.test(r.message ?? '')) notes.push(`waiting: ${r.id} ${r.title}`);
+      if (leftOut(r)) notes.push(`waiting: ${r.id} ${r.title}`);
       else missing.push(`${r.id}: ${r.message ?? 'did not run'}`);
     }
     return (r.book_lines.length ? r.book_lines : [r.id]).map((item) => ({

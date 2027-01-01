@@ -194,7 +194,7 @@ describe('a batch (design 4.12)', () => {
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass']);
     expect(found).toEqual([[], []]);
   });
-  test('a backend task re-tests the screens that call its area, on both stores; other backend work re-tests all (S11)', async () => {
+  test('a backend task re-tests the screens that call its area; other backend work re-tests all (S11); in memory only what changed', async () => {
     const screens = await Promise.all(['SCR-1', 'SCR-2'].map((s) => w.screenTask(s, 'good')));
     await all(w, screens);
     for (const t of screens) w.mem.tasks.find((x) => x.id === t.id)!.status = 'done';
@@ -207,8 +207,25 @@ describe('a batch (design 4.12)', () => {
       expect((await all(w, [t]))[0]!.verdict).toBe('pass');
       return w.calls.asked.map((o) => [...o.screens].sort().join(' '));
     };
+    expect(await run('a')).toEqual(['SCR-2']); // the database: in memory these very screens have passed
+    expect(await run('tables')).toEqual(['SCR-1 SCR-2']);
+    w.deps.checks.fingerprint = async (_d, _m, s) => `new ${s}`; // something they depend on is different now
     expect(await run('a')).toEqual(['SCR-2', 'SCR-2']); // memory, then the database
-    expect(await run('tables')).toEqual(['SCR-1 SCR-2', 'SCR-1 SCR-2']);
+  });
+  test('a test left out on purpose does not keep the tables out; one that broke off does', async () => {
+    const [one] = await all(w, [await w.screenTask('SCR-1', 'good')]);
+    expect(one!.verdict).toBe('pass');
+    w.mem.tasks[0]!.status = 'done';
+    const real = w.deps.trials.runTests;
+    let message = 'skipped, did-not-run: no starting state empty for SCR-1.';
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, verdict: 'did-not-run', results: [...run.results, { ...run.results[0]!, id: 'TC-01', verdict: 'did-not-run', message }] };
+    };
+    const tables = async () => (await all(w, [await w.task(null, { 'backend/generated/schema.ts': message }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] })]))[0]!;
+    expect((await tables()).verdict).toBe('pass');
+    message = 'the browser was closed';
+    expect(await tables()).toMatchObject({ verdict: 'did-not-run', text: expect.stringContaining('did not run on the pg store') });
   });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });

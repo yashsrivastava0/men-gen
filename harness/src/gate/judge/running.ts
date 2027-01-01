@@ -4,7 +4,7 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Baseline } from '../baseline.ts';
 import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
-import { screenResult } from '../results.ts';
+import { brokeOff, screenResult } from '../results.ts';
 import type { BuiltBatch, GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 import { judgeTests } from './red-first.ts';
@@ -62,7 +62,10 @@ function reTested(d: GateDeps, task: TaskRecord, staged: Staged): string[] | nul
   return touched.length ? touched : null;
 }
 
-/** The app must open and its screens pass on the database as they do in memory. */
+/**
+ * The app must open and its screens pass on the database as they do in memory. Nothing under backend/ is read by the memory
+ * store, so there a pass on an unchanged screen stands, as everywhere in the gate.
+ */
 async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
   const dataDir = join(d.paths.trial, 'gate-pg', 'data');
   await rm(dataDir, { recursive: true, force: true }); // an old one refuses a migration that was written anew since
@@ -71,10 +74,12 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
     const screens = reTested(d, task, staged);
     const out: Judgement[] = [];
     // with no screen to try, the database server has still started, so the tables and handlers load
-    for (const [store, running] of screens ? [['memory', built.running], ['pg', pg]] as const : []) {
-      const run = await d.trials.runTests(running, { appDir: d.paths.staging, testsDir: d.paths.staging, screens: screens!, typed: true, model: staged.model });
-      if (run.verdict === 'did-not-run') out.push(didNotRun(`The tests did not run on the ${store} store.`));
-      const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the ${store} store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
+    if (screens?.length) {
+      const memory = await Promise.all(screens.map((screen) => screenResult(d, { screen, appDir: d.paths.staging, model: staged.model, commit: staged.commit, app: async () => built })));
+      out.push(...memory.map((j) => ({ ...j, problems: j.problems.map((p) => ({ ...p, message: `on the memory store: ${p.message}` })) })));
+      const run = await d.trials.runTests(pg, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
+      const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the pg store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
+      if (brokeOff(run)) out.push(didNotRun('The tests did not run on the pg store.'));
       if (bad.length) out.push({ ...failWith(bad), log: run.console.slice(-20) });
     }
     return together([await judgeUnits(d, live, task), ...out]);

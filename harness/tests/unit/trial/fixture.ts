@@ -94,10 +94,11 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
   await symlink(join(HARNESS_ROOT, 'node_modules/playwright'), join(app, 'node_modules/playwright'));
   const events: unknown[] = [];
   const faults: { check: string }[] = [];
+  const logged: Record<string, unknown>[] = [];
   const trials = createTrials({
     paths, processes: real ? createProcesses(paths, { openWhereNoBox: true }) : testProcesses, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => typed }, isStub: (source) => source.includes('isStub = true'),
     config: { settings: { trials: { max: 1 }, tests: { reruns: 2 }, pictures: { max_side_px: 700 } } } as never,
-    state: { emit: (type, data) => void events.push({ type, data }), log: () => undefined, build: () => ({ app_version: 'v1' }) as never, saveFault: async (f) => void faults.push(f) },
+    state: { emit: (type, data) => void events.push({ type, data }), log: (row) => void logged.push(row as never), build: () => ({ app_version: 'v1' }) as never, saveFault: async (f) => void faults.push(f) },
   });
   const screen = (id: string, name: string, needs: unknown[] = []) => [id, { id, name, needs, who: [], sign_in: 'needed' }];
   const model = {
@@ -106,5 +107,5 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
     screens: Object.fromEntries([screen('SCR-001', 'home'), screen('SCR-002', 'task', [{ name: 'task_id' }]), screen('SCR-003', 'noisy'), screen('SCR-004', 'blank'), screen('SCR-005', 'circle')]),
   } as unknown as AppModel;
   const task = { id: 'tsk_1', copy: app, screen: 'SCR-001', screens: [], kind: 'screen', brief: {} } as unknown as TaskRecord;
-  return { trials, paths, app, model, task, events, faults, tests: join(paths.live, 'tests'), put };
+  return { trials, paths, app, model, task, events, faults, logged, tests: join(paths.live, 'tests'), put };
 }
