@@ -172,6 +172,7 @@ class PackageAction(_InboundBase):
     * ``change_look``: ``target`` is style, colours, main_screen or liked_app; ``text`` in own words
     * ``set_size``: ``value`` is "small", "medium" or "large"
     * ``redo_basic``: the package is written again, because a step failed and left parts basic
+    * ``remove_person``: ``target`` is a W number; what is only theirs goes with them
     """
 
     type: Literal["package_action"] = "package_action"
@@ -184,6 +185,7 @@ class PackageAction(_InboundBase):
         "change_look",
         "set_size",
         "redo_basic",
+        "remove_person",
     ]
     target: str = Field(default="", max_length=200)
     value: str = Field(default="", max_length=200)

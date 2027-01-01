@@ -27,8 +27,10 @@ from mde_compass.domain.package import (
     Assumed,
     CheckAnswer,
     Finding,
+    Line,
     LookUp,
     Package,
+    PackageRecord,
     PleaseCheck,
     ReadingResult,
     ScreenAction,
@@ -40,7 +42,12 @@ from mde_compass.engine import package_join as join
 from mde_compass.engine import package_marks as marks
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import MAX_CHECKS, came_back, run_checks
-from mde_compass.engine.package_details import complete_details, detail_checks, link_basics
+from mde_compass.engine.package_details import (
+    complete_details,
+    detail_checks,
+    link_basics,
+    on_screen_text,
+)
 from mde_compass.engine.package_plan import (
     SPLIT_SHARED,
     Plan,
@@ -56,7 +63,7 @@ from mde_compass.engine.package_plan import (
 )
 from mde_compass.engine.package_repair import read_package, repair_package
 from mde_compass.engine.package_text import content_words, fold, t
-from mde_compass.engine.package_walk import numbers_in, replace_numbers, text_spots
+from mde_compass.engine.package_walk import models, numbers_in, replace_numbers, text_spots
 from mde_compass.engine.package_wire import (
     AssumedOut,
     DoubtOut,
@@ -174,6 +181,8 @@ async def write_package(inp: WriteInput, ports: Ports, ctx: TurnContext) -> Writ
     close_cards(pack)
     _finish(pack, plan, inp, numbers, run)
     settle(pack, numbers)
+    _asked_once(pack)
+    _name_missing(pack)
     complete_details(pack)
 
     last = [*run_checks(pack, offered=inp.offered), *detail_checks(pack)]
@@ -309,6 +318,8 @@ def _take_shared(
     }
     out = join.renumber(out, fresh)
     for m in out.messages:
+        if pack.find(m.id) is None and on_screen_text(m.when, m.text, m.channel):
+            continue  # the screen says it
         _put(pack.messages, m, join.message, m.when)
     for v in out.services:
         _put(pack.services, v, join.service, v.name)
@@ -555,6 +566,43 @@ def please_check(
             )
         )
     return rest
+
+
+def _asked_once(pack: Package) -> None:
+    """What stands under "please check", with a proposal, is not asked a second time as "only you can know"."""
+    twice = [
+        o
+        for o in pack.open_points
+        if any(_same_question(o.question, c.question) for c in pack.please_check)
+    ]
+    about = {i for o in twice for i in o.about}
+    for owner, _, m in models(pack):
+        if owner in about and isinstance(m, Line | PackageRecord) and m.mark == "open":
+            m.mark = "guess"
+    pack.open_points = [o for o in pack.open_points if o not in twice]
+
+
+_MISSING_WORD = {"T": "that record", "M": "that message"}
+
+
+def _name_missing(pack: Package) -> None:
+    """A sentence that points to a thing or a message nobody wrote ("T11") says it in words instead."""
+    there = {r.id for r in pack.records()}
+
+    def plain(text: str) -> str:
+        for number in dict.fromkeys(re.findall(r"\b[TM]\d{2,}\b", text)):
+            if number in there:
+                continue
+            text = re.sub(rf" ?\({number}\)", "", text)
+            text = re.sub(rf"\b(a|an|the) {number} record\b", r"\1 separate record", text)
+            text = re.sub(rf"\b{number}\b", _MISSING_WORD[number[0]], text)
+        return text
+
+    for spot in text_spots(pack):
+        if (new := plain(spot.value)) != spot.value:
+            spot.put(new)
+    for line in pack.assumed:
+        line.text = plain(line.text)
 
 
 def _same_question(a: str, b: str) -> bool:

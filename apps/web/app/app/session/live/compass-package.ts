@@ -28,6 +28,7 @@ function lineOf(x: Json): PackageLine[] {
       ...given("reason", plain(x.reason)),
       ...given("target", text(x.target)),
       ...(action && text(x.target) ? { action } : {}),
+      ...given("removeLabel", plain(x.remove_label)),
     },
   ];
 }

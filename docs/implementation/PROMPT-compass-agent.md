@@ -1,6 +1,6 @@
 # Prompt: improve Compass (agent 1)
 
-For a new chat that builds Compass, and only Compass. Written 2026-12-31 (D-474).
+For a new chat that builds Compass, and only Compass. Written 2026-12-31 (D-475).
 
 ## Job
 

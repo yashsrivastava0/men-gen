@@ -332,6 +332,8 @@ export interface PackageLine {
   /** What goes back with a change; with `action` empty the line cannot be changed. */
   target?: string;
   action?: "" | "change_line" | "assumed" | "answer_open";
+  /** Set where the thing itself can be taken out: a kind of person. */
+  removeLabel?: string;
 }
 
 export interface PackageCheck {
@@ -415,7 +417,8 @@ export interface PackageChange {
     | "change_line"
     | "change_look"
     | "set_size"
-    | "redo_basic";
+    | "redo_basic"
+    | "remove_person";
   target?: string;
   value?: string;
   text?: string;

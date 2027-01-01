@@ -38,7 +38,7 @@ and **Watch** is what else must change with it.
 
 ## Checklist A: Compass (agent 1)
 
-Built 2026-12-31 (D-474, D-473); the "Now" lines below are how it was before. **Open: A17 and A20** (not part of that
+Built 2026-12-31 (D-475, D-476); the "Now" lines below are how it was before. **Open: A17 and A20** (not part of that
 work). A6 rests on the writing prompt, not on a check in code. A19: every line shown can be changed; a kind of person
 cannot be removed on the page.
 
@@ -131,8 +131,8 @@ so a missed one is lost without an error.
 
 ## Checklist B: Research (agent 2)
 
-Built 2026-12-31 (D-467 to D-472); the "Now" lines below are how it was before. **Open: B8** (the first live Haiku book
-is still partial: the money cap stopped it twice; the second run has not been made). B1: Compass's later fields do not exist yet; the unread-key test
+Built 2026-12-31 (D-467 to D-472); the "Now" lines below are how it was before. **Open: B8** (one live Haiku book
+is written, status partial; the second run has not been made, so two runs are not compared). B1: Compass's later fields do not exist yet; the unread-key test
 names them when they arrive. B10: Spec's estimate is shown beside the yes with the Spec work.
 
 `R` = `agents/research/src/mde_research_agent`. Caps today: USD 5.00 and tripwire 4.50 per period
@@ -259,7 +259,7 @@ approval. Spec may add things, marked as added.
 
 ## Checklist D: Verify (agent 4)
 
-> **2027-01-01:** Verify's side for the book is built offline (D-490 to D-493, `1fd6a070`), not yet a step of a book run. No box below is ticked until a live book proves it. Where `PROMPT-verify.md` differs from this list, that page wins.
+> **2027-01-01:** Verify is a step of the book run and was tried live (D-490 to D-498; results: `docs/packages/verify-agent.md`). The boxes below stay open: 3 of 6 planted faults, and a second reading still finds things.
 
 `V` = `agents/verify/src/mde_verify_agent`.
 

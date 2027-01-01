@@ -280,6 +280,18 @@ function Line({ line, lead }: { line: PackageLine; lead?: boolean }) {
             <Small onClick={() => setOpen((v) => !v)}>
               <PenLine className="h-3.5 w-3.5" aria-hidden="true" /> Change
             </Small>
+            {line.removeLabel && (
+              <Small
+                onClick={() =>
+                  void change(target, {
+                    action: "remove_person",
+                    target: target.split(".")[0] ?? "",
+                  })
+                }
+              >
+                {line.removeLabel}
+              </Small>
+            )}
           </>
         )}
       </div>

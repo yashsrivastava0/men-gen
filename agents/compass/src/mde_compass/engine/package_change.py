@@ -37,6 +37,7 @@ from mde_compass.domain.package import (
     NotIncluded,
     Package,
     PackageRecord,
+    PersonRecord,
     ReadingResult,
     RuleRecord,
     ScreenAction,
@@ -588,7 +589,59 @@ def _set_size(w: Work) -> None:
     w.notices.append(w.t("notice.size", size=size))
 
 
+def _remove_person(w: Work) -> None:
+    """A kind of person goes: with them what only they used. What others use too just stops naming them.
+
+    The first kind of person is who the app is for, and stays."""
+    pack = w.pack
+    who = pack.find(w.action.target)
+    if not isinstance(who, PersonRecord):
+        raise Refused("error.no_target")
+    theirs = [who.id]
+    features = [f for f in pack.features if f.people == theirs]
+    if who.id == pack.people[0].id or len(features) == len(pack.features):
+        raise Refused("error.main_person", name=who.name)
+    speaks = _dependants(pack, who.id, name=who.name)
+    number = w.say(w.t("change.person_out", name=who.name), who.name)
+    for card in features:
+        _take_out(w, card, "no", number)
+    for f in pack.features:
+        f.people = [x for x in f.people if x != who.id]
+    gone = {who.id}
+    lost = [s for s in pack.screens if s.people == theirs]
+    for s in lost:
+        pack.screens.remove(s)
+        gone.add(s.id)
+    for s in pack.screens:
+        s.people = [x for x in s.people if x != who.id]
+    for r in list(pack.rules):
+        if r.applies_to == theirs:  # left empty it would mean everybody
+            pack.rules.remove(r)
+            gone.add(r.id)
+        else:
+            r.applies_to = [x for x in r.applies_to if x != who.id]
+    for m in list(pack.messages):
+        if who.id in numbers_in(m.to) or fold(m.to) == fold(who.name) or m.opens in gone:
+            pack.messages.remove(m)
+            gone.add(m.id)
+    for p in list(pack.paths):
+        if p.people == theirs:
+            pack.paths.remove(p)
+            gone.add(p.id)
+        else:
+            p.people = [x for x in p.people if x != who.id]
+    pack.people.remove(who)
+    _clean(pack, gone)
+    w.speak += [x for x in (*speaks, "app") if x not in gone]
+    w.asked.append(w.t("change.person_out", name=who.name))
+    w.notices.append(w.t("notice.person_gone", name=who.name))
+    if lost:
+        names = ", ".join(f'"{s.name}"' for s in lost)
+        w.notices.append(w.t("notice.screens_gone", names=names))
+
+
 TOUCHES = {
+    "remove_person": _remove_person,
     "set_feature": _set_feature,
     "answer_check": _answer_check,
     "assumed": _assumed,

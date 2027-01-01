@@ -33,7 +33,7 @@ SizeName = Literal["small", "medium", "large"]
 FeatureChoice = Literal["first", "later", "no"]
 NotIncludedKind = Literal["refused", "later", "not_picked", "not_possible"]
 
-# the choices code offers or checks (D-473); "" is "not decided", so a package written before them still loads
+# the choices code offers or checks (D-476); "" is "not decided", so a package written before them still loads
 PLATFORMS: tuple[str, ...] = ("iphone", "android", "both")
 PAYMENTS: tuple[str, ...] = ("app_features", "in_app", "at_place", "pay_later", "none")
 # how a message reaches a person, spelled as the builder reads it

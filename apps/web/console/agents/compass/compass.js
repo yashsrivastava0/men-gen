@@ -97,7 +97,7 @@
   "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper"],
   "package_view_keys": [
     "ready", "version", "title", "summary", "summary[].label", "summary[].text", "summary[].mark", "summary[].target",
-    "summary[].action", "summary[].reason", "pretend_note", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
+    "summary[].action", "summary[].reason", "summary[].remove_label", "pretend_note", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
     "please_check[].answers", "please_check[].answers[].id", "please_check[].answers[].text", "please_check[].proposal",
     "please_check[].answer", "please_check[].own_words", "groups", "groups[].name", "groups[].features",
     "groups[].features[].target", "groups[].features[].name", "groups[].features[].sentence",
@@ -2339,6 +2339,9 @@ CONTRACT*/
     tools.appendChild(smallButton(t("ui.pkg.change"), function () {
       el.appendChild(textRow(t("ui.pkg.change"), t("ui.pkg.save"), function (v) { touchPackage(key, line.action, line.target, "", v); }));
     }, line.text));
+    if (line.remove_label) {
+      tools.appendChild(smallButton(line.remove_label, function () { touchPackage(key, "remove_person", line.target.split(".")[0]); }, line.text));
+    }
     return el;
   }
   function packChoices(name, current, fixed, onPick) {

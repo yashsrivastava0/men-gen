@@ -218,6 +218,7 @@ class OutlineInput(Wire):
     known: list[str] = Field(default_factory=list)
     words: list[str] = Field(default_factory=list)
     keep: list[str] = Field(default_factory=list)  # records the person changed by hand
+    screens: str = ""  # how many screens this app should come to: "12 to 16"
 
 
 class AppOut(Wire):

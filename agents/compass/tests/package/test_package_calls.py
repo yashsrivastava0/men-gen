@@ -70,8 +70,9 @@ def test_the_call_is_safe_to_send(name: str) -> None:
     assert spec.id == f"cmp.{NAMES[name]}" and spec.id in CALL_PROFILES
     assert not spec.tools and spec.fallback and spec.mock_handler
     fields = set(spec.input_model.model_fields)
-    # everything that is made from the person's words is data for the model
-    assert fields - set(spec.untrusted_inputs) <= {"language", "wanted", "part", "of", "areas"}
+    # everything that is made from the person's words is data for the model ("screens" is a figure code counts)
+    ours = {"language", "wanted", "part", "of", "areas", "screens"}
+    assert fields - set(spec.untrusted_inputs) <= ours
     schema = to_strict_schema(spec.output_model)
     assert schema["additionalProperties"] is False
 
