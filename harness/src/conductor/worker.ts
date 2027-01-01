@@ -154,8 +154,9 @@ async function notes(p: Parts, id: string, attempt: number): Promise<string[]> {
   if (fresh.length === 0) return joined;
   const base = await d.workspace.syncCopy(task, sourceOf(p, task));
   await tasks.patch(id, { base_commit: base, seen_revision: fresh.at(-1)!.revision });
-  // its copy has every change now; it is told of those it feels, for each word is paid for again in every later turn
-  const felt = fresh.filter((n) => task.change !== null || (d.context.concerns?.(n, task.role) ?? true));
+  // its copy has every change now; it is told of those it feels, for each word is paid for again in every later turn.
+  // Work inside a change goes by the change's own plan, which its first message brought
+  const felt = task.change !== null ? [] : fresh.filter((n) => d.context.concerns?.(n, task.role) ?? true);
   return [...felt.map((n) => d.context.noteText(n)), ...joined];
 }
 

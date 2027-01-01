@@ -24,10 +24,16 @@ it('asks to move over before it resumes, and without the flag it does not', asyn
     lines.length = 0;
     const said = (await demo.conductor.act({ do: 'move-over' })).say;
     demo.acts.length = 0;
+    const { act } = demo.conductor;
+    demo.conductor.act = async (a) => { // the builder finds the change first, and says what to type to who has just typed it
+      if (a.do === 'move-over') demo.state.emit('build.changed', { status: 'paused', because: 'The builder was updated. Resume with --move-over.' });
+      return act(a);
+    };
     await run(['resume', 'demo', '--no-web', '--move-over'], ctx);
     expect(demo.acts.map((a) => a.do).slice(0, 2)).toEqual(['move-over', 'resume']);
     // one answer for the two: "already running" after a move, or the same refusal twice, would read as a fault
     expect(lines.filter((l) => l === said)).toHaveLength(1);
+    expect(lines.join('\n')).not.toContain('with --move-over');
     expect(lines.indexOf(said)).toBe(lines.indexOf('Moving this build over to the builder of today. The checks take about a minute.') + 1);
   } finally {
     await rm(dir, { recursive: true, force: true });
