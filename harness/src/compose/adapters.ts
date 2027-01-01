@@ -1,5 +1,5 @@
 /** Small bridges between what one part gives and what another part asks for. Each says why it is needed. */
-import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, PluginHost, RoleDefinition, RoleName, Settings, StateStore } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, PluginHost, RoleDefinition, RoleName, Settings, StateStore, TaskRecord } from '../contracts/index.ts';
 import { opHelp, opHelpText } from '../app-model/index.ts';
 import { tooAlike } from '../checks/look-variety.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
@@ -157,8 +157,9 @@ export function opHelpLine(op: ModelOpName): string {
 
 /** The gate wants every look fault as { id, at, why }; the generators give the contrast faults as { code, message, … }. */
 export function lookProblemsOf(paths: Pick<BuildPaths, 'root'>, axesMin: number | null) {
-  return (model: AppModel): { id: string; at: string; why: string }[] => [
+  return (model: AppModel, task?: TaskRecord): { id: string; at: string; why: string }[] => [
     ...lookProblems(model.look).map((p) => ({ id: `look.${p.code}`, at: [p.front, p.back, p.mode].filter(Boolean).join(' / ') || 'look', why: p.message })),
-    ...tooAlike(paths.root, model, axesMin), // design 7.20: unlike the apps built before, where the number is set
+    // design 7.20: unlike the apps built before, where the number is set. A look the user asked for is theirs.
+    ...(task?.brief['wish'] ? [] : tooAlike(paths.root, model, axesMin)),
   ];
 }

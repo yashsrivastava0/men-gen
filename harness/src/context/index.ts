@@ -76,7 +76,9 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       const text = await store.keep(`${task.phase} role ${task.role}${thirdTry ? ' try3' : ''}`, await roleBlock(deps, role, model, appDir, thirdTry), notes, pinned);
       const shared = await store.keep(`${task.phase} group ${task.role} ${group.key}`, group.text, notes, pinned);
       const since = Math.min(app.revision, text.revision, shared.revision);
-      const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root) : '';
+      // a look the user asked for is theirs: nothing is refused then (gate/judge/still.ts)
+      const least = task.brief['wish'] ? null : deps.config.settings.quality?.look_axes_min ?? null;
+      const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root, model.source.book_hash, least) : '';
       const own = await taskBlock({
         task, role, model, appDir, paths: deps.paths, inGroup: group.names, ...(deps.testsFor ? { testsFor: deps.testsFor } : {}),
         notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),

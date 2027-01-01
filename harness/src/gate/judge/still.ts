@@ -13,7 +13,7 @@ const AREA_ROLES = new Set(['rules', 'calls', 'data', 'kit']);
 
 export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged): Promise<Judgement> {
   const appDir = d.paths.staging;
-  if (task.role === 'art-director') return judgeLook(d, staged);
+  if (task.role === 'art-director') return judgeLook(d, task, staged);
   const problems: Problem[] = [];
   if (AREA_ROLES.has(task.role)) problems.push(...(await stubsLeft(d, task)));
   if (task.role === 'test-writer') {
@@ -44,11 +44,11 @@ export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, 
   return PASS;
 }
 
-function judgeLook(d: GateDeps, staged: Staged): Judgement {
+function judgeLook(d: GateDeps, task: TaskRecord, staged: Staged): Judgement {
   const found = d.models.check(staged.model).map((p) => problem(p.id, `${p.at}: ${p.why}`));
   if (found.length) return failWith(found);
   if (!d.lookProblems) return didNotRun('The contrast check is not connected to the gate.');
-  const look = d.lookProblems(staged.model).map((p) => problem(p.id, `${p.at}: ${p.why}`));
+  const look = d.lookProblems(staged.model, task).map((p) => problem(p.id, `${p.at}: ${p.why}`));
   return look.length ? failWith(look) : PASS;
 }
 

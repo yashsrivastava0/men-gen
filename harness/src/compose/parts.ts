@@ -101,7 +101,9 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
   const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
-  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems: lookProblemsOf(paths, config.settings.quality.look_axes_min), ask: modelPort.ask });
+  // a practice art director keeps the book's look: nobody chose a face, so there is none to hold apart from earlier apps
+  const lookProblems = lookProblemsOf(paths, config.live ? config.settings.quality.look_axes_min : null);
+  const gate = createGate({ paths, config, clock, state, workspace, processes, models, generators, checks, trials, lookProblems, ask: modelPort.ask });
   const forChanges = { paths, config, clock, state, workspace, processes, models, generators, modelPort, checks, trials, gate };
   const tables = createBackend({ processes, state });
   const requests = createRequests(forChanges);
@@ -117,7 +119,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   // MCP servers of the settings; started from the harness folder, so a path in `command` is read from there
   const tell = o.tell ?? ((line: string) => console.error(line));
   const plugins = createPlugins({
-    plugins: config.settings.plugins ?? {}, env, cwd: HARNESS_ROOT, fence,
+    plugins: config.settings.plugins ?? {}, env, cwd: HARNESS_ROOT, fence, maxSidePx: config.settings.pictures.max_side_px,
     warn: (plugin, say) => {
       state.log({ kind: 'process', result: 'did-not-run', what: 'plug-in', plugin, say });
       tell(say);

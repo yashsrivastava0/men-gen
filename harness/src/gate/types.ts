@@ -21,7 +21,7 @@ export interface GateDeps {
   checks: CheckService;
   trials: TrialService;
   /** contrast and other look rules of the app model; without it the art director's task is did-not-run */
-  lookProblems?(model: AppModel): { id: string; at: string; why: string }[];
+  lookProblems?(model: AppModel, task?: TaskRecord): { id: string; at: string; why: string }[];
   /** the second model (modelPort.ask); without it a test task with money, permission or saved-data tests is did-not-run */
   ask?: ModelPort['ask'];
   onRecorded?(tasks: TaskRecord[], revision: number | null): void | Promise<void>;
