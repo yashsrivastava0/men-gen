@@ -27,6 +27,12 @@ export function seen(name: string, input: Record<string, unknown>, text: string)
   return `grep "${String(input.pattern)}": ${files.length ? files.slice(0, 5).join(', ') + (files.length > 5 ? ` and ${files.length - 5} more` : '') : 'no match'}`;
 }
 
+/**
+ * Old tool results go as soon as this many tokens of them stand there: every later turn pays for them, and a small model loses
+ * its way in them. Each cut writes the cache anew from that place, so it is done rarely and in one big step.
+ */
+const BIG_CUT = 24_000;
+
 export class Conversation {
   private readonly deps: RunnerDeps;
   private readonly spec: WorkerSpec;
@@ -284,6 +290,7 @@ export class Conversation {
     for (const note of notes) this.agent?.steer(role === 'system' ? { role: 'system', content: note, timestamp: 0 } : { role: 'user', content: note, timestamp: 0 });
     if (hints.length) this.agent?.steer({ role: 'user', content: hints.join('\n'), timestamp: 0 });
     const next = [...context.messages, ...notes.map((n) => ({ content: n }))];
+    this.cut(context.messages, BIG_CUT);
     let left = this.room.left(this.model, settings.context, next);
     if (left < settings.context.reserve && this.cut(context.messages, settings.context.reserve / 2)) left = this.room.left(this.model, settings.context, next);
     if (left < settings.context.reserve) return { kind: 'handover', why: `The conversation is nearly full (${left} tokens left).` };

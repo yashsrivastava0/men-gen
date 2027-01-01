@@ -270,7 +270,7 @@ To keep the number small: one tool list per role and phase; one model and level 
 **Never:**
 
 1. Edit, reorder or remove an earlier message, result, picture or thinking block.
-2. Shorten or summarise old results in place. Summing up happens only by a new conversation.
+2. Shorten or summarise old results in place, with one exception: once 24,000 tokens of them stand before the last two replies, or the room runs short, they are all cut to their first line in one step that then stays (`src/runner/trim.ts`). The cache is written anew once for it, and every later turn is smaller. The saved conversation keeps them whole.
 3. Change the system block, the tool list or a tool description.
 4. Change the model or level.
 5. Build old messages again from data. Send what was stored.
