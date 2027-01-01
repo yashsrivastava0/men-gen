@@ -102,6 +102,8 @@ export interface RunOptions {
   env?: Record<string, string>; // added to a short clean list; the harness's own environment is never passed on
   sandbox?: 'model-code' | 'none'; // model-code: no write outside cwd and the extra folders, no outside network
   writable?: string[];
+  reach?: number[]; // loopback ports of this machine a boxed command may call; it can call no other
+  serves?: number; // the loopback port a boxed command listens on, which the harness then reaches
   stdin?: string;
   lowPriority?: boolean;
 }

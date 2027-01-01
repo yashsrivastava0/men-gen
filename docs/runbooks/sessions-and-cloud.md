@@ -60,4 +60,14 @@ A cloud machine has no `.env` and the work there uses no key, even if the enviro
 
 To carry a cloud session on to the Mac, `claude --teleport` in a clean checkout.
 
-Good for the cloud: code changes, tests, reviews, docs, long practice builds. Keep on the Mac: live runs, the phone, anything that needs the macOS safety box.
+Good for the cloud: code changes, tests, reviews, docs, long practice builds. Keep on the Mac: live runs and the phone.
+
+**The exception, on the owner's word:** the environment `mem-gen2` adds a Meta key to requests for `api.meta.ai` (D-511). A session there runs live with `META_API_KEY=dummy`.
+
+## The box around model-written code
+
+macOS uses `sandbox-exec`. Linux uses bubblewrap (`harness/src/workspace/sandbox-linux.ts`, installed by `cloud-setup.sh`): the system read only, its own process list, no capabilities, the person's home, other builds, the harness's settings and every `.env` of the project hidden. It is stricter on the network than macOS: the box has only its own loopback, and reaches this machine only on ports the harness names (the test browser, the app's server), carried over socket files. Without bubblewrap a real model is still refused.
+
+Not covered, on both systems: the test runner drives a browser that runs outside the box.
+
+A cloud image that forbids browser downloads: `export MDE_CHROMIUM=/opt/pw-browsers/chromium` (the setup script says so).

@@ -1,7 +1,7 @@
 /** Starts the app server of a build, waits until it answers, collects its lines, and keeps the preview alive (PLAN 2, row 13). */
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { HarnessError, exists, messageOf, newId } from '../core/index.ts';
+import { HarnessError, exists, messageOf, newId, freePort } from '../core/index.ts';
 import { clean } from './common.ts';
 import type { TrialDeps } from './common.ts';
 import type { BuiltApp, RunningApp, RunningProcess } from './types.ts';
@@ -23,7 +23,7 @@ export function createServe(deps: TrialDeps) {
     await mkdir(o.dataDir, { recursive: true });
     if (o.logFile) await mkdir(dirname(o.logFile), { recursive: true });
     const lines: string[] = [];
-    let port = o.port ?? 0;
+    let port = o.port || (await freePort()); // chosen here: a boxed server's port must be known before it starts
     let current: RunningProcess | null = null;
     let stopping = false;
     let writing: Promise<unknown> = Promise.resolve();
@@ -41,7 +41,7 @@ export function createServe(deps: TrialDeps) {
 
     async function start(): Promise<RunningProcess> {
       const child = await processes.start(`app-server-${o.mode}`, [tsx, 'runtime/server/main.ts'], {
-        cwd: app.dir, sandbox: 'model-code', writable: [o.dataDir],
+        cwd: app.dir, sandbox: 'model-code', writable: [o.dataDir], serves: port,
         env: {
           MDE_MODE: o.mode, MDE_STORE: o.store ?? 'memory', MDE_PORT: String(port), MDE_DATA: o.dataDir, MDE_WEB: app.webDir,
           MDE_VERSION: state.build().app_version, MDE_BUILD: app.key,

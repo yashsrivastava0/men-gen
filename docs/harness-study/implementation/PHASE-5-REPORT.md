@@ -9,7 +9,7 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 ## Pick up here (handed over, 2027-01-02)
 
 **Do not carry on from this page, and do not move this session to the cloud.** Phase 6 runs as a new cloud session
-started with the owner's own message; the brief is [PHASE-6.md](PHASE-6.md). Money: at most USD 10 of Meta (D-535
+started with the owner's own message; the brief is [PHASE-6.md](PHASE-6.md). Money: at most USD 10 of Meta (D-537
 replaces D-511). What follows are the notes of the Phase 5 session, kept for what they record.
 
 ### First, in this order

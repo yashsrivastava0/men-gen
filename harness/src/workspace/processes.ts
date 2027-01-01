@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 import type { BuildPaths, Processes, RunOptions, RunResult, RunningProcess } from '../contracts/index.ts';
 import { HarnessError, messageOf, redact, sha256 } from '../core/index.ts';
 import { killNoted, signalGroup, type ProcessNote } from './leftover-processes.ts';
-import { boxed, sandboxProfile } from './sandbox.ts';
+import { openRelay } from './relay.ts';
+import { boxed, sandboxWorks } from './sandbox.ts';
 
 const GRACE_MS = 2_000; // between the polite signal and the hard one
 const DEFAULT_LIMIT_MS = 600_000;
@@ -124,13 +125,28 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     o.signal?.throwIfAborted();
     const folders = privateFolders(paths.root);
     const env = cleanEnv(folders, o.env);
-    const full = o.sandbox === 'model-code'
-      ? boxed(cmd, sandboxProfile({ paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base }), options) : cmd;
-    const child: ChildProcess = spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
-    await new Promise<void>((resolve, reject) => {
-      child.once('spawn', resolve);
-      child.once('error', (error) => reject(new HarnessError('did-not-run', `The command ${cmd[0]} could not be started: ${messageOf(error)}`)));
-    });
+    // only the Linux box has a network of its own, so only there do the named ports need carrying
+    const carry = o.sandbox === 'model-code' && (o.reach?.length || o.serves) && process.platform === 'linux' && sandboxWorks().ok;
+    const ports = { ...(o.reach ? { reach: o.reach } : {}), ...(o.serves ? { serves: o.serves } : {}) };
+    const relay = carry ? await openRelay(folders.base, ports) : null;
+    let box = { cmd, done: (): void => undefined };
+    const release = (): void => { box.done(); relay?.close(); };
+    const start = (): ChildProcess => {
+      if (o.sandbox === 'model-code') box = boxed(cmd, { paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base }, { ...options, ...(relay ? { relay: { dir: relay.dir, ...ports } } : {}) });
+      const full = box.cmd;
+      return spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+    };
+    let child: ChildProcess;
+    try {
+      child = start();
+      await new Promise<void>((resolve, reject) => {
+        child.once('spawn', resolve);
+        child.once('error', (error) => reject(new HarnessError('did-not-run', `The command ${cmd[0]} could not be started: ${messageOf(error)}`)));
+      });
+    } catch (error) {
+      release();
+      throw error;
+    }
     const pid = child.pid!;
     let timedOut = false;
     let stopped = ''; // why the harness ended it, when not for its time
@@ -145,6 +161,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     const exited = new Promise<number | null>((resolve) => {
       child.once('close', (code) => {
         watched.delete(pid);
+        release();
         clearTimeout(timer);
         o.signal?.removeEventListener('abort', onAbort);
         alive.delete(pid);

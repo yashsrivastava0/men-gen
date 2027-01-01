@@ -1,8 +1,7 @@
 /**
- * The box around every process that runs model-written code (design 5.6): macOS `sandbox-exec`.
- * No box, no run: the command is refused as did-not-run, never started open. One exception, for the cloud machines
- * the harness is built on: a system that has no such box at all (Linux) and a caller that says no real model writes
- * code (practice mode). With a real model it is refused there too, until Linux has a box of its own.
+ * The box around every process that runs model-written code (design 5.6): macOS `sandbox-exec`, and on Linux
+ * bubblewrap (sandbox-linux.ts). No box, no run: the command is refused as did-not-run, never started open. One
+ * exception: a Linux without bubblewrap and a caller that says no real model writes code (practice mode).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
@@ -10,6 +9,8 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { BuildPaths } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError } from '../core/index.ts';
+import type { Ports } from './relay.ts';
+import { bwrapWorks, linuxBox, type Box, type BoxSpec } from './sandbox-linux.ts';
 
 const BOX = '/usr/bin/sandbox-exec';
 let works: { ok: boolean; why: string } | null = null;
@@ -17,6 +18,7 @@ let works: { ok: boolean; why: string } | null = null;
 /** Tried once: it is missing on Linux, and it cannot run inside another sandbox. */
 export function sandboxWorks(): { ok: boolean; why: string } {
   if (works) return works;
+  if (process.platform === 'linux') return (works = bwrapWorks());
   if (!existsSync(BOX)) return (works = { ok: false, why: 'sandbox-exec is not on this machine' });
   const test = spawnSync(BOX, ['-p', '(version 1)(allow default)', '/usr/bin/true'], { encoding: 'utf8', env: {} });
   return (works = { ok: test.status === 0, why: test.status === 0 ? '' : `sandbox-exec does not work here: ${(test.stderr || String(test.error ?? '')).trim()}` });
@@ -72,9 +74,10 @@ export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: st
   ].join('\n');
 }
 
-export function boxed(cmd: string[], profile: string, o: { openWhereNoBox?: boolean } = {}): string[] {
+/** `done` is called once the command has ended. */
+export function boxed(cmd: string[], spec: BoxSpec, o: { openWhereNoBox?: boolean; relay?: { dir: string } & Ports } = {}): Box {
   const can = sandboxWorks();
-  if (!can.ok && o.openWhereNoBox && process.platform !== 'darwin') return cmd;
+  if (!can.ok && o.openWhereNoBox && process.platform !== 'darwin') return { cmd, done: () => undefined };
   if (!can.ok) throw new HarnessError('did-not-run', `The command was not run: ${can.why}, and code written by a model never runs without the box.`);
-  return [BOX, '-p', profile, ...cmd];
+  return process.platform === 'linux' ? linuxBox(cmd, spec, o.relay) : { cmd: [BOX, '-p', sandboxProfile(spec), ...cmd], done: () => undefined };
 }

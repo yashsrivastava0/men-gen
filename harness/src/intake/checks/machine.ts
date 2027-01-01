@@ -50,11 +50,16 @@ export const thisMachine: Machine = {
   hasPath: exists,
   async chromium() {
     const { chromium } = await import('playwright');
-    const path = chromium.executablePath();
+    const path = process.env['MDE_CHROMIUM'] || chromium.executablePath();
     return (await exists(path)) ? path : null;
   },
-  sandbox: () => new Promise((done) => execFile('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true'], { timeout: 10_000 },
-    (error) => done(error ? `sandbox-exec: ${error.message.split('\n')[0]}` : ''))),
+  sandbox: () => new Promise((done) => {
+    // the same two boxes workspace/ uses; a part may not import another, so the one trial line stands here too
+    const [name, tool, args] = process.platform === 'linux'
+      ? ['bubblewrap', '/usr/bin/bwrap', ['--ro-bind', '/', '/', '--unshare-all', '/usr/bin/true']]
+      : ['sandbox-exec', '/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true']];
+    execFile(tool, args, { timeout: 10_000 }, (error) => done(error ? `${name}: ${error.message.split('\n')[0]}` : ''));
+  }),
   portFree: (port) => new Promise((done) => {
     const server = createServer();
     server.once('error', () => done(false));
@@ -79,7 +84,7 @@ export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb
     item('M3', 'block', free >= o.freeMinGb ? [] : [`${free.toFixed(1)} GB free`], `Less than ${o.freeMinGb} GB of the disk is free.`, 'Make room on the disk.', 'There is room on the disk.'),
     item('M4', 'block', (await m.portFree(o.port)) ? [] : [`port ${o.port}`], 'The port of the preview is taken.', 'Close the other program or change preview.port.', `Port ${o.port} is free.`),
     item('M5', 'block', browser ? [] : ['Chromium'], 'The browser for the checks is not installed.', 'Run: pnpm exec playwright install chromium.', 'The browser for the checks is installed; it was not started here.'),
-    item('M7', 'warn', [await m.sandbox()].filter(Boolean), 'The box around the commands of a worker does not work on this Mac.', 'Do not run a real model here before it works.', 'A boxed command runs.'),
+    item('M7', 'warn', [await m.sandbox()].filter(Boolean), 'The box around the commands of a worker does not work on this machine.', 'Do not run a real model here before it works.', 'A boxed command runs.'),
     notRun('M2', 'info', 'The lockfile of the template was not compared with the installed libraries.'),
     checkMemory(await m.freeMemoryGb().catch(() => null)),
     await checkLock(() => m.lockHeld(paths.state)),

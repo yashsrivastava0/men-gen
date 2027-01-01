@@ -1,6 +1,6 @@
 # Phase 6: the first real app, on Meta's models (the last phase)
 
-Written 2027-01-02, for the cloud. Phase 5 is stopped; **this phase takes over everything it left.** The owner's words on money, machine and git are D-535; the owner's start message wins where it differs from this page.
+Written 2027-01-02, for the cloud. Phase 5 is stopped; **this phase takes over everything it left.** The owner's words on money, machine and git are D-537; the owner's start message wins where it differs from this page.
 
 **Run by:** one Claude Code **cloud** session in environment `mem-gen2` (`env_01TCS3KEhfWENkkskxoewnTy`), Auto mode, model Opus, effort high, with several helpers. It is a **new** session, started with the owner's message. The old Phase 5 session does not run it.
 
