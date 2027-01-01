@@ -7,6 +7,7 @@ import { EXIT } from '../exit.ts';
 import { plain } from '../live-lines.ts';
 import { findRunning } from '../running.ts';
 import { mustExist, withApp } from '../with-app.ts';
+import { questionLine } from './status.ts';
 
 async function actOn(ctx: CliContext, app: string, action: UserAction): Promise<number> {
   await mustExist(ctx, app);
@@ -21,7 +22,9 @@ async function actOn(ctx: CliContext, app: string, action: UserAction): Promise<
     const code = await drive(ctx, harness, { web: false, port: null, yes: false, first: action });
     if (code === EXIT.refused || code === EXIT.broke || action.do !== 'wish') return code === EXIT.waits ? EXIT.ok : code;
     const change = harness.conductor.snapshot().changes.at(-1);
-    if (change) ctx.out(plain(change.say));
+    const asked = change && harness.conductor.snapshot().questions.find((q) => q.answer === null && q.id.includes(change.id));
+    if (asked) ctx.out(`${questionLine(asked)}\nTo answer: answer ${app} "<one of these, or its number>" --question ${asked.id}`);
+    else if (change) ctx.out(plain(change.say));
     return change?.status === 'done' ? EXIT.ok : code;
   });
 }

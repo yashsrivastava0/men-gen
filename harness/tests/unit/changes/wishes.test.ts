@@ -140,6 +140,15 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     expect(change).toMatchObject({ status: 'queued', say: 'Noted. I will make this change as soon as your app is ready to try.' });
   });
 
+  it('example entries a model wrote need no worker and no test writer', async () => {
+    const w = await world({ live: true, impact: { screens: [{ id: 'SCR-001', why: ['its example entries changed'] }] } });
+    (w.deps as { modelPort: unknown }).modelPort = { ask: async () => ({ text: JSON.stringify({ kind: 'data', understanding: 'Two more tasks', operations: [{ op: 'demo.set_row', thing: 'Task', set: 'typical', values: { id: 'demo_9', title: 'Wrap the lamp' }, why: 'asked' }] }), cost_micro_usd: 1 }) };
+    const service = createChanges(w.deps);
+    await service.wish('show two more example tasks');
+    expect(await drive(w, service)).toEqual([]);
+    expect(only(w)).toMatchObject({ status: 'done', after_version: 'v2', proven: 'not proven' });
+  });
+
   it('a wish that names what to change is not vague', () => {
     expect(['make it nicer', 'improve the home screen', 'make the corners rounder', 'rename "Save" to "Keep"', 'show how long each task takes', 'it looks boring'].map(vague))
       .toEqual([true, true, false, false, false, true]);

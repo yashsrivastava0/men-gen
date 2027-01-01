@@ -24,7 +24,8 @@ const RUNNING = ['planning', 'asking', 'building', 'publishing'];
 /** the two ways out of a change on hold, as its question offers them */
 const HELD = ['Try again', 'Drop it'];
 const SAYS_YES = /^(yes|ok|okay|sure|build it|go ahead)\b/i;
-const VALUES_ONLY = new Set(['word.set_text', 'word.add', 'look.set', 'app.set']);
+const DEMO_ONLY = new Set(['demo.set_row', 'demo.set_recipe']);
+const VALUES_ONLY = new Set(['word.set_text', 'word.add', 'look.set', 'app.set', ...DEMO_ONLY]);
 /** the reasons of an impact report that show on the screen itself; the others say that something it uses changed */
 const SHOWS = /^(its |the screen is new|the text |the rule |it opened )/;
 
@@ -215,7 +216,8 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       return [{ ...base, kind: 'change', role: 'editor', title: `Shared parts for: ${change.wish}`, screens: p.screens, lease: ['shared/calls/', 'shared/rules/', 'shared/demo/', 'shared/upgrades/', 'frontend/kit/', 'frontend/theme/'], brief: { ...brief(change, p, stage), goal: 'Change the app model with model_op and the shared parts. Leave the screens and the tests alone.' } }];
     }
     if (stage === 'tests') {
-      if (kind === 'look') return [];
+      // demo rows change no behaviour: the gate's own tests run on them, and a test that wants one certain row proves nothing more
+      if (kind === 'look' || (ops.length > 0 && ops.every((o) => DEMO_ONLY.has(o.op)))) return [];
       // a screen that shows nothing new gets no test writer: its test could never fail on the version before
       const shows = new Set([...p.reading!.screens, ...(p.impact?.screens.filter((x) => x.why.some((why) => SHOWS.test(why))).map((x) => x.id) ?? [])]);
       const own = p.screens.filter((s) => shows.has(s));
