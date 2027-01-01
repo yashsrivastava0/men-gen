@@ -4,7 +4,7 @@ import type { Problem } from '../../contracts/index.ts';
 import { kindOf } from '../deps.ts';
 import type { SourceView } from '../source.ts';
 import { walk } from '../source.ts';
-import { at, type HouseRule } from './rule.ts';
+import { at, type HouseRule, type RuleContext } from './rule.ts';
 
 interface Import { module: string; names: string[]; node: ts.Node; typeOnly: boolean }
 
@@ -73,6 +73,9 @@ export function refusedImport(path: string, i: Import): string | null {
   return null;
 }
 
+/** a library the owner added by settings, or a file of it; the lint of the template reads the same list */
+const ofOwner = (i: Import, ctx: RuleContext): boolean => (ctx.libraries ?? []).some((name) => i.module === name || i.module.startsWith(`${name}/`));
+
 const each = (file: SourceView, id: string, test: (i: Import) => string | null): Problem[] =>
   importsOf(file).flatMap((i) => {
     const why = test(i);
@@ -80,7 +83,7 @@ const each = (file: SourceView, id: string, test: (i: Import) => string | null):
   });
 
 export const importRules: HouseRule[] = [
-  { id: 'HR-03', covers: ['screen', 'kit', 'call'], what: 'an import this folder may not have', find: (f) => each(f, 'HR-03', (i) => refusedImport(f.path, i)) },
+  { id: 'HR-03', covers: ['screen', 'kit', 'call'], what: 'an import this folder may not have', find: (f, ctx) => each(f, 'HR-03', (i) => (ofOwner(i, ctx) ? null : refusedImport(f.path, i))) },
   {
     id: 'HR-20', covers: ['screen', 'kit'], what: 'phone parts that do nothing on the web',
     find: (f) => each(f, 'HR-20', (i) => {
@@ -88,7 +91,7 @@ export const importRules: HouseRule[] = [
       return bad.length ? `${bad.join(', ')} does nothing or something else on the web. Use ask() or phone.<ability> from "@runtime".` : null;
     }),
   },
-  { id: 'HR-24', covers: ['screen', 'kit'], what: 'an effect without a fallback', find: (f) => each(f, 'HR-24', (i) => (EFFECTS.test(i.module) && !i.typeOnly ? `"${i.module}" has no fallback here. Use GradientSurface or GlassSurface of "@kit", which have one.` : null)) },
+  { id: 'HR-24', covers: ['screen', 'kit'], what: 'an effect without a fallback', find: (f, ctx) => each(f, 'HR-24', (i) => (EFFECTS.test(i.module) && !i.typeOnly && !ofOwner(i, ctx) ? `"${i.module}" has no fallback here. Use GradientSurface or GlassSurface of "@kit", which have one.` : null)) },
   {
     id: 'HR-30', covers: ['call'], what: 'storage outside the store contract',
     find: (f) => each(f, 'HR-30', (i) => (STORAGE.test(i.module) || /^runtime\/server\/./.test(appTarget(f.path, i.module)) ? `A call may not reach "${i.module}". Read and write through tx.` : null)),

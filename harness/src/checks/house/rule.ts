@@ -9,6 +9,7 @@ export interface RuleContext {
   model: AppModel;
   screen: ScreenModel | null;
   classes: Set<string>; // theme names read from global.css: color-main, text-title …
+  libraries?: string[]; // added by the owner (shared/libraries.json): a screen or a part may import them
   spoken: Set<string>; // texts of the demo and test data (HR-18)
 }
 export interface HouseRule {

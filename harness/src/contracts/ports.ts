@@ -138,7 +138,7 @@ export interface Generators {
   generate(model: AppModel, appDir: string): Promise<GeneratedManifest>;
   /** writes a seed only where the file is absent: call stubs, kit stubs, screen placeholders */
   seed(model: AppModel, appDir: string): Promise<string[]>;
-  /** writes the libraries of the settings into a new app; what is wrong when one is not installed, else null */
+  /** writes the libraries of the settings into a new app, or one that moves to a newer template; what is wrong when one is not installed, else null */
   addLibraries?(appDir: string, libraries: Settings['libraries']): Promise<string | null>;
   /** a screen with every part drawn and nothing working; only to test the tests */
   shell(model: AppModel, screen: string): string;

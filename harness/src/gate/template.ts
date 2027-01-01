@@ -72,10 +72,12 @@ export async function moveTemplate(d: GateDeps, preview: Preview, baseline: Base
   if (files.length) await d.workspace.applyFiles(template, staging, files);
   const model = await d.models.load(staging);
   // what code writes into an app comes from the newer generators too: it is written against the newer template
+  const lacking = await d.generators.addLibraries?.(staging, d.config.settings.libraries); // the template's own files know nothing of them
+  if (lacking) return no(lacking);
   const generated = !(await d.generators.verify(model, staging)).same;
   if (generated) await d.generators.generate(model, staging);
-  if (!files.length && !generated) return { ...done, nothing: true };
   const commit = await d.workspace.commitAll(staging, 'The builder was updated: the newer template files', {});
+  if (!(await d.workspace.changedPaths(staging, live.commit, commit)).length) return { ...done, nothing: true };
 
   const built = await buildAndStart(d, staging, model, 'gate', Object.keys(model.screens));
   if (built.kind === 'did-not-run') return no(`The newer files could not be tried: ${built.why}`);

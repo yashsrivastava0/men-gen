@@ -67,13 +67,14 @@ export function createChecks(deps: ChecksDeps): CheckService {
   async function house(s: Scope): Promise<{ problems: Problem[]; note?: string }> {
     const css = await readFile(join(s.appDir, 'global.css'), 'utf8').catch(() => '');
     const theme = themeNames(css);
+    const libraries = Object.keys(JSON.parse(await readFile(join(s.appDir, 'shared/libraries.json'), 'utf8').catch(() => '{}')) as object);
     const out: Problem[] = []; const allowed = new Set<string>();
     const states = new Map<string, { thing: string; values: Record<string, unknown> }[]>();
     for (const file of await sources(s)) {
       if (isStarter(file.text)) continue;
       const id = screenOfPath(file.path);
       if (id && !states.has(id)) states.set(id, await testRows(join(deps.paths.live, 'tests', id, 'states')));
-      const found = runHouseRules(file, { model: s.model, screen: id ? s.model.screens[id] ?? null : null, classes: theme, spoken: spokenValues({ model: s.model }, id ? states.get(id) : []) });
+      const found = runHouseRules(file, { model: s.model, screen: id ? s.model.screens[id] ?? null : null, classes: theme, libraries, spoken: spokenValues({ model: s.model }, id ? states.get(id) : []) });
       for (const p of found) { const by = excepted(p, s); if (by) allowed.add(`${p.check} (${by})`); else out.push(p); }
     }
     return { problems: out, ...(allowed.size ? { note: `allowed exceptions: ${[...allowed].sort().join(', ')}` } : {}) };

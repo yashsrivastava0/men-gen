@@ -70,6 +70,17 @@ describe('moving a built app to the newer template', () => {
     expect(await w.live('app/__kit.tsx')).toBe('the newer gallery');
   });
 
+  test('the libraries the owner added are told again after the template gave its own sheet, and an app can get one this way', async () => {
+    await put(w.paths.template, 'runtime/api-sheet.txt', 'THE RUNTIME');
+    w.deps.config.settings.libraries = { 'fuse.js': { version: '7.1.0', use: 'search' } };
+    w.deps.generators.addLibraries = async (dir) => { await put(dir, 'runtime/api-sheet.txt', 'THE RUNTIME and fuse.js'); return null; };
+    expect(await w.gate.moveTemplate()).toEqual({ ok: true, say: '' });
+    expect(await w.live('runtime/api-sheet.txt')).toBe('THE RUNTIME and fuse.js');
+    expect(await w.gate.moveTemplate()).toMatchObject({ ok: true, nothing: true });
+    w.deps.generators.addLibraries = async () => 'The library fuse.js 7.1.0 of your settings is not installed.';
+    expect(await w.gate.moveTemplate()).toMatchObject({ ok: false, say: expect.stringContaining('not installed') });
+  });
+
   test('a file the app changed stays when the template did not change it', async () => {
     await appChanges('frontend/theme/cx.ts', 'cx of the app');
     await newer('cx 1');

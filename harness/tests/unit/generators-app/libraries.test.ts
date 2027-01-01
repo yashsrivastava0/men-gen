@@ -49,6 +49,8 @@ describe('libraries by settings', () => {
     await writeFile(join(dir, 'frontend/screens/SCR-001/Screen.tsx'), "import * as Asset from 'expo-asset';\nexport default function Screen() { return Asset ? null : null; }\n");
     expect(await lint(dir)).not.toContain('HR-03');
     expect((JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as { dependencies: object }).dependencies).toMatchObject({ zod: '4.6.7', 'expo-asset': version });
+    await addLibraries(dir, { 'expo-asset': { version, use: 'reading a bundled file' } }); // again, after a move to a newer template
+    expect((await readFile(join(dir, 'runtime/api-sheet.txt'), 'utf8')).match(/LIBRARIES THE OWNER ADDED/g)).toHaveLength(1);
     expect(await readFile(join(dir, 'runtime/api-sheet.txt'), 'utf8')).toContain(`- expo-asset ${version}: reading a bundled file`);
   }, 250_000);
 });

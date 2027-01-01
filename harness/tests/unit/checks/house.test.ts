@@ -72,6 +72,14 @@ describe('one look in an app (HR-32)', () => {
   });
 });
 
+describe('a library the owner added by settings', () => {
+  it('may be imported by a screen; one that was not added may not', () => {
+    const found = (libraries: string[]) => runHouseRules(openSource(S, "import Fuse from 'fuse.js';\nimport { x } from 'fuse.js/basic';\nimport pad from 'left-pad';"), { ...ctx, libraries }).map((p) => p.message);
+    expect(found([])).toHaveLength(3);
+    expect(found(['fuse.js'])).toEqual([expect.stringContaining('"left-pad"')]);
+  });
+});
+
 describe('house rules (design 7.4)', () => {
   it('has one case for each rule', () => expect(CASES.map((c) => c[0]).sort()).toEqual(HOUSE_RULES.map((r) => r.id).sort()));
   it.each(CASES)('%s catches the bad example and not the good one', (rule, path, bad, good) => {
