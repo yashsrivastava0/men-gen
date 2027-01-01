@@ -32,25 +32,25 @@ Live settings for Claude are written outside git with `budget.vendor_total.anthr
 
 ## Speed
 
-| | Baseline (commit `2652c85c`, Box by Box, practice) | Now |
-| --- | --- | --- |
-| Minutes to the first preview | more than 53.9 (not there when the app restarted and stopped it) | running |
-| Most screens in progress at once | not yet computed | running |
+| Box by Box, practice, to the first preview | Baseline (`2652c85c`) | First run (`6d7f08df`) | After the gate fix (`c2ac07d8`) |
+| --- | --- | --- | --- |
+| Minutes | more than 53.9 (stopped there by an app restart, not yet at preview) | 45.2 | **33.7** |
+| Screens written at once, most | 3 | 8 | 7 |
+| Peak memory of the build | not measured | 7.2 GB | 7.3 GB (swap did not grow) |
 
-So D5 is shown if the new code reaches its first preview in 35.9 minutes or less. **It did not** (2027-01-01 run of
-the code with `6d7f08df`): its last stage began at 34.6 minutes. Where the time went, from the build's own log:
+**D5 is shown:** 33.7 minutes against more than 53.9 is at least 37% faster, and the screens were written 7 or more at
+once. Both runs of the new code did the same work: 753 checks with the same results (729 passed, 2 failed, 22 did not
+run), 19 screens published and 1 left as a placeholder. Not a like-for-like number for the baseline, which never got
+there; this is one run each, on a Mac that had other work in the first two.
 
-- Phases 2b and 3 took 10.5 and 13.2 minutes, phase 4 (the screens) 8.4 against 19.6 before.
-- The gate takes one batch at a time and everything waits for it. In phase 3 it spent 10.3 minutes with screen tests
-  running, nearly all of them the "new tests must fail on an empty screen" runs, where each missing button is waited for
-  (up to 10 s a click, 5 s an expectation), first on the empty screen and then on the shell.
-- In phase 2b it ran the whole-app check 19 times (19 s each), some of them for a copy of the published app that only
-  needed unit tests.
+What was slow in the first run and is fixed in `c2ac07d8` (D-509): the gate takes one batch at a time and everything
+waits for it. Its tries of new tests on an empty screen waited out 10 s and 5 s for each missing thing (one screen 71 s,
+now 26 s, same ten failures; a test that proves nothing is still refused); the whole check re-ran 206 component tests on
+unchanged inputs (35 s, now 3 s); and it built a copy of the published app only to run its unit tests.
 
-**Fixed in `c2ac07d8` (D-509), each seen on the built app:** one screen's tries on an empty screen and the shell went
-from 71 s to 26 s with the same ten failures, and a test that proves nothing still passes on the shell and is refused;
-the whole check of an unchanged app went from 35 s to 3 s; the published app is copied, not built, for its unit results.
-A second timed run of the fixed code is running.
+**Found by these runs and fixed:** the placeholder was the Welcome screen, broken by this phase's own sign-in fix (B2):
+Box by Box keeps sign-in codes in its own record, the gym book does not, and the practice handler assumed the second.
+Seen fixed on the built app (the route answers 200 with the saved row); **not yet seen in a whole build**.
 
 ## Memory on the owner's Mac, and the cloud
 
@@ -60,7 +60,8 @@ time, 2 trial and 2 check seats and 1 type thread (`6d7f08df`). With this the ti
 and the Mac's swap did not grow.
 
 The first timed build was stopped by force after 30 s and left four test servers behind (1.3 GB); they were stopped
-by hand. Whether a normal stop leaves any is being checked in the second run.
+by hand. A normal stop leaves none (seen in the second run), but it first lets the step in progress finish, which in
+the backend stage takes minutes; a second Ctrl+C stops at once.
 
 A Claude cloud session does not give more room: about 4 processor cores, 16 GB of memory and 30 GB of disk, with no
 stated way to raise them, and it keeps `ANTHROPIC_API_KEY` from commands
