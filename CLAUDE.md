@@ -87,7 +87,7 @@ Commit policy, tags, branch and merge rules, and the `agents/` and `apps/web/` r
 
 A git safety net for traceability and an easy revert, nothing more. It says nothing about how you plan, reason, use tools or subagents; work the way you work.
 
-**Branches (owner's order, 2026-12-23, D-257): work on the branch that is checked out, and never create a branch on your own.** The repository has two branches, `main` and the working branch named in `docs/implementation/CURRENT_STATE.md` (today `feat/combined-work`). Small, medium and major tasks are committed on the current branch. A new branch is made only for a complete overhaul, and only after the owner's yes.
+**Branches (owner's order, 2026-12-23, D-257): work on the branch that is checked out, and never create a branch on your own.** The repository has two branches, `main` and the working branch named in `docs/implementation/CURRENT_STATE.md` (today work is on `main` itself, D-523; `feat/combined-work` is a level copy). Small, medium and major tasks are committed on the current branch. A new branch is made only for a complete overhaul, and only after the owner's yes.
 
 | Task size | Before you start | While you work and when done |
 | --- | --- | --- |

@@ -2,9 +2,11 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
+> **2027-01-02 (D-523): work goes on on `main`, and `main` holds every commit GitHub has ever recorded for this repository.** `feat/combined-work` and `claude/agent-5-phase-5-c1d1fc` were level with it when this was checked. Three old branches wait for the owner to delete them on GitHub: `claude/agent-5-progress-3a2db3`, `claude/compass-agent-improvements-349a3f`, `claude/vigilant-archimedes-2jljsk`; nothing in them is missing from `main`.
+
 > **2027-01-02 (agent 5, Phase 5): paused on the owner's word, and `main` holds it all.** What is done, what is left and the exact commands: `docs/harness-study/implementation/PHASE-5-REPORT.md`, "Pick up here". Work goes on in `claude/agent-5-phase-5-c1d1fc`; `main` and `feat/combined-work` were level with it when it paused. No app has been built by real Claude in this phase.
 
-> **2027-01-01 (branches and old code, D-520 to D-522): `main` holds every branch except `claude/agent-5-phase-5-c1d1fc`, and `feat/combined-work` is at the same commit.** Those are the three branches to keep; the other `claude/*` branches hold nothing that `main` lacks and wait for the owner to delete them on GitHub. Compass lost two old paths that no started app used: the drafting of screens and the older question engine (30 calls are now 26). Practice talks give the same result as before. No live call was made.
+> **2027-01-01 (branches and old code, D-520 to D-522): the branches were brought together and old code was removed.** (At that time without the phase 5 branch; it came in later, see above.) Compass lost two old paths that no started app used: the drafting of screens and the older question engine (30 calls are now 26). Practice talks give the same result as before. No live call was made.
 
 > **2027-01-01 (agent 5, session A): the harness runs the whole way in practice mode, and that is on `main`** (merged on the owner's word). No live call was made, so nothing says how a real model does. Report: `docs/harness-study/implementation/night/REPORT-A.md`. Agent 5's decisions D-475 and D-476 are now D-499 and D-500.
 >

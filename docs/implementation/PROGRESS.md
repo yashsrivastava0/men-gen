@@ -676,5 +676,6 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Compass: the old drafting of screens removed (f643deb8)
 - [x] Compass: the older question engine removed (d26737ac)
 - [x] The one test that failed on `main` passes again (2fecf7a0)
+- [x] Phase 5 is in `main` too; every commit GitHub recorded is in `main` (D-523)
 - [ ] The owner deletes the three merged `claude/*` branches on GitHub (this machine is refused)
 - [ ] Left for later: the talk without the package (cut 3 of `PLAN-compass-old-code-removal.md`) and the old Brief sections (after A17)
