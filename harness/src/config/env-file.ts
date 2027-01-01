@@ -19,8 +19,8 @@ export function parseEnv(text: string): Env {
 }
 
 /**
- * The files the harness reads, the first one winning: its own `.env`, then the repository's, so keys kept at the top of
- * the repository are found. A git worktree has no `.env` of its own: the main checkout's is read.
+ * Settings and keys stand in the one `.env` at the top of the repository, like those of every other engine. A git worktree
+ * has none of its own: the main checkout's is read. A `harness/.env` from before is still read, and wins.
  */
 export function envFiles(harness: string): string[] {
   const repo = dirname(harness);

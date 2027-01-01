@@ -34,10 +34,10 @@ This is **practice mode**: no key, no network, no cost, made-up answers. From an
 
 ## Keys and settings: one file
 
-All five engines read one `.env`, here in the main folder. It stays on your computer: git never takes it.
+All five engines read one `.env`, here in the main folder. It stays on your computer: git never takes it. This makes one, and leaves an existing one as it is:
 
 ```bash
-cp .env.example .env
+cp -n .env.example .env
 ```
 
 Fill in one key of a model maker. Real models cost money: read [live-llm-budget](docs/runbooks/live-llm-budget.md), then set `LLM_MODE=live`. Without that, everything stays practice.

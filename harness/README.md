@@ -14,7 +14,7 @@ pnpm install && (cd template && pnpm install)
 node src/cli/main.ts help
 ```
 
-Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. Keys may also sit in the `.env` at the top of the repository (in a git worktree, the main checkout's); `harness/.env` wins over it.
+Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, put one AI key in the `.env` **at the top of the repository** (`.env.example` there lists the names) and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. A git worktree reads the main checkout's. A `harness/.env` from before is still read and wins, so delete it once its keys are in the one at the top.
 
 ### Choosing the model
 
@@ -22,7 +22,7 @@ Nothing here needs a code change. `models` shows the result before anything is s
 
 | You want | Do this |
 | --- | --- |
-| nothing special | put one key in `harness/.env`. A job gets the first model of its tier whose vendor has a key, so an Anthropic key wins |
+| nothing special | put one key in the `.env` at the top of the repository. A job gets the first model of its tier whose vendor has a key, so an Anthropic key wins |
 | **one model for every job** | `--model <id>`, for example `--model muse-spark-1.3`. For every build: a line `model: <id>` in `config/settings.yaml` |
 | one vendor only | `--settings config/vendors/<vendor>.yaml` (table below) |
 | another model for one job | in a file of your own for `--settings`, for example `jobs: {screen: {model: muse-spark-1.3}}` |

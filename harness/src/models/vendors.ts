@@ -118,7 +118,7 @@ export function noKeyHelp(models: Record<string, ModelRecord>, choices: string[]
   const could = Object.values(models).filter((m) => choices.includes(m.id));
   const paid = could.filter((m) => !m.free); // a vendor that only gives small free models is named when there is nothing else
   const names = [...new Set((paid.length ? paid : could).flatMap((m) => keyNamesOf(m.vendor).slice(0, 1)))];
-  return names.length === 1 ? `Put the key in harness/.env: ${names[0]}.` : `Put one key in harness/.env: ${names.join(' or ')}. One vendor is enough.`;
+  return names.length === 1 ? `Put the key in the .env at the top of the repository: ${names[0]}.` : `Put one key in the .env at the top of the repository: ${names.join(' or ')}. One vendor is enough.`;
 }
 
 /** Whether the installed library lists the price of our table. Our table is what the money limit uses. */
@@ -155,5 +155,5 @@ export function keyFor(record: ModelRecord, env: Record<string, string | undefin
       return value;
     }
   }
-  throw new HarnessError('key', `No key for the model ${record.id}: set ${vendorOf(record).keys[0]} in harness/.env.`);
+  throw new HarnessError('key', `No key for the model ${record.id}: set ${vendorOf(record).keys[0]} in the .env at the top of the repository.`);
 }

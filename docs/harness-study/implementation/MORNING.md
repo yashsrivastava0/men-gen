@@ -37,10 +37,10 @@ node src/cli/main.ts check ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-cl
 In `config/settings.yaml`, line `budget:`, change `build: 60000000` (USD 60) to `build: 8000000` (USD 8, the repository's ceiling for live calls). The harness counts money from the prices in `config/models.yaml`, so look at your provider's page too.
 
 ```bash
-cp .env.example .env
+(cd .. && cp -n .env.example .env)
 ```
 
-Put `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in `.env`. Never paste a key into a chat. This next command calls no model and shows which model each job gets:
+Put `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` in the `.env` at the top of the repository. Never paste a key into a chat. This next command calls no model and shows which model each job gets:
 
 ```bash
 LLM_MODE=live node src/cli/main.ts models
