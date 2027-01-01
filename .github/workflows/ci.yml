@@ -1,16 +1,63 @@
 name: ci
+# Every offline test of every part a push changed, each part on its own machine. This is where whole suites run:
+# on a person's computer `just check` runs only what is near a change (D-526).
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # every part, changed or not
 
 # Least privilege: the jobs only read the repository (no token write scopes).
 permissions:
   contents: read
 
+# a newer push replaces a run that has not ended; what it skipped is still compared, see "what"
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci:
+  what:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      parts: ${{ steps.parts.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - id: parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          REF: ${{ github.ref_name }}
+        run: |
+          base=""
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then base="$PR_BASE"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            # the last commit that passed, not the last push: a cancelled or failed run is looked at again
+            base="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f branch="$REF" -f status=success -f per_page=1 --jq '.workflow_runs[0].head_sha // ""')"
+          fi
+          # without a commit to compare with, every part
+          parts="$(python scripts/check.py --list-parts --base "${base:-none}")"
+          echo "compared with: ${base:-nothing}; parts: $parts"
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  part:
+    needs: what
+    if: needs.what.outputs.parts != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.what.outputs.parts) }}
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine
@@ -29,7 +76,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - uses: extractions/setup-just@v2
       - run: uv python install 3.13
-      - run: just bootstrap
-      - run: just ci
+      - run: uv sync --frozen --all-packages
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.30.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: the packages of the harness and its app template
+        if: matrix.part == 'harness'
+        run: |
+          (cd harness && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium)
+          (cd harness/template && pnpm install --frozen-lockfile)
+      - name: the packages of the website
+        if: matrix.part == 'web'
+        run: cd apps/web/app && pnpm install --frozen-lockfile
+      - run: uv run python scripts/check.py ${{ matrix.part }} --database

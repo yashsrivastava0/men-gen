@@ -97,8 +97,14 @@ layers:
     uv run lint-imports --cache-dir .cache/import-linter
 
 # --- tests ----------------------------------------------------------------
+# the tests, lint and types near the changed files; or every offline check of the parts named (--dry-run lists them):
+# compass research spec verify spec-core shared web harness repo
+check *ARGS:
+    uv run python scripts/check.py {{ARGS}}
+
+# every offline Python test: GitHub does this on each push to main; on a small computer use `just check`
 test:
-    uv run pytest -m "not integration and not e2e and not live" -q
+    uv run python scripts/heavy.py "pytest -q -n 3 --dist worksteal" -m "not integration and not live"
 
 test-int: db-up
     uv run pytest -m integration -q
@@ -124,6 +130,10 @@ docs-check:
 # what this project is running (in every checkout) and its memory; --stop ends leftovers, --stop-apps the agents too
 ram *ARGS:
     uv run python scripts/ram.py {{ARGS}}
+
+# worktrees and branches that are fully in main: lists them, --yes removes them, --remote also the ones on GitHub
+tidy *ARGS:
+    uv run python scripts/tidy.py {{ARGS}}
 
 # remove caches and build output, nothing else (D-259); add --dry-run to only list, --web for the website's build output
 clean *ARGS:
