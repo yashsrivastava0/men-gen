@@ -12,16 +12,26 @@ export type BatchBuild =
   | { kind: 'fail'; problems: Problem[] }
   | { kind: 'did-not-run'; why: string };
 
+/** A web build under way beside the checks: with a fast model the gate is what a build waits for. */
+export interface WebAhead { result: Promise<Awaited<ReturnType<GateDeps['trials']['buildWeb']>>>; stop(): Promise<void> }
+export function webAhead(d: GateDeps, appDir: string): WebAhead {
+  const abort = new AbortController();
+  const result = d.trials.buildWeb(appDir, { signal: abort.signal });
+  result.catch(() => undefined); // heard by whoever asks for it; a batch that left first does not
+  return { result, stop: async () => { abort.abort(); await result.catch(() => undefined); } };
+}
+
 /** `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. */
-export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked = true): Promise<BatchBuild> {
+export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked = true, ahead?: WebAhead): Promise<BatchBuild> {
   let why = '';
   for (let attempt = 0; attempt < 3; attempt += 1) { // a step that did not run gets 2 retries
+    const building = (attempt === 0 && ahead) || webAhead(d, appDir);
     try {
       const whole = checked ? await d.checks.whole(appDir, model) : { verdict: 'pass' as const, steps: [], text: '' };
       if (checked) d.state.log({ kind: 'check', result: whole.verdict, step: 'whole app', slot, ...tookOf(whole) });
       // the check has had its retries; this loop is for the build and the server
       if (whole.verdict === 'did-not-run') return { kind: 'did-not-run', why: whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run' };
-      const web = await d.trials.buildWeb(appDir);
+      const web = await building.result;
       if (!web.ok) return { kind: 'fail', problems: web.problems };
       const dataDir = join(d.paths.trial, slot, 'data');
       await rm(dataDir, { recursive: true, force: true });
@@ -35,6 +45,8 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
       }
     } catch (error) {
       why = messageOf(error);
+    } finally {
+      await building.stop(); // nothing may still write here when the next batch is staged
     }
   }
   return { kind: 'did-not-run', why };

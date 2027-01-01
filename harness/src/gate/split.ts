@@ -11,7 +11,7 @@ import type { Preview } from './preview.ts';
 import { publishStaged } from './publication.ts';
 import type { GateQueue } from './queue.ts';
 import { applyTask } from './steps/apply-task.ts';
-import { buildAndStart, startScreens } from './steps/build-batch.ts';
+import { buildAndStart, startScreens, webAhead } from './steps/build-batch.ts';
 import { verifyLive } from './steps/verify-live.ts';
 import { logAbout, verdictText } from './text.ts';
 import type { GateDeps, Judgement, Staged } from './types.ts';
@@ -54,14 +54,16 @@ async function publishBatch(g: Line, batch: TaskRecord[], watch: ReturnType<type
   const staged = await watch.time('stage', () => stage(g, batch, checked.commit));
   if (!staged) return () => publish(g, batch.filter((t) => g.queue.has(t.id)));
 
+  const ahead = webAhead(d, d.paths.staging);
   const cheap = await watch.time('check', () => judgeAll(staged.tasks, (t) => judgeStill(d, g.live, t, staged)));
   const leaving = staged.tasks.filter((t) => cheap.get(t.id)!.verdict !== 'pass');
   if (leaving.length) {
+    await ahead.stop();
     for (const t of leaving) await sendBack(g, t, cheap.get(t.id)!);
     return () => publish(g, staged.tasks.filter((t) => !leaving.includes(t)));
   }
 
-  const build = await watch.time('build', () => buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks), !onlyScreens(staged.tasks)));
+  const build = await watch.time('build', () => buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks), !onlyScreens(staged.tasks), ahead));
   if (build.kind === 'did-not-run') {
     for (const t of staged.tasks) await sendBack(g, t, didNotRun(build.why));
     return;

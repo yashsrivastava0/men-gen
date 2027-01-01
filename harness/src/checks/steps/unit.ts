@@ -5,7 +5,7 @@ import type { Problem, Processes } from '../../contracts/index.ts';
 import { exists, listFiles, messageOf, readJson, sha256, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
 
-/** Component tests that passed, by what they ran against (design 7.15 does the same for screens). They take 12 s a run. */
+/** Tests that passed, by what they ran against (design 7.15 does the same for screens). Component tests take 20 s a run, the first one 60. */
 const passed = new Map<string, { problems: Problem[]; waiting: number; ran: number }>();
 
 /** For one tool. 150 s was too short on a busy Mac (measured 2026-12-27, load 28). */
@@ -79,15 +79,21 @@ async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   }
   if (!here.length) return { problems: [], waiting: 0, ran: 0 };
   // component tests run in Jest, rules and calls in Vitest (the template's settings); both answer in the same form
-  const sets = [here.filter((f) => f.includes('.unit.test.')), here.filter((f) => !f.includes('.unit.test.'))];
+  const component: string[] = []; const plainTests: string[] = [];
   const total = { problems: [] as Problem[], waiting: 0, ran: 0 };
+  for (const f of here) {
+    if (!f.includes('.unit.test.')) plainTests.push(f);
+    else if (await partIsStub(o, f)) total.waiting += 1; // it skips itself: known without a minute of Jest
+    else component.push(f);
+  }
+  const sets = [component, plainTests];
   for (const [i, files] of sets.entries()) {
     if (!files.length) continue;
-    const key = i === 0 ? await inputsOf(o.appDir, files) : null;
-    const known = key ? passed.get(key) : undefined;
+    const key = await inputsOf(o.appDir, files, i === 0 ? NOT_OF_A_PART : NOT_OF_A_RULE);
+    const known = passed.get(key);
     const answer = known ?? await runSet(o, i === 0 ? 'jest' : 'vitest', files);
     if ('why' in answer) return answer;
-    if (key && !answer.problems.length) passed.set(key, answer);
+    if (!answer.problems.length) passed.set(key, answer);
     total.problems.push(...answer.problems); total.waiting += answer.waiting; total.ran += answer.ran;
   }
   return total;
@@ -127,12 +133,20 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   }
   return { problems, waiting, ran };
 }
-/** Everything a component test can import or be set up with: no screen, no test but the made ones, nothing of the server. */
-const NOT_AN_INPUT = /^(frontend\/screens|backend|spec|data|dist)\/|^tests\/(?!generated\/)/;
+const partIsStub = async (o: UnitInput, test: string): Promise<boolean> => {
+  const part = /^tests\/generated\/kit\/(\w+)\.unit\.test\./.exec(test)?.[1];
+  const source = part ? await readFile(join(o.appDir, 'frontend/kit', `${part}.tsx`), 'utf8').catch(() => null) : null;
+  return source !== null && o.isStub(source);
+};
 
-/** One value for the files a set of component tests runs against, in whatever folder the app lies. */
-async function inputsOf(appDir: string, tests: string[]): Promise<string> {
-  const files = [...new Set([...(await listFiles(appDir)).filter((f) => !NOT_AN_INPUT.test(f)), ...tests])].sort();
+/** What a component test can neither import nor be set up with: screens, routes, other tests, demo rows and all of the server. */
+const NOT_OF_A_PART = /^(frontend\/screens|app|backend|spec|data|dist|shared\/(calls|demo|generated\/(server|demo)))\/|^tests\/(?!generated\/)|^shared\/generated\/(uses|manifest)\.json$/;
+/** The same for a test of a rule or a call: everything that is drawn. */
+const NOT_OF_A_RULE = /^(frontend|app|spec|data|dist)\/|^tests\/(?!calls\/|rules\/|generated\/rules\/)|^shared\/generated\/(uses|manifest)\.json$/;
+
+/** One value for the files a set of tests runs against, in whatever folder the app lies. */
+async function inputsOf(appDir: string, tests: string[], not: RegExp): Promise<string> {
+  const files = [...new Set([...(await listFiles(appDir)).filter((f) => !not.test(f)), ...tests])].sort();
   const marks = await Promise.all(files.map(async (f) => `${f} ${await sha256File(join(appDir, f)).catch(() => 'gone')}`));
   return sha256(marks.join('\n'));
 }

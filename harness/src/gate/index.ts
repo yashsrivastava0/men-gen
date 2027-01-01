@@ -16,6 +16,8 @@ import { didNotRun } from './types.ts';
 export type { GateDeps, Health, CrashPoint } from './types.ts';
 
 const WITH_VERSIONS = new Set(['preview1', '6', '7', 'preview2']);
+/** Whose work may share a batch (kinds.ts). */
+const JOINS = new Set(['test-writer', 'screen', 'example', 'fixer']);
 const READ_ERRORS_MS = 3000;
 
 export function createGate(d: GateDeps): Gate {
@@ -57,7 +59,8 @@ export function createGate(d: GateDeps): Gate {
     for (const w of queue.ready((id) => d.state.task(id))) { // cancelled or stopped while it waited
       if (w.task.status !== 'publishing') queue.settle(w.task.id, { verdict: 'did-not-run', text: 'did-not-run: the task was stopped before it was published.', faults: [], commit: null });
     }
-    const more = d.state.tasks().some((t) => t.status === 'running'); // what is sent in already stands at 'publishing'
+    // what is sent in already stands at 'publishing'; who writes a shared part goes alone, so nobody waits for that one
+    const more = d.state.tasks().some((t) => t.status === 'running' && t.change === null && JOINS.has(t.role));
     const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
       { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b), more);
     if (choice.kind === 'wait') wakeIn(choice.ms);

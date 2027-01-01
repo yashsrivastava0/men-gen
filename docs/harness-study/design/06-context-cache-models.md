@@ -395,7 +395,7 @@ stream:   {first_event_s: 120, silence_s: 90, silence_s_high_effort: 300}
 workers:  {max: 6, lanes_per_group: 1}
 trials:   {max: 2}
 checks:   {max: 2}
-gate:     {batch_max: 5, batch_wait_s: 30, max_wait_s: 300}
+gate:     {batch_max: 5, batch_wait_s: 10, max_wait_s: 300}
 fanout:   {stagger_s: 3, warm_timeout_s: 90}
 rate:     {calm_s: 120}
 outage:   {max_min: 10}

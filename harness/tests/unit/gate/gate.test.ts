@@ -29,6 +29,26 @@ describe('a batch (design 4.12)', () => {
     expect(tasks[2]!.done_failures).toBe(1);
     expect(await w.live('frontend/screens/SCR-3/Screen.tsx')).toBe('empty');
   });
+  test('the web build runs beside the checks, and has ended before another batch is staged', async () => {
+    const said: string[] = [];
+    const { buildWeb } = w.deps.trials;
+    const { check } = w.deps.checks;
+    let begun = (): void => {};
+    const building = new Promise<void>((done) => { begun = done; });
+    w.deps.trials.buildWeb = async (dir, o) => {
+      said.push('build');
+      begun();
+      if (said.length === 1) await new Promise<void>((done) => o!.signal!.addEventListener('abort', () => done())); // a slow one
+      said.push('built');
+      return buildWeb(dir, o);
+    };
+    w.deps.checks.check = async (o) => { await building; return check(o); }; // never answers if the build waits for it
+    const { resetStaging } = w.deps.workspace;
+    w.deps.workspace.resetStaging = async (commit) => { said.push('stage'); return resetStaging(commit); };
+    const verdicts = await all(w, [await w.screenTask('SCR-1', 'TYPEBAD'), await w.screenTask('SCR-2', 'good')]);
+    expect(verdicts.map((v) => v.verdict)).toEqual(['fail', 'pass']);
+    expect(said.slice(said.indexOf('build'))).toEqual(['build', 'built', 'stage', 'build', 'built']);
+  });
   test('two tasks that only together break the build: the later one is charged', async () => {
     const tasks = [await w.screenTask('SCR-1', 'HALF'), await w.screenTask('SCR-2', 'HALF')];
     expect((await all(w, tasks)).map((v) => v.verdict)).toEqual(['pass', 'fail']);

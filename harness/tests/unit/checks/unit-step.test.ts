@@ -16,7 +16,7 @@ async function put(file: string, text: string): Promise<void> {
 
 beforeEach(async () => {
   app = await mkdtemp(join(tmpdir(), 'mde-unit-step-'));
-  await put(RULE_TEST, '// a test\n');
+  await put(RULE_TEST, `// ${app}\n`); // its own text: an answer is kept by what the test ran against
   await put('node_modules/.bin/vitest', '');
 });
 afterEach(() => rm(app, { recursive: true, force: true }));
@@ -93,6 +93,34 @@ describe('the unit test step', () => {
     await put('shared/generated/kit/Card.tsx', '// the part itself\n');
     await once();
     expect(runs).toBe(4);
+  });
+
+  it('a part that is still the empty start waits without a run of the tool', async () => {
+    await put('tests/generated/kit/Card.unit.test.tsx', '// a test\n');
+    await put('frontend/kit/Card.tsx', 'STUB');
+    const never = { run: async () => { throw new Error('the tool ran'); } } as unknown as Processes;
+    expect(await run(never, ['frontend/kit/Card.tsx'], (text) => text === 'STUB')).toEqual({ problems: [], waiting: 1, ran: 0 });
+  });
+
+  it('a new call does not run the component tests again, and a new screen not the tests of rules', async () => {
+    const part = 'tests/generated/kit/Card.unit.test.tsx';
+    await put(part, `// ${app} calls\n`);
+    await put(RULE_TEST, `// ${app} rules\n`);
+    await put('node_modules/.bin/jest', '');
+    const ran: string[] = [];
+    const counting = { run: async (cmd: string[]) => {
+      const tool = cmd[0]!.split('/').at(-1)!;
+      ran.push(tool);
+      return runner(answer('passed', tool === 'jest' ? part : RULE_TEST)).run(cmd, {} as never);
+    } } as unknown as Processes;
+    const both = () => run(counting, ['frontend/kit/Card.tsx', 'shared/rules/one.ts']);
+    await both();
+    await put('shared/calls/orders/place.ts', '// a call\n');
+    await both();
+    expect(ran).toEqual(['jest', 'vitest', 'vitest']);
+    await put('frontend/screens/SCR-001/Screen.tsx', '// a screen\n');
+    await both();
+    expect(ran).toHaveLength(3);
   });
 
   it('gives a failed test as a problem', async () => {
