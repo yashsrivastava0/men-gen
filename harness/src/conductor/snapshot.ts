@@ -1,5 +1,5 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
-import type { BuildSnapshot, TaskRecord } from '../contracts/index.ts';
+import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
 import { FINAL, isOpen } from './decide/view.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
@@ -19,6 +19,13 @@ function tileState(tasks: TaskRecord[], screen: string): Tile['state'] {
   return t.step === 'checking' ? 'checking' : 'building';
 }
 
+/** An approval asked again (after a change) replaces the earlier card, which is not shown again. */
+function current(all: QuestionRecord[]): QuestionRecord[] {
+  const card = (q: QuestionRecord) => q.id.split(':')[0]!;
+  const newest = new Map(all.map((q) => [card(q), q.id]));
+  return all.filter((q) => q.answer !== null || !['examples', 'preview1', 'preview2'].includes(card(q)) || newest.get(card(q)) === q.id);
+}
+
 export function takeSnapshot(p: Parts): BuildSnapshot {
   const { state, config } = p.d;
   const build = state.build();
@@ -34,7 +41,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(tasks, s.id), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
     tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd })),
-    questions: state.questions(),
+    questions: current(state.questions()),
     changes: state.changes(),
     versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),
     spent_micro_usd: state.ledger.spent(),
@@ -50,6 +57,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
         ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
         ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
         ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),
+        ...[...latest.values()].filter((r) => r.check === 'journey' && r.verdict === 'did-not-run').map((r) => `Journey ${r.item} ${r.message ?? 'was not run'}`),
         ...done.flatMap((t) => t.outcome?.notes?.exceptions.map((e) => `Exception to ${e.rule}: ${t.title}`) ?? []),
         ...done.flatMap((t) => t.outcome?.notes?.assumptions.map((a) => `Assumed: ${a}`) ?? []),
       ],

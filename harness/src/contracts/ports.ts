@@ -339,6 +339,8 @@ export interface ChangeService {
   tick(): Promise<Partial<TaskRecord>[]>; // starts the next change when none runs
   settle(task: TaskRecord): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** a change on hold is tried again from the start */
+  retry(id: string): Promise<void>;
 }
 
 // ---------------------------------------------------------------- the conductor (src/conductor): createConductor(deps)

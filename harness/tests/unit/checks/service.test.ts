@@ -51,6 +51,13 @@ describe('check (design 7.3)', () => {
     put(SCREEN, 'export default function Screen() { const n: number = 1; return n; }\n');
     expect(step(await run(SCREEN), 'types').verdict).toBe('pass');
   });
+  it('does not hold the shared parts of a change to screens that are rewritten after them', async () => {
+    put('shared/rules/a.ts', 'export const a = 1;\n');
+    put(SCREEN, "import { b } from '../../../shared/rules/a';\nexport default function Screen() { return b; }\n");
+    const shared = (stage: string) => checks.check({ appDir: live, model, task: { ...task(['shared/rules/a.ts']), role: 'editor', screen: null, screens: ['SCR-003'], lease: ['shared/rules/'], brief: { stage } } as unknown as TaskRecord });
+    expect(step(await shared('shape'), 'types')).toMatchObject({ verdict: 'pass', problems: [] });
+    expect(step(await shared('screens'), 'types').problems.map((p) => p.check)).toEqual(['TS2305']);
+  });
   it('names what the sheet lists and the code has not', async () => {
     put(SCREEN, 'export default function Screen() { return null; }\n');
     expect(step(await run(SCREEN), 'book').problems.map((p) => p.symbol)).toContain('SCR-003.title');

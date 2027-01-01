@@ -6,7 +6,7 @@ import { lastRecorded, passedJob, type Parts } from '../parts.ts';
 import { ask } from '../questions.ts';
 import { runIntakeJob, runSkeleton, startPreview } from './skeleton.ts';
 import { writeReports } from './reports.ts';
-import { openFaults, runVerify } from './verify.ts';
+import { notTried, openFaults, runVerify } from './verify.ts';
 
 export function startJob(p: Parts, job: JobSpec): void {
   p.memory.jobs.add(job.key);
@@ -35,6 +35,7 @@ async function run(p: Parts, job: JobSpec): Promise<JobResult> {
       // this run judges anew: what still fails is opened again below
       for (const f of p.d.state.faults()) if (f.status === 'open' && f.check.startsWith('join:')) await p.d.state.saveFault({ ...f, status: 'fixed' });
       const r = await p.d.backend.join();
+      if (r.not_run?.length) await p.d.state.addVerifications(notTried(p.memory.model!, r.not_run, p.d.state.verifications(), lastRecorded(p.d) ?? '', p.tasks.now()));
       if (!r.ok) {
         // a proof nobody could run is no fault and no try; after the last repair a person decides
         const tried = p.d.state.tasks().filter((t) => t.brief.join_fix === true && FINAL.has(t.status)).length;

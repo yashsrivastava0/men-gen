@@ -8,8 +8,9 @@ import type {
   AppModel, AppModelStore, BuildPaths, GateVerdict, Problem, RunningApp, StateStore, TaskRecord, TestRun, Verdict, Workspace,
 } from '../contracts/index.ts';
 import { exists, HarnessError, messageOf, newId, sha256File } from '../core/index.ts';
-import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type ProofResult, type ReplayCall } from '../backend/index.ts';
+import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type Proof, type ProofResult, type ReplayCall } from '../backend/index.ts';
 import type { BackendPart } from '../conductor/deps.ts';
+import { placeholderScreens, untriable } from '../conductor/effects/verify.ts';
 import type { createTrials } from '../trial/index.ts';
 
 export interface JoinDeps {
@@ -22,7 +23,7 @@ export interface JoinDeps {
   backend: ReturnType<typeof createBackend>;
   newTask(part: Partial<TaskRecord>): Promise<TaskRecord>;
 }
-type Answer = { ok: boolean; say: string; problems?: Problem[] };
+type Answer = { ok: boolean; say: string; problems?: Problem[]; not_run?: { journey: string; why: string }[] };
 
 /** What a proof that ran and failed found: the conductor opens a fault for each and has it repaired. */
 const found = (proof: string, message: string, more: Partial<Problem> = {}): Problem => ({ check: `join:${proof}`, file: null, line: null, symbol: null, message, book_lines: [], ...more });
@@ -55,11 +56,11 @@ export function backendPart(d: JoinDeps): BackendPart {
       const model = await d.models.load(paths.live);
       const published = await publishTables(d, model);
       if ('ok' in published) return published;
-      const { evidence, problems } = await gather(d, model);
-      const decide = () => backend.switchStore({ to: 'pg', evidence, gate: published.gate });
-      const answer = backend.ready({ evidence, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
-      d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, say: answer.say });
-      return answer.ok || !problems.length ? answer : { ...answer, problems };
+      const { evidence, problems, excused, left } = await gather(d, model);
+      const decide = () => backend.switchStore({ to: 'pg', evidence, excused, gate: published.gate });
+      const answer = backend.ready({ evidence, excused, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
+      d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, excused, not_run: left, say: answer.say });
+      return { ...answer, ...(!answer.ok && problems.length ? { problems } : {}), ...(left.length ? { not_run: left } : {}) };
     },
   };
 }
@@ -73,7 +74,10 @@ async function takeDataAndSwitch(d: JoinDeps, decide: () => Promise<Answer>): Pr
     // what an earlier switch left there is kept aside, never written over
     if (await exists(database)) await rename(database, `${database}.before-${newId('pub').slice(4)}`);
     const moved = await d.backend.moveData({ appDir: d.paths.live, storeFile: join(dataDir, 'store.json'), dataDir });
-    if (moved.ok) return await decide();
+    if (moved.ok) {
+      const decided = await decide();
+      return decided.ok ? { ...decided, say: `${decided.say} ${moved.say}` } : decided; // the person hears what stayed behind
+    }
     await rm(database, { recursive: true, force: true });
     return { ok: false, say: `The app stays on the saved file. ${moved.say}` };
   } finally {
@@ -120,10 +124,12 @@ async function publishTables(d: JoinDeps, model: AppModel): Promise<Answer | { g
 
 const APP_PROOFS = ['contract_memory', 'contract_pg', 'calls_pg'] as const;
 
-async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvidence; problems: Problem[] }> {
+async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvidence; problems: Problem[]; excused: Proof[]; left: { journey: string; why: string }[] }> {
   const { paths, trials, backend } = d;
   const evidence: JoinEvidence = {};
   const problems: Problem[] = [];
+  const excused: Proof[] = [];
+  const left = await untriable(model, join(paths.live, 'tests'), Object.keys(model.journeys), placeholderScreens(d.state.tasks(), d.state.changes()));
   const note = (what: string, error: unknown) => d.state.log({ kind: 'trial', result: 'did-not-run', what, message: messageOf(error) });
   const prove = async (name: keyof JoinEvidence, run: () => Promise<ProofResult>): Promise<void> => {
     try {
@@ -134,7 +140,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
     } catch (error) { note(name, error); }
   };
   const built = await trials.buildWeb(paths.live);
-  if (!built.ok) return { evidence, problems };
+  if (!built.ok) return { evidence, problems, excused, left };
   for (const proof of APP_PROOFS) await prove(proof, () => backend.prove({ appDir: paths.live, proof }));
   const folder = join(paths.trial, 'join');
   await rm(folder, { recursive: true, force: true });
@@ -152,17 +158,19 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
     const memory = await serve('memory');
     const pg = await serve('pg'); // runs every migration in an empty database before it answers
     evidence.migrations = 'pass';
-    const journeys = Object.keys(model.journeys);
+    const journeys = Object.keys(model.journeys).filter((id) => !left.some((x) => x.journey === id));
     const run = (app: RunningApp) => trials.runTests(app, { appDir: paths.live, testsDir: paths.live, journeys, typed: false, model });
     if (journeys.length) {
       await run(memory);
       const onPg = await run(pg);
       evidence.journeys_pg = onPg.verdict;
       problems.push(...failedTests('journeys_pg', onPg));
-    }
+    } else excused.push('journeys_pg'); // none can be walked: not passed, and no reason to keep the app off the database
     calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
     const both = [memory, pg];
     await Promise.all(both.map((app) => ask(app, 'POST', '/__test/load', { base: 'typical' })));
+    // no journey to take calls from (or none that called anything): the reads that need no input are compared instead
+    if (!calls.length) calls = await readCalls(model, memory);
     // both clocks stand at one moment, so "now" in an answer cannot differ
     const { now } = await ask<{ now: string }>(memory, 'POST', '/__test/clock', { hold: true });
     await Promise.all(both.map((app) => ask(app, 'POST', '/__test/clock', { set: now, hold: true })));
@@ -180,7 +188,16 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
   // a rehearsal of the move into a folder of its own; the real one comes only when every proof passed
   evidence.data_moved = await moveSavedData(d, join(folder, 'moved')).catch((error: unknown): Verdict => (note('moving the saved data', error), 'did-not-run'));
   if (evidence.data_moved === 'fail') problems.push(found('data_moved', 'What the user entered in the preview does not move into the database unchanged.'));
-  return { evidence, problems };
+  return { evidence, problems, excused, left };
+}
+
+/** Every read that needs no input, asked by one demo person of each role where it takes a signed-in one. */
+async function readCalls(model: AppModel, app: RunningApp): Promise<ReplayCall[]> {
+  const reads = Object.entries(model.calls).filter(([, c]) => c.method === 'GET' && !Object.values(c.in).some((f) => f.required && !f.of));
+  if (!reads.length) return [];
+  const users = await ask<{ id: string; role: string }[]>(app, 'GET', '/__demo/users');
+  const people = [...new Map(users.map((u) => [u.role, u.id])).values()];
+  return reads.flatMap(([call, c]) => (c.sign_in ? people : [null]).map((user) => ({ call, user, values: {} })));
 }
 
 /** What the user entered in the preview, moved into a fresh database. The preview stands still while its file is read. */

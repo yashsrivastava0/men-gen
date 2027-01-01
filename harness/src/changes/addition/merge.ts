@@ -55,6 +55,25 @@ export function chosenLayouts(after: Tree, before: Tree): Tree {
   return after;
 }
 
+type Screen = Record<'parts' | 'inputs' | 'actions', Tree> & { layouts: Record<string, { zones?: { parts: string[] }[] }> };
+/**
+ * The layouts of the books without what the app has removed since: a layout lists its elements in zones, and there the
+ * removal is taken out of them just as `element.remove` takes it out of the app's.
+ */
+export function withoutRemoved(book: Tree, before: Tree, now: Tree): Tree {
+  const screens = (tree: Tree) => tree['screens'] as Record<string, Screen | undefined>;
+  const elements = (s: Screen) => [s.parts, s.inputs, s.actions].flatMap((group) => Object.keys(group));
+  const out = structuredClone(book);
+  for (const [id, screen] of Object.entries(screens(out))) {
+    const [was, is] = [screens(before)[id], screens(now)[id]];
+    if (!screen || !was || !is) continue;
+    const have = new Set(elements(is));
+    const gone = new Set(elements(was).filter((x) => !have.has(x)));
+    if (gone.size) for (const layout of Object.values(screen.layouts)) for (const zone of layout.zones ?? []) zone.parts = zone.parts.filter((x) => !gone.has(x));
+  }
+  return out;
+}
+
 /** `keepMine`: where both changed the same value, the app's stays. What the app removed stays removed either way. */
 export function merge(before: unknown, now: unknown, after: unknown, keepMine: boolean, clashes: Clash[], path: string[] = []): unknown {
   if (same(before, after)) return now;

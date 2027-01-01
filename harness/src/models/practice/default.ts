@@ -28,8 +28,13 @@ export function defaultPractice(answers: PracticeAnswers): PracticeScript {
       ...(answer.calls ?? []),
     ];
     const key = (c: { name: string; arguments: unknown }): string => JSON.stringify([c.name, c.arguments]);
-    const before = new Set(made.map((c) => key({ name: c.name, arguments: c.arguments })));
+    // `write` replaces only a file that was read (design 5.3): a write it refused for that is not done, so read and write again
+    const unread = new Set(request.messages.flatMap((m) => (m.role === 'toolResult' && m.isError && m.content.some((c) => c.type === 'text' && c.text.includes('stale_file')) ? [m.toolCallId] : [])));
+    const before = new Set(made.filter((c) => !unread.has(c.id)).map((c) => key({ name: c.name, arguments: c.arguments })));
     const open = writes.filter((w) => !before.has(key(w)));
+    const last = (name: string, path: unknown): number => made.findLastIndex((c) => c.name === name && c.arguments['path'] === path && (name !== 'write' || unread.has(c.id)));
+    const first = has('read') ? open.filter((w) => w.name === 'write' && last('write', w.arguments['path']) > last('read', w.arguments['path'])) : [];
+    if (first.length) return { text: 'I read what is there before I replace it.', toolCalls: first.map((w) => ({ name: 'read', arguments: { path: w.arguments['path'] } })) };
     if (open.length) return { text: 'I write the files.', toolCalls: open };
     if (has('check') && !did('check')) return one('check', {});
     return one('done', { ...NOTES, ...(answer.done ?? {}) });

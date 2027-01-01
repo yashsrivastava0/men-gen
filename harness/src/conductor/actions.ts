@@ -1,5 +1,5 @@
 /** Everything a person can do, each with one plain sentence back (design 8.2). */
-import type { UserAction } from '../contracts/index.ts';
+import type { BuildRecord, QuestionRecord, UserAction } from '../contracts/index.ts';
 import { FINAL } from './decide/view.ts';
 import { raiseBudget } from './budget.ts';
 import { moveOver } from './moved.ts';
@@ -33,6 +33,8 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
       return yes('Stopped. Everything published is kept.');
     case 'approve': {
       if (build.approvals[a.what]) return no('You already said yes.');
+      // an early yes to the second preview would finish the build without anybody seeing it
+      if (a.what === 'preview2' && !d.state.questions().some((q) => q.answer === null && q.id.split(':')[0] === 'preview2')) return no('The second preview has not been shown to you yet.');
       await d.state.saveBuild({ approvals: { ...build.approvals, [a.what]: tasks.now() }, ...(build.status === 'needs_user' ? { status: 'running' as const } : {}) });
       await answerCard(p, a.what);
       return yes(a.what === 'examples' ? 'Good. Building the rest in this look.' : 'Good.');
@@ -48,7 +50,7 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
     case 'answer':
       return answered(p, a.question, a.text);
     case 'wish': {
-      if (['preview1', 'preview2', '6'].includes(build.phase) || build.status === 'finished') {
+      if (atPreview(build)) {
         const change = await d.changes.wish(a.text, { ...(a.screen ? { screen: a.screen } : {}), ...(a.element ? { element: a.element } : {}) });
         if (build.status === 'finished' || build.status === 'needs_user') await d.state.saveBuild({ status: 'running' });
         return yes(change.say || 'I will make this change.');
@@ -102,6 +104,23 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
   }
 }
 
+/** A change on hold is tried again or dropped; the change service closes the question. */
+async function heldChange(p: Parts, q: QuestionRecord, text: string): Promise<Said> {
+  const { d } = p;
+  const [, change = ''] = q.id.split(':');
+  if (!q.options.includes(text)) return no(`Press ${q.options.map((o) => `"${o}"`).join(' or ')}.`);
+  if (text === q.options[0]) {
+    const build = d.state.build();
+    if (!atPreview(build)) return no('Your app is still being built. Try this again at the next preview.');
+    await d.changes.retry(change);
+  } else await d.changes.cancel(change);
+  if (['finished', 'needs_user'].includes(d.state.build().status)) await d.state.saveBuild({ status: 'running' });
+  return yes(text === q.options[0] ? 'Trying it again.' : 'Dropped. Your app is as it was.');
+}
+
+/** Wishes come at a preview, or when the build is done. */
+const atPreview = (build: BuildRecord): boolean => ['preview1', 'preview2', '6'].includes(build.phase) || build.status === 'finished';
+
 /** The card may have been shown again after a change, with a number behind its name. */
 async function answerCard(p: Parts, card: string): Promise<void> {
   for (const q of p.d.state.questions()) if (q.id.split(':')[0] === card && q.answer === null) await answer(p.d.state, q.id, 'Yes', p.tasks.now());
@@ -118,6 +137,7 @@ async function answered(p: Parts, id: string, text: string): Promise<Said> {
   if (!q) return no('I do not know that question.');
   if (q.answer !== null) return no('You already answered this.');
   const card = id.split(':')[0]!;
+  if (card === 'held') return heldChange(p, q, text);
   if ((card === 'examples' || card === 'preview1' || card === 'preview2') && text === q.options[0]) {
     return card === 'preview1' ? act(p, { do: 'build-backend' }) : act(p, { do: 'approve', what: card });
   }

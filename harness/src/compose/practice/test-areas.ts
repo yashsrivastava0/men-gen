@@ -73,11 +73,17 @@ function valueFor(model: AppModel, field: CallField, pick: Pick): unknown {
   return plain[field.type] ?? 'Something new';
 }
 
-/** The calls of the area a test can prove something with: those that read, else those that need no value and remove nothing. */
+/**
+ * The calls of the area a test can prove something with: those that read, else those that need no value and remove nothing.
+ * An area where every call needs a value (signing in) is tried with a demo value for each: a refusal of the call's own is
+ * an answer from the handler too. There is always one: a test that is skipped is not allowed (checks/tests-lint).
+ */
 function targets(model: AppModel, area: string): [string, CallRecord][] {
   const all = sorted(model.calls).filter(([, c]) => c.area === area);
-  const reads = all.filter(([, c]) => c.method === 'GET');
-  return reads.length ? reads : all.filter(([, c]) => c.method !== 'DELETE' && !Object.values(c.in).some((f) => f.required && !f.of));
+  const keeps = all.filter(([, c]) => c.method !== 'DELETE');
+  const reads = keeps.filter(([, c]) => c.method === 'GET');
+  const plain = keeps.filter(([, c]) => !Object.values(c.in).some((f) => f.required && !f.of));
+  return reads.length ? reads : plain.length ? plain : keeps.length ? keeps : all;
 }
 
 function callTests(model: AppModel, area: string): PracticeAnswer {
@@ -91,18 +97,16 @@ function callTests(model: AppModel, area: string): PracticeAnswer {
       '  });',
     ];
   });
-  // an area that only takes things in: its calls are tried by the tests of the screens, and this test says so by waiting
-  const waits = [`  test.skip(${q(`calls of ${area}: every one needs what only a screen gives`)}, () => {});`];
   return answer([{
     path: `tests/calls/${area}/calls.test.ts`,
     content: file([
       `/** The calls of ${area} against a running app server with the typical demo rows. */`,
-      `import { ${body.length ? 'afterAll, beforeAll, describe, expect, test' : 'describe, test'} } from 'vitest';`,
-      ...(body.length ? ["import { startCalls, type CallWorld } from '../../../runtime/testing/calls';"] : []),
+      "import { afterAll, beforeAll, describe, expect, test } from 'vitest';",
+      "import { startCalls, type CallWorld } from '../../../runtime/testing/calls';",
       '',
       `describe(${q(`calls of ${area}`)}, () => {`,
-      ...(body.length ? ['  let world: CallWorld;', '  beforeAll(async () => { world = await startCalls(); }, 60_000);', '  afterAll(async () => { await world.end(); });', '', ...body] : waits),
+      '  let world: CallWorld;', '  beforeAll(async () => { world = await startCalls(); }, 60_000);', '  afterAll(async () => { await world.end(); });', '', ...body,
       '});',
     ]),
-  }], body.length ? `Tests that the calls of ${area} are answered.` : `The calls of ${area} all need values; only the tests of the screens reach them.`);
+  }], `Tests that the calls of ${area} are answered.`);
 }

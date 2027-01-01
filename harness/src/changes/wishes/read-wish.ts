@@ -86,6 +86,9 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
   }
   if (/(does nothing|(doesn'?t|does not|not) work|broken|crash|came back|goes wrong|\bbug\b)/.test(low)) return { ...blank('bug', `Something goes wrong: ${said}`), screens };
 
+  const added = fieldWish(change, model, said);
+  if (added) return added;
+
   const rename = /\b(?:call|rename|change)\b.*?[“"']([^”"']+)[”"'].*?(?:to|as|into|:)?\s*[“"']([^”"']+)[”"']/i.exec(wish);
   const callIt = /\b(?:call|name) (?:the |this |it )?(?:button |title |text )?[“"']?([^”"']+?)[”"']?\.?$/i.exec(wish);
   const main = model.app.languages[0] ?? 'en';
@@ -105,16 +108,99 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
       };
     }
   }
+  const removed = elementWish(change, model, named);
+  if (removed) return removed;
   if (/\b(remove|delete|get rid of|take out|take .+ out)\b/.test(low) && named.length) {
     return { ...blank('remove_screen', `“${named.map((id) => model.screens[id]!.title).join('”, “')}” leaves the app.`), screens: named, operations: named.map((id) => ({ op: 'screen.remove', screen: id, why: wish })) };
   }
   if (/\b(new|another|add an?)\b.*\b(screen|page)\b/.test(low)) return { ...blank('new_screen', said), screens };
-  if (/\b(colou?rs?|corners?|rounder|bigger|smaller|larger|font|bold|spacing|warmer|darker|lighter|look|style)\b/.test(low)) {
+  if (/\b(colou?rs?|corners?|rounder|squarer|sharper|bigger|smaller|larger|font|bold|spacing|warmer|darker|lighter|look|style)\b/.test(low)) {
     const one = change.at_screen !== null && change.at_element !== null;
-    return { ...blank('look', said), screens, question: one && !answer ? { text: 'Only here, or everywhere it looks like this?', options: [ONLY_HERE, 'Everywhere'] } : null };
+    const onlyHere = one && answer !== null && /only/i.test(answer); // the look of the app is one: these rules change no single place
+    return { ...blank('look', said), screens, operations: onlyHere ? [] : cornerOps(model, wish), question: one && !answer ? { text: 'Only here, or everywhere it looks like this?', options: [ONLY_HERE, 'Everywhere'] } : null };
   }
   if (/\b(show|add|store|remember|say)\b.*\b(which|how long|how many|each|date|note|number|field)\b/.test(low)) return { ...blank('data', said), screens };
   return { ...blank('behaviour', said), screens };
+}
+
+const CORNER_STEP = 8;
+
+/** "rounder corners" and its opposite are the one look these rules can set; anything else goes to the editor. */
+function cornerOps(model: AppModel, wish: string): ModelOp[] {
+  const corner = model.look?.corner;
+  const less = /\b(squarer|sharper|less round(ed)?)\b|\bsquare corners?\b/i.test(wish);
+  if (typeof corner !== 'number' || !(less || /\b(rounder|rounded corners?|round(er)? the corners)\b/i.test(wish))) return [];
+  const next = less ? Math.max(0, corner - CORNER_STEP) : Math.min(32, corner + CORNER_STEP);
+  return next === corner ? [] : [{ op: 'look.set', corner: next, why: wish }];
+}
+
+/** `add a "Coach note" field to the gym class`: a new text of each row, and a line that shows it where one row is shown. */
+function fieldWish(change: ChangeRecord, model: AppModel, said: string): Reading | null {
+  const found = /\badd (?:a |an )?(?:new )?(?:field )?[“"']([^”"']{1,40})[”"'] (?:field )?(?:to|on|for) (?:the |each |every |a |an )?([\w ]+)$/i.exec(said);
+  if (!found) return null;
+  const [, label = '', asked = ''] = found;
+  const want = asked.trim().toLowerCase();
+  const things = Object.entries(model.things).map(([name, t]) => ({ name, label: (t.label || name).toLowerCase(), fields: t.fields }));
+  const exact = things.filter((t) => t.label === want || t.name.toLowerCase() === want.replaceAll(' ', ''));
+  const hits = exact.length ? exact : things.filter((t) => t.label.split(' ').at(-1) === want);
+  const thing = hits.length === 1 ? hits[0]! : null;
+  const name = label.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const place = thing && /^[a-z]\w*$/.test(name) && !thing.fields[name] ? placeOfOne(model, thing.name, name) : null;
+  if (!thing || !place) return null;
+  const line = `${label.trim()}: {${name}}`;
+  return {
+    ...blank('data', `Each ${thing.label} gets “${label.trim()}”, shown on “${model.screens[place.screen]!.title}”.`), screens: [place.screen],
+    operations: [
+      { op: 'field.add', thing: thing.name, field: { name, type: 'text', required: false, means: label.trim() }, fill: 'Nothing yet', why: change.wish },
+      { op: 'call.change', call: place.call, out: { [name]: { type: 'text', ref: `${thing.name}.${name}` } }, why: change.wish },
+      { op: 'element.add', screen: place.screen, kind: 'part', name, text: Object.fromEntries(model.app.languages.map((l) => [l, line])), set: { what: label.trim(), sources: [`${place.call}.${name}`] }, why: change.wish },
+    ],
+  };
+}
+
+/** The call that answers one row of a thing, and a screen that shows its answer: first one asked by the row's ID. */
+function placeOfOne(model: AppModel, thing: string, name: string): { screen: string; call: string } | null {
+  const reads = Object.entries(model.calls).filter(([, c]) => c.method === 'GET' && !c.out[name] && !Object.values(c.out).some((o) => o.many));
+  const byId = reads.filter(([, c]) => Object.values(c.in).some((i) => i.ref === `${thing}.id`));
+  const byName = reads.filter(([, c]) => !Object.keys(c.in).length && Object.keys(c.out).filter((k) => model.things[thing]!.fields[k]).length >= 2);
+  for (const [call] of [...byId, ...byName]) {
+    const screen = Object.values(model.screens).find((s) => !s.parts[`${s.id}.${name}`] && Object.values(s.parts).some((p) => p.sources.some((x) => x.startsWith(`${call}.`))));
+    if (screen) return { screen: screen.id, call };
+  }
+  return null;
+}
+
+/** `remove the "Sign out" button`: a button or a line with these words, on the screen pointed at or named, else on each. */
+function elementWish(change: ChangeRecord, model: AppModel, named: string[]): Reading | null {
+  const text = /\b(?:remove|delete|get rid of|take out|hide)\b[^“"']*[“"']([^”"']+)[”"'](?!\s*(?:screen|page)\b)/i.exec(change.wish)?.[1]?.trim();
+  if (!text) return null;
+  const words = model.words[model.app.languages[0] ?? 'en'] ?? {};
+  // a screen is meant when it is named outside the quotes: `remove the "Settings" button` is not about the screen "Settings"
+  const rest = change.wish.replace(/[“"'][^”"']*[”"']/g, ' ').toLowerCase();
+  const only = change.at_screen && model.screens[change.at_screen] ? [change.at_screen] : named.filter((id) => rest.includes(model.screens[id]!.title.toLowerCase()));
+  const hits = Object.values(model.screens).filter((s) => !only.length || only.includes(s.id)).flatMap((s) => (['button', 'part'] as const).flatMap((kind) =>
+    Object.entries(kind === 'button' ? s.actions : s.parts).filter(([, e]) => words[e.word]?.text.toLowerCase() === text.toLowerCase()).map(([name]) => ({ screen: s.id, kind, name }))));
+  if (!hits.length) return null;
+  const where = [...new Set(hits.map((h) => `“${model.screens[h.screen]!.title}”`))];
+  return {
+    ...blank('behaviour', `“${text}” leaves ${where.join(' and ')}.`), screens: [...new Set(hits.map((h) => h.screen))],
+    operations: [
+      // a sentence of its own ("Copied") goes first, or the app model refuses to lose what it hangs on
+      ...[...new Set(hits.flatMap((h) => wordsOnly(model, h.screen, h.name)))].map((key): ModelOp => ({ op: 'word.remove', key, why: change.wish })),
+      ...hits.map((h): ModelOp => ({ op: 'element.remove', screen: h.screen, kind: h.kind, name: h.name, why: change.wish })),
+    ],
+  };
+}
+
+/** The texts that hang on an element and are not its label, which nothing else shows. */
+function wordsOnly(model: AppModel, screen: string, name: string): string[] {
+  const id = name.startsWith(`${screen}.`) ? name : `${screen}.${name}`;
+  const s = model.screens[screen]!;
+  const elements = Object.values(model.screens).flatMap((x) => [...Object.entries(x.parts), ...Object.entries(x.inputs), ...Object.entries(x.actions)]);
+  const label = s.actions[name]?.word ?? s.parts[name]?.word;
+  return Object.entries(model.words[model.app.languages[0] ?? 'en'] ?? {})
+    .filter(([key, w]) => key !== label && (w.at === id || w.at.startsWith(`${id}.`)) && !elements.some(([other, e]) => other !== name && e.word === key))
+    .map(([key]) => key);
 }
 
 function pointedWord(change: ChangeRecord, model: AppModel): string | null {

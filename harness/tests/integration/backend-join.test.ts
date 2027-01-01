@@ -174,7 +174,7 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   const tasks = new Map<string, TaskRecord>();
   const join_ = backendPart({
     paths, gate,
-    state: { ...state, task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
+    state: { ...state, tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
     workspace: { makeCopy: async () => app, head: async () => 'c' } as never,
     models: { load: async () => model } as never,
     trials: { buildWeb: async () => ({ ok: true, app: built }), serve, runUnits: createRunUnits(trialDeps), runTests: journeys } as never,
@@ -186,8 +186,12 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   const typed = await post(url, '/__test/as', { user, call: 'borrowTool', values: { tool_id: free[0], days: 4, note: 'typed before the switch', send_key: 'mine' } });
   expect(typed).toMatchObject({ ok: true });
 
+  // the journey's spec file, which the runner above stands in for: a journey without one is not run
+  await mkdir(join(app, 'tests/journeys/FLW-001'), { recursive: true });
+  await writeFile(join(app, 'tests/journeys/FLW-001/journey.spec.ts'), '');
   const answer = await join_.join();
   expect(answer, JSON.stringify(logged.slice(-6))).toMatchObject({ ok: true });
+  expect(logged).toContainEqual(expect.objectContaining({ what: 'switch to the database', excused: [], not_run: [] }));
   expect(record.store).toBe('pg');
   const after = await rows((await gate.startPreview()).url, 'Tool');
   expect(after.find((t) => t.id === free[0])).toMatchObject({ state: 'lent', note: 'typed before the switch' });

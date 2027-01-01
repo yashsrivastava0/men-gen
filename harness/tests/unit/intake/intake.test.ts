@@ -80,6 +80,15 @@ describe('the sample books', () => {
     expect(check(model!)).toEqual([]);
   });
 
+  it('lists the fields of a row where the book types an answer as a whole thing', async () => {
+    const { model } = await run(GYM, { answers: { country: 'DE', currency: 'EUR' } });
+    const call = model!.calls['listClasses']!;
+    expect(call.out['classes']).toMatchObject({ type: 'record', many: true, ref: 'GymClass.id' });
+    expect(call.out['classes.name']).toMatchObject({ type: 'text', of: 'classes', ref: 'GymClass.name' });
+    expect(call.out['classes.id']).toMatchObject({ type: 'id', of: 'classes' });
+    expect(call.out_order.slice(0, 3)).toEqual(['classes', 'classes.id', 'classes.name']);
+  });
+
   it('gives the same bytes twice', async () => {
     expect(canonicalJson((await run(BOX)).model)).toBe(canonicalJson((await run(BOX)).model));
   });

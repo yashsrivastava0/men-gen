@@ -64,6 +64,8 @@ it('Ctrl+C once pauses, twice stops, a third time does nothing more', () => {
 it('--answers yes approves only what waits, and takes the recommended option', () => {
   const s = demo.snapshot;
   expect(nextYes(s)).toBeNull();
+  s.questions.push({ id: 'held:chg_1:1', task: null, text: '?', options: ['Try again', 'Drop it'], answer: null, asked: '', answered: null });
+  expect(nextYes(s)).toBeNull(); // a change on hold waits for a person
   Object.assign(s.build, { phase: '6', status: 'needs_user' });
   expect(nextYes(s)).toEqual({ do: 'build-backend' });
   expect(nextOpen(s)).toBeNull(); // answering the rest of the open questions never starts a step by itself

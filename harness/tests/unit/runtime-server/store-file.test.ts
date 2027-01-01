@@ -40,6 +40,17 @@ it('an older shape is upgraded in order and checked; the old file is kept', asyn
   await b.close();
   expect(readFileSync(join(folder, 'store.shape-1.json'), 'utf8')).toContain('"shape":1');
 });
+it('a table of a newer version stays in the file, also when a later version upgrades the rest', async () => {
+  const folder = folderOf(), newer = { ...tables, Note: { ...tables.Task, thing: 'Note' } };
+  const a = await open(folder, { tables: newer, shapeVersion: 2 });
+  await add(a, 'x'); await a.write((tx: { add: (t: string, v: object) => Promise<unknown> }) => tx.add('Note', { id: 'n', title: 'kept', owner: 'x' })); await a.close();
+  const back = await open(folder); // gone back to the version without notes, and used
+  await add(back, 'y'); await back.close();
+  const later = await open(folder, { shapeVersion: 2 }); // changed again: still no notes
+  expect(await later.read((tx: { count: (t: string) => Promise<number> }) => tx.count('Person'))).toBe(2);
+  expect((await later.dump()).Note).toMatchObject([{ id: 'n', title: 'kept' }]);
+  await later.close();
+});
 it('a kill right after the commit loses nothing', async () => {
   const folder = folderOf(), template = join(import.meta.dirname, '../../../template');
   const script = join(folder, 'child.ts');

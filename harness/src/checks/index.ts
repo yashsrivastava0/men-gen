@@ -123,7 +123,12 @@ export function createChecks(deps: ChecksDeps): CheckService {
     await step('house', broken, () => house(s));
     const typed = await step('types', broken, () => {
       const r = types.run(s.appDir, s.whole ? null : s.files);
-      return 'why' in r ? r : { problems: r.problems, ...(r.elsewhere ? { note: `${r.elsewhere} type problems elsewhere are not from this task` } : {}) };
+      if ('why' in r) return r;
+      // the shared parts of a change are made before its screens are rewritten: until then they may not fit, and this task may not edit them
+      const later = (path: string | null): boolean => s.task?.brief?.['stage'] === 'shape' && !s.files.includes(path ?? '') && s.task.screens.includes(screenOfPath(path ?? '') ?? '');
+      const problems = r.problems.filter((p) => !later(p.file));
+      const elsewhere = r.elsewhere + r.problems.length - problems.length;
+      return { problems, ...(elsewhere ? { note: `${elsewhere} type problems elsewhere are not from this task` } : {}) };
     });
     await step('lint', broken, () => lintFiles({ appDir: s.appDir, template: deps.paths.template, files: s.files, processes, ...(s.signal ? { signal: s.signal } : {}) }));
     await step('book', broken, async () => ({ problems: [...(await book(s)), ...(s.task?.role === 'test-writer' ? await lintTests(s.appDir, s.model, s.task.screen, deps.config.settings.tests.per_screen_max) : [])] }));

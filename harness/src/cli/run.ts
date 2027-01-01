@@ -9,6 +9,7 @@ import { helpText, USAGE } from './commands/help.ts';
 import { models } from './commands/models.ts';
 import { open } from './commands/open.ts';
 import { phone, platformOf } from './commands/phone.ts';
+import { answer, approve, backend, CARDS } from './commands/press.ts';
 import { report } from './commands/report.ts';
 import { resume } from './commands/resume.ts';
 import { status } from './commands/status.ts';
@@ -22,13 +23,13 @@ const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
   json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
-  inputs: { type: 'string' }, 'move-over': { type: 'boolean' },
+  inputs: { type: 'string' }, 'move-over': { type: 'boolean' }, question: { type: 'string' },
 } as const;
 const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash'],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
   resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over'], status: ['json'], wish: [], add: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
-  studio: ['country', 'currency', 'allow-unverified-hash', 'port'],
+  studio: ['country', 'currency', 'allow-unverified-hash', 'port'], approve: [], answer: ['question'], backend: [],
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -54,8 +55,10 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (name !== 'builds' && !ALLOWED[command]!.includes(name)) throw new UsageError(`"${command}" has no option --${name}.`);
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
-    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : 1;
-    if (positionals.length !== wanted) throw new UsageError(positionals.length < wanted ? 'Something is missing.' : `Too much: "${plain(positionals[wanted]!)}". Put a text in quotes.`);
+    const wanted = command === 'models' ? 0 : ['wish', 'restore', 'add', 'answer'].includes(command) ? 2 : 1;
+    const most = command === 'approve' ? 2 : wanted; // which card may be left out
+    if (positionals.length < wanted) throw new UsageError('Something is missing.');
+    if (positionals.length > most) throw new UsageError(`Too much: "${plain(positionals[most]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
     const common = { country: code(v.country, 2, 'country'), currency: code(v.currency, 3, 'currency'), allowUnverifiedHash: v['allow-unverified-hash'] ?? false };
     const go = { web: !v['no-web'], port: portOf(v.port), yes: yesOf(v.answers) };
@@ -68,6 +71,15 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
         if (!second.trim()) throw new UsageError('The wish is empty.');
         return await wish(ctx, { app: first, text: second.trim() });
       case 'add': return await add(ctx, { app: first, folder: second });
+      case 'approve': {
+        const what = CARDS.find((c) => c === second) ?? null;
+        if (second && !what) throw new UsageError(`"${plain(second)}" cannot be approved. Say ${CARDS.join(', ')}, or nothing for the one that is asked.`);
+        return await approve(ctx, { app: first, what });
+      }
+      case 'answer':
+        if (!second.trim()) throw new UsageError('The answer is empty.');
+        return await answer(ctx, { app: first, text: second.trim(), question: v.question ?? null });
+      case 'backend': return await backend(ctx, { app: first });
       case 'restore': {
         if (!/^v\d+$/.test(second)) throw new UsageError(`"${plain(second)}" is not a version. Versions look like v3.`);
         const data = v.data ?? 'keep';
