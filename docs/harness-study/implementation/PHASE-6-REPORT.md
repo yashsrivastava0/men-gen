@@ -19,6 +19,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-01 22:15 | Ember: several tools at once, a tool's picture, cache, effort, errors (15 calls) | 0.0054 | 0.0056 |
 | 2027-01-01 22:18 | Spark: the same without effort (8 calls) | 0.0541 | 0.0597 |
 | 2027-01-01 22:24 | both: reading a real screenshot, from a user message and from a tool | 0.0102 | 0.0699 |
+| 2027-01-01 22:17 | a live start that was blocked (the start check's picture was too small for Spark, a port was taken) | 0.0120 | 0.0819 |
+| 2027-01-01 22:19 | live build 1 of the coffee app, still running: look, rules, demo data, calls and their tests, most of the kit | 0.6315 | 0.7134 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -44,6 +46,17 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Effort low to max on a small task | 800 to 2,000 thinking tokens, no clear order | not measured |
 | Errors | 400, 401, 404 and 429 come as JSON with a clear sentence | the same |
 
+## Live build 1: what the workers needed (kept as the list of causes)
+
+| Seen | Cause | State |
+| --- | --- | --- |
+| 7 of the art director's 16 calls refused | `look.set` told the shape of a value only by refusing | given to helper 2 |
+| Writers of tests read 20 files before the first line | their task lacked the demo rows, the call types and the test API | `e6ed49f` for screens; the rest given to helper 2 |
+| Every first `check` failed on the same slips: titles without the book line, `server` never answered, words in the kit's code, `delay` as an object | prompt or check did not show the form | given to helper 2 |
+| A worker that came back after `resume --move-over` began its reading again (USD 0.09 in 15 s on Spark) | the handover was dropped | given to helper 3 |
+| One check of the kit: 83 to 107 s | 17 Jest files, each loading React Native again | given to helper 3 |
+| A batch in the gate: 43 to 176 s | the same work done twice, bundling after checking | `17fe5c8`, `25b73d5` |
+
 ## Blunders found on the path of a first build, and fixed
 
 Found by a fresh helper reading the path and by simulated weak models; most important first. Unit tests near each change; seen in a real build only where it says so.
@@ -59,3 +72,6 @@ Found by a fresh helper reading the path and by simulated weak models; most impo
 | Three replies without a tool anywhere in a conversation counted as stuck; now three in a row | `bb868ff` |
 | The model that compares tests with the book had to answer with a bare "yes" | `da97031` |
 | The start check's test picture (32 px) was read as white by Spark and **blocked a live start** (seen) | `da55feb` |
+| The first screen of an app without a sign-in stayed on "Loading" for ever in its tests, whatever a worker wrote (seen in the practice build, before a live fixer was paid for it) | `24219d9` |
+| `look` broke on a page with a list row, and showed every button without its words: the kit worker could not see its own work (**seen live**) | `b47f3bc` |
+| In the Linux box a build's saved data was hidden, so "Build backend" stayed on the file | `f7aba61` |
