@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { cp, mkdir, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join, relative } from 'node:path';
-import { HarnessError, Seats, SerialQueue, exists, isSmallMachine, listFiles, seatsFor, sha256, sha256File, writeAtomic } from '../core/index.ts';
+import { HarnessError, SerialQueue, exists, isSmallMachine, listFiles, placesOf, seatsFor, sha256, sha256File, waitForPlace, writeAtomic } from '../core/index.ts';
 import { parseBuildErrors } from './build-errors.ts';
 import { clean, problem } from './common.ts';
 import type { TrialDeps } from './common.ts';
@@ -17,8 +17,8 @@ const KEEP = 32; // about 8 MB each; the copies of one gate batch must not push 
 const KEEP_METRO = 16; // more than the copies that can be open at once
 const KEEP_SEEDS = 6;
 const LIMIT_MS = 600_000;
-/** One for the whole harness: a cold bundle takes 2.5 GB and more, a warm one a tenth of a minute, so they take turns. */
-const bundlers = new Seats(isSmallMachine() ? 1 : 2);
+/** For the whole computer: a cold bundle takes 2.5 GB and more, a warm one a tenth of a minute, so they take turns. */
+const BUNDLERS = isSmallMachine() ? 1 : 2;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
 const NOT_IN_THE_APP = /^(tests|spec|backend)\//;
 
@@ -120,12 +120,12 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     // CI is set for every child process by default; Metro must not see it (design 3.10)
     // each bundler gets a share of the cores (design 4.5): with one per core, builds side by side took 3 GB each
     const workers = Math.max(2, Math.ceil(availableParallelism() / (seatsFor(config.settings.trials.max, 2) + 1)));
-    const leave = await bundlers.take(o.signal);
+    const turn = await waitForPlace(placesOf('bundles'), BUNDLERS, { what: 'a web bundle', lookAgainMs: 250, ...(o.signal ? { signal: o.signal } : {}) });
     const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web', '--source-maps', '--max-workers', String(workers)], {
       cwd: appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
       env: { CI: 'false', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', EXPO_PUBLIC_MDE_MODE: mode, MDE_METRO_CACHE: metro },
       ...(o.signal ? { signal: o.signal } : {}), ...(o.lowPriority ? { lowPriority: true } : {}),
-    }).finally(leave);
+    }).finally(() => turn.release());
     o.signal?.throwIfAborted();
     const output = clean(`${result.stdout}\n${result.stderr}`, appDir, paths.root);
     onOutput(appDir, output);

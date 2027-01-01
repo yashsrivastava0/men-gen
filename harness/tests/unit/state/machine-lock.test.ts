@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { composeHarness } from '../../../src/compose/index.ts';
-import { HARNESS_ROOT, newId, systemClock } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, isHeld, newId, systemClock, takePlace, waitForPlace, type Held } from '../../../src/core/index.ts';
 import { takeBuildSlot } from '../../../src/state/lock.ts';
 
 const before = process.env.MDE_BUILD_SLOTS;
@@ -72,4 +72,30 @@ describe('the places of the machine', () => {
     await second.close();
     await (await takeBuildSlot(1, systemClock)).release();
   }, 60_000);
+
+  it('a job that waits is told once who is in the way, and runs as soon as the place is free', async () => {
+    const set = `machine-wait-test-${process.pid}`;
+    const first = (await takePlace(set, 1, new Date(), 'the first job')) as Held;
+    const told: string[] = [];
+    let isIn = false;
+    const second = waitForPlace(set, 1, { lookAgainMs: 20, onWait: (holder) => told.push(holder.say) }).then((held) => { isIn = true; return held; });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(isIn).toBe(false);
+    await first.release();
+    await (await second).release();
+    expect(told).toEqual([expect.stringMatching(new RegExp(`process ${process.pid}, since .* \\(the first job\\)`))]);
+  });
+
+  it('a job that is stopped while it waits lets go', async () => {
+    const set = `machine-stop-test-${process.pid}`;
+    const first = (await takePlace(set, 1, new Date())) as Held;
+    const stop = new AbortController();
+    const second = waitForPlace(set, 1, { signal: stop.signal, lookAgainMs: 20 });
+    stop.abort();
+    await expect(second).rejects.toThrow();
+    await first.release();
+    const again = await takePlace(set, 1, new Date());
+    expect(isHeld(again)).toBe(true);
+    await (again as Held).release();
+  });
 });

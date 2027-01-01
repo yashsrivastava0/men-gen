@@ -8,6 +8,7 @@ export * from './redact.ts';
 export * from './paths.ts';
 export * from './queue.ts';
 export * from './machine.ts';
+export * from './machine-lock.ts';
 export * from './versions.ts';
 export * from './awake.ts';
 export * from './fault-files.ts';
