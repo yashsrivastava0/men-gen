@@ -129,7 +129,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
   const evidence: JoinEvidence = {};
   const problems: Problem[] = [];
   const excused: Proof[] = [];
-  const left = await untriable(model, join(paths.live, 'tests'), Object.keys(model.journeys), placeholderScreens(d.state.tasks()));
+  const left = await untriable(model, join(paths.live, 'tests'), Object.keys(model.journeys), placeholderScreens(d.state.tasks(), d.state.changes()));
   const note = (what: string, error: unknown) => d.state.log({ kind: 'trial', result: 'did-not-run', what, message: messageOf(error) });
   const prove = async (name: keyof JoinEvidence, run: () => Promise<ProofResult>): Promise<void> => {
     try {

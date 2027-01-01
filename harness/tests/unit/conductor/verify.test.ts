@@ -28,7 +28,7 @@ async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], l
         runTests: async (_: unknown, o: { screens?: string[]; journeys?: string[] }) => { asked.push(o); return { verdict: 'pass', results: [], console: [] }; },
       },
       state: {
-        tasks: () => [...placeholders.map((screen) => ({ status: 'placeholder', screen })), ...later],
+        tasks: () => [...placeholders.map((screen) => ({ status: 'placeholder', screen })), ...later].map((t) => ({ files: [], ...t })), changes: () => [],
         verifications: () => rows,
         publications: () => [{ state: 'recorded', commit: 'c1' }],
         faults: () => [], addVerifications: async (given: VerificationRecord[]) => { rows.push(...given); },

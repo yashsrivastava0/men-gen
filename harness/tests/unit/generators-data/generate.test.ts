@@ -91,6 +91,15 @@ test('only what the model says about loading and signing in becomes a setting', 
   expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
 });
 
+test('a public form is no sign-in because the thing it makes has an email address', () => {
+  const order = { type: 'id', book_type: 'id', required: true, many: false, ref: 'Order.id', of: '', means: '', with_error: '', choices: [] };
+  const model = {
+    things: { Order: { fields: { id: { name: 'id' }, email: { name: 'email' } } } }, roles: {}, shared: {},
+    calls: { createOrder: { method: 'POST', path: '/orders', writes: true, sign_in: false, in: {}, out: { order_id: order } } },
+  } as unknown as AppModel;
+  expect(signsIn(model, model.calls['createOrder']!)).toBe(false);
+});
+
 describe.each(models)('%s', (name, load) => {
   test('twice gives the same bytes and every generated file and seed type-checks', { timeout: 120_000 }, async () => {
     const model = await load();

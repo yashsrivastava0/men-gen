@@ -29,7 +29,7 @@ async function joinWith(s: Script) {
   const part = backendPart({
     paths,
     state: {
-      build: () => ({ store: 'memory', app_version: 'v1' }) as BuildRecord, log: () => {}, tasks: () => [...tasks.values()],
+      build: () => ({ store: 'memory', app_version: 'v1' }) as BuildRecord, log: () => {}, tasks: () => [...tasks.values()].map((t) => ({ ...t, files: t.files ?? [] })), changes: () => [],
       task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t),
       faults: () => faults, saveFault: async (f: FaultRecord) => void faults.splice(faults.findIndex((x) => x.id === f.id), 1, f),
     } as never,

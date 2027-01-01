@@ -16,7 +16,7 @@ function idOf(model: AppModel, ref: string): string | null {
  * The shared value `me` says it outright when it has an `id`. A book may call that field by the role instead
  * (`member_id`) or keep no `me` at all, so the calls, the roles and the usual names are read after it.
  */
-export function personThing(model: AppModel): string | null {
+export function personThing(model: AppModel, { byContact = true } = {}): string | null {
   const roles = new Set(Object.values(model.roles).map((role) => role.name.toLowerCase()));
   const me = model.shared['me']?.fields ?? {};
   for (const name of ['id', ...sortedKeys(me).filter((n) => OWN_ID.test(n) || roles.has(n.replace(/_id$/, '').toLowerCase()))]) {
@@ -36,5 +36,5 @@ export function personThing(model: AppModel): string | null {
   const names = sortedKeys(model.things);
   return names.find((name) => roles.has(name.toLowerCase()))
     ?? names.find((name) => COMMON.test(name))
-    ?? names.find((name) => Object.values(model.things[name]!.fields).some((f) => /e-?mail|phone_number/.test(f.name))) ?? null;
+    ?? (byContact ? names.find((name) => Object.values(model.things[name]!.fields).some((f) => /e-?mail|phone_number/.test(f.name))) : null) ?? null;
 }

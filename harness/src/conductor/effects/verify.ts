@@ -1,17 +1,22 @@
 /** Checks live as it is published: a recheck after a shared change, or the whole app in phase 5 (design 4.11, 7.18). */
 import { join } from 'node:path';
-import type { AppModel, FaultRecord, Problem, TaskRecord, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
+import type { AppModel, ChangeRecord, FaultRecord, Problem, TaskRecord, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
 import { listFiles, newId } from '../../core/index.ts';
 import type { JobResult, JobSpec } from '../decide/view.ts';
 import { lastRecorded, type Parts } from '../parts.ts';
 import { writeReports } from './reports.ts';
 
 /** The screens that show a placeholder now: the newest publication of the screen's own code says so. */
-export function placeholderScreens(tasks: TaskRecord[]): Set<string> {
+export function placeholderScreens(tasks: TaskRecord[], changes: ChangeRecord[]): Set<string> {
+  // a change's tasks work on the change's own copy: the app has their screens only when the whole change has landed
+  const landed = new Set(changes.filter((c) => c.status === 'done').map((c) => c.id));
   const newest = new Map<string, TaskRecord['status']>();
   for (const t of tasks) {
-    const writes = t.screen && !['tests', 'journey-tests', 'review'].includes(t.kind);
-    if (writes && (t.status === 'done' || t.status === 'placeholder')) newest.set(t.screen!, t.status);
+    if ((t.status !== 'done' && t.status !== 'placeholder') || (t.change && !landed.has(t.change))) continue;
+    // an editor of a change names no one screen: its files say which ones it wrote
+    const wrote = t.files.flatMap((f) => /^frontend\/screens\/([^/]+)\//.exec(f.path)?.[1] ?? []);
+    const named = t.screen && !['tests', 'journey-tests', 'review'].includes(t.kind) ? [t.screen] : [];
+    for (const screen of [...named, ...wrote]) newest.set(screen, t.status);
   }
   return new Set([...newest].flatMap(([screen, status]) => (status === 'placeholder' ? [screen] : [])));
 }
@@ -91,7 +96,7 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   const built = await d.trials.buildWeb(live);
   if (!built.ok) { await writeReports(p, await openFaults(p, built.problems, null), { picture: false }); return finish('fail'); }
   // a placeholder has none of its screen's parts, so its tests cannot pass: they are listed as not run, never as passed
-  const empty = placeholderScreens(d.state.tasks());
+  const empty = placeholderScreens(d.state.tasks(), d.state.changes());
   const left = await untriable(model, join(live, 'tests'), job.journeys ?? [], empty);
   const asked = job.screens ?? (left.length ? Object.keys(model.screens).filter((s) => !model.removed.includes(s)) : undefined);
   const screens = asked?.filter((s) => !empty.has(s));

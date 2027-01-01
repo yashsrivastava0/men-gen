@@ -49,7 +49,8 @@ const TOKEN = /(^|_)(access|refresh|session|id)_?token$/i;
 /** A write open to everybody whose answer names the person. One that is given a token only renews a sign-in. */
 export function signsIn(model: AppModel, call: CallRecord): boolean {
   if (call.sign_in || !call.writes || Object.keys(call.in).some((name) => TOKEN.test(name))) return false;
-  const person = personThing(model) ?? '';
+  // not "the first thing with an email": that may be an order, and a public form would sign the phone in as it
+  const person = personThing(model, { byContact: false }) ?? '';
   return Object.entries(call.out).some(([name, field]) => {
     if (field.of || field.with_error || field.many || (field.type !== 'id' && field.type !== 'reference') || !field.ref.endsWith('.id')) return false;
     return name === 'user_id' || (person !== '' && thingBehind(model, field.ref) === person);

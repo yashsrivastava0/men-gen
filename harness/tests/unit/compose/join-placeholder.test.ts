@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createBackend } from '../../../src/backend/index.ts';
 import { backendPart, type JoinDeps } from '../../../src/compose/backend-join.ts';
-import type { BuildRecord, TaskRecord, Verdict } from '../../../src/contracts/index.ts';
+import { placeholderScreens } from '../../../src/conductor/effects/verify.ts';
+import type { BuildRecord, ChangeRecord, TaskRecord, Verdict } from '../../../src/contracts/index.ts';
 import { buildPaths } from '../../../src/core/index.ts';
 
 /** An app server that only remembers what a journey asked of it, and has two demo people of one role. */
@@ -44,10 +45,10 @@ async function joinWith(s: Script) {
   await writeFile(join(paths.data, 'v1', 'store.json'), '{}');
   logged = s.log ?? [{ n: 1, call: 'listTools', user: 'USR-1', values: {} }];
   const tasks = new Map<string, TaskRecord>();
-  for (const screen of s.placeholders ?? ['SCR-002']) tasks.set(screen, { id: screen, kind: 'screen', screen, status: 'placeholder', brief: {} } as unknown as TaskRecord);
+  for (const screen of s.placeholders ?? ['SCR-002']) tasks.set(screen, { id: screen, kind: 'screen', screen, status: 'placeholder', brief: {}, change: null, files: [] } as unknown as TaskRecord);
   const build = { store: 'memory', app_version: 'v1' } as BuildRecord;
   const state = {
-    build: () => build, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(build, c), log: () => {}, tasks: () => [...tasks.values()],
+    build: () => build, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(build, c), log: () => {}, tasks: () => [...tasks.values()], changes: () => [],
     task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t), faults: () => [], saveFault: async () => {},
   };
   const walked: string[][] = [];
@@ -109,4 +110,15 @@ it('a screen that was built after its placeholder is walked again', async () => 
   const { answer, walked } = await joinWith({ placeholders: [], written: ['FLW-001', 'FLW-002', 'FLW-003'] });
   expect(walked[0]).toEqual(['FLW-001', 'FLW-002', 'FLW-003']);
   expect([answer.ok, answer.not_run]).toEqual([true, undefined]);
+});
+
+it('a screen stops being a placeholder when a change that wrote it has landed, and not before', () => {
+  const task = (more: Partial<TaskRecord>) => ({ kind: 'screen', screen: null, status: 'done', change: null, files: [], ...more }) as unknown as TaskRecord;
+  const change = (id: string, status: string) => ({ id, status }) as unknown as ChangeRecord;
+  const stuck = task({ screen: 'SCR-002', status: 'placeholder' });
+  const held = task({ screen: 'SCR-002', change: 'chg_held' });
+  const editor = task({ kind: 'change', change: 'chg_landed', files: [{ path: 'frontend/screens/SCR-002/index.tsx' }] as TaskRecord['files'] });
+  const changes = [change('chg_held', 'held'), change('chg_landed', 'done')];
+  expect([...placeholderScreens([stuck, held], changes)]).toEqual(['SCR-002']);
+  expect([...placeholderScreens([stuck, editor], changes)]).toEqual([]);
 });
