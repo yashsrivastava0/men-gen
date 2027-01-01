@@ -108,6 +108,11 @@ function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave')
   if (lost === 'leave') s.lines.push(`  const there = !(${tests.join(' || ')});`);
   else if (!sense.idInput && !code(a.call, /^not_found$/, 404)) a.row = 'row?'.slice(0, 3);
   else s.lines.push(`  if (${tests.join(' || ')}) ${refuse(s, code(a.call, /^not_found$|_not_found$|_gone$|_over$/, 404), 'the row is not there')}`);
+  // a link is for somebody else: who sent it may not answer it, and nobody who is not signed in
+  if (by !== 'id' && a.call.sign_in) {
+    const sender = Object.values(record.fields).find((f) => f.type === 'reference' && !f.many && f.refers_to === a.person && /_by$/.test(f.name));
+    s.lines.push(`  if (${sender ? `${dot('row', sender.name)} === me.userId` : '!me.userId'}) ${refuse(s, code(a.call, /^not_allowed$/, 403), 'it is not for this caller')}`);
+  }
 }
 
 // ------------------------------------------------------------------ reading

@@ -212,7 +212,7 @@ describe('a practice journey test (design 7.7: it must fail where nothing works)
         expect([id, file?.path]).toEqual([id, `tests/journeys/${id}/start.spec.ts`]);
         if (!file) continue;
         expect(file.content.match(/^test\(/gm)).toHaveLength(1);
-        expect(file.content).toMatch(/world\.(calls|allCalls)\(|\.click\(\)/); // a screen's own read is not a press
+        expect(file.content).toMatch(/world\.(calls|allCalls)\(|\.click\(\)|toContainText\(/); // a screen's own read is not a press
       }
     }
   });

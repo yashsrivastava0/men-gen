@@ -40,7 +40,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
   const action = name ? s.actions[name]! : null;
   const own = name ? buttonState(model, s, name, ready, on.pick)?.state : undefined;
   const typing = action ? typeAll(model, s, scope, action, startsFilled(model, s, (own ?? ready).route.values)) : null;
-  const read = scope.reads[0];
+  const shown = shownProof(model, s, scope, on.user);
   const jump = ordered(s).find((a) => !s.actions[a]!.call && away(model, s, s.actions[a]!.leads_to));
   let body: string[];
   if (action && typing) {
@@ -48,7 +48,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
     const id = fullId(s.id, name!);
     body = [...typing, `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
       `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"];
-  } else if (read) body = [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]; // a screen asks by itself: not a press
+  } else if (shown) body = shown.body;
   else if (jump) body = [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`];
   else return null;
   const { route, about: _, ...state } = (action && typing ? own : undefined) ?? ready;
@@ -57,6 +57,25 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
 
 /** Whether a press leaves this screen for another one: a test that it "opens" the page it is on would prove nothing. */
 const away = (model: AppModel, s: ScreenModel, to: string): boolean => to !== s.id && !!model.screens[to];
+
+/**
+ * What a page proves without a press: it asks for what it shows (a screen asks by itself, so it is not counted as a
+ * press). The person's own record is also asked by the app around the page, so there a value of theirs stands on it.
+ */
+function shownProof(model: AppModel, s: ScreenModel, scope: ScreenScope, user: string | null): { says: string; body: string[] } | null {
+  const person = personThing(model);
+  const read = scope.reads.find((r) => senseOf(model, model.calls[r]!).thing !== person);
+  if (read) return { says: `asks ${read}`, body: [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`] };
+  for (const [name, part] of sorted(s.parts)) {
+    if (part.modes.length) continue;
+    for (const source of part.sources) {
+      const field = source.split('.').at(-1)!;
+      const value = scope.value(source, {}) ? ownValue(model, user, field) : undefined;
+      if (typeof value === 'string') return { says: `shows the ${field}`, body: [`  await expect(phone.id(${q(fullId(s.id, name))})).toContainText(${q(value)});`] };
+    }
+  }
+  return null;
+}
 
 const ordered = (s: ScreenModel): string[] => [...s.order.actions.filter((a) => s.actions[a]), ...Object.keys(s.actions).filter((a) => !s.order.actions.includes(a)).sort()];
 
@@ -100,8 +119,8 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
       ]);
     }
   }
-  const read = scope.reads[0];
-  if (!tests.length && read) add(s.id, `asks ${read}`, [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`]);
+  const shown = shownProof(model, s, scope, on.user);
+  if (!tests.length && shown) add(s.id, shown.says, shown.body);
   const jump = ordered(s).find((a) => !s.actions[a]!.call && away(model, s, s.actions[a]!.leads_to));
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];

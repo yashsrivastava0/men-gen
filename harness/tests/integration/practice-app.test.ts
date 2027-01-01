@@ -148,7 +148,7 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
       if (!built.ok) continue;
       const running = await harness.trials.serve(built.app, { mode: 'test', dataDir: join(temp.dir, `data-${kind}`) });
       try {
-        const run = await harness.trials.runTests(running, { appDir: dir, testsDir: join(appDir, 'tests'), screens, typed: false, reruns: 0, model });
+        const run = await harness.trials.runTests(running, { appDir: dir, testsDir: join(appDir, 'tests'), screens, journeys: Object.keys(model.journeys), typed: false, reruns: 0, model });
         proves.push(...run.results.filter((r) => r.verdict === 'pass').map((r) => `${kind}: ${r.title}`));
       } finally {
         await running.stop();
