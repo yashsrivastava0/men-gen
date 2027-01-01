@@ -53,6 +53,8 @@ Fill in one key of a model maker. Real models cost money: read [live-llm-budget]
 | `just flow harness <book or app>` | the builder with its window (Studio) |
 | `just flow web` | the website alone |
 
+Ports, memory and what each needs: [run-one-part](docs/runbooks/run-one-part.md).
+
 ## Any model
 
 No engine depends on a model maker. Anthropic, OpenAI, Google, Meta, and any other maker through OpenRouter: the model is a setting.
@@ -63,7 +65,7 @@ No engine depends on a model maker. Anthropic, OpenAI, Google, Meta, and any oth
 | one agent | `COMPASS_MODEL_ROUTES`, `RESEARCH_MODEL_ROUTES`, `SPEC_MODEL_ROUTES` or `VERIFY_MODEL_ROUTES` |
 | the harness | `--model <model>` ([more](harness/README.md#choosing-the-model)) |
 
-`just doctor` shows which model each agent would use and whether its key is there, never the key. How it works, and how to add a model: [llm-gateway](docs/architecture/llm-gateway.md).
+`just doctor` shows which model each agent would use and whether its key is there, never the key. All makers, keys and examples: [use-another-model](docs/runbooks/use-another-model.md).
 
 ## Work on it
 

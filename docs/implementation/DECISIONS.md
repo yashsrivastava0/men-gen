@@ -531,3 +531,6 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-529 Any model of any maker for each engine alone (OpenRouter, Meta in the harness), and every engine starts alone (owner), 2027-01-01
 - D-530 Sessions work on `main`; cloud sessions have no keys and list what needs a real model; `just tidy` (owner), 2027-01-01
 - D-531 One `.env` at the top of the repository for all engines, with one `.env.example` (owner), 2027-01-01
+- D-532 Gateway: OpenRouter gets our list price as the highest it may charge; a model without a price stays refused, 2027-01-01
+- D-533 Verify runs alone from `mde_verify_agent.__main__`, the only file of it that builds a gateway, 2027-01-01
+- D-534 `just flow harness` starts a build only from a named book; `--model` sets one model for every harness job, 2027-01-01
