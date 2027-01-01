@@ -41,7 +41,7 @@ export function useTheme(): Theme {
   const dark = settings.dark ?? scheme === 'dark';
   const reducedMotion = settings.reducedMotion ?? settings.phoneReducesMotion;
   const { textScale } = settings;
-  const effects = reducedMotion && settings.effects === 'full' ? 'light' : settings.effects;
+  const { effects } = settings; // a gradient or a blur does not move: less motion keeps them
   return useMemo(() => {
     const colour = coloursOf(values, dark ? 'dark' : 'light');
     return {

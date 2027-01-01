@@ -1,11 +1,22 @@
 /** A small state and config for the tests of models and runner. No disk, no network. */
 import type { CallIdentity, HarnessConfig, LedgerLine, StateStore, TaskRecord } from '../../../src/contracts/index.ts';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { loadConfig } from '../../../src/config/index.ts';
-import { FakeClock } from '../../../src/core/index.ts';
+import { FakeClock, HARNESS_ROOT } from '../../../src/core/index.ts';
+
+/**
+ * The port and runner tests are about behaviour, not about which model a job gets, so their screen job stays on the
+ * middle tier (system notes, a large window) whatever the shipped settings name. `choose-models` tests the defaults.
+ */
+const SETTINGS = join(mkdtempSync(join(tmpdir(), 'mobigen-settings-')), 'settings.yaml');
+const PINNED = '  screen:       {model: middle, level: medium, backup: other, output: 16000, pictures: required, parallel: 15, soft_cap: 180000}';
+writeFileSync(SETTINGS, readFileSync(join(HARNESS_ROOT, 'config/settings.yaml'), 'utf8').replace(/^ {2}screen: .*$/m, PINNED));
 
 /** The shipped files, chosen as on a machine with these keys (default: both vendors). No .env is read. */
 export function testConfig(change: (c: HarnessConfig) => void = () => undefined, env: Record<string, string> = BOTH_KEYS): HarnessConfig {
-  const config = loadConfig({ envFile: '/nonexistent/.env', env });
+  const config = loadConfig({ settingsFile: SETTINGS, envFile: '/nonexistent/.env', env });
   change(config);
   return config;
 }

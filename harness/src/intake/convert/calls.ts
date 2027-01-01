@@ -9,7 +9,7 @@ export function calls(scope: Scope): Record<string, CallRecord> {
   const areas = areasOf(scope.book.operations);
   return byKey(scope.book.operations, (o) => o.name, (o) => {
     const ins = fields(scope, o.ins);
-    const outs = fields(scope, o.outs);
+    const outs = fields(scope, o.outs, true);
     const writes = o.method !== 'GET' && !/only reads|asked as often/i.test(o.second_call);
     const { repeat, key } = repeatOf(o, writes);
     const every = /every (\d+) (second|minute)/.exec(o.live);
@@ -28,8 +28,12 @@ export function calls(scope: Scope): Record<string, CallRecord> {
   });
 }
 
-/** Key of a field: its whole path ("tasks.title"); `of` is the key of its parent. The name is the last piece. */
-function fields(scope: Scope, values: BookCall['ins']): { record: Record<string, CallField>; order: string[] } {
+/**
+ * Key of a field: its whole path ("tasks.title"); `of` is the key of its parent. The name is the last piece.
+ * `answer`: a value typed as a thing ("bookings: Booking, many") is whole rows of it, so its fields are listed under it
+ * and the generated types and screens know what a row holds. A list the book spells out stays as it is.
+ */
+function fields(scope: Scope, values: BookCall['ins'], answer = false): { record: Record<string, CallField>; order: string[] } {
   const parentKey = (of: string, seen: string[] = []): string => {
     const parent = values.find((v) => v.name === of && !seen.includes(v.of));
     return parent?.of ? `${parentKey(parent.of, [...seen, of])}.${of}` : of;
@@ -37,10 +41,21 @@ function fields(scope: Scope, values: BookCall['ins']): { record: Record<string,
   const record: Record<string, CallField> = {};
   for (const v of values) {
     const of = v.of ? parentKey(v.of) : '';
-    record[of ? `${of}.${v.name}` : v.name] = {
-      type: values.some((x) => x.of === v.name) ? 'record' : fieldType(v.type), book_type: v.type, required: v.required,
+    const key = of ? `${of}.${v.name}` : v.name;
+    const spelled = values.some((x) => x.of === v.name);
+    const thing = answer && !spelled ? scope.book.things.find((t) => t.name === v.type) : undefined;
+    record[key] = {
+      type: spelled || thing ? 'record' : fieldType(v.type), book_type: v.type, required: v.required,
       many: v.many || v.type === 'list', ref: v.ref, of, means: v.means, with_error: v.with_error, choices: choicesOf(scope, v.ref),
     };
+    // straight under this value's own key: a field of the thing may have the name of another value
+    for (const f of thing?.fields ?? []) {
+      const ref = `${thing!.name}.${f.name}`;
+      record[`${key}.${f.name}`] = {
+        type: fieldType(f.type), book_type: f.type, required: f.required, many: f.many || f.type === 'list', ref, of: key, means: f.means,
+        with_error: '', choices: choicesOf(scope, ref),
+      };
+    }
   }
   return { record, order: Object.keys(record) };
 }

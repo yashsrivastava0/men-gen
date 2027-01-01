@@ -3,26 +3,28 @@
 # A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
 # where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
 tiers:
-  strong: [claude-opus-5-6,   gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra]
+  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra]
   middle: [claude-sonnet-5-6, gpt-6.1-terra]
   cheap:  [claude-haiku-5-5,  gpt-6-luna]
-  other:  [gpt-6.1-sol,       claude-opus-5-6, claude-sonnet-5-6, gpt-6.1-terra]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra]
+# The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
+# consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
   art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  rules:        {model: strong, level: high,   backup: other,  output: 32000, pictures: no,       parallel: 1}
-  calls:        {model: middle, level: medium, backup: other,  output: 16000, pictures: no,       parallel: 4}
-  data:         {model: cheap,  level: medium, backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
+  rules:        {model: cheap,  level: high,   backup: middle, output: 32000, pictures: no,       parallel: 1}
+  calls:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 4}
+  data:         {model: cheap,  level: high,   backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
   kit:          {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  screen:       {model: middle, level: medium, backup: other,  output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
-  test-writer:  {model: strong, level: high,   backup: other,  output: 16000, pictures: no,       parallel: 6}
-  reviewer:     {model: other,  level: high,   backup: strong, output: 32000, pictures: required, parallel: 3}
+  screen:       {model: cheap,  level: high,   backup: middle, output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
+  test-writer:  {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 6}
+  reviewer:     {model: other,  level: high,   backup: other,  output: 32000, pictures: required, parallel: 3}
   shared-fixer: {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}   # one look, one behaviour
-  fixer:        {model: cheap,  level: medium, backup: middle, output: 16000, pictures: allowed,  parallel: 4}
+  fixer:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
   fixer-try3:   {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}
   editor:       {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  backend:      {model: middle, level: medium, backup: other,  output: 16000, pictures: allowed,  parallel: 4}
-  test-compare: {model: other,  level: medium, backup: strong, output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
+  backend:      {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
+  test-compare: {model: other,  level: medium, backup: other,  output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
 # context, cache and calls (this chapter)
 context:  {reserve: 20000, margin: 0.15, handovers_per_task: 2}
 pictures: {max: 12, max_side_px: 1568}

@@ -24,7 +24,9 @@ export function outputTree(call: CallRecord): Node[] {
     .filter((k) => call.out[k] && !call.out[k].with_error);
   const parentOf = (k: string): string | null => {
     const of = call.out[k]!.of;
-    return of ? keys.find((other) => other !== k && (other === of || last(other) === of)) ?? null : null;
+    if (!of) return null;
+    // the key that is exactly `of` first: a row's field may end with the name of an answer beside it (`bookings.gym_class`)
+    return keys.includes(of) && of !== k ? of : keys.find((other) => other !== k && last(other) === of) ?? null;
   };
   const below = (parent: string | null): Node[] => {
     const found = new Map<string, Node>();
@@ -136,7 +138,18 @@ export function valueOf(a: Around, node: Node, row: string | null, from: string 
     const found = record.states.find((s) => wordsOf(s.name).every((w) => wordsOf(name).includes(w)));
     if (found) return `${dot(row, state)} === ${q(found.name)}`;
   }
-  return counted(a, name, rows) ?? distance(a, name, row, from) ?? plain(node);
+  return counted(a, name, rows) ?? distance(a, name, row, from) ?? linked(a, node, row, from) ?? plain(node);
+}
+
+/** `name`, `starts_at` of the class a booking is for: the row points at one thing that has a field of that name. */
+function linked(a: Around, node: Node, row: string | null, from: string | null): string | null {
+  if (!from || !row) return null;
+  const vias = Object.values(a.model.things[from]?.fields ?? {})
+    .filter((f) => f.type === 'reference' && !f.many && f.refers_to !== a.person && a.model.things[f.refers_to]?.fields[node.name]?.type === node.field.type);
+  const via = vias.length === 1 ? vias[0]! : null;
+  if (!via) return null;
+  const there = `(${dot(row, via.name)} ? await tx.get(${q(via.refers_to)}, ${dot(row, via.name)}) : null)?`;
+  return `${dot(there, node.name)} ?? ${node.field.required ? plain(node) : 'null'}`;
 }
 
 function listOf(a: Around, node: Node, row: string | null, from: string | null): string {

@@ -1,6 +1,9 @@
 /** What a practice worker can tell from the model alone: who is signed in, whose rows are whose, what a call does. */
 import type { AppModel, CallField, CallRecord, FieldRecord, FieldType, ThingRecord } from '../../contracts/index.ts';
+import { personThing } from '../../core/index.ts';
 import { last, sorted, wordsOf } from './text.ts';
+
+export { personThing };
 
 const has = <T>(record: Record<string, T>, name: string): T | undefined => (Object.hasOwn(record, name) ? record[name] : undefined);
 
@@ -9,25 +12,6 @@ export function refOf(model: AppModel, ref: string): { thing: string; field: str
   const [thing = '', field = 'id'] = ref.split('.');
   const record = has(model.things, thing);
   return record && (field === 'id' || has(record.fields, field)) ? { thing, field } : null;
-}
-
-/** The thing a signed-in person is a row of. */
-export function personThing(model: AppModel): string | null {
-  const calls = sorted(model.calls).map(([, call]) => call);
-  for (const call of calls) {
-    for (const [name, field] of Object.entries(call.out)) {
-      const ref = refOf(model, field.ref);
-      if (ref?.field === 'id' && /^(user|person|account|member)_id$/.test(last(name))) return ref.thing;
-    }
-  }
-  const me = calls.find((call) => call.method === 'GET' && call.path === '/me');
-  const mine = me && refOf(model, me.out.id?.ref ?? '');
-  if (mine) return mine.thing;
-  const roles = new Set(Object.values(model.roles).map((role) => role.name.toLowerCase()));
-  const names = Object.keys(model.things).sort();
-  return names.find((name) => roles.has(name.toLowerCase()))
-    ?? names.find((name) => /^(user|person|member|customer|account)$/i.test(name))
-    ?? names.find((name) => Object.values(model.things[name]!.fields).some((f) => /e-?mail|phone_number/.test(f.name))) ?? null;
 }
 
 export interface Scope {
@@ -84,7 +68,10 @@ export function senseOf(model: AppModel, call: CallRecord): CallSense {
 
   if (call.method === 'GET') {
     if (list && !inPath) return { kind: 'list', thing: refOf(model, list[1].ref)!.thing, idInput: null };
-    const thing = (inPath ? idOf(inPath) : null) ?? byOut ?? answers;
+    // "my profile": nothing is asked with it and its values point at nothing, but they are named like the person's own
+    const me = personThing(model);
+    const own = !inputs.length && call.sign_in && me && outs.filter(([name]) => has(model.things[me]!.fields, name)).length >= 2 ? me : null;
+    const thing = (inPath ? idOf(inPath) : null) ?? byOut ?? answers ?? own;
     return { kind: thing ? 'get' : 'answer', thing, idInput: inPath ?? null };
   }
   if (!call.writes) return { kind: 'answer', thing: byOut ?? answers, idInput: inPath ?? null };
@@ -93,6 +80,9 @@ export function senseOf(model: AppModel, call: CallRecord): CallSense {
   const made = outs.map(([, f]) => (f.many ? null : refOf(model, f.ref))).find((ref) => ref?.field === 'id' && !inputs.some(([name]) => idOf(name) === ref.thing));
   if (call.method === 'POST' && inPath && made && !call.path.endsWith('}') && call.path.split('/').at(-1)!.endsWith('s')) return { kind: 'add', thing: made.thing, idInput: null };
   if (inPath) return { kind: 'change', thing: idOf(inPath), idInput: inPath };
+  // an address may name its row by a key the row keeps: `/invitation-links/{link_key}/join` answers that invitation
+  const keyed = pathNames(call.path).find((name) => (refOf(model, call.in[name]?.ref ?? '')?.field ?? 'id') !== 'id');
+  if (keyed) return { kind: 'change', thing: refOf(model, call.in[keyed]!.ref)!.thing, idInput: keyed };
   const thing = byOut ?? written ?? answers ?? byPath;
   const id = inputs.find(([name]) => idOf(name) === thing && thing !== null)?.[0] ?? null;
   if (call.method === 'POST' && !id) return { kind: thing ? 'add' : 'answer', thing, idInput: null };

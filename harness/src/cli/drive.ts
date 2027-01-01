@@ -25,9 +25,12 @@ export interface DriveOptions {
 
 const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a person
 
-/** What `--answers yes` says next. The first option of a question is the recommended one, for an approval the yes. */
+/**
+ * What `--answers yes` says next. The first option of a question is the recommended one, for an approval the yes. A change
+ * on hold waits for a person: its first option tries the same work again, which costs money and may fail the same way.
+ */
 export function nextYes(s: BuildSnapshot): UserAction | null {
-  const question = s.questions.find((q) => q.answer === null && q.options.length > 0);
+  const question = s.questions.find((q) => q.answer === null && q.options.length > 0 && !q.id.startsWith('held:'));
   if (question) return { do: 'answer', question: question.id, text: question.options[0]! };
   if (s.build.phase === '6' && s.build.store === 'memory' && s.build.status === 'needs_user') return { do: 'build-backend' };
   return null;
@@ -103,6 +106,11 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       const s = conductor.snapshot();
       if (halt) return exit();
       if (first) {
+        // a stopped build has let go of its lock: it would only answer that the builder is not running
+        if (s.build.status === 'stopped') {
+          ctx.out(`This build is stopped. Go on with it first: resume ${s.build.app}`);
+          return EXIT.refused;
+        }
         const answer = await conductor.act(first);
         first = null;
         ctx.out(plain(answer.say));

@@ -41,8 +41,9 @@ function question(q, s, show) {
     e.preventDefault();
     if (own.value.trim()) act({ do: 'answer', question: q.id, text: own.value.trim() });
   };
-  const options = (look ? q.options.slice(0, 1) : q.options).map((/** @type {string} */ option, /** @type {number} */ i) => button(i === 0 && !more ? `${option} (recommended)` : option, { do: 'answer', question: q.id, text: option }, i === 0));
+  const held = q.id.split(':')[0] === 'held'; // a change on hold: one of its two buttons, nothing in own words
+  const options = (look ? q.options.slice(0, 1) : q.options).map((/** @type {string} */ option, /** @type {number} */ i) => button(i === 0 && !more && !held ? `${option} (recommended)` : option, { do: 'answer', question: q.id, text: option }, i === 0));
   return el('div', { class: 'ask' }, el('p', {}, q.text), more && el('p', { class: 'quiet' }, more(s)),
     el('p', { class: 'actions' }, ...options, more && el('button', { onclick: () => show('try') }, 'Try it first'), more && el('button', { onclick: () => show('report') }, 'Read the honest report')),
-    (look || !more) && el('form', { class: 'own', onsubmit: send }, own, el('button', { type: 'submit' }, look ? 'Change the look' : 'Send')));
+    (look || (!more && !held)) && el('form', { class: 'own', onsubmit: send }, own, el('button', { type: 'submit' }, look ? 'Change the look' : 'Send')));
 }

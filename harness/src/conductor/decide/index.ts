@@ -45,7 +45,7 @@ export function decide(v: View, now: number): Action[] {
   actions.push(...starts);
 
   if (phaseClosed(v, plan) && jobs.length === 0 && !hold) {
-    const to = nextPhase(v.build.phase);
+    const to = plan.next ?? nextPhase(v.build.phase);
     if (to) actions.push({ do: 'phase', to });
     else if (v.build.phase === 'preview2' || v.build.approvals.preview2 !== null) actions.push({ do: 'finish' });
   }

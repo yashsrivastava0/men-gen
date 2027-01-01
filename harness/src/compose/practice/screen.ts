@@ -12,19 +12,18 @@ export function screen(model: AppModel, task: TaskRecord): PracticeAnswer {
   const ids = [...new Set(task.screen ? [task.screen] : task.screens)].filter((id) => model.screens[id]).sort();
   const made = ids.map((id) => ({ id, ...screenFile(model, model.screens[id]!) }));
   const names = ids.map((id) => model.screens[id]!.title || id).join(', ');
+  // which mode is showing is said in the book's own words, and plain code cannot read them: every part is drawn at once
+  const modes = ids.filter((id) => Object.keys(model.screens[id]!.modes).length)
+    .map((id) => `${id} shows the parts of all its modes at once (${Object.keys(model.screens[id]!.modes).sort().join(', ')}), and one mode only when the address names it: a practice build cannot tell the mode from the data.`);
   const written = answer(made.map((m) => ({ path: `frontend/screens/${m.id}/Screen.tsx`, content: m.content })), `${names}: every part, field and button of the sheet is there.`, {
-    assumptions: made.flatMap((m) => m.left),
+    assumptions: [...modes, ...made.flatMap((m) => m.left)],
     states: { loading: 'its own line while the first answer is on its way', empty: 'its own line for a list with no rows', error: 'a line and "again"', offline: 'a line on top; what was loaded stays' },
   });
-  // which mode is showing is said in the book's own words, and plain code cannot read them: a placeholder stands in
-  const modes = ids.flatMap((id) => Object.keys(model.screens[id]!.modes).sort());
   // a label nobody wrote a word for may not be typed into the code; a real model asks for the word
   const words = new Words(model);
-  const unnamed = ids.flatMap((id) => Object.entries(model.screens[id]!.inputs).filter(([name, input]) => !words.key(input.word, fullId(id, name), input.label)).map(([, input]) => input.label));
-  const why = modes.length ? `it has several modes (${modes.join(', ')}), and only the words of the book say when each one shows`
-    : unnamed.length ? `the app has no text for the label of ${unnamed.join(', ')}` : '';
-  if (!why) return written;
-  return { ...written, cannot: { reason: 'blocked_by_fault', explanation: `A practice build cannot make this screen: ${why}. A real model builds it.`, tried: 'Read the sheet of the screen in the app model.' } };
+  const unnamed = ids.flatMap((id) => Object.keys(model.screens[id]!.inputs).filter((name) => !labelWord(words, model.screens[id]!, name)).map((name) => model.screens[id]!.inputs[name]!.label || fullId(id, name)));
+  if (!unnamed.length) return written;
+  return { ...written, cannot: { reason: 'blocked_by_fault', explanation: `A practice build cannot make this screen: the app has no text for the label of ${unnamed.join(', ')}. A real model builds it.`, tried: 'Read the sheet of the screen in the app model.' } };
 }
 
 interface Drawn { page: string[]; hooks: string[]; rows: Map<ListRef, { body: string[]; hooks: string[] }>; left: string[] }
@@ -54,12 +53,23 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
     const here: Here = list ? { row: list } : {};
     const target = list ? rowsOf(list).body : out.page;
     const word = words.key(part.word, id(name), part.says);
+    // a part of some modes only is left out when the address names another one; without a name every part is drawn
+    const draw = (to: string[], element: string): number => to.push(part.modes.length
+      ? `{!standInMode || ${part.modes.length === 1 ? `standInMode === ${q(part.modes[0]!)}` : `[${part.modes.map(q).join(', ')}].includes(standInMode)`} ? ${element} : null}`
+      : element);
+    // an empty line is not drawn, and a mode names its parts whether or not there is a value to show
+    const filled = (inner: string): string => (part.modes.length ? `String((${inner}) ?? '') || '—'` : inner);
     const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other'].includes(v.type) && !v.many);
-    if (word) target.push(`<Txt testID=${testId(id(name), here)}>{${speak(word, here, part.sources)}}</Txt>`);
-    else if (found) target.push(`<Txt testID=${testId(id(name), here)}>{${shown(found)}}</Txt>`);
+    if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(speak(word, here, part.sources))}}</Txt>`);
+    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(shown(found))}}</Txt>`);
     else {
-      target.push(`<Column testID=${testId(id(name), here)} />`);
+      draw(target, part.modes.length ? `<Txt testID=${testId(id(name), here)}>{'—'}</Txt>` : `<Column testID=${testId(id(name), here)} />`);
       out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
+    }
+    // a part that is the list itself ("each row shows …"): one line for each row, of what a person can read in it
+    for (const rows of part.sources.map((x) => scope.wholeList(x)).filter((x): x is ListRef => x !== null)) {
+      const texts = scope.rowTexts(rows);
+      if (texts.length) draw(rowsOf(rows).body, `<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{${filled(`[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')`)}}</Txt>`);
     }
   }
 
@@ -67,7 +77,7 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
   const kinds: [string, InputKind][] = [];
   for (const [name, input] of inOrder(s.inputs, s.order.inputs)) {
     const short = tail(id(name));
-    const word = words.key(input.word, id(name), input.label);
+    const word = labelWord(words, s, name);
     if (!word) out.left.push(`${id(name)}: the model has no word for its label.`);
     const kind = kindOf(model, s, scope, short, input);
     kinds.push([short, kind]);
@@ -76,7 +86,8 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
 
   // buttons
   for (const [name, action] of inOrder(s.actions, s.order.actions)) {
-    const list = [...Object.values(action.sends), ...Object.values(action.hands_over)].map((x) => scope.listOf(x)).find(Boolean) ?? null;
+    const list = [...Object.values(action.sends), ...Object.values(action.hands_over)].map((x) => scope.listOf(x)).find(Boolean)
+      ?? (action.leads_to ? scope.listFor(action.leads_to) : null);
     const here: Here = list ? { row: list } : {};
     const target = list ? rowsOf(list) : { body: out.page, hooks: out.hooks };
     const word = words.key(action.word, id(name), action.label);
@@ -92,15 +103,35 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
 
 const rowKey = (list: ListRef): string => (list.key ? dot('item', list.key) : 'at');
 
+/** The word a field is labelled with: its own, else that of the part the book names as its prompt, or that names the field. */
+function labelWord(words: Words, s: ScreenModel, name: string): string | null {
+  const input = s.inputs[name]!;
+  const own = words.key(input.word, fullId(s.id, name), input.label);
+  if (own) return own;
+  const short = (key: string): string => tail(fullId(s.id, key));
+  const named = (text: string, key: string): number => text.search(new RegExp(`\\b${short(key)}\\b`));
+  const prompts = Object.entries(s.parts)
+    .filter(([key, part]) => part.word && (named(input.what, key) >= 0 || named(part.what, name) >= 0))
+    // the one the field itself names first
+    .sort(([a], [b]) => ((named(input.what, a) + 1 || Infinity) - (named(input.what, b) + 1 || Infinity)) || a.localeCompare(b));
+  const found = prompts.map(([key, part]) => words.key(part.word, fullId(s.id, key), part.says)).find((word) => word && words.plain(word));
+  return found ?? null;
+}
+
 interface Button { id: string; short: string; action: ActionRecord; here: Here; label: string; testID: string; list: ListRef | null }
+
+const UNSAID = { answer_lost: 'We did not hear back. Try again.', no_internet: 'No internet. Try again when you are online.' };
 
 function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: string, here: Here) => string, b: Button, target: { body: string[]; hooks: string[] }, left: string[]): void {
   const { action, here } = b;
   const call = action.call ? model.calls[action.call] : undefined;
   const grey = action.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
   const reason = grey < 0 ? null : words.ending(b.id, `not_${grey + 1}`, action.works_when[grey]!.says_otherwise);
-  const jump = action.leads_to ? jumpOf(model, scope, action.leads_to, action.hands_over, call?.writes ? { ...here, answered: action.call } : here) : null;
-  if (action.leads_to && !jump) left.push(`${b.id} does not open ${action.leads_to}: a value that screen needs is not known here.`);
+  // "leads to" the page it is on, with nothing new for it: one stays, and what was typed and said stays too
+  const self = b.id.split('.')[0]!;
+  const to = action.leads_to === self && !Object.keys(action.hands_over).length ? '' : action.leads_to;
+  const jump = to ? jumpOf(model, scope, to, action.hands_over, call?.writes ? { ...here, answered: action.call } : here) : null;
+  if (to && !jump) left.push(`${b.id} does not open ${action.leads_to}: a value that screen needs is not known here.`);
   if (!call) {
     const back = /^(back|go back)$/i.test(action.label) || /(^|\.)back$/.test(b.id);
     if (!jump && !back) left.push(`${b.id} only says its own words: the model gives it no call and no screen to open.`);
@@ -108,14 +139,17 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
     return;
   }
   if (!call.writes) {
-    // a button that reads: it asks again, then goes on
-    target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} onPress={async () => { await loadAgain(${q(action.call)}); ${jump && !jump.includes('value?') ? `${jump}; ` : ''}}} />`);
+    // a button that reads: it asks again, as a press and not as a refresh, then goes on
+    const again = scope.reads.includes(action.call) ? `${ScreenScope.readVar(action.call)}.again()` : `server.${action.call}()`;
+    target.body.push(`<ButtonBase testID=${b.testID} label={${b.label}} onPress={async () => { await ${again}; ${jump && !jump.includes('value?') ? `${jump}; ` : ''}}} />`);
     return;
   }
   const sent: string[] = [];
   for (const [name, f] of Object.entries(call.in)) {
     if (f.of) continue;
     if (name === 'changed_fields') { sent.push(`${name}: Object.keys(typed)`); continue; }
+    // a yes or no the button itself says ('fixed' in the book): yes for the one that confirms, such as "add a second one"
+    if (action.sends[name] === 'fixed' && f.type === 'yes_no') { sent.push(`${key(name)}: ${/second|confirm|anyway|yes/i.test(b.id.split('.').at(-1)!)}`); continue; }
     const found = (action.sends[name] ? scope.value(action.sends[name], here) : null) ?? (name === call.key_field ? null : scope.byName(name, here));
     if (found) sent.push(`${key(name)}: ${found.code}${f.required && !found.many ? ` ?? ${f.choices.length ? q(f.choices[0]!) : emptyOf(f.type)}` : ''}`);
     else if (f.required && name !== call.key_field) left.push(`${b.id} cannot fill "${name}" of ${action.call}: ${action.sends[name] ? `"${action.sends[name]}" is not on this screen` : 'the model does not say from where'}.`);
@@ -123,7 +157,7 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   const about = b.list ? `, about: ${rowKey(b.list)}` : '';
   target.hooks.push(`const ${b.short} = useAction(server.${action.call}, { id: ${q(b.id)}${about}${jump ? `, onDone: (${jump.includes('value?') ? 'value' : ''}) => ${jump}` : ''} });`);
   const ends = Object.entries(action.failures).flatMap(([, f]) => {
-    const to = f.leads_to ? jumpOf(model, scope, f.leads_to, {}, here) : null;
+    const to = f.leads_to && f.leads_to !== self ? jumpOf(model, scope, f.leads_to, {}, here) : null;
     return to && f.code ? [`if (end?.code === ${q(f.code)}) ${to};`] : [];
   });
   const run = `${b.short}.run(${sent.length ? `{ ${sent.join(', ')} } as never` : ''})`;
@@ -138,7 +172,9 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
   // without a connection the run ends at once with "no_internet", so the button stays touchable and then says so
   for (const [suffix, text] of [['answer_lost', action.answer_lost], ['no_internet', action.no_internet]] as const) {
     const word = words.ending(b.id, suffix, text);
+    // a book can say what happens and give the app no sentence for it: the book's own "Says: …" then, else a plain one
     if (word) said.push(`${suffix}: ${speak(word, here)}`);
+    else if (text) said.push(`${suffix}: ${q(/^says:\s*(.+)$/is.exec(text)?.[1] ?? UNSAID[suffix])}`);
   }
   if (said.length) target.body.push(`<Said of={${b.short}} words={{ ${said.join(', ')} }} />`);
 }
@@ -205,14 +241,15 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
   const before = [
     uses('online', own) ? 'const online = useInternet();' : null,
     uses('today', own) ? 'const today = useToday();' : null,
+    uses('standInMode', own) ? 'const standInMode = useStandInMode();' : null,
     ...sharedHooks(model, own),
   ].filter((x): x is string => x !== null);
   const kit = ['ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
   const fromBase = [...kit.filter((n) => Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? ['Screen as Page'] : [])];
   const fromKit = [...kit.filter((n) => !Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? [] : ['Screen as Page'])];
   const hooks = [...before, ...body].join('\n');
-  const runtime = ['announce', 'format', 'go', 'loadAgain', 'say', 'server', 'tid', 'useAction', 'useCall'].filter((n) => uses(n));
-  for (const [n, test] of [['useInternet', /useInternet\(/], ['useShared', /useShared\(/], ['useToday', /useToday\(/]] as const) if (test.test(`${hooks}\n${text}`)) runtime.push(n);
+  const runtime = ['announce', 'format', 'go', 'say', 'server', 'tid', 'useAction', 'useCall'].filter((n) => uses(n));
+  for (const [n, test] of [['useInternet', /useInternet\(/], ['useShared', /useShared\(/], ['useToday', /useToday\(/], ['useStandInMode', /useStandInMode\(/]] as const) if (test.test(`${hooks}\n${text}`)) runtime.push(n);
   const usesValues = /(?<![\w.'"-])values\b/.test(own);
   return file([
     `/** ${s.id}: ${safe(s.job)} */`,
@@ -253,7 +290,7 @@ function rowOf(list: ListRef, name: string, row: { body: string[]; hooks: string
   const text = [...row.hooks, ...row.body].join('\n');
   const uses = (word: string): boolean => new RegExp(`(?<![\\w.'"-])${word}\\b`).test(text);
   const out = `CallTypes[${q(list.call)}]['out']`;
-  const hooks = [uses('online') ? 'const online = useInternet();' : null, uses('today') ? 'const today = useToday();' : null, ...sharedHooks(scope.model, text), ...row.hooks].filter((x): x is string => x !== null);
+  const hooks = [uses('online') ? 'const online = useInternet();' : null, uses('today') ? 'const today = useToday();' : null, uses('standInMode') ? 'const standInMode = useStandInMode();' : null, ...sharedHooks(scope.model, text), ...row.hooks].filter((x): x is string => x !== null);
   const given = ['item', 'at', 'page', 'values'].filter((word) => uses(word));
   return file([
     `/** One row of ${list.list}. */`,

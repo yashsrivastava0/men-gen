@@ -1,0 +1,620 @@
+{
+ "schema": "spec.book.v1",
+ "meta": {
+  "name": "Gym Classes",
+  "language": "en",
+  "languages": [
+   "en"
+  ],
+  "size": "small",
+  "research": "none",
+  "only": [],
+  "label": "STAND-IN",
+  "chosen_look": 1,
+  "look_chosen_by": "recommended"
+ },
+ "routes": [
+  {
+   "id": "SCR-009",
+   "name": "booking_rules",
+   "path": "/booking-rules",
+   "needs": [],
+   "works_on": [],
+   "who": [
+    "ROL-001"
+   ],
+   "sign_in": "needed",
+   "not_allowed": "",
+   "when_missing": "",
+   "back": "",
+   "after_leaving": "",
+   "opened_from": [
+    "SCR-007"
+   ],
+   "from_outside": [],
+   "main_place": 0,
+   "main_for": []
+  }
+ ],
+ "briefs": [
+  {
+   "id": "SCR-009",
+   "name": "How booking works",
+   "main": false,
+   "kind": "settings",
+   "family": "settings",
+   "rules": []
+  }
+ ],
+ "works": [
+  {
+   "id": "SCR-007",
+   "job": "A member sees their name, their monthly allowance and how many classes are left.",
+   "first_question": "How many classes can I still book this month?",
+   "kind": "profile",
+   "main": true,
+   "modes": [
+    {
+     "name": "loading",
+     "when": "while the profile loads"
+    },
+    {
+     "name": "error",
+     "when": "the profile could not be loaded"
+    }
+   ],
+   "parts": [
+    {
+     "id": "SCR-007.title",
+     "what": "The screen title.",
+     "says": "Profile",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.name",
+     "what": "The member's name.",
+     "says": "{name}",
+     "sources": [
+      "getProfile.name"
+     ],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.email",
+     "what": "The member's email address.",
+     "says": "{email}",
+     "sources": [
+      "getProfile.email"
+     ],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.plan_title",
+     "what": "Heading of the membership.",
+     "says": "Your membership",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.plan",
+     "what": "The monthly allowance.",
+     "says": "{plan_allowance} classes a month",
+     "sources": [
+      "getProfile.plan_allowance"
+     ],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.used",
+     "what": "What is used and left.",
+     "says": "Used this month: {used_this_month}. Left: {allowance_left}.",
+     "sources": [
+      "getProfile.used_this_month",
+      "getProfile.allowance_left"
+     ],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": [
+      "RUL-001"
+     ]
+    },
+    {
+     "id": "SCR-007.rule",
+     "what": "The allowance rule in plain words.",
+     "says": "Classes left = your monthly classes minus the classes you booked this month. Waiting places do not count.",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": [
+      "RUL-001"
+     ]
+    },
+    {
+     "id": "SCR-007.example",
+     "what": "A worked example.",
+     "says": "For example: 8 classes a month and 5 booked leaves 3.",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.loading",
+     "what": "Shown while the profile loads.",
+     "says": "Loading your profile...",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [
+      "loading"
+     ],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-007.error",
+     "what": "Shown when the profile does not load.",
+     "says": "Your profile did not load. Try again.",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [
+      "error"
+     ],
+     "in_place_of": "",
+     "rules": []
+    }
+   ],
+   "inputs": [],
+   "actions": [
+    {
+     "id": "SCR-007.open_settings",
+     "label": "Settings",
+     "does": "Opens the settings.",
+     "stands": "a row under the membership",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "Pressing it again does nothing while it works.",
+     "locked": "The button is grey while the call runs.",
+     "danger": "",
+     "changes": "",
+     "says": "",
+     "leads_to": "SCR-008",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "The screen asks again; nothing is booked twice.",
+     "others_see": "",
+     "other_ways": []
+    },
+    {
+     "id": "SCR-007.sign_out",
+     "label": "Sign out",
+     "does": "Clears the sign-in on this phone.",
+     "stands": "",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "Pressing it again does nothing while it works.",
+     "locked": "The button is grey while the call runs.",
+     "danger": "",
+     "changes": "",
+     "says": "",
+     "leads_to": "SCR-001",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [
+      "me"
+     ],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "The screen asks again; nothing is booked twice.",
+     "others_see": "",
+     "other_ways": []
+    },
+    {
+     "id": "SCR-007.booking_rules",
+     "label": "How booking works",
+     "does": "Opens the booking rules.",
+     "stands": "",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "Pressing it again does nothing while it works.",
+     "locked": "The button is grey while the call runs.",
+     "danger": "",
+     "changes": "",
+     "says": "",
+     "leads_to": "SCR-009",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "The screen asks again; nothing is booked twice.",
+     "others_see": "",
+     "other_ways": []
+    }
+   ],
+   "moments": [],
+   "rules": [
+    "RUL-001"
+   ],
+   "handover": [
+    {
+     "id": "SCR-007.handover.1",
+     "text": "Shows the member and the allowance.",
+     "topic": "screen"
+    }
+   ],
+   "reader_order": [
+    "SCR-007.title",
+    "SCR-007.name",
+    "SCR-007.email",
+    "SCR-007.plan_title",
+    "SCR-007.plan",
+    "SCR-007.used",
+    "SCR-007.rule",
+    "SCR-007.example",
+    "SCR-007.loading",
+    "SCR-007.error"
+   ],
+   "for_everybody": [],
+   "tests": [
+    {
+     "id": "SCR-007.test.1",
+     "given": "eight a month and two booked",
+     "when": "the screen opens",
+     "then": "it says six classes left",
+     "rules": [
+      "RUL-001"
+     ]
+    }
+   ],
+   "still_open": []
+  },
+  {
+   "id": "SCR-009",
+   "job": "A member reads how booking and cancelling work.",
+   "first_question": "When can I still cancel?",
+   "kind": "settings",
+   "main": false,
+   "modes": [],
+   "parts": [
+    {
+     "id": "SCR-009.title",
+     "what": "The screen title.",
+     "says": "How booking works",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    },
+    {
+     "id": "SCR-009.text",
+     "what": "The booking rule in plain words.",
+     "says": "Book a place in the week. Cancel 2 hours or more before the class starts.",
+     "sources": [],
+     "format": "text",
+     "missing": "",
+     "longest": "",
+     "modes": [],
+     "in_place_of": "",
+     "rules": []
+    }
+   ],
+   "inputs": [],
+   "actions": [
+    {
+     "id": "SCR-009.back_to_profile",
+     "label": "Back to profile",
+     "does": "Goes back to the profile.",
+     "stands": "",
+     "works_when": [],
+     "operation": "",
+     "sends": [],
+     "never": [],
+     "second_press": "Pressing it again does nothing while it works.",
+     "locked": "The button is grey while the call runs.",
+     "danger": "",
+     "changes": "",
+     "says": "",
+     "leads_to": "SCR-007",
+     "hands_over": [],
+     "back_from_there": "",
+     "reloads": [],
+     "empties": [],
+     "failures": [],
+     "no_internet": "",
+     "answer_lost": "The screen asks again; nothing is booked twice.",
+     "others_see": "",
+     "other_ways": []
+    }
+   ],
+   "moments": [],
+   "rules": [],
+   "handover": [
+    {
+     "id": "SCR-009.handover.1",
+     "text": "Says how booking works.",
+     "topic": "screen"
+    }
+   ],
+   "reader_order": [
+    "SCR-009.title",
+    "SCR-009.text"
+   ],
+   "for_everybody": [],
+   "tests": [
+    {
+     "id": "SCR-009.test.1",
+     "given": "a signed-in member",
+     "when": "the screen opens",
+     "then": "it says how long before a class one can cancel",
+     "rules": []
+    }
+   ],
+   "still_open": []
+  }
+ ],
+ "screen_looks": [
+  {
+   "id": "SCR-007",
+   "came_for": "A member sees their name, their monthly allowance and how many classes are left.",
+   "layouts": [
+    {
+     "id": "SCR-007.layout.A",
+     "name": "One column",
+     "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+     "recommended": true,
+     "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+     "grouping": "Title, then the facts, then the buttons.",
+     "action_place": "bottom",
+     "bar": "The four places at the bottom edge",
+     "thumb": "The main button is low on the screen.",
+     "zones": [
+      {
+       "name": "top",
+       "from_percent": 0,
+       "to_percent": 18,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-007.title",
+         "component": "TitleBlock",
+         "place": "top"
+        }
+       ]
+      },
+      {
+       "name": "middle",
+       "from_percent": 18,
+       "to_percent": 82,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-007.name",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.email",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.plan_title",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.plan",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.used",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.rule",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.example",
+         "component": "InfoCard",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.loading",
+         "component": "Banner",
+         "place": "middle"
+        },
+        {
+         "part": "SCR-007.error",
+         "component": "Banner",
+         "place": "middle"
+        }
+       ]
+      },
+      {
+       "name": "bottom",
+       "from_percent": 82,
+       "to_percent": 100,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-007.open_settings",
+         "component": "PrimaryButton",
+         "place": "bottom"
+        },
+        {
+         "part": "SCR-007.sign_out",
+         "component": "SecondaryButton",
+         "place": "bottom"
+        },
+        {
+         "part": "SCR-007.booking_rules",
+         "component": "SecondaryButton",
+         "place": "bottom"
+        },
+        {
+         "part": "",
+         "component": "PlaceBar",
+         "place": "bottom edge"
+        }
+       ]
+      }
+     ],
+     "moves": [],
+     "moments": [],
+     "small_phone": "The text wraps; the buttons keep their full width.",
+     "large_text": "Lines grow and the buttons move down; nothing is cut.",
+     "remembered_for": "The last filter stays until the app is closed."
+    }
+   ],
+   "same_in_all": []
+  },
+  {
+   "id": "SCR-009",
+   "came_for": "A member reads how booking and cancelling work.",
+   "layouts": [
+    {
+     "id": "SCR-009.layout.A",
+     "name": "One column",
+     "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+     "recommended": true,
+     "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+     "grouping": "Title, then the facts, then the buttons.",
+     "action_place": "bottom",
+     "bar": "The four places at the bottom edge",
+     "thumb": "The main button is low on the screen.",
+     "zones": [
+      {
+       "name": "top",
+       "from_percent": 0,
+       "to_percent": 18,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-009.title",
+         "component": "TitleBlock",
+         "place": "top"
+        }
+       ]
+      },
+      {
+       "name": "middle",
+       "from_percent": 18,
+       "to_percent": 82,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-009.text",
+         "component": "InfoCard",
+         "place": "middle"
+        }
+       ]
+      },
+      {
+       "name": "bottom",
+       "from_percent": 82,
+       "to_percent": 100,
+       "stays": true,
+       "parts": [
+        {
+         "part": "SCR-009.back_to_profile",
+         "component": "SecondaryButton",
+         "place": "bottom"
+        }
+       ]
+      }
+     ],
+     "moves": [],
+     "moments": [],
+     "small_phone": "The text wraps; the buttons keep their full width.",
+     "large_text": "Lines grow and the buttons move down; nothing is cut.",
+     "remembered_for": "The last filter stays until the app is closed."
+    }
+   ],
+   "same_in_all": []
+  }
+ ],
+ "words": [
+  {
+   "key": "booking_rules.title",
+   "language": "en",
+   "text": "How booking works",
+   "where": "SCR-009.title"
+  },
+  {
+   "key": "booking_rules.text",
+   "language": "en",
+   "text": "Book a place in the week. Cancel 2 hours or more before the class starts.",
+   "where": "SCR-009.text"
+  },
+  {
+   "key": "booking_rules.back_to_profile",
+   "language": "en",
+   "text": "Back to profile",
+   "where": "SCR-009.back_to_profile"
+  },
+  {
+   "key": "profile.booking_rules",
+   "language": "en",
+   "text": "How booking works",
+   "where": "SCR-007.booking_rules"
+  }
+ ]
+}

@@ -53,7 +53,7 @@ export class ScreenScope {
       if (f.of) continue;
       const need = this.needs.find((n) => n.name === key) ?? (pathNames(call.path).includes(key) ? this.needs.find((n) => key.endsWith(`_${n.name}`) || n.name.endsWith(`_${key}`)) : undefined);
       if (need) parts.push(`${key}: ${dot('values', need.name)}${need.required || !f.required ? '' : " ?? ''"}`);
-      else if (f.type === 'date' && /today|day|date/.test(key) && f.required) parts.push(`${key}: today`);
+      else if (f.type === 'date' && /today|day|date|week|start|from/.test(key) && f.required) parts.push(`${key}: today`);
       else if (f.type === 'moment' && f.required) return null;
       else if (f.required) {
         const kept = this.sharedField(key);
@@ -78,6 +78,26 @@ export class ScreenScope {
   listOf(source: string): ListRef | null {
     const [head = '', second = ''] = source.trim().split('.');
     return this.lists.find((l) => l.call === head && l.list === second && source.split('.').length > 2) ?? null;
+  }
+
+  /** `listClasses.classes`: a source that is a list itself, not a field of its rows. */
+  wholeList(source: string): ListRef | null {
+    const [head = '', second = '', more] = source.trim().split('.');
+    return more === undefined ? this.lists.find((l) => l.call === head && l.list === second) ?? null : null;
+  }
+
+  /** The list whose rows carry what a screen needs and this page does not: its button belongs in each row. */
+  listFor(screen: string): ListRef | null {
+    const place = placesOf(this.model).find((p) => p.screen.id === screen);
+    const missing = place ? needsOf(place).filter((n) => n.required && !this.byName(n.name, {})) : [];
+    return this.lists.find((l) => l.key && missing.some((n) => this.namesRow(l, n.name))) ?? null;
+  }
+
+  /** The first few values of a row that a person can read. */
+  rowTexts(list: ListRef): Found[] {
+    const children = outputTree(this.model.calls[list.call]!).find((n) => n.name === list.list)?.children ?? [];
+    return children.filter((c) => !c.field.many && !c.children.length && /^\w+$/.test(c.name) && ['text', 'choice', 'date', 'time', 'moment', 'money', 'whole_number', 'number'].includes(c.field.type))
+      .slice(0, 4).map((c) => ({ code: dot('item', c.name), type: c.field.type, many: false }));
   }
 
   private inAnswer(call: string, path: string[], start: string): Found | null {
@@ -176,7 +196,8 @@ export class ScreenScope {
   }
   private namesRow(list: ListRef, name: string): boolean {
     const thing = list.thing.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
-    return name === `${thing}_id` || name === thing;
+    // `class_id` names a row of GymClass too: the screens call a thing by its last word
+    return name === `${thing}_id` || name === thing || name === `${thing.split('_').at(-1)}_id`;
   }
   /** `task_id` after addTask answered `{ task }`. */
   private deepId(call: string, name: string): Found | null {
@@ -217,6 +238,10 @@ export class Words {
   /** The sentence of a button for one way its call ends, whatever place the book wrote it at. */
   ending(button: string, suffix: string, text = ''): string | null {
     return this.key('', `${button}.${suffix}`, text) ?? this.all.find(([k, w]) => w.at === button && k.endsWith(`.${suffix}`))?.[0] ?? null;
+  }
+  /** a sentence with no value to fill in */
+  plain(key: string): boolean {
+    return this.all.some(([k, w]) => k === key && !w.placeholders.length);
   }
   named(test: RegExp): string | null {
     return this.all.find(([k, w]) => test.test(k) && !w.placeholders.length)?.[0] ?? null;

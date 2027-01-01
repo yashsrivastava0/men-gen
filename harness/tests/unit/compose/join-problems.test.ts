@@ -1,5 +1,5 @@
 /** What a failed join hands back to be repaired: one problem for each proof that ran and failed. Stand-ins for the runs. */
-import { mkdir, mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,15 +23,18 @@ async function joinWith(s: Script) {
   const tasks = new Map<string, TaskRecord>();
   const faults: FaultRecord[] = [{ id: 'flt_gate', check: 'T-9', screen: 'SCR-002', message: 'the list is empty on the pg store', symbol: 'T-9', status: 'open' } as FaultRecord];
   const run = (verdict: Verdict) => ({ verdict, console: [], results: verdict === 'pass' ? [] : [{ id: 'J-1', title: 'borrow a tool', screen: 'SCR-002', verdict, message: 'the button stays grey' }] });
+  const paths = buildPaths(await mkdtemp(join(tmpdir(), 'joinp-')), 'app');
+  await mkdir(join(paths.live, 'tests', 'journeys'), { recursive: true });
+  await writeFile(join(paths.live, 'tests', 'journeys', 'J-1.spec.ts'), '');
   const part = backendPart({
-    paths: buildPaths(await mkdtemp(join(tmpdir(), 'joinp-')), 'app'),
+    paths,
     state: {
-      build: () => ({ store: 'memory', app_version: 'v1' }) as BuildRecord, log: () => {},
+      build: () => ({ store: 'memory', app_version: 'v1' }) as BuildRecord, log: () => {}, tasks: () => [...tasks.values()].map((t) => ({ ...t, files: t.files ?? [] })), changes: () => [],
       task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t),
       faults: () => faults, saveFault: async (f: FaultRecord) => void faults.splice(faults.findIndex((x) => x.id === f.id), 1, f),
     } as never,
     workspace: { makeCopy: async () => { const dir = await mkdtemp(join(tmpdir(), 'copy-')); await mkdir(join(dir, 'backend'), { recursive: true }); return dir; }, head: async () => 'c' } as never,
-    models: { load: async () => ({ journeys: { 'J-1': {} }, things: {} }) } as never,
+    models: { load: async () => ({ journeys: { 'J-1': {} }, things: {}, calls: {} }) } as never,
     trials: {
       buildWeb: async () => ({ ok: true, app: {} }), serve: async () => ({ url, stop: async () => {} }),
       runUnits: async () => ({ verdict: 'pass', results: [], console: [] }), runTests: async (app: { url: string }) => run(app.url ? s.journeys ?? 'pass' : 'pass'),

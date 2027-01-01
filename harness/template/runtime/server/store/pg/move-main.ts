@@ -5,7 +5,7 @@
 import { app } from '../../../../shared/generated/app';
 import { shapeVersion, tables } from '../../../../shared/generated/tables';
 import { readStoreFile } from '../memory/file';
-import { moveIntoPg } from './move';
+import { isNewer, moveIntoPg, moveKnown } from './move';
 import { openPgStore } from './open';
 
 async function main(): Promise<void> {
@@ -15,7 +15,8 @@ async function main(): Promise<void> {
   const store = await openPgStore({ tables, shapeVersion, appId: saved.app, appVersion: saved.version, folder, migrationsDir, url: process.env.MDE_DATABASE_URL ?? '' });
   try {
     const report = saved.app !== app.slug ? { ok: false, counts: {}, different: [], say: `The saved data belongs to the app "${saved.app}".` }
-      : saved.shape !== shapeVersion ? { ok: false, counts: {}, different: [], say: `The saved data has shape ${saved.shape}, the app has ${shapeVersion}. Start the app once on the saved file, then move.` }
+      : saved.shape < shapeVersion ? { ok: false, counts: {}, different: [], say: `The saved data has shape ${saved.shape}, the app has ${shapeVersion}. Start the app once on the saved file, then move.` }
+      : isNewer(saved, shapeVersion, tables) ? await moveKnown(saved.tables, tables, store)
       : await moveIntoPg(saved.tables, store);
     console.log(JSON.stringify(report));
     process.exitCode = report.ok ? 0 : 1;

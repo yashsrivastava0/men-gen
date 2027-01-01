@@ -2,8 +2,9 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { copyFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import type { TableSpec } from '../../../contract';
-import { checkValues, compareRows, makeCursor, matches, newRow, orderOf, readCursor, referencesOf, removeWithRules, specOf, uniqueKeys, visible } from '../checks';
+import { checkValues, compareRows, inChoices, makeCursor, matches, newRow, orderOf, readCursor, referencesOf, removeWithRules, specOf, uniqueKeys, unknownIn, visible } from '../checks';
 import type { Change, Dump, ListOptions, Read, Row, Store, StoreOptions, Tx } from '../contract';
 import { StoreError, systemTables } from '../contract';
 import { loadStoreFile, lockFolder, saveStoreFile } from './file';
@@ -23,11 +24,11 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
   let running: Promise<void> | null = null;
   let waiting: Promise<void> | null = null;
 
-  const saveNow = async (): Promise<void> => {
+  const saveNow = async (shape = options.shapeVersion): Promise<void> => {
     if (!options.folder) return;
-    const now = content, meta = now.get('_meta')?.get('meta');
-    const head = { app: options.appId, shape: options.shapeVersion, version: options.appVersion, data: String(meta?.data ?? ''), clock_offset_ms: Number(meta?.clock_offset_ms ?? 0) };
-    try { await saveStoreFile(options.folder, head, toDump(now), options.flush ?? true); saved = now; }
+    const now = content, meta = now.get('_meta')?.get('meta'), dump = toDump(now);
+    const head = { app: options.appId, shape, version: options.appVersion, data: String(meta?.data ?? ''), clock_offset_ms: Number(meta?.clock_offset_ms ?? 0), unknown: unknownIn(tables, dump) };
+    try { await saveStoreFile(options.folder, head, dump, options.flush ?? true); saved = now; }
     catch (error) { content = saved; generation++; throw error; }
   };
   /** Commits that happen while a save runs share the next one. */
@@ -63,7 +64,7 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
     },
     dump: async () => structuredClone(toDump(content)),
     async reset(rows) {
-      await oneAtATime(async () => { content = fromDump(tables, rows, true); });
+      await oneAtATime(async () => { content = fromDump(tables, rows, true, new Set(unknownIn(tables, toDump(content)))); });
       await save();
     },
     async close() { await queue; await (waiting ?? running)?.catch(() => {}); unlock(); },
@@ -75,14 +76,20 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
       if (file.app !== options.appId) throw new StoreError('bad_file', `${options.folder} holds the data of the app "${file.app}". Give this app its own folder`);
       let rows = file.tables;
       const steps = (options.upgrades ?? []).filter((u) => u.to > file.shape && u.to <= options.shapeVersion).sort((a, b) => a.to - b.to);
+      const held = new Set(file.unknown);
       if (file.shape < options.shapeVersion) {
         const from = join(options.folder, 'store.json');
         if (existsSync(from)) copyFileSync(from, join(options.folder, `store.shape-${file.shape}.json`));
+        const before = structuredClone(rows);
         for (const step of steps) rows = (await step.up(rows)) ?? rows;
+        checkStranded(tables, before, rows, new Set([...held, ...steps.flatMap((s) => s.leaves ?? [])]), options.shapeVersion);
       }
-      content = fromDump(tables, rows, file.shape < options.shapeVersion);
+      const unknownThings = Object.keys(rows).filter((t) => !tables[t]);
+      content = fromDump(tables, rows, file.shape < options.shapeVersion, new Set([...held, ...unknownThings]));
       saved = content;
       if (file.shape < options.shapeVersion) await save();
+      // gone back: noted at once, while the file still says it is a newer one's, so a later upgrade knows what was its
+      else if (file.shape > options.shapeVersion) await saveNow(file.shape);
     }
     return store;
   } catch (error) { unlock(); throw error; }
@@ -91,15 +98,41 @@ export async function openMemoryStore(options: StoreOptions): Promise<Store> {
 const empty = (tables: Tables): Content => new Map(Object.keys(tables).map((t) => [t, new Map()]));
 const toDump = (content: Content): Dump => Object.fromEntries([...content].map(([t, rows]) => [t, [...rows.values()]]));
 
-function fromDump(tables: Tables, rows: Dump, strict: boolean): Content {
+/**
+ * A thing this version no longer has keeps its rows in the file: it was removed, or a newer version has it. Rows are
+ * stranded, and the upgrade is faulty, when the steps worked on them and left them there, or when a thing that is new
+ * here takes their fields and does not have them: a rename nobody moved the rows for. `known`: left behind already, or
+ * said by a step.
+ */
+function checkStranded(tables: Tables, before: Dump, after: Dump, known: Set<string>, shape: number): void {
+  // empty values that an older step adds to every row are no work on them
+  const bare = (rows: Row[] = []) => rows.map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length))));
+  for (const [thing, list] of Object.entries(after)) {
+    if (tables[thing] || !list.length || known.has(thing)) continue;
+    const fields = [...new Set(list.flatMap((r) => Object.keys(r)))].filter((f) => f !== 'id');
+    const heir = Object.keys(tables).find((t) => !t.startsWith('_') && !Object.hasOwn(before, t) && fields.length
+      && fields.every((f) => Object.hasOwn(tables[t]!.fields, f)) && list.some((r) => !after[t]?.some((n) => n.id === r.id)));
+    const why = !isDeepStrictEqual(bare(before[thing]), bare(list)) ? 'an upgrade step worked on them' : heir ? `${heir} looks like its new name` : '';
+    if (why) throw new StoreError('unknown_thing', `rows of ${thing} would not be shown (${list.length}): this version has no ${thing}, and ${why}. Move them in shared/upgrades/${shape}.ts, or, if they are meant to stay behind, give that step leaves: ['${thing}']`, thing);
+  }
+}
+
+/**
+ * `carried`: what the file holds that this version does not know and that stays as it is: rows of things without a table,
+ * and choices of a newer version. Without `strict` every such row stays.
+ */
+function fromDump(tables: Tables, rows: Dump, strict: boolean, carried: Set<string>): Content {
   const content = empty(tables);
   const changes: Change[] = [];
   for (const [thing, list] of Object.entries(rows)) {
-    if (!tables[thing] && !strict) { content.set(thing, new Map(list.map((r) => [r.id, r]))); continue; } // a newer version's table
+    if (!tables[thing] && (!strict || carried.has(thing))) { content.set(thing, new Map(list.map((r) => [r.id, r]))); continue; }
     const spec = specOf(tables, thing), into = content.get(thing)!, seen = new Set<string>();
     for (const given of list) {
       const known = Object.fromEntries(Object.entries(given).filter(([k]) => !strict || k in spec.fields || thing.startsWith('_')));
-      const row = strict ? { ...given, ...newRow(spec, known) } : given;
+      // a carried choice is checked as a stand-in and stays as it was
+      const stand = strict ? inChoices(spec, known, carried, true).row : known;
+      const asWas = Object.fromEntries(Object.entries(known).filter(([k, v]) => stand[k] !== v));
+      const row = strict ? { ...given, ...newRow(spec, stand), ...asWas } as Row : given;
       for (const u of strict ? uniqueKeys(spec, row) : []) {
         if (seen.has(`${u.rule}${u.key}`)) throw new StoreError('not_unique', `another ${thing} has the same ${u.fields.join(' and ')} as ${row.id}`, thing, u.fields);
         seen.add(`${u.rule}${u.key}`);

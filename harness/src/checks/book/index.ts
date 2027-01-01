@@ -90,6 +90,16 @@ export function checkCall(model: AppModel, file: SourceView): Problem[] {
 }
 const usesMe = (file: SourceView): boolean => { let used = false; walk(file.sf, (n) => { if (ts.isIdentifier(n) && n.text === 'me') used = true; }); return used; };
 
+/**
+ * For code a model wrote: only a practice screen may be told its mode by the address (runtime/app/moving/stand-in.ts).
+ * A real one that asked would pass its mode tests by construction.
+ */
+export function checkStandIn(file: SourceView): Problem[] {
+  let asked: ts.Node | undefined;
+  walk(file.sf, (n) => { if ((ts.isIdentifier(n) && n.text === 'useStandInMode') || (isStringy(n) && /stand_in_mode|moving\/stand-in/.test(n.text))) asked ??= n; });
+  return asked ? [problem('BK-mode', file.path, file.line(asked), 'useStandInMode is for practice builds only. Take the mode of the screen from its data.', { symbol: 'useStandInMode' })] : [];
+}
+
 export function checkKit(model: AppModel, file: SourceView): Problem[] {
   const part = model.components[area(file.path)];
   if (!part || kindOf(file.path) !== 'kit') return [];

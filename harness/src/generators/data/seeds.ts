@@ -70,6 +70,7 @@ function upgradeSeeds(model: AppModel, out: Map<string, string>): void {
     out.set(`shared/upgrades/${to}.ts`, file([
       `// Turns the saved data of shape ${to - 1} into shape ${to}. It only adds: what is there stays.`,
       '// By hand: a value for a new required field, and the new form of a field whose type changed.',
+      '// Rows of a thing that was removed or renamed are meant to stay behind: say leaves: [\'Thing\'] beside `to`.',
       'type Rows = Record<string, Record<string, unknown>[]>;',
       `const empty: Record<string, Record<string, unknown>> = ${block(empty)};`, '',
       'function up(tables: Rows): void {',
@@ -85,7 +86,7 @@ export function upgradesFile(model: AppModel): string {
   const numbers = Array.from({ length: shapeVersion(model) - 1 }, (_, i) => i + 2);
   return file([
     ...numbers.map((n) => importLine(`step${n}`, `../upgrades/${n}`)),
-    'export interface Upgrade { to: number; up(rows: Record<string, Record<string, unknown>[]>): void }',
+    'export interface Upgrade { to: number; up(rows: Record<string, Record<string, unknown>[]>): void; leaves?: string[] }',
     `export const upgrades: Upgrade[] = [${numbers.map((n) => `step${n}`).join(', ')}];`,
   ]);
 }

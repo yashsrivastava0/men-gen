@@ -30,5 +30,5 @@ Depth of the look: the look's depth line says how. Three heights are enough: the
 - A look with no card colour paints the card like the ground. Then a line has to show it.
 - check refuses a shadow written by hand, and the theme has no shadow class. Where the look says shadow, lift with tone and a line.
 - check also refuses the blur, glass, mesh and gradient libraries, in the kit as in a screen. Two parts of '@kit' do it: <GradientSurface from="main" to="second"> for a header or the card that matters, <GlassSurface> for a panel over a picture or a list.
-- Each takes its plain form by itself: the gradient its `from` tone (web preview, slow phone, less motion), the glass a card with a line (also on every Android). Never ask which phone it is.
+- Each takes its plain form by itself: the gradient its `from` tone (slow phone), the glass a card with a line (slow phone, every Android). Never ask which phone it is.
 - So the plain form is the design: letters take a tone that reads on it, and nothing is said by the effect alone. One effect on a screen, never in a list row.

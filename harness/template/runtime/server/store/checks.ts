@@ -2,7 +2,7 @@
 import type { TableField, TableSpec } from '../../contract';
 import { newId } from '../ids';
 import { isDate, isTime, normalMoment } from '../times';
-import type { ListOptions, Row, Test, Tx } from './contract';
+import type { Dump, ListOptions, Row, Test, Tx } from './contract';
 import { StoreError } from './contract';
 
 type Tables = Record<string, TableSpec>;
@@ -26,6 +26,46 @@ export function byCodePoint(a: string, b: string): number {
     if (d) return d;
   }
   return x.length - y.length;
+}
+
+/** The values a choice field takes; none: any text. */
+const choicesOf = (spec: TableSpec, name: string, field: TableField): string[] =>
+  field.type !== 'choice' ? [] : name === 'state' && spec.states.length ? spec.states : field.choices;
+
+/**
+ * The row without the choices this version does not have (a newer version added them). A list loses them; one value
+ * becomes the start state the book gives, or nothing where none is required. Any other required value is never guessed
+ * (a role would give rights): it stays, and what saves the row refuses it. `forCheck`: the row is only checked, never
+ * saved, so any choice will do. `out` names them `thing.field=value`, `filled` counts the stand-ins. `only`: take out no
+ * others.
+ */
+export function inChoices(spec: TableSpec, row: Record<string, unknown>, only?: Set<string>, forCheck = false): { row: Record<string, unknown>; out: string[]; filled: number } {
+  const fit = { ...row }, out: string[] = [];
+  let filled = 0;
+  for (const [name, field] of Object.entries(spec.fields)) {
+    const choices = choicesOf(spec, name, field), value = row[name];
+    if (!choices.length || value === null || value === undefined) continue;
+    const strange = (v: unknown): boolean => typeof v === 'string' && !choices.includes(v) && (!only || only.has(`${spec.thing}.${name}=${v}`));
+    const found = [value].flat().filter(strange);
+    if (!found.length) continue;
+    out.push(...found.map((v) => `${spec.thing}.${name}=${String(v)}`));
+    if (field.many) { fit[name] = [value].flat().filter((v) => !strange(v)); continue; }
+    const start = name === 'state' ? spec.startState : null;
+    if (start) { fit[name] = start; filled++; }
+    else if (!field.required) fit[name] = null;
+    else if (forCheck) fit[name] = choices[0];
+  }
+  return { row: fit, out, filled };
+}
+
+/** What the data holds that this version does not know: names of things, and `thing.field=value` for choices. */
+export function unknownIn(tables: Tables, dump: Dump): string[] {
+  const found = Object.entries(dump).flatMap(([thing, rows]) => {
+    if (thing.startsWith('_')) return [];
+    const spec = Object.hasOwn(tables, thing) ? tables[thing]! : null;
+    return spec ? rows.flatMap((row) => inChoices(spec, row).out) : [thing];
+  });
+  return [...new Set(found)];
 }
 
 function one(field: TableField, value: unknown): unknown {
@@ -57,8 +97,8 @@ export function checkValues(spec: TableSpec, values: Record<string, unknown>): R
     const good = list.map((item) => {
       const v = one(field, item);
       if (v === undefined) throw new StoreError('wrong_type', `${spec.thing}.${name} takes ${field.type}, not ${typeof item === 'string' ? 'this text' : typeof item}`, spec.thing, [name]);
-      const choices = name === 'state' && spec.states.length ? spec.states : field.choices;
-      if (field.type === 'choice' && choices.length && !choices.includes(v as string)) throw new StoreError('unknown_choice', `${spec.thing}.${name} has no choice "${v}". Use one of: ${choices.join(', ')}`, spec.thing, [name]);
+      const choices = choicesOf(spec, name, field);
+      if (choices.length && !choices.includes(v as string)) throw new StoreError('unknown_choice', `${spec.thing}.${name} has no choice "${v}". Use one of: ${choices.join(', ')}`, spec.thing, [name]);
       return v;
     });
     out[name] = field.many ? good : good[0];

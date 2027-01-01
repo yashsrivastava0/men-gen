@@ -26,8 +26,8 @@ describe('the choice by keys', () => {
     expect(vendors(c)).toEqual(new Set(['anthropic']));
     for (const [model, backup] of Object.values(table(c))) expect(backup).not.toBe(model);
     expect(table(c)).toMatchObject({
-      kit: ['claude-opus-5-6', 'claude-sonnet-5-6'], screen: ['claude-sonnet-5-6', 'claude-opus-5-6'],
-      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-opus-5-6', 'claude-sonnet-5-6'],
+      kit: ['claude-sonnet-5-6', 'claude-opus-5-6'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
+      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-sonnet-5-6', 'claude-opus-5-6'],
     });
   });
   it('OpenAI alone: every job and backup is OpenAI, and no backup is the job’s own model', () => {
@@ -35,18 +35,18 @@ describe('the choice by keys', () => {
     expect(vendors(c)).toEqual(new Set(['openai']));
     for (const [model, backup] of Object.values(table(c))) expect(backup).not.toBe(model);
     expect(table(c)).toMatchObject({
-      kit: ['gpt-6.1-sol', 'gpt-6.1-terra'], screen: ['gpt-6.1-terra', 'gpt-6.1-sol'],
+      kit: ['gpt-6.1-sol', 'gpt-6.1-terra'], screen: ['gpt-6-luna', 'gpt-6.1-terra'],
       fixer: ['gpt-6-luna', 'gpt-6.1-terra'], reviewer: ['gpt-6.1-sol', 'gpt-6.1-terra'],
     });
   });
   it('both keys: as before the lists, with review and backup on the other vendor', () => {
     const c = load({ ...A, ...O });
     expect(table(c)).toMatchObject({
-      kit: ['claude-opus-5-6', 'gpt-6.1-sol'], screen: ['claude-sonnet-5-6', 'gpt-6.1-sol'], calls: ['claude-sonnet-5-6', 'gpt-6.1-sol'],
+      kit: ['claude-sonnet-5-6', 'gpt-6.1-sol'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'], calls: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
       data: ['claude-haiku-5-5', 'claude-sonnet-5-6'], fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
-      reviewer: ['gpt-6.1-sol', 'claude-opus-5-6'], 'test-compare': ['gpt-6.1-sol', 'claude-opus-5-6'],
+      reviewer: ['gpt-6.1-sol', 'claude-sonnet-5-6'], 'test-compare': ['gpt-6.1-sol', 'claude-sonnet-5-6'],
     });
-    expect(c.settings.tiers).toEqual({ strong: 'claude-opus-5-6', middle: 'claude-sonnet-5-6', cheap: 'claude-haiku-5-5', other: 'gpt-6.1-sol' });
+    expect(c.settings.tiers).toEqual({ strong: 'claude-sonnet-5-6', middle: 'claude-sonnet-5-6', cheap: 'claude-haiku-5-5', other: 'gpt-6.1-sol' });
   });
   it('no key, or only a key with no model set up: the first choices stand, so practice mode works', () => {
     const both = table(load({ ...A, ...O }));
@@ -59,7 +59,7 @@ describe('the choice by keys', () => {
     const fromFile = loadConfig({ envFile, env: { ANTHROPIC_API_KEY: '' } });
     expect(fromFile.keys).toMatchObject({ anthropic: false, openai: true, pexels: true });
     expect(vendors(fromFile)).toEqual(new Set(['openai']));
-    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-sonnet-5-6', backup: 'gpt-6.1-sol' });
+    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-haiku-5-5', backup: 'claude-sonnet-5-6' });
   });
 });
 

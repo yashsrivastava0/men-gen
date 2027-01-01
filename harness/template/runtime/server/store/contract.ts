@@ -57,8 +57,11 @@ export interface StoreOptions {
   flush?: boolean; // false in tests: no wait for the disk
   say?: (text: string) => void;
 }
-/** One step to a newer shape: shared/upgrades/<to>.ts exports it as default. Steps add; they never drop a field. */
-export interface Upgrade { to: number; up(rows: Dump): Dump | void | Promise<Dump | void> }
+/**
+ * One step to a newer shape: shared/upgrades/<to>.ts exports it as default. Steps add; they never drop a field.
+ * `leaves`: things removed or renamed by this step whose rows are meant to stay behind in the saved file.
+ */
+export interface Upgrade { to: number; up(rows: Dump): Dump | void | Promise<Dump | void>; leaves?: string[] }
 
 export type StoreErrorCode = 'not_unique' | 'not_found' | 'unknown_thing' | 'unknown_field' | 'wrong_type' | 'unknown_choice'
   | 'missing' | 'reference' | 'still_used' | 'read_only' | 'bad_cursor' | 'inside_write' | 'bad_file' | 'in_use';

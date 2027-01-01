@@ -27,7 +27,15 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
     }
   }
 
-  return async function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+  // Every test loads its own data into the server it talks to, so two runs on one server would wipe each other's: they take turns.
+  const turns = new WeakMap<RunningApp, Promise<unknown>>();
+  return function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+    const mine = (turns.get(running) ?? Promise.resolve()).catch(() => undefined).then(() => oneRun(running, o));
+    turns.set(running, mine);
+    return mine;
+  };
+
+  async function oneRun(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
     o.signal?.throwIfAborted();
     const root = await testsRoot(o.testsDir);
     const all = !o.screens && !o.journeys;
@@ -95,7 +103,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
       await rm(dir, { recursive: true, force: true });
       await rm(typedDir, { recursive: true, force: true });
     }
-  };
+  }
 }
 
 /** The runner must be the same library that the spec files import, or Playwright refuses to run them. */

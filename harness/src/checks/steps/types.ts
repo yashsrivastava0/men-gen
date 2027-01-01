@@ -51,7 +51,8 @@ export class TypeChecks {
     found.push(...program.getSemanticDiagnostics());
     this.warm.delete(appDir);
     this.warm.set(appDir, program);
-    if (this.warm.size > WARM_MAX) this.warm.delete(this.warm.keys().next().value!);
+    // a copy's parsed files go with its program: a build makes hundreds of copies, and each would stay in memory for good
+    if (this.warm.size > WARM_MAX) this.forget(this.warm.keys().next().value!);
 
     const rel = (name: string) => relative(appDir, name).split(sep).join('/');
     const mine = about && new Set(about);

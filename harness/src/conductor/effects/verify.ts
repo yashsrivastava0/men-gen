@@ -1,10 +1,65 @@
 /** Checks live as it is published: a recheck after a shared change, or the whole app in phase 5 (design 4.11, 7.18). */
 import { join } from 'node:path';
-import type { FaultRecord, Problem, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
-import { newId } from '../../core/index.ts';
+import type { AppModel, ChangeRecord, FaultRecord, Problem, TaskRecord, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
+import { listFiles, newId } from '../../core/index.ts';
 import type { JobResult, JobSpec } from '../decide/view.ts';
 import { lastRecorded, type Parts } from '../parts.ts';
+import { answer } from '../questions.ts';
 import { writeReports } from './reports.ts';
+
+/** The screens that show a placeholder now: the newest publication of the screen's own code says so. */
+export function placeholderScreens(tasks: TaskRecord[], changes: ChangeRecord[]): Set<string> {
+  // a change's tasks work on the change's own copy: the app has their screens only when the whole change has landed
+  const landed = new Set(changes.filter((c) => c.status === 'done').map((c) => c.id));
+  const newest = new Map<string, TaskRecord['status']>();
+  for (const t of tasks) {
+    // `past`: of a try before "try again"; what landed is the later try
+    if ((t.status !== 'done' && t.status !== 'placeholder') || (t.change && (!landed.has(t.change) || t.brief.past))) continue;
+    // an editor of a change names no one screen: its files say which ones it wrote
+    const wrote = t.files.flatMap((f) => /^frontend\/screens\/([^/]+)\//.exec(f.path)?.[1] ?? []);
+    const named = t.screen && !['tests', 'journey-tests', 'review'].includes(t.kind) ? [t.screen] : [];
+    for (const screen of [...named, ...wrote]) newest.set(screen, t.status);
+  }
+  return new Set([...newest].flatMap(([screen, status]) => (status === 'placeholder' ? [screen] : [])));
+}
+
+export const NO_TEST = 'no test was written for it';
+
+/** Which of these journeys cannot be tried, and why. Such a journey is listed as not run: it never counts as passed. */
+export async function untriable(model: AppModel, testsDir: string, journeys: string[], empty: Set<string>): Promise<{ journey: string; why: string }[]> {
+  // the runner picks a journey's spec files by its ID in their path (trial/run-tests)
+  const specs = (await listFiles(join(testsDir, 'journeys'))).filter((f) => /\.(spec|test)\.tsx?$/.test(f)).map((f) => f.toLowerCase());
+  return journeys.flatMap((journey) => {
+    const on = model.journeys[journey]?.steps?.find((step) => empty.has(step.screen))?.screen;
+    const why = on ? `it walks over ${on}, which is not built` : specs.some((f) => f.includes(journey.toLowerCase())) ? null : NO_TEST;
+    return why ? [{ journey, why }] : [];
+  });
+}
+
+/**
+ * Only a placeholder excuses the walk through the app. When no journey can be walked and some have no test, nothing may
+ * pass on it: this is the sentence for the person, naming them. Otherwise null.
+ */
+export function noWalk(model: AppModel, journeys: string[], left: { journey: string; why: string }[]): string | null {
+  const names = left.filter((x) => x.why === NO_TEST).map((x) => `“${model.journeys[x.journey]?.name ?? x.journey}”`);
+  return left.length === journeys.length && names.length ? `No walk through your app was tried: no test was written for ${names.join(', ')}.` : null;
+}
+
+/**
+ * The records of a journey that was not tried: one for itself and one for every line under it, so that an older pass
+ * cannot speak for it. Only the journey's own record has the check 'journey'; the honest list names those.
+ */
+export function notTried(model: AppModel, left: { journey: string; why: string }[], known: VerificationRecord[], commit: string, at: string): VerificationRecord[] {
+  return left.flatMap(({ journey, why }) => {
+    const record = model.journeys[journey];
+    const message = `“${record?.name ?? journey}” was not run: ${why}`;
+    const lines = new Set([
+      ...(record?.done_when ?? []).map((d) => (d.id.startsWith(`${journey}.`) ? d.id : `${journey}.${d.id}`)),
+      ...known.map((v) => v.item).filter((item) => item.startsWith(`${journey}.`)),
+    ]);
+    return [journey, ...lines].map((item) => ({ item, check: item === journey ? 'journey' : 'journey-line', screen: null, verdict: 'did-not-run' as const, unsteady: false, fingerprint: '', commit, at, message }));
+  });
+}
 
 /** `again`: what still fails is reopened although it was closed as unfixed, or nothing would be left to repair. */
 export async function openFaults(p: Parts, problems: Problem[], screen: string | null, again = false): Promise<FaultRecord[]> {
@@ -54,11 +109,12 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   const built = await d.trials.buildWeb(live);
   if (!built.ok) { await writeReports(p, await openFaults(p, built.problems, null), { picture: false }); return finish('fail'); }
   // a placeholder has none of its screen's parts, so its tests cannot pass: they are listed as not run, never as passed
-  const empty = new Set(d.state.tasks().flatMap((t) => (t.status === 'placeholder' && t.screen ? [t.screen] : [])));
-  const asked = job.screens ?? (empty.size && job.journeys ? Object.keys(model.screens).filter((s) => !model.removed.includes(s)) : undefined);
+  const empty = placeholderScreens(d.state.tasks(), d.state.changes());
+  const left = await untriable(model, join(live, 'tests'), job.journeys ?? [], empty);
+  const asked = job.screens ?? (left.length ? Object.keys(model.screens).filter((s) => !model.removed.includes(s)) : undefined);
   const screens = asked?.filter((s) => !empty.has(s));
-  const walks = job.journeys?.filter((id) => !model.journeys[id]?.steps.some((step) => empty.has(step.screen)));
-  const nothing = empty.size > 0 && screens?.length === 0 && !walks?.length; // every one asked for stands on a placeholder
+  const walks = job.journeys?.filter((id) => !left.some((x) => x.journey === id));
+  const nothing = (empty.size > 0 || left.length > 0) && screens?.length === 0 && !walks?.length; // nothing asked for can be tried
   const running = await d.trials.serve(built.app, { mode: 'test', dataDir: join(trial, 'verify') });
   let run: TestRun;
   const found: FaultRecord[] = [];
@@ -81,12 +137,20 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     rows.push(mark(r.id, r.screen, r.verdict, { unsteady: r.unsteady, fingerprint: r.screen ? await d.checks.fingerprint(live, model, r.screen) : '', ...(r.message ? { message: r.message } : {}) }));
   }
   for (const screen of asked?.filter((s) => empty.has(s)) ?? []) rows.push(mark(`${check}:${screen}`, screen, 'did-not-run', { message: 'a placeholder stands here: its tests were not run' }));
-  for (const id of job.journeys?.filter((j) => !walks!.includes(j)) ?? []) rows.push(mark(`${check}:${id}`, null, 'did-not-run', { message: 'it walks over a placeholder: it was not run' }));
+  for (const { journey, why } of left) rows.push(mark(`${check}:${journey}`, null, 'did-not-run', { message: `${why}: it was not run` }));
+  if (left.length) rows.push(...notTried(model, left, d.state.verifications(), commit, tasks.now()));
   await writeReports(p, found, { seen: run.console });
   for (const screen of job.whole ? [] : job.screens ?? []) {
     const mine = run.results.filter((r) => r.screen === screen);
     const verdict: Verdict = mine.some((r) => r.verdict === 'fail') ? 'fail' : mine.length && mine.every((r) => r.verdict === 'pass') ? 'pass' : 'did-not-run';
     rows.push(mark(`${job.key}:${screen}`, screen, verdict));
   }
+  const unwalked = noWalk(model, job.journeys ?? [], left);
+  if (unwalked) {
+    await d.state.addVerifications(rows); // without the marker: the phase stays open, and a person is told
+    return { ok: false, ran: true, say: unwalked };
+  }
+  // a card that an earlier check of the whole app left open asks nothing any more
+  if (job.whole) for (const q of d.state.questions()) if (q.answer === null && q.id.startsWith('job:whole:')) await answer(d.state, q.id, 'Checked again', tasks.now());
   return finish(run.verdict, rows);
 }

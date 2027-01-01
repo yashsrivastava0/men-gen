@@ -1,7 +1,6 @@
 /** What the model says about filling, reloading and signing in, as settings of the runtime (contract.ts). Said nowhere: left out. */
 import type { AppModel, CallRecord, SharedRecord } from '../../contracts/index.ts';
 import { compare, sortedEntries } from '../shared/text.ts';
-import { thingBehind } from './fields.ts';
 
 export interface ReloadFacts { filledBy?: string; everyMinutes?: number; reloadAfter?: string[] }
 
@@ -41,16 +40,4 @@ function callsNamed(model: AppModel, sentences: string[]): string[] {
     for (const word of cause.match(/[A-Za-z_]\w*/g) ?? []) if (/[A-Z_]/.test(word.slice(1)) && Object.hasOwn(model.calls, word) && model.calls[word]!.writes) found.add(word);
   }
   return [...found].sort(compare);
-}
-
-const TOKEN = /(^|_)(access|refresh|session|id)_?token$/i;
-
-/** A write open to everybody whose answer names the person. One that is given a token only renews a sign-in. */
-export function signsIn(model: AppModel, call: CallRecord): boolean {
-  if (call.sign_in || !call.writes || Object.keys(call.in).some((name) => TOKEN.test(name))) return false;
-  const person = model.shared.me?.fields.id?.refers_to ?? '';
-  return Object.entries(call.out).some(([name, field]) => {
-    if (field.of || field.with_error || field.many || (field.type !== 'id' && field.type !== 'reference') || !field.ref.endsWith('.id')) return false;
-    return name === 'user_id' || (person !== '' && thingBehind(model, field.ref) === person);
-  });
 }

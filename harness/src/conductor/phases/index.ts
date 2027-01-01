@@ -11,7 +11,7 @@ export const PHASE_LIST: readonly PhaseDefinition[] = [phase0, phase1, phase2a, 
 export const phaseOf = (phase: Phase): PhaseDefinition => PHASE_LIST.find((p) => p.phase === phase)!;
 
 export function nextPhase(phase: Phase): Phase | null {
-  if (phase === 'preview1') return '7';
-  if (phase === 'preview2' || phase === '6') return null;
+  if (phase === 'preview1' || phase === '6') return '7'; // a preview1 that was not approved says `next: '6'` itself
+  if (phase === 'preview2') return null;
   return PHASE_LIST[PHASE_LIST.findIndex((p) => p.phase === phase) + 1]?.phase ?? null;
 }

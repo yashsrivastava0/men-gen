@@ -1,6 +1,6 @@
 /**
  * A soft gradient between two tones of the look: a header, the card that matters, a foot. With less than full effects
- * (the web preview, a slow phone, less motion, the switch) it is its first tone, flat, and looks finished that way.
+ * (a slow phone, the switch) it is its first tone, flat, and looks finished that way.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme, type Tones } from '@theme';

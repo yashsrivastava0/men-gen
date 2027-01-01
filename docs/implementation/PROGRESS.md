@@ -660,3 +660,12 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Compass and Verify merged from main (abdc9229); each new Compass field reaches the book, with a test
 - [x] The website says calls, USD and minutes and waits for a yes (1cf9d5b9)
 - [ ] A complete live book, then runs B and C (need money and the owner's yes: USD 0.16 left of Spec's 5)
+
+### The owner's five phases (2027-01-01, D-499, D-500)
+
+- [x] Before them, the four blockers of a real run: Haiku's room and jobs (8597546d), earlier decisions reach later workers (2245b14c), effects in the browser (3a2c09af), the repository's `.env` (c4fe7ffc)
+- [x] Phase 1, context: smaller packages, a size limit per job, fewer re-reads, a handover that remembers, the kit read by the compiler
+- [ ] Phase 2, the whole flow with the practice model, to the backend
+- [ ] Phase 3, premium look
+- [ ] Phase 4, plug-ins and watching
+- [ ] Phase 5, real testing: gym app, golden app, phone
