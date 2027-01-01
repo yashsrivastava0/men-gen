@@ -16,3 +16,4 @@ export * from './awake.ts';
 export * from './fault-files.ts';
 export * from './person.ts';
 export * from './fonts.ts';
+export * from './named-screens.ts';
