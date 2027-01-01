@@ -12,12 +12,13 @@ the last three days (a session may still be at work on it), and anything with a 
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+
+from mde_core.paths import git_executable
 
 ROOT = Path(__file__).resolve().parent.parent
 KEPT = frozenset({"main", "feat/combined-work"})
@@ -26,7 +27,9 @@ RECENT_DAYS = 3  # a branch on GitHub this young may belong to a session that is
 
 
 def git(*args: str, cwd: Path | None = None) -> tuple[int, str]:
-    exe = shutil.which("git") or "git"
+    exe = git_executable()
+    if exe is None:
+        return 127, "git was not found on PATH"
     done = subprocess.run(
         [exe, *args], cwd=cwd or ROOT, capture_output=True, text=True, check=False
     )

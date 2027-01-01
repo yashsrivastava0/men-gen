@@ -28,9 +28,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --all-packages
       - id: parts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,7 +43,7 @@ jobs:
             base="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" -f branch="$REF" -f status=success -f per_page=1 --jq '.workflow_runs[0].head_sha // ""')"
           fi
           # without a commit to compare with, every part
-          parts="$(python scripts/check.py --list-parts --base "${base:-none}")"
+          parts="$(uv run --frozen python scripts/check.py --list-parts --base "${base:-none}")"
           echo "compared with: ${base:-nothing}; parts: $parts"
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
@@ -92,4 +91,4 @@ jobs:
       - name: the packages of the website
         if: matrix.part == 'web'
         run: cd apps/web/app && pnpm install --frozen-lockfile
-      - run: uv run python scripts/check.py ${{ matrix.part }} --database
+      - run: uv run --frozen python scripts/check.py ${{ matrix.part }} --database

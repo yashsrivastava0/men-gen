@@ -2406,7 +2406,7 @@ def main(
             say(
                 "cassette recording was off (MDE_RECORD_CASSETTES is not set): nothing was recorded for replay"
             )
-        say("next: just budget, then write the new total into docs/implementation/PROGRESS.md")
+        say("next: just budget shows the new total")
     return 0
 
 

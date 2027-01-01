@@ -22,6 +22,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from mde_core.paths import git_executable
+
 ROOT = Path(__file__).resolve().parent.parent
 LEFT_OVER_AFTER_S = 30 * 60
 
@@ -74,8 +76,11 @@ def read_processes() -> dict[int, Proc]:
 
 def worktrees() -> list[str]:
     """Every checkout of this repository on this computer, this one included."""
+    git = git_executable()
+    if git is None:
+        return [str(ROOT)]
     out = subprocess.run(
-        ["git", "worktree", "list", "--porcelain"],
+        [git, "worktree", "list", "--porcelain"],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -19,7 +19,6 @@ import ast
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -29,6 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
+
+from mde_core.paths import git_executable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from scripts.heavy import heavy_turn, is_small_machine
@@ -79,7 +80,9 @@ SKIPPED = ("docs/ai/sessions/",)
 
 
 def git(*args: str) -> list[str]:
-    exe = shutil.which("git") or "git"
+    exe = git_executable()
+    if exe is None:
+        raise SystemExit("check: git was not found on PATH")
     out = subprocess.run([exe, *args], cwd=ROOT, capture_output=True, text=True, check=False)
     return [line for line in out.stdout.split("\0" if "-z" in args else "\n") if line]
 

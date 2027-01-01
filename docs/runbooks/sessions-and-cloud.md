@@ -52,7 +52,7 @@ Two builds, or a build beside a whole test run and many open sessions, fill 16 G
 
 ## The cloud, without keys
 
-A cloud machine has no `.env` and gets no key. That is enough for code, tests, practice runs, the website and the app builder with its practice model.
+A cloud machine has no `.env` and the work there uses no key, even if the environment should have one set. That is enough for code, tests, practice runs, the website and the app builder with its practice model.
 
 1. Set it up once: `bash scripts/cloud-setup.sh`.
 2. A step that needs a real model goes as one row with its exact command into [NEEDS-A-REAL-MODEL.md](../implementation/NEEDS-A-REAL-MODEL.md). The session goes on with the rest and never stops for it.

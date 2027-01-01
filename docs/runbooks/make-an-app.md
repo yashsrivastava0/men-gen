@@ -1,7 +1,7 @@
 # Make an app: from an idea to a running app
 
 Written 2027-01-01. Every command runs from the repository root unless it says otherwise. Tried so far: the free
-website walk (steps 1 to 7) and `check`; the rest of the table is filled in as the proofs run. This page needs the harness of Phase 5, which is not in `main` yet.
+website walk (steps 1 to 7) and `check`; the rest of the table is filled in as the proofs run.
 
 ## The short way, when you already have a book
 

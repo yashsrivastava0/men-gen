@@ -1,3 +1,3 @@
-All agent instructions for this repo live in [CLAUDE.md](CLAUDE.md); read it first, then `docs/README.md`.
+All agent instructions for this repository are in [CLAUDE.md](CLAUDE.md): read it first, then only what the task needs (`docs/README.md` is the index).
 
-Work on the branch that is checked out and never create a branch on your own: a new branch only for a complete overhaul, after the owner's yes (`CLAUDE.md`, "Commit checkpoints"; D-257).
+Work on the branch that is checked out and never create a branch on your own (`CLAUDE.md`, "Git").
