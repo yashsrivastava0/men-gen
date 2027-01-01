@@ -93,12 +93,19 @@ export class Room {
     const { record } = model;
     // What is sent stops where the price goes up, unless the record says how far past it may grow. The answer is not
     // priced as input, so there it does not count; the window and a job's soft cap hold the answer too.
-    const sent = record.context_cap ?? record.price_step?.above ?? Infinity;
+    // The price step is no wall: going over costs one dearer request and a handover makes no request of its own, so far
+    // less is kept back before it than before a wall. Keeping the full reserve left a screen worker, which opens at
+    // 60,000 to 75,000 tokens, a step or two before it had to hand over.
+    const step = record.context_cap ?? record.price_step?.above;
+    const beforeStep = step === undefined ? Infinity : step + context.reserve - Math.min(context.reserve, STEP_KEEP);
     const whole = Math.min(record.window, model.softCap ?? Infinity) - model.output;
     const added = guessTokens(messages.slice(this.counted)) * this.ratio;
-    return Math.floor(Math.min(sent, whole) - this.held - added * (1 + context.margin));
+    return Math.floor(Math.min(beforeStep, whole) - this.held - added * (1 + context.margin));
   }
 }
+
+/** Tokens kept back before a price step. The margin on the guessed tokens is on top of it. */
+const STEP_KEEP = 5000;
 
 export function guessTokens(messages: readonly unknown[]): number {
   let pictures = 0;
