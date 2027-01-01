@@ -54,6 +54,17 @@ export function neededTests(model: AppModel, screen: ScreenModel): { id: string;
 export const rowButtons = (screen: ScreenModel): string[] => Object.entries(screen.actions).filter(([, a]) => /\b(each|every) (row|card|line|item)\b/i.test(a.stands)).map(([k]) => fullId(screen.id, k));
 
 /**
+ * The buttons that send something and stand on the screen only while the saved data is so (an order that is ready): the
+ * checks of them find them in no other world, so each needs its own. The file has the button's name.
+ */
+export function seldomButtons(screen: ScreenModel): { key: string; label: string; when: string }[] {
+  return Object.entries(screen.actions).flatMap(([k, a]) => {
+    const when = a.works_when.filter((w) => !w.says_otherwise).map((w) => w.condition).join('; ');
+    return a.call && when && /\bonly (while|when|if|for|after|until|before)\b/i.test(a.stands) ? [{ key: fullId(screen.id, k).slice(screen.id.length + 1), label: a.label, when }] : [];
+  });
+}
+
+/**
  * What the test writer of a screen is asked to write, and no more: the lines it may not leave out, every other tagged
  * line (design 7.6), and the starting states the checks made by code open by name (checks/typed).
  */
@@ -72,6 +83,7 @@ export function testsFor(model: AppModel, screenId: string): { tests: { id: stri
   if (s.needs.some((n) => n.required)) worlds.set('typical', `the everyday world, with ${s.needs.map((n) => n.name).join(', ')} under route.values`);
   else if (tests.length) worlds.set('typical', 'the everyday world, which the tests above load');
   for (const [mode, m] of Object.entries(s.modes).sort()) worlds.set(mode, `the mode: ${m.when}`);
+  for (const b of seldomButtons(s)) if (!worlds.has(b.key)) worlds.set(b.key, `"${b.label}" stands on the screen: ${b.when}`);
   if (showsSaved(model, screenId)) worlds.set('second', 'other or changed rows, so that the screen shows something else');
   if (!worlds.size) worlds.set('typical', 'the everyday world');
   return { tests, worlds: [...worlds].map(([name, why]) => ({ name, why })), rows: rowButtons(s) };

@@ -1,5 +1,5 @@
 /** The test writer: one test for the main action of a screen and one for each named failure (design 7.7, 7.8). */
-import { neededTests } from '../../checks/checklist.ts';
+import { neededTests, seldomButtons } from '../../checks/checklist.ts';
 import type { ActionRecord, AppModel, ScreenModel, TaskRecord } from '../../contracts/index.ts';
 import { fullId } from '../../generators/app/ids.ts';
 import { kindOf } from './screen-inputs.ts';
@@ -216,6 +216,8 @@ function namedStates(model: AppModel, s: ScreenModel, ready: Ready, pick: Stage[
     const own = buttonState(model, s, action, ready, pick);
     if (own) states.set(own.named, own.state);
   }
+  // a practice screen shows its buttons at all times, so the world a seldom one asks for is the plain one
+  for (const { key, label, when } of seldomButtons(s)) if (!states.has(key)) states.set(key, { ...ready, about: `“${label}” stands on the screen: ${when}.` });
   // a screen that needs a value cannot be opened on a plain data set: it gets one state for each (TC-10)
   if (needsOfScreen(model, s.id).some((n) => n.required)) {
     for (const base of ['typical', 'empty', 'full', 'broken']) {

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import type { AppModel, Problem } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
-import { neededTests, rowButtons } from './checklist.ts';
+import { neededTests, rowButtons, seldomButtons } from './checklist.ts';
 import { fullId, problem, sortProblems } from './deps.ts';
 import { knownIds } from './house/acting.ts';
 import { pluralWords } from './house/words.ts';
@@ -125,6 +125,9 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     for (const [mode, { when }] of Object.entries(sheet.modes).sort()) {
       const line = `${screen}.mode.${mode}`;
       if (!has(mode) && !tested.has(line)) out.push(problem('TL', `tests/${screen}/`, null, `Nothing shows the mode "${mode}"${when ? ` (${when})` : ''}, so no check can look at it. Write tests/${screen}/states/${mode}.json (a slow call: "delay"; a call that fails: "fail"). If only a touch on the screen reaches this mode, write no file for it: write a test that gets there by touching and starts its title with ${line}.`, { symbol: line, book_lines: [line], screen: screen! }));
+    }
+    for (const { key, label, when } of seldomButtons(sheet)) {
+      if (!has(key)) say(`tests/${screen}/`, null, `"${label}" stands on the screen only when: ${when}. The checks of it need that world. Write tests/${screen}/states/${key}.json with rows that make it so. If only a touch on the screen brings the button, write the world before that touch.`, `${screen}.${key}`);
     }
     if (showsSaved(model, screen!) && !has('second')) say(`tests/${screen}/`, null, `This screen shows saved data, and one check opens it with other data to see that what it shows is not written into the code. Write tests/${screen}/states/second.json: another person, or other or changed rows, so that the screen shows something else than in its everyday world.`, 'second');
   }

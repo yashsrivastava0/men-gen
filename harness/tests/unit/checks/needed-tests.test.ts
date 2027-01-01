@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { neededTests, testsFor } from '../../../src/checks/checklist.ts';
+import { typedSpec } from '../../../src/checks/typed/index.ts';
 import { createChecks } from '../../../src/checks/index.ts';
 import type { AppModel, CheckService, Generators, HarnessConfig, Problem, Processes, StateStore, TaskRecord } from '../../../src/contracts/index.ts';
 import { buildPaths, systemClock } from '../../../src/core/index.ts';
@@ -56,6 +57,20 @@ describe('necessary tests (design 7.6)', () => {
     expect(testsFor(list, 'SCR-002')).toMatchObject({ worlds: expect.arrayContaining([expect.objectContaining({ name: 'typical' })]), rows: ['SCR-002.open'] });
     put('tests/SCR-002/screen.spec.ts', "test('SCR-002.open opens', async ({ phone }) => { await phone.id('SCR-002.row:tool-1').click(); });\n");
     expect((await checks.lintTests(dir, list, 'SCR-002')).map((p) => p.message)).toContain('"SCR-002.row:tool-1" is not an ID of a sheet. A row is named by what is pressed in it: SCR-002.open:<id of the item>.');
+  });
+  it('asks for the world of a button that stands there only while the saved data is so', async () => {
+    const seldom = structuredClone(model);
+    const borrow = Object.entries(seldom.screens['SCR-003']!.actions).find(([, a]) => a.call)!;
+    Object.assign(borrow[1], { label: 'Borrow', stands: 'the main button, only while the tool is free', works_when: [{ condition: 'the tool is free', says_otherwise: '' }] });
+    const key = borrow[0].split('.').slice(1).join('.');
+    expect(testsFor(seldom, 'SCR-003').worlds).toContainEqual({ name: key, why: '"Borrow" stands on the screen: the tool is free' });
+    spec('SCR-003', 'T-007');
+    const asks = async () => (await checks.lintTests(dir, seldom, 'SCR-003')).filter((p) => p.message.includes(`states/${key}.json`)).length;
+    expect(await asks()).toBe(1);
+    put(`tests/SCR-003/states/${key}.json`, '{"about": "a free tool", "base": "typical"}');
+    expect(await asks()).toBe(0);
+    // and a check that finds the button nowhere says whose turn it is
+    expect(typedSpec(seldom, 'SCR-003')).toContain(`kind test_wrong, book_ref ${borrow[0]}`);
   });
   it('asks for nothing of a line the book replaced', async () => {
     const changed = structuredClone(model);

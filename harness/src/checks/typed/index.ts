@@ -141,19 +141,22 @@ export function typedSpec(model: AppModel, screenId: string): string {
     const states = [a.key, ...everyday];
     // a button may show in one world only (a full class): the checks of it look for the first world that shows it
     const worlds = [...new Set([...states, ...modes.filter((m) => !NOTHING_READ.test(m))])];
+    // a button that no world shows is a missing world or a missing button: a bare timeout says neither
+    const nowhere = `${a.at.replace(/:\?$/, '')} is not on the screen in any of its starting states (${worlds.join(', ')}).${a.a.stands ? ` The sheet says: ${a.a.stands}.` : ''} If the screen is right to leave it out there, a starting state is missing: request it, kind test_wrong, book_ref ${a.id}, the state tests/${s.id}/states/${a.key}.json.`;
+    const brought = [...ready(a), `await expect(phone.id(${q(a.at)}).first(), ${q(nowhere)}).toBeAttached({ timeout: 3_000 });`];
     if (a.call) {
       const name = a.a.call;
       const sends = Object.keys(a.a.sends).filter((f) => a.call!.in[f]?.required).sort();
       test('TC-05', a.id, `sends ${name} once`, worlds, [
-        ...ready(a),
+        ...brought,
         `const before = (await world.calls(${q(name)}, phone.user ?? undefined)).length;`, `await phone.id(${q(a.at)}).first().click();`, 'await phone.idle();',
         `const rows = (await world.calls(${q(name)}, phone.user ?? undefined)).slice(before);`, 'expect(rows.length).toBe(1);',
         ...(sends.length ? [`expect(Object.keys(rows[0]!.values)).toEqual(expect.arrayContaining(${q(sends)}));`] : [])], guards(a), undefined, a.at);
       if (a.call.writes) {
-        test('TC-06', a.id, 'two fast taps send one call', worlds, [...ready(a), `await twoTapsSendOnce(world, phone, ${q(a.at)}, ${q(name)});`], guards(a, '@duplicate'), undefined, a.at);
-        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', worlds, [...ready(a), `await lostAnswerIsSafe(world, phone, ${q(a.at)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'), undefined, a.at);
+        test('TC-06', a.id, 'two fast taps send one call', worlds, [...brought, `await twoTapsSendOnce(world, phone, ${q(a.at)}, ${q(name)});`], guards(a, '@duplicate'), undefined, a.at);
+        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', worlds, [...brought, `await lostAnswerIsSafe(world, phone, ${q(a.at)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'), undefined, a.at);
         const grey = a.a.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
-        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', worlds, [...ready(a), `await noInternetSendsNothing(world, phone, ${q(a.at)}, ${q(name)}${grey < 0 ? '' : `, ${q(`not_${grey + 1}`)}`});`], guards(a), undefined, a.at);
+        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', worlds, [...brought, `await noInternetSendsNothing(world, phone, ${q(a.at)}, ${q(name)}${grey < 0 ? '' : `, ${q(`not_${grey + 1}`)}`});`], guards(a), undefined, a.at);
       }
       for (const [k, f] of Object.entries(a.a.failures)) {
         const code = f.code || k.split('.').pop()!;
@@ -170,14 +173,14 @@ export function typedSpec(model: AppModel, screenId: string): string {
           : away ? `await expect.poll(async () => ${there} || (await ${words}.count()) > 0, { message: 'its words, or the screen they lead to' }).toBe(true);`
             : `await expect(${words}.first()).toBeVisible();`;
         test('TC-07', id, !f.says ? `leads to ${target!.id}` : away ? `shows its words or leads to ${away.id}` : 'shows its words', worlds, [
-          ...ready(a),
+          ...brought,
           `await world.fail(${q(name)}, ${q(code)}, 1);`, `await phone.id(${q(a.at)}).first().click();`,
           proof],
         guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])), undefined, a.at);
       }
     } else if (model.screens[a.a.leads_to]) {
       // a button of a dialog is reached as every other check reaches it: the button that opens the dialog is pressed first
-      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', worlds, [...ready(a), `await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`], [], undefined, a.at);
+      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', worlds, [...brought, `await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`], [], undefined, a.at);
     }
   }
   for (const base of ['typical', 'empty', 'full', 'broken']) test('TC-10', s.id, `stands with ${base} data`, [`data-${base}`, `=${base}`], ['await noBrokenText(phone);', 'await noSidewaysScroll(phone);']);
