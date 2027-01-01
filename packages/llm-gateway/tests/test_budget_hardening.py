@@ -116,7 +116,7 @@ def test_scope_kinds_can_only_be_extended_through_the_budget_file() -> None:
 
 
 def test_must_run_is_still_honoured_in_process(make_guard: GuardFactory) -> None:
-    """Trusted in-process code keeps the privilege (the HTTP API strips it from callers)."""
+    """The product's own code has the privilege."""
     guard = make_guard()
     rsv = guard.reserve(["adhoc:fill"], 4_800_000, purpose=MUST, model=MODEL)
     guard.commit_cost(rsv, 4_800_000)

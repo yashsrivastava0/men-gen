@@ -1,5 +1,5 @@
 # Control phrases (English, Hindi, Hinglish) for the router and the gate classifier. Data, not logic.
-# Copy-adapted from the Discover lexicon; matched after normalisation (casefold, no punctuation).
+# Matched after normalisation (casefold, no punctuation).
 fillers:
   leading: [please, pls, plz, kindly, "i want to", "i would like to", "lets", "let us", "can we", "can you", "could you", "ok so", so, chalo, kripya, "कृपया", "चलो"]
   trailing: [please, pls, plz, now, "right now", "for now", "for me", yaar, bhai, ji, na, "जी", "अब", "कृपया", "भाई"]

@@ -1,4 +1,4 @@
-"""The Compass HTTP app: ``create_app()`` and the ``router`` the Context API can mount later.
+"""The Compass HTTP app: ``create_app()`` and the ``router``.
 
 ``create_app(service)`` always uses the service it is given (tests pass a scripted fake). With no
 service it composes the real one lazily, on first use, through ``mde_compass.compose.build_service()``,

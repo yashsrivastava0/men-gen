@@ -1,6 +1,6 @@
 """Server-sent events over the outbound event log, with ``Last-Event-ID`` replay.
 
-Adapted from the Context API's ``sse.py`` (never imported from it). Wire format, one frame per event::
+Wire format, one frame per event::
 
     retry: 3000
 

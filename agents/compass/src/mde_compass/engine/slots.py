@@ -13,8 +13,6 @@ Rules enforced here and nowhere else:
 * the tier is computed from the provenance (``max_tier``): ``Locked`` only with evidence;
 * enterprise: a write from a different contributor with a different value onto a user-given slot makes
   the slot ``disputed`` (never auto-merged) and the result reason is ``conflict``.
-
-Adapted from ``mde_discovery.slots`` (copy-adapt, not imported).
 """
 
 from __future__ import annotations

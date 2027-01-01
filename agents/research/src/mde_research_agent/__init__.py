@@ -8,9 +8,6 @@ Brief's own ids. It enriches and never decides: its items are Default or Open, n
 
 Layering: may import mde_core, mde_contracts, mde_llm_gateway (and third-party libraries such as
 httpx). Never another agent and never an app. It reads the Compass export as plain JSON.
-
-Name: the distribution is ``mde-research-agent`` and the import is ``mde_research_agent`` because
-an older package, removed on 2027-01-01 (D-524), held the name ``mde_research`` (D-125).
 """
 
 AGENT_NAME = "Research"

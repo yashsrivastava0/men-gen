@@ -1,9 +1,8 @@
 """Test helpers for the Compass store (a real package module: pytest's importlib mode forbids
 test-to-test imports).
 
-* Ephemeral PostgreSQL databases ``mde_test_compass_<ulid>`` (adapted from
-  ``mde_persistence.testing_plugin``): create, migrate with ``store.migrate.upgrade``, drop with
-  ``WITH (FORCE)``; stale ones (older than six hours, by the time inside the ULID) are dropped on the
+* Ephemeral PostgreSQL databases ``mde_test_compass_<ulid>``: create, migrate with
+  ``store.migrate.upgrade``, drop with ``WITH (FORCE)``; stale ones (older than six hours, by the time inside the ULID) are dropped on the
   way in. Tests never touch the dev database. Unreachable PostgreSQL raises ``PostgresUnavailable``;
   the pytest fixtures turn it into a FAILURE, never a skip.
 * ``temporary_postgres_store``: a ready ``PostgresStore`` over a throw-away database.

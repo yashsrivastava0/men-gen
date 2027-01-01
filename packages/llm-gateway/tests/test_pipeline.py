@@ -909,7 +909,7 @@ async def test_a_tool_outage_opens_only_the_tool_breaker_and_plain_calls_keep_fl
     assert len(provider.calls_for("T4.search")) == 2  # ... and did not call the provider again
     assert gw.breaker("standard", ["web_search"]).state == "open"
     assert gw.breaker("standard").state == "closed"
-    for _ in range(4):  # the Spec Builder's plain structured calls on the same route still run
+    for _ in range(4):  # plain structured calls on the same route still run
         assert (await gw.run(ECHO_SPEC, Q, ctx)).status == "ok"
     assert len(provider.calls_for("T1.echo")) == 4
 

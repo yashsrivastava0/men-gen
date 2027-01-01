@@ -1,4 +1,4 @@
-"""Dev authentication (adapted from ``mde_context_api.auth``; never imported from it).
+"""Dev authentication.
 
 Dev headers (local use only): ``Authorization: Bearer <COMPASS_DEV_TOKEN>`` (constant-time compare),
 ``X-Tenant-Id`` (required), ``X-User-Id`` (required), ``X-Roles`` (optional comma list).

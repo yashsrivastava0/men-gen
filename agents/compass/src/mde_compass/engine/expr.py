@@ -1,8 +1,7 @@
 """The ``ask_if`` mini-language, evaluated by a real tokenizer and a recursive-descent parser.
 
 There is no ``eval``, ``exec``, ``compile`` or ``ast`` here (hard rule 9): the text is only data.
-Adapted from ``mde_content.expr`` (credit: the Discover engine) for the grammar documented in
-``mde_compass.catalog.loader``::
+The grammar (see also ``mde_compass.catalog.loader``)::
 
     expr    := and_expr ("or" and_expr)*
     and_expr:= not_expr ("and" not_expr)*

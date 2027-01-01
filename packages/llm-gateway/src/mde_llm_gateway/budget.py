@@ -289,8 +289,7 @@ class BudgetGuard:
 
         Refuses when ``spent + reserved + worst_case > effective_cap`` globally or in ANY scope, when
         the 95% tripwire is hit, when a scope kind is unknown, or (at 80%) when the purpose does not
-        start with ``must-run``. ``must-run`` is a privilege of trusted in-process code: the HTTP API
-        strips it from caller-supplied purposes.
+        start with ``must-run``, which only the product's own code may choose, never a caller's text.
         """
         unique = tuple(dict.fromkeys(scopes))
         if not unique:

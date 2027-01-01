@@ -1,9 +1,8 @@
 """Small text helpers for the rule-based halves of the answer, interpret_change and make_variants calls.
 
-Copy-adapted from ``mde_prompts.calls.c1_understand.lexicon`` (not imported: layering). Everything is
-pure, deterministic and offline. Regexes here run on user text and are linear in its length: no two
-adjacent unbounded quantifiers over overlapping classes, bounded whitespace gaps, and the text is clipped
-(``MAX_SCAN_CHARS``) and whitespace-folded before any phrase matching.
+Everything is pure, deterministic and offline. Regexes here run on user text and are linear in its
+length: no two adjacent unbounded quantifiers over overlapping classes, bounded whitespace gaps, and the
+text is clipped (``MAX_SCAN_CHARS``) and whitespace-folded before any phrase matching.
 """
 
 from __future__ import annotations

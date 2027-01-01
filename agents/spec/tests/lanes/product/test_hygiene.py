@@ -13,13 +13,7 @@ VENDOR_WORDS = re.compile(
     r"cohere|grok|bedrock|vertex|azure",
     re.IGNORECASE,
 )
-FORBIDDEN_IMPORTS = (
-    "mde_verify_agent",
-    "mde_research_agent",
-    "mde_compass",
-    "mde_flow",
-    "mde_context_api",
-)
+FORBIDDEN_IMPORTS = ("mde_verify_agent", "mde_research_agent", "mde_compass")
 
 
 def _files(*suffixes: str):

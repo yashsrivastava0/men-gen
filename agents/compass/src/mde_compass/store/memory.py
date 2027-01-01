@@ -3,7 +3,7 @@ repository port in ``mde_compass.store.ports`` (ADR 0007: in-memory fakes are no
 
 The fake is validated, not trusted: ``mde_compass.store.contract.CHECKS`` (the suite ``PostgresStore``
 also passes) runs against it, so an engine or flow test built on this class says something about the
-real store. Adapted from ``mde_flow.testing.store`` (credit: the Mobigen flow package). Rules kept:
+real store. Rules kept:
 
 * **Units of work** are transactional: mutations are applied with an undo log and rolled back on an
   exception (or ``rollback()``); ``commit()`` makes them permanent and, like Postgres, ends the

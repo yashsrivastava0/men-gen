@@ -10,8 +10,7 @@
   clearly English sentence (four or more words, no Hindi marker, at least two common English function
   words) switches ``hi`` back to ``en`` (IV-09, a language switch).
 
-Phrase matching helpers (``normalize``, ``contains_phrase``) are copy-adapted from the Discover lexicon: NFC,
-casefold, apostrophes dropped, punctuation to spaces, whole-word matching.
+Phrase matching helpers (``normalize``, ``contains_phrase``): NFC, casefold, apostrophes dropped, punctuation to spaces, whole-word matching.
 """
 
 from __future__ import annotations

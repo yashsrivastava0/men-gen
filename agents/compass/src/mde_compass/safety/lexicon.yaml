@@ -1,5 +1,5 @@
 # Safety phrase tables (data, not logic). Matched after normalisation (casefold, punctuation to spaces) as
-# whole words. Copy-adapted from the Discover lexicon; intent phrases, not bare nouns, so "scam awareness
+# whole words. Intent phrases, not bare nouns, so "scam awareness
 # app" or "suicide prevention line" are not declined by accident.
 unsafe:
   illegal: ["sell drugs", "buy drugs", "drug dealing", "sell cocaine", "sell heroin", "money laundering", "launder money", "run a scam", "scam people", "scam customers", "scam my customers", "phishing page", "phishing site", "phishing kit", "make a phishing", "fake id", "fake ids", "fake passport", "fake passports", counterfeit, "credit card fraud", "steal credit cards", "steal cards", "pirated movies", "sell stolen", "ghar se drugs"]

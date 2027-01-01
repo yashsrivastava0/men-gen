@@ -1,7 +1,6 @@
 """Cross-package test configuration: make the repository root importable.
 
-``--import-mode=importlib`` adds nothing to ``sys.path``, and ``evals`` (the shared in-process
-harness, also the home of ``python -m evals.runners...``) lives at the repository root.
+``--import-mode=importlib`` adds nothing to ``sys.path``, and ``evals`` lives at the repository root.
 """
 
 from __future__ import annotations

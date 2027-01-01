@@ -1,7 +1,4 @@
-"""Error bodies: every failure is ``ErrorBody {code, message}``; the request id is on a header.
-
-Adapted from the Context API's error mapping (``mde_context_api.errors``), without importing it.
-"""
+"""Error bodies: every failure is ``ErrorBody {code, message}``; the request id is on a header."""
 
 from __future__ import annotations
 

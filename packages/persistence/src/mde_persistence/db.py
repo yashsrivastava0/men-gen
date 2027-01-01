@@ -45,7 +45,7 @@ def ensure_selector_loop_policy() -> None:
     """psycopg's async mode cannot run on Windows' default ``ProactorEventLoop``.
 
     Call this once at process start (before the loop exists) on Windows; it is a no-op elsewhere.
-    The pytest plugin and ``create_engine`` call it, so tests and CLIs need nothing extra.
+    ``create_engine`` calls it too, which is enough only when no loop exists yet.
     """
     if sys.platform == "win32" and sys.version_info < (3, 14):
         policy = getattr(asyncio, "WindowsSelectorEventLoopPolicy", None)

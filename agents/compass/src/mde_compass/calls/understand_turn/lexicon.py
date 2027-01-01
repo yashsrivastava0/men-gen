@@ -2,7 +2,7 @@
 
 Everything here is deterministic, offline and linear in the length of the text: inputs are clipped to
 ``MAX_SCAN_CHARS`` before any matching, whitespace gaps in patterns are bounded, and phrase regexes are
-literal alternations (no nested quantifiers). Adapted from the Discover lexicon helpers (copied, not imported).
+literal alternations (no nested quantifiers).
 """
 
 from __future__ import annotations

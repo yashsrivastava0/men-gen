@@ -137,10 +137,9 @@ async def test_the_tier_never_changes_the_research() -> None:
     assert content_hash(a.research) == content_hash(b.research)
 
 
-def test_the_package_does_not_import_the_other_agents_or_the_older_research_engine() -> None:
+def test_the_package_does_not_import_the_other_agents() -> None:
     banned = re.compile(
-        r"^\s*(from|import)\s+(mde_compass|mde_discovery|mde_spec_builder|mde_flow|mde_research\b)",
-        re.M,
+        r"^\s*(from|import)\s+(mde_compass|mde_spec_agent|mde_spec_core|mde_verify_agent)", re.M
     )
     offenders = [
         str(p.relative_to(ROOT))

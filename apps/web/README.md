@@ -89,7 +89,7 @@ Settings has a "Research service address" (default `http://127.0.0.1:8120`). Ano
 
 ## Guide for Adding Future Agent Static Frontends
 
-When engineering new agents (e.g. Research, Spec Builder, Flow):
+For a new agent:
 1. **Directory**: Create `apps/web/console/agents/<name>/` containing `<name>.html` (fragment with `data-slot="topbar"` elements), `<name>.js` (screen logic), `<name>.css` (styles using tokens), and optional `<name>_helpers.js`.
 2. **Registry**: Register the agent in `apps/web/console/shared/registry.js` with `id`, `title`, `base`, `markup`, `script`, `style`, and optional `helper`.
 3. **Design Tokens**: Strictly use `shared/tokens.css` variables (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--muted`, `--accent`, `--ok`, `--warn`, `--danger`, `--shadow`, `--font`, `--mono`). No custom color declarations or external web fonts.

@@ -62,7 +62,7 @@ agents/compass/
   src/mde_compass/
     __init__.py    AGENT_NAME ("Compass"), CALL_PREFIX ("cmp."), API_PREFIX ("/v1/compass"), DEFAULT_PORT (8110)
     __main__.py    python -m mde_compass [--host] [--port] [--memory]
-    app.py         create_app() and the router (mountable by the Context API later)
+    app.py         create_app() and the router
     compose.py     composition root: store + gateway + CallRunner + ports + budget -> Service
     config.py      every tunable: call profiles, question policy, intake limits, gate policy, budget policy
     budget.py      CompassBudget (the Compass-only live cap)

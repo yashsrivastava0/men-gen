@@ -4,8 +4,7 @@ Dev start: ``PYTHONPATH=agents/compass/src python -m mde_compass --port 8110 --m
 ``http://127.0.0.1:8110/ui/``.
 
 It will not put dev authentication on a network: without ``COMPASS_API_TOKENS`` the caller's identity
-is a set of headers it writes itself, so a non-loopback bind is refused (exit code 2). Copied from the
-Context API's guard.
+is a set of headers it writes itself, so a non-loopback bind is refused (exit code 2).
 """
 
 from __future__ import annotations

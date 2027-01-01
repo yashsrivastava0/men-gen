@@ -25,9 +25,6 @@ Rules
   * A missing cassette FAILS with a clear message naming the spec and the key; replay never goes live.
   * Never edit a cassette by hand; delete it and re-record.
   * The repo secret scan (tests/security) covers this directory.
-  * The eval runners record while they pay: evals/runners/live_batch.py passes record_cassettes=True,
-    so every live response of batches L1 to L4 becomes a cassette. Scripted web-search results
-    (the injection payloads) are NOT cassettes: they come from evals/datasets/injections.
-  * Session ids in live runs are random ULIDs (budget scopes name sessions); prompts do not contain
-    ids, so cassette keys do not depend on them. The scripted persona and brief conversations are
-    deterministic, which is what makes a replay of a whole session possible.
+  * A live process records only with MDE_RECORD_CASSETTES=1. Set it before the process starts.
+  * Session ids in live runs are random ULIDs; prompts do not contain them, so cassette keys do not
+    depend on them.

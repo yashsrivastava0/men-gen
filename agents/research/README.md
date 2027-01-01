@@ -43,8 +43,6 @@ It is also a **standalone app**: one process, one address (`http://127.0.0.1:812
 
 Design: `docs/architecture-v3/13-research-agent-design.md` (v5) and `14-research-proof-plan.md`. Build prompts: `docs/build-prompts/`. HTTP contract: `docs/api/research-agent.md`. Package page: `docs/packages/research-agent.md`. Runbook (how the owner tests it): `docs/runbooks/research-agent.md`. Decisions: ADR 0018 and its addendum, `docs/implementation/DECISIONS.md`.
 
-The import name is `mde_research_agent` (distribution `mde-research-agent`) because `packages/research` already owns `mde_research` (D-126). That older package is untouched and not wired in here.
-
 ## How a run goes
 
 1. **Read** a Compass export in any format (`intake/formats.py` is the one place that knows the layout; see `docs/research-agent/compass-contract.md`) and compute the research **load** from its content (features, rule facts, apps, sensitive data, references). Focused below 22, standard 22 to 57, deep from 58 (a 3-point margin below each boundary). The Compass tier is never an input. A missing approval or a changed hash is not a refusal: the Brief is researched and `input_quality.input_binding` (`verified`, `unverified_no_baseline`, `unverified_hash_mismatch`) says so; only a Brief with nothing to research is refused. A Brief that names several countries is read as a list.
