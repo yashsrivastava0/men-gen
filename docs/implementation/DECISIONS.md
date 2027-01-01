@@ -537,3 +537,4 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-534 `just flow harness` starts a build only from a named book; `--model` sets one model for every harness job, 2027-01-01
 - D-535 Linux box for model-written code is bubblewrap with no network but its loopback; named ports go over socket files, 2027-01-01
 - D-536 Cloud browser: `MDE_CHROMIUM` names another Chromium; recordings use the system ffmpeg, 2027-01-01
+- D-537 Harness: Meta's Muse models stand first in the default tiers; with one vendor a busy or refusing model falls back to another model of it, 2027-01-01

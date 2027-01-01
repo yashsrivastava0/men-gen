@@ -115,7 +115,7 @@ export const fixRequest = (vendor: string, payload: unknown): unknown => VENDORS
 
 /** What to do when no model has a key. `choices`: the models these settings can pick at all, so nobody is sent for another vendor's key. */
 export function noKeyHelp(models: Record<string, ModelRecord>, choices: string[] = Object.keys(models)): string {
-  const could = Object.values(models).filter((m) => choices.includes(m.id));
+  const could = choices.flatMap((id) => models[id] ?? []); // in the order of the lists, so the default vendor is named first
   const paid = could.filter((m) => !m.free); // a vendor that only gives small free models is named when there is nothing else
   const names = [...new Set((paid.length ? paid : could).flatMap((m) => keyNamesOf(m.vendor).slice(0, 1)))];
   return names.length === 1 ? `Put the key in the .env at the top of the repository: ${names[0]}.` : `Put one key in the .env at the top of the repository: ${names.join(' or ')}. One vendor is enough.`;

@@ -464,7 +464,7 @@ gpt-6.1-sol:
 
 A record starts from Pi's catalog. We override only what Pi lacks or gets wrong. A job naming a model without a record stops at phase 0.
 
-**Since 2027-01-01** the files hold more than this first plan: a tier is a list (the first model whose vendor has a key), and the vendors are Anthropic, OpenAI, Google, Meta (Muse models, `META_API_KEY`), OpenRouter and Groq. `model: <id>` in the settings, or `--model <id>`, is one model for every job. Meta reads pictures in the user's messages only, so a picture from a tool is moved there just before the request is sent (`src/models/vendors.ts`). How to choose: [the harness README](../../../harness/README.md#choosing-the-model).
+**Since 2027-01-01** the files hold more than this first plan: a tier is a list (the first model whose vendor has a key), and the vendors are Anthropic, OpenAI, Google, Meta (Muse models, `META_API_KEY`), OpenRouter and Groq. Meta stands first in the lists since Phase 6. `model: <id>` in the settings, or `--model <id>`, is one model for every job. Meta reads pictures in the user's messages only, so a picture from a tool is moved there just before the request is sent (`src/models/vendors.ts`). How to choose: [the harness README](../../../harness/README.md#choosing-the-model).
 
 ## 6.12 The model port
 

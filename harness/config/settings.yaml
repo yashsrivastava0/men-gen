@@ -3,13 +3,16 @@
 # A backup is the first of its tier that is not the job's own model; a cheap job first takes another cheap one. "other"
 # is for review and backup: another vendor where there is a key for one, else another model of the same vendor. Change a
 # list to move every job that uses it. No default list holds the dearest models: name one here to use it.
+# Meta stands first (Phase 6). To turn back: move the muse names to the end of each list, or for one build use
+# `--settings config/vendors/anthropic.yaml`. With a second vendor's key its models are the backups; to stay with Meta for
+# those too: `--settings config/vendors/meta.yaml`.
 # One model for every job, whatever the lists say: `--model <id>` on the command line, or a line `model: <id>` here.
 tiers:
-  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium, muse-spark-1.3]
-  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium, muse-spark-1.3]
-  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite, muse-ember-1.1]
-  other:  [gpt-6.1-sol,       claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash, muse-spark-1.3]
-# The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
+  strong: [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  middle: [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
+  cheap:  [muse-ember-1.1, claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite]
+  other:  [muse-spark-1.3, gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
+# The owner's choice (2027-01-01): the cheap model at high reasoning does most of the work. The strong one does what sets or protects
 # consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
   art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}

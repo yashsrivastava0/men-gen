@@ -28,7 +28,7 @@ describe('models', () => {
   it('with none: says so, and what to do', async () => {
     const text = (await lines({})).join('\n');
     expect(text).toContain('No key for any model below');
-    expect(text).toContain('Put one key in the .env at the top of the repository: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY or META_API_KEY. One vendor is enough.');
+    expect(text).toContain('Put one key in the .env at the top of the repository: META_API_KEY or ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
   });
   it('with --model: that one for every job, and whose key is missing although another one is there', async () => {
     const text = await lines({ OPENAI_API_KEY: 'sk-fake' }, '--model', 'muse-spark-1.3');

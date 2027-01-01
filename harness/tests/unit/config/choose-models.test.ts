@@ -53,14 +53,19 @@ describe('the choice by keys', () => {
     expect(c.settings.tiers).toEqual({ strong: 'claude-sonnet-5-6', middle: 'claude-sonnet-5-6', cheap: 'claude-haiku-5-5', other: 'gpt-6.1-sol' });
   });
   it('no key, or only a key with no model set up: the first choices stand, so practice mode works', () => {
-    const both = table(load({ ...A, ...O }));
-    expect(table(load({}))).toEqual(both);
-    expect(table(load({ GROQ_API_KEY: 'fake-key-q-123' }))).toEqual(both);
+    const first = table(load({}));
+    expect(first).toMatchObject({ kit: ['muse-spark-1.3', 'gpt-6.1-sol'], screen: ['muse-ember-1.1', 'claude-haiku-5-5'] });
+    expect(table(load({ GROQ_API_KEY: 'fake-key-q-123' }))).toEqual(first);
   });
   it('a Gemini key alone builds too: the lists end with its models', () => {
     const c = load({ GEMINI_API_KEY: 'fake-key-g-123' });
     expect(vendors(c)).toEqual(new Set(['google']));
     expect(table(c)).toMatchObject({ kit: ['gemini-helium', 'gemini-3.8-flash'], screen: ['gemini-3.5-flash-lite', 'gemini-helium'] });
+  });
+  it('Meta is the default: it does every job whatever other keys there are, and another vendor is only a backup', () => {
+    const c = load({ ...A, ...O, META_API_KEY: 'fake-key-m-123' });
+    expect(new Set(JOBS.map((job) => c.models[c.settings.jobs[job].model]!.vendor))).toEqual(new Set(['meta']));
+    expect(table(c)).toMatchObject({ kit: ['muse-spark-1.3', 'gpt-6.1-sol'], screen: ['muse-ember-1.1', 'claude-haiku-5-5'] });
   });
   it('a Meta key alone builds too, and its own settings file names Meta only', () => {
     const c = load({ META_API_KEY: 'fake-key-m-123' });
@@ -128,7 +133,7 @@ describe('what the files may not hold', () => {
     expect(await changed('settings.yaml', 'gpt-6-luna,', 'gpt-6-lunar,')).toThrow(/jobs\.data\.model: "gpt-6-lunar" has no record.*"gpt-6-luna"/);
   });
   it('a tier may still be one model, without a list', async () => {
-    const c = (await changed('settings.yaml', 'cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite, muse-ember-1.1]', 'cheap:  claude-haiku-5-5'))();
+    const c = (await changed('settings.yaml', 'cheap:  [muse-ember-1.1, claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite]', 'cheap:  claude-haiku-5-5'))();
     expect(c.settings.jobs.data.model).toBe('claude-haiku-5-5');
   });
 });
