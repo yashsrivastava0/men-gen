@@ -151,7 +151,7 @@ class PackageTalk:
     # --------------------------------------------------------------------------------------------- what is known
     @property
     def on(self) -> bool:
-        return bool(self.ctl.active and self.ctl.policy.package_enabled)
+        return bool(self.ctl.policy.package_enabled)
 
     def package(self, turn: _Turn) -> Package:
         if turn.brief.package is None:

@@ -108,7 +108,7 @@
   }
 
   /** The batch form is the layout for every planned question, even a batch of one (the closing question, a gap
-      question). Only a question that belongs to no known batch (a legacy single `card` event)
+      question). Only a question that belongs to no known batch (a single `card` event)
       is shown on its own. */
   function useForm(loc, pendingCount) {
     return !!loc && !loc.followup && pendingCount >= 1;

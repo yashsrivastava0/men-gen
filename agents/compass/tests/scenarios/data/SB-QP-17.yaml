@@ -1,7 +1,6 @@
 id: SB-QP-17
 title: A document uploaded after the questions began adds facts with their source and no question is repeated
 tags: [planner, documents]
-engines: [planner]
 steps:
   - say: "I run a tiffin service and want an app for it"
     expect:

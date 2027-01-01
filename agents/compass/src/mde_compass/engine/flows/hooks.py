@@ -6,12 +6,11 @@ class body under ``TYPE_CHECKING`` only tells the type checker what the host ser
 Hooks, in the order a turn meets them:
 
 * ``_flow_voice_remove``   a dictation read-back list is on screen and the user says "remove 2";
-* ``_flow_filter_updates`` references are handled here, so the understander's own reference update is dropped;
-* ``_flow_hold_references`` the same on the planner path: reference effects of the facts are not projected (BUG-21);
+* ``_flow_hold_references`` references are handled here, so the understander's own reference updates and the
+                           reference effects of its facts are not projected (BUG-21);
 * ``_flow_references``     named references are stored as ``assumed`` (never Locked on a mention), a named
                            business is checked first, "exactly like" gets one patterns-only warning;
 * ``_flow_on_message``     "everything is a must", five or more apps, voice echo and numbered read-back;
-* ``_flow_pick`` / ``_flow_special_card`` / ``_flow_card_answer``  the ranking and reference cards;
 * ``_flow_locked_edit`` / ``_flow_locked_chat``  the impact-preview confirm for Locked values;
 * ``reopen_slot``          the typed back-edge (one targeted question, at most ``max_back_edge_loops``).
 """
@@ -25,9 +24,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import JsonValue
 
-from mde_compass.domain import Card, PatchOp
+from mde_compass.domain import PatchOp
 from mde_compass.domain.events import CardEvent, Notice
-from mde_compass.engine import voi as voi_mod
 from mde_compass.engine.flows import (
     apps_scope,
     data,
@@ -47,10 +45,6 @@ if TYPE_CHECKING:
     from mde_compass.engine.service import _Turn
     from mde_compass.store.ports import Store
     from mde_core.clock import Clock
-
-
-def _strings(raw: object) -> list[str]:
-    return [str(x) for x in raw] if isinstance(raw, list) else []
 
 
 class _SystemEvent:
@@ -74,7 +68,6 @@ class FlowHooks:
         def _label(self, turn: _Turn, slot_id: str) -> str: ...
         def _section_label(self, turn: _Turn, path: str) -> str: ...
         def _prov(self, turn: _Turn, kind: str, quote: str = "") -> Any: ...
-        def _question_n(self, turn: _Turn) -> int: ...
         def _rebuild(self, turn: _Turn) -> None: ...
         def _ctx(self, turn: _Turn) -> Any: ...
         async def _reshow_or_advance(self, turn: _Turn) -> None: ...
@@ -94,44 +87,15 @@ class FlowHooks:
         rec = turn.slots.get(slot_id)
         return (rec.value, rec.status) if rec is not None else (None, "empty")
 
-    def _flow_refs(self, turn: _Turn) -> list[references.RefInfo]:
-        """The references the slot holds, as plain data (claimed-own is read from the provenance quotes)."""
-        rec = turn.slots.get(references.SLOT)
-        if rec is None or not isinstance(rec.value, list):
-            return []
-        out: list[references.RefInfo] = []
-        for item in rec.value:
-            if not isinstance(item, dict) or not str(item.get("label", "")).strip():
-                continue
-            meta = item.get("_meta")
-            if isinstance(meta, dict):
-                prov = meta.get("provenance")
-                quotes = (
-                    [str(p.get("quote", "")) for p in prov if isinstance(p, dict)]
-                    if isinstance(prov, list)
-                    else []
-                )
-                status = str(meta.get("status", rec.status))
-            else:
-                quotes = [p.quote for p in rec.provenance]
-                status = rec.status
-            borrow = _strings(item.get("borrow"))
-            avoid = _strings(item.get("avoid"))
-            out.append(
-                references.info_of(str(item["label"]).strip(), borrow, avoid, quotes, status)
-            )
-        return out
-
     # ------------------------------------------------------------------ references
     def _flow_filter_updates(self, updates: Sequence[Any]) -> list[Any]:
-        """Reference updates from the understander are handled by ``_flow_references`` (assumed, then confirmed);
-        explicit removals still go through the slot store."""
+        """Reference updates from the understander are handled by ``_flow_references`` (stored as assumed); explicit
+        removals still go through the slot store."""
         return [u for u in updates if u.slot_id != references.SLOT or u.remove]
 
     def _flow_hold_references(self, understood: Any) -> tuple[Any, list[str]]:
-        """The planner path's ``_flow_filter_updates`` (BUG-21): a reference named in a message is not projected
-        from the interpreter's facts or updates, which would store it as the person's own value (Locked-capable)
-        before ``_flow_references`` sees it; ``_flow_references`` stores it as ``assumed`` and says what needs
+        """A reference named in a message is not projected from the interpreter's facts or updates (BUG-21), which
+        would store it as the person's own value (Locked-capable) before ``_flow_references`` sees it; ``_flow_references`` stores it as ``assumed`` and says what needs
         saying. The facts stay in the ledger without that effect; removals still apply. Returns the understanding
         without those effects and every reference the message named (the ``references`` list first)."""
 
@@ -202,176 +166,13 @@ class FlowHooks:
                     "patterns_only", self._t(turn, "flows.reference.patterns_only", name=label)
                 )
 
-    def _flow_asked_ref_labels(self, turn: _Turn) -> set[str]:
-        out: set[str] = set()
-        for card in turn.asked_cards():
-            if references.flow_card(card):
-                for opt in card.options:
-                    label = (
-                        references.confirm_label(card, opt.id)
-                        if opt.id in (references.OWN_ID, references.LIKE_ID)
-                        else None
-                    )
-                    if label:
-                        out.add(label.casefold())
-        return out
-
     # ------------------------------------------------------------------ which card is next
-    def _flow_pick(
-        self, turn: _Turn, natural: voi_mod.QueueItem | None
-    ) -> voi_mod.QueueItem | None:
-        """Put a due ranking or references card before the planner's next card (dependency order is kept:
-        priorities come after features, references after priorities)."""
-        frames = self.catalog.frames
-
-        def order(item: voi_mod.QueueItem | None) -> int:
-            return (
-                frames[item.frame_id].order if item is not None and item.frame_id in frames else 99
-            )
-
-        asked = [c.frame for c in turn.asked_cards()]
-        feats, _ = self._flow_slot(turn, priorities.FEATURES_SLOT)
-        prio, prio_status = self._flow_slot(turn, priorities.SLOT)
-        if order(natural) > frames[priorities.FRAME].order and priorities.is_due(
-            features=feats,
-            scope_priority=prio,
-            scope_priority_status=prio_status,
-            asked_frames=asked,
-        ):
-            return voi_mod.QueueItem(
-                frame_id=priorities.FRAME, slots=[priorities.SLOT], action="ask", score=99.0,
-                must_confirm=True, reason="forced first-release ranking",
-            )  # fmt: skip
-        pending = turn.pending_card()
-        if (
-            order(natural) > frames[references.FRAME].order
-            and self._question_n(turn) < self.config.questions.hard_cap
-            and not (pending is not None and pending.frame == references.FRAME)
-        ):
-            refs = self._flow_refs(turn)
-            form_asked = any(
-                c.frame == references.FRAME and c.type == "quick_form" for c in turn.asked_cards()
-            )
-            if references.pending_confirm(refs, self._flow_asked_ref_labels(turn)) or references.needs_form(refs, form_asked=form_asked):  # fmt: skip
-                return voi_mod.QueueItem(
-                    frame_id=references.FRAME, slots=[references.SLOT], action="ask", score=98.0,
-                    must_confirm=False, reason="what to borrow and avoid from the named references",
-                )  # fmt: skip
-        return natural
-
-    def _flow_special_card(
-        self, turn: _Turn, item: voi_mod.QueueItem, *, n: int, of_about: int
-    ) -> Card | None:
-        """Cards built by code from the user's own words (no model call); None means the generic writer."""
-        card_id = self._flow_card_id(turn)
-        if item.frame_id == priorities.FRAME:
-            feats, _ = self._flow_slot(turn, priorities.FEATURES_SLOT)
-            if len(priorities.rankable(feats)) < data.policy().min_features:
-                return None
-            return priorities.build_card(feats, catalog=self.catalog, card_id=card_id, n=n, of_about=of_about, language=turn.lang)  # fmt: skip
-        if item.frame_id == references.FRAME:
-            refs = self._flow_refs(turn)
-            pend = references.pending_confirm(refs, self._flow_asked_ref_labels(turn))
-            if pend is not None:
-                return references.confirm_card(pend, catalog=self.catalog, card_id=card_id, n=n, of_about=of_about, language=turn.lang)  # fmt: skip
-            form_asked = any(
-                c.frame == references.FRAME and c.type == "quick_form" for c in turn.asked_cards()
-            )
-            ready = references.needs_form(refs, form_asked=form_asked)
-            if ready:
-                return references.form_card(ready, catalog=self.catalog, card_id=card_id, n=n, of_about=of_about, language=turn.lang)  # fmt: skip
-        return None
-
-    def _flow_adjust_card(self, turn: _Turn, card: Card) -> Card:
-        """The features checklist starts fully ticked once the user said everything is a must."""
-        prio, status = self._flow_slot(turn, priorities.SLOT)
-        if (
-            card.frame == priorities.FEATURES_FRAME
-            and card.type == "pick_many"
-            and priorities.signal_present(prio, status)
-        ):
-            return priorities.tick_all(card, self._t(turn, "flows.priority.ticked_reason"))
-        return card
 
     # ------------------------------------------------------------------ answers to those cards
-    async def _flow_card_answer(self, turn: _Turn, card: Card, ev: Any) -> bool:
-        """Apply the answer to a ranking or reference card built here; False leaves it to the generic path.
-        An answer that says nothing usable (no option, no ranked feature) shows the same card again."""
-        if priorities.flow_card(card):
-            applied = self._flow_priority_answer(turn, card, ev)
-        elif references.flow_card(card):
-            applied = self._flow_reference_answer(turn, card, ev)
-        else:
-            return False
-        if not applied:
-            turn.notice("not_understood", self._t(turn, "fallback.not_sure_rephrase"), warn=True)
-            turn.out.append(CardEvent(card=card))
-            return True
-        self._rebuild(turn)
-        await self._advance(turn)
-        return True
-
-    def _flow_priority_answer(self, turn: _Turn, card: Card, ev: Any) -> bool:
-        placement = priorities.place(card, ev.value)
-        if not placement.names(priorities.MUST):
-            return False  # nothing chosen: never turn the whole list into "later" on a junk answer
-        feats, _ = self._flow_slot(turn, priorities.FEATURES_SLOT)
-        prov = self._prov(turn, "user_tap", "")
-        turn.slots.write(
-            priorities.FEATURES_SLOT, priorities.apply_placement(feats, placement), state="confirmed",
-            provenance=prov, confidence=0.9, turn_id=turn.turn_id, contributor_id=self._flow_who(turn),
-        )  # fmt: skip
-        turn.slots.write(
-            priorities.SLOT, priorities.SIGNAL_VALUE, state="confirmed", provenance=prov, confidence=0.9,
-            turn_id=turn.turn_id, contributor_id=self._flow_who(turn),
-        )  # fmt: skip
-        must, later = placement.names(priorities.MUST), placement.names(priorities.LATER)
-        key = "flows.priority.done" if later else "flows.priority.done_all"
-        turn.notice(
-            "priorities_set",
-            self._t(turn, key, must=", ".join(must), later=", ".join(later)),
-            chips=must,
-        )
-        turn.answered.append(
-            (
-                card.id,
-                "answered",
-                {"value": ev.value, "slots": [priorities.SLOT, priorities.FEATURES_SLOT]},
-            )
-        )  # type: ignore[arg-type]
-        return True
-
-    def _flow_reference_answer(self, turn: _Turn, card: Card, ev: Any) -> bool:
-        value, _ = self._flow_slot(turn, references.SLOT)
-        prov = self._prov(turn, "user_tap", "")
-        answered: dict[str, JsonValue] = {"value": ev.value, "slots": [references.SLOT]}
-        if card.type == "choose_one":
-            label = references.confirm_label(card, str(ev.value))
-            if label is None:
-                return False  # typed words or an unknown option: a business is never assumed to be a reference
-            if str(ev.value) == references.OWN_ID:
-                turn.slots.write(references.SLOT, [{"label": label}], state="volunteered", provenance=prov, remove=True, turn_id=turn.turn_id, contributor_id=self._flow_who(turn))  # fmt: skip
-                turn.notice("reference_own", self._t(turn, "flows.reference.own_noted", name=label))
-            else:
-                new = references.apply_form(value, {}, labels={label.casefold()})
-                turn.slots.write(references.SLOT, new, state="confirmed", provenance=prov, confidence=0.9, turn_id=turn.turn_id, contributor_id=self._flow_who(turn))  # fmt: skip
-                turn.notice(
-                    "reference_confirmed", self._t(turn, "flows.reference.confirmed", name=label)
-                )
-        else:
-            form = references.parse_form(card, ev.value)
-            if ev.custom_text:
-                references.add_note(form, card, ev.custom_text)
-            asked = {lab.casefold() for o in card.options if (lab := references.option_label(o))}
-            new = references.apply_form(value, form, labels=asked)
-            turn.slots.write(references.SLOT, new, state="confirmed", provenance=prov, confidence=0.9, turn_id=turn.turn_id, contributor_id=self._flow_who(turn))  # fmt: skip
-        turn.answered.append((card.id, "answered", answered))  # type: ignore[arg-type]
-        return True
 
     # ------------------------------------------------------------------ messages
-    async def _flow_on_message(self, turn: _Turn, ev: Any, text: str, understood: Any) -> bool:
-        """After the understander: "everything is a must", many apps, voice echo. True = a card was re-shown
-        and the turn is done (slots are rebuilt into the Brief first)."""
+    def _flow_on_message(self, turn: _Turn, ev: Any, text: str, understood: Any) -> None:
+        """After the understander: "everything is a must", many apps, voice echo."""
         quote = priorities.everything_is_must(text)
         if quote is not None:
             _, status = self._flow_slot(turn, priorities.SLOT)
@@ -384,13 +185,6 @@ class FlowHooks:
         self._flow_phase_apps(turn, text)
         if ev.input_mode == "voice":
             self._flow_voice(turn, text, understood)
-        pending = turn.pending_card()
-        if quote is not None and pending is not None and priorities.flow_card(pending):
-            turn.say(self._t(turn, "flows.priority.nudge"))
-            turn.out.append(CardEvent(card=pending))
-            self._rebuild(turn)
-            return True
-        return False
 
     def _flow_phase_apps(self, turn: _Turn, text: str) -> None:
         """Five or more apps listed in THIS message: the main two now, the rest as later scope records."""

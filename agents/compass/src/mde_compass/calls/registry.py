@@ -24,7 +24,6 @@ from mde_compass.engine.ports import Ports
 # call folder -> Ports attribute
 PORT_BY_CALL: dict[str, str] = {
     "understand_turn": "understander",
-    "write_card": "card_writer",
     "situate": "situator",
     "compile_text": "compiler",
     "seed_research": "seeder",

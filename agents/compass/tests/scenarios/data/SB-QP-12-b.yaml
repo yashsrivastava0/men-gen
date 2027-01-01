@@ -1,7 +1,6 @@
 id: SB-QP-12-b
 title: After a side message that changes a fact, the question that was on screen comes back
 tags: [planner, voice]
-engines: [planner]
 steps:
   - say_voice: "I want an app for my tiffin service in Poona for 200 customers, called Dabba Wala"
     expect:

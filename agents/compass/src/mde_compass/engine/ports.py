@@ -179,7 +179,7 @@ class Understander(Protocol):
     ) -> TurnUnderstanding: ...
 
 
-# --- write_card -------------------------------------------------------------------------------------
+# --- one question card, as the wording rules read it (``engine/cards.py``) -----------------------------
 
 
 class CardRequest(Strict):
@@ -194,21 +194,16 @@ class CardRequest(Strict):
         default_factory=list
     )  # user's words and document quotes to ground options
     must_confirm: bool = False
-    avoid_labels: list[str] = Field(default_factory=list)  # options already shown (no repeats)
 
 
 class CardDraft(Strict):
-    """What the card writer returns; the engine validates it, then makes it a ``Card`` (id, progress)."""
+    """The words of a card: what the wording rules check."""
 
     question: str
     why_we_ask: str = ""
     options: list[CardOption] = Field(default_factory=list)
     placeholder: str = ""
     language: str = "en"
-
-
-class CardWriter(Protocol):
-    async def write(self, ctx: TurnContext, request: CardRequest) -> CardDraft: ...
 
 
 # --- situate ----------------------------------------------------------------------------------------
@@ -648,7 +643,6 @@ class Ports:
     """All call ports, injected into the engine. Tests use the deterministic fallbacks."""
 
     understander: Understander
-    card_writer: CardWriter
     situator: Situator
     compiler: Compiler
     seeder: ResearchSeeder

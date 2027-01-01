@@ -29,5 +29,3 @@ calls:
   cmp.answer: { input_tokens: 2000, output_tokens: 600 }
   cmp.interpret_change: { input_tokens: 3000, output_tokens: 1200 }
   cmp.make_variants: { input_tokens: 2500, output_tokens: 1200 }
-  cmp.write_card: { input_tokens: 2500, output_tokens: 1500 }
-  # the structure of the app (ADR 0017): estimates to replace with the measured table of the first live structure batch

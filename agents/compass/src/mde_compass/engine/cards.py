@@ -1,8 +1,8 @@
-"""Question cards: requests, validation, assembly, the deterministic fallback, and answers to slot writes.
+"""Question cards: the wording rules, the deterministic fallback card, and answers to slot writes.
 
-The model writes wording and options (``CardDraft``); code decides everything else (prompt 6.3). Validation
-(``validate_card``) returns a list of error strings, empty meaning OK; two failures in a row mean the caller
-uses ``fallback_card`` (a plain card from the catalog, English and Hindi, marked ``fallback=True``).
+Each ``check_*`` rule returns a list of error strings, empty meaning OK; the question validators
+(``engine/question_validators.py``) apply them to every planned question. ``fallback_card`` is a plain card from the
+catalog (English and Hindi, marked ``fallback=True``).
 
 Heuristics, stated honestly:
 
@@ -11,7 +11,7 @@ Heuristics, stated honestly:
   so Hindi brand names are not caught here (the declined and brand guard on the model side covers them);
 * "typical" basis: the label must contain, or be contained in, a hint from ``families.yaml`` (or share at least
   half of its significant words with one);
-* "one idea per card": at most one question mark; multi-slot frames are one idea by catalog design;
+* "one idea per card": at most one question mark;
 * a pick_many option outside the hints must be flagged custom (an id starting ``custom`` or a ``sets`` value
   carrying ``"custom": true``).
 """
@@ -23,13 +23,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 import yaml
 from pydantic import JsonValue
 
-from mde_compass.catalog.loader import Catalog, FrameDef, SlotDef
-from mde_compass.config import QuestionPolicy
+from mde_compass.catalog.loader import Catalog, SlotDef
 from mde_compass.domain.cards import (
     Card,
     CardOption,
@@ -40,18 +39,11 @@ from mde_compass.domain.cards import (
 )
 from mde_compass.engine.language import devanagari_share, normalize
 from mde_compass.engine.ports import CardDraft, CardRequest
-from mde_compass.safety.screen import declined_category
-
-if TYPE_CHECKING:
-    from mde_compass.engine.voi import QueueItem
 
 RULES_PATH = Path(__file__).resolve().parent / "card_rules.yaml"
 FAMILY_GROUNDED_SLOTS: frozenset[str] = frozenset(
     {"scope.features", "roles.list", "integrations.wanted"}
 )
-CHECKLIST_MIN = 2
-CHECKLIST_MAX = 14
-RANK_MIN = 2
 MAX_ACRONYM_LETTERS = 4
 HI_QUESTION_SHARE = 0.3
 HI_TEXT_SHARE = 0.4
@@ -106,31 +98,7 @@ def load_rules() -> Rules:
     )  # fmt: skip
 
 
-# --- request -------------------------------------------------------------------------------------------
-
-
-def request_for(
-    item: QueueItem,
-    catalog: Catalog,
-    *,
-    ctx_language: str,
-    hints: Sequence[str] = (),
-    evidence: Sequence[str] = (),
-    avoid_labels: Sequence[str] = (),
-) -> CardRequest:
-    """The writer's brief for one queue item: card type and option source come from the frame."""
-    del ctx_language  # the writer receives the language through TurnContext
-    frame = catalog.frames[item.frame_id]
-    return CardRequest(
-        frame_id=frame.id,
-        slots=list(item.slots),
-        card_type=frame.card_type,
-        option_source=frame.option_source,
-        hints=list(hints),
-        evidence=list(evidence),
-        must_confirm=item.must_confirm,
-        avoid_labels=list(avoid_labels),
-    )
+# --- typical items ------------------------------------------------------------------------------------
 
 
 def family_hints(
@@ -156,10 +124,6 @@ def family_hints(
 
 
 # --- validation ----------------------------------------------------------------------------------------
-
-
-def _words(text: str) -> int:
-    return len(text.split())
 
 
 def _sig(text: str) -> set[str]:
@@ -225,73 +189,6 @@ def _texts(draft: CardDraft) -> list[str]:
     for option in draft.options:
         out.extend([option.label, option.reason])
     return [t for t in out if t]
-
-
-def _option_values(option: CardOption) -> list[str]:
-    out: list[str] = []
-    for value in option.sets.values():
-        items = value if isinstance(value, list) else [value]
-        for item in items:
-            if isinstance(item, str):
-                out.append(item)
-            elif isinstance(item, dict):
-                out.extend(str(v) for v in item.values() if isinstance(v, str))
-    return out
-
-
-def _check_options(
-    language: str,
-    draft: CardDraft,
-    request: CardRequest,
-    catalog: Catalog,
-    frame: FrameDef | None,
-    cfg: QuestionPolicy,
-) -> list[str]:
-    errors: list[str] = []
-    ctype = request.card_type
-    options = draft.options
-    max_opt = frame.max_option_words if frame else cfg.max_option_words
-    if language == "hi":
-        max_opt += load_rules().hi_extra_option
-    labels = [normalize(o.label) for o in options]
-    ids = [o.id for o in options]
-    if any(not o.id.strip() for o in options) or len(set(ids)) != len(ids):
-        errors.append("options.ids: ids must be non-empty and distinct")
-    if len(set(labels)) != len(labels) or any(not lab for lab in labels):
-        errors.append("options.distinct: labels must be non-empty and distinct")
-    for option in options:
-        if _words(option.label) > max_opt:
-            errors.append(f"options.long: {option.id} has more than {max_opt} words")
-    if ctype in ("choose_one", "look_signals"):
-        want = frame.option_count if frame and frame.option_count else cfg.option_count
-        if len(options) != want:
-            errors.append(f"options.count: expected exactly {want}, got {len(options)}")
-        recommended = [o for o in options if o.recommended]
-        if ctype == "choose_one" and len(recommended) != 1:
-            errors.append(f"recommended.count: expected exactly 1, got {len(recommended)}")
-    elif ctype == "pick_many":
-        if not CHECKLIST_MIN <= len(options) <= CHECKLIST_MAX:
-            errors.append(
-                f"options.count: checklist needs {CHECKLIST_MIN}..{CHECKLIST_MAX}, got {len(options)}"
-            )
-    elif ctype == "priority":
-        if not RANK_MIN <= len(options) <= CHECKLIST_MAX:
-            errors.append(
-                f"options.count: ranking needs {RANK_MIN}..{CHECKLIST_MAX}, got {len(options)}"
-            )
-    elif ctype == "confirm" and not options:
-        errors.append("options.count: a confirm card needs at least one option")
-    for option in options:
-        if option.recommended and not option.reason.strip():
-            errors.append(f"recommended.reason: {option.id} is recommended without a reason")
-        if option.ticked and option.basis == "suggestion":
-            errors.append(
-                f"ticked.basis: {option.id} is pre-ticked on a suggestion, not on evidence"
-            )
-        errors.extend(
-            check_sets(option, request, catalog, needs_sets=ctype in ("choose_one", "look_signals"))
-        )
-    return errors
 
 
 def check_sets(
@@ -400,78 +297,7 @@ def check_grounding(draft: CardDraft, request: CardRequest, user_text: str) -> l
     return errors
 
 
-def validate_card(
-    draft: CardDraft,
-    request: CardRequest,
-    catalog: Catalog,
-    *,
-    language: str,
-    user_text: str = "",
-    config: QuestionPolicy | None = None,
-) -> list[str]:
-    """Every rule of prompt 6.3 on a written card; returns error strings (empty means the card is fine)."""
-    cfg = config or QuestionPolicy()
-    frame = catalog.frames.get(request.frame_id)
-    errors: list[str] = []
-    max_q = frame.max_question_words if frame else cfg.max_question_words
-    if language == "hi":
-        max_q += load_rules().hi_extra_question
-    if not draft.question.strip():
-        errors.append("question.empty: the question is empty")
-    elif _words(draft.question) > max_q:
-        errors.append(f"question.long: more than {max_q} words")
-    errors.extend(_check_options(language, draft, request, catalog, frame, cfg))
-    errors.extend(check_wording(draft, user_text, request, language))
-    errors.extend(check_language(draft, language, user_text))
-    errors.extend(check_grounding(draft, request, user_text))
-    seen_decl: set[str] = set()
-    for text in [*_texts(draft), *(v for o in draft.options for v in _option_values(o))]:
-        match = declined_category(text, catalog, language=language)
-        if match is not None and match.id not in seen_decl:
-            seen_decl.add(match.id)
-            errors.append(f"capability.declined: mentions {match.label} (not buildable)")
-    return list(dict.fromkeys(errors))
-
-
-# --- assembly ------------------------------------------------------------------------------------------
-
-
-def _slot_defs(card_slots: Sequence[str], catalog: Catalog) -> list[SlotDef]:
-    return [catalog.slots[s] for s in card_slots if s in catalog.slots]
-
-
-def assemble_card(
-    draft: CardDraft,
-    request: CardRequest,
-    *,
-    card_id: str,
-    n: int,
-    of_about: int,
-    language: str,
-    catalog: Catalog,
-) -> Card:
-    """A validated draft becomes a ``Card``: id, progress, custom input, You decide, Skip, must_confirm."""
-    recommended = next((o for o in draft.options if o.recommended), None)
-    must = request.must_confirm or any(s.must_confirm for s in _slot_defs(request.slots, catalog))
-    return Card(
-        id=card_id,
-        frame=request.frame_id,
-        slots=list(request.slots),
-        type=request.card_type,
-        question=draft.question.strip(),
-        why_we_ask=draft.why_we_ask.strip(),
-        options=list(draft.options),
-        custom_input=CustomInput(
-            enabled=True,
-            placeholder=draft.placeholder or catalog.t("card.custom_placeholder", language),
-            voice=True,
-        ),
-        you_decide=YouDecide(enabled=not must, assumes=recommended.id if recommended else None),
-        skip=SkipSpec(enabled=not must),
-        progress=CardProgress(n=n, of_about=max(of_about, n)),
-        language=language,
-        must_confirm=must,
-    )
+# --- the fallback card --------------------------------------------------------------------------------
 
 
 def _fallback_value(slot: SlotDef, value: str | None) -> JsonValue:
@@ -668,11 +494,6 @@ def answer_to_writes(
     return writes
 
 
-def can_decline_to_answer(card: Card) -> bool:
-    """False when the card must be confirmed: neither You decide nor Skip is allowed."""
-    return not card.must_confirm
-
-
 def you_decide_writes(card: Card) -> list[CardWrite]:
     """The writes for "You decide": the recommended option (or the one ``assumes`` names).
 
@@ -694,8 +515,3 @@ def you_decide_writes(card: Card) -> list[CardWrite]:
         single = len(chosen) == 1 and not isinstance(chosen[0].sets.get(slot_id), list)
         writes.append(CardWrite(slot_id, values[0] if single else values, "assumed", None, False))
     return writes
-
-
-def skip_allowed(card: Card) -> bool:
-    """Skip for now is refused on must-confirm cards."""
-    return card.skip.enabled and not card.must_confirm

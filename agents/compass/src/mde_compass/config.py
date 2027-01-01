@@ -49,7 +49,6 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.situate", "high", 12000, "writer", "deep", 300),
         _p("cmp.understand_turn", "medium", 6000, "writer", "standard", 120),
         _p("cmp.answer", "medium", 4000, "writer", "standard", 90),
-        _p("cmp.write_card", "medium", 6000, "writer", "deep", 150),
         _p("cmp.scan_ambiguity", "medium", 6000, "critic", "standard", 150),
         _p("cmp.seed_research", "medium", 8000, "writer", "standard", 150),
         _p("cmp.probe_handoff", "medium", 5000, "canary", "fast", 60),
@@ -92,27 +91,17 @@ LIVE_RETRY_WINDOW_S = 600.0
 
 @dataclass(frozen=True)
 class QuestionPolicy:
-    """Question budgets and the weights of the value-of-information score (pure function, tested)."""
+    """The numbers of the discovery plan and the limits of a question card."""
 
     express_max: int = 5
     standard_target: int = 7
     hard_cap: int = 10
-    large_per_module: int = 6
-    # score = w_impact*impact + w_risk*risk - w_infer*inferability - w_effort*effort
-    w_impact: float = 3.0
-    w_risk: float = 2.0
-    w_inferability: float = 2.5
-    w_effort: float = 0.5
     high_impact_at: int = 4  # catalog impact 1..5
-    high_inferability_at: float = 0.75
-    max_followups_per_answer: int = 1
     max_question_words: int = 26  # live batches lost good questions at 20 (rejected as too long)
     max_option_words: int = 8
     option_count: int = 3
-    card_validation_retries: int = 2  # two validation failures in a row -> fallback card
 
 
-InterviewEngine = Literal["legacy", "planner"]
 InterviewBudget = Literal["quick", "standard", "thorough"]
 
 
@@ -121,8 +110,6 @@ class InterviewPolicy:
     """The AI-planned interview (build prompt 02): budgets, follow-up rules, thresholds. Code decides all of these;
     the model only proposes questions. Numbers marked *calibrate* are set from the live planner-quality batch."""
 
-    # ``legacy`` is the frame-driven path kept only while the planner path is built (D-090); removed in phase 8.
-    engine: InterviewEngine = "planner"
     # the layout of a planned batch: one form, submitted once (ADR 0016). Drivers that answer card by card (the
     # scenario runner, the persona and live-batch players) ask for ``one_at_a_time`` explicitly.
     default_ui_mode: Literal["one_at_a_time", "answer_all"] = "answer_all"

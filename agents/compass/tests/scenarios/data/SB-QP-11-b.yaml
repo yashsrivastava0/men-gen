@@ -1,7 +1,6 @@
 id: SB-QP-11-b
 title: A Hinglish session gets Hinglish questions in Latin letters, and a tapped option is stored under its key
 tags: [planner, language, hinglish]
-engines: [planner]
 steps:
   - say: "mujhe pune me apni tiffin delivery service ke liye app chahiye"
     expect:

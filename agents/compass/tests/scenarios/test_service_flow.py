@@ -40,7 +40,7 @@ async def test_welcome_then_idea_reaches_review_with_a_valid_brief(service) -> N
         for e in conv.of_type("card")
         if cast("dict[str, Any]", e.payload["card"])["frame"] not in ("welcome", "change_variants")
     ]
-    assert len(questions) <= 10
+    assert len(questions) <= service.config.interview.hard_cap("standard")
 
 
 async def test_silence_never_approves_and_stale_hash_is_refused(service) -> None:

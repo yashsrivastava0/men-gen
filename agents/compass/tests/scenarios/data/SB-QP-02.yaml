@@ -1,7 +1,6 @@
 id: SB-QP-02
 title: A rich PRD gives a short batch of confirmations and gaps, and the planner is shown what the document says
 tags: [planner, initial, documents]
-engines: [planner]
 steps:
   - upload:
       name: prd.txt

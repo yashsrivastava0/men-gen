@@ -12,7 +12,6 @@ Replay tests at the end are skipped, with the reason, until the lead has recorde
 from __future__ import annotations
 
 import asyncio
-import dataclasses
 import json
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
@@ -23,8 +22,7 @@ import pytest
 
 from mde_compass import live_batches as lb
 from mde_compass.catalog import load_catalog
-from mde_compass.compose import build_service
-from mde_compass.config import DEFAULT_CONFIG, BudgetPolicy
+from mde_compass.config import BudgetPolicy
 from mde_compass.domain import Brief, Card, StoredEvent
 from mde_compass.domain.brief import DomainFact
 from mde_compass.domain.cards import CardOption, SkipSpec, YouDecide
@@ -234,7 +232,6 @@ def test_preflight_passes_when_every_condition_is_met(tmp_path: Path) -> None:
         ({}, "LLM_MODE"),
         ({"LLM_MODE": "mock"}, "LLM_MODE"),
         ({**LIVE_ENV, "MDE_FORBID_LIVE": "1"}, "MDE_FORBID_LIVE"),
-        ({**LIVE_ENV, "COMPASS_INTERVIEW_ENGINE": "legacy"}, "COMPASS_INTERVIEW_ENGINE"),
     ],
 )
 def test_preflight_refuses_each_missing_switch(
@@ -1202,17 +1199,6 @@ def test_a_session_that_crashes_is_reported_and_does_not_lose_the_others() -> No
 def test_a_service_in_the_wrong_mode_stops_the_run_before_any_call() -> None:
     with pytest.raises(RuntimeError, match="refusing to go on"):
         run(lb.load_batch("E"), mode="live")  # a live run on a mock service must not start
-
-
-def test_the_legacy_engine_cannot_be_measured_by_mistake(monkeypatch: pytest.MonkeyPatch) -> None:
-    def legacy() -> Service:
-        interview = dataclasses.replace(DEFAULT_CONFIG.interview, engine="legacy")
-        config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
-        return build_service(memory=True, clock=FakeClock(), compass_config=config)
-
-    monkeypatch.delenv("COMPASS_INTERVIEW_ENGINE", raising=False)
-    with pytest.raises(RuntimeError, match="planner engine"):
-        run(lb.load_batch("E"), service_factory=legacy)
 
 
 # ====================================================================================== the live guards

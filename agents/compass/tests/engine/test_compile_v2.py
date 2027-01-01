@@ -35,7 +35,7 @@ NOW = datetime(2026, 11, 9, 12, 0, tzinfo=UTC)
 
 
 def planner_service(**context: int) -> Service:
-    interview = dataclasses.replace(DEFAULT_CONFIG.interview, engine="planner")
+    interview = DEFAULT_CONFIG.interview
     ctx = (
         dataclasses.replace(DEFAULT_CONFIG.context, **context)
         if context

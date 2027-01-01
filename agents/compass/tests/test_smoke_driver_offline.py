@@ -23,5 +23,5 @@ async def test_smoke_driver_exercises_every_call_type_in_mock_mode() -> None:
         "cmp.scan_ambiguity",
         "cmp.answer",
         "cmp.interpret_change",
-    }  # fmt: skip  (the planner engine is the default; write_card and compile_text belong to legacy)
+    }  # fmt: skip
     assert expected <= set(report.call_types_seen), set(report.call_types_seen)

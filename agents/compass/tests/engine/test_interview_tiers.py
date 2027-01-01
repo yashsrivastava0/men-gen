@@ -27,7 +27,6 @@ TIERS = {
 def planner_service() -> Service:
     interview = dataclasses.replace(
         DEFAULT_CONFIG.interview,
-        engine="planner",
         default_ui_mode="one_at_a_time",
         quick_first_batch=(3, 3),
         standard_first_batch=(4, 4),

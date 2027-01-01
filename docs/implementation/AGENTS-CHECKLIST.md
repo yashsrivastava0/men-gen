@@ -123,6 +123,8 @@ so a missed one is lost without an error.
 - [ ] **A20. Cut:** the unused outline path (`calls/draft_outline`, `draft_module`, `review_structure`,
   `engine/structure_*.py`; **not** `package_outline`), the old interview path, the two accessibility options.
   Old Brief sections only after A17. (C-1001 to C-1003, C-3402)
+  - Now: the outline path (D-520) and the old interview path (D-521) are gone. Left: the two accessibility options, which go
+    with the talk without the package (cut 3 of `PLAN-compass-old-code-removal.md`), and the old Brief sections, after A17.
   - Watch: `agents/compass/tests/domain/test_contract_modules_import.py:30` pins the number of calls.
   - [Removal plan](PLAN-compass-old-code-removal.md) (2027-01-01): proposed, waits for the owner's yes.
 - [x] **A21. Reasoning levels** (`C/config.py:46`): `high` for `merge_claims`, `situate`, `propose_features`,

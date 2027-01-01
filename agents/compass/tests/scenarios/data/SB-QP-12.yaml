@@ -1,7 +1,6 @@
 id: SB-QP-12
 title: A dictated message has its names, numbers and places read back, and a spoken correction replaces the mis-heard place
 tags: [planner, voice]
-engines: [planner]
 steps:
   - say_voice: "I want an app for my tiffin service in Poona for 200 customers, called Dabba Wala"
     expect:

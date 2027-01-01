@@ -1,4 +1,4 @@
-"""The targeted flows through the real Service in mock mode: ranking card, references, voice read-back,
+"""The targeted flows through the real Service in mock mode: references, voice read-back,
 phased apps, Locked-edit confirm and the typed back-edge. Fast, offline."""
 
 from __future__ import annotations
@@ -7,26 +7,13 @@ from dataclasses import replace
 from typing import Any, cast
 
 import pytest
-from pydantic import JsonValue
 
 from mde_compass.domain import Card, PatchOp
 from mde_compass.engine.ports import ChangeProposal
-from mde_compass.scenarios.runner import new_service
 from mde_compass.testing import Conversation
 from mde_core.errors import NotFound
 
 DELIVERY = "I want a food delivery app for restaurants in Pune, in Hindi and English"
-
-
-async def _until(conv: Conversation, frame: str, *, limit: int = 20) -> Any:
-    for _ in range(limit):
-        card = conv.last_card()
-        if card is not None and card.frame == frame:
-            return card
-        if card is None:
-            break
-        await conv.tap_recommended()
-    raise AssertionError(f"no {frame} card within {limit} taps; last: {conv.last_card()}")
 
 
 def _card(conv: Conversation) -> Card:
@@ -43,159 +30,28 @@ def _notices(conv: Conversation, code: str) -> list[str]:
     return [str(e.payload["text"]) for e in conv.of_type("notice") if e.payload.get("code") == code]
 
 
-# --------------------------------------------------------------------------------------- BUG-3
+# --------------------------------------------------------------------------------- references (BUG-6, BUG-21)
 
 
-async def test_everything_is_a_must_in_hinglish_asks_the_ranking_after_the_features(
-    service,
-) -> None:
-    conv = await Conversation.start(service)
-    await conv.say(DELIVERY + ". Sab zaroori hai.")
-    features = await _until(conv, "features")
-    assert all(o.ticked for o in features.options)  # everything starts ticked
-    await conv.tap_recommended()
-    ranking = _card(conv)
-    assert ranking.frame == "priorities" and ranking.type == "priority"
-    ids: list[JsonValue] = [o.id for o in ranking.options]
-    await conv.answer(ids[:2])
-    brief = await conv.brief()
-    by_name = {f["name"]: f for f in brief["scope"]}
-    first, second = ranking.options[0].label, ranking.options[1].label
-    assert by_name[first]["priority"] == "must" and by_name[second]["priority"] == "must"
-    rest = [f for n, f in by_name.items() if n not in (first, second)]
-    assert rest and all(f["priority"] == "later" and f["scope_status"] == "later" for f in rest)
-    assert _notices(conv, "priorities_set")
-    assert (await _frames(conv)).count("priorities") == 1  # asked once, never again
-
-
-async def test_no_cue_no_ranking_card(service) -> None:
-    conv = await Conversation.start(service)
-    await conv.say(DELIVERY)
-    await conv.drive_to_review()
-    assert "priorities" not in await _frames(conv)
-
-
-async def test_the_ranking_card_cannot_be_skipped(service) -> None:
-    conv = await Conversation.start(service)
-    await conv.say(DELIVERY + ". everything is a must")
-    await _until(conv, "features")
-    await conv.tap_recommended()
-    assert _card(conv).frame == "priorities"
-    n_before = len(conv.of_type("card"))
-    await conv.skip()
-    assert len(conv.of_type("card")) == n_before + 1  # the same card again, with a notice
-    assert _card(conv).frame == "priorities"
-    assert not conv.of_type("error")
-
-
-async def test_a_junk_answer_to_the_ranking_changes_nothing_and_asks_again(service) -> None:
-    conv = await Conversation.start(service)
-    await conv.say(DELIVERY + ". everything is a must")
-    await _until(conv, "features")
-    await conv.tap_recommended()
-    ranking = _card(conv)
-    assert ranking.frame == "priorities"
-    before = (await conv.brief())["scope"]
-    await conv.answer([])  # nothing ranked
-    assert _card(conv).id == ranking.id and _notices(conv, "not_understood")
-    assert (await conv.brief())["scope"] == before  # nobody was pushed to "later"
-    assert not conv.of_type("error")
-
-
-# --------------------------------------------------------------------------------------- BUG-6
-
-
-async def _own_business_conversation(service) -> Conversation:
+async def test_a_business_named_as_the_persons_own_is_never_locked_as_a_reference(service) -> None:
     conv = await Conversation.start(service)
     await conv.say("I own Swiggy and want a new delivery app for Pune restaurants")
-    await _until(conv, "apps_you_like")
-    return conv
-
-
-async def test_a_named_business_is_not_a_reference_until_confirmed(service) -> None:
-    conv = await _own_business_conversation(service)
+    assert _notices(conv, "reference_check")
     refs = (await conv.brief())["references"]
     assert refs and refs[0]["label"] == "Swiggy" and refs[0]["tier"] != "Locked"
-    assert _notices(conv, "reference_check")
-    card = _card(conv)
-    assert [o.id for o in card.options] == ["own", "like"] and "Swiggy" in card.question
 
 
-async def test_typed_words_on_the_confirm_card_never_make_it_a_reference(service) -> None:
-    conv = await _own_business_conversation(service)
-    card = _card(conv)
-    await conv.answer(None, custom="it is a competitor of mine")
-    assert _card(conv).id == card.id and _notices(conv, "not_understood")
-    assert (await conv.brief())["references"][0]["status"] != "confirmed"
-
-
-async def test_words_typed_on_the_form_count_as_what_to_borrow(service) -> None:
-    conv = await Conversation.start(service)
-    await conv.say("I want a food delivery app in Pune, like Swiggy")
-    form = await _until(conv, "apps_you_like")
-    await conv.answer({}, custom="live tracking, quick re-order")
-    ref = (await conv.brief())["references"][0]
-    assert ref["borrow"] == ["live tracking", "quick re-order"] and ref["status"] == "confirmed"
-    assert form.type == "quick_form"
-
-
-async def test_answering_it_is_my_own_business_drops_the_reference(service) -> None:
-    conv = await _own_business_conversation(service)
-    seen = len(conv.events)
-    await conv.answer("own")
-    assert (await conv.brief())["references"] == []
-    assert _notices(conv, "reference_own")
-    later = [
-        cast("dict[str, Any]", e.payload["card"])["frame"]
-        for e in conv.events[seen:]
-        if e.type == "card"
-    ]
-    assert "apps_you_like" not in later  # no borrow/avoid card for a business that is theirs
-
-
-async def test_answering_an_app_i_like_confirms_it_then_asks_borrow_and_avoid_once(service) -> None:
-    conv = await _own_business_conversation(service)
-    await conv.answer("like")
-    assert _notices(conv, "reference_confirmed")
-    form = await _until(conv, "apps_you_like")
-    assert form.type == "quick_form" and [o.id for o in form.options] == ["borrow_0", "avoid_0"]
-    await conv.answer(
-        {"borrow_0": "live order tracking, one-tap re-order", "avoid_0": "too many offers"}
-    )
-    ref = (await conv.brief())["references"][0]
-    assert ref["label"] == "Swiggy" and ref["tier"] == "Locked" and ref["status"] == "confirmed"
-    assert ref["borrow"] == ["live order tracking", "one-tap re-order"] and ref["avoid"] == [
-        "too many offers"
-    ]
-    await conv.drive_to_review()
-    assert (await _frames(conv)).count(
-        "apps_you_like"
-    ) == 2  # the confirm and the form, nothing more
-
-
-async def test_exactly_like_warns_once_about_patterns(service) -> None:
-    conv = await Conversation.start(service)
-    await conv.say("I want a delivery app in Pune exactly like Zomato, same logo")
-    assert (
-        len(_notices(conv, "patterns_only")) == 1 and "Zomato" in _notices(conv, "patterns_only")[0]
-    )
-    await conv.say("yes exactly like Zomato please")
-    assert len(_notices(conv, "patterns_only")) == 1  # said once
-
-
-async def test_volunteered_references_are_assumed_not_locked_and_form_is_asked(service) -> None:
+async def test_named_apps_are_assumed_not_locked(service) -> None:
     conv = await Conversation.start(service)
     await conv.say("I want a food delivery app in Pune, like Swiggy but also like Notion")
     refs = (await conv.brief())["references"]
     assert {r["label"] for r in refs} == {"Swiggy", "Notion"}
     assert all(r["tier"] != "Locked" for r in refs)
-    form = await _until(conv, "apps_you_like")
-    assert len(form.options) == 4  # borrow and avoid for each of the two
 
 
-async def test_planner_exactly_like_warns_once_and_the_reference_stays_assumed() -> None:
-    """BUG-21 on the planner path: the projector no longer stores the named app as the person's own value first."""
-    conv = await Conversation.start(new_service("planner"))
+async def test_exactly_like_warns_once_and_the_reference_stays_assumed(service) -> None:
+    """BUG-21: the projector does not store the named app as the person's own value first."""
+    conv = await Conversation.start(service)
     await conv.say(
         "I want a food delivery app in Pune exactly like Zomato, same logo and same screens"
     )
@@ -213,9 +69,9 @@ async def test_planner_exactly_like_warns_once_and_the_reference_stays_assumed()
 # --------------------------------------------------------------------------------------- BUG-23
 
 
-async def test_planner_chat_language_switch_keeps_the_app_languages() -> None:
+async def test_a_chat_language_switch_keeps_the_app_languages(service) -> None:
     """A message about the chat language never rewrites the app's languages; one about the app still does."""
-    conv = await Conversation.start(new_service("planner"))
+    conv = await Conversation.start(service)
     await conv.say(DELIVERY)
     for text in ("मुझे अब हिंदी में बात करनी है", "let's continue in English please"):
         await conv.say(text)

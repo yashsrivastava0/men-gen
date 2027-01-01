@@ -132,8 +132,8 @@ HelpKind = Literal["explain", "dont_know"]
 
 
 def route_help(text: str) -> HelpKind | None:
-    """ "I do not understand" / "I do not know" about the question on screen. Used only by the planned interview
-    (the legacy router never sees these kinds), so the older behaviour and its tests are untouched."""
+    """ "I do not understand" / "I do not know" about the question on screen. Asked only while a planned question
+    is open; ``route`` does not know these kinds."""
     norm = normalize(text[:500])
     if not norm or len(norm.split()) > 8:
         return None

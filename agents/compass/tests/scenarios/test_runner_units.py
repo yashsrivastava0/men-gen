@@ -114,34 +114,17 @@ def test_a_planned_card_belongs_to_a_frame_through_the_needs_it_serves() -> None
         need_ids=["idea.business_model"],
     )  # fmt: skip
     assert "idea.business_model" in frame_slots(["business_model"])
-    assert in_frame(planned, ["business_model"], "planner")
-    assert not in_frame(planned, ["business_model"], "legacy")  # the legacy engine names its frame
-    assert not in_frame(planned, ["who_and_where"], "planner")
-    legacy = planned.model_copy(update={"frame": "business_model", "need_ids": []})
-    assert in_frame(legacy, ["business_model"], "legacy")
+    assert in_frame(planned, ["business_model"])
+    assert not in_frame(planned, ["who_and_where"])
+    plain = planned.model_copy(update={"frame": "business_model", "need_ids": []})
+    assert in_frame(plain, ["business_model"])  # a catalog card names its frame itself
     assert frame_slots(["no_such_frame"]) == frozenset()
 
 
-def test_the_engine_config_selects_the_question_engine_and_nothing_else() -> None:
+def test_a_scenario_runs_card_by_card_and_may_change_the_policy() -> None:
     from mde_compass.config import DEFAULT_CONFIG
-    from mde_compass.scenarios.runner import engine_config
+    from mde_compass.scenarios.runner import scenario_config
 
-    assert engine_config("planner").interview.engine == "planner"
-    assert engine_config("legacy").interview.engine == "legacy"
-    assert engine_config("planner").questions == DEFAULT_CONFIG.questions
-
-
-def test_planner_only_slot_values_are_accepted_on_the_planner_path_only() -> None:
-    exp = SlotExpect(contains_any=["ads"], planner_contains_any=["advertising"])
-    brief = {"idea": {"business_model": {"value": "advertising", "tier": "Default"}}}
-    assert check_slot(brief, "idea.business_model", exp, "planner") == []
-    assert check_slot(brief, "idea.business_model", exp, "legacy") != []
-
-
-def test_a_scenario_can_be_limited_to_one_engine_and_must_name_a_known_one() -> None:
-    scn = Scenario.model_validate(
-        {"id": "SB-X-1", "engines": ["planner"], "steps": [{"say": "hi"}]}
-    )
-    assert scn.engines == ["planner"]
-    with pytest.raises(ValueError):
-        Scenario.model_validate({"id": "SB-X-1", "engines": ["robot"], "steps": [{"say": "hi"}]})
+    assert scenario_config().interview.default_ui_mode == "one_at_a_time"
+    assert scenario_config({"standard_max": 3}).interview.standard_max == 3
+    assert scenario_config().questions == DEFAULT_CONFIG.questions

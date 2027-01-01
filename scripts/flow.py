@@ -80,9 +80,8 @@ def plan(
     port = {part: str(number) for part, number in PORTS.items()}
     services: dict[str, Service] = {}
     store = ["--memory"] if memory else []
-    planned = {} if live else only_unset(COMPASS_INTERVIEW_ENGINE="planner")
     services["compass"] = Service(
-        "compass", [python, "-m", "mde_compass", "--port", port["compass"], *store], env=planned
+        "compass", [python, "-m", "mde_compass", "--port", port["compass"], *store]
     )
     if live:
         research = [python, "-m", "mde_research_agent", "--port", port["research"]]

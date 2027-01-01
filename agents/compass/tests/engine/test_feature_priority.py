@@ -190,7 +190,7 @@ def test_nothing_stated_leaves_the_brief_and_the_slots_untouched() -> None:
 
 # ---------------------------------------------------------------------------------- the service, in mock mode
 def planner_service() -> Service:
-    interview = dataclasses.replace(DEFAULT_CONFIG.interview, engine="planner")
+    interview = DEFAULT_CONFIG.interview
     config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
     return build_service(memory=True, clock=FakeClock(), compass_config=config)
 

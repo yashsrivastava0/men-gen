@@ -1,7 +1,6 @@
 id: SB-QP-02-b
 title: An option that rests on the document (basis your_document) is accepted, not rejected for lack of evidence
 tags: [planner, initial, documents]
-engines: [planner]
 steps:
   - upload:
       name: prd.txt

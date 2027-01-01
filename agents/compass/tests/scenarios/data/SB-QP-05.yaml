@@ -1,7 +1,6 @@
 id: SB-QP-05
 title: A vague answer to an important need earns exactly one follow-up, a second vague answer is assumed and never chased
 tags: [planner, followup, vague]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:

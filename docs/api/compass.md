@@ -4,7 +4,7 @@ The HTTP contract of [Compass](../packages/compass.md): sessions, events, the Br
 
 Every started app runs the talk of the **complete package** ([package page](../packages/compass.md#the-talk); `COMPASS_PACKAGE=off` turns it off): at most 8 questions, the look as its own batch, then the package and its approval page ([The complete package](#the-complete-package)).
 
-Two question engines sit behind the same routes (`InterviewPolicy.engine`, [package page](../packages/compass.md#the-ai-planned-interview)): `legacy` (a rollback) asks one frame card at a time; `planner` (the default) asks project-specific questions in batches. Every shape below is the same for both; the parts that only the planner engine produces or reads are marked **planner**. The engine is chosen with `COMPASS_INTERVIEW_ENGINE=planner|legacy` ([runbook](../runbooks/compass.md#3-run-the-app)).
+The parts marked **planner** are produced or read by the AI-planned interview ([package page](../packages/compass.md#the-ai-planned-interview)).
 
 Base URL in development: `http://127.0.0.1:8110`. Run: `just compass-dev` or `uv run python -m mde_compass --port 8110 [--memory]`.
 
@@ -90,7 +90,7 @@ Query limits: `version` and `from`/`to` at least 1; `history` `limit` 1 to 200 (
 | `card_others` | `card_id`: "show me others" for a card with `can_show_others` (the colour question). The same card id comes back in a new `question_batch` with four new options; the old option ids are not reused. `404` for a card that is not open or cannot |
 | `package_action` | one touch on the approval page, see [The complete package](#the-complete-package): `action`, `target`, `value` (at most 200), `text` (at most 4000) |
 | `card_back` | none |
-| `batch_answer` | **planner.** `batch_id`, `answers[]` (at most 12; each `card_id`, `action` `answer` / `skip` / `you_decide` / `none` ("none of these": answered with no content, a follow-up or a visible assumption follows), `value`, `custom_text`, `ai_suggested` (bool, default false; when true and submitted untouched, saved with `origin="assumption"` rather than user fact)), `decide_rest` (every question the form left blank is decided for the person, the interview ends and each decision is listed in "We assumed"): the answers of one batch form, read in one turn ("answer all at once"). Every question of `batch_id` is closed by it: one the form left out counts as skipped, one that is already answered is ignored (a repeated submit changes nothing). An unknown `card_id` is `404`. The legacy engine ignores it |
+| `batch_answer` | **planner.** `batch_id`, `answers[]` (at most 12; each `card_id`, `action` `answer` / `skip` / `you_decide` / `none` ("none of these": answered with no content, a follow-up or a visible assumption follows), `value`, `custom_text`, `ai_suggested` (bool, default false; when true and submitted untouched, saved with `origin="assumption"` rather than user fact)), `decide_rest` (every question the form left blank is decided for the person, the interview ends and each decision is listed in "We assumed"): the answers of one batch form, read in one turn ("answer all at once"). Every question of `batch_id` is closed by it: one the form left out counts as skipped, one that is already answered is ignored (a repeated submit changes nothing). An unknown `card_id` is `404`. |
 | `answer_edit` | **planner.** `card_id`, `value`, `custom_text`: edit an earlier answer. A new answer version is stored, the facts of the old one are superseded (never deleted), the slots they fed are rebuilt and the questions still waiting are planned again. Not allowed once the Brief is approved: the reply carries an `edit_unavailable` notice. During review it reopens the review |
 | `upload_added` | `source_id`. Created by the uploads route, not by clients: a bare `upload_added` event with no bytes behind it is answered with an "upload not ready" notice |
 | `link_added` | `url` (at most 2048): the page is read by the SSRF-safe reader and ingested like a document; a refused or unreachable link is explained in an `assistant_message` |
@@ -221,7 +221,7 @@ Added for planned questions (**planner**; all optional or defaulted, so every ol
 | `answer_spec`, `followup_hint` | what a good answer contains; what to ask if the answer is vague |
 | `examples` | placeholder hints for a free-text question |
 | `parent_card_id`, `depth` | a follow-up points at the question it refines; `depth` 0 is a base question, 1 or 2 a follow-up |
-| `origin` | `planner`, `followup`, `fallback` (a registry card made by code), `closing`, `look` (the look batch) or `frame` (the legacy engine) |
+| `origin` | `planner`, `followup`, `fallback` (a registry card made by code), `closing`, `look` (the look batch) or `frame` (a card from the catalog, such as the idea card) |
 | `rephrased` | how many times the question was re-worded after "I do not understand" or "I do not know" |
 
 A free-text planner question is an `open_prompt` with `examples` and no options; a question with options is a `choose_one` (3 to 5 ready answers with the package on, exactly three with it off), or a `pick_many`, `priority`, `confirm` or `quick_form`. A re-worded or simplified question is sent again as a `card` event with the same `id` and a higher `rephrased`.
@@ -247,12 +247,12 @@ A free-text planner question is an `open_prompt` with `examples` and no options;
 * **Tiers (package off only).** The person's tier sets the numbers (`budget_quick` / `budget_standard` / `budget_thorough`; Standard when none was chosen): target 7 / 12 / 25, hard cap 10 / 15 / 30. A question counts when it is planned, so a batch on screen already uses its places; follow-ups use only the slack above the target.
 * **Progress.** `progress` events carry `stage: "interview"`, `n` (questions asked so far plus one) and `of_about` (the tier's target).
 * **Domain hypothesis.** There is no separate event. The `playback` of the first turn shows what `cmp.situate` guessed (category, likely roles and features, with a `basis`). The planner's own hypothesis arrives with the first batch and is merged into `meta.hypothesis` of the Brief (`GET /brief`).
-* **Notices of the planner engine** (`notice.code`): `picked_up` (the values just read from an answer, as chips the person can correct), `assumed` (a vague or undecided answer became a visible assumption), `simplified_decided` (a question was re-worded as far as it goes, so "You decide" took over), `edit_unavailable` (an answer cannot be edited after approval), `nothing_more` (the planner has nothing to add to "Ask me more"), `pivot` (the idea changed direction; names the old and new category).
+* **Notices of the interview** (`notice.code`): `picked_up` (the values just read from an answer, as chips the person can correct), `assumed` (a vague or undecided answer became a visible assumption), `simplified_decided` (a question was re-worded as far as it goes, so "You decide" took over), `edit_unavailable` (an answer cannot be edited after approval), `nothing_more` (the planner has nothing to add to "Ask me more"), `pivot` (the idea changed direction; names the old and new category).
 * **Notice of the structure** (ADR 0017, `notice.code`): `structure_not_drafted` ("Approve all" left areas that a failed draft wrote in an older Brief).
 
 ### Questions and answers: `GET /sessions/{id}/qa`
 
-**Planner.** The data behind a Questions-and-answers list. `{"items": [...]}`, in the order the questions were asked, only the newest version of each question; questions that were dropped or not yet shown are left out. A session on the legacy engine returns `{"items": []}`. Each item:
+**Planner.** The data behind a Questions-and-answers list. `{"items": [...]}`, in the order the questions were asked, only the newest version of each question; questions that were dropped or not yet shown are left out. Each item:
 
 | Field | Meaning |
 | --- | --- |
@@ -347,10 +347,10 @@ SID=ses_01...
 # 2. watch the stream in another terminal (add -H "Last-Event-ID: 5" to resume)
 curl -N $B/sessions/$SID/stream "${H[@]}"
 
-# 3. say what you want (legacy engine: runs understand_turn, situate and write_card), answers with the events it produced
+# 3. say what you want (runs understand_turn and situate, then plans the questions), answers with the events it produced
 curl -s -X POST $B/sessions/$SID/events "${H[@]}" -H 'Content-Type: application/json' \
   -d '{"type":"user_message","event_id":"e1","text":"I want a food delivery app for restaurants in Pune, in Hindi and English"}'
-#   {"accepted":true,"duplicate":false,"events":[notice, playback, progress, card]}
+#   {"accepted":true,"duplicate":false,"events":[notice, playback, question_batch, progress, card]}
 
 # 4. answer the card (the recommended option id from the card event, here "A")
 curl -s -X POST $B/sessions/$SID/events "${H[@]}" -H 'Content-Type: application/json' \
@@ -378,7 +378,7 @@ curl -s $B/sessions/$SID/handoff "${H[@]}"
 #   {"version":13,"brief_hash":"...","views":{"research":{...},"blueprint":{...},"design":{...},"verify":{...}}}
 ```
 
-The talk of the complete package is shown in [The complete package](#the-complete-package); the steps above are the legacy engine (`COMPASS_INTERVIEW_ENGINE=legacy` with `COMPASS_PACKAGE=off`). With the planner engine and the package off, step 3 returns the events of both round-0 turns: `[notice, playback, question_batch, progress, card]`. The `question_batch` lists the groups (in mock mode the titles and questions are labelled `[mock]`), the `card` is the first question, and the rest of the interview is: answer each `card` (`card_answer` with an option id or `custom_text`), watch for follow-ups (a `card` with `origin: "followup"`) and further batches, read `GET .../qa` for the list of questions and answers, and approve the way steps 5 to 8 show.
+The talk of the complete package is shown in [The complete package](#the-complete-package); the steps above are the talk without it (`COMPASS_PACKAGE=off`). Step 3 returns the events of both round-0 turns. The `question_batch` lists the groups (in mock mode the titles and questions are labelled `[mock]`), the `card` is the first question, and the rest of the interview is: answer each `card` (`card_answer` with an option id or `custom_text`), watch for follow-ups (a `card` with `origin: "followup"`) and further batches, read `GET .../qa` for the list of questions and answers, and approve the way steps 5 to 8 show.
 
 (The ids, version 13 and the hash above are from one mock run; yours differ. Every value in `curl` is a placeholder; do not put real secrets in a command line or a document.) If you approve with a wrong version or hash, or while a blocker stands, the reply is `{"accepted": false, ..., "blockers": [...]}` and nothing changes. A later edit voids only the sections it touches and returns the session to `BRIEF_REVIEW`; `POST .../events` with `{"type":"command","event_id":"u1","name":"undo"}` reverts the latest change as a new version.
 
@@ -388,7 +388,6 @@ The talk of the complete package is shown in [The complete package](#the-complet
 * `question_n` and `question_of_about` on `SessionSummary` are always 0.
 * `footer.approvable` in the view model is true outside `in_review`; trust `header.status` and the `brief_ready` event.
 * `budget_warning` and `assistant_delta` events exist in the vocabulary but are never emitted. The Compass spend counter is per process; in live mode it starts from the gateway ledger's `cmp.*` total (so `GET /budget` after a restart already includes earlier batches), but spend by other processes during a run is not seen until the next start (read the ledger with `just budget`).
-* With `COMPASS_INTERVIEW_ENGINE=legacy` (the rollback) the **planner** events and routes stay unused (`batch_answer` is ignored, `GET /qa` is empty, `answer_edit` answers `edit_unavailable`).
 * `question_batch.answered` is always 0 (count the answers instead); `mode` `simplify` is never emitted as a batch. A decision for an open question without options uses the catalog default (a model-written answer for those is a later step).
 * `provenance` entries of a fact-backed value show `ref` = `FCT-###` and the copied `quote`; there is no route that returns one fact by id (the facts of an answer are in `GET /qa`).
 * Fixed since the first version of this page: `GET /budget` now answers 200 (the service attribute was renamed `budget_guard`), and the enterprise multi-approver gate completes (`meta.approvals` is excluded from the hash).

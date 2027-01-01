@@ -38,8 +38,3 @@ def _quiet_logs() -> Iterator[None]:
     finally:
         logging.disable(previous)
         structlog.reset_defaults()
-
-
-@pytest.fixture(autouse=True)
-def _engine_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("COMPASS_INTERVIEW_ENGINE", raising=False)

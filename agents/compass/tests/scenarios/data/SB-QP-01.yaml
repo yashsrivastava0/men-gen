@@ -1,7 +1,6 @@
 id: SB-QP-01
 title: A one-line idea ("an app") gets broad grounding questions first, never detailed ones
 tags: [planner, initial, grounding]
-engines: [planner]
 steps:
   - say: "I want to build an app for my business"
     expect:

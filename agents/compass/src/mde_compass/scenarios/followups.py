@@ -1,7 +1,7 @@
 """The follow-up rate battery (build prompt 02, section 6): a follow-up must fire on at least 90% of scripted vague
 answers to a high-impact need and on none of the specific ones.
 
-Each case is a fresh session on the planner engine (mock providers, in-memory store, fake clock): the idea is
+Each case is a fresh session (mock providers, in-memory store, fake clock): the idea is
 said, the first planned question is answered with a scripted vague or specific answer, and the case records
 whether the NEXT question shown is a follow-up of that very question. The vague / specific rule the mock
 understander applies is documented in ``calls/understand_turn/facts.py``; a live run replaces it with the model's
@@ -43,8 +43,8 @@ class Case:
     fired: bool  # the next question shown is a follow-up of it
 
 
-async def run_case(idea: str, answer: str, engine: str = "planner") -> Case:
-    conv = await Conversation.start(new_service(engine))  # type: ignore[arg-type]
+async def run_case(idea: str, answer: str) -> Case:
+    conv = await Conversation.start(new_service())
     await conv.say(idea)
     first = conv.last_card()
     if first is None:
@@ -55,10 +55,10 @@ async def run_case(idea: str, answer: str, engine: str = "planner") -> Case:
     return Case(idea, answer, first.id, tuple(first.need_ids), fired)
 
 
-async def measure_followups(engine: str = "planner") -> dict[str, Any]:
+async def measure_followups() -> dict[str, Any]:
     """Run the battery; returns the rates and every case (for the report)."""
-    vague = [await run_case(i, a, engine) for i, a in zip(IDEAS, VAGUE, strict=True)]
-    specific = [await run_case(i, a, engine) for i, a in zip(IDEAS, SPECIFIC, strict=True)]
+    vague = [await run_case(i, a) for i, a in zip(IDEAS, VAGUE, strict=True)]
+    specific = [await run_case(i, a) for i, a in zip(IDEAS, SPECIFIC, strict=True)]
 
     def summary(cases: list[Case]) -> dict[str, Any]:
         fired = sum(1 for c in cases if c.fired)

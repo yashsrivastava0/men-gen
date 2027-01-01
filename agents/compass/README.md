@@ -68,7 +68,7 @@ agents/compass/
     budget.py      CompassBudget (the Compass-only live cap)
     domain/        Brief, cards, events, changes, hashing, ids, situation, research, claims, session (pydantic)
     catalog/       DATA: slots.yaml, frames/*.yaml, families.yaml, capabilities.yaml, no_ask.yaml, strings/{en,hi}.json, loader.py
-    engine/        Service (turn loop), ports, state machine, slots, voi, cards, assumptions, gate, patch, validate, router;
+    engine/        Service (turn loop), ports, state machine, slots, cards, assumptions, gate, patch, validate, router;
                    document_flow.py + document_map.yaml (document claims to cited Brief writes), app_structure.py,
                    flows/ (priority card, references, voice read-back, phased apps, locked-edit confirm, back-edge hook)
     calls/         one folder per LLM call + base.py (CompassCallSpec, CallRunner) + registry.py

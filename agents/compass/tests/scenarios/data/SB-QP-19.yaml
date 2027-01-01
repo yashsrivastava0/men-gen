@@ -1,7 +1,6 @@
 id: SB-QP-19
 title: When the budget runs out with must-needs still open they become visible assumptions and Gate 1 flags the important ones
 tags: [planner, budget, assumptions, gate]
-engines: [planner]
 steps:
   - command: budget_quick
   - say: "I run a tiffin service and want an app for it"

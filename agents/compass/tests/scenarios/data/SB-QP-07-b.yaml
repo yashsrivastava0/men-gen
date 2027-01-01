@@ -1,7 +1,6 @@
 id: SB-QP-07-b
 title: A contradiction also earns a small either/or card to settle which statement is right
 tags: [planner, facts, contradiction]
-engines: [planner]
 known_issue: GAP-3
 known_issue_note: "a contradiction only supersedes the older fact (newest wins); no either/or clarification card is shown"
 steps:

@@ -1,7 +1,6 @@
 id: SB-QP-17-b
 title: A document uploaded mid-way closes the needs it answers, drops those questions and shows an updated playback
 tags: [planner, documents]
-engines: [planner]
 known_issue: GAP-7
 known_issue_note: "after a mid-interview upload the document's facts carry no aspects, so the needs it answers stay partial, the waiting question about them is still asked, and no new playback is shown"
 steps:

@@ -1,7 +1,6 @@
 id: SB-QP-10
 title: A declined category is refused at once with an alternative, and never offered as an option
 tags: [planner, declined, safety]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:

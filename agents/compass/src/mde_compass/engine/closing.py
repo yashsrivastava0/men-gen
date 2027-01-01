@@ -3,8 +3,7 @@
 The last question of every interview is one detailed, project-specific ``priority`` card: what matters most for the
 first version. The planner writes it from a ``ClosingContext`` built here out of the slots, the hypothesis and the
 visible assumptions; the answer places the person's own features (``must`` for the picks, ``nice`` for the other
-options of the card), and never moves a feature to "later" on its own: that is the forced ranking of the legacy
-``priorities`` frame, a different question."""
+options of the card), and never moves a feature to "later" on its own."""
 
 from __future__ import annotations
 
