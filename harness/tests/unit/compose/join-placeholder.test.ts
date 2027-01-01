@@ -105,6 +105,13 @@ it('switches when no journey can be tried, and compares the reads that need no i
   expect([answer.ok, build.store, answer.not_run?.map((n) => n.journey)]).toEqual([true, 'pg', ['FLW-002']]);
 });
 
+it('does not switch when no journey can be walked and some have no test, and says which', async () => {
+  const { answer, build, walked } = await joinWith({ written: ['FLW-002'] }); // FLW-002 walks over the placeholder
+  expect([answer.ok, build.store, walked]).toEqual([false, 'memory', []]);
+  expect(answer.say).toContain('Not tried yet: the journeys on the database.');
+  expect(answer.say).toContain('no test was written for “Borrow”, “Sign out”');
+});
+
 it('a journey that can be tried and did not run still stops the switch', async () => {
   const { answer, build } = await joinWith({ results: 'did-not-run' });
   expect([answer.ok, build.store]).toEqual([false, 'memory']);
@@ -118,7 +125,7 @@ it('a screen that was built after its placeholder is walked again', async () => 
 });
 
 it('a screen stops being a placeholder when a change that wrote it has landed, and not before', () => {
-  const task = (more: Partial<TaskRecord>) => ({ kind: 'screen', screen: null, status: 'done', change: null, files: [], ...more }) as unknown as TaskRecord;
+  const task = (more: Partial<TaskRecord>) => ({ kind: 'screen', screen: null, status: 'done', change: null, files: [], brief: {}, ...more }) as unknown as TaskRecord;
   const change = (id: string, status: string) => ({ id, status }) as unknown as ChangeRecord;
   const stuck = task({ screen: 'SCR-002', status: 'placeholder' });
   const held = task({ screen: 'SCR-002', change: 'chg_held' });
@@ -126,4 +133,8 @@ it('a screen stops being a placeholder when a change that wrote it has landed, a
   const changes = [change('chg_held', 'held'), change('chg_landed', 'done')];
   expect([...placeholderScreens([stuck, held], changes)]).toEqual(['SCR-002']);
   expect([...placeholderScreens([stuck, editor], changes)]).toEqual([]);
+  // the change was tried again and landed without rewriting the screen: its first try says nothing about the app
+  const earlier = { screen: 'SCR-002', change: 'chg_landed', brief: { past: true } };
+  expect([...placeholderScreens([task({ screen: 'SCR-002' }), task({ ...earlier, status: 'placeholder' })], changes)]).toEqual([]);
+  expect([...placeholderScreens([stuck, task(earlier)], changes)]).toEqual(['SCR-002']);
 });

@@ -10,7 +10,7 @@ import type {
 import { exists, HarnessError, messageOf, newId, sha256File } from '../core/index.ts';
 import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type Proof, type ProofResult, type ReplayCall } from '../backend/index.ts';
 import type { BackendPart } from '../conductor/deps.ts';
-import { placeholderScreens, untriable } from '../conductor/effects/verify.ts';
+import { noWalk, placeholderScreens, untriable } from '../conductor/effects/verify.ts';
 import type { createTrials } from '../trial/index.ts';
 
 export interface JoinDeps {
@@ -56,9 +56,10 @@ export function backendPart(d: JoinDeps): BackendPart {
       const model = await d.models.load(paths.live);
       const published = await publishTables(d, model);
       if ('ok' in published) return published;
-      const { evidence, problems, excused, left } = await gather(d, model);
+      const { evidence, problems, excused, left, unwalked } = await gather(d, model);
       const decide = () => backend.switchStore({ to: 'pg', evidence, excused, gate: published.gate });
-      const answer = backend.ready({ evidence, excused, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
+      const decided = backend.ready({ evidence, excused, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
+      const answer = unwalked ? { ...decided, say: `${decided.say} ${unwalked}` } : decided;
       d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, excused, not_run: left, say: answer.say });
       // the log is for us: the job's sentence is dropped when all went well, so the person is told in the chat
       if (answer.ok) await d.state.say({ from: 'harness', text: answer.say });
@@ -126,12 +127,13 @@ async function publishTables(d: JoinDeps, model: AppModel): Promise<Answer | { g
 
 const APP_PROOFS = ['contract_memory', 'contract_pg', 'calls_pg'] as const;
 
-async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvidence; problems: Problem[]; excused: Proof[]; left: { journey: string; why: string }[] }> {
+async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvidence; problems: Problem[]; excused: Proof[]; left: { journey: string; why: string }[]; unwalked: string | null }> {
   const { paths, trials, backend } = d;
   const evidence: JoinEvidence = {};
   const problems: Problem[] = [];
   const excused: Proof[] = [];
   const left = await untriable(model, join(paths.live, 'tests'), Object.keys(model.journeys), placeholderScreens(d.state.tasks(), d.state.changes()));
+  const unwalked = noWalk(model, Object.keys(model.journeys), left);
   const note = (what: string, error: unknown) => d.state.log({ kind: 'trial', result: 'did-not-run', what, message: messageOf(error) });
   const prove = async (name: keyof JoinEvidence, run: () => Promise<ProofResult>): Promise<void> => {
     try {
@@ -142,7 +144,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
     } catch (error) { note(name, error); }
   };
   const built = await trials.buildWeb(paths.live);
-  if (!built.ok) return { evidence, problems, excused, left };
+  if (!built.ok) return { evidence, problems, excused, left, unwalked };
   for (const proof of APP_PROOFS) await prove(proof, () => backend.prove({ appDir: paths.live, proof }));
   const folder = join(paths.trial, 'join');
   await rm(folder, { recursive: true, force: true });
@@ -167,7 +169,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
       const onPg = await run(pg);
       evidence.journeys_pg = onPg.verdict;
       problems.push(...failedTests('journeys_pg', onPg));
-    } else excused.push('journeys_pg'); // none can be walked: not passed, and no reason to keep the app off the database
+    } else if (!unwalked) excused.push('journeys_pg'); // none can be walked: not passed, and no reason to keep the app off the database
     calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
     const both = [memory, pg];
     await Promise.all(both.map((app) => ask(app, 'POST', '/__test/load', { base: 'typical' })));
@@ -190,7 +192,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
   // a rehearsal of the move into a folder of its own; the real one comes only when every proof passed
   evidence.data_moved = await moveSavedData(d, join(folder, 'moved')).catch((error: unknown): Verdict => (note('moving the saved data', error), 'did-not-run'));
   if (evidence.data_moved === 'fail') problems.push(found('data_moved', 'What the user entered in the preview does not move into the database unchanged.'));
-  return { evidence, problems, excused, left };
+  return { evidence, problems, excused, left, unwalked };
 }
 
 /** Every read that needs no input, asked by one demo person of each role where it takes a signed-in one. */
