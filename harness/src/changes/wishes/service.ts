@@ -9,7 +9,7 @@ import { judgeInChange } from './judge.ts';
 import { proveLook } from './look-proof.ts';
 import type { Plan } from './plan-file.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
-import { readWish } from './read-wish.ts';
+import { aboutLook, readWish } from './read-wish.ts';
 import { join, NOTHING, questionFor, seriousIn, without } from './must-ask.ts';
 import { DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, PLAN_IT, planIt, tooBig, touches } from './say.ts';
 import { writeSpec } from './big-spec.ts';
@@ -47,12 +47,12 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
   // `past`: of a try before "try again"; it keeps its change, so that nobody takes it for a stuck task of the build
   const tasksOf = (id: string) => state.tasks().filter((t) => t.change === id && !t.brief.by_code && !t.brief.past);
 
-  async function wish(words: string, at: { screen?: string; element?: string } = {}): Promise<ChangeRecord> {
+  async function wish(words: string, at: { screen?: string; element?: string; later?: boolean } = {}): Promise<ChangeRecord> {
     const clean = words.trim();
     if (!clean) throw new HarnessError('bad_args', 'Write what you would like to change.');
     const now = deps.clock.now().toISOString();
     const waiting = state.changes().some((c) => c.status === 'queued' || RUNNING.includes(c.status));
-    const say = waiting ? 'Noted. I will do this after the change before it.' : 'Noted. I am reading it now.';
+    const say = at.later ? 'Noted. I will make this change as soon as your app is ready to try.' : waiting ? 'Noted. I will do this after the change before it.' : 'Noted. I am reading it now.';
     const c: ChangeRecord = { id: newId('chg'), wish: clean, at_screen: at.screen ?? at.element?.split('.')[0] ?? null, at_element: at.element ?? null, status: 'queued', say, task: null, screens: [], before_version: state.build().app_version, after_version: null, proven: 'not proven', created: now, updated: now };
     await deps.additions?.claim(c); // before it is saved, so that no tick reads it as a plain wish
     await state.saveChange(c);
@@ -388,6 +388,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
 
   return {
     wish,
+    aboutLook,
     async tick() {
       if (busy) return [];
       busy = true;

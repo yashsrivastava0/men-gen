@@ -29,6 +29,10 @@ const WHAT_CHANGES = { text: 'What should be different?', options: ['How it look
 const LOOSE = /\b(better|nicer|nice|cooler|cool|prettier|pretty|good|modern|fresher|cleaner|fancier|fancy|more fun|improve\w*|polish\w*|upgrade\w*|something|spice|jazz|ugly|boring|weird|feels? off|meh)\b/i;
 const NAMED = /\b(colou?rs?|corners?|font|text|words?|title|button|field|list|photo|picture|icon|logo|spacing|bigger|smaller|larger|bold|dark|light|round\w*|warm\w*|sort|filter|search|add|remove|delete|rename|call it|show|hide|move|date|price|name|because|so that|instead)\b/i;
 
+/** Words of a wish that the look alone cannot answer. */
+const DOES = /\b(add|remove|delete|show|hide|rename|call it|sort|filter|search|screens?|pages?|fields?|lists?|when|each|every|send|remind|book|cancel|say)\b/i;
+export const aboutLook = (wish: string): boolean => !DOES.test(wish);
+
 /** "make it nicer": short, a loose word, and nothing named that could be changed. */
 export const vague = (wish: string): boolean => wish.trim().length <= 80 && !/[“"][^”"]+[”"]/.test(wish) && LOOSE.test(wish) && !NAMED.test(wish);
 

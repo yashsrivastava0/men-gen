@@ -354,7 +354,10 @@ export interface RequestService {
   settle(task: TaskRecord, verdict: 'done' | 'failed', notes: DoneNotes | null, revision: number | null): Promise<void>;
 }
 export interface ChangeService {
-  wish(text: string, at?: { screen?: string; element?: string }): Promise<ChangeRecord>;
+  /** `later`: said before the app could be tried; it waits and is made at the first preview (M8) */
+  wish(text: string, at?: { screen?: string; element?: string; later?: boolean }): Promise<ChangeRecord>;
+  /** is the wish about the look alone? The art director and the kit then cover all of it. */
+  aboutLook?(text: string): boolean;
   tick(): Promise<Partial<TaskRecord>[]>; // starts the next change when none runs
   settle(task: TaskRecord): Promise<void>;
   cancel(id: string): Promise<void>;

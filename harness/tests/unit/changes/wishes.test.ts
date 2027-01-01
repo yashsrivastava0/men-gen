@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { createChanges } from '../../../src/changes/index.ts';
-import { parse, vague } from '../../../src/changes/wishes/read-wish.ts';
+import { aboutLook, parse, vague } from '../../../src/changes/wishes/read-wish.ts';
 import { smallModel, world } from './fakes.ts';
 
 type World = Awaited<ReturnType<typeof world>>;
@@ -130,6 +130,13 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     await drive(w, service);
     expect(w.state.questions()).toHaveLength(1);
     expect(only(w).status).not.toBe('asking');
+  });
+
+  it('knows what the look alone can answer, and says a wish from before the preview waits', async () => {
+    expect(['Warmer colours and rounder corners', 'make it feel like a sports magazine', 'add a search to the list', 'remind me the day before'].map(aboutLook)).toEqual([true, true, false, false]);
+    const w = await world();
+    const change = await createChanges(w.deps).wish('add a search to the list', { later: true });
+    expect(change).toMatchObject({ status: 'queued', say: 'Noted. I will make this change as soon as your app is ready to try.' });
   });
 
   it('a wish that names what to change is not vague', () => {

@@ -113,6 +113,25 @@ describe('go back to a version', () => {
   }, 60_000);
 });
 
+describe('a wish before the first preview', () => {
+  it('waits as a change that is made at the preview (M8)', async () => {
+    const disk = newDisk();
+    const wished: [string, unknown][] = [];
+    hooks.change = (deps) => {
+      const d = deps as ConductorDeps;
+      d.changes = { ...d.changes, wish: async (words: string, at?: unknown) => { wished.push([words, at]); return { say: 'Noted. I will make this change as soon as your app is ready to try.' } as never; } };
+    };
+    const l = live(disk);
+    await buildUntil(l, () => disk.tasks.some((t) => t.kind === 'art-direction'));
+    let said: { ok: boolean; say: string } | null = null;
+    void l.conductor.act({ do: 'wish', text: 'add a search to the list' }).then((s) => (said = s));
+    await until(l, () => said !== null);
+    expect(said).toMatchObject({ ok: true, say: expect.stringContaining('as soon as your app is ready') });
+    expect(wished).toEqual([['add a search to the list', { later: true }]]);
+    await buildUntil(l, () => disk.build.status === 'finished');
+  }, 60_000);
+});
+
 describe('change the look', () => {
   it('the art director first, then the kit with the new look, then a new card; yes builds the rest', async () => {
     const disk = newDisk();
@@ -122,6 +141,7 @@ describe('change the look', () => {
       const real = d.runner;
       d.runner = { run: (spec) => { if (String(spec.task.brief.key) === 'kit~2') artWhenKitStarted.push(newest(disk, 'art')!.status); return real.run(spec); } };
     };
+    const asked: unknown[] = [];
     const l = live(disk, { settings: (s) => { s.preview.wait_for_examples = true; } });
     const card = () => open(l.disk).find((q) => q.id.startsWith('examples'));
     await buildUntil(l, () => card() !== undefined);
@@ -138,6 +158,15 @@ describe('change the look', () => {
     expect(newest(l.disk, 'kit')!.brief.wish).toBe('Warmer colours and rounder corners');
     expect(artWhenKitStarted).toEqual(['done']); // it never built on the old look
     expect(l.disk.build.approvals.examples).toBeNull();
+    // the examples are written again in the new look, with the wish, and after the new kit
+    const rebuilt = l.starts.slice(before).map((s) => s.key).filter((k) => /^screen:.*~2$/.test(k));
+    const examples = l.disk.tasks.filter((t) => t.kind === 'example' && t.retry_of);
+    expect(examples.length).toBeGreaterThan(0);
+    expect(rebuilt.length).toBe(examples.length);
+    expect(examples.every((t) => t.brief.wish === 'Warmer colours and rounder corners' && t.status === 'done')).toBe(true);
+    const order = l.starts.map((s) => s.key);
+    expect(order.indexOf(rebuilt[0]!)).toBeGreaterThan(order.indexOf('kit~2'));
+    expect(asked).toEqual([]); // a wish about the look alone starts no change
 
     await buildUntil(l, () => l.disk.build.status === 'finished');
     expect(l.disk.build.status).toBe('finished');

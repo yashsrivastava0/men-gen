@@ -55,7 +55,9 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
         if (build.status === 'finished' || build.status === 'needs_user') await d.state.saveBuild({ status: 'running' });
         return yes(change.say || 'I will make this change.');
       }
-      return no('Your app is still being built. You can ask for changes at the first preview.');
+      // before there is an app to try, the wish waits and is made at the first preview
+      const change = await d.changes.wish(a.text, { ...(a.screen ? { screen: a.screen } : {}), ...(a.element ? { element: a.element } : {}), later: true });
+      return yes(change.say || 'Noted. I will make this change as soon as your app is ready to try.');
     }
     case 'retry': {
       const t = requireTask(p, a.task);
@@ -145,14 +147,25 @@ async function answered(p: Parts, id: string, text: string): Promise<Said> {
   if (text === 'Stop') return act(p, { do: 'stop' });
   if (id === 'country' || id === 'currency') await d.state.saveBuild({ answers: { ...d.state.build().answers, [id]: text } });
   if (card === 'examples') { // another look: art director, then the kit and its gallery review, then the card again
+    const look: string[] = [];
     for (const kind of ['art-direction', 'kit', 'review']) {
       const last = d.state.tasks().findLast((t) => t.kind === kind && (kind !== 'review' || !!t.brief.gallery));
       if (!last) continue;
       const next = await tasks.again(last.id);
+      look.push(next.id);
       if (kind !== 'review') await tasks.patch(next.id, {}, { wish: text });
     }
+    // the examples are written again, once the new look is there: they are what the person looks at (M8)
+    const examples = new Map(d.state.tasks().filter((t) => t.kind === 'example').map((t) => [String(t.brief.key ?? t.id).split('~')[0], t.id]));
+    for (const id of examples.values()) {
+      const next = await tasks.again(id);
+      await tasks.patch(next.id, { depends_on: [...next.depends_on, ...look] }, { wish: text });
+    }
+    // what a look cannot answer is made at the first preview, as a change with its own tests
+    const look_only = d.changes.aboutLook?.(text) ?? true;
+    if (!look_only) await d.changes.wish(text, { later: true });
     await wake(p);
-    return yes('I will change the look and show it to you again.');
+    return yes(look_only ? 'I will change the look and show it to you again.' : 'I will change the look and show it to you again. The rest of what you asked I will make when your app is ready to try.');
   }
   if (id.startsWith('job:')) delete p.memory.jobFailures[id.split(':').slice(1, -1).join(':')];
   if (id.startsWith('placeholders:') && text === 'Try them again') {
