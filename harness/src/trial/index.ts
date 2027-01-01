@@ -75,7 +75,7 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
   return {
     buildWeb, serve, startTest, runTests,
     runUnits: createRunUnits(deps),
-    try: createTry(trials, startTest, runTests),
+    try: createTry(trials, startTest, runTests, deps.isStub),
     look: createLook(deps, trials),
     tap: tapping.tap,
     logs: async (task, o) => logs.text(task.id, o),

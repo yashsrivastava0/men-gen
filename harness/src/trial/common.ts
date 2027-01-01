@@ -12,6 +12,8 @@ export interface TrialDeps {
   processes: Processes;
   workspace: Pick<Workspace, 'linkLibraries'>;
   checks: Pick<CheckService, 'typedSpec'>;
+  /** is this the stand-in of a screen nobody has built yet? Left out: every screen counts as built */
+  isStub?: (source: string) => boolean;
   clock: Clock;
 }
 
