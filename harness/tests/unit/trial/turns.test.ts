@@ -109,7 +109,7 @@ test('when the twin does not start, every run that waited for it takes its turn 
     paths: f.paths, processes, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => '' },
     config: { settings: { trials: { max: 2 }, tests: { reruns: 0 }, pictures: { max_side_px: 700 } } } as never,
     state: { log: () => undefined } as never,
-  }, { endpoint: async () => 'ws://127.0.0.1:1' } as never, () => async () => {
+  }, { lend: async () => ({ endpoint: 'ws://127.0.0.1:1', stop: async () => undefined }) } as never, () => async () => {
     asked += 1;
     if (asked > 20) return running; // asked again and again is the fault: end it here so the test fails instead of hanging
     throw new Error('no room');

@@ -49,7 +49,7 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
     if (o.device === 'phone') return fail('look: did-not-run  no phone is attached to this computer. Use web-small or web-large');
     const device: WebDevice = o.device;
     if (!DEVICES[device]) return fail(`error bad_args: there is no device '${String(o.device)}'. Use web-small or web-large`);
-    return trials.withApp<Answer>('look', o, async (running) => trials.browsers.use(contextOptions(device, { zone: await zoneFor(o), language: o.model.app.languages[0] ?? 'en', ...(o.dark ? { dark: true } : {}) }), async (context) => {
+    return trials.withApp<Answer>('look', o, async (running) => trials.browsers.use(running.url, contextOptions(device, { zone: await zoneFor(o), language: o.model.app.languages[0] ?? 'en', ...(o.dark ? { dark: true } : {}) }), async (context) => {
       const page = await context.newPage();
       const ears: Ears = listen(page, deps.paths.root);
       const state = await openAt(page, running, o);

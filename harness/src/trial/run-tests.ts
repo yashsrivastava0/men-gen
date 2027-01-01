@@ -1,7 +1,7 @@
 /** Runs Playwright spec files against one running app, one test at a time, and turns the report into a TestRun (design 7.9, 7.16). */
-import { copyFile, mkdir, readFile, realpath, rm } from 'node:fs/promises';
+import { realpath } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { HARNESS_ROOT, exists, listFiles, newId, seatsFor, writeAtomic } from '../core/index.ts';
+import { HARNESS_ROOT, copyFromBox, exists, freshBoxFolder, listFiles, newId, readBoxFile, removeBoxPath, seatsFor, writeBoxFile } from '../core/index.ts';
 import type { BrowserHouse } from './browser.ts';
 import { appOfTests, clean, short, testsRoot } from './common.ts';
 import { motionFiles } from './motion.ts';
@@ -25,11 +25,9 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
   const { processes, checks, config } = deps;
 
   /** shots/journeys/: for the user to watch. A newer run of the same journey takes the older one's place. */
-  async function keepRecordings(from: string): Promise<void> {
+  async function keepRecordings(appDir: string, from: string): Promise<void> {
     const to = join(deps.paths.shots, 'journeys');
-    for (const name of (await listFiles(from)).filter((f) => f.endsWith('.webm'))) {
-      await mkdir(to, { recursive: true });
-      await copyFile(join(from, name), join(to, name));
+    for (const name of await copyFromBox(appDir, from, to, /\.webm$/).catch(() => [])) {
       deps.state.emit('shot.taken', { path: `shots/journeys/${name}`, recording: true });
     }
   }
@@ -109,7 +107,8 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     // typed specs lie beside the tests' own app, because the test kit finds starting states from the place of the spec file
     const home = basename(root) === 'tests' && (await exists(join(dirname(root), 'runtime'))) ? dirname(root) : o.appDir;
     const run = newId('pub').slice(4);
-    const typedDir = join(home, '.out', `typed-${run}`);
+    const typed = `.out/typed-${run}`;
+    const typedDir = join(home, typed);
     if (!(await exists(join(home, 'node_modules')))) await deps.workspace.linkLibraries(home);
     const files: { path: string; screen: string | null }[] = [];
     const empty: string[] = [];
@@ -119,7 +118,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
         const path = join(typedDir, `${screen}.spec.ts`);
         const text = checks.typedSpec(o.model, screen);
         if (text.trim()) {
-          await writeAtomic(path, text);
+          await writeBoxFile(home, `${typed}/${screen}.spec.ts`, text);
           own.push({ path, screen });
         }
       }
@@ -136,17 +135,20 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     if (!files.length) return summarise(missing.length ? missing : [broken('tests', null, 'no tests were found')], []);
 
     const cli = await runnerOf(o.appDir);
-    const dir = join(o.appDir, '.out', 'tests', run);
-    await mkdir(join(dir, 'tmp'), { recursive: true });
+    const folder = `.out/tests/${run}`;
+    const dir = join(o.appDir, folder);
+    await freshBoxFolder(o.appDir, `${folder}/tmp`);
     const before = running.errors().length;
     // one journey of each group runs with motion on; its video is kept when the app under test is the live one (design 7.10)
     const moving = await motionFiles(files.filter((f) => f.screen === null).map((f) => f.path), join(root, 'journeys'), o.model);
     const videos = moving.size && o.appDir === deps.paths.live && (await browsers.canRecord()) ? join(dir, 'video') : null;
+    let lent: Awaited<ReturnType<BrowserHouse['lend']>> | null = null;
     try {
       const report = join(dir, 'report.json');
       const configFile = join(dir, 'playwright.config.mjs');
-      const endpoint = await browsers.endpoint();
-      await writeAtomic(configFile, configText({
+      lent = await browsers.lend(running.url);
+      const { endpoint } = lent;
+      await writeBoxFile(o.appDir, `${folder}/playwright.config.mjs`, configText({
         files: files.map((f) => f.path), moving, report, out: join(dir, 'results'), only: o.only ?? [],
         retries: o.reruns ?? config.settings.tests.reruns, quick: o.quick ?? false, endpoint, url: running.url,
       }));
@@ -156,8 +158,8 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
         ...(o.signal ? { signal: o.signal } : {}),
       });
       o.signal?.throwIfAborted();
-      if (videos) await keepRecordings(videos);
-      const text = await readFile(report, 'utf8').catch(() => null);
+      if (videos) await keepRecordings(o.appDir, `${folder}/video`);
+      const text = await readBoxFile(o.appDir, `${folder}/report.json`).catch(() => null);
       if (text === null) {
         const why = result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir, root).trim(), 600)}`;
         return summarise([...missing, broken('tests', null, why)], []);
@@ -167,8 +169,9 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
       const silent = o.only?.length ? [] : screens.filter((s) => !empty.includes(s) && !read.results.some((r) => r.screen === s)).map((s) => broken(s, s, 'its spec files hold no test that ran'));
       return summarise([...missing, ...read.results, ...none, ...(read.results.length ? silent : [])], [...read.console, ...running.errors().slice(before)]);
     } finally {
-      await rm(dir, { recursive: true, force: true });
-      await rm(typedDir, { recursive: true, force: true });
+      await lent?.stop();
+      await removeBoxPath(o.appDir, folder);
+      await removeBoxPath(home, typed);
     }
   }
 }

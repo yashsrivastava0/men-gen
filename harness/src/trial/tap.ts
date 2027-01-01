@@ -42,7 +42,7 @@ export function createTap(trials: Trials, openSessions: Map<string, Session>, ro
         return `tap: did-not-run  the app does not build\n${problemLines(built.problems).join('\n')}`;
       }
       running = await trials.serve(built.app, { mode: 'test', dataDir: slot.dataDir, logFile: slot.logFile, onLine: (line) => trials.logs.add(o.task.id, 'server', [line]) });
-      context = await (await trials.browsers.open()).newContext(contextOptions('web-small', { zone: await zoneFor({ testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) }), language: o.model.app.languages[0] ?? 'en' }));
+      context = await (await trials.browsers.open(running.url)).newContext(contextOptions('web-small', { zone: await zoneFor({ testsDir: o.testsDir, screen: o.screen ?? o.task.screen ?? '', ...(o.state ? { state: o.state } : {}) }), language: o.model.app.languages[0] ?? 'en' }));
       const page = await context.newPage();
       ears = listen(page, root);
       const asked = { ...(o.screen === undefined ? {} : { screen: o.screen }), ...(o.state === undefined ? {} : { state: o.state }) };
