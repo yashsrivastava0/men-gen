@@ -1,4 +1,5 @@
 /** Trials: build a copy of the app, serve it, open it, test it, look at it, touch it (design 7.8 to 7.16, 5.3). */
+import { rm } from 'node:fs/promises';
 import { BrowserHouse } from './browser.ts';
 import { createBuildWeb } from './build-web.ts';
 import type { BuildOptions, BuildResult } from './build-web.ts';
@@ -38,9 +39,24 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
   const running = new Set<RunningApp>();
   const buildWeb = createBuildWeb(deps, () => undefined);
   const start = createServe(deps);
+  const twins = new WeakMap<RunningApp, () => Promise<RunningApp>>();
   const serve = async (app: BuiltApp, o: ServeOptions): Promise<RunningApp> => {
     const made = await start(app, o);
-    const mine: RunningApp = { ...made, stop: async () => (running.delete(mine), made.stop()) };
+    const spares: Promise<RunningApp>[] = [];
+    const mine: RunningApp = { ...made, stop: async () => {
+      running.delete(mine);
+      await Promise.all(spares.map((s) => s.then((x) => x.stop(), () => undefined)));
+      await made.stop();
+    } };
+    // a test loads its own data into the server it talks to, so test runs side by side need a server each (S4)
+    if (o.mode === 'test') {
+      twins.set(mine, () => {
+        const dataDir = `${o.dataDir}-side-${spares.length + 1}`;
+        const next = rm(dataDir, { recursive: true, force: true }).then(() => start(app, { mode: 'test', dataDir, ...(o.store ? { store: o.store } : {}) }));
+        spares.push(next);
+        return next;
+      });
+    }
     running.add(mine);
     return mine;
   };
@@ -54,7 +70,7 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
     deps.state.log({ kind: 'trial', result: problems.length ? 'fail' : 'pass', step: 'start test', screens, ms: Math.round(deps.clock.ms() - began) }); // S12
     return problems;
   };
-  const runTests = createRunTests(deps, browsers);
+  const runTests = createRunTests(deps, browsers, (app) => twins.get(app));
   return {
     buildWeb, serve, startTest, runTests,
     runUnits: createRunUnits(deps),

@@ -14,7 +14,12 @@ export interface RunTestsOptions { appDir: string; testsDir: string; screens?: s
 const LIMIT_MS = 1_500_000;
 const SPEC = /\.(spec|test)\.tsx?$/;
 
-export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
+/** A second server of the same build with its own data, for an app the trials started; undefined for any other. */
+export type Twins = (running: RunningApp) => (() => Promise<RunningApp>) | undefined;
+interface Lane { server: Promise<RunningApp | null>; last: Promise<unknown>; load: number }
+type OneRunOptions = RunTestsOptions & { everyJourney?: boolean };
+
+export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: Twins = () => undefined) {
   const { processes, checks, config } = deps;
 
   /** shots/journeys/: for the user to watch. A newer run of the same journey takes the older one's place. */
@@ -27,24 +32,72 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
     }
   }
 
-  // Every test loads its own data into the server it talks to, so two runs on one server would wipe each other's: they take turns.
-  const turns = new WeakMap<RunningApp, Promise<unknown>>();
-  return function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+  // Every test loads its own data into the server it talks to, so two runs on one server would wipe each other's:
+  // on one server they take turns, and runs side by side get a server each (S4).
+  const lanes = new WeakMap<RunningApp, Lane[]>();
+  const noTwin = new WeakSet<RunningApp>();
+  const side = (running: RunningApp): number => (noTwin.has(running) || !twins(running) ? 1 : Math.max(1, config.settings.trials.max));
+
+  /** A free server of this app; a new one while fewer than `trials.max` stand; else the one with the least to do. */
+  function laneFor(running: RunningApp): Lane {
+    let list = lanes.get(running);
+    if (!list) lanes.set(running, (list = [{ server: Promise.resolve(running), last: Promise.resolve(), load: 0 }]));
+    const idle = list.find((l) => !l.load);
+    if (idle) return idle;
+    if (list.length >= side(running)) return list.reduce((a, b) => (b.load < a.load ? b : a));
+    const lane: Lane = { server: twins(running)!().catch(() => null), last: Promise.resolve(), load: 0 };
+    list.push(lane);
+    return lane;
+  }
+
+  function inTurn(running: RunningApp, o: OneRunOptions): Promise<TestRun> {
     const asked = deps.clock.ms();
-    const mine = (turns.get(running) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    const lane = laneFor(running);
+    lane.load += 1; // booked before anything is awaited, so that the next caller sees it
+    const mine = lane.last.catch(() => undefined).then(async () => {
+      const server = await lane.server;
+      if (!server) return null;
       const began = deps.clock.ms();
-      const run = await oneRun(running, o);
+      const run = await oneRun(server, o);
       deps.state.log({ // S12
         kind: 'trial', result: run.verdict, step: 'tests', ...(o.screens ? { screens: o.screens } : {}), ...(o.journeys ? { journeys: o.journeys } : {}),
         tests: run.results.length, waited_ms: Math.round(began - asked), ms: Math.round(deps.clock.ms() - began),
       });
       return run;
+    }).finally(() => { lane.load -= 1; });
+    lane.last = mine;
+    return mine.then((run) => {
+      if (run) return run;
+      noTwin.add(running); // the second server did not start: this app is tested one run at a time
+      lanes.get(running)?.splice(lanes.get(running)!.indexOf(lane), 1);
+      return inTurn(running, o);
     });
-    turns.set(running, mine);
-    return mine;
+  }
+
+  /** The screens of a long run in parts, and the journeys on their own; one part where a server cannot be doubled. */
+  async function parts(running: RunningApp, o: RunTestsOptions): Promise<OneRunOptions[]> {
+    const every = !o.screens && !o.journeys;
+    const screens = o.screens ?? (every ? Object.keys(o.model.screens).filter((s) => !o.model.removed.includes(s)) : []);
+    const n = Math.min(side(running), screens.length);
+    if (n < 2 || o.only?.length) return [o]; // `only` names tests: a part without them would look as if it had not run
+    const { journeys, ...rest } = o;
+    const out: OneRunOptions[] = Array.from({ length: n }, (_, i) => ({ ...rest, screens: screens.filter((_, k) => k % n === i) }));
+    if (journeys?.length) out.push({ ...rest, screens: [], journeys });
+    else if (every && (await listFiles(join(await testsRoot(o.testsDir), 'journeys'))).some((f) => SPEC.test(f))) out.push({ ...rest, screens: [], everyJourney: true });
+    return out;
+  }
+
+  return async function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+    const asked = await parts(running, o);
+    if (asked.length === 1) return inTurn(running, asked[0]!);
+    const runs = await Promise.allSettled(asked.map((part) => inTurn(running, part)));
+    const broke = runs.find((r) => r.status === 'rejected');
+    if (broke) throw broke.reason;
+    const done = runs.map((r) => (r as PromiseFulfilledResult<TestRun>).value);
+    return summarise(done.flatMap((r) => r.results), done.flatMap((r) => r.console));
   };
 
-  async function oneRun(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
+  async function oneRun(running: RunningApp, o: OneRunOptions): Promise<TestRun> {
     o.signal?.throwIfAborted();
     const root = await testsRoot(o.testsDir);
     const all = !o.screens && !o.journeys;
@@ -69,9 +122,9 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
       if (!own.length) empty.push(screen);
       files.push(...own);
     }
-    if (all || o.journeys) {
+    if (all || o.journeys || o.everyJourney) {
       const names = (o.journeys ?? []).map((j) => j.toLowerCase());
-      const found = (await listFiles(join(root, 'journeys'))).filter((f) => SPEC.test(f) && (all || names.some((n) => f.toLowerCase().includes(n))));
+      const found = (await listFiles(join(root, 'journeys'))).filter((f) => SPEC.test(f) && (all || o.everyJourney || names.some((n) => f.toLowerCase().includes(n))));
       files.push(...found.map((f) => ({ path: join(root, 'journeys', f), screen: null })));
       if (o.journeys?.length && !found.length) empty.push(...o.journeys);
     }

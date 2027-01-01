@@ -40,3 +40,45 @@ test('two runs against one app server take turns, and one that fails does not st
   expect(most).toBe(1);
   expect(results.map((r) => r.status)).toEqual(['rejected', 'fulfilled', 'fulfilled']);
 });
+
+test('a server the trials started gets a twin with its own data, so its runs go side by side, long ones in parts', async () => {
+  const f = await fixture();
+  for (const screen of ['SCR-001', 'SCR-002']) {
+    await mkdir(join(f.app, 'tests', screen), { recursive: true });
+    await cp(join(HARNESS_ROOT, 'tests/unit/trial/fixture.ts'), join(f.app, 'tests', screen, 'screen.spec.ts'));
+  }
+  await mkdir(join(f.app, 'node_modules/@playwright'), { recursive: true });
+  await symlink(join(HARNESS_ROOT, 'template/node_modules/@playwright/test'), join(f.app, 'node_modules/@playwright/test'));
+  let now = 0;
+  let most = 0;
+  const servers = new Set<string>();
+  const processes: Processes = {
+    ...testProcesses,
+    run: async (cmd, o) => {
+      if (!cmd.includes('test')) return testProcesses.run(cmd, o); // the web build
+      servers.add(o.env!['MDE_URL']!);
+      most = Math.max(most, (now += 1));
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      now -= 1;
+      return { code: 1, stdout: '', stderr: '', timedOut: false } as never;
+    },
+  };
+  const trials = createTrials({
+    paths: f.paths, processes, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => '' },
+    config: { settings: { trials: { max: 2 }, tests: { reruns: 0 }, pictures: { max_side_px: 700 } } } as never,
+    state: { emit: () => undefined, log: () => undefined, build: () => ({ app_version: 'v1' }) as never, saveFault: async () => undefined },
+  });
+  const built = await trials.buildWeb(f.app);
+  if (!built.ok) throw new Error('no build');
+  const app = await trials.serve(built.app, { mode: 'test', dataDir: join(f.paths.trial, 'side', 'data') });
+  const model = { screens: { 'SCR-001': {}, 'SCR-002': {} }, removed: [], journeys: {} } as unknown as AppModel;
+  const run = (screens?: string[]) => trials.runTests(app, { appDir: f.app, testsDir: join(f.app, 'tests'), ...(screens ? { screens } : {}), typed: false, model });
+  await Promise.all([run(['SCR-001']), run(['SCR-002']), run(['SCR-001'])]);
+  expect([most, servers.size]).toEqual([2, 2]);
+  most = 0;
+  const all = await run(); // one call for every screen is split over the two servers
+  expect(most).toBe(2);
+  expect([all.verdict, all.results.length]).toEqual(['did-not-run', 2]); // the fake runner writes no report: one line for each part
+  await app.stop();
+  for (const url of servers) await expect(fetch(`${url}/_health`)).rejects.toThrow();
+});
