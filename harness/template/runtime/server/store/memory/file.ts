@@ -48,13 +48,19 @@ export function lockFolder(folder: string): () => void {
   mkdirSync(folder, { recursive: true });
   const path = join(folder, 'store.lock');
   for (let i = 0; i < 2; i++) {
-    try { writeFileSync(path, String(process.pid), { flag: 'wx' }); return () => rmSync(path, { force: true }); }
+    try { writeFileSync(path, `${process.pid} ${startOf(process.pid)}`, { flag: 'wx' }); return () => rmSync(path, { force: true }); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
-    const pid = Number(readFileSync(path, 'utf8'));
-    if (isAlive(pid)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
+    const [pid = 0, since = 0] = readFileSync(path, 'utf8').split(' ').map(Number);
+    // a number alone can be another process by now: each boxed server on Linux counts its processes from one again
+    if (isAlive(pid) && (!since || since === startOf(pid))) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
     rmSync(path, { force: true });
   }
   throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
+}
+/** When a process started, as Linux counts it (the same number inside a box and outside); 0 where it cannot be read. */
+function startOf(pid: number): number {
+  if (process.platform !== 'linux') return 0;
+  try { return Number(readFileSync(`/proc/${pid}/stat`, 'utf8').split(')').at(-1)!.trim().split(' ')[19]) || 0; } catch { return 0; }
 }
 function isAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0 || isZombie(pid)) return false;
