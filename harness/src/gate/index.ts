@@ -17,6 +17,8 @@ export type { GateDeps, Health, CrashPoint } from './types.ts';
 
 const WITH_VERSIONS = new Set(['preview1', '6', '7', 'preview2']);
 const READ_ERRORS_MS = 3000;
+const FAULT_RETRIES = 2; // a machine fault while publishing: the same tasks go again this often before they are blocked
+const FAULT_WAIT_MS = 1000;
 
 export function createGate(d: GateDeps): Gate {
   const queue = new GateQueue();
@@ -24,6 +26,7 @@ export function createGate(d: GateDeps): Gate {
   const live = new Baseline(d);
   const work = new SerialQueue(); // batches, restores and preview starts never overlap
   const { batch_max, batch_wait_s, max_wait_s } = d.config.settings.gate;
+  const faulted = new Map<string, number>(); // task -> machine faults in a row
   let busy = false;
   let stopped = '';
   let timer: AbortController | null = null;
@@ -63,14 +66,39 @@ export function createGate(d: GateDeps): Gate {
     if (choice.kind === 'wait') wakeIn(choice.ms);
     if (choice.kind !== 'go') return;
     const ids = choice.batch.map((t) => t.id);
-    try {
-      await publish(line, choice.batch);
-    } catch (error) {
-      d.state.log({ kind: 'error', result: 'fail', tasks: ids, why: messageOf(error) });
-      for (const id of ids) if (queue.has(id) && d.state.task(id).status === 'publishing') await sendBack(line, d.state.task(id), didNotRun(`harness: ${messageOf(error)}`));
+    // the last time each goes alone: a fault that one task causes blocks that one only
+    const alone = ids.some((id) => (faulted.get(id) ?? 0) >= FAULT_RETRIES);
+    for (const batch of alone ? choice.batch.map((t) => [t]) : [choice.batch]) {
+      if (stopped) break;
+      try {
+        await publish(line, batch);
+      } catch (error) {
+        await afterFault(batch.map((t) => t.id), error);
+      }
     }
+    for (const id of ids) if (!queue.has(id)) faulted.delete(id);
     await live.drop();
     if (!stopped) setImmediate(tick);
+  }
+
+  /** The machine failed, not the work: what was half published is finished or undone, and the tasks stay in the queue. */
+  async function afterFault(ids: string[], error: unknown): Promise<void> {
+    d.state.log({ kind: 'error', result: 'fail', tasks: ids, why: messageOf(error) });
+    await recoverPublication(d, preview).catch((e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'half a publication was not put right', tasks: ids, why: messageOf(e) }));
+    let most = 0;
+    for (const id of ids.filter((x) => queue.has(x))) {
+      const task = d.state.task(id);
+      if (task.status === 'done' || task.status === 'placeholder') {
+        queue.settle(id, { verdict: 'pass', text: 'published.', faults: [], commit: task.outcome?.commit ?? null });
+        continue;
+      }
+      if (task.status !== 'publishing') continue; // stopped meanwhile: the next round tells its worker
+      const n = (faulted.get(id) ?? 0) + 1;
+      faulted.set(id, n);
+      if (n > FAULT_RETRIES) await sendBack(line, task, didNotRun(`harness: ${messageOf(error)}`));
+      else most = Math.max(most, n);
+    }
+    if (most) await d.clock.sleep(FAULT_WAIT_MS * most);
   }
 
   function wakeIn(ms: number): void {
