@@ -92,7 +92,10 @@ function gone(record: ThingRecord): string | null {
 function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave'): void {
   const thing = a.thing!;
   const record = a.model.things[thing]!;
-  if (sense.idInput) s.lines.push(`  const row = await tx.get(${q(thing)}, ${dot('input', sense.idInput)}${a.call.in[sense.idInput]!.required ? '' : " ?? ''"});`);
+  // a key that is not the ID: whoever holds it may reach the row, also one of somebody else
+  const by = sense.idInput ? refOf(a.model, a.call.in[sense.idInput]!.ref)?.field ?? 'id' : 'id';
+  if (by !== 'id') s.lines.push(`  const row = await tx.find(${q(thing)}, { ${key(by)}: ${dot('input', sense.idInput!)} });`);
+  else if (sense.idInput) s.lines.push(`  const row = await tx.get(${q(thing)}, ${dot('input', sense.idInput)}${a.call.in[sense.idInput]!.required ? '' : " ?? ''"});`);
   else if (thing === a.person) s.lines.push('  const row = mine;');
   else if (thing === a.group) s.lines.push('  const row = group;');
   else s.lines.push(`  const row = (await tx.list(${q(thing)}, ${whereOf(a, thing, null, null)})).rows.at(-1) ?? null;`);
@@ -100,7 +103,7 @@ function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave')
   const state = stateField(record);
   const deleted = gone(record);
   if (state && deleted) tests.push(`${dot('row', state)} === ${q(deleted)}`);
-  if (a.scope && sense.idInput) tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
+  if (a.scope && sense.idInput && by === 'id') tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
   a.row = 'row';
   if (lost === 'leave') s.lines.push(`  const there = !(${tests.join(' || ')});`);
   else if (!sense.idInput && !code(a.call, /^not_found$/, 404)) a.row = 'row?'.slice(0, 3);

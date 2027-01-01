@@ -80,6 +80,9 @@ export function senseOf(model: AppModel, call: CallRecord): CallSense {
   const made = outs.map(([, f]) => (f.many ? null : refOf(model, f.ref))).find((ref) => ref?.field === 'id' && !inputs.some(([name]) => idOf(name) === ref.thing));
   if (call.method === 'POST' && inPath && made && !call.path.endsWith('}') && call.path.split('/').at(-1)!.endsWith('s')) return { kind: 'add', thing: made.thing, idInput: null };
   if (inPath) return { kind: 'change', thing: idOf(inPath), idInput: inPath };
+  // an address may name its row by a key the row keeps: `/invitation-links/{link_key}/join` answers that invitation
+  const keyed = pathNames(call.path).find((name) => (refOf(model, call.in[name]?.ref ?? '')?.field ?? 'id') !== 'id');
+  if (keyed) return { kind: 'change', thing: refOf(model, call.in[keyed]!.ref)!.thing, idInput: keyed };
   const thing = byOut ?? written ?? answers ?? byPath;
   const id = inputs.find(([name]) => idOf(name) === thing && thing !== null)?.[0] ?? null;
   if (call.method === 'POST' && !id) return { kind: thing ? 'add' : 'answer', thing, idInput: null };
