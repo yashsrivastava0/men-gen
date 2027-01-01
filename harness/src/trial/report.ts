@@ -98,10 +98,19 @@ export function named(whole: string, title: string, tags: string, screen: string
   };
 }
 
+/** Lists and objects are compared line by line: without these lines only "expect(received).toEqual(expected)" is left. */
+function differing(text: string, sign: '-' | '+'): string | undefined {
+  const lines = text.split('\n');
+  const head = lines.findIndex((l) => /^\s*- Expected\s+- \d+$/.test(l));
+  if (head < 0) return undefined;
+  const own = lines.slice(head + 2).map((l) => l.trim()).filter((l) => l.startsWith(`${sign} `));
+  return own.map((l) => l.slice(2).trim()).join(' ') || undefined;
+}
+
 export function facts(text: string): { message: string; expected?: string; got?: string } {
   const pick = (label: RegExp) => label.exec(text)?.[1]?.trim();
-  const expected = pick(/^\s*Expected(?: \w+)*:\s*(.+)$/m);
-  const got = pick(/^\s*Received(?: \w+)*:\s*(.+)$/m) ?? (/element\(s\) not found/.test(text) ? 'the element is not there' : undefined);
+  const expected = pick(/^\s*Expected(?: \w+)*:\s*(.+)$/m) ?? differing(text, '-');
+  const got = pick(/^\s*Received(?: \w+)*:\s*(.+)$/m) ?? differing(text, '+') ?? (/element\(s\) not found/.test(text) ? 'the element is not there' : undefined);
   const where = /getByTestId\('([^']+)'\)|data-testid=\\?"([^"\\]+)/.exec(text);
   const first = text.split('\n').map((l) => l.trim()).filter(Boolean)[0] ?? 'the test failed without a message';
   return {

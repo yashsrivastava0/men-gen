@@ -97,4 +97,9 @@ test('an unsteady test blocks only when it guards something, and nothing found i
   expect(summarise([], []).verdict).toBe('did-not-run');
   expect(named('SCR-006.t4 tip @money', 'SCR-006.t4 tip @money', '@money', null)).toMatchObject({ id: 'SCR-006.t4', screen: 'SCR-006', guards: ['money'], title: 'SCR-006.t4 tip' });
   expect(facts('Error: x\nExpected string: "23.50"\nReceived string: "22.00"')).toMatchObject({ expected: '"23.50"', got: '"22.00"' });
+  // a list: what the runner prints is a comparison line by line, and its first line alone says nothing
+  const list = '\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   "SCR-002.cup",\n+   "no ID",\n+ ]';
+  expect(facts(`Error: expect(received).toEqual(expected) // deep equality${list}`)).toMatchObject({ expected: 'Array []', got: 'Array [ "SCR-002.cup", "no ID", ]' });
+  const said = facts(`Error: can be pressed, but no button of the sheet: SCR-002.cup, no ID\n\nexpect(received).toEqual(expected) // deep equality${list}`);
+  expect(said.message).toBe('Error: can be pressed, but no button of the sheet: SCR-002.cup, no ID');
 });
