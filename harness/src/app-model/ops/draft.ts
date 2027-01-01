@@ -110,10 +110,13 @@ export interface Operation {
   removes: boolean;
   args: z.ZodObject;
   example: Record<string, unknown>;
+  /** puts arguments of a clear meaning but another shape right, before they are judged */
+  shape?(args: Record<string, unknown>, model: AppModel): Record<string, unknown>;
   run(draft: Draft, args: Record<string, unknown>): void;
 }
 export function operation<S extends z.ZodRawShape>(d: {
   op: ModelOpName; about: string; who: OpActor[]; removes?: boolean; args: S; example: Record<string, unknown>;
+  shape?: Operation['shape'];
   run(draft: Draft, args: z.infer<z.ZodObject<S, z.core.$strict>>): void;
 }): Operation {
   return { ...d, removes: d.removes ?? false, args: z.strictObject(d.args) as unknown as z.ZodObject, run: d.run as Operation['run'] };

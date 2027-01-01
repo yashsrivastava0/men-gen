@@ -6,6 +6,15 @@ import { building, ok, seedOps, small, store, why, wish } from './fixture.ts';
 
 describe('operations', () => {
   it('has help for every named operation', () => expect(opHelp.map((h) => h.op)).toEqual([...MODEL_OPS]));
+  it('shows the whole shape of the look in the help and in a refusal, and that example works as it is (a real model was refused 8 times)', () => {
+    const { example } = opHelp.find((h) => h.op === 'look.set')!;
+    const artist = { ...building, actor: 'art-director' as const };
+    const look = ok(small, [example as ModelOp], artist).look;
+    expect([look.character.in_short, look.fonts.map((f) => f.family), look.motion[0]!.easing, look.parts['ItemRow']!.looks].every((v) => v.length > 0)).toBe(true);
+    const r = store.apply(small, [{ op: 'look.set', why, character: 7 }], artist);
+    expect(r).toMatchObject({ ok: false, code: 'bad_args' });
+    if (!r.ok) for (const shape of ['"in_short"', '"must_not"', '"line_height"', '"without_motion"', '"looks"']) expect(r.why).toContain(shape);
+  });
   it('leaves every reference resolved and raises the version once for one call', () => {
     expect(store.check(small)).toEqual([]);
     expect(small.model_version).toBe(2);
@@ -62,5 +71,25 @@ describe('operations', () => {
     expect(ok(small, fonts('young serif'), director).look.fonts[0]!.family).toBe('Young Serif');
     expect(ok(small, fonts('system-ui'), director).look.fonts[0]!.family).toBe('system-ui');
     expect(opHelp.find((h) => h.op === 'look.set')!.about).toContain('Bricolage Grotesque (');
+  });
+  it('takes a look whose meaning is clear in another shape, and keeps it in the shape of the record', () => {
+    const director = { ...wish, actor: 'art-director' as const };
+    const first = store.apply(small, [
+      { op: 'look.set', why, character: 'A quiet counter.', fonts: { title: { family: 'Young Serif', size: 24 }, body: 'Commissioner' } },
+      { op: 'look.set', why, motion: { press: { ms: 100 }, enter: { duration_ms: '240', how_fast: 'slow, ease-in-out' } }, parts: { ItemRow: 'a hairline' } },
+    ], director);
+    if (!first.ok) throw new Error(first.why);
+    const { look } = first.model;
+    expect(look.character.in_short).toBe('A quiet counter.');
+    expect(look.fonts).toEqual([
+      { role: 'title', family: 'Young Serif', points: 24, weight: 600, line_height: 1.25, note: '' },
+      { role: 'body', family: 'Commissioner', points: 16, weight: 400, line_height: 1.45, note: '' },
+    ]);
+    expect(look.motion.map((m) => [m.name, m.duration_ms, m.easing])).toEqual([['press', 100, 'ease-out'], ['enter', 240, 'ease-in-out']]);
+    expect(look.motion.every((m) => m.how_fast && m.without_motion)).toBe(true);
+    expect(look.parts['ItemRow']).toEqual({ looks: 'a hairline', states: '' });
+    // what is kept is the record's shape, so the gate's replay on the newest model gives the same
+    expect(ok(small, first.applied, director).look).toEqual(look);
+    expect(store.apply(small, [{ op: 'look.set', why, fonts: 'something nice' }], director)).toMatchObject({ ok: false, code: 'bad_args' });
   });
 });
