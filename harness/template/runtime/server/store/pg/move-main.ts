@@ -4,9 +4,8 @@
  */
 import { app } from '../../../../shared/generated/app';
 import { shapeVersion, tables } from '../../../../shared/generated/tables';
-import type { Dump, Store } from '../contract';
 import { readStoreFile } from '../memory/file';
-import { asThisVersion, isNewer, moveIntoPg, type MoveReport } from './move';
+import { isNewer, moveIntoPg, moveKnown } from './move';
 import { openPgStore } from './open';
 
 async function main(): Promise<void> {
@@ -17,18 +16,12 @@ async function main(): Promise<void> {
   try {
     const report = saved.app !== app.slug ? { ok: false, counts: {}, different: [], say: `The saved data belongs to the app "${saved.app}".` }
       : saved.shape < shapeVersion ? { ok: false, counts: {}, different: [], say: `The saved data has shape ${saved.shape}, the app has ${shapeVersion}. Start the app once on the saved file, then move.` }
-      : isNewer(saved, shapeVersion, tables) ? await newer(saved.tables, store)
+      : isNewer(saved, shapeVersion, tables) ? await moveKnown(saved.tables, tables, store)
       : await moveIntoPg(saved.tables, store);
     console.log(JSON.stringify(report));
     process.exitCode = report.ok ? 0 : 1;
   } finally { await store.close(); }
 }
-async function newer(saved: Dump, store: Store): Promise<MoveReport> {
-  const { rows, left } = asThisVersion(saved, tables);
-  const report = await moveIntoPg(rows, store);
-  return report.ok && left ? { ...report, say: `${report.say} ${left} values that a newer version added stay in the saved file.` } : report;
-}
-
 main().catch((error: unknown) => {
   console.log(JSON.stringify({ ok: false, counts: {}, different: [], say: error instanceof Error ? error.message : String(error) }));
   process.exitCode = 1;

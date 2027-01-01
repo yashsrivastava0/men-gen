@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 // loaded by a path in a variable: the template is type-checked by its own project, not by the harness
 const MOVE = '../../../template/runtime/server/store/pg/move.ts';
 const { asThisVersion, isNewer } = (await import(/* @vite-ignore */ MOVE)) as {
-  asThisVersion(saved: unknown, tables: unknown): { rows: unknown; left: number };
+  asThisVersion(saved: unknown, tables: unknown): { rows: unknown; left: unknown };
   isNewer(saved: { shape: number; tables: unknown }, shapeVersion: number, tables: unknown): boolean;
 };
 
@@ -24,6 +24,6 @@ it('leaves newer fields and tables behind, keeps the server\'s own tables, and c
   };
   expect(asThisVersion(saved, tables)).toEqual({
     rows: { GymClass: [{ id: 'a', name: 'Yoga' }, { id: 'b', name: 'Spin' }], _marks: saved._marks },
-    left: 2,
+    left: { rows: { Notice: 1 }, values: 1, choices: 0, filled: 0 },
   });
 });
