@@ -19,33 +19,37 @@ import { buildOptions, composeHarness, type Harness } from '../../src/compose/in
 import type { AppModel, BuildSnapshot, PublicationRecord, UserAction } from '../../src/contracts/index.ts';
 import { HARNESS_ROOT, newId } from '../../src/core/index.ts';
 import { BOOKS, tempFolder } from './books.ts';
+import { boxAddition } from './box-addition.ts';
 
 const git = async (dir: string, ...args: string[]) => (await promisify(execFile)('git', ['-C', dir, ...args])).stdout.trim();
 const MOST_WAITS = 30; // each one is an approval or a question; more means that the build goes round in circles
-const HOURS = 7_200_000; // measured on 4 Linux cores: the shared parts take 17 minutes and each later phase about 20; slow, not stuck
+const HOUR = 3_600_000;
 
 interface Way {
   book: string; tiles: number;
   words: [old: string, next: string]; // a text on a screen, and what it becomes
   field: { wish: string; thing: string; name: string };
   remove: { wish: string; screen: string; button: string };
-  add: { folder: string; screen: string } | null;
+  add: { folder: (into: string) => Promise<string>; screen: string };
+  hours: number; // the most one step may take; measured on 4 Linux cores: slow, not stuck
 }
 const WAYS: Record<string, Way> = {
   box: {
     book: BOOKS.boxByBox, tiles: 20, words: ['Start our move', 'Begin our move'],
     field: { wish: 'add a "Shelf" field to the box', thing: 'Box', name: 'shelf' },
-    remove: { wish: 'remove the "Copy our address" button', screen: 'SCR-018', button: 'Copy our address' }, add: null,
+    remove: { wish: 'remove the "Copy our address" button', screen: 'SCR-018', button: 'Copy our address' },
+    add: { folder: (into) => boxAddition(BOOKS.boxByBox, into), screen: 'SCR-021' }, hours: 4,
   },
   gym: {
     book: BOOKS.gym, tiles: 8, words: ['Classes this week', 'Classes for this week'],
     field: { wish: 'add a "Coach note" field to the gym class', thing: 'GymClass', name: 'coach_note' },
     remove: { wish: 'remove the "Sign out" button', screen: 'SCR-007', button: 'Sign out' },
-    add: { folder: join(HARNESS_ROOT, 'tests/fixtures/gym-add-booking-rules'), screen: 'SCR-009' },
+    add: { folder: async () => join(HARNESS_ROOT, 'tests/fixtures/gym-add-booking-rules'), screen: 'SCR-009' }, hours: 2,
   },
 };
 const which = process.env['PRACTICE_BOOK'] === 'gym' ? 'gym' : 'box';
 const way = WAYS[which]!;
+const HOURS = way.hours * HOUR;
 const from = process.env['PRACTICE_FROM'] ? resolve(process.env['PRACTICE_FROM']) : null;
 const save = process.env['PRACTICE_SAVE'] ? resolve(process.env['PRACTICE_SAVE']) : null;
 
@@ -124,6 +128,12 @@ describe(`the whole way in practice: ${which}`, () => {
     expect(said.ok, `${JSON.stringify(action)}: ${said.say}`).toBe(true);
   };
   const liveModel = (): Promise<AppModel> => createAppModelStore().load(harness.paths.live);
+  /** the words on the buttons of the screen that loses one */
+  const buttons = async (): Promise<string[]> => {
+    const model = await liveModel();
+    const words = model.words[model.app.languages[0]!]!;
+    return Object.values(model.screens[way.remove.screen]!.actions).map((a) => words[a.word]?.text ?? '');
+  };
   const wordsOf = async (): Promise<string[]> => {
     const model = await liveModel();
     return Object.values(model.words[model.app.languages[0]!] ?? {}).map((w) => w.text);
@@ -217,21 +227,17 @@ describe(`the whole way in practice: ${which}`, () => {
   }, HOURS);
 
   it('takes a removal', async () => {
-    const button = async (): Promise<string[]> => {
-      const model = await liveModel();
-      const words = model.words[model.app.languages[0]!]!;
-      return Object.values(model.screens[way.remove.screen]!.actions).map((a) => words[a.word]?.text ?? '');
-    };
-    expect(await button()).toContain(way.remove.button);
+    expect(await buttons()).toContain(way.remove.button);
     await change(way.remove.wish);
-    expect(await button()).not.toContain(way.remove.button);
+    expect(await buttons()).not.toContain(way.remove.button);
   }, HOURS);
 
-  it.skipIf(!way.add)('takes a new screen with `add`', async () => {
-    await stageAddition(harness.paths, way.add!.folder);
+  it('takes a new screen with `add`, and keeps what the person removed', async () => {
+    await stageAddition(harness.paths, await way.add.folder(join(temp.dir, '.addition')));
     await change(ADDITION_WISH);
     await dropStaged(harness.paths);
-    expect((await liveModel()).screens[way.add!.screen]).toBeDefined();
+    expect((await liveModel()).screens[way.add.screen]).toBeDefined();
+    expect(await buttons()).not.toContain(way.remove.button);
   }, HOURS);
 
   it('goes back to the version of the first preview', async () => {
@@ -240,7 +246,7 @@ describe(`the whole way in practice: ${which}`, () => {
     const words = await wordsOf();
     expect(words).toContain(way.words[0]);
     expect(words).not.toContain(way.words[1]);
-    if (way.add) expect((await liveModel()).screens[way.add.screen]).toBeUndefined();
+    expect((await liveModel()).screens[way.add.screen]).toBeUndefined();
   }, HOURS);
 
   it('builds the backend and comes to the second preview', async () => {
