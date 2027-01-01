@@ -38,7 +38,7 @@ node src/cli/main.ts models --model muse-spark-1.3
 | --- | --- | --- |
 | `config/vendors/anthropic.yaml` | `ANTHROPIC_API_KEY` | a whole build |
 | `config/vendors/gemini.yaml` | `GEMINI_API_KEY` | a whole build, if the account's daily limit per model allows it |
-| `config/vendors/meta.yaml` | `META_API_KEY` | Meta's Muse models for backups too, whatever other keys there are: Ember falls back to Spark (Meta's own service has no Llama; take a Llama from OpenRouter). Not yet tried live |
+| `config/vendors/meta.yaml` | `META_API_KEY` | Meta's Muse models for backups too, whatever other keys there are: Ember falls back to Spark. Every request says its level, largest answer and a random ID of the build (Meta's own service has no Llama; take a Llama from OpenRouter). Not yet tried live |
 | `config/vendors/openrouter.yaml` | `OPENROUTER_API_KEY` | `check` and a few small tasks (50 requests a day without bought credits) |
 
 Groq has no file: its free account allows 8,000 tokens a minute, far below one worker's first request.

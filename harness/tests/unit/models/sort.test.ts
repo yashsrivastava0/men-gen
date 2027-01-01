@@ -1,7 +1,7 @@
 /** Vendor errors as the vendors word them, and what the harness does about each. */
 import { describe, expect, it } from 'vitest';
 import type { VendorProblem } from '../../../src/contracts/index.ts';
-import { oneModelOnly, otherModelHelps, sortProblem, waitMs } from '../../../src/models/sort.ts';
+import { oneModelOnly, otherModelHelps, plainWords, sortProblem, waitMs } from '../../../src/models/sort.ts';
 import { retryDelayIn } from '../../../src/models/stream.ts';
 
 const retry = { per_request: 5, first_wait_s: 1, max_wait_s: 600 };
@@ -33,6 +33,9 @@ const CASES: [string, string, VendorProblem][] = [
   ['Anthropic, busy', '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}', 'try_again'],
   ['OpenAI, no money', '429 You exceeded your current quota, please check your plan and billing details. insufficient_quota', 'billing'],
   ['a wrong key', '401 {"error":{"type":"authentication_error","message":"invalid x-api-key"}}', 'key'],
+  ['Meta, no credit', 'meta API error (402): 402 status code (no body)', 'billing'],
+  ['Meta, whose request is it', 'meta API error (400): 400 Missing required parameter: safety_identifier', 'key'],
+  ['Meta, traffic that rose too fast', 'meta API error (429): 429 Too many requests [retry after 60000 ms]', 'try_again'],
   ['too long', '400 {"error":{"message":"prompt is too long: 1000001 tokens > 1000000 maximum"}}', 'too_long'],
   ['Gemini blocks the words', 'Provider stopped with: BLOCKLIST', 'refused'],
 ];
@@ -67,5 +70,18 @@ describe('what another model of the same vendor can help with', () => {
     const helps = (text: string): boolean => otherModelHelps(sortProblem({ stopReason: 'error', errorMessage: text }), text);
     expect(['429 rate limit', '503 unavailable', 'error busy: m has only answered with errors for 10 minutes.', 'The model refused to complete the request'].map(helps)).toEqual([true, true, true, true]);
     expect(['error outage: no answer', 'Connection error. (ECONNRESET)', '401 no', '402 no', 'error budget: x'].map(helps)).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe('what a person is told', () => {
+  const told = (text: string): string | null => plainWords(sortProblem({ stopReason: 'error', errorMessage: text }), text);
+  it.each([
+    ['meta API error (402): 402 status code (no body)', /no credit left.*Add credit there, then resume/],
+    ['meta API error (400): 400 Missing required parameter: safety_identifier', /safety identifier.*nothing personal.*account/],
+    ['meta API error (429): 429 Too many requests [retry after 60000 ms]', /too busy.*Wait a few minutes, then resume/],
+    ['401 invalid_api_key', /did not accept the key/],
+  ])('%s', (text, words) => expect(told(text)).toMatch(words));
+  it('our own limits and errors without better words keep their own', () => {
+    expect(['error total: 5 of 5 is spent', 'error budget: x', 'Connection error. (ECONNRESET)', '400 unknown field'].map(told)).toEqual([null, null, null, null]);
   });
 });

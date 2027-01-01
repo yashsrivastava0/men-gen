@@ -4,6 +4,7 @@ import type { Parts } from '../../../src/conductor/parts.ts';
 import { recover } from '../../../src/conductor/recovery.ts';
 import { afterWorker, startWorker } from '../../../src/conductor/worker.ts';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
+import { plainWords } from '../../../src/models/sort.ts';
 
 const record = (o: Partial<TaskRecord>): TaskRecord => ({
   id: 't', build: 'b', kind: 'shared', role: 'calls', phase: '2b', status: 'running', step: 'building', attempt: 1, lease: ['shared/calls/tasks/'], holds_lease: true,
@@ -109,6 +110,16 @@ describe('a worker that was paused (B10)', () => {
   it('goes on in the conversation it was in, after a pause and after the money ran out', async () => {
     expect(await started('paused')).toBe('cnv_1');
     expect(await started('provider', 'budget')).toBe('cnv_1');
+  });
+
+  it('pauses with what the service means and what to do, in plain words', async () => {
+    const f = fake(record({}));
+    const saved: unknown[] = [];
+    Object.assign(f.p.d.state, { saveBuild: async (b: unknown) => void saved.push(b), emit: () => {} });
+    Object.assign(f.p.d.modelPort, { plainWords });
+    (f.p.flights as unknown as { pauseAll: () => void }).pauseAll = () => {};
+    await afterWorker(f.p, 't', 1, { kind: 'provider', why: 'meta API error (402): 402 status code (no body)', problem: 'billing', used: record({}).used, lastResults: [] });
+    expect(saved).toEqual([{ status: 'paused', paused_because: expect.stringMatching(/no credit left.*then resume\. Nothing is lost\.$/) }]);
   });
 
   it('starts a new one where the service may answer with another model', async () => {

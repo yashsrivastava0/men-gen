@@ -262,7 +262,8 @@ async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
   if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true, replay: undefined } }));
   // the vendor port's words: how much is spent, and the exact settings line to raise (O3)
   if (r.why.startsWith('error total: ')) return pauseBuild(p, `A spend limit over all builds is reached: ${r.why.slice('error total: '.length)}`);
-  await pauseBuild(p, passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
+  const plain = r.problem ? d.modelPort.plainWords?.(r.problem, r.why) : null;
+  await pauseBuild(p, plain ? `${plain} Nothing is lost.` : passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
 }
 
 export async function pauseBuild(p: Parts, because: string): Promise<void> {

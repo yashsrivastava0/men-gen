@@ -166,6 +166,8 @@ export interface ModelPort {
   waitBeforeRetry(problem: VendorProblem, attempt: number, message?: string): number | null; // ms, null: do not retry
   /** the trouble belongs to this one model (busy, refusing, its own allowance used up), so another model of the same vendor may still answer */
   otherModelHelps?(problem: VendorProblem, message: string): boolean;
+  /** one or two sentences for a person: what the vendor's answer means and what to do; null: no better words than the error */
+  plainWords?(problem: VendorProblem, message: string): string | null;
   /** one question, one answer, no tools (comparing tests with the book, a sentence for the user) */
   ask(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }): Promise<{ text: string; cost_micro_usd: number }>;
   probe(jobs: JobName[]): Promise<IntakeItem[]>; // R1 to R6

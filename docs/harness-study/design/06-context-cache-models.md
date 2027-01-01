@@ -475,6 +475,7 @@ All calls go through one port around `pi-ai`. It owns retries (Pi set to 0), wai
 | 429 with `retry-after`, 500, 502, 503, 504, 529, network reset, error inside a stream, OpenAI `slow_down` | `try_again` | wait what the server says, else 1 s doubling with jitter. After `retry.per_request`: backup, also another model of the same vendor |
 | 429 "ramp limit" | `ramp` | spread the starts, halve workers |
 | 401, 402, 403; OpenAI `insufficient_quota` (it arrives as 429); Claude spend cap (429, no `retry-after`, `enforced_spend_limit_reached`) or your own spend limit (400 "specified API usage limits"); a vendor's "no balance" code | `money_or_key` | no retry. If the job's backup is **another vendor**, use it (new conversation); else **pause the whole build once**. Tell the operator either way |
+| 400 that names `safety_identifier` (Meta; every request to it carries the build's hashed random ID) | `key` | as above: pause once, in plain words |
 | "prompt too long", `model_context_window_exceeded` | `too_long` | harness fault; handover |
 | 400 "thinking block bound to a different conversation" | `history_edited` | harness fault; handover |
 | other 400, unknown model | `bad_request` | harness fault; no retry |

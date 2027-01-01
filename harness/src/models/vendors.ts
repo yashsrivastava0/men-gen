@@ -11,7 +11,7 @@ import { OPENAI_MODELS } from '@earendil-works/pi-ai/providers/openai.models';
 import { OPENROUTER_MODELS } from '@earendil-works/pi-ai/providers/openrouter.models';
 import type { Api, Model, ProviderStreams } from '@earendil-works/pi-ai';
 import type { ModelRecord } from '../contracts/index.ts';
-import { HarnessError, rememberSecret } from '../core/index.ts';
+import { HarnessError, rememberSecret, sha256 } from '../core/index.ts';
 
 /** What a web search may do: how many searches, and only on these sites. */
 export interface SearchLimits { uses: number; domains: string[] }
@@ -21,7 +21,7 @@ export interface VendorSearch {
   seen(event: unknown): { asked: number; found: number };
 }
 
-interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams; search?: VendorSearch; fix?: (payload: unknown) => unknown }
+interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams; search?: VendorSearch; fix?: (payload: unknown, build?: string) => unknown }
 
 type Payload = { tools?: unknown[] };
 interface Event { type?: string; content_block?: { type?: string; name?: string; content?: unknown }; item?: { type?: string; status?: string } }
@@ -55,7 +55,7 @@ const VENDORS: Record<string, Vendor> = {
   openrouter: { api: 'openai-completions', baseUrl: 'https://openrouter.ai/api/v1', keys: ['OPENROUTER_API_KEY'], catalog: OPENROUTER_MODELS, streams: () => openAICompletionsApi() as ProviderStreams },
   groq: { api: 'openai-completions', baseUrl: 'https://api.groq.com/openai/v1', keys: ['GROQ_API_KEY'], catalog: GROQ_MODELS, streams: () => openAICompletionsApi() as ProviderStreams },
   // Meta Model API, the Muse models: it speaks OpenAI's Responses shape
-  meta: { api: 'openai-responses', baseUrl: 'https://api.meta.ai/v1', keys: ['META_API_KEY'], catalog: META_MODELS, streams: () => openAIResponsesApi() as ProviderStreams, fix: picturesFromTheUser },
+  meta: { api: 'openai-responses', baseUrl: 'https://api.meta.ai/v1', keys: ['META_API_KEY'], catalog: META_MODELS, streams: () => openAIResponsesApi() as ProviderStreams, fix: forMeta },
 };
 
 /**
@@ -72,6 +72,15 @@ function signGoogleCalls(payload: unknown): unknown {
       return { ...content, parts: content.parts!.map((part) => (part === first ? { ...part, thoughtSignature: 'skip_thought_signature_validator' } : part)) };
     }),
   };
+}
+
+/**
+ * Meta may refuse a request that does not say whose it is (400, `safety_identifier`), so every request says it: the
+ * build's random ID, hashed. Nothing about a person or the app is in it.
+ */
+function forMeta(payload: unknown, build?: string): unknown {
+  const body = picturesFromTheUser(payload);
+  return build ? { ...(body as object), safety_identifier: sha256(build).slice(0, 32) } : body;
 }
 
 /**
@@ -111,7 +120,7 @@ export const keyNamesOf = (vendor: string): string[] => VENDORS[vendor]?.keys ??
 export const vendorNames = (): string[] => Object.keys(VENDORS);
 export const searchOf = (vendor: string): VendorSearch | undefined => VENDORS[vendor]?.search;
 /** What one vendor needs changed in a request just before it is sent; most need nothing. */
-export const fixRequest = (vendor: string, payload: unknown): unknown => VENDORS[vendor]?.fix?.(payload) ?? payload;
+export const fixRequest = (vendor: string, payload: unknown, build?: string): unknown => VENDORS[vendor]?.fix?.(payload, build) ?? payload;
 
 /** What to do when no model has a key. `choices`: the models these settings can pick at all, so nobody is sent for another vendor's key. */
 export function noKeyHelp(models: Record<string, ModelRecord>, choices: string[] = Object.keys(models)): string {

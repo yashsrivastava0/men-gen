@@ -19,12 +19,13 @@ export async function askOnce(port: Pick<ModelPort, 'streamFor'>, model: Resolve
 }
 
 export async function ask(
-  port: Pick<ModelPort, 'streamFor' | 'resolve' | 'sort' | 'waitBeforeRetry'>, clock: Clock, costOfTask: () => number,
+  port: Pick<ModelPort, 'streamFor' | 'resolve' | 'sort' | 'waitBeforeRetry' | 'plainWords'>, clock: Clock, costOfTask: () => number,
   job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }, options?: PortOptions,
 ): Promise<{ text: string; cost_micro_usd: number }> {
   const before = costOfTask();
   const main = port.resolve(job);
   const other = port.resolve(job, { backup: true });
+  let plain: string | null = null;
   let last = 'no model of this job has a web search';
   const models = other.record.id === main.record.id ? [main] : [main, other];
   let helps = true; // a key or an account that fails for one model fails for the vendor's other models too
@@ -42,9 +43,10 @@ export async function ask(
       if (problem === 'budget') throw new HarnessError('budget', last);
       const wait = port.waitBeforeRetry(problem, attempt, last);
       helps = otherModelHelps(problem, last);
+      plain = port.plainWords?.(problem, last) ?? null;
       if (wait === null) break;
       await clock.sleep(wait);
     }
   }
-  throw new HarnessError('model', `The model did not answer the question for ${job}: ${last}`);
+  throw new HarnessError('model', `The model did not answer the question for ${job}: ${plain ? `${plain} (${last})` : last}`);
 }
