@@ -74,9 +74,11 @@ export async function rollBack(d: GateDeps, preview: Preview, pub: PublicationRe
     head = await d.workspace.revertLiveTo(pub.previous_commit, `Go back: ${why.split('\n')[0]!.slice(0, 120)}`);
   }
   await d.probe?.('live-back');
-  await preview.rollback(pub, head);
-  await d.state.addPublication(line(d, pub, { state: 'rolled_back', commit: head, why: `undid ${broken.slice(0, 12)}: ${why}`.slice(0, 500) }));
-  d.state.emit('rolled_back', { publication: pub.id, why: why.slice(0, 300) });
+  // the record must follow live even when the preview cannot be put back: a record behind it blocks every later publish
+  let stuck = '';
+  try { await preview.rollback(pub, head); } catch (error) { stuck = ` (the preview did not come back: ${messageOf(error)})`; }
+  await d.state.addPublication(line(d, pub, { state: 'rolled_back', commit: head, why: `undid ${broken.slice(0, 12)}: ${why}${stuck}`.slice(0, 500) }));
+  d.state.emit('rolled_back', { publication: pub.id, why: `${why}${stuck}`.slice(0, 300) });
 }
 
 /** Step 10. Every part may already be done, so it can be repeated after a crash. */
