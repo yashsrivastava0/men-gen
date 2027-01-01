@@ -88,10 +88,11 @@ flowchart TB
 | rules | role, rules for rule code (3k) | book rules and shapes (10-15k), app model (3-5k) | the job | 30-40k |
 | calls | role, store contract (3k) | one area's calls and rules (5-12k) | the job | 25-35k |
 | data | role, demo data rules (2k) | app model (5-8k), shapes, picture style (2k) | the sets to make | 20-30k |
-| kit | role, house rules (3k), library API sheet (8k) | book component list (4k), reference pictures (3-6k) | the job | 35-45k |
+| kit | role, two finished parts of another app, skills (6k) | book component list (1-4k), reference pictures (3-6k) | the list of files with their states, the theme's values, the bar (1k) | 17-25k |
 | example | the screen text, what an example adds, two finished screens of another app (4k) | the group in short (1-3k) | as a screen | 18-25k |
 | screen | screen text, two finished screens of another app (4k) | the group in short (1-3k) | sheet with its calls and rules (2-10k), wiring, nearest approved screen (up to 5k), know-how it needs, demo rows | 18-25k, a book with very full sheets up to 40k |
-| test-writer | role, test rules, starting-state and test ID rules (4k). **No screen code** | group goals (1-2k) | full screen sheet (10-15k) | 25-35k |
+| test-writer, a screen | role, testing API with a whole state file, two skills (3k). **No screen code** | group goals (1-2k) | sheet, what to write, everyday rows, one line each (2-6k) | 8-15k |
+| test-writer, calls | role with one finished file of another app, no skills (2k) | as above | calls, one line for each wanted test with the ID of its title, the rules, everyday rows (3-5k) | 8-10k |
 | reviewer | role, questions, taste rules (4k). **No screen code** | reference and example pictures (3-8k), journey goals (2-4k) | which screens (last, all screens side by side); sheets are read on demand | 25-35k |
 | shared-fixer | role, house rules, kit signatures (7k) | every waiting request of one area (1-3k), change log (1-2k), who imports what (1k) | the job | 25-35k |
 | fixer | role and how to repair (2k) | screen sheet (3-10k) | fault report (1-3k), the files it may repair (up to 9k) | 15-25k |
@@ -109,6 +110,8 @@ flowchart TB
 The two finished screens of the role text are the reference app's own (`tests/fixtures/reference-app`): a test holds them equal, and that app's browser tests pass with them.
 
 **A very large app.** Routes, signatures, types and kit signatures grow with the app. Above a set size, code **cuts the shared block by group**: the facts, users, app rules, route list and look stay the same for everyone; signatures, types and kit signatures shrink to what that group uses. So phase 0 never fails on size. It loses some of the cache, because each group then has its own front.
+
+**Shared changes** are told only to a job that reads the changed folder (`concerns`, `notes.ts`): rules to screens, calls and test writers, demo rows to test writers, the kit to screens. The user's wishes and changes of the model reach everybody.
 
 **The group message** of a screen worker: the group's screens in one line each and the journeys through them. The calls, rules and shared values a screen uses stand in its own sheet, in full, whoever else uses them: what only the neighbours use took more room than the cache saved. A journey's other ways stand in each screen's sheet, and once the kit is written one tag for each part replaces the book's component texts (`kit-lines.ts`).
 

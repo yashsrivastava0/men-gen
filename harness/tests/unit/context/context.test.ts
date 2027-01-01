@@ -211,8 +211,9 @@ describe('what the test writer is given (C1)', () => {
 describe('what a test writer of an area writes (C1)', () => {
   it('a calls area asks for one test of each write and guard only', async () => {
     const { model, paths, context } = await setUp(sampleNames[0]!);
-    const built = await context.build(task({ role: 'test-writer', kind: 'tests', area: 'calls/accounts' }), { appDir: paths.live, model, notes: [] });
-    expect(built.task).toContain('For each call that writes: one test that it saves what it should.');
+    const built = await context.build(task({ role: 'test-writer', kind: 'tests', area: 'calls/tasks' }), { appDir: paths.live, model, notes: [] });
+    expect(built.task).toMatch(/a test for each line here[\s\S]*\n- OP-\d+ \w+: what it saves/);
+    expect(built.system[1]).not.toContain('starting-states');
     expect(built.system[1]).toContain('startCalls');
   });
 });

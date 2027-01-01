@@ -1,7 +1,7 @@
 /** Notes about shared changes, and the handover to a fresh conversation. Written by code, never by a model (design 6.8, 6.9). */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { SharedNote, TaskRecord } from '../contracts/index.ts';
+import type { RoleName, SharedNote, TaskRecord } from '../contracts/index.ts';
 import { redact } from '../core/index.ts';
 import { clean, line, oneLine } from './text.ts';
 
@@ -11,6 +11,26 @@ export function noteText(note: SharedNote): string {
     oneLine(note.what), ...line('Replaces', note.replaces, '  '), ...line('How', note.how, '  '),
     ...line('Files', [...note.files].sort().join(', '), '  '), 'Your copy holds this revision. Your own files were not touched.',
   ].join('\n'));
+}
+
+/** The folders whose change a job feels: it imports from them, or its tests run on them. */
+const READS: Partial<Record<RoleName, RegExp>> = {
+  kit: /^frontend\/(kit|theme|base)\//, 'art-director': /^frontend\/(kit|theme)\//, reviewer: /^frontend\/(kit|theme)\//,
+  screen: /^(frontend\/(kit|theme|base)|shared\/(rules|calls))\//, example: /^(frontend\/(kit|theme|base)|shared\/(rules|calls))\//,
+  calls: /^shared\/(rules|calls)\//, backend: /^(backend|shared\/(rules|calls))\//, rules: /^shared\/rules\//, data: /^shared\/demo\//,
+  'test-writer': /^shared\/(demo|rules|calls)\//,
+};
+const DRAWS = new Set<RoleName>(['kit', 'art-director', 'reviewer', 'screen', 'example']);
+
+/**
+ * Whether a worker of this kind is told of a shared change. In the first live build the kit worker was sent the whole note on
+ * new demo orders, answered it, and paid for it in every later turn. A wish of the user and a change of the book reach everybody.
+ */
+export function concerns(note: { kind?: string; area?: string; files?: string[] }, role: RoleName): boolean {
+  const reads = READS[role];
+  if (!reads || note.kind === 'user_wish') return true;
+  if (note.files?.length) return note.files.some((f) => reads.test(f) || /^shared\/(model|generated)\//.test(f));
+  return note.area === 'look' ? DRAWS.has(role) : true;
 }
 
 export async function handoverText(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string> {

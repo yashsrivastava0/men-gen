@@ -44,10 +44,11 @@ function world(script: (r: PracticeRequest, n: number) => PracticeReply, change?
 }
 
 describe('loops without an end', () => {
-  it('no progress: a reminder after 8 turns, stalled after 16', async () => {
+  it('no progress: a reminder after 4 turns without a first file and after 8, stalled after 16', async () => {
     const w = world((_r, n) => say('read', { n }));
     const result = await until(w.clock, w.start([tool('read', (i) => ({ text: `row ${String(i['n'])}` })), DONE]).result);
     expect(result).toMatchObject({ kind: 'stalled', used: { turns: 16 } });
+    expect(JSON.stringify(w.asked[4]!.messages.at(-1))).toContain('nothing written yet');
     expect(JSON.stringify(w.asked[8]!.messages.at(-1))).toContain('Eight turns without a changed file');
   });
   it('the same error with other arguments each time', async () => {

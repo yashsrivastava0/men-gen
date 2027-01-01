@@ -33,18 +33,20 @@ function isStyle(n: ts.Node): boolean {
 function rawLook(file: SourceView): Problem[] {
   const out: Problem[] = [];
   const screen = file.path.startsWith('frontend/screens/');
+  const theme = screen ? 'useLook()' : 'useTheme()';
+  const way = (key: string) => (/radius/i.test(key) ? `radius.full of useTheme() for something round, radius.s, radius.m or radius.l for a corner` : `space(steps), letters(role) or corner of ${theme}`);
   walk(file.sf, (n) => {
-    if (isStringy(n) && COLOUR.test(n.text)) out.push(at(file, 'HR-04', n, `"${n.text}" is not a theme value. Use a colour of useLook().`));
+    if (isStringy(n) && COLOUR.test(n.text)) out.push(at(file, 'HR-04', n, `"${n.text}" is not a theme value. Use a colour of ${theme}.`));
     const pair = ts.isPropertyAssignment(n) ? { key: keyOf(n.name), value: n.initializer, style: true }
       : ts.isJsxAttribute(n) && n.initializer ? { key: keyOf(n.name), value: ts.isJsxExpression(n.initializer) ? n.initializer.expression : n.initializer, style: false } : null;
     if (!pair?.value) return;
     if (COLOUR_KEY.test(pair.key)) {
-      for (const t of possibleTexts(pair.value)) if (t.whole && /^[a-z]+$/i.test(t.text) && CSS_COLOURS.has(t.text.toLowerCase()) && !FREE_COLOURS.test(t.text)) out.push(at(file, 'HR-04', t.node, `"${t.text}" is not a theme value. Use a colour of useLook().`));
+      for (const t of possibleTexts(pair.value)) if (t.whole && /^[a-z]+$/i.test(t.text) && CSS_COLOURS.has(t.text.toLowerCase()) && !FREE_COLOURS.test(t.text)) out.push(at(file, 'HR-04', t.node, `"${t.text}" is not a theme value. Use a colour of ${theme}.`));
     }
     if (!pair.style || !isStyle(n)) return;
     const raw = rawNumber(pair.value);
-    if (raw && (SIZE_KEY.test(pair.key) || (screen && BOX_KEY.test(pair.key)))) out.push(at(file, 'HR-04', pair.value, `${pair.key}: ${raw} is not a theme value. Use space, letters or corner of useLook().`));
-    if (FONT_KEY.test(pair.key) && possibleTexts(pair.value).some((t) => t.whole)) out.push(at(file, 'HR-04', pair.value, `${pair.key} is written by hand. Use letters of useLook().`));
+    if (raw && (SIZE_KEY.test(pair.key) || (screen && BOX_KEY.test(pair.key)))) out.push(at(file, 'HR-04', pair.value, `${pair.key}: ${raw} is not a theme value. Use ${way(pair.key)}.`));
+    if (FONT_KEY.test(pair.key) && possibleTexts(pair.value).some((t) => t.whole)) out.push(at(file, 'HR-04', pair.value, `${pair.key} is written by hand. Use letters(role) of ${theme}.`));
   });
   return out;
 }

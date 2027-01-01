@@ -77,6 +77,14 @@ describe('check (design 7.3)', () => {
     expect(step(r, 'book').problems.map((p) => p.check)).toEqual(['BK-stub']);
     expect(step(await checks.whole(live, model), 'book').verdict).toBe('pass');
   });
+  it('asks a handler for each failure it can answer, not for the broken server the runtime answers itself', async () => {
+    const m = structuredClone(model);
+    m.calls['giveBack']!.errors = { server: { status: 500, when: 'the server failed' }, mail_lost: { status: 502, when: 'no mail went out' }, not_found: { status: 404, when: 'no such tool' } };
+    const path = 'shared/calls/tools/giveBack.ts';
+    put(path, "import { handle } from '@server';\nexport default handle('giveBack', async () => ({ tool: null }));\n");
+    const r = await checks.check({ appDir: live, model: m, task: { ...task([path]), role: 'calls', screen: null, area: 'tools', lease: ['shared/calls/tools/'] } as unknown as TaskRecord });
+    expect(step(r, 'book').problems.filter((p) => p.check === 'BK-error').map((p) => p.got)).toEqual(['mail_lost', 'not_found']);
+  });
   it('accepts an exception only from an answered request', async () => {
     put(SCREEN, 'export default function Screen() { console.log(1); return null; }\n');
     const item = { id: 'req_1', task: 'tsk_1', screen: 'SCR-003', items: [{ kind: 'exception', what: 'HR-28 for now', why: 'x' }] };
@@ -160,7 +168,7 @@ describe('from the model', () => {
     put('tests/SCR-003/screen.spec.ts', "test.only('SCR-003.title works', async ({ world, page }) => { await world.load('none'); await page.waitForTimeout(5); a.id('SCR-003.zzz'); });\ntest('no line', async () => {});\n");
     put('tests/SCR-003/states/bad.json', '{"base":"huge"}');
     const text = (await checks.lintTests(live, model, 'SCR-003')).map((p) => p.message).join('\n');
-    for (const part of ['test.only is not allowed', 'waits a fixed time', 'names no line', '"SCR-003.zzz" is not an ID', '"none" is not there', 'not valid at base']) expect(text).toContain(part);
+    for (const part of ['test.only is not allowed', 'waits a fixed time', 'names no line', '"SCR-003.zzz" is not an ID', '"none" is not there', 'Write "base": "typical"']) expect(text).toContain(part);
   });
   it('judges contrast, size and overlap from numbers', () => {
     expect(contrastProblems('S', [{ id: 'a', colour: '#777777', behind: '#ffffff', large: false }, { id: 'b', colour: '#777777', behind: '#ffffff', large: true }]).map((p) => p.symbol)).toEqual(['a']);

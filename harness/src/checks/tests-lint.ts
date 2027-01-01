@@ -39,6 +39,13 @@ function unopened(text: string, sheet: AppModel['screens'][string] | undefined):
   }
 }
 
+/** The line a title without one most likely means: the call it names, or else the one its body makes. */
+function fitting(model: AppModel, made: ts.CallExpression, title: string, screen: string | null): string {
+  const calls = Object.keys(model.calls);
+  const name = calls.find((c) => title.includes(c)) ?? calls.find((c) => made.getText().includes(`'${c}'`));
+  return name && !screen ? `"${model.calls[name]!.id} "` : `the line, such as ${screen ?? 'SCR-…'}.t1`;
+}
+
 export async function lintTests(appDir: string, model: AppModel, screen: string | null, max: number | null): Promise<Problem[]> {
   const out: Problem[] = [];
   const files = (await listFiles(join(appDir, 'tests'))).map((f) => `tests/${f}`)
@@ -97,7 +104,7 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       const before = (ts.getLeadingCommentRanges(file.text, n.parent.pos) ?? []).map((r) => file.text.slice(r.pos, r.end)).join(' ');
       const named = [...`${title} ${before}`.matchAll(LINE)].map((m) => m[1]!);
       named.forEach((l) => tested.add(l));
-      if (!named.length) say(path, file.line(n), `The test "${title.slice(0, 60)}" names no line of the book. Start its title with the line, such as ${screen ?? 'SCR-…'}.t1.`, title);
+      if (!named.length) say(path, file.line(n), `The test "${title.slice(0, 60)}" names no line of the book. Start its title with ${fitting(model, n, title, screen)}.`, title);
       else if (!named.some((l) => lines.has(l))) say(path, file.line(n), `The book has no line ${named.join(', ')}.`, title);
     });
   }
