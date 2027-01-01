@@ -136,7 +136,10 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user,
     ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : on.values },
   };
+  // a screen opened with values needs its everyday world by this name, for the checks made by code
+  const everyday = needsOfScreen(model, s.id).some((n) => n.required) ? [{ path: `tests/${s.id}/states/typical.json`, content: `${JSON.stringify(state, null, 2)}\n` }] : [];
   return [
+    ...everyday,
     ...namedStates(model, s, state, on.pick),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
