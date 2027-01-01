@@ -111,6 +111,24 @@ describe('refresh and load again', () => {
   });
 });
 
+describe('other data in an app where nobody signs in', () => {
+  it('a screen that stays open is told to read again, though there is no user who changed', async () => {
+    const { rt, sent } = fake();
+    let life = -1; const reads: number[] = [];
+    // what useCall does: its effect runs again when `life` is another number
+    const look = () => { if (life !== rt.answers.life()) { life = rt.answers.life(); reads.push(life); void rt.answers.read('list', {}); } };
+    const stop = rt.answers.watch('list', {}, look); look(); await flush();
+    rt.wipe(); await flush(); // the tests and the demo panel load other data
+    await sent[0]!.answer({ value: { rows: 'old' } });
+    expect(rt.answers.view('list', {}).value).toBeNull();
+    expect(reads.length).toBeGreaterThan(1);
+    await sent.at(-1)!.answer({ value: { rows: 'new' } });
+    expect(rt.answers.view('list', {})).toMatchObject({ value: { rows: 'new' }, state: 'ready' });
+    stop();
+    expect(rt.answers.shown('list')).toBe(false);
+  });
+});
+
 describe('which call signs out', () => {
   it('rule 8: a yes to the sign-out call ends the sign-in; a no, or another write, does not', async () => {
     const which = { ...calls, signOut: call('signOut', { method: 'POST', writes: true, path: '/sign-out' }) };
