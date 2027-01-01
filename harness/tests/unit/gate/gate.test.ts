@@ -131,6 +131,11 @@ describe('a batch (design 4.12)', () => {
     expect(pick(10, screen, shared)).toEqual({ kind: 'go', batch: [shared] });
     expect(pick(301, screen, shared)).toEqual({ kind: 'go', batch: [screen] });
     expect(pick(10, screen, tests)).toEqual({ kind: 'go', batch: [tests] });
+    // a batch of one waits to be filled only while something is still being written that could join it
+    const alone = [{ task: screen, since: 0 }];
+    const filling = { max: 5, fillMs: 30_000, maxWaitMs: 300_000 };
+    expect(formBatch(alone, 10, filling, () => false, true)).toEqual({ kind: 'wait', ms: 29_990 });
+    expect(formBatch(alone, 10, filling, () => false, false)).toEqual({ kind: 'go', batch: [screen] });
   });
 });
 

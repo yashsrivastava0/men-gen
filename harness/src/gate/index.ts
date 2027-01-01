@@ -57,8 +57,9 @@ export function createGate(d: GateDeps): Gate {
     for (const w of queue.ready((id) => d.state.task(id))) { // cancelled or stopped while it waited
       if (w.task.status !== 'publishing') queue.settle(w.task.id, { verdict: 'did-not-run', text: 'did-not-run: the task was stopped before it was published.', faults: [], commit: null });
     }
+    const more = d.state.tasks().some((t) => t.status === 'running'); // what is sent in already stands at 'publishing'
     const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
-      { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b));
+      { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b), more);
     if (choice.kind === 'wait') wakeIn(choice.ms);
     if (choice.kind !== 'go') return;
     const ids = choice.batch.map((t) => t.id);
