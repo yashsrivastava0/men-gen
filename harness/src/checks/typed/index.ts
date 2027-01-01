@@ -134,10 +134,18 @@ export function typedSpec(model: AppModel, screenId: string): string {
         if (!(code in a.call.errors)) continue;
         const target = model.screens[f.leads_to];
         if (!f.says && !target) { out.push(`test.skip(${q(`TC-07 ${id} did-not-run: book gap, no words for ${code}`)}, () => undefined);`, ''); continue; }
-        test('TC-07', id, target ? `leads to ${target.id}` : 'shows its words', states, [
+        // A sentence and another screen: the book's "what next" may be a way on, not a jump, so either one counts.
+        // A sentence on a screen that stays must be there.
+        const away = target && target.id !== s.id ? target : undefined;
+        const words = `phone.id(${q(id + a.rows)})`;
+        const there = `(await phone.screen()).screen === ${q(away?.id)}`;
+        const proof = !f.says ? `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(target!.id)});`
+          : away ? `await expect.poll(async () => ${there} || (await ${words}.count()) > 0, { message: 'its words, or the screen they lead to' }).toBe(true);`
+            : `await expect(${words}.first()).toBeVisible();`;
+        test('TC-07', id, !f.says ? `leads to ${target!.id}` : away ? `shows its words or leads to ${away.id}` : 'shows its words', states, [
           ...ready(a),
           `await world.fail(${q(name)}, ${q(code)}, 1);`, `await phone.id(${q(a.at)}).first().click();`,
-          target ? `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(target.id)});` : `await expect(phone.id(${q(id + a.rows)}).first()).toBeVisible();`],
+          proof],
         guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])));
       }
     } else if (model.screens[a.a.leads_to]) {
