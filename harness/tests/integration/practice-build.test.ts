@@ -186,7 +186,9 @@ describe(`the whole way in practice: ${which}`, () => {
     const notRun = [...newest.values()].filter((v) => v.verdict === 'did-not-run');
     expect(end.honest).toMatchObject({ never_on_a_phone: true, stand_in: true });
     expect(end.honest.not_run).toBeGreaterThanOrEqual(notRun.length);
-    expect(end.honest.not_run).toBeGreaterThan(0); // practice mode has no reviewer who looks, and no phone
+    // and says what a stand-in assumed, and which test did not answer the same way twice
+    expect(end.honest.gaps.some((g) => g.startsWith('Assumed: '))).toBe(true);
+    for (const v of newest.values()) if (v.unsteady) expect(end.honest.gaps).toContain(`Unsteady test: ${v.item}`);
   });
 
   // ------------------------------------------------------------- the way on: each step needs the one before it
