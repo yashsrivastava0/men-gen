@@ -30,7 +30,16 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse) {
   // Every test loads its own data into the server it talks to, so two runs on one server would wipe each other's: they take turns.
   const turns = new WeakMap<RunningApp, Promise<unknown>>();
   return function runTests(running: RunningApp, o: RunTestsOptions): Promise<TestRun> {
-    const mine = (turns.get(running) ?? Promise.resolve()).catch(() => undefined).then(() => oneRun(running, o));
+    const asked = deps.clock.ms();
+    const mine = (turns.get(running) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+      const began = deps.clock.ms();
+      const run = await oneRun(running, o);
+      deps.state.log({ // S12
+        kind: 'trial', result: run.verdict, step: 'tests', ...(o.screens ? { screens: o.screens } : {}), ...(o.journeys ? { journeys: o.journeys } : {}),
+        tests: run.results.length, waited_ms: Math.round(began - asked), ms: Math.round(deps.clock.ms() - began),
+      });
+      return run;
+    });
     turns.set(running, mine);
     return mine;
   };

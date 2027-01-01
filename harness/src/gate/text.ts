@@ -1,6 +1,6 @@
 /** What `done` returns: first word pass, fail or did-not-run, then the failures in groups, about 60 lines at most. */
 import { join } from 'node:path';
-import type { Problem, TaskRecord } from '../contracts/index.ts';
+import type { CheckReport, Problem, TaskRecord } from '../contracts/index.ts';
 import { redact, writeAtomic } from '../core/index.ts';
 import type { Judgement } from './types.ts';
 
@@ -38,4 +38,10 @@ export async function verdictText(task: TaskRecord, j: Judgement, head = ''): Pr
   if (all.length <= MAX) return all.join('\n');
   if (task.copy) await writeAtomic(join(task.copy, '.out/gate.txt'), `${all.join('\n')}\n`);
   return [...all.slice(0, MAX), `and ${all.length - MAX} more lines in .out/gate.txt`].join('\n');
+}
+
+/** How long each step of a check took, for the build log (S12). */
+export function tookOf(report: CheckReport): { ms: number; took: Record<string, number> } {
+  const took = Object.fromEntries(report.steps.map((s) => [s.name, s.ms]));
+  return { ms: Object.values(took).reduce((a, b) => a + b, 0), took };
 }

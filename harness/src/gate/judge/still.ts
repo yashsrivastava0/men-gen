@@ -5,6 +5,7 @@ import type { Problem, TaskRecord } from '../../contracts/index.ts';
 import { listFiles } from '../../core/index.ts';
 import type { Baseline } from '../baseline.ts';
 import { isPlaceholder, testedScreens } from '../kinds.ts';
+import { tookOf } from '../text.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem, problemKey } from '../types.ts';
 
@@ -23,6 +24,7 @@ export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, 
   const input = { appDir, task, model: staged.model, paths: task.files.map((f) => f.path) };
   let report = await d.checks.check(input);
   for (let i = 0; i < 2 && report.verdict === 'did-not-run'; i += 1) report = await d.checks.check(input);
+  d.state.log({ kind: 'check', result: report.verdict, step: 'gate', task: task.id, role: task.role, ...tookOf(report) });
   // a placeholder has none of the screen's parts, so the book and unit steps say nothing about it
   const steps = report.steps.filter((s) => !(isPlaceholder(task) && (s.name === 'book' || s.name === 'unit')));
   const others = new Set(staged.tasks.filter((t) => t.id !== task.id).flatMap((t) => t.files.map((f) => f.path)));

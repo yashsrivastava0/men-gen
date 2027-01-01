@@ -19,22 +19,49 @@ import { didNotRun, failWith, problemKey } from './types.ts';
 
 export interface Line { d: GateDeps; queue: GateQueue; preview: Preview; live: Baseline; stop(why: string): Promise<void> }
 
+/** What one batch spent its time on, step by step, for the build log (S12): idle time is explained from these lines. */
+function stopwatch(g: Line, batch: TaskRecord[]) {
+  const took: Record<string, number> = {};
+  return {
+    took,
+    async time<T>(step: string, run: () => Promise<T>): Promise<T> {
+      const from = g.d.clock.ms();
+      try {
+        return await run();
+      } finally {
+        took[step] = (took[step] ?? 0) + Math.round(g.d.clock.ms() - from);
+      }
+    },
+    log(): void {
+      const ms = Object.values(took).reduce((a, b) => a + b, 0);
+      g.d.state.log({ kind: 'gate', result: 'ok', step: 'batch', tasks: batch.map((t) => t.id), roles: batch.map((t) => t.role), ms, took });
+    },
+  };
+}
+
 export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
   if (!batch.length) return;
-  const { d } = g;
-  const checked = await verifyLive(d);
-  if (!checked.ok) return g.stop(checked.why);
-  const staged = await stage(g, batch, checked.commit);
-  if (!staged) return publish(g, batch.filter((t) => g.queue.has(t.id)));
+  const watch = stopwatch(g, batch);
+  // a batch that is halved or remade goes round again, and says its own times
+  const after = await publishBatch(g, batch, watch).finally(watch.log);
+  if (after) await after();
+}
 
-  const cheap = await judgeAll(staged.tasks, (t) => judgeStill(d, g.live, t, staged));
+async function publishBatch(g: Line, batch: TaskRecord[], watch: ReturnType<typeof stopwatch>): Promise<void | (() => Promise<void>)> {
+  const { d } = g;
+  const checked = await watch.time('verify', () => verifyLive(d));
+  if (!checked.ok) return () => g.stop(checked.why);
+  const staged = await watch.time('stage', () => stage(g, batch, checked.commit));
+  if (!staged) return () => publish(g, batch.filter((t) => g.queue.has(t.id)));
+
+  const cheap = await watch.time('check', () => judgeAll(staged.tasks, (t) => judgeStill(d, g.live, t, staged)));
   const leaving = staged.tasks.filter((t) => cheap.get(t.id)!.verdict !== 'pass');
   if (leaving.length) {
     for (const t of leaving) await sendBack(g, t, cheap.get(t.id)!);
-    return publish(g, staged.tasks.filter((t) => !leaving.includes(t)));
+    return () => publish(g, staged.tasks.filter((t) => !leaving.includes(t)));
   }
 
-  const build = await buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks));
+  const build = await watch.time('build', () => buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks)));
   if (build.kind === 'did-not-run') {
     for (const t of staged.tasks) await sendBack(g, t, didNotRun(build.why));
     return;
@@ -43,12 +70,12 @@ export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
   const fresh = build.problems.filter((p) => !seen.has(problemKey(p)));
   if (build.kind === 'fail' || fresh.length) {
     if (build.kind === 'ok') await build.built.running.stop();
-    return batchFailed(g, staged.tasks, build.kind === 'fail' ? build.problems : fresh, build.kind === 'fail');
+    return () => batchFailed(g, staged.tasks, build.kind === 'fail' ? build.problems : fresh, build.kind === 'fail');
   }
 
   let judged: Map<string, Judgement>;
   try {
-    judged = await judgeAll(staged.tasks, (t) => judgeRunning(d, g.live, t, staged, build.built));
+    judged = await watch.time('tests', () => judgeAll(staged.tasks, (t) => judgeRunning(d, g.live, t, staged, build.built)));
   } finally {
     await build.built.running.stop();
   }
@@ -58,8 +85,8 @@ export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
       const j = judged.get(t.id)!;
       return [t.id, await verdictText(t, { ...j, notes: [...j.notes, ...dropped(t)] })] as const;
     })));
-    const done = await publishStaged(d, g.preview, staged, build.built.app);
-    if (!done.ok) return batchFailed(g, staged.tasks, done.problems, false);
+    const done = await watch.time('publish', () => publishStaged(d, g.preview, staged, build.built.app));
+    if (!done.ok) return () => batchFailed(g, staged.tasks, done.problems, false);
     for (const t of staged.tasks) g.queue.settle(t.id, { verdict: 'pass', text: texts.get(t.id)!, faults: [], commit: staged.commit });
     return;
   }
@@ -70,9 +97,11 @@ export async function publish(g: Line, batch: TaskRecord[]): Promise<void> {
     if (j.verdict === 'fail' && couldBeAnother(staged.model, t, staged.tasks)) alone.push(t);
     else await sendBack(g, t, j);
   }
-  await publish(g, passed);
-  // judged again without the others beside it: now on the live that holds them, so a second failure is its own
-  for (const t of alone) await publish(g, [t]);
+  return async () => {
+    await publish(g, passed);
+    // judged again without the others beside it: now on the live that holds them, so a second failure is its own
+    for (const t of alone) await publish(g, [t]);
+  };
 }
 
 /** Steps 2 to 4. Null when a task left, so the batch must be made again. */

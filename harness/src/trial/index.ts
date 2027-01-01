@@ -47,7 +47,13 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
   const parts = { slots, browsers, logs, buildWeb, serve };
   const trials: Trials = { ...parts, withApp: createWithApp(parts, (task) => tapping.close(task), paths.root) };
   const tapping = createTap(trials, sessions, paths.root);
-  const startTest = createStartTest(browsers);
+  const opens = createStartTest(browsers);
+  const startTest: StartTest = async (app, model, screens) => {
+    const began = deps.clock.ms();
+    const problems = await opens(app, model, screens);
+    deps.state.log({ kind: 'trial', result: problems.length ? 'fail' : 'pass', step: 'start test', screens, ms: Math.round(deps.clock.ms() - began) }); // S12
+    return problems;
+  };
   const runTests = createRunTests(deps, browsers);
   return {
     buildWeb, serve, startTest, runTests,

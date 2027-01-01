@@ -41,6 +41,13 @@ export function createRunUnits(deps: TrialDeps) {
   }
 
   return async function runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun> {
+    const began = deps.clock.ms();
+    const run = await units(o);
+    deps.state.log({ kind: 'trial', result: run.verdict, step: 'unit tests', tests: run.results.length, ms: Math.round(deps.clock.ms() - began) }); // S12
+    return run;
+  };
+
+  async function units(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun> {
     const root = await testsRoot(o.testsDir);
     const files: string[] = [];
     for (const folder of o.folders ?? ['rules', 'calls', 'generated']) {
@@ -58,5 +65,5 @@ export function createRunUnits(deps: TrialDeps) {
       });
     }
     return summarise(results.length ? results : [broken('tests', null, 'the runner found no test')], []);
-  };
+  }
 }
