@@ -62,6 +62,12 @@ describe('operations on the real app model', () => {
     expect(await r.read(`Change the text "${once.text}" to "Something else".`)).toMatchObject({ kind: 'words', operations: [{ op: 'word.set_text', key: once.key, text: 'Something else' }], question: null });
     expect(r.asked).toEqual([]);
   });
+  it.each([['Use a side menu instead of the bar at the bottom.', 'side-menu'], ['use a hub for the main places', 'hub']])('wish: "%s" is read by the rules, and keeps the places', async (wish, kind) => {
+    const r = reader();
+    const read = await r.read(wish);
+    const made = store.apply(model, read.operations, { actor: 'editor', by: 'chg_1', add_only: false, user_change: true });
+    expect([r.asked.length, made.ok && made.model.look.navigation]).toEqual([0, { ...model.look.navigation, kind }]);
+  });
   it('wish: the model reads what the operations take and what the look is now, and is told once why they were refused', async () => {
     const look = { kind: 'look', understanding: 'The main colour is a deep blue.' };
     const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' } }, why: 'asked' }];

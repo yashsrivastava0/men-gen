@@ -38,8 +38,9 @@ export async function readWish(deps: ChangesDeps, change: ChangeRecord, model: A
 const QUOTED = `[“"'][^”"']+[”"']`;
 const ONLY_WORDS = new RegExp(`^(?:please )?(?:change|rename|call) (?:(?:the|this) )?(?:word|text|title|button|label)?s? ?${QUOTED} (?:to|as|into) ${QUOTED}(?: everywhere)?(?: please)?[.!]?$`, 'i');
 const ONLY_LAYOUT = /^(?:please )?(?:use|take|show|switch to) the (?:other|next|second) layout (?:on|for|of) [^,;.]+?[.!]?$/i;
+const MENU = /^(?:please )?(?:use|take|show|make|switch to|give (?:me|it|the app)) (?:it )?(?:an? |the )?(side[- ]?menu|hub|bar at the bottom|bottom bar)(?: (?:instead|for the main places|as (?:the )?(?:menu|navigation))\b[^,;.]*)?[.!]?$/i;
 /** The whole wish is one of the forms the rules read for certain: no model is paid to read it again. */
-const exact = (wish: string, byRules: Reading): boolean => byRules.operations.length > 0 && (ONLY_WORDS.test(wish.trim()) || ONLY_LAYOUT.test(wish.trim()));
+const exact = (wish: string, byRules: Reading): boolean => byRules.operations.length > 0 && [ONLY_WORDS, ONLY_LAYOUT, MENU].some((form) => form.test(wish.trim()));
 
 const WHAT_CHANGES = { text: 'What should be different?', options: ['How it looks', 'What it says', 'How it works', LEAVE_IT] };
 const LOOSE = /\b(better|nicer|nice|cooler|cool|prettier|pretty|good|modern|fresher|cleaner|fancier|fancy|more fun|improve\w*|polish\w*|upgrade\w*|something|spice|jazz|ugly|boring|weird|feels? off|meh)\b/i;
@@ -138,7 +139,7 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
   }
   if (/(does nothing|(doesn'?t|does not|not) work|broken|crash|came back|goes wrong|\bbug\b)/.test(low)) return { ...blank('bug', `Something goes wrong: ${said}`), screens };
 
-  const laid = layoutWish(change, model, screens);
+  const laid = menuWish(wish, model) ?? layoutWish(change, model, screens);
   if (laid) return laid;
 
   if (vague(wish)) {
@@ -185,6 +186,16 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
 }
 
 const KEEP = /\b(?:do not|don[’']?t|never|must not|mustn[’']?t|should not|shouldn[’']?t|not to)\s+(?:(?:ever|just|please|want (?:you )?to)\s+)*(?:remove|delete|get rid of|take|hide)\b/;
+
+/** `use a side menu instead of the bar`: the three ways between the main places that the app can draw. */
+function menuWish(wish: string, model: AppModel): Reading | null {
+  const asked = MENU.exec(wish)?.[1]?.toLowerCase();
+  if (!asked) return null;
+  const kind = asked.startsWith('side') ? 'side-menu' : asked === 'hub' ? 'hub' : 'bottom-bar';
+  if (model.look?.navigation?.kind === kind) return null;
+  const say = { 'side-menu': 'The main places stand in a menu that comes in from the side.', hub: 'The first screen shows the other main places as tiles.', 'bottom-bar': 'The main places stand in a bar at the bottom.' };
+  return { ...blank('look', say[kind]), operations: [{ op: 'look.set', navigation: { kind }, why: wish }] };
+}
 
 /** `use the other layout on the Classes screen`, or one of a screen's layouts by the name the book gave it. */
 function layoutWish(change: ChangeRecord, model: AppModel, named: string[]): Reading | null {
