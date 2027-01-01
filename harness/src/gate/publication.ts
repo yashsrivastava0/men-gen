@@ -74,7 +74,8 @@ export async function rollBack(d: GateDeps, preview: Preview, pub: PublicationRe
     head = await d.workspace.revertLiveTo(pub.previous_commit, `Go back: ${why.split('\n')[0]!.slice(0, 120)}`);
   }
   await d.probe?.('live-back');
-  await preview.rollback(pub, head);
+  // live is back: that is written down whatever the preview does, or the gate would take its own commit for a stranger's and stop
+  await preview.rollback(pub, head).catch((error: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'the preview did not come back after going back', why: messageOf(error) }));
   await d.state.addPublication(line(d, pub, { state: 'rolled_back', commit: head, why: `undid ${broken.slice(0, 12)}: ${why}`.slice(0, 500) }));
   d.state.emit('rolled_back', { publication: pub.id, why: why.slice(0, 300) });
 }
