@@ -513,7 +513,7 @@ The list of [pipeline.md](../analysis/pipeline.md), section 9, and two more (the
 | Layouts leave parts out | the sheet names them; the worker places them; presence is checked in each mode | position is the worker's choice |
 | Little demo data, a fake picture address | the data worker grows rows by the recipes, keeping book rows and IDs; `find_image` pictures are stored locally | invented data is only believable |
 | 3 motion styles, 4 wanted ([requirements 7](../requirements/OWNER-REQUIREMENTS.md)) | the art director adds the fourth with `look.set` | |
-| No icon, splash, country, currency, time zone | code draws a plain icon and splash image; country and currency asked once, at phase 0; time shown in the phone's zone | a real icon waits for a picture model or the user |
+| No icon, splash, country, currency, time zone | code draws a mark from the initials and a figure (the owner's logo when `manifest.json` names one, kind `logo`) for icon and splash; country and currency asked once, at phase 0; time shown in the phone's zone | a better icon waits for a picture model or the user |
 | Open holes and part books not marked blocking | part books blocked (B4); a failure with no words shows the general "failed" sentence and is listed | |
 | No published format | strict reader (2.3); ask for a schema | |
 | No way to add one piece of spec | 2.13 | |
