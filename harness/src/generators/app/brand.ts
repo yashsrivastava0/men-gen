@@ -1,8 +1,9 @@
 /**
- * The app's icon and splash picture: the first letter of its name in the look's colours (design 2.12, "No icon"), on a
- * ground that runs from the main colour to a darker shade of it, with a soft shadow under the letter. On the
- * splash the same thing is a rounded badge in the middle of the app's own ground.
- * The letter is drawn from strokes kept here and packed as PNG with Node's own zlib: a font of the machine would give
+ * The app's icon and splash picture. Without a logo of the owner's it is a mark: the initials of the name (two words give
+ * two) in the look's colours, with a soft shadow, on a ground that runs from the main colour to a darker shade of it,
+ * and one of three figures picked by the name, so that two apps do not share a face. On the splash the same thing is a
+ * rounded badge in the middle of the app's own ground.
+ * The letters are drawn from strokes kept here and packed as PNG with Node's own zlib: a font of the machine would give
  * other bytes on another computer.
  */
 import { deflateSync } from 'node:zlib';
@@ -35,39 +36,58 @@ export function brandFiles(model: AppModel): Map<string, Uint8Array> {
   const main = colour(['main', 'primary', 'accent', 'text'], [40, 40, 40]);
   const onMain = colour(['text_on_main', 'on_main', 'letters_on_main', 'ground', 'background'], [255, 255, 255]);
   const ground = colour(['ground', 'background', 'paper', 'base'], [255, 255, 255]);
-  const strokes = strokesOf(model.app.name);
+  const { strokes, width } = strokesOf(model.app.name);
+  const figure = [...model.app.name].reduce((sum, c) => sum + c.codePointAt(0)!, 0) % 3;
+  const mark = { strokes, width, figure };
   return new Map([
-    ['shared/generated/brand/icon.png', draw(1024, strokes, { main, onMain, ground: null })],
-    ['shared/generated/brand/splash.png', draw(1024, strokes, { main, onMain, ground })],
+    ['shared/generated/brand/icon.png', draw(1024, mark, { main, onMain, ground: null })],
+    ['shared/generated/brand/splash.png', draw(1024, mark, { main, onMain, ground })],
   ]);
 }
 
-function strokesOf(name: string): [Point, Point][] {
-  const letter = name.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').charAt(0).toUpperCase();
-  return (LETTERS[letter] ?? NO_LETTER).split('|').flatMap((line) => {
-    const points = line.split(' ').map((at): Point => [Number(at[0]), Number(at[1])]);
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'for', 'my', 'of', 'the', 'to', 'our', 'your']);
+
+/** The initials of the name, at most two, side by side on the letters' grid. */
+function strokesOf(name: string): { strokes: [Point, Point][]; width: number } {
+  const words = name.normalize('NFD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const telling = words.filter((word) => !SMALL_WORDS.has(word.toLowerCase()));
+  const letters = (telling.length ? telling : words).slice(0, 2).map((word) => word.charAt(0).toUpperCase());
+  const strokes = (letters.length ? letters : ['']).flatMap((letter, place) => (LETTERS[letter] ?? NO_LETTER).split('|').flatMap((line) => {
+    const points = line.split(' ').map((at): Point => [Number(at[0]) + place * 6, Number(at[1])]);
     return points.slice(1).map((to, i): [Point, Point] => [points[i]!, to]);
-  });
+  }));
+  return { strokes, width: letters.length === 2 ? 10 : 4 };
 }
 
 const mix = (a: Colour, b: Colour, share: number): Colour => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share, a[2] + (b[2] - a[2]) * share];
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
+interface Mark { strokes: [Point, Point][]; width: number; figure: number }
+
+/** How much of the dot at `px, py` belongs to the figure behind the letters: a ring, a sun in the corner, or a bar below. */
+function figureAt(figure: number, px: number, py: number, from: number, side: number): number {
+  const middle = from + side / 2;
+  if (figure === 0) return 0.34 * clamp(side * 0.018 - Math.abs(Math.hypot(px - middle, py - middle) - side * 0.4) + 0.5);
+  if (figure === 1) return 0.14 * clamp(side * 0.62 - Math.hypot(px - (from + side * 0.86), py - (from + side * 0.1)) + 0.5);
+  return 0.7 * clamp(side * 0.028 - distance(px, py, middle - side * 0.17, from + side * 0.8, middle + side * 0.17, from + side * 0.8) + 0.5);
+}
+
 /**
  * `ground` null: the icon, edge to edge (a phone rounds it itself). Else a badge of the icon in the middle of that ground.
  */
-function draw(size: number, strokes: [Point, Point][], o: { main: Colour; onMain: Colour; ground: Colour | null }): Uint8Array {
+function draw(size: number, mark: Mark, o: { main: Colour; onMain: Colour; ground: Colour | null }): Uint8Array {
   const side = o.ground ? size * 0.46 : size; // the icon, or the badge inside the splash
   const from = (size - side) / 2;
   const radius = o.ground ? side * 0.24 : 0;
-  const unit = (side * 0.46) / 6;
-  const left = size / 2 - 2 * unit;
+  // two initials stand a little smaller, so that both keep room at their sides
+  const unit = (side * (mark.width > 4 ? 0.34 : 0.46)) / 6;
+  const left = size / 2 - (mark.width / 2) * unit;
   const top = size / 2 - 3 * unit;
-  const half = unit * 0.56;
+  const half = unit * (mark.width > 4 ? 0.62 : 0.56);
   const drop = side * 0.022;
-  const lines = strokes.map(([a, b]) => [left + a[0] * unit, top + a[1] * unit, left + b[0] * unit, top + b[1] * unit] as const);
+  const lines = mark.strokes.map(([a, b]) => [left + a[0] * unit, top + a[1] * unit, left + b[0] * unit, top + b[1] * unit] as const);
   const low = mix(o.main, [0, 0, 0], 0.3);
-  const near = (x: number, y: number) => y > top - unit && y < top + 7 * unit + drop && x > left - unit && x < left + 5 * unit + drop;
+  const near = (x: number, y: number) => y > top - unit && y < top + 7 * unit + drop && x > left - unit && x < left + (mark.width + 1) * unit + drop;
   const closest = (x: number, y: number) => lines.reduce((least, [ax, ay, bx, by]) => Math.min(least, distance(x, y, ax, ay, bx, by)), Infinity);
   const rows = Buffer.alloc((size * 3 + 1) * size);
   for (let y = 0; y < size; y += 1) {
@@ -82,9 +102,8 @@ function draw(size: number, strokes: [Point, Point][], o: { main: Colour; onMain
       if (inside > 0) {
         const along = clamp((px - from + (py - from)) / (2 * side));
         let face = mix(o.main, low, along);
-        // one large pale circle from the upper corner: light on the shape
-        const glow = clamp(side * 0.62 - Math.hypot(px - (from + side * 0.82), py - (from + side * 0.14)) + 0.5);
-        if (glow > 0) face = mix(face, [255, 255, 255], 0.09 * glow);
+        const behind = figureAt(mark.figure, px, py, from, side);
+        if (behind > 0) face = mix(face, o.onMain, behind);
         if (near(px, py)) {
           const shadow = clamp((half + drop - closest(px - drop, py - drop)) / drop);
           face = mix(face, [0, 0, 0], 0.2 * shadow);
