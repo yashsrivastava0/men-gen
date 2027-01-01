@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Parts } from '../../../src/conductor/parts.ts';
 import { shortenTests, withoutTests } from '../../../src/conductor/shorten-tests.ts';
-import type { FaultRecord, TaskRecord, VerificationRecord } from '../../../src/contracts/index.ts';
+import { Tasks } from '../../../src/conductor/tasks.ts';
+import { FakeClock } from '../../../src/core/index.ts';
+import type { FaultRecord, StateStore, TaskRecord, VerificationRecord } from '../../../src/contracts/index.ts';
 import { live, newDisk, play, type Script } from './pretend.ts';
 
 async function build(script: Script) {
@@ -42,6 +44,25 @@ describe('a build with a weak model', () => {
     let n = 0;
     const once = await build({ worker: (_, key) => (key === 'screen:SCR-002' && (n += 1) === 1 ? 'harness_fault' : null) });
     expect(once.disk.tasks.filter((t) => t.brief.key === 'screen:SCR-002').map((t) => [t.status, t.restarts])).toEqual([['done', 1]]);
+  });
+});
+
+describe('a task blocked through no fault of its own', () => {
+  const again = async (status: TaskRecord['status']) => {
+    const tasks = new Map([['old', { id: 'old', kind: 'screen', role: 'screen', status, title: 'Building it', phase: '4', screen: 'SCR-2', screens: ['SCR-2'], copy: '/work/old', base_commit: 'c1', lease: ['frontend/screens/SCR-2/'], change: null, depends_on: [], files: [{ path: 'frontend/screens/SCR-2/Screen.tsx', action: 'write', sha256: 'x' }], model_ops: [], tries: {}, done_failures: 1, brief: { key: 'screen:SCR-2' } } as unknown as TaskRecord]]);
+    const state = { build: () => ({ id: 'b', phase: '4' }), tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as unknown as StateStore;
+    return { next: await new Tasks(state, new FakeClock(), () => ({}) as never).again('old'), old: () => tasks.get('old')! };
+  };
+
+  it('is tried again over the files it wrote: they are not paid for twice, and the old task lets go of them', async () => {
+    const { next, old } = await again('blocked');
+    expect(next).toMatchObject({ status: 'pending', retry_of: 'old', copy: '/work/old', base_commit: 'c1', done_failures: 1, brief: { key: 'screen:SCR-2~2', let_go: true } });
+    expect(next.files).toHaveLength(1);
+    expect(old()).toMatchObject({ status: 'cancelled', copy: null });
+  });
+
+  it('starts from nothing when it had failed itself', async () => {
+    expect((await again('failed')).next).toMatchObject({ copy: null, files: [], done_failures: 0 });
   });
 });
 

@@ -30,6 +30,10 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
       return d.state.task(a.task).status === 'publishing';
     case 'end': await end(p, a.task, a.status, a.say, a.status === 'blocked' ? 'dependency' : undefined); return true;
     case 'tidy': await finish(p, a.task); return true;
+    case 'halt':
+      if (flights.stoppedBy(a.task)) return false;
+      await flights.stop(a.task, 'stop');
+      return true;
     case 'stop-first': // the worker goes back to waiting; its copy stays, its lease goes
       for (const id of a.tasks) {
         if (flights.has(id)) await flights.stop(id, 'stop');

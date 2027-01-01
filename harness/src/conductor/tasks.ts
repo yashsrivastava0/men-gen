@@ -3,6 +3,8 @@ import type { Clock, RoleDefinition, RoleName, StateStore, TaskRecord } from '..
 import { newId } from '../core/index.ts';
 import { byKey, type NewTask, type View } from './decide/view.ts';
 
+const HANDED_ON = 'An earlier worker wrote the files in your folders and was stopped by something that was not its fault. Look at them, finish what is missing and call done. Do not start anew.';
+
 export class Tasks {
   private readonly state: StateStore;
   private readonly clock: Clock;
@@ -49,16 +51,22 @@ export class Tasks {
     return task;
   }
 
-  /** "Try again" is a new task that points to the old one (gap 11). */
+  /**
+   * "Try again" is a new task that points to the old one (gap 11). One that was blocked had no fault of its own (a check could
+   * not run, the builder broke): the new one goes on over its files, or they would be paid for twice.
+   */
   async again(id: string): Promise<TaskRecord> {
     const old = this.state.task(id);
     const base = String(old.brief.key ?? old.id).split('~')[0]!;
     const n = this.state.tasks().filter((t) => String(t.brief.key ?? '').split('~')[0] === base).length + 1;
-    if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false });
+    const goesOn = old.status === 'blocked' && old.change === null && old.copy !== null && old.files.length + old.model_ops.length > 0;
+    if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false, ...(goesOn ? { copy: null } : {}) });
     const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, ...brief } = old.brief;
     return this.fromPartial({
       kind: old.kind, role: old.role, phase: this.state.build().phase === old.phase ? old.phase : this.state.build().phase, title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
-      place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id, brief: { ...brief, key: `${base}~${n}` },
+      place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id,
+      ...(goesOn ? { copy: old.copy, base_commit: old.base_commit, files: old.files, model_ops: old.model_ops, tries: old.tries, done_failures: old.done_failures } : {}),
+      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
     });
   }
 }
