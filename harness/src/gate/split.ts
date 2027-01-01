@@ -3,7 +3,7 @@ import type { AppModel, Problem, TaskRecord } from '../contracts/index.ts';
 import { messageOf } from '../core/index.ts';
 import type { Baseline } from './baseline.ts';
 import { charge, openFaults } from './faults.ts';
-import { ownScreens, sharedFiles, isPicture } from './kinds.ts';
+import { ownScreens, sharedFiles, isPicture, onlyScreens } from './kinds.ts';
 import { judgeRunning } from './judge/running.ts';
 import { judgeStill } from './judge/still.ts';
 import { dropped, restored, withoutFailing } from './requests.ts';
@@ -61,7 +61,7 @@ async function publishBatch(g: Line, batch: TaskRecord[], watch: ReturnType<type
     return () => publish(g, staged.tasks.filter((t) => !leaving.includes(t)));
   }
 
-  const build = await watch.time('build', () => buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks)));
+  const build = await watch.time('build', () => buildAndStart(d, d.paths.staging, staged.model, 'gate', startScreens(staged.model, staged.tasks), !onlyScreens(staged.tasks)));
   if (build.kind === 'did-not-run') {
     for (const t of staged.tasks) await sendBack(g, t, didNotRun(build.why));
     return;
