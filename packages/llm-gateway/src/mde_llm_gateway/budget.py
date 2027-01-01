@@ -402,6 +402,8 @@ class BudgetGuard:
                     output_tokens=usage.output_tokens,
                     tool_calls=usage.tool_calls,
                 )
+                # what the vendor says it charged (OpenRouter), where that is more than the price list
+                cost = max(cost, usage.cost_micros)
             except (ValueError, UnknownModelPrice) as exc:
                 cost = reservation.worst_case_micros
                 recorded = Usage()

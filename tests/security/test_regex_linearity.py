@@ -42,7 +42,7 @@ KNOWN_SLOW = frozenset(
         "mde_compass.engine.package_marks.CONTACT[0]",
         "mde_compass.views.package_view._BRACKET[0]",
         "mde_compass_intake.countries._SPLIT[0]",
-        "mde_llm_gateway.providers.anthropic_messages._FENCE[0]",
+        "mde_llm_gateway.providers.schema_text._FENCE[0]",
         "mde_research_agent.adapters.fetch.keenable._MD_LINK[0]",
         "mde_research_agent.api.book_view._ITEM[0]",
         "mde_research_agent.book.answers._INLINE[0]",

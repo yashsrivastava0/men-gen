@@ -95,6 +95,35 @@ models:
     cached_input_usd_per_million: "0.20"
     output_usd_per_million: "20.00"
 
+  # OpenRouter (openrouter.ai/api/v1/models, read 2027-01-01): any other model of the site is one more row like these, or
+  # one entry of OPENROUTER_PRICES. The provider sends input and output along as the highest price a host may ask, and
+  # the budget books what OpenRouter reports when that is more. A higher number here lets more hosts answer. For a model
+  # with a higher price for long prompts or busy hours, write the highest. Free models (":free") are not listed on
+  # purpose: their hosts may keep what they are sent (FN-24).
+  meta-llama/llama-4-maverick:
+    vendor: openrouter
+    input_usd_per_million: "0.35"
+    cached_input_usd_per_million: "0.17"
+    output_usd_per_million: "1.00"
+
+  qwen/qwen4-max:
+    vendor: openrouter
+    input_usd_per_million: "1.425"
+    cached_input_usd_per_million: "0.07125"
+    output_usd_per_million: "4.275"
+
+  deepseek/deepseek-v4-pro:
+    vendor: openrouter
+    input_usd_per_million: "1.30"
+    cached_input_usd_per_million: "0.10"
+    output_usd_per_million: "2.60"
+
+  mistralai/mistral-large-4-0:
+    vendor: openrouter
+    input_usd_per_million: "0.70"
+    cached_input_usd_per_million: "0.07"
+    output_usd_per_million: "2.10"
+
 tools:
   web_search:
     per_call_usd: "0.01"
@@ -133,4 +162,9 @@ pictures:
   gemini:
     patch_px: 8000
     multiplier: "1"
+    overhead_tokens: 2240
+  # Any maker's model can stand behind OpenRouter: more than each bound above.
+  openrouter:
+    patch_px: 28
+    multiplier: "2.5"
     overhead_tokens: 2240

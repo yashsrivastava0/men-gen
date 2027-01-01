@@ -61,6 +61,13 @@ from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
 from mde_llm_gateway.pictures import hide_data
 from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, ProviderResponse
+from mde_llm_gateway.providers.schema_text import (
+    SCHEMA_LISTS,
+    SCHEMA_MAPS,
+    relaxed,
+    unfence_json,
+    with_schema,
+)
 
 _MAX_RETRY_AFTER = 300.0
 
@@ -69,29 +76,11 @@ _MAX_RETRY_AFTER = 300.0
 _EFFORT = {"none": "low", "low": "low", "medium": "medium", "high": "high"}
 _EFFORT_ORDER = ("low", "medium", "high")
 
-# Schema keywords this API rejects (a 400 would lose the whole call). They are removed from the
-# PROVIDER schema only and written into the field's description instead, so the model still sees the
-# constraint; the gateway re-validates every output locally with the Pydantic model.
-_DROPPED_KEYWORDS = (
-    "minimum",
-    "maximum",
-    "exclusiveMinimum",
-    "exclusiveMaximum",
-    "multipleOf",
-    "minLength",
-    "maxLength",
-    "maxItems",
-    "uniqueItems",
-    "pattern",
-)
-_FORMATS = {"date-time", "time", "date", "duration", "email", "hostname", "ipv4", "ipv6", "uuid"}
 # Limits the API enforces on one schema (a 400 otherwise, which lost 39 of 150 extraction calls in the first Small run).
 MAX_UNION_PARAMS = 16
 MAX_OPTIONAL_PARAMS = 24
 # Unwrapping goes below the limit, not to it: the grammar compiler refused a schema of exactly 16 unions that it took at 14.
 UNION_TARGET = 12
-_SCHEMA_LISTS = ("anyOf", "oneOf", "allOf")
-_SCHEMA_MAPS = ("properties", "$defs", "definitions")
 
 
 class _MessagesAPI(Protocol):
@@ -115,7 +104,7 @@ def to_anthropic_schema(schema: Mapping[str, object]) -> dict[str, object]:
     than ``MAX_UNION_PARAMS`` nullable parameters, the first ones in document order become optional
     properties, down to ``UNION_TARGET`` (the answer is completed with ``null`` by :func:`restore_omitted_nulls`).
     """
-    out = _clean_node(dict(schema))
+    out = relaxed(schema)
     unions = _count_unions(out)
     if unions > MAX_UNION_PARAMS:
         _unwrap_nullables(
@@ -148,11 +137,11 @@ def _nullable_branch(node: object) -> dict[str, object] | None:
 
 def _child_schemas(node: dict[str, object]) -> list[dict[str, object]]:
     kids: list[dict[str, object]] = []
-    for key in _SCHEMA_MAPS:
+    for key in SCHEMA_MAPS:
         table = _obj(node.get(key))
         if table is not None:
             kids += [o for o in map(_obj, table.values()) if o is not None]
-    for key in _SCHEMA_LISTS:
+    for key in SCHEMA_LISTS:
         branches = _arr(node.get(key))
         if branches is not None:
             kids += [o for o in map(_obj, branches) if o is not None]
@@ -244,42 +233,6 @@ def _fill_nulls(value: object, schema: dict[str, object], changed: list[bool]) -
     return value
 
 
-def _clean_node(node: dict[str, object]) -> dict[str, object]:
-    out: dict[str, object] = {}
-    hints: list[str] = []
-    for key, value in node.items():
-        if key in _DROPPED_KEYWORDS:
-            hints.append(f"{key} {value}")
-        elif key == "minItems":
-            if value in (0, 1):
-                out[key] = value
-            else:
-                hints.append(f"minItems {value}")
-        elif key == "format":
-            if value in _FORMATS:
-                out[key] = value
-        elif key in _SCHEMA_MAPS and isinstance(value, dict):
-            out[key] = {
-                str(name): _clean_value(sub)
-                for name, sub in cast("dict[str, object]", value).items()
-            }
-        elif key in _SCHEMA_LISTS and isinstance(value, list):
-            out[key] = [_clean_value(sub) for sub in cast("list[object]", value)]
-        elif key == "items":
-            out[key] = _clean_value(value)
-        else:
-            out[key] = value
-    if hints:
-        note = "Constraints: " + "; ".join(hints) + "."
-        description = out.get("description")
-        out["description"] = f"{description} {note}" if isinstance(description, str) else note
-    return out
-
-
-def _clean_value(value: object) -> object:
-    return _clean_node(cast("dict[str, object]", value)) if isinstance(value, dict) else value
-
-
 # ----------------------------------------------------------------------------- request
 def effective_effort(effort: str, floor: str = "") -> str:
     """The vendor's effort name for the gateway's, raised to the model's ``effort_floor`` (pricing.yaml) if it is lower."""
@@ -306,9 +259,7 @@ def build_create_kwargs(
                 "schema": to_anthropic_schema(req.schema),
             }
         else:
-            system = (system + "\n\n" if system else "") + _PROMPTED_JSON.format(
-                schema=json.dumps(req.schema, ensure_ascii=False, separators=(",", ":"))
-            )
+            system = with_schema(system, req.schema)
     kwargs: dict[str, object] = {
         "model": req.model,
         "messages": [{"role": "user", "content": _content(req)}],
@@ -341,34 +292,6 @@ def _content(req: ProviderRequest) -> object:
     ]
     blocks.append({"type": "text", "text": req.user})
     return blocks
-
-
-_PROMPTED_JSON = (
-    "Answer with ONE JSON document and nothing else: no prose, no markdown fence. It must be valid for this "
-    "JSON Schema, with every property present (use null where the schema allows null and you have no value):\n"
-    "{schema}"
-)
-_FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
-
-
-def unfence_json(text: str) -> str:
-    """A JSON document out of a reply that may be wrapped in a markdown fence or in a sentence (no change if it already
-    parses, or if no document can be found)."""
-    try:
-        json.loads(text)
-        return text
-    except ValueError:
-        pass
-    fenced = _FENCE.match(text)
-    candidate = fenced.group(1) if fenced else text
-    start, end = candidate.find("{"), candidate.rfind("}")
-    if start != -1 and end > start:
-        candidate = candidate[start : end + 1]
-    try:
-        json.loads(candidate)
-    except ValueError:
-        return text
-    return candidate
 
 
 # ----------------------------------------------------------------------------- response parsing

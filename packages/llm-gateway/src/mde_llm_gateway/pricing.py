@@ -3,7 +3,9 @@
 Rules that make this safe:
 
 * Unknown model, missing price, unknown tool or a non-positive price => :class:`UnknownModelPrice`
-  and the call is refused. There is no default price.
+  and the call is refused. There is no default price; the error says which lines to add.
+* An OpenRouter model may have its price in the setting ``OPENROUTER_PRICES`` instead of a row: OpenRouter
+  gets that price as the highest it may charge, so a wrong number is a refused call, not a hidden bill.
 * Every cost is rounded UP to a whole micro-dollar per component (never under-counts).
 * Long context (more than ``threshold_tokens`` input tokens) multiplies input AND output rates for
   the whole request (OpenAI's model page: "applied to the entire request").
@@ -23,6 +25,8 @@ import yaml
 
 from mde_core.errors import ConfigError, UnknownModelPrice
 from mde_core.money import token_cost_micros, usd_to_micros
+from mde_core.settings import Settings
+from mde_llm_gateway.gating import VENDOR_KEYS
 
 _LONG_CONTEXT_MARGIN = Decimal("0.8")  # worst case applies multipliers from 80% of the threshold
 
@@ -57,6 +61,25 @@ class ToolPrice:
     name: str
     per_call_micros: int
     assumed_content_tokens: int
+
+
+def how_to_add(model: str) -> str:
+    """What gives ``model`` a price, ready to paste."""
+    router = "/" in model  # only OpenRouter's names look like maker/model
+    others = ", ".join(v for v in sorted(VENDOR_KEYS) if v != "openrouter")
+    setting = (
+        f"Or, without a file: OPENROUTER_PRICES={model}=<USD in>/<USD out>\n" if router else ""
+    )
+    return (
+        "Add these lines under `models:` in packages/llm-gateway/src/mde_llm_gateway/pricing.yaml, with the "
+        "prices in USD per million tokens from the vendor's own page:\n"
+        f"  {model}:\n"
+        f"    vendor: {'openrouter' if router else f'<one of {others}>'}\n"
+        '    input_usd_per_million: "<USD>"\n'
+        '    cached_input_usd_per_million: "<USD>"\n'
+        '    output_usd_per_million: "<USD>"\n'
+        f"{setting}"
+    )
 
 
 def _decimal(value: object, what: str) -> Decimal:
@@ -96,6 +119,14 @@ class Pricing:
         else:
             text = Path(path).read_text("utf-8")
         return cls.from_dict(_as_dict(yaml.safe_load(text), "document"))
+
+    @classmethod
+    def for_settings(cls, settings: Settings) -> Pricing:
+        """The price list, and the OpenRouter models that ``OPENROUTER_PRICES`` adds (or prices anew)."""
+        out, one = cls.load(), Decimal(1)
+        for model, (read, written) in settings.openrouter_prices.items():
+            out._models[model] = ModelPrice(model, "openrouter", read, read, written, 0, one, one)
+        return out
 
     @classmethod
     def from_dict(cls, data: dict[str, object]) -> Pricing:
@@ -172,7 +203,7 @@ class Pricing:
             return self._models[model]
         except KeyError:
             raise UnknownModelPrice(
-                f"no price on file for model {model!r}; the call is refused",
+                f"no price on file for model {model!r}; the call is refused. {how_to_add(model)}",
                 details={"model": model},
             ) from None
 

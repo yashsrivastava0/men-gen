@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import json
 import os
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, PrivateAttr, SecretStr, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from mde_core.paths import anchor_to_main_repo
@@ -21,8 +21,19 @@ from mde_core.paths import anchor_to_main_repo
 LlmMode = Literal["mock", "replay", "live"]
 Route = Literal["fast", "standard", "deep"]
 ROUTES: tuple[Route, ...] = ("fast", "standard", "deep")
+Agent = Literal["compass", "research", "spec", "verify"]
+AGENTS: tuple[Agent, ...] = ("compass", "research", "spec", "verify")
 
 DEFAULT_MODEL = "gpt-6-luna"
+
+
+KEY_FIELDS = (
+    "openai_api_key",
+    "anthropic_api_key",
+    "gemini_api_key",
+    "meta_api_key",
+    "openrouter_api_key",
+)
 
 
 def _default_routes() -> dict[str, str]:
@@ -38,6 +49,7 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     meta_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
     openai_model: str = DEFAULT_MODEL
     llm_mode: LlmMode = "mock"
     llm_budget_usd: Decimal = Decimal("6.00")
@@ -50,6 +62,18 @@ class Settings(BaseSettings):
     # route (fast | standard | deep) -> model id. Env ``MODEL_ROUTES`` takes JSON
     # (``{"fast": "claude-haiku-5-5", ...}``), ``fast=a,standard=b,deep=c`` or one model id for all three.
     model_routes: Annotated[dict[str, str], NoDecode] = Field(default_factory=_default_routes)
+    # The same for one agent alone (``SPEC_MODEL_ROUTES``); a route it leaves out follows ``MODEL_ROUTES``.
+    # They count only after ``for_agent``.
+    compass_model_routes: Annotated[dict[str, str], NoDecode] = Field(default_factory=dict)
+    research_model_routes: Annotated[dict[str, str], NoDecode] = Field(default_factory=dict)
+    spec_model_routes: Annotated[dict[str, str], NoDecode] = Field(default_factory=dict)
+    verify_model_routes: Annotated[dict[str, str], NoDecode] = Field(default_factory=dict)
+    _agent: Agent | None = PrivateAttr(default=None)
+    # ``OPENROUTER_PRICES=maker/model=1.25/3.75,...``: USD per million tokens in and out, for an OpenRouter
+    # model without a row in pricing.yaml. The gateway sends it along as the highest price it will pay.
+    openrouter_prices: Annotated[dict[str, tuple[Decimal, Decimal]], NoDecode] = Field(
+        default_factory=dict
+    )
 
     # The URL carries the database password: keep it out of repr() and model_dump().
     database_url: str = Field(
@@ -85,29 +109,53 @@ class Settings(BaseSettings):
         text = str(value or "").strip()
         return anchor_to_main_repo(Path(text)) if text else None
 
-    @field_validator("model_routes", mode="before")
+    @field_validator("model_routes", *(f"{a}_model_routes" for a in AGENTS), mode="before")
     @classmethod
-    def _parse_model_routes(cls, value: object) -> object:
+    def _parse_model_routes(cls, value: object, info: ValidationInfo) -> object:
         """Accept the three spellings of ``MODEL_ROUTES`` (see the field); a dict passes through."""
         if not isinstance(value, str):
             return value
+        name = str(info.field_name).upper()
         text = value.strip()
         if not text:
-            return _default_routes()
+            return _default_routes() if info.field_name == "model_routes" else {}
         if text.startswith("{"):
             try:
-                return json.loads(text)
+                routes = json.loads(text)
             except json.JSONDecodeError as exc:
-                raise ValueError(f"MODEL_ROUTES is not valid JSON: {exc.msg}") from None
-        if "=" not in text:
+                raise ValueError(f"{name} is not valid JSON: {exc.msg}") from None
+        elif "=" not in text:
             return dict.fromkeys(ROUTES, text)
-        routes: dict[str, str] = {}
-        for part in text.split(","):
-            name, sep, model = part.partition("=")
-            if not sep or not name.strip() or not model.strip():
-                raise ValueError("MODEL_ROUTES entries look like route=model, separated by commas")
-            routes[name.strip()] = model.strip()
+        else:
+            routes = _pairs(text, name, "route=model")
+        if unknown := sorted(set(routes) - set(ROUTES)):
+            raise ValueError(
+                f"{name}: no route {', '.join(unknown)} (there are {', '.join(ROUTES)})"
+            )
         return routes
+
+    @field_validator("openrouter_prices", mode="before")
+    @classmethod
+    def _parse_openrouter_prices(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        form = "maker/model=1.25/3.75 (USD per million tokens in and out)"
+        prices: dict[str, tuple[Decimal, Decimal]] = {}
+        for model, text in (
+            _pairs(value, "OPENROUTER_PRICES", form) if value.strip() else {}
+        ).items():
+            try:
+                read, written = (Decimal(x.strip()) for x in text.split("/"))
+            except (ValueError, InvalidOperation):
+                raise ValueError(f"OPENROUTER_PRICES entries look like {form}") from None
+            if "/" not in model or not (read.is_finite() and written.is_finite()):
+                raise ValueError(f"OPENROUTER_PRICES entries look like {form}")
+            if min(read, written) < 0:
+                raise ValueError(f"OPENROUTER_PRICES: a price of {model} is below zero")
+            if model.endswith(":online"):  # the gateway's calls read untrusted text: no tools
+                raise ValueError(f"OPENROUTER_PRICES: {model} searches the web in every call")
+            prices[model] = (read, written)
+        return prices
 
     @field_validator("record_cassettes", mode="before")
     @classmethod
@@ -122,24 +170,46 @@ class Settings(BaseSettings):
         """Live calls need LLM_MODE=live and not forbidden (brief 7.9)."""
         return self.llm_mode == "live" and not self.forbid_live
 
+    def for_agent(self, agent: Agent) -> Settings:
+        """These settings as ``agent`` uses them: its own models come before ``MODEL_ROUTES``."""
+        out = self.model_copy()
+        out._agent = agent
+        return out
+
+    def routes_setting(self, route: str) -> str:
+        """The name of the variable that decides the model of ``route``."""
+        name = f"{self._agent}_model_routes"
+        return name.upper() if self._agent and route in getattr(self, name) else "MODEL_ROUTES"
+
     def model_for_route(self, route: str) -> str:
-        return self.model_routes.get(route, self.openai_model)
+        routes: dict[str, str] = getattr(self, self.routes_setting(route).lower())
+        return routes.get(route, self.openai_model)
+
+    def has_key(self, field: str) -> bool:
+        """Is this key set to something? (``OPENAI_API_KEY=`` with nothing behind it is not.)"""
+        key: SecretStr | None = getattr(self, field)
+        return key is not None and bool(key.get_secret_value())
 
     def secret_values(self) -> list[str]:
         """Secret values for log scrubbing. Never log the return value."""
-        out: list[str] = []
-        for s in (
-            self.openai_api_key,
-            self.anthropic_api_key,
-            self.gemini_api_key,
-            self.meta_api_key,
-        ):
-            if s is not None and s.get_secret_value():
-                out.append(s.get_secret_value())
+        out: list[str] = [
+            getattr(self, name).get_secret_value() for name in KEY_FIELDS if self.has_key(name)
+        ]
         password = _url_password(self.database_url)
         if password:
             out.append(password)
         return out
+
+
+def _pairs(text: str, name: str, form: str) -> dict[str, str]:
+    """``a=x,b=y`` as a dict; ``name`` and ``form`` are for the error."""
+    out: dict[str, str] = {}
+    for part in text.split(","):
+        key, sep, value = part.partition("=")
+        if not sep or not key.strip() or not value.strip():
+            raise ValueError(f"{name} entries look like {form}, separated by commas")
+        out[key.strip()] = value.strip()
+    return out
 
 
 def _url_password(url: str) -> str | None:
@@ -161,13 +231,8 @@ def load_settings(**overrides: object) -> Settings:
 def describe_presence(settings: Settings) -> dict[str, str]:
     """Safe report: whether each setting is present/overridden. Never includes values."""
     report: dict[str, str] = {}
-    for name in (
-        "openai_api_key",
-        "anthropic_api_key",
-        "gemini_api_key",
-        "meta_api_key",
-    ):
-        report[name.upper()] = "present" if getattr(settings, name) is not None else "absent"
+    for name in KEY_FIELDS:
+        report[name.upper()] = "present" if settings.has_key(name) else "absent"
     report["OPENAI_MODEL"] = "default" if settings.openai_model == DEFAULT_MODEL else "custom"
     report["MODEL_ROUTES"] = ", ".join(f"{r}={settings.model_for_route(r)}" for r in ROUTES)
     report["LLM_MODE"] = settings.llm_mode

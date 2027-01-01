@@ -27,6 +27,7 @@ VENDOR_KEYS: dict[str, tuple[str, str]] = {
     "anthropic": ("anthropic_api_key", "ANTHROPIC_API_KEY"),
     "gemini": ("gemini_api_key", "GEMINI_API_KEY"),
     "meta": ("meta_api_key", "META_API_KEY"),
+    "openrouter": ("openrouter_api_key", "OPENROUTER_API_KEY"),
 }
 
 
@@ -40,8 +41,7 @@ def require_api_key(settings: Settings, vendor: str = "openai", *, needed_by: st
             f"no provider is known for vendor {vendor!r} (known: {', '.join(sorted(VENDOR_KEYS))})"
         )
     field, env_name = VENDOR_KEYS[vendor]
-    key = getattr(settings, field, None)
-    if key is None or not key.get_secret_value():
+    if not settings.has_key(field):
         why = f" ({needed_by})" if needed_by else ""
         raise ConfigError(f"{env_name} is not set; live mode needs it{why}")
-    return str(key.get_secret_value())
+    return str(getattr(settings, field).get_secret_value())

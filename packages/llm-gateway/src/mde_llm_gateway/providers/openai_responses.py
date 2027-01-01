@@ -35,6 +35,7 @@ from openai.types.responses import Response
 
 from mde_contracts.gateway import CallMode, Citation, ToolSpec, Usage
 from mde_core.logging import register_secrets
+from mde_core.money import usd_to_micros
 from mde_core.redact import redact_text
 from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
@@ -132,16 +133,18 @@ def _tool_param(tool: ToolSpec) -> dict[str, object]:
 
 # ----------------------------------------------------------------------------- response parsing
 def usage_from_response(resp: Response, search_calls: int) -> Usage | None:
-    """Token usage as reported (``None`` when the response carries none)."""
+    """Token usage as reported (``None`` when the response carries none), and what was charged if that is said too."""
     usage = resp.usage
     if usage is None:
         return None
+    charged = getattr(usage, "cost", None)  # OpenRouter's addition to the protocol, in USD
     return Usage(
         input_tokens=usage.input_tokens,
         cached_input_tokens=usage.input_tokens_details.cached_tokens,
         output_tokens=usage.output_tokens,
         reasoning_tokens=usage.output_tokens_details.reasoning_tokens,
         tool_calls=search_calls,
+        cost_micros=usd_to_micros(str(charged or 0)),
     )
 
 
@@ -172,7 +175,7 @@ def extract_answer(resp: Response) -> tuple[str, str | None, list[Citation]]:
                 refusals.append(part.refusal)
                 continue
             texts.append(part.text)
-            for ann in part.annotations:
+            for ann in part.annotations or []:  # a compatible vendor may leave them out
                 if ann.type != "url_citation":
                     continue
                 key = (ann.url, ann.start_index, ann.end_index)
@@ -234,7 +237,7 @@ def parse_response(resp: Response) -> ProviderResponse:
 
 
 # ----------------------------------------------------------------------------- errors
-def _retry_after_seconds(headers: Mapping[str, str]) -> float | None:
+def retry_after_seconds(headers: Mapping[str, str]) -> float | None:
     """``Retry-After-Ms`` or ``Retry-After`` (seconds); an HTTP-date is ignored."""
     try:
         if (ms := headers.get("retry-after-ms")) is not None:
@@ -257,7 +260,7 @@ def map_error(exc: Exception, vendor: str = "OpenAI") -> ProviderCallError:
     if isinstance(exc, openai.APIStatusError):
         status = exc.status_code
         retryable = status in (408, 429) or status >= 500
-        retry_after = _retry_after_seconds(exc.response.headers) if retryable else None
+        retry_after = retry_after_seconds(exc.response.headers) if retryable else None
         return ProviderCallError(
             f"{vendor} returned HTTP {status}: {text}",
             status=status,
@@ -294,6 +297,9 @@ class OpenAIResponsesProvider:
             request, store=self._store, include_sources=self._include_sources
         )
 
+    def map_error(self, exc: Exception) -> ProviderCallError:
+        return map_error(exc, self.vendor_label)
+
     async def complete(self, request: ProviderRequest) -> ProviderResponse:
         kwargs = self.build_kwargs(request)
         try:
@@ -302,7 +308,7 @@ class OpenAIResponsesProvider:
             raise
         except Exception as exc:
             if isinstance(exc, (openai.OpenAIError, OSError, TimeoutError)):
-                raise map_error(exc, self.vendor_label) from None
+                raise self.map_error(exc) from None
             raise
         try:
             return parse_response(resp)

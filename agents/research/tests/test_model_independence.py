@@ -61,7 +61,10 @@ def test_readiness_names_the_vendor_key_a_route_needs_and_nothing_else() -> None
 def test_readiness_names_an_unpriced_model() -> None:
     routes = {**CLAUDE, "standard": "gemini-9"}
     missing = readiness(_cfg(), _core(model_routes=routes, anthropic_api_key="k" * 20))
-    assert missing == ["a price for gemini-9 in the gateway's pricing.yaml (route standard)"]
+    assert len(missing) == 1  # and after it the lines to add
+    assert missing[0].startswith(
+        "a price for gemini-9 in the gateway's pricing.yaml (route standard). Add these"
+    )
 
 
 def test_readiness_without_core_is_only_about_search_keys() -> None:

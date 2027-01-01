@@ -26,12 +26,16 @@ def env_names() -> dict[str, int]:
 
 def main(argv: list[str]) -> int:
     from mde_core.settings import describe_presence, load_settings
+    from mde_llm_gateway.doctor import agent_models, probe_model
 
     settings = load_settings()
     ok = True
     print("settings:")
     for key, state in describe_presence(settings).items():
         print(f"  {key}: {state}")
+    print("models:")
+    for line in agent_models(settings):
+        print(f"  {line}")
     names = env_names()
     print(f".env present: {(ROOT / '.env').exists()}; variable names: {sorted(names)}")
     for name, n in names.items():
@@ -54,8 +58,6 @@ def main(argv: list[str]) -> int:
             print("model: skipped (needs LLM_MODE=live)")
         else:
             try:
-                from mde_llm_gateway.doctor import probe_model  # type: ignore[import-not-found]
-
                 print("model:", probe_model(settings))
             except Exception as exc:
                 ok = False

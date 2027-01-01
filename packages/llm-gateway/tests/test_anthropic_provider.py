@@ -676,7 +676,7 @@ def test_unconstrained_kwargs_carry_the_schema_in_the_instructions_instead_of_a_
 
 
 def test_unfence_json_strips_fences_and_prose_but_never_invents() -> None:
-    from mde_llm_gateway.providers.anthropic_messages import unfence_json
+    from mde_llm_gateway.providers.schema_text import unfence_json
 
     doc = '{"a": 1}'
     assert unfence_json(doc) == doc

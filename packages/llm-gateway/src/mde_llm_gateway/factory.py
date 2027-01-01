@@ -33,6 +33,7 @@ from __future__ import annotations
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import cast
 
@@ -45,7 +46,7 @@ from mde_llm_gateway.budget import BudgetConfig, BudgetGuard
 from mde_llm_gateway.gateway import Gateway, GatewayConfig
 from mde_llm_gateway.gating import VENDOR_KEYS, require_api_key, require_live
 from mde_llm_gateway.ledger import FileLedger, Ledger, MemoryLedger
-from mde_llm_gateway.pricing import Pricing
+from mde_llm_gateway.pricing import Pricing, how_to_add
 from mde_llm_gateway.providers.base import Provider
 from mde_llm_gateway.providers.mock import MockProvider
 from mde_llm_gateway.providers.replay import ReplayProvider
@@ -136,6 +137,34 @@ def _gemini_provider(
     )
 
 
+def _openrouter_provider(
+    settings: Settings, client: object | None, needed_by: str, pricing: Pricing
+) -> Provider:
+    from mde_llm_gateway.providers.openai_responses import OpenAIClientLike
+    from mde_llm_gateway.providers.openrouter_responses import (
+        OPENROUTER_BASE_URL,
+        OpenRouterResponsesProvider,
+    )
+
+    if client is None:
+        import openai  # OpenRouter speaks the same protocol, so the same SDK reaches it
+
+        client = openai.AsyncOpenAI(
+            api_key=require_api_key(settings, "openrouter", needed_by=needed_by),
+            base_url=OPENROUTER_BASE_URL,
+            max_retries=0,  # the gateway owns retries: every attempt must be metered
+            timeout=CLIENT_TIMEOUT_S,
+        )
+
+    def price_of(model: str) -> tuple[Decimal, Decimal]:
+        price = pricing.price_for(model)
+        return price.input_per_m, price.output_per_m
+
+    return OpenRouterResponsesProvider(
+        cast("OpenAIClientLike", client), settings=settings, price_of=price_of
+    )
+
+
 # One builder per vendor: (settings, injected client or None, why this vendor is needed, price list) -> provider.
 # Adding a vendor = a provider module, a builder here, its key in ``gating.VENDOR_KEYS`` and a
 # ``vendor:`` on its rows in ``pricing.yaml``. Nothing else changes.
@@ -144,7 +173,15 @@ _VENDORS: dict[str, Callable[[Settings, object | None, str, Pricing], Provider]]
     "anthropic": _anthropic_provider,
     "gemini": _gemini_provider,
     "meta": _meta_provider,
+    "openrouter": _openrouter_provider,
 }
+
+
+def _why(settings: Settings, route: str) -> str:
+    """``route fast uses claude-haiku-5-5``, and the setting that says so when it is an agent's own."""
+    name = settings.routes_setting(route)
+    own = "" if name == "MODEL_ROUTES" else f", from {name}"
+    return f"route {route} uses {settings.model_for_route(route)}{own}"
 
 
 def vendors_in_use(settings: Settings, pricing: Pricing) -> dict[str, str]:
@@ -157,7 +194,7 @@ def vendors_in_use(settings: Settings, pricing: Pricing) -> dict[str, str]:
     for route in ROUTES:
         model = settings.model_for_route(route)
         vendor = pricing.vendor_for(model)
-        out.setdefault(vendor, f"route {route} uses {model}")
+        out.setdefault(vendor, _why(settings, route))
     return out
 
 
@@ -168,7 +205,7 @@ def route_problems(settings: Settings, pricing: Pricing | None = None) -> list[s
     (``"ANTHROPIC_API_KEY (route fast uses claude-haiku-5-5)"``), so an agent's readiness check can say what
     to fix before a run starts instead of failing call by call.
     """
-    the_pricing = pricing or Pricing.load()
+    the_pricing = pricing or Pricing.for_settings(settings)
     problems: list[str] = []
     needed: dict[str, str] = {}
     for route in ROUTES:
@@ -176,16 +213,17 @@ def route_problems(settings: Settings, pricing: Pricing | None = None) -> list[s
         try:
             vendor = the_pricing.vendor_for(model)
         except UnknownModelPrice:
-            problems.append(f"a price for {model} in the gateway's pricing.yaml (route {route})")
+            problems.append(
+                f"a price for {model} in the gateway's pricing.yaml (route {route}). {how_to_add(model)}"
+            )
             continue
         if vendor not in _VENDORS:
-            problems.append(f"a provider for vendor {vendor} (route {route} uses {model})")
+            problems.append(f"a provider for vendor {vendor} ({_why(settings, route)})")
             continue
-        needed.setdefault(vendor, f"route {route} uses {model}")
+        needed.setdefault(vendor, _why(settings, route))
     for vendor, why in needed.items():
         field, env_name = VENDOR_KEYS[vendor]
-        key = getattr(settings, field, None)
-        if key is None or not key.get_secret_value():
+        if not settings.has_key(field):
             problems.append(f"{env_name} ({why})")
     return problems
 
@@ -202,7 +240,7 @@ class RoutePrice:
 
 def route_prices(settings: Settings, pricing: Pricing | None = None) -> dict[str, RoutePrice]:
     """``{route: price}`` for the routes whose model has a price row; an engine uses it for estimates and reservations."""
-    the_pricing = pricing or Pricing.load()
+    the_pricing = pricing or Pricing.for_settings(settings)
     out: dict[str, RoutePrice] = {}
     for route in ROUTES:
         try:
@@ -228,7 +266,7 @@ def route_fingerprint(settings: Settings, pricing: Pricing | None = None) -> str
     import hashlib
     import json
 
-    the_pricing = pricing or Pricing.load()
+    the_pricing = pricing or Pricing.for_settings(settings)
     parts: dict[str, dict[str, str]] = {}
     for route in ROUTES:
         model = settings.model_for_route(route)
@@ -257,7 +295,7 @@ def routes_share_vendor(
     a, b = settings.model_for_route(first), settings.model_for_route(second)
     if a == b:
         return True
-    the_pricing = pricing or Pricing.load()
+    the_pricing = pricing or Pricing.for_settings(settings)
     try:
         return the_pricing.vendor_for(a) == the_pricing.vendor_for(b)
     except UnknownModelPrice:
@@ -323,14 +361,15 @@ def create_gateway(
     openai_client: object | None = None,
     anthropic_client: object | None = None,
     meta_client: object | None = None,
+    openrouter_client: object | None = None,
 ) -> Gateway:
     """Build the gateway for ``settings``. Pass ``provider`` to override the mode's default.
 
-    ``openai_client`` / ``anthropic_client`` / ``meta_client`` inject a vendor's SDK client (tests); each is used only
-    when a route needs that vendor.
+    ``openai_client`` / ``anthropic_client`` / ``meta_client`` / ``openrouter_client`` inject a vendor's SDK client
+    (tests); each is used only when a route needs that vendor.
     """
     the_clock: Clock = clock or SystemClock()
-    the_pricing = pricing or Pricing.load()
+    the_pricing = pricing or Pricing.for_settings(settings)
     the_provider = provider or _build_provider(
         settings,
         the_pricing,
@@ -340,6 +379,7 @@ def create_gateway(
             "openai": openai_client,
             "anthropic": anthropic_client,
             "meta": meta_client,
+            "openrouter": openrouter_client,
         },
     )
     the_ledger = ledger
