@@ -26,7 +26,7 @@ export interface HonestReport {
   minimum: { share: number | null; reached: boolean | null };
 }
 
-export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state: Pick<StateStore, 'verifications' | 'findings' | 'faults' | 'tasks'>; config: HarnessConfig; rows?: ChecklistRow[] | null; why?: string }): HonestReport {
+export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state: Pick<StateStore, 'verifications' | 'findings' | 'faults' | 'tasks' | 'ledger'>; config: HarnessConfig; rows?: ChecklistRow[] | null; why?: string }): HonestReport {
   const s = o.conductor.snapshot();
   const rows = coverage(o.state.verifications());
   const count = (state: CoverageState) => rows.filter((r) => r.state === state).length;
@@ -45,7 +45,8 @@ export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state:
     name: s.build.name,
     version: s.build.app_version,
     stand_in: s.honest.stand_in,
-    practice: !o.config.live,
+    // about the build, not about this process: one that cost money was made by real models, however the report is read
+    practice: !o.config.live && !o.state.ledger?.spent(),
     screens: {
       total: s.tiles.length,
       done: s.tiles.filter((t) => t.state === 'done').length,
