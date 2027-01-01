@@ -100,10 +100,11 @@ const CHAPTERS: Partial<Record<Audience, number[]>> = { screen: [3, 4, 5, 6, 7, 
 function runtimeFor(audience: Audience, sheet: string, model: AppModel): string {
   const wanted = CHAPTERS[audience];
   if (!wanted) return sheet;
-  return parted(sheet, /^(?=\d+\. [A-Z])/m).filter((part) => {
+  const [chapters = '', added = ''] = sheet.split(/^(?=LIBRARIES THE OWNER ADDED)/m); // no chapter of the runtime: for everybody who writes code
+  return [...parted(chapters, /^(?=\d+\. [A-Z])/m).filter((part) => {
     const n = Number(/^(\d+)\. /.exec(part)?.[1] ?? 0);
     return wanted.includes(n) && !(n === 8 && !Object.keys(model.phone).length);
-  }).map((part) => part.trimEnd()).join('\n\n');
+  }), ...(added ? [added] : [])].map((part) => part.trimEnd()).join('\n\n');
 }
 
 /** The house rules are written once, in sections that say whom they are for. */

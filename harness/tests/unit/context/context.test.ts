@@ -65,6 +65,19 @@ describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
   });
 });
 
+describe('a library the owner added by settings', () => {
+  it('is told to everybody who writes code with the runtime', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const sheet = join(paths.live, 'runtime/api-sheet.txt');
+    await writeFile(sheet, `${(await readFile(sheet, 'utf8')).trimEnd()}\n\nLIBRARIES THE OWNER ADDED: import them by name.\n- date-fns 4.1.0: dates\n`); // as addLibraries writes it
+    const screen = Object.keys(model.screens).sort()[0]!;
+    for (const role of ['screen', 'kit', 'calls', 'rules', 'fixer', 'editor'] as const) {
+      const built = await context.build(task({ role, ...(role === 'screen' ? { screen } : {}), brief: role === 'fixer' ? { paths: [`frontend/screens/${screen}/Screen.tsx`] } : {} }), { appDir: paths.live, model, notes: [] });
+      expect([role, JSON.stringify(built).includes('date-fns 4.1.0: dates')]).toEqual([role, true]);
+    }
+  });
+});
+
 describe('what was decided earlier (design 4.11)', () => {
   it('reaches a later worker whose block is written fresh, the user\'s wish first, an undone one not at all', async () => {
     const { model, paths, context } = await setUp(sampleNames[0]!);
