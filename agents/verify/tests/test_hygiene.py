@@ -62,9 +62,11 @@ def test_verify_imports_only_core_contracts_gateway_spec_core_and_libraries() ->
 
 
 def test_the_gateway_is_imported_for_call_spec_types_only() -> None:
-    """Engines reach a model only through the injected ModelCall: no gateway client or provider in Verify's code."""
+    """Inside a run Verify reaches a model only through what Spec injects, so that Spec's money limit holds: no gateway
+    client or provider in its code. Only the start file, which runs Verify alone, builds one."""
     for p in FILES:
-        if p.suffix != ".py":
+        if p.suffix != ".py" or p == SRC / "__main__.py":
             continue
         text = p.read_text(encoding="utf-8")
         assert "GatewayClient" not in text and "create_gateway" not in text, p
+        assert "__main__" not in text, p  # and nothing of Verify takes it from there

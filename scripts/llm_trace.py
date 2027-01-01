@@ -1,7 +1,7 @@
 """What the agents asked the models, call by call (``just trace``).
 
     uv run python scripts/llm_trace.py              totals for each agent and each kind of call, then what went wrong
-    uv run python scripts/llm_trace.py spec         one agent only (compass, research, spec)
+    uv run python scripts/llm_trace.py spec         one agent only (compass, research, spec, verify)
     uv run python scripts/llm_trace.py --follow     each call as it happens, while you click through the pages
     uv run python scripts/llm_trace.py --clear      start the list again
 
@@ -23,7 +23,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 TRACE = ROOT / "data" / "trace" / "calls.jsonl"
 # by the first part of the call's id
-AGENTS = {"cmp": "compass", "rsch": "research", "spec": "spec", "vrf": "verify"}
+AGENTS = {"cmp": "compass", "rsch": "research", "spec": "spec", "ver": "verify"}
 HEAD = f"{'':<34}{'calls':>7}{'failed':>8}{'fixed':>7}{'tokens in':>11}{'tokens out':>12}{'USD':>9}{'seconds':>9}"
 
 Line = dict[str, Any]

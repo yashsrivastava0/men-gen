@@ -8,4 +8,6 @@ Checks deep Spec packs and returns findings and structured patches. It only chec
 - **Repair (`repair.py`):** at most `config.verify.max_llm_rounds` (2) rounds across the Freeze and the final pass, one model call per phase; class A patches are free (Spec applies them in at most 3 converging passes); B/C patches need an open round and a node that has not used its one Verify repair; otherwise a blocker leaves the node `degraded` (listed at G2).
 - **Evidence (`evidence.py`):** `evidence_json` for `evidence/verify.json`; `manifest_fields` gives `checked_by: [self_check, verify]` and `critic_vendor` (`same` unless the gateway said `different`).
 
+- **Alone (`__main__.py`):** `uv run python -m mde_verify_agent <book folder> [--out review.json]` reads a build book and prints what it found, in practice mode unless `LLM_MODE=live`; also `just flow verify`.
+
 Test: `uv run pytest agents/verify` (offline; the test double runs every call through the real gateway pipeline in mock mode).

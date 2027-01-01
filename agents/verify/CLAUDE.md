@@ -4,4 +4,4 @@
 
 **Rules of the book half:** never send the whole book in one call (`book/facts.py` packs by size); a model names numbered lines and code checks them; a model finding never blocks; a failed call is "not checked"; no vendor or model name.
 
-**Test:** `uv run pytest agents/verify`; in a book run: `agents/spec/tests/book/test_book_verify_step.py`. Alone on a saved book: `uv run python -m mde_spec_agent book verify <run>` (runbook `spec-agent.md`).
+**Test:** `uv run pytest agents/verify`; in a book run: `agents/spec/tests/book/test_book_verify_step.py`. Alone on any book, changing nothing: `uv run python -m mde_verify_agent <book folder>` or `just flow verify` (`__main__.py`, the only file that builds a gateway). With Spec's writers, on a copy of a run: `uv run python -m mde_spec_agent book verify <run>` (runbook `spec-agent.md`).
