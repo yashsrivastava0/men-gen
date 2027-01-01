@@ -16,11 +16,11 @@ test('a browser that is there is found without a setting: the own build, else th
     return join(at, path);
   };
   const wanted = join(at, 'b/chromium-1260/chrome-linux64/chrome');
-  const env = { PLAYWRIGHT_BROWSERS_PATH: join(at, 'b') };
+  const env = { HOME: at, PLAYWRIGHT_BROWSERS_PATH: join(at, 'b') }; // a home of its own: this computer's may hold Playwright's browser
   try {
     mkdirSync(join(at, 'b/chromium_headless_shell-1260/chrome-headless-shell-linux64'), { recursive: true }); // an unfinished download
     const system = program('usr/chromium');
-    expect(findBrowser(wanted, { PLAYWRIGHT_BROWSERS_PATH: join(at, 'none') }, [system])).not.toBeNull();
+    expect(findBrowser(wanted, { HOME: at, PLAYWRIGHT_BROWSERS_PATH: join(at, 'none') }, [system])).toBe(system);
     program('b/chromium-1100/chrome-linux/chrome');
     const newer = program('b/chromium-1243/chrome-linux64/chrome');
     expect(findBrowser(wanted, env, [system])).toBe(newer);

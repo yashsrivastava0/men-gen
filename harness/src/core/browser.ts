@@ -34,7 +34,8 @@ export function findBrowser(wanted: string, env: NodeJS.ProcessEnv = process.env
   const named = env['MDE_CHROMIUM'];
   if (named) return runs(named) ? named : null; // named by a person: another one would be a surprise
   const own = Number(/chromium-(\d+)/.exec(wanted)?.[1] ?? 0);
-  const folders = [env['PLAYWRIGHT_BROWSERS_PATH'] ?? '', join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), '.cache/ms-playwright')].filter((f) => f.startsWith('/'));
+  const home = env['HOME'] || homedir();
+  const folders = [env['PLAYWRIGHT_BROWSERS_PATH'] ?? '', join(home, 'Library/Caches/ms-playwright'), join(home, '.cache/ms-playwright')].filter((f) => f.startsWith('/'));
   const installed = folders.flatMap((folder) => names(folder).flatMap((name) => {
     const made = /^chromium(_headless_shell)?-(\d+)$/.exec(name);
     return made ? [{ folder: join(folder, name), small: Boolean(made[1]), build: Number(made[2]) }] : [];

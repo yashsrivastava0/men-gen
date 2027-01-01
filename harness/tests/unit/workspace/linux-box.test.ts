@@ -2,7 +2,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Processes } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT, freePort } from '../../../src/core/index.ts';
@@ -27,9 +27,14 @@ describe.skipIf(!can.ok)(`the Linux box${can.ok ? '' : ` (left out: ${can.why})`
     const home = await mkdtemp(join(homedir(), '.mobigen-test-'));
     try {
       await writeFile(join(home, 'token'), 'SECRET');
-      const closed = [join(home, 'token'), homedir(), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
+      const closed = [join(home, 'token'), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
       const r = await sh(`${closed.map((path) => `[ -e '${path}' ] && echo 'there: ${path}'`).join('; ')}; echo end`);
       expect(r.stdout, r.stderr).toBe('end\n');
+      // the repository may lie below the home folder (it does on GitHub): then only the way to what is mounted may be there
+      const open = [join(HARNESS_ROOT, 'node_modules'), join(HARNESS_ROOT, 'template'), join(HARNESS_ROOT, 'src/workspace/relay-inside.mjs'), cwd(), dirname(process.execPath)];
+      const seen = (await sh(`[ -e '${homedir()}' ] && find '${homedir()}' ${open.map((path) => `-path '${path}' -prune -o`).join(' ')} -print; echo end`)).stdout.trim().split('\n');
+      expect(seen.pop()).toBe('end');
+      expect(seen.filter((path) => !open.some((o) => o.startsWith(`${path}/`)))).toEqual([]);
     } finally {
       await rm(home, { recursive: true, force: true });
     }
