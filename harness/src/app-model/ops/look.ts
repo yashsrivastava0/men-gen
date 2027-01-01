@@ -51,7 +51,16 @@ export const lookOps: Operation[] = [
       colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
       navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
     }).shape,
-    example: { colours: { main: { light: '#1F5A3D', dark: '#7BD6A0' } }, corner: 12 },
+    example: {
+      colours: { main: { light: '#1F5A3D', dark: '#7BD6A0' }, on_main: { light: '#FFFFFF', dark: '#0B2A1B' } }, corner: 12,
+      character: { in_short: 'A calm shop counter: warm paper, one deep green.', must_hold: ['one green thing on each screen'], must_not: ['grey cards on white'] },
+      fonts: [
+        { role: 'title', family: 'Lora', points: 24, weight: 600, line_height: 30, note: 'names of things', tracking: -0.02 },
+        { role: 'body', family: 'Inter', points: 16, weight: 400, line_height: 24, note: 'everything that is read' },
+      ],
+      motion: [{ name: 'item_added', what: 'the new row slides in', why: 'shows that it was saved', how_fast: 'quick', duration_ms: 200, easing: 'ease-out', without_motion: 'the row is there at once' }],
+      parts: { ItemRow: { looks: 'paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },
+    },
     run(d, { colours = {}, motion = [], parts, navigation, patterns, drop_colours: drop = [], ...rest }) {
       const look = d.model.look;
       const before = structuredClone(look);

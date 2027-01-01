@@ -67,6 +67,44 @@ describe('a batch (design 4.12)', () => {
     const [v] = await all(w, [t]);
     expect([v!.verdict, v!.text.startsWith('did-not-run'), t.done_failures, t.status, w.calls.moves]).toEqual(['did-not-run', true, 0, 'blocked', 0]);
   });
+  describe('a machine fault while publishing', () => {
+    test('once: the same tasks go again and pass, without a try', async () => {
+      const move = w.deps.workspace.moveLive;
+      let first = true;
+      w.deps.workspace.moveLive = async (from, commit) => {
+        await move(from, commit);
+        if (first) { first = false; throw new Error('EIO'); } // the worst moment: live moved and nothing says so
+      };
+      const tasks = [await w.screenTask('SCR-1', 'good'), await w.screenTask('SCR-2', 'good')];
+      expect((await all(w, tasks)).map((v) => v.verdict)).toEqual(['pass', 'pass']);
+      expect(tasks.map((t) => [t.status, t.done_failures])).toEqual([['done', 0], ['done', 0]]);
+      expect(await w.live('frontend/screens/SCR-2/Screen.tsx')).toBe('good');
+    });
+    test('after the record was written: the publication is finished, and the worker hears pass', async () => {
+      let first = true;
+      w.deps.probe = (point) => { if (point === 'committed' && first) { first = false; throw new Error('EIO'); } };
+      const t = await w.screenTask('SCR-1', 'good');
+      expect((await all(w, [t]))[0]!.verdict).toBe('pass');
+      expect([t.status, w.calls.moves]).toEqual(['done', 1]);
+    });
+    test('every time: blocked after two more, said as not run, and marked so that its work is kept', async () => {
+      w.deps.workspace.resetStaging = async () => { throw new Error('ENOSPC'); };
+      const t = await w.screenTask('SCR-1', 'good');
+      const [v] = await all(w, [t]);
+      expect([v!.verdict, t.status, t.done_failures, t.brief.not_run]).toEqual(['did-not-run', 'blocked', 0, true]);
+      expect(v!.text).toContain('ENOSPC');
+    });
+    test('caused by one task: the others beside it are published', async () => {
+      const bad = await w.screenTask('SCR-1', 'good');
+      const fine = await w.screenTask('SCR-2', 'good');
+      const real = w.deps.workspace.moveLive;
+      w.deps.workspace.moveLive = async (from, commit) => {
+        if ((await git(from, 'show', `${commit}:frontend/screens/SCR-1/Screen.tsx`)) === 'good') throw new Error('EPERM');
+        return real(from, commit);
+      };
+      expect((await all(w, [bad, fine])).map((v) => v.verdict)).toEqual(['did-not-run', 'pass']);
+    });
+  });
   test('a file that live changed meanwhile is a conflict without a try', async () => {
     const late = await w.screenTask('SCR-1', 'late');
     await w.deps.workspace.makeCopy(late); // a real clone, so it can be brought up to date

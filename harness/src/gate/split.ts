@@ -166,7 +166,7 @@ export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise
   const now = d.state.task(task.id);
   Object.assign(now, restored(now), failed
     ? { status: g.queue.isHeard(task.id) ? 'running' : 'pending', step: 'building' }
-    : { status: 'blocked', step: 'blocked', holds_lease: false });
+    : { status: 'blocked', step: 'blocked', holds_lease: false, brief: { ...now.brief, not_run: true } });
   await d.state.saveTask(now);
   if (!failed) await d.state.leases.release(task.id);
   // `charge` has counted this one already: the line says the try that just failed, with the files it was made of

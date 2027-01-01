@@ -6,6 +6,15 @@ import { building, ok, seedOps, small, store, why, wish } from './fixture.ts';
 
 describe('operations', () => {
   it('has help for every named operation', () => expect(opHelp.map((h) => h.op)).toEqual([...MODEL_OPS]));
+  it('shows the whole shape of the look in the help and in a refusal, and that example works as it is (a real model was refused 8 times)', () => {
+    const { example } = opHelp.find((h) => h.op === 'look.set')!;
+    const artist = { ...building, actor: 'art-director' as const };
+    const look = ok(small, [example as ModelOp], artist).look;
+    expect([look.character.in_short, look.fonts.map((f) => f.family), look.motion[0]!.easing, look.parts['ItemRow']!.looks].every((v) => v.length > 0)).toBe(true);
+    const r = store.apply(small, [{ op: 'look.set', why, character: 'calm' }], artist);
+    expect(r).toMatchObject({ ok: false, code: 'bad_args' });
+    if (!r.ok) for (const shape of ['"in_short"', '"must_not"', '"line_height"', '"without_motion"', '"looks"']) expect(r.why).toContain(shape);
+  });
   it('leaves every reference resolved and raises the version once for one call', () => {
     expect(store.check(small)).toEqual([]);
     expect(small.model_version).toBe(2);
