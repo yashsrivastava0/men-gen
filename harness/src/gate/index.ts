@@ -69,7 +69,9 @@ export function createGate(d: GateDeps): Gate {
     const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
       { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b), more);
     if (choice.kind === 'wait') wakeIn(choice.ms);
-    if (choice.kind !== 'go') return void ahead.start(); // not awaited: the gate is free for the next batch
+    if (choice.kind !== 'go') return ahead.start(); // not awaited: the gate is free for the next batch
+    // the head start gives way: a web bundle waits for the one before it, and new shared work makes it useless anyway
+    if (choice.batch.some((t) => t.role !== 'test-writer')) await ahead.stop();
     const ids = choice.batch.map((t) => t.id);
     // the last time each goes alone: a fault that one task causes blocks that one only
     const alone = ids.some((id) => (faulted.get(id) ?? 0) >= FAULT_RETRIES);
@@ -164,9 +166,10 @@ export function createGate(d: GateDeps): Gate {
       watchPreview();
       return started;
     }),
-    stopPreview: () => {
+    stopPreview: async () => {
       watching?.abort();
-      return work.run(() => preview.stop());
+      await ahead.stop();
+      await work.run(() => preview.stop());
     },
   };
 }

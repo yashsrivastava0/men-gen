@@ -153,6 +153,26 @@ describe('a batch (design 4.12)', () => {
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass', 'pass']);
     expect([...new Set(apps)].sort()).toEqual(both); // the same content, so build-web makes each once
   });
+  test('the head start of the empty apps gives way to other work and to a pause', async () => {
+    const { buildWeb } = w.deps.trials;
+    let [begun, left] = [0, 0];
+    w.deps.trials.buildWeb = async (dir, o) => {
+      if (!dir.includes('gate-ahead')) return buildWeb(dir, o);
+      begun += 1;
+      await new Promise((_, stopped) => o!.signal!.addEventListener('abort', () => { left += 1; stopped(new Error('stopped')); }));
+      return buildWeb(dir, o);
+    };
+    const lines = w.mem.tasks;
+    lines.push({ ...(await w.task('SCR-4', {}, { role: 'test-writer', lease: ['tests/SCR-4/'] })), id: 'tsk_later', status: 'running' });
+    w.gate.tick();
+    await expect.poll(() => begun, { timeout: 8000 }).toBe(1);
+    const [v] = await all(w, [await w.screenTask('SCR-5', 'good')]);
+    expect([v!.verdict, left]).toEqual(['pass', 1]);
+    w.gate.tick();
+    await expect.poll(() => begun, { timeout: 8000 }).toBe(2);
+    await w.gate.stopPreview();
+    expect([begun, left]).toEqual([2, 2]); // and the second of the two is not begun
+  });
   test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
     const before = w.calls.tests;
     const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);

@@ -27,28 +27,40 @@ export async function layEmptyApp(d: GateDeps, o: { from: string; to: string; mo
 export class EmptyAppsAhead {
   private readonly d: GateDeps;
   private commit = '';
-  private busy = false;
+  private abort: AbortController | null = null;
+  private work: Promise<void> = Promise.resolve();
   constructor(d: GateDeps) { this.d = d; }
 
-  async start(): Promise<void> {
+  start(): void {
     const { d } = this;
-    if (this.busy || !d.state.tasks().some((t) => t.role === 'test-writer' && t.screen && !t.change && (t.status === 'running' || t.status === 'pending'))) return;
-    this.busy = true;
+    if (this.abort || d.state.build().status !== 'running' || !d.state.tasks().some((t) => t.role === 'test-writer' && t.screen && !t.change && (t.status === 'running' || t.status === 'pending'))) return;
+    const abort = (this.abort = new AbortController());
+    this.work = this.make(abort.signal).finally(() => { this.abort = null; });
+  }
+
+  /** Or a build that is paused keeps the terminal until both bundles are made. */
+  async stop(): Promise<void> {
+    this.abort?.abort();
+    await this.work;
+  }
+
+  private async make(signal: AbortSignal): Promise<void> {
+    const { d } = this;
     try {
       const head = await d.workspace.head(d.paths.live);
       if (head === this.commit) return;
       this.commit = head;
       const model = await d.models.load(d.paths.live);
       for (const kind of EMPTY_KINDS) {
+        if (signal.aborted) break;
         const to = join(d.paths.trial, 'gate-ahead', kind, 'app');
         await layEmptyApp(d, { from: d.paths.live, to, model, kind, tested: [] });
-        await d.trials.buildWeb(to, { lowPriority: true });
+        await d.trials.buildWeb(to, { lowPriority: true, signal });
       }
       await rm(join(d.paths.trial, 'gate-ahead'), { recursive: true, force: true });
     } catch (error) {
+      if (signal.aborted) return void (this.commit = ''); // asked for again after the pause
       d.state.log({ kind: 'error', result: 'did-not-run', what: 'the empty apps were not made ahead', why: messageOf(error) });
-    } finally {
-      this.busy = false;
     }
   }
 }
