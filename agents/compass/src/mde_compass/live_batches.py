@@ -388,8 +388,8 @@ def estimate_price(settings: Settings | None = None, pricing: Pricing | None = N
     """The price a batch plan estimates with: the dearest model the three routes resolve to (``MODEL_ROUTES`` in the
     gateway's settings), so the estimate follows whichever vendor serves Compass and is never below the real cost.
     Rule 14: no model is named here. A route model without a price row raises ``UnknownModelPrice``."""
-    the_settings = settings or load_settings()
-    the_pricing = pricing or Pricing.load()
+    the_settings = (settings or load_settings()).for_agent("compass")
+    the_pricing = pricing or Pricing.for_settings(the_settings)
     prices = [the_pricing.price_for(the_settings.model_for_route(route)) for route in ROUTES]
     return max(prices, key=lambda p: (p.output_per_m, p.input_per_m))
 
@@ -2338,7 +2338,7 @@ def main(
     except ValueError as exc:
         warn(str(exc))
         return 2
-    settings = load_settings()
+    settings = load_settings().for_agent("compass")
     ledger = ledger_path or Path(settings.llm_budget_ledger)
     policy = load_budget_policy(environ)
     spent = compass_spent_micros(ledger)

@@ -12,7 +12,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from mde_contracts.gateway import GatewayClient
+from mde_contracts.gateway import (
+    BudgetStatus,
+    CallContext,
+    CallResult,
+    CallSpec,
+    GatewayClient,
+    I,
+    O,
+)
 from mde_core.clock import Clock, SystemClock
 from mde_core.settings import Settings
 from mde_llm_gateway import GatewayConfig, InProcessGatewayClient, StaticRegistry, create_gateway
@@ -24,7 +32,7 @@ from mde_spec_agent.run.checkpoint import Versions
 from mde_spec_agent.run.concurrency import Limiter, compute_k, observe_provider_error
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.store import RunStore
-from mde_spec_agent.spend import Prices, SpendGuard, SpendRecord
+from mde_spec_agent.spend import Prices, SpendGuard, SpendRecord, is_verify, price_key
 from mde_spec_core.callkit import json_candidates
 from mde_spec_core.config import SpecConfig, default_config
 from mde_spec_core.graph import SpecGraph
@@ -55,6 +63,19 @@ def gateway_config(*, offline: bool) -> GatewayConfig:
     )
 
 
+class _WithVerify:
+    """Verify's calls go to Verify's models, every other call to Spec's."""
+
+    def __init__(self, own: InProcessGatewayClient, verify: InProcessGatewayClient) -> None:
+        self.own, self.verify = own, verify
+
+    async def run(self, spec: CallSpec[I, O], input: I, ctx: CallContext) -> CallResult[O]:
+        return await (self.verify if is_verify(spec.id) else self.own).run(spec, input, ctx)
+
+    async def budget_status(self) -> BudgetStatus:
+        return await self.own.budget_status()  # both write to one ledger
+
+
 def build_gateway(
     core: Settings,
     settings: SpecSettings,
@@ -63,8 +84,9 @@ def build_gateway(
     offline: bool,
     extra_specs: list[Any] | None = None,
     ledger_path: Path | None = None,
-) -> InProcessGatewayClient:
-    """The in-process gateway with Spec's own budget scopes. Offline = mock mode (each call's mock handler)."""
+) -> GatewayClient:
+    """The in-process gateway with Spec's own budget scopes. Offline = mock mode (each call's mock handler).
+    When Verify has models of its own, it gets a second gateway over the same ledger."""
     if not offline and core.llm_mode != "live":
         raise RuntimeError(
             "a live run needs LLM_MODE=live in the launch environment (CLAUDE.md rule 13)"
@@ -82,15 +104,22 @@ def build_gateway(
     )  # agent 4's calls for a build book are its own; Spec only registers them
     specs = [c.spec for c in all_calls()] + list(extra_specs or [])
     specs += [c.spec for c in verifier.calls] if verifier else []
-    return InProcessGatewayClient(
-        create_gateway(
-            mode_core,
-            StaticRegistry(specs),
-            clock=clock,
-            config=gateway_config(offline=offline),
-            budget_config=spec_budget_config(cap, settings.spec_live_budget_usd),
+
+    def client(of: Settings) -> InProcessGatewayClient:
+        return InProcessGatewayClient(
+            create_gateway(
+                of,
+                StaticRegistry(specs),
+                clock=clock,
+                config=gateway_config(offline=offline),
+                budget_config=spec_budget_config(cap, settings.spec_live_budget_usd),
+            )
         )
-    )
+
+    verify_core = mode_core.for_agent("verify")
+    if route_fingerprint(verify_core) == route_fingerprint(mode_core):
+        return client(mode_core)
+    return _WithVerify(client(mode_core), client(verify_core))
 
 
 def prices_of(profile: ConsumerProfile) -> Prices:
@@ -109,15 +138,17 @@ def prices_of(profile: ConsumerProfile) -> Prices:
 
 
 def route_prices_of(core: Settings) -> dict[str, Prices]:
-    """What each route costs right now (``MODEL_ROUTES``): estimates and reservations are priced per route."""
+    """What each route costs right now, for Spec and for the calls of Verify: estimates and reservations are priced
+    per route (``price_key``)."""
     return {
-        route: Prices(
+        price_key(calls, route): Prices(
             p.input_usd_per_million,
             p.output_usd_per_million,
             p.long_prompt_threshold_tokens,
             p.long_prompt_multiplier,
         )
-        for route, p in route_prices(core).items()
+        for calls, of in (("spec.", core), ("ver.", core.for_agent("verify")))
+        for route, p in route_prices(of).items()
     }
 
 

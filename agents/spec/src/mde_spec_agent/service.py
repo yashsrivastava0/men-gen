@@ -272,7 +272,7 @@ class SpecService:
         clock: Clock | None = None,
     ) -> None:
         self.settings = settings or load_spec_settings()
-        self.core = core or load_settings()
+        self.core = (core or load_settings()).for_agent("spec")
         self.data = Path(data) if data is not None else data_dir(self.settings)
         self.clock = clock or SystemClock()
         self.cfg = config or default_config()
@@ -293,6 +293,8 @@ class SpecService:
         if self._readiness is not None:
             return list(self._readiness())
         problems = route_problems(self.core)
+        verify = route_problems(self.core.for_agent("verify"))  # its calls run inside this agent
+        problems += [f"for Verify: {p}" for p in verify if p not in problems]
         if getattr(self.core, "llm_mode", "mock") != "live":
             problems.insert(0, "LLM_MODE=live in the launch environment")
         try:
@@ -984,12 +986,13 @@ class SpecService:
 
     def critic_vendor(self) -> CriticVendor:
         """``different`` only when NO writer route shares a vendor with a critic route; otherwise ``same``. Independence
-        is never claimed falsely (a bigger or dearer route is not assumed to be a better critic, D-172). With the
-        calls as built, the critic and the module writers both use the ``standard`` route, so this is ``same`` by
-        construction until a distinct critic route exists; it is computed, not typed."""
+        is never claimed falsely (a bigger or dearer route is not assumed to be a better critic, D-172). The critic
+        and the module writers both use the ``standard`` route, so this is ``same`` until ``VERIFY_MODEL_ROUTES``
+        names a model of another vendor."""
+        verify = self.core.for_agent("verify")
         try:
             shared = any(
-                routes_share_vendor(self.core, c, w)
+                routes_share_vendor(self.core, w, c, other=verify)
                 for c in self.CRITIC_ROUTES
                 for w in self.WRITER_ROUTES
             )

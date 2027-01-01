@@ -55,7 +55,7 @@ async def run_export(
     as_of: date | None,
 ) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
     """Run once; return ``(research.json, research_evidence, event lines)``. Files are written by the caller."""
-    core = load_settings(llm_mode="mock") if mock else load_settings()
+    core = (load_settings(llm_mode="mock") if mock else load_settings()).for_agent("research")
     svc = script_service(
         core=core,
         mock_or_replay=mock,

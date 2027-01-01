@@ -2,7 +2,7 @@
 
 from .guard import SpendGuard, SpendRefused, StopRequested
 from .record import Reservation, SpendRecord
-from .worst_case import Prices, worst_case_micros
+from .worst_case import Prices, is_verify, price_key, worst_case_micros
 
 __all__ = [
     "Prices",
@@ -11,5 +11,7 @@ __all__ = [
     "SpendRecord",
     "SpendRefused",
     "StopRequested",
+    "is_verify",
+    "price_key",
     "worst_case_micros",
 ]

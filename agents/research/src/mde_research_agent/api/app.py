@@ -230,7 +230,7 @@ def create_app(
 ) -> FastAPI:
     """The standalone app: API and static front end on one origin. ``service`` is injected only by tests."""
     cfg = settings or load_research_settings()
-    the_core = core or load_settings()
+    the_core = core or load_settings().for_agent("research")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

@@ -285,14 +285,20 @@ def route_fingerprint(settings: Settings, pricing: Pricing | None = None) -> str
 
 
 def routes_share_vendor(
-    settings: Settings, first: str, second: str, pricing: Pricing | None = None
+    settings: Settings,
+    first: str,
+    second: str,
+    pricing: Pricing | None = None,
+    *,
+    other: Settings | None = None,
 ) -> bool:
     """True when two routes are served by the same vendor (the same model counts, even if unpriced).
 
-    An agent that labels its output with this (for example "the checker is the same vendor as the
-    writer") learns it here instead of looking at model names (rule 14).
+    ``other``: the settings of another agent, when ``second`` is a route of that one. An agent that labels its
+    output with this (for example "the checker is the same vendor as the writer") learns it here instead of
+    looking at model names (rule 14).
     """
-    a, b = settings.model_for_route(first), settings.model_for_route(second)
+    a, b = settings.model_for_route(first), (other or settings).model_for_route(second)
     if a == b:
         return True
     the_pricing = pricing or Pricing.for_settings(settings)

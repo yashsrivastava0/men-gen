@@ -91,7 +91,7 @@ async def _run(args: argparse.Namespace) -> int:
             "This export has no package: the older engine takes it (python -m mde_research_agent.run)."
         )
         return 2
-    core = load_settings(llm_mode="mock") if args.mock else load_settings()
+    core = (load_settings(llm_mode="mock") if args.mock else load_settings()).for_agent("research")
     if not args.mock and not args.search_only and core.llm_mode != "live":
         say(NO_MODEL)
         return 2

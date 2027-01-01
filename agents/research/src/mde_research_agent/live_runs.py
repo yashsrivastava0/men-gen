@@ -277,7 +277,7 @@ async def run_one(
         else load_settings(
             **({"record_cassettes": True, "cassette_dir": cass / "llm"} if args.record else {})
         )
-    )
+    ).for_agent("research")
     wrap_search = wrap_fetch = None
     provider = "fake" if args.mock else None
     if args.replay:
@@ -358,7 +358,7 @@ async def main_async(args: argparse.Namespace) -> int:
         if problems:
             sys.stderr.write("cannot run live: " + "; ".join(problems) + "\n")
             return 2
-    core = load_settings()
+    core = load_settings().for_agent("research")
     ledger = core.llm_budget_ledger
     spent_task = 0
     results: list[dict[str, Any]] = []

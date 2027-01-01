@@ -123,7 +123,7 @@ def test_refresh_rcode_evidence_keeps_a_repair_made_after_gate_3(
 def test_critic_vendor_is_same_unless_the_gateway_says_no_writer_route_shares_it(
     service: SpecService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # the calls as built: the critic and the module writers both name the standard route -> same by construction
+    # the critic and the module writers both name the standard route, and Verify has no models of its own here
     assert service.critic_vendor() == "same"
     import mde_spec_agent.service as svc_mod
 

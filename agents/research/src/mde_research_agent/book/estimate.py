@@ -110,7 +110,7 @@ def estimate(
     orders, _ = make_orders(run)
     pages = min(limits.pages, table["pages_per_order"] * len(orders))
     units = _units(orders, limits, pages)
-    prices = pricing or Pricing.load()
+    prices = pricing or Pricing.for_settings(core)
     calls = tokens_in = tokens_out = micros = 0
     for row in table["calls"].values():
         n = math.ceil(row["per_unit"] * units[row["unit"]])

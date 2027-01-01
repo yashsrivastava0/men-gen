@@ -29,7 +29,7 @@ from mde_spec_agent.lanes.book.things.spec import CALL as THINGS
 from mde_spec_agent.lanes.book.user_page.spec import CALL as USER_PAGE
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
 from mde_spec_agent.lanes.book.words.spec import CALL as WORDS
-from mde_spec_agent.spend.worst_case import Prices, worst_case_micros
+from mde_spec_agent.spend.worst_case import Prices, price_key, worst_case_micros
 from mde_spec_core.book import limits
 from mde_spec_core.profiles import ConsumerProfile
 from mde_spec_core.verify_port import load_book_verifier
@@ -237,7 +237,7 @@ def price(
         tin, tout = _tokens(kind)
         total_in, total_out = total_in + n * tin, total_out + n * tout
         call = KIND_CALLS.get(kind)
-        prices = (by_route or {}).get(call.spec.route) if call else None
+        prices = (by_route or {}).get(price_key(call.spec.id, call.spec.route)) if call else None
         prices = prices or default
         if prices is None:
             continue

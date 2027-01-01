@@ -369,7 +369,7 @@ async def infer_countries(exports_dir: Path, mock: bool) -> dict[str, Any]:
     from mde_research_agent.engine.director import build_plan_in, proposal_from
 
     cat = load_catalog()
-    core = load_settings(llm_mode="mock") if mock else load_settings()
+    core = (load_settings(llm_mode="mock") if mock else load_settings()).for_agent("research")
     svc = script_service(
         core=core,
         mock_or_replay=mock,
@@ -487,7 +487,7 @@ async def run(args: argparse.Namespace) -> int:
                 )
         from mde_core.settings import load_settings
 
-        core = load_settings()
+        core = load_settings().for_agent("research")
     stats = [await run_provider(p, probes) for p in ports]
     if not args.mock:
         for st in stats:

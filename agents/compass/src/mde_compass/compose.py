@@ -69,7 +69,7 @@ def build_service(
     ``gateway`` replaces the real gateway client (tests inject a scripted one with hand-written model outputs);
     ``compass_config`` replaces the default configuration (``COMPASS_PACKAGE`` still overrides the talk)."""
     the_clock = clock or SystemClock()
-    the_settings = settings or load_settings()
+    the_settings = (settings or load_settings()).for_agent("compass")
     catalog = load_catalog()
     mode = "live" if the_settings.llm_mode == "live" else "mock"
     budget = CompassBudget(load_budget_policy(), mode=mode)  # type: ignore[arg-type]

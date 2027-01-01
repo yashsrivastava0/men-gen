@@ -103,7 +103,7 @@ async def run_smoke(service: Service) -> SmokeReport:
     seen = sorted({c.spec_id for c in calls})
     snap = service.budget_snapshot()
     return SmokeReport(
-        model=routes_label(load_settings()),
+        model=routes_label(load_settings().for_agent("compass")),
         mode=str(snap["mode"]),
         final_state=await conv.state(),
         calls=calls,

@@ -12,7 +12,7 @@ from typing import Any
 from mde_core.clock import SystemClock
 from mde_core.settings import Settings, load_settings
 from mde_spec_agent.calls.base import CallRunner, RunResult, SpecCallSpec
-from mde_spec_agent.compose import build_gateway, prices_of
+from mde_spec_agent.compose import build_gateway, prices_of, route_prices_of
 from mde_spec_agent.config import SpecSettings
 from mde_spec_agent.spend import Prices, SpendGuard, SpendRecord
 from mde_spec_core.config import SpecConfig, default_config
@@ -152,7 +152,7 @@ def make_proof_runner(
     (separate from every other budget; restartable). Mode follows `core.llm_mode`: the default is mock (offline). A live
     run is the lead's: `make_proof_runner(dir, core=load_settings())` in an environment where `LLM_MODE=live` is set.
     Nothing here sets that variable or reads a key."""
-    core = core or load_settings(llm_mode="mock")
+    core = (core or load_settings(llm_mode="mock")).for_agent("spec")
     offline = core.llm_mode != "live"
     settings = SpecSettings()
     workdir.mkdir(parents=True, exist_ok=True)
@@ -172,7 +172,8 @@ def make_proof_runner(
         core, settings, SystemClock(), offline=offline, extra_specs=proof_call_specs(), **kw
     )
     prices = Prices("0", "0") if offline else prices_of(load_profiles().get("weak-default"))
-    return CallRunner(gateway, SpendGuard(record, prices), run_id=run_id)
+    by_route = {} if offline else route_prices_of(core)
+    return CallRunner(gateway, SpendGuard(record, prices, by_route), run_id=run_id)
 
 
 class RunnerCall:

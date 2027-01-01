@@ -218,7 +218,7 @@ def cmd_proof(ns: argparse.Namespace) -> int:
         / "outputs"
         / f"proof-{'mock' if ns.offline else 'live'}-{stamp}"
     )
-    core = load_settings(llm_mode="mock") if ns.offline else load_settings()
+    core = (load_settings(llm_mode="mock") if ns.offline else load_settings()).for_agent("spec")
     runner = make_proof_runner(out / "_work", core=core)
     graphs = {
         size: SpecGraph.model_validate_json((path / "graph.json").read_text(encoding="utf-8"))

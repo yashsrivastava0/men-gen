@@ -125,7 +125,8 @@ def model_route_problems() -> list[str]:
     from mde_core.settings import load_settings
     from mde_llm_gateway.factory import route_problems
 
-    return [f"set {item}" for item in route_problems(load_settings(llm_mode="live"))]
+    core = load_settings(llm_mode="live").for_agent("research")
+    return [f"set {item}" for item in route_problems(core)]
 
 
 def choose_provider(settings: ResearchSettings, default: str = "tavily") -> str:

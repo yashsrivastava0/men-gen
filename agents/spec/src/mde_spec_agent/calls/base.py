@@ -32,7 +32,7 @@ from mde_core.errors import (
 from mde_core.ids import new_id
 from mde_spec_agent.config import RUN_SCOPE_KIND
 from mde_spec_agent.run.concurrency import RATE_LIMIT_STATUS, Limiter, watching
-from mde_spec_agent.spend import SpendGuard, SpendRefused, StopRequested
+from mde_spec_agent.spend import SpendGuard, SpendRefused, StopRequested, price_key
 from mde_spec_core.callkit import ReaskLedger
 from mde_spec_core.canon import canonical_json
 from mde_spec_core.render import TokenCounter
@@ -209,7 +209,7 @@ class CallRunner:
                 max_output_tokens=int(cs.spec.max_output_tokens),
                 label=cs.id,
                 run_id=self._run_id,
-                route=cs.spec.route,
+                route=price_key(cs.id, cs.spec.route),
             )
         except BaseException as exc:
             if limiter is not None and getattr(exc, "status", None) == RATE_LIMIT_STATUS:

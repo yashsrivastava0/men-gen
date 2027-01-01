@@ -18,6 +18,16 @@ class Prices:
     long_prompt_multiplier: str | None = None
 
 
+def is_verify(call_id: str) -> bool:
+    """Is it a call of Verify? It runs inside Spec, with Verify's own models (``VERIFY_MODEL_ROUTES``)."""
+    return call_id.startswith("ver.")
+
+
+def price_key(call_id: str, route: str) -> str:
+    """Under which name ``route_prices_of`` holds the price of a call: its route, and Verify's routes apart."""
+    return f"verify.{route}" if is_verify(call_id) else route
+
+
 def _micros(tokens: int, usd_per_million: Decimal) -> int:
     # 1 USD per 1M tokens == exactly 1 micro-USD per token
     return int((Decimal(tokens) * usd_per_million).to_integral_value(rounding=ROUND_CEILING))

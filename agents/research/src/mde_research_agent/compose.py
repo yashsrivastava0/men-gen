@@ -335,7 +335,7 @@ def build_live_service(
     live_budget_micros: int | None = None,
 ) -> ResearchService:
     """A service over the REAL gateway, search and fetch. Refuses (``LiveNotReady``) unless ``LLM_MODE=live``."""
-    core = core or load_settings()
+    core = (core or load_settings()).for_agent("research")
     cfg = cfg or load_research_settings()
     if core.llm_mode != "live":
         raise LiveNotReady(["LLM_MODE=live"])
@@ -406,7 +406,7 @@ def compose_app(
     from mde_research_agent.inputs.estimates import Estimates
     from mde_research_agent.spend import BudgetControl, SpendRecord
 
-    core = (core or load_settings()).model_copy(update={"llm_mode": "live"})
+    core = (core or load_settings()).for_agent("research").model_copy(update={"llm_mode": "live"})
     cfg = cfg or load_research_settings()
     the_clock = clock or SystemClock()
     root = repo_root()
