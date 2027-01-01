@@ -46,7 +46,10 @@ describe('the sample books', () => {
     expect(Object.keys(model!.screens)).toHaveLength(20);
     expect(Object.keys(model!.calls)).toHaveLength(46);
     expect(Object.keys(model!.rules)).toHaveLength(99);
-    expect(Object.keys(model!.words['en']!)).toHaveLength(880);
+    const words = Object.entries(model!.words['en']!);
+    expect(words.filter(([, w]) => w.by === 'book')).toHaveLength(880);
+    // the way back and the second try, which every screen needs and this book does not give
+    expect(words.filter(([, w]) => w.by === 'code').map(([key, w]) => [key, w.text])).toEqual([['common.back', 'Back'], ['common.try_again', 'Try again']]);
     const buttons = Object.values(model!.screens).flatMap((s) => Object.keys(s.actions));
     expect(buttons.sort()).toEqual(book.works.flatMap((w) => w.actions.map((a) => a.id)).sort());
     expect(model!.app).toMatchObject({ slug: 'box-by-box', scheme: 'boxbybox', story_day: '2027-01-12' });

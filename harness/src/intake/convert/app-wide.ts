@@ -2,6 +2,7 @@
 import type {
   AppModel, ComponentRecord, JourneyRecord, MessageRecord, PhoneRecord, RuleRecord, WordRecord,
 } from '../../contracts/index.ts';
+import { READY_WORDS } from '../ready-words.ts';
 import { byKey, jump, pairs, screensOf, type Scope } from './scope.ts';
 
 export function rules(scope: Scope): Record<string, RuleRecord> {
@@ -43,6 +44,12 @@ export function words(scope: Scope): AppModel['words'] {
     const screen = /^SCR-[A-Za-z0-9]+/.exec(w.where)?.[0];
     if (screen && !scope.built.has(screen)) continue;
     (found[w.language] ??= {})[w.key] = { text: w.text, at: w.where, placeholders: placeholdersIn(w.text), by: 'book' };
+  }
+  for (const [key, texts] of Object.entries(READY_WORDS)) {
+    const mine = Object.entries(found);
+    // all languages of the app or none: a word missing in one is a fault of the app model
+    if (!mine.length || mine.some(([language, has]) => has[key] || !texts[language.split('-')[0]!.toLowerCase()])) continue;
+    for (const [language, has] of mine) has[key] = { text: texts[language.split('-')[0]!.toLowerCase()]!, at: 'every screen', placeholders: [], by: 'code' };
   }
   return found;
 }
