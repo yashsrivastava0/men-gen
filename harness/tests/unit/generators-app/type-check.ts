@@ -35,13 +35,14 @@ export interface BarPlace { route: string; label: string; active: boolean; testI
 export interface BarProps { places: readonly BarPlace[]; onGo: (route: string) => void; label?: string; className?: string; style?: object }
 export declare function Bar(p: BarProps): JSX.Element;`,
   'frontend/base/gallery.ts': `
-export declare const readyParts: { name: string; states: string[]; part: object }[];`,
+export declare const readyParts: { name: string; states: string[]; part: object }[];
+export declare const Around: () => JSX.Element;`,
   'runtime/shell/index.ts': `
 import type { RouteName, RouteValues } from '../../shared/generated/routes';
 type Part = () => JSX.Element;
 export declare const AppRoot: Part; export declare const MainPlaces: Part; export declare const StartScreen: Part; export declare const NotFoundScreen: Part;
 export declare function screenRoute<R extends RouteName>(name: R, screen: (values: RouteValues[R]) => JSX.Element): Part;
-export declare function kitGallery(parts: { name: string; states: string[]; part: object }[]): Part;`,
+export declare function kitGallery(parts: { name: string; states: string[]; part: object }[], around?: Part): Part;`,
   'runtime/app/index.ts': `
 import type { RouteName, RouteValues } from '../../shared/generated/routes';
 import type { WordKey, WordValues } from '../../shared/generated/words';

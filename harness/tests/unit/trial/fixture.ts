@@ -12,7 +12,7 @@ const PAGE = `<!doctype html><html lang="en"><body style="margin:0;font:16px san
 const at = { screen: '', route: '', values: {} };
 const root = document.getElementById('root');
 const views = {
-  home: () => '<div data-testid="SCR-001"><h1 data-testid="SCR-001.title">Hello</h1><button data-testid="SCR-001.add" style="width:120px;height:48px">Add</button><button data-testid="SCR-001.dead" style="width:120px;height:48px">Dead</button><button data-testid="SCR-001.tiny" style="width:20px;height:20px;padding:0">x</button><ul><li data-testid="SCR-001.row">A row</li></ul><p data-testid="SCR-001.count">0</p><p data-testid="SCR-001.pale" style="color:#ddd">pale</p></div>',
+  home: () => '<div data-testid="SCR-001"><h1 data-testid="SCR-001.title">Hello</h1><button data-testid="SCR-001.add" style="width:120px;height:48px">Add</button><button data-testid="SCR-001.dead" style="width:120px;height:48px">Dead</button><button data-testid="SCR-001.tiny" style="width:20px;height:20px;padding:0">x</button><ul><li data-testid="SCR-001.row">A row</li></ul><p data-testid="SCR-001.narrow" style="width:40px;overflow-wrap:anywhere">Is it Collected</p><p data-testid="SCR-001.count">0</p><p data-testid="SCR-001.pale" style="color:#ddd">pale</p></div>',
   task: () => '<div data-testid="SCR-002"><p data-testid="SCR-002.id">' + at.values.task_id + '</p></div>',
   noisy: () => { console.error('boom at start'); return '<div data-testid="SCR-003">noisy</div>'; },
   blank: () => '',

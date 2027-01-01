@@ -210,13 +210,13 @@ function galleryFile(model: AppModel): string {
   const names = sortedKeys(model.components).map(ident);
   return file([
     imports('{ kitGallery }', '@runtime/shell'),
-    imports('{ readyParts }', '../frontend/base/gallery'),
+    imports('{ Around, readyParts }', '../frontend/base/gallery'),
     ...names.map((name) => imports(`* as ${name}`, `../frontend/kit/${name}`)),
     '',
     'export default kitGallery([',
     ...names.map((name) => `  { name: ${quote(name)}, states: ${block(model.components[name]!.states, '  ')}, part: ${name} },`),
     '  // the ready parts every app has, drawn in this look',
     '  ...readyParts,',
-    ']);',
+    '], Around);',
   ]);
 }
