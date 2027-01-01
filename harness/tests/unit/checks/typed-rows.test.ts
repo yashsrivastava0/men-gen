@@ -27,3 +27,17 @@ it('presses the button of a row by the row form of its ID, and a button of the p
 it('knows who is signed in when the book calls the person by their role', () => {
   expect(typedSpec(model, 'SCR-007')).toMatch(/const USER: string \| null = "[A-Z]+-\d+";/);
 });
+
+// drawn in each row, such a button would pass, and with an empty list nothing could be added
+it('a button of the page on a list screen is pressed by its ID alone, whatever it hands on', () => {
+  const other = structuredClone(model);
+  const page = other.screens['SCR-002']!;
+  const button = page.actions['SCR-002.open_class']!;
+  page.actions['SCR-002.add_one'] = { ...button, label: 'Add a class', hands_over: { 'arrival_note.text': 'fixed' } };
+  page.actions['SCR-002.add_mine'] = { ...button, label: 'Add one of mine', hands_over: { class_id: 'me.member_id' } };
+  const text = typedSpec(other, 'SCR-002');
+
+  expect(text).toContain('phone.id("SCR-002.add_one").first().click()');
+  expect(text).toContain('phone.id("SCR-002.add_mine").first().click()');
+  expect(text).toContain('phone.id("SCR-002.open_class:?").first().click()');
+});

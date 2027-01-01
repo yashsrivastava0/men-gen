@@ -79,3 +79,37 @@ describe('a wish about looks is proven changed (design 8.5, B6)', { timeout: 60_
     expect(proof).toBeNull();
   });
 });
+
+describe('a look the editor set does not stand for what was asked of one screen', { timeout: 60_000 }, () => {
+  /** The screen workers of a wish whose editor did nothing but set the look, which touches every screen. */
+  async function screensWorked(words: string, at: { screen?: string } = {}) {
+    const all = ['SCR-001', 'SCR-002', 'SCR-003', 'SCR-004'];
+    const w = await world({ impact: { screens: all.map((id) => ({ id, why: ['the look changed'] })), look_changed: true } });
+    const service = createChanges(w.deps);
+    await service.wish(words, at);
+    const worked: string[] = [];
+    for (let i = 0; i < 12; i += 1) {
+      for (const t of await service.tick()) {
+        const shared = t.brief?.stage === 'shape';
+        if (!shared) worked.push(...(t.screens?.length ? t.screens : [t.screen!]));
+        await w.add({ ...t, status: 'done', model_ops: shared ? [{ op: 'look.set', colours: {}, why: words }] : [] } as Partial<TaskRecord>);
+      }
+      await w.settleDown();
+      await service.idle();
+    }
+    expect(w.state.changes()[0]).toMatchObject({ status: 'done' });
+    return worked;
+  }
+
+  it('the screen named in the wish gets its worker, the others none', async () => {
+    expect(await screensWorked('bigger, warmer buttons on Four page')).toEqual(['SCR-004']);
+  });
+
+  it('so does the screen pointed at', async () => {
+    expect(await screensWorked('bigger, warmer buttons', { screen: 'SCR-002' })).toEqual(['SCR-002']);
+  });
+
+  it('with no screen named the look alone is the change', async () => {
+    expect(await screensWorked('warmer colours')).toEqual([]);
+  });
+});

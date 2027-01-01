@@ -135,7 +135,7 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
   // the gate's own question (design 7.7): would this test also pass where nothing works?
   it('every written screen test fails on a screen with every part drawn and nothing working, and on an empty one', async () => {
     const screens = Object.keys(model.screens).sort();
-    const proves: string[] = [];
+    const proves: string[] = []; // every test that did not fail: one that did not run is no proof either
     for (const kind of ['shell', 'placeholder'] as const) {
       const dir = join(temp.dir, kind);
       await promisify(execFile)('cp', ['-a', appDir, dir]);
@@ -149,7 +149,8 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
       const running = await harness.trials.serve(built.app, { mode: 'test', dataDir: join(temp.dir, `data-${kind}`) });
       try {
         const run = await harness.trials.runTests(running, { appDir: dir, testsDir: join(appDir, 'tests'), screens, journeys: Object.keys(model.journeys), typed: false, reruns: 0, model });
-        proves.push(...run.results.filter((r) => r.verdict === 'pass').map((r) => `${kind}: ${r.title}`));
+        proves.push(...run.results.filter((r) => r.verdict !== 'fail').map((r) => `${kind}: ${r.title}: ${r.verdict}`));
+        proves.push(...screens.filter((s) => !run.results.some((r) => r.screen === s)).map((s) => `${kind}: ${s}: no result`));
       } finally {
         await running.stop();
         await rm(dir, { recursive: true, force: true });

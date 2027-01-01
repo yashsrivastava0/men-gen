@@ -52,10 +52,14 @@ export function typedSpec(model: AppModel, screenId: string): string {
   // an ID ending in `:?` also means its repeated items, `SCR-006.done:task-1` (design 7.12)
   const each = (sources: string[]) => (sources.some((x) => ofARow(model, x)) ? ':?' : '');
   const parts = Object.entries(s.parts).map(([k, p]) => ({ id: fullId(s.id, k), at: fullId(s.id, k) + each(p.sources), p }));
-  // on a screen that lists such rows, a button that hands something to the next screen is drawn in each row
+  // on a screen that lists such rows, a button that hands the next screen a value the page itself lacks is drawn in each row
   const lists = Object.values(s.parts).some((p) => p.sources.some((x) => isAList(model, x)));
+  // lacking: a bare name that is neither a need of this page nor an answer of the button's own call, or a list
+  const lacks = (from: string, call: string) => isAList(model, from)
+    || (from !== 'fixed' && !from.includes('.') && !s.needs.some((need) => need.name === from) && !model.calls[call]?.out[from]);
   const actions = Object.entries(s.actions).map(([k, a]) => {
-    const rows = each([...Object.values(a.sends), ...Object.values(a.hands_over)]) || (lists && a.leads_to && Object.keys(a.hands_over).length ? ':?' : '');
+    const taken = (model.screens[a.leads_to]?.needs ?? []).flatMap((need) => a.hands_over[need.name] ?? []);
+    const rows = each([...Object.values(a.sends), ...Object.values(a.hands_over)]) || (lists && taken.some((from) => lacks(from, a.call)) ? ':?' : '');
     return { id: fullId(s.id, k), at: fullId(s.id, k) + rows, rows, key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] };
   });
   const out: string[] = [];

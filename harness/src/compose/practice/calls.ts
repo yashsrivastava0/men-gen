@@ -1,6 +1,7 @@
 /** The calls worker: one handler for each call of its area, made from the call's method, fields and errors (design 3.5). */
 import type { AppModel, CallRecord, TaskRecord, ThingRecord } from '../../contracts/index.ts';
-import { answerOf, groupOf, outputTree, whereOf, type Around } from './call-outputs.ts';
+import { renewsSignIn, signsIn } from '../../core/index.ts';
+import { answerOf, groupOf, whereOf, type Around } from './call-outputs.ts';
 import { byName, movesOf, personThing, plainValue, refOf, scopeOf, senseOf, stateField, targetState, type CallSense } from './sense.ts';
 import { dot, file, key, mostOf, q, safe, sorted, wordsOf } from './text.ts';
 import { answer, type PracticeAnswer } from './types.ts';
@@ -28,7 +29,7 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
   const a: Around = { model, call, thing: sense.thing, row: null, rows: null, person, scope, group: group?.thing ?? null, groupField: group?.field ?? '' };
   const steps: Steps = { lines: [], sent: new Set() };
 
-  if (signsIn(model, call, person)) signInSteps(a, steps);
+  if (person && (signsIn(model, name) || renewsSignIn(model, name))) signInSteps(a, steps);
   else {
     groupSteps(a, steps, group);
     if (sense.kind === 'list') listSteps(a, steps);
@@ -334,14 +335,6 @@ function otherSteps(a: Around, name: string, s: Steps): void {
 }
 
 // ------------------------------------------------------------------ demo sign-in (design 3.5)
-
-function signsIn(model: AppModel, call: CallRecord, person: string | null): boolean {
-  if (call.sign_in || call.method !== 'POST' || !person) return false;
-  return outputTree(call).some((node) => {
-    const ref = refOf(model, node.field.ref);
-    return ref?.thing === person && ref.field === 'id';
-  });
-}
 
 /** Signing in is finding or making a demo person. A code that was asked for must be the one that was sent. */
 function signInSteps(a: Around, s: Steps): void {

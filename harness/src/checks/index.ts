@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel, CheckReport, CheckService, CheckStep, Problem, TaskRecord } from '../contracts/index.ts';
 import { appPath, contains, exists, HarnessError, listFiles, messageOf, readJson } from '../core/index.ts';
-import { checkCall, checkKit, checkScreen } from './book/index.ts';
+import { checkCall, checkKit, checkScreen, checkStandIn } from './book/index.ts';
 import { checklist } from './checklist.ts';
 import { isCode, kindOf, problem, screenOfPath, sortProblems, type ChecksDeps } from './deps.ts';
 import { faultsOf, report } from './faults.ts';
@@ -79,6 +79,7 @@ export function createChecks(deps: ChecksDeps): CheckService {
   async function book(s: Scope): Promise<Problem[]> {
     const views = await sources(s);
     const out: Problem[] = [];
+    const standIn = (file: SourceView) => (deps.config.live ? checkStandIn(file) : []);
     const starter = (path: string) => { if (!s.whole) out.push(problem('BK-stub', path, null, 'This is still a stub. Write it.')); };
     const screens = new Set(views.filter((v) => kindOf(v.path) === 'screen').map((v) => screenOfPath(v.path)!));
     if (s.task && ['screen', 'example'].includes(s.task.role)) [s.task.screen, ...s.task.screens].forEach((id) => id && screens.add(id));
@@ -91,14 +92,14 @@ export function createChecks(deps: ChecksDeps): CheckService {
       const main = files.find((f) => f.path === `${dir}/Screen.tsx`);
       if (!main) out.push(problem('BK-part', `${dir}/Screen.tsx`, null, 'The screen is not there. Write it with a default export.'));
       else if (isStarter(main.text)) starter(main.path);
-      else out.push(...checkScreen(s.model, screen, files));
+      else out.push(...checkScreen(s.model, screen, files), ...files.flatMap(standIn));
     }
     for (const v of views) {
       const kind = kindOf(v.path);
       if (kind === 'screen' || kind === 'test') continue;
       if (isStarter(v.text)) starter(v.path);
       else if (kind === 'call') out.push(...checkCall(s.model, v));
-      else if (kind === 'kit') out.push(...checkKit(s.model, v));
+      else if (kind === 'kit') out.push(...checkKit(s.model, v), ...standIn(v));
     }
     return out;
   }

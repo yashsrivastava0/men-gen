@@ -187,8 +187,11 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     // a look or words the editor itself set in the model show by themselves: no screen worker either (design 8.5)
     const editors = tasksOf(change.id).flatMap((t) => (t.status === 'done' ? t.model_ops : []));
     const ops = p.reading!.operations;
-    const codeDidIt = (ops.length > 0 && ops.every((o) => VALUES_ONLY.has(o.op)))
-      || (ops.length === 0 && editors.length > 0 && editors.every((o) => (kind === 'look' && o.op === 'look.set') || (kind === 'words' && o.op === 'word.set_text')));
+    const byEditor = ops.length === 0 && editors.length > 0 && editors.every((o) => (kind === 'look' && o.op === 'look.set') || (kind === 'words' && o.op === 'word.set_text'));
+    // "bigger, warmer buttons on Home": the look is set for the whole app, and what else was asked of Home is its worker's job
+    const named = byEditor && kind === 'look' ? p.screens.filter((s) => p.reading!.screens.includes(s)) : [];
+    const codeDidIt = (ops.length > 0 && ops.every((o) => VALUES_ONLY.has(o.op))) || (byEditor && !named.length);
+    const worked = named.length ? named : p.screens;
     const base = { change: change.id, priority: 0 } as const;
     const title = (s: string) => after.screens[s]?.title ?? s;
     if (stage === 'shape') {
@@ -202,12 +205,12 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       const own = p.screens.filter((s) => shows.has(s));
       return (own.length ? own : p.screens).map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
     }
-    if (codeDidIt || !p.screens.length) return [];
-    if (p.screens.length <= deps.config.settings.change.editor_screens) {
-      return [{ ...base, kind: 'change', role: 'editor', title: change.wish, screens: p.screens, lease: ['frontend/kit/', ...p.screens.map((s) => `frontend/screens/${s}/`)], brief: { ...brief(change, p, stage), goal: 'Change these screens. The new tests are in place; never edit them.' } }];
+    if (codeDidIt || !worked.length) return [];
+    if (worked.length <= deps.config.settings.change.editor_screens) {
+      return [{ ...base, kind: 'change', role: 'editor', title: change.wish, screens: worked, lease: ['frontend/kit/', ...worked.map((s) => `frontend/screens/${s}/`)], brief: { ...brief(change, p, stage), goal: 'Change these screens. The new tests are in place; never edit them.' } }];
     }
     const lastOf = new Map<string, string>(); // one screen of a group at a time
-    return p.screens.map((s) => {
+    return worked.map((s) => {
       const id = newId('tsk');
       const group = after.screens[s]?.group ?? s;
       const before = lastOf.get(group);
