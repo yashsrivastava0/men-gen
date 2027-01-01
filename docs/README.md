@@ -77,12 +77,12 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 
 ## Architecture
 
-- [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
-- [architecture/repo-layout.md](architecture/repo-layout.md): the tree, package responsibilities, the layering contract and why
-- [architecture/security.md](architecture/security.md): threat model, controls, the first security review, known accepted risks
-- [architecture/flow-and-gates.md](architecture/flow-and-gates.md): the state machine, the two gates, runs, hand-off, the budget pause
+- [architecture/overview.md](architecture/overview.md): **the whole project on one page**: idea, four agents, two approvals, harness
+- [architecture/repo-layout.md](architecture/repo-layout.md): the folders, and who may import whom
+- [architecture/security.md](architecture/security.md): what is protected, the controls, accepted risks
+- [architecture/flow-and-gates.md](architecture/flow-and-gates.md): the two approvals and how work goes from agent to agent
 - [architecture/llm-gateway.md](architecture/llm-gateway.md): pipeline, budget guard and ledger, cassettes, SDK findings, L0 live results
-- [architecture/data-model.md](architecture/data-model.md): the PostgreSQL schema, tenant isolation, queue semantics
+- [architecture/data-model.md](architecture/data-model.md): where each agent keeps its data: tables, migrations, run folders
 
 ## Specs
 
