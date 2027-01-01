@@ -50,6 +50,64 @@ browser. Use your own country and currency codes.
 7. Pick one of the looks, then press **Approve the plan**. The page then says the builder is not connected: the website
    ends here, and the next steps are the commands below.
 
+## On Meta, from the terminal, without Compass
+
+From a saved package (12 screens) to a checked book. Every command costs money unless it says free; write the spend down
+after each. `META_API_KEY=dummy` is right in the cloud session only: its proxy adds the real key. The sums are the agents' own
+estimates at Meta's prices, not measured: no agent book has been written on Meta yet.
+
+**Use Ember alone.** With Spark for the routes `standard` and `deep` the estimates are USD 21.77 for Research and USD 13.23 to
+23.53 for Spec; both refuse to start.
+
+| On `muse-ember-1.1` | Estimate (USD) |
+| --- | --- |
+| Research, whole | 1.79, and it starts only with 2.24 left |
+| Research, a slice (`--only F02,P02,S02,look --set pages=60`) | 0.40, starts with 0.50 left |
+| Spec with Verify inside, all 12 screens | 0.98 to 1.79 |
+| Spec, two screens only (not a book the harness builds whole) | 0.49 to 0.90 |
+
+Once per terminal:
+
+```bash
+export LLM_MODE=live META_API_KEY=dummy MODEL_ROUTES=muse-ember-1.1
+P=docs/compass/outputs/stand-in-package-small-laundry-room.json
+```
+
+1. **Research.** Needs a search key (`KEENABLE_API_KEY`, `TAVILY_API_KEY` or `SERPER_API_KEY`); without one it stops before the
+   first model call. The cloud has none: skip to step 2, which uses a saved research book of the same package.
+
+   ```bash
+   LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BUDGET_USD=2.40 uv run python -m mde_research_agent.book run --export $P --out data/book-runs/laundry-meta
+   ```
+
+2. **Spec**, with Verify inside it. Behind `--research` goes the run folder of step 1, or this saved one; `--no-research` works too.
+
+   ```bash
+   SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.40 uv run python -m mde_spec_agent bench run --input $P --research docs/research-agent/outputs/stand-in-2026-12-25-book/small-laundry-room
+   ```
+
+   It starts only when its **highest** estimate (1.79) is left, so a limit of 1.50 refuses it. From 1.40 on no new wave of calls
+   starts and the run ends unfinished; `--from-run <run id>` takes over what is written. `LLM_BUDGET_USD` does not limit Spec:
+   `SPEC_LIVE_BUDGET_USD` does.
+3. **Verify alone** (only to read a book again; about USD 0.04):
+
+   ```bash
+   LLM_BUDGET_USD=0.50 uv run python -m mde_verify_agent "$(ls -td agents/spec/.runtime/runs/*/book | head -1)"
+   ```
+
+4. **Check** (free), from `harness/`; without `--allow-unverified-hash`, because agent 3 stores the hash itself:
+
+   ```bash
+   node src/cli/main.ts check "<book>" --country IN --currency INR
+   ```
+
+Phase 6 has USD 1.50 for the agents: that is step 2 on saved research, not steps 1 and 2 together.
+
+What stops them: `agents/spec/.runtime/spend-record.json` with `data/.budget/spec/` (Spec), and the shared
+`data/.budget/ledger.jsonl` (Research and Verify; ordinary calls end at 80% of `LLM_BUDGET_USD`, over all runs in that file).
+They are not in git, so a new cloud machine starts at zero, and the owner's Mac has USD 4.84 booked for Spec: there `SPEC_LIVE_BUDGET_USD` must be that much higher.
+`uv run python scripts/spec_spend_check.py` and `just budget` show what is booked.
+
 ### Find the book
 
 ```bash
