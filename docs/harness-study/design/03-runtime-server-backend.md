@@ -224,7 +224,7 @@ clock.after(ms, fn); clock.every(ms, fn); useToday()
 | fonts and pictures on screen | load events |
 | server writes, running jobs, deliveries | `/__test/idle` |
 
-A call parked by a test delay on a held clock does not count; a test waits for the loading view instead. If idle never comes, the error lists what was still busy. So motion written outside the kit helpers is a fault.
+A call parked by a test delay on a held clock does not count, in the app and on the server: moving the clock waits for idle first, and only the clock ends the delay. A delay stays below the call's time limit, or the app gives up before the answer (the test check says so). A test waits for the loading view instead. If idle never comes, the error lists what was still busy. So motion written outside the kit helpers is a fault.
 
 ### Words, money, dates
 

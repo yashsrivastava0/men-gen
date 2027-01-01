@@ -25,6 +25,8 @@ world.data('Booking')  -> every row;  world.data('Booking', 'BKG-001') -> the ro
 world.calls('bookClass', 'MEM-001')  -> what this person's touches sent: [{ call, user, values, result }]  ('ok' or a code)
 world.messages()  -> [{ to, text }]
 world.fail('bookClass', 'class_full')  that code once; '' the answer is lost; '!' the server breaks
+A slow call is a "delay" in the state. The clock stands still, so its answer is on the way until you move the clock: touch, expect the
+loading part, await world.clock.advance(8000), expect what follows. Keep ms below the call's time limit: after it the app gives up.
 world.clock.advance(ms)  world.clock.set('2027-04-20T08:00:00Z')  world.idle()  world.allow(/expected error line/)
 A sign-in code typed in a test is always 123456.
 
