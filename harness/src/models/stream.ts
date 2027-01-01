@@ -87,7 +87,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     options.signal?.addEventListener('abort', abort, { once: true });
     if (options.signal?.aborted) abort();
     let silent = '';
-    const quiet = LEVEL_IS_HIGH.has(model.level) ? settings.stream.silence_s_high_effort : settings.stream.silence_s;
+    const quiet = Math.min(record.silence_s ?? Infinity, LEVEL_IS_HIGH.has(model.level) ? settings.stream.silence_s_high_effort : settings.stream.silence_s);
     const watch = new SilenceWatch(clock, settings.stream.first_event_s * 1000, quiet * 1000, (say) => {
       silent = say;
       cut.abort();

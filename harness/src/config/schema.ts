@@ -96,6 +96,7 @@ export const modelSchema: z.ZodType<Omit<ModelRecord, 'id'>> = z.strictObject({
   free: z.boolean().optional(),
   price_step: z.strictObject({ above: some, input_times: z.number().min(1), output_times: z.number().min(1) }).optional(),
   context_cap: some.optional(),
+  silence_s: some.optional(),
 }).superRefine((record, check) => {
   // a price that is missing or zero would let a call count as free against the money limit
   if (record.free) return;

@@ -42,7 +42,7 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
   }
   for (const { model, looks, main } of models.values()) {
     const { record } = model;
-    const small = { ...model, output: Math.min(model.output, 2000) };
+    const small = { ...model, output: Math.min(model.output, 4000) };
     const who: CallIdentity = { build, phase: '0', job: model.job, role: null, task: null, conversation: `probe-${record.id}`, group: null, priority: 0 };
     const level = main ? 'block' : 'warn';
     const name = main ? record.id : `${record.id}, a backup model,`;
@@ -86,7 +86,8 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
   return items;
 }
 
-/** A 32 by 32 red picture, made here so that no file is needed. */
+const SIDE = 256; // at 32 a model that reads screenshots well called it white (seen live 2027-01-02)
+/** A red picture, made here so that no file is needed. */
 export function redSquare(): Picture {
   const chunk = (type: string, data: Buffer): Buffer => {
     const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
@@ -97,13 +98,13 @@ export function redSquare(): Picture {
     return Buffer.concat([size, body, sum]);
   };
   const head = Buffer.alloc(13);
-  head.writeUInt32BE(32, 0);
-  head.writeUInt32BE(32, 4);
+  head.writeUInt32BE(SIDE, 0);
+  head.writeUInt32BE(SIDE, 4);
   head.set([8, 2, 0, 0, 0], 8);
-  const row = Buffer.concat([Buffer.from([0]), Buffer.concat(Array.from({ length: 32 }, () => Buffer.from([220, 0, 0])))]);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.concat(Array.from({ length: SIDE }, () => Buffer.from([220, 0, 0])))]);
   const png = Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head),
-    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: 32 }, () => row)))), chunk('IEND', Buffer.alloc(0)),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: SIDE }, () => row)))), chunk('IEND', Buffer.alloc(0)),
   ]);
   return { mime: 'image/png', base64: png.toString('base64') };
 }

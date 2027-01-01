@@ -4,9 +4,11 @@
 # and `resume` goes on the next day, or with other settings.
 tiers:
   strong: [gemini-helium, gemini-3.5-flash-lite]
+  builder: [gemini-helium, gemini-3.5-flash-lite]
   middle: [gemini-helium, gemini-3.5-flash-lite]
   cheap:  [gemini-3.5-flash-lite, gemini-3.8-flash]
   other:  [gemini-3.8-flash, gemini-3.5-flash-lite]
+  checker: [gemini-3.8-flash, gemini-3.5-flash-lite]
 # Fewer at once than the default: a free tier counts requests a minute.
 workers: {max: 2}
 retry:   {per_request: 8, first_wait_s: 5, max_wait_s: 600}
