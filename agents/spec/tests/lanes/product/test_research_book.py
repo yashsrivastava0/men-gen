@@ -79,3 +79,15 @@ def test_a_run_folder_with_a_book_is_found_by_the_service(tmp_path: Path) -> Non
     (tmp_path / "research.json").write_text("{}", encoding="utf-8")
     _, path = SpecService._resolve_research(None, None, tmp_path)  # type: ignore[arg-type]
     assert path == tmp_path / "research.json"
+
+
+def test_a_run_folder_with_a_book_is_found_by_the_command(tmp_path: Path) -> None:
+    from argparse import Namespace
+
+    from mde_spec_agent.__main__ import _resolve_research
+
+    asked = Namespace(research=str(tmp_path), no_research=False)
+    assert _resolve_research(asked, None, []) == 2
+    (tmp_path / "research_book.json").write_text("{}", encoding="utf-8")
+    got = _resolve_research(asked, None, [])
+    assert not isinstance(got, int) and got[0] == tmp_path / "research_book.json"
