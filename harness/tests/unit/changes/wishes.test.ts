@@ -92,29 +92,30 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     return { w, service, asked };
   }
 
-  it('with a model a big new piece is offered, planned by a worker and then built (M6)', async () => {
+  it('with a model a big new piece gets a short plan, shown before anything is built, and is built after a yes (M6)', async () => {
     const { w, service, asked } = await bigWish(['not json', JSON.stringify(SPEC)]);
-    expect(only(w).status).toBe('asking');
-    expect(w.state.questions().at(-1)).toMatchObject({ options: ['Yes, plan it and build it', 'Keep it for later'] });
+    expect(only(w)).toMatchObject({ status: 'asking', say: expect.stringContaining('A chat between members. This is more than a small change, so here is the plan first:') });
+    expect(w.state.questions().at(-1)).toMatchObject({ options: ['Yes, build it', 'Keep it for later'] });
     expect(w.copies).toEqual([]);
-    await answer(w, 'Yes, plan it and build it');
+    // the second plan was told why the first was refused
+    expect(asked.at(-1)).toContain('Your last plan was refused');
+    const paid = asked.length;
+    await answer(w, 'Yes, build it');
     const seen = await drive(w, service);
+    expect(asked).toHaveLength(paid); // what was shown is what is built: nobody is asked again
     expect(seen.map((t) => t.brief!.stage)).toContain('shape');
     expect(only(w)).toMatchObject({ status: 'done', after_version: 'v2' });
     expect(w.state.task(w.submitted[0]!)).toMatchObject({ role: 'reviewer', model_ops: expect.arrayContaining([expect.objectContaining({ op: 'thing.add' })]) });
-    // the second plan was told why the first was refused
-    expect(asked.at(-1)).toContain('Your last plan was refused');
   });
 
-  it.each([
-    ['Keep it for later', [], 'I kept it for later.'],
-    ['Yes, plan it and build it', ['', '{"operations": []}'], 'I could not write a plan'],
-  ])('a big new piece stays held after "%s" and nothing is built', async (say, plans, why) => {
-    const { w, service } = await bigWish(plans);
-    await answer(w, say);
-    await drive(w, service);
-    expect(only(w)).toMatchObject({ status: 'held', say: expect.stringContaining(why) });
-    expect(w.submitted).toEqual([]);
+  it('a big new piece nobody can plan, or nobody wants now, stays held and nothing is built', async () => {
+    const none = await bigWish(['', '{"operations": []}']);
+    expect(only(none.w)).toMatchObject({ status: 'held', say: expect.stringContaining('I could not write a plan') });
+    const later = await bigWish([JSON.stringify(SPEC)]);
+    await answer(later.w, 'Keep it for later');
+    await drive(later.w, later.service);
+    expect(only(later.w)).toMatchObject({ status: 'held', say: expect.stringContaining('I kept it for later.') });
+    expect([...none.w.submitted, ...later.w.submitted]).toEqual([]);
   });
 
   it.each([false, true])('a vague wish gets one short question before anything is built (live: %s)', async (live) => {

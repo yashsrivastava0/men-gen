@@ -11,7 +11,7 @@ import type { Plan } from './plan-file.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
 import { aboutLook, readWish } from './read-wish.ts';
 import { join, NOTHING, questionFor, seriousIn, without } from './must-ask.ts';
-import { DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, PLAN_IT, planIt, tooBig, touches } from './say.ts';
+import { BUILD_IT, DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, specText, tooBig, touches } from './say.ts';
 import { writeSpec } from './big-spec.ts';
 
 export interface ChangeServiceMore extends ChangeService {
@@ -23,6 +23,7 @@ export interface ChangeServiceMore extends ChangeService {
 const RUNNING = ['planning', 'asking', 'building', 'publishing'];
 /** the two ways out of a change on hold, as its question offers them */
 const HELD = ['Try again', 'Drop it'];
+const SAYS_YES = /^(yes|ok|okay|sure|build it|go ahead)\b/i;
 const VALUES_ONLY = new Set(['word.set_text', 'word.add', 'look.set', 'app.set']);
 /** the reasons of an impact report that show on the screen itself; the others say that something it uses changed */
 const SHOWS = /^(its |the screen is new|the text |the rule |it opened )/;
@@ -109,20 +110,21 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       const model = await models.load(paths.live);
       const added = await deps.additions?.read(change.id, model, old.answer); // design 2.13: a new piece of the book, not a wish
       if (added && 'hold' in added) return await hold(change.id, added.hold);
-      const offered = old.reading?.kind === 'big';
-      if (offered && old.answer === NOT_NOW) return await end(change.id, 'held', heldText(keptForLater));
-      const planned = offered && old.answer === PLAN_IT ? await writeSpec(deps, change, model, old.reading!.understanding, stop.signal) : undefined;
-      if (get(change.id).status === 'cancelled') return;
-      if (planned === null) return await hold(change.id, noPlan);
+      const planned = old.planned ? old.reading : null; // its plan was shown, and this is the answer to it
+      if (planned && !SAYS_YES.test(old.answer ?? '')) return await end(change.id, 'held', heldText(keptForLater));
       const reading = added ? added.reading : planned ?? await readWish(deps, change, model, old.answer, stop.signal);
       if (get(change.id).status === 'cancelled') return;
-      const p: Plan = { ...old, reading, ...(planned ? { planned: true } : {}) };
+      const p: Plan = { ...old, reading };
       // the operations of an addition and of a written plan are applied by code, which may give IDs
       const byCode = Boolean(added || planned);
-      /** what is too big for one change is planned first, once the user says yes; without a model it waits */
-      const tooMuch = () => (deps.config.live && !old.question
-        ? ask(change.id, { ...p, reading: { ...reading, kind: 'big', operations: [] } }, planIt(reading.understanding), [PLAN_IT, NOT_NOW])
-        : end(change.id, 'held', tooBig));
+      /** what is too big for one change gets a short plan, and is built once the user has read it and says yes; without a model it waits */
+      const tooMuch = async (): Promise<void> => {
+        if (!deps.config.live) return end(change.id, 'held', tooBig);
+        const spec = await writeSpec(deps, change, model, reading.understanding, stop.signal);
+        if (get(change.id).status === 'cancelled') return;
+        if (!spec) return hold(change.id, noPlan);
+        return ask(change.id, { ...p, reading: spec.reading, planned: true }, specText(model, spec.model, spec.reading.understanding), [BUILD_IT, NOT_NOW]);
+      };
       if (old.answer === LEAVE_IT) return await end(change.id, 'cancelled', 'I left it as it is.');
       if (reading.kind === 'question') return await end(change.id, 'done', reading.answer || 'I looked, and found nothing in the app that answers this.');
       if (reading.kind === 'not_possible') return await end(change.id, 'cancelled', notPossible(reading.answer));
