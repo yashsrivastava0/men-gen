@@ -6,7 +6,7 @@ website walk (steps 1 to 7) and `check`; the rest of the table is filled in as t
 ## The short way, when you already have a book
 
 A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Anthropic key in
-`harness/.env` or the repository's `.env` as `ANTHROPIC_API_KEY=...`.
+the `.env` at the top of the repository as `ANTHROPIC_API_KEY=...`.
 
 Once:
 

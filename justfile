@@ -120,6 +120,10 @@ live-smoke:
 budget:
     uv run python -m mde_llm_gateway.budget_cli
 
+# the set-up: tools, which keys are there (names only), which model each agent would use
+doctor:
+    uv run python scripts/doctor.py
+
 # --- docs / schemas ---------------------------------------------------------
 export-schemas:
     uv run python scripts/export_schemas.py

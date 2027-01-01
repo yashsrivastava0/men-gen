@@ -83,7 +83,7 @@ After phases 3 and 4, save a picture of every screen under `docs/harness-study/i
 1. Type error in `template/runtime/shell/screenRoute.tsx` once a worker has written the rules; `say()` with plurals is a type error; the runner does not call the tools' `prepareArguments` (`src/runner/tools.ts`).
 2. The gate does not restart a preview server that dies.
 3. The conductor has no gallery review of the kit, no block when harness or book versions change, no hold on Mac sleep; cancel, restore and "change the look" have no test.
-4. `try`, `tap` and `logs` have no test; a Pexels key that is only in `.env` may be missed.
+4. `try`, `tap` and `logs` have no test.
 5. Intake checks that answer "did not run": B21, M6, font licences, free memory, the build lock.
 6. Base components use React Native's own Modal; `template/` already lists TrueSheet, sonner and HeroUI Native.
 7. Fonts without a font file; thin example data.

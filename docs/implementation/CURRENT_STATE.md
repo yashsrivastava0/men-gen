@@ -32,8 +32,9 @@ Everything is practice (no key, no cost) unless `LLM_MODE=live` is set. Without 
 | The agents and the website together | `just flow` | <http://127.0.0.1:5180/> |
 | One agent alone | `just flow compass` (or `research`, `spec`) | port 8110 (`/ui/`), 8120, 8130 |
 | The website alone | `just flow web` (once before: `pnpm install` in `apps/web/app`) | port 5180 |
-| Verify on a finished book | `uv run python -m mde_spec_agent book verify <run id>` | prints its notes |
-| Which models the harness would use live | in `harness/`: `node src/cli/main.ts models` | |
+| Verify alone on a finished book | `just flow verify <book folder>` | prints what it found; changes nothing |
+| The harness with its window | `just flow harness <book or app>` | Studio |
+| Which models would be used live | `just doctor` (agents); in `harness/`: `node src/cli/main.ts models` | |
 | The harness on the smallest book | in `harness/`: `node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --country DE --currency EUR --allow-unverified-hash` | its own page |
 | What the agents' model calls did | `just trace`, `just eval` | |
 

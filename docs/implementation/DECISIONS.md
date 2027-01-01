@@ -528,3 +528,6 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-526 `just check` runs the tests near a change, sorted by part; whole suites run on GitHub, each part alone (owner), 2027-01-01
 - D-527 A session reads two short pages at the start; decisions are one line, old text is archived, docs_check holds the sizes (owner), 2027-01-01
 - D-528 Old design drafts, double exports and saved runs that nothing reads are removed from `docs/` (owner), 2027-01-01
+- D-529 Any model of any maker for each engine alone (OpenRouter, Meta in the harness), and every engine starts alone (owner), 2027-01-01
+- D-530 Sessions work on `main`; cloud sessions have no keys and list what needs a real model; `just tidy` (owner), 2027-01-01
+- D-531 One `.env` at the top of the repository for all engines, with one `.env.example` (owner), 2027-01-01

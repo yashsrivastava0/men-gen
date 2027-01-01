@@ -49,7 +49,7 @@ Port 5432 belongs to other projects: never use it. Docker is not needed, leave i
 
 ## Settings
 
-`.env` is optional and only for live mode. Never open or paste it. `uv run python scripts/doctor.py` says which names are set and whether the database answers, never a value. `.env.example` lists the names.
+**One `.env` for everything**, at the top of the repository: all five engines read it, from whatever folder you start them, and a worktree reads the one of the main folder. It is optional and only for live mode. `cp .env.example .env` starts one; `.env.example` lists every setting. What is set in the terminal wins over it. Never paste it anywhere. `just doctor` says which names are set and whether the database answers, never a value.
 
 ## On a Mac
 
