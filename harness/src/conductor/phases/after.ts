@@ -4,10 +4,14 @@ import { empty, passed, type PhaseDefinition, type PhasePlan } from './plan.ts';
 
 const changing = (v: View): boolean => v.changes.some((c) => !['done', 'held', 'cancelled'].includes(c.status));
 
+/** One change is worked on at a time: while it waits for a person's answer there is nothing to run. */
+const unanswered = (v: View): boolean => v.changes.some((c) => c.status === 'asking' && v.questions.some((q) => q.id === `q_${c.id}` && q.answer === null));
+
 /** Wishes may come at any preview; `changes` says which tasks they need. */
 function withChanges(v: View): PhasePlan {
   const plan = empty();
-  if (changing(v)) plan.jobs.push({ key: 'changes', kind: 'changes' });
+  // a job planned again every tick keeps the conductor from resting: no "needs you", and a command never ends
+  if (changing(v) && !unanswered(v)) plan.jobs.push({ key: 'changes', kind: 'changes' });
   return plan;
 }
 
