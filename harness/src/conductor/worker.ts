@@ -4,6 +4,7 @@ import { HarnessError, messageOf, newId } from '../core/index.ts';
 import { afterTries, thirdTry } from './decide/retry.ts';
 import { goesWithout } from './decide/view.ts';
 import { writeReports } from './effects/reports.ts';
+import { handover } from './handover.ts';
 import { shortenTests } from './shorten-tests.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
@@ -81,9 +82,12 @@ async function work(p: Parts, id: string, job: JobName, conversation: string, sa
   }
   if (task.brief.let_go) task = await tasks.patch(id, {}, { let_go: false });
   const model = await d.models.load(from);
+  // whoever takes up begun work (after a move to a newer builder, a lost worker) hears how it stands; this conversation is the last in the list
+  const begun = !saved && typeof task.brief.handover !== 'string' && task.files.length + task.model_ops.length > 0 ? task.conversations.at(-2) : undefined;
+  const told = begun ? await handover(p, task, begun) : task.brief.handover;
   const fresh = await d.context.build(task, {
     appDir: task.copy!, model, notes: d.state.revisions(), faults: d.state.faults(), findings: d.state.findings(),
-    ...(typeof task.brief.handover === 'string' ? { handover: task.brief.handover } : {}),
+    ...(typeof told === 'string' ? { handover: told } : {}),
   });
   const context = saved ? { ...fresh, system: saved } : fresh; // the same system prompt, or the saved conversation cannot go on
   const front = p.memory.fronts[job];
@@ -150,7 +154,9 @@ async function notes(p: Parts, id: string, attempt: number): Promise<string[]> {
   if (fresh.length === 0) return joined;
   const base = await d.workspace.syncCopy(task, sourceOf(p, task));
   await tasks.patch(id, { base_commit: base, seen_revision: fresh.at(-1)!.revision });
-  return [...fresh.map((n) => d.context.noteText(n)), ...joined];
+  // its copy has every change now; it is told of those it feels, for each word is paid for again in every later turn
+  const felt = fresh.filter((n) => task.change !== null || (d.context.concerns?.(n, task.role) ?? true));
+  return [...felt.map((n) => d.context.noteText(n)), ...joined];
 }
 
 /** Faults that joined the task after its conversation began, said once. One it has tries on, it heard from its own `done`. */
@@ -245,7 +251,8 @@ async function restart(p: Parts, id: string, why: string, most = RESTARTS_MAX): 
   const restarts = task.restarts + 1;
   p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...screensOf(task), why });
   if (restarts >= most) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
-  await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
+  const { handover: _old, replay: _bad, ...brief } = task.brief; // a new conversation, told anew how the work stands
+  await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts, brief });
 }
 
 /** Another model that could go on. A refused key is refused for every model of its vendor. */
@@ -367,10 +374,6 @@ function mustBeProven(p: Parts, task: TaskRecord): boolean {
   if (!['tests', 'journey-tests'].includes(task.kind) || task.change || task.brief.dispute || task.brief.answers || task.brief.last_strong) return false;
   if (!task.screen || !p.memory.model) return true; // the calls and the journeys: all of them save data or ask who may
   return p.d.checks.checklist(p.memory.model).some((row) => row.screen === task.screen && row.tags.some((tag) => PROVEN.includes(tag)));
-}
-
-async function handover(p: Parts, task: TaskRecord): Promise<string> {
-  return task.copy ? p.d.context.handover(task, { appDir: task.copy, lastResults: [] }) : '';
 }
 
 /** Every final state, and `blocked`, gives its lease back (A5). A blocked task keeps its copy. */

@@ -681,7 +681,7 @@ The pause flag is saved, so a restart stays paused. A build stopped at screen 40
 | task saved, copy not made | `running`, no folder | `pending` |
 | while making a copy | half folder | delete, clone again |
 | during a model request | no saved reply | `pending`; may be billed twice; the money reservation counts as spent |
-| reply saved, tools not run | unanswered calls | screen and other fresh roles: a new conversation over their files. Fixer and editor: replay, each call answered "interrupted" |
+| reply saved, tools not run | unanswered calls | the saved conversation goes on: each call answered "interrupted" |
 | during a file write | temp file, old file whole | delete the temp file |
 | during a shell command | process may live | killed by recorded ID and start time |
 | during a trial or verification | slot dirty | clear the slot; verify again |

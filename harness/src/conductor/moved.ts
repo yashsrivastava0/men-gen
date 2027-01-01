@@ -35,7 +35,7 @@ export async function checkBuilder(p: Parts): Promise<void> {
   d.state.emit('build.changed', { status: 'paused', because: p.memory.moved });
 }
 
-/** What was blocked for this goes on, in new conversations over its files. */
+/** What was blocked for this goes on, in new conversations over its files: tools and rules may be others now. `work` tells them how it stands. */
 async function comeBack(p: Parts): Promise<void> {
   for (const t of p.d.state.tasks()) {
     if (t.status !== 'blocked' || t.brief.blocked_by !== 'versions') continue;

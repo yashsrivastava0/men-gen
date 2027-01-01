@@ -71,7 +71,8 @@ const mark = (s: BuildSnapshot) => JSON.stringify([s.build.phase, s.build.status
 export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions): Promise<number> {
   const { conductor, state } = harness;
   const pagePort = await usePorts(ctx, harness, o.port); // also without a page: the preview needs its own
-  const stopLines = followLines(state, ctx.out, (phase) => conductor.snapshot().phases.find((p) => p.phase === phase)?.name ?? '');
+  let moving = false;
+  const stopLines = followLines(state, (line) => { if (!moving) ctx.out(line); }, (phase) => conductor.snapshot().phases.find((p) => p.phase === phase)?.name ?? '');
   let halt = false;
   let waiting = false;
   let wake = () => {};
@@ -106,7 +107,9 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (o.show) await ctx.openUrl(address);
     }
     if (halt) return EXIT.paused; // Ctrl+C while the page was being prepared
-    const moved = o.moveOver ? await conductor.act({ do: 'move-over' }) : null;
+    if (o.moveOver) ctx.out('Moving this build over to the builder of today. The checks take about a minute.');
+    moving = o.moveOver === true; // on the way everything is blocked and freed again: lines nobody needs
+    const moved = moving ? await conductor.act({ do: 'move-over' }).finally(() => { moving = false; }) : null;
     if (moved) ctx.out(plain(moved.say));
     if (o.resume) {
       const said = await conductor.act({ do: 'resume' });

@@ -66,6 +66,24 @@ describe('the builder or the book changed under a build', () => {
     for (const [id, before] of conversations) expect(disk.tasks.find((t) => t.id === id)!.conversations.length).toBeGreaterThanOrEqual(before);
   }, 120_000);
 
+  it('after the move a worker with files hears how the work stands', async () => {
+    const disk = await halfBuilt();
+    const begun = openTasks(disk).find((t) => t.status === 'running')!;
+    Object.assign(begun, { copy: begun.copy ?? '/copy', files: [{ path: 'frontend/screens/x/Screen.tsx', action: 'write', sha256: null }] });
+    Object.assign(begun.brief, { handover: 'an old one' });
+    const told = new Map<string, string | undefined>();
+    hooks.change = (deps) => {
+      builtWith({ ...SAME, harness: '2' })(deps);
+      const d = deps as ConductorDeps;
+      const { build } = d.context;
+      d.context = { ...d.context, build: async (task, o) => { if (!told.has(task.id)) told.set(task.id, o.handover); return build(task, o); } };
+    };
+    const l = live(disk);
+    await drive(l, l.conductor.act({ do: 'move-over' }));
+    await play(l);
+    expect(told.get(begun.id)).toBe('handover'); // written anew from the conversation that ended, not the old one
+  }, 120_000);
+
   it('the yes counts before the build has started, which is when the command line says it', async () => {
     const disk = await halfBuilt();
     let moves = 0;

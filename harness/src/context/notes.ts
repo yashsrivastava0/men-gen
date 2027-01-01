@@ -26,7 +26,7 @@ export async function handoverText(task: TaskRecord, o: { appDir: string; lastRe
   const looked = short((task.brief['looked'] as string[] | undefined) ?? []);
   return clean([
     `HANDOVER  ${task.screen ?? task.area ?? task.role} ${task.title}, conversation ${task.conversations.length + 1} of this task.`,
-    'Your files are as the earlier conversation left them. Read them before you write.',
+    'Go on from here. Your files stand as the earlier conversation left them: do not read or write again what stands; open a file only to change it. When nothing is left to do, call done.',
     `FILES   ${files.join(', ') || 'none written yet'}`, ...line('TRIES', tries.join('; ')), `SHARED  revision ${task.seen_revision}`,
     ...(looked.length ? ['ALREADY LOOKED AT (open one again only when you need its words)', ...looked] : []),
     ...(last.length ? ['LAST RESULTS', ...last] : ['LAST RESULTS  none']),

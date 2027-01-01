@@ -202,6 +202,8 @@ export interface ContextBuilder {
   sheet(model: AppModel, screen: string, reader: 'screen' | 'test-writer' | 'reviewer'): string;
   noteText(note: SharedNote): string;
   handover(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string>;
+  /** whether a worker of this kind feels a shared change; without it every worker is told */
+  concerns?(note: SharedNote, role: RoleName): boolean;
 }
 export interface WorkerContext {
   system: string[]; // [app text, role text]: a cache mark after each

@@ -261,7 +261,7 @@ The design is complete; the first build is not all of it. **First:** the runtime
 | A house-rule exception | a `request` of kind `exception`, answered by the shared fixer of that area, listed in the preview report |
 | Request time limit | `request.timeout_min`, 15 |
 | Stall limit | `task.stall_s` is always above the longest silence limit |
-| Restart | screen and other fresh roles start a new conversation over their files; fixer and editor replay their saved transcript with the same system prompt and tools |
+| Restart | every worker goes on in its saved conversation, with the system prompt it had (2027-01-01: a new one pays to read everything again). After `--move-over`, or when the conversation itself is the fault, a new one starts over the files with a handover: files that stand, last check, try and look, what is still to write |
 | Pause | each worker finishes its turn; the gate finishes its batch |
 | `shared/changes/` | each file has a `kind`: `user_wish` (outranks the book) or `shared_note` (does not) |
 | A change's new tests | the test writer commits them into the change copy; they are published with the change |
