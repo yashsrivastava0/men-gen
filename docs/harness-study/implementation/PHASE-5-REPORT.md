@@ -96,3 +96,34 @@ Committed, offline tests only; no real model has run them.
   `Phone.device_token` or `Phone.locked_until`. That needs a new agent 3 run, which this phase did not do.
 - O4, done: a 10-screen plant shop in `docs/spec-agent/outputs/golden-2027-01-01/plant-shop/`, with its pass list.
   `check` says Ready. Not built yet. Its plant photos need `PEXELS_API_KEY`; without it every plant shows a stand-in.
+
+### App bugs (B2, B5 to B9, B11)
+
+| Item | State | What was done, and what was seen |
+| --- | --- | --- |
+| B2 | done | sign-in by code works from the gym book; the 7 call tests of a practice gym app passed |
+| B5, B6 | done | new demo rows reach the preview and typed rows stay; a failure code can be added (unit tests) |
+| B7 | done | titles and the bar; seen in a browser (the hidden one-item bar: unit test only) |
+| B8 | done | the report reads as a report (unit test) |
+| B9 | shown harmless | a command stopped by shutdown looks like a failed `git ls-tree`; that this was the logged one is not proven |
+| B11 | done | the web export writes source maps, so app errors name the app's file and line; asserted on Morning Bread |
+| TC-14 | fixed (found on the way) | the practice gym app failed it on three screens before this phase; now 6 of 6 |
+
+### Missing features (M1, M3, M5 to M9, M11 to M14)
+
+Offline tests only, except where a browser or a server is named. No real model has run any of them.
+
+| Item | State | What was done |
+| --- | --- | --- |
+| M1 | done | a setting adds a library; the app gets it and the import check allows it |
+| M3 | done | side menu and hub, both seen in a browser |
+| M5 | done | four motion styles always filled in; the special moment is checked |
+| M6, M7, M8 | done | a big new piece gets a short spec and is built; a vague wish gets one question; early wishes are applied |
+| M9 | done | tapping an element opens its file and line (Studio browser test) |
+| M11 | done | check TC-20 catches a field under the keyboard (a browser page with 320 px taken off, not a real keyboard) |
+| M12 | done | initials and a figure, or the owner's logo (needs a `manifest.json` entry, kind `logo`) |
+| M13 | done | Playwright's own server was run for real and its screenshot reached the worker |
+| M14 | done | plural rules are used on phones; ten unused libraries are removed from the template and agent 3's list |
+
+Agent 3's capability sheet still offers "canvas drawing" (Skia). A book that asks for it now needs the library added
+through the new setting.
