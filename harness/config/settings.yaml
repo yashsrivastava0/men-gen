@@ -3,33 +3,37 @@
 # A backup is the first of its tier that is not the job's own model; a cheap job first takes another cheap one. "other"
 # is for review and backup: another vendor where there is a key for one, else another model of the same vendor. Change a
 # list to move every job that uses it. No default list holds the dearest models: name one here to use it.
-# Meta stands first (Phase 6). To turn back: move the muse names to the end of each list, or for one build use
-# `--settings config/vendors/anthropic.yaml`. With a second vendor's key its models are the backups; to stay with Meta for
-# those too: `--settings config/vendors/meta.yaml`.
+# Meta's models stand first (the owner's choice, 2027-01-02): with META_API_KEY a build uses only them, whatever other
+# keys there are, because both of them come before the rest. Without that key nothing of Meta is used. To use another vendor although that key is there:
+# `--settings config/vendors/anthropic.yaml`, or move the muse names to the end of each list.
+# builder: work the strong model of other vendors does and Meta's cheap one does well enough; checker: reads two texts.
 # One model for every job, whatever the lists say: `--model <id>` on the command line, or a line `model: <id>` here.
 tiers:
-  strong: [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
-  middle: [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
-  cheap:  [muse-ember-1.1, claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite]
-  other:  [muse-spark-1.3, gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
-# The owner's choice (2027-01-01): the cheap model at high reasoning does most of the work. The strong one does what sets or protects
-# consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
+  strong:  [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  builder: [muse-ember-1.1, claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  middle:  [muse-spark-1.3, claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
+  cheap:   [muse-ember-1.1, muse-spark-1.3, claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite]
+  other:   [muse-spark-1.3, muse-ember-1.1, gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
+  checker: [muse-ember-1.1, gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
+# With Meta, Ember does the work and Spark the look, the kit, the review and what Ember failed at twice. With Anthropic
+# (the owner's choice of 2027-01-01) Haiku does most, and Sonnet what sets or protects consistency (look, kit, examples,
+# shared changes, stuck faults, the user's changes) and the review.
 jobs:                        # pictures: required | allowed | no
   art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   rules:        {model: cheap,  level: high,   backup: middle, output: 32000, pictures: no,       parallel: 1}
   calls:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 4}
   data:         {model: cheap,  level: high,   backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
   kit:          {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  example:      {model: builder, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   screen:       {model: cheap,  level: high,   backup: middle, output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
   test-writer:  {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 6}
   reviewer:     {model: other,  level: high,   backup: other,  output: 32000, pictures: required, parallel: 3}
-  shared-fixer: {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}   # one look, one behaviour
+  shared-fixer: {model: builder, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}   # one look, one behaviour
   fixer:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
   fixer-try3:   {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}
-  editor:       {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  editor:       {model: builder, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   backend:      {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
-  test-compare: {model: other,  level: medium, backup: other,  output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
+  test-compare: {model: checker, level: medium, backup: other,  output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
 # context, cache and calls (this chapter)
 context:  {reserve: 20000, margin: 0.15, handovers_per_task: 2}
 pictures: {max: 12, max_side_px: 1568}

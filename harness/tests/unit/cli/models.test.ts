@@ -25,10 +25,10 @@ describe('models', () => {
     expect(all).not.toContain(key);
     expect(all).not.toContain('No key for any model');
   });
-  it('with Meta alone: Ember with Spark behind it, Spark with no backup, and Meta\'s prices', async () => {
+  it('with Meta alone: Ember with Spark behind it, Spark with Ember, and Meta\'s prices', async () => {
     const text = await lines({ META_API_KEY: 'fake-key-m-123' });
     expect(row(text, 'screen')).toEqual(['screen', 'muse-ember-1.1', 'high', 'muse-spark-1.3']);
-    expect(row(text, 'kit')).toEqual(['kit', 'muse-spark-1.3', 'high', 'none']);
+    expect(row(text, 'kit')).toEqual(['kit', 'muse-spark-1.3', 'high', 'muse-ember-1.1']);
     expect(row(text, 'muse-ember-1.1')).toEqual(['muse-ember-1.1', 'meta', '0.07', '0.35', '0.002', 'yes', 'same']);
     expect(row(text, 'muse-spark-1.3')).toEqual(['muse-spark-1.3', 'meta', '1.25', '4.25', '0.15', 'yes', 'same']);
     expect(text.join('\n')).not.toContain('No key for any model');

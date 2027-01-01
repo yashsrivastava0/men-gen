@@ -62,6 +62,10 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
     case 'retry': {
       const t = requireTask(p, a.task);
       if (!['blocked', 'needs_user', 'failed', 'placeholder', 'cancelled'].includes(t.status)) return no('This is still being worked on.');
+      if (p.flights.has(a.task)) { // a blocked one may still be talking, in the folder the next one goes on in
+        await p.flights.stop(a.task, 'stop');
+        p.flights.end(a.task);
+      }
       await tasks.again(a.task);
       await d.state.leases.release(a.task);
       await wake(p);

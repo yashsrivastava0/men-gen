@@ -24,6 +24,7 @@ export function decide(v: View, now: number): Action[] {
     if (t.brief.by_code) continue; // written and handed in by a code job
     if (FINAL.has(t.status) && t.copy && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id) && !changeOpen(v, t)) actions.push({ do: 'tidy', task: t.id });
     if (t.status === 'publishing' && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id)) actions.push({ do: 'submit', task: t.id });
+    if (t.status === 'blocked' && v.run.flights.some((f) => f.task === t.id)) actions.push({ do: 'halt', task: t.id });
     if (t.status === 'pending' && typeof t.brief.give_up === 'string') actions.push({ do: 'placeholder', task: t.id, say: t.brief.give_up });
     const holders = t.status === 'pending' ? stopFirst(v, t) : [];
     if (holders.length) actions.push({ do: 'stop-first', tasks: holders });

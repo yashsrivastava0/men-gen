@@ -22,7 +22,7 @@ Nothing here needs a code change. `models` shows the result before anything is s
 
 | You want | Do this |
 | --- | --- |
-| nothing special | put one key in the `.env` at the top of the repository. A job gets the first model of its tier whose vendor has a key, so a Meta key wins (the lists in `config/settings.yaml`; to turn back, move the muse names to the end of each list). Another vendor's key then gives backups |
+| nothing special | put one key in the `.env` at the top of the repository. A job gets the first model of its tier whose vendor has a key, so a Meta key wins, for the backups too (the lists in `config/settings.yaml`; to turn back, move the muse names to the end of each list) |
 | **one model for every job** | `--model <id>`, for example `--model muse-spark-1.3`. For every build: a line `model: <id>` in `config/settings.yaml` |
 | one vendor only | `--settings config/vendors/<vendor>.yaml` (table below) |
 | another model for one job | in a file of your own for `--settings`, for example `jobs: {screen: {model: muse-spark-1.3}}` |
@@ -38,7 +38,7 @@ node src/cli/main.ts models --model muse-spark-1.3
 | --- | --- | --- |
 | `config/vendors/anthropic.yaml` | `ANTHROPIC_API_KEY` | a whole build |
 | `config/vendors/gemini.yaml` | `GEMINI_API_KEY` | a whole build, if the account's daily limit per model allows it |
-| `config/vendors/meta.yaml` | `META_API_KEY` | Meta's Muse models for backups too, whatever other keys there are: Ember falls back to Spark. Every request says its level, largest answer and a random ID of the build (Meta's own service has no Llama; take a Llama from OpenRouter). Not yet tried live |
+| `config/vendors/meta.yaml` | `META_API_KEY` | the same as the default with that key: Ember does most, Spark the look, the kit, the review and the third try, and each is the other's backup. Every request says its level, largest answer and a random ID of the build (Meta's own service has no Llama; take a Llama from OpenRouter). |
 | `config/vendors/openrouter.yaml` | `OPENROUTER_API_KEY` | `check` and a few small tasks (50 requests a day without bought credits) |
 
 Groq has no file: its free account allows 8,000 tokens a minute, far below one worker's first request.

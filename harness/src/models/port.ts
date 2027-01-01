@@ -1,5 +1,6 @@
 /** createModelPort: every model call of the harness goes through here. `config.live` is the only switch for real calls. */
 import type { CallIdentity, Clock, HarnessConfig, JobName, ModelPort, ResolvedModel, StateStore } from '../contracts/index.ts';
+import { useProxy } from '../core/index.ts';
 import { ask } from './ask.ts';
 import { Breaker } from './breaker.ts';
 import { Limiter } from './limiter.ts';
@@ -34,6 +35,7 @@ export type ModelPortWithSearch = ModelPort & {
 export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
   const { config, state, clock } = deps;
   const { settings } = config;
+  if (config.live) useProxy(deps.env ?? process.env);
   const random = deps.random ?? Math.random;
   const limiters = new Map<string, Limiter>();
   const breakers = new Map<string, Breaker>();

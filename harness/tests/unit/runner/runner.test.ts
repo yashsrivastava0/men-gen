@@ -75,6 +75,12 @@ describe('how a conversation ends (5.1)', () => {
     expect((await end(s)).kind).toBe('stalled');
     expect(s.asked).toHaveLength(3);
   });
+  it('a worker that only now and then answers without a tool goes on', async () => {
+    let n = 0;
+    const s = start((_r, i) => (i === 9 ? say('done') : i % 2 ? { text: 'I am thinking.' } : say('write', { path: `f${i}` })),
+      { tools: [tool('write', () => ({ text: `written ${(n += 1)}` })), tool('done', () => ({ text: 'pass', ends: 'done' }))] });
+    expect((await end(s)).kind).toBe('done');
+  });
   it('stalled: two replies in a row cut at the length limit; none of their calls ran', async () => {
     const s = start(() => ({ ...say('write', { path: 'a' }), stopReason: 'length' }));
     expect((await end(s)).kind).toBe('stalled');
