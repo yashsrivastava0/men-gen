@@ -20,6 +20,8 @@ export interface BoxProps {
   spread?: Spread;
   /** takes the room that is left */
   grow?: boolean;
+  /** where it sits across its parent; 'start' makes it only as wide as what is in it (a tag, a pill) */
+  self?: Exclude<Place, 'baseline'>;
   tone?: keyof Tones;
   /** true or 'm': the look's corner; 's' small things, 'l' cards and sheets, 'full' round; or points */
   corner?: boolean | number | 's' | 'm' | 'l' | 'full';
@@ -41,6 +43,7 @@ function useBox(p: BoxProps): ViewStyle {
   if (p.align) box.alignItems = ALIGN[p.align];
   if (p.spread) box.justifyContent = JUSTIFY[p.spread];
   if (p.grow) { box.flexGrow = 1; box.flexShrink = 1; box.minWidth = 0; }
+  if (p.self) box.alignSelf = ALIGN[p.self];
   if (p.tone) box.backgroundColor = theme.tone[p.tone];
   else if (p.raised) box.backgroundColor = theme.tone.card;
   if (p.corner) box.borderRadius = p.corner === true ? theme.corner : typeof p.corner === 'number' ? p.corner : theme.radius[p.corner];

@@ -12,17 +12,19 @@ import { Segmented } from '../../../../template/frontend/base/controls/Segmented
 import { readable } from '../../../../template/frontend/base/controls/shared';
 import { Slider } from '../../../../template/frontend/base/controls/Slider';
 import { Stepper } from '../../../../template/frontend/base/controls/Stepper';
+import { Row } from '../../../../template/frontend/base/layout/pieces';
 
 let mockEffects = 'full';
 let mockStill = false;
 let mockLarge = false;
 const mockSaid: string[] = [];
+let mockTones: Record<string, string> = {};
 jest.mock('@theme', () => ({
   alpha: (colour: string) => colour,
   useTheme: () => ({
     dark: false, effects: mockEffects, largeText: mockLarge, reducedMotion: mockStill, textScale: 1, motion: { confirm: { ms: 300, easing: 'ease-out' } },
     corner: 12, radius: { s: 7, m: 12, l: 20, full: 999 }, buttonCorner: 12, depth: 'soft', elevation: () => ({}), space: (n = 1) => n * 8, letters: () => ({}),
-    tone: new Proxy({}, { get: () => '#123456' }),
+    tone: new Proxy({}, { get: (_, role: string) => mockTones[role] ?? '#123456' }),
   }),
 }));
 jest.mock('../../../../template/frontend/base/runtime-link', () => ({
@@ -31,7 +33,7 @@ jest.mock('../../../../template/frontend/base/runtime-link', () => ({
 
 const system = Platform.OS;
 afterEach(() => { Platform.OS = system; });
-beforeEach(() => { mockEffects = 'full'; mockStill = false; mockLarge = false; mockSaid.length = 0; });
+beforeEach(() => { mockEffects = 'full'; mockStill = false; mockLarge = false; mockTones = {}; mockSaid.length = 0; });
 const hidden = { includeHiddenElements: true };
 const get = (id: string) => screen.getByTestId(id, hidden);
 const found = (id: string) => screen.queryAllByTestId(id, hidden).length;
@@ -190,4 +192,17 @@ it.each([['full', true], ['none', false], ['light', false]])('with %s effects an
   mockStill = still as boolean;
   await render(party(true));
   expect([found('c'), found('c.wave'), found('c.halo'), mockSaid[0]]).toEqual([1, 0, 1, 'Booked']);
+});
+
+it('the signs of a stepper stay readable when the main colour is light', async () => {
+  mockTones = { main: '#F2C200', card: '#FFFFFF', onGround: '#1C1C1E', quiet: '#6B6B6B' };
+  await render(<Stepper testID="n" label="How many" value={2} onChange={() => {}} lessLabel="Fewer" moreLabel="More" />);
+  const drawn = JSON.stringify(screen.toJSON());
+  expect(drawn).not.toContain('#F2C200');
+  expect(drawn).toContain(readable('#F2C200', '#FFFFFF', 0, '#1C1C1E'));
+});
+
+it('a row can be only as wide as what is in it', async () => {
+  await render(<Row testID="tag" self="start"><Text>Booked</Text></Row>);
+  expect(get('tag')).toHaveStyle({ alignSelf: 'flex-start' });
 });

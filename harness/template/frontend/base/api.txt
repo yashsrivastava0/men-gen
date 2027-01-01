@@ -14,8 +14,9 @@ LAYOUT
 <Screen testID header? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, foot on the keyboard. A List inside needs scroll={false}
    header={{ title?, testID?, back?:{testID,label,onPress?}, large?, line?, lineTestID?, side? }}  the top of the page: the way back (goes back by itself) and the title.
    large: a main place; the title stands big and moves into the bar on scroll. side: IconButtons. Never draw your own header or back button
-<Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true testID? label?>  goes below each other with very large text; stack={false} keeps it
-<Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points testID? label?>
+<Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true self? testID? label?>  goes below each other with very large text; stack={false} keeps it
+   A Row or Column is as wide as its parent. self='start' makes it only as wide as what is in it: use it for a tag or a pill.
+<Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points self? testID? label?>
 <Txt role?='body' tone? lines? align?='start'|'center'|'end' heading?=1..6 live? testID?>  role = font role: display title heading body button note … leave `lines` out where words must show in full
 <Rule thickness?=1 tone?='line' upright?/>  (also Divider)   <Spacer size?/>  no size: takes all room left   <Scroll sideways? contentStyle?>
 

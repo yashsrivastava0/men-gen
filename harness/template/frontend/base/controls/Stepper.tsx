@@ -6,7 +6,7 @@ import { Txt } from '../layout/Txt';
 import { Icon } from '../media/Icon';
 import { Swap } from '../motion/Swap';
 import { Press } from '../press/Press';
-import { clamp, raised, Reason, well } from './shared';
+import { clamp, raised, readable, Reason, well } from './shared';
 
 export interface StepperProps {
   testID: string;
@@ -35,11 +35,13 @@ export function Stepper({ testID, label, value, onChange, min = 0, max = Number.
 
   const button = (part: 'less' | 'more', words: string, icon: string, next: number) => {
     const off = !!blocked || next === value;
+    // a light main colour, such as yellow, is drawn towards the words' colour until the sign can be seen
+    const sign = off ? theme.tone.quiet : theme.dark ? theme.tone.onGround : readable(theme.tone.main, theme.tone.card, 0, theme.tone.onGround);
     return (
       <Press testID={subId(testID, part)} label={words} blocked={off ? (blocked ?? words) : null} onPress={() => onChange(next)} give={0.9} haptic
         style={[{ width: 44, height: 44, borderRadius: theme.buttonCorner, alignItems: 'center' },
           off ? null : { backgroundColor: theme.dark ? alpha(theme.tone.onGround, 0.16) : theme.tone.card, ...raised(theme) }]}>
-        <View style={{ opacity: off ? 0.35 : 1 }}><Icon name={icon} size={20} tone={off ? 'quiet' : theme.dark ? 'onGround' : 'main'} thickness={2.5} /></View>
+        <View style={{ opacity: off ? 0.35 : 1 }}><Icon name={icon} size={20} colour={sign} thickness={2.5} /></View>
       </Press>
     );
   };
