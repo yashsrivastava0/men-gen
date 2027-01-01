@@ -1,6 +1,7 @@
 /** The calls worker: one handler for each call of its area, made from the call's method, fields and errors (design 3.5). */
 import type { AppModel, CallRecord, TaskRecord, ThingRecord } from '../../contracts/index.ts';
-import { answerOf, groupOf, outputTree, whereOf, type Around } from './call-outputs.ts';
+import { renewsSignIn, signsIn } from '../../core/index.ts';
+import { answerOf, groupOf, whereOf, type Around } from './call-outputs.ts';
 import { byName, movesOf, personThing, plainValue, refOf, scopeOf, senseOf, stateField, targetState, type CallSense } from './sense.ts';
 import { dot, file, key, mostOf, q, safe, sorted, wordsOf } from './text.ts';
 import { answer, type PracticeAnswer } from './types.ts';
@@ -28,8 +29,8 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
   const a: Around = { model, call, thing: sense.thing, row: null, rows: null, person, scope, group: group?.thing ?? null, groupField: group?.field ?? '' };
   const steps: Steps = { lines: [], sent: new Set() };
 
-  if (signsIn(model, call, person)) signInSteps(a, steps);
-  else if (sendsSignInCode(model, call, person)) sendSteps(a, steps);
+  if (person && (signsIn(model, name) || renewsSignIn(model, name))) signInSteps(a, steps);
+  else if (sendsSignInCode(model, name)) sendSteps(a, steps);
   else {
     groupSteps(a, steps, group);
     if (sense.kind === 'list') listSteps(a, steps);
@@ -343,10 +344,11 @@ const CODE_INPUT = /code|digits|otp|pin/;
  * The call that asks for a sign-in code the server keeps: open to everybody, given only an address, and another call signs
  * in with a code that points at nothing in the book. A book with its own record of codes writes and checks that record.
  */
-function sendsSignInCode(model: AppModel, call: CallRecord, person: string | null): boolean {
+function sendsSignInCode(model: AppModel, name: string): boolean {
+  const call = model.calls[name]!;
   const sent = Object.keys(call.in).filter((n) => !call.in[n]!.of);
-  if (call.sign_in || !call.writes || signsIn(model, call, person) || sent.length !== 1 || !CONTACT.test(sent[0]!)) return false;
-  return Object.values(model.calls).some((c) => signsIn(model, c, person) && Object.entries(c.in).some(([n, f]) => CODE_INPUT.test(n) && !f.ref));
+  if (call.sign_in || !call.writes || signsIn(model, name) || sent.length !== 1 || !CONTACT.test(sent[0]!)) return false;
+  return Object.entries(model.calls).some(([other, c]) => signsIn(model, other) && Object.entries(c.in).some(([n, f]) => CODE_INPUT.test(n) && !f.ref));
 }
 
 function sendSteps(a: Around, s: Steps): void {
@@ -361,14 +363,6 @@ function sendSteps(a: Around, s: Steps): void {
   s.lines.push(`  const made = await send.code({ to: ${dot('input', to)}, by: ${/mail/.test(to) ? "'mail'" : "'sms'"} });`, `  if (!made.ok) return fail(${q(server ?? 'failed')});`);
 }
 
-function signsIn(model: AppModel, call: CallRecord, person: string | null): boolean {
-  if (call.sign_in || call.method !== 'POST' || !person) return false;
-  return outputTree(call).some((node) => {
-    const ref = refOf(model, node.field.ref);
-    return ref?.thing === person && ref.field === 'id';
-  });
-}
-
 /** Signing in is finding or making a demo person. A code that was asked for must be the one that was sent. */
 function signInSteps(a: Around, s: Steps): void {
   const person = a.person!;
@@ -380,7 +374,7 @@ function signInSteps(a: Around, s: Steps): void {
   const field = known && (a.model.things[person]!.fields[known[0]]?.name ?? (refOf(a.model, known[1].ref)?.thing === person ? refOf(a.model, known[1].ref)!.field : null));
   const at = digits && refOf(a.model, digits[1].ref);
   // no thing of the book keeps a sent code: the server does
-  const kept = !!digits && !!known && CONTACT.test(known[0]) && !(at && at.thing !== person) && Object.values(a.model.calls).some((c) => sendsSignInCode(a.model, c, person));
+  const kept = !!digits && !!known && CONTACT.test(known[0]) && !(at && at.thing !== person) && Object.keys(a.model.calls).some((name) => sendsSignInCode(a.model, name));
   if (kept) {
     s.lines.push(`  const checked = await send.checkCode({ to: ${dot('input', known[0])}, code: ${dot('input', digits[0])} });`);
     const old = code(a.call, /expired|too_old/);

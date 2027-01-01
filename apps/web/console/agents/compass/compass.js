@@ -47,8 +47,6 @@
     "counts.flows",
     "counts.entities",
     "verdict",
-    "unreviewed",
-    "review_blocks",
     "modules",
     "modules[].id",
     "modules[].name",
@@ -94,7 +92,6 @@
     "issues[].severity",
     "issues[].text"
   ],
-  "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper"],
   "package_view_keys": [
     "ready", "version", "title", "summary", "summary[].label", "summary[].text", "summary[].mark", "summary[].target",
     "summary[].action", "summary[].reason", "summary[].remove_label", "pretend_note", "basic_note", "redo_label", "please_check", "please_check[].target", "please_check[].question", "please_check[].why",
@@ -122,7 +119,7 @@
   "inbound_events": [
     "user_message", "card_answer", "card_skip", "card_you_decide", "card_back", "upload_added", "link_added",
     "command", "brief_edit", "brief_feedback", "assumption_decision", "lookup_edit", "contributor_switch",
-    "gate_decision", "batch_answer", "answer_edit", "approve_all", "structure_action"
+    "gate_decision", "batch_answer", "answer_edit", "approve_all"
   , "card_others", "package_action"],
   "outbound_events": [
     "assistant_message", "assistant_delta", "card", "question_batch", "playback", "notice", "progress", "brief_patch",
@@ -305,26 +302,13 @@ CONTRACT*/
     "ui.v2.size_range": "{size} app: about {min} to {max} screens",
     "ui.v2.size_open": "{size} app: {min} screens or more",
     "ui.v2.structure_counts": "Areas {modules} · Screens {screens} · Journeys {flows} · Data {entities}",
-    "ui.v2.structure_over": "This is bigger than most {size} apps. You can plan it as a bigger app, or remove what you do not need.",
+    "ui.v2.structure_over": "This is bigger than most {size} apps. Tell me what you do not need and I will take it out.",
     "ui.v2.structure_under": "This is smaller than most {size} apps. That is fine for a simple app.",
-    "ui.v2.structure_unreviewed": "{count} areas are not accepted yet.",
-    "ui.v2.structure_unreviewed_blocks": "{count} areas must be accepted before you can approve the Brief.",
-    "ui.v2.plan_as_title": "Plan this app as:",
-    "ui.v2.plan_as": "Plan as {size}",
-    "ui.v2.plan_as_confirm": "This redrafts everything you have not accepted yet. Continue?",
-    "ui.v2.plan_as_yes": "Yes, redraft",
     "ui.v2.show_screens": "Show the {count} screens",
     "ui.v2.hide_screens": "Hide the screens",
     "ui.v2.show_details": "Show details",
     "ui.v2.hide_details": "Hide details",
-    "ui.v2.accept_module": "Accept this area",
     "ui.v2.rename": "Rename",
-    "ui.v2.redraft": "Redraft",
-    "ui.v2.redraft_prompt": "What should change? (optional)",
-    "ui.v2.redraft_go": "Redraft this area",
-    "ui.v2.remove": "Remove",
-    "ui.v2.remove_confirm": "Remove {name} and what depends on it?",
-    "ui.v2.remove_yes": "Yes, remove",
     "ui.v2.structure_flows": "Journeys",
     "ui.v2.structure_entities": "Data the app keeps",
     "ui.v2.structure_matrix": "Who can open what",
@@ -435,7 +419,7 @@ CONTRACT*/
 
   /** The page-only state of the Brief panel: which row is being edited, which structure card is open, which inline
       form or confirmation is showing. */
-  function freshUi() { return { panel: null, edit: null, prov: {}, open: {}, sform: null, confirm: null }; }
+  function freshUi() { return { panel: null, edit: null, prov: {}, open: {}, sform: null }; }
   var state = {
     cfg: { token: "dev-token", tenant: "demo", user: "demo-user", roles: "" },
     lang: "en", mode: "guided", strings: {}, theme: null,
@@ -447,7 +431,7 @@ CONTRACT*/
     qa: [], qaEdit: null, qaTimer: null, qaAnswered: 0, pulsed: {},
     awaitingIdea: false, welcomeEl: null, form: null, submitted: {}, layoutAsked: false,
     networkTrace: [], lastError: null,
-    bands: null, structure: null, structureJson: "", structTimer: null, structTab: false, researchTab: false
+    structure: null, structureJson: "", structTimer: null, structTab: false, researchTab: false
   };
   var WELCOME_FRAME = "welcome";   // the server's canned first card: the welcome block below replaces it
 
@@ -659,16 +643,7 @@ CONTRACT*/
     if (custom) { body.custom_text = custom; }
     return sendEvent(body);
   }
-  // The structure of the app (ADR 0017): accept, add, remove, regenerate a module or plan for another size.
-  // fields: section, target, text, band, value. A plain rename or move is a brief_edit, not this.
-  function sendStructureAction(action, fields) {
-    var body = { type: "structure_action", action: action };
-    var f = fields || {};
-    ["section", "target", "text", "band"].forEach(function (k) { if (f[k]) { body[k] = f[k]; } });
-    if (f.value !== undefined && f.value !== null) { body.value = f.value; }
-    return sendEvent(body);
-  }
-  window.compassSend = { batchAnswer: sendBatchAnswer, answerEdit: sendAnswerEdit, structureAction: sendStructureAction };
+  window.compassSend = { batchAnswer: sendBatchAnswer, answerEdit: sendAnswerEdit };
   function micSupported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
   function startDictation(target, done) {
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1990,13 +1965,8 @@ CONTRACT*/
         sendEvent({ type: "assumption_decision", id: row.id.split(".")[1], decision: "accept" });
       } } }));
     }
-    if (row.id.indexOf("modules.") === 0) {   // a module of the structure: accept it here, browse and edit it in the Structure tab
+    if (row.id.indexOf("modules.") === 0) {   // an area of the structure: its screens are in the Structure tab
       var mid = row.id.split(".")[1];
-      if ((row.badges || []).some(function (b) { return b.kind === "assumed"; })) {
-        bar.appendChild(h("button", { class: "btn-link", type: "button", text: t("x.accept"), on: { click: function () {
-          sendStructureAction("accept", { section: "modules", target: mid });
-        } } }));
-      }
       bar.appendChild(h("button", { class: "btn-link", type: "button", text: t("ui.v2.open_structure"), on: { click: function () {
         state.ui.open[mid] = true;
         setTab("structure");
@@ -2512,19 +2482,13 @@ CONTRACT*/
 
   // ---- structure (ADR 0017): the size of the app and its areas, screens, journeys and data ----------------------------------
   // Everything below is drawn from GET /structure (names are the person's own words, written with textContent only). The
-  // numbers of each size come from GET /size-bands, so the page never hardcodes one.
+  // range of the size comes with it, so the page never hardcodes one.
   var PHASE_KEYS = { extended: "ui.v2.phase_extended", later: "ui.v2.phase_later" };
   var LEVEL_KEYS = { none: "ui.v2.level_none", view: "ui.v2.level_view", create: "ui.v2.level_create", edit: "ui.v2.level_edit", manage: "ui.v2.level_manage" };
-  var BAND_ORDER = ["small", "medium", "large"];
 
   function sizeText(label, screens, openUpper) {
     if (openUpper) { return t("ui.v2.size_open", { size: label, min: screens[0] }); }
     return t("ui.v2.size_range", { size: label, min: screens[0], max: screens[1] });
-  }
-  function loadBands() {
-    return fetch(BASE + "/size-bands").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (d && d.bands) { state.bands = d; }
-    }).catch(function () { /* the structure banner simply shows no range */ });
   }
 
   function hasStructureSection() {
@@ -2544,19 +2508,13 @@ CONTRACT*/
       if (json !== state.structureJson) { state.structureJson = json; renderStructure(); }
     }).catch(function () { if (!state.structure) { renderStructure(); } });
   }
-  /** One structure action (accept, remove, regenerate, set_band): the reply redraws the Brief and this tab. */
-  function structAct(action, fields) {
-    state.ui.sform = null; state.ui.confirm = null;
-    renderStructure();
-    return sendStructureAction(action, fields);
-  }
   function renameItem(section, id, name) {
     state.ui.sform = null;
     renderStructure();
     return sendEvent({ type: "brief_edit", item_id: section + "." + id + ".name", value: name });
   }
 
-  /** A small inline form: a text box with a go button and a cancel (rename, redraft with the person's words). */
+  /** A small inline form: a text box with a go button and a cancel (rename). */
   function inlineForm(kind, id, label, initial, goLabel, onGo) {
     var input = h("input", { type: "text", class: "sinput", maxlength: "200", "aria-label": label, placeholder: label });
     input.value = initial || "";
@@ -2567,19 +2525,8 @@ CONTRACT*/
       h("button", { class: "btn btn-sm", type: "button", text: t("ui.v2.cancel"), on: { click: function () { state.ui.sform = null; renderStructure(); } } }));
   }
   function formIs(kind, id) { var f = state.ui.sform; return !!f && f.kind === kind && f.id === id; }
-  function openForm(kind, id) { state.ui.sform = { kind: kind, id: id }; state.ui.confirm = null; renderStructure(); var el = document.querySelector(".sform .sinput"); if (el) { el.focus(); } }
+  function openForm(kind, id) { state.ui.sform = { kind: kind, id: id }; renderStructure(); var el = document.querySelector(".sform .sinput"); if (el) { el.focus(); } }
 
-  /** Remove with a plain confirmation: a module takes its screens and the steps that used them with it. */
-  function removeControl(section, id, name) {
-    if (state.ui.confirm === id) {
-      return h("span", { class: "sconfirm", role: "alert" },
-        h("span", { class: "small", text: t("ui.v2.remove_confirm", { name: name }) }), " ",
-        h("button", { class: "btn btn-sm btn-danger", type: "button", text: t("ui.v2.remove_yes"), on: { click: function () { structAct("remove", { section: section, target: id }); } } }),
-        h("button", { class: "btn btn-sm", type: "button", text: t("ui.v2.cancel"), on: { click: function () { state.ui.confirm = null; renderStructure(); } } }));
-    }
-    return h("button", { class: "btn-link", type: "button", text: t("ui.v2.remove"), "aria-label": t("ui.v2.remove") + ": " + name,
-      on: { click: function () { state.ui.confirm = id; state.ui.sform = null; renderStructure(); } } });
-  }
   function renameControl(section, id, name) {
     return h("button", { class: "btn-link", type: "button", text: t("ui.v2.rename"), "aria-label": t("ui.v2.rename") + ": " + name,
       on: { click: function () { openForm("rename", id); } } });
@@ -2592,30 +2539,6 @@ CONTRACT*/
     box.appendChild(h("div", { class: "small muted", text: t("ui.v2.structure_counts", { modules: vm.counts.modules, screens: vm.counts.screens, flows: vm.counts.flows, entities: vm.counts.entities }) }));
     if (vm.verdict === "over") { box.appendChild(h("div", { class: "small", role: "status", text: t("ui.v2.structure_over", { size: b.label }) })); }
     if (vm.verdict === "under") { box.appendChild(h("div", { class: "small muted", text: t("ui.v2.structure_under", { size: b.label }) })); }
-    if (vm.unreviewed > 0) {
-      box.appendChild(h("div", { class: "small " + (vm.review_blocks ? "warn-text" : "muted"),
-        text: vm.review_blocks ? t("ui.v2.structure_unreviewed_blocks", { count: vm.unreviewed }) : t("ui.v2.structure_unreviewed", { count: vm.unreviewed }) }));
-    }
-    var row = h("div", { class: "row-actions", role: "group", "aria-label": t("ui.v2.plan_as_title") });
-    row.appendChild(h("span", { class: "small muted", text: t("ui.v2.plan_as_title") }));
-    var bands = (state.bands && state.bands.bands) || [];
-    BAND_ORDER.forEach(function (id) {
-      if (id === b.id) { return; }
-      var name = t("size." + id);
-      var bd = null;
-      bands.forEach(function (x) { if (x.id === id) { bd = x; } });
-      row.appendChild(h("button", { class: "btn btn-sm", type: "button", text: t("ui.v2.plan_as", { size: name }),
-        title: bd ? sizeText(name, bd.screens, bd.open_upper) : null,
-        on: { click: function () { state.ui.confirm = "band:" + id; renderStructure(); } } }));
-    });
-    box.appendChild(row);
-    if (typeof state.ui.confirm === "string" && state.ui.confirm.indexOf("band:") === 0) {
-      var to = state.ui.confirm.slice(5);
-      box.appendChild(h("div", { class: "sconfirm", role: "alert" },
-        h("span", { class: "small", text: t("ui.v2.plan_as_confirm") }), " ",
-        h("button", { class: "btn btn-sm btn-primary", type: "button", text: t("ui.v2.plan_as_yes"), on: { click: function () { structAct("set_band", { band: to }); } } }),
-        h("button", { class: "btn btn-sm", type: "button", text: t("ui.v2.cancel"), on: { click: function () { state.ui.confirm = null; renderStructure(); } } })));
-    }
     return box;
   }
 
@@ -2626,7 +2549,7 @@ CONTRACT*/
       s.pattern ? h("span", { class: "chip", text: s.pattern }) : null, " ",
       PHASE_KEYS[s.phase] ? h("span", { class: "chip chip-later", text: t(PHASE_KEYS[s.phase]) }) : null, " ", meta);
     if (s.purpose) { li.appendChild(h("div", { class: "small muted", text: s.purpose })); }
-    var bar = h("div", { class: "row-actions-bar" }, renameControl("screens", s.id, s.name), removeControl("screens", s.id, s.name));
+    var bar = h("div", { class: "row-actions-bar" }, renameControl("screens", s.id, s.name));
     li.appendChild(bar);
     if (formIs("rename", s.id)) {
       li.appendChild(inlineForm("rename", s.id, t("ui.v2.rename"), s.name, t("x.save"), function (v) { if (v) { renameItem("screens", s.id, v); } }));
@@ -2654,22 +2577,10 @@ CONTRACT*/
       card.appendChild(ul);
     }
     var bar = h("div", { class: "row-actions" });
-    if (!accepted) {
-      bar.appendChild(h("button", { class: "btn btn-sm btn-primary", type: "button", text: t("ui.v2.accept_module"),
-        on: { click: function () { structAct("accept", { section: "modules", target: m.id }); } } }));
-    }
     bar.appendChild(renameControl("modules", m.id, m.name));
-    bar.appendChild(h("button", { class: "btn-link", type: "button", text: t("ui.v2.redraft"), "aria-label": t("ui.v2.redraft") + ": " + m.name,
-      on: { click: function () { openForm("redraft", m.id); } } }));
-    bar.appendChild(removeControl("modules", m.id, m.name));
     card.appendChild(bar);
     if (formIs("rename", m.id)) {
       card.appendChild(inlineForm("rename", m.id, t("ui.v2.rename"), m.name, t("x.save"), function (v) { if (v) { renameItem("modules", m.id, v); } }));
-    }
-    if (formIs("redraft", m.id)) {
-      card.appendChild(inlineForm("redraft", m.id, t("ui.v2.redraft_prompt"), "", t("ui.v2.redraft_go"), function (v) {
-        structAct("regenerate", { section: "modules", target: m.id, text: v });
-      }));
     }
     return card;
   }
@@ -2689,7 +2600,6 @@ CONTRACT*/
       li.appendChild(ol);
       if (f.acceptance && f.acceptance.length) { li.appendChild(h("ul", { class: "small" }, f.acceptance.map(function (a) { return h("li", { text: a }); }))); }
     }
-    li.appendChild(h("div", { class: "row-actions-bar" }, removeControl("flows", f.id, f.name)));
     return li;
   }
 
@@ -2711,7 +2621,6 @@ CONTRACT*/
           e.access.map(function (a) { return a.role + " " + (LEVEL_KEYS[a.level] ? t(LEVEL_KEYS[a.level]) : a.level); }).join(", ")));
       }
     }
-    li.appendChild(h("div", { class: "row-actions-bar" }, removeControl("entities", e.id, e.name)));
     return li;
   }
 
@@ -3527,7 +3436,7 @@ CONTRACT*/
     applyChromeStrings();
     renderMeter();
     loadStrings(state.lang).then(function () {
-      showHome(); loadBudget(); loadBands();
+      showHome(); loadBudget();
       if (window.MobigenResearch) { window.MobigenResearch.resumePage({ openPage: openResearchPage }); }   // a reload reopens the saved-export research that was open
     });
     if (store.get("compass.dev") === "1") { setDev(true); }

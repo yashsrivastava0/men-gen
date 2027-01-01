@@ -24,7 +24,9 @@ export function outputTree(call: CallRecord): Node[] {
     .filter((k) => call.out[k] && !call.out[k].with_error);
   const parentOf = (k: string): string | null => {
     const of = call.out[k]!.of;
-    return of ? keys.find((other) => other !== k && (other === of || last(other) === of)) ?? null : null;
+    if (!of) return null;
+    // the key that is exactly `of` first: a row's field may end with the name of an answer beside it (`bookings.gym_class`)
+    return keys.includes(of) && of !== k ? of : keys.find((other) => other !== k && last(other) === of) ?? null;
   };
   const below = (parent: string | null): Node[] => {
     const found = new Map<string, Node>();

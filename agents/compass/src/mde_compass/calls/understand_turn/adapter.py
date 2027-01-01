@@ -1,8 +1,8 @@
 """``UnderstandAdapter``: the engine's ``Understander`` port over the ``cmp.understand_turn`` call.
 
 Version 2 takes the question being answered (``focus``), the needs table (``needs``) and the fact digest and
-returns facts, flags, glossary terms and contradictions next to the slot updates. Called without those three (the
-legacy path) it behaves as version 1 did: the same slot updates, intent, references, language and safety flags.
+returns facts, flags, glossary terms and contradictions next to the slot updates. Called without those
+three it behaves as version 1 did: the same slot updates, intent, references, language and safety flags.
 """
 
 from __future__ import annotations

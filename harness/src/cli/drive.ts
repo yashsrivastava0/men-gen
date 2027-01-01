@@ -117,6 +117,11 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       const s = conductor.snapshot();
       if (halt) return exit();
       if (first) {
+        // a stopped build has let go of its lock: it would only answer that the builder is not running
+        if (s.build.status === 'stopped') {
+          ctx.out(`This build is stopped. Go on with it first: resume ${s.build.app}`);
+          return EXIT.refused;
+        }
         const answer = await conductor.act(first);
         first = null;
         ctx.out(plain(answer.say));

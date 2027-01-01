@@ -27,7 +27,7 @@ CardType = Literal[
 ]
 # ``closing`` is the one reserved last question of an interview (ADR 0016); it is stored with mode ``replan``
 QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing", "look", "package"]
-"""Where a question came from: the planner, a follow-up, a flagged fallback, the legacy frame path, or the look
+"""Where a question came from: the planner, a follow-up, a flagged fallback, a catalog card, or the look
 batch (its questions never count among the 8). ``package`` is a question code asks in its own words (how paying works,
 which phones): it counts, and code reads its answer."""
 LookQuestion = Literal["style", "colours", "main_screen", "pictures", "liked_app"]

@@ -49,7 +49,6 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.situate", "high", 12000, "writer", "deep", 300),
         _p("cmp.understand_turn", "medium", 6000, "writer", "standard", 120),
         _p("cmp.answer", "medium", 4000, "writer", "standard", 90),
-        _p("cmp.write_card", "medium", 6000, "writer", "deep", 150),
         _p("cmp.scan_ambiguity", "medium", 6000, "critic", "standard", 150),
         _p("cmp.seed_research", "medium", 8000, "writer", "standard", 150),
         _p("cmp.probe_handoff", "medium", 5000, "canary", "fast", 60),
@@ -63,10 +62,6 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.decide_answers", "medium", 5000, "writer", "standard", 90),
         _p("cmp.compile_brief", "medium", 20000, "writer", "standard", 300),
         _p("cmp.rephrase_question", "medium", 4000, "writer", "standard", 90),
-        # the structure of the app (ADR 0017): not used while the package is written
-        _p("cmp.draft_outline", "medium", 4000, "writer", "standard", 40),
-        _p("cmp.draft_module", "medium", 5000, "writer", "standard", 55),
-        _p("cmp.review_structure", "medium", 2500, "critic", "standard", 45),
         # the complete package (D-285). Thinking counts against the output limit and against the time limit.
         _p("cmp.propose_features", "high", 16000, "writer", "standard", 420),
         _p("cmp.propose_look", "high", 12000, "writer", "standard", 420),
@@ -96,27 +91,17 @@ LIVE_RETRY_WINDOW_S = 600.0
 
 @dataclass(frozen=True)
 class QuestionPolicy:
-    """Question budgets and the weights of the value-of-information score (pure function, tested)."""
+    """The numbers of the discovery plan and the limits of a question card."""
 
     express_max: int = 5
     standard_target: int = 7
     hard_cap: int = 10
-    large_per_module: int = 6
-    # score = w_impact*impact + w_risk*risk - w_infer*inferability - w_effort*effort
-    w_impact: float = 3.0
-    w_risk: float = 2.0
-    w_inferability: float = 2.5
-    w_effort: float = 0.5
     high_impact_at: int = 4  # catalog impact 1..5
-    high_inferability_at: float = 0.75
-    max_followups_per_answer: int = 1
     max_question_words: int = 26  # live batches lost good questions at 20 (rejected as too long)
     max_option_words: int = 8
     option_count: int = 3
-    card_validation_retries: int = 2  # two validation failures in a row -> fallback card
 
 
-InterviewEngine = Literal["legacy", "planner"]
 InterviewBudget = Literal["quick", "standard", "thorough"]
 
 
@@ -125,8 +110,6 @@ class InterviewPolicy:
     """The AI-planned interview (build prompt 02): budgets, follow-up rules, thresholds. Code decides all of these;
     the model only proposes questions. Numbers marked *calibrate* are set from the live planner-quality batch."""
 
-    # ``legacy`` is the frame-driven path kept only while the planner path is built (D-090); removed in phase 8.
-    engine: InterviewEngine = "planner"
     # the layout of a planned batch: one form, submitted once (ADR 0016). Drivers that answer card by card (the
     # scenario runner, the persona and live-batch players) ask for ``one_at_a_time`` explicitly.
     default_ui_mode: Literal["one_at_a_time", "answer_all"] = "answer_all"
@@ -190,11 +173,6 @@ class InterviewPolicy:
         0.8  # a fact at or above this closes its need (becomes a confirmation)
     )
     understand_concurrency: int = 4  # answer-all form: parallel understand_turn calls
-    # ADR 0017: draft the structure of the app (modules, screens, flows, entities) while the Brief is built. Off by
-    # default so every test and scenario keeps its call counts; on in the live product policy. ``structure_prefetch``
-    # starts the draft while the closing question is on screen (optional, off until a live run shows it pays).
-    structure_enabled: bool = False
-    structure_prefetch: bool = False
     # D-285: the complete package. The whole talk has at most 8 questions, the look is a batch of its own, the person is
     # never asked for a size, and the package is written after the talk. Off here so that the older engine tests keep
     # their call counts; on in ``PRODUCT_INTERVIEW_POLICY``, which is what every started app runs.
@@ -337,7 +315,6 @@ PRODUCT_INTERVIEW_POLICY = InterviewPolicy(
     fan_out=False,  # a batch is small: one call sees all of it, so two questions never overlap
     parallel_initial_plan=True,
     deterministic_taps=True,
-    structure_enabled=True,
     package_enabled=True,
 )
 

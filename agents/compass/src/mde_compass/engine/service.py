@@ -17,7 +17,7 @@ import asyncio
 import contextlib
 import contextvars
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -83,8 +83,6 @@ from mde_compass.domain.events import (
     Playback,
     PlaybackItem,
     ProbeResultEvent,
-    Progress,
-    StructureAction,
     UploadAdded,
     UserMessage,
 )
@@ -103,7 +101,6 @@ from mde_compass.engine import review as review_mod
 from mde_compass.engine import state as state_mod
 from mde_compass.engine import structure_actions as actions_mod
 from mde_compass.engine import structure_derive as derive_mod
-from mde_compass.engine import voi as voi_mod
 from mde_compass.engine.app_structure import expand_structure
 from mde_compass.engine.basic_parts import TurnCalls
 from mde_compass.engine.brief_builder import apply_slots, empty_brief, slots_from_brief
@@ -139,7 +136,6 @@ from mde_compass.engine.ports import (
 from mde_compass.engine.router import route as route_text
 from mde_compass.engine.router import route_help
 from mde_compass.engine.slots import SlotStore, plain
-from mde_compass.engine.structure_controller import StructureController
 from mde_compass.engine.validate import must_slots_missing
 from mde_compass.intake import (
     ingest_bytes,
@@ -192,9 +188,6 @@ def tenant_scope(tenant: str) -> Iterator[None]:
         _TENANT.reset(token)
 
 
-# Frames whose answer is PROPOSED, not asked, once the engine has a value: the playback card shows it for
-# correction and "We assumed" lists it for approval (docs 11: propose, then correct; fewer questions).
-PROPOSED_NOT_ASKED: dict[str, str] = {"confirm_kind_of_app": "idea.category", "roles": "roles.list"}
 WELCOME_FRAME = "welcome"
 VARIANTS_FRAME = "change_variants"
 SECTION_STRING = {
@@ -433,7 +426,6 @@ class Service(FlowHooks):
         self.url_resolver: Any = None  # tests inject; None means the production resolver
         self.url_fetcher: Any = None
         self.interview = InterviewController(self)
-        self.structure = StructureController(self)  # ADR 0017: modules, screens, flows, entities
         self.package = PackageController(self)  # D-285: the look, the complete package, its changes
 
     def bind_ports(self, ports: Ports) -> None:
@@ -599,10 +591,6 @@ class Service(FlowHooks):
             return event.model_copy(update={"answers": rows})
         if isinstance(event, BriefEdit | AssumptionDecision):
             return event.model_copy(update={"value": _screen_value(event.value)})
-        if isinstance(event, StructureAction):
-            return event.model_copy(
-                update={"text": screen(event.text).text, "value": _screen_value(event.value)}
-            )
         return event
 
     async def _emit_error(self, tenant: str, session_id: str, turn_id: str, exc: Exception) -> None:
@@ -637,8 +625,6 @@ class Service(FlowHooks):
             await self._on_feedback(turn, event)
         elif isinstance(event, AssumptionDecision):
             await self._on_assumption(turn, event)
-        elif isinstance(event, StructureAction):
-            await self._on_structure_action(turn, event)
         elif isinstance(event, PackageAction):
             await self.package.act(turn, event)
         elif isinstance(event, CardOthers):
@@ -899,7 +885,6 @@ class Service(FlowHooks):
             supplied_hash=supplied_hash,
             current_hash=cur_hash,
             current_version=cur_version,
-            structure_unreviewed=self.structure.unreviewed(turn),
         )
         if self.package.written(brief):
             # what is assumed and what is still open stands on top of the page the person says yes to: the yes covers it
@@ -931,7 +916,7 @@ class Service(FlowHooks):
             turn.state = turn.session.resume_state or "INTERVIEWING"
             turn.say(self._t(turn, "notice.paused_resumed"))
         pending_now = turn.pending_card()
-        if self.interview.active and pending_now is not None and pending_now.frame == "planned":
+        if pending_now is not None and pending_now.frame == "planned":
             help_kind = route_help(text)
             if help_kind is not None:
                 if await self.interview.on_help(turn, pending_now, help_kind):
@@ -986,7 +971,7 @@ class Service(FlowHooks):
         if await self._flow_voice_remove(turn, text):
             return
         ctx = self._ctx(turn)
-        if self.interview.active and not has_draft and self.interview.policy.parallel_initial_plan:
+        if not has_draft and self.interview.policy.parallel_initial_plan:
             # the idea turn: reading the message, reading the situation, AND initial planning
             # do not depend on each other (A1: speed)
             turn.transcript.append(TurnLine(role="user", text=text))
@@ -1005,17 +990,13 @@ class Service(FlowHooks):
                 _initial_plan(),
             )
             turn.transcript.pop()
-        elif self.interview.active and not has_draft:
+        elif not has_draft:
             understood, turn.situation = await asyncio.gather(
                 self.interview.understand_text(turn, text, ev.input_mode),
                 self.ports.situator.situate(ctx, user_text=text),
             )
-        elif self.interview.active:
-            understood = await self.interview.understand_text(turn, text, ev.input_mode)
         else:
-            understood = await self.ports.understander.understand(
-                ctx, text, input_mode=ev.input_mode
-            )
+            understood = await self.interview.understand_text(turn, text, ev.input_mode)
         if understood.language in self.config.supported_languages and not text.isascii():
             turn.lang = understood.language
         # During the interview a change cue with an extracted value is a plain correction (the latest explicit
@@ -1041,17 +1022,11 @@ class Service(FlowHooks):
             turn.say(self._t(turn, "fallback.unsafe_decline"))
             return
         first = not has_draft
-        named_references = list(understood.references)
-        if self.interview.active:
-            understood, named_references = self._flow_hold_references(understood)
-            if _is_chat_language_switch(text):
-                # about the chat language, never the app's languages (as ``_write_updates`` does, BUG-23)
-                understood = _without_effects_on(understood, "locales")
-            applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
-        else:
-            applied = self._write_updates(
-                turn, self._flow_filter_updates(understood.slot_updates), text
-            )
+        understood, named_references = self._flow_hold_references(understood)
+        if _is_chat_language_switch(text):
+            # about the chat language, never the app's languages (BUG-23)
+            understood = _without_effects_on(understood, "locales")
+        applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
         if first and not turn.slots.filled("idea.summary") and len(text.strip()) >= 3:
             turn.slots.write(
                 "idea.summary", text.strip()[:IDEA_CHARS], state="volunteered",
@@ -1067,8 +1042,7 @@ class Service(FlowHooks):
                     chips=applied,
                 )
             )
-        if await self._flow_on_message(turn, ev, text, understood):
-            return
+        self._flow_on_message(turn, ev, text, understood)
         if first:
             await self._first_understanding(turn, text)
         else:
@@ -1081,26 +1055,6 @@ class Service(FlowHooks):
             return
         turn.reshow_pending = True  # BUG-27: a question still on screen is shown again, not skipped
         await self._advance(turn)
-
-    def _write_updates(self, turn: _Turn, updates: Sequence[Any], text: str) -> list[str]:
-        chips: list[str] = []
-        for u in updates:
-            if u.slot_id not in self.catalog.slots:
-                continue
-            if u.slot_id == "locales" and _is_chat_language_switch(text):
-                continue
-            if u.basis in ("user_text", "voice"):
-                state, ptype = "volunteered", u.basis
-            else:
-                state, ptype = "assumed", "model_knowledge"
-            res = turn.slots.write(
-                u.slot_id, u.value, state=state, provenance=self._prov(turn, ptype, u.quote),
-                confidence=u.confidence, turn_id=turn.turn_id, remove=u.remove,
-                contributor_id=getattr(turn.event, "contributor_id", None),
-            )  # fmt: skip
-            if res.applied and state == "volunteered":
-                chips.append(f"{self._label(turn, u.slot_id)}: {_text(u.value)}"[:80])
-        return chips
 
     async def _decline(self, turn: _Turn, match: Any) -> None:
         turn.notice(
@@ -1149,9 +1103,6 @@ class Service(FlowHooks):
         if hyp.subcategory and not turn.slots.filled("idea.subcategory"):
             turn.slots.write("idea.subcategory", hyp.subcategory, state="assumed", provenance=Provenance(type="model_knowledge", ref="hypothesis", date=self.clock.now()), confidence=hyp.confidence, turn_id=turn.turn_id)  # fmt: skip
         self._rebuild(turn)
-        self.structure.suggest(
-            turn
-        )  # the idea asks for a bigger app than the tier plans for: say so once
         self._go(turn, "idea_received", "UNDERSTANDING")
         self._go(turn, "understood", "UNDERSTANDING")
         summary_rec = turn.slots.get("idea.summary")
@@ -1185,40 +1136,26 @@ class Service(FlowHooks):
         self._go(turn, "playback_shown", "PLAYBACK")
 
     # ------------------------------------------------------------------ the interview loop
-    def _inferability(self, turn: _Turn) -> dict[str, float]:
-        out: dict[str, float] = {}
-        for sid, rec in turn.slots.all().items():
-            if rec.status == "assumed":
-                out[sid] = max(rec.confidence, 0.5)
-        return out
 
     async def _advance(self, turn: _Turn) -> None:
         if turn.state in ("WELCOME", "INTAKE", "UNDERSTANDING", "PLAYBACK", "INTERVIEWING"):
-            if self.interview.active:
-                outcome = await self.interview.next_question(turn)
-                if outcome == "asked":
-                    turn.state = "INTERVIEWING"
-                    return
-                if outcome == "scheduled":  # round 0 continues in an internal turn
-                    return
-                if self.package.enabled:
-                    if await self.package.ask_look(turn):
-                        turn.state = "INTERVIEWING"
-                        return
-                    self._go(turn, "queue_empty", "SEEDING")
-                    self.package.schedule(turn)
-                    return
-                self._derive_subcategory(turn)  # required, written by no card: derived and listed
-                self._assume_defaults(
-                    turn
-                )  # optional needs with a pattern default, listed for approval
-                self._assume_required(turn)  # what is still open becomes a visible assumption
-                self._go(turn, "queue_empty", "SEEDING")
-            elif await self._ask_next(turn) or await self._ask_missing_must(turn):
+            outcome = await self.interview.next_question(turn)
+            if outcome == "asked":
                 turn.state = "INTERVIEWING"
                 return
-            else:
+            if outcome == "scheduled":  # round 0 continues in an internal turn
+                return
+            if self.package.enabled:
+                if await self.package.ask_look(turn):
+                    turn.state = "INTERVIEWING"
+                    return
                 self._go(turn, "queue_empty", "SEEDING")
+                self.package.schedule(turn)
+                return
+            self._derive_subcategory(turn)  # required, written by no card: derived and listed
+            self._assume_defaults(turn)  # optional needs with a pattern default, listed
+            self._assume_required(turn)  # what is still open becomes a visible assumption
+            self._go(turn, "queue_empty", "SEEDING")
         if turn.state == "SEEDING" and self.package.enabled:
             if not self.package.is_write(turn):  # also after a restart in the middle of writing
                 self.package.schedule(turn)
@@ -1227,24 +1164,11 @@ class Service(FlowHooks):
             self._go(turn, "research_seeded", "PROBING")
             self._go(turn, "probes_done", "BRIEF_REVIEW")
         if turn.state == "SEEDING":
-            if self.interview.active:
-                await self._compile_brief(
-                    turn
-                )  # research seeding and the probes read the full Brief
-                self.structure.prepare(
-                    turn
-                )  # the size band: research depth and the draft both read it
-                # the ambiguity scan only needs the compiled Brief: it runs while research is seeded, and the
-                # structure of the app is drafted in the same wave (it reads a snapshot and applies after it, because
-                # ``_seed`` rebuilds ``turn.brief``; ADR 0017)
-                _, turn.scan_findings, structure = await asyncio.gather(
-                    self._seed(turn),
-                    review_mod.scan_findings(self, turn),
-                    self.structure.compute(turn),
-                )
-                self.structure.apply(turn, structure)
-            else:
-                await self._seed(turn)
+            await self._compile_brief(turn)  # research seeding and the probes read the full Brief
+            # the ambiguity scan only needs the compiled Brief: it runs while research is seeded
+            _, turn.scan_findings = await asyncio.gather(
+                self._seed(turn), review_mod.scan_findings(self, turn)
+            )
             self._go(turn, "research_seeded", "PROBING")
         if turn.state == "PROBING":
             if not await self._probe(turn):
@@ -1253,14 +1177,6 @@ class Service(FlowHooks):
             self._go(turn, "probes_done", "BRIEF_REVIEW")
         if turn.state == "BRIEF_REVIEW":
             await self._open_review(turn)
-
-    def _ask_cap(self, turn: _Turn) -> int:
-        plan = self._plan(turn)
-        q = self.config.questions
-        if plan.depth == "express":
-            return plan.question_budget
-        # Large (enterprise) is budgeted per module: the Standard hard cap plus one module's worth
-        return q.hard_cap + q.large_per_module if plan.depth == "large" else q.hard_cap
 
     def _derive_subcategory(self, turn: _Turn) -> None:
         """idea.subcategory is required but no card writes it: assume it from the hypothesis, else from the
@@ -1397,223 +1313,12 @@ class Service(FlowHooks):
             written += 1 if self._assume_slot(turn, sid) else 0
         return written
 
-    async def _ask_missing_must(self, turn: _Turn) -> bool:
-        """A required slot with no default that is still empty after its frame was asked (a frame batches
-        several slots but one card settles one) gets ONE follow-up card; never more than twice per slot."""
-        self._derive_subcategory(turn)
-        plan = self._plan(turn)
-        if (
-            plan.depth == "express"
-        ):  # "just build it": assume and list everything still required, ask nothing more
-            self._assume_required(turn)
-            return False
-        over_cap = self._question_n(turn) >= self._ask_cap(turn)
-        answered = {q.card.id for q in turn.questions if q.outcome != "open"}
-        answered.update(card_id for card_id, _, _ in turn.answered)
-        counts: dict[str, int] = {}
-        for card in turn.asked_cards():
-            if (
-                card.id not in answered
-            ):  # a card the user moved past with free text did not settle its slots
-                continue
-            for sid in card.slots:
-                counts[sid] = counts.get(sid, 0) + 1
-        for sid in must_slots_missing(turn.slots, self.catalog, mode=turn.session.mode):
-            sd = self.catalog.slots[sid]
-            if sd.default is not None or counts.get(sid, 0) >= 2:
-                continue
-            if over_cap and not sd.must_confirm and plan.depth != "large":
-                continue
-            frame = next((f for f in self.catalog.frames.values() if sid in f.slots), None)
-            if frame is None:
-                continue
-            item = voi_mod.QueueItem(
-                frame_id=frame.id,
-                slots=[sid],
-                action="ask",
-                score=50.0,
-                must_confirm=sd.must_confirm,
-                reason="required answer still empty",
-            )
-            await self._ask_next(turn, forced=item)
-            return True
-        return False
-
     async def _reshow_or_advance(self, turn: _Turn) -> None:
         pending = turn.pending_card()
         if pending is not None and turn.state in ("INTERVIEWING", "PLAYBACK"):
             turn.out.append(CardEvent(card=pending))
             return
         await self._advance(turn)
-
-    def _queue(self, turn: _Turn) -> list[voi_mod.QueueItem]:
-        asked = [
-            c.frame for c in turn.asked_cards() if c.frame not in (WELCOME_FRAME, VARIANTS_FRAME)
-        ]
-        self._propose_from_hypothesis(turn)
-        queue = voi_mod.plan_queue(
-            turn.slots.all(), self.catalog, profile=turn.brief.meta.situation_profile, depth=self._plan(turn).depth,
-            asked_frames=asked, inferability=self._inferability(turn), config=self.config.questions, mode=turn.session.mode,
-        )  # fmt: skip
-        hyp = turn.brief.meta.hypothesis
-        hybrid = (
-            hyp is not None and len(hyp.likely_families) >= 2
-        )  # which kind is primary is a real question
-        return [
-            item
-            for item in queue
-            if not (
-                item.frame_id in PROPOSED_NOT_ASKED
-                and item.action in ("ask", "propose")
-                and turn.slots.filled(PROPOSED_NOT_ASKED[item.frame_id])
-                and not (hybrid and item.frame_id == "confirm_kind_of_app")
-            )
-        ]
-
-    def _propose_from_hypothesis(self, turn: _Turn) -> None:
-        """Roles the hypothesis names are proposed (assumed, listed for approval), not asked."""
-        hyp = turn.brief.meta.hypothesis
-        if hyp is None or not hyp.likely_roles or turn.slots.filled("roles.list"):
-            return
-        roles = [{"name": role} for role in hyp.likely_roles[:3] if role.strip()]
-        if roles:
-            turn.slots.write(
-                "roles.list",
-                cast(JsonValue, roles),
-                state="assumed",
-                provenance=Provenance(
-                    type="model_knowledge", ref="hypothesis", date=self.clock.now()
-                ),
-                confidence=hyp.confidence or 0.5,
-                turn_id=turn.turn_id,
-            )
-
-    async def _ask_next(self, turn: _Turn, forced: voi_mod.QueueItem | None = None) -> bool:
-        queue = self._queue(turn)
-        for item in queue:
-            if item.action == "assume":
-                self._assume_default(turn, item)
-        natural = next((i for i in queue if i.action in ("ask", "propose")), None)
-        item = forced or self._flow_pick(turn, natural)
-        if item is None:
-            self._rebuild(turn)
-            return False
-        asked_frames = [c.frame for c in turn.asked_cards()]
-        total = voi_mod.estimate_total(queue, asked_frames)
-        card = await self._make_card(
-            turn,
-            item,
-            n=self._question_n(turn) + 1,
-            of_about=max(total, self._question_n(turn) + 1),
-        )
-        card = self._flow_adjust_card(turn, card)
-        self._rebuild(turn)
-        turn.asked.append(
-            (
-                card,
-                {
-                    "frame": item.frame_id,
-                    "action": item.action,
-                    "score": item.score,
-                    "reason": item.reason,
-                },
-            )
-        )
-        turn.out.append(
-            Progress(
-                stage="interview",
-                n=card.progress.n if card.progress else 0,
-                of_about=card.progress.of_about if card.progress else 0,
-            )
-        )
-        turn.out.append(CardEvent(card=card))
-        return True
-
-    def _assume_default(self, turn: _Turn, item: voi_mod.QueueItem) -> None:
-        for sid in item.slots:
-            sd = self.catalog.slots.get(sid)
-            if sd is None or sd.default is None or turn.slots.filled(sid):
-                continue
-            turn.slots.write(
-                sid, cast(JsonValue, sd.default), state="assumed", provenance=Provenance(type="pattern", ref=f"catalog:{sid}", date=self.clock.now()),
-                confidence=0.5, turn_id=turn.turn_id,
-            )  # fmt: skip
-
-    async def _make_card(
-        self, turn: _Turn, item: voi_mod.QueueItem, *, n: int, of_about: int
-    ) -> Card:
-        assert self.ports is not None
-        special = self._flow_special_card(turn, item, n=n, of_about=of_about)
-        if special is not None:
-            return special
-        hyp = turn.brief.meta.hypothesis
-        frame = self.catalog.frames.get(item.frame_id)
-        if (
-            frame is not None
-            and frame.card_type in ("choose_one", "pick_many")
-            and all(
-                self.catalog.slots[sid].value_schema.kind == "text"
-                for sid in item.slots
-                if sid in self.catalog.slots
-            )
-        ):
-            # A choice card cannot be written for text-only slots: confirm the whole frame instead.
-            item = replace(item, slots=list(frame.slots))
-        hints: list[str] = []
-        if hyp is not None:
-            if item.frame_id == "features":
-                hints = [f.name for f in hyp.likely_features if not f.custom]
-            elif item.frame_id == "roles":
-                hints = list(hyp.likely_roles)
-            elif item.frame_id == "business_model":
-                hints = list(hyp.business_model_candidates)
-        if not hints:
-            family_ids = list(hyp.likely_families) if hyp is not None else []
-            cat = turn.slots.get("idea.category")
-            if (
-                cat is not None
-                and isinstance(cat.value, str)
-                and cat.value in self.catalog.families
-            ):
-                family_ids.insert(0, cat.value)
-            hints = cards_mod.family_hints(
-                self.catalog, item.slots, family_ids[:2], language=turn.lang
-            )
-        user_text = self._corpus(turn) + " " + turn.original_text
-        evidence = [line.text for line in turn.transcript if line.role == "user"][-3:]
-        card_id = f"Q-{len(turn.asked_cards()) + 1:03d}"
-        selected = self._selected_labels(turn, item.slots)
-        req = cards_mod.request_for(
-            item,
-            self.catalog,
-            ctx_language=turn.lang,
-            hints=hints,
-            evidence=evidence,
-            avoid_labels=selected,
-        )
-        ctx = self._ctx(turn)
-        for _ in range(self.config.questions.card_validation_retries):
-            draft = await self.ports.card_writer.write(ctx, req)
-            if not cards_mod.validate_card(
-                draft,
-                req,
-                self.catalog,
-                language=turn.lang,
-                user_text=user_text,
-                config=self.config.questions,
-            ):
-                return cards_mod.assemble_card(
-                    draft,
-                    req,
-                    card_id=card_id,
-                    n=n,
-                    of_about=of_about,
-                    language=turn.lang,
-                    catalog=self.catalog,
-                )
-        return cards_mod.fallback_card(
-            item.frame_id, self.catalog, language=turn.lang, card_id=card_id, n=n, of_about=of_about
-        )
 
     # ------------------------------------------------------------------ seeding, probes, review
     async def _seed(self, turn: _Turn) -> None:
@@ -1685,29 +1390,13 @@ class Service(FlowHooks):
                     turn, ask_gap.slot_id, ref="probe"
                 )  # they asked for defaults: no new question
                 self._rebuild(turn)
-            elif ask_gap is not None and self.interview.active:
+            elif ask_gap is not None:
                 if await self.interview.ask_gap(turn, ask_gap.slot_id):
                     return False
                 # no question may follow the closing one (or the gap was already asked twice): assume it, visibly
                 self._assume_slot(turn, ask_gap.slot_id, ref="probe")
                 self._assume_defaults(turn)  # an assumed slot can make another need apply (ask_if)
                 self._rebuild(turn)
-            elif ask_gap is not None:
-                frame = next(
-                    (f for f in self.catalog.frames.values() if ask_gap.slot_id in f.slots), None
-                )
-                asks = sum(1 for c in turn.asked_cards() if ask_gap.slot_id in c.slots)
-                if frame is not None and asks < 2 and self._question_n(turn) < self._ask_cap(turn):
-                    item = voi_mod.QueueItem(
-                        frame_id=frame.id,
-                        slots=[ask_gap.slot_id],
-                        action="ask",
-                        score=99.0,
-                        must_confirm=False,
-                        reason="handoff probe gap",
-                    )
-                    await self._ask_next(turn, forced=item)
-                    return False
         return True
 
     async def _flag_ambiguity(self, turn: _Turn) -> None:
@@ -1723,15 +1412,11 @@ class Service(FlowHooks):
         Brief's meta), so the second run is a no-op."""
         assert self.ports is not None
         self._rebuild(turn)
-        await self.interview.compile(
-            turn
-        )  # the Brief from the whole fact ledger (planner engine only)
-        if self.interview.active:
-            self._assume_defaults(
-                turn
-            )  # compile fills slots from the facts: a need that now applies gets its default
+        await self.interview.compile(turn)  # the Brief from the whole fact ledger
+        # compile fills slots from the facts: a need that now applies gets its default
+        self._assume_defaults(turn)
         # "must be ready on day one" / "can follow later" set the features' priority (prompt 13 fix 3); written into the
-        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) and the structure draft keep them
+        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) keeps them
         priority_mod.apply(turn.brief, turn.slots, turn.memory.active_facts())
         compiled = await self.ports.compiler.compile(self._ctx(turn), turn.brief)
         turn.brief.summary = compiled.summary
@@ -1742,9 +1427,6 @@ class Service(FlowHooks):
         led = self.package.written(turn.brief)
         if not led:
             await self._compile_brief(turn)
-            await self.structure.run(
-                turn
-            )  # a digest no-op unless an input changed since it was drafted (ADR 0017)
             await self._flag_ambiguity(turn)
         blockers = self._blockers(turn)
         lines = self._blocker_lines(turn, blockers)
@@ -1782,7 +1464,7 @@ class Service(FlowHooks):
         if card.frame == VARIANTS_FRAME:
             await self._on_variant_pick(turn, card, ev)
             return
-        if self.interview.active and card.frame == "planned":
+        if card.frame == "planned":
             typed = bool(ev.custom_text) and ev.value in (None, "", [])
             await self.interview.on_answers(
                 turn,
@@ -1790,8 +1472,6 @@ class Service(FlowHooks):
             )
             self._rebuild(turn)
             await self._advance(turn)
-            return
-        if await self._flow_card_answer(turn, card, ev):
             return
         writes = cards_mod.answer_to_writes(card, ev.value, ev.custom_text, self.catalog)
         if not writes and card.type == "pick_many" and not ev.custom_text:
@@ -1901,7 +1581,7 @@ class Service(FlowHooks):
     async def _on_answer_edit(self, turn: _Turn, ev: AnswerEdit) -> None:
         """Edit an earlier answer from the Questions-and-answers list (before approval; after it the change flow
         applies, with its impact preview)."""
-        if not self.interview.active or turn.state in ("APPROVED", "ARCHIVED"):
+        if turn.state in ("APPROVED", "ARCHIVED"):
             turn.notice("edit_unavailable", self._t(turn, "notice.edit_unavailable"), warn=True)
             return
         if self.package.written(turn.brief):
@@ -1919,8 +1599,6 @@ class Service(FlowHooks):
         before this event). Every question of the submitted batch is closed by it: a question the form left out
         counts as skipped. A question that is already answered (a repeated submit, a retry after a slow reply) is
         ignored, so nothing is recorded twice."""
-        if not self.interview.active:
-            return
         mem = turn.memory
         if not any(b.id == ev.batch_id for b in mem.batches):
             raise NotFound(
@@ -1977,7 +1655,7 @@ class Service(FlowHooks):
             turn.notice("must_confirm", self._t(turn, "fallback.not_sure_rephrase"), warn=True)
             turn.out.append(CardEvent(card=card))
             return
-        if self.interview.active and card.frame == "planned":
+        if card.frame == "planned":
             await self.interview.on_answers(turn, [AnswerItem(card, "skip")])
         else:
             turn.answered.append((card.id, "skipped", None))
@@ -1991,7 +1669,7 @@ class Service(FlowHooks):
             turn.notice("must_confirm", self._t(turn, "fallback.not_sure_rephrase"), warn=True)
             turn.out.append(CardEvent(card=card))
             return
-        if self.interview.active and card.frame == "planned":
+        if card.frame == "planned":
             await self.interview.on_answers(turn, [AnswerItem(card, "you_decide")])
             self._rebuild(turn)
             await self._advance(turn)
@@ -2024,19 +1702,6 @@ class Service(FlowHooks):
         if isinstance(value, list):
             return [convert(x) for x in value]
         return convert(value)
-
-    def _selected_labels(self, turn: _Turn, slot_ids: Sequence[str]) -> list[str]:
-        """Names already chosen for list slots, so a follow-up card offers something new."""
-        out: list[str] = []
-        for sid in slot_ids:
-            rec = turn.slots.get(sid)
-            if rec is None or not isinstance(rec.value, list):
-                continue
-            for item in rec.value:
-                name = item.get("name") if isinstance(item, dict) else item
-                if isinstance(name, str) and name.strip():
-                    out.append(name)
-        return out
 
     def _ask_idea_card(self, turn: _Turn) -> None:
         card = cards_mod.fallback_card(
@@ -2214,49 +1879,33 @@ class Service(FlowHooks):
             turn.out.append(CardEvent(card=pending))
 
     async def _finish_with_defaults(self, turn: _Turn) -> None:
-        if (
-            self.interview.active
-        ):  # the planner path: stop asking, what is open becomes visible assumptions
-            pending_qas = self.interview.pending(turn)
-            if pending_qas and self.ports is not None:
-                decide_cards = [qa.card for qa in pending_qas]
-                decisions = await self.interview.decide_for_cards(turn, decide_cards)
-                dec_by_id = {d.card_id: d for d in decisions}
-                for qa in pending_qas:
-                    card = qa.card
-                    d = dec_by_id.get(card.id)
-                    chosen = (
-                        [o for o in card.options if o.id in d.option_ids]
-                        if d and d.option_ids
-                        else None
-                    )
-                    self.interview._record_decision(
-                        turn,
-                        card,
-                        chosen=chosen,
-                        answer_text=d.answer_text if d else "",
-                        rationale=d.rationale if d else "",
-                    )
-            self.interview.finish(turn, FINISHED_BY_PERSON, [])
-            turn.slots_defaulted = True  # type: ignore[attr-defined]
-            turn.notice("finish_defaults", self._t(turn, "notice.finish_defaults"))
-            if not self.package.enabled:  # the package writer decides, and marks it as a guess
-                self._derive_subcategory(turn)
-                self._assume_defaults(
-                    turn
-                )  # the required and the should-level defaults, to a fixpoint
-            self._go(turn, "queue_empty", "SEEDING")
-            await self._advance(turn)
-            return
-        queue = self._queue(turn)
-        for item in queue:
-            if item.action in ("ask", "propose", "assume"):
-                if item.must_confirm:
-                    continue
-                self._assume_default(turn, item)
+        # stop asking: what is open becomes a visible assumption
+        pending_qas = self.interview.pending(turn)
+        if pending_qas and self.ports is not None:
+            decide_cards = [qa.card for qa in pending_qas]
+            decisions = await self.interview.decide_for_cards(turn, decide_cards)
+            dec_by_id = {d.card_id: d for d in decisions}
+            for qa in pending_qas:
+                card = qa.card
+                d = dec_by_id.get(card.id)
+                chosen = (
+                    [o for o in card.options if o.id in d.option_ids]
+                    if d and d.option_ids
+                    else None
+                )
+                self.interview._record_decision(
+                    turn,
+                    card,
+                    chosen=chosen,
+                    answer_text=d.answer_text if d else "",
+                    rationale=d.rationale if d else "",
+                )
+        self.interview.finish(turn, FINISHED_BY_PERSON, [])
         turn.slots_defaulted = True  # type: ignore[attr-defined]
         turn.notice("finish_defaults", self._t(turn, "notice.finish_defaults"))
-        self._rebuild(turn)
+        if not self.package.enabled:  # the package writer decides, and marks it as a guess
+            self._derive_subcategory(turn)
+            self._assume_defaults(turn)  # the required and the should-level defaults, to a fixpoint
         self._go(turn, "queue_empty", "SEEDING")
         await self._advance(turn)
 
@@ -2458,52 +2107,6 @@ class Service(FlowHooks):
                     return f"{rec.name} › {parts[2]}"
         return path
 
-    async def _on_structure_action(self, turn: _Turn, ev: StructureAction) -> None:
-        """Accept, add, remove, redraft or re-size the structure of the app (ADR 0017). Each action is ONE change set:
-        undo restores it whole. Renaming and moving use ``brief_edit``."""
-        if self.package.written(turn.brief):  # these sections are printed from the package
-            turn.notice("use_package", self._t(turn, "package.use_page"))
-            return
-        named = ""  # the record's name as the person knows it (read before a removal takes it away)
-        try:
-            if ev.action in ("regenerate", "set_band"):
-                await self.structure.redraft(turn, ev)
-                return
-            if not ev.section:
-                raise actions_mod.ActionError("a section is needed")
-            if ev.action != "add":
-                named = str(
-                    getattr(actions_mod.find(turn.brief, ev.section, ev.target), "name", "")
-                )
-            if ev.action == "add":
-                ops = actions_mod.add_ops(
-                    ev.section, ev.value, [self._prov(turn, "user_text", _text(ev.value))]
-                )
-            elif ev.action == "accept":
-                ops = actions_mod.accept_ops(
-                    turn.brief, ev.section, ev.target, actions_mod.not_evidence(turn.turn_id)
-                )
-            else:
-                ops = actions_mod.remove_ops(
-                    turn.brief, ev.section, ev.target, actions_mod.not_evidence(turn.turn_id)
-                )
-        except actions_mod.ActionError as exc:
-            raise NotFound(str(exc)) from exc
-        if not ops:
-            turn.notice("structure_nothing_to_do", self._t(turn, "change.nothing_changed"))
-            return
-        name = (
-            str(ev.value.get("name", ""))
-            if ev.action == "add" and isinstance(ev.value, dict)
-            else named
-        )
-        await self._apply_change(
-            turn,
-            ops,
-            source="structure",
-            what=self._t(turn, f"structure.what.{ev.action}", name=name or ev.target),
-        )
-
     async def _on_assumption(self, turn: _Turn, ev: AssumptionDecision) -> None:
         if self.package.written(turn.brief) and await self.package.on_assumption(turn, ev):
             return
@@ -2536,15 +2139,11 @@ class Service(FlowHooks):
             text = _text(ev.value)
             ops = [PatchOp(op="set", path=f"assumptions.{ev.id}.decision", value="changed")]
             await self._apply_change(turn, ops, source="assumption", what=asm.claim)
-            if self.interview.active:
-                # whatever the change flow can structure, the words themselves join the ledger like any message
-                understood = await self.interview.understand_text(turn, text, "text")
-                await self.interview.on_text(turn, understood, text, "text")
+            # whatever the change flow can structure, the words themselves join the ledger like any message
+            understood = await self.interview.understand_text(turn, text, "text")
+            await self.interview.on_text(turn, understood, text, "text")
             await self._change_from_text(turn, text, ResolvedTarget(kind="assumption", id=asm.id))
-            if self.interview.active:
-                await self._compile_brief(
-                    turn
-                )  # an unchanged part of the ledger makes no model call
+            await self._compile_brief(turn)  # an unchanged part of the ledger makes no model call
             return
         slot = self.catalog.slots.get(asm.slot_id or "")
         if ev.value is not None and slot is not None:
@@ -2815,8 +2414,8 @@ class Service(FlowHooks):
         plan = docflow.plan_from_claims(res.claims, existing, listed=self.package.enabled)
         if self.package.enabled:
             self.package.on_document(turn, res)
-        if self.interview.active:  # the document's statements join the fact ledger
-            self.interview.after_ingest(turn, res.claims, src.id)
+        # the document's statements join the fact ledger
+        self.interview.after_ingest(turn, res.claims, src.id)
         chips: list[str] = []
         for w in plan.writes:
             r = turn.slots.write(
@@ -2955,8 +2554,8 @@ class Service(FlowHooks):
             turn.brief
         )  # the yes covers what the page shows; nothing is rewritten
         pending_asms = [] if led else assumptions_mod.approve_all_assumptions(turn.brief)
-        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
-        # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
+        # the structure of a Brief from before the package is approved in the SAME change set (one change set per turn):
+        # accepted, never Locked. What a failed draft left (CMP-01) is not accepted.
         undrafted = actions_mod.undrafted_modules(turn.brief)
         structure_ops = (
             []
@@ -3133,7 +2732,6 @@ class Service(FlowHooks):
         """The Structure tab of the page (ADR 0017): modules with their screens, journeys, data, who can open what,
         the size band and what is still wrong."""
         session, rec = await self._structure_brief(caller, session_id)
-        block = rec.brief.meta.interview
         band, source = derive_mod.band_of_brief(rec.brief)
         view = build_structure_view(
             rec.brief,
@@ -3141,9 +2739,7 @@ class Service(FlowHooks):
             language=language or session.locale,
             band=band,
             source=source,
-            enabled=self.config.interview.structure_enabled,
             session_id=session_id,
-            suggested=block.size_suggested if block is not None else "",
         )
         return cast("dict[str, JsonValue]", view.model_dump(mode="json"))
 

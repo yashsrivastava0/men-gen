@@ -1,6 +1,6 @@
 # ADR 0017: The Brief carries a user-approved structure (modules, screens, flows, entities); tiers map to size bands
 
-- **Status:** accepted
+- **Status:** accepted; the generation (point 5) and the person's structure actions were removed on 2027-01-01, because the complete package writes the screens and paths (D-520)
 - **Date:** 2026-11-10
 - **Deciders:** lead, with the owner (messages of 2026-11-10: size tiers, "the final Brief must be logically correct and realistic", research guidance, live testing allowed within USD 3.00; D-113 to D-120)
 

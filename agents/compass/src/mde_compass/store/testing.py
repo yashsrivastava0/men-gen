@@ -274,7 +274,7 @@ def make_contributor(contributor_id: str = "con_1", *, role: str = "requester") 
     return Contributor.model_validate({"id": contributor_id, "name": "Asha", "role": role})
 
 
-def make_call(call_id: str = "call_1", *, spec_id: str = "cmp.write_card") -> CallLogEntry:
+def make_call(call_id: str = "call_1", *, spec_id: str = "cmp.plan_questions") -> CallLogEntry:
     return CallLogEntry(
         call_id=call_id,
         spec_id=spec_id,

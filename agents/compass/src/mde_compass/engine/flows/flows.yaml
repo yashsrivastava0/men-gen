@@ -2,12 +2,6 @@
 # Cue phrases are matched after normalisation (casefold, no punctuation, whole words), see data.py.
 # Numbers here are product policy, not logic: change them here, never in code.
 priorities:
-  first_release_max: 5          # "If you launched with only five features, which?"
-  min_features: 2               # fewer than this is nothing to rank
-  max_options: 14               # a ranking card never shows more than this many chips
-  number_words:                 # "{n}" in the card question: the word when we have it, else the digits
-    en: {2: two, 3: three, 4: four, 5: five, 6: six, 7: seven, 8: eight, 9: nine, 10: ten}
-    hi: {2: दो, 3: तीन, 4: चार, 5: पाँच, 6: छह, 7: सात, 8: आठ, 9: नौ, 10: दस}
   everything_must:              # the user says every feature is essential
     en:
       - everything is a must
@@ -69,7 +63,6 @@ languages:                      # language names a dictation may list ("hindi an
   [english, angrezi, hindi, marathi, tamil, telugu, bengali, bangla, gujarati, kannada, malayalam, punjabi, urdu,
    "अंग्रेज़ी", "अंग्रेजी", "हिंदी", "हिन्दी", "मराठी", "तमिल", "तेलुगु", "बंगाली", "गुजराती", "कन्नड़", "मलयालम", "पंजाबी"]
 references:
-  max_named: 4                  # references one card asks about
   brand_stop:                   # capitalised words after "I own" that are not a brand
     [india, indian, indians, america, american, europe, asia, africa, monday, tuesday, wednesday, thursday, friday,
      saturday, sunday, january, february, march, april, june, july, august, september, october, november,

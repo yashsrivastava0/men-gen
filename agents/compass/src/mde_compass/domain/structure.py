@@ -1,15 +1,14 @@
 """The structure of the app (ADR 0017): modules, screens, flows and entities, at intent level.
 
-These records are what the AI drafts from the idea, the answers, documents and domain knowledge and what the person
-approves at Gate 1. They are deliberately small: a title, a purpose, who uses it, what it serves, what data it touches.
+The complete package (D-285) prints these records from its own screens, paths and things (``engine/package_project``);
+Briefs saved before it hold records a model drafted. The person approves them at Gate 1. They are deliberately small: a title, a purpose, who uses it, what it serves, what data it touches.
 Routes, the navigation tree, API operations, lifecycle transitions and per-screen sections, states and copy belong to
 the later Blueprint and Spec stages, not here.
 
 Ids use the Spec Graph prefixes (MOD, SCR, FLW, ENT; architecture-v3 doc 04 section 1) so a later stage inherits them.
 Every record carries ``ItemMeta`` (tier, provenance, confidence, status, history) and a real ``decision`` field:
 ``proposed`` (drafted, not reviewed) or ``accepted`` (the person looked at it). Accepting sets ``decision`` and does
-not create evidence; a typed edit does (``user_text``), which is what lets a record be ``Locked``. Accepted and Locked
-records are PINNED: a regeneration keeps them.
+not create evidence; a typed edit does (``user_text``), which is what lets a record be ``Locked``.
 
 Closed vocabularies (screen patterns, field types, access levels) live in ``catalog/structure_patterns.yaml`` and are
 checked by ``engine/structure_checks`` rather than typed here, so the data file can grow without a schema change.
@@ -38,6 +37,9 @@ ID_PREFIX_BY_STRUCTURE_SECTION: dict[str, str] = {
     "flows": "FLW",
     "entities": "ENT",
 }
+# where a record came from is its first provenance entry. Spec reads these exact strings.
+DRAFT_REF = "structure:draft"  # written by a model
+FLOOR_REF = "structure:floor"  # the call failed (CMP-01) and a template was written instead
 
 
 def access_allows(level: AccessLevel, use: EntityUseKind) -> bool:

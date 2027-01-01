@@ -49,7 +49,13 @@ from mde_compass.domain.interview import (
 from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import closing as closing_mod
-from mde_compass.engine import document_facts, fact_projector, interview_policy, lock_guard
+from mde_compass.engine import (
+    document_facts,
+    fact_projector,
+    interview_policy,
+    lock_guard,
+    structure_actions,
+)
 from mde_compass.engine import facts as facts_mod
 from mde_compass.engine import needs as needs_mod
 from mde_compass.engine import terms as terms_mod
@@ -134,10 +140,6 @@ class InterviewController:
     @property
     def policy(self) -> Any:
         return self.svc.config.interview
-
-    @property
-    def active(self) -> bool:
-        return bool(self.policy.engine == "planner")
 
     @property
     def catalog(self) -> Any:
@@ -582,8 +584,6 @@ class InterviewController:
     # ------------------------------------------------------------------------------------ round 0
     async def prepare(self, turn: _Turn) -> None:
         """Plan and show the first batch (the internal ``prepare_questions`` turn after the playback card)."""
-        if not self.active:
-            return
         statuses = self.statuses(turn)
         self.block(turn)
         turn.brief.meta.plan = self.svc._plan(turn).model_copy(
@@ -876,7 +876,7 @@ class InterviewController:
     def person_finished(self, turn: _Turn) -> bool:
         """The person asked to stop and use defaults: no further question may be put to them (probe gaps are assumed)."""
         block = turn.brief.meta.interview
-        return self.active and block is not None and block.stop_reason == FINISHED_BY_PERSON
+        return block is not None and block.stop_reason == FINISHED_BY_PERSON
 
     def finish(self, turn: _Turn, reason: str, remaining: Sequence[str]) -> None:
         """Stop asking: what is still open becomes visible assumptions (never silence)."""
@@ -1748,8 +1748,6 @@ class InterviewController:
 
     async def ask_more(self, turn: _Turn) -> None:
         """ "Ask me more": the planner's deepen mode on the lowest-confidence areas."""
-        if not self.active:
-            return
         if self.talk.on:
             await self.talk.ask_more(turn)
             return
@@ -1930,9 +1928,7 @@ class InterviewController:
         if self.talk.on:
             gone += self.talk.start_over(turn)
         self._reproject(turn, gone)
-        self.svc.structure.clear(
-            turn
-        )  # ADR 0017: the old structure and its pins go; the next draft starts clean
+        structure_actions.clear(turn.brief)  # the old screens and journeys go with the old idea
         situation = await self.svc.ports.situator.situate(self.svc._ctx(turn), user_text=text)
         turn.brief.meta.hypothesis = situation.hypothesis
         turn.notice(
@@ -2008,8 +2004,7 @@ class InterviewController:
         """Build the Brief from the whole fact ledger (the start of Brief review)."""
         from mde_compass.engine.interview_compile import compile_ledger
 
-        if self.active:
-            await compile_ledger(self, turn)
+        await compile_ledger(self, turn)
 
     async def refresh_summary(self, turn: _Turn) -> None:
         """Keep the rolling summary current once the ledger outgrows half of the digest budget (it is only ever

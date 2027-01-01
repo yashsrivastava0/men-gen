@@ -74,7 +74,7 @@ class QuestionRecord(Strict):
 
 class CallLogEntry(Strict):
     call_id: str  # request id, ``call_<ulid>``
-    spec_id: str  # ``cmp.write_card``
+    spec_id: str  # ``cmp.plan_questions``
     spec_version: str = ""
     tokens_in: int = 0
     tokens_out: int = 0

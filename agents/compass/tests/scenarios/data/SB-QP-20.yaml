@@ -1,7 +1,6 @@
 id: SB-QP-20
 title: 'The needle: a fact stated in turn 2 is in the final Brief after more than twenty questions'
 tags: [planner, needle, memory, facts, brief]
-engines: [planner]
 steps:
   - command: budget_thorough
   - say: "I run a tiffin service in Pune and want an app for it"

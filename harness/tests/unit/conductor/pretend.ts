@@ -1,6 +1,6 @@
 /** A pretend harness: every port is a small fake over one "disk", so a build can be killed after any save and started again. */
 import { readFileSync } from 'node:fs';
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
@@ -54,6 +54,9 @@ const never = <T>(): Promise<T> => new Promise(() => {});
 /** Records are never changed in place, so a shallow list is a safe picture of the disk (and 5 times faster than a deep copy). */
 const copyOf = <T>(x: T): T => (Array.isArray(x) ? [...x] : x && typeof x === 'object' ? { ...x } : x) as T;
 const root = mkdtempSync(join(tmpdir(), 'conductor-'));
+/** One live folder for each disk: the only files in it are the journey tests that were published. */
+const lives = new WeakMap<Disk, string>();
+const liveOf = (disk: Disk): string => lives.get(disk) ?? lives.set(disk, mkdtempSync(join(root, 'live-'))).get(disk)!;
 
 export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Life {
   const clock = new FakeClock();
@@ -118,6 +121,10 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     const t = state.task(id);
     if (t.status === 'done' || t.status === 'placeholder') return;
     const status = t.brief.placeholder ? 'placeholder' as const : 'done' as const;
+    if (t.kind === 'journey-tests') { // phase 5 looks for the file
+      mkdirSync(join(liveOf(disk), 'tests', t.area!), { recursive: true });
+      writeFileSync(join(liveOf(disk), 'tests', t.area!, 'journey.spec.ts'), '');
+    }
     await state.saveTask({ ...t, status, holds_lease: false, outcome: { kind: status, say: t.outcome?.say ?? 'ok', notes: null, commit } });
   }
 
@@ -157,7 +164,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
   };
   const pass = { verdict: 'pass', steps: [], text: '' };
   const deps = {
-    paths: { root, live: join(root, 'live'), inputs: join(root, 'inputs'), work: join(root, 'work'), staging: '', trial: join(root, 'trial'), data: '', state: join(root, 'state'), logs: '', shots: '', preview: '', libraries: '', template: join(root, 'none') },
+    paths: { root, live: liveOf(disk), inputs: join(root, 'inputs'), work: join(root, 'work'), staging: '', trial: join(root, 'trial'), data: '', state: join(root, 'state'), logs: '', shots: '', preview: '', libraries: '', template: join(root, 'none') },
     config: { settings: s, models: {}, live: false, keys: { anthropic: false, openai: false, google: false, pexels: false } },
     clock, state, processes: { killAll: async () => {}, killLeftovers: async () => {} },
     workspace: {

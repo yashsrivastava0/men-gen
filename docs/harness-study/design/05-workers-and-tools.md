@@ -171,7 +171,7 @@ Turn and money caps are per role (`task.turns_max`, `task.cost_max`); the figure
 
 | Tool | Run | Time limit | Output cap | Usual errors |
 | --- | --- | --- | --- | --- |
-| `read` | parallel | 30 s | 2,000 lines or 24 KB; the whole book or app model 6 KB (D-476); pictures downscaled | `not_found`, `secret_path` |
+| `read` | parallel | 30 s | 2,000 lines or 24 KB; the whole book or app model 6 KB (D-500); pictures downscaled | `not_found`, `secret_path` |
 | `grep` | parallel | 30 s | 100 matches, 500 characters a line (Pi default) | `bad_args`, `timeout` |
 | `glob` | parallel | 30 s | 1,000 paths (Pi default) | `bad_args` |
 | `edit` | in order | 30 s | changed line ranges, import errors | `outside_lease`, `stale_file`, `no_match`, `many_matches` |

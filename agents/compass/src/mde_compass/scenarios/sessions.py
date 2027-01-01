@@ -202,7 +202,7 @@ def _record_errors(played: Played) -> None:
 
 async def play(acts: list[Act], *, idea: str = IDEAS[0], complete: bool = True) -> Played:
     """Run the actions, then (by default) finish the interview so the Brief is compiled."""
-    service = new_service("planner")
+    service = new_service()
     assert service.ports is not None
     object.__setattr__(service.ports, "understander", Reader(service.ports.understander))
     conv = await Conversation.start(service)

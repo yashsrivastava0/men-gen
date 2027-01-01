@@ -1,7 +1,7 @@
 """The AI-planned interview through the real Service (mock providers, in-memory store).
 
 The model proposes, code governs: these tests drive whole sessions and check what the person sees and what is
-stored. ``engine == "planner"`` is set per test; the default stays ``legacy`` until the flip."""
+stored."""
 
 from __future__ import annotations
 
@@ -23,9 +23,7 @@ LONG = "We deliver 200 lunch boxes a day to offices, mostly in Baner and Hinjewa
 
 
 def planner_service() -> Service:
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine="planner", default_ui_mode="one_at_a_time"
-    )
+    interview = dataclasses.replace(DEFAULT_CONFIG.interview, default_ui_mode="one_at_a_time")
     config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
     return build_service(memory=True, clock=FakeClock(), compass_config=config)
 
@@ -60,10 +58,6 @@ async def finish(conv: Conversation, svc: Service, limit: int = 40) -> str:
         else:
             await conv.answer(LONG, card=card)
     return (await svc.get_session(conv.caller, conv.session_id)).state
-
-
-def test_the_default_engine_is_the_planner_and_legacy_is_a_rollback() -> None:
-    assert DEFAULT_CONFIG.interview.engine == "planner"
 
 
 async def test_round_zero_shows_the_playback_then_plans_the_first_batch_in_one_request() -> None:
@@ -351,9 +345,7 @@ async def test_consumer_views_carry_the_facts_and_never_the_words_of_the_chat() 
 
 def small_budget_service() -> Service:
     """Tiny context budgets, so the chunked compile and the rolling summary are exercised by a short session."""
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine="planner", default_ui_mode="one_at_a_time"
-    )
+    interview = dataclasses.replace(DEFAULT_CONFIG.interview, default_ui_mode="one_at_a_time")
     context = dataclasses.replace(
         DEFAULT_CONFIG.context, compile_ceiling=60, compile_chunk_facts=4, fact_digest=60
     )
@@ -561,7 +553,7 @@ async def test_a_scripted_gateway_can_replace_the_model_for_exact_behaviour_test
     from mde_compass.calls.testing import ScriptedGateway
 
     gateway = ScriptedGateway()
-    interview = dataclasses.replace(DEFAULT_CONFIG.interview, engine="planner")
+    interview = DEFAULT_CONFIG.interview
     config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
     svc = build_service(memory=True, clock=FakeClock(), compass_config=config, gateway=gateway)
     conv = await Conversation.start(svc)
@@ -613,12 +605,11 @@ async def test_i_do_not_know_simplifies_once_then_you_decide() -> None:
     )
 
 
-async def test_help_phrases_do_nothing_new_on_the_legacy_engine() -> None:
+def test_help_phrases_are_recognised_apart_from_the_other_routes() -> None:
     from mde_compass.engine.router import route, route_help
 
     assert route_help("I don't understand") == "explain" and route_help("pata nahi") == "dont_know"
     assert route_help("समझ नहीं आया") == "explain" and route_help("I run a clinic in Indore") is None
-    # the legacy router does not know these kinds at all
     assert route("I don't understand", has_pending_card=True) is None
 
 

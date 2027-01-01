@@ -1,6 +1,6 @@
 /** Table tests for the pure rules of design 4.4, 4.5 and 4.13. */
 import { describe, expect, it } from 'vitest';
-import type { FaultRecord, TaskRecord } from '../../../src/contracts/index.ts';
+import type { ChangeRecord, FaultRecord, TaskRecord } from '../../../src/contracts/index.ts';
 import { decide } from '../../../src/conductor/decide/index.ts';
 import { effective, inOrder } from '../../../src/conductor/decide/priority.ts';
 import { oscillating, repair } from '../../../src/conductor/decide/repair.ts';
@@ -152,5 +152,18 @@ describe('the build as a whole', () => {
       .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));
     expect(offered(null)).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
     expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Leave a placeholder', 'Try again', 'Stop']]);
+  });
+});
+
+describe('a change that waits for its answer', () => {
+  // a job for it every tick keeps the conductor from resting: the build never says it needs a person, and a command never ends
+  it.each(['preview1', '6', 'preview2'] as const)('in phase %s nothing is run for it until the answer is there', (phase) => {
+    const changes = [{ id: 'chg_1', status: 'asking' }, { id: 'chg_2', status: 'queued' }] as ChangeRecord[];
+    const question = (answer: string | null) => ({ id: 'q_chg_1', task: null, text: 'Which?', options: ['A', 'B'], answer, asked: '', answered: null });
+    const planned = (answer: string | null) => decide(view({ build: { ...newDisk().build, phase }, changes, questions: [question(answer)] }), NOW);
+    const jobs = (answer: string | null) => planned(answer).flatMap((a) => (a.do === 'job' ? [a.job.key] : []));
+    expect(jobs(null)).not.toContain('changes');
+    expect(planned(null).some((a) => a.do === 'phase' || a.do === 'finish')).toBe(false);
+    expect(jobs('A')).toContain('changes');
   });
 });

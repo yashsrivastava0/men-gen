@@ -5,7 +5,7 @@
 # --- origin of a screen, entity or journey: user | model | template -----------------------------------------------------
 
 # Compass marks a record drafted by its failure template ("the floor", after a structure call failed) with a provenance
-# entry carrying this ref (prompt 13 fix 1; ``FLOOR_REF`` beside ``DRAFT_REF`` in Compass's ``engine/structure_merge.py``).
+# entry carrying this ref (prompt 13 fix 1; ``FLOOR_REF`` beside ``DRAFT_REF`` in Compass's ``domain/structure.py``).
 # A later successful draft removes it. Any of these refs makes the record ``template``.
 template_refs: ["structure:floor"]
 

@@ -1,7 +1,6 @@
 id: SB-QP-14-b
 title: When the planner call itself fails the flagged fallback is used and counted too
 tags: [planner, fallback, gateway]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:

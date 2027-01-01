@@ -127,7 +127,6 @@ def _write(tmp_path: Path, plan_items: list[dict], extra_audit: bool = False) ->
     (tmp_path / "providers" / "SB-QP-99.yaml").write_text(yaml.safe_dump(provider))
     scn = {
         "id": "SB-QP-99",
-        "engines": ["planner"],
         "steps": [{"say": IDEA, "expect": {"batch": {"mode": "initial", "total_min": 1}}}],
     }
     path = tmp_path / "SB-QP-99.yaml"
@@ -151,20 +150,20 @@ GOOD_PLAN = {
 
 
 async def test_a_scenario_with_a_complete_script_passes(tmp_path: Path) -> None:
-    result = await run_scenario(load_scenario(_write(tmp_path, [GOOD_PLAN])), engine="planner")
+    result = await run_scenario(load_scenario(_write(tmp_path, [GOOD_PLAN])))
     result.raise_if_failed()
 
 
 async def test_a_scripted_answer_nobody_asked_for_fails_the_scenario(tmp_path: Path) -> None:
     path = _write(tmp_path, [GOOD_PLAN, GOOD_PLAN], extra_audit=True)
-    result = await run_scenario(load_scenario(path), engine="planner")
+    result = await run_scenario(load_scenario(path))
     assert not result.ok and "never used" in (result.failure or "")
     assert "cmp.plan_questions" in (result.failure or "")
 
 
 async def test_a_call_without_an_answer_left_fails_the_step(tmp_path: Path) -> None:
     path = _write(tmp_path, [])
-    result = await run_scenario(load_scenario(path), engine="planner")
+    result = await run_scenario(load_scenario(path))
     assert not result.ok and result.failed_step == 0
 
 
@@ -186,7 +185,7 @@ def test_the_twenty_named_planner_scenarios_exist_and_are_scripted() -> None:
         sid = f"SB-QP-{n:02d}"
         assert sid in ids, f"{sid} is missing"
         scn = load_scenario(DATA / f"{sid}.yaml")
-        assert scn.engines == ["planner"] and scn.title
+        assert scn.title
         assert (DATA / "providers" / f"{sid}.yaml").exists(), f"{sid} has no provider fixture"
     # a variant file pins one unimplemented part of its parent behind a BUG or GAP number
     for path in sorted(DATA.glob("SB-QP-*-b.yaml")):

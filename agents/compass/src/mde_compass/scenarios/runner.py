@@ -12,7 +12,7 @@ import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, cast
 
 import yaml
 
@@ -59,19 +59,19 @@ TERMINAL_STATES: frozenset[str] = frozenset({"BRIEF_REVIEW", "APPROVED", "ARCHIV
 
 
 def frame_slots(frames: Sequence[str]) -> frozenset[str]:
-    """The needs (slot ids) that the legacy frames ask about; a planned question has no frame, only needs."""
+    """The needs (slot ids) a catalog frame groups; a planned question has no frame of its own, only needs."""
     from mde_compass.catalog import load_catalog
 
     catalog = load_catalog()
     return frozenset(s for f in frames if f in catalog.frames for s in catalog.frames[f].slots)
 
 
-def in_frame(card: Card, frames: Sequence[str], engine: str) -> bool:
-    """Whether a card belongs to one of the legacy frames. On the planner path a card has the frame ``planned``,
-    so the frame expectation is translated: the card's needs include a slot of that frame (D-planner-frames)."""
+def in_frame(card: Card, frames: Sequence[str]) -> bool:
+    """Whether a card asks about the subject of one of the catalog frames. A planned question has the frame
+    ``planned``, so the expectation is translated: the card's needs include a slot of that frame."""
     if card.frame in frames:
         return True
-    return engine == "planner" and bool(set(card.need_ids) & frame_slots(frames))
+    return bool(set(card.need_ids) & frame_slots(frames))
 
 
 class ScenarioFailure(AssertionError):
@@ -110,12 +110,8 @@ class RunResult:
             raise ScenarioFailure(self.failure)
 
 
-Engine = Literal["legacy", "planner"]
-ENGINES: tuple[Engine, ...] = ("legacy", "planner")
-
-
-def engine_config(engine: Engine, policy: dict[str, Any] | None = None) -> Any:
-    """The default configuration with the question engine set (the planner path is selected by this one field).
+def scenario_config(policy: dict[str, Any] | None = None) -> Any:
+    """The default configuration, laid out for a driver that answers card by card.
     ``policy`` overrides fields of ``InterviewPolicy`` for one scenario (``policy:`` in its YAML)."""
     import dataclasses
 
@@ -134,16 +130,12 @@ def engine_config(engine: Engine, policy: dict[str, Any] | None = None) -> Any:
         "standard_first_batch": (4, 4),
         "thorough_batch": (5, 5),
     }
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine=engine, **{**base, **(policy or {})}
-    )
+    interview = dataclasses.replace(DEFAULT_CONFIG.interview, **{**base, **(policy or {})})
     return dataclasses.replace(DEFAULT_CONFIG, interview=interview)
 
 
-def new_scripted_service(
-    engine: Engine, script: Any, policy: dict[str, Any] | None = None
-) -> tuple[Any, Any]:
-    """A planner service whose model calls come from a provider fixture; returns the service and the gateway
+def new_scripted_service(script: Any, policy: dict[str, Any] | None = None) -> tuple[Any, Any]:
+    """A service whose model calls come from a provider fixture; returns the service and the gateway
     (``HybridGateway``: its ``trace`` lists the calls, ``assert_consumed`` checks the script was used up)."""
     from mde_compass.compose import build_service
     from mde_compass.scenarios.providers import hybrid_for
@@ -154,30 +146,24 @@ def new_scripted_service(
     service = build_service(
         memory=True,
         clock=clock,
-        compass_config=engine_config(engine, policy),
+        compass_config=scenario_config(policy),
         gateway=cast(Any, gateway),
     )
     return service, gateway
 
 
-def new_service(
-    engine: Engine = "legacy",
-    *,
-    gateway: Any | None = None,
-    policy: dict[str, Any] | None = None,
-) -> Any:
+def new_service(*, gateway: Any | None = None, policy: dict[str, Any] | None = None) -> Any:
     """A fresh real Service: mock mode, in-memory store, a fake clock (the gateway rate limiter then never waits).
 
-    ``engine`` picks the question engine (``legacy`` frame queue or the AI ``planner``); ``gateway`` replaces the
-    mock gateway (a ``ScriptedGateway`` with hand-written model outputs); ``policy`` overrides fields of the
-    ``InterviewPolicy`` (the scenario's ``policy:``)."""
+    ``gateway`` replaces the mock gateway (a ``ScriptedGateway`` with hand-written model outputs); ``policy``
+    overrides fields of the ``InterviewPolicy`` (the scenario's ``policy:``)."""
     from mde_compass.compose import build_service
     from mde_core.clock import FakeClock
 
     return build_service(
         memory=True,
         clock=FakeClock(),
-        compass_config=engine_config(engine, policy),
+        compass_config=scenario_config(policy),
         gateway=gateway,
     )
 
@@ -317,9 +303,7 @@ def _as_list(v: Any) -> list[Any]:
     return [] if v is None else (v if isinstance(v, list) else [v])
 
 
-def check_slot(
-    brief: dict[str, Any], path: str, exp: SlotExpect, engine: str = "legacy"
-) -> list[str]:
+def check_slot(brief: dict[str, Any], path: str, exp: SlotExpect) -> list[str]:
     nodes = _resolve(brief, path.split("."))
     errs: list[str] = []
     if not nodes:
@@ -336,8 +320,6 @@ def check_slot(
         if not any(str(needle).lower() in t for t in texts):
             errs.append(f"slot {path}: value should contain {needle!r}; got {texts[0][:200]}")
     accepted = list(exp.contains_any or [])
-    if engine == "planner":  # the planner path normalizes the user's words to the registry's value
-        accepted += list(exp.planner_contains_any or [])
     if accepted and not any(str(n).lower() in t for n in accepted for t in texts):
         errs.append(f"slot {path}: value should contain any of {accepted}; got {texts[0][:200]}")
     for needle in _as_list(exp.not_contains):
@@ -406,7 +388,6 @@ async def check_expect(
     version_before: int,
     version_after: int,
     card_on_screen: Card | None = None,
-    engine: str = "legacy",
     gateway: Any | None = None,
 ) -> list[str]:
     exp = exp or Expect()
@@ -447,15 +428,13 @@ async def check_expect(
     last = _last_card_in(events) or card_on_screen
     if exp.no_card and last is not None:
         errs.append(f"no card expected, but card {last.id} ({last.frame}) was shown")
-    if exp.card_frame and (last is None or not in_frame(last, _as_list(exp.card_frame), engine)):
+    if exp.card_frame and (last is None or not in_frame(last, _as_list(exp.card_frame))):
         errs.append(
             f"last card frame should be one of {exp.card_frame}; got {last.frame if last else None}"
         )
     # the planner chooses the card type per question (choose_one only for three real alternatives), so a type named
-    # next to a legacy frame describes that frame's template and is not checked on the planner path
-    type_applies = not (
-        engine == "planner" and exp.card_frame and last is not None and last.frame == "planned"
-    )
+    # next to a frame describes that frame's template and is not checked on a planned question
+    type_applies = not (exp.card_frame and last is not None and last.frame == "planned")
     if (
         exp.card_type
         and type_applies
@@ -497,14 +476,12 @@ async def check_expect(
         )
     if exp.questions_max is not None:
         total = len(question_cards(conv.events))
-        limit, why = exp.questions_max, ""
-        if (
-            engine == "planner"
-        ):  # the planner path is governed by the interview budget, not a frame count
-            name, limit = await session_budget(conv)
-            why = f" (the {name} hard cap)"
+        # the interview budget decides, whatever number the script was written with
+        name, limit = await session_budget(conv)
         if total > limit:
-            errs.append(f"at most {limit} questions in the whole session{why}; got {total}")
+            errs.append(
+                f"at most {limit} questions in the whole session (the {name} hard cap); got {total}"
+            )
     if exp.approvable is not None:
         readies = [e for e in events if e.type == "brief_ready"]
         if not readies or bool(readies[-1].payload.get("approvable")) != exp.approvable:
@@ -533,61 +510,8 @@ async def check_expect(
     if exp.slots:
         brief = await conv.brief()
         for path, sx in exp.slots.items():
-            errs.extend(check_slot(brief, path, sx, engine))
+            errs.extend(check_slot(brief, path, sx))
     errs.extend(await check_memory(exp, conv=conv, events=events, gateway=gateway))
-    if exp.structure is not None:
-        errs.extend(await check_structure(exp.structure, conv))
-    return errs
-
-
-async def check_structure(sx: Any, conv: Conversation) -> list[str]:
-    """The structure of the app after a step (``structure:`` in a scenario's ``expect``)."""
-    from mde_compass.catalog.size_bands import get_band
-    from mde_compass.domain.brief import Brief
-    from mde_compass.engine import structure_checks as checks
-    from mde_compass.engine import structure_derive as derive
-
-    raw = await conv.brief()
-    brief = Brief.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
-    errs: list[str] = []
-    has = derive.has_structure(brief)
-    counts = derive.counts(brief)
-    block = brief.meta.interview
-    band = block.size_band if block is not None else ""
-    if sx.absent is True and has:
-        errs.append(f"structure: none expected, got {counts}")
-    if sx.absent is False and not has:
-        errs.append("structure: a draft was expected, there is none")
-    if sx.band is not None and band != sx.band:
-        errs.append(f"structure: band {sx.band!r} expected, got {band!r}")
-    if sx.source is not None and (block.size_source if block is not None else "") != sx.source:
-        errs.append(f"structure: band source {sx.source!r} expected")
-    for name, got, low in (
-        ("modules", counts.modules, sx.modules_min),
-        ("screens", counts.screens, sx.screens_min),
-        ("flows", counts.flows, sx.flows_min),
-        ("entities", counts.entities, sx.entities_min),
-    ):
-        if low is not None and got < low:
-            errs.append(f"structure: at least {low} {name} expected, got {got}")
-    if sx.screens_max is not None and counts.screens > sx.screens_max:
-        errs.append(f"structure: at most {sx.screens_max} screens expected, got {counts.screens}")
-    if sx.no_error_issues is True and has and band in ("small", "medium", "large"):
-        found = checks.run_checks(brief, get_band(band), facts=brief.domain_facts)
-        bad = [f"{i.code} {list(i.ids)}" for i in found if i.severity == "error"]
-        if bad:
-            errs.append(f"structure: error-severity issues left: {bad[:6]}")
-    if sx.none_locked is True:
-        locked = [
-            r.id
-            for sec in ("modules", "screens", "flows", "entities")
-            for r in getattr(brief, sec)
-            if r.tier == "Locked"
-        ]
-        if locked:
-            errs.append(
-                f"structure: the model must never lock a record, but {locked[:6]} are Locked"
-            )
     return errs
 
 
@@ -949,12 +873,9 @@ async def check_memory(
 
 # --------------------------------------------------------------------------------------------- execution
 class _Runner:
-    def __init__(
-        self, conv: Conversation, scenario: Scenario, engine: str = "legacy", gateway: Any = None
-    ) -> None:
+    def __init__(self, conv: Conversation, scenario: Scenario, gateway: Any = None) -> None:
         self.conv = conv
         self.scn = scenario
-        self.engine = engine
         self.gateway = gateway
         self._n = 0
         self.answers: list[
@@ -1068,13 +989,12 @@ class _Runner:
         return str(ref)
 
     async def _feedback_target(self, arg: Any) -> str:
-        """``target`` as written; on the planner path ``planner_target: slot:<slot id>`` names the assumption by its
-        slot (assumption numbers depend on which questions the engine asked)."""
+        """``target`` as written; ``slot:<slot id>`` names the assumption by its slot (assumption numbers depend on
+        which questions were asked)."""
         target = str(arg["target"])
-        alias = arg.get("planner_target") if self.engine == "planner" else None
-        if not alias:
+        if not target.startswith("slot:"):
             return target
-        slot_id = str(alias).removeprefix("slot:")
+        slot_id = target.removeprefix("slot:")
         brief = await self.conv.brief()
         for asm in brief.get("assumptions", []):
             if asm.get("slot_id") == slot_id:
@@ -1112,7 +1032,7 @@ class _Runner:
         if a == "tap_recommended":
             card = await self._card()
             opt = card.recommended_option() or (card.options[0] if card.options else None)
-            if self.engine == "planner" and not card.options and card.type != "quick_form":
+            if not card.options and card.type != "quick_form":
                 typed = str(self.scn.persona.get("typed", ""))
                 typed = typed or next(
                     (TYPED_BY_NEED[n] for n in card.need_ids if n in TYPED_BY_NEED), TYPED_ANSWER
@@ -1317,7 +1237,7 @@ class _Runner:
             for _ in range(limit):
                 if await conv.state() == until or conv.last_card() is None:
                     break
-                if until_frame and in_frame(conv.last_card(), [until_frame], self.engine):  # type: ignore[arg-type]
+                if until_frame and in_frame(conv.last_card(), [until_frame]):  # type: ignore[arg-type]
                     break
                 card = conv.last_card()
                 if card is not None and card.must_confirm and mode in ("you_decide", "skip"):
@@ -1350,32 +1270,28 @@ def _format_failure(
 async def run_scenario(
     scn: Scenario,
     *,
-    engine: Engine | None = None,
     service: Any | None = None,
     service_factory: Callable[[], Any] | None = None,
 ) -> RunResult:
-    """Run every step in order against a fresh service; stops at the first failed expectation.
-
-    ``engine`` picks the question engine of a service built here; for a service passed in (or made by
-    ``service_factory``) the engine is read from its configuration, so the frame translation always matches."""
+    """Run every step in order against a fresh service; stops at the first failed expectation. ``service`` or
+    ``service_factory`` replaces the service built here."""
     svc: Any = service
     gateway: Any = None
     if svc is None:
         if service_factory is not None:
             svc = service_factory()
-        elif (engine or "legacy") == "planner" and (script := _provider_for(scn)) is not None:
-            svc, gateway = new_scripted_service("planner", script, scn.policy)
+        elif (script := _provider_for(scn)) is not None:
+            svc, gateway = new_scripted_service(script, scn.policy)
             svc.scripted_gateway = gateway
         else:
-            svc = new_service(engine or "legacy", policy=scn.policy)
+            svc = new_service(policy=scn.policy)
     service = svc
-    engine = cast(Engine, svc.config.interview.engine)
     gateway = gateway or getattr(svc, "scripted_gateway", None)
     conv = await Conversation.start(svc, mode=scn.mode, locale=scn.locale)
     result = RunResult(scenario=scn, conv=conv)
     if scn.contributors:
         await _register_contributors(service, conv, scn)
-    runner = _Runner(conv, scn, engine, gateway)
+    runner = _Runner(conv, scn, gateway)
     for i, step in enumerate(scn.steps):
         before_n = len(conv.events)
         state_before = await conv.state()
@@ -1401,8 +1317,7 @@ async def run_scenario(
             errors = await check_expect(
                 step.expect, conv=conv, events=events, state_after=state_after,
                 version_before=version_before, version_after=version_after,
-                card_on_screen=conv.last_card() if step.action == "drive" else None, engine=engine,
-                gateway=gateway,
+                card_on_screen=conv.last_card() if step.action == "drive" else None, gateway=gateway,
             )  # fmt: skip
         if errors:
             result.failure = _format_failure(scn, i, step, errors, events, conv.events)
@@ -1416,8 +1331,7 @@ async def run_scenario(
     if scn.final is not None:
         errors = await check_expect(
             scn.final, conv=conv, events=[], state_after=await conv.state(),
-            version_before=0, version_after=int((await conv.brief())["version"]), engine=engine,
-            gateway=gateway,
+            version_before=0, version_after=int((await conv.brief())["version"]), gateway=gateway,
         )  # fmt: skip
         if errors:
             last = Step(action="final", arg=None, expect=scn.final)

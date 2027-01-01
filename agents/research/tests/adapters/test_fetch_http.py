@@ -508,7 +508,7 @@ async def test_total_timeout_covers_a_body_that_drips(build: Callable[..., HttpF
     web = Web(
         {URL: lambda _r: httpx.Response(200, headers={"content-type": "text/html"}, content=drip())}
     )
-    page = await build(web, timeout=0.05).fetch(URL)
+    page = await build(web, timeout=0.05, total_timeout=0.05).fetch(URL)
     assert page.reason == "timeout"
 
 

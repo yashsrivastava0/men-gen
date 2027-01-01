@@ -58,6 +58,7 @@ from mde_compass.engine.compile_types import (
     TypicalDetail,
 )
 from mde_compass.engine.facts import fact_number
+from mde_compass.engine.needs import ENTERPRISE_GROUPS
 from mde_compass.engine.ports import (
     BriefCompilation,
     CompiledItem,
@@ -66,7 +67,6 @@ from mde_compass.engine.ports import (
     NotUsedFact,
     TurnContext,
 )
-from mde_compass.engine.voi import ENTERPRISE_GROUPS
 from mde_core.logging import get_logger
 from mde_core.redact import redact_text
 

@@ -637,7 +637,7 @@ class ScriptedService:
             )
             self._emit(s, CardEvent(card=card), turn_id)
             s.rec.state = "INTERVIEWING"
-            self._log_call(s, "cmp.write_card")
+            self._log_call(s, "cmp.plan_questions")
             return
         self._finish_interview(s, turn_id)
 
@@ -1108,7 +1108,6 @@ class ScriptedService:
             language=language or s.rec.locale,
             band="medium",
             source="tier",
-            enabled=True,
             session_id=session_id,
         )
         return cast(dict[str, JsonValue], view.model_dump(mode="json"))

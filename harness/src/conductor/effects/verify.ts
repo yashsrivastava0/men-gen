@@ -4,6 +4,7 @@ import type { AppModel, ChangeRecord, FaultRecord, Problem, TaskRecord, TestRun,
 import { listFiles, newId } from '../../core/index.ts';
 import type { JobResult, JobSpec } from '../decide/view.ts';
 import { lastRecorded, type Parts } from '../parts.ts';
+import { answer } from '../questions.ts';
 import { writeReports } from './reports.ts';
 
 /** The screens that show a placeholder now: the newest publication of the screen's own code says so. */
@@ -12,7 +13,8 @@ export function placeholderScreens(tasks: TaskRecord[], changes: ChangeRecord[])
   const landed = new Set(changes.filter((c) => c.status === 'done').map((c) => c.id));
   const newest = new Map<string, TaskRecord['status']>();
   for (const t of tasks) {
-    if ((t.status !== 'done' && t.status !== 'placeholder') || (t.change && !landed.has(t.change))) continue;
+    // `past`: of a try before "try again"; what landed is the later try
+    if ((t.status !== 'done' && t.status !== 'placeholder') || (t.change && (!landed.has(t.change) || t.brief.past))) continue;
     // an editor of a change names no one screen: its files say which ones it wrote
     const wrote = t.files.flatMap((f) => /^frontend\/screens\/([^/]+)\//.exec(f.path)?.[1] ?? []);
     const named = t.screen && !['tests', 'journey-tests', 'review'].includes(t.kind) ? [t.screen] : [];
@@ -21,15 +23,26 @@ export function placeholderScreens(tasks: TaskRecord[], changes: ChangeRecord[])
   return new Set([...newest].flatMap(([screen, status]) => (status === 'placeholder' ? [screen] : [])));
 }
 
+export const NO_TEST = 'no test was written for it';
+
 /** Which of these journeys cannot be tried, and why. Such a journey is listed as not run: it never counts as passed. */
 export async function untriable(model: AppModel, testsDir: string, journeys: string[], empty: Set<string>): Promise<{ journey: string; why: string }[]> {
   // the runner picks a journey's spec files by its ID in their path (trial/run-tests)
   const specs = (await listFiles(join(testsDir, 'journeys'))).filter((f) => /\.(spec|test)\.tsx?$/.test(f)).map((f) => f.toLowerCase());
   return journeys.flatMap((journey) => {
     const on = model.journeys[journey]?.steps?.find((step) => empty.has(step.screen))?.screen;
-    const why = on ? `it walks over ${on}, which is not built` : specs.some((f) => f.includes(journey.toLowerCase())) ? null : 'no test was written for it';
+    const why = on ? `it walks over ${on}, which is not built` : specs.some((f) => f.includes(journey.toLowerCase())) ? null : NO_TEST;
     return why ? [{ journey, why }] : [];
   });
+}
+
+/**
+ * Only a placeholder excuses the walk through the app. When no journey can be walked and some have no test, nothing may
+ * pass on it: this is the sentence for the person, naming them. Otherwise null.
+ */
+export function noWalk(model: AppModel, journeys: string[], left: { journey: string; why: string }[]): string | null {
+  const names = left.filter((x) => x.why === NO_TEST).map((x) => `“${model.journeys[x.journey]?.name ?? x.journey}”`);
+  return left.length === journeys.length && names.length ? `No walk through your app was tried: no test was written for ${names.join(', ')}.` : null;
 }
 
 /**
@@ -135,5 +148,12 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     const verdict: Verdict = mine.some((r) => r.verdict === 'fail') ? 'fail' : mine.length && mine.every((r) => r.verdict === 'pass') ? 'pass' : 'did-not-run';
     rows.push(mark(`${job.key}:${screen}`, screen, verdict));
   }
+  const unwalked = noWalk(model, job.journeys ?? [], left);
+  if (unwalked) {
+    await d.state.addVerifications(rows); // without the marker: the phase stays open, and a person is told
+    return { ok: false, ran: true, say: unwalked };
+  }
+  // a card that an earlier check of the whole app left open asks nothing any more
+  if (job.whole) for (const q of d.state.questions()) if (q.answer === null && q.id.startsWith('job:whole:')) await answer(d.state, q.id, 'Checked again', tasks.now());
   return finish(run.verdict, rows);
 }

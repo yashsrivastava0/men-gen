@@ -133,11 +133,12 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
       };
     }
   }
-  const removed = elementWish(change, model, named);
-  if (removed) return removed;
-  if (/\b(remove|delete|get rid of|take out|take .+ out)\b/.test(low) && named.length) {
-    return { ...blank('remove_screen', `“${named.map((id) => model.screens[id]!.title).join('”, “')}” leaves the app.`), screens: named, operations: named.map((id) => ({ op: 'screen.remove', screen: id, why: wish })) };
-  }
+  const removal: Reading | null = elementWish(change, model, named) ?? (/\b(remove|delete|get rid of|take out|take .+ out)\b/.test(low) && named.length
+    ? { ...blank('remove_screen', `“${named.map((id) => model.screens[id]!.title).join('”, “')}” leaves the app.`), screens: named, operations: named.map((id) => ({ op: 'screen.remove', screen: id, why: wish })) }
+    : null);
+  // "don't remove X": these rules cannot tell what is wanted, so nothing goes before a person has said
+  if (removal && KEEP.test(low)) return { ...blank('behaviour', said), screens, question: answer ? null : { text: 'You wrote not to take something out, so nothing is gone. What now?', options: [LEAVE_IT, 'Do it as I wrote it'] } };
+  if (removal) return removal;
   if (/\b(new|another|add an?)\b.*\b(screen|page)\b/.test(low)) return { ...blank('new_screen', said), screens };
   if (/\b(colou?rs?|corners?|rounder|squarer|sharper|bigger|smaller|larger|font|bold|spacing|warmer|darker|lighter|look|style)\b/.test(low)) {
     const one = change.at_screen !== null && change.at_element !== null;
@@ -147,6 +148,8 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
   if (/\b(show|add|store|remember|say)\b.*\b(which|how long|how many|each|date|note|number|field)\b/.test(low)) return { ...blank('data', said), screens };
   return { ...blank('behaviour', said), screens };
 }
+
+const KEEP = /\b(?:do not|don[’']?t|never|must not|mustn[’']?t|should not|shouldn[’']?t|not to)\s+(?:(?:ever|just|please|want (?:you )?to)\s+)*(?:remove|delete|get rid of|take|hide)\b/;
 
 /** `use the other layout on the Classes screen`, or one of a screen's layouts by the name the book gave it. */
 function layoutWish(change: ChangeRecord, model: AppModel, named: string[]): Reading | null {
@@ -216,8 +219,10 @@ function placeOfOne(model: AppModel, thing: string, name: string): { screen: str
 
 /** `remove the "Sign out" button`: a button or a line with these words, on the screen pointed at or named, else on each. */
 function elementWish(change: ChangeRecord, model: AppModel, named: string[]): Reading | null {
-  const text = /\b(?:remove|delete|get rid of|take out|hide)\b[^“"']*[“"']([^”"']+)[”"'](?!\s*(?:screen|page)\b)/i.exec(change.wish)?.[1]?.trim();
-  if (!text) return null;
+  const found = /\b(?:remove|delete|get rid of|take out|hide)\b([^“"']*)[“"']([^”"']+)[”"'](?!\s*(?:screen|page)\b)/i.exec(change.wish);
+  const text = found?.[2]?.trim();
+  // `remove the screen "Settings"`: the screen is meant, not a button with its name
+  if (!text || /^\s*(?:(?:the|this|that|a|an|whole|entire)\s+)*(?:screen|page)\b/i.test(found![1]!)) return null;
   const words = model.words[model.app.languages[0] ?? 'en'] ?? {};
   // a screen is meant when it is named outside the quotes: `remove the "Settings" button` is not about the screen "Settings"
   const rest = change.wish.replace(/[“"'][^”"']*[”"']/g, ' ').toLowerCase();

@@ -31,8 +31,10 @@ from mde_compass.domain.interview import AnswerSpec, Fact, NeedState, NeedStatus
 from mde_compass.domain.slots import SlotRecord
 from mde_compass.engine.facts import fact_number
 from mde_compass.engine.slots import SlotStore, is_blank
-from mde_compass.engine.voi import ENTERPRISE_GROUPS
 
+ENTERPRISE_GROUPS: frozenset[str] = frozenset(
+    {"org"}
+)  # slot groups that exist only in enterprise mode
 COMPLETE = "*"
 USER_VALUE_STATES = frozenset({"confirmed", "volunteered"})
 CLOSED_ASSUMPTION_DECISIONS = frozenset({"rejected"})

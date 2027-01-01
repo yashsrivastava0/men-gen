@@ -645,7 +645,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Live talks on Haiku 5.5 (2027-01-01): both reach approval, 6 questions or fewer about the app, every screen with content, actions, rules and the four states; code now mends what they showed (4c604bcc, 93804cdf). Last runs: village bread oven 19 screens, USD 0.35; trekking 18 screens, USD 0.48; each about 20 minutes; Compass spent USD 1.55 in all
 - [x] Mended what those runs showed (D-477): more calls at once and a lighter outline, a screen budget, screen errors no longer messages, the missing record and the double question, the seed research fallback (bc0ca35d); a kind of person can be removed (8299d41d)
 - [ ] Not proven live (spend guard at 80%): the speed (about 12 minutes expected, not measured), the steadier size, the message list and the seed research fix
-- [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are still in the code
+- [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are gone since D-520 and D-521
 
 
 ## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-489; branch `claude/spec-agent-improvements-5edd0b`)
@@ -669,3 +669,12 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] Phase 3, premium look
 - [ ] Phase 4, plug-ins and watching
 - [ ] Phase 5, real testing: gym app, golden app, phone
+
+## Branches into `main`, old code out (owner 2027-01-01; D-520 to D-522)
+
+- [x] Every branch except `claude/agent-5-phase-5-c1d1fc` is in `main`; `feat/combined-work` moved forward to `main`
+- [x] Compass: the old drafting of screens removed (f643deb8)
+- [x] Compass: the older question engine removed (d26737ac)
+- [x] The one test that failed on `main` passes again (2fecf7a0)
+- [ ] The owner deletes the three merged `claude/*` branches on GitHub (this machine is refused)
+- [ ] Left for later: the talk without the package (cut 3 of `PLAN-compass-old-code-removal.md`) and the old Brief sections (after A17)

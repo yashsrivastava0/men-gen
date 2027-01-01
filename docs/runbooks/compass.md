@@ -104,19 +104,17 @@ COMPASS_MEMORY=1 uv run python -m mde_compass       # same as --memory
 | `COMPASS_MAX_BODY_BYTES` | request body limit (default 262144) |
 | `COMPASS_MEMORY=1` | in-memory store |
 | `DATABASE_URL` | PostgreSQL URL (default: the private cluster) |
-| `COMPASS_INTERVIEW_ENGINE` | `legacy` or `planner`: which question engine runs (see below); read when the service is built, so restart the server after changing it |
 | `COMPASS_PACKAGE` | `on` or `off`: the talk of the complete package. On in every started app; read when the service is built |
-| `COMPASS_STRUCTURE` | `on` or `off`: draft the structure of the app (modules, screens, flows, entities, ADR 0017) while the Brief is built. On in live product runs; for a mock run set `COMPASS_STRUCTURE=on` (`COMPASS_STRUCTURE=on uv run python -m mde_compass --memory --port 8110`). Read when the service is built |
 | `MDE_WEB_DIR` | the directory served at `/ui/` (default `apps/web/console`) |
 | `COMPASS_LIVE_BUDGET_USD` | the Compass spend cap, at most 3.00 (live mode only matters; see section 5) |
 
-**The structure draft (ADR 0017)** is on in every started app and can be switched with `COMPASS_STRUCTURE`. With a written package the structure sections are printed from the package, and structure actions point to the approval page.
+**The screens and paths (ADR 0017)** are printed into the Brief from the written package; a change is asked for in the chat or on the approval page.
 
 Checks: `curl -s http://127.0.0.1:8110/healthz` returns `{"status":"ok"}`; `/readyz` is 200 as soon as the app has a service or a factory to build one; it does **not** check the database (the service is composed lazily on the first request that needs it). Create a session and read the stream with the curl walk-through in [api/compass.md](../api/compass.md). To follow what the model calls did, open the Developer drawer in the UI or `GET /v1/compass/sessions/{id}/calls`; in mock mode every call shows cost 0.0000.
 
 ### Choosing the engine
 
-`COMPASS_INTERVIEW_ENGINE` is `planner` (default) or `legacy` (the older frame engine, one catalog card at a time, kept as a rollback). Any other value is ignored. The talk of the complete package needs `planner`. To check what a session did, read `GET /v1/compass/sessions/{id}/brief`: `meta.interview` holds counts and `brief.package` the records; `GET .../qa` lists the questions.
+To check what a session did, read `GET /v1/compass/sessions/{id}/brief`: `meta.interview` holds counts and `brief.package` the records; `GET .../qa` lists the questions.
 
 ## 4. Run the tests
 
@@ -132,8 +130,8 @@ just ci-fast                                         # lint, typecheck, layers, 
 * The integration tests (`tests/store`) create an ephemeral database `mde_test_compass_<ulid>` inside the private cluster for the session, run Compass's own migrations in it and drop it afterwards; they cannot disturb `mde_persistence`'s tests (which assert a single head and an exact table set). They include migration `0002` (upgrade, downgrade round trip, no drift) and the database guard that refuses to delete a fact.
 * The same shared contract suite runs against the in-memory store (offline, `test_contract_memory.py`) and PostgreSQL (integration, `test_contract_postgres.py`); `test_store_equivalence.py` runs random operation sequences on both and compares them.
 * `tests/scenarios` drives a real `Service` end to end in mock mode (welcome, idea, cards, review, gate, changes, undo, hand-off). `tests/api` covers the HTTP layer; the console contract and smoke tests are in `apps/web/tests`.
-* `tests/engine/test_interview_flow.py` drives whole sessions on the planner engine (it sets `engine="planner"` per test through `build_service(compass_config=...)`; the default is `planner` since the Phase 7 flip; `COMPASS_INTERVIEW_ENGINE=legacy` is the rollback). The pure modules have their own files in `tests/engine/` (`test_facts`, `test_quotes`, `test_fact_projector`, `test_needs`, `test_question_validators`, `test_interview_policy`, `test_context_pack`). To check exact behaviour without a model, a test injects a scripted gateway with hand-written outputs: `build_service(memory=True, gateway=...)`.
-* `tests/intake` covers the parsers, chunking, the SSRF-safe URL reader and the ingest pipeline; `tests/engine/flows` the targeted flows; `tests/scenarios` the 46 named `SB-*` scenarios (`data/*.yaml`), the flows, intake and the personas. These still run on the legacy engine; their move to the planner is Phase 6.
+* `tests/engine/test_interview_flow.py` drives whole sessions, card by card, through `build_service(compass_config=...)`. The pure modules have their own files in `tests/engine/` (`test_facts`, `test_quotes`, `test_fact_projector`, `test_needs`, `test_question_validators`, `test_interview_policy`, `test_context_pack`). To check exact behaviour without a model, a test injects a scripted gateway with hand-written outputs: `build_service(memory=True, gateway=...)`.
+* `tests/intake` covers the parsers, chunking, the SSRF-safe URL reader and the ingest pipeline; `tests/engine/flows` the targeted flows; `tests/scenarios` the 70 named `SB-*` scenarios (`data/*.yaml`), the flows, intake and the personas.
 * One test is marked `live`: `tests/live/test_live_smoke.py`. It skips itself unless `LLM_MODE=live` is already in the outer environment (the root `conftest.py` guard), so `just compass-test` never runs it; its offline twin, `tests/test_smoke_driver_offline.py`, runs the same driver in mock mode. Nothing else here needs a key.
 * The persona eval prints the report and (without `--no-write`) writes `agents/compass/evals/reports/latest.json` and a dated copy; that folder is git-ignored. Measured results are on [the package page](../packages/compass.md#measured-behaviour-mock-mode).
 * Layering: `just layers` must keep the `compass-isolated` contract.
@@ -167,18 +165,6 @@ LLM_MODE=live uv run python -m evals.compass.live_talk      # the same with the 
 
 It ends with an error when a talk does not reach the yes or a live call fell back. Read `package.md` yourself: the numbers do not say whether it is good.
 
-### Batch H: the structure drafted on a recorded ledger (ADR 0017)
-
-`mde_compass.live_structure` runs only the structure calls (outline, module groups, critic, one repair pass) on the Brief and the active facts of a recorded session, so the structure can be calibrated for about USD 0.01 to 0.03 a run instead of paying for a whole interview. The inputs are `delhi` and `pune` (the two real exports of `docs/compass/outputs`) and `hospital` (a Thorough session with a ten-role document, the enterprise-size case), or the path of any export.
-
-```
-uv run python -m mde_compass.live_structure --replay pune --band medium --mock        # offline, free
-uv run python -m mde_compass.live_structure --replay hospital --band large --dry-run  # plan only, no call
-LLM_MODE=live uv run python -m mde_compass.live_structure --replay hospital --band large
-```
-
-It prints the wall-clock of every call, fallbacks, cost, the counts against the band, the checks that are left and the structure as plain text (every module with its screens and roles, the flows with their acceptance lines, the entities with fields and access) for a manual realism review; the full report goes to `agents/compass/evals/reports/` (git-ignored). A live run goes through the same `preflight` as every batch (allowance against the ledger, `LLM_MODE=live` in the outer environment).
-
 ### The numbers
 
 | What | Value | Where it lives |
@@ -204,7 +190,7 @@ Planned allowances (D-093): batch E (planner quality) about USD 0.50, F (full in
 
 ### The smoke driver (batch A)
 
-`mde_compass.live_smoke` runs one real session (the idea, taps on the recommended option until the review, a question, a chat change, a disliked assumption) plus one direct call of each intake-side call (`cmp.read_chunk`, `cmp.merge_claims`, `cmp.scan_ambiguity`), and reports per call the outcome, tokens, cost and latency, which calls fell back, the spend against the cap, and that vision and streaming are unsupported by the gateway. It follows whichever engine `COMPASS_INTERVIEW_ENGINE` selects. The test that runs it is `tests/live/test_live_smoke.py`:
+`mde_compass.live_smoke` runs one real session (the idea, taps on the recommended option until the review, a question, a chat change, a disliked assumption) plus one direct call of each intake-side call (`cmp.read_chunk`, `cmp.merge_claims`, `cmp.scan_ambiguity`), and reports per call the outcome, tokens, cost and latency, which calls fell back, the spend against the cap, and that vision and streaming are unsupported by the gateway. The test that runs it is `tests/live/test_live_smoke.py`:
 
 ```bash
 uv run pytest agents/compass/tests/live -m live -q -s
@@ -224,9 +210,8 @@ Live batches E, F, G: runner documented when merged.
 
 The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#context-fixes-prompt-13-2026-12-23)) are proven offline only. Run these in order, cheapest first; each line says what it proves. With Claude instead of OpenAI, put `MODEL_ROUTES=claude-haiku-5-5` (or a `fast=..,standard=..,deep=..` mapping) in the launch environment and have `ANTHROPIC_API_KEY` set; nothing else changes.
 
-1. `uv run python -m mde_compass.live_structure --replay docs/compass/research-inputs/thorough-freight-fleet-india.json --dry-run`, then the same with `LLM_MODE=live` in front and without `--dry-run`. Proves the outline call gets all 152 freight facts (no `structure_fact_digest_cut` warning in the log) and every module call the cross-cutting ones. Read the structure text: driver flows should now carry a weak-network path (CMP-09). A call that fails must leave its records marked `structure:floor` in the report, not silently templated (CMP-01).
-2. `LLM_MODE=live uv run pytest agents/compass/tests/live -m live -q -s` (batch A, at most USD 0.10). Proves every call's schema is accepted by the vendor the routes use and nothing falls back.
-3. One large interview in the test console (`just compass-dev`), an idea of the freight kind: two sign-in methods in one answer, a language typed by name, one feature said to "come later", one said to be "needed on day one", an uploaded document that repeats a role in the singular. Then check the review: both sign-in methods kept (CMP-02), the language as a code (CMP-02), the features `later` and `must` (CMP-04), one role, not two (CMP-14), no `structure:floor` record left after a second review open, and "Approve all" leaving any "these two do not fit together" item for you (CMP-05). This is SCL-08: export the session and replace the freight file's evidence only after the owner agrees.
+1. `LLM_MODE=live uv run pytest agents/compass/tests/live -m live -q -s` (batch A, at most USD 0.10). Proves every call's schema is accepted by the vendor the routes use and nothing falls back.
+2. One large interview in the test console (`just compass-dev`), an idea of the freight kind: two sign-in methods in one answer, a language typed by name, one feature said to "come later", one said to be "needed on day one", an uploaded document that repeats a role in the singular. Then check the review: both sign-in methods kept (CMP-02), the language as a code (CMP-02), the features `later` and `must` (CMP-04), one role, not two (CMP-14), and "Approve all" leaving any "these two do not fit together" item for you (CMP-05). This is SCL-08: export the session and replace the freight file's evidence only after the owner agrees.
 
 ### Rules that apply to any live run
 
@@ -261,15 +246,14 @@ The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#conte
 
 ### Troubleshooting the interview
 
-The checks below use the API of the planner engine ([api/compass.md](../api/compass.md)); `GET .../brief` is the Brief with `meta.interview`, `GET .../qa` the questions and answers, `GET .../calls` the call log.
+The checks below use the API ([api/compass.md](../api/compass.md)); `GET .../brief` is the Brief with `meta.interview`, `GET .../qa` the questions and answers, `GET .../calls` the call log.
 
 * **A fallback was used (`meta.interview.fallback_count` above 0, a card with `fallback: true`, a call with `outcome: fallback`).** A fallback is a failure. The server log line `compass_call_fallback` names the call and the reason (a validator message, a timeout, an empty output, or a budget stop). In mock mode the count must be 0; a non-zero count there is a bug, report it with the log. In a live batch fix the prompt, schema or validator offline and run the batch again; never hide it. The count covers the planner, auditor, rephraser, summary and compile; a fallback of `cmp.understand_turn` or another call is only in the call log.
 * **The first questions are plain catalog cards, not about the project.** The planner's questions were all rejected (code validators, then the auditor, then one repair) and the engine took the flagged registry cards (`origin: "fallback"`). The reasons are stored with the run: in PostgreSQL, table `compass_batches`, columns `rejected` (each question id with its reasons, written as `<issue code>: <message>`) and `verdicts`, plus `used_fallback` and `repaired`. Fix the prompt (`calls/plan_questions/system_package.jinja`, or `system_batch.jinja` with the package off) or the rule it trips offline; do not loosen a validator to make a batch pass.
 * **Budget reached.** `GET /v1/compass/budget` shows `spent_usd` at or past `effective_stop_usd` (or the session at 1.00): every further call falls back with a budget reason. The counter starts from the ledger in live mode (section 5), so spend of earlier batches counts. Only `just budget` and the owner can say what is left; the caps do not go up.
-* **Still seeing the catalog's questions.** The legacy engine is on. Unset `COMPASS_INTERVIEW_ENGINE` (read when the service is built, so restart).
 * **Too many or too few questions.** Read `meta.interview`: the ceiling for this talk (`package_target`), `questions_asked`, `stop_reason`. The number is a ceiling, never a number to fill; the rules are in `config.InterviewPolicy.package_*` and `engine/question_checklist.py`. With `COMPASS_PACKAGE=off` the tiers apply (`budget_quick` / `_standard` / `_thorough`, `ask_more`).
 * **No follow-up after a vague answer.** With the package on, answers are not followed up one by one; what stayed unclear is kept for the one last question. With it off: a high-impact need that is `partial` or `vague` gets one follow-up, once.
-* **"I do not understand" or "I do not know" does nothing.** It works on the planner engine, for a pending planned question, with a short phrase from the phrase tables (at most 8 words). The first requests re-word or simplify; the next one makes "You decide" assume visibly.
+* **"I do not understand" or "I do not know" does nothing.** It works for a pending planned question, with a short phrase from the phrase tables (at most 8 words). The first requests re-word or simplify; the next one makes "You decide" assume visibly.
 * **A thing the person said is missing from the Brief.** `GET .../qa` shows the facts each answer produced; `domain_facts` in `GET .../brief` must hold every active fact that no slot cites. `meta.interview.facts_unreferenced` above 0 means the compile left a fact out and code placed it anyway (report it); `facts_not_used` counts facts the compile dropped with a reason.
 
 ## Where things are

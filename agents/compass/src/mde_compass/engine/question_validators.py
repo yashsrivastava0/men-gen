@@ -144,8 +144,7 @@ TEXT_COMPARE_CHARS = 300
 
 PICK_MANY_MIN = 3
 PICK_MANY_MAX = 8
-"""A checklist or ranking offers 3 to 8 options (``choose_one`` has exactly 3). The card rules of the legacy frames
-allow 2 to 14; a planned question is held to the tighter range."""
+"""A checklist or ranking offers 3 to 8 options (``choose_one`` has exactly 3)."""
 LIST_KINDS: frozenset[str] = frozenset({"enum_list", "text_list", "object_list", "locales"})
 """Slot value kinds that hold several values: several answers can be true for a need of such a kind."""
 NECESSITY_MIN_IMPACT = 3

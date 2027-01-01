@@ -1,7 +1,6 @@
 id: SB-QP-07
 title: A later batch's correction beats an earlier fact, the older fact is superseded and kept
 tags: [planner, facts, contradiction]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:

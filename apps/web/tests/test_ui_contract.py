@@ -119,21 +119,6 @@ def test_structure_view_keys_exist_in_schema() -> None:
     assert not missing, f"compass.js reads keys that StructureViewModel does not have: {missing}"
 
 
-async def test_the_size_band_keys_the_page_reads_are_in_the_served_answer(
-    anon: httpx.AsyncClient,
-) -> None:
-    body = (await anon.get("/v1/compass/size-bands")).json()
-    for key in _contract()["size_band_keys"]:
-        node: Any = body
-        for raw in key.split("."):
-            token = raw.removesuffix("[]")
-            assert token in node, f"{key}: {token} is not served"
-            node = node[token]
-            if raw.endswith("[]"):
-                assert isinstance(node, list) and node
-                node = node[0]
-
-
 def test_card_and_stored_event_keys_exist_in_schema() -> None:
     contract = _contract()
     card_schema = Card.model_json_schema()
@@ -221,7 +206,6 @@ def test_every_contract_key_is_actually_read_by_the_code() -> None:
         + contract["batch_answer_keys"]
         + contract["qa_item_keys"]
         + contract["structure_view_keys"]
-        + contract["size_band_keys"]
     )
     for key in keys:
         leaf = key.split(".")[-1].removesuffix("[]")

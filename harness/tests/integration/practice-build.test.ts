@@ -16,6 +16,7 @@ import { createAppModelStore } from '../../src/app-model/index.ts';
 import { ADDITION_WISH, dropStaged, stageAddition } from '../../src/changes/addition/index.ts';
 import { nextOpen, nextYes } from '../../src/cli/drive.ts';
 import { buildOptions, composeHarness, type Harness } from '../../src/compose/index.ts';
+import { NO_TEST } from '../../src/conductor/effects/verify.ts';
 import type { AppModel, BuildSnapshot, PublicationRecord, UserAction } from '../../src/contracts/index.ts';
 import { HARNESS_ROOT, newId } from '../../src/core/index.ts';
 import { BOOKS, tempFolder } from './books.ts';
@@ -254,6 +255,9 @@ describe(`the whole way in practice: ${which}`, () => {
     const now = await toRest('preview2');
     const stuck = now.tasks.filter((t) => !['done', 'placeholder', 'cancelled'].includes(t.status)).map((t) => `${t.title}: ${t.status}, ${t.step}`);
     expect({ phase: now.build.phase, status: now.build.status, stuck }).toMatchObject({ phase: 'preview2', status: 'needs_user' });
+    // the walk must not get through because nobody wrote a test for a journey
+    const untested = harness.state.verifications().filter((v) => v.check === 'journey' && v.message?.endsWith(NO_TEST));
+    expect(untested.map((v) => v.item)).toEqual([]);
     expect((await fetch(`${now.preview.url!.replace(/\/$/, '')}/_health`)).status).toBe(200);
   }, HOURS);
 

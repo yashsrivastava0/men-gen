@@ -52,3 +52,23 @@ it('approve, answer and backend take a build from the examples to finished', asy
   expect(disk.build.status).toBe('finished');
   expect(lines.join('\n')).toContain('The backend comes after the first preview.');
 }, 120_000);
+
+it('a command on a stopped build says how to go on, not that the builder is not running', async () => {
+  const buildsDir = await mkdtemp(join(tmpdir(), 'bycli-'));
+  await mkdir(join(buildsDir, 'app'));
+  const lines: string[] = [];
+  const config = { live: false, settings: settings() };
+  const snapshot = { build: { app: 'app', status: 'stopped', phase: 'preview1' }, phases: [], questions: [], changes: [], tasks: [] };
+  const conductor = { snapshot: () => snapshot, start: async () => {}, act: async () => ({ ok: false, say: 'The builder is not running yet.' }) };
+  const ctx: CliContext = {
+    out: (line) => lines.push(line), err: (line) => lines.push(line), env: {}, buildsDir, loadConfig: async () => config as never, ask: async () => null, openUrl: async () => {}, onInterrupt: () => () => {}, exitNow: () => {},
+    compose: async () => ({
+      config, paths: { root: join(buildsDir, 'app') }, conductor, close: async () => {},
+      state: { hasBuild: () => true, subscribe: () => () => {}, flush: async () => {} },
+    }) as unknown as Harness,
+  };
+
+  expect(await run(['wish', 'app', 'bigger buttons'], ctx)).toBe(6);
+  expect(lines.join('\n')).toContain('This build is stopped. Go on with it first: resume app');
+  expect(lines.join('\n')).not.toContain('not running');
+});

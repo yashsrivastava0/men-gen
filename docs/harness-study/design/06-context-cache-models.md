@@ -107,7 +107,7 @@ flowchart TB
 | app text block | look: theme names, fonts, motion styles (after art direction) | 1.5k |
 | role text | role, how to work, what counts as data | 1k |
 | role text | house rules | 1.5k |
-| role text | kit signatures, read from the kit's source by the compiler (D-476) | 2-6k |
+| role text | kit signatures, read from the kit's source by the compiler (D-500) | 2-6k |
 | role text | API sheet for the exact library versions | 6k |
 | role text | 1 or 2 approved example screens, in full | 7k |
 | role text | skills of the job | 3k |
@@ -118,7 +118,7 @@ The examples show **how to write code**, not what layout to copy.
 
 **The group message:** the journeys that pass through these screens (1-2k); the group's screens with purpose, states and links (3-8k); the calls, rules and shared values used by **two or more** of these screens, in full (3-7k); shared words (0.5-1.5k).
 
-A journey's other ways stand in each screen's sheet, not in the group message, and once the kit is written its signatures replace the book's component texts (D-476).
+A journey's other ways stand in each screen's sheet, not in the group message, and once the kit is written its signatures replace the book's component texts (D-500).
 
 **Where a call, rule or shared value goes** ([chapter 2](02-book-app-model-generators.md#210-the-screen-sheet) leaves this to us). Code decides from its "used" lists. Used by two or more screens of the group: group message. Used by one screen: that screen's sheet. Call **signatures** of the whole app are in the app text block (in a very large app, only the group's). The test writer gets the full sheet, because it has no group message.
 
@@ -322,7 +322,7 @@ if left < context.reserve (20,000, guess): hand over
 | Model (examples) | Window | Price step | Job soft cap (guess) | Cap used |
 | --- | --- | --- | --- | --- |
 | Claude Sonnet 5.6, screen | 1,000,000 | none | 180,000 | 180,000 |
-| Claude Haiku 5.5 | 1,000,000 | 100,000 (5 times the price above it) | none | 200,000 (its `context_cap`, D-475) |
+| Claude Haiku 5.5 | 1,000,000 | 100,000 (5 times the price above it) | none | 200,000 (its `context_cap`, D-499) |
 | GPT-6.1 Sol | 1,050,000 | 272,000 (input 2 times, output 1.5 times) | 180,000 as screen backup | 180,000 |
 
 With a 1M window the window is rarely the limit. Money and attention are (quality loss in very long conversations is a guess).
@@ -373,7 +373,7 @@ When `done` was given (a fixer after a failed try), the last part holds: summary
 
 ## 6.11 The two config files
 
-Model names are examples from today's catalogs, not advice. The owner's rule: strong for shared work, examples and hard repairs; cheaper for plain screens. Since 2027-01-01 Haiku writes the screens and most other jobs (D-475): the shipped choice is `harness/config/settings.yaml`, not the copy below.
+Model names are examples from today's catalogs, not advice. The owner's rule: strong for shared work, examples and hard repairs; cheaper for plain screens. Since 2027-01-01 Haiku writes the screens and most other jobs (D-499): the shipped choice is `harness/config/settings.yaml`, not the copy below.
 
 ```yaml
 # config/settings.yaml: what each job uses. Money is in micro-dollars.

@@ -1,7 +1,6 @@
 id: SB-QP-11
 title: A Hindi session gets Hindi questions and options, an English question is rejected, keys stay normalized
 tags: [planner, language, hindi]
-engines: [planner]
 locale: hi
 steps:
   - say: "मुझे पुणे में अपनी टिफिन डिलीवरी सेवा के लिए ऐप चाहिए"

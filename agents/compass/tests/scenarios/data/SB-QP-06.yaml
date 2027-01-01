@@ -1,7 +1,6 @@
 id: SB-QP-06
 title: '"I do not know" gets the question in simpler words once, then "you decide" with the reason shown'
 tags: [planner, simplify, assume]
-engines: [planner]
 known_issue: GAP-2
 known_issue_note: "no code path calls cmp.plan_questions in mode simplify or cmp.rephrase_question: the Service never uses the question_rephraser port, so a non-answer earns the ordinary follow-up (mode followup) instead of a simpler wording"
 steps:

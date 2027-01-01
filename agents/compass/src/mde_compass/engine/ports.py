@@ -39,14 +39,6 @@ from mde_compass.domain.situation import (
     GlossaryCandidate,
     SituationProfile,
 )
-from mde_compass.engine.structure_wire import (
-    ModuleInput,
-    ModuleOutput,
-    OutlineInput,
-    OutlineOutput,
-    ReviewInput,
-    ReviewOutput,
-)
 
 # --- the compact context every call receives (never the whole chat) -------------------------------
 
@@ -187,7 +179,7 @@ class Understander(Protocol):
     ) -> TurnUnderstanding: ...
 
 
-# --- write_card -------------------------------------------------------------------------------------
+# --- one question card, as the wording rules read it (``engine/cards.py``) -----------------------------
 
 
 class CardRequest(Strict):
@@ -202,21 +194,16 @@ class CardRequest(Strict):
         default_factory=list
     )  # user's words and document quotes to ground options
     must_confirm: bool = False
-    avoid_labels: list[str] = Field(default_factory=list)  # options already shown (no repeats)
 
 
 class CardDraft(Strict):
-    """What the card writer returns; the engine validates it, then makes it a ``Card`` (id, progress)."""
+    """The words of a card: what the wording rules check."""
 
     question: str
     why_we_ask: str = ""
     options: list[CardOption] = Field(default_factory=list)
     placeholder: str = ""
     language: str = "en"
-
-
-class CardWriter(Protocol):
-    async def write(self, ctx: TurnContext, request: CardRequest) -> CardDraft: ...
 
 
 # --- situate ----------------------------------------------------------------------------------------
@@ -546,39 +533,6 @@ class AnswerDecider(Protocol):
     async def decide(self, ctx: TurnContext, request: DecideRequest) -> DecideResult: ...
 
 
-# --- the structure of the app (ADR 0017) ---------------------------------------------------------------
-
-
-class OutlineResult(Strict):
-    output: OutlineOutput
-    used_fallback: bool = False  # the deterministic floor answered: a failure, counted
-    reason: str = ""
-
-
-class ModuleResult(Strict):
-    output: ModuleOutput
-    used_fallback: bool = False
-    reason: str = ""
-
-
-class ReviewResult(Strict):
-    output: ReviewOutput
-    used_fallback: bool = False
-    reason: str = ""
-
-
-class StructureOutliner(Protocol):
-    async def outline(self, ctx: TurnContext, request: OutlineInput) -> OutlineResult: ...
-
-
-class StructureModuleDrafter(Protocol):
-    async def draft(self, ctx: TurnContext, request: ModuleInput) -> ModuleResult: ...
-
-
-class StructureReviewer(Protocol):
-    async def review(self, ctx: TurnContext, request: ReviewInput) -> ReviewResult: ...
-
-
 class SummaryRequest(Strict):
     language: str = "en"
     previous: InterviewSummary
@@ -689,7 +643,6 @@ class Ports:
     """All call ports, injected into the engine. Tests use the deterministic fallbacks."""
 
     understander: Understander
-    card_writer: CardWriter
     situator: Situator
     compiler: Compiler
     seeder: ResearchSeeder
@@ -709,10 +662,6 @@ class Ports:
     answer_decider: (
         AnswerDecider  # "you decide" for questions without a usable recommendation (ADR 0016)
     )
-    # the structure of the app (ADR 0017)
-    structure_outliner: StructureOutliner
-    structure_drafter: StructureModuleDrafter
-    structure_reviewer: StructureReviewer
     # the complete package (D-285); None where a test builds the ports by hand without them
     feature_proposer: WireCall[Any, Any] | None = None
     look_proposer: WireCall[Any, Any] | None = None

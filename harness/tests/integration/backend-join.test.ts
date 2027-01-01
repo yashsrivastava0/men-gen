@@ -156,7 +156,7 @@ test('the switch needs every proof and the gate, and going back needs a yes', as
 /** The harness's own join (src/compose). Stand-ins: the browser build, the journeys (made calls instead) and the gate. */
 test('the whole join: every proof is run, the user\'s data goes along and the preview runs on the database', async () => {
   const record = { store: 'memory', app_version: 'v1' } as BuildRecord;
-  const state = { build: () => record, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(record, c), log: (l: object) => void logged.push(l), saveFault: async () => {}, emit: () => {} };
+  const state = { build: () => record, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(record, c), log: (l: object) => void logged.push(l), saveFault: async () => {}, emit: () => {}, say: async () => {} };
   const logged: object[] = [];
   const trialDeps = { paths, processes, state, clock: systemClock, config: { settings: { tests: { reruns: 0 } } } } as never;
   const built = { dir: app, webDir: join(app, '.out/web'), key: 'k' };
@@ -174,7 +174,7 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   const tasks = new Map<string, TaskRecord>();
   const join_ = backendPart({
     paths, gate,
-    state: { ...state, changes: () => [], tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
+    state: { ...state, tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t), changes: () => [] } as never,
     workspace: { makeCopy: async () => app, head: async () => 'c' } as never,
     models: { load: async () => model } as never,
     trials: { buildWeb: async () => ({ ok: true, app: built }), serve, runUnits: createRunUnits(trialDeps), runTests: journeys } as never,
@@ -208,6 +208,9 @@ test('the backend step through the real gate: the database has its tables before
   const models = createAppModelStore();
   await assemble(own.live, generators);
   await models.save(own.live, model);
+  // as the frontend step leaves it: without a spec file the journey cannot be walked and the app may not switch
+  await mkdir(join(own.live, 'tests/journeys/FLW-001'), { recursive: true });
+  await writeFile(join(own.live, 'tests/journeys/FLW-001/journey.spec.ts'), '');
   const own_processes = createProcesses(own, { openWhereNoBox: true });
   const git = async (...args: string[]): Promise<void> => {
     const done = await own_processes.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: own.live, timeoutMs: 60_000 });

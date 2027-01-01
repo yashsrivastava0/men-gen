@@ -60,7 +60,7 @@ Rive waits: its files are made by hand in its own editor, and Lottie covers read
 | `shared/generated` (not its server part), `shared/rules` | `shared/calls`, `shared/demo`, `backend/`, another screen's folder |
 | own folder, `react`, `react-hook-form`, `zod` | `fetch`, `Date`, timers, `requestAnimationFrame`, storage APIs, `Math.random`, `console`, TanStack Query, Zustand |
 
-A screen also never asks whether it is under test, never writes `shared.me` and never handles the sign-in itself ([house rules](07-verification-and-repair.md)).
+A screen also never asks whether it is under test, never writes `shared.me` and never handles the sign-in itself ([house rules](07-verification-and-repair.md)). A practice screen is told its mode by the address (`useStandInMode`); a live build refuses that (check `BK-mode`).
 
 Screens use only kit components and theme values (requirements 7). So the kit has the layout pieces (screen frame, row, column, text, press area); they come with the template, so even a placeholder is built from them.
 
@@ -86,6 +86,7 @@ const { value, loadedAt, state, refreshing } = useCall(server.listTasks, { today
 6. Each sign-in has a counter. An answer from before a sign-out or user switch is dropped, or the old user's data comes back.
 7. `signed_out` ends the sign-in once for all waiting calls, and the book's signed-out behaviour runs. No answer signs nobody out.
 8. Sign-in is a demo one (requirements 9, 20): the runtime keeps the demo user's ID on the phone and sends it with every call. A screen never handles it. There are no tokens, no refresh and no expiry.
+9. A call gets the phone in when it is open to everybody, writes, is given no token and answers the person's ID, and also: it is named sign in, sign up or register, or it answers a token, or its button goes on to a signed-in screen. So a guest order signs nobody in.
 9. Every answer carries the server's time, so the runtime knows how wrong the phone's clock is.
 10. The client is generated from the same schemas as the server. This replaces Hono's typed client of §20, because the book's names and "never throws" need our own layer.
 
@@ -246,7 +247,7 @@ A call parked by a test delay on a held clock does not count; a test waits for t
 | Screen reader | heading first; `announce()` after a change (web: live region); focus to the first wrong field; marks are words, not only colour; a button names its item (`about=`); a grey button says why |
 | Touch, direction | targets at least 44 pt; only start/end styles, never left/right, so right-to-left languages work |
 | Reduced motion | kit motion reads the setting; each of the 4 styles has a still form |
-| Effects | `effects.level`: full, light or none (slow phone; a switch). The browser draws gradients and blur (D-475); glass is plain on Android. Every effect has a fallback; a switch forces `none` so fallbacks are seen |
+| Effects | `effects.level`: full, light or none (slow phone; a switch). The browser draws gradients and blur (D-499); glass is plain on Android. Every effect has a fallback; a switch forces `none` so fallbacks are seen |
 | Skia on web | its engine is loaded before first use; fallback until then |
 | Keyboard, safe areas | handled by the kit's screen frame, never by a screen |
 | Long lists | kit list on FlashList: key is the entity ID; first load, empty, next page, failed page; next page asked once; scroll place kept on back. Rows off screen do not exist, so the test driver scrolls with `__mde.scrollTo(testID)` |
@@ -452,6 +453,8 @@ interface Tx extends Read { lock(t, id); add(t, values); change(t, id, patch); r
 6. Going back asks: keep what was added (old code ignores new fields), or return to that day's data with the newer data kept aside. Never silent.
 7. The start test on the running preview works on a copy, or opening pages could write into the user's data.
 8. After a reset or restore the data set ID changes, and phones drop what they cached from the server.
+9. Rows of a thing this version does not have (removed, or a newer version's) stay in the file. An upgrade step that works on such rows and leaves them there, or a new thing that takes their fields without them, stops the start; a step says `leaves: ['Thing']` for rows meant to stay behind. A rename that also drops a field and moves nothing is not caught. The file's head lists what was kept unknown (`unknown`).
+10. The move to the database leaves such rows, fields and choices in the file and says so. A state gets its start state; any other required value is never guessed, and the move stops and names it.
 
 **Carrying the user's own data forward**
 

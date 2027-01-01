@@ -1,7 +1,6 @@
 id: SB-QP-16
 title: Editing an earlier answer makes a new answer version, supersedes its facts, rebuilds the slot and plans again
 tags: [planner, edit, facts, versions]
-engines: [planner]
 steps:
   - say: "I run a tiffin service and want an app for it"
     expect:

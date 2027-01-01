@@ -15,7 +15,6 @@ from pydantic import JsonValue
 from mde_compass.catalog.loader import Catalog
 from mde_compass.catalog.size_bands import BandId, get_band
 from mde_compass.domain.brief import Brief
-from mde_compass.engine import structure_actions as actions
 from mde_compass.engine import structure_checks as checks
 from mde_compass.engine import structure_derive as derive
 from mde_compass.engine.structure_words import plain_claim
@@ -70,9 +69,7 @@ def build_structure_view(
     language: str,
     band: BandId | str,
     source: str,
-    enabled: bool,
     session_id: str = "",
-    suggested: str = "",
 ) -> StructureViewModel:
     roles, features, apps = _names(brief)
     phases = derive.phase_of(brief)
@@ -191,13 +188,9 @@ def build_structure_view(
     band_id = band if band in ("small", "medium", "large") else ""
     issues: list[StructureIssueView] = []
     verdict = "fits"
-    review_blocks = False
-    unreviewed = 0
     if band_id and drafted:
         b = get_band(band_id)
         verdict = derive.size_verdict(brief, b)
-        review_blocks = b.review == "hard"
-        unreviewed = actions.unreviewed_modules(brief)
 
         def t(key: str, **values: str) -> str:
             return catalog.t(key, language, **values)
@@ -210,16 +203,12 @@ def build_structure_view(
     return StructureViewModel(
         language=language,
         session_id=session_id,
-        enabled=enabled,
         drafted=drafted,
         band=band_view(catalog, language, band_id, source),
         counts=StructureCounts(
             modules=c.modules, screens=c.screens, flows=c.flows, entities=c.entities
         ),
         verdict=verdict,  # type: ignore[arg-type]
-        suggested_band=suggested,
-        unreviewed=unreviewed,
-        review_blocks=review_blocks,
         modules=modules,
         flows=flows,
         entities=entities,

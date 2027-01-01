@@ -28,10 +28,9 @@ def test_the_owners_screen_ranges() -> None:
     assert bands["large"].open_upper and not bands["small"].open_upper
 
 
-def test_review_critic_and_research_follow_the_band() -> None:
+def test_review_and_research_follow_the_band() -> None:
     bands = sb.load_size_bands().bands
     assert [bands[b].review for b in sb.BAND_ORDER] == ["summary", "soft", "hard"]
-    assert [bands[b].critic for b in sb.BAND_ORDER] == [False, True, True]
     # the product spec's depth dial: light up to 6 searches, standard up to 12, deep up to 20 plus a gap-fill round
     assert [(bands[b].research.depth, bands[b].research.searches) for b in sb.BAND_ORDER] == [
         ("light", 6),
@@ -63,26 +62,6 @@ def test_size_checks_are_guidance() -> None:
     assert small.under_floor(7, data.thin_factor) is False  # 8 x 0.8 = 6.4
 
 
-def test_a_document_raises_the_band_by_its_verified_claims_not_by_existing() -> None:
-    assert sb.band_from_claims(0) is None
-    assert sb.band_from_claims(24) is None
-    assert sb.band_from_claims(25) == "medium"
-    assert sb.band_from_claims(59) == "medium"
-    assert sb.band_from_claims(60) == "large"
-
-
-def test_wider_picks_the_larger_band() -> None:
-    assert sb.wider("small", "large") == "large"
-    assert sb.wider("large", "medium") == "large"
-    assert sb.wider("medium", "medium") == "medium"
-
-
-def test_the_suggestion_rules_are_typed() -> None:
-    rules = sb.load_size_bands().suggest
-    assert {r.band for r in rules} == {"large", "medium"}
-    assert "enterprise" in next(r for r in rules if r.band == "large").size_stakes
-
-
 # ------------------------------------------------------------------------------------------- a strict loader
 
 
@@ -110,12 +89,9 @@ def _restore_cache() -> Any:
         (lambda d: d["bands"]["small"].update(screens=[8]), "two whole numbers"),
         (lambda d: d["bands"]["medium"].update(review="loose"), "review"),
         (lambda d: d["bands"]["medium"]["research"].update(depth="bottomless"), "depth"),
-        (lambda d: d["bands"]["medium"].update(critic="yes"), "true or false"),
+        (lambda d: d["bands"]["medium"].update(open_upper="yes"), "true or false"),
         (lambda d: d["bands"]["small"].update(screens=[8, 99]), "must not end below"),
-        (lambda d: d["documents"].update(medium_min_claims=70), "below large"),
         (lambda d: d.update(over_band_factor=0), "positive"),
-        (lambda d: d["suggest"].append({"band": "large"}), "at least one condition"),
-        (lambda d: d["suggest"].append({"band": "huge", "roles_min": 1}), "band of"),
     ],
 )
 def test_a_bad_data_file_is_refused_with_the_place(

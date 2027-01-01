@@ -41,18 +41,8 @@ from mde_llm_gateway import (
 
 
 def resolve_config(config: CompassConfig | None = None) -> CompassConfig:
-    """The given config, or the default; ``COMPASS_INTERVIEW_ENGINE`` (``legacy`` or ``planner``) overrides which
-    question engine runs, so the AI-planned interview can be tried before it becomes the default."""
+    """The given config, or the default; ``COMPASS_PACKAGE`` (``on`` or ``off``) overrides which talk runs."""
     cfg = config or DEFAULT_CONFIG
-    engine = os.environ.get("COMPASS_INTERVIEW_ENGINE", "").strip().lower()
-    if engine in ("legacy", "planner"):
-        cfg = replace(cfg, interview=replace(cfg.interview, engine=engine))  # type: ignore[arg-type]
-    structure = os.environ.get("COMPASS_STRUCTURE", "").strip().lower()
-    if structure in (
-        "on",
-        "off",
-    ):  # ADR 0017: the structure draft, for mock runs and the owner's browser
-        cfg = replace(cfg, interview=replace(cfg.interview, structure_enabled=structure == "on"))
     package = os.environ.get("COMPASS_PACKAGE", "").strip().lower()
     if package in ("on", "off"):  # D-285: the complete package, and the talk that goes with it
         cfg = replace(cfg, interview=replace(cfg.interview, package_enabled=package == "on"))
@@ -77,7 +67,7 @@ def build_service(
     """``memory=True`` uses the in-memory store (no database); otherwise PostgreSQL (migrated on start).
 
     ``gateway`` replaces the real gateway client (tests inject a scripted one with hand-written model outputs);
-    ``compass_config`` replaces the default configuration (``COMPASS_INTERVIEW_ENGINE`` still overrides the engine)."""
+    ``compass_config`` replaces the default configuration (``COMPASS_PACKAGE`` still overrides the talk)."""
     the_clock = clock or SystemClock()
     the_settings = settings or load_settings()
     catalog = load_catalog()

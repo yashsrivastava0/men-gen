@@ -1,7 +1,6 @@
 id: SB-QP-03
 title: A domain the model is unsure about starts with a typical day and the apps people use, before any mechanics
 tags: [planner, initial, novel-domain]
-engines: [planner]
 steps:
   - say: "We are a beekeeping cooperative in Wayanad and want an app so our members can sell honey"
     expect:

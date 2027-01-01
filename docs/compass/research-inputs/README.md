@@ -104,6 +104,4 @@ Start the live server yourself, then walk the page and press **Download full out
 ! LLM_MODE=live uv run python -m mde_compass --memory --port 8110
 ```
 
-or replay the structure alone on a saved ledger for about USD 0.02:
-`uv run python -m mde_compass.live_structure --replay pune --band medium --mock`. Put the new file here, add it to `RUNS` in
-the test, and update the table above.
+Put the new file here, add it to `RUNS` in the test, and update the table above.

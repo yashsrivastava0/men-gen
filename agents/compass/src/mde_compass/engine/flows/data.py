@@ -50,10 +50,6 @@ def find_phrase(text: str, options: tuple[str, ...]) -> str | None:
 class Policy:
     """Numbers of the flows, from flows.yaml."""
 
-    first_release_max: int
-    min_features: int
-    max_options: int
-    max_named_references: int
     readback_min: int
     split_min_words: int
     max_statements: int
@@ -69,10 +65,6 @@ class Policy:
 def policy() -> Policy:
     raw = load_flows()
     return Policy(
-        first_release_max=int(raw["priorities"]["first_release_max"]),
-        min_features=int(raw["priorities"]["min_features"]),
-        max_options=int(raw["priorities"]["max_options"]),
-        max_named_references=int(raw["references"]["max_named"]),
         readback_min=int(raw["voice"]["min_statements_for_readback"]),
         split_min_words=int(raw["voice"]["min_words_to_split"]),
         max_statements=int(raw["voice"]["max_statements"]),
@@ -83,9 +75,3 @@ def policy() -> Policy:
         locked_max_consumers=int(raw["locked"]["max_preview_consumers"]),
         backedge_max_variants=int(raw["backedge"]["max_variants"]),
     )
-
-
-def number_word(n: int, language: str) -> str:
-    """ "five" / "पाँच" for ``n`` when flows.yaml has it, else the digits."""
-    words: dict[Any, Any] = load_flows()["priorities"]["number_words"]
-    return str(words.get(language, words["en"]).get(n) or words["en"].get(n) or n)

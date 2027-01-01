@@ -33,6 +33,8 @@ const read = (method: string, sign_in: boolean, required = false) => ({ method, 
 
 interface Script { placeholders?: string[]; written?: string[]; journeys?: Record<string, ReturnType<typeof walk>>; results?: Verdict; log?: unknown[] }
 
+const MOVED = '3 values that a newer version added stay in the saved file.';
+
 async function joinWith(s: Script) {
   const paths = buildPaths(await mkdtemp(join(tmpdir(), 'joinh-')), 'app');
   const journeys = s.journeys ?? { 'FLW-001': walk('Borrow', 'SCR-001'), 'FLW-002': walk('Return', 'SCR-001', 'SCR-002'), 'FLW-003': walk('Sign out', 'SCR-001') };
@@ -50,7 +52,9 @@ async function joinWith(s: Script) {
   const state = {
     build: () => build, saveBuild: async (c: Partial<BuildRecord>) => Object.assign(build, c), log: () => {}, tasks: () => [...tasks.values()], changes: () => [],
     task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t), faults: () => [], saveFault: async () => {},
+    say: async (m: { text: string }) => void said.push(m.text),
   };
+  const said: string[] = [];
   const walked: string[][] = [];
   const compared: { call: string; user: string | null }[][] = [];
   const real = createBackend({ processes: {} as never, state: state as never });
@@ -75,15 +79,16 @@ async function joinWith(s: Script) {
       prove: async () => ({ verdict: 'pass', say: '', tests: 3 }),
       sameAnswers: async (o) => (compared.push(o.calls), { verdict: o.calls.length ? 'pass' : 'did-not-run', compared: o.calls.length, first: null, say: '' }),
       restarts: async () => ({ verdict: 'pass', say: '', tests: 1 }),
-      moveData: async () => ({ ok: true, counts: {}, different: [], say: '' }),
+      moveData: async () => ({ ok: true, counts: {}, different: [], say: MOVED }),
     },
     newTask: async (t) => { const made = { id: 'tsk_tables', status: 'running', ...t } as TaskRecord; tasks.set(made.id, made); return made; },
   } satisfies Partial<JoinDeps> as JoinDeps);
-  return { answer: await part.join(), build, walked, compared };
+  return { answer: await part.join(), build, walked, compared, said };
 }
 
 it('walks what can be walked, names the rest as not run, and switches', async () => {
-  const { answer, build, walked } = await joinWith({});
+  const { answer, build, walked, said } = await joinWith({});
+  expect(said).toEqual([expect.stringContaining(MOVED)]); // the person is told, not only the log
   expect(walked).toEqual([['FLW-001'], ['FLW-001']]); // once on each store, and only the one that can be tried
   expect(answer).toMatchObject({ ok: true });
   expect(build.store).toBe('pg');
@@ -100,6 +105,13 @@ it('switches when no journey can be tried, and compares the reads that need no i
   expect([answer.ok, build.store, answer.not_run?.map((n) => n.journey)]).toEqual([true, 'pg', ['FLW-002']]);
 });
 
+it('does not switch when no journey can be walked and some have no test, and says which', async () => {
+  const { answer, build, walked } = await joinWith({ written: ['FLW-002'] }); // FLW-002 walks over the placeholder
+  expect([answer.ok, build.store, walked]).toEqual([false, 'memory', []]);
+  expect(answer.say).toContain('Not tried yet: the journeys on the database.');
+  expect(answer.say).toContain('no test was written for “Borrow”, “Sign out”');
+});
+
 it('a journey that can be tried and did not run still stops the switch', async () => {
   const { answer, build } = await joinWith({ results: 'did-not-run' });
   expect([answer.ok, build.store]).toEqual([false, 'memory']);
@@ -113,7 +125,7 @@ it('a screen that was built after its placeholder is walked again', async () => 
 });
 
 it('a screen stops being a placeholder when a change that wrote it has landed, and not before', () => {
-  const task = (more: Partial<TaskRecord>) => ({ kind: 'screen', screen: null, status: 'done', change: null, files: [], ...more }) as unknown as TaskRecord;
+  const task = (more: Partial<TaskRecord>) => ({ kind: 'screen', screen: null, status: 'done', change: null, files: [], brief: {}, ...more }) as unknown as TaskRecord;
   const change = (id: string, status: string) => ({ id, status }) as unknown as ChangeRecord;
   const stuck = task({ screen: 'SCR-002', status: 'placeholder' });
   const held = task({ screen: 'SCR-002', change: 'chg_held' });
@@ -121,4 +133,8 @@ it('a screen stops being a placeholder when a change that wrote it has landed, a
   const changes = [change('chg_held', 'held'), change('chg_landed', 'done')];
   expect([...placeholderScreens([stuck, held], changes)]).toEqual(['SCR-002']);
   expect([...placeholderScreens([stuck, editor], changes)]).toEqual([]);
+  // the change was tried again and landed without rewriting the screen: its first try says nothing about the app
+  const earlier = { screen: 'SCR-002', change: 'chg_landed', brief: { past: true } };
+  expect([...placeholderScreens([task({ screen: 'SCR-002' }), task({ ...earlier, status: 'placeholder' })], changes)]).toEqual([]);
+  expect([...placeholderScreens([stuck, task(earlier)], changes)]).toEqual(['SCR-002']);
 });

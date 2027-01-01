@@ -1,21 +1,25 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
 import { FINAL, isOpen } from './decide/view.ts';
+import { placeholderScreens } from './effects/verify.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
 
 type Tile = BuildSnapshot['tiles'][number];
 
-function tileState(tasks: TaskRecord[], screen: string): Tile['state'] {
+function tileState(tasks: TaskRecord[], screen: string, empty: Set<string>): Tile['state'] {
   const main = tasks.findLast((t) => t.screen === screen && ['screen', 'example'].includes(t.kind));
   const extra = tasks.findLast((t) => t.screen === screen && ['fix', 'change'].includes(t.kind) && !FINAL.has(t.status));
   const t = extra ?? main;
+  // whether a placeholder stands there is not the newest task's to say: a held change's task does not, an editor's files do
+  if (empty.has(screen) && (t?.status === 'done' || t?.status === 'placeholder')) return 'placeholder';
   if (!t || t.status === 'pending' || t.status === 'cancelled') {
     return tasks.some((x) => x.screen === screen && x.kind === 'tests' && isOpen(x)) ? 'writing tests' : 'waiting';
   }
   if (t.status === 'failed') return 'blocked';
   if (t.status === 'needs_user') return 'needs you';
-  if (t.status === 'done' || t.status === 'placeholder' || t.status === 'publishing' || t.status === 'blocked') return t.status;
+  if (t.status === 'done' || t.status === 'placeholder') return 'done';
+  if (t.status === 'publishing' || t.status === 'blocked') return t.status;
   return t.step === 'checking' ? 'checking' : 'building';
 }
 
@@ -35,10 +39,13 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const shots = state.events().filter((e) => e.type === 'shot.taken' && e.screen);
   const latest = new Map(state.verifications().map((r) => [r.item, r])); // the newest result of each line
   const done = tasks.filter((t) => t.status === 'done');
-  const holes = tasks.filter((t) => ['screen', 'example'].includes(t.kind) && t.status === 'placeholder' && tasks.findLast((x) => x.screen === t.screen && x.kind === t.kind) === t);
+  const empty = placeholderScreens(tasks, state.changes());
+  // a change on hold or dropped, and an earlier try, worked on a copy the app never got: they say nothing about a tile
+  const dropped = new Set(state.changes().filter((c) => c.status === 'held' || c.status === 'cancelled').map((c) => c.id));
+  const ofApp = tasks.filter((t) => !t.brief.past && !(t.change && dropped.has(t.change)));
   return {
     build,
-    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(tasks, s.id), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
+    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
     tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd })),
     questions: current(state.questions()),
@@ -49,7 +56,10 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
     preview: { url: p.memory.previewUrl, version: build.app_version },
     honest: {
       not_run: [...latest.values()].filter((r) => r.verdict === 'did-not-run').length,
-      placeholders: holes.map((t) => `${t.title}: ${t.outcome?.say ?? ''}`),
+      placeholders: [...empty].map((screen) => {
+        const t = tasks.findLast((x) => x.screen === screen && x.status === 'placeholder' && !x.brief.past);
+        return `${t?.title ?? model?.screens[screen]?.title ?? screen}: ${t?.outcome?.say ?? ''}`;
+      }),
       degraded: done.filter((t) => t.degraded.length).map((t) => `${t.title}: ${t.degraded.join(', ')}`),
       never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
       stand_in: /stand.?in/i.test(model?.source.label ?? ''),

@@ -36,8 +36,8 @@ ACTIONS: tuple[str, ...] = (
     "pause",
     "resume",
     "drive",  # {mode: tap_recommended|you_decide|skip, until: STATE, max: n}
-    "upload",  # {name, text}: a document added mid-interview (planner path)
-    "edit_answer",  # {card: first|last|Q-003, value, custom}: edit an earlier answer (planner path)
+    "upload",  # {name, text}: a document added mid-interview
+    "edit_answer",  # {card: first|last|Q-003, value, custom}: edit an earlier answer
     "say_many",  # [text, ...]: several typed messages, one turn each
     "answer_texts",  # [text, ...]: typed answers to the cards on screen, one per card, in order
 )
@@ -51,9 +51,6 @@ class SlotExpect(BaseModel):
     contains: list[str] | str | None = None  # case-insensitive, over the item's value
     not_contains: list[str] | str | None = None
     contains_any: list[str] | None = None
-    # also accepted on the planner path only (it normalizes the user's words to the registry's value, for example
-    # "we earn from ads" -> "advertising"); the legacy expectation above stays as it was
-    planner_contains_any: list[str] | None = None
     equals: Any = None
     filled: bool | None = None
     status: list[str] | str | None = None
@@ -76,7 +73,7 @@ class SlotExpect(BaseModel):
 
 
 class FactsExpect(BaseModel):
-    """Checks on the fact ledger (planner path). Texts match statement or quote, case-insensitively."""
+    """Checks on the fact ledger. Texts match statement or quote, case-insensitively."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -98,7 +95,7 @@ class FactsExpect(BaseModel):
 
 
 class QaExpect(BaseModel):
-    """Checks on the question and answer ledger (planner path)."""
+    """Checks on the question and answer ledger."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -126,7 +123,7 @@ class QaExpect(BaseModel):
 
 
 class InterviewExpect(BaseModel):
-    """Checks on the audit block ``meta.interview`` and the planner runs (planner path)."""
+    """Checks on the audit block ``meta.interview`` and the planner runs."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -150,7 +147,7 @@ class InterviewExpect(BaseModel):
 
 
 class CallsExpect(BaseModel):
-    """How often the engine called each model call (planner path with a provider fixture or a traced gateway)."""
+    """How often the engine called each model call (with a provider fixture or a traced gateway)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -169,7 +166,7 @@ class CallsExpect(BaseModel):
 
 
 class BatchExpect(BaseModel):
-    """Checks on the last ``question_batch`` event of the step: the batch the person is given (planner path)."""
+    """Checks on the last ``question_batch`` event of the step: the batch the person is given."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -202,24 +199,6 @@ class BatchExpect(BaseModel):
         default_factory=list
     )  # origins present: planner | followup | fallback
     ui_mode: str | None = None  # one_at_a_time | answer_all
-
-
-class StructureExpect(BaseModel):
-    """What the structure of the app (ADR 0017) must look like after a step: size band, counts, no error from the
-    checks of the band, and that the model never locked a record."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    absent: bool | None = None  # no modules, screens, flows or entities at all
-    band: str | None = None  # the size band recorded in meta.interview
-    source: str | None = None  # tier | document | suggested | user
-    modules_min: int | None = None
-    screens_min: int | None = None
-    screens_max: int | None = None
-    flows_min: int | None = None
-    entities_min: int | None = None
-    no_error_issues: bool | None = None  # the checks of the band find no error-severity issue
-    none_locked: bool | None = None  # no structure record is Locked (the model never locks)
 
 
 class Expect(BaseModel):
@@ -262,13 +241,12 @@ class Expect(BaseModel):
     version_unchanged: bool | None = None
     no_error: bool | None = None  # default True for every step: no `error` events
     slots: dict[str, SlotExpect] = Field(default_factory=dict)
-    # --- the interview memory (planner path) --------------------------------------------------------------
+    # --- the interview memory --------------------------------------------------------------
     facts: FactsExpect | None = None
     qa: QaExpect | None = None
     interview: InterviewExpect | None = None
     calls: CallsExpect | None = None
     batch: BatchExpect | None = None
-    structure: StructureExpect | None = None
     brief_contains: list[str] = Field(default_factory=list)  # anywhere in the Brief's content
     brief_not_contains: list[str] = Field(default_factory=list)
     domain_facts_contains: list[str] = Field(default_factory=list)  # in a domain_facts row
@@ -350,18 +328,11 @@ class Scenario(BaseModel):
     contributors: list[ContributorSpec] = Field(default_factory=list)
     known_issue: str | None = None  # BUG-n: strict xfail while the product behaviour is wrong
     known_issue_note: str = ""
-    # the question engines the script can run on. A script limited to ``legacy`` asserts the frame queue's own
-    # behaviour and says why in ``engines_reason``; ``SB-QP-xx`` scripts run on the planner only.
-    engines: list[str] = Field(default_factory=lambda: ["legacy", "planner"])
-    engines_reason: str = ""
-    # a strict xfail on the planner path only (the legacy path passes): the planner path has a product defect
     policy: dict[str, Any] = Field(
         default_factory=dict
     )  # InterviewPolicy fields for this scenario only
-    planner_known_issue: str | None = None
-    planner_known_issue_note: str = ""
     # hand-written model outputs per call id (a file under ``providers/``, relative to the scenario directory).
-    # Empty means "providers/<id>.yaml if it exists". Planner path only.
+    # Empty means "providers/<id>.yaml if it exists".
     provider: str = ""
     source_dir: str = Field(
         default="", exclude=True
@@ -375,13 +346,6 @@ class Scenario(BaseModel):
     def _id(cls, v: str) -> str:
         if not v.startswith("SB-") and not v.startswith("PERSONA-"):
             raise ValueError("scenario ids look like SB-IV-01 or PERSONA-silent")
-        return v
-
-    @field_validator("engines")
-    @classmethod
-    def _engines(cls, v: list[str]) -> list[str]:
-        if not v or any(e not in ("legacy", "planner") for e in v):
-            raise ValueError("engines is a non-empty list of legacy and planner")
         return v
 
     @field_validator("mode")

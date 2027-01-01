@@ -310,10 +310,6 @@ def preflight(
             )
         if _truthy(env.get("MDE_FORBID_LIVE")) or _truthy(env.get("FORBID_LIVE")):
             reasons.append("MDE_FORBID_LIVE is set: live calls are forbidden in this process")
-        if env.get("COMPASS_INTERVIEW_ENGINE", "").strip().lower() == "legacy":
-            reasons.append(
-                "COMPASS_INTERVIEW_ENGINE=legacy would override the planner engine this batch measures"
-            )
         if api_key_present is False:
             reasons.append(
                 "OPENAI_API_KEY is not set (only its presence is checked, never its value)"
@@ -906,8 +902,6 @@ async def play_session(ctx: RunContext, sdef: SessionDef) -> SessionData:
         raise RuntimeError(
             f"the service runs in {svc.mode_label} mode but this run is {ctx.mode}: refusing to go on"
         )
-    if svc.config.interview.engine != "planner":
-        raise RuntimeError("the planner engine is not active (COMPASS_INTERVIEW_ENGINE=legacy?)")
     conv = await Conversation.start(svc, locale=sdef.start_locale)
     sd = SessionData(sdef=sdef, session_id=conv.session_id)
     ctx.sessions.append(sd)
@@ -2105,13 +2099,11 @@ def write_report(report: Mapping[str, Any], out_dir: Path, batch_id: str, mode: 
 
 # ===================================================================================== service factory
 def planner_config(base: CompassConfig = DEFAULT_CONFIG) -> CompassConfig:
-    """The default configuration with the AI-planned interview forced on. The batch players answer card by card,
-    so they ask for the one-at-a-time layout; the live check of the batch form is a P7 item (ADR 0016)."""
+    """The default configuration for the batch players: they answer card by card, so they ask for the one-at-a-time
+    layout; the live check of the batch form is a P7 item (ADR 0016)."""
     return dataclasses.replace(
         base,
-        interview=dataclasses.replace(
-            base.interview, engine="planner", default_ui_mode="one_at_a_time"
-        ),
+        interview=dataclasses.replace(base.interview, default_ui_mode="one_at_a_time"),
     )
 
 

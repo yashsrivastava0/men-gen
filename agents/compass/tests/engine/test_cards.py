@@ -1,20 +1,20 @@
-"""Card requests, every validation rule of prompt 6.3, assembly, the fallback card and answers to writes."""
+"""The wording rules of a question card, the fallback card and answers to writes."""
 
 from __future__ import annotations
 
 import pytest
 
 from mde_compass.catalog.loader import load_catalog
-from mde_compass.domain.cards import Card, CardOption
+from mde_compass.domain.cards import Card, CardOption, YouDecide
 from mde_compass.engine.cards import (
     CardRefused,
     CardWrite,
     answer_to_writes,
-    assemble_card,
-    can_decline_to_answer,
+    check_grounding,
+    check_language,
+    check_sets,
+    check_wording,
     fallback_card,
-    skip_allowed,
-    validate_card,
     you_decide_writes,
 )
 from mde_compass.engine.ports import CardDraft, CardRequest
@@ -63,7 +63,30 @@ def request(**kw: object) -> CardRequest:
 def check(
     draft: CardDraft, req: CardRequest | None = None, *, language: str = "en", user_text: str = ""
 ) -> list[str]:
-    return validate_card(draft, req or request(), CATALOG, language=language, user_text=user_text)
+    """Every wording rule on one card, as the question validators apply them."""
+    req = req or request()
+    needs = req.card_type == "choose_one"
+    return [
+        *(e for o in draft.options for e in check_sets(o, req, CATALOG, needs_sets=needs)),
+        *check_wording(draft, user_text, req, language),
+        *check_language(draft, language, user_text),
+        *check_grounding(draft, req, user_text),
+    ]
+
+
+def card_of(draft: CardDraft, req: CardRequest, **kw: object) -> Card:
+    first = next((o for o in draft.options if o.recommended), None)
+    return Card(
+        id="Q-004",
+        frame=req.frame_id,
+        slots=req.slots,
+        type=req.card_type,
+        question=draft.question,
+        options=draft.options,
+        you_decide=YouDecide(enabled=not req.must_confirm, assumes=first.id if first else None),
+        must_confirm=req.must_confirm,
+        **kw,  # type: ignore[arg-type]
+    )
 
 
 def has(errors: list[str], prefix: str) -> bool:
@@ -72,27 +95,6 @@ def has(errors: list[str], prefix: str) -> bool:
 
 def test_a_good_card_passes() -> None:
     assert check(good_draft()) == []
-
-
-def test_exactly_three_distinct_options() -> None:
-    d = good_draft()
-    assert has(check(good_draft(options=d.options[:2])), "options.count")
-    dup = [d.options[0], d.options[1], d.options[1].model_copy(update={"id": "C"})]
-    assert has(check(good_draft(options=dup)), "options.distinct")
-    same_ids = [o.model_copy(update={"id": "A"}) for o in d.options]
-    assert has(check(good_draft(options=same_ids)), "options.ids")
-
-
-def test_exactly_one_recommended_with_a_reason() -> None:
-    d = good_draft()
-    none = [o.model_copy(update={"recommended": False}) for o in d.options]
-    assert has(check(good_draft(options=none)), "recommended.count")
-    two = [o.model_copy(update={"recommended": True, "reason": "r"}) for o in d.options[:2]] + [
-        d.options[2]
-    ]
-    assert has(check(good_draft(options=two)), "recommended.count")
-    no_reason = [d.options[0].model_copy(update={"reason": ""}), *d.options[1:]]
-    assert has(check(good_draft(options=no_reason)), "recommended.reason")
 
 
 def test_option_sets_must_be_valid_values_for_the_slot() -> None:
@@ -115,28 +117,8 @@ def test_option_sets_must_be_valid_values_for_the_slot() -> None:
     assert check(good_draft(question="How will people sign in?", options=enum_ok), login) == []
 
 
-def test_question_and_option_length_limits() -> None:
-    long_q = "How exactly will the app earn money over the next several years for all of its users and also for its partners and suppliers"
-    assert has(check(good_draft(question=long_q)), "question.long")
-    d = good_draft()
-    long_label = [
-        d.options[0].model_copy(
-            update={"label": "A very small fee that is charged on each and every single order"}
-        ),
-        *d.options[1:],
-    ]
-    assert has(check(good_draft(options=long_label)), "options.long")
-    assert has(check(good_draft(question="")), "question.empty")
-
-
 def test_one_idea_per_card() -> None:
     assert has(check(good_draft(question="How will it earn? Who pays?")), "one_idea")
-
-
-def test_no_declined_capability_in_a_card() -> None:
-    d = good_draft()
-    game = [d.options[0].model_copy(update={"label": "A fee on each game session"}), *d.options[1:]]
-    assert has(check(good_draft(options=game)), "capability.declined")
 
 
 def test_neutral_wording_and_no_statistics() -> None:
@@ -249,59 +231,6 @@ def test_pick_many_checklist_rules_and_custom_flag() -> None:
         }
     )
     assert check(flagged, req) == []
-    ticked_guess = ok.model_copy(
-        update={"options": [feat("a", "Browse the catalogue", ticked=True), *ok.options[1:]]}
-    )
-    assert has(check(ticked_guess, req), "ticked.basis")
-    too_few = ok.model_copy(update={"options": ok.options[:1]})
-    assert has(check(too_few, req), "options.count")
-
-
-def test_assemble_adds_id_progress_and_always_on_controls() -> None:
-    card = assemble_card(
-        good_draft(), request(), card_id="Q-004", n=3, of_about=7, language="en", catalog=CATALOG
-    )
-    assert card.id == "Q-004"
-    assert card.progress is not None
-    assert (card.progress.n, card.progress.of_about) == (3, 7)
-    assert card.custom_input.enabled
-    assert card.custom_input.placeholder
-    assert card.you_decide.enabled
-    assert card.you_decide.assumes == "A"
-    assert card.skip.enabled
-    assert card.language == "en"
-    assert not card.must_confirm
-    later = assemble_card(
-        good_draft(), request(), card_id="Q-005", n=9, of_about=7, language="en", catalog=CATALOG
-    )
-    assert later.progress is not None
-    assert later.progress.of_about == 9  # N never falls below n
-
-
-def test_must_confirm_cards_refuse_you_decide_and_skip() -> None:
-    req = request(frame_id="login_and_accounts", slots=["auth.methods"], must_confirm=True)
-    d = good_draft(
-        options=[
-            opt(
-                "A",
-                "Phone code",
-                "phone_otp",
-                slot="auth.methods",
-                recommended=True,
-                reason="Simple.",
-            ),
-            opt("B", "Email and password", "email_password", slot="auth.methods"),
-            opt("C", "No sign in", "no_sign_in", slot="auth.methods"),
-        ]
-    )
-    card = assemble_card(d, req, card_id="Q-009", n=5, of_about=8, language="en", catalog=CATALOG)
-    assert card.must_confirm
-    assert not card.you_decide.enabled
-    assert not card.skip.enabled
-    assert not can_decline_to_answer(card)
-    assert not skip_allowed(card)
-    with pytest.raises(CardRefused):
-        you_decide_writes(card)
 
 
 @pytest.mark.parametrize("slot_id", [s for s, d in CATALOG.slots.items()])
@@ -340,9 +269,7 @@ def test_fallback_card_from_a_frame_and_hindi_script() -> None:
 
 
 def choose_card() -> Card:
-    return assemble_card(
-        good_draft(), request(), card_id="Q-004", n=1, of_about=5, language="en", catalog=CATALOG
-    )
+    return card_of(good_draft(), request())
 
 
 def test_choose_one_tap_writes_the_options_sets() -> None:
@@ -380,9 +307,7 @@ def test_pick_many_merges_list_values_and_flags_custom_features() -> None:
             CardOption(id="b", label="Search", sets={"scope.features": [{"name": "Search"}]}),
         ],
     )
-    card = assemble_card(
-        draft, req, card_id="Q-007", n=2, of_about=6, language="en", catalog=CATALOG
-    )
+    card = card_of(draft, req)
     writes = answer_to_writes(card, ["a", "b"], "a loyalty wallet", CATALOG)
     assert writes[0].slot_id == "scope.features"
     assert writes[0].value == [{"name": "Browse"}, {"name": "Search"}]
@@ -406,9 +331,7 @@ def test_enum_list_slots_get_lists() -> None:
             CardOption(id="b", label="Email", sets={"auth.methods": "email_password"}),
         ],
     )
-    card = assemble_card(
-        draft, req, card_id="Q-008", n=2, of_about=6, language="en", catalog=CATALOG
-    )
+    card = card_of(draft, req)
     assert answer_to_writes(card, ["a", "b"], None, CATALOG)[0].value == [
         "phone_otp",
         "email_password",
@@ -454,9 +377,7 @@ def test_priority_keeps_ranked_order() -> None:
             CardOption(id="b", label="Search", sets={"scope.priority": "nice"}),
         ],
     )
-    card = assemble_card(
-        draft, req, card_id="Q-012", n=1, of_about=4, language="en", catalog=CATALOG
-    )
+    card = card_of(draft, req)
     assert answer_to_writes(card, ["b", "a"], None, CATALOG)[0].value == "nice"
 
 
@@ -465,6 +386,11 @@ def test_you_decide_uses_the_recommended_option_as_assumed() -> None:
     assert writes == [
         CardWrite("idea.business_model", "per_transaction_fee", "assumed", None, False)
     ]
+
+
+def test_you_decide_is_refused_on_a_card_that_must_be_confirmed() -> None:
+    with pytest.raises(CardRefused):
+        you_decide_writes(card_of(good_draft(), request(must_confirm=True)))
 
 
 def test_you_decide_on_a_form_assumes_nothing_here() -> None:
@@ -520,17 +446,14 @@ def test_the_catalog_fallback_cards_obey_the_card_rules_except_known_copy_issues
                 options=card.options,
                 language=lang,
             )
-            assert validate_card(draft, req, CATALOG, language=lang) == [], (slot_id, lang)
+            assert check(draft, req, language=lang) == [], (slot_id, lang)
 
 
-def test_hostile_card_text_validates_in_linear_time() -> None:
+def test_hostile_card_text_is_checked_in_linear_time() -> None:
     import time
 
     huge = "word " * 40_000
     start = time.perf_counter()
-    errors = check(good_draft(question=huge, why_we_ask=huge))
-    assert time.perf_counter() - start < 2.0
-    assert has(errors, "question.long")
-    start = time.perf_counter()
+    check(good_draft(question=huge, why_we_ask=huge))
     answer_to_writes(choose_card(), None, huge, CATALOG)
-    assert time.perf_counter() - start < 1.0
+    assert time.perf_counter() - start < 2.0

@@ -31,7 +31,7 @@ async def _needle() -> dict | None:
 
     if not NEEDLE_SCENARIO.exists():
         return None
-    result = await run_scenario(load_scenario(NEEDLE_SCENARIO), engine="planner")
+    result = await run_scenario(load_scenario(NEEDLE_SCENARIO))
     return {"scenario": "SB-QP-20", "present": result.ok, "failure": result.failure}
 
 
@@ -42,24 +42,24 @@ def _quiet() -> None:
     structlog.configure(wrapper_class=structlog.make_filtering_bound_logger(logging.CRITICAL))
 
 
-async def run(only: list[str] | None = None, engine: str = "legacy") -> dict:
+async def run(only: list[str] | None = None) -> dict:
     from mde_compass.scenarios import load_dir, run_scenario
     from mde_compass.scenarios.metrics import aggregate, collect
 
     extras: dict = {}
-    if engine == "planner" and not only:
+    if not only:
         from mde_compass.scenarios.followups import measure_followups
 
-        extras["followups"] = await measure_followups(engine)
+        extras["followups"] = await measure_followups()
         extras["needle"] = await _needle()
     outcomes = []
     for _path, scn in load_dir(PERSONA_DIR):
         key = scn.id.removeprefix("PERSONA-")
         if only and key not in only:
             continue
-        result = await run_scenario(scn, engine=engine)  # type: ignore[arg-type]
+        result = await run_scenario(scn)
         outcomes.append(await collect(result))
-    return aggregate(outcomes, engine=engine, extras=extras)
+    return aggregate(outcomes, extras=extras)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -67,17 +67,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--only", default="", help="comma separated persona names")
     parser.add_argument("--no-write", action="store_true", help="print only, write no report file")
-    parser.add_argument(
-        "--engine",
-        choices=("legacy", "planner"),
-        default="legacy",
-        help="the question engine to run (default legacy until the lead flips it)",
-    )
     args = parser.parse_args(argv)
     _quiet()
     from mde_compass.scenarios.metrics import dumps
 
-    report = asyncio.run(run([s for s in args.only.split(",") if s] or None, args.engine))
+    report = asyncio.run(run([s for s in args.only.split(",") if s] or None))
     report["generated_at"] = datetime.now(UTC).isoformat()
     text = dumps(report)
     if not args.no_write:

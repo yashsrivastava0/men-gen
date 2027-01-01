@@ -130,10 +130,10 @@ rules:
           hi: "एडमिन को लोगों और भूमिकाओं को सँभालने का तरीका चाहिए।"
 
 # checks: what each structure check means (ADR 0017). severity: error (must be fixed or shown to the person) or warn
-# (shown, never blocks). fix: who handles it. ``code`` = deterministic fix in code (prune a dangling pointer, rename a
-# duplicate, retype a money field, drop an empty flow, attach an unused entity), ``repair`` = the model pass fixes what
-# the drafter got wrong, ``expand`` = the model pass adds what is thin or missing (the only trigger of expansion), none =
-# only reported. The total size (``thin_draft``, ``over_band``) is only ever reported: a band is guidance, not a quota.
+# (shown, never blocks). fix: what it would take to put it right. ``code`` = a tidy-up (a dangling pointer, a duplicate
+# name, a money field of another type, an empty flow, an unused entity), ``repair`` = a record is wrong, ``expand`` =
+# something is thin or missing, none = nothing to do. The checks only report: the complete package is what changes the
+# structure. The total size (``thin_draft``, ``over_band``) is guidance, not a quota.
 checks:
   dangling_ref: {severity: error, fix: code}
   screen_without_module: {severity: error, fix: code}
@@ -166,6 +166,5 @@ checks:
   over_band: {severity: warn, fix: none}
   fact_orphan: {severity: warn, fix: expand}
   rule_unmet: {severity: warn, fix: repair}
-  critic_finding: {severity: warn, fix: repair}
   unknown_pattern: {severity: warn, fix: code}
   unknown_field_type: {severity: warn, fix: code}

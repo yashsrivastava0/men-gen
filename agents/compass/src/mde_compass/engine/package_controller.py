@@ -85,7 +85,7 @@ class PackageController:
     # ------------------------------------------------------------------------------------------------ guards
     @property
     def enabled(self) -> bool:
-        return bool(self.svc.config.interview.package_enabled and self.svc.interview.active)
+        return bool(self.svc.config.interview.package_enabled)
 
     def written(self, brief: Brief) -> bool:
         """Whether this Brief is led by its package. An older session has none and goes on as it always did."""

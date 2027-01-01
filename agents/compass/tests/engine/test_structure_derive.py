@@ -11,7 +11,8 @@ import pytest
 from mde_compass.catalog.size_bands import get_band
 from mde_compass.domain.brief import Brief, DomainFact, IntegrationRecord
 from mde_compass.domain.common import BriefItem, Provenance
-from mde_compass.domain.situation import DiscoveryPlan, DomainHypothesis, SituationProfile
+from mde_compass.domain.interview import InterviewBlock
+from mde_compass.domain.situation import DiscoveryPlan, DomainHypothesis
 from mde_compass.domain.structure import (
     EntityRecord,
     FlowRecord,
@@ -94,56 +95,21 @@ def test_a_screen_for_a_feature_set_for_later_is_later() -> None:
 # ------------------------------------------------------------------------------------------------ band
 
 
-def test_the_band_is_the_tiers_raised_by_a_document_or_set_by_the_person() -> None:
-    assert derive.effective_band("quick") == ("small", "tier")
-    assert derive.effective_band("standard") == ("medium", "tier")
-    assert derive.effective_band("thorough") == ("large", "tier")
-    assert derive.effective_band("quick", claims=30) == ("medium", "document")
-    assert derive.effective_band("quick", claims=80) == ("large", "document")
-    assert derive.effective_band("thorough", claims=30) == (
-        "large",
-        "tier",
-    )  # a document never lowers it
-    assert derive.effective_band("thorough", override="small") == (
-        "small",
-        "user",
-    )  # the person's word wins
-    assert derive.effective_band("quick", override="nonsense") == ("small", "tier")
-
-
-def _idea(**changes: object) -> Brief:
+def test_the_band_is_the_recorded_one_else_the_tiers() -> None:
     brief = Brief()
-    for key, value in changes.items():
-        setattr(brief.meta, key, value)
-    return brief
+    assert derive.band_of_brief(brief) == ("medium", "tier")  # no tier chosen: Standard
+    brief.meta.plan = DiscoveryPlan(interview_budget="thorough")
+    assert derive.band_of_brief(brief) == ("large", "tier")
+    brief.meta.interview = InterviewBlock(size_band="small", size_source="user")
+    assert derive.band_of_brief(brief) == ("small", "user")  # what an older Brief recorded wins
 
 
-def test_a_big_idea_in_a_small_tier_is_suggested_a_larger_band_and_a_fitting_one_is_not() -> None:
-    enterprise = _idea(situation_profile=SituationProfile(size_stakes="enterprise"))
-    assert derive.suggest_band(enterprise, "small") == "large"
-    assert derive.suggest_band(enterprise, "large") is None
-    assert derive.suggest_band(_idea(), "small") is None  # no signal: no suggestion
-    assert derive.suggest_band(_idea(plan=DiscoveryPlan(depth="large")), "medium") == "large"
-
-
-def test_roles_apps_and_features_count_toward_the_suggestion() -> None:
-    brief = sample_app()  # 3 roles and 2 apps: a medium app
-    assert derive.suggest_band(brief, "small") == "medium"
-    assert derive.suggest_band(brief, "medium") is None
-    hypothesis = DomainHypothesis(
-        likely_roles=["customer", "Customer", "courier", "owner", "admin", "support", "driver"]
-    )
-    assert (
-        derive.suggest_band(_idea(hypothesis=hypothesis), "small") == "large"
-    )  # six distinct roles named by the idea
-
-
-def test_the_drafted_size_is_over_under_or_fits_its_band() -> None:
+def test_the_planned_size_is_over_under_or_fits_its_band() -> None:
     brief = sample_app()  # 13 screens
     assert derive.size_verdict(brief, get_band("small")) == "fits"
     assert derive.size_verdict(brief, get_band("medium")) == "under"
     assert derive.size_verdict(brief, get_band("large")) == "under"
-    brief.screens = brief.screens * 2  # 26: over a small band (15 x 1.25)
+    brief.screens = brief.screens * 2  # 26: over a small band (20 x 1.25)
     assert derive.size_verdict(brief, get_band("small")) == "over"
 
 

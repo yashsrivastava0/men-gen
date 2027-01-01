@@ -114,91 +114,17 @@ def test_a_planned_card_belongs_to_a_frame_through_the_needs_it_serves() -> None
         need_ids=["idea.business_model"],
     )  # fmt: skip
     assert "idea.business_model" in frame_slots(["business_model"])
-    assert in_frame(planned, ["business_model"], "planner")
-    assert not in_frame(planned, ["business_model"], "legacy")  # the legacy engine names its frame
-    assert not in_frame(planned, ["who_and_where"], "planner")
-    legacy = planned.model_copy(update={"frame": "business_model", "need_ids": []})
-    assert in_frame(legacy, ["business_model"], "legacy")
+    assert in_frame(planned, ["business_model"])
+    assert not in_frame(planned, ["who_and_where"])
+    plain = planned.model_copy(update={"frame": "business_model", "need_ids": []})
+    assert in_frame(plain, ["business_model"])  # a catalog card names its frame itself
     assert frame_slots(["no_such_frame"]) == frozenset()
 
 
-def test_the_engine_config_selects_the_question_engine_and_nothing_else() -> None:
+def test_a_scenario_runs_card_by_card_and_may_change_the_policy() -> None:
     from mde_compass.config import DEFAULT_CONFIG
-    from mde_compass.scenarios.runner import engine_config
+    from mde_compass.scenarios.runner import scenario_config
 
-    assert engine_config("planner").interview.engine == "planner"
-    assert engine_config("legacy").interview.engine == "legacy"
-    assert engine_config("planner").questions == DEFAULT_CONFIG.questions
-
-
-def test_planner_only_slot_values_are_accepted_on_the_planner_path_only() -> None:
-    exp = SlotExpect(contains_any=["ads"], planner_contains_any=["advertising"])
-    brief = {"idea": {"business_model": {"value": "advertising", "tier": "Default"}}}
-    assert check_slot(brief, "idea.business_model", exp, "planner") == []
-    assert check_slot(brief, "idea.business_model", exp, "legacy") != []
-
-
-def test_a_scenario_can_be_limited_to_one_engine_and_must_name_a_known_one() -> None:
-    scn = Scenario.model_validate(
-        {"id": "SB-X-1", "engines": ["planner"], "steps": [{"say": "hi"}]}
-    )
-    assert scn.engines == ["planner"]
-    with pytest.raises(ValueError):
-        Scenario.model_validate({"id": "SB-X-1", "engines": ["robot"], "steps": [{"say": "hi"}]})
-
-
-# ---------------------------------------------------------------------------------- the structure expectation
-
-
-async def _structured_conv(*, enabled: bool):  # type: ignore[no-untyped-def]
-    from mde_compass.domain.events import Command
-    from mde_compass.scenarios.runner import new_service
-    from mde_compass.testing import Conversation
-
-    svc = new_service("planner", policy={"structure_enabled": enabled})
-    conv = await Conversation.start(svc)
-    await conv.send(Command(event_id=conv._id(), name="budget_quick"))  # type: ignore[arg-type]
-    await conv.say("I run a tiffin service in Pune and want an app for it")
-    await conv.drive_to_review(max_steps=40)
-    return conv
-
-
-async def test_the_structure_expectation_passes_for_what_is_there_and_names_what_is_not() -> None:
-    from mde_compass.scenarios.models import StructureExpect
-    from mde_compass.scenarios.runner import check_structure
-
-    conv = await _structured_conv(enabled=True)
-    good = StructureExpect(
-        absent=False,
-        band="small",
-        source="tier",
-        modules_min=1,
-        screens_min=1,
-        no_error_issues=True,
-        none_locked=True,
-    )
-    assert await check_structure(good, conv) == []
-    wrong = StructureExpect(absent=True, band="large", screens_min=500, screens_max=1)
-    errs = await check_structure(wrong, conv)
-    assert len(errs) == 4 and any("band 'large' expected" in e for e in errs)
-    assert any("none expected" in e for e in errs) and any(
-        "at least 500 screens" in e for e in errs
-    )
-
-
-async def test_the_structure_expectation_sees_a_session_without_a_draft() -> None:
-    from mde_compass.scenarios.models import StructureExpect
-    from mde_compass.scenarios.runner import check_structure
-
-    conv = await _structured_conv(enabled=False)
-    assert await check_structure(StructureExpect(absent=True), conv) == []
-    errs = await check_structure(StructureExpect(absent=False, modules_min=1), conv)
-    assert any("a draft was expected" in e for e in errs)
-
-
-def test_a_scenarios_policy_reaches_a_service_made_without_a_provider_fixture() -> None:
-    from mde_compass.scenarios.runner import new_service
-
-    assert new_service("planner").config.interview.structure_enabled is False
-    on = new_service("planner", policy={"structure_enabled": True})
-    assert on.config.interview.structure_enabled is True
+    assert scenario_config().interview.default_ui_mode == "one_at_a_time"
+    assert scenario_config({"standard_max": 3}).interview.standard_max == 3
+    assert scenario_config().questions == DEFAULT_CONFIG.questions

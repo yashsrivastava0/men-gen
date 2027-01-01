@@ -1,7 +1,6 @@
 id: SB-QP-14
 title: When every planned question is rejected twice the flagged fallback is used, counted and never silent
 tags: [planner, fallback]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:

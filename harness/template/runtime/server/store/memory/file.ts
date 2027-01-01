@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import type { Dump } from '../contract';
 import { StoreError } from '../contract';
 
-export interface StoreFile { app: string; shape: number; version: string; data: string; clock_offset_ms: number; checksum: string; tables: Dump }
+/** `unknown`: what the writing version kept without knowing it (checks.unknownIn): a removed thing, a newer version's. */
+export interface StoreFile { app: string; shape: number; version: string; data: string; clock_offset_ms: number; unknown?: string[]; checksum: string; tables: Dump }
 const sum = (tables: Dump): string => createHash('sha256').update(JSON.stringify(tables)).digest('hex');
 
 export function readStoreFile(path: string): StoreFile {

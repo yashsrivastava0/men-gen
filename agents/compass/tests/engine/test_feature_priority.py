@@ -1,16 +1,13 @@
 """Prompt 13, fix 3 (CMP-04): "ready on day one" and "can follow later" set the features' priority.
 
 The pure rules of ``engine/feature_priority`` first, then the service in mock mode: the priorities are set after the
-Brief is compiled, they survive ``_seed`` (which rebuilds the Brief from the slots), the structure draft reads them, and
-a priority the person set by hand in the review is never overwritten."""
+Brief is compiled, they survive ``_seed`` (which rebuilds the Brief from the slots), and a priority the person set by hand in the review is never overwritten."""
 
 from __future__ import annotations
 
 import dataclasses
 from datetime import UTC, datetime
 from typing import Any
-
-import pytest
 
 from mde_compass.calls.compile_brief.ledger import parse_ledger
 from mde_compass.catalog.loader import load_catalog
@@ -193,10 +190,7 @@ def test_nothing_stated_leaves_the_brief_and_the_slots_untouched() -> None:
 
 # ---------------------------------------------------------------------------------- the service, in mock mode
 def planner_service() -> Service:
-    """The planner engine with the structure draft on (it is off by default so other tests keep their call counts)."""
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine="planner", structure_enabled=True
-    )
+    interview = DEFAULT_CONFIG.interview
     config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
     return build_service(memory=True, clock=FakeClock(), compass_config=config)
 
@@ -265,26 +259,6 @@ async def test_the_compiled_brief_gets_the_stated_priorities_and_seeding_keeps_t
     await svc._seed(turn)  # rebuilds the Brief from the slots
     assert priorities(turn) == WANTED
     assert {f.scope_status for f in turn.brief.scope} == {"in"}
-
-
-async def test_the_structure_draft_reads_the_stated_priorities(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    svc = planner_service()
-    turn = await stated_turn(svc)
-    seen: list[dict[str, str]] = []
-    original = svc.structure._input
-
-    def spy(t: _Turn, **kwargs: Any) -> Any:
-        inp = original(t, **kwargs)
-        seen.append({f.name: f.priority for f in inp.brief.scope})
-        return inp
-
-    monkeypatch.setattr(svc.structure, "_input", spy)
-    turn.state = "SEEDING"
-    await svc._advance(turn)
-    assert seen and seen[0] == WANTED  # the draft of the seeding wave
-    assert priorities(turn) == WANTED
 
 
 async def test_a_hand_set_priority_survives_a_later_compile() -> None:

@@ -107,9 +107,7 @@ def test_priority_is_set_on_the_persons_own_features_by_name_and_nothing_else_ch
 
 # ------------------------------------------------------------------------------------------- through the Service
 def planner_service() -> Service:
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine="planner", default_ui_mode="one_at_a_time"
-    )
+    interview = dataclasses.replace(DEFAULT_CONFIG.interview, default_ui_mode="one_at_a_time")
     return build_service(
         memory=True,
         clock=FakeClock(),

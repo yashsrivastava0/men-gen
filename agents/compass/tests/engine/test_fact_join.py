@@ -241,9 +241,7 @@ def _service() -> Any:
     from mde_compass.compose import build_service
     from mde_compass.config import DEFAULT_CONFIG
 
-    interview = dataclasses.replace(
-        DEFAULT_CONFIG.interview, engine="planner", default_ui_mode="one_at_a_time"
-    )
+    interview = dataclasses.replace(DEFAULT_CONFIG.interview, default_ui_mode="one_at_a_time")
     config = dataclasses.replace(DEFAULT_CONFIG, interview=interview)
     return build_service(memory=True, clock=FakeClock(), compass_config=config)
 

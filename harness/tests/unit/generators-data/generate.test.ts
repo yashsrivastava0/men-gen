@@ -7,12 +7,14 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import type { AppModel, ModelOp, SharedRecord } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT, listFiles, readJson, sha256 } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, listFiles, readJson, sha256, signsIn } from '../../../src/core/index.ts';
 import { dataOutputs, dataSeeds } from '../../../src/generators/data/index.ts';
 import { formulaRules, ruleFunction } from '../../../src/generators/data/formulas.ts';
-import { reloadFacts, signsIn } from '../../../src/generators/data/reload.ts';
+import { reloadFacts } from '../../../src/generators/data/reload.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { createGenerators } from '../../../src/generators/index.ts';
+import { convertBook } from '../../../src/intake/convert/index.ts';
+import { readBook } from '../../../src/intake/index.ts';
 import { sampleModel, sampleNames } from '../intake/samples.ts';
 
 const made: string[] = [];
@@ -89,10 +91,10 @@ test('only what the model says about loading and signing in becomes a setting', 
   expect(reloadFacts(model, me)).toEqual({ filledBy: 'getMe', everyMinutes: 5, reloadAfter: ['saveName'] });
   expect(reloadFacts(model, { ...me, reload_on: ['online'], reload_after: [] })).toEqual({ filledBy: 'getMe' });
   expect(reloadFacts(model, { ...me, reload_on: [] })).toEqual({});
-  expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
+  expect(Object.keys(model.calls).filter((name) => signsIn(model, name))).toEqual(['signIn']);
   // a book may name the person by `member_id` in `me` and in the answer of signing in (seen in a live build)
   const byMember = { ...model, shared: { me: { fields: { member_id: { refers_to: 'Person' } } } }, calls: { signIn: call({ method: 'POST', writes: true, sign_in: false, out: { member_id: field('id', 'Person.id') } }) } } as unknown as AppModel;
-  expect(signsIn(byMember, byMember.calls['signIn']!)).toBe(true);
+  expect(signsIn(byMember, 'signIn')).toBe(true);
 });
 
 test('a public form is no sign-in because the thing it makes has an email address', () => {
@@ -101,7 +103,7 @@ test('a public form is no sign-in because the thing it makes has an email addres
     things: { Order: { fields: { id: { name: 'id' }, email: { name: 'email' } } } }, roles: {}, shared: {},
     calls: { createOrder: { method: 'POST', path: '/orders', writes: true, sign_in: false, in: {}, out: { order_id: order } } },
   } as unknown as AppModel;
-  expect(signsIn(model, model.calls['createOrder']!)).toBe(false);
+  expect(signsIn(model, 'createOrder')).toBe(false);
 });
 
 describe.each(models)('%s', (name, load) => {
@@ -239,5 +241,22 @@ test('a book that names the signed-in person by their role still says which call
     },
     shared: { me: { fields: { member_id: { refers_to: 'Member' }, name: {} } } }, screens: {},
   } as unknown as AppModel;
-  expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
+  expect(Object.keys(model.calls).filter((name) => signsIn(model, name))).toEqual(['signIn']);
+});
+
+// the book's converter keys a thing's fields under its answer; Booking.gym_class has the name of the answer beside it
+test('a field with the name of another answer does not take that answer’s fields', { timeout: 60_000 }, async () => {
+  const read = await readBook(join(HARNESS_ROOT, '../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book'), 20_000_000);
+  const book = structuredClone(read.book!);
+  const call = book.operations.find((o) => o.name === 'listMyBookings')!;
+  const answer = (name: string, type: string, many: boolean) => ({ name, type, many, required: true, ref: '', means: 'm', of: '', with_error: '' });
+  call.outs = [answer('bookings', 'Booking', true), answer('gym_class', 'GymClass', false)];
+  const model = convertBook(book, { bookHash: read.bookHash, answers: { country: null, currency: null }, assets: {} }).model;
+
+  const { outputs } = await compiled(await writeData(model), 'schemas/index.mjs');
+  const row = (thing: string) => Object.fromEntries(Object.values(model.things[thing]!.fields).map((f) => [f.name,
+    f.type === 'choice' ? f.choices[0] : f.type === 'date' ? '2027-01-12' : f.type === 'moment' ? '2027-01-12T10:00:00Z' : f.type === 'time' ? '10:00' : f.type === 'whole_number' ? 1 : `${f.name}_1`]));
+  const sample = { bookings: [row('Booking')], gym_class: row('GymClass') };
+  expect(sample.bookings[0]!['gym_class']).toBe('gym_class_1');
+  expect(outputs.listMyBookings.parse(sample)).toEqual(sample);
 });

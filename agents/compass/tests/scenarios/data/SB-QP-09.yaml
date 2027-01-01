@@ -1,7 +1,6 @@
 id: SB-QP-09
 title: A counter-question or an off-topic remark is answered, then the pending question comes back
 tags: [planner, off-topic]
-engines: [planner]
 steps:
   - say: "I want an app for my tiffin delivery service in Pune"
     expect:
