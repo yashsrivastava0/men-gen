@@ -104,9 +104,10 @@ export function typedSpec(model: AppModel, screenId: string): string {
   const inputs = new Map(Object.entries(s.inputs).map(([k, i]) => [fullId(s.id, k), i]));
   // A button may be grey until what it sends is typed, or show only after another button of the same screen (a
   // dialog, a second step). Both are read from the sheet: `sends` names the inputs, `leads_to` who stays here.
-  // a sign-in code goes with the address it was sent to; in a test the server makes it 123456 (runtime/server/services/codes.ts)
+  // a sign-in code goes with the address it was sent to; in a test the server makes it 123456 (runtime/server/services/codes.ts).
+  // A code the book keeps in a record of its own is not the server's: its field points into the book
   const isSentCode = (a: (typeof actions)[number], field: string): boolean =>
-    /(^|_)(code|otp|pin|digits)$/i.test(field) && Object.keys(a.call?.in ?? {}).some((n) => /e_?mail|(^|_)phone(_number)?$/i.test(n));
+    /(^|_)(code|otp|pin|digits)$/i.test(field) && !a.call?.in[field]?.ref && Object.keys(a.call?.in ?? {}).some((n) => /e_?mail|(^|_)phone(_number)?$/i.test(n));
   const fillsOf = (a: (typeof actions)[number]): [string, string][] => Object.entries(a.a.sends).flatMap(([field, from]) => {
     if (!from.startsWith('typed.')) return [];
     const id = fullId(s.id, from.slice('typed.'.length));

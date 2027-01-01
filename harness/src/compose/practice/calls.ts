@@ -339,11 +339,14 @@ function otherSteps(a: Around, name: string, s: Steps): void {
 const CONTACT = /e_?mail|phone(_number)?$/;
 const CODE_INPUT = /code|digits|otp|pin/;
 
-/** The call that asks for a sign-in code: open to everybody, given only an address, and another call signs in with a code. */
+/**
+ * The call that asks for a sign-in code the server keeps: open to everybody, given only an address, and another call signs
+ * in with a code that points at nothing in the book. A book with its own record of codes writes and checks that record.
+ */
 function sendsSignInCode(model: AppModel, call: CallRecord, person: string | null): boolean {
   const sent = Object.keys(call.in).filter((n) => !call.in[n]!.of);
   if (call.sign_in || !call.writes || signsIn(model, call, person) || sent.length !== 1 || !CONTACT.test(sent[0]!)) return false;
-  return Object.values(model.calls).some((c) => signsIn(model, c, person) && Object.keys(c.in).some((n) => CODE_INPUT.test(n)));
+  return Object.values(model.calls).some((c) => signsIn(model, c, person) && Object.entries(c.in).some(([n, f]) => CODE_INPUT.test(n) && !f.ref));
 }
 
 function sendSteps(a: Around, s: Steps): void {
