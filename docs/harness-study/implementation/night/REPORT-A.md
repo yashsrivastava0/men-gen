@@ -42,6 +42,10 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 - **A17.** While the shared parts of a change are made, type errors in the screens that are rewritten afterwards do not block them (`src/checks/index.ts`). The whole app is checked again when the change is published.
 - **A18.** **Your call if you disagree.** After "go back" with the data kept, the move to the database takes the tables and fields this version has. Newer values stay in the saved file and are counted in the report; they are not in the database.
 - **A19.** The whole-way test no longer demands that something "did not run". At the gym book's first preview everything runs. It asks for the stand-ins' assumptions and every unsteady test instead.
+- **A20.** `--answers yes` leaves a change on hold for a person. Its first option is "Try again", which costs money with a real model.
+- **A21.** Rows of a table that this version of the app does not have stay in the saved file, through later upgrades too.
+- **A22.** Whether a public write signs the person in is no longer decided by "the first thing with an email address".
+- **A23.** The Box by Box walk got its own `add` step (`tests/integration/box-addition.ts`), made from the book's records: a "How boxes work" screen opened from Me.
 
 ## Bugs a real build would have hit too
 
@@ -56,6 +60,13 @@ These are in the harness, not in the practice stand-ins.
 | A preview card asked twice was shown twice | two identical cards on the page |
 | The "screen asks for its data" proof was satisfied by the app frame | a practice test passed on a dead screen |
 | The type checker kept the files of every work copy | the harness was killed for lack of memory while building Box by Box |
+| The fields of a thing-typed answer were placed by name | a field named like another answer took its fields, and the call refused the data |
+| The move to the database looked only at the file's version number | after "go back" and one write, "Build backend" failed on an unknown table |
+| `--answers yes` pressed "Try again" on a held change | two paid retries, then it gave up before the preview |
+| A held change's screens counted as built | their journeys would run against a placeholder and block "Build backend" |
+| An app with no person thing took an order for the person | a public order form signed the phone in |
+
+The last five (four from this session's own changes or beside them) were found by a second reader of the diff, and each has a test that fails without its fix.
 
 ## Open D rows of START-HERE
 
@@ -65,7 +76,7 @@ D2, D5, D14 and D15 (item 8 of the brief) were already done before this session,
 
 - `src/core/person.ts` (new) and its export in `src/core/index.ts` (A3).
 - `src/contracts/ports.ts`: `ChangeService.retry` (A7).
-- `tests/unit/` got tests for what changed.
+- `tests/unit/` got tests for what changed, and `tests/integration/box-addition.ts` (A23).
 
 ## Spend
 
@@ -118,4 +129,5 @@ PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integ
 - Practice screens are stand-ins. Some show the wrong text (a child's next task shows the draft's title), and a mode is shown because a test names it, not because the data says so.
 - The third stand-in book (Morning Bread, not in the brief) does not build: three screens are refused and some call tests fail. Not looked into.
 - The command line's `approve`, `answer` and `backend` were tested as code, not typed against a running build.
+- An answer typed as a whole thing now asks for every required field of it (a member's email too). Before, it took anything. A book that means only part of the thing has to spell the fields.
 - On a loaded machine a test that guards saved data can come out unsteady and hold a change. "Try again" is there for that.
