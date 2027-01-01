@@ -142,6 +142,24 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
     expect((await service.make(task, [item], go())).status).toBe('refused');
   });
+  it('a dispute that was right does not use up the limit: the new test may be wrong too', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const item: RequestItem = { kind: 'test_wrong', what: 'T-1 is wrong', why: 'the book says 3', book_ref: 'SCR-001.t1' };
+    const ask = async (files: TaskRecord['files']) => {
+      const answer = service.make(w.state.task(task.id), [item], go());
+      await w.settleDown();
+      const [judge] = await service.tick();
+      await service.settle(await w.add({ ...judge, files }), 'done', notes([]), null);
+      return (await answer).text;
+    };
+    expect(await ask([{ path: 'tests/SCR-001/screen.spec.ts', action: 'write', sha256: 'x' }])).toContain('The test was wrong and is changed');
+    expect(w.state.task(task.id)).toMatchObject({ requests: 1, disputes: 0 });
+    expect(await ask([])).toContain('The test stands');
+    expect(w.state.task(task.id)).toMatchObject({ requests: 2, disputes: 1 });
+    expect((await service.make(w.state.task(task.id), [item], go())).status).toBe('refused');
+  });
   it('a worker that asks for what the runtime does is told how, and nobody is started for it', async () => {
     const w = await world();
     const service = createRequests(w.deps);

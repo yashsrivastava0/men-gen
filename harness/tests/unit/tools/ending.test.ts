@@ -52,6 +52,14 @@ describe('done (design 5.3)', () => {
     const b = await bench({ role, task: { role: 'test-writer', brief: {} } });
     expect((await b.run('done', { summary: 'x' })).error).toBe('bad_args');
   });
+  it('what the request service counted is not counted again: a dispute that was right is given back', async () => {
+    const item = { kind: 'test_wrong', what: 'T-1', why: 'the book says 3', book_ref: 'SCR-006.t1' };
+    const b = await bench({ deps: { requests: { make: async () => { b.set({ requests: b.now().requests + 1 }); return { status: 'answered', text: 'changed', revision: 2 }; } } } as never });
+    for (const requests of [1, 2]) {
+      expect((await b.run('request', { items: [item] })).error).toBeUndefined();
+      expect(b.now()).toMatchObject({ requests, disputes: 0 });
+    }
+  });
   it('a reviewer must judge every question', async () => {
     const b = await bench({ role: { name: 'reviewer', tools: ['done'] }, task: { role: 'reviewer', brief: { questions: ['a', 'b'] } } });
     expect((await b.run('done', { summary: 's', verdicts: [{ question: '1', answer: 'ok' }] })).text).toContain('question 2');

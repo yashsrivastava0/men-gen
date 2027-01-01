@@ -16,6 +16,7 @@ import { keyOf, nameOf, sortItem, targetOf } from './sort.ts';
 
 /** The line of `done.decisions` a judge writes (context `judging`). */
 const MISSING_ROWS = /^\W*starting data missing\W*:\s*(.+)/is;
+const UPHELD = 'The test was wrong and is changed';
 
 type Status = RequestRecord['status'];
 export interface ExceptionRow { rule: string; place: string; why: string; screen: string | null; request_id: string }
@@ -168,6 +169,8 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     try {
       for (const r of waiting) {
         const end = await answered(r, signal);
+        // The limit is for arguing with right tests. Who was right keeps the right to say so again: the new test may be wrong too.
+        if (r.area === 'dispute' && end.status === 'answered' && end.answer?.startsWith(UPHELD)) task.disputes = Math.max(0, task.disputes - r.items.length);
         says.push({ status: end.status, say: end.answer ?? '', revision: end.revision });
       }
     } finally {
@@ -386,7 +389,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
       for (const r of mine) {
         if (r.area !== 'dispute') continue; // handed on already: whoever writes the demo data answers it
         if (rows) await askForData(r, rows);
-        else await finish(r, 'answered', `${changed ? 'The test was wrong and is changed' : 'The test stands'}: ${notes?.summary ?? ''}`.trim(), built);
+        else await finish(r, 'answered', `${changed ? UPHELD : 'The test stands'}: ${notes?.summary ?? ''}`.trim(), built);
       }
       return;
     }
