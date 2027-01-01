@@ -4,10 +4,11 @@ import sharp from 'sharp';
 import { sha256 } from '../core/index.ts';
 import { fail } from './lib/errors.ts';
 import { safeRead } from './lib/guard.ts';
-import { MAX_BYTES, MAX_LINES } from './lib/text.ts';
+import { MAX_LINES, READ_BYTES, WHOLE_BOOK_BYTES } from './lib/text.ts';
 import type { Session, ToolSpec } from './lib/types.ts';
 
 const PICTURE = /\.(png|jpe?g|webp|gif)$/i;
+const WHOLE_BOOK = /^(spec\/records\.json|shared\/model\/app\.json)$/;
 const LIBRARY_OK = /(\.d\.[cm]?ts|\/package\.json)$/;
 
 export async function shrink(bytes: Uint8Array, maxSide: number): Promise<{ mime: 'image/png' | 'image/jpeg'; base64: string; width: number; height: number }> {
@@ -20,7 +21,7 @@ export async function shrink(bytes: Uint8Array, maxSide: number): Promise<{ mime
 /** `skill:<name>`: know-how the role text only lists. A worker opens the skills of its own role, no others (design 5.7). */
 async function readSkill(s: Session, asked: string): Promise<string> {
   const name = asked.trim().toLowerCase().replace(/\/$/, '');
-  const own = [...s.role.skills].sort();
+  const own = [...s.role.skills, ...(s.role.listed ?? [])].sort();
   if (!own.includes(name)) fail('not_found', `your role has no skill "${asked.trim()}"`, own.length ? `There are: ${own.join(', ')}.` : 'Your role has none.');
   if (!s.deps.skills) fail('harness', 'the skill store is not connected', 'Go on without it.');
   return `skill:${name}\n${(await s.deps.skills.load(name)).text}`;
@@ -66,18 +67,21 @@ export const read: ToolSpec = {
     const from = Math.max(1, Math.floor(Number(input.offset ?? 1)));
     if (from > lines.length) fail('bad_args', `${file.path} has ${lines.length} lines`, `Use an offset up to ${lines.length}.`);
     const most = Math.min(MAX_LINES, Math.max(1, Math.floor(Number(input.limit ?? MAX_LINES))));
+    const whole = WHOLE_BOOK.test(file.path);
+    const room = whole ? WHOLE_BOOK_BYTES : READ_BYTES;
     const shown: string[] = [];
     let size = 0;
     for (const line of lines.slice(from - 1, from - 1 + most)) {
       size += Buffer.byteLength(line) + 1;
-      if (size > MAX_BYTES) {
-        if (!shown.length) shown.push(`${line.slice(0, MAX_BYTES / 4)} [line cut: ${line.length} characters. Use grep to find a place in it]`);
+      if (size > room) {
+        if (!shown.length) shown.push(`${line.slice(0, room / 4)} [line cut: ${line.length} characters. Use grep to find a place in it]`);
         break;
       }
       shown.push(line);
     }
     const last = from - 1 + shown.length;
     const more = lines.length - last;
-    return { text: `${file.path}  lines ${from}-${last} of ${lines.length}\n${shown.join('\n')}${more > 0 ? `\n[${more} more lines. Use offset=${last + 1}]` : ''}` };
+    const why = whole && more > 0 ? ' This is the whole book of the app: what your job needs is already in what you were given. To find one thing, grep its ID.' : '';
+    return { text: `${file.path}  lines ${from}-${last} of ${lines.length}\n${shown.join('\n')}${more > 0 ? `\n[${more} more lines. Use offset=${last + 1}]${why}` : ''}` };
   },
 };

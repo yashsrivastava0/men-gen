@@ -16,13 +16,15 @@ import { DELETE_IT, doneText, heldText, LEAVE_IT, notPossible, tooBig, touches }
 export interface ChangeServiceMore extends ChangeService {
   /** `done` of a task inside a change (instead of gate.submit) */
   judge(task: string): Promise<GateVerdict>;
-  /** a held change is tried again from the start */
-  retry(id: string): Promise<void>;
   /** resolves when nothing runs in the background */
   idle(): Promise<void>;
 }
 const RUNNING = ['planning', 'asking', 'building', 'publishing'];
+/** the two ways out of a change on hold, as its question offers them */
+const HELD = ['Try again', 'Drop it'];
 const VALUES_ONLY = new Set(['word.set_text', 'word.add', 'look.set', 'app.set']);
+/** the reasons of an impact report that show on the screen itself; the others say that something it uses changed */
+const SHOWS = /^(its |the screen is new|the text |the rule |it opened )/;
 
 export function createChanges(deps: ChangesDeps & { additions?: Additions }): ChangeServiceMore {
   const { state, paths, workspace, models } = deps;
@@ -41,7 +43,8 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     return next;
   };
   const tell = (id: string, say: string, more: { question?: string; options?: string[] } = {}) => state.say({ from: 'harness', text: say, change: id, ...more });
-  const tasksOf = (id: string) => state.tasks().filter((t) => t.change === id && !t.brief.by_code);
+  // `past`: of a try before "try again"; it keeps its change, so that nobody takes it for a stuck task of the build
+  const tasksOf = (id: string) => state.tasks().filter((t) => t.change === id && !t.brief.by_code && !t.brief.past);
 
   async function wish(words: string, at: { screen?: string; element?: string } = {}): Promise<ChangeRecord> {
     const clean = words.trim();
@@ -71,10 +74,22 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     }
     if (plan.copy) await workspace.removeCopy(copyTask(id, plan.copy));
     await update(id, { status, say, ...more });
-    await tell(id, say, status === 'held' ? { options: ['Try again', 'Drop it'] } : {});
+    // a change on hold asks: the pages and the command line draw a question, and the conductor acts on its answer
+    const asked = status === 'held' ? await askAboutHeld(id, say) : null;
+    if (status !== 'held') await closeHeld(id, HELD[1]!);
+    await tell(id, say, asked ? { question: asked, options: HELD } : {});
     for (const key of issued) if (key.startsWith(`${id}:`)) issued.delete(key);
   }
   const hold = (id: string, why: string) => end(id, 'held', heldText(why));
+  const heldQuestions = (id: string) => state.questions().filter((q) => q.id.startsWith(`held:${id}:`));
+  async function askAboutHeld(id: string, text: string): Promise<string> {
+    const q = { id: `held:${id}:${heldQuestions(id).length + 1}`, task: null, text, options: [...HELD], answer: null, asked: deps.clock.now().toISOString(), answered: null };
+    await state.saveQuestion(q);
+    return q.id;
+  }
+  async function closeHeld(id: string, answer: string): Promise<void> {
+    for (const q of heldQuestions(id)) if (q.answer === null) await state.saveQuestion({ ...q, answer, answered: deps.clock.now().toISOString() });
+  }
   const copyTask = (id: string, copy: string | null = null) => fullTask(deps, { id, role: 'editor', kind: 'change', change: id, copy });
 
   async function ask(id: string, plan: Plan, question: string, options: string[]): Promise<void> {
@@ -169,7 +184,11 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
   /** The tasks of the next stage, or null when the stage has nothing to do. */
   function stageTasks(stage: 'shape' | 'tests' | 'screens', change: ChangeRecord, p: Plan, after: AppModel): Partial<TaskRecord>[] {
     const kind = p.reading!.kind;
-    const codeDidIt = p.reading!.operations.length > 0 && p.reading!.operations.every((o) => VALUES_ONLY.has(o.op));
+    // a look or words the editor itself set in the model show by themselves: no screen worker either (design 8.5)
+    const editors = tasksOf(change.id).flatMap((t) => (t.status === 'done' ? t.model_ops : []));
+    const ops = p.reading!.operations;
+    const codeDidIt = (ops.length > 0 && ops.every((o) => VALUES_ONLY.has(o.op)))
+      || (ops.length === 0 && editors.length > 0 && editors.every((o) => (kind === 'look' && o.op === 'look.set') || (kind === 'words' && o.op === 'word.set_text')));
     const base = { change: change.id, priority: 0 } as const;
     const title = (s: string) => after.screens[s]?.title ?? s;
     if (stage === 'shape') {
@@ -178,7 +197,10 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     }
     if (stage === 'tests') {
       if (kind === 'look') return [];
-      return p.screens.map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
+      // a screen that shows nothing new gets no test writer: its test could never fail on the version before
+      const shows = new Set([...p.reading!.screens, ...(p.impact?.screens.filter((x) => x.why.some((why) => SHOWS.test(why))).map((x) => x.id) ?? [])]);
+      const own = p.screens.filter((s) => shows.has(s));
+      return (own.length ? own : p.screens).map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
     }
     if (codeDidIt || !p.screens.length) return [];
     if (p.screens.length <= deps.config.settings.change.editor_screens) {
@@ -273,6 +295,8 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     const changed = (await workspace.changedPaths(copy, p.copy_commit!, head)).filter((f) => (f.path.startsWith('backend/') || !deps.generators.isGenerated(f.path)) && !f.path.startsWith('shared/model/'));
     const files: RecordedFile[] = [];
     for (const f of changed) files.push({ ...f, sha256: f.action === 'write' && await exists(pathOf(copy, f.path)) ? await sha256File(pathOf(copy, f.path)) : null });
+    // tests and the note about the change are not the app
+    if (!ops.length && !files.some((f) => !f.path.startsWith('tests/') && !f.path.startsWith('shared/changes/'))) return hold(change.id, 'Nothing in your app would be different, so I made no new version.');
     const holder = state.task(p.publish_task!);
     const lease = files.map((f) => f.path);
     if (!(await state.leases.grant(holder.id, lease))) return; // a repair still holds one of these files; asked again at the next tick
@@ -362,7 +386,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       }
     },
     async settle(task) {
-      if (!task.change || task.brief.by_code || Array.isArray(task.brief.requests)) return;
+      if (!task.change || task.brief.by_code || task.brief.past || Array.isArray(task.brief.requests)) return;
       if (['failed', 'blocked', 'placeholder'].includes(task.status) && get(task.change).status === 'building') await hold(task.change, `One part could not be made to work: ${task.title}.`);
     },
     async cancel(id) {
@@ -375,10 +399,12 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     judge: (task) => judgeInChange(deps, task),
     async retry(id) {
       if (get(id).status !== 'held') return;
-      for (const t of tasksOf(id)) await state.saveTask({ ...t, change: null });
+      await closeHeld(id, HELD[0]!);
+      for (const t of tasksOf(id)) await state.saveTask({ ...t, brief: { ...t.brief, past: true } });
       const p = await loadPlan(deps, id);
-      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, impact: null, publish_task: null, proof: null });
+      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, live_commit: null, copy_commit: null, impact: null, screens: [], supersedes: [], publish_task: null, restore: null, proof: null });
       await update(id, { status: 'queued', task: null, say: 'I will try this again.' });
+      await tell(id, 'I will try this again.');
     },
     async idle() {
       await Promise.all(background.values());

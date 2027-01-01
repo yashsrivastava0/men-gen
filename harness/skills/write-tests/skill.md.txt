@@ -43,6 +43,8 @@ What to prove
 - a journey: seed once, carry the same things through all steps, end at the book's "done when".
 
 Traps
+- A part that appears after a touch (a dialog, a note, an error): prove it is hidden first, touch, then prove it shows.
+  A screen that draws everything at once must fail your test.
 - An expectation that something is absent passes on an empty screen. Prove first that the screen is there.
 - "Contains Saved" passes for "Not saved". Compare the whole sentence.
 - The clock stands still until you move it. After a touch that waits a second, advance it.

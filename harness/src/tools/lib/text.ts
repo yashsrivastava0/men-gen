@@ -6,6 +6,10 @@ import type { Session } from './types.ts';
 
 export const MAX_LINES = 2000;
 export const MAX_BYTES = 50 * 1024;
+/** One read of a file: about 7,000 tokens. The rest comes with offset. */
+export const READ_BYTES = 24 * 1024;
+/** One read of the whole book or app model: a worker's package already holds its part of them. */
+export const WHOLE_BOOK_BYTES = 6 * 1024;
 
 export function cleanText(s: Session, text: string): string {
   const { paths } = s.deps;

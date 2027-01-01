@@ -2,7 +2,7 @@
 name: build-a-screen
 description: "The shape of a screen file, from data to buttons to the empty view."
 roles: [example, screen, fixer, editor]
-version: 1
+version: 2
 source: ours
 ---
 Order of a screen file: data, what is worked out from it, buttons, then the drawing. Names below are an example; yours come from the sheet and the lists of calls, words and components.
@@ -43,10 +43,13 @@ Buttons
 - `done.run(values)` sends once. `done.busy` goes to the button. `<Outcome of={done} />` stands beside the button and says the book's sentence for a failure, a lost answer or success.
 - values are exactly what the sheet lists under call. Take each from where the sheet says.
 - A reason why a button does not work goes into its blocked prop, in the book's words. With two reasons, the first in the sheet wins.
+  A sentence you have to ask for says what the person can do (“Type your email address first.”), never how the button looks.
 - What follows a yes, such as a jump, goes into onDone. It runs only after a clear yes, also when the person has already left.
 
 Drawing
-- Screen gets testID, head and foot. The main action sits in foot when the sheet's layout places it low.
+- One look: what is pressed, chosen or typed comes from the kit. From base you use layout and words (Screen, Column, Row, Txt, Section, List, Appear). check refuses Press in a screen, and style, className, fill or letters on any other part of base.
+- Screen gets testID, header, head and foot. The main action sits in foot when the sheet's layout places it low.
+- The title and the way back are `header`: `header={{ title: say(…), testID: tid('SCR-007.title'), back: { testID: tid('SCR-007.back'), label: say(…) } }}`. A main place takes `large: true`. Draw no back button and no header of your own. Where the sheet asks for a title block of the kit, give header only the back.
 - Every part of the sheet has tid(id) on the element that shows its value. A part that belongs to a mode is drawn only in that mode.
 - A list that can be long is a list component, not a map inside a scroll. See the skill lists.
 - Cut a part into its own file when it has its own state, or when Screen.tsx no longer reads in one go.

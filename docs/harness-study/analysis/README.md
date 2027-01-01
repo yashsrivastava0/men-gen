@@ -59,6 +59,7 @@ Each has my pick. You decide.
 | Page | Read it for |
 | --- | --- |
 | [comparison.md](comparison.md) | the three side by side, need by need |
+| [context-strategy.md](context-strategy.md) | **what fills a worker's context,** how the three handle it, and the plan (2027-01-01) |
 | [00-needs.md](00-needs.md) | the checklist every reader used |
 | [models.md](models.md) | model libraries of all three |
 | [pi-engine.md](pi-engine.md), [pi-tools.md](pi-tools.md), [pi-durable.md](pi-durable.md), [pi-server.md](pi-server.md) | Pi in depth |

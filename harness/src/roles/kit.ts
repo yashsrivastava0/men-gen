@@ -10,4 +10,5 @@ export const kit: RoleDefinition = {
   mayReadInputs: true,
   copyHasTests: true, // tests/generated/kit draws every state
   skills: ['build-the-kit', 'uniwind-and-base', 'layout', 'depth', 'pictures', 'motion', 'large-text-and-dark', 'skia-and-effects', 'lists', 'forms'],
+  listed: ['native-feel', 'touch-and-motion', 'smooth-lists', 'no-slop'],
 };

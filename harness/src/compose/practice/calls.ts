@@ -92,7 +92,10 @@ function gone(record: ThingRecord): string | null {
 function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave'): void {
   const thing = a.thing!;
   const record = a.model.things[thing]!;
-  if (sense.idInput) s.lines.push(`  const row = await tx.get(${q(thing)}, ${dot('input', sense.idInput)}${a.call.in[sense.idInput]!.required ? '' : " ?? ''"});`);
+  // a key that is not the ID: whoever holds it may reach the row, also one of somebody else
+  const by = sense.idInput ? refOf(a.model, a.call.in[sense.idInput]!.ref)?.field ?? 'id' : 'id';
+  if (by !== 'id') s.lines.push(`  const row = await tx.find(${q(thing)}, { ${key(by)}: ${dot('input', sense.idInput!)} });`);
+  else if (sense.idInput) s.lines.push(`  const row = await tx.get(${q(thing)}, ${dot('input', sense.idInput)}${a.call.in[sense.idInput]!.required ? '' : " ?? ''"});`);
   else if (thing === a.person) s.lines.push('  const row = mine;');
   else if (thing === a.group) s.lines.push('  const row = group;');
   else s.lines.push(`  const row = (await tx.list(${q(thing)}, ${whereOf(a, thing, null, null)})).rows.at(-1) ?? null;`);
@@ -100,11 +103,16 @@ function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave')
   const state = stateField(record);
   const deleted = gone(record);
   if (state && deleted) tests.push(`${dot('row', state)} === ${q(deleted)}`);
-  if (a.scope && sense.idInput) tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
+  if (a.scope && sense.idInput && by === 'id') tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
   a.row = 'row';
   if (lost === 'leave') s.lines.push(`  const there = !(${tests.join(' || ')});`);
   else if (!sense.idInput && !code(a.call, /^not_found$/, 404)) a.row = 'row?'.slice(0, 3);
   else s.lines.push(`  if (${tests.join(' || ')}) ${refuse(s, code(a.call, /^not_found$|_not_found$|_gone$|_over$/, 404), 'the row is not there')}`);
+  // a link is for somebody else: who sent it may not answer it, and nobody who is not signed in
+  if (by !== 'id' && a.call.sign_in) {
+    const sender = Object.values(record.fields).find((f) => f.type === 'reference' && !f.many && f.refers_to === a.person && /_by$/.test(f.name));
+    s.lines.push(`  if (${sender ? `${dot('row', sender.name)} === me.userId` : '!me.userId'}) ${refuse(s, code(a.call, /^not_allowed$/, 403), 'it is not for this caller')}`);
+  }
 }
 
 // ------------------------------------------------------------------ reading
@@ -128,7 +136,9 @@ function listSteps(a: Around, s: Steps): void {
     if (f.of) continue;
     const ref = refOf(a.model, f.ref);
     const given = dot('input', name);
-    if (ref?.thing === thing && ref.field !== 'id') filters.push(`(${given} === undefined || ${given} === null || ${dot('row', ref.field)} === ${given})`);
+    // "week_start", "from_day": where a span begins or ends, not the one day a row must have
+    const bound = f.type === 'date' || f.type === 'moment' ? (/(^from_|_from$|_start$|^since$)/.test(name) ? '>=' : /(^until_|_until$|_end$|_to$)/.test(name) ? '<=' : '===') : '===';
+    if (ref?.thing === thing && ref.field !== 'id') filters.push(`(${given} === undefined || ${given} === null || ${bound === '===' ? `${dot('row', ref.field)} === ${given}` : `String(${dot('row', ref.field)}) ${bound} ${given}`})`);
     else if (/^(q|query|search|search_text|text)$/.test(name) && f.type === 'text') filters.push(`(!${given} || JSON.stringify(row).toLowerCase().includes(${given}.toLowerCase()))`);
   }
   s.lines.push(filters.length ? `  const rows = all.filter((row) => ${filters.join(' && ')});` : '  const rows = all;');

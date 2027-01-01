@@ -17,6 +17,7 @@ claude-haiku-5-5:
   note_role: user
   level_floor: medium        # measured in this repository's gateway: low extracted worse
   price_step: {above: 100000, input_times: 5, output_times: 5}
+  context_cap: 200000        # past the price step on purpose: at 100,000 a worker had no room to write after reading; 5x is still a quarter of Sonnet
   price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 200000}
 gpt-6.1-sol: &gpt
   vendor: openai
@@ -37,3 +38,42 @@ gpt-6-luna:
   <<: *gpt
   window: 272000
   price: {input: 100000, output: 500000, read: 10000, write_short: 125000, write_long: 250000}
+# Google and OpenRouter: names, windows and list prices as their pages and pi-ai 1.12.0 gave them on 2027-01-01. A free
+# tier may bill nothing; the list price is what the money limit counts, so it errs high.
+gemini-helium: &gemini
+  vendor: google
+  window: 1048576
+  context_cap: 200000        # one worker stops growing here; the window would let a lost one cost dollars
+  max_output: 65536
+  cache: {kind: automatic, min_tokens: 4096, lives: [5m], warm_after: first_reply, key_rule: none}
+  system_mid_conversation: false
+  note_role: user
+  levels: [low, medium, high, xhigh]
+  pictures: {input: true, in_results: true, patch_px: 28, max_per_request: 600}
+  price: {input: 1500000, output: 7500000, read: 75000, write_short: 1500000, write_long: 1500000}
+gemini-3.8-flash:
+  <<: *gemini
+  levels: [low, medium, high]
+  price: {input: 1500000, output: 7500000, read: 150000, write_short: 1500000, write_long: 1500000}
+gemini-3.5-flash-lite:
+  <<: *gemini
+  levels: [low, medium, high]
+  price: {input: 300000, output: 2500000, read: 30000, write_short: 300000, write_long: 300000}
+# OpenRouter's ":free" models: 20 requests a minute, and 50 a day until credits have been bought once. A build of a small
+# app needs hundreds, so these serve a probe or a few small tasks.
+"particle-ai/particle-1:free": &openrouter_free
+  vendor: openrouter
+  free: true
+  window: 1048576
+  context_cap: 150000
+  max_output: 65536
+  cache: {kind: none, min_tokens: 0, lives: [5m], warm_after: first_reply, key_rule: none}
+  system_mid_conversation: false
+  note_role: user
+  levels: [low, medium, high, xhigh, max]
+  pictures: {input: true, in_results: false, patch_px: 28, max_per_request: 20}
+  price: {input: 0, output: 0, read: 0, write_short: 0, write_long: 0}
+"google/gemma-4-31b-it:free":
+  <<: *openrouter_free
+  window: 262144
+  max_output: 32768

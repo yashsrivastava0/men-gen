@@ -1,6 +1,6 @@
 /** Block 4: the material several tasks share. The screens of a group, or the area of a call worker (design 6.3). */
 import type { AppModel, RoleName, TaskRecord } from '../contracts/index.ts';
-import { callText, ruleText, sharedText } from './records.ts';
+import { branchLines, callText, ruleText, sharedText } from './records.ts';
 import { renderSheet } from './sheet/index.ts';
 import { clean, fence, line, oneLine } from './text.ts';
 import { callsOf, common, rulesOf, sharedOf } from './used.ts';
@@ -9,13 +9,14 @@ const ids = (records: Record<string, unknown>) => Object.keys(records).sort();
 
 export interface GroupBlock { key: string; text: string; names: ReadonlySet<string> }
 
-function journeys(model: AppModel, screens: string[]): string[] {
+/** `branches` off: what goes another way stands in each screen's own sheet, so a screen worker reads only its own. */
+function journeys(model: AppModel, screens: string[], branches = true): string[] {
   return ids(model.journeys).filter((j) => model.journeys[j]!.steps.some((s) => screens.includes(s.screen))).flatMap((id) => {
     const j = model.journeys[id]!;
     return [`- ${id} ${j.name}. Starts: ${oneLine(j.starts)}`,
       // steps on other groups' screens stand in short: they belong to other workers
       ...j.steps.map((s, n) => `    ${n + 1}. ${s.screen} ${oneLine(s.action)}${screens.includes(s.screen) ? `: ${oneLine(s.does)}${s.hands_over ? ` Hands over: ${oneLine(s.hands_over)}` : ''}` : ''}`),
-      ...j.branches.filter((b) => screens.includes(j.steps[b.at - 1]?.screen ?? '') || screens.includes(b.leads_to)).flatMap((b) => line(`or at ${b.at}`, `${b.case}: ${b.way_out}`, '    ')),
+      ...(branches ? branchLines(model, id, screens) : []),
       ...line('left half way', j.left_half_way, '    '), ...j.done_when.flatMap((d) => line('done when', d.text, '    '))];
   });
 }
@@ -31,7 +32,7 @@ function forScreens(model: AppModel, group: string): GroupBlock {
   const list = screens.map((id) => model.screens[id]!);
   const [calls, rules, shared] = [callsOf, rulesOf, sharedOf].map((f) => common(list.map((s) => f(model, s)))) as [string[], string[], string[]];
   const body = [
-    `GROUP ${group} ${model.groups[group]?.name ?? ''}`, ...screenLines(model, screens), '', 'JOURNEYS THROUGH THEM', ...journeys(model, screens), '',
+    `GROUP ${group} ${model.groups[group]?.name ?? ''}`, ...screenLines(model, screens), '', 'JOURNEYS THROUGH THEM (what can go another way is in your screen\'s sheet)', ...journeys(model, screens, false), '',
     'CALLS TWO OR MORE OF THEM USE', ...calls.flatMap((c) => callText(model, c)), '',
     'SHARED VALUES TWO OR MORE USE', ...shared.flatMap((s) => sharedText(model, s)), '',
     'RULES TWO OR MORE USE', ...rules.flatMap((r) => ruleText(model, r)),

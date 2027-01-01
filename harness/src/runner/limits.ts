@@ -81,7 +81,8 @@ export class Room {
 
   left(model: ResolvedModel, context: Settings['context'], messages: readonly unknown[]): number {
     const { record } = model;
-    const cap = Math.min(record.window, record.price_step?.above ?? Infinity, model.softCap ?? Infinity);
+    // a conversation stops where the price goes up, unless the model's record says how far past it may grow
+    const cap = Math.min(record.window, record.context_cap ?? record.price_step?.above ?? Infinity, model.softCap ?? Infinity);
     const added = guessTokens(messages.slice(this.counted)) * this.ratio;
     return Math.floor(cap - this.held - added * (1 + context.margin) - model.output);
   }

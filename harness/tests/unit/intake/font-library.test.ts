@@ -128,14 +128,19 @@ describe('the harness ships font files', () => {
     expect((await app.generators.verify(model, app.dir)).same).toBe(true);
   });
 
-  it('a family nobody has a file of is still said, never guessed', async () => {
+  it('a family nobody has a file of gets a shipped stand-in, and that is said', async () => {
     const { model, build } = await intake(BOOKS['Morning Bread'].dir);
-    model.look.fonts = [{ role: 'body', family: 'Georgia', points: 17, weight: 400, line_height: 1.4, note: '' },
+    model.look.fonts = [{ role: 'display', family: 'Georgia', points: 28, weight: 700, line_height: 1.2, note: '' },
+      { role: 'body', family: 'Montserrat', points: 17, weight: 400, line_height: 1.4, note: '' },
       { role: 'label', family: 'system-ui', points: 14, weight: 600, line_height: 1.3, note: '' }];
     const app = await generated(model, build);
-    expect(app.fonts).toEqual([]);
+    expect(app.fonts.map((f) => f.title).sort()).toEqual(['Inter w400', 'Playfair Display w700']);
     const look = await app.read('shared/generated/look.ts');
-    expect(look).toContain('missingFonts: Record<string, string[]> = { Georgia: ["body"] }'); // "system-ui" is the phone's own letters
-    expect(await app.read('global.css')).not.toContain('font-synthesis-weight');
+    expect(look).toContain('// "Georgia" is not shipped: "Playfair Display" stands in.');
+    expect(look).toContain('// "Montserrat" is not shipped: "Inter" stands in.');
+    expect(look).not.toContain('No file for');
+    expect(look).toContain('missingFonts: Record<string, string[]> = {}');
+    expect(model.look.fonts[0]!.family).toBe('Georgia'); // the model keeps the name the book gave
+    expect((await app.generators.verify(model, app.dir)).same).toBe(true);
   });
 });

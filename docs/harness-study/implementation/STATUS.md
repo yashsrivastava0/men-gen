@@ -1,5 +1,52 @@
 # Status of the coding harness
 
+## Phase 1 of five: context, 2027-01-01 (Mac, Claude)
+
+No model call was made. 1107 unit tests passed, 31 skipped, 1 failed (a gate test that waits 8 seconds, on a busy machine; passed 3 of 3 alone). Types and layers clean.
+
+| Change | Proof |
+| --- | --- |
+| A screen worker opens with about 14% less: 51,100 tokens on Box by Box, 65,800 on Morning Bread (was 59,600 and 75,300) | measured, [context-strategy](../analysis/context-strategy.md) |
+| A kit of 30 or more components is no longer cut off in what workers see; it is read by the TypeScript compiler | unit tests |
+| Workers are told not to read the whole book; one read of a file is at most 24 KB, of the book 6 KB; rules, calls and data workers are shown their files | unit tests |
+| A fresh conversation is told what the earlier one read and searched | unit tests |
+| Each job's opening size has a limit a test holds | unit test |
+
+**Not seen:** whether workers now re-read less, and whether quality holds. Only a real model shows that (Phase 5).
+
+**Weak spot:** a screen worker opens at 58,000 to 73,000 tokens with its tools, and Haiku's price is five times higher once a request passes 100,000. A rich screen may pass it.
+
+## The five phases (owner, 2027-01-01)
+
+1. **Context:** done, above.
+2. **The whole flow, with the practice model:** book, screens, preview, change requests, Build backend, database. Done when one 20-screen build runs to the end and changes land.
+3. **Premium look:** kit on HeroUI Native, motion, transitions and gestures, chart, map and drawing parts, pictures and fonts, the Expo and Callstack skills and a short anti-slop list. Done when the owner calls one sample screen premium.
+4. **Plug-ins and watching:** MCP tools, libraries and skills added by settings, tracing and quality checks. Done when a worker uses an MCP tool in a test.
+5. **Real testing:** the gym app end to end, then a 10-screen golden app with test data and a pass list (the harness is fixed, not the app), then a phone.
+
+Phase 5 needs real model money beyond the repository's USD 8 ceiling (a guess: about USD 30), which only the owner raises.
+
+## Before the phases: what blocked a real run, 2027-01-01
+
+No model call was made. 1099 unit tests passed, 31 skipped, 1 failed (the memory limit on a busy machine; passed alone). Types and layers clean.
+
+| Blocker | Now | Proof |
+| --- | --- | --- |
+| Haiku ran out of room | its conversation may grow to 200,000; Haiku writes most jobs, Sonnet the consistency work (D-475) | unit tests; not yet run live |
+| Design decisions were lost | every later worker reads them | on the stopped gym build: 7 decisions, about 2,000 tokens |
+| The browser preview was flat | gradients and blur are drawn, also in the screenshots | seen in a headless browser on a test screen; not on a phone |
+| Keys in the repository's `.env` were not found | read after `harness/.env` | `models` shows the Anthropic and picture keys |
+
+## First run with a real model, 2027-01-01 (Mac, Claude)
+
+**Today's measure (estimates):** about 90% written, about 40% seen working, 0 of the 6 "version one is done" points.
+
+- Offline on the Mac: types and layers clean, 1095 unit tests passed, 31 skipped, 1 failed (the memory limit, on a loaded machine; it passed when run again).
+- **Mac bug fixed:** the safety box allowed a local socket only in the first of its folders, so the app server never started and no live build got past phase 1.
+- Gym classes, with the three job levels set to Sonnet, Sonnet and Haiku: look, rules, demo data, server calls with their tests, and the component kit were written and published. 199 model calls, none failed, USD 4.43. Stopped at the money cap while improving the kit. **All 8 screens are still placeholders.**
+- With Haiku in every job the rules worker never wrote: its room (100,000 tokens) filled while it read, and each handover ended as a failed try.
+- Not tried: screen writing, review, changes, database switch, phone.
+
 ## Night run in the cloud, from 2026-12-30 (Linux, no key)
 
 **Today's measure:** the written part is nearly complete (what is still missing is listed at the end of [LANE-2](LANE-2.md)). Seen working with the practice model: from the book to the first preview, on one app, with 2 of 20 screens real and 18 placeholders. The 12 build steps of the estimate below were not recounted: no list of them was found. No real model, no Mac, no phone.

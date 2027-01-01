@@ -12,7 +12,8 @@ export interface PracticeAnswer {
   cannot?: { reason: 'blocked_by_fault'; explanation: string; tried: string };
 }
 
-export type PracticeRole = (model: AppModel, task: TaskRecord) => PracticeAnswer;
+/** `before`: for a task inside a change, the app as it is now (the live model, without the change). */
+export type PracticeRole = (model: AppModel, task: TaskRecord, before?: AppModel) => PracticeAnswer;
 
 /** Handover notes with only what the role has to say. */
 export function notes(summary: string, more: Partial<DoneNotes> = {}): DoneNotes {

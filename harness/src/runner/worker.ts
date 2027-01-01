@@ -13,6 +13,16 @@ type Assistant = Extract<AgentMessage, { role: 'assistant' }>;
 type Outcome = Pick<WorkerResult, 'kind' | 'why' | 'problem'>;
 const GRACE_MS = 10_000;
 
+/** One line for a read or a search that worked, so the next conversation knows without doing it again. */
+export function seen(name: string, input: Record<string, unknown>, text: string): string | null {
+  const head = text.split('\n')[0]!;
+  if (name === 'read') return head.replace(/\s+/g, ' ');
+  if (name === 'glob') return `glob ${String(input.pattern)}: ${text.split('\n').length} found`;
+  if (name !== 'grep') return null;
+  const files = [...new Set([...text.matchAll(/^([^\n:]+):\d+:/gm)].map((m) => m[1]!))];
+  return `grep "${String(input.pattern)}": ${files.length ? files.slice(0, 5).join(', ') + (files.length > 5 ? ` and ${files.length - 5} more` : '') : 'no match'}`;
+}
+
 export class Conversation {
   private readonly deps: RunnerDeps;
   private readonly spec: WorkerSpec;
@@ -30,6 +40,7 @@ export class Conversation {
   private outcome: Outcome | null = null;
   private ending: ToolResult | null = null;
   private lastResults: string[] = [];
+  private readonly looked = new Set<string>();
   private pausing = false;
   private stalled = false;
   private failures = 0;
@@ -65,7 +76,7 @@ export class Conversation {
       this.numbers();
       this.time.stop();
       await this.spec.onUse({ ...this.used });
-      return { ...outcome, why: redact(outcome.why), used: { ...this.used }, lastResults: this.lastResults.slice(-6) };
+      return { ...outcome, why: redact(outcome.why), used: { ...this.used }, lastResults: this.lastResults.slice(-6), looked: [...this.looked] };
     });
     return this.finished;
   }
@@ -202,7 +213,9 @@ export class Conversation {
   private toolFinished(name: string, input: Record<string, unknown>, result: ToolResult): void {
     this.time.move();
     this.stuck.record(name, input, result.text, Boolean(result.error));
-    this.lastResults.push(`${name}: ${result.text.slice(0, 400)}`);
+    const looked = result.error ? null : seen(name, input, result.text);
+    if (looked) this.looked.add(looked);
+    else this.lastResults.push(`${name}: ${result.text.slice(0, 400)}`);
     if (result.ends) this.ending = result;
     if (name === 'request' && !result.error) this.askedInReply = true;
     if (name === 'done' && !result.ends) this.doneFailed = true;

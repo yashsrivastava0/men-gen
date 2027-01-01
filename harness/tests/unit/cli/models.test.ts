@@ -17,7 +17,7 @@ describe('models', () => {
   it('with one key: the model, level and backup of each job, the price source, presence only', async () => {
     const key = 'fake-key-that-must-not-show';
     const text = await lines({ OPENAI_API_KEY: key });
-    expect(row(text, 'screen')).toEqual(['screen', 'gpt-6.1-terra', 'medium', 'gpt-6.1-sol']);
+    expect(row(text, 'screen')).toEqual(['screen', 'gpt-6-luna', 'high', 'gpt-6.1-terra']);
     expect(row(text, 'gpt-6.1-terra')).toEqual(['gpt-6.1-terra', 'openai', '1.00', '5.00', '0.05', 'yes', 'same']);
     const all = text.join('\n');
     expect(all).toContain('anthropic no (ANTHROPIC_API_KEY); openai yes (OPENAI_API_KEY)');
@@ -28,6 +28,6 @@ describe('models', () => {
   it('with none: says so, and what to do', async () => {
     const text = (await lines({})).join('\n');
     expect(text).toContain('No key for any model below');
-    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY. One vendor is enough.');
+    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
   });
 });

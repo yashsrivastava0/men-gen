@@ -21,6 +21,8 @@ describe('the phone build', () => {
     ['calendar, biometrics and keep-awake answer from their libraries', 'abilities.jest.tsx'],
     ['the server address comes by the link of the QR code', 'server-address.jest.tsx'],
     ['a stored sound is played by the phone\'s own audio library', 'sounds.jest.tsx'],
+    ['charts and the map draw, and fall back to plain forms', 'charts.jest.tsx'],
+    ['the controls answer touches and say what they are', 'controls.jest.tsx'],
   ])('%s', async (_what, file) => {
     const { code, said } = await jest(file);
     expect(code, said).toBe(0);

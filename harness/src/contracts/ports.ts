@@ -4,7 +4,7 @@
  * every other part as an argument. Only `src/compose` knows them all. `pnpm layers` checks this.
  */
 import type { AppModel, ModelOp, OpContext, OpResult } from './app-model.ts';
-import type { JobName, Phase, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
+import type { JobName, Phase, PluginToolName, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
 import type {
   BuildLogLine, BuildRecord, ChangeRecord, ChatMessage, DoneNotes, FaultRecord, Finding, HarnessEvent, HarnessEventType,
   LedgerLine, PublicationRecord, QuestionRecord, RecordedFile, RequestItem, RequestRecord, SharedNote, TaskRecord,
@@ -158,6 +158,8 @@ export interface ModelPort {
   streamFor(model: ResolvedModel, who: CallIdentity): PiStream;
   sort(message: { stopReason?: string; errorMessage?: string } | Error): VendorProblem;
   waitBeforeRetry(problem: VendorProblem, attempt: number, message?: string): number | null; // ms, null: do not retry
+  /** the allowance used up belongs to this one model, so another model of the same vendor still answers */
+  oneModelOnly?(message: string): boolean;
   /** one question, one answer, no tools (comparing tests with the book, a sentence for the user) */
   ask(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }): Promise<{ text: string; cost_micro_usd: number }>;
   probe(jobs: JobName[]): Promise<IntakeItem[]>; // R1 to R6
@@ -179,6 +181,8 @@ export interface RoleDefinition {
   mayReadInputs: boolean;
   copyHasTests: boolean;
   skills: string[];
+  /** skills the role text only names, each with its line: a worker opens one with `read skill:<name>` when its task needs it */
+  listed?: string[];
 }
 
 /** src/context: createContext(deps) */
@@ -216,7 +220,7 @@ export interface ToolResult {
 }
 
 export interface ToolDefinition {
-  name: ToolName;
+  name: ToolName | PluginToolName;
   description: string;
   parameters: Record<string, unknown>; // JSON Schema object, simple
   mode: 'parallel' | 'sequential';
@@ -225,6 +229,16 @@ export interface ToolDefinition {
 }
 
 export interface ToolBox { toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] }
+
+// ---------------------------------------------------------------- plug-ins (src/plugins): createPlugins(deps)
+
+export interface PluginHost {
+  /** starts the servers and reads their tool lists, once; never fails: what is missing is told and left out */
+  start(): Promise<void>;
+  /** the same list, in the same order, every time after `start` */
+  toolsFor(role: RoleName): ToolDefinition[];
+  close(): Promise<void>;
+}
 
 // ---------------------------------------------------------------- the runner (src/runner): createRunner(deps)
 
@@ -248,6 +262,7 @@ export interface WorkerResult {
   problem?: VendorProblem;
   used: TaskRecord['used'];
   lastResults: string[]; // short texts for a handover
+  looked?: string[]; // one line for each read and search, for a handover
 }
 export interface Runner { run(spec: WorkerSpec): WorkerHandle }
 
@@ -338,6 +353,8 @@ export interface ChangeService {
   tick(): Promise<Partial<TaskRecord>[]>; // starts the next change when none runs
   settle(task: TaskRecord): Promise<void>;
   cancel(id: string): Promise<void>;
+  /** a change on hold is tried again from the start */
+  retry(id: string): Promise<void>;
 }
 
 // ---------------------------------------------------------------- the conductor (src/conductor): createConductor(deps)

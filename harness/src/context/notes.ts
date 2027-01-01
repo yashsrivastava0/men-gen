@@ -21,11 +21,14 @@ export async function handoverText(task: TaskRecord, o: { appDir: string; lastRe
   }));
   const tries = Object.keys(task.tries).sort().map((f) => `${f}: ${task.tries[f]} used`);
   const notes = task.outcome?.notes;
-  const last = o.lastResults.map((r) => redact(r).replaceAll(`${o.appDir}/`, '').trim()).filter(Boolean);
+  const short = (all: string[]) => all.map((r) => redact(r).replaceAll(`${o.appDir}/`, '').trim()).filter(Boolean);
+  const last = short(o.lastResults);
+  const looked = short((task.brief['looked'] as string[] | undefined) ?? []);
   return clean([
     `HANDOVER  ${task.screen ?? task.area ?? task.role} ${task.title}, conversation ${task.conversations.length + 1} of this task.`,
     'Your files are as the earlier conversation left them. Read them before you write.',
     `FILES   ${files.join(', ') || 'none written yet'}`, ...line('TRIES', tries.join('; ')), `SHARED  revision ${task.seen_revision}`,
+    ...(looked.length ? ['ALREADY LOOKED AT (open one again only when you need its words)', ...looked] : []),
     ...(last.length ? ['LAST RESULTS', ...last] : ['LAST RESULTS  none']),
     ...(notes ? ['FROM done', ...line('summary', notes.summary), ...line('decisions', notes.decisions.join('; ')), ...line('assumptions', notes.assumptions.join('; ')),
       ...line('exceptions', notes.exceptions.map((e) => `${e.rule} (${e.request_id})`).join('; ')), ...line('questions', notes.questions.join('; '))] : ['FROM done  (none: not called)']),

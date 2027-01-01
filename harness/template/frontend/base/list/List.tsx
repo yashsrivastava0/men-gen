@@ -8,6 +8,7 @@ import { FlatList, Platform, RefreshControl, View, type StyleProp, type ViewStyl
 import { useTheme } from '@theme';
 import { itemId } from '../ids';
 import { useHeldRows, type HeldRow } from './held-rows';
+import { RowMotion } from './RowMotion';
 
 export interface ListProps<T> {
   testID: string;
@@ -44,6 +45,8 @@ export function List<T>({ testID, items, keyOf, row, rowID, head, foot, empty, o
   const { rows, touched } = useHeldRows(items, keyOf, holdMs);
   const askedAt = useRef(-1);
   const space = theme.space(gap);
+  // Keys already drawn: a row arrives once, not again each time the list draws it anew while scrolling.
+  const seen = useRef(new Set<string>());
 
   const draw = ({ item: held, index }: { item: HeldRow<T>; index: number }) => (
     <View
@@ -55,7 +58,7 @@ export function List<T>({ testID, items, keyOf, row, rowID, head, foot, empty, o
       {...({ onKeyDown: () => touched(held.key) } as object)}
       style={{ paddingTop: index === 0 ? 0 : space, pointerEvents: held.leaving ? 'none' : 'auto' }}
     >
-      {row(held.item, index)}
+      <RowMotion seen={seen.current} id={held.key} place={index} leaving={held.leaving}>{row(held.item, index)}</RowMotion>
     </View>
   );
   const atEnd = onEnd

@@ -25,9 +25,12 @@ export interface DriveOptions {
 
 const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a person
 
-/** What `--answers yes` says next. The first option of a question is the recommended one, for an approval the yes. */
+/**
+ * What `--answers yes` says next. The first option of a question is the recommended one, for an approval the yes. A change
+ * on hold waits for a person: its first option tries the same work again, which costs money and may fail the same way.
+ */
 export function nextYes(s: BuildSnapshot): UserAction | null {
-  const question = s.questions.find((q) => q.answer === null && q.options.length > 0);
+  const question = s.questions.find((q) => q.answer === null && q.options.length > 0 && !q.id.startsWith('held:'));
   if (question) return { do: 'answer', question: question.id, text: question.options[0]! };
   if (s.build.phase === '6' && s.build.store === 'memory' && s.build.status === 'needs_user') return { do: 'build-backend' };
   return null;
@@ -37,6 +40,17 @@ export function nextYes(s: BuildSnapshot): UserAction | null {
 export function nextOpen(s: BuildSnapshot): UserAction | null {
   const next = nextYes(s);
   return next?.do === 'answer' ? next : null;
+}
+
+/**
+ * What a yes is counted against. A task tried again is a new task with a new question, so it is known by its title:
+ * counted by the question's ID, "try again" would go round until the money is gone.
+ */
+export function yesAbout(s: BuildSnapshot, yes: UserAction): string {
+  if (yes.do !== 'answer') return yes.do;
+  const task = s.questions.find((q) => q.id === yes.question)?.task;
+  const title = s.tasks.find((t) => t.id === task)?.title;
+  return title ? `task ${title}` : yes.question.split(':').slice(0, 2).join(':'); // `job:<key>:<times>`
 }
 
 export function exitOf(s: BuildSnapshot): number {
@@ -113,7 +127,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
       if (yes) {
         // every open question is answered before work goes on: what follows the answers then runs side by side
         while (yes) {
-          const about: string = yes.do === 'answer' ? yes.question.split(':').slice(0, 2).join(':') : yes.do;
+          const about = yesAbout(conductor.snapshot(), yes);
           given.set(about, (given.get(about) ?? 0) + 1);
           if (given.get(about)! > SAME_ANSWER_MAX) {
             ctx.out('The same question came back again. A person has to look.');

@@ -3,26 +3,28 @@
 # A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
 # where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
 tiers:
-  strong: [claude-opus-5-6,   gpt-6.1-sol, claude-sonnet-5-6, gpt-6.1-terra]
-  middle: [claude-sonnet-5-6, gpt-6.1-terra]
-  cheap:  [claude-haiku-5-5,  gpt-6-luna]
-  other:  [gpt-6.1-sol,       claude-opus-5-6, claude-sonnet-5-6, gpt-6.1-terra]
+  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
+  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra, gemini-3.8-flash]
+# The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
+# consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
   art-director: {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  rules:        {model: strong, level: high,   backup: other,  output: 32000, pictures: no,       parallel: 1}
-  calls:        {model: middle, level: medium, backup: other,  output: 16000, pictures: no,       parallel: 4}
-  data:         {model: cheap,  level: medium, backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
+  rules:        {model: cheap,  level: high,   backup: middle, output: 32000, pictures: no,       parallel: 1}
+  calls:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 4}
+  data:         {model: cheap,  level: high,   backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
   kit:          {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
   example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  screen:       {model: middle, level: medium, backup: other,  output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
-  test-writer:  {model: strong, level: high,   backup: other,  output: 16000, pictures: no,       parallel: 6}
-  reviewer:     {model: other,  level: high,   backup: strong, output: 32000, pictures: required, parallel: 3}
+  screen:       {model: cheap,  level: high,   backup: middle, output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
+  test-writer:  {model: cheap,  level: high,   backup: middle, output: 16000, pictures: no,       parallel: 6}
+  reviewer:     {model: other,  level: high,   backup: other,  output: 32000, pictures: required, parallel: 3}
   shared-fixer: {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}   # one look, one behaviour
-  fixer:        {model: cheap,  level: medium, backup: middle, output: 16000, pictures: allowed,  parallel: 4}
+  fixer:        {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
   fixer-try3:   {model: strong, level: high,   backup: other,  output: 32000, pictures: allowed,  parallel: 2}
   editor:       {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  backend:      {model: middle, level: medium, backup: other,  output: 16000, pictures: allowed,  parallel: 4}
-  test-compare: {model: other,  level: medium, backup: strong, output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
+  backend:      {model: cheap,  level: high,   backup: middle, output: 16000, pictures: allowed,  parallel: 4}
+  test-compare: {model: other,  level: medium, backup: other,  output: 8000,  pictures: no,       parallel: 2}   # money, permission, saved-data tests against the book
 # context, cache and calls (this chapter)
 context:  {reserve: 20000, margin: 0.15, handovers_per_task: 2}
 pictures: {max: 12, max_side_px: 1568}
@@ -51,7 +53,10 @@ task:     # turn and money caps are per role (chapter 5); stall_s stays above th
   minutes_max: 30
   stall_s: 360
   disputes_max: 2
-budget:   {build: 60000000, phase: 25000000, warn_at: 0.8}   # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
+budget:   {build: 60000000, phase: 25000000, warn_at: 0.8,  # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
+           # The most every build together may ever spend with a vendor. The sum is kept in data/harness/spend.jsonl of
+           # the main checkout. A vendor not named here has no total. Raise a number, or delete the file, to go on.
+           vendor_total: {anthropic: 5000000, openai: 5000000}}
 # intake, queues and the machine (chapters 2 and 4)
 intake:   {screens_max: 60, file_max: 20000000, ready_ttl: 3600, allow_unverified_hash: false}
 backpressure: {trial_queue: 4, fixer_queue: 6, gate_queue: 8}
@@ -69,3 +74,16 @@ web:
   timeout_s: 20
   search_uses: 3         # searches inside one call of web_search
   search_price: 10000    # micro-USD for one search (USD 10 for 1,000; check the vendor's page before turning it on)
+# Plug-ins: MCP servers (stdio) as tools, and more skills for a job. Neither block is there unless you add it.
+# A server starts once when a build runs, from the harness folder. It gets PATH, HOME and the variables named in env,
+# nothing else. Only the roles in jobs get the tools in tools, as <plug-in>__<tool>. A server that does not start, or
+# lacks a tool, is said on the terminal and in the build log, and the build goes on without it.
+# plugins:
+#   tickets:                                # small letters, digits and -
+#     command: [node, tools/tickets.mjs]    # the program and its arguments
+#     env: [TICKETS_TOKEN]                  # names of variables (from the environment or .env), never values
+#     jobs: [fixer, editor]                 # role names
+#     tools: [search_issues, read_issue]    # the server's own names; what is not listed is not offered
+#     timeout_s: 30                         # for the start and for each call; 60 when left out
+# skills:                                   # folders of skills/ a role reads besides its own
+#   screen: [write-rules]

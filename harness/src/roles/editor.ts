@@ -14,4 +14,5 @@ export const editor: RoleDefinition = {
   mayReadInputs: true,
   copyHasTests: true, // its copy is the change copy: the test writer's work lands there too
   skills: ['change-by-wish', 'build-a-screen', 'layout', 'depth', 'journeys', 'build-the-kit', 'art-direction', 'motion', 'write-a-handler', 'write-rules', 'demo-data', 'pictures', 'forms', 'lists', 'phone-abilities', 'large-text-and-dark', 'uniwind-and-base', 'skia-and-effects', 'repair-a-fault', 'backend-area'],
+  listed: ['native-feel', 'touch-and-motion', 'smooth-lists', 'no-slop'],
 };

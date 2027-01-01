@@ -1,4 +1,4 @@
-/** A phone with little memory is taken as slow: it starts with the plain form of every effect. */
+/** A phone with little memory is taken as slow: it starts with the plain form of every effect. A browser (no memory size) does not. */
 const mockDevice: { totalMemory: number | null } = { totalMemory: null };
 jest.mock('expo-device', () => mockDevice);
 jest.mock('uniwind', () => ({ Uniwind: { setTheme: () => {} } }));

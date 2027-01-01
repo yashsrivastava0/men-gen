@@ -61,7 +61,7 @@ describe('the live request with one key', () => {
       expect(url).toBe('https://api.openai.com/v1/responses');
       expect(headers.get('authorization')).toBe(`Bearer ${O.OPENAI_API_KEY}`);
       expect(body).toMatchObject({ model, max_output_tokens: cap, store: false, prompt_cache_key: 'bld_1' });
-      expect(JSON.stringify(body)).toContain(`"effort":"${job === 'kit' ? 'high' : 'medium'}"`);
+      expect(JSON.stringify(body)).toContain(`"effort":"${job === 'screen' ? 'medium' : 'high'}"`); // screen is pinned by the helper
     }
   });
   it('Anthropic: review goes to another Claude model, with adaptive thinking and no fallback list', async () => {
@@ -70,7 +70,7 @@ describe('the live request with one key', () => {
     const { url, headers, body } = sent[0]!;
     expect(url).toMatch(/^https:\/\/api\.anthropic\.com\/v1\/messages/);
     expect(headers.get('x-api-key')).toBe(A.ANTHROPIC_API_KEY);
-    expect(body).toMatchObject({ model: 'claude-opus-5-6', max_tokens: 32000, thinking: { type: 'adaptive' } });
+    expect(body).toMatchObject({ model: 'claude-sonnet-5-6', max_tokens: 32000, thinking: { type: 'adaptive' } });
     expect(body['fallbacks']).toBeUndefined();
     expect(body['temperature']).toBeUndefined();
   });
@@ -99,7 +99,7 @@ describe('phase 0 with the keys there are', () => {
     expect(sent).toEqual([]);
     expect(t.lines).toEqual([]);
     expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'fail']]);
-    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY. One vendor is enough.');
+    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
     expect(noKeyHelp(t.config.models)).toBe(items[1]!.do);
   });
 });

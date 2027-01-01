@@ -41,6 +41,52 @@ export function demoPerson(model: AppModel, who: string[], not = '', alone = fal
   return { id: String(found?.values['id'] ?? ''), pick };
 }
 
+/**
+ * A value that only the phone keeps (the key of a link that was followed), as a demo row has it: best from a row that is
+ * not this person's own, for that is what one comes to hold from somebody else.
+ */
+export function keptValue(model: AppModel, user: string | null, ref: string): string | undefined {
+  const [thing = '', field = ''] = ref.split('.');
+  const rows: Row[] = demoSets(model).sets.typical;
+  const person = personThing(model);
+  const me = rows.find((r) => r.thing === person && r.values['id'] === user);
+  const links = Object.entries(model.things[person ?? '']?.fields ?? {}).filter(([, f]) => f.type === 'reference').map(([name]) => me?.values[name]);
+  const mine = new Set([user, ...links].filter((v): v is string => typeof v === 'string' && v !== ''));
+  const start = model.things[thing]?.states.find((x) => x.start)?.name;
+  const state = model.things[thing] ? stateField(model.things[thing]!) : null;
+  const has = rows.filter((r) => r.thing === thing && typeof r.values[field] === 'string' && r.values[field] !== '');
+  const rank = (r: Row) => (Object.values(r.values).some((v) => mine.has(v as string)) ? 2 : 0) + (state && start && r.values[state] !== start ? 1 : 0);
+  return has.sort((a, b) => rank(a) - rank(b))[0]?.values[field] as string | undefined;
+}
+
+/** A demo row for a value named like a thing's ID: `class_id` asks for a GymClass too when no thing is called a class. */
+export function demoIdFor(model: AppModel, pick: Pick, name: string): unknown {
+  const wanted = name.replace(/_?id$/, '');
+  const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
+  const thing = (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
+  return thing ? pick(thing)?.values['id'] : undefined;
+}
+
+/** What the signed-in person's own row has for a value the phone keeps about them: `me.move_id` is the move of that row. */
+export function ownValue(model: AppModel, user: string | null, key: string): unknown {
+  const person = personThing(model) ?? '';
+  const points = model.shared['me']?.fields[key]?.refers_to;
+  const field = Object.entries(model.things[person]?.fields ?? {}).find(([name, f]) => name === key || (!!points && points !== person && f.refers_to === points))?.[0];
+  const value = field ? demoSets(model).sets.typical.find((r) => r.thing === person && r.values['id'] === user)?.values[field] : undefined;
+  return typeof value === 'string' && value !== '' ? value : undefined;
+}
+
+/** The row to touch in a list: one that belongs to what the page was opened for (the child's own task), else any. */
+export function rowOfPage(model: AppModel, pick: Pick, thing: string, not: string | null, values: Record<string, unknown>): Row | undefined {
+  const first = pick(thing, not);
+  const wanted = Object.values(values).filter((v): v is string => typeof v === 'string' && v !== '');
+  const record = model.things[thing];
+  if (!wanted.length || !record) return first;
+  const state = stateField(record);
+  const fits = (r: Row) => !state || (!/^(deleted|removed|gone)$/.test(String(r.values[state])) && (!not || r.values[state] !== not));
+  return demoSets(model).sets.typical.find((r) => r.thing === thing && fits(r) && wanted.every((v) => Object.values(r.values).includes(v))) ?? first;
+}
+
 export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   // a call that can answer "already in one" wants a person who is in none
   const alone = Object.values(s.actions).some((a) => Object.keys(model.calls[a.call]?.errors ?? {}).some((code) => /^already_in_/.test(code)));
@@ -48,8 +94,7 @@ export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   const values: Record<string, unknown> = {};
   for (const need of needsOfScreen(model, s.id)) {
     if (!need.required) continue;
-    const thing = Object.keys(model.things).sort().find((t) => need.name.replace(/_?id$/, '') === t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase());
-    values[need.name] = (thing ? pick(thing)?.values['id'] : undefined) ?? '';
+    values[need.name] = demoIdFor(model, pick, need.name) ?? '';
   }
   const user = s.sign_in === 'not_needed' ? null : id || null;
   return { user, pick, values, ...(user && alone ? freed(model, user) : {}) };

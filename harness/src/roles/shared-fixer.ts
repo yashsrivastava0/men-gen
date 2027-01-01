@@ -12,4 +12,5 @@ export const sharedFixer: RoleDefinition = {
   mayReadInputs: false,
   copyHasTests: true,
   skills: ['repair-a-fault', 'build-the-kit', 'depth', 'write-a-handler', 'write-rules', 'demo-data', 'uniwind-and-base', 'motion', 'skia-and-effects'],
+  listed: ['touch-and-motion', 'smooth-lists'],
 };

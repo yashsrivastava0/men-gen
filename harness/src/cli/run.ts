@@ -1,18 +1,22 @@
 /** Reads the command line and calls one command. Everything it needs comes in, so tests need no real harness. */
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { HarnessError, messageOf } from '../core/index.ts';
 import { add } from './commands/add.ts';
 import { build } from './commands/build.ts';
 import { check } from './commands/check.ts';
 import { clean } from './commands/clean.ts';
+import { evalApp } from './commands/eval.ts';
 import { helpText, USAGE } from './commands/help.ts';
 import { models } from './commands/models.ts';
 import { open } from './commands/open.ts';
 import { phone, platformOf } from './commands/phone.ts';
+import { answer, approve, backend, CARDS } from './commands/press.ts';
 import { report } from './commands/report.ts';
 import { resume } from './commands/resume.ts';
 import { status } from './commands/status.ts';
 import { studio } from './commands/studio.ts';
+import { trace } from './commands/trace.ts';
 import { restore, wish } from './commands/wish.ts';
 import type { CliContext } from './context.ts';
 import { EXIT, UsageError } from './exit.ts';
@@ -22,13 +26,15 @@ const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
   json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
-  inputs: { type: 'string' }, 'move-over': { type: 'boolean' },
+  inputs: { type: 'string' }, 'move-over': { type: 'boolean' }, question: { type: 'string' }, settings: { type: 'string' }, 'max-usd': { type: 'string' },
 } as const;
+const SPENDS = ['settings', 'max-usd']; // every command that may call a model
 const ALLOWED: Record<string, string[]> = {
-  check: ['country', 'currency', 'allow-unverified-hash'],
-  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs'],
-  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over'], status: ['json'], wish: [], add: [], restore: ['data'], report: [], open: ['port'], clean: ['yes'], models: [], help: [], phone: ['platform'],
-  studio: ['country', 'currency', 'allow-unverified-hash', 'port'],
+  check: ['country', 'currency', 'allow-unverified-hash', ...SPENDS],
+  build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs', ...SPENDS],
+  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over', ...SPENDS], status: ['json'], wish: SPENDS, add: SPENDS, restore: ['data', ...SPENDS], report: [], open: ['port', ...SPENDS], clean: ['yes'], models: ['settings'], help: [], phone: ['platform'],
+  studio: ['country', 'currency', 'allow-unverified-hash', 'port', ...SPENDS], trace: [], eval: [],
+  approve: SPENDS, answer: ['question', ...SPENDS], backend: SPENDS,
 };
 
 export async function run(argv: string[], ctx: CliContext): Promise<number> {
@@ -54,8 +60,11 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (name !== 'builds' && !ALLOWED[command]!.includes(name)) throw new UsageError(`"${command}" has no option --${name}.`);
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
-    const wanted = command === 'models' ? 0 : command === 'wish' || command === 'restore' || command === 'add' ? 2 : 1;
-    if (positionals.length !== wanted) throw new UsageError(positionals.length < wanted ? 'Something is missing.' : `Too much: "${plain(positionals[wanted]!)}". Put a text in quotes.`);
+    ctx = overridden(ctx, v.settings, maxUsdOf(v['max-usd']));
+    const wanted = command === 'models' ? 0 : ['wish', 'restore', 'add', 'answer'].includes(command) ? 2 : 1;
+    const most = command === 'approve' || command === 'trace' ? 2 : wanted; // which card or task may be left out
+    if (positionals.length < wanted) throw new UsageError('Something is missing.');
+    if (positionals.length > most) throw new UsageError(`Too much: "${plain(positionals[most]!)}". Put a text in quotes.`);
     const [first = '', second = ''] = positionals;
     const common = { country: code(v.country, 2, 'country'), currency: code(v.currency, 3, 'currency'), allowUnverifiedHash: v['allow-unverified-hash'] ?? false };
     const go = { web: !v['no-web'], port: portOf(v.port), yes: yesOf(v.answers) };
@@ -68,6 +77,15 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
         if (!second.trim()) throw new UsageError('The wish is empty.');
         return await wish(ctx, { app: first, text: second.trim() });
       case 'add': return await add(ctx, { app: first, folder: second });
+      case 'approve': {
+        const what = CARDS.find((c) => c === second) ?? null;
+        if (second && !what) throw new UsageError(`"${plain(second)}" cannot be approved. Say ${CARDS.join(', ')}, or nothing for the one that is asked.`);
+        return await approve(ctx, { app: first, what });
+      }
+      case 'answer':
+        if (!second.trim()) throw new UsageError('The answer is empty.');
+        return await answer(ctx, { app: first, text: second.trim(), question: v.question ?? null });
+      case 'backend': return await backend(ctx, { app: first });
       case 'restore': {
         if (!/^v\d+$/.test(second)) throw new UsageError(`"${plain(second)}" is not a version. Versions look like v3.`);
         const data = v.data ?? 'keep';
@@ -75,6 +93,8 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
         return await restore(ctx, { app: first, version: second, data });
       }
       case 'report': return await report(ctx, { app: first });
+      case 'trace': return await trace(ctx, { app: first, task: second || null });
+      case 'eval': return await evalApp(ctx, { app: first });
       case 'phone': return await phone(ctx, { app: first, platform: platformOf(v.platform) });
       case 'open': return await open(ctx, { app: first, port: go.port });
       case 'studio': return await studio(ctx, { target: first, ...common, port: go.port });
@@ -94,6 +114,18 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
   }
 }
 
+/** `--settings` and `--max-usd` go with every harness this command puts together. */
+function overridden(ctx: CliContext, settings: string | undefined, maxRunMicroUsd: number | null): CliContext {
+  if (!settings && maxRunMicroUsd === null) return ctx;
+  const extra = { ...(settings ? { settingsFile: resolve(settings) } : {}), ...(maxRunMicroUsd === null ? {} : { maxRunMicroUsd }) };
+  return { ...ctx, compose: (o) => ctx.compose({ ...o, ...extra }), loadConfig: (env) => ctx.loadConfig(env, extra.settingsFile) };
+}
+function maxUsdOf(value: string | undefined): number | null {
+  if (value === undefined) return null;
+  const usd = /^\d+(\.\d{1,2})?$/.test(value) ? Number(value) : Number.NaN;
+  if (!(usd > 0)) throw new UsageError('--max-usd is an amount in US dollars above zero, such as 2 or 0.50.');
+  return Math.round(usd * 1_000_000);
+}
 function code(value: string | undefined, length: number, name: string): string | null {
   if (value === undefined) return null;
   if (!new RegExp(`^[A-Za-z]{${length}}$`).test(value)) throw new UsageError(`--${name} is a code of ${length} letters.`);

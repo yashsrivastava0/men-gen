@@ -82,13 +82,25 @@ test('only what the model says about loading and signing in becomes a setting', 
       signIn: call({ method: 'POST', writes: true, sign_in: false, out: { user_id: field('id', 'Person.id') } }),
       renew: call({ method: 'POST', writes: true, sign_in: false, in: { refresh_token: field('text') }, out: { user_id: field('id', 'Person.id') } }),
     },
-    shared: {}, screens: { S: { actions: { a: { label: 'Save my name', call: 'saveName' }, b: { label: 'Look', call: 'getMe' } } } },
+    roles: {}, shared: {}, screens: { S: { actions: { a: { label: 'Save my name', call: 'saveName' }, b: { label: 'Look', call: 'getMe' } } } },
   } as unknown as AppModel;
   const me = { fields: { id: {}, name: {} }, reload_on: ['app_open', 'every', 'call_ok'], reload_after: ['every 5 minutes: me', 'after “Save my name” or “Look”: name', 'after something else: “Sign in”'] } as unknown as SharedRecord;
   expect(reloadFacts(model, me)).toEqual({ filledBy: 'getMe', everyMinutes: 5, reloadAfter: ['saveName'] });
   expect(reloadFacts(model, { ...me, reload_on: ['online'], reload_after: [] })).toEqual({ filledBy: 'getMe' });
   expect(reloadFacts(model, { ...me, reload_on: [] })).toEqual({});
   expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
+  // a book may name the person by `member_id` in `me` and in the answer of signing in (seen in a live build)
+  const byMember = { ...model, shared: { me: { fields: { member_id: { refers_to: 'Person' } } } }, calls: { signIn: call({ method: 'POST', writes: true, sign_in: false, out: { member_id: field('id', 'Person.id') } }) } } as unknown as AppModel;
+  expect(signsIn(byMember, byMember.calls['signIn']!)).toBe(true);
+});
+
+test('a public form is no sign-in because the thing it makes has an email address', () => {
+  const order = { type: 'id', book_type: 'id', required: true, many: false, ref: 'Order.id', of: '', means: '', with_error: '', choices: [] };
+  const model = {
+    things: { Order: { fields: { id: { name: 'id' }, email: { name: 'email' } } } }, roles: {}, shared: {},
+    calls: { createOrder: { method: 'POST', path: '/orders', writes: true, sign_in: false, in: {}, out: { order_id: order } } },
+  } as unknown as AppModel;
+  expect(signsIn(model, model.calls['createOrder']!)).toBe(false);
 });
 
 describe.each(models)('%s', (name, load) => {
@@ -214,4 +226,17 @@ describe.each(models)('%s', (name, load) => {
     expect(await readFile(join(dir, stub), 'utf8')).toBe('// written by hand\n');
     expect((await generators.verify(model, dir)).different).toEqual(['shared/generated/stranger.ts']);
   });
+});
+
+test('a book that names the signed-in person by their role still says which call signs in', () => {
+  const field = (type: string, ref = '') => ({ type, book_type: type, required: true, many: false, ref, of: '', means: '', with_error: '', choices: [] });
+  const model = {
+    roles: { 'ROL-001': { name: 'member' } }, things: { Member: { fields: {} }, Visit: { fields: {} } },
+    calls: {
+      signIn: { method: 'POST', writes: true, sign_in: false, in: { email: field('text') }, out: { member_id: field('id', 'Member.id'), name: field('text') } },
+      requestCode: { method: 'POST', writes: true, sign_in: false, in: { email: field('text') }, out: { sent_to: field('text') } },
+    },
+    shared: { me: { fields: { member_id: { refers_to: 'Member' }, name: {} } } }, screens: {},
+  } as unknown as AppModel;
+  expect(Object.keys(model.calls).filter((name) => signsIn(model, model.calls[name]!))).toEqual(['signIn']);
 });

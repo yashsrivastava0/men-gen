@@ -14,6 +14,7 @@ What a good test does
 - It expects the book's own words and figures. Work the figure out by hand from the rule and write the result, never the calculation.
 - It proves the effect, not only the look: what was sent, what is saved now, what the other person sees.
 - It fails on an empty screen and on a screen where every part is drawn and nothing works. If it would pass there, it proves nothing.
+- So a test of a loading, error or empty world also says what is NOT there: the parts of the everyday world have count 0.
 - It waits for a thing or for idle. It moves time with the world's clock. It never sleeps.
 
 Do not test style, class names, the order of calls nobody promised, or the same thing twice. Few tests that would catch a real fault are better than many.

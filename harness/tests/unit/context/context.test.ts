@@ -54,6 +54,22 @@ describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
   });
 });
 
+describe('what was decided earlier (design 4.11)', () => {
+  it('reaches a later worker whose block is written fresh, the user\'s wish first, an undone one not at all', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    await mkdir(join(paths.live, 'shared/changes'), { recursive: true });
+    const keep = (name: string, value: object) => writeFile(join(paths.live, 'shared/changes', name), JSON.stringify(value));
+    await keep('1.json', { ...note(1, 'the look'), how: 'One main button per screen, in the accent colour.' });
+    await keep('2.json', { ...note(2, 'the kit'), how: 'Old card with a shadow.', undone_by: 'pub_1' });
+    await keep('chg_1.json', { kind: 'user_wish', wish: 'Make it feel calmer.', understanding: 'Softer colours.', at: '2027-01-01T00:00:00Z', undone_by: null });
+    const app = (await context.build(task({ role: 'screen', screen: Object.keys(model.screens).sort()[0]! }), { appDir: paths.live, model, notes: [] })).system[0]!;
+    expect(app).toContain('- One main button per screen, in the accent colour.');
+    expect(app).not.toContain('Old card');
+    expect(app.indexOf('the user asked: Make it feel calmer. Meant: Softer colours.')).toBeGreaterThan(-1);
+    expect(app.indexOf('the user asked')).toBeLessThan(app.indexOf('- One main button'));
+  });
+});
+
 describe.each(sampleNames)('context of %s', (name) => {
   it('two tasks of one group share blocks 2 to 4 byte for byte, and nothing volatile is in them', async () => {
     const { model, paths, context } = await setUp(name);

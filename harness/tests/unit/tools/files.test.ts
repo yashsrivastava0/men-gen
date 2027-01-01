@@ -47,6 +47,16 @@ describe('read, grep, glob', () => {
     expect((await b.run('read', { path: 'frontend/kit/b.bin' })).error).toBe('binary');
     expect((await b.run('read', { path: 'frontend/kit/.env' })).error).toBe('secret_path');
   });
+  it('gives a long file in parts, and the whole book only in a small one, saying why', async () => {
+    const long = Array.from({ length: 3000 }, (_, n) => `line ${n} ${'x'.repeat(40)}`).join('\n');
+    const b = await bench({ files: { 'shared/kit.ts': long, 'spec/records.json': long } });
+    const file = (await b.run('read', { path: 'shared/kit.ts' })).text;
+    expect(file.length).toBeLessThan(26 * 1024);
+    expect(file).toContain('Use offset=');
+    const book = (await b.run('read', { path: 'spec/records.json' })).text;
+    expect(book.length).toBeLessThan(7 * 1024);
+    expect(book).toContain('grep its ID');
+  });
   it('searches sorted, leaves out hidden and secret files, cuts long lines', async () => {
     const b = await bench({ files: { 'shared/calls/a.ts': 'two', 'frontend/kit/.env': 'two', 'frontend/kit/z.ts': `${'x'.repeat(3000)}two${'y'.repeat(3000)}` } });
     const { text } = await b.run('grep', { pattern: 'two' });

@@ -11,9 +11,12 @@ import { clean, cut, fence, line, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
 const SHEETS_ROOM = 24_000;
+/** Jobs that fill files which already stand: they are shown, so no turn is spent finding and opening them. */
+const SHOWN = new Set(['rules', 'calls', 'data']);
+const SHOWN_ROOM = 3000;
 const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
-const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'untold']);
+const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold']);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
 async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> {
@@ -92,6 +95,23 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
+/** The files of the job's folders as they stand, when together they are small. */
+async function standing(task: TaskRecord, lease: string[], appDir: string): Promise<string[]> {
+  if (!SHOWN.has(task.role)) return [];
+  const out: string[] = [];
+  let room = SHOWN_ROOM;
+  for (const folder of [...lease].sort()) {
+    for (const file of await listFiles(join(appDir, folder)).catch(() => [])) {
+      const path = `${folder.replace(/\/$/, '')}/${file}`;
+      const text = await readFile(join(appDir, path), 'utf8');
+      room -= tokensOf(text);
+      if (room < 0) return out.length ? [...out, 'There are more: open them with read.'] : [];
+      out.push(`--- ${path}\n${text.trimEnd()}`);
+    }
+  }
+  return out.length ? ['# The files you fill, as they stand now (no need to read them again)', ...out] : [];
+}
+
 /** Faults that joined a task after its worker began, in the words of the task message. */
 export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir: string, paths: BuildPaths): Promise<string> {
   const ids = faults.map((f) => f.id);
@@ -108,7 +128,7 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
-    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task),
+    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...await standing(task, lease, o.appDir),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
     ...faults.text, ...brief(task, o.appDir, faults.said),

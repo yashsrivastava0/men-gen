@@ -1,4 +1,4 @@
-/** The effect parts: drawn with full effects, a finished plain form on Android, on slow phones, in the preview and on request. */
+/** The effect parts: drawn with full effects (on the phone and in the browser preview), a finished plain form on slow phones and on request; glass is plain on Android. */
 import { render, screen } from '@testing-library/react-native';
 import { Platform, Text } from 'react-native';
 import { GlassSurface } from '../../../../template/frontend/base/effects/GlassSurface';
@@ -9,7 +9,7 @@ let mockEffects = 'full';
 let mockLiquid = false;
 jest.mock('@theme', () => ({
   useTheme: () => ({
-    dark: false, effects: mockEffects, largeText: false, corner: 12, space: (n = 1) => n * 8, letters: () => ({}),
+    dark: false, effects: mockEffects, largeText: false, corner: 12, radius: { s: 7, m: 12, l: 20, full: 999 }, buttonCorner: 12, depth: 'soft', elevation: () => ({}), space: (n = 1) => n * 8, letters: () => ({}),
     tone: new Proxy({}, { get: (_t, name) => `tone-${String(name)}` }),
   }),
 }));
@@ -55,7 +55,13 @@ it('on an iPhone the surface is blur, or glass where the phone has it, over no f
   expect(found('glass')).toBe(1);
 });
 
-it.each([['android', 'full'], ['web', 'full'], ['ios', 'light'], ['ios', 'none']])('%s with %s effects gets a plain card with a line', async (os, level) => {
+it('the browser preview draws the blur too', async () => {
+  Platform.OS = 'web';
+  await render(<GlassSurface testID="s"><Text testID="words">hi</Text></GlassSurface>);
+  expect([found('blur'), found('words'), flat('s').backgroundColor]).toEqual([1, 1, undefined]);
+});
+
+it.each([['android', 'full'], ['ios', 'light'], ['ios', 'none'], ['web', 'light']])('%s with %s effects gets a plain card with a line', async (os, level) => {
   Platform.OS = os as typeof Platform.OS;
   mockEffects = level;
   mockLiquid = true;

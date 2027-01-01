@@ -1,5 +1,5 @@
 /** `status <app> [--json]`: where a build is. Changes nothing. */
-import type { BuildSnapshot } from '../../contracts/index.ts';
+import type { BuildSnapshot, QuestionRecord } from '../../contracts/index.ts';
 import type { CliContext } from '../context.ts';
 import { money } from '../context.ts';
 import { EXIT } from '../exit.ts';
@@ -7,6 +7,9 @@ import { plain } from '../live-lines.ts';
 import { savedSnapshot } from '../saved-snapshot.ts';
 import { findRunning } from '../running.ts';
 import { mustExist, withApp } from '../with-app.ts';
+
+/** With its ID, so that `answer` can name it. */
+export const questionLine = (q: QuestionRecord): string => `Question ${plain(q.text)}  ${q.options.map(plain).join(' / ')}  [${q.id}]`;
 
 export function statusLines(s: BuildSnapshot): string[] {
   const done = s.tiles.filter((t) => t.state === 'done').length;
@@ -22,7 +25,7 @@ export function statusLines(s: BuildSnapshot): string[] {
     ...(s.preview.url ? [`Preview  ${s.preview.url}`] : []),
     ...working.map((t) => `Working  ${plain(t.title)}: ${plain(t.step)}`),
     ...stuck.map((t) => `Stuck    ${plain(t.title)} (${t.status.replace('_', ' ')})  ${t.id}`),
-    ...open.map((q) => `Question ${plain(q.text)}  ${q.options.map(plain).join(' / ')}`),
+    ...open.map(questionLine),
   ];
 }
 

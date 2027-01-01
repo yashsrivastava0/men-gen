@@ -1,0 +1,56 @@
+---
+name: no-slop
+description: "Open before done on any screen or kit part: the marks that make an app look AI-made and generic, each with what to do instead."
+roles: [kit, example, screen, reviewer, editor]
+version: 1
+source: ours
+---
+Judge the picture, not the code. Each mark can be seen or counted. The sheet and the look come first: what they ask for is not a mark.
+
+Layout
+| Mark | Instead |
+| --- | --- |
+| A stack of equal cards | One thing leads, larger; the rest are rows parted by space or a hairline |
+| Everything centred | One left edge. Centre only a lone short message or a single figure |
+| The same space everywhere | Between groups at least twice the space inside a group |
+| A box round every part, or a card in a card | Space first; one card level, only for a thing with parts of its own |
+| Every screen is a title, then boxes | The shape follows the question: a figure, a list, a picture or one step |
+| Tiles with counts nobody asked for | Only what the sheet shows |
+| Header, greeting and picture fill the first view | What the person came for shows without scrolling |
+
+Type and colour
+| Mark | Instead |
+| --- | --- |
+| One text size, or only weight tells what matters | Three clear steps: the one big thing, body, note |
+| Grey text on grey or on a coloured surface | The tone that belongs to the surface (onCard on card). `quiet` only for a second line on the ground |
+| Two or three accent colours | The strong colour marks the main action and what is chosen. Other colour only means something: error, warning, success |
+| A gradient or blur as decoration | Only where the look's idea needs it, once |
+| Different corners side by side | One corner from the look |
+
+Marks and words
+| Mark | Instead |
+| --- | --- |
+| An icon on every line | An icon only where it is the whole label or helps to find a row faster |
+| Emoji as icons | Icon with a Lucide name, one thickness |
+| A greeting, slogan or praise to fill space: "Welcome back!", "Manage with ease" | Words that name the thing and the act. A line that can go, goes |
+| A line under the title that says the title again | No line |
+| "No data", "Nothing here" | Empty says what will stand here and offers the first step |
+| Raw values: 1250, 2027-04-20T08:00 | format.money, format.relativeDay, format.number |
+| Figures ragged in a column | They end on one edge |
+
+Actions and states
+| Mark | Instead |
+| --- | --- |
+| Several filled buttons | One main button; the others quiet, or a LinkText |
+| An arrow on a row that goes nowhere | No arrow |
+| A grey box where a picture belongs | Picture with a standIn |
+| A lone spinner on an empty page | Bones in the shape of what comes |
+| An Appear on block after block | One movement that tells something. A List brings its own rows in |
+
+Count before done
+- Squint: is there exactly one first thing?
+- Filled buttons: one at most. Colours that mean nothing: one at most. Text sizes: three, four at most.
+- Icons you could remove with nothing lost: none.
+Then look once more on the small phone, with large text and in the dark.
+
+For the reviewer: a finding names the mark, the part's ID and the change.

@@ -30,16 +30,16 @@ const ROLES: Record<RoleName, PracticeRole> = {
 export interface PracticeSource { paths: BuildPaths; state: StateStore }
 
 /** One task's answer from the model; or, for the practice model, a function that finds task and model itself. */
-export function practiceAnswers(model: AppModel, task: TaskRecord): PracticeAnswer;
+export function practiceAnswers(model: AppModel, task: TaskRecord, before?: AppModel): PracticeAnswer;
 export function practiceAnswers(source: PracticeSource): PracticeAnswers;
-export function practiceAnswers(first: AppModel | PracticeSource, task?: TaskRecord): PracticeAnswer | PracticeAnswers {
-  if (task) return ROLES[task.role](first as AppModel, task);
+export function practiceAnswers(first: AppModel | PracticeSource, task?: TaskRecord, before?: AppModel): PracticeAnswer | PracticeAnswers {
+  if (task) return ROLES[task.role](first as AppModel, task, before);
   const { paths, state } = first as PracticeSource;
   return async (request) => {
     const found = request.task ? state.task(request.task) : null;
     if (!found) return null;
     const model = await loadModel(found.copy ?? paths.live);
-    const made = ROLES[found.role](model, found);
+    const made = ROLES[found.role](model, found, found.change ? await loadModel(paths.live) : undefined);
     return {
       files: made.files,
       ...(made.modelOps.length ? { calls: made.modelOps.map((op) => ({ name: 'model_op', arguments: { ...op } })) } : {}),

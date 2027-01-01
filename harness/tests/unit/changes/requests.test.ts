@@ -61,6 +61,16 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(there).toMatchObject({ status: 'answered', text: expect.stringContaining('already exists') });
     expect(w.submitted).toHaveLength(1);
   });
+  it('a need inside the asker’s own folder is refused at once: it would wait for itself', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const fixer = await w.add({ role: 'fixer', lease: ['frontend/kit/'], holds_lease: true });
+    expect(await service.make(fixer, [stepper], go())).toMatchObject({ status: 'refused', text: expect.stringContaining('in your own folder') });
+    const rule: RequestItem = { kind: 'exception', what: 'a raw font in the kit', why: 'the look names it', detail: { rule: 'HR-02', place: 'frontend/kit/TitleBlock.tsx' } };
+    expect(await service.make(w.state.task(fixer.id), [rule], go())).toMatchObject({ status: 'refused' });
+    expect(w.state.task(fixer.id).status).not.toBe('waiting');
+    expect(await service.tick()).toEqual([]);
+  });
   it('a folder another task holds is answered at once; a follow-up runs when it is free', async () => {
     const w = await world();
     const service = createRequests(w.deps);

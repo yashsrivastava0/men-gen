@@ -39,7 +39,7 @@ export function Sheet(p: SheetProps) {
       initialDetentIndex={first}
       dismissible={!p.held}
       grabber={!p.held}
-      cornerRadius={theme.corner}
+      cornerRadius={theme.radius.l}
       {...(p.className?.includes('bg-') ? {} : { backgroundColor: theme.tone.card })}
       {...(p.scroll === false ? {} : { scrollableRef: scroll })}
       {...(p.foot && there ? { footer: <View style={{ ...room, paddingBottom: theme.space(1) }}>{p.foot}</View> } : {})}

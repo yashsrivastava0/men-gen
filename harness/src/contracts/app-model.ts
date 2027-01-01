@@ -213,7 +213,13 @@ export interface LookRecord {
   name: string;
   idea: string;
   colours: Record<string, ColourPair>; // role -> pair: ground, main, on_main …
-  fonts: { role: string; family: string; points: number; weight: number; line_height: number; note: string }[];
+  fonts: { role: string; family: string; points: number; weight: number; line_height: number; note: string; tracking?: number; caps?: boolean }[];
+  /** how raised things are told apart; where absent it is read from `depth` */
+  elevation?: 'flat' | 'line' | 'soft' | 'lifted' | 'hard' | 'glow';
+  /** corner of buttons and chips, 999 for a pill; where absent it follows `shapes` and `corner` */
+  button_corner?: number;
+  /** how a screen arrives; where absent it follows the `enter` motion */
+  page_motion?: 'slide' | 'rise' | 'fade' | 'zoom';
   corner: number;
   spacing: number;
   spacing_text: string;

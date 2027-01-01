@@ -19,7 +19,8 @@ async function load(state: StartingState, own: Partial<MdeSwitches>): Promise<vo
   const d = state.device;
   if (d) own.look?.({ ...(d.look ? { dark: d.look === 'dark' } : {}), ...(d.text_scale ? { largeText: d.text_scale > 1 } : {}), ...(d.reduced_motion === undefined ? {} : { reducedMotion: d.reduced_motion }) });
   for (const [ability, answer] of Object.entries(d?.permissions ?? {})) own.permission?.(ability, answer);
-  if (state.route) own.go?.(state.route.name, state.route.values);
+  // the state's screen is where the person is, with nothing behind it: "back" takes the route's own way
+  if (state.route) own.go?.(state.route.name, state.route.values, { first: true });
 }
 
 export function installSwitches(own: Partial<MdeSwitches>): void {

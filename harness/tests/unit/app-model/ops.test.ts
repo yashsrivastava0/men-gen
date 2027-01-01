@@ -53,4 +53,14 @@ describe('operations', () => {
   it('refuses a colour that cannot be read', () => {
     expect(store.apply(small, [{ op: 'look.set', why, colours: { on_main: { light: '#226644' } } }], { ...wish, actor: 'art-director' })).toMatchObject({ ok: false, code: 'contrast' });
   });
+  it('refuses a font family the app cannot draw, with the list, and keeps the right spelling of one it can', () => {
+    const director = { ...wish, actor: 'art-director' as const };
+    const fonts = (family: string) => [{ op: 'look.set' as const, why, fonts: [{ role: 'body', family, points: 17, weight: 400, line_height: 1.4, note: '' }] }];
+    const no = store.apply(small, fonts('Georgia'), director);
+    expect(no).toMatchObject({ ok: false, code: 'font_missing' });
+    if (!no.ok) expect(no.why).toMatch(/no font "Georgia".*Inter.*Young Serif.*system-ui/s);
+    expect(ok(small, fonts('young serif'), director).look.fonts[0]!.family).toBe('Young Serif');
+    expect(ok(small, fonts('system-ui'), director).look.fonts[0]!.family).toBe('system-ui');
+    expect(opHelp.find((h) => h.op === 'look.set')!.about).toContain('Bricolage Grotesque (');
+  });
 });
