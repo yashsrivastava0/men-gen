@@ -60,6 +60,8 @@ export function backendPart(d: JoinDeps): BackendPart {
       const decide = () => backend.switchStore({ to: 'pg', evidence, excused, gate: published.gate });
       const answer = backend.ready({ evidence, excused, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
       d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, excused, not_run: left, say: answer.say });
+      // the log is for us: the job's sentence is dropped when all went well, so the person is told in the chat
+      if (answer.ok) await d.state.say({ from: 'harness', text: answer.say });
       return { ...answer, ...(!answer.ok && problems.length ? { problems } : {}), ...(left.length ? { not_run: left } : {}) };
     },
   };
