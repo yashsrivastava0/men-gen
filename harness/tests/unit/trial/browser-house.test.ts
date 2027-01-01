@@ -117,6 +117,27 @@ test.skipIf(process.platform !== 'linux' || !sandboxWorks().ok)('who holds the b
   }
 });
 
+test('a page is online although its box has no network, and a test can take it offline and back', { timeout: 60_000 }, async () => {
+  const app = await listening('<html>app</html>');
+  const { house, close } = await open();
+  try {
+    const seen = await house.use(app.url, {}, async (context) => {
+      const page = await context.newPage();
+      await page.goto(app.url);
+      const online = () => page.evaluate('navigator.onLine');
+      const first = await online(); // an app that is told it is offline sends no call, and every test of it fails
+      await context.setOffline(true);
+      const off = await online();
+      await context.setOffline(false);
+      return [first, off, await online()];
+    });
+    expect(seen).toEqual([true, false, true]);
+  } finally {
+    app.close();
+    await close();
+  }
+});
+
 test('the harness looks at an app through its own browser: a picture, a recording, and another browser after one that died', { timeout: 90_000 }, async () => {
   const { b, house, close } = await open();
   const app = await listening('<body style="background:#c00"><h1>the app</h1></body>');

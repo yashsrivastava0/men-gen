@@ -4,7 +4,7 @@
  * its own loopback, its own process list, no capabilities.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,10 +133,30 @@ export function linuxBox(cmd: string[], o: BoxSpec, relay?: { dir: string } & Po
 }
 
 /**
+ * A filter of system calls (seccomp) that refuses a netlink socket. Over one, Chromium asks which networks there are, finds
+ * only the loopback and tells every page that it is offline: an app then sends no call at all. Refused, it takes the machine
+ * to be online, and `setOffline` of a test still works. Null on a processor this is not written for.
+ */
+function noNetlink(): Buffer | null {
+  const on = { x64: [0xc000003e, 41], arm64: [0xc00000b7, 198] }[process.arch as string]; // its name in the kernel, and the number of socket()
+  if (!on) return null;
+  const LOAD = 0x20; const IS = 0x15; const END = 0x06; const AF_NETLINK = 16;
+  const steps = [ // what it does, how many steps to skip if so and if not, the value
+    [LOAD, 0, 0, 4], [IS, 0, 5, on[0]!], [LOAD, 0, 0, 0], [IS, 0, 3, on[1]!], [LOAD, 0, 0, 16], [IS, 0, 1, AF_NETLINK],
+    [END, 0, 0, 0x00050000 + 97], [END, 0, 0, 0x7fff0000], // the error "address family not supported"; allowed
+  ] as const;
+  return Buffer.concat(steps.map(([code, yes, no, value]) => {
+    const step = Buffer.alloc(8);
+    step.writeUInt16LE(code, 0); step.writeUInt8(yes, 2); step.writeUInt8(no, 3); step.writeUInt32LE(value, 4);
+    return step;
+  }));
+}
+
+/**
  * The box of the test browser. Test code holds the whole browser: it opens files, calls ports and saves downloads with
  * it. So nothing of the build is there, its profile lies in the box's own /tmp, and it reaches only the app it is for.
  */
-export function browserBox(cmd: string[], o: { paths: BuildPaths; reads?: string[] }, relay?: { dir: string } & Ports): Box {
+export function browserBox(cmd: string[], o: { paths: BuildPaths; own: string; reads?: string[] }, relay?: { dir: string } & Ports): Box {
   const reads = o.reads ?? [];
   const wide = reads.find((p) => [homedir(), HARNESS_ROOT, o.paths.root].some((closed) => inside(realpathSync(p), closed)));
   if (wide) throw new HarnessError('did-not-run', `The test browser was not started: its program lies in ${wide}, which holds more than the browser. Put it in a folder of its own.`);
@@ -144,5 +164,11 @@ export function browserBox(cmd: string[], o: { paths: BuildPaths; reads?: string
     ...base(), ...[join(HARNESS_ROOT, 'node_modules'), INSIDE, ...reads].flatMap(read),
     ...(relay ? ['--bind', relay.dir, relay.dir] : []), '--remount-ro', '/',
   ];
-  return { cmd: [BWRAP, ...args, '--chdir', '/tmp', '--', ...inner(cmd, relay)], done: () => undefined };
+  const rest = [...args, '--chdir', '/tmp', '--', ...inner(cmd, relay)];
+  const filter = noNetlink();
+  if (!filter) return { cmd: [BWRAP, ...rest], done: () => undefined };
+  const file = join(mkdtempSync(join(o.own, 'f-')), 'filter');
+  writeFileSync(file, filter);
+  // bubblewrap takes the filter from an open file; the shell opens it and becomes bubblewrap
+  return { cmd: ['/bin/sh', '-c', 'exec 9<"$0" && exec "$@"', file, BWRAP, '--seccomp', '9', ...rest], done: () => rmSync(dirname(file), { recursive: true, force: true }) };
 }
