@@ -1,6 +1,6 @@
 /** The tools a worker may call. One file for each tool; the path guard and the record of written files are in lib/ (design 5.3 to 5.6). */
 import type { PluginHost, RoleDefinition, TaskRecord, ToolBox, ToolDefinition, ToolErrorCode, ToolName, ToolResult } from '../contracts/index.ts';
-import { HarnessError, messageOf, redact, Seats } from '../core/index.ts';
+import { HarnessError, messageOf, redact, Seats, seatsFor } from '../core/index.ts';
 import { ask_user } from './ask-user.ts';
 import { bash } from './bash.ts';
 import { cannot } from './cannot.ts';
@@ -78,7 +78,7 @@ function logged(s: Session, tool: ToolDefinition): ToolDefinition {
 }
 
 export function createTools(deps: ToolDeps & { plugins?: Pick<PluginHost, 'toolsFor'> }): ToolBox {
-  const seats = new Seats(deps.config.settings.checks.max);
+  const seats = new Seats(seatsFor(deps.config.settings.checks.max, 2));
   const web = (deps.config.settings as { web?: WebSettings }).web;
   return {
     toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] {

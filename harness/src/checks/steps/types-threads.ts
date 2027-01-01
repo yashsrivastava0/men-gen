@@ -3,10 +3,10 @@
  * worker, stream and trial stood still while it ran. A copy always goes to the same thread, which is warm on it.
  */
 import { Worker } from 'node:worker_threads';
-import { sha256 } from '../../core/index.ts';
+import { isSmallMachine, sha256 } from '../../core/index.ts';
 import type { TypeResult } from './types.ts';
 
-const THREADS = 2;
+const THREADS = isSmallMachine() ? 1 : 2; // each keeps 1 to 1.6 GB
 
 interface Thread { worker: Worker; waiting: Map<number, (result: TypeResult) => void> }
 

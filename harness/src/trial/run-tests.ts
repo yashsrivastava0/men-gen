@@ -1,7 +1,7 @@
 /** Runs Playwright spec files against one running app, one test at a time, and turns the report into a TestRun (design 7.9, 7.16). */
 import { copyFile, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
-import { HARNESS_ROOT, exists, listFiles, newId, writeAtomic } from '../core/index.ts';
+import { HARNESS_ROOT, exists, listFiles, newId, seatsFor, writeAtomic } from '../core/index.ts';
 import type { BrowserHouse } from './browser.ts';
 import { clean, short, testsRoot } from './common.ts';
 import { motionFiles } from './motion.ts';
@@ -36,7 +36,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
   // on one server they take turns, and runs side by side get a server each (S4).
   const lanes = new WeakMap<RunningApp, Lane[]>();
   const noTwin = new WeakSet<RunningApp>();
-  const side = (running: RunningApp): number => (noTwin.has(running) || !twins(running) ? 1 : Math.max(1, config.settings.trials.max));
+  const side = (running: RunningApp): number => (noTwin.has(running) || !twins(running) ? 1 : Math.max(1, seatsFor(config.settings.trials.max, 2)));
 
   /** A free server of this app; a new one while fewer than `trials.max` stand; else the one with the least to do. */
   function laneFor(running: RunningApp): Lane {

@@ -11,6 +11,7 @@ import { createServe } from './serve.ts';
 import type { ServeOptions } from './serve.ts';
 import { createWithApp } from './session.ts';
 import type { Trials } from './session.ts';
+import { seatsFor } from '../core/index.ts';
 import { Slots } from './slots.ts';
 import { createStartTest } from './start-test.ts';
 import { createTap } from './tap.ts';
@@ -32,7 +33,7 @@ export interface TrialServiceMore extends TrialService {
 
 export function createTrials(deps: TrialDeps): TrialServiceMore {
   const { paths, config } = deps;
-  const slots = new Slots(paths.trial, config.settings.trials.max);
+  const slots = new Slots(paths.trial, seatsFor(config.settings.trials.max, 2));
   const browsers = new BrowserHouse();
   const logs = new TaskLogs();
   const sessions = new Map<string, Session>();
