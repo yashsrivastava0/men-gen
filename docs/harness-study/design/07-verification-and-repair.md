@@ -43,7 +43,7 @@ flowchart LR
 
 ## 7.3 What `check` does
 
-Cheap steps first. A step that could not run says so.
+Cheap steps first. A step that could not run says so. A pass stands until something the checks read has changed (`src/checks/unchanged.ts`), so `done` right after a clean `check` does not run it all again; a failure is always looked at again.
 
 | Step | Asks |
 | --- | --- |
