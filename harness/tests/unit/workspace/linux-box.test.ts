@@ -1,7 +1,7 @@
 /** What only the Linux box promises: nothing of the machine is there, and everything inside ends with it (design 5.6). */
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Processes } from '../../../src/contracts/index.ts';
@@ -27,9 +27,13 @@ describe.skipIf(!can.ok)(`the Linux box${can.ok ? '' : ` (left out: ${can.why})`
     const home = await mkdtemp(join(homedir(), '.mobigen-test-'));
     try {
       await writeFile(join(home, 'token'), 'SECRET');
-      const closed = [join(home, 'token'), homedir(), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
+      const closed = [join(home, 'token'), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
       const r = await sh(`${closed.map((path) => `[ -e '${path}' ] && echo 'there: ${path}'`).join('; ')}; echo end`);
       expect(r.stdout, r.stderr).toBe('end\n');
+      // where the repository or Node lies in the home folder, its name is there as the way to them, and nothing beside it
+      const seen = (await sh(`ls -A '${homedir()}' 2>/dev/null; true`)).stdout.split('\n').filter(Boolean);
+      const ways = [HARNESS_ROOT, process.execPath, tmpdir()].filter((path) => path.startsWith(`${homedir()}/`)).map((path) => path.slice(homedir().length + 1).split('/')[0]);
+      expect(seen.filter((name) => !ways.includes(name))).toEqual([]);
     } finally {
       await rm(home, { recursive: true, force: true });
     }
