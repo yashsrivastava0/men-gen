@@ -1,4 +1,4 @@
-/** B1: a worker that ended with a question holds no files, and what others published meanwhile is not undone. */
+/** B1: a worker that ended with a question holds no files, and what others published meanwhile is not undone. B10: a paused one goes on. */
 import { describe, expect, it } from 'vitest';
 import type { Parts } from '../../../src/conductor/parts.ts';
 import { recover } from '../../../src/conductor/recovery.ts';
@@ -83,5 +83,35 @@ describe('a task that stops with a question (B1)', () => {
     await settle();
     expect(did).toEqual(['synced']);
     expect(f.task().files).toHaveLength(1);
+  });
+});
+
+describe('a worker that was paused (B10)', () => {
+  const saved = [{ message: { role: 'system', content: [{ type: 'text', text: 'You write calls.' }] } }, { message: { role: 'user', content: 'Write them.' } }];
+  const started = async (end: Parameters<typeof afterWorker>[3]['kind'], problem?: 'budget' | 'billing') => {
+    const f = fake(record({}), { syncCopy: async () => 'c1' });
+    (f.p.d.state as unknown as { transcript: (c: string) => unknown }).transcript = (c: string) => ({ read: async () => (c === 'cnv_1' ? saved : []) });
+    (f.p.d.modelPort as unknown as { resolve: () => unknown }).resolve = () => ({ record: { vendor: 'v' } });
+    (f.p.d.state as unknown as { saveBuild: () => Promise<void> }).saveBuild = async () => {};
+    (f.p.d.state as unknown as { emit: () => void }).emit = () => {};
+    (f.p.flights as unknown as { pauseAll: () => void }).pauseAll = () => {};
+    const conversations: string[] = [];
+    (f.p.d.runner as unknown as { run: (s: { conversation: string }) => unknown }).run = (s) => {
+      conversations.push(s.conversation);
+      return { result: new Promise(() => {}), pause: () => {}, stop: async () => {} };
+    };
+    await afterWorker(f.p, 't', 1, { kind: end, why: 'x', ...(problem ? { problem } : {}), used: record({}).used, lastResults: [] });
+    await startWorker(f.p, 't', 'calls');
+    await settle();
+    return conversations[0];
+  };
+
+  it('goes on in the conversation it was in, after a pause and after the money ran out', async () => {
+    expect(await started('paused')).toBe('cnv_1');
+    expect(await started('provider', 'budget')).toBe('cnv_1');
+  });
+
+  it('starts a new one where the service may answer with another model', async () => {
+    expect(await started('provider', 'billing')).not.toBe('cnv_1');
   });
 });

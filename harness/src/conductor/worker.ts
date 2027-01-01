@@ -216,11 +216,15 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       return end(p, id, 'cancelled', r.why || 'Cancelled.');
     case 'paused':
       if (r.why.startsWith('restart: ')) return restart(p, id, r.why.slice(9));
-      return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+      // it stopped between two turns, so it goes on where it was: a new conversation would pay to learn it all again (B10)
+      return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }, goesOn(task)));
     case 'harness_fault':
       return end(p, id, 'blocked', `Our builder broke here: ${r.why}`); // never a try
   }
 }
+
+/** The conversation the task's next worker goes on with (`startWorker`). */
+const goesOn = (task: TaskRecord): Record<string, unknown> | undefined => (task.conversations.length ? { replay: task.conversations.at(-1) } : undefined);
 
 /** A lost worker goes again over its files; five times without progress and it is blocked. */
 async function restart(p: Parts, id: string, why: string): Promise<void> {
@@ -242,7 +246,9 @@ function hasBackup(p: Parts, job: JobName): boolean {
 /** Wait, then the backup of another vendor, then pause once for the whole build (design 4.8). */
 async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
   const { d, tasks, memory } = p;
-  const task = await tasks.patch(id, { status: 'pending', step: 'waiting' });
+  const passes = r.problem !== 'key' && r.problem !== 'billing' && r.problem !== undefined;
+  // after an outage or more money the same model answers the same conversation; another key or account may mean another model
+  const task = await tasks.patch(id, { status: 'pending', step: 'waiting' }, passes ? goesOn(d.state.task(id)) : undefined);
   if (d.state.build().status === 'paused') return; // another worker already said so
   if (r.problem === 'budget' || r.why.startsWith('error budget')) return pauseBuild(p, 'The budget is used up.'); // no backup can help
   const now = d.clock.now().getTime();
@@ -253,7 +259,8 @@ async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
     memory.fronts = {}; // one worker tries first
     return;
   }
-  if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true } }));
+  // another vendor cannot read this conversation: its worker starts one of its own over the files
+  if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true, replay: undefined } }));
   if (r.why.startsWith('error total')) return pauseBuild(p, 'A spend limit over all builds is reached. Raise budget.vendor_total in the settings to go on.');
   await pauseBuild(p, passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
 }
