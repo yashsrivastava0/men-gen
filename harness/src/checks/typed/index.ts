@@ -58,6 +58,13 @@ function shownAtOnce(model: AppModel, source: string, given: string[]): boolean 
   return !!call && !call.writes && Object.entries(call.in).every(([name, f]) => !f.required || given.includes(name));
 }
 
+/** Only a screen that shows what was saved, as soon as it opens, can show other data: TC-14, which needs the world "second". */
+export function showsSaved(model: AppModel, screenId: string): boolean {
+  const s = model.screens[screenId]!;
+  const given = s.needs.map((n) => n.name);
+  return Object.values(s.parts).some((p) => p.sources.some((x) => shownAtOnce(model, x, given)));
+}
+
 // Modes in which the screen has nothing to show yet, or nothing at all: what it reads is not there.
 const NOTHING_READ = /^(loading|error|failed|not_found)$/i;
 const NOTHING_THERE = /^empty$/i;
@@ -171,9 +178,7 @@ export function typedSpec(model: AppModel, screenId: string): string {
   if (s.sign_in === 'needed') out.push(
     `test(${q(`TC-13 ${s.id} signed out does not see it`)}, { tag: ["@permission"] }, async ({ world }) => {`, "  await world.load({ base: 'typical', user: null });", '  const phone = await world.phone(null);',
     `  await phone.open(${q(s.name)}, routeValues(${q(everyday)}));`, `  await expect.poll(async () => (await phone.screen()).screen).not.toBe(${q(s.id)});`, '});', '');
-  // only a screen that shows what was saved, as soon as it opens, can show other data
-  const given = s.needs.map((n) => n.name);
-  if (parts.some(({ p }) => p.sources.some((x) => shownAtOnce(model, x, given)))) test('TC-14', s.id, 'other data changes what is shown', everyday, [
+  if (showsSaved(model, screenId)) test('TC-14', s.id, 'other data changes what is shown', everyday, [
     `const one = (await phone.id(${q(s.id)}).first().innerText()).trim();`, 'const two = await start(world, ["second"]);', `expect((await two.id(${q(s.id)}).first().innerText()).trim()).not.toBe(one);`]);
   test('TC-15', s.id, 'has nothing to press that the sheet does not name', everyday, [
     `const known = new Set<string>(${q([...knownIds(s)].sort())});`,

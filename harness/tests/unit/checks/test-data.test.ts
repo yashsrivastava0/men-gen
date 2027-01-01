@@ -1,0 +1,58 @@
+/** B3: a check made by code may not stay unrun because nobody wrote its starting data. */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { lintTests } from '../../../src/checks/tests-lint.ts';
+import { showsSaved, typedSpec } from '../../../src/checks/typed/index.ts';
+import type { AppModel } from '../../../src/contracts/index.ts';
+import { referenceModel } from './model.ts';
+
+const base = referenceModel();
+const SCREEN = 'SCR-003';
+const model: AppModel = { ...base, screens: { ...base.screens, [SCREEN]: { ...base.screens[SCREEN]!, modes: { error: { when: 'it could not be loaded' }, code_sent: { when: 'a code was sent' } } } } };
+let dir = '';
+const put = (path: string, text: string): void => {
+  mkdirSync(dirname(join(dir, path)), { recursive: true });
+  writeFileSync(join(dir, path), text);
+};
+const said = async (): Promise<string> => (await lintTests(dir, model, SCREEN, null)).map((p) => p.message).join('\n');
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('the worlds of the checks made by code', () => {
+  it('a test writer is not done while a mode has neither its world nor a test that gets there', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put(`tests/${SCREEN}/screen.spec.ts`, `test('${SCREEN}.title', async () => {});\n`);
+    expect(await said()).toContain(`states/error.json`);
+    expect(await said()).toContain(`starts its title with ${SCREEN}.mode.code_sent`);
+    put(`tests/${SCREEN}/states/error.json`, '{"base":"typical"}');
+    put(`tests/${SCREEN}/screen.spec.ts`, `test('${SCREEN}.title', async () => {});\ntest('${SCREEN}.mode.code_sent after the press', async () => {});\n`);
+    const left = await said();
+    expect(left).not.toContain('the mode "');
+    expect(left).not.toContain('The book has no line'); // a mode is a line of the book
+  });
+
+  it('a screen that shows saved data needs the other world too', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    const id = Object.keys(model.screens).find((s) => showsSaved(model, s))!;
+    put(`tests/${id}/screen.spec.ts`, `test('${id}.title', async () => {});\n`);
+    const lint = async (): Promise<string> => (await lintTests(dir, model, id, null)).map((p) => p.message).join('\n');
+    expect(await lint()).toContain(`Write tests/${id}/states/second.json`);
+    expect(typedSpec(model, id)).toContain('"TC-14 ');
+    put(`tests/${id}/states/second.json`, '{"base":"full"}');
+    expect(await lint()).not.toContain('second.json');
+  });
+
+  it('a screen opened with values is tried on every data set, with the values of its everyday world', () => {
+    const id = Object.values(model.screens).find((s) => s.needs.some((n) => n.required))!.id;
+    const text = typedSpec(model, id);
+    // the written function, run as the check runs it
+    const source = /function stateOf[\s\S]*?\n\}/.exec(text)![0].replace(/\(names: string\[\]\): StartingState \| null/, '(names)').replace(/ as StartingState\['base'\]/, '');
+    const everyday = { base: 'typical', user: 'u', route: { name: 'x', values: { a_id: 'a1' } } };
+    const stateOf = new Function('NEEDS', 'USER', 'fileOf', 'existsSync', 'read', `${source}; return stateOf;`)(['a_id'], 'demo', (n: string) => n, (f: string) => f === 'typical', () => everyday) as (names: string[]) => unknown;
+    expect(stateOf(['data-full', '=full'])).toEqual({ base: 'full', user: 'demo', route: everyday.route });
+    expect(stateOf(['data-empty', '=empty'])).toEqual({ base: 'empty', user: null, route: everyday.route });
+    expect(stateOf(['data-typical', '=typical'])).toEqual(everyday);
+    expect(stateOf(['full'])).toBeNull();
+  });
+});

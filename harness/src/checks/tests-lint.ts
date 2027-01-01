@@ -11,6 +11,7 @@ import { knownIds } from './house/acting.ts';
 import { pluralWords } from './house/words.ts';
 import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
+import { showsSaved } from './typed/index.ts';
 
 const LINE = /\b((?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-\d+)/g;
 
@@ -20,6 +21,7 @@ function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
   for (const s of Object.values(model.screens)) {
     knownIds(s).forEach((i) => { ids.add(i); lines.add(i); });
     Object.keys(s.tests).forEach((t) => lines.add(fullId(s.id, t)));
+    Object.keys(s.modes).forEach((m) => lines.add(`${s.id}.mode.${m}`));
   }
   for (const [id, j] of Object.entries(model.journeys)) [id, ...j.done_when.map((d) => fullId(id, d.id)), ...j.branches.map((b) => fullId(id, b.id))].forEach((l) => lines.add(l));
   return { lines, ids };
@@ -89,6 +91,15 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
   const sheet = screen ? model.screens[screen] : undefined;
   if (sheet?.needs.some((n) => n.required) && files.length && !files.includes(`tests/${screen}/states/typical.json`)) {
     say(`tests/${screen}/`, null, `This screen is opened with ${sheet.needs.map((n) => n.name).join(', ')}, so the checks made by code need its everyday world. Write tests/${screen}/states/typical.json, with those under route.values.`);
+  }
+  // The checks made by code load their worlds by name. One that nobody wrote is not run, so the writer may not leave it.
+  if (sheet && files.length) {
+    const has = (name: string): boolean => files.includes(`tests/${screen}/states/${name}.json`);
+    for (const [mode, { when }] of Object.entries(sheet.modes).sort()) {
+      const line = `${screen}.mode.${mode}`;
+      if (!has(mode) && !tested.has(line)) out.push(problem('TL', `tests/${screen}/`, null, `Nothing shows the mode "${mode}"${when ? ` (${when})` : ''}, so no check can look at it. Write tests/${screen}/states/${mode}.json (a slow call: "delay"; a call that fails: "fail"). If only a touch on the screen reaches this mode, write no file for it: write a test that gets there by touching and starts its title with ${line}.`, { symbol: line, book_lines: [line], screen: screen! }));
+    }
+    if (showsSaved(model, screen!) && !has('second')) say(`tests/${screen}/`, null, `This screen shows saved data, and one check opens it with other data to see that what it shows is not written into the code. Write tests/${screen}/states/second.json: another person, or other or changed rows, so that the screen shows something else than in its everyday world.`, 'second');
   }
   for (const need of sheet ? neededTests(model, sheet) : []) {
     if (!tested.has(need.id)) out.push(problem('TL', `tests/${screen}/`, null, `No test names ${need.id}, which needs one (${need.why}). Start a test's title with ${need.id}; it may not be left out.`, { symbol: need.id, book_lines: [need.id], screen: screen! }));

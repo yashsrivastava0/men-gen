@@ -46,20 +46,26 @@ ${readies ? `// what "@email" is typed as: an address of the loaded state, else 
 let address = ${JSON.stringify(address)};
 ` : ''}// the test writer's states, wherever this file itself lies: the harness runs it from a folder of its own and says where the tests are
 const fileOf = (name: string) => join(process.env.MDE_TESTS_DIR ?? join(dirname(test.info().file), '..'), ${JSON.stringify(screen)}, 'states', \`\${name}.json\`);
-// "=full" is a plain data set: it needs no file when the screen needs no values
+const read = (name: string): StartingState => JSON.parse(readFileSync(fileOf(name), 'utf8')) as StartingState;
+// "=full" is a plain data set and needs no file of its own. A screen opened with values is opened with those of its
+// everyday world, which the test writer wrote
 function stateOf(names: string[]): StartingState | null {
   for (const name of names) {
-    if (existsSync(fileOf(name))) return JSON.parse(readFileSync(fileOf(name), 'utf8')) as StartingState;
+    if (existsSync(fileOf(name))) return read(name);
+    if (!name.startsWith('=') && !(name === 'typical' && NEEDS.length === 0)) continue;
+    const base = name.replace(/^=/, '') as StartingState['base'];
+    const everyday = NEEDS.length > 0 && existsSync(fileOf('typical')) ? read('typical') : null;
+    if (everyday && base === 'typical') return everyday;
     // the empty set has no rows, so it has nobody to sign in
-    if ((name.startsWith('=') || name === 'typical') && NEEDS.length === 0) return { base: name.replace(/^=/, '') as StartingState['base'], user: name === '=empty' ? null : USER };
+    if (NEEDS.length === 0 || everyday) return { base, user: base === 'empty' ? null : USER, ...(everyday?.route ? { route: everyday.route } : {}) };
   }
   return null;
 }
 const routeValues = (names: string[]): Record<string, unknown> => stateOf(names)?.route?.values ?? {};
 async function start(world: World, names: string[], permissions?: Record<string, 'denied' | 'granted'>): Promise<Phone> {
   const state = stateOf(names);
-  // a screen that has its everyday world was done by the test writer: a world it did not write (a mode only a touch
-  // reaches has none) is listed as not run and does not hold the screen back
+  // the test writer may not finish without the worlds of these checks (checks/tests-lint). One that has no file is a
+  // mode that only a touch reaches, which a written test covers: listed as not run, and it does not hold the screen back
   const written = NEEDS.length === 0 || existsSync(fileOf('typical'));
   test.skip(!state, \`\${written ? 'skipped, ' : ''}did-not-run: no starting state \${names.filter((n) => !n.startsWith('=')).join(' or ')} for ${screen}. Write tests/${screen}/states/\${names[0]}.json.\`);
 ${readies ? `  const own = Object.values(state!.rows ?? {}).flat().map((row) => row['email']).find((v) => typeof v === 'string');
