@@ -1,0 +1,1676 @@
+{
+  "schema": "spec.book.v1",
+  "meta": {
+    "name": "Sign in by code",
+    "language": "en",
+    "languages": [
+      "en"
+    ],
+    "size": "small",
+    "research": "none",
+    "only": [],
+    "label": "STAND-IN",
+    "chosen_look": 1,
+    "look_chosen_by": "recommended"
+  },
+  "lines": [],
+  "not_needed": [],
+  "refused": [],
+  "decisions": [],
+  "names": [],
+  "name_requests": [],
+  "ideas": [],
+  "research": [],
+  "page": {
+    "in_short": "Two screens: come in with a code sent by email, and see who is signed in.",
+    "will_be_built": [
+      "Sign in with an email code.",
+      "See your own profile and sign out."
+    ],
+    "differs": [],
+    "looks": [
+      "A clear bench look: pale grey, white cards, one blue main button."
+    ],
+    "research_note": "Written by hand as a stand-in. Not written by the Spec agent."
+  },
+  "app": [
+    {
+      "id": "APP.name",
+      "text": "Sign in by code",
+      "topic": "name"
+    },
+    {
+      "id": "APP.sentence",
+      "text": "Come in with a code from your email.",
+      "topic": "sentence"
+    }
+  ],
+  "people": [
+    {
+      "id": "ROL-001",
+      "name": "member",
+      "first_screen": "SCR-001",
+      "main_places": [],
+      "lines": []
+    }
+  ],
+  "open_points": [],
+  "offers": [],
+  "things": [
+    {
+      "id": "ENT-003",
+      "name": "Member",
+      "label": "Member",
+      "means": "A person who signs in with an email address and books classes.",
+      "how_many": "one per account",
+      "whose": "the member",
+      "screens": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "fields": [
+        {
+          "id": "ENT-003.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the member.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.name",
+          "name": "name",
+          "type": "text",
+          "means": "The name the member gave.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.email",
+          "name": "email",
+          "type": "email",
+          "means": "The address the member signs in with.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.plan_allowance",
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "means": "Classes the member may book each calendar month.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.joined_on",
+          "name": "joined_on",
+          "type": "date",
+          "means": "The day the member joined.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [],
+      "moves": []
+    }
+  ],
+  "routes": [
+    {
+      "id": "SCR-001",
+      "name": "welcome",
+      "path": "/welcome",
+      "needs": [],
+      "works_on": [
+        "requestCode",
+        "signIn"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "The address stays on this phone until the member signs in.",
+      "opened_from": [
+        "SCR-007"
+      ],
+      "from_outside": [
+        "the app is opened while signed out"
+      ],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-007",
+      "name": "profile",
+      "path": "/profile",
+      "needs": [],
+      "works_on": [
+        "getProfile"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-001"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    }
+  ],
+  "shared": [
+    {
+      "id": "SHD-01",
+      "name": "me",
+      "means": "The member who is signed in on this phone.",
+      "kept": "until the member signs out",
+      "written_by": [
+        "SCR-001"
+      ],
+      "read_by": [
+        "SCR-007"
+      ],
+      "emptied_when": [
+        "after “Sign out”: all of me"
+      ],
+      "reload_after": [
+        "after “Come in”: all of me, before the next screen is chosen"
+      ],
+      "fields": [
+        {
+          "name": "member_id",
+          "type": "id",
+          "many": false,
+          "means": "The member's code.",
+          "refers_to": "Member",
+          "choices": []
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "means": "The member's name.",
+          "refers_to": "",
+          "choices": []
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "means": "Classes a month.",
+          "refers_to": "",
+          "choices": []
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "OP-001",
+      "name": "requestCode",
+      "method": "POST",
+      "path": "/sign-in/codes",
+      "does": "Sends a 6-digit sign-in code to the email address.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "Member.email",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "sent_to",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "invalid_email",
+          "when": "the address is not a real address form",
+          "status": 400
+        },
+        {
+          "code": "too_many_codes",
+          "when": "more than 5 codes in 10 minutes",
+          "status": 429
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-001"
+      ]
+    },
+    {
+      "id": "OP-002",
+      "name": "signIn",
+      "method": "POST",
+      "path": "/sign-in",
+      "does": "Checks the code and signs the member in on this phone.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "Member.email",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "member_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Member.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "wrong_code",
+          "when": "the code is not the one sent",
+          "status": 401
+        },
+        {
+          "code": "code_expired",
+          "when": "the code is older than 10 minutes",
+          "status": 410
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-001"
+      ]
+    },
+    {
+      "id": "OP-009",
+      "name": "getProfile",
+      "method": "GET",
+      "path": "/me",
+      "does": "Gives the member's name, email and monthly allowance.",
+      "sign_in": true,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the member",
+      "ins": [],
+      "outs": [
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "plan_allowance",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-007"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "RUL-007",
+      "text": "A sign-in code is valid for 10 minutes. At most 5 codes are sent in 10 minutes to one address.",
+      "exceptions": "",
+      "figures": [
+        "10 minutes"
+      ],
+      "screens": [
+        "SCR-001"
+      ],
+      "operations": [
+        "requestCode",
+        "signIn"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    }
+  ],
+  "everywhere": [
+    {
+      "id": "EVW.failed",
+      "text": "Something went wrong on our side. Try again in a minute.",
+      "topic": "server"
+    },
+    {
+      "id": "EVW.no_internet",
+      "text": "No internet. Try again when you are online.",
+      "topic": "network"
+    }
+  ],
+  "phone": [],
+  "messages": [],
+  "paths": [
+    {
+      "id": "FLW-001",
+      "name": "Come in",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-001",
+      "left_half_way": "The code is typed but not checked: the member can come back and type it.",
+      "others_see": "Nothing.",
+      "done_when": [
+        {
+          "id": "FLW-001.done.1",
+          "text": "The member sees their own profile.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.send_code",
+          "does": "Types the email and asks for a code.",
+          "hands_over": "",
+          "worries": "No code arrives."
+        },
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.come_in",
+          "does": "Types the code and comes in.",
+          "hands_over": "",
+          "worries": "The code is wrong."
+        },
+        {
+          "screen": "SCR-007",
+          "action": "",
+          "does": "Sees their name and address.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": []
+    },
+    {
+      "id": "FLW-002",
+      "name": "Sign out",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-007",
+      "left_half_way": "Nothing is lost.",
+      "others_see": "Nothing.",
+      "done_when": [
+        {
+          "id": "FLW-002.done.1",
+          "text": "The welcome screen is back.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-007",
+          "action": "SCR-007.sign_out",
+          "does": "Signs out.",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-001",
+          "action": "",
+          "does": "Sees the welcome screen.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": []
+    }
+  ],
+  "briefs": [
+    {
+      "id": "SCR-001",
+      "name": "Welcome",
+      "main": true,
+      "kind": "start",
+      "family": "auth",
+      "rules": [
+        "RUL-007"
+      ]
+    },
+    {
+      "id": "SCR-007",
+      "name": "Profile",
+      "main": true,
+      "kind": "profile",
+      "family": "profile",
+      "rules": []
+    }
+  ],
+  "works": [
+    {
+      "id": "SCR-001",
+      "job": "A new member learns what the app does, gives an email address and comes in.",
+      "first_question": "What is this, and how do I come in?",
+      "kind": "start",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the code is sent or checked"
+        },
+        {
+          "name": "code_sent",
+          "when": "a code was sent to the address"
+        },
+        {
+          "name": "error",
+          "when": "the code could not be sent or checked"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-001.title",
+          "what": "The app name and a short welcome.",
+          "says": "Welcome",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.intro",
+          "what": "One line on what the app does.",
+          "says": "Come in with a code from your email.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.email_label",
+          "what": "The label of the email field.",
+          "says": "Your email address",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.code_note",
+          "what": "Shown once a code is sent.",
+          "says": "We sent a 6-digit code to this address. It is valid for 10 minutes.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "code_sent"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.loading",
+          "what": "Shown while the code is sent or checked.",
+          "says": "Sending your code...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.error",
+          "what": "Shown when sending or checking fails for a reason that is not the code.",
+          "says": "Something went wrong. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-001.email",
+          "label": "Email address",
+          "what": "Email address",
+          "type": "email",
+          "required": true,
+          "limits": "Up to 120 letters, with one @",
+          "starts_as": "empty",
+          "when_wrong": "Says: Please type a valid email address, like name@example.com.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-001.code",
+          "label": "6-digit code",
+          "what": "6-digit code",
+          "type": "text",
+          "required": true,
+          "limits": "Exactly 6 digits",
+          "starts_as": "empty",
+          "when_wrong": "Says: That code is not right. Check the email and try again.",
+          "kept": "The typed value stays until the screen is left.",
+          "writes": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-001.send_code",
+          "label": "Send me a code",
+          "does": "Asks the server to send a sign-in code to the typed address.",
+          "stands": "",
+          "works_when": [
+            {
+              "condition": "the email address is typed",
+              "says_otherwise": "The button stays grey. Type your email address first."
+            }
+          ],
+          "operation": "requestCode",
+          "sends": [
+            {
+              "name": "email",
+              "comes_from": "typed.email"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Code sent. Type it below.",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-001.send_code.invalid_email",
+              "code": "invalid_email",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "That email address does not look right.",
+              "next": "Type it again.",
+              "leads_to": "SCR-001"
+            },
+            {
+              "id": "SCR-001.send_code.too_many_codes",
+              "code": "too_many_codes",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "Too many codes were sent. Wait 10 minutes and try again.",
+              "next": "Wait, then try again.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "The screen asks again; nothing is done twice.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-001.come_in",
+          "label": "Come in",
+          "does": "Checks the code and signs the member in on this phone.",
+          "stands": "",
+          "works_when": [
+            {
+              "condition": "six digits are typed",
+              "says_otherwise": "The button stays grey until six digits are typed."
+            }
+          ],
+          "operation": "signIn",
+          "sends": [
+            {
+              "name": "email",
+              "comes_from": "typed.email"
+            },
+            {
+              "name": "code",
+              "comes_from": "typed.code"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-007",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [
+            "getProfile"
+          ],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-001.come_in.wrong_code",
+              "code": "wrong_code",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "That code is not right. Check it and try again.",
+              "next": "Type the code again.",
+              "leads_to": "SCR-001"
+            },
+            {
+              "id": "SCR-001.come_in.code_expired",
+              "code": "code_expired",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "That code has run out. Send a new one.",
+              "next": "Press Send me a code.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is done twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-001.moment.new_phone",
+          "moment": "the app opens on a phone that was never signed in",
+          "happens": "The welcome screen shows with both fields empty.",
+          "says": "Welcome",
+          "can_do": "Type the email address",
+          "question": "How do I come in?",
+          "leads_to": "SCR-001"
+        }
+      ],
+      "rules": [
+        "RUL-007"
+      ],
+      "handover": [
+        {
+          "id": "SCR-001.handover.1",
+          "text": "The first screen a new member sees.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-001.handover.2",
+          "text": "Two steps: the email, then the code.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-001.title",
+        "SCR-001.intro",
+        "SCR-001.email_label",
+        "SCR-001.code_note",
+        "SCR-001.loading",
+        "SCR-001.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-001.test.1",
+          "given": "a phone that was never signed in",
+          "when": "the email address is typed and Send me a code is pressed",
+          "then": "the code field shows, and Come in works once six digits are typed",
+          "rules": [
+            "RUL-007"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-007",
+      "job": "A member sees their name, address and monthly allowance, and can sign out.",
+      "first_question": "Am I signed in, and as whom?",
+      "kind": "profile",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the profile loads"
+        },
+        {
+          "name": "error",
+          "when": "the profile could not be loaded"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-007.title",
+          "what": "The screen title.",
+          "says": "Profile",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.name",
+          "what": "The member's name.",
+          "says": "{name}",
+          "sources": [
+            "getProfile.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.email",
+          "what": "The member's email address.",
+          "says": "{email}",
+          "sources": [
+            "getProfile.email"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.plan_title",
+          "what": "Heading of the membership.",
+          "says": "Your membership",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.plan",
+          "what": "The monthly allowance.",
+          "says": "{plan_allowance} classes a month",
+          "sources": [
+            "getProfile.plan_allowance"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.loading",
+          "what": "Shown while the profile loads.",
+          "says": "Loading your profile...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-007.error",
+          "what": "Shown when the profile does not load.",
+          "says": "Your profile did not load. Try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-007.sign_out",
+          "label": "Sign out",
+          "does": "Clears the sign-in on this phone.",
+          "stands": "",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [
+            "me"
+          ],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "The screen asks again; nothing is done twice.",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [],
+      "handover": [
+        {
+          "id": "SCR-007.handover.1",
+          "text": "Shows the member.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-007.title",
+        "SCR-007.name",
+        "SCR-007.email",
+        "SCR-007.plan_title",
+        "SCR-007.plan",
+        "SCR-007.loading",
+        "SCR-007.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-007.test.1",
+          "given": "Jordan Lee is signed in",
+          "when": "the screen opens",
+          "then": "it says Jordan Lee and 8 classes a month",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    }
+  ],
+  "pretend": [
+    {
+      "thing": "Member",
+      "set": "typical",
+      "values": {
+        "id": "MEM-001",
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com",
+        "plan_allowance": 8,
+        "joined_on": "2026-11-02"
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "thing": "Member",
+      "more": "Add a member with a name, an address and a monthly allowance.",
+      "empty": "Profile shows Loading your profile first, then the name."
+    }
+  ],
+  "character": {
+    "in_short": "A calm, plain app that lets a member in with a code from their email.",
+    "answers": [],
+    "world": "A gym's own timetable, on a phone.",
+    "must_hold": [
+      "Words are plain and short."
+    ],
+    "must_not": [
+      "No payment, no coach role, no language choice.",
+      "No words that blame the member."
+    ]
+  },
+  "looks": [
+    {
+      "number": 1,
+      "name": "Clear bench",
+      "idea": "A plain gym notice board: pale grey ground, white paper cards, one strong blue for the main button.",
+      "recommended": true,
+      "colours": [
+        {
+          "role": "ground",
+          "light": "#F4F6F8",
+          "dark": "#15181D",
+          "used_for": "The screen behind everything."
+        },
+        {
+          "role": "card",
+          "light": "#FFFFFF",
+          "dark": "#1F242C",
+          "used_for": "Cards, rows and dialogs."
+        },
+        {
+          "role": "text",
+          "light": "#1B2230",
+          "dark": "#EEF2F7",
+          "used_for": "Main text."
+        },
+        {
+          "role": "quiet_text",
+          "light": "#4B5566",
+          "dark": "#AEB7C6",
+          "used_for": "Small notes and labels."
+        },
+        {
+          "role": "line",
+          "light": "#D5DBE3",
+          "dark": "#353C48",
+          "used_for": "Thin dividers."
+        },
+        {
+          "role": "main",
+          "light": "#1A5FB4",
+          "dark": "#7FB2FF",
+          "used_for": "The main button."
+        },
+        {
+          "role": "text_on_main",
+          "light": "#FFFFFF",
+          "dark": "#0B1220",
+          "used_for": "Words on the main button."
+        },
+        {
+          "role": "second",
+          "light": "#6B3FA0",
+          "dark": "#C4A7FF",
+          "used_for": "Waiting list tags."
+        },
+        {
+          "role": "text_on_second",
+          "light": "#FFFFFF",
+          "dark": "#1A0F33",
+          "used_for": "Words on a waiting list tag."
+        },
+        {
+          "role": "success",
+          "light": "#1E7A3C",
+          "dark": "#5FD08A",
+          "used_for": "Booked and saved."
+        },
+        {
+          "role": "text_on_success",
+          "light": "#FFFFFF",
+          "dark": "#0B1F12",
+          "used_for": "Words on a booked tag."
+        },
+        {
+          "role": "warning",
+          "light": "#8A5A00",
+          "dark": "#F2B84B",
+          "used_for": "Few places left."
+        },
+        {
+          "role": "text_on_warning",
+          "light": "#FFFFFF",
+          "dark": "#241700",
+          "used_for": "Words on a warning tag."
+        },
+        {
+          "role": "error",
+          "light": "#B42318",
+          "dark": "#FF8A80",
+          "used_for": "Errors."
+        },
+        {
+          "role": "text_on_error",
+          "light": "#FFFFFF",
+          "dark": "#2A0B09",
+          "used_for": "Words on an error banner."
+        }
+      ],
+      "own_colours": [],
+      "other_colours": [],
+      "other_name": "",
+      "shares": "",
+      "mend": "",
+      "first_sight": "Phone of 390 x 844.",
+      "fonts": [
+        {
+          "name": "System text",
+          "why": "The phone's own font: no font file needed.",
+          "uses": [
+            {
+              "role": "display",
+              "family": "Georgia",
+              "points": 28,
+              "weight": 700,
+              "line_height": 1.2,
+              "note": "The screen title."
+            },
+            {
+              "role": "body",
+              "family": "system-ui",
+              "points": 17,
+              "weight": 400,
+              "line_height": 1.4,
+              "note": "Rows and sentences."
+            },
+            {
+              "role": "label",
+              "family": "system-ui",
+              "points": 14,
+              "weight": 600,
+              "line_height": 1.3,
+              "note": "Labels and tags."
+            }
+          ]
+        }
+      ],
+      "shapes": "Rounded cards, 12 points",
+      "corner_points": 12,
+      "spacing": "8 point grid",
+      "spacing_points": 8,
+      "depth": "Flat, with a thin line",
+      "icons": "The system's outline icons",
+      "pictures": "None",
+      "touch_feedback": "A light press shade",
+      "sound": "None",
+      "motion": [
+        {
+          "what": "A new list appears",
+          "why": "Shows the list changed",
+          "how_fast": "150 ms",
+          "without_motion": "It appears at once."
+        }
+      ],
+      "parts": [
+        {
+          "component": "PrimaryButton",
+          "looks": "Full width, main colour, words in white.",
+          "states": "normal, pressed, grey"
+        }
+      ],
+      "spoilers": [],
+      "patterns": []
+    }
+  ],
+  "patterns": [],
+  "components": [
+    {
+      "id": "CMP-01",
+      "name": "TitleBlock",
+      "job": "Shows the screen title and one line under it.",
+      "holds": "A title in Georgia and an optional line.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-02",
+      "name": "TextField",
+      "job": "Takes one typed value.",
+      "holds": "A label, the typed text and a message under it.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-03",
+      "name": "PrimaryButton",
+      "job": "Runs the main action of a screen.",
+      "holds": "One label in white on the main colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-04",
+      "name": "SecondaryButton",
+      "job": "Runs a smaller action.",
+      "holds": "One label in the main colour on the card colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-10",
+      "name": "Banner",
+      "job": "Shows a message about loading, saving or an error.",
+      "holds": "One line of text on a coloured strip.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    },
+    {
+      "id": "CMP-11",
+      "name": "InfoCard",
+      "job": "A card with facts or one rule.",
+      "holds": "Label and value pairs on the card colour.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-007"
+      ],
+      "reader": "Looks the same on every screen where it is used."
+    }
+  ],
+  "screen_looks": [
+    {
+      "id": "SCR-001",
+      "came_for": "A new member learns what the app does, gives an email address and comes in.",
+      "layouts": [
+        {
+          "id": "SCR-001.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.intro",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.email_label",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.code_note",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.error",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.email",
+                  "component": "TextField",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.code",
+                  "component": "TextField",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.send_code",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-001.come_in",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "It is plain and short."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-007",
+      "came_for": "A member sees their name, address and monthly allowance, and can sign out.",
+      "layouts": [
+        {
+          "id": "SCR-007.layout.A",
+          "name": "One column",
+          "idea": "Title at the top, facts in the middle, buttons at the bottom.",
+          "recommended": true,
+          "leads": "The screen's main button sits at the bottom, where the thumb reaches.",
+          "grouping": "Title, then the facts, then the buttons.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "The main button is low on the screen.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 18,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 18,
+              "to_percent": 82,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.name",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.email",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan_title",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.sign_out",
+                  "component": "SecondaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "It is plain and short."
+        }
+      ],
+      "same_in_all": []
+    }
+  ],
+  "words": [
+    {
+      "key": "welcome.title",
+      "language": "en",
+      "text": "Welcome",
+      "where": "SCR-001.title"
+    },
+    {
+      "key": "welcome.intro",
+      "language": "en",
+      "text": "Come in with a code from your email.",
+      "where": "SCR-001.intro"
+    },
+    {
+      "key": "welcome.email_label",
+      "language": "en",
+      "text": "Your email address",
+      "where": "SCR-001.email_label"
+    },
+    {
+      "key": "welcome.code_note",
+      "language": "en",
+      "text": "We sent a 6-digit code to this address. It is valid for 10 minutes.",
+      "where": "SCR-001.code_note"
+    },
+    {
+      "key": "welcome.loading",
+      "language": "en",
+      "text": "Sending your code...",
+      "where": "SCR-001.loading"
+    },
+    {
+      "key": "welcome.error",
+      "language": "en",
+      "text": "Something went wrong. Check your connection and try again.",
+      "where": "SCR-001.error"
+    },
+    {
+      "key": "welcome.email.label",
+      "language": "en",
+      "text": "Email address",
+      "where": "SCR-001.email"
+    },
+    {
+      "key": "welcome.code.label",
+      "language": "en",
+      "text": "6-digit code",
+      "where": "SCR-001.code"
+    },
+    {
+      "key": "welcome.send_code",
+      "language": "en",
+      "text": "Send me a code",
+      "where": "SCR-001.send_code"
+    },
+    {
+      "key": "welcome.send_code.invalid_email",
+      "language": "en",
+      "text": "That email address does not look right.",
+      "where": "SCR-001.send_code.invalid_email"
+    },
+    {
+      "key": "welcome.send_code.too_many_codes",
+      "language": "en",
+      "text": "Too many codes were sent. Wait 10 minutes and try again.",
+      "where": "SCR-001.send_code.too_many_codes"
+    },
+    {
+      "key": "welcome.come_in",
+      "language": "en",
+      "text": "Come in",
+      "where": "SCR-001.come_in"
+    },
+    {
+      "key": "welcome.come_in.wrong_code",
+      "language": "en",
+      "text": "That code is not right. Check it and try again.",
+      "where": "SCR-001.come_in.wrong_code"
+    },
+    {
+      "key": "welcome.come_in.code_expired",
+      "language": "en",
+      "text": "That code has run out. Send a new one.",
+      "where": "SCR-001.come_in.code_expired"
+    },
+    {
+      "key": "profile.title",
+      "language": "en",
+      "text": "Profile",
+      "where": "SCR-007.title"
+    },
+    {
+      "key": "profile.name",
+      "language": "en",
+      "text": "{name}",
+      "where": "SCR-007.name"
+    },
+    {
+      "key": "profile.email",
+      "language": "en",
+      "text": "{email}",
+      "where": "SCR-007.email"
+    },
+    {
+      "key": "profile.plan_title",
+      "language": "en",
+      "text": "Your membership",
+      "where": "SCR-007.plan_title"
+    },
+    {
+      "key": "profile.plan",
+      "language": "en",
+      "text": "{plan_allowance} classes a month",
+      "where": "SCR-007.plan"
+    },
+    {
+      "key": "profile.loading",
+      "language": "en",
+      "text": "Loading your profile...",
+      "where": "SCR-007.loading"
+    },
+    {
+      "key": "profile.error",
+      "language": "en",
+      "text": "Your profile did not load. Try again.",
+      "where": "SCR-007.error"
+    },
+    {
+      "key": "profile.sign_out",
+      "language": "en",
+      "text": "Sign out",
+      "where": "SCR-007.sign_out"
+    }
+  ],
+  "flags": []
+}
