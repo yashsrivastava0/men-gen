@@ -1,6 +1,6 @@
 /** The fixed part of a screen file, worked out from the sheet: imports, loads, buttons with what they send and where they lead. */
 import type { ActionRecord, AppModel, CallField, ScreenModel } from '../contracts/index.ts';
-import { screensNamed } from '../core/index.ts';
+import { mainJourneys, momentScreen, screensNamed, specialStyle } from '../core/index.ts';
 import { oneLine } from './text.ts';
 import { callsOf } from './used.ts';
 
@@ -107,6 +107,12 @@ function around(model: AppModel, s: ScreenModel, loads: string[]): string[] {
   return out.length ? ['Around it, with the words that exist:', ...out] : [];
 }
 
+/** Where a main journey comes true something moves in the special style; check asks for it (checks/moments.ts). */
+function moment(model: AppModel, s: ScreenModel): string[] {
+  const here = mainJourneys(model).filter(([, j]) => momentScreen(model, j) === s.id).map(([, j]) => j);
+  return here.slice(0, 1).map((j) => `The special moment of the app stands here, once: the journey "${j.name}" comes true (${oneLine(j.done_when.map((d) => d.text).join(' '))}). Put the one thing that shows it in <Appear motion="${specialStyle(model)}">…</Appear> from @kit.`);
+}
+
 export function wiring(model: AppModel, id: string): string {
   const s = model.screens[id];
   if (!s) return '';
@@ -157,6 +163,9 @@ export function wiring(model: AppModel, id: string): string {
     const hook = `const ${name} = useAction(server.${a.call}, { id: '${button}'${row ? ', about: item.id' : ''}${then ? `, onDone: (${then.includes('answer.') ? 'answer' : ''}) => ${then}` : ''} });`;
     if (row) touches.push(`- ${button}, inside the component of one row: ${hook}`); else hooks.push(`  ${hook}`);
     touches.push(`- ${button}: ${name}.run(${filled(at, a.sends, '', call.in)}), busy={${name}.busy}, and <Outcome of={${name}} /> beside it`);
+    // a jump after a failure, without an effect that watches the outcome: that one fails the lint rules
+    const leaves = Object.values(a.failures).flatMap((f) => { const to = model.screens[f.leads_to]; return f.code && to && to.id !== s.id && !to.needs.some((n) => n.required) ? [`if (end?.code === '${f.code}') go.${to.name}();`] : []; });
+    if (leaves.length) { at.used.add('go'); touches.push(`    after a failure the book leads on: onPress={() => ${name}.run(…).then((end) => { ${leaves.join(' ')} })}`); }
   }
   // a button in a row is told apart by its item, in its ID and for a screen reader
   const named = actions.filter(({ a }) => a.word).map(({ id: button, a }) => {
@@ -178,5 +187,6 @@ export function wiring(model: AppModel, id: string): string {
     ...(touches.length ? ['What each touch does:', ...touches] : []),
     ...(named.length ? ['The words of each button, in its label or in what it shows; check looks for them:', ...named] : []),
     ...around(model, s, reads),
+    ...moment(model, s),
   ].join('\n');
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, mainJourneys, momentScreen, specialStyle } from '../../../src/core/index.ts';
 import { forFixer, forScreen } from '../../../src/context/screen-task.ts';
 import { wiring } from '../../../src/context/wiring.ts';
 import { jumpsOfScreen } from '../../../src/checks/book/index.ts';
@@ -65,6 +65,17 @@ describe('the wiring of a screen', () => {
     expect(jumpsOfScreen(model, page)).toContain(model.screens['SCR-002']!.name);
     page.when_missing = 'It says that the tool is gone.';
     expect(wiring(model, 'SCR-003')).not.toContain('const gone');
+  });
+  it('says where the special moment stands, and where a failure leads', () => {
+    const model = structuredClone(referenceModel());
+    const [, journey] = mainJourneys(model)[0]!;
+    const where = momentScreen(model, journey)!;
+    expect(wiring(model, where)).toContain(`<Appear motion="${specialStyle(model)}">`);
+    for (const id of Object.keys(model.screens)) if (!mainJourneys(model).some(([, j]) => momentScreen(model, j) === id)) expect(wiring(model, id), id).not.toContain('<Appear');
+
+    const [id, button] = Object.entries(model.screens['SCR-003']!.actions).find(([, a]) => model.calls[a.call]?.writes)!;
+    button.failures = { [`${id}.gone`]: { code: 'gone', mode: '', kept: '', says: 'It is gone.', next: '', leads_to: 'SCR-002' } };
+    expect(wiring(model, 'SCR-003')).toContain(`.then((end) => { if (end?.code === 'gone') go.${model.screens['SCR-002']!.name}(); })`);
   });
   it('a plain start value of the book stands in the form', () => {
     const model = structuredClone(referenceModel());
