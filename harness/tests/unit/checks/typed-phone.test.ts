@@ -59,6 +59,7 @@ describe('typed checks of a mode with nothing to show', () => {
     const text = typedSpec(model, 'SCR-003');
     expect(text).toMatch(/TC-02 SCR-003\.mode\.error [^\n]*\n[^\n]*\n\s*await everyPartDrawn\(phone, \["SCR-003\.gone_note"\]/);
     expect(text).not.toContain('["borrow","typical","error"]');
+    expect(text).toContain('await startAt(world, "SCR-003.borrow", ["borrow","typical","free"]);'); // the first world that shows the button
     expect(text).toContain('["borrow","typical","free"]');
   });
 });

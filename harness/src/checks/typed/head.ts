@@ -1,3 +1,14 @@
+// the first of these worlds that shows the button; else the first there is (a step on the screen may bring it)
+const START_AT = `async function startAt(world: World, button: string, names: string[]): Promise<Phone> {
+  for (const name of names) {
+    if (!stateOf([name])) continue;
+    const phone = await start(world, [name]);
+    if ((await phone.id(button).count()) > 0) return phone;
+  }
+  return start(world, names);
+}
+`;
+
 // Brings a button to where it can be pressed: what it sends is typed, and what has to be pressed first is pressed.
 const READY = `type Fill = [id: string, text: string];
 async function fill(phone: Phone, fills: Fill[]): Promise<void> {
@@ -59,5 +70,5 @@ ${readies ? `  const own = Object.values(state!.rows ?? {}).flat().map((row) => 
   await phone.idle();
   return phone;
 }
-${readies ? READY : ''}`;
+${body.includes('await startAt(') ? START_AT : ''}${readies ? READY : ''}`;
 }

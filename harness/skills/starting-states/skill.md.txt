@@ -39,6 +39,7 @@ Rules
 
 Names the checks made by code look for (write these first, spelled exactly so)
 - typical.json: the screen's everyday world. A screen opened with values (a booking_id) keeps them under route.values.
+- <button>.json (join_waiting.json) when a button shows only in a special world: that world.
 - <mode>.json for each mode of the sheet, named as the mode: error.json, loading.json. A mode that only a touch on
   the screen reaches (an open dialog, a sent code) has no world: write none for it.
 - data-typical.json, data-empty.json, data-full.json, data-broken.json: for a screen opened with values, each with

@@ -71,9 +71,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
     return { id: fullId(s.id, k), at: fullId(s.id, k) + rows, rows, key: fullId(s.id, k).slice(s.id.length + 1), a, call: model.calls[a.call] };
   });
   const out: string[] = [];
-  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = [], permissions?: Record<string, string>) => out.push(
+  const test = (tc: string, item: string, what: string, states: string[], body: string[], tags: string[] = [], permissions?: Record<string, string>, button?: string) => out.push(
     `test(${q(`${tc} ${item} ${what}`)}${tags.length ? `, { tag: ${q(tags)} }` : ''}, async ({ world }) => {`,
-    `  const phone = await start(world, ${q(states)}${permissions ? `, ${q(permissions)}` : ''});`, ...body.map((l) => `  ${l}`), '});', '');
+    `  const phone = await ${button ? `startAt(world, ${q(button)}, ` : 'start(world, '}${q(states)}${permissions ? `, ${q(permissions)}` : ''});`, ...body.map((l) => `  ${l}`), '});', '');
   const guards = (a: (typeof actions)[number], ...more: string[]) => [...new Set([...(a.call?.writes ? ['@saved-data'] : []), ...(Object.values(a.call?.in ?? {}).some((f) => f.type === 'money') ? ['@money'] : []), ...more])];
 
   for (const mode of modes.length ? modes : ['typical']) {
@@ -114,19 +114,21 @@ export function typedSpec(model: AppModel, screenId: string): string {
   }
   for (const a of actions) {
     const states = [a.key, ...everyday];
+    // a button may show in one world only (a full class): the checks of it look for the first world that shows it
+    const worlds = [...new Set([...states, ...modes.filter((m) => !NOTHING_READ.test(m))])];
     if (a.call) {
       const name = a.a.call;
       const sends = Object.keys(a.a.sends).filter((f) => a.call!.in[f]?.required).sort();
-      test('TC-05', a.id, `sends ${name} once`, states, [
+      test('TC-05', a.id, `sends ${name} once`, worlds, [
         ...ready(a),
         `const before = (await world.calls(${q(name)}, phone.user ?? undefined)).length;`, `await phone.id(${q(a.at)}).first().click();`, 'await phone.idle();',
         `const rows = (await world.calls(${q(name)}, phone.user ?? undefined)).slice(before);`, 'expect(rows.length).toBe(1);',
-        ...(sends.length ? [`expect(Object.keys(rows[0]!.values)).toEqual(expect.arrayContaining(${q(sends)}));`] : [])], guards(a));
+        ...(sends.length ? [`expect(Object.keys(rows[0]!.values)).toEqual(expect.arrayContaining(${q(sends)}));`] : [])], guards(a), undefined, a.at);
       if (a.call.writes) {
-        test('TC-06', a.id, 'two fast taps send one call', states, [...ready(a), `await twoTapsSendOnce(world, phone, ${q(a.at)}, ${q(name)});`], guards(a, '@duplicate'));
-        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', states, [...ready(a), `await lostAnswerIsSafe(world, phone, ${q(a.at)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'));
+        test('TC-06', a.id, 'two fast taps send one call', worlds, [...ready(a), `await twoTapsSendOnce(world, phone, ${q(a.at)}, ${q(name)});`], guards(a, '@duplicate'), undefined, a.at);
+        if (a.a.answer_lost) test('TC-08', a.id, 'a lost answer is safe', worlds, [...ready(a), `await lostAnswerIsSafe(world, phone, ${q(a.at)}, ${q(name)}, ${q(a.call.repeat === 'key' ? a.call.key_field : '')});`], guards(a, '@duplicate'), undefined, a.at);
         const grey = a.a.works_when.findIndex((w) => /connect|internet|online/i.test(w.condition));
-        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', states, [...ready(a), `await noInternetSendsNothing(world, phone, ${q(a.at)}, ${q(name)}${grey < 0 ? '' : `, ${q(`not_${grey + 1}`)}`});`], guards(a));
+        if (a.a.no_internet) test('TC-11', a.id, 'sends nothing without internet', worlds, [...ready(a), `await noInternetSendsNothing(world, phone, ${q(a.at)}, ${q(name)}${grey < 0 ? '' : `, ${q(`not_${grey + 1}`)}`});`], guards(a), undefined, a.at);
       }
       for (const [k, f] of Object.entries(a.a.failures)) {
         const code = f.code || k.split('.').pop()!;
@@ -142,11 +144,11 @@ export function typedSpec(model: AppModel, screenId: string): string {
         const proof = !f.says ? `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(target!.id)});`
           : away ? `await expect.poll(async () => ${there} || (await ${words}.count()) > 0, { message: 'its words, or the screen they lead to' }).toBe(true);`
             : `await expect(${words}.first()).toBeVisible();`;
-        test('TC-07', id, !f.says ? `leads to ${target!.id}` : away ? `shows its words or leads to ${away.id}` : 'shows its words', states, [
+        test('TC-07', id, !f.says ? `leads to ${target!.id}` : away ? `shows its words or leads to ${away.id}` : 'shows its words', worlds, [
           ...ready(a),
           `await world.fail(${q(name)}, ${q(code)}, 1);`, `await phone.id(${q(a.at)}).first().click();`,
           proof],
-        guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])));
+        guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])), undefined, a.at);
       }
     } else if (model.screens[a.a.leads_to]) {
       test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', states, [`await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`]);
