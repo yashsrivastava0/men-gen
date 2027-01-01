@@ -20,7 +20,6 @@ import contextlib
 import gzip
 import hashlib
 import json
-import os
 import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -75,7 +74,7 @@ from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.handover import verify_brief
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
 from mde_spec_agent.run.pipeline import build_book_pipeline, build_pipeline
-from mde_spec_agent.run.store import ACTIVE, RunStore
+from mde_spec_agent.run.store import ACTIVE, RunStore, pid_alive
 from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.run.store import RunActive as StoreRunActive
 from mde_spec_agent.spend import SpendRecord, SpendRefused, StopRequested
@@ -209,16 +208,6 @@ def _research_dict(r: ResearchEntry) -> dict[str, Any]:
         "created_at": r.created_at,
         "note": r.note,
     }
-
-
-def _pid_alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    return True
 
 
 @dataclass
@@ -1605,7 +1594,7 @@ class SpecService:
         """At start: runs a dead process left running become partial (resumable); orphan spend reservations of
         dead processes are booked at their worst case."""
         ids = self.store.recover_interrupted()
-        self.record.recover_orphans(is_alive=_pid_alive)
+        self.record.recover_orphans(is_alive=pid_alive)
         return ids
 
     async def aclose(self) -> None:

@@ -3,7 +3,7 @@ import type { AgentPart, AgentSink, LiveEvent, RunAgent } from "./agent";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, object, rows, text } from "./json";
 import { followRun } from "./run-feed";
-import { costOf, secondYesOf, whyNoChange } from "./spec-book";
+import { askToWrite, costOf, secondYesOf, whyNoChange } from "./spec-book";
 import { filesToRead, NO_VIEWS, type SpecViews, screensWithoutKind } from "./spec-plan";
 import { isLast, needsOf, type SpecEvent, SpecStory, specEvent } from "./spec-story";
 
@@ -341,6 +341,10 @@ function follow(run: string, sink: AgentSink): AgentPart {
 }
 
 export const spec: RunAgent = {
+  async cost(brief) {
+    const reply = await ask("POST", "/spec/cost", { body: brief, timeoutMs: START_MS });
+    return askToWrite(reply.ok ? reply.data : {});
+  },
   async start(brief) {
     const reply = await ask("POST", "/spec/runs", { body: brief, timeoutMs: START_MS });
     const answer = object(reply.data);

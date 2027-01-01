@@ -95,4 +95,9 @@ THESE CALLS AS THEY STAND. Your answer takes their place, so give everything bac
 {{ now }}
 {% endif %}
 {% endif %}
+{% if research|striptags|trim %}
+
+WHAT GOOD APPS DO (found on the web. Use what fits; the package and the person's words count first)
+{{ research }}
+{% endif %}
 {% include "shared/reask.jinja" %}

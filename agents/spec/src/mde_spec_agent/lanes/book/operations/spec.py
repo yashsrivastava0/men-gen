@@ -74,6 +74,7 @@ CALL = make(
         "codes",
         "requests",
         "faults",
+        "research",
     ),
     fallback=handle,
     validators=(every_change, calls_hold, every_request, sources_hold),

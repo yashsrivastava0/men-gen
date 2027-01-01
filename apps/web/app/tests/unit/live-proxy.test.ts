@@ -616,6 +616,22 @@ describe("starting a run from an approved Brief", () => {
     expect(JSON.parse(sent("/api/runs")).offline).toBe(false);
   });
 
+  it("says what a plan would cost without starting it, and nothing in practice", async () => {
+    expect((await post("/agents/spec/cost", approval)).data).toEqual({ live: false });
+    expect([sent("/api/preview"), sent("/api/runs")]).toEqual(["", ""]);
+
+    const counted = { low_micros: 1_210_000, high_micros: 2_220_000, minutes_low: 15, minutes_high: 87 };
+    const steps = { settle: 4, screen_works: 12 };
+    const preview = { estimate: { ...counted, priced: true }, calls_by_step: steps };
+    const before = agent;
+    agent = (req, res) => (req.url === "/api/preview" ? json(res, 200, preview) : before(req, res));
+    mode = "live";
+    const got = await post("/agents/spec/cost", approval);
+    expect(got.data).toEqual({ live: true, calls: 16, ...counted });
+    expect(JSON.parse(sent("/api/preview"))).toEqual({ compass_id: "input-1", offline: false });
+    expect(sent("/api/runs")).toBe("");
+  });
+
   const newer = { brief_version: 12, brief_hash: OTHER };
   it.each([
     ["another version", { version: 10 }, exported()],

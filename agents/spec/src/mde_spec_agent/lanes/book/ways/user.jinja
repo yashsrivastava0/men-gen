@@ -64,4 +64,9 @@ WHAT IS WRONG WITH WHAT STANDS NOW. Write these parts once more so that it is ri
 AS IT STANDS NOW. Names stay. Give only the rows that have to change, each of them whole; a row you do not give stays as it is. Where a row you see here contradicts another row or a decision and nobody has named it, put that right too.
 {{ stands }}
 {% endif %}
+{% if research|striptags|trim %}
+
+WHAT GOOD APPS DO (found on the web. Use what fits; the package and the person's words count first)
+{{ research }}
+{% endif %}
 {% include "shared/reask.jinja" %}

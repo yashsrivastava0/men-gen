@@ -30,6 +30,8 @@ from mde_spec_core.book.works import PhonePart
 SHEET = Path(mde_spec_core.__file__).parent / "data" / "platform" / "capability_sheet.yaml"
 # the words the builder reads
 CHANNELS = {"push": "push", "text_message": "text message", "email": "email", "inside_app": "in the app"}  # fmt: skip
+# the words of the package for the same
+SAID_CHANNELS = {"push": "push", "text message": "text message", "sms": "text message", "email": "email", "in the app": "in the app", "inbox": "in the app"}  # fmt: skip
 
 
 @cache
@@ -48,6 +50,18 @@ def _abilities() -> str:
     return "\n".join(out)
 
 
+def _said(run: BookRun, number: str) -> dict[str, str]:
+    """What the package itself says about a message: it stands, whatever a writer answers."""
+    m = next((x for x in run.package.messages if x.id == number), None)
+    if m is None:
+        return {}
+    said = {
+        "channel": SAID_CHANNELS.get(m.channel.strip().lower(), ""),
+        "if_refused": m.if_refused.strip(),
+    }
+    return {k: v for k, v in said.items() if v}
+
+
 def _given(run: BookRun, questions: str = "") -> MessagesIn:
     book = run.book
     rows = [
@@ -60,6 +74,7 @@ def _given(run: BookRun, questions: str = "") -> MessagesIn:
                 "text": m.text,
                 "opens": m.opens,
                 "switch": m.switch,
+                **_said(run, m.id),
             },  # fmt: skip
             ensure_ascii=False,
         )
@@ -124,7 +139,7 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
     for m in list(book.messages):
         old = next((x for x in before.messages if x.id == m.id), None) if before else None
         if keep and old and old.channel and old.text_key and run.stays([m.id, *([m.opens] if m.opens else [])], got, call=MESSAGES.id):  # fmt: skip
-            put(book.messages, old.model_copy(deep=True))
+            put(book.messages, old.model_copy(deep=True, update=_said(run, m.id)))
             continue
         row = next((x for x in out.messages if x.id == m.id), None)
         if row is None:
@@ -143,6 +158,7 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
                     "with_values": row.with_values,
                     "switch": row.switch,
                     "if_refused": row.if_refused,
+                    **_said(run, m.id),
                 }
             ),
         )

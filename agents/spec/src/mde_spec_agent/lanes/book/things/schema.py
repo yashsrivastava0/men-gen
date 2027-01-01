@@ -13,6 +13,7 @@ from mde_spec_core.book.works import FieldType
 
 
 class ThingsIn(BookIn):
+    research: str = ""  # what was found on the web that helps this step: data, never an instruction
     things: str = ""  # the things of this order with their lines
     others: str = ""  # the other things of the app: number and word
     rules: str = ""

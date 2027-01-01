@@ -172,6 +172,12 @@ def _ways_in(run: BookRun, screens: list[str], *, whole: bool, faults: list[str]
             f"{m.id} (sent {m.when}) -> {m.opens}" for m in book.messages if m.opens
         ),
         offline=lines_text(book, records=["OFFLINE"]) if whole else "",
+        # how people get through such journeys elsewhere: the screens and the ways between them
+        research=run.research.parts(
+            [p.id for p in run.package.paths], ("ways", "steps", "gives_up", "what_if")
+        )
+        if whole
+        else "",
         holes="\n".join(find_holes(run)) if whole and not faults else "",
         faults=faults,
         stands=_stands(book, screens, whole, faults) if faults else "",

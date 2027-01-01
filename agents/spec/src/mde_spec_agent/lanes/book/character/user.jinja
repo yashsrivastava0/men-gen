@@ -40,4 +40,9 @@ THE PERSON DOES NOT WANT THIS IN THE APP (do not mention it anywhere)
 WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
 {{ questions }}
 {% endif %}
+{% if research|striptags|trim %}
+
+WHAT GOOD APPS DO (found on the web. Use what fits; the package and the person's words count first)
+{{ research }}
+{% endif %}
 {% include "shared/reask.jinja" %}

@@ -32,7 +32,9 @@ LARGEST_SMALLEST = 32  # above it somebody misread a number
 
 
 async def write_character(run: BookRun, *, questions: str = "", round: int = 1) -> None:
-    given = character_in(run.book).model_copy(update={"questions": questions})
+    given = character_in(run.book, run.research.how_good_apps_do_it()).model_copy(
+        update={"questions": questions}
+    )
     got = await run.ask(CALL, given, order=WHOLE, about=["CHR"], round=round)
     run.book.character = _record(run, got.output)
     numbers = {n.what for n in run.book.not_needed}

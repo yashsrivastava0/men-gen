@@ -46,7 +46,7 @@ CALL = make(
     answer=PathsOut,
     route="standard",
     effort="medium",
-    untrusted=("paths", "screens", "rules", "names", "around", "refused", "questions"),
+    untrusted=("paths", "screens", "rules", "names", "around", "refused", "questions", "research"),
     fallback=handle,
     validators=(whole, sources_hold),
 )

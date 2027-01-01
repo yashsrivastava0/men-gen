@@ -1,4 +1,6 @@
 import asyncio
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -134,6 +136,21 @@ def test_single_flight_per_program(tmp_path):
         store.create_run("prog", "OTHER", {})
     store.update_run(a.run_id, status="approved")
     assert store.create_run("prog", "OTHER", {}).joined is False
+
+
+def test_the_sweep_leaves_a_run_that_another_live_process_is_working_on(tmp_path):
+    store = RunStore(tmp_path)
+    a = store.create_run("p", "h", {})
+    store.update_run(a.run_id, status="running")
+    other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        store.update_run(a.run_id, owner_pid=other.pid)
+        assert store.recover_interrupted() == []
+        assert store.get_run(a.run_id)["status"] == "running"
+    finally:
+        other.kill()
+        other.wait()
+    assert store.recover_interrupted() == [a.run_id]
 
 
 def test_crash_recovery_marks_running_runs_partial(tmp_path):
