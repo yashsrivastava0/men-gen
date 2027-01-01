@@ -76,10 +76,11 @@ export function checkCall(model: AppModel, file: SourceView): Problem[] {
     if (/^fail$/.test(head ?? '')) firstLook ??= n;
   });
   if (!opens) out.push(problem('BK-call', file.path, 1, `${name} is not made with handle('${name}', …). Import handle from "@server".`, { symbol: name }));
-  // an error the wrapper gives by itself needs no line; others are returned, or named in a comment "impossible: <code>, why"
+  // an error the wrapper gives by itself needs no line (a broken server too: whatever the book calls its 500, runtime/server answers it);
+  // others are returned, or named in a comment "impossible: <code>, why"
   const comments = file.comments().map((c) => c.text).join('\n');
   for (const code of Object.keys(call.errors)) {
-    if (/^(signed_out|not_valid|failed|not_allowed|already_exists)$/.test(code) || failed.has(code) || new RegExp(`impossible:[^\\n]*\\b${code}\\b`).test(comments)) continue;
+    if (call.errors[code]!.status === 500 || /^(signed_out|not_valid|failed|not_allowed|already_exists)$/.test(code) || failed.has(code) || new RegExp(`impossible:[^\\n]*\\b${code}\\b`).test(comments)) continue;
     out.push(problem('BK-error', file.path, null, `${name} never answers "${code}" (${call.errors[code]!.when || 'named in the book'}). Return fail('${code}'), or write "// impossible: ${code}, <why>".`, { symbol: name, got: code }));
   }
   if (firstWrite && !call.writes) out.push(problem('BK-write', file.path, file.line(firstWrite), `${name} only reads, but this writes. Remove it.`, { symbol: name }));
