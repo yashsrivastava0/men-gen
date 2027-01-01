@@ -1398,7 +1398,7 @@ screen(
             S6,
             "summary",
             "What is being bought.",
-            "{count} plants, {total}",
+            "Plants: {count}. Total: {total}",
             sources=["getCart.count", "getCart.total"],
             rules=["RUL-001"],
         ),
@@ -1628,7 +1628,7 @@ screen(
             S8,
             "list",
             "One card for each plant: photo, nickname, a care ring that fills as watering comes due, "
-            "and the words Water now or Water in so many days.",
+            "and the words Water now or how many days are left.",
             "Each card shows the photo, the nickname and a care ring.",
             sources=["listMyPlants.my_plants"],
             rules=["RUL-006"],
@@ -1644,7 +1644,7 @@ screen(
             S8,
             "due_later",
             "On a card that is not due.",
-            "Water in {due_in_days} days",
+            "Days until the next water: {due_in_days}",
             sources=["listMyPlants.my_plants.due_in_days"],
             rules=["RUL-006"],
         ),
@@ -1739,7 +1739,7 @@ screen(
         (
             "a plant watered 3 days ago that wants water every 4",
             "the screen opens",
-            "its ring is three quarters full and it says Water in 1 days",
+            "its ring is three quarters full and it says Days until the next water: 1",
             ("RUL-006",),
         ),
         (

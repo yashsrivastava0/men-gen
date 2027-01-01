@@ -5083,7 +5083,7 @@
         {
           "id": "SCR-006.summary",
           "what": "What is being bought.",
-          "says": "{count} plants, {total}",
+          "says": "Plants: {count}. Total: {total}",
           "sources": [
             "getCart.count",
             "getCart.total"
@@ -5633,7 +5633,7 @@
         },
         {
           "id": "SCR-008.list",
-          "what": "One card for each plant: photo, nickname, a care ring that fills as watering comes due, and the words Water now or Water in so many days.",
+          "what": "One card for each plant: photo, nickname, a care ring that fills as watering comes due, and the words Water now or how many days are left.",
           "says": "Each card shows the photo, the nickname and a care ring.",
           "sources": [
             "listMyPlants.my_plants"
@@ -5664,7 +5664,7 @@
         {
           "id": "SCR-008.due_later",
           "what": "On a card that is not due.",
-          "says": "Water in {due_in_days} days",
+          "says": "Days until the next water: {due_in_days}",
           "sources": [
             "listMyPlants.my_plants.due_in_days"
           ],
@@ -5911,7 +5911,7 @@
           "id": "SCR-008.test.1",
           "given": "a plant watered 3 days ago that wants water every 4",
           "when": "the screen opens",
-          "then": "its ring is three quarters full and it says Water in 1 days",
+          "then": "its ring is three quarters full and it says Days until the next water: 1",
           "rules": [
             "RUL-006"
           ]
@@ -9509,7 +9509,7 @@
     {
       "key": "checkout.summary",
       "language": "en",
-      "text": "{count} plants, {total}",
+      "text": "Plants: {count}. Total: {total}",
       "where": "SCR-006.summary"
     },
     {
@@ -9671,7 +9671,7 @@
     {
       "key": "my_plants.due_later",
       "language": "en",
-      "text": "Water in {due_in_days} days",
+      "text": "Days until the next water: {due_in_days}",
       "where": "SCR-008.due_later"
     },
     {
