@@ -6,6 +6,23 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 
 **Not finished yet. Work is running.** Nothing below counts as done until it says what was seen.
 
+## Paused (2027-01-02): the owner wants to discuss first
+
+**Start no build and change nothing until the owner says to go on.** Nothing is running. Then, in this order:
+
+1. **Free-model gym build** to catch what only a real model hits. `p5-free-gym3` is paused at phase 1 (`resume`, or start
+   again), on settings that set every tier to `gemini-3.5-flash-lite` (a copy of `config/vendors/gemini.yaml` with that
+   one model; Google's larger two were "busy").
+2. **Claude gym build** (D3), from `harness/`, on green code:
+   `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name phase5-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings "<main checkout>/data/harness/phase5-claude.yaml" --max-usd 2.70`
+3. On that app (D4): five change wishes, one restore, Build backend, restart with the data still there, `eval`, cost and
+   minutes per screen; every screen opened light and dark and every journey tapped (pictures in `shots/phase5/`).
+4. Golden plant shop (D7): practice 10 of 10, then live as far as money and free models go.
+5. Box by Box practice walk, whole (up to 4 hours; also proves the Welcome screen fix in a build).
+6. Runbook commands tried, phone design note, the vendor total decision (O3), then the final report, D1 to D8,
+   `DECISIONS.md`, `STATUS.md`, `PROGRESS.md`.
+7. Bring the work into `feat/combined-work` (the owner's yes). Nothing into `main`.
+
 ## To continue this work in a new session
 
 - Branch `claude/agent-5-phase-5-c1d1fc`, in the worktree of the same name. Both branches of the brief are merged
@@ -67,6 +84,16 @@ A Claude cloud session does not give more room: about 4 processor cores, 16 GB o
 stated way to raise them, and it keeps `ANTHROPIC_API_KEY` from commands
 ([Anthropic's page](https://code.claude.com/docs/en/cloud-environments), read 2027-01-01). It could run the practice
 builds off the Mac. Real-model builds refuse on Linux until the harness has a Linux safety box.
+
+## The proofs so far
+
+- **Practice walk of the whole gym app** (2027-01-01, code `23e32a09`): 16 of 16 passed in 30 minutes: build, both
+  previews, change requests, going back, backend, database. `pnpm check` on the same code: 1,343 passed, 31 skipped.
+- **A fault that would have stopped the owner's own build**, found by the first free-model start and fixed (`7b9d6e15`):
+  with a Google key beside the Anthropic one, Gemini models are Claude's backups, and one "busy" answer from a backup
+  blocked the start. A busy main model is now asked up to 3 times; a backup only warns. Unit tests; not yet seen with a
+  busy backup beside Claude.
+- Google's two larger free models answered "busy" for both starts, so the free trial uses `gemini-3.5-flash-lite` alone.
 
 ## D1 to D8
 
