@@ -43,7 +43,7 @@ outage:   {max_min: 10}
 tries:    {per_fault: 3, per_task: 6}
 repairs:  {per_group: 5}
 repair:   {placeholders_max: 3}
-tests:    {ahead: 2, per_screen_max: null, reruns: 3, min_pass_share: null}   # null: not decided
+tests:    {ahead: 2, per_screen_max: null, reruns: 1, min_pass_share: null}   # reruns of a failed test, to tell unsteady from broken. null: not decided
 review:   {rounds: 2}
 quality:  {look_axes_min: null}   # how many of 7 things a new look must differ in from earlier apps; null: not checked (3 is a first try)
 request:  {max: 5, timeout_min: 15}
