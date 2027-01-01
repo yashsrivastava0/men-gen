@@ -6,23 +6,11 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 
 **Not finished, and stopped: Phase 6 took over what is left.** Nothing below counts as done until it says what was seen.
 
-## Pick up here (going to the cloud, 2027-01-02)
+## Pick up here (handed over, 2027-01-02)
 
-**This session moves to a Claude Code cloud machine and carries out Phase 6**, which took over everything Phase 5
-left. The brief is `PHASE-6.md` beside this page, on branch `claude/agent-5-progress-3a2db3` until merged. **Until the
-owner says to move, start no build.** Run Phase 6 once: do not also start a new session from its prompt (the same work
-twice, two money records, pushes colliding).
-
-### The owner's word for this run (it wins where the brief differs)
-
-| | |
-| --- | --- |
-| Machine | cloud environment `mem-gen2` (`env_01TCS3KEhfWENkkskxoewnTy`); the app's default is another one |
-| Models | Meta only: `muse-ember-1.1` is the cheapest, `muse-spark-1.3` stronger |
-| Money | aim at USD 3, **at most USD 5**, harness and agents together |
-| Live calls | allowed in this session. This is an exception to D-530, the root `CLAUDE.md` and [sessions-and-cloud](../../runbooks/sessions-and-cloud.md), which keep cloud machines free of keys |
-| Key | the environment's proxy adds it for `api.meta.ai`: set `META_API_KEY=dummy`, never ask for it |
-| Git | `git push origin HEAD:main` after each checked step; never by force |
+**Do not carry on from this page, and do not move this session to the cloud.** Phase 6 runs as a new cloud session
+started with the owner's own message; the brief is [PHASE-6.md](PHASE-6.md). Money: at most USD 10 of Meta (D-535
+replaces D-511). What follows are the notes of the Phase 5 session, kept for what they record.
 
 ### First, in this order
 

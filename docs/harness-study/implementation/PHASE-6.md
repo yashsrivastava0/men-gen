@@ -1,8 +1,8 @@
 # Phase 6: the first real app, on Meta's models (the last phase)
 
-Written 2027-01-02, for the cloud. Phase 5 is paused; **this phase takes over everything it left.** The owner's words on money, machine and git are D-511 and the top of [PHASE-5-REPORT](PHASE-5-REPORT.md).
+Written 2027-01-02, for the cloud. Phase 5 is stopped; **this phase takes over everything it left.** The owner's words on money, machine and git are D-535; the owner's start message wins where it differs from this page.
 
-**Run by:** one Claude Code **cloud** session in environment `mem-gen2` (`env_01TCS3KEhfWENkkskxoewnTy`), Auto mode, model Opus, effort high, with several helpers. It is the Phase 5 session moved there. **Run it once:** if another session or cloud run is already doing it, stop and say so.
+**Run by:** one Claude Code **cloud** session in environment `mem-gen2` (`env_01TCS3KEhfWENkkskxoewnTy`), Auto mode, model Opus, effort high, with several helpers. It is a **new** session, started with the owner's message. The old Phase 5 session does not run it.
 
 ## The goal
 
@@ -67,33 +67,36 @@ Read from Meta's pages (dev.meta.ai) on 2027-01-02. USD per million tokens.
 - Meta may demand a `safety_identifier` (HTTP 400). Use a random per-build ID.
 - Meta has no spending limit of its own. Our limits are the only stop.
 
-**Why almost all Ember.** The one real build (1,164 calls, a part of 8 screens) re-priced at Meta's prices with `config/vendors/meta.yaml`: **USD 10.61, of it 96% Spark** (example screens 6.45, third-try fixer 2.34). All on Ember would be about 0.92. Whether Ember is good enough is not known; finding that out is the main work.
+**Why mostly Ember.** The one real build (1,164 calls, a part of 8 screens) re-priced at Meta's prices with `config/vendors/meta.yaml`: **USD 10.61, of it 96% Spark** (example screens 6.45, third-try fixer 2.34). All on Ember would be about 0.92. Whether Ember is good enough is not known; finding that out is the main work.
 
 ## Money
 
-**Aim at USD 3, at most USD 5, harness and agents together.**
+**At most USD 10 of Meta, harness and agents together** (the owner's budget was 15, capped at 10).
 
-- Harness, at most 4: a settings file that is **not committed**, passed with `--settings`, plus `--max-usd` on every build. Run `models --settings <file>` before each build.
+- Harness, at most 8.50: a settings file that is **not committed**, passed with `--settings`, plus `--max-usd` on every build. Run `models --settings <file>` before each build.
 
 ```yaml
 tiers: {strong: [muse-ember-1.1], middle: [muse-ember-1.1], cheap: [muse-ember-1.1], other: [muse-ember-1.1]}
-jobs: {art-director: {model: muse-spark-1.3, backup: muse-ember-1.1}}
-budget: {vendor_total: {meta: 4000000}}
+jobs:
+  art-director: {model: muse-spark-1.3, backup: muse-ember-1.1}
+  kit:          {model: muse-spark-1.3, backup: muse-ember-1.1}
+  reviewer:     {model: muse-spark-1.3, backup: muse-ember-1.1}
+budget: {vendor_total: {meta: 8500000}}
 ```
 
-- Agents: the owner's `LLM_BUDGET_USD=0.50`.
+- Agents, at most 1.50: the owner's `LLM_BUDGET_USD=0.50` per command, raised to 1.50 only for the idea-to-book run.
 - The spend records are lost with the machine: **write the spend in the report after every live command.**
 
 | Part | Most (USD) |
 | --- | --- |
-| Step 0 and part 2, first calls | 0.15 |
-| 3 Which jobs Ember can do | 0.35 |
-| 4 Build, fix, build again | 1.50 |
-| 5 The clean run, changes, backend | 1.50 |
-| 6 Idea to book | 0.50 |
-| Held back | 1.00 |
+| Step 0 and part 2, first calls | 0.30 |
+| 3 Which jobs Ember can do | 1.00 |
+| 4 Build, fix, build again | 3.50 |
+| 5 The clean run, changes, backend | 2.50 |
+| 6 Idea to book | 1.50 |
+| Held back | 1.20 |
 
-Never start the clean run with less than 1.50 left. Never pay to repeat a failure you have not understood and fixed. After the first two screens of a build, work out what the whole app will cost.
+Never start the clean run with less than 2.50 left. Never pay to repeat a failure you have not understood and fixed. After the first two screens of a build, work out what the whole app will cost.
 
 ## Done means
 
@@ -115,7 +118,7 @@ A clean run is a fresh build from a green commit. A change by hand to the app, a
 
 ### Part 1. Free, side by side
 
-a. **The box, first: everything live waits for it.** The harness refuses to run a real model's code on Linux (`src/workspace/sandbox.ts`, `src/compose/parts.ts`; the machine check in `src/intake/checks/machine.ts`). Build a Linux one (`bubblewrap` or `unshare`) and prove by test that a boxed command cannot reach the network, read what is secret or write outside its folders. No new approval variable or switch. **If none can be made, run no real model's code without a box unless the owner has said yes**; do the rest and say so.
+a. **The box, first: everything live waits for it.** The harness refuses to run a real model's code on Linux (`src/workspace/sandbox.ts`, `src/compose/parts.ts`; the machine check in `src/intake/checks/machine.ts`). Build a Linux one (`bubblewrap` or `unshare`) and prove by test that a boxed command cannot reach the network, read what is secret or write outside its folders. No new approval variable or switch. If none can be made, follow the owner's start message; without their yes there, run no real model's code without a box.
 b. **The practice walk of the gym app** on today's code.
 c. **A hunt for blunders.** A fresh helper reads the path of a first real build (command, intake, art director, examples, workers, tests, gate, publish, preview) and ranks what would make it fail or waste money. Fix the top ones.
 d. **Ready for Meta, in code:**
@@ -134,7 +137,7 @@ For both models: a tool call, several at once, a picture in and one returned by 
 
 ### Part 3. Which jobs Ember can do
 
-On the proof book, one real task of each job (screen, test writer, rules, calls, data, fixer, backend, kit, example screens, reviewer), measured: finished or not, turns, tokens, cost. A job Ember fails twice goes to Spark if the money allows. Write the table into the report.
+On the proof book, one real task of each job (screen, test writer, rules, calls, data, fixer, backend, kit, example screens, reviewer), measured: finished or not, turns, tokens, cost. A job Ember fails twice goes to Spark. Write the table into the report.
 
 Help a weak model through the harness, in words no vendor is named in: smaller tasks, shorter and concrete prompts with one worked example, fewer tools per job, tool arguments repaired where the meaning is clear, errors that say the next step.
 
@@ -147,7 +150,7 @@ Build the proof book. When it stops or a screen fails: `trace`, find the cause, 
 From a detached worktree of a green commit:
 
 ```bash
-LLM_MODE=live META_API_KEY=dummy NODE_USE_ENV_PROXY=1 node src/cli/main.ts build <proof book> --country IN --currency INR --allow-unverified-hash --answers yes --settings <file> --max-usd 1.50
+LLM_MODE=live META_API_KEY=dummy NODE_USE_ENV_PROXY=1 node src/cli/main.ts build <proof book> --country IN --currency INR --allow-unverified-hash --answers yes --settings <file> --max-usd 2.50
 ```
 
 Then D2. Pictures under `shots/phase6/`, committed small. Then `eval`.
@@ -165,6 +168,8 @@ In this order, and only what a real run or the rehearsal showed:
 3. Phase 5's work never seen live, where runs reach it: sign-in by code, pause and resume, the question for a vague wish, a big new piece, the layout switch, tap to file and line, the keyboard check.
 4. The golden plant shop, 10 of 10 in practice (live only with money over).
 5. A small join to the website: after approval it shows the book's folder and the build command. No more.
+6. The whole Box by Box practice walk (20 screens), and a practice build of 40 screens or more to see that it holds.
+7. `scripts/dev_db.py` must not start a Docker container.
 
 **Not in this phase:** a phone app or preview app (needs the owner's accounts), new agents, new kinds of navigation, rewrites. A structure is changed only to cure a fault you saw.
 
