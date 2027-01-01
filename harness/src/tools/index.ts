@@ -1,5 +1,5 @@
 /** The tools a worker may call. One file for each tool; the path guard and the record of written files are in lib/ (design 5.3 to 5.6). */
-import type { RoleDefinition, TaskRecord, ToolBox, ToolDefinition, ToolErrorCode, ToolName, ToolResult } from '../contracts/index.ts';
+import type { PluginHost, RoleDefinition, TaskRecord, ToolBox, ToolDefinition, ToolErrorCode, ToolName, ToolResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, redact, Seats } from '../core/index.ts';
 import { ask_user } from './ask-user.ts';
 import { bash } from './bash.ts';
@@ -64,7 +64,20 @@ function define(s: Session, spec: ToolSpec): ToolDefinition & { prepareArguments
   };
 }
 
-export function createTools(deps: ToolDeps): ToolBox {
+/** A plug-in's tool (src/plugins) answers for itself; here it gets its line of the build log, like every other. */
+function logged(s: Session, tool: ToolDefinition): ToolDefinition {
+  return {
+    ...tool,
+    async run(input, call) {
+      const before = beforeCall(s);
+      const answer = await tool.run(input, call);
+      logCall(s, tool.name, before, answer);
+      return answer;
+    },
+  };
+}
+
+export function createTools(deps: ToolDeps & { plugins?: Pick<PluginHost, 'toolsFor'> }): ToolBox {
   const seats = new Seats(deps.config.settings.checks.max);
   const web = (deps.config.settings as { web?: WebSettings }).web;
   return {
@@ -79,7 +92,9 @@ export function createTools(deps: ToolDeps): ToolBox {
         return define(s, typeof spec === 'function' ? spec(role) : spec);
       });
       // the fixer alone, and only when the settings turn it on (design 5.3, "Optional tools")
-      return role.name === 'fixer' && web?.enabled ? [...own, ...webTools(web).map((spec) => define(s, spec))] : own;
+      const ours = role.name === 'fixer' && web?.enabled ? [...own, ...webTools(web).map((spec) => define(s, spec))] : own;
+      // then those the settings give this role (`plugins:`), always in the same order
+      return [...ours, ...(deps.plugins?.toolsFor(role.name) ?? []).map((tool) => logged(s, tool))];
     },
   };
 }

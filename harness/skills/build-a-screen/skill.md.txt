@@ -43,6 +43,7 @@ Buttons
 - `done.run(values)` sends once. `done.busy` goes to the button. `<Outcome of={done} />` stands beside the button and says the book's sentence for a failure, a lost answer or success.
 - values are exactly what the sheet lists under call. Take each from where the sheet says.
 - A reason why a button does not work goes into its blocked prop, in the book's words. With two reasons, the first in the sheet wins.
+  A sentence you have to ask for says what the person can do (“Type your email address first.”), never how the button looks.
 - What follows a yes, such as a jump, goes into onDone. It runs only after a clear yes, also when the person has already left.
 
 Drawing

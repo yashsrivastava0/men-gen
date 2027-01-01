@@ -1,5 +1,5 @@
 /** Step 7, unit tests in reach: rules, calls and kit parts. A test whose subject is not built yet is waiting: neither pass nor fail. */
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
 import { exists, listFiles, messageOf, readJson, sha256File } from '../../core/index.ts';
@@ -31,9 +31,40 @@ async function unwrittenAreas(appDir: string, isStub: (source: string) => boolea
 }
 const callArea = (test: string): string => /^tests\/(?:generated\/)?calls\/([^/]+)\//.exec(test)?.[1] ?? '';
 
-export async function unitTests(o: { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+/**
+ * Who builds or judges a screen gets no tests in its copy (rule B8), so a fix of a kit part, a rule or a call could
+ * never pass. The tests in reach are borrowed from live for the run and removed again; no screen test is ever in reach.
+ */
+async function borrowTests(appDir: string, live: string, reach: string[]): Promise<boolean> {
+  if (live === appDir || await exists(join(appDir, 'tests'))) return false;
+  // the files straight under tests/generated/ are what the test tools are set up with (jest.config.js names them)
+  const support = (f: string): boolean => /^tests\/generated\/[^/]+$/.test(f);
+  const all = (await listFiles(join(live, 'tests'))).map((f) => `tests/${f}`);
+  const wanted = all.filter((f) => reach.some((d) => f.startsWith(d)));
+  if (!wanted.length) return false;
+  wanted.push(...all.filter(support));
+  for (const f of wanted) {
+    await mkdir(dirname(join(appDir, f)), { recursive: true });
+    await copyFile(join(live, f), join(appDir, f));
+  }
+  return true;
+}
+
+type UnitInput = { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal };
+type UnitResult = { problems: Problem[]; waiting: number; ran: number } | { why: string };
+
+export async function unitTests(o: UnitInput): Promise<UnitResult> {
   const reach = testFoldersFor(o.files);
   if (!reach.length) return { problems: [], waiting: 0, ran: 0 };
+  const borrowed = !o.writesTests && await borrowTests(o.appDir, o.live, reach);
+  try {
+    return await runReach(o, reach);
+  } finally {
+    if (borrowed) await rm(join(o.appDir, 'tests'), { recursive: true, force: true });
+  }
+}
+
+async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   const inReach = (f: string) => reach.some((d) => f.startsWith(d)) && /\.test\.[jt]sx?$/.test(f);
   const here = (await listFiles(join(o.appDir, 'tests'))).map((f) => `tests/${f}`).filter(inReach);
   if (!o.writesTests && o.live !== o.appDir) {

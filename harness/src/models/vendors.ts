@@ -1,10 +1,13 @@
 /** The only file that knows vendor names. Keys are read from the environment here and nowhere else, and never logged. */
 import { anthropicMessagesApi } from '@earendil-works/pi-ai/api/anthropic-messages.lazy';
 import { googleGenerativeAIApi } from '@earendil-works/pi-ai/api/google-generative-ai.lazy';
+import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completions.lazy';
 import { openAIResponsesApi } from '@earendil-works/pi-ai/api/openai-responses.lazy';
 import { ANTHROPIC_MODELS } from '@earendil-works/pi-ai/providers/anthropic.models';
 import { GOOGLE_MODELS } from '@earendil-works/pi-ai/providers/google.models';
+import { GROQ_MODELS } from '@earendil-works/pi-ai/providers/groq.models';
 import { OPENAI_MODELS } from '@earendil-works/pi-ai/providers/openai.models';
+import { OPENROUTER_MODELS } from '@earendil-works/pi-ai/providers/openrouter.models';
 import type { Api, Model, ProviderStreams } from '@earendil-works/pi-ai';
 import type { ModelRecord } from '../contracts/index.ts';
 import { HarnessError, rememberSecret } from '../core/index.ts';
@@ -17,7 +20,7 @@ export interface VendorSearch {
   seen(event: unknown): { asked: number; found: number };
 }
 
-interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams; search?: VendorSearch }
+interface Vendor { api: string; baseUrl: string; keys: string[]; catalog: Record<string, unknown>; streams: () => ProviderStreams; search?: VendorSearch; fix?: (payload: unknown) => unknown }
 
 type Payload = { tools?: unknown[] };
 interface Event { type?: string; content_block?: { type?: string; name?: string; content?: unknown }; item?: { type?: string; status?: string } }
@@ -47,8 +50,26 @@ const SEARCH: Record<string, VendorSearch> = {
 const VENDORS: Record<string, Vendor> = {
   anthropic: { api: 'anthropic-messages', baseUrl: 'https://api.anthropic.com', keys: ['ANTHROPIC_API_KEY'], catalog: ANTHROPIC_MODELS, streams: () => anthropicMessagesApi() as ProviderStreams, search: SEARCH['anthropic']! },
   openai: { api: 'openai-responses', baseUrl: 'https://api.openai.com/v1', keys: ['OPENAI_API_KEY'], catalog: OPENAI_MODELS, streams: () => openAIResponsesApi() as ProviderStreams, search: SEARCH['openai']! },
-  google: { api: 'google-generative-ai', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', keys: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], catalog: GOOGLE_MODELS, streams: () => googleGenerativeAIApi() as ProviderStreams },
+  google: { api: 'google-generative-ai', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', keys: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], catalog: GOOGLE_MODELS, streams: () => googleGenerativeAIApi() as ProviderStreams, fix: signGoogleCalls },
+  openrouter: { api: 'openai-completions', baseUrl: 'https://openrouter.ai/api/v1', keys: ['OPENROUTER_API_KEY'], catalog: OPENROUTER_MODELS, streams: () => openAICompletionsApi() as ProviderStreams },
+  groq: { api: 'openai-completions', baseUrl: 'https://api.groq.com/openai/v1', keys: ['GROQ_API_KEY'], catalog: GROQ_MODELS, streams: () => openAICompletionsApi() as ProviderStreams },
 };
+
+/**
+ * Google refuses a tool call in the history that has no signature of its own, so a conversation another model began (a
+ * backup, or a build resumed with other settings) cannot go on. Google documents this placeholder for that case.
+ */
+function signGoogleCalls(payload: unknown): unknown {
+  const body = payload as { contents?: { role?: string; parts?: Record<string, unknown>[] }[] };
+  return {
+    ...body,
+    contents: body.contents?.map((content) => {
+      const first = content.role === 'model' ? content.parts?.find((part) => 'functionCall' in part) : undefined;
+      if (!first || first['thoughtSignature']) return content; // only the first call of a turn carries one
+      return { ...content, parts: content.parts!.map((part) => (part === first ? { ...part, thoughtSignature: 'skip_thought_signature_validator' } : part)) };
+    }),
+  };
+}
 
 function vendorOf(record: ModelRecord): Vendor {
   const vendor = VENDORS[record.vendor];
@@ -60,10 +81,12 @@ function vendorOf(record: ModelRecord): Vendor {
 export const keyNamesOf = (vendor: string): string[] => VENDORS[vendor]?.keys ?? [];
 export const vendorNames = (): string[] => Object.keys(VENDORS);
 export const searchOf = (vendor: string): VendorSearch | undefined => VENDORS[vendor]?.search;
+/** What one vendor needs changed in a request just before it is sent; most need nothing. */
+export const fixRequest = (vendor: string, payload: unknown): unknown => VENDORS[vendor]?.fix?.(payload) ?? payload;
 
 /** What to do when no model has a key. */
 export function noKeyHelp(models: Record<string, ModelRecord>): string {
-  const names = [...new Set(Object.values(models).flatMap((m) => keyNamesOf(m.vendor).slice(0, 1)))];
+  const names = [...new Set(Object.values(models).filter((m) => !m.free).flatMap((m) => keyNamesOf(m.vendor).slice(0, 1)))];
   return `Put one key in harness/.env: ${names.join(' or ')}. One vendor is enough.`;
 }
 

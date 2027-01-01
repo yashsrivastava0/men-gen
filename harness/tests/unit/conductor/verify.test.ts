@@ -7,7 +7,7 @@ import type { Parts } from '../../../src/conductor/parts.ts';
 import type { VerificationRecord } from '../../../src/contracts/index.ts';
 
 /** Live with two screens, of which `placeholders` stand empty, and two journeys, those in `written` with a test. */
-async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], later: Record<string, string>[] = []) {
+async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], later: Record<string, string>[] = [], results: unknown[] = []) {
   const live = await mkdtemp(join(tmpdir(), 'walk-'));
   for (const id of written) {
     const file = join(live, 'tests', 'journeys', id, 'journey.spec.ts');
@@ -25,7 +25,7 @@ async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], l
       checks: { whole: async () => ({ verdict: 'pass', steps: [] }), fingerprint: async () => '' },
       trials: {
         buildWeb: async () => ({ ok: true, app: {} }), serve: async () => ({ stop: async () => {} }), startTest: async () => [],
-        runTests: async (_: unknown, o: { screens?: string[]; journeys?: string[] }) => { asked.push(o); return { verdict: 'pass', results: [], console: [] }; },
+        runTests: async (_: unknown, o: { screens?: string[]; journeys?: string[] }) => { asked.push(o); return { verdict: results.length ? 'did-not-run' : 'pass', results, console: [] }; },
       },
       state: {
         tasks: () => [...placeholders.map((screen) => ({ status: 'placeholder', screen })), ...later].map((t) => ({ files: [], ...t })), changes: () => [],
@@ -63,5 +63,19 @@ describe('a check of the app that has placeholders (design 4.11, 7.18)', () => {
     await w.run();
     expect(w.asked[0]!.journeys).toEqual(['FLW-001', 'FLW-002']);
     expect(w.notRun()).toEqual([]);
+  });
+});
+
+describe('a test skipped on purpose (a book gap, a world no state can make)', () => {
+  const skipped = { id: 'TC-07', title: 'TC-07', screen: 'SCR-001', verdict: 'did-not-run' as const, unsteady: false, ms: 0, message: 'the test was skipped', book_lines: [], guards: [] };
+  const passed = { ...skipped, id: 'TC-01', verdict: 'pass' as const, message: undefined };
+  it('is listed as not run and does not stop the check of the app', async () => {
+    const w = await world([], undefined, [], [passed, skipped]);
+    expect(await w.run()).toMatchObject({ ok: true, ran: true });
+    expect(w.notRun()).toContain('TC-07');
+  });
+  it('a test that should have run and did not still stops it, and so does a run where nothing ran', async () => {
+    expect(await (await world([], undefined, [], [passed, { ...skipped, message: 'did-not-run: no starting state' }])).run()).toMatchObject({ ran: false });
+    expect(await (await world([], undefined, [], [skipped])).run()).toMatchObject({ ran: false });
   });
 });

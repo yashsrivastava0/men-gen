@@ -1,0 +1,6 @@
+# Anthropic only. Use with --settings: it lays over config/settings.yaml, so only what differs stands here.
+tiers:
+  strong: [claude-sonnet-5-6]
+  middle: [claude-sonnet-5-6]
+  cheap:  [claude-haiku-5-5]
+  other:  [claude-sonnet-5-6, claude-opus-5-6]

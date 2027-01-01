@@ -1,5 +1,5 @@
 /** Small bridges between what one part gives and what another part asks for. Each says why it is needed. */
-import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, RoleName, StateStore } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, PluginHost, RoleDefinition, RoleName, Settings, StateStore } from '../contracts/index.ts';
 import { opHelp, opHelpText } from '../app-model/index.ts';
 import { tooAlike } from '../checks/look-variety.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
@@ -85,6 +85,29 @@ export function onBuildSlot(lock: BuildLock & { state: StateStore }, take: () =>
         return { release };
       },
     },
+  };
+}
+
+/**
+ * The plug-ins start when a run takes the build's lock: after the lock, so a second harness on the same build starts none,
+ * and before any worker, so a worker's tool list is complete from its first turn.
+ */
+export function startingPlugins(state: StateStore, plugins: Pick<PluginHost, 'start'>): StateStore {
+  return {
+    ...state,
+    async lock() {
+      const held = await state.lock();
+      await plugins.start();
+      return held;
+    },
+  };
+}
+
+/** `skills:` of the settings: what a role reads besides its own. Only the context is given this. */
+export function withExtraSkills(roleOf: (name: RoleName) => RoleDefinition, extra: Settings['skills']): (name: RoleName) => RoleDefinition {
+  return (name) => {
+    const role = roleOf(name);
+    return { ...role, skills: [...new Set([...role.skills, ...(extra?.[name] ?? [])])] };
   };
 }
 

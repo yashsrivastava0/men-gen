@@ -79,6 +79,13 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     for (const item of items) {
       const where = sortItem(item);
       const again = own.find((r) => isOpen(r) && r.items.some((i) => keyOf(i) === keyOf(item))); // asked before a restart: the clock goes on
+      // In the asker's own folder nobody else may write while the asker waits: waiting would end only at the time limit.
+      if (!task.change && (where === 'look' || where === 'behaviour') && task.lease.some((l) => contains(l, targetOf(item)))) {
+        const say = `${targetOf(item)} is in your own folder: nobody else can change it while you hold it. Change it yourself, or leave it and say so in done under questions.`;
+        await finish(again ?? await save(task, where, [item]), 'refused', say);
+        says.push({ status: 'refused', say, revision: null });
+        continue;
+      }
       if (again) {
         if (!waiting.includes(again)) waiting.push(again);
         continue;

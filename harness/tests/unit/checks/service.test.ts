@@ -135,6 +135,19 @@ describe('from the model', () => {
     expect(second).not.toBe(first);
     expect(await checks.fingerprint(live, { ...model, look: { ...model.look, corner: model.look.corner + 1 } }, 'SCR-003')).not.toBe(second);
   });
+  it('a screen opened with values needs its everyday world, and a world nobody wrote is listed as not run', async () => {
+    const screen = Object.values(model.screens).find((s) => s.needs.some((n) => n.required))!;
+    put(`tests/${screen.id}/screen.spec.ts`, `test('${screen.id}.title', async () => {});\n`);
+    const said = async (): Promise<string> => (await checks.lintTests(live, model, screen.id)).map((p) => p.message).join('\n');
+    expect(await said()).toContain(`Write tests/${screen.id}/states/typical.json`);
+    put(`tests/${screen.id}/states/typical.json`, '{"base":"typical"}');
+    expect(await said()).not.toContain('states/typical.json');
+    expect(await said()).toContain('does not say what the screen opens with'); // it would open empty
+    const values = Object.fromEntries(screen.needs.map((n) => [n.name, 'row-1']));
+    put(`tests/${screen.id}/states/typical.json`, JSON.stringify({ base: 'typical', route: { name: 'x', values } }));
+    expect(await said()).not.toContain('what the screen opens with');
+    expect(checks.typedSpec(model, screen.id)).toContain("${written ? 'skipped, ' : ''}did-not-run: no starting state");
+  });
   it('test lint: only, sleep, unknown line, unknown ID and state', async () => {
     put('tests/SCR-003/screen.spec.ts', "test.only('SCR-003.title works', async ({ world, page }) => { await world.load('none'); await page.waitForTimeout(5); a.id('SCR-003.zzz'); });\ntest('no line', async () => {});\n");
     put('tests/SCR-003/states/bad.json', '{"base":"huge"}');

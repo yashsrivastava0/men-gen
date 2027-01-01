@@ -99,7 +99,7 @@ describe('phase 0 with the keys there are', () => {
     expect(sent).toEqual([]);
     expect(t.lines).toEqual([]);
     expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'fail']]);
-    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY. One vendor is enough.');
+    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
     expect(noKeyHelp(t.config.models)).toBe(items[1]!.do);
   });
 });

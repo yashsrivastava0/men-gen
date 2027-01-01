@@ -11,7 +11,7 @@
 - Motion uses the app's named styles only. Effects such as blur or glass go through the kit, which has a fallback.
 - No any, no @ts-ignore, no eslint-disable, no empty catch, no console, no question whether a test is running, no branch for one platform.
 - No demo value typed into a screen, no picture address from the web.
-- Sign-in belongs to the runtime. A screen never handles it.
+- Sign-in belongs to the runtime. A screen never handles it. One case: a sign-out button the book gives no call runs session.signOut().
 - Rules are pure functions: no storage, no clock, no random. Handlers touch data only through tx.
 
 # Where things are

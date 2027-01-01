@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { CliContext, Harness } from '../../../src/cli/context.ts';
-import { exitOf, nextOpen, nextYes } from '../../../src/cli/drive.ts';
+import { exitOf, nextOpen, nextYes, yesAbout } from '../../../src/cli/drive.ts';
 import { createInterrupt } from '../../../src/cli/interrupt.ts';
 import { plain } from '../../../src/cli/live-lines.ts';
 import { run } from '../../../src/cli/run.ts';
@@ -72,6 +72,14 @@ it('--answers yes approves only what waits, and takes the recommended option', (
   s.questions.push({ id: 'q', task: null, text: '?', options: ['A', 'B'], answer: null, asked: '', answered: null });
   expect(nextYes(s)).toEqual({ do: 'answer', question: 'q', text: 'A' });
   expect(nextOpen(s)).toEqual({ do: 'answer', question: 'q', text: 'A' });
+});
+
+it('a task tried again counts as the same question, so a yes cannot go round for ever', () => {
+  const task = (id: string) => ({ id, title: 'Improving the kit', role: 'fixer' as const, status: 'needs_user' as const, step: '', cost_micro_usd: 0 });
+  const question = (id: string, of: string) => ({ id, task: of, text: '?', options: ['Try again', 'Stop'], answer: null, asked: '', answered: null });
+  const s = { ...demo.snapshot, tasks: [task('tsk_1'), task('tsk_2')], questions: [question('q1', 'tsk_1'), question('q2', 'tsk_2')] };
+  expect(yesAbout(s, { do: 'answer', question: 'q1', text: 'Try again' })).toBe(yesAbout(s, { do: 'answer', question: 'q2', text: 'Try again' }));
+  expect(yesAbout(s, { do: 'build-backend' })).toBe('build-backend');
 });
 
 it('clean removes only finished work, and nothing without a yes', async () => {

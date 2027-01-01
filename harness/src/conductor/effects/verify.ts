@@ -114,7 +114,10 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     await running.stop();
   }
   // the marker is written although nothing ran, or the same job would be asked for ever; the verdict says what happened
-  if (run.verdict === 'did-not-run' && !nothing) return { ok: false, ran: false, say: 'The tests of the app could not run.' };
+  // a test skipped on purpose (a book gap, a world no starting state can make) is listed as not run; it is not a
+  // run that broke, and trying again would change nothing. Same rule as the gate's.
+  const broke = run.results.some((r) => r.verdict === 'did-not-run' && !/^waiting|skipped/i.test(r.message ?? '')) || !run.results.some((r) => r.verdict !== 'did-not-run');
+  if (run.verdict === 'did-not-run' && !nothing && broke) return { ok: false, ran: false, say: 'The tests of the app could not run.' };
   const rows: VerificationRecord[] = [];
   for (const r of run.results) {
     const guards = r.guards.length > 0;
