@@ -1,5 +1,6 @@
 /** The root layout: stored values first, then theme, screens, questions, messages, demo panel (design 3.2). */
 import { app } from '@generated/app';
+import '@generated/plurals';
 import * as kit from '@kit';
 import { Stack, useRootNavigationState } from 'expo-router';
 import * as Linking from 'expo-linking';

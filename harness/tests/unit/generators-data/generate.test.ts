@@ -39,7 +39,8 @@ async function writeData(model: AppModel): Promise<string> {
   await writeFile(join(dir, 'runtime/server.ts'), "export function handle(name: string, run: (c: { fail(code: string): never }) => Promise<unknown>) { return { name, run }; }\n");
   // what the generated app gets from template/tsconfig.json (DOM lib, node types): Metro's require, and structuredClone for the upgrade steps
   await writeFile(join(dir, 'globals.d.ts'), 'declare function require(path: string): unknown;\ndeclare function structuredClone<T>(value: T): T;\n');
-  await symlink(join(HARNESS_ROOT, 'node_modules'), join(dir, 'node_modules'));
+  // the libraries of the app the code goes into, not the harness's own
+  await symlink(join(HARNESS_ROOT, 'template/node_modules'), join(dir, 'node_modules'));
   return dir;
 }
 
