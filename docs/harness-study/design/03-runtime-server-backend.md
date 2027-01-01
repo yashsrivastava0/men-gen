@@ -452,6 +452,8 @@ interface Tx extends Read { lock(t, id); add(t, values); change(t, id, patch); r
 6. Going back asks: keep what was added (old code ignores new fields), or return to that day's data with the newer data kept aside. Never silent.
 7. The start test on the running preview works on a copy, or opening pages could write into the user's data.
 8. After a reset or restore the data set ID changes, and phones drop what they cached from the server.
+9. Rows of a thing this version does not have (removed, or a newer version's) stay in the file. An upgrade step that works on such rows and leaves them there, or a new thing that takes their fields without them, stops the start; a step says `leaves: ['Thing']` for rows meant to stay behind. A rename that also drops a field and moves nothing is not caught. The file's head lists what was kept unknown (`unknown`).
+10. The move to the database leaves such rows, fields and choices in the file and says so. A state gets its start state; any other required value is never guessed, and the move stops and names it.
 
 **Carrying the user's own data forward**
 
