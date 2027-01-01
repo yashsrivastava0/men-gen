@@ -7,6 +7,7 @@ import { quickText } from './lib/quick.ts';
 import { recordWrites } from './lib/record.ts';
 import { repairArgs } from './lib/repair.ts';
 import { asItStands } from './lib/stands.ts';
+import { isStateFile, stateFile } from './lib/state-file.ts';
 import type { Args, Session, ToolSpec } from './lib/types.ts';
 import { applyEdits, applyReplacementsToOriginal, lineOf, looseForm, normalizeToLF, splitBom } from './pi/edit-diff.ts';
 import type { Edit, EditOutcome, TextReplacement } from './pi/edit-diff.ts';
@@ -123,7 +124,9 @@ export const edit: ToolSpec = {
         s.editMisses.set(file.path, n);
         fail(code, missed.join('\n'), `Nothing was changed.${n > 2 ? ' This is the third miss: replace the whole file with write.' : ''}`);
       }
-      const final = bom + (text === content ? outcome.newContent : applyReplacementsToOriginal(text, outcome.replacements));
+      const edited = bom + (text === content ? outcome.newContent : applyReplacementsToOriginal(text, outcome.replacements));
+      const right = isStateFile(file.path) ? stateFile(edited) : null;
+      const final = right?.text ?? edited;
       const { max_bytes } = s.deps.config.settings.write;
       if (Buffer.byteLength(final) > max_bytes) fail('too_large', `${file.path} would be over ${max_bytes} bytes`, 'Split it into smaller files.');
       call.signal.throwIfAborted();
@@ -132,7 +135,7 @@ export const edit: ToolSpec = {
       s.editMisses.delete(file.path);
       const n = outcome.replacements.length;
       const rest = missed.length ? `\nNOT done, send only these again:\n${missed.join('\n')}` : '';
-      return { text: `edited ${file.path}: ${n} ${n === 1 ? 'place' : 'places'} (lines ${changedLines(content, outcome.newContent, outcome.replacements)})\n${await quickText(s, file.path)}${rest}` };
+      return { text: `edited ${file.path}: ${n} ${n === 1 ? 'place' : 'places'} (lines ${changedLines(content, outcome.newContent, outcome.replacements)})${right ? `\n${right.said}` : ''}\n${await quickText(s, file.path)}${rest}` };
     });
   },
 };

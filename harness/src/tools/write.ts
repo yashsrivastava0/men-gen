@@ -7,6 +7,7 @@ import { quickText } from './lib/quick.ts';
 import { recordDelete, recordWrites } from './lib/record.ts';
 import { repairArgs, unfence } from './lib/repair.ts';
 import { asItStands } from './lib/stands.ts';
+import { isStateFile, stateFile } from './lib/state-file.ts';
 import type { Args, ToolSpec } from './lib/types.ts';
 import { withFileMutationQueue } from './pi/file-mutation-queue.ts';
 
@@ -67,10 +68,12 @@ export const write: ToolSpec = {
         await recordDelete(s, file.path);
         return { text: `deleted ${file.path}` };
       }
-      await writeAtomic(file.full, content!);
-      await recordWrites(s, [{ path: file.path, sha256: sha256(content!) }]);
-      const lines = content!.split('\n').length - (content!.endsWith('\n') ? 1 : 0);
-      return { text: `wrote ${file.path}: ${lines} lines\n${await quickText(s, file.path)}` };
+      const right = isStateFile(file.path) ? stateFile(content!) : null;
+      const final = right?.text ?? content!;
+      await writeAtomic(file.full, final);
+      await recordWrites(s, [{ path: file.path, sha256: sha256(final) }]);
+      const lines = final.split('\n').length - (final.endsWith('\n') ? 1 : 0);
+      return { text: `wrote ${file.path}: ${lines} lines${right ? `\n${right.said}` : ''}\n${await quickText(s, file.path)}` };
     });
   },
 };

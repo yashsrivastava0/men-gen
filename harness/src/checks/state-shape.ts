@@ -11,11 +11,26 @@ const State = z.strictObject({
   device: z.strictObject({ size: z.enum(['small', 'large']).optional(), look: z.enum(['light', 'dark']).optional(), text_scale: z.number().optional(), reduced_motion: z.boolean().optional(), permissions: z.record(z.string(), z.enum(['granted', 'denied', 'undetermined'])).optional() }).optional(),
 });
 
+/** How each part is written: an answer that says only what was expected costs a second try. */
+const FORMS: Record<string, string> = {
+  base: '"base": "typical" (or "full", "broken", "empty")', now: '"now": "2027-04-20T08:00:00Z"', user: '"user": "<ID of a person>", or null for signed out',
+  rows: '"rows": { "<Thing>": [{ "id": "…", "<field>": … }] }', remove: '"remove": { "<Thing>": ["<id>"] }', shared: '"shared": { "<shared value>": { "<field>": … } }',
+  route: '"route": { "name": "<route>", "values": { … } }', internet: '"internet": "off" (or "on", "server_down")',
+  fail: '"fail": [{ "call": "<call>", "code": "<one of its codes>" }]', delay: '"delay": [{ "call": "<call>", "ms": 8000 }]',
+  device: '"device": { "size": "small", "look": "dark", "text_scale": 2, "permissions": { "<ability>": "denied" } }',
+};
+function formOf(issue: z.core.$ZodIssue): string {
+  const key = String(issue.path[0] ?? '');
+  if (key in FORMS) return `"${issue.path.join('.')}" is not in its form. Write ${FORMS[key]}.`;
+  if (issue.code === 'unrecognized_keys') return `There is no "${issue.keys.join('", "')}" in a starting state. It may hold: about, ${Object.keys(FORMS).join(', ')}.`;
+  return `The starting state is not valid at ${issue.path.join('.') || 'the top'}: ${issue.message}.`;
+}
+
 export function stateProblems(text: string, model: AppModel): string[] {
   let read: unknown;
   try { read = JSON.parse(text); } catch { return ['The starting state is not valid JSON. Correct it.']; }
   const parsed = State.safeParse(read);
-  if (!parsed.success) return parsed.error.issues.slice(0, 5).map((i) => `The starting state is not valid at ${i.path.join('.') || 'the top'}: ${i.message}.`);
+  if (!parsed.success) return [...new Set(parsed.error.issues.slice(0, 5).map(formOf))];
   const state = parsed.data;
   const out: string[] = [];
   for (const [thing, rows] of Object.entries(state.rows ?? {})) {
