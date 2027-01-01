@@ -115,6 +115,9 @@ describe('app is idle', () => {
   it('a call in flight is busy; a call parked by a test delay is not', async () => {
     const { rt, sent } = fake(); void rt.caller.send('list', {}); await flush(); expect(rt.idle.names()).toEqual(['call list']);
     await sent[0]!.answer({ value: 1 }); expect(rt.idle.names()).toEqual([]);
-    rt.caller.delayed.add('list'); void rt.caller.send('list', {}); await flush(); expect(rt.idle.names()).toEqual([]);
+    // sent before the test parks it, as the first screen of an app without a sign-in does, and after
+    void rt.caller.send('list', {}); expect(rt.idle.names()).toEqual(['call list']);
+    rt.caller.delayed.add('list'); expect(rt.idle.names()).toEqual([]);
+    void rt.caller.send('list', {}); await flush(); expect(rt.idle.names()).toEqual([]);
   });
 });
