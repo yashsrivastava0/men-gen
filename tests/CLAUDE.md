@@ -4,7 +4,7 @@ The tests of one agent or package are in its own `tests/` folder. Here is only w
 
 - `contract/`: one agent reads what another really writes. Both Compass readers agree; every field of the package reaches Research.
 - `edge/`: 200 hard cases for Spec (broken input, sizes, languages, money, stops). `edge_support/` holds the helpers.
-- `security/`: scans over the whole repository (secrets, banned code, slow patterns, the one live switch) and the tests of `scripts/`.
+- `security/`: scans over the whole repository (secrets, banned code, slow patterns, `LLM_MODE=live` as the only way to live) and the tests of `scripts/`.
 - `live/`: the gateway against a real model. Lead or owner only: `LLM_MODE=live just live-smoke`.
 - `cassettes/`: recorded model answers; the format is in `FORMAT.txt`. None yet.
 
