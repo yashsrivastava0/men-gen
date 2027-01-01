@@ -15,7 +15,7 @@ Last rewritten: 2027-01-01. `git log --oneline -20` shows what came after.
 
 ## What is being worked on
 
-**Agent 5, phase 6: the first real app, on Meta's models.** The brief: [PHASE-6.md](../harness-study/implementation/PHASE-6.md). It takes over what phase 5 left. It is being run on the cloud machine `mem-gen2` (not the Mac), with live calls allowed there and at most USD 5 (D-511). Where the run differs from the brief: [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "Pick up here". What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
+**Agent 5, phase 6: the first real app, on Meta's models.** The brief: [PHASE-6.md](../harness-study/implementation/PHASE-6.md). It runs as a new session on the cloud machine `mem-gen2`, with live calls allowed there and at most USD 10 (D-537), and takes over what phase 5 left. What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
 
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
