@@ -35,6 +35,8 @@ function told(saved: Saved, line: BuildLogLine): string | null {
   if (line.kind === 'tool') return line.result === 'ok' || line.result === 'pass' || !['done', 'cannot', 'request'].includes(String(line.tool)) ? null : `${who(saved, line.task)} ${line.tool} ${line.result}: ${cut(why, 200)}`;
   if (line.kind === 'decision') return `${who(saved, line.task)} ${what}${line.end ? `: ${line.end}` : ''}${why ? `: ${cut(why, 220)}` : ''}`;
   if (line.kind === 'trial' && line.result === 'ok') return null;
+  // the timing lines of good steps are for working out where the time went, not for reading along
+  if (line.step && (line.kind === 'gate' || line.kind === 'check' || line.kind === 'trial') && (line.result === 'ok' || line.result === 'pass')) return null;
   return `${line.kind} ${line.result}${what ? ` ${what}` : ''}${line.task ? ` ${who(saved, line.task)}` : ''}${why ? `: ${cut(why, 200)}` : ''}`;
 }
 
