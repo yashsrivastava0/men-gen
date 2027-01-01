@@ -20,9 +20,12 @@ const LIMIT_MS = 600_000;
 const BUNDLERS = isSmallMachine() ? 1 : 2;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
 const NOT_IN_THE_APP = /^(tests|spec|backend)\//;
+/** Nor the server's own code: metro.config.js shuts these folders out, so new calls or demo rows need no new bundle. */
+const NOT_IN_THE_BUNDLE = /^(tests|spec|backend|shared\/(calls|demo)|runtime\/(server|testing))\//;
 
-export async function sourceKey(appDir: string, mode: BuildMode): Promise<string> {
-  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_APP.test(f));
+/** Of all the running app is made of, its server too; with `NOT_IN_THE_BUNDLE` of the web bundle alone. */
+export async function sourceKey(appDir: string, mode: BuildMode, not = NOT_IN_THE_APP): Promise<string> {
+  const files = (await listFiles(appDir, SKIP)).filter((f) => !not.test(f));
   const lines = await Promise.all(files.map(async (f) => `${f} ${await sha256File(join(appDir, f))}`));
   return sha256([mode, ...lines].join('\n')).slice(0, 24);
 }
@@ -51,7 +54,7 @@ const MODE = 'EXPO_PUBLIC_MDE_MODE';
  */
 async function lay(appDir: string, bench: string, mode: BuildMode): Promise<void> {
   await mkdir(bench, { recursive: true });
-  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_APP.test(f));
+  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_BUNDLE.test(f));
   const wanted = new Set(files);
   for (const old of await listFiles(bench, SKIP)) if (!wanted.has(old)) await rm(join(bench, old), { force: true });
   await Promise.all(files.map(async (f) => {
@@ -112,23 +115,23 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
   async function build(appDir: string, o: BuildOptions): Promise<BuildResult> {
     o.signal?.throwIfAborted();
     const mode = o.mode ?? (appDir === paths.staging || appDir === paths.live ? 'preview' : 'test');
-    const key = await sourceKey(appDir, mode);
+    const key = await sourceKey(appDir, mode, NOT_IN_THE_BUNDLE);
     const webDir = join(appDir, '.out', 'web');
-    const app: BuiltApp = { dir: appDir, webDir, key };
+    const app: BuiltApp = { dir: appDir, webDir, key: await sourceKey(appDir, mode) };
     while (exporting.has(key)) await exporting.get(key);
     o.signal?.throwIfAborted();
     let free = (): void => {};
     exporting.set(key, new Promise<void>((done) => { free = done; })); // claimed before anything else is awaited
     try {
-      return await make(app, mode, o);
+      return await make(app, key, mode, o);
     } finally {
       exporting.delete(key);
       free();
     }
   }
 
-  async function make(app: BuiltApp, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
-    const { dir: appDir, webDir, key } = app;
+  async function make(app: BuiltApp, key: string, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
+    const { dir: appDir, webDir } = app;
     const out = join(appDir, '.out');
     const mark = join(out, 'web.key');
     const here = await readFile(mark, 'utf8').catch(() => '');

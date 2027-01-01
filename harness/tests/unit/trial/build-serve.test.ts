@@ -19,6 +19,15 @@ test('an unchanged app is not built again; a changed one is', { timeout: 45_000 
   expect(await readFile(bench(f, '.out/expo-runs'), 'utf8')).toBe('xx');
 });
 
+test('new calls and demo rows need no new bundle, and the app is known as another one', { timeout: 45_000 }, async () => {
+  const f = await fixture();
+  const one = await f.trials.buildWeb(f.app);
+  await f.put(join(f.app, 'shared/calls/orders/place.ts'), 'export {};');
+  const two = await f.trials.buildWeb(f.app);
+  expect(await readFile(bench(f, '.out/expo-runs'), 'utf8')).toBe('x');
+  expect(one.ok && two.ok && one.app.key !== two.app.key).toBe(true); // a tap session must start its server again
+});
+
 test('two folders with the same sources that ask at the same time share one export', { timeout: 45_000 }, async () => {
   const f = await fixture();
   const other = join(f.paths.trial, 'twin');

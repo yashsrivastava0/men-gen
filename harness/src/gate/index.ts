@@ -3,6 +3,7 @@ import type { Gate, GateVerdict } from '../contracts/index.ts';
 import { HarnessError, SerialQueue, messageOf, newId } from '../core/index.ts';
 import { Baseline } from './baseline.ts';
 import { formBatch } from './batch.ts';
+import { EmptyAppsAhead } from './judge/empty-apps.ts';
 import { Preview } from './preview.ts';
 import { GateQueue } from './queue.ts';
 import { recoverPublication } from './recover.ts';
@@ -26,6 +27,7 @@ export function createGate(d: GateDeps): Gate {
   const queue = new GateQueue();
   const preview = new Preview(d);
   const live = new Baseline(d);
+  const ahead = new EmptyAppsAhead(d);
   const work = new SerialQueue(); // batches, restores and preview starts never overlap
   const { batch_max, batch_wait_s, max_wait_s } = d.config.settings.gate;
   const faulted = new Map<string, number>(); // task -> machine faults in a row
@@ -67,7 +69,7 @@ export function createGate(d: GateDeps): Gate {
     const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
       { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b), more);
     if (choice.kind === 'wait') wakeIn(choice.ms);
-    if (choice.kind !== 'go') return;
+    if (choice.kind !== 'go') return void ahead.start(); // not awaited: the gate is free for the next batch
     const ids = choice.batch.map((t) => t.id);
     // the last time each goes alone: a fault that one task causes blocks that one only
     const alone = ids.some((id) => (faulted.get(id) ?? 0) >= FAULT_RETRIES);
