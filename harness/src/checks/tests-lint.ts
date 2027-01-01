@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import ts from 'typescript';
 import type { AppModel, Problem } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
-import { neededTests } from './checklist.ts';
+import { neededTests, rowButtons } from './checklist.ts';
 import { fullId, problem, sortProblems } from './deps.ts';
 import { knownIds } from './house/acting.ts';
 import { pluralWords } from './house/words.ts';
@@ -46,6 +46,13 @@ function fitting(model: AppModel, made: ts.CallExpression, title: string, screen
   return name && !screen ? `"${model.calls[name]!.id} "` : `the line, such as ${screen ?? 'SCR-…'}.t1`;
 }
 
+/** A row has no ID of its own: it is named by the button in it. */
+function rowHint(model: AppModel, id: string): string {
+  const screen = model.screens[id.split(':')[0]!.split('.')[0]!];
+  const buttons = screen && id.includes(':') ? rowButtons(screen) : [];
+  return buttons.length ? ` A row is named by what is pressed in it: ${buttons.map((b) => `${b}:<id of the item>`).join(' or ')}.` : '';
+}
+
 export async function lintTests(appDir: string, model: AppModel, screen: string | null, max: number | null): Promise<Problem[]> {
   const out: Problem[] = [];
   const files = (await listFiles(join(appDir, 'tests'))).map((f) => `tests/${f}`)
@@ -84,7 +91,7 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
       if (arg && isStringy(arg)) {
-        if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.`, arg.text);
+        if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.${rowHint(model, arg.text)}`, arg.text);
         // a screen's tests run while it is built: a part of a screen built later is never there
         const at = arg.text.split(':')[0]!;
         const other = at.split('.')[0]!;

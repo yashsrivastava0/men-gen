@@ -8,6 +8,7 @@ import { HARNESS_ROOT } from '../../../src/core/index.ts';
 import { forFixer, forScreen } from '../../../src/context/screen-task.ts';
 import { wiring } from '../../../src/context/wiring.ts';
 import { createSkills } from '../../../src/skills/index.ts';
+import { referenceModel } from '../checks/model.ts';
 import { sampleModel } from '../intake/samples.ts';
 
 const deps = { skills: createSkills(join(HARNESS_ROOT, 'skills')) } as never;
@@ -35,6 +36,20 @@ describe('the wiring of a screen', () => {
   });
   it('what the sheet gives no source for is marked, never invented', async () => {
     expect(wiring(await sampleModel('box-by-box'), 'SCR-007')).toContain('booked: TODO /* the book: fixed */');
+  });
+  it('names the words of the buttons, the way back and what shows when a load did not come', () => {
+    const model = structuredClone(referenceModel());
+    const lang = model.app.languages[0]!;
+    for (const word of ['common.back', 'common.try_again']) delete model.words[lang]![word];
+    Object.values(model.roles)[0]!.main_places = ['SCR-002'];
+    expect(wiring(model, 'SCR-003')).not.toContain('say(\'common.'); // an app made before these words
+    Object.assign(model.words[lang]!, { 'common.back': 'Back', 'common.try_again': 'Try again' });
+    model.screens['SCR-002']!.actions['SCR-002.open']!.word = 'tool_list.sign_out';
+    const page = wiring(model, 'SCR-003');
+    expect(page).toContain("back: { testID: 'SCR-003.back', label: say('common.back') }");
+    expect(page).toMatch(/<CouldNotLoad .*label: say\('common.try_again'\), onPress: getTool\.again/); // not getMe, which no part shows
+    expect(wiring(model, 'SCR-002')).not.toContain('common.back');
+    expect(wiring(model, 'SCR-002')).toMatch(/testID=\{tid\('SCR-002\.open', item\.id\)\}: say\('[\w.]+'\), followed by the name of the item/);
   });
   it('every screen of every sample has one', async () => {
     for (const name of ['box-by-box', 'morning-bread'] as const) {

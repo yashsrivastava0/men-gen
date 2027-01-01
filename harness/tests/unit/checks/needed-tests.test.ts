@@ -50,6 +50,13 @@ describe('necessary tests (design 7.6)', () => {
     spec('SCR-002', 'SCR-002.open');
     expect(await lint('SCR-002')).toEqual([]);
   });
+  it('asks for the everyday world every test loads, and says how a row is named', async () => {
+    const list = structuredClone(model);
+    list.screens['SCR-002']!.actions['SCR-002.open']!.stands = 'each row of the list';
+    expect(testsFor(list, 'SCR-002')).toMatchObject({ worlds: expect.arrayContaining([expect.objectContaining({ name: 'typical' })]), rows: ['SCR-002.open'] });
+    put('tests/SCR-002/screen.spec.ts', "test('SCR-002.open opens', async ({ phone }) => { await phone.id('SCR-002.row:tool-1').click(); });\n");
+    expect((await checks.lintTests(dir, list, 'SCR-002')).map((p) => p.message)).toContain('"SCR-002.row:tool-1" is not an ID of a sheet. A row is named by what is pressed in it: SCR-002.open:<id of the item>.');
+  });
   it('asks for nothing of a line the book replaced', async () => {
     const changed = structuredClone(model);
     changed.screens['SCR-003']!.tests['T-010']!.replaced_by = 'T-099';

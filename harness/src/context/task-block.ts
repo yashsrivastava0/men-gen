@@ -99,7 +99,7 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
-export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] }
+export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[]; rows?: string[] }
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
 const AREA_TESTS: Record<string, string> = {
@@ -118,11 +118,12 @@ function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefine
   }
   if (!testsFor) return [];
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
-    const { tests, worlds } = testsFor(model, id);
+    const { tests, worlds, rows = [] } = testsFor(model, id);
     return [
       `# What to write for ${id}, and no more`,
       tests.length ? `Tests in tests/${id}/screen.spec.ts:\n${tests.map((t) => `- ${t.id} (${t.why})`).join('\n')}` : 'No line needs a written test: write no screen.spec.ts.',
       worlds.length ? `Starting states in tests/${id}/states/, each opened by this name:\n${worlds.map((w) => `- ${w.name}.json: ${oneLine(w.why)}`).join('\n')}\nA mode that only a touch reaches gets no file: its test starts with ${id}.mode.<name>. <button>.json only for a button that shows in no other world.` : '',
+      rows.length ? `A row of the list has no ID of its own. It is named by what is pressed in it: ${rows.map((r) => `phone.id('${r}:<id of the item>')`).join(', ')}.` : '',
     ].filter(Boolean).join('\n');
   });
 }

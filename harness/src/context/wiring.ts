@@ -83,6 +83,24 @@ const START: Record<string, [type: string, empty: string]> = {
   date: ['string | null', 'null'], time: ['string | null', 'null'], picture: ['string | null', 'null'], file: ['string | null', 'null'],
 };
 
+/** The fixed pieces round the content, with their words: the way back, and what shows while and when a load did not come. */
+function around(model: AppModel, s: ScreenModel, loads: string[]): string[] {
+  const words = model.words[model.app.languages[0]!] ?? {};
+  const has = (word: string) => word in words;
+  const part = (kind: RegExp) => Object.entries(s.parts).filter(([k, p]) => p.word && (p.modes.some((m) => kind.test(m)) || kind.test(k))).map(([k, p]) => ({ id: k.startsWith(`${s.id}.`) ? k : `${s.id}.${k}`, word: p.word }))[0];
+  const title = Object.entries(s.parts).find(([k, p]) => p.word && /(^|\.)title$/.test(k))?.[1].word;
+  const ownBack = Object.entries(s.actions).find(([k]) => /(^|\.)(go_)?back$/.test(k));
+  const main = loads.find((c) => Object.values(s.parts).some((p) => p.sources.some((x) => x.startsWith(`${c}.`)))) ?? loads[0]; // the load that fills the page
+  const waiting = part(/(^|[._])loading$/);
+  const failed = part(/(^|[._])(error|failed|load_failed|could_not_load)$/);
+  const out: string[] = [];
+  if (ownBack) out.push(`- the way back belongs in header={{ … back: { testID, label, onPress } }} of <Screen>: ${ownBack[0].startsWith(`${s.id}.`) ? '' : `${s.id}.`}${ownBack[0]}`);
+  else if (!Object.values(model.roles).some((r) => r.main_places.includes(s.id)) && has('common.back')) out.push(`- the way back: header={{ ${title ? `title: say('${title}'), testID: '${s.id}.title', ` : ''}back: { testID: '${s.id}.back', label: say('common.back') } }} of <Screen>`);
+  if (loads.length && waiting) out.push(`- while it loads: <Loading testID="${waiting.id}" label={say('${waiting.word}')} />`);
+  if (loads.length && has('common.try_again')) out.push(`- when a load did not come: <CouldNotLoad ${failed ? `testID="${failed.id}" text={say('${failed.word}')}` : "text={say('<the sheet names it>')}"} again={{ testID: '${s.id}.try_again', label: say('common.try_again'), onPress: ${main}.again }} />`);
+  return out.length ? ['Around it, with the words that exist:', ...out] : [];
+}
+
 export function wiring(model: AppModel, id: string): string {
   const s = model.screens[id];
   if (!s) return '';
@@ -128,6 +146,11 @@ export function wiring(model: AppModel, id: string): string {
     if (row) touches.push(`- ${button}, inside the component of one row: ${hook}`); else hooks.push(`  ${hook}`);
     touches.push(`- ${button}: ${name}.run(${filled(at, a.sends, '', call.in)}), busy={${name}.busy}, and <Outcome of={${name}} /> beside it`);
   }
+  // a button in a row is told apart by its item, in its ID and for a screen reader
+  const named = actions.filter(({ a }) => a.word).map(({ id: button, a }) => {
+    const row = /\b(each|every) (row|card|line|item)\b/i.test(a.stands) || [...Object.values(a.sends), ...Object.values(a.hands_over)].some((x) => code(at, '', x)?.startsWith('item.'));
+    return `- ${row ? `testID={tid('${button}', item.id)}` : button}: say('${a.word}')${row ? ', followed by the name of the item' : ''}`;
+  });
   const today = at.used.has('useToday') ? ['  const today = useToday();'] : [];
   const shared = [...at.shared].sort().map((n) => { at.used.add('useShared'); return `  const ${camel(n)} = useShared('${n}');`; });
   const values = s.needs.length ? `{ ${s.needs.map((n) => n.name).join(', ')} }: RouteValues['${s.name}']` : '';
@@ -141,5 +164,7 @@ export function wiring(model: AppModel, id: string): string {
     ...today, ...shared, ...(askedWith ? [...form, ...loads] : [...loads, ...form]), ...hooks,
     '```',
     ...(touches.length ? ['What each touch does:', ...touches] : []),
+    ...(named.length ? ['The words of each button, in its label or in what it shows; check looks for them:', ...named] : []),
+    ...around(model, s, reads),
   ].join('\n');
 }
