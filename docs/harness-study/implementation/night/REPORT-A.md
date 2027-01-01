@@ -18,7 +18,7 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 | 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests; `backend-join` passed before the later changes to the join and the move. Not seen in a whole build: no walk had a placeholder |
 | 5. Held change: try again / drop | both act | unit tests; not tried on a really held change |
 | 6. Command line `approve`, `answer`, `backend` | added; phase 6 entered | unit tests. `status` and `resume` typed on a stopped build; the three new commands were not |
-| 7. One test walks the whole way | passed on the gym book, before the second review | `practice-build` 16 of 16, 84 minutes from a saved first preview to "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed; "Build backend" still running. Gym from scratch on the fixed code: still running |
+| 7. One test walks the whole way | done on the gym book, on the final code | `practice-build` 16 of 16 from scratch (2 hours, ended 12:56 UTC): five changes, restore, "Build backend", "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed in a walk on earlier code. Its server build would not have made the test's 4-hour limit, so I stopped that walk and resumed the build from the command line: not finished yet |
 | 8. Open D rows D2, D5, D14, D15 | already done before this session | commits `9b2a4189`, `77aae238` |
 
 ## Decisions
@@ -157,6 +157,9 @@ PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integ
 
 ## Not done, or weak
 
+- **Building the server is slow.** After each area, the tests of every screen run twice (in memory and on the database). On Box by Box one run is about 12 minutes (807 tests, measured), so an area takes 25 to 30. A live build runs the same checks.
+- One build at a time per computer, and one preview port: the commands below need no other build running.
+- On Linux, intake says the box around a worker's commands does not work "on this Mac".
 - Practice screens are stand-ins. Some show the wrong text (a child's next task shows the draft's title), and a mode is shown because a test names it, not because the data says so.
 - The third stand-in book (Morning Bread, not in the brief) does not build: three screens are refused and some call tests fail. Not looked into.
 - Typed on a saved build: `status`, `resume`, and refusals of `approve` and `answer`. An `answer` that acts and `backend` were tested as code only.
