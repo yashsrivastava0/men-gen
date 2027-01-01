@@ -1,38 +1,40 @@
 # LLM Gateway
 
-The gateway is the only code that talks to an LLM and the only package that imports a model vendor's SDK (`openai`, `anthropic`). It is a library (`mde_llm_gateway`, package `packages/llm-gateway`) plus an HTTP service (`mde_llm_gateway_api`, `apps/llm-gateway-api`) with one interface, `mde_contracts.gateway.GatewayClient`. Brief section 7 is the specification; this page records how it was built, what was confirmed about the OpenAI API and what could not be.
+The gateway is the only code that talks to an LLM and the only package that imports a model vendor's SDK (`openai`, `anthropic`). It is a library (`mde_llm_gateway`, package `packages/llm-gateway`): each agent builds its own gateway inside its own process. There is no gateway server; the HTTP form and the app that served it were removed on 2027-01-01 (commit `a3f1933d`). Brief section 7 is the specification; this page records how it was built, what was confirmed about the vendors' APIs and what could not be.
 
-Package page: [llm-gateway](../packages/llm-gateway.md). Operations: [live LLM budget runbook](../runbooks/live-llm-budget.md).
+To use another model: [the runbook](../runbooks/use-another-model.md). Package page: [llm-gateway](../packages/llm-gateway.md). Money: [live LLM budget runbook](../runbooks/live-llm-budget.md).
 
 ## Shape
 
 ```
-engines ──► GatewayClient ─┬─ InProcessGatewayClient ─► Gateway ─► Provider
-                           └─ HttpGatewayClient ──► gateway API (FastAPI) ─► Gateway ─► Provider
+agent ──► GatewayClient = InProcessGatewayClient ──► Gateway ──► Provider
 
 Provider = MockProvider (default) | ReplayProvider | ScriptedProvider (tests)
-         | OpenAIResponsesProvider (live) | AnthropicMessagesProvider (live)
-         | RoutingProvider(one provider per vendor, picked by the call's model)
+         | one live provider per vendor: OpenAI, Anthropic, Gemini, Meta, OpenRouter
+         | RoutingProvider(several of them, picked by the call's model)
          | RecordingProvider(any live provider)
 ```
 
-* `CallSpec`, `CallContext`, `CallResult`, `Usage`, `GatewayClient` live in `mde_contracts` (D-007); the gateway never imports `mde_prompts`. It receives a `SpecRegistry` (`get`, `catalog`) at construction; `mde_prompts.registry.PromptRegistry` implements it.
+* `CallSpec`, `CallContext`, `CallResult`, `Usage`, `GatewayClient` live in `mde_contracts` (D-007). The gateway receives a `SpecRegistry` (`get`, `catalog`) at construction; each agent hands over its own call specs in a `StaticRegistry`.
 * `create_gateway(settings, registry, *, provider, ledger, sink, clock, config, ...)` chooses the provider from `settings.llm_mode` and the ledger from the provider's billing (live: shared file ledger; everything else: in-memory, cost 0, so tests never touch `data/.budget`).
-* A vendor SDK is imported only in its provider module (`providers/openai_responses.py`, `providers/anthropic_messages.py`), `doctor.py` and lazily in `factory.py` (live branch). Mock and replay never load an SDK. Each SDK client is built with `max_retries=0`: the gateway owns retries and every attempt must be metered.
+* A vendor SDK is imported only in its provider module, `doctor.py` and lazily in `factory.py` (live branch). Mock and replay never load an SDK. Each SDK client is built with `max_retries=0`: the gateway owns retries and every attempt must be metered.
 
 ## Model vendors (rule 14, D-171)
 
 Engines are independent of the model vendor. They name a **route** (`fast`, `standard`, `deep`); everything below that is gateway configuration:
 
 ```
-call spec.route ──► Settings.model_routes[route]  (MODEL_ROUTES)      -> a model id
+call spec.route ──► settings.for_agent(agent).model_for_route(route)    -> a model id
 model id        ──► pricing.yaml  models.<id>.vendor                    -> "openai" | "anthropic" | ...
 vendor          ──► factory._VENDORS[vendor]  -> Provider  (key: gating.VENDOR_KEYS)
 ```
 
-* `MODEL_ROUTES` accepts JSON, `fast=a,standard=b,deep=c` or one model id for all three routes. Switching Research from `gpt-6-luna` to Claude, or one route (say the checker) to another vendor, is that one variable.
+* `MODEL_ROUTES` accepts JSON, `fast=a,standard=b,deep=c` or one model id for all three routes. It counts for every agent.
+* `COMPASS_MODEL_ROUTES`, `RESEARCH_MODEL_ROUTES`, `SPEC_MODEL_ROUTES` and `VERIFY_MODEL_ROUTES` have the same form and count for one agent alone; a route they leave out follows `MODEL_ROUTES`. Each agent applies them once, where it loads its settings: `load_settings().for_agent("compass")`. A wrong route name or form is an error when the settings load.
+* Verify runs inside Spec. When its models differ from Spec's, Spec builds a second gateway for Verify's calls (`compose._WithVerify`) over the same ledger; its estimate, its reservations and its list of what is missing count Verify's models too, and the review is marked as a second opinion (`critic_vendor: different`) only when no writer of Spec shares Verify's vendor.
 * `factory.vendors_in_use` computes the vendors the three routes need and refuses an unpriced model or a vendor with no provider at build time. One vendor -> that provider alone (so `gateway.provider.name` and the client are unchanged for single-vendor setups); several -> `RoutingProvider`, which makes no call and no retry of its own and refuses a model whose vendor has no provider before anything is billed.
-* A vendor's key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `META_API_KEY`) is needed only when a route uses one of its models; the error names the route (`ANTHROPIC_API_KEY is not set; live mode needs it (route fast uses claude-haiku-5-5)`). A key is a credential, not a gate: `LLM_MODE=live` alone turns live calls on (rule 13).
+* A vendor's key (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `META_API_KEY`, `OPENROUTER_API_KEY`) is needed only when a route uses one of its models; the error names the route (`ANTHROPIC_API_KEY is not set; live mode needs it (route fast uses claude-haiku-5-5)`). A key is a credential, not a gate: `LLM_MODE=live` alone turns live calls on (rule 13).
+* `uv run python scripts/doctor.py` prints, for each agent, its model per route, the vendor, whether the key is there (never the key) and the setting it came from; with `LLM_MODE=live` and `--live` it also asks each vendor whether the model can be used (no tokens, no cost; Gemini has no such check).
 * The vendor-specific parts live inside the provider and nowhere else:
 
 | | OpenAI (Responses) | Anthropic (Messages) |
@@ -46,12 +48,29 @@ vendor          ──► factory._VENDORS[vendor]  -> Provider  (key: gating.VE
 | Out of tokens | `incomplete: max_output_tokens` | `stop_reason: max_tokens` -> `incomplete: max_output_tokens` (same escalation) |
 | Refusal | refusal content part | `stop_reason: refusal` (+ `stop_details`) |
 | Errors | 408, 429, 5xx retryable | 408, 429, 5xx incl. 529 overloaded retryable; `retry-after` honoured; a spent balance (402, or a 400 saying so) is non-retryable status 402 and counts toward the circuit breaker |
-| Tools (web search) | yes (`S1`) | not yet: a spec with tools is refused before any call |
+| Tools (web search) | yes | not yet: a spec with tools is refused before any call |
 
-* Gemini and Meta are described in the [package page](../packages/llm-gateway.md); the table above compares the first two. Web search (tool calls) is served by the OpenAI and Meta providers only.
+* The table compares the first two. Gemini and Meta are described in the [package page](../packages/llm-gateway.md), OpenRouter below. Web search (tool calls) is served by the OpenAI and Meta providers only; no agent uses it today.
 * Cassette keys contain the model id, so a Claude cassette never replays for a GPT call and the reverse. The ledger records the model of every call.
-* Prices: `pricing.yaml`, one row per model with its `vendor`; Haiku 5.5 has the same long-context rule as a threshold (100,000 prompt tokens, x5 on the whole request).
-* Adding a vendor: a provider module, a builder in `factory._VENDORS`, its key in `gating.VENDOR_KEYS`, `vendor:` rows with prices, the provider tests (copy `tests/test_anthropic_provider.py`), and its SDK name in `.importlinter`, the ruff `banned-api` list and `MODEL_SDKS` in `tests/security/test_repo_hygiene.py`.
+* Prices: `pricing.yaml`, one row per model with its `vendor`; Haiku 5.5 has the same long-context rule as a threshold (100,000 prompt tokens, x5 on the whole request). A model without a row is refused, and the message holds the lines to add.
+* Adding a vendor: a provider module, a builder in `factory._VENDORS`, its key in `gating.VENDOR_KEYS`, `vendor:` rows with prices, the provider tests (copy `tests/test_anthropic_provider.py`; for an API in the Responses shape `tests/test_openrouter_provider.py`), a model of it in `tests/test_agent_models.py` and, when it has one, its SDK name in `.importlinter`, the ruff `banned-api` list and `MODEL_SDKS` in `tests/security/test_repo_hygiene.py`.
+
+### OpenRouter: any model with one key
+
+`providers/openrouter_responses.py` is the OpenAI provider with another base URL (`https://openrouter.ai/api/v1`) and key. Its documentation was read on 2027-01-01; no live call has been made yet, so the rows marked "documented" are proven against a stand-in that answers as the documentation shows, not against the service.
+
+| Topic | What is done | Source |
+| --- | --- | --- |
+| Price | One model is sold by several hosts at different prices. Each call carries the price of our list as `provider.max_price` (`prompt`, `completion`, and `request: 0`), so no dearer host may answer; when none is left the call fails (HTTP 503) | documented |
+| What is booked | The higher of our price list and `usage.cost`, which is what OpenRouter says it charged (cache writes, long prompts and busy hours can cost more) | documented |
+| Structured output | `text.format` strict, with bounds moved into the descriptions. A host without it ignores it in silence, so the schema also stands in the instructions, and a markdown fence around the answer is taken off. A host that refuses the schema (HTTP 400) gets it in the instructions alone from then on. The gateway validates every answer itself | documented |
+| Effort | `reasoning.effort`; `none` is sent as `minimal`, because some models cannot switch reasoning off. A model that does not reason ignores it | documented |
+| Tools | A spec with tools is refused before the call, and so is a model name ending in `:online`, which would search the web in every call (rule 5) | our rule |
+| Errors | As for OpenAI. HTTP 402 with `Retry-After` means too much money is held by calls under way: it is waited out like a 429. Without it the account is empty: not retried, and it counts for the circuit breaker | documented |
+| Privacy | Not set by us. Which hosts may see or keep the text is chosen in the privacy settings of the OpenRouter account | documented |
+| Pictures | A bound above that of every maker we know (28 px patches x 2.5, plus 2,240) | our estimate |
+
+A model needs a price: a row in `pricing.yaml` with `vendor: openrouter`, or an entry in `OPENROUTER_PRICES` (`maker/model=1.25/3.75`, USD per million tokens in and out). The second needs no check of its own: with a price that is too low OpenRouter refuses the call instead of charging more, and what it charged is booked in any case. Not verified: whether the higher price some hosts take for long prompts counts against `max_price`. If not, such a call costs more than was reserved; the ledger still books the real amount afterwards, and the next call is measured against it. Free models (`:free`) are in neither list on purpose: their hosts may keep what they are sent (FN-24). Whoever wants one names it with the price `0/0`.
 
 ## Pipeline for one call (`Gateway.run`)
 
@@ -107,17 +126,17 @@ Timeouts: fast 30 s, standard 60 s, deep 120 s, doubled for calls with tools, ca
 
 ## Budget guard and ledger (the USD 8.00 ceiling, D-125)
 
-* **Pricing** (`pricing.yaml`, package data): gpt-6-luna input 0.10, cached input 0.01, output 0.50 USD per 1M tokens; above 272000 input tokens the whole request is billed at 2.0x input and 1.5x output; `web_search` 0.01 USD per call plus content tokens at the model input rate. Unknown model, unknown tool or a missing/non-positive price raises `UnknownModelPrice` and the call is refused. Costs are integer micro-dollars, each component rounded up.
+* **Pricing** (`pricing.yaml`, package data), for example gpt-6-luna: input 0.10, cached input 0.01, output 0.50 USD per 1M tokens; above 272000 input tokens the whole request is billed at 2.0x input and 1.5x output; `web_search` 0.01 USD per call plus content tokens at the model input rate. Unknown model, unknown tool or a missing/non-positive price raises `UnknownModelPrice` and the call is refused. Costs are integer micro-dollars, each component rounded up.
 * **Effective cap** = 95% of `LLM_BUDGET_USD` (default 6.00: 5,700,000 micros of 6,000,000; at 8.00: 7,600,000 of 8,000,000). The cap itself is not caller- or operator-influenced: `HARD_CAP_USD = 8.00` clamps `LLM_BUDGET_USD` (a value above it logs `budget_cap_clamped` and the cap becomes 8.00; smaller values still work) and the effective cap is never above `HARD_EFFECTIVE_CAP_USD = 7.60`, whatever `effective_cap_fraction` says in `budget.yaml`. The ceiling was raised from 6.00 by the owner (D-125); the default cap in force stays 6.00 until `LLM_BUDGET_USD` is set.
 * **`reserve(scopes, worst_case)`** refuses (`BudgetExceeded`) when `spent + reserved + worst_case` exceeds the effective cap globally or any scoped cap (`budget.yaml`: session 0.50, research 0.30, eval 1.50, test 0.30 USD by scope kind, exact-scope overrides allowed) or when a scope kind is unknown: only `session`, `research`, `eval`, `test` and kinds added through `budget.yaml` (`scope_caps_usd` keys, or the `scope_kinds` list for an uncapped kind) are accepted, because an unknown kind used to get no scope cap at all (`details.reason = unknown_scope_kind`). A refused reserve writes nothing. The check and the append happen in one critical section (file lock), so parallel processes cannot overshoot.
-* **Worst case** = (`chars / 3.0` + 64) input tokens (system + user + schema JSON) at the uncached input price + `max_output_tokens` at the output price + for each allowed tool call (0.01 USD + 3000 content tokens at the input price). The estimator calibrates from real usage and only ever becomes more conservative (floor 1.5 chars per token). Long-context multipliers are assumed from 80% of the threshold.
-* **`commit(reservation, usage)`** records the real cost and closes the reservation (idempotent). Cost above the reservation is recorded in full and logged as `budget_reservation_overrun`. **Settlement fails closed** (a cost that is lost is the one bug this module must not have):
+* **Worst case** = (`chars / 3.0` + 64) input tokens (system + user + schema JSON) at the uncached input price + `max_output_tokens` at the output price + for each allowed tool call (0.01 USD + 12,000 content tokens at the input price). The estimator calibrates from real usage and only ever becomes more conservative (floor 1.5 chars per token). Long-context multipliers are assumed from 80% of the threshold.
+* **`commit(reservation, usage)`** records the real cost and closes the reservation (idempotent). When the vendor says what it charged (`usage.cost_micros`, OpenRouter) and that is more than the price list gives, the vendor's number is booked. Cost above the reservation is recorded in full and logged as `budget_reservation_overrun`. **Settlement fails closed** (a cost that is lost is the one bug this module must not have):
   * A response without usage, or with usage that cannot be priced (a negative count, a model with no price), books the reserved **worst case** (token counts zeroed in the recorded usage).
   * A commit that fails for any reason (ledger write error, lock timeout) is retried as a worst-case booking; the paid answer is still returned. If even that write fails the call raises, the reservation stays open and is counted (see stale reservations).
   * A **timeout, a dropped connection, a cancellation, or a bug after the request left** books the **worst case**, not just the input tokens (nothing is known about output tokens or a web-search fee). Only a billing guard does this; mock, replay and scripted guards release.
   * A failed response that reports usage commits that usage. Only a failure the provider proves was not billed (no `maybe_billed`, no usage: for example HTTP 429 or 400) releases.
   * A failing settlement never masks a cancellation: the `CancelledError` is re-raised and the open reservation keeps counting.
-* **Tripwires** on `spent + reserved` as a share of the cap: 50% logs a warning once; 80% allows only calls whose `ctx.purpose` starts with `must-run`; 95% refuses everything. `must-run` is a privilege of trusted in-process code (the lead's batches, the flow controller): the **HTTP API strips it** from any caller-supplied purpose (it becomes `api:<purpose>`), because HTTP callers are untrusted.
+* **Tripwires** on `spent + reserved` as a share of the cap: 50% logs a warning once; 80% allows only calls whose `ctx.purpose` starts with `must-run`; 95% refuses everything. `must-run` is for the product's own code to choose, never for a text that a caller or a user wrote.
 * **Stale reservations count as SPENT, not released**: an unclosed reservation older than 10 minutes (`reservation_ttl_seconds`) is folded into `spent` at its worst case (`stale_micros` / `stale_reservations` in the snapshot and in `just budget`). A crashed process, or a call whose commit could not be written, therefore *burns* its reservation: deliberately conservative, because that request may have been billed and the old rule ("counts as released") made real spend vanish from the total. The budget is only freed by an explicit `release`, or by a late `commit`, which replaces the worst case with the real cost (counted once).
 * **Live gating**: a live provider is constructible only with `LLM_MODE=live` and without `MDE_FORBID_LIVE=1` (the pytest autouse fixture sets it) -> else `LiveCallForbidden`. `RecordingProvider` has the same gate.
 
@@ -125,7 +144,7 @@ Timeouts: fast 30 s, standard 60 s, deep 120 s, doubled for calls with tools, ca
 
 A relative ledger path is resolved against the **main repository root** (the parent of the git common directory, so every worktree agrees), never the working directory: `Settings.llm_budget_ledger` is already anchored (`mde_core.paths.anchor_to_main_repo`), and the factory and the budget CLI use the same helper. Before this, another cwd or worktree silently got an empty ledger and a fresh USD 6.
 
-Next to the ledger lives `<ledger>.guard`, written when the ledger is first created and refreshed after every append: the ledger's size, line count, recorded spend (all only ever grow) and a hash of its first line. A live provider **refuses to start** (`LedgerIntegrityError`, code `ledger_integrity`, HTTP 503; a `BudgetExceeded` subclass) and every `reserve` is refused when the guard exists but the ledger is missing, smaller than recorded, has fewer lines or less spend, or starts with a different line (deleted, truncated, edited, replaced). A commit is still written (money already spent is always recorded). The operator resets on purpose, after reconciling with the provider dashboard: `python -m mde_llm_gateway.budget_cli init --force`, or `MDE_BUDGET_LEDGER_RESET=1` for the next start. `budget_cli init` without `--force` creates a missing ledger and guard, adopts a ledger that predates the guard, and refuses (exit 2) if the guard says it was deleted or truncated. Mock, replay and scripted gateways never touch any of this.
+Next to the ledger lives `<ledger>.guard`, written when the ledger is first created and refreshed after every append: the ledger's size, line count, recorded spend (all only ever grow) and a hash of its first line. A live provider **refuses to start** (`LedgerIntegrityError`, code `ledger_integrity`; a `BudgetExceeded` subclass) and every `reserve` is refused when the guard exists but the ledger is missing, smaller than recorded, has fewer lines or less spend, or starts with a different line (deleted, truncated, edited, replaced). A commit is still written (money already spent is always recorded). The operator resets on purpose, after reconciling with the provider dashboard: `python -m mde_llm_gateway.budget_cli init --force`, or `MDE_BUDGET_LEDGER_RESET=1` for the next start. `budget_cli init` without `--force` creates a missing ledger and guard, adopts a ledger that predates the guard, and refuses (exit 2) if the guard says it was deleted or truncated. Mock, replay and scripted gateways never touch any of this.
 
 ### Ledger format
 
@@ -169,32 +188,27 @@ Layout: `<CASSETTE_DIR>/<spec_id>__v<version>/<key>.json` (default `tests/casset
 
 Sanitised on write: no headers, no keys, every text field passes `redact_text`; prompts are stored (redacted) so a replay miss can be diagnosed by diffing. Written atomically. `ReplayProvider` with no cassette raises `CassetteMissing` (names the spec and key) and never calls the API. `RecordingProvider` (live only, `Settings.record_cassettes`, env `MDE_RECORD_CASSETTES=1`, or the `record_cassettes=True` argument of `create_gateway`) writes a cassette after every successful call. Both switches are `Settings` fields (D-034); the factory no longer reads the environment itself, so the variable is read once when `Settings` is built.
 
-## HTTP API
+## Errors
 
-`apps/llm-gateway-api`: `POST /v1/runs`, `GET /v1/calls`, `GET /v1/budget`, `GET /v1/usage?scope=`, `GET /healthz`, `GET /readyz`; everything under `/v1` needs `Authorization: Bearer <GATEWAY_SERVICE_TOKEN>` (constant-time compare; no token configured means every `/v1` request is refused). Budget, gating and retries stay in the library; the API treats callers as untrusted (a `must-run` purpose is stripped, an unknown scope kind is refused). `create_app(settings=None, registry=None, *, gateway=None)`; the default registry is `mde_prompts.registry.PromptRegistry()`. `just gateway-dev` serves `mde_llm_gateway_api.main:app`.
+Every error is an `MdeError` with a `code`.
 
-Wire format (`mde_llm_gateway.wire`): request `{call_id, version, input, context}` (`context` is the JSON form of `CallContext` without the cancellation token); success body is `CallResult` JSON; errors are `{"error": {"code", "message", "details"}}`. `HttpGatewayClient` rebuilds the same exception class from the code. One contract suite (`apps/llm-gateway-api/tests/test_contract.py`) runs every behaviour against the in-process client and the HTTP client over ASGI and compares full results.
-
-### Error table
-
-| Code | Exception | HTTP | Raised when |
-| --- | --- | --- | --- |
-| `validation_failed` | `ValidationFailed` | 422 | input does not validate against the spec's input model; bad request body |
-| `untrusted_with_tools` | `UntrustedWithTools` | 422 | spec combines untrusted inputs with tools |
-| `not_found` | `NotFound` | 404 | unknown call id or version (API) |
-| `unauthorized` | `GatewayAuthError` | 401 | missing or wrong bearer token |
-| `live_call_forbidden` | `LiveCallForbidden` | 403 | live provider requested without both keys, or under `MDE_FORBID_LIVE` |
-| `budget_exceeded` | `BudgetExceeded` | 402 | global or scoped cap, a tripwire, or an unknown scope kind; never retried |
-| `ledger_integrity` | `LedgerIntegrityError` | 503 | the ledger contradicts its guard file (deleted or truncated); reset only with `budget_cli init --force` |
-| `circuit_open` | `CircuitOpen` | 503 | breaker open for the route; use the fallback |
-| `deadline_exceeded` | `DeadlineExceeded` | 504 | `ctx.deadline` passed |
-| `provider_error` | `ProviderError` | 502 | provider failure after retries; `details.provider_status`, `retryable`, `retry_after` |
-| `structured_output_error` | `StructuredOutputError` | 502 | output invalid after the single repair (or repair disabled); use the fallback |
-| `call_cancelled` | `CallCancelled` | 499 | `ctx.cancel` fired (in process; over HTTP the client drops the request) |
-| `unknown_model_price` | `UnknownModelPrice` | 500 | no price on file for the model or tool |
-| `cassette_missing` | `CassetteMissing` | 500 | replay mode without a cassette |
-| `config_error` | `ConfigError` | 500 | template bug, bad mock handler, strict-schema conversion failure, missing key or token |
-| `gateway_error` | `GatewayError` | 500 | anything else (unexpected exceptions leak no detail) |
+| Code | Exception | Raised when |
+| --- | --- | --- |
+| `validation_failed` | `ValidationFailed` | the input does not validate against the spec's input model |
+| `untrusted_with_tools` | `UntrustedWithTools` | a spec combines untrusted inputs with tools |
+| `picture_invalid` | `PictureError` | a picture is too large, of another type, or not the one its hash names |
+| `live_call_forbidden` | `LiveCallForbidden` | a live provider without `LLM_MODE=live`, or under `MDE_FORBID_LIVE` (tests) |
+| `budget_exceeded` | `BudgetExceeded` | global or scoped cap, a tripwire, or an unknown scope kind; never retried |
+| `ledger_integrity` | `LedgerIntegrityError` | the ledger contradicts its guard file (deleted or truncated); reset only with `budget_cli init --force` |
+| `circuit_open` | `CircuitOpen` | breaker open for the route; use the fallback |
+| `deadline_exceeded` | `DeadlineExceeded` | `ctx.deadline` passed |
+| `provider_error` | `ProviderError` | vendor failure after retries; carries `status`, `retryable`, `retry_after` |
+| `structured_output_error` | `StructuredOutputError` | output invalid after the single repair (or repair disabled); use the fallback |
+| `call_cancelled` | `CallCancelled` | `ctx.cancel` fired |
+| `unknown_model_price` | `UnknownModelPrice` | no price on file for the model or tool; the message says which lines to add |
+| `cassette_missing` | `CassetteMissing` | replay mode without a cassette |
+| `config_error` | `ConfigError` | template bug, bad mock handler, strict-schema conversion failure, missing key |
+| `gateway_error` | `GatewayError` | anything else |
 
 ## What was confirmed, and what was not
 

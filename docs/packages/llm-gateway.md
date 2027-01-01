@@ -9,7 +9,7 @@ from mde_contracts.gateway import CallContext
 from mde_core.settings import load_settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 
-settings = load_settings()                       # LLM_MODE defaults to mock: no key, no network
+settings = load_settings().for_agent("spec")     # this agent's models; LLM_MODE defaults to mock: no key, no network
 gateway = create_gateway(settings, StaticRegistry([spec]))   # the agent's own call specs
 client = InProcessGatewayClient(gateway)         # a mde_contracts GatewayClient
 
@@ -29,11 +29,11 @@ result = await client.run(spec, spec.input_model(...), ctx)    # CallResult[O]
 | `client` | `InProcessGatewayClient` |
 | `factory` | `create_gateway` (provider by `LLM_MODE`; in live mode one provider per vendor the routes need, `vendors_in_use`, live gating, ledger choice) |
 | `budget`, `ledger`, `pricing`, `budget_cli` | `BudgetGuard`, file-locked ledger, `pricing.yaml`, `budget.yaml`, `python -m mde_llm_gateway.budget_cli` |
-| `providers/*` | `ScriptedProvider`, `MockProvider`, `ReplayProvider`, `RecordingProvider`, `OpenAIResponsesProvider`, `AnthropicMessagesProvider`, `GeminiInteractionsProvider`, `MetaResponsesProvider`, `RoutingProvider`, cassette I/O |
+| `providers/*` | `ScriptedProvider`, `MockProvider`, `ReplayProvider`, `RecordingProvider`, `OpenAIResponsesProvider`, `AnthropicMessagesProvider`, `GeminiInteractionsProvider`, `MetaResponsesProvider`, `OpenRouterResponsesProvider`, `RoutingProvider`, cassette I/O |
 | `strict_schema` | `to_strict_schema`, `check_strict` |
 | `render`, `untrusted` | jinja rendering, `wrap_untrusted`, `UNTRUSTED_NOTICE` |
 | `retry`, `circuit`, `limits` | backoff policy, circuit breaker, concurrency and RPM limits |
-| `gating`, `doctor` | live gating (`require_live`), `probe_model` for `scripts/doctor.py --live` |
+| `gating`, `doctor` | live gating (`require_live`), `agent_models` and the free model check for `scripts/doctor.py` |
 | `registry` | `SpecRegistry` protocol, `StaticRegistry` |
 | `testing`, `testing_specs`, `testing_fixtures/` | importable test helpers: multi-process workers, test call specs and templates, `build_test_gateway`, `make_ctx` (D-017) |
 
@@ -58,7 +58,7 @@ just budget               # live spend by scope from the ledger
 
 ## Settings it reads
 
-`LLM_MODE`, `MDE_FORBID_LIVE`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `META_API_KEY`, `OPENAI_MODEL`, `MODEL_ROUTES` (JSON, `route=model,...` or one model id; see "Model vendors" in the architecture page), `LLM_BUDGET_USD`, `LLM_BUDGET_LEDGER`, `LLM_TRACE_FILE`, `LOG_PROMPTS`, `CASSETTE_DIR` (`Settings.cassette_dir`, default `tests/cassettes` in the main repository, anchored like the ledger) and `MDE_RECORD_CASSETTES=1` (`Settings.record_cassettes`: record cassettes in live mode). The factory reads the two cassette switches from `Settings` (D-034), not from the environment; the `cassette_dir` and `record_cassettes` arguments of `create_gateway` override them.
+`LLM_MODE`, `MDE_FORBID_LIVE`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `META_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_MODEL`, `MODEL_ROUTES` (JSON, `route=model,...` or one model id) and the same for one agent (`COMPASS_MODEL_ROUTES`, `RESEARCH_MODEL_ROUTES`, `SPEC_MODEL_ROUTES`, `VERIFY_MODEL_ROUTES`; [how to use them](../runbooks/use-another-model.md)), `OPENROUTER_PRICES` (`maker/model=in/out`), `LLM_BUDGET_USD`, `LLM_BUDGET_LEDGER`, `LLM_TRACE_FILE`, `LOG_PROMPTS`, `CASSETTE_DIR` (`Settings.cassette_dir`, default `tests/cassettes` in the main repository, anchored like the ledger) and `MDE_RECORD_CASSETTES=1` (`Settings.record_cassettes`: record cassettes in live mode). The factory reads the two cassette switches from `Settings` (D-034), not from the environment; the `cassette_dir` and `record_cassettes` arguments of `create_gateway` override them.
 
 `GatewayConfig` knobs worth knowing: `breaker_failures` / `breaker_open_seconds` (circuit breakers are keyed by route and tool class: `breaker(route, tool_kinds)`), `concurrency` / `rpm` (per route), and `max_escalated_output_tokens` (ceiling of the one retry of a response that ran out of output tokens; see "Reasoning tokens and the output cap" in the architecture page).
 
@@ -70,7 +70,11 @@ just budget               # live spend by scope from the ledger
 
 ## The fourth vendor: Meta
 
-`providers/meta_responses.py` calls Meta Model API (`https://api.meta.ai/v1`), which speaks the Responses shape, so it is the OpenAI provider with another base URL and key (`META_API_KEY`). It sends effort `none` as `minimal` (Meta's models cannot switch reasoning off) and at least 16 output tokens. It serves structured and free text calls, pictures and web search. Models and prices: the `vendor: meta` rows of `pricing.yaml` (`muse-ember-1.1`, `muse-spark-1.3`, `muse-wonder-1.0`), for example `MODEL_ROUTES=fast=muse-ember-1.1,standard=muse-spark-1.3,deep=muse-spark-1.3`. Meta's pages read on 2026-12-26 are named in the code. **No live call has been made**, so the request shape and the picture bound are proven offline only; availability differs by country (Meta's Geographic Use Policy). Open-weight models that you host yourself (Muse Glimmer, Llama) are not served.
+`providers/meta_responses.py` calls Meta Model API (`https://api.meta.ai/v1`), which speaks the Responses shape, so it is the OpenAI provider with another base URL and key (`META_API_KEY`). It sends effort `none` as `minimal` (Meta's models cannot switch reasoning off) and at least 16 output tokens. It serves structured and free text calls, pictures and web search. Models and prices: the `vendor: meta` rows of `pricing.yaml` (`muse-ember-1.1`, `muse-spark-1.3`, `muse-wonder-1.0`), for example `MODEL_ROUTES=fast=muse-ember-1.1,standard=muse-spark-1.3,deep=muse-spark-1.3`. Meta's pages read on 2026-12-26 are named in the code. **No live call has been made**, so the request shape and the picture bound are proven offline only; availability differs by country (Meta's Geographic Use Policy). Open-weight models that you host yourself (Muse Glimmer, Llama) are not served; Llama is there through OpenRouter.
+
+## The fifth vendor: OpenRouter
+
+`providers/openrouter_responses.py`: nearly any model of any maker with one key. How prices, structured output and errors are handled: [the architecture page](../architecture/llm-gateway.md#openrouter-any-model-with-one-key). Free text, structured calls and pictures; no tools. **No live call has been made.**
 
 ## Conventions
 

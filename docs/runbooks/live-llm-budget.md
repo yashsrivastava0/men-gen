@@ -21,7 +21,7 @@ Set a limit in the vendor's dashboard too. Our guard cannot see what other progr
 
 1. `uv run python scripts/doctor.py`: is the key of every vendor you use set? (Names only.)
 2. `just budget`: what is left.
-3. `MODEL_ROUTES` names the models, for example `MODEL_ROUTES=claude-haiku-5-5`. Prices are in `pricing.yaml`; check them against the vendor's page now and then.
+3. `MODEL_ROUTES` names the models, for example `MODEL_ROUTES=claude-haiku-5-5`, and `SPEC_MODEL_ROUTES` and the like those of one agent: [use-another-model](use-another-model.md). Prices are in `pricing.yaml`; check them against the vendor's page now and then.
 
 ## What can run live
 

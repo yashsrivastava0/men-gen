@@ -76,7 +76,7 @@ export SPEC_TRIPWIRE_USD=4.50
 Also needed: the model key for the vendor of that model, `ANTHROPIC_API_KEY`, in `.env` or in the launch shell. Never paste a key into a file under `docs/`, into a chat or into a commit.
 
 - `LLM_MODE=live` is the only live setting. There is no other switch.
-- `MODEL_ROUTES` names the model. One model name here is used for all three routes (`fast`, `standard`, `deep`). `SPEC_MODEL_ROUTES` is the same for Spec alone.
+- `MODEL_ROUTES` names the model. One model name here is used for all three routes (`fast`, `standard`, `deep`). `SPEC_MODEL_ROUTES` is the same for Spec alone, and `VERIFY_MODEL_ROUTES` for the checks of Verify that run inside it ([use-another-model](use-another-model.md)).
 - The app reads these settings when it starts. After you change them, run `restart` from the same shell.
 - `uv run python scripts/doctor.py` says which settings are present. It never shows their values.
 - The Inputs page is set to Live only when the app says it is ready. Otherwise it is set to Offline. If you choose Live anyway, the page names the missing settings (names only) and does not start the run; Offline stays available. When the app is ready, the header says "LIVE: real models; this costs money". When it is not ready, the header says "Offline only: no model is called, nothing is spent".
