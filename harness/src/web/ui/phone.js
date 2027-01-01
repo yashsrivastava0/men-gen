@@ -1,6 +1,6 @@
 /** "On my phone": the link to type on the phone, and the phone build and tests (design 8.4). */
 import { draw, el } from './dom.js';
-import { act, get } from './state.js';
+import { act, read } from './state.js';
 
 const box = el('section', { class: 'phone-panel', 'aria-label': 'On my phone' });
 let timer = 0;
@@ -17,8 +17,9 @@ async function ask(action, button) {
 const WORDS = { pass: 'passed', fail: 'failed', 'did-not-run': 'did not run' };
 
 export async function drawPhone() {
-  const p = await get('/api/phone');
+  const p = await read('/api/phone');
   clearTimeout(timer);
+  if (!p) return;
   if (p.test?.running) timer = setTimeout(drawPhone, 2000);
   /** @param {string} label @param {Record<string, unknown>} action @param {boolean} [main] */
   const button = (label, action, main = false) => el('button', { 'data-key': label, class: main ? 'main' : null, onclick: (/** @type {any} */ e) => ask(action, e.currentTarget) }, label);

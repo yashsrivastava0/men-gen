@@ -7,10 +7,10 @@ import { drawTurn } from './questions.js';
 import { drawReport } from './report.js';
 import { drawControls, drawSpend } from './spend.js';
 import { connect } from './sse.js';
-import { onState } from './state.js';
+import { now, onState } from './state.js';
 import { drawTiles } from './tiles.js';
 import { drawVersions } from './versions.js';
-import { PHASES, sentence } from './words.js';
+import { PHASES, offline, sentence } from './words.js';
 
 const VIEWS = [['screens', 'Screens'], ['try', 'Try the app'], ['versions', 'Versions'], ['report', 'Honest report'], ['talk', 'Conversation']];
 let view = 'screens';
@@ -58,7 +58,9 @@ onState((state) => {
   drawChat(state);
   if (view === 'report') drawReport();
 });
+let tries = 0;
 connect((online) => {
   document.body.classList.toggle('offline', !online);
-  if (!online) byId('sentence').textContent = 'The connection is gone. Trying again.';
+  tries = online ? 0 : tries + 1;
+  if (!online) byId('sentence').textContent = offline(tries, now);
 });

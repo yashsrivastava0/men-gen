@@ -28,7 +28,7 @@ export function statusLines(s: BuildSnapshot): string[] {
     `Money    ${money(s.spent_micro_usd)} of ${money(s.budget_micro_usd)}`,
     ...(s.preview.url ? [`Preview  ${s.preview.url}`] : []),
     ...working.map((t) => `Working  ${plain(t.title)}: ${plain(t.step)}`),
-    ...stuck.map((t) => `Stuck    ${plain(t.title)} (${t.status.replace('_', ' ')})  ${t.id}`),
+    ...stuck.map((t) => `Stuck    ${plain(t.title)} (${t.status.replace('_', ' ')})  ${t.id}${t.why ? `\n         ${plain(t.why)}` : ''}`),
     ...open.map(questionLine),
   ];
 }

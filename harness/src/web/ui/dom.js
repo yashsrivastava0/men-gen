@@ -38,5 +38,5 @@ export function toast(say) {
   box.textContent = say;
   box.classList.add('shown');
   clearTimeout(/** @type {any} */ (toast).timer);
-  /** @type {any} */ (toast).timer = setTimeout(() => box.classList.remove('shown'), 6000);
+  /** @type {any} */ (toast).timer = setTimeout(() => box.classList.remove('shown'), Math.max(6000, say.length * 80)); // a long reason takes longer to read
 }

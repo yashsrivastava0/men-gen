@@ -1,6 +1,6 @@
 /** Versions, what changed, and the way back. Going back is a new version. */
 import { byId, draw, el } from './dom.js';
-import { act, get } from './state.js';
+import { act, read } from './state.js';
 
 /** @param {any} s */
 export function drawVersions(s) {
@@ -21,7 +21,8 @@ function goBack(version, box) {
 }
 /** @param {string} version @param {HTMLElement} box */
 async function compare(version, box) {
-  const d = await get(`/api/diff/${encodeURIComponent(version)}`);
+  const d = await read(`/api/diff/${encodeURIComponent(version)}`);
+  if (!d) return;
   box.replaceChildren(d.ok ? el('details', { open: true }, el('summary', {}, `${d.files.length} files since the version before`),
     el('ul', { class: 'rows' }, ...d.files.map((/** @type {any} */ f) => el('li', {}, `${f.path}  +${f.added} -${f.removed}`))), el('pre', { tabindex: '0' }, d.patch)) : el('p', {}, d.say));
 }
