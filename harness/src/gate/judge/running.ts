@@ -47,15 +47,29 @@ async function withoutLive(live: Baseline, screen: string, now: Judgement): Prom
   return fresh.length ? { ...now, problems: fresh } : { ...PASS, notes: [...now.notes, `${screen} fails on the published app too`] };
 }
 
+/**
+ * The screens a backend task can touch (S11): handlers of one area change what the screens that call that area do.
+ * Work that is no call area (the tables, the join) or that wrote outside its area's folder can touch them all.
+ */
+function reTested(d: GateDeps, task: TaskRecord, staged: Staged): string[] {
+  const built = [...new Set(d.state.tasks().filter((t) => t.status === 'done').flatMap(ownScreens))].filter((s) => s in staged.model.screens);
+  const calls = Object.keys(staged.model.calls).filter((name) => staged.model.calls[name]!.area === task.area);
+  if (!calls.length || task.files.some((f) => !f.path.startsWith(`backend/${task.area}/`))) return built;
+  const uses = d.models.uses(staged.model);
+  const near = new Set(calls.flatMap((name) => uses[name]?.screens ?? []));
+  return built.filter((s) => near.has(s));
+}
+
 /** The app must open and its screens pass on the database as they do in memory. */
 async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged: Staged, built: BuiltBatch): Promise<Judgement> {
   const dataDir = join(d.paths.trial, 'gate-pg', 'data');
   await rm(dataDir, { recursive: true, force: true }); // an old one refuses a migration that was written anew since
   const pg = await d.trials.serve(built.app, { mode: 'test', dataDir, store: 'pg' });
   try {
-    const screens = [...new Set(d.state.tasks().filter((t) => t.status === 'done').flatMap(ownScreens))].filter((s) => s in staged.model.screens);
+    const screens = reTested(d, task, staged);
     const out: Judgement[] = [];
-    for (const [store, running] of [['memory', built.running], ['pg', pg]] as const) {
+    // with no screen to try, the database server has still started, so the tables and handlers load
+    for (const [store, running] of screens.length ? [['memory', built.running], ['pg', pg]] as const : []) {
       const run = await d.trials.runTests(running, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
       if (run.verdict === 'did-not-run') out.push(didNotRun(`The tests did not run on the ${store} store.`));
       const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the ${store} store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
