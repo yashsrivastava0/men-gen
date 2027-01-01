@@ -50,7 +50,7 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
     const app = await buildAndStart(d, dir, staged.model, slot, screens, false);
     if (app.kind !== 'ok') return didNotRun(`The ${kind} of ${screens.join(', ')} could not be built, so the tests were not tried on it.`);
     try {
-      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens: tried, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, model: staged.model });
+      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens: tried, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, quick: true, model: staged.model });
       if (run.verdict === 'did-not-run' || !run.results.length) return didNotRun(run.console.slice(-3).join(' ') || `No test ran on the ${kind}.`);
       for (const r of run.results) {
         const more = { ...(r.screen ? { screen: r.screen } : {}), book_lines: r.book_lines };

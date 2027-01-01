@@ -9,7 +9,9 @@ import type { TrialDeps } from './common.ts';
 import { readReport, summarise, broken } from './report.ts';
 import type { AppModel, RunningApp, TestRun } from './types.ts';
 
-export interface RunTestsOptions { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; signal?: AbortSignal; only?: string[]; reruns?: number }
+export interface RunTestsOptions { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; signal?: AbortSignal; only?: string[]; reruns?: number;
+  /** for a try that is meant to fail, on an app with nothing there: a missing button or change is waited for briefly */
+  quick?: boolean }
 
 const LIMIT_MS = 1_500_000;
 const SPEC = /\.(spec|test)\.tsx?$/;
@@ -145,7 +147,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
       const configFile = join(dir, 'playwright.config.mjs');
       await writeAtomic(configFile, configText({
         files: files.map((f) => f.path), moving, report, out: join(dir, 'results'), only: o.only ?? [],
-        retries: o.reruns ?? config.settings.tests.reruns, endpoint: await browsers.endpoint(), url: running.url,
+        retries: o.reruns ?? config.settings.tests.reruns, quick: o.quick ?? false, endpoint: await browsers.endpoint(), url: running.url,
       }));
       const result = await processes.run([process.execPath, cli, 'test', '--config', configFile], {
         cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir],
@@ -181,7 +183,10 @@ async function runnerOf(appDir: string): Promise<string> {
   return join(HARNESS_ROOT, 'node_modules', 'playwright', 'cli.js');
 }
 
-function configText(o: { files: string[]; moving: Set<string>; report: string; out: string; only: string[]; retries: number; endpoint: string; url: string }): string {
+/** What a screen draws is there at once, so on an empty one this is long enough for anything that will ever show. */
+const QUICK_WAIT_MS = 2_500;
+
+function configText(o: { files: string[]; moving: Set<string>; report: string; out: string; only: string[]; retries: number; quick: boolean; endpoint: string; url: string }): string {
   const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const grep = o.only.length ? `grep: new RegExp(${JSON.stringify(o.only.map((id) => `(?:^|[^\\w.-])${escape(id)}(?![\\w])`).join('|'))}),` : '';
   // one project for each folder, so the runner never walks a folder nobody asked for; journeys with motion on stand apart
@@ -195,8 +200,8 @@ function configText(o: { files: string[]; moving: Set<string>; report: string; o
 export default {
   projects: [${projects.join(', ')}], ${grep}
   outputDir: ${JSON.stringify(o.out)}, reporter: [['json', { outputFile: ${JSON.stringify(o.report)} }]],
-  workers: 1, fullyParallel: false, retries: ${o.retries}, timeout: 45000, globalTimeout: ${LIMIT_MS - 60_000}, expect: { timeout: 5000 },
-  use: { actionTimeout: 10_000, baseURL: ${JSON.stringify(o.url)}, connectOptions: { wsEndpoint: ${JSON.stringify(o.endpoint)} }, trace: 'off', video: 'off', screenshot: 'off' },
+  workers: 1, fullyParallel: false, retries: ${o.retries}, timeout: 45000, globalTimeout: ${LIMIT_MS - 60_000}, expect: { timeout: ${o.quick ? QUICK_WAIT_MS : 5000} },
+  use: { actionTimeout: ${o.quick ? QUICK_WAIT_MS : 10_000}, baseURL: ${JSON.stringify(o.url)}, connectOptions: { wsEndpoint: ${JSON.stringify(o.endpoint)} }, trace: 'off', video: 'off', screenshot: 'off' },
 };
 `;
 }

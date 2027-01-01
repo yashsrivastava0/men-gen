@@ -72,6 +72,8 @@ describe('a batch (design 4.12)', () => {
     const [good] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/screen.ts': 'x' }, as())]);
     expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
     expect(weak!.text).toContain('proves_nothing');
+    // these runs are meant to fail, so what is not there is waited for briefly
+    expect(new Set(w.calls.asked.map((o) => (o as { quick?: boolean }).quick))).toEqual(new Set([true]));
   });
   test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
     const before = w.calls.tests;
@@ -119,6 +121,8 @@ describe('a batch (design 4.12)', () => {
   test('a shared change that breaks a call test is charged and not published', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'NORULE' }, { role: 'shared-fixer', lease: ['shared/calls/'] });
     expect([(await all(w, [t]))[0]!.verdict, t.done_failures, w.calls.moves]).toEqual(['fail', 1, 0]);
+    // the published app's own unit results need a copy of it, not a build: the one build is the batch's
+    expect([w.calls.unitApps.some((dir) => dir.includes('gate-live')), w.calls.builds]).toEqual([true, 1]);
   });
   test('a call test that passes while no call is written is refused', async () => {
     const t = await w.task(null, { 'tests/calls/a.test.ts': 'WEAK' }, { role: 'test-writer', lease: ['tests/calls/'] });

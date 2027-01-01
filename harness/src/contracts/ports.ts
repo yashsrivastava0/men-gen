@@ -306,7 +306,7 @@ export interface TrialService {
   /** opens every route (or the named ones) and reads the console: the start test */
   startTest(running: RunningApp, model: AppModel, screens?: string[]): Promise<Problem[]>;
   /** runs spec files against a running app; testsDir is where tests/ comes from (live or the change copy) */
-  runTests(running: RunningApp, o: { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; only?: string[]; reruns?: number; signal?: AbortSignal }): Promise<TestRun>;
+  runTests(running: RunningApp, o: { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; only?: string[]; reruns?: number; quick?: boolean; signal?: AbortSignal }): Promise<TestRun>;
   /** tests without a browser: tests/rules, tests/calls, tests/generated/rules. A skipped test counts as waiting, never as a pass */
   runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun>;
   try(o: { task: TaskRecord; testsDir: string; model: AppModel; tests: 'all' | 'none'; only?: string[]; signal?: AbortSignal }): Promise<{ verdict: Verdict; run: TestRun | null; text: string }>;
