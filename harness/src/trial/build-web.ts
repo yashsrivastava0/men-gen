@@ -118,7 +118,7 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     // CI is set for every child process by default; Metro must not see it (design 3.10)
     // each bundler gets a share of the cores (design 4.5): with one per core, builds side by side took 3 GB each
     const workers = Math.max(2, Math.ceil(availableParallelism() / (config.settings.trials.max + 1)));
-    const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web', '--max-workers', String(workers)], {
+    const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web', '--source-maps', '--max-workers', String(workers)], {
       cwd: appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
       env: { CI: 'false', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', EXPO_PUBLIC_MDE_MODE: mode, MDE_METRO_CACHE: metro },
       ...(o.signal ? { signal: o.signal } : {}), ...(o.lowPriority ? { lowPriority: true } : {}),
