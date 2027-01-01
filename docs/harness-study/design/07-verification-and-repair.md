@@ -364,7 +364,7 @@ A stale result is never shown as passed. Code re-runs stale ones after a shared 
 
 ## 7.16 Unsteady tests
 
-A test is **unsteady** when it passes and fails on the same fingerprint. Code then runs it `tests.reruns` times (to be measured).
+A test is **unsteady** when it passes and fails on the same fingerprint. Code then runs it `tests.reruns` times (to be measured). When more than three tests and more than a third of a run fail, the app is broken and not the tests: then only those with a guard below are run again. After three tests that waited in vain the rest of that run waits 2.5 seconds for a thing, not 5 or 10. A run of eight tests or more uses a second server when one is free.
 
 | It guards | Result |
 | --- | --- |

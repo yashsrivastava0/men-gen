@@ -49,10 +49,18 @@ export function textOf(verdict: Verdict, opened: string[], run: TestRun | null, 
   const order = (a: { id: string; title: string }, b: { id: string; title: string }) => `${a.id} ${a.title}`.localeCompare(`${b.id} ${b.title}`, 'en', { numeric: true });
   const parts = [`${count('pass')} passed`, `${count('fail')} failed`, ...(unsteady.length ? [`${unsteady.length} unsteady`] : []), ...(count('did-not-run') ? [`${count('did-not-run')} did not run`] : [])];
   const lines = [`try: ${verdict}  build ok, ${run ? `${results.length} tests: ${parts.join(', ')}` : none}`, ...opened.map((l) => `OPEN ${l}`)];
-  for (const r of results.filter((x) => x.verdict !== 'pass').sort(order).slice(0, 40)) {
-    lines.push(`${r.unsteady ? 'UNSTEADY' : r.verdict === 'fail' ? 'FAIL' : 'DID-NOT-RUN'} ${r.id} "${r.title}"${r.book_lines.length ? ` (${r.book_lines.join(', ')})` : ''}`);
-    if (r.expected ?? r.got) lines.push(`  expected ${r.expected ?? 'something else'}, got ${r.got ?? 'nothing'}`);
-    if (r.message) lines.push(`  ${r.message}`);
+  // one cause is said once, with every test that met it: thirty lines on a page that is not there read as thirty faults
+  const causes = new Map<string, typeof results>();
+  for (const r of results.filter((x) => x.verdict !== 'pass').sort(order)) {
+    const said = [...(r.expected ?? r.got ? [`  expected ${r.expected ?? 'something else'}, got ${r.got ?? 'nothing'}`] : []), ...(r.message ? [`  ${r.message}`] : [])].join('\n');
+    const key = `${r.unsteady ? 'UNSTEADY' : r.verdict === 'fail' ? 'FAIL' : 'DID-NOT-RUN'}\n${said || r.id}`;
+    causes.set(key, [...(causes.get(key) ?? []), r]);
+  }
+  for (const [key, met] of [...causes].slice(0, 40)) {
+    const [word, ...said] = key.split('\n');
+    lines.push(...met.map((r) => `${word} ${r.id} "${r.title}"${r.book_lines.length ? ` (${r.book_lines.join(', ')})` : ''}`));
+    if (met.length > 1) lines.push(`  all ${met.length} for the same reason:`);
+    lines.push(...said.filter((l) => l.startsWith('  ')));
   }
   lines.push(...(run?.console.length ? run.console.slice(0, 10).map((c) => `console: ${c}`) : ['console: none']));
   return lines.join('\n');
