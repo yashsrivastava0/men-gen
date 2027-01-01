@@ -18,6 +18,7 @@ What a good test does
 world.load({ base: 'typical', now })      a fresh world: the rows of your task, the clock standing at now
 world.as(user).call(name, values)         -> { ok: true, value } or { ok: false, code, value }. user: the ID of a person, or null when nobody signs in
 world.data('Tool', 'tool-drill')          -> the saved row, or null. world.data('Tool') -> all rows of a thing, as a list
+world.added('Tool')                       -> only the rows made since load: const [made] = await world.added('Tool')
 world.advance(ms)                         moves the clock; what the server does later by itself happens then
 world.set(moment)  world.now()  world.messages()  -> [{ to, text }]
 Money is a whole number of the smallest unit. A moment is '2027-04-20T08:00:00Z', a day '2027-04-20'.

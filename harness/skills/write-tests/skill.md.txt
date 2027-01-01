@@ -2,7 +2,7 @@
 name: write-tests
 description: "How a necessary test is written, from a book line to a proof."
 roles: [test-writer]
-version: 2
+version: 3
 source: ours
 ---
 ```ts
@@ -25,7 +25,7 @@ test('SCR-007.t6 Booked does not mark a date that was just moved', async ({ worl
 
 Tools
 - world.load(state), world.phone(user), world.as(user).call(name, values): somebody acts without a screen.
-- world.data(thing, id): what is saved. world.calls(name, user): what the app sent.
+- world.data(thing, id): what is saved. world.added(thing): only the rows made since load; take a new row from here, never by searching all rows for its fields. world.calls(name, user): what the app sent.
 - world.clock.advance(ms), world.clock.set(moment), world.idle(), world.fail(call, code), world.internet('off'), world.messages().
 - phone.open(route, values), phone.id(testID). A row is SCR-006.done:task-van.
 

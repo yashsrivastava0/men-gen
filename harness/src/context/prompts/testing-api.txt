@@ -22,6 +22,8 @@ await expect.poll(async () => (await phone.screen()).screen).toBe('SCR-004')
 
 world.as('MEM-002').call('bookClass', { class_id: 'CLS-01' })  -> { ok, code, value }     somebody acts without a screen
 world.data('Booking')  -> every row;  world.data('Booking', 'BKG-001') -> the row or null
+world.added('Booking')  -> only the rows made since load. What a touch has made: const [made] = await world.added('Booking');
+                        never search all rows for it by its fields: the saved data can hold an equal row
 world.calls('bookClass', 'MEM-001')  -> what this person's touches sent: [{ call, user, values, result }]  ('ok' or a code)
 world.messages()  -> [{ to, text }]
 world.fail('bookClass', 'class_full')  that code once; '' the answer is lost; '!' the server breaks
