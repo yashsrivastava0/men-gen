@@ -9,7 +9,7 @@ import { createPracticeModel } from './practice/model.ts';
 import type { PracticeModel } from './practice/model.ts';
 import { probeModels } from './probe.ts';
 import { resolveModel } from './resolve.ts';
-import { sortProblem, waitMs } from './sort.ts';
+import { oneModelOnly, sortProblem, waitMs } from './sort.ts';
 import { streamFor } from './stream.ts';
 import type { SearchOptions, StreamParts } from './stream.ts';
 import { VendorTotals } from './totals.ts';
@@ -50,6 +50,7 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
     resolve: (job, o) => resolveModel(config, job, o?.backup),
     streamFor: (model: ResolvedModel, who) => streamFor(parts, model, who),
     sort: sortProblem,
+    oneModelOnly,
     waitBeforeRetry: (problem, attempt, message = '') => waitMs(problem, attempt, message, settings.retry, random()),
     ask: (job, who, prompt) => ask(port, clock, spent(job, who), job, who, prompt),
     search: async (job, who, prompt, o) => {

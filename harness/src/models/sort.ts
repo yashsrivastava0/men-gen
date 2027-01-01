@@ -41,6 +41,9 @@ export function sortProblem(message: { stopReason?: string; errorMessage?: strin
   return 'bad_request';
 }
 
+/** A free tier counts some allowances per model ("20 requests a day for this model"): another model still answers. */
+export const oneModelOnly = (message: string): boolean => /PerModel|\bper model\b|limit: *\d+, *model:/i.test(message);
+
 /** What the server asked for, else 1 s doubling with jitter. null: do not wait, go to the backup or stop. */
 export function waitMs(problem: VendorProblem, attempt: number, message: string, retry: { per_request: number; first_wait_s: number; max_wait_s: number }, jitter: number): number | null {
   if (problem !== 'try_again' && problem !== 'ramp' && problem !== 'offline') return null;

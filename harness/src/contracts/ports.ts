@@ -158,6 +158,8 @@ export interface ModelPort {
   streamFor(model: ResolvedModel, who: CallIdentity): PiStream;
   sort(message: { stopReason?: string; errorMessage?: string } | Error): VendorProblem;
   waitBeforeRetry(problem: VendorProblem, attempt: number, message?: string): number | null; // ms, null: do not retry
+  /** the allowance used up belongs to this one model, so another model of the same vendor still answers */
+  oneModelOnly?(message: string): boolean;
   /** one question, one answer, no tools (comparing tests with the book, a sentence for the user) */
   ask(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }): Promise<{ text: string; cost_micro_usd: number }>;
   probe(jobs: JobName[]): Promise<IntakeItem[]>; // R1 to R6

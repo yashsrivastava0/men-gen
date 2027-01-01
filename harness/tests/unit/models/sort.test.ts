@@ -1,7 +1,7 @@
 /** Vendor errors as the vendors word them, and what the harness does about each. */
 import { describe, expect, it } from 'vitest';
 import type { VendorProblem } from '../../../src/contracts/index.ts';
-import { sortProblem, waitMs } from '../../../src/models/sort.ts';
+import { oneModelOnly, sortProblem, waitMs } from '../../../src/models/sort.ts';
 import { retryDelayIn } from '../../../src/models/stream.ts';
 
 const retry = { per_request: 5, first_wait_s: 1, max_wait_s: 600 };
@@ -50,5 +50,14 @@ describe('vendor errors', () => {
     expect(retryDelayIn('try again in 2m')).toBe(120_000);
     expect(retryDelayIn('please try again later')).toBeNull();
     expect(waitMs('try_again', 1, `${gemini('PerMinute')} [retry after 34000 ms]`, retry, 0.5)).toBe(34_000);
+  });
+});
+
+describe('an allowance that belongs to one model', () => {
+  it('is told apart from one of the whole account', () => {
+    expect(oneModelOnly(gemini('GenerateRequestsPerDayPerProjectPerModel-FreeTier'))).toBe(true);
+    expect(oneModelOnly('429 Quota exceeded for metric: x_free_tier_requests, limit: 20, model: some-model')).toBe(true);
+    expect(oneModelOnly('402 This request requires more credits')).toBe(false);
+    expect(oneModelOnly('429 Rate limit exceeded: free-models-per-day. Add 10 credits')).toBe(false);
   });
 });
