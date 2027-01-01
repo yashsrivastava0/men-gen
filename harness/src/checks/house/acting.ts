@@ -56,6 +56,24 @@ function testIds(file: SourceView, screen: ScreenModel): Problem[] {
   for (const [id, nodes] of seen) nodes.slice(1).forEach((n) => { if (nodes.some((o) => o !== n && !exclusive(o, n))) out.push(at(file, 'HR-22', n, `"${id}" is used twice at the same time. Each ID belongs to one element.`)); });
   return out;
 }
+/**
+ * `about: task_id` with the value the page was opened with. `about` puts the item behind the ID of every sentence
+ * ("SCR-007.done.answer_lost:task-1"), which the book's checks look for without it: it is for a button that stands in each row.
+ */
+function aboutThePage(file: SourceView, screen: ScreenModel): Problem[] {
+  const needs = new Set(screen.needs.map((n) => n.name));
+  const out: Problem[] = [];
+  walk(file.sf, (n) => {
+    if (!ts.isCallExpression(n) || !fromRuntime(file, n.expression, 'useAction') || !n.arguments[1] || !ts.isObjectLiteralExpression(n.arguments[1])) return;
+    for (const p of n.arguments[1].properties) {
+      const value = ts.isPropertyAssignment(p) ? p.initializer : ts.isShorthandPropertyAssignment(p) ? p.name : null;
+      if (!value || p.name?.getText() !== 'about') continue;
+      const name = ts.isPropertyAccessExpression(value) ? value.name.text : value.getText();
+      if (needs.has(name) && !(ts.isPropertyAccessExpression(value) && /^(item|row)$/.test(value.expression.getText()))) out.push(at(file, 'HR-22', p, `Take "${p.getText()}" out: about is only for a button that stands in every row of a list. With it the sentences of this button carry the wrong ID.`));
+    }
+  });
+  return out;
+}
 function insideMap(n: ts.Node): boolean {
   for (let up: ts.Node | undefined = n; up; up = up.parent) {
     if (ts.isCallExpression(up) && ts.isPropertyAccessExpression(up.expression) && /^(map|flatMap)$/.test(up.expression.name.text)) return true;
@@ -216,7 +234,7 @@ export const actingRules: HouseRule[] = [
       return out;
     },
   },
-  { id: 'HR-22', covers: ['screen'], what: 'a testID that is not a book ID, or twice', find: (f, c) => (c.screen ? testIds(f, c.screen) : []) },
+  { id: 'HR-22', covers: ['screen'], what: 'a testID that is not a book ID, or twice', find: (f, c) => (c.screen ? [...testIds(f, c.screen), ...aboutThePage(f, c.screen)] : []) },
   { id: 'HR-26', covers: DRAWN, what: 'a writing call without a touch', find: (f, c) => untouchedWrites(f, (call) => c.model.calls[call]?.writes ?? false) },
   {
     id: 'HR-29', covers: DRAWN, what: 'a screen that handles the sign-in',

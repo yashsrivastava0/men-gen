@@ -112,6 +112,16 @@ describe('how a conversation ends (5.1)', () => {
     expect(sent.length).toBeLessThan(JSON.stringify(s.asked[3]!.messages).length - 40_000);
     expect(JSON.stringify(await s.fake.state.transcript('cnv_1').read())).not.toContain('cut to save room'); // the record stays whole
   });
+  it('a heap of old tool results goes long before the room is short, in one step that then stays', async () => {
+    const long = `frontend/kit/Card.tsx  lines 1-3000 of 3000\n${'const x = 1; // a long line of a kit file\n'.repeat(3000)}`;
+    const calls = [say('read', { path: 'a' }), say('write', { path: 'c' }), say('write', { path: 'd' }), say('read', { path: 'e' }), say('write', { path: 'f' }), say('done')];
+    const usage = [5_000, 40_000, 41_000, 42_000, 43_000, 44_000];
+    const s = start((_r, n) => ({ ...calls[n - 1]!, usage: { input: usage[n - 1]!, output: 100 } }), { tools: [tool('read', (i) => ({ text: i['path'] === 'a' ? long : 'short' }))] });
+    expect((await end(s)).kind).toBe('done');
+    const sent = s.asked.map((r) => JSON.stringify(r.messages));
+    expect(sent.map((t) => t.includes('cut to save room'))).toEqual([false, false, false, true, true, true]);
+    expect(sent[4]!.startsWith(sent[3]!.slice(0, -1))).toBe(true); // what was sent once is sent the same again, so it is read from the cache
+  });
   it('keeps one line for each read and search, for the next conversation', async () => {
     const answers: Record<string, string> = { read: 'frontend/kit/Card.tsx  lines 1-20 of 20\nbody', grep: 'runtime/a.ts:3: useCall\nruntime/a.ts:9: useCall', glob: 'a.tsx\nb.tsx' };
     const tools = [...Object.entries(answers).map(([name, text]) => tool(name, () => ({ text }))), tool('done', () => ({ text: 'done', ends: 'done' }))];

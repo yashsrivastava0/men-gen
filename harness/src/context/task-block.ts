@@ -7,6 +7,7 @@ import { noteText } from './notes.ts';
 import { renderSheet } from './sheet/index.ts';
 import type { SheetReader } from './sheet/index.ts';
 import { callText, ruleText } from './records.ts';
+import { areaCalls, callTests } from './test-task.ts';
 import { clean, cut, fence, line, oneLine, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
@@ -18,7 +19,7 @@ const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
 const OURS = new Set([
   'paths', 'not_run', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
-  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup',
+  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup', 'calls_area',
 ]);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
@@ -78,12 +79,12 @@ function brief(task: TaskRecord, appDir: string, said: ReadonlySet<string>): str
   });
 }
 
-function sheets(model: AppModel, task: TaskRecord, inGroup: ReadonlySet<string>): string[] {
+function sheets(model: AppModel, task: TaskRecord): string[] {
   const reader = READER[task.role];
   if (!reader) return [];
   let room = SHEETS_ROOM;
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
-    const text = renderSheet(model, id, reader, inGroup);
+    const text = renderSheet(model, id, reader);
     room -= tokensOf(text);
     if (room < 0 && !task.screen) return `${id} ${model.screens[id]!.title}: ${model.screens[id]!.job}`;
     return fence('the build book', `sheet of ${id}`, text);
@@ -102,7 +103,7 @@ export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { n
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
 const AREA_TESTS: Record<string, string> = {
-  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule. Write the situation a test needs in rows of its own (startCalls): a test that searches the demo data for one and finds none can never pass, and is sent back.',
+  calls: 'One file of vitest tests for this area, a test for each line here. Each title starts with the ID of its line. A situation the rows of your task do not hold goes into rows of the test itself: a test that looks for it and finds none can never pass, and is sent back.',
   rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
   journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
 };
@@ -111,8 +112,9 @@ const AREA_TESTS: Record<string, string> = {
 function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefined): string[] {
   if (task.role !== 'test-writer' || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
   if (task.area) {
-    const about = AREA_TESTS[task.area.split('/')[0]!];
-    return about ? [`# What to write, and no more\n${about}`] : [];
+    const calls = areaCalls(model, task);
+    const about = AREA_TESTS[calls.length ? 'calls' : task.area.split('/')[0]!];
+    return about ? [`# What to write, and no more\n${[about, callTests(model, calls)].filter(Boolean).join('\n')}`] : [];
   }
   if (!testsFor) return [];
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
@@ -134,7 +136,7 @@ function judging(task: TaskRecord): string {
     '# Judging a test that exists',
     'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
     'If the test is right and only shared/demo/ lacks rows that the book says are there, change nothing and write one line in done.decisions: "starting data missing: <the rows, with their values>". They are then added for it.',
-    units ? 'These tests start from the data they name in startCalls({ base, now, rows }). A test that looks for a situation no demo set holds can never pass: give it that situation in rows, and keep what it expects. Keep every test and its line number.' : `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
+    units ? 'These tests start from the data they name in world.load or startCalls({ base, now, rows }). A test that looks for a situation no demo set holds can never pass: give it that situation in rows, and keep what it expects. Keep every test and its line number.' : `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
   ].join('\n');
 }
 
@@ -162,7 +164,7 @@ export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir:
   return clean(['Message from the build system.', 'More is wrong than your task message says. Repair this too before you call `done`.', ...text].join('\n'));
 }
 
-export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
+export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string; /** what a screen or repair worker starts from (screen-task.ts) */ start?: string[] }): Promise<string> {
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
@@ -171,7 +173,7 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
-    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir),
+    ...sheets(o.model, task), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir), ...(o.start ?? []),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
     ...faults.text, ...brief(task, o.appDir, faults.said), judging(task),

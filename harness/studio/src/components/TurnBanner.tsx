@@ -59,7 +59,7 @@ function Question({ question: q, snapshot, next }: { question: BuildSnapshot['qu
   };
   return (
     <Ask>
-      <p className="t-small font-[580] break-words">{q.text}</p>
+      <p className="t-small font-[580] break-words whitespace-pre-line">{q.text}</p>
       {more && <p className="t-small text-ink-soft">{more(snapshot)}{snapshot.preview.url ? ' Try it in the phone on the right.' : ''}</p>}
       <div className="flex flex-wrap items-center gap-2">
         {options.map((option, i) => (

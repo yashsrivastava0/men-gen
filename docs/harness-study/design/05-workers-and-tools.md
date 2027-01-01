@@ -119,7 +119,7 @@ Rules for the runner:
 | editor | apply a user's wish: edits up to `change.editor_screens` screens itself, hands more to screen workers | strong | wish, impact report, whole app |
 | backend | database and files for one area. Sign-in stays the demo login: pick or create a demo user, only the user ID is sent | middle | frontend, `shared/`; book only where silent (requirements 13) |
 
-Tool groups: **R** = `read, grep, glob`. **W** = `edit, write`. **END** = `done, cannot`. **SEE** = `try, look`. **DEEP** = `bash, tap, logs`.
+Tool groups: **R** = `read, grep`, and `glob` for the roles that look over the whole app (art-director, shared-fixer, editor, backend). **W** = `edit, write`. **END** = `done, cannot`. **SEE** = `try, look`. **DEEP** = `bash, tap, logs`.
 
 | Role | Tools | Lease (may write) | Ends with | Turn cap | Money cap, USD |
 | --- | --- | --- | --- | --- | --- |
@@ -127,13 +127,13 @@ Tool groups: **R** = `read, grep, glob`. **W** = `edit, write`. **END** = `done,
 | rules | R W `check request model_op` END | `shared/rules/`; the model's store facts by `model_op` | `done` | 80 | 5 |
 | calls | R W `check request` END | `shared/calls/<area>/` | `done` | 60 | 3 |
 | data | R W `check find_image` END | `shared/demo/` | `done` | 40 | 1 |
-| kit | R W `check request find_image` SEE END | `frontend/kit/` | `done`, then gallery review | 120 | 8 |
+| kit | `read grep` W `check request find_image` SEE END | `frontend/kit/` | `done`, then gallery review | 120 | 8 |
 | example | R W `check request find_image` SEE END | `frontend/screens/<its IDs>/` | `done`, then the user's yes and one run on a real phone | 80 | 5 |
 | screen | R W `check request find_image` SEE END | `frontend/screens/<one ID>/` | `done` or `cannot` | 40 | 2 |
 | test-writer | R W `check` END | `tests/<screen, journey, rules or calls area>/` | `done` | 25 | 2 |
 | reviewer | `read look tap report done` | nothing | `done` | 30 | 2 |
 | shared-fixer | R W `check model_op` SEE DEEP END | look: `frontend/kit/`, `frontend/theme/`. Behaviour: `shared/calls/`, `rules/`, `demo/` | `done` for the batch | 40 | 4 |
-| fixer | R W `check request` SEE DEEP END (web tools optional) | only what its task names | `done` or `cannot` | 40 | 2 |
+| fixer | R W `check request` SEE `tap logs` END (web tools optional) | only what its task names | `done` or `cannot` | 40 | 2 |
 | editor | R W `check request model_op find_image ask_user` SEE DEEP END | `shared/` except `generated/`, `model/`, `changes/`; `frontend/`; `backend/`; the model by `model_op`. The test writer writes the tests | `done` | 100 | 8 |
 | backend | R W `check request` SEE DEEP END | `backend/<area>/` | `done` | 80 | 3 |
 
@@ -215,7 +215,7 @@ imports: fail  line 3: 'Steper' is not exported by frontend/kit
 
 `no_match` shows the closest lines. `many_matches` gives the count and line numbers.
 
-**`write`** `{ path, content, delete? }`. New file, or full rewrite of a file you have read. Creates folders. Refuses placeholder lines such as `// ... rest unchanged` (proposal). Result: line count plus parse and import errors.
+**`write`** `{ path, content, delete? }`. New file, or full rewrite of a file you have read. Creates folders. Refuses placeholder lines such as `// ... rest unchanged` (proposal). Result: line count plus parse and import errors. A starting state (`tests/<screen>/states/*.json`) whose `delay`, `fail`, `rows` or `route` is clear but in another form is put in order as it is written, by `edit` too, and the answer says so (`src/tools/lib/state-file.ts`).
 
 `delete: true` removes a file in your lease: this is the only way to delete, since screen builders have no `bash`. Rename is write new, delete old.
 
@@ -272,6 +272,7 @@ not shown in a browser: blur, haptics
 ```
 
 - Pictures are downscaled **before** they enter history and are never removed. `pictures.max` per conversation; after it, `words_only`.
+- A close look at one part of the gallery lists that part's elements only; a long list identical to the last one is not sent again (`words_only` lists it).
 - A picture identical to the last one is replaced by "same as before".
 - The browser cannot show liquid glass, mesh gradient, maps, keyboard handling or shared transitions; `Alert.alert` does nothing there. The result names what it cannot show.
 - No simulator on the machine: `did-not-run`. On a model that cannot see, a job that needs pictures fails loudly.
@@ -313,7 +314,7 @@ Your copy updates after this reply.
 
 Other answers: `already_exists` (where), `refused` (why, what to use instead), `needs_user`, and `timeout` (use X; the screen is listed as degraded). The time limit is `request.timeout_min` (15), counted from the moment the request is made. A request that needs a folder another task holds is answered at once: go on with what exists; a follow-up task runs later. No request waits on a lease. A screen task has `request.max` (5, to be measured). Shared fixers have no `request`: what they need from the model they do with `model_op`. The editor files only `library` requests and meets other needs itself. **Inside a change every request goes to the editor**, into the change copy, never to a shared fixer.
 
-**`model_op`** `{ op, ...values, why }`. One named operation on the app model ([chapter 2](02-book-app-model-generators.md), section 2.6). Only the art director, the rules worker, the shared fixers and the editor have it. Code checks who may use the operation and its values, applies it to this task's copy of `shared/model/`, and answers applied or refused with why. It runs in order, like `write`, and goes out with the task. Result: `model_op: look.set applied`.
+**`model_op`** `{ op, ...values, why }`. One named operation on the app model ([chapter 2](02-book-app-model-generators.md), section 2.6). Only the art director, the rules worker, the shared fixers and the editor have it. Code checks who may use the operation and its values, applies it to this task's copy of `shared/model/`, and answers applied or refused with why. It runs in order, like `write`, and goes out with the task. Result: `model_op: look.set applied`. A look whose meaning is clear in another shape (fonts or motion as names with values, `size`, `ms`, a sentence for `character`) is taken and kept in the record's shape (`src/app-model/ops/look-shape.ts`).
 
 **`ask_user`** `{ question, options[2..4] }`, the recommended option first; the user may type their own answer. Editor only ([chapter 8](08-user-experience-and-changes.md)). The question is saved; after a restart the answer becomes this call's result, so it is not asked twice. Result: `ask_user: user chose "Percent"`.
 

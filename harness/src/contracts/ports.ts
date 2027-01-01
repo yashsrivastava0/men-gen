@@ -138,7 +138,7 @@ export interface Generators {
   generate(model: AppModel, appDir: string): Promise<GeneratedManifest>;
   /** writes a seed only where the file is absent: call stubs, kit stubs, screen placeholders */
   seed(model: AppModel, appDir: string): Promise<string[]>;
-  /** writes the libraries of the settings into a new app; what is wrong when one is not installed, else null */
+  /** writes the libraries of the settings into a new app, or one that moves to a newer template; what is wrong when one is not installed, else null */
   addLibraries?(appDir: string, libraries: Settings['libraries']): Promise<string | null>;
   /** a screen with every part drawn and nothing working; only to test the tests */
   shell(model: AppModel, screen: string): string;
@@ -202,6 +202,8 @@ export interface ContextBuilder {
   sheet(model: AppModel, screen: string, reader: 'screen' | 'test-writer' | 'reviewer'): string;
   noteText(note: SharedNote): string;
   handover(task: TaskRecord, o: { appDir: string; lastResults: string[] }): Promise<string>;
+  /** whether a worker of this kind feels a shared change; without it every worker is told */
+  concerns?(note: SharedNote, role: RoleName): boolean;
 }
 export interface WorkerContext {
   system: string[]; // [app text, role text]: a cache mark after each
@@ -342,7 +344,7 @@ export interface Gate {
   /** back to an older version: a new version with the old content */
   restore(version: string, data: 'keep' | 'that-day'): Promise<PublicationRecord>;
   /** the newer template's own files into the published app, after the builder was updated; `ok: false` says why nothing changed */
-  moveTemplate(): Promise<{ ok: boolean; say: string }>;
+  moveTemplate(): Promise<{ ok: boolean; say: string; nothing?: boolean }>;
   startPreview(): Promise<{ url: string }>;
   stopPreview(): Promise<void>;
 }

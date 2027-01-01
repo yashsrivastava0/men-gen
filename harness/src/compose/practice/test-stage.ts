@@ -65,6 +65,13 @@ export function demoIdFor(model: AppModel, pick: Pick, name: string): unknown {
   return thing ? pick(thing)?.values['id'] : undefined;
 }
 
+/** A demo value for a need that is no ID (the chosen `size`): a call takes a value of that name and says whose field it is. */
+function demoFieldFor(model: AppModel, pick: Pick, name: string): unknown {
+  const ref = Object.keys(model.calls).sort().map((call) => model.calls[call]!.in[name]?.ref ?? '').find((r) => r.includes('.'));
+  const [thing = '', field = ''] = ref?.split('.') ?? [];
+  return pick(thing)?.values[field] ?? undefined;
+}
+
 function thingNamed(model: AppModel, name: string): string | undefined {
   const wanted = name.replace(/_?id$/, '');
   const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
@@ -112,7 +119,7 @@ export function stage(model: AppModel, s: ScreenModel, not = ''): Stage {
   const values: Record<string, unknown> = {};
   for (const need of needsOfScreen(model, s.id)) {
     if (!need.required) continue;
-    values[need.name] = demoIdFor(model, pick, need.name) ?? '';
+    values[need.name] = demoIdFor(model, pick, need.name) ?? demoFieldFor(model, pick, need.name) ?? '';
   }
   const user = s.sign_in === 'not_needed' ? null : id || null;
   return { user, pick, values, ...(user && alone ? freed(model, user) : {}) };

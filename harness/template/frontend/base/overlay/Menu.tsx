@@ -20,7 +20,7 @@ export function Menu({ testID, open, onClose, label, items, itemClassName }: Men
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(0.75), paddingVertical: theme.space(0.5) }}>
               {item.icon}
               <View style={{ flexShrink: 1 }}>
-                <Txt tone={item.blocked ? 'onDisabled' : item.danger ? 'onError' : 'onCard'}>{item.label}</Txt>
+                <Txt tone={item.blocked ? 'onDisabled' : item.danger ? 'wrong' : 'onCard'}>{item.label}</Txt>
                 {item.blocked ? <Txt role="note" tone="quiet">{item.blocked}</Txt> : null}
               </View>
             </View>

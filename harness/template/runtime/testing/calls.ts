@@ -54,17 +54,22 @@ export async function startCalls(first: StartingState = { base: 'typical' }, opt
   }).catch(async (error: unknown) => { await end(); throw error; });
 
   const { clock, url: _url, ...link } = serverLink(`http://127.0.0.1:${port}`);
+  // a world loaded again on the same server is a new one too: most files start one server and load before each test
   const load = async (state: StartingState) => {
-    const id = await link.load(state);
-    await clock(state.now ? { set: state.now, hold: true } : { hold: true });
-    return id;
+    try {
+      const id = await link.load(state);
+      await clock(state.now ? { set: state.now, hold: true } : { hold: true });
+      acted.worlds += 1;
+      return id;
+    } catch (error) {
+      if (/error (test_switch|bad_state)/.test(String(error))) acted.worlds += 1; // refused: the test's own fault; no answer is the machine's
+      throw error;
+    }
   };
   try { await load(first); } catch (error) {
     await end(); // or a refused state would leave the server running
-    if (/error (test_switch|bad_state)/.test(String(error))) acted.worlds += 1; // refused: the test's own fault; no answer is the machine's
     throw error;
   }
-  acted.worlds += 1;
   return {
     ...link, load, end,
     as: (user) => ({ call: (name, values) => { acted.acts += 1; return link.as(user).call(name, values); } }),

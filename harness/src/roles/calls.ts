@@ -1,10 +1,10 @@
 /** Writes one handler for each call of one area. */
 import type { RoleDefinition } from '../contracts/index.ts';
-import { END, READ, WRITE } from './groups.ts';
+import { END, WRITE } from './groups.ts';
 
 export const calls: RoleDefinition = {
   name: 'calls',
-  tools: [...READ, ...WRITE, 'check', 'request', ...END],
+  tools: ['read', 'grep', ...WRITE, 'check', 'request', ...END],
   lease: (task) => (task.area ? [`shared/calls/${task.area}/`] : []),
   noRead: () => [],
   mayReadInputs: false,

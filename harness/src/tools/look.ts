@@ -4,8 +4,23 @@ import { str } from './lib/args.ts';
 import { starts, testsDirOf, within } from './lib/limit.ts';
 import { GALLERY, screenOf } from './lib/screens.ts';
 import { cap } from './lib/text.ts';
-import type { ToolSpec } from './lib/types.ts';
+import type { Session, ToolSpec } from './lib/types.ts';
 import { shrink } from './read.ts';
+
+const LIST = /^elements: (.*)$/m;
+
+/** A close look at one part lists that part only; a list the worker has in front of it is not sent again (each costs 2,000 tokens in every later turn). */
+function shorter(text: string, part: string, s: Session, all: boolean): string {
+  const list = LIST.exec(text)?.[1];
+  if (!list) return text;
+  if (part) {
+    const own = list.split(/; (?=kit\.)/).filter((e) => e.startsWith(`kit.${part} `) || e.startsWith(`kit.${part}:`) || e === `kit.${part}`);
+    return text.replace(LIST, () => `elements: ${own.join('; ') || 'none of this part with a testID'}`);
+  }
+  const same = list === s.lastElements;
+  s.lastElements = list;
+  return same && !all && list.length > 500 ? text.replace(LIST, () => 'elements: the same as in your last look (words_only lists them again)') : text;
+}
 
 export const look: ToolSpec = {
   name: 'look',
@@ -41,7 +56,7 @@ export const look: ToolSpec = {
     }));
     if (seen.shot) s.lastShot = seen.shot;
     const extra = seen.problems.filter((p) => !seen.text.includes(p.message)).map((p) => `\nproblem: ${p.message}`).join('');
-    let text = starts('look', seen.text, seen.ok ? 'pass' : seen.problems.length ? 'fail' : 'did-not-run') + extra;
+    let text = starts('look', shorter(seen.text, part, s, input.words_only === true), seen.ok ? 'pass' : seen.problems.length ? 'fail' : 'did-not-run') + extra;
     if (full && input.words_only !== true) text += `\nNo picture: you have seen ${max}, the most for one conversation.`;
     const image = part ? seen.element?.picture : seen.picture?.base64;
     if (!image || words) return { text: await cap(s, text) };

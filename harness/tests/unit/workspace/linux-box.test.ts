@@ -1,7 +1,7 @@
 /** What only the Linux box promises: nothing of the machine is there, and everything inside ends with it (design 5.6). */
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Processes } from '../../../src/contracts/index.ts';
@@ -27,9 +27,13 @@ describe.skipIf(!can.ok)(`the Linux box${can.ok ? '' : ` (left out: ${can.why})`
     const home = await mkdtemp(join(homedir(), '.mobigen-test-'));
     try {
       await writeFile(join(home, 'token'), 'SECRET');
-      const closed = [join(home, 'token'), homedir(), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
+      const closed = [join(home, 'token'), join(HARNESS_ROOT, '../.git'), join(HARNESS_ROOT, '../.env.example'), join(HARNESS_ROOT, 'config'), '/etc/shadow', '/etc/ssl', '/var', '/run', '/sys', '/root', '/mnt'];
       const r = await sh(`${closed.map((path) => `[ -e '${path}' ] && echo 'there: ${path}'`).join('; ')}; echo end`);
       expect(r.stdout, r.stderr).toBe('end\n');
+      // where the repository or Node lies in the home folder, its name is there as the way to them, and nothing beside it
+      const seen = (await sh(`ls -A '${homedir()}' 2>/dev/null; true`)).stdout.split('\n').filter(Boolean);
+      const ways = [HARNESS_ROOT, process.execPath, tmpdir()].filter((path) => path.startsWith(`${homedir()}/`)).map((path) => path.slice(homedir().length + 1).split('/')[0]);
+      expect(seen.filter((name) => !ways.includes(name))).toEqual([]);
     } finally {
       await rm(home, { recursive: true, force: true });
     }
@@ -39,6 +43,15 @@ describe.skipIf(!can.ok)(`the Linux box${can.ok ? '' : ` (left out: ${can.why})`
     await put(b.paths.root, { 'work/t/backend/deep/.env.local': 'KEY1', 'work/other/.env': 'KEY2', 'live/.env': 'KEY3', 'inputs/.env': 'KEY4' });
     const r = await sh(`cat backend/deep/.env.local ../other/.env '${b.paths.live}/.env' '${b.paths.inputs}/.env'; echo end`);
     expect([r.stdout, r.stderr.includes('No such file')]).toEqual(['end\n', false]);
+  });
+
+  it('may read what the user entered, as the step to a database does, and not change it; the state stays out of sight', async () => {
+    await put(b.paths.root, { 'data/v1/store.json': 'mine', 'data/moved/x': '', 'state/secret.json': 'hidden' });
+    const r = await p.run(['/bin/bash', '-c', `cat ../../data/v1/store.json; : 2>/dev/null > ../../data/v1/store.json; cp ../../data/v1/store.json ../../data/moved/x; ls ../../state; echo; echo end`],
+      { ...box(), writable: [join(b.paths.data, 'moved')] });
+    expect(r.stdout, r.stderr).toBe('mine\nend\n');
+    expect(await readFile(join(b.paths.data, 'v1/store.json'), 'utf8')).toBe('mine');
+    expect(await readFile(join(b.paths.data, 'moved/x'), 'utf8')).toBe('mine');
   });
 
   it('sees neither the harness nor its environment, and cannot change the system under it', async () => {

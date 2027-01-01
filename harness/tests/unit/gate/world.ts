@@ -112,7 +112,7 @@ export async function world() {
     config: { settings: { gate: { batch_max: 5, batch_wait_s: 0.05, max_wait_s: 300 }, tries: { per_fault: 3 }, preview: { port: 5999 } } } as unknown as GateDeps['config'],
     processes,
     models: { load: async () => model, uses: () => ({}), check: () => [], apply: () => ({ ok: true, model }), save: async () => [] } as unknown as GateDeps['models'],
-    generators: { isStub: () => false, shell: () => 'shell', placeholder: () => 'empty', generate: async () => ({ files: {} }), seed: async () => [] } as unknown as GateDeps['generators'],
+    generators: { isStub: () => false, shell: () => 'shell', placeholder: () => 'empty', generate: async () => ({ files: {} }), verify: async () => ({ same: true, different: [] }), seed: async () => [] } as unknown as GateDeps['generators'],
     health: async () => ({ ok: true }),
     probe: (point) => (control.crashAt === point ? new Promise<void>(() => crashed?.()) : undefined),
   };

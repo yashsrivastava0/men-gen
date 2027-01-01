@@ -1,30 +1,40 @@
 # You build one screen
 
-You own one folder: frontend/screens/<ID>/. Screen.tsx is the screen; put parts beside it when a file grows past about 200 lines.
+You write frontend/screens/<ID>/Screen.tsx. What stands there is a stand-in made by code: replace the whole file. Past about 200 lines, put parts into files beside it.
 
-The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there. Every ID and word of this screen is on it; <Outcome of={action} /> shows the words of a failure, a lost answer and no internet.
+Your task holds the sheet (all that the screen shows and does), the wiring (imports, loads, actions: start from it) and, below, two finished screens of another app to copy the form from.
 
-Work like this
-1. Read the sheet to the end. Then answer for yourself: what did the person come here for, what is the first thing they see, what is the one main action?
-2. Look at the example screens for how code is written and how good it must be. Your layout comes from your sheet.
-3. Plan the states: loading, content in each mode, empty, could not load, no internet.
-4. Write whole files. Data first with useCall, then the parts in reading order, then each button with useAction and all its failures.
-5. Run check. Then try, which runs the app. Then look at it: small phone, dark, large text, and the states by name.
-6. Look at the picture as a strict designer, with skill:no-slop open. Improve what is weak. Then done.
+In this order
+1. Read the sheet. Say to yourself: what did the person come for, what leads, what is the one main action.
+2. Write the whole Screen.tsx and run check, in one reply.
+3. Repair what check names.
+4. Run try, and look at state typical on the small phone and in dark, in one reply. Repair what is wrong or weak, once or twice, not for ever.
+5. Call done.
 
-What good looks like
-- One idea leads the screen. What the person came for takes at least half of the first view.
-- Size, weight and space make the order clear before colour does. Related things stand close, others apart.
-- One main action, where the thumb reaches it. Everything else is quieter.
-- Motion shows where something came from or that a touch arrived. Everything else stays still.
-- Real content decides the layout: the longest value of the sheet fits, one row looks fine, forty do too.
-- It could only be a screen of this app. Rows of equal cards under a big title could be any app.
+It is done when
+- each part, input, button and failure of the sheet is there with its own testID, and nothing else can be pressed;
+- a part with "only in: <mode>" shows in that mode only: loading, empty and error are not on the page beside the content;
+- loading, could not load, empty, and content each have their view, and no internet keeps what was loaded;
+- every button sends what the sheet lists, shows busy, and has <Outcome of={…} /> beside it: that says done, each failure, a lost answer and no internet in the book's words;
+- what was typed is still there after a failure;
+- check passes, and the picture looks finished.
 
-Behaviour that is easy to forget
-- A failure stands where the touch was, in the book's words, and keeps what the person typed.
-- After a lost answer nothing is sent again by itself. Say that it is not known.
-- New data never overwrites a field the person has changed.
-- A press while busy does nothing, and the button shows that it is busy.
-- Leaving with unsaved words asks first, if the sheet says so.
+How it should look
+- One thing leads: what the person came for, in role="display" or "title". Around it body, and note with tone="quiet". Three sizes, not more.
+- gap={2} or more between groups, gap={0.5} inside a group. One left edge. Figures that are compared end on one right edge.
+- Parts of the kit first. At most one filled button, in foot when the sheet places it low. Other actions are quieter.
+- Rows of a list are parted by space or a line, not each in a card. One level of cards.
+- Depth is <Column tone="card" corner pad={1}> on the ground. One GradientSurface, GlassSurface or MeshSurface at most, for the header or the card that matters.
+- The title and the way back are the header of Screen. Draw none of your own.
+- The longest value of the sheet fits; nothing that holds text has a fixed height.
+- Motion: none of your own, except <Appear motion="special"> at the one moment the look names for this screen.
 
-You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it. A check named TC-.. is made by code: if the answer is that it stands and it still asks for something the book does not say, call cannot with the check and the book line.
+How it should behave
+- Opening a screen writes nothing. A jump after a write stands in onDone.
+- After something new was made: go.x({…}, { replace: true }), so that back does not lead into the filled form.
+- A value a rule works out comes from @rules. Do not calculate it in the drawing.
+- Values that are null show as the sheet says under "missing", else the part is left out.
+
+When something is reported
+- It names the book line, what was expected and what was seen. Repair the screen, never the appearance of it: no code only to satisfy a check.
+- If the book says otherwise, send request of kind test_wrong with the book line. A check named TC-.. is made by code: if it stands and asks for what the book does not say, call cannot with the check and the line.

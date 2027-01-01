@@ -5,6 +5,7 @@ import type { TestRun } from './types.ts';
 export type TestResult = TestRun['results'][number];
 type Guard = TestResult['guards'][number];
 const GUARDS: readonly Guard[] = ['money', 'permission', 'saved-data', 'duplicate'];
+export const GUARDED = new RegExp(`@(?:${GUARDS.join('|')})(?![\\w-])`);
 const LINE_ID = /\b(?:T-\d+|TC-\d+|SCR-\d+(?:\.[\w-]+)+|FLW-\d+(?:\.[\w-]+)*|RUL-\d+|OP-\d+)\b/g;
 /** A missing world is not a failure of the app (design 7.5). */
 const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|ECONNREFUSED/i;
@@ -22,9 +23,32 @@ export function summarise(results: TestResult[], console: string[]): TestRun {
 
 interface PwAttempt { status?: string; duration?: number; error?: { message?: string }; errors?: { message?: string }[]; attachments?: { name: string; body?: string }[] }
 interface PwTest { status?: string; annotations?: { type: string; description?: string }[]; results?: PwAttempt[] }
-interface PwSpec { title: string; tags?: string[]; tests?: PwTest[] }
+interface PwSpec { id?: string; title: string; tags?: string[]; tests?: PwTest[] }
 interface PwSuite { title: string; file?: string; specs?: PwSpec[]; suites?: PwSuite[] }
-interface PwReport { suites?: PwSuite[]; errors?: { message?: string; location?: { file: string; line: number } }[] }
+export interface PwReport { suites?: PwSuite[]; errors?: { message?: string; location?: { file: string; line: number } }[] }
+
+const specsOf = (suite: PwSuite): PwSpec[] => [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specsOf)];
+const allSpecs = (raw: PwReport): PwSpec[] => (raw.suites ?? []).flatMap(specsOf);
+
+/** `guarded`: of those that failed, how many guard money, a permission, saved data or a double. */
+export function failures(raw: PwReport): { failed: number; guarded: number; all: number } {
+  const tests = allSpecs(raw).flatMap((s) => (s.tests ?? []).map((t) => ({ failed: t.status === 'unexpected', guarded: GUARDED.test([s.title, ...(s.tags ?? []).map((tag) => `@${tag.replace(/^@/, '')}`)].join(' ')) })));
+  const failed = tests.filter((t) => t.failed);
+  return { failed: failed.length, guarded: failed.filter((t) => t.guarded).length, all: tests.length };
+}
+
+/** A test that failed and passes in the second run is unsteady, as the runner says of its own retries. Every other answer stays the first one. */
+export function joinReruns(first: PwReport, again: PwReport): PwReport {
+  const later = new Map(allSpecs(again).flatMap((s) => (s.id && s.tests?.[0] ? [[s.id, s.tests[0]] as const] : [])));
+  for (const spec of allSpecs(first)) {
+    const test = spec.tests?.[0];
+    const next = spec.id ? later.get(spec.id) : undefined;
+    if (!test || !next || test.status !== 'unexpected') continue;
+    test.results = [...(test.results ?? []), ...(next.results ?? [])];
+    if (next.status === 'expected' || next.status === 'flaky') test.status = 'flaky';
+  }
+  return first;
+}
 
 export function readReport(raw: PwReport, files: { path: string; screen: string | null }[], folders: string[]): { results: TestResult[]; console: string[] } {
   const results: TestResult[] = [];

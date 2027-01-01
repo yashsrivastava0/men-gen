@@ -1,0 +1,35 @@
+import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { startCalls, type CallWorld } from '../../../runtime/testing/calls';
+
+const NOW = '2027-04-20T08:00:00Z';
+let world: CallWorld;
+beforeAll(async () => { world = await startCalls(); }, 40_000); // one server for the file
+beforeEach(async () => { await world.load({ base: 'typical', now: NOW }); }); // and a fresh world for each test
+afterAll(async () => { await world?.end(); });
+
+const borrow = (user: string, tool_id: string, days: number, send_key = 'k-1') => world.as(user).call('borrowTool', { tool_id, days, note: '', send_key });
+
+test('OP-06 borrowTool lends the tool to who asks, until today plus the days', async () => {
+  expect(await borrow('person-ada', 'tool-drill', 3)).toMatchObject({ ok: true });
+  // 20 April plus 3 days
+  expect(await world.data('Tool', 'tool-drill')).toMatchObject({ state: 'lent', lent_to: 'person-ada', back_on: '2027-04-23' });
+});
+
+test('RUL-001 14 days are allowed, 15 are not, and then nothing is saved', async () => {
+  expect(await borrow('person-ada', 'tool-drill', 15)).toMatchObject({ ok: false, code: 'not_valid' });
+  expect(await world.data('Tool', 'tool-drill')).toMatchObject({ state: 'free' });
+  expect(await borrow('person-ada', 'tool-drill', 14, 'k-2')).toMatchObject({ ok: true });
+});
+
+test('RUL-003 who comes second hears who has it, and the tool stays with the first', async () => {
+  await borrow('person-ada', 'tool-drill', 3);
+  expect(await borrow('person-ben', 'tool-drill', 2, 'k-2')).toMatchObject({ ok: false, code: 'taken_meanwhile', value: { name: 'Ada', back_on: '2027-04-23' } });
+  expect(await world.data('Tool', 'tool-drill')).toMatchObject({ lent_to: 'person-ada' });
+});
+
+test('RUL-004 OP-07 only the keeper puts a tool back on the shelf', async () => {
+  expect(await world.as('person-ben').call('giveBack', { tool_id: 'tool-saw' })).toMatchObject({ ok: false, code: 'not_allowed' });
+  expect(await world.data('Tool', 'tool-saw')).toMatchObject({ state: 'lent' });
+  expect(await world.as('person-kim').call('giveBack', { tool_id: 'tool-saw' })).toMatchObject({ ok: true });
+  expect(await world.data('Tool', 'tool-saw')).toMatchObject({ state: 'free', lent_to: null });
+});

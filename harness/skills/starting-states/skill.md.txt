@@ -28,12 +28,14 @@ Fields
 - base: typical, full, broken or empty. Everything you do not name comes from there.
 - rows: added, or changed when the id exists. remove: ids to take away, by thing.
 - user: the demo user on this phone; null is signed out. shared: kept values already on the phone.
-- internet: on, off, server_down. fail: a call that answers with a code; an empty code is a lost answer.
-- delay: a call that takes long, for the loading view. device: size, look, text_scale, reduced_motion, permissions.
+- internet: on, off, server_down.
+- "fail": [{ "call": "addTask", "code": "not_found" }]: that answer every time; "times": 1 for only the first. code "" is a lost answer, "!" a broken server.
+- "delay": [{ "call": "listTasks", "ms": 8000 }]: takes long, for the loading view.
+- device: size, look, text_scale, reduced_motion, permissions.
 
 Rules
 - Rows obey the store: references exist, choices are known, unique stays unique. An impossible world does not load.
-- Give your rows speaking IDs. Do not lean on IDs of the base set; it may change.
+- Use the rows your task shows by their IDs, and name only what is special. New rows get speaking IDs.
 - Always set now when a day or a time matters. Choose days far from month ends, unless that is the point.
 - Write the worlds your task lists, and one for a test that needs more. No others.
 

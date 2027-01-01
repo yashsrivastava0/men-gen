@@ -87,6 +87,25 @@ describe('a task that stops with a question (B1)', () => {
   });
 });
 
+describe('a shared change while a worker runs', () => {
+  const told = async (change: string | null): Promise<string[]> => {
+    const f = fake(record({ status: 'pending', role: 'kit', change }), { syncCopy: async () => 'c2' });
+    (f.p.d.state as unknown as { revisions: () => unknown }).revisions = () => [{ revision: 1, for: 'kit' }, { revision: 2, for: 'screen' }];
+    Object.assign(f.p.d.context, { concerns: (n: { for?: string }, role: string) => n.for === role, noteText: (n: { revision: number }) => `note ${n.revision}` });
+    Object.assign(f.p.flights, { needSeat: async () => {} });
+    let notes = async (): Promise<string[]> => ['never asked'];
+    (f.p.d.runner as unknown as { run: (s: { notes: typeof notes }) => unknown }).run = (s) => { notes = s.notes; return { result: new Promise(() => {}), pause: () => {}, stop: async () => {} }; };
+    await startWorker(f.p, 't', 'kit');
+    await settle();
+    await f.p.tasks.patch('t', { seen_revision: 0 });
+    const out = await notes();
+    expect(f.task()).toMatchObject({ seen_revision: 2, base_commit: 'c2' }); // its copy is up to date either way
+    return out;
+  };
+  it('is told to those it concerns', async () => expect(await told(null)).toEqual(['note 1']));
+  it('is not told inside a change of the user', async () => expect(await told('chg_1')).toEqual([]));
+});
+
 describe('a worker that was paused (B10)', () => {
   const saved = [{ message: { role: 'system', content: [{ type: 'text', text: 'You write calls.' }] } }, { message: { role: 'user', content: 'Write them.' } }];
   const started = async (end: Parameters<typeof afterWorker>[3]['kind'], problem?: 'budget' | 'billing') => {

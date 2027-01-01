@@ -4,10 +4,16 @@ import { expect, test } from '../../runtime/testing';
 test('SCR-003.t1 a booked member sees the place', async ({ world }) => { ... });   // the book line first in the title
 
 world.load('full')                  tests/<this screen>/states/full.json, or 'SCR-005/full' for another screen's
+A whole state file, tests/SCR-005/states/loading.json; leave out what you do not need:
+{ "about": "the list takes long", "base": "typical", "now": "2027-04-20T08:00:00Z", "user": "MEM-001",
+  "route": { "name": "class_details", "values": { "class_id": "CLS-01" } },
+  "rows": { "Booking": [{ "id": "BKG-009", "class": "CLS-01", "member": "MEM-001" }] },
+  "delay": [{ "call": "listBookings", "ms": 8000 }], "fail": [{ "call": "bookClass", "code": "class_full" }] }
+
 const phone = await world.phone()   the state's user; world.phone('MEM-002') another one; world.phone(null) signed out
 phone.open('class_details', { class_id: 'CLS-01' })    by route name, with the route's values
 phone.id('SCR-003.book')            a locator in the front screen; one row of a list: phone.id('SCR-005.row:BKG-001')
-phone.type(id, text)  phone.back()  phone.link(url)  phone.message('MSG-001', values)  phone.openAgain()  phone.idle()
+phone.type('SCR-003.note', 'text')  phone.back()  phone.link(url)  phone.message('MSG-001', values)  phone.openAgain()  phone.idle()
 (await phone.screen()).screen       the screen in front, such as 'SCR-004'; also .route and .values
 phone.internet('on' | 'off' | 'server_down')
 
@@ -22,7 +28,4 @@ world.fail('bookClass', 'class_full')  that code once; '' the answer is lost; '!
 world.clock.advance(ms)  world.clock.set('2027-04-20T08:00:00Z')  world.idle()  world.allow(/expected error line/)
 A sign-in code typed in a test is always 123456.
 
-A test of calls or rules is a vitest file (tests/calls/<area>/<name>.test.ts):
-import { expect, test } from 'vitest';  import { startCalls } from '../../../runtime/testing/calls';
-const world = await startCalls({ base: 'typical', now: '2027-04-20T08:00:00Z' });   then world.as(user).call(...), world.data(...), world.advance(ms), await world.end()
-The situation a test needs is in its own rows: startCalls({ base: 'typical', now: '...', rows: { Booking: [{ id: 'bkg-first', ... }] } }); rows are added, or changed when the id is in the base.
+A test of rules is a vitest file, tests/rules/<name>.test.ts: import { expect, test } from 'vitest'; and the function from '../../shared/rules/<topic>'.

@@ -1,0 +1,28 @@
+/** The values a practice test opens a screen with: also for a need that is no ID, such as the chosen size of a drink. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { practiceAnswers } from '../../../src/compose/practice/index.ts';
+import { stage } from '../../../src/compose/practice/test-stage.ts';
+import { bookSchema } from '../../../src/intake/book-schema.ts';
+import { convertBook } from '../../../src/intake/convert/index.ts';
+import { parseValues } from '../../../template/runtime/app/moving/values.ts';
+import { task } from './models.ts';
+
+const BOOK = join(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book/records.json');
+
+const book = () => convertBook(bookSchema.parse(JSON.parse(readFileSync(BOOK, 'utf8'))), { bookHash: 'x', answers: { country: 'IN', currency: 'INR' }, assets: {} }).model;
+
+it('every value a screen needs comes from a demo row and fits its type, or the app would send the test elsewhere', () => {
+  const model = book();
+  for (const s of Object.values(model.screens)) {
+    const { values } = stage(model, s);
+    expect(parseValues(s.needs, values).wrong, `${s.id}: ${JSON.stringify(values)}`).toEqual([]);
+  }
+});
+
+it('a field starts with what the book says, so a button that hands it on is taken by the next screen', () => {
+  const made = practiceAnswers(book(), task({ role: 'screen', kind: 'screen', screen: 'SCR-002', screens: ['SCR-002'] }));
+  const code = made.files.find((f) => f.path.endsWith('SCR-002/Screen.tsx'))!.content;
+  expect(code).toContain("const form = { size: typed.size ?? 'regular', milk: typed.milk ?? 'none', extra_shot: typed.extra_shot ?? false, vanilla: typed.vanilla ?? false, quantity: typed.quantity ?? 1 };");
+});

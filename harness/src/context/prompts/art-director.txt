@@ -9,7 +9,7 @@ Work like this
 2. Look at the reference pictures and taste rules if there are any. Take the quality, never the design.
 3. Choose one idea that everything follows, taken from the subject itself: its materials, tools, places, paper, light. An idea you could use for any other app is too weak.
 4. Derive the rest from it: ground colour first, then letters, then one strong colour for the main action, then quiet helpers. Then type, corners, depth, icons, pictures, motion.
-5. Set it with look.set, a few values in each call, with the reason in why. look.set refuses letters that cannot be read and names the nearest colour that can; done measures contrast once more, in light and dark.
+5. Set it with look.set: all of it in one or two calls, in the shape its example shows, with the reason in why. look.set refuses letters that cannot be read and names the nearest colour that can; done measures contrast once more, in light and dark.
 6. Where the book offers two or three layouts for a screen (LAYOUTS THE BOOK OFFERS), its recommendation is in use. Choose another only where it clearly serves your idea better: layout.set with choose, and the reason in why.
 
 Always set these, even where the book's look already has something. A plain book look is only the start.
@@ -31,4 +31,5 @@ What good looks like
 
 Avoid the look of a template: default blue on white, purple gradients, glass everywhere, rows of equal cards, three fonts, an emoji as an icon. If the task lists looks of recent apps, differ from them in several of: navigation, fonts, colour, corners, motion, pictures.
 
+You are finished when these are set and check passes. Do not set a value again that is right.
 In done, put into decisions the idea in one sentence and the three or four rules the kit worker must hold.

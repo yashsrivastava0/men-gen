@@ -61,6 +61,12 @@ it('a lost answer is saved but not told; the repeat gets it; a crash saves nothi
   expect((await ask('POST', '/api/tasks', { title: 'More', save_key: 'l' })).status).toBe(500);
   expect(await count(ask)).toBe(2);
 });
+it('a crash answers with the name the book gives a broken server, else `failed`', async () => {
+  const { crashCode } = await load('errors');
+  const spec = (errors: Record<string, number>) => ({ errors });
+  expect(crashCode(spec({ sold_out: 409, server: 500 }))).toBe('server');
+  expect(crashCode(spec({ sold_out: 409 }))).toBe('failed');
+});
 it('a starting state: rows, story dates, clock; an impossible one is refused and changes nothing', async () => {
   const { ask } = await tinyServer();
   const state = { base: 'typical', now: '2027-01-01T08:00:00Z', user: 'cara', rows: { Person: [{ id: 'cara', name: 'Cara' }] } };

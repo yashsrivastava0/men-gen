@@ -15,6 +15,8 @@ export interface Tones {
   success: string; onSuccess: string;
   warning: string; onWarning: string;
   error: string; onError: string;
+  /** words and lines that say what is wrong, straight on the ground or on a card; `onError` is for letters on the error colour */
+  wrong: string;
   disabled: string; onDisabled: string;
   /** the ring around what the keyboard is on */
   focus: string;
@@ -24,6 +26,18 @@ export function coloursOf(look: LookSpec, side: 'light' | 'dark'): Record<string
   const colours: Record<string, string> = {};
   for (const [role, pair] of Object.entries(look.colours)) colours[role] = pair[side];
   return colours;
+}
+
+/** How far two colours stand apart for the eye, 1 to 21 (WCAG). What is no plain #rrggbb counts as apart. */
+function contrast(a: string, b: string): number {
+  const light = (colour: string): number | null => {
+    const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour);
+    if (!hex) return null;
+    const [r, g, blue] = hex.slice(1).map((part) => parseInt(part, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+  };
+  const [one, two] = [light(a), light(b)];
+  return one === null || two === null ? 21 : (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
 }
 
 export function tonesOf(colours: Record<string, string>): Tones {
@@ -45,12 +59,16 @@ export function tonesOf(colours: Record<string, string>): Tones {
   const second = find(['second', 'secondary', 'accent_2'], main);
   const line = find(['line', 'border', 'edge', 'outline'], quiet);
   const disabled = find(['disabled', 'off', 'grey'], line);
+  const error = find(['error', 'danger', 'wrong'], card);
+  const onError = on('error', onGround);
+  // one look has a red surface with white letters, another a pale one with red letters: the one of the two that can be read here
+  const wrong = [error, onError].find((colour) => Math.min(contrast(colour, ground), contrast(colour, card)) >= 4.5) ?? onGround;
   return {
     ground, onGround, card, onCard: on('card', onGround), quiet,
     main, onMain: on('main', ground), second, onSecond: on('second', ground), line,
     success: find(['success', 'good'], card), onSuccess: on('success', onGround),
     warning: find(['warning', 'caution'], card), onWarning: on('warning', onGround),
-    error: find(['error', 'danger', 'wrong'], card), onError: on('error', onGround),
+    error, onError, wrong,
     disabled, onDisabled: on('disabled', quiet), focus: find(['focus', 'focus_ring'], onGround),
   };
 }

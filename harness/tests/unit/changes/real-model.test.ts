@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
 import type { ChangeRecord, RequestItem } from '../../../src/contracts/index.ts';
 import { answerByCode, callSignature } from '../../../src/changes/requests/answer-by-code.ts';
-import { readByRules } from '../../../src/changes/wishes/read-wish.ts';
-import { exportsOf } from '../../../src/changes/index.ts';
+import { specText } from '../../../src/changes/wishes/say.ts';
+import { readByRules, readWish } from '../../../src/changes/wishes/read-wish.ts';
+import { exportsOf, type ChangesDeps } from '../../../src/changes/index.ts';
 import { modelIds } from '../../../src/changes/requests/guard.ts';
 
 const store = createAppModelStore();
@@ -43,6 +44,46 @@ describe('operations on the real app model', () => {
     const result = store.apply(model, reading.operations, { actor: 'editor', by: 'chg_1', add_only: false, user_change: true });
     expect(result).toMatchObject({ ok: true });
     if (result.ok) expect([...modelIds(model)].every((id) => modelIds(result.model).has(id))).toBe(true);
+  });
+  /** a model that gives these answers one by one, and what it was asked */
+  const reader = (...answers: object[]) => {
+    const asked: { system: string; user: string }[] = [];
+    const deps = {
+      config: { live: true }, state: { build: () => ({ id: 'bld_1', phase: '6' }) }, models: store,
+      modelPort: { ask: async (_job: string, _who: unknown, prompt: { system: string; user: string }) => { asked.push(prompt); return { text: JSON.stringify(answers.shift() ?? {}), cost_micro_usd: 1 }; } },
+    } as unknown as ChangesDeps;
+    return { asked, read: (wish: string) => readWish(deps, { id: 'chg_1', wish, at_screen: null, at_element: null } as ChangeRecord, model, null, new AbortController().signal) };
+  };
+  const words = Object.entries(model.words[main]!).map(([key, w]) => ({ key, text: (w as { text: string }).text }));
+
+  it('wish: a text given word for word is changed by the rules, and no model is paid', async () => {
+    const once = words.find((w) => /^[\w ]+$/.test(w.text) && words.filter((x) => x.text.includes(w.text)).length === 1)!;
+    const r = reader();
+    expect(await r.read(`Change the text "${once.text}" to "Something else".`)).toMatchObject({ kind: 'words', operations: [{ op: 'word.set_text', key: once.key, text: 'Something else' }], question: null });
+    expect(r.asked).toEqual([]);
+  });
+  it.each([['Use a side menu instead of the bar at the bottom.', 'side-menu'], ['use a hub for the main places', 'hub']])('wish: "%s" is read by the rules, and keeps the places', async (wish, kind) => {
+    const r = reader();
+    const read = await r.read(wish);
+    const made = store.apply(model, read.operations, { actor: 'editor', by: 'chg_1', add_only: false, user_change: true });
+    expect([r.asked.length, made.ok && made.model.look.navigation]).toEqual([0, { ...model.look.navigation, kind }]);
+  });
+  it('wish: the model reads what the operations take and what the look is now, and is told once why they were refused', async () => {
+    const look = { kind: 'look', understanding: 'The main colour is a deep blue.' };
+    const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' } }, why: 'asked' }];
+    const r = reader({ ...look, operations: [{ op: 'colour.change', to: 'blue' }] }, { ...look, operations: good });
+    expect(await r.read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: good });
+    expect(r.asked[0]!.system).toContain('look.set(');
+    expect(r.asked[0]!.user).toContain(`colour main: light ${model.look!.colours['main']!.light}`);
+    expect(r.asked[1]!.user).toContain('There is no operation "colour.change"');
+    // refused twice: the editor makes it with its tools, from the wish as typed
+    const bad = { ...look, operations: [{ op: 'colour.change' }] };
+    expect(await reader(bad, bad).read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: [] });
+  });
+  it('wish: the plan of a big new piece says what is added, in the words of the app', () => {
+    const planned = store.apply(model, [{ op: 'thing.add', thing: { name: 'Gift', label: 'gift card', means: 'a card', fields: [{ name: 'for_whom', type: 'text', required: true }] }, why: 'w' }], { actor: 'code', by: 'chg_1', add_only: true, user_change: true });
+    if (!planned.ok) throw new Error(planned.why);
+    expect(specText(model, planned.model, 'Gift cards')).toMatch(/^Gift cards\. This is more .*\n- New data: gift card, with for whom\nIt takes longer.*Shall I build it\?$/);
   });
   it('the guard reads every way to export', () => {
     expect([...exportsOf('a.tsx', 'const a = 1; export { a as b }; export * from "./x"; export const { c } = q; export default function D() {} export type E = 1; export interface F {}').keys()].sort())

@@ -16,7 +16,8 @@ export async function lintFiles(o: { appDir: string; template: string; files: st
   const settings = join(o.template, 'eslint.config.js');
   if (!(await exists(program))) return { why: 'ESLint is not in the libraries of the copy' };
   if (!(await exists(settings))) return { why: 'the template has no eslint.config.js' };
-  const cmd = [program, '--config', settings, '--no-inline-config', '--format', 'json', '--cache', '--cache-location', join(o.appDir, '.out/eslint/'), ...files];
+  // staging is made anew for each batch and keeps only .out/cache: without the cache the whole app was linted again each time
+  const cmd = [program, '--config', settings, '--no-inline-config', '--format', 'json', '--cache', '--cache-location', join(o.appDir, '.out/cache/eslint/'), ...files];
   let run;
   try {
     run = await o.processes.run(cmd, { cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [join(o.appDir, '.out')], ...(o.signal ? { signal: o.signal } : {}) });

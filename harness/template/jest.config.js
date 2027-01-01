@@ -1,6 +1,12 @@
 // Component tests with React Native's own test tools. Rules and calls run in Vitest, screens in Playwright.
+const BABEL = '\\.[jt]sx?$';
+const [, babelOptions] = require('jest-expo/jest-preset').transform[BABEL];
+
 module.exports = {
   preset: 'jest-expo',
+  // one store of transformed files for every copy of an app (see jest-babel.js)
+  id: 'app',
+  transform: { [BABEL]: ['<rootDir>/tests/generated/jest-babel.js', babelOptions] },
   testMatch: ['<rootDir>/tests/**/*.unit.test.ts?(x)', '<rootDir>/frontend/**/*.test.ts?(x)'],
   testPathIgnorePatterns: ['/node_modules/', '/.out/', '/.expo/'],
   modulePathIgnorePatterns: ['<rootDir>/.out/'],

@@ -1,36 +1,44 @@
 /** SCR-002: what is on the shelf. Asked again every five seconds while it is in front. */
-import { ButtonBase, Screen as Frame, ToolRow, Txt } from '@kit';
-import { format, go, loadAgain, say, server, tid, useAction, useCall, useShared } from '@runtime';
+import { ButtonBase, CouldNotLoad, Empty, List, Loading, Outcome, Screen, ToolRow, Txt } from '@kit';
+import { format, go, say, server, tid, useAction, useCall, useShared } from '@runtime';
+import type { CallTypes } from '@generated/calls';
 
-export default function Screen() {
+type Tool = CallTypes['listTools']['out']['tools'][number];
+
+export default function ToolList() {
   const me = useShared('me');
   const shelf = useCall(server.listTools, {});
-  const leave = useAction(server.signOut, { id: 'SCR-002.sign_out' });
-  const tools = shelf.value?.tools ?? null;
-  const free = tools?.filter((tool) => tool.state === 'free').length ?? 0;
-  const line = (tool: NonNullable<typeof tools>[number]) =>
-    tool.state === 'free' ? say('tool_list.free', { fee: format.money(tool.fee) })
-    : tool.lent_to_name === me?.name ? say('tool_list.lent_to_you', { day: format.day(tool.back_on, 'short') })
-    : say('tool_list.lent', { name: tool.lent_to_name ?? '', day: format.day(tool.back_on, 'short') });
+  const signOut = useAction(server.signOut, { id: 'SCR-002.sign_out', onDone: () => go.sign_in({}, { first: true }) });
+
+  const tools = shelf.value?.tools ?? [];
+  const free = tools.filter((tool) => tool.state === 'free').length;
+  const lineOf = (tool: Tool) => {
+    if (tool.state === 'free') return say('tool_list.free', { fee: format.money(tool.fee) });
+    const day = format.day(tool.back_on, 'short');
+    return tool.lent_to_name === me?.name ? say('tool_list.lent_to_you', { day }) : say('tool_list.lent', { name: tool.lent_to_name, day });
+  };
+
   return (
-    <Frame testID="SCR-002" aboveBar>
-      <Txt role="title" heading={1} testID="SCR-002.title">{say('tool_list.title')}</Txt>
+    <Screen testID="SCR-002" scroll={false} gap={1}
+      header={{ title: say('tool_list.title'), testID: 'SCR-002.title', large: true }}
+      foot={<><Outcome of={signOut} showDone={false} /><ButtonBase testID="SCR-002.sign_out" label={say('tool_list.sign_out')} busy={signOut.busy} onPress={() => signOut.run({})} /></>}>
       {me?.name ? <Txt testID="SCR-002.hello">{say('tool_list.hello', { name: me.name })}</Txt> : null}
-      {tools === null && shelf.state === 'loading' ? <Txt testID="SCR-002.m.loading">{say('tool_list.m.loading')}</Txt> : null}
-      {tools === null && shelf.state !== 'loading' ? (
+      {!shelf.value && shelf.state === 'loading' ? <Loading testID="SCR-002.m.loading" label={say('tool_list.m.loading')} /> : null}
+      {!shelf.value && shelf.state !== 'loading' ? (
+        <CouldNotLoad testID="SCR-002.m.load_failed" text={say('tool_list.m.load_failed')}
+          again={{ testID: 'SCR-002.try_again', label: say('common.try_again'), onPress: shelf.again }} />
+      ) : null}
+      {shelf.value && tools.length === 0 ? <Empty testID="SCR-002.m.empty" text={say('tool_list.m.empty')} /> : null}
+      {tools.length > 0 ? (
         <>
-          <Txt live testID="SCR-002.m.load_failed">{say('tool_list.m.load_failed')}</Txt>
-          <ButtonBase testID="SCR-002.try_again" label={say('common.try_again')} onPress={() => loadAgain('listTools')} />
+          <Txt testID="SCR-002.count" tone="quiet">{say(free === 1 ? 'tool_list.count.one' : 'tool_list.count.other', { count: free })}</Txt>
+          <List items={tools} keyOf={(tool) => tool.id} gap={1}
+            row={(tool) => (
+              <ToolRow testID={tid('SCR-002.open', tool.id)} nameID={tid('SCR-002.tool_name', tool.id)} lineID={tid('SCR-002.tool_line', tool.id)}
+                name={tool.name} line={lineOf(tool)} lent={tool.state === 'lent'} onPress={() => go.tool_show({ tool_id: tool.id })} />
+            )} />
         </>
       ) : null}
-      {tools?.length === 0 ? <Txt testID="SCR-002.m.empty">{say('tool_list.m.empty')}</Txt> : null}
-      {tools?.length ? <Txt tone="quiet" testID="SCR-002.count">{say(free === 1 ? 'tool_list.count.one' : 'tool_list.count.other', { count: free })}</Txt> : null}
-      {tools?.map((tool) => (
-        <ToolRow key={tool.id} testID={tid('SCR-002.open', tool.id)} nameID={tid('SCR-002.tool_name', tool.id)} lineID={tid('SCR-002.tool_line', tool.id)}
-          name={tool.name} line={line(tool)} lent={tool.state === 'lent'} onPress={() => go.tool_show({ tool_id: tool.id })} />
-      ))}
-      <ButtonBase testID="SCR-002.sign_out" label={say('tool_list.sign_out')} busy={leave.busy}
-        onPress={async () => { const done = await leave.run({}); if (done?.ok) go.sign_in({}, { first: true }); }} />
-    </Frame>
+    </Screen>
   );
 }

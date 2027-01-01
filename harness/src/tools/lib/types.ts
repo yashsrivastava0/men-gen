@@ -53,6 +53,7 @@ export interface Session {
   editMisses: Map<string, number>;
   pictures: number;
   lastPicture: string | null;
+  lastElements: string | null;
   lastShot: string | null;
   cannotRefused: boolean;
   reported: { question: string; screen: string }[];

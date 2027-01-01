@@ -1,4 +1,4 @@
-import { readdir, readlink } from 'node:fs/promises';
+import { readFile, readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { exists } from '../../../src/core/index.ts';
@@ -28,6 +28,26 @@ describe('a batch (design 4.12)', () => {
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass', 'fail', 'pass', 'pass']);
     expect(tasks[2]!.done_failures).toBe(1);
     expect(await w.live('frontend/screens/SCR-3/Screen.tsx')).toBe('empty');
+  });
+  test('the web build runs beside the checks, and has ended before another batch is staged', async () => {
+    const said: string[] = [];
+    const { buildWeb } = w.deps.trials;
+    const { check } = w.deps.checks;
+    let begun = (): void => {};
+    const building = new Promise<void>((done) => { begun = done; });
+    w.deps.trials.buildWeb = async (dir, o) => {
+      said.push('build');
+      begun();
+      if (said.length === 1) await new Promise<void>((done) => o!.signal!.addEventListener('abort', () => done())); // a slow one
+      said.push('built');
+      return buildWeb(dir, o);
+    };
+    w.deps.checks.check = async (o) => { await building; return check(o); }; // never answers if the build waits for it
+    const { resetStaging } = w.deps.workspace;
+    w.deps.workspace.resetStaging = async (commit) => { said.push('stage'); return resetStaging(commit); };
+    const verdicts = await all(w, [await w.screenTask('SCR-1', 'TYPEBAD'), await w.screenTask('SCR-2', 'good')]);
+    expect(verdicts.map((v) => v.verdict)).toEqual(['fail', 'pass']);
+    expect(said.slice(said.indexOf('build'))).toEqual(['build', 'built', 'stage', 'build', 'built']);
   });
   test('two tasks that only together break the build: the later one is charged', async () => {
     const tasks = [await w.screenTask('SCR-1', 'HALF'), await w.screenTask('SCR-2', 'HALF')];
@@ -112,6 +132,26 @@ describe('a batch (design 4.12)', () => {
     expect(weak!.text).toContain('proves_nothing');
     // these runs are meant to fail, so what is not there is waited for briefly
     expect(new Set(w.calls.asked.map((o) => (o as { quick?: boolean }).quick))).toEqual(new Set([true]));
+  });
+  test('all writers of a batch are tried on the same two empty apps, and a built page stays real (S13)', async () => {
+    const isStub = (text: string): boolean => text === 'empty' || text === 'shell';
+    w.deps.generators = { ...w.deps.generators, isStub };
+    await all(w, [await w.screenTask('SCR-5', 'good')]);
+    const { buildWeb } = w.deps.trials;
+    const apps: string[] = [];
+    w.deps.trials.buildWeb = async (dir, o) => {
+      if (dir.includes('gate-')) apps.push((await Promise.all(SCREENS.map((s) => readFile(`${dir}/frontend/screens/${s}/Screen.tsx`, 'utf8')))).join(' '));
+      return buildWeb(dir, o);
+    };
+    const writer = (s: string) => w.task(s, { [`tests/${s}/screen.ts`]: 'x' }, { role: 'test-writer', lease: [`tests/${s}/`] });
+    w.mem.tasks.push({ ...(await writer('SCR-4')), id: 'tsk_later', status: 'running' }); // somebody still writes: the two are made before they are asked for
+    w.gate.tick();
+    const both = ['empty empty empty empty good', 'shell shell shell shell good'];
+    await expect.poll(() => apps, { timeout: 8000 }).toEqual(both);
+    apps.length = 0;
+    const verdicts = await all(w, await Promise.all(['SCR-1', 'SCR-2', 'SCR-3'].map(writer)));
+    expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass', 'pass']);
+    expect([...new Set(apps)].sort()).toEqual(both); // the same content, so build-web makes each once
   });
   test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
     const before = w.calls.tests;

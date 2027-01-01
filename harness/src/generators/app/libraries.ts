@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import type { Settings } from '../../contracts/index.ts';
 import { canonicalJson } from '../../core/index.ts';
 
+/** src/context/app-block.ts gives the lines from here on to every worker who writes code */
+const TOLD = 'LIBRARIES THE OWNER ADDED:';
 const readText = (path: string): Promise<string | null> => readFile(path, 'utf8').catch(() => null);
 
 /** Writes them into the new app; the answer is what is wrong when one is not installed, else null. */
@@ -20,11 +22,11 @@ export async function addLibraries(appDir: string, libraries: Settings['librarie
   const pack = JSON.parse((await readText(join(appDir, 'package.json'))) ?? '{}') as { dependencies?: Record<string, string> };
   pack.dependencies = { ...pack.dependencies, ...Object.fromEntries(wanted.map(([name, l]) => [name, l.version])) };
   await writeFile(join(appDir, 'package.json'), `${JSON.stringify(pack, null, 2)}\n`);
-  // outside runtime/, which `resume --move-over` takes whole from the template; the lint reads this list
+  // outside runtime/, which `resume --move-over` takes whole from the template; the lint and the house rules read this list
   await writeFile(join(appDir, 'shared/libraries.json'), canonicalJson(Object.fromEntries(wanted.map(([name, l]) => [name, l.use]))));
   const sheet = await readText(join(appDir, 'runtime/api-sheet.txt'));
   if (sheet !== null) {
-    await writeFile(join(appDir, 'runtime/api-sheet.txt'), `${sheet.trimEnd()}\n\nLIBRARIES THE OWNER ADDED: import them by name where they fit. Any other new library needs request, kind "library".\n`
+    await writeFile(join(appDir, 'runtime/api-sheet.txt'), `${sheet.split(TOLD)[0]!.trimEnd()}\n\n${TOLD} import them by name where they fit. Any other new library needs request, kind "library".\n`
       + `${wanted.map(([name, l]) => `- ${name} ${l.version}: ${l.use}`).join('\n')}\n`);
   }
   return null;

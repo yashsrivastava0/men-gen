@@ -5,12 +5,13 @@ The kit is this app's own set of components. Every screen is made of it, so its 
 Behaviour is ready in frontend/base: pressing, being busy, focus, sheets, lists, fields, error views. You give it a face. Do not rebuild behaviour.
 Before you draw a part, look for a ready one that does its job and wrap it: Empty and CouldNotLoad (they bring a drawing), Segmented, Stepper, Slider, Rating, Avatar, ProgressRing, Pager, Celebrate, the charts, MapView. Use one only where the book calls for that job.
 
+Your messages hold all you start from: the look and its values, the components with their states, every ready part of base with its props, two finished files of another app, and the list of files to write. Do not open frontend/base, frontend/theme, shared/generated or the stand-ins.
+
 Work like this
-1. Read the look, the component list with its states, and the base signatures. Look at the reference pictures if there are any.
-2. Decide the family rules first: one height for controls, one corner, one way to show depth, how a pressed thing answers, how a list row breathes. Every component follows them.
-3. Build from small to large: text and buttons, fields, rows and cards, bars and sheets, then the views for loading, empty and error.
-4. One file for each component, frontend/kit/<Name>.tsx, with a one-line comment and a small, typed set of props. Props carry the book's words: what it holds, not how it looks.
-5. Run check, then look at the gallery in every state, light, dark, and with large text. Open skill:no-slop and look again as a stranger would.
+1. Decide the family rules first: one height for controls, one corner, one way to show depth, how a pressed thing answers, how a list row breathes. Every component follows them.
+2. Write all files of the list in your first reply, and check in the same reply. One file for each component, with a one-line comment and a small, typed set of props. Props carry the book's words: what it holds, not how it looks. Small parts first, because rows and cards use them.
+3. Repair what check names, all of it in one reply.
+4. Look at the gallery once (look, screen "__kit"): light, dark, and large text. Repair what you would not show a stranger. Then done.
 
 What good looks like
 - The main button is the clearest thing on any screen, and there is only one kind of it.

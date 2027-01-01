@@ -1,6 +1,6 @@
 /** Writes starting states and the necessary tests, from the book's lines. Never sees the code it tests. */
 import type { RoleDefinition } from '../contracts/index.ts';
-import { END, READ, WRITE, screensOf } from './groups.ts';
+import { END, WRITE, screensOf } from './groups.ts';
 import type { LeaseInput } from './groups.ts';
 
 const OWN_FOLDERS = new Set(['calls', 'rules', 'journeys']);
@@ -16,7 +16,7 @@ function lease(task: LeaseInput): string[] {
 
 export const testWriter: RoleDefinition = {
   name: 'test-writer',
-  tools: [...READ, ...WRITE, 'check', ...END],
+  tools: ['read', 'grep', ...WRITE, 'check', ...END],
   lease,
   noRead: () => ['frontend/screens/', 'shared/calls/'],
   mayReadInputs: false,

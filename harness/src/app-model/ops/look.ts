@@ -4,6 +4,7 @@ import { fontCatalogue } from '../../core/index.ts';
 import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
+import { lookShape } from './look-shape.ts';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const LEAST = 4.5;
@@ -46,21 +47,24 @@ function checkFamilies(fonts: { family: string }[], owned: string[]): void {
 
 export const lookOps: Operation[] = [
   operation({
-    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}. \`navigation.kind\`: bottom-bar (up to 5 places), side-menu (a Menu button and a panel, up to 8), hub (the first place shows tiles of the others, up to 8) or none.`, who: ['art-director', 'editor', 'code'],
+    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}. \`navigation.kind\`: bottom-bar (up to 5 places), side-menu (a Menu button and a panel, up to 8), hub (the first place shows tiles of the others, up to 8) or none. The example shows the shape of every value, not a taste.`, who: ['art-director', 'editor', 'code'],
     args: lookRecord.omit({ by: true, colours: true, motion: true, navigation: true }).partial().extend({
       colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
       navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
     }).shape,
     example: {
-      colours: { main: { light: '#1F5A3D', dark: '#7BD6A0' }, on_main: { light: '#FFFFFF', dark: '#0B2A1B' } }, corner: 12,
-      character: { in_short: 'A calm shop counter: warm paper, one deep green.', must_hold: ['one green thing on each screen'], must_not: ['grey cards on white'] },
+      colours: { main: { light: '#1F5A3D', dark: '#7BD6A0' }, on_main: { light: '#FFFFFF', dark: '#0B2A1B' } },
       fonts: [
-        { role: 'title', family: 'Lora', points: 24, weight: 600, line_height: 30, note: 'names of things', tracking: -0.02 },
-        { role: 'body', family: 'Inter', points: 16, weight: 400, line_height: 24, note: 'everything that is read' },
+        { role: 'title', family: 'Young Serif', points: 24, weight: 400, line_height: 1.25, note: 'Titles of pages and sections', tracking: -0.02 },
+        { role: 'body', family: 'Commissioner', points: 16, weight: 400, line_height: 1.45, note: 'Sentences and fields' },
       ],
-      motion: [{ name: 'item_added', what: 'the new row slides in', why: 'shows that it was saved', how_fast: 'quick', duration_ms: 200, easing: 'ease-out', without_motion: 'the row is there at once' }],
-      parts: { ItemRow: { looks: 'paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },
+      corner: 12, button_corner: 999, spacing: 8, elevation: 'line', page_motion: 'slide',
+      motion: [{ name: 'press', what: 'The touched thing darkens', why: 'Answers the touch', how_fast: 'very quick', duration_ms: 100, easing: 'ease-out', without_motion: 'The colour changes at once' }],
+      character: { in_short: 'A quiet counter with one bright sign.', must_hold: ['One strong colour, used rarely'], must_not: ['Shadows'] },
+      parts: { ItemRow: { looks: 'Paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },
+      navigation: { kind: 'bottom-bar' }, pictures: 'Daylight, close, plain ground, quiet',
     },
+    shape: (args, model) => lookShape(args, model.look),
     run(d, { colours = {}, motion = [], parts, navigation, patterns, drop_colours: drop = [], ...rest }) {
       const look = d.model.look;
       const before = structuredClone(look);

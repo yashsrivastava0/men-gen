@@ -27,6 +27,9 @@ test('look, tap and logs on one slot', { timeout: 50_000 }, async () => {
     const seen = await f.trials.look({ ...at, screen: 'SCR-001', device: 'web-small' });
     expect(seen.text).toMatch(/^look: SCR-001, state typical, web-small/);
     expect(seen.text).toContain('SCR-001.title "Hello"');
+    expect(seen.text).toContain('SCR-001.add button "Add"'); // the words on it: a button's `value` is empty
+    expect(seen.text).toContain('word broken over two lines in SCR-001.narrow: "Collected" has too little room');
+    expect(seen.text).toContain('SCR-001.row "A row"'); // a list item's `value` is a number
     expect(seen.text).toContain('small target SCR-001.tiny (20 by 20)');
     expect(seen.text).toMatch(/contrast 1\.\d in SCR-001\.pale/);
     expect(existsSync(join(f.paths.root, seen.shot ?? 'none'))).toBe(true);

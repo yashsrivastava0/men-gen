@@ -1,66 +1,138 @@
 ---
 name: build-a-screen
-description: "The shape of a screen file, from data to buttons to the empty view."
+description: "Two finished screen files, whole: one thing with a form and its buttons, and a list."
 roles: [example, screen, fixer, editor]
-version: 2
+version: 3
 source: ours
 ---
-Order of a screen file: data, what is worked out from it, buttons, then the drawing. Names below are an example; yours come from the sheet and the lists of calls, words and components.
+Two finished screens of another app (a house that lends tools). Copy the form, not the names or the layout: yours come from the sheet. FeeLine and ToolRow are parts of that app's kit.
 
+One thing, a field and two buttons
 ```tsx
-import { format, go, say, server, tid, useAction, useCall, useToday } from '@runtime';
-import { Bone, Column, CouldNotLoad, Loading, Outcome, Row, Screen, Txt } from '@kit';
+/** SCR-003: one tool, and borrowing it. The typed line is kept on the phone until it is sent. */
+import { ButtonBase, Column, CouldNotLoad, FeeLine, Field, Loading, Outcome, Picture, Screen, Txt } from '@kit';
+import { format, go, newMark, say, server, shared, useAction, useCall, useShared, useToday } from '@runtime';
+import { backOn, costOf, LEND_DAYS } from '@rules';
 import type { RouteValues } from '@generated/routes';
 
-export default function TaskShow({ task_id }: RouteValues['task_show']) {
-  const task = useCall(server.getTask, { task_id });
-  const done = useAction(server.markTaskDone, { id: 'SCR-007.done', about: task_id, onDone: () => go.back() });
-  // ...
-}
-```
+export default function ToolShow({ tool_id }: RouteValues['tool_show']) {
+  // 1. data
+  const today = useToday();
+  const me = useShared('me');
+  const draft = useShared('borrow_draft');
+  const answer = useCall(server.getTool, { tool_id });
 
-Data
-- useCall gives { value, loadedAt, state, code, refreshing, again }; state is loading, ready, failed or no_internet. value is the last good answer, also when the newest try failed. Draw it, and say that it is old.
-- Four cases, in this order: no value and still loading; no value and failed; a value that is empty; a value.
+  // 2. one action for each button that writes
+  const borrow = useAction(server.borrowTool, { id: 'SCR-003.borrow', onDone: () => shared.borrow_draft.empty() });
+  const giveBack = useAction(server.giveBack, { id: 'SCR-003.give_back' });
 
-```tsx
-if (!task.value) {
+  // 3. no value yet: loading, gone, or could not load
+  const tool = answer.value?.tool;
+  const header = { title: tool?.name ?? '', testID: 'SCR-003.title', back: { testID: 'SCR-003.back', label: say('common.back') } };
+  if (!tool) {
+    return (
+      <Screen testID="SCR-003" header={header}>
+        {answer.state === 'loading' ? <Loading testID="SCR-003.m.loading" label={say('tool_show.m.loading')} /> : null}
+        {answer.state !== 'loading' && answer.code === 'not_found' ? <Txt testID="SCR-003.m.not_found" live>{say('tool_show.m.not_found')}</Txt> : null}
+        {answer.state !== 'loading' && answer.code !== 'not_found' ? (
+          <CouldNotLoad testID="SCR-003.m.load_failed" text={say('tool_show.m.load_failed')}
+            again={{ testID: 'SCR-003.try_again', label: say('common.try_again'), onPress: answer.again }} />
+        ) : null}
+      </Screen>
+    );
+  }
+
+  // 4. what is worked out from the value
+  const mine = draft?.tool_id === tool_id ? draft : null; // a draft of another tool is not this one's
+  const note = mine?.note ?? '';
+  const send_key = mine?.send_key ?? newMark(); // the same mark when the same borrowing is sent again
+  const keep = (text: string) => shared.borrow_draft.set({ tool_id, note: text, send_key });
+  const day = format.day(tool.back_on, 'short');
+  const where = tool.state === 'free' ? say('tool_show.free')
+    : tool.lent_to_name === me?.name ? say('tool_show.lent_to_you', { day }) : say('tool_show.lent', { name: tool.lent_to_name, day });
+
+  // the sentences after the touch say a day: the one of the answer, written as the sheet says
+  const until = (borrow.outcome?.value as { back_on?: string } | null)?.back_on ?? tool.back_on;
+
+  // 5. the page, from top to bottom as the sheet lists it
   return (
-    <Screen testID="SCR-007">
-      {task.state === 'loading'
-        ? <Loading label={say('app.loading')}><Bone height={28} width="70%" /><Bone height={96} /></Loading>
-        : <CouldNotLoad text={say('app.not_loaded')} again={{ testID: tid('SCR-007.again'), label: say('app.again'), onPress: task.again }} />}
+    <Screen testID="SCR-003" header={header} gap={2}>
+      {tool.picture ? <Picture testID="SCR-003.picture" source={tool.picture} alt={say('tool_show.picture', { tool: tool.name })} ratio={1.6} corner={14} /> : null}
+      <Column gap={0.5}>
+        <FeeLine testID="SCR-003.fee" words={say('tool_show.fee', { fee: format.money(tool.fee) })} />
+        <Txt testID="SCR-003.where">{where}</Txt>
+      </Column>
+      {me?.role === 'Neighbour' ? (
+        <Column gap={1}>
+          {tool.state === 'free' ? <Txt testID="SCR-003.back_by">{say('tool_show.back_by', { day: format.day(backOn(today, LEND_DAYS), 'short'), total: format.money(costOf(tool.fee, LEND_DAYS)) })}</Txt> : null}
+          <Field testID="SCR-003.note" label={say('tool_show.note')} value={note} onChange={keep} max={80} rows={2} />
+          <ButtonBase testID="SCR-003.borrow" label={say('tool_show.borrow')} busy={borrow.busy} blocked={tool.state === 'lent' ? say('tool_show.borrow.not_1') : null}
+            onPress={() => { keep(note); return borrow.run({ tool_id, days: LEND_DAYS, note, send_key }); }} />
+          <Outcome of={borrow} values={{ day: format.day(until, 'short') }} />
+        </Column>
+      ) : null}
+      {me?.role === 'Keeper' ? (
+        <Column gap={1}>
+          {tool.state === 'lent' ? <ButtonBase testID="SCR-003.give_back" label={say('tool_show.give_back')} busy={giveBack.busy} onPress={() => giveBack.run({ tool_id })} /> : null}
+          <Outcome of={giveBack} />
+        </Column>
+      ) : null}
     </Screen>
   );
 }
 ```
-- The keys and IDs here are examples; take the ones of the sheet. The kit's own loading, empty and error views come before those of the base.
-- An old value while there is no internet: show it, with NoInternetLine or Stale above it.
-- A figure a rule works out comes from @rules, with the day as an argument. Do not calculate in the drawing.
 
-Buttons
-- One useAction for each button. For a row, about is the ID of its item, so one row does not lock another.
-- `done.run(values)` sends once. `done.busy` goes to the button. `<Outcome of={done} />` stands beside the button and says the book's sentence for a failure, a lost answer or success.
-- values are exactly what the sheet lists under call. Take each from where the sheet says.
-- A reason why a button does not work goes into its blocked prop, in the book's words. With two reasons, the first in the sheet wins.
-  A sentence you have to ask for says what the person can do (“Type your email address first.”), never how the button looks.
-- What follows a yes, such as a jump, goes into onDone. It runs only after a clear yes, also when the person has already left.
+A list
+```tsx
+/** SCR-002: what is on the shelf. Asked again every five seconds while it is in front. */
+import { ButtonBase, CouldNotLoad, Empty, List, Loading, Outcome, Screen, ToolRow, Txt } from '@kit';
+import { format, go, say, server, tid, useAction, useCall, useShared } from '@runtime';
+import type { CallTypes } from '@generated/calls';
 
-Drawing
-- One look: what is pressed, chosen or typed comes from the kit. From base you use layout and words (Screen, Column, Row, Txt, Section, List, Appear). check refuses Press in a screen, and style, className, fill or letters on any other part of base.
-- Screen gets testID, header, head and foot. The main action sits in foot when the sheet's layout places it low.
-- The title and the way back are `header`: `header={{ title: say(…), testID: tid('SCR-007.title'), back: { testID: tid('SCR-007.back'), label: say(…) } }}`. A main place takes `large: true`. Draw no back button and no header of your own. Where the sheet asks for a title block of the kit, give header only the back.
-- Every part of the sheet has tid(id) on the element that shows its value. A part that belongs to a mode is drawn only in that mode.
-- A list that can be long is a list component, not a map inside a scroll. See the skill lists.
-- Cut a part into its own file when it has its own state, or when Screen.tsx no longer reads in one go.
+type Tool = CallTypes['listTools']['out']['tools'][number];
 
-Composition
-- Write down the order of importance: one, two, the rest. Give number one size and space, not a coloured box.
-- Three steps of type are enough: display or title, body, small. Two weights.
-- Space groups: small inside a group, clearly larger between groups. Lines and cards only where space does not do it.
-- Numbers people compare stand under each other and end at the same edge.
-- The first view must answer the first question of the sheet with no scroll.
+export default function ToolList() {
+  const me = useShared('me');
+  const shelf = useCall(server.listTools, {});
+  const signOut = useAction(server.signOut, { id: 'SCR-002.sign_out', onDone: () => go.sign_in({}, { first: true }) });
 
-Before done
-- Go through the sheet once more, from the top: each part, input, button, failure, moment. Point at the line that does it.
-- Look at typical, empty and the longest values, on the small phone, dark, and with large text.
+  const tools = shelf.value?.tools ?? [];
+  const free = tools.filter((tool) => tool.state === 'free').length;
+  const lineOf = (tool: Tool) => {
+    if (tool.state === 'free') return say('tool_list.free', { fee: format.money(tool.fee) });
+    const day = format.day(tool.back_on, 'short');
+    return tool.lent_to_name === me?.name ? say('tool_list.lent_to_you', { day }) : say('tool_list.lent', { name: tool.lent_to_name, day });
+  };
+
+  return (
+    <Screen testID="SCR-002" scroll={false} gap={1}
+      header={{ title: say('tool_list.title'), testID: 'SCR-002.title', large: true }}
+      foot={<><Outcome of={signOut} showDone={false} /><ButtonBase testID="SCR-002.sign_out" label={say('tool_list.sign_out')} busy={signOut.busy} onPress={() => signOut.run({})} /></>}>
+      {me?.name ? <Txt testID="SCR-002.hello">{say('tool_list.hello', { name: me.name })}</Txt> : null}
+      {!shelf.value && shelf.state === 'loading' ? <Loading testID="SCR-002.m.loading" label={say('tool_list.m.loading')} /> : null}
+      {!shelf.value && shelf.state !== 'loading' ? (
+        <CouldNotLoad testID="SCR-002.m.load_failed" text={say('tool_list.m.load_failed')}
+          again={{ testID: 'SCR-002.try_again', label: say('common.try_again'), onPress: shelf.again }} />
+      ) : null}
+      {shelf.value && tools.length === 0 ? <Empty testID="SCR-002.m.empty" text={say('tool_list.m.empty')} /> : null}
+      {tools.length > 0 ? (
+        <>
+          <Txt testID="SCR-002.count" tone="quiet">{say(free === 1 ? 'tool_list.count.one' : 'tool_list.count.other', { count: free })}</Txt>
+          <List items={tools} keyOf={(tool) => tool.id} gap={1}
+            row={(tool) => (
+              <ToolRow testID={tid('SCR-002.open', tool.id)} nameID={tid('SCR-002.tool_name', tool.id)} lineID={tid('SCR-002.tool_line', tool.id)}
+                name={tool.name} line={lineOf(tool)} lent={tool.state === 'lent'} onPress={() => go.tool_show({ tool_id: tool.id })} />
+            )} />
+        </>
+      ) : null}
+    </Screen>
+  );
+}
+```
+
+What to copy from them
+- Order of the file: data, actions, no value yet, what is worked out, the page.
+- useCall gives { value, state, code, again }. value is the last good answer and stays when a newer try fails, so ask for the value first and for the state only when there is none.
+- One useAction for each button that writes. run(values) gets exactly what the sheet lists. about is only for a button in every row: then it is the item's ID, and the useAction stands in the component of the row.
+- blocked is the book's reason as words, or null. Outcome needs no words of yours: it finds the sentence by the button's ID. When the sentence has a {day} or a {price}, give it values with that one formatted; plain names of the answer fill themselves in.
+- A list that can be longer than the page is List in a Screen with scroll={false}. A short one inside a page is List with inScreen.

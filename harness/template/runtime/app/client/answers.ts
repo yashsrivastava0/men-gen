@@ -22,7 +22,7 @@ export function createAnswers(ports: AnswerPorts) {
   const listeners = new Map<string, Set<() => void>>();
   const barrier = new Map<string, number>(); // call -> reads numbered below this are too old
   let order = 0;
-  let life = 0; // moves on when the user changes, so old reads write nothing
+  let life = 0; // moves on when the user or the data changes, so old reads write nothing
 
   const idOf = (call: string, values: Values) => `${call}?${stable(values)}`;
   const keptKey = (id: string) => keyOf(ports.place(), ports.user(), `answer.${id}`);
@@ -58,11 +58,14 @@ export function createAnswers(ports: AnswerPorts) {
 
   return {
     view: (call: string, values: Values): CallView => entry(call, values).view,
+    /** Another number when everything was emptied: what stands on the screen has to be read again. */
+    life: () => life,
     read,
     watch(call: string, values: Values, w: () => void) {
       const e = entry(call, values);
       e.watchers.add(w);
-      return () => { e.watchers.delete(w); };
+      // after a change of user the watcher stands at a new entry
+      return () => { e.watchers.delete(w); entries.get(idOf(call, values))?.watchers.delete(w); };
     },
     /** Does something in front show this call, asked without values? */
     shown: (call: string): boolean => (entries.get(idOf(call, {}))?.watchers.size ?? 0) > 0,
@@ -82,7 +85,7 @@ export function createAnswers(ports: AnswerPorts) {
     },
     /** A write was answered: reads already on their way for these calls are too old. */
     written(calls: string[]) { order += 1; for (const c of calls) barrier.set(c, order); },
-    /** Another user: nothing of the old one stays in memory. */
+    /** Another user, or other data: nothing of the old one stays in memory. Who watches sees `life` move on and reads again. */
     userChanged() {
       life += 1;
       const open = [...entries.values()].filter((e) => e.watchers.size > 0);

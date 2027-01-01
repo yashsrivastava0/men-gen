@@ -53,7 +53,7 @@ export function nearest(name: string, known: string[]): string {
 function typedText(file: SourceView, ctx: RuleContext): Problem[] {
   const out: Problem[] = [];
   const words = wordsOf(ctx);
-  const say = (node: ts.Node, text: string) => out.push(at(file, 'HR-07', node, `"${text.trim().slice(0, 40)}" is written in the code. Use say('<key>') with a word of the sheet.`));
+  const say = (node: ts.Node, text: string) => out.push(at(file, 'HR-07', node, `"${text.trim().slice(0, 40)}" is written in the code. ${file.path.startsWith('frontend/kit/') ? 'A part has no words of its own: take it as a prop without a default, and the screen passes it.' : "Use say('<key>') with a word of the sheet."}`));
   walk(file.sf, (n) => {
     if (ts.isJsxText(n) && LETTERS.test(n.text)) say(n, n.text);
     if (ts.isJsxExpression(n) && n.expression && !ts.isJsxAttribute(n.parent)) possibleTexts(n.expression).forEach((t) => LETTERS.test(t.text) && !(t.text in words) && say(t.node, t.text));

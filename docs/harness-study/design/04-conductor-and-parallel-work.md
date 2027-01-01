@@ -169,13 +169,13 @@ All queues are views of the task table or of saved requests. None lives only in 
 | --- | --- |
 | art direction; rules (phase 2a) | the skeleton. They are two tasks side by side |
 | kit; calls; demo data | art direction and rules; call workers also for their call tests, which are *waiting* (they neither pass nor block) until the code exists |
-| example screens | kit, calls, data, their tests |
+| example screens | kit, calls, data, their tests; the first one is made alone, the others read its file and may then be written side by side |
 | hard screen: code picks the screen, outside the examples, with the most parts, buttons and calls | the user's yes on the examples; one run of the kit and the examples on a real phone (if that is not possible, the preview says "never run on a phone"); its tests |
 | any other screen | the hard screen passed (if it cannot, the phase stops); its own tests published |
 | journey test | every screen on that journey, in any group, published or placeholder. One journey of each group runs with motion on, and each special moment is recorded for the user |
 | whole-app checks | every screen task final, gate queue empty, shared fixers idle |
 
-A screen never waits for the screens it opens: every route exists from phase 1. Test tasks may run while the user looks at the examples.
+A screen never waits for the screens it opens: every route exists from phase 1. Test tasks of the other screens run while the examples are made and while the user looks at them.
 
 ## 4.5 The scheduling algorithm
 
@@ -681,7 +681,7 @@ The pause flag is saved, so a restart stays paused. A build stopped at screen 40
 | task saved, copy not made | `running`, no folder | `pending` |
 | while making a copy | half folder | delete, clone again |
 | during a model request | no saved reply | `pending`; may be billed twice; the money reservation counts as spent |
-| reply saved, tools not run | unanswered calls | screen and other fresh roles: a new conversation over their files. Fixer and editor: replay, each call answered "interrupted" |
+| reply saved, tools not run | unanswered calls | the saved conversation goes on: each call answered "interrupted" |
 | during a file write | temp file, old file whole | delete the temp file |
 | during a shell command | process may live | killed by recorded ID and start time |
 | during a trial or verification | slot dirty | clear the slot; verify again |
@@ -699,7 +699,7 @@ The pause flag is saved, so a restart stays paused. A build stopped at screen 40
 **Publication states:** `committed` (in git) → `activated` (the preview serves it) → `verified` (start test passed on the running preview, on a copy of the saved data) → `recorded` (tasks finished), or `rolled_back` when activating or verifying fails: live moves back and the task returns. Recovery reads the last one reached. A revert is a new commit.
 
 - **Damaged state file:** stop. Never overwrite what could not be read. Say which file. Publications can be checked against the commit messages.
-- **Changed harness, book or runtime:** open tasks go to `blocked`. The user keeps the published app, or the operator moves the build over and the tasks start with new conversations. Moving over (`resume --move-over`) first takes the newer template's own files into the published app as one version, checked like any other; the app's code, its data and what code writes stay. If that cannot be done, nothing changes and the pause stays. A new book version is a change (phase 6), not a resume.
+- **Changed harness, book or runtime:** open tasks go to `blocked`. The user keeps the published app, or the operator moves the build over and the tasks start with new conversations. Moving over (`resume --move-over`) first takes the newer template's own files into the published app as one version, checked like any other, and writes again what the newer generators write; the app's code and its data stay. It may be asked for at any time: a repaired template file stops no build, and comes in only this way. If that cannot be done, nothing changes and the pause stays. A new book version is a change (phase 6), not a resume.
 - **Five restarts with no progress:** that task is `blocked`, so one poisonous task cannot loop the build.
 
 ## 4.15 Phases, the user, and money

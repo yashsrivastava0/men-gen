@@ -1,0 +1,6227 @@
+{
+  "schema": "spec.book.v1",
+  "meta": {
+    "name": "Kadak Coffee",
+    "language": "en",
+    "languages": [
+      "en"
+    ],
+    "size": "small",
+    "research": "none",
+    "only": [],
+    "label": "STAND-IN",
+    "chosen_look": 1,
+    "look_chosen_by": "recommended"
+  },
+  "lines": [],
+  "not_needed": [],
+  "refused": [],
+  "decisions": [],
+  "names": [],
+  "name_requests": [],
+  "ideas": [],
+  "research": [],
+  "page": {
+    "in_short": "A coffee pre-order app for three cafés in Pune: choose a drink, a café and a time, follow the order, pick it up.",
+    "will_be_built": [
+      "The menu with search and kinds.",
+      "A drink with size, milk, extras and a price that changes.",
+      "The order form with café, time, name and note.",
+      "An order that moves on by itself, and can be cancelled while it is only placed.",
+      "The orders under way and the past ones.",
+      "Favourites."
+    ],
+    "differs": [],
+    "looks": [
+      "Irani café: cream paper, enamel green, turmeric, a drawn cup for every drink."
+    ],
+    "research_note": "Written by hand as a stand-in. Not written by the Spec agent."
+  },
+  "app": [
+    {
+      "id": "APP.name",
+      "text": "Kadak Coffee",
+      "topic": "name"
+    },
+    {
+      "id": "APP.sentence",
+      "text": "Order your coffee ahead and pick it up at one of three cafés in Pune.",
+      "topic": "sentence"
+    }
+  ],
+  "people": [
+    {
+      "id": "ROL-001",
+      "name": "customer",
+      "first_screen": "SCR-001",
+      "main_places": [
+        "SCR-001",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "lines": []
+    }
+  ],
+  "open_points": [],
+  "offers": [],
+  "things": [
+    {
+      "id": "ENT-001",
+      "name": "Drink",
+      "label": "Drink",
+      "means": "One drink on the menu. The same menu at every café.",
+      "how_many": "12 drinks",
+      "whose": "the cafés",
+      "screens": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-006"
+      ],
+      "fields": [
+        {
+          "id": "ENT-001.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the drink.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.name",
+          "name": "name",
+          "type": "text",
+          "means": "What it is called.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "2 to 30 letters",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.about",
+          "name": "about",
+          "type": "text",
+          "means": "One plain sentence on what is in it.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "up to 120 letters",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.category",
+          "name": "category",
+          "type": "choice",
+          "means": "Where it stands on the menu.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "hot_coffee",
+            "cold_coffee",
+            "tea"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.shade",
+          "name": "shade",
+          "type": "choice",
+          "means": "The colour of the drink in the drawn cup: dark, amber or milky.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "dark",
+            "amber",
+            "milky"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.price",
+          "name": "price",
+          "type": "money",
+          "means": "The price of one small cup with no extras.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.usual_milk",
+          "name": "usual_milk",
+          "type": "choice",
+          "means": "The milk it is made with unless changed.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "none",
+            "dairy",
+            "oat",
+            "almond"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.sold_out",
+          "name": "sold_out",
+          "type": "yes_no",
+          "means": "Yes when it cannot be ordered today.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-001.favourite",
+          "name": "favourite",
+          "type": "yes_no",
+          "means": "Yes when the customer keeps it as a favourite.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [],
+      "moves": []
+    },
+    {
+      "id": "ENT-002",
+      "name": "Cafe",
+      "label": "Café",
+      "means": "One café of the chain, where an order is picked up.",
+      "how_many": "3 cafés",
+      "whose": "the chain",
+      "screens": [
+        "SCR-003",
+        "SCR-004"
+      ],
+      "fields": [
+        {
+          "id": "ENT-002.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the café.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.name",
+          "name": "name",
+          "type": "text",
+          "means": "The part of town it is in.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.address",
+          "name": "address",
+          "type": "text",
+          "means": "The street and the landmark.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.hours",
+          "name": "hours",
+          "type": "text",
+          "means": "The opening hours as people read them. Only shown.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-002.is_open",
+          "name": "is_open",
+          "type": "yes_no",
+          "means": "Yes when the café takes orders. The café sets it itself.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [],
+      "moves": []
+    },
+    {
+      "id": "ENT-003",
+      "name": "Order",
+      "label": "Order",
+      "means": "One drink, one or more cups of it, to be picked up at a café.",
+      "how_many": "a handful",
+      "whose": "the one customer of this app",
+      "screens": [
+        "SCR-004",
+        "SCR-005"
+      ],
+      "fields": [
+        {
+          "id": "ENT-003.id",
+          "name": "id",
+          "type": "id",
+          "means": "Unique code of the order.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.number",
+          "name": "number",
+          "type": "whole_number",
+          "means": "The number called out at the counter. One more than the highest so far.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.drink",
+          "name": "drink",
+          "type": "reference",
+          "means": "Which drink.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "Drink",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.drink_name",
+          "name": "drink_name",
+          "type": "text",
+          "means": "The drink's name when it was ordered.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.size",
+          "name": "size",
+          "type": "choice",
+          "means": "The size of the cup.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "small",
+            "regular",
+            "large"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.milk",
+          "name": "milk",
+          "type": "choice",
+          "means": "The milk in it.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "none",
+            "dairy",
+            "oat",
+            "almond"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.extra_shot",
+          "name": "extra_shot",
+          "type": "yes_no",
+          "means": "Yes for an extra shot of coffee.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.vanilla",
+          "name": "vanilla",
+          "type": "yes_no",
+          "means": "Yes for vanilla syrup.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.quantity",
+          "name": "quantity",
+          "type": "whole_number",
+          "means": "How many cups, all the same.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "1 to 6",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.total",
+          "name": "total",
+          "type": "money",
+          "means": "What all cups cost together, worked out by RUL-001.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.cafe",
+          "name": "cafe",
+          "type": "reference",
+          "means": "Where it is picked up.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "Cafe",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.cafe_name",
+          "name": "cafe_name",
+          "type": "text",
+          "means": "The café's name when it was ordered.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.customer_name",
+          "name": "customer_name",
+          "type": "text",
+          "means": "The name written on the cup.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "2 to 30 letters",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.note",
+          "name": "note",
+          "type": "text",
+          "means": "A wish for the café.",
+          "required": false,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "up to 120 letters",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.state",
+          "name": "state",
+          "type": "choice",
+          "means": "How far the order is.",
+          "required": true,
+          "many": false,
+          "choices": [
+            "placed",
+            "being_made",
+            "ready",
+            "collected",
+            "cancelled"
+          ],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.placed_at",
+          "name": "placed_at",
+          "type": "moment",
+          "means": "When it was ordered.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        },
+        {
+          "id": "ENT-003.pickup_at",
+          "name": "pickup_at",
+          "type": "moment",
+          "means": "When the customer comes for it.",
+          "required": true,
+          "many": false,
+          "choices": [],
+          "refers_to": "",
+          "unit": "",
+          "limits": "",
+          "written_by": "",
+          "seen_by": "",
+          "formula": "",
+          "example": ""
+        }
+      ],
+      "states": [
+        {
+          "id": "STA-001",
+          "name": "placed",
+          "label": "Placed",
+          "means": "The café has the order and has not started.",
+          "start": true,
+          "final": false
+        },
+        {
+          "id": "STA-002",
+          "name": "being_made",
+          "label": "Being made",
+          "means": "The café is making it.",
+          "start": false,
+          "final": false
+        },
+        {
+          "id": "STA-003",
+          "name": "ready",
+          "label": "Ready",
+          "means": "It waits at the counter.",
+          "start": false,
+          "final": false
+        },
+        {
+          "id": "STA-004",
+          "name": "collected",
+          "label": "Collected",
+          "means": "The customer has it.",
+          "start": false,
+          "final": true
+        },
+        {
+          "id": "STA-005",
+          "name": "cancelled",
+          "label": "Cancelled",
+          "means": "The customer cancelled it.",
+          "start": false,
+          "final": true
+        }
+      ],
+      "moves": [
+        {
+          "id": "MOV-001",
+          "frm": "placed",
+          "to": "being_made",
+          "who": "the server, by itself",
+          "by": "placeOrder",
+          "others_see": "The order screen shows Being made.",
+          "message": ""
+        },
+        {
+          "id": "MOV-002",
+          "frm": "being_made",
+          "to": "ready",
+          "who": "the server, by itself",
+          "by": "placeOrder",
+          "others_see": "The order screen shows Ready.",
+          "message": ""
+        },
+        {
+          "id": "MOV-003",
+          "frm": "ready",
+          "to": "collected",
+          "who": "the customer",
+          "by": "collectOrder",
+          "others_see": "The order goes to Past.",
+          "message": ""
+        },
+        {
+          "id": "MOV-004",
+          "frm": "placed",
+          "to": "cancelled",
+          "who": "the customer",
+          "by": "cancelOrder",
+          "others_see": "The order goes to Past.",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "SCR-001",
+      "name": "menu",
+      "path": "/menu",
+      "needs": [],
+      "works_on": [
+        "listDrinks"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-005",
+        "SCR-006"
+      ],
+      "from_outside": [],
+      "main_place": 1,
+      "main_for": [
+        "ROL-001"
+      ]
+    },
+    {
+      "id": "SCR-002",
+      "name": "drink",
+      "path": "/drinks/:drink_id",
+      "needs": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "means": "The drink that was touched.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getDrink",
+        "addFavourite",
+        "removeFavourite"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "Opens the menu.",
+      "back": "Back to where it was opened from, else the menu.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-001",
+        "SCR-006",
+        "SCR-004"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-003",
+      "name": "order_form",
+      "path": "/drinks/:drink_id/order",
+      "needs": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "means": "The drink.",
+          "required": true
+        },
+        {
+          "name": "size",
+          "type": "choice",
+          "means": "The chosen size: small, regular or large.",
+          "required": true
+        },
+        {
+          "name": "milk",
+          "type": "choice",
+          "means": "The chosen milk: none, dairy, oat or almond.",
+          "required": true
+        },
+        {
+          "name": "extra_shot",
+          "type": "yes_no",
+          "means": "Whether an extra shot was chosen.",
+          "required": true
+        },
+        {
+          "name": "vanilla",
+          "type": "yes_no",
+          "means": "Whether vanilla syrup was chosen.",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "whole_number",
+          "means": "How many cups, 1 to 6.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getDrink",
+        "listCafes",
+        "placeOrder"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "Opens the menu.",
+      "back": "Back to the drink.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-002"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-004",
+      "name": "order",
+      "path": "/orders/:order_id",
+      "needs": [
+        {
+          "name": "order_id",
+          "type": "id",
+          "means": "The order to show.",
+          "required": true
+        }
+      ],
+      "works_on": [
+        "getOrder",
+        "cancelOrder",
+        "collectOrder"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "Opens Orders.",
+      "back": "Orders.",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-003",
+        "SCR-005"
+      ],
+      "from_outside": [],
+      "main_place": 0,
+      "main_for": []
+    },
+    {
+      "id": "SCR-005",
+      "name": "orders",
+      "path": "/orders",
+      "needs": [],
+      "works_on": [
+        "listOrders"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-004"
+      ],
+      "from_outside": [],
+      "main_place": 2,
+      "main_for": [
+        "ROL-001"
+      ]
+    },
+    {
+      "id": "SCR-006",
+      "name": "favourites",
+      "path": "/favourites",
+      "needs": [],
+      "works_on": [
+        "listDrinks"
+      ],
+      "who": [
+        "ROL-001"
+      ],
+      "sign_in": "not_needed",
+      "not_allowed": "",
+      "when_missing": "",
+      "back": "",
+      "after_leaving": "",
+      "opened_from": [
+        "SCR-002"
+      ],
+      "from_outside": [],
+      "main_place": 3,
+      "main_for": [
+        "ROL-001"
+      ]
+    }
+  ],
+  "shared": [],
+  "operations": [
+    {
+      "id": "OP-001",
+      "name": "listDrinks",
+      "method": "GET",
+      "path": "/drinks",
+      "does": "Gives every drink: hot coffee first, then cold coffee, then tea, and by name inside each.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [],
+      "outs": [
+        {
+          "name": "drinks",
+          "type": "Drink",
+          "many": true,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-001",
+        "SCR-006"
+      ]
+    },
+    {
+      "id": "OP-002",
+      "name": "getDrink",
+      "method": "GET",
+      "path": "/drinks/{drink_id}",
+      "does": "Gives one drink.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Drink.name",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "about",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Drink.about",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "category",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Drink.category",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "shade",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Drink.shade",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "price",
+          "type": "money",
+          "many": false,
+          "required": true,
+          "ref": "Drink.price",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "usual_milk",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Drink.usual_milk",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "sold_out",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Drink.sold_out",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "favourite",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Drink.favourite",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "drink_not_found",
+          "when": "no drink has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ]
+    },
+    {
+      "id": "OP-003",
+      "name": "addFavourite",
+      "method": "PUT",
+      "path": "/drinks/{drink_id}/favourite",
+      "does": "Sets the drink's favourite to yes. When it is yes already, it stays yes.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "favourite",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Drink.favourite",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "drink_not_found",
+          "when": "no drink has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [
+        "getDrink",
+        "listDrinks"
+      ],
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    {
+      "id": "OP-004",
+      "name": "removeFavourite",
+      "method": "DELETE",
+      "path": "/drinks/{drink_id}/favourite",
+      "does": "Sets the drink's favourite to no. The drink itself stays. When it is no already, it stays no.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "favourite",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Drink.favourite",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "drink_not_found",
+          "when": "no drink has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [
+        "getDrink",
+        "listDrinks"
+      ],
+      "screens": [
+        "SCR-002"
+      ]
+    },
+    {
+      "id": "OP-005",
+      "name": "listCafes",
+      "method": "GET",
+      "path": "/cafes",
+      "does": "Gives every café, by name.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [],
+      "outs": [
+        {
+          "name": "cafes",
+          "type": "Cafe",
+          "many": true,
+          "required": true,
+          "ref": "Cafe.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [],
+      "screens": [
+        "SCR-003"
+      ]
+    },
+    {
+      "id": "OP-006",
+      "name": "placeOrder",
+      "method": "POST",
+      "path": "/orders",
+      "does": "Makes an order in the state placed. The server works out the total by RUL-001 from the drink's price, gives the next number, copies the names of the drink and the café, and sets pickup_at to now plus pickup_in minutes. Then it starts the two timed steps of RUL-004.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "drink_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "size",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.size",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "milk",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.milk",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "extra_shot",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Order.extra_shot",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "vanilla",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Order.vanilla",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "quantity",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "Order.quantity",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "cafe_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Cafe.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "pickup_in",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "",
+          "means": "minutes from now until pickup: 10 to 60, in steps of 5",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Order.customer_name",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "many": false,
+          "required": false,
+          "ref": "Order.note",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "order_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "sold_out",
+          "when": "the drink is sold out",
+          "status": 409
+        },
+        {
+          "code": "cafe_closed",
+          "when": "the café is not open",
+          "status": 409
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [
+        "listOrders"
+      ],
+      "screens": [
+        "SCR-003"
+      ]
+    },
+    {
+      "id": "OP-007",
+      "name": "listOrders",
+      "method": "GET",
+      "path": "/orders",
+      "does": "Gives every order, newest first by placed_at.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [],
+      "outs": [
+        {
+          "name": "orders",
+          "type": "Order",
+          "many": true,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "again every 15 seconds",
+      "reloads": [],
+      "screens": [
+        "SCR-005"
+      ]
+    },
+    {
+      "id": "OP-008",
+      "name": "getOrder",
+      "method": "GET",
+      "path": "/orders/{order_id}",
+      "does": "Gives one order and the address of its café.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "order_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "drink_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Drink.id",
+          "means": "the order's drink",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "number",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "Order.number",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "drink_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Order.drink_name",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "size",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.size",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "milk",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.milk",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "extra_shot",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Order.extra_shot",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "vanilla",
+          "type": "yes_no",
+          "many": false,
+          "required": true,
+          "ref": "Order.vanilla",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "quantity",
+          "type": "whole_number",
+          "many": false,
+          "required": true,
+          "ref": "Order.quantity",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "total",
+          "type": "money",
+          "many": false,
+          "required": true,
+          "ref": "Order.total",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "cafe_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Order.cafe_name",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Order.customer_name",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "many": false,
+          "required": false,
+          "ref": "Order.note",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.state",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "pickup_at",
+          "type": "moment",
+          "many": false,
+          "required": true,
+          "ref": "Order.pickup_at",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        },
+        {
+          "name": "cafe_address",
+          "type": "text",
+          "many": false,
+          "required": true,
+          "ref": "Cafe.address",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "order_not_found",
+          "when": "no order has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "again every 10 seconds",
+      "reloads": [],
+      "screens": [
+        "SCR-004"
+      ]
+    },
+    {
+      "id": "OP-009",
+      "name": "cancelOrder",
+      "method": "PUT",
+      "path": "/orders/{order_id}/cancelled",
+      "does": "Moves a placed order to cancelled.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "order_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.state",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "too_late",
+          "when": "the order is not in the state placed any more",
+          "status": 409
+        },
+        {
+          "code": "order_not_found",
+          "when": "no order has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [
+        "getOrder",
+        "listOrders"
+      ],
+      "screens": [
+        "SCR-004"
+      ]
+    },
+    {
+      "id": "OP-010",
+      "name": "collectOrder",
+      "method": "PUT",
+      "path": "/orders/{order_id}/collected",
+      "does": "Moves a ready order to collected.",
+      "sign_in": false,
+      "who": [
+        "ROL-001"
+      ],
+      "whose": "the one customer of this app; nobody signs in",
+      "ins": [
+        {
+          "name": "order_id",
+          "type": "id",
+          "many": false,
+          "required": true,
+          "ref": "Order.id",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "outs": [
+        {
+          "name": "state",
+          "type": "choice",
+          "many": false,
+          "required": true,
+          "ref": "Order.state",
+          "means": "",
+          "of": "",
+          "with_error": ""
+        }
+      ],
+      "errors": [
+        {
+          "code": "not_ready",
+          "when": "the order is not in the state ready",
+          "status": 409
+        },
+        {
+          "code": "order_not_found",
+          "when": "no order has this code",
+          "status": 404
+        },
+        {
+          "code": "server",
+          "when": "the server failed",
+          "status": 500
+        }
+      ],
+      "second_call": "",
+      "all_or_nothing": "",
+      "paging": "none",
+      "live": "",
+      "reloads": [
+        "getOrder",
+        "listOrders"
+      ],
+      "screens": [
+        "SCR-004"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "RUL-001",
+      "text": "The price is (price of the drink + size + milk + extra shot + vanilla) times the number of cups. Small adds nothing, regular ₹30, large ₹60. No milk and dairy add nothing, oat and almond ₹40. An extra shot adds ₹50, vanilla syrup ₹20. Money is kept in whole paise: ₹30 is 3000.",
+      "exceptions": "",
+      "figures": [
+        "₹30",
+        "₹60",
+        "₹40",
+        "₹50",
+        "₹20"
+      ],
+      "screens": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "operations": [
+        "placeOrder"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "(price + size + milk + shot + vanilla) * quantity",
+        "inputs": [
+          "price=19000",
+          "size=6000",
+          "milk=4000",
+          "shot=5000",
+          "vanilla=0",
+          "quantity=2"
+        ],
+        "expected": "68000",
+        "text": "Two large Cappuccino at 190 with oat milk and an extra shot: 190 + 60 + 40 + 50 = 340, twice is 680."
+      }
+    },
+    {
+      "id": "RUL-002",
+      "text": "A drink that is sold out can be opened and kept as a favourite, but not ordered.",
+      "exceptions": "",
+      "figures": [],
+      "screens": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-006"
+      ],
+      "operations": [
+        "placeOrder"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-003",
+      "text": "An order is placed only at a café that is open. Cafe.is_open alone says so: the café sets it. The hours are only shown and never compared with the clock.",
+      "exceptions": "",
+      "figures": [],
+      "screens": [
+        "SCR-003"
+      ],
+      "operations": [
+        "placeOrder"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-004",
+      "text": "An order goes Placed, Being made, Ready, Collected. One minute after it was placed the server moves it to Being made, two minutes after that to Ready; it does not move an order that was cancelled. The customer cancels only while it is Placed and collects only while it is Ready. Collected and Cancelled are final. The orders of the demo data have no timed step and stay as they are.",
+      "exceptions": "",
+      "figures": [
+        "1 minute",
+        "2 minutes"
+      ],
+      "screens": [
+        "SCR-004",
+        "SCR-005"
+      ],
+      "operations": [
+        "placeOrder",
+        "cancelOrder",
+        "collectOrder"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    },
+    {
+      "id": "RUL-005",
+      "text": "Pickup is 10 to 60 minutes after the order is placed, in steps of 5 minutes.",
+      "exceptions": "",
+      "figures": [
+        "10 minutes",
+        "60 minutes",
+        "5 minutes"
+      ],
+      "screens": [
+        "SCR-003",
+        "SCR-004"
+      ],
+      "operations": [
+        "placeOrder"
+      ],
+      "people": [
+        "ROL-001"
+      ],
+      "example": {
+        "formula": "",
+        "inputs": [],
+        "expected": "",
+        "text": ""
+      }
+    }
+  ],
+  "everywhere": [
+    {
+      "id": "EVW.failed",
+      "text": "Something went wrong on our side. Try again in a minute.",
+      "topic": "server"
+    },
+    {
+      "id": "EVW.no_internet",
+      "text": "No internet. Try again when you are online.",
+      "topic": "network"
+    }
+  ],
+  "phone": [],
+  "messages": [],
+  "paths": [
+    {
+      "id": "FLW-001",
+      "name": "Order a coffee",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-001",
+      "left_half_way": "Nothing is ordered until Place order.",
+      "others_see": "",
+      "done_when": [
+        {
+          "id": "FLW-001.done.1",
+          "text": "The new order shows as Placed with the chosen drink, café and total.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.open_drink",
+          "does": "Touches a drink that is not sold out.",
+          "hands_over": "drink_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-002",
+          "action": "SCR-002.choose_pickup",
+          "does": "Chooses a large cup with oat milk and goes on.",
+          "hands_over": "drink_id, size, milk, extra_shot, vanilla, quantity",
+          "worries": "The price."
+        },
+        {
+          "screen": "SCR-003",
+          "action": "SCR-003.place",
+          "does": "Leaves the open café and the time as they are, types a name and places the order.",
+          "hands_over": "order_id",
+          "worries": "The café is closed."
+        },
+        {
+          "screen": "SCR-004",
+          "action": "",
+          "does": "Sees the order as Placed.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": [
+        {
+          "id": "FLW-001.branch.1",
+          "at": 3,
+          "case": "The chosen café is closed.",
+          "way_out": "Pick another café.",
+          "leads_to": "SCR-003"
+        }
+      ]
+    },
+    {
+      "id": "FLW-002",
+      "name": "Change of mind",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-005",
+      "left_half_way": "The order stays Placed until Yes, cancel it.",
+      "others_see": "",
+      "done_when": [
+        {
+          "id": "FLW-002.done.1",
+          "text": "The order says it was cancelled.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-005",
+          "action": "SCR-005.open_order",
+          "does": "Touches the order that is Placed.",
+          "hands_over": "order_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-004",
+          "action": "SCR-004.ask_cancel",
+          "does": "Presses Cancel order.",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-004",
+          "action": "SCR-004.confirm_cancel",
+          "does": "Presses Yes, cancel it.",
+          "hands_over": "",
+          "worries": "The café has started already."
+        }
+      ],
+      "branches": [
+        {
+          "id": "FLW-002.branch.1",
+          "at": 2,
+          "case": "It was only a slip.",
+          "way_out": "Keep it.",
+          "leads_to": "SCR-004"
+        }
+      ]
+    },
+    {
+      "id": "FLW-003",
+      "name": "Pick it up",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-005",
+      "left_half_way": "The order stays Ready.",
+      "others_see": "",
+      "done_when": [
+        {
+          "id": "FLW-003.done.1",
+          "text": "Collected is the current step.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-005",
+          "action": "SCR-005.open_order",
+          "does": "Touches the order that is Ready.",
+          "hands_over": "order_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-004",
+          "action": "SCR-004.collect",
+          "does": "Presses I have my drink.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": []
+    },
+    {
+      "id": "FLW-004",
+      "name": "Keep a favourite",
+      "who": [
+        "ROL-001"
+      ],
+      "starts": "SCR-001",
+      "left_half_way": "The favourite is saved at once.",
+      "others_see": "",
+      "done_when": [
+        {
+          "id": "FLW-004.done.1",
+          "text": "The drink stands in Favourites.",
+          "topic": "done"
+        }
+      ],
+      "steps": [
+        {
+          "screen": "SCR-001",
+          "action": "SCR-001.open_drink",
+          "does": "Touches a drink that is not a favourite.",
+          "hands_over": "drink_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-002",
+          "action": "SCR-002.keep",
+          "does": "Touches the heart.",
+          "hands_over": "",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-006",
+          "action": "SCR-006.open_drink",
+          "does": "Opens Favourites in the bar and touches the same drink.",
+          "hands_over": "drink_id",
+          "worries": ""
+        },
+        {
+          "screen": "SCR-002",
+          "action": "",
+          "does": "Sees the drink again, with a full heart.",
+          "hands_over": "",
+          "worries": ""
+        }
+      ],
+      "branches": []
+    }
+  ],
+  "briefs": [
+    {
+      "id": "SCR-001",
+      "name": "Menu",
+      "main": true,
+      "kind": "list",
+      "family": "list",
+      "rules": [
+        "RUL-002"
+      ]
+    },
+    {
+      "id": "SCR-002",
+      "name": "Drink",
+      "main": false,
+      "kind": "detail",
+      "family": "detail",
+      "rules": [
+        "RUL-001",
+        "RUL-002"
+      ]
+    },
+    {
+      "id": "SCR-003",
+      "name": "Pickup",
+      "main": false,
+      "kind": "form",
+      "family": "form",
+      "rules": [
+        "RUL-001",
+        "RUL-002",
+        "RUL-003",
+        "RUL-005"
+      ]
+    },
+    {
+      "id": "SCR-004",
+      "name": "Order",
+      "main": false,
+      "kind": "detail",
+      "family": "detail",
+      "rules": [
+        "RUL-004",
+        "RUL-005"
+      ]
+    },
+    {
+      "id": "SCR-005",
+      "name": "Orders",
+      "main": true,
+      "kind": "list",
+      "family": "list",
+      "rules": [
+        "RUL-004"
+      ]
+    },
+    {
+      "id": "SCR-006",
+      "name": "Favourites",
+      "main": true,
+      "kind": "list",
+      "family": "list",
+      "rules": [
+        "RUL-002"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "id": "SCR-001",
+      "job": "The customer looks through the drinks and opens one.",
+      "first_question": "What can I have?",
+      "kind": "list",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "empty",
+          "when": "no drink matches the search and the kind"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-001.title",
+          "what": "The screen title.",
+          "says": "Menu",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.list",
+          "what": "The drinks, one row each: drawn cup, name, sentence, price. A sold-out drink says Sold out in place of its price and can still be opened.",
+          "says": "",
+          "sources": [
+            "listDrinks.drinks"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-002"
+          ]
+        },
+        {
+          "id": "SCR-001.empty",
+          "what": "Shown in place of the list when nothing matches.",
+          "says": "No drink like that. Try another word or another kind.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "empty"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading the menu...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "The menu did not load. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-001.search",
+          "label": "Search the menu",
+          "what": "Shows only drinks whose name holds what is typed, at each letter, capitals or not.",
+          "type": "text",
+          "required": false,
+          "limits": "up to 30 letters",
+          "starts_as": "empty",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-001.category",
+          "label": "Kind",
+          "what": "Shows only drinks of this kind, as soon as it is touched. Works together with the search.",
+          "type": "choice",
+          "required": false,
+          "limits": "All, hot_coffee, cold_coffee or tea",
+          "starts_as": "All",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-001.open_drink",
+          "label": "Open drink",
+          "does": "Opens the drink that was touched.",
+          "stands": "each row of the list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=listDrinks.drinks.id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-002"
+      ],
+      "handover": [
+        {
+          "id": "SCR-001.handover.1",
+          "text": "Search and kind work on the drinks that are loaded already: no server call, no button.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-001.handover.2",
+          "text": "The names of the kinds are the words menu.category.all, .hot_coffee, .cold_coffee and .tea.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-001.title",
+        "SCR-001.list",
+        "SCR-001.empty",
+        "SCR-001.loading",
+        "SCR-001.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-001.test.1",
+          "given": "the twelve drinks",
+          "when": "the menu opens and the row of Cappuccino is pressed (“Open drink”)",
+          "then": "the drink screen shows Cappuccino",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.test.2",
+          "given": "the twelve drinks",
+          "when": "Cold coffee is chosen as the kind and “latte” is typed in the search",
+          "then": "only Iced latte shows",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.test.3",
+          "given": "the twelve drinks",
+          "when": "“xyz” is typed in the search",
+          "then": "it says No drink like that",
+          "rules": []
+        },
+        {
+          "id": "SCR-001.test.4",
+          "given": "Espresso tonic is sold out",
+          "when": "the menu opens",
+          "then": "its row says Sold out and no price",
+          "rules": [
+            "RUL-002"
+          ]
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-002",
+      "job": "The customer chooses size, milk and extras, sees the price change, and goes on to pickup.",
+      "first_question": "How do I want it, and what does it cost?",
+      "kind": "detail",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "sold_out",
+          "when": "the drink is sold out"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-002.cup",
+          "what": "The drink, drawn large: its kind gives the cup and its shade the colour.",
+          "says": "",
+          "sources": [
+            "getDrink.category",
+            "getDrink.shade"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.name",
+          "what": "The drink's name, as the title.",
+          "says": "{name}",
+          "sources": [
+            "getDrink.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.about",
+          "what": "What is in it.",
+          "says": "{about}",
+          "sources": [
+            "getDrink.about"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.price",
+          "what": "What all cups cost with the chosen size, milk and extras, worked out on the phone by RUL-001. It changes at once with every choice.",
+          "says": "{price}",
+          "sources": [
+            "getDrink.price"
+          ],
+          "format": "money",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-002.sold_out",
+          "what": "Shown above the button when the drink is sold out.",
+          "says": "We have run out of this one. You can still keep it as a favourite.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "sold_out"
+          ],
+          "in_place_of": "",
+          "rules": [
+            "RUL-002"
+          ]
+        },
+        {
+          "id": "SCR-002.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading the drink...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "This drink could not be found. Go back to the menu.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-002.size",
+          "label": "Size",
+          "what": "The size of the cup.",
+          "type": "choice",
+          "required": true,
+          "limits": "small, regular or large",
+          "starts_as": "regular",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-002.milk",
+          "label": "Milk",
+          "what": "The milk in it.",
+          "type": "choice",
+          "required": true,
+          "limits": "none, dairy, oat or almond",
+          "starts_as": "the drink's usual milk",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-002.extra_shot",
+          "label": "Extra shot",
+          "what": "A second shot of coffee.",
+          "type": "yes_no",
+          "required": false,
+          "limits": "On or off",
+          "starts_as": "off",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-002.vanilla",
+          "label": "Vanilla syrup",
+          "what": "A spoon of vanilla syrup.",
+          "type": "yes_no",
+          "required": false,
+          "limits": "On or off",
+          "starts_as": "off",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-002.quantity",
+          "label": "Cups",
+          "what": "How many cups, all the same.",
+          "type": "whole_number",
+          "required": true,
+          "limits": "1 to 6",
+          "starts_as": "1",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-002.choose_pickup",
+          "label": "Choose pickup",
+          "does": "Goes on to the café and the time with everything that was chosen.",
+          "stands": "the main button at the bottom",
+          "works_when": [
+            {
+              "condition": "the drink is not sold out",
+              "says_otherwise": "Sold out today."
+            }
+          ],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-003",
+          "hands_over": [
+            "drink_id=route.drink_id",
+            "size=typed.size",
+            "milk=typed.milk",
+            "extra_shot=typed.extra_shot",
+            "vanilla=typed.vanilla",
+            "quantity=typed.quantity"
+          ],
+          "back_from_there": "This screen, with the choices as they were.",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-002.keep",
+          "label": "Add to favourites",
+          "does": "Keeps the drink as a favourite.",
+          "stands": "an empty heart at the top right, only while the drink is not a favourite",
+          "works_when": [
+            {
+              "condition": "the drink is not a favourite",
+              "says_otherwise": ""
+            }
+          ],
+          "operation": "addFavourite",
+          "sends": [
+            {
+              "name": "drink_id",
+              "comes_from": "route.drink_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Added to your favourites.",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=route.drink_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-002.keep.drink_not_found",
+              "code": "drink_not_found",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This drink is not on the menu any more.",
+              "next": "Opens the menu.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-002.unkeep",
+          "label": "Remove from favourites",
+          "does": "Takes the drink out of the favourites.",
+          "stands": "a full heart at the same place, only while the drink is a favourite",
+          "works_when": [
+            {
+              "condition": "the drink is a favourite",
+              "says_otherwise": ""
+            }
+          ],
+          "operation": "removeFavourite",
+          "sends": [
+            {
+              "name": "drink_id",
+              "comes_from": "route.drink_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Removed from your favourites.",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=route.drink_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-002.unkeep.drink_not_found",
+              "code": "drink_not_found",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This drink is not on the menu any more.",
+              "next": "Opens the menu.",
+              "leads_to": "SCR-001"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-002.back",
+          "label": "Back",
+          "does": "Goes back to where the drink was opened from.",
+          "stands": "the arrow at the top left",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-001",
+        "RUL-002"
+      ],
+      "handover": [
+        {
+          "id": "SCR-002.handover.1",
+          "text": "Each choice says what it adds (+₹30, +₹40), from the same numbers of RUL-001 that make the price.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-002.handover.2",
+          "text": "The names of the choices are the words drink.size.* and drink.milk.*.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-002.handover.3",
+          "text": "The price stands just above the main button and stays in sight while the choices scroll.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-002.cup",
+        "SCR-002.name",
+        "SCR-002.about",
+        "SCR-002.price",
+        "SCR-002.sold_out",
+        "SCR-002.loading",
+        "SCR-002.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-002.test.1",
+          "given": "Cappuccino at 190 rupees",
+          "when": "Large, Oat and Extra shot are chosen and Cups is set to 2",
+          "then": "the price says ₹680",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-002.test.2",
+          "given": "Cappuccino, which is not a favourite",
+          "when": "“Add to favourites” is pressed",
+          "then": "the heart is full and it offers “Remove from favourites”",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.test.3",
+          "given": "Cappuccino with Large chosen",
+          "when": "“Choose pickup” is pressed",
+          "then": "the order form opens and says Large",
+          "rules": []
+        },
+        {
+          "id": "SCR-002.test.4",
+          "given": "Espresso tonic is sold out",
+          "when": "its screen opens",
+          "then": "it says We have run out of this one and “Choose pickup” cannot be used",
+          "rules": [
+            "RUL-002"
+          ]
+        },
+        {
+          "id": "SCR-002.test.5",
+          "given": "Cappuccino opened from the menu",
+          "when": "“Back” is pressed",
+          "then": "the menu shows",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-003",
+      "job": "The customer picks a café and a time, gives a name for the cup and places the order.",
+      "first_question": "Where and when do I get it?",
+      "kind": "form",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "cafe_closed",
+          "when": "the chosen café is not open"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-003.title",
+          "what": "The screen title.",
+          "says": "Where and when?",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.summary",
+          "what": "How many cups of which drink.",
+          "says": "{quantity} × {name}",
+          "sources": [
+            "route.quantity",
+            "getDrink.name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.options",
+          "what": "The chosen size and milk as words, then Extra shot and Vanilla syrup when they are on.",
+          "says": "{size}, {milk}",
+          "sources": [
+            "route.size",
+            "route.milk"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.total",
+          "what": "What all cups cost, worked out on the phone by RUL-001 from the drink's price and the values the screen was opened with.",
+          "says": "{price} to pay at the counter",
+          "sources": [
+            "getDrink.price"
+          ],
+          "format": "money",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-001"
+          ]
+        },
+        {
+          "id": "SCR-003.cafe_closed",
+          "what": "Shown under the cafés when the chosen one is not open.",
+          "says": "This café is closed today. Pick another one.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "cafe_closed"
+          ],
+          "in_place_of": "",
+          "rules": [
+            "RUL-003"
+          ]
+        },
+        {
+          "id": "SCR-003.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading the cafés...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "The cafés did not load. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-003.cafe",
+          "label": "Café",
+          "what": "Where it is picked up. One row for each café of listCafes: name, address, hours, and Closed today when it is not open. A closed café can be touched; then the line cafe_closed shows.",
+          "type": "reference",
+          "required": true,
+          "limits": "one of the cafés",
+          "starts_as": "the first open café, or the first café when none is open",
+          "when_wrong": "Says: Pick a café.",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-003.pickup_in",
+          "label": "Ready in",
+          "what": "Minutes from now until pickup, shown as “20 min”.",
+          "type": "whole_number",
+          "required": true,
+          "limits": "10 to 60, in steps of 5",
+          "starts_as": "10",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-003.customer_name",
+          "label": "Name on the cup",
+          "what": "The name the café calls out.",
+          "type": "text",
+          "required": true,
+          "limits": "2 to 30 letters",
+          "starts_as": "empty",
+          "when_wrong": "Says: Type a name with at least 2 letters.",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        },
+        {
+          "id": "SCR-003.note",
+          "label": "Note for the café",
+          "what": "A wish, such as less sugar.",
+          "type": "text",
+          "required": false,
+          "limits": "up to 120 letters",
+          "starts_as": "empty",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-003.place",
+          "label": "Place order",
+          "does": "Places the order and opens it.",
+          "stands": "the main button at the bottom",
+          "works_when": [
+            {
+              "condition": "the name has 2 letters or more",
+              "says_otherwise": "Type a name for the cup."
+            },
+            {
+              "condition": "the chosen café is open",
+              "says_otherwise": "Pick a café that is open."
+            }
+          ],
+          "operation": "placeOrder",
+          "sends": [
+            {
+              "name": "drink_id",
+              "comes_from": "route.drink_id"
+            },
+            {
+              "name": "size",
+              "comes_from": "route.size"
+            },
+            {
+              "name": "milk",
+              "comes_from": "route.milk"
+            },
+            {
+              "name": "extra_shot",
+              "comes_from": "route.extra_shot"
+            },
+            {
+              "name": "vanilla",
+              "comes_from": "route.vanilla"
+            },
+            {
+              "name": "quantity",
+              "comes_from": "route.quantity"
+            },
+            {
+              "name": "cafe_id",
+              "comes_from": "typed.cafe"
+            },
+            {
+              "name": "pickup_in",
+              "comes_from": "typed.pickup_in"
+            },
+            {
+              "name": "customer_name",
+              "comes_from": "typed.customer_name"
+            },
+            {
+              "name": "note",
+              "comes_from": "typed.note"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Order placed.",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=placeOrder.order_id"
+          ],
+          "back_from_there": "Orders, never the filled-in form.",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-003.place.sold_out",
+              "code": "sold_out",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This drink has just sold out. Nothing was ordered.",
+              "next": "The customer goes back and picks another drink.",
+              "leads_to": ""
+            },
+            {
+              "id": "SCR-003.place.cafe_closed",
+              "code": "cafe_closed",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This café has just closed. Nothing was ordered.",
+              "next": "The customer picks another café.",
+              "leads_to": ""
+            },
+            {
+              "id": "SCR-003.place.server",
+              "code": "server",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "Your order was not placed. Please try again.",
+              "next": "The button can be pressed again.",
+              "leads_to": ""
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "Says: We cannot tell if your order arrived. Look in Orders before you try again.",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-003.back",
+          "label": "Back",
+          "does": "Goes back to the drink.",
+          "stands": "the arrow at the top left",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=route.drink_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-001",
+        "RUL-002",
+        "RUL-003",
+        "RUL-005"
+      ],
+      "handover": [
+        {
+          "id": "SCR-003.handover.1",
+          "text": "The names of size and milk are the words drink.size.* and drink.milk.*.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-003.handover.2",
+          "text": "No payment: the customer pays at the counter.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-003.title",
+        "SCR-003.summary",
+        "SCR-003.options",
+        "SCR-003.total",
+        "SCR-003.cafe_closed",
+        "SCR-003.loading",
+        "SCR-003.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-003.test.1",
+          "given": "2 large Cappuccino with oat milk and an extra shot, and Asha typed as the name",
+          "when": "“Place order” is pressed",
+          "then": "the order opens as Placed and its total is ₹680",
+          "rules": [
+            "RUL-001",
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-003.test.2",
+          "given": "no name typed",
+          "when": "the form opens",
+          "then": "“Place order” cannot be used and says Type a name for the cup",
+          "rules": []
+        },
+        {
+          "id": "SCR-003.test.3",
+          "given": "the café in Baner is closed",
+          "when": "Baner is chosen",
+          "then": "it says This café is closed today and “Place order” cannot be used",
+          "rules": [
+            "RUL-003"
+          ]
+        },
+        {
+          "id": "SCR-003.test.4",
+          "given": "the form of a Cappuccino",
+          "when": "“Back” is pressed",
+          "then": "the drink screen shows Cappuccino",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-004",
+      "job": "The customer follows an order from placed to collected, and can cancel it while it is only placed.",
+      "first_question": "Is my coffee ready?",
+      "kind": "detail",
+      "main": false,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "cancelled",
+          "when": "the order is cancelled"
+        },
+        {
+          "name": "confirm",
+          "when": "the cancel question is open"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-004.number",
+          "what": "The order number, as the title.",
+          "says": "Order {number}",
+          "sources": [
+            "getOrder.number"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.steps",
+          "what": "The four steps in a column: Placed, Being made, Ready, Collected. Done ones are ticked, the current one stands out.",
+          "says": "",
+          "sources": [
+            "getOrder.state"
+          ],
+          "format": "text",
+          "missing": "A cancelled order shows the line cancelled in place of the steps.",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-004.cancelled",
+          "what": "Shown for a cancelled order in place of the steps.",
+          "says": "This order was cancelled. There is nothing to pay.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "cancelled"
+          ],
+          "in_place_of": "SCR-004.steps",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.pickup",
+          "what": "Where and when to pick it up, and the name on the cup. The time is written as a clock time.",
+          "says": "{cafe_name}, {pickup_at}, for {customer_name}",
+          "sources": [
+            "getOrder.cafe_name",
+            "getOrder.pickup_at",
+            "getOrder.customer_name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.address",
+          "what": "The café's address.",
+          "says": "{cafe_address}",
+          "sources": [
+            "getOrder.cafe_address"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.drink",
+          "what": "How many cups of which drink.",
+          "says": "{quantity} × {drink_name}",
+          "sources": [
+            "getOrder.quantity",
+            "getOrder.drink_name"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.options",
+          "what": "The size and milk as words, then Extra shot and Vanilla syrup when they are on.",
+          "says": "{size}, {milk}",
+          "sources": [
+            "getOrder.size",
+            "getOrder.milk",
+            "getOrder.extra_shot",
+            "getOrder.vanilla"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.note",
+          "what": "The customer's note.",
+          "says": "“{note}”",
+          "sources": [
+            "getOrder.note"
+          ],
+          "format": "text",
+          "missing": "Nothing is shown.",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.total",
+          "what": "What it costs, as the server saved it.",
+          "says": "{total} at the counter",
+          "sources": [
+            "getOrder.total"
+          ],
+          "format": "money",
+          "missing": "A cancelled order shows no total.",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.confirm_title",
+          "what": "The question of the dialog.",
+          "says": "Cancel this order?",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "confirm"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.confirm_text",
+          "what": "The line under the question.",
+          "says": "The café has not started on it yet.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "confirm"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading your order...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "This order could not be found. Look in Orders.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-004.collect",
+          "label": "I have my drink",
+          "does": "Marks the order as collected.",
+          "stands": "the main button at the bottom, only while the order is Ready",
+          "works_when": [
+            {
+              "condition": "the order is Ready",
+              "says_otherwise": ""
+            }
+          ],
+          "operation": "collectOrder",
+          "sends": [
+            {
+              "name": "order_id",
+              "comes_from": "route.order_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "",
+          "changes": "",
+          "says": "Enjoy it.",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=route.order_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-004.collect.not_ready",
+              "code": "not_ready",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This order is not ready yet.",
+              "next": "The order loads again.",
+              "leads_to": ""
+            },
+            {
+              "id": "SCR-004.collect.order_not_found",
+              "code": "order_not_found",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This order is gone.",
+              "next": "Opens Orders.",
+              "leads_to": "SCR-005"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.ask_cancel",
+          "label": "Cancel order",
+          "does": "Opens the cancel question.",
+          "stands": "a quiet button at the bottom, only while the order is Placed",
+          "works_when": [
+            {
+              "condition": "the order is Placed",
+              "says_otherwise": ""
+            }
+          ],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=route.order_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.keep_order",
+          "label": "Keep it",
+          "does": "Closes the cancel question and changes nothing.",
+          "stands": "the first button of the cancel question",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=route.order_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.confirm_cancel",
+          "label": "Yes, cancel it",
+          "does": "Cancels the order.",
+          "stands": "the second button of the cancel question",
+          "works_when": [],
+          "operation": "cancelOrder",
+          "sends": [
+            {
+              "name": "order_id",
+              "comes_from": "route.order_id"
+            }
+          ],
+          "never": [],
+          "second_press": "Pressing it again does nothing while it works.",
+          "locked": "The button is grey while the call runs.",
+          "danger": "The order is cancelled for good.",
+          "changes": "",
+          "says": "Order cancelled.",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=route.order_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [
+            {
+              "id": "SCR-004.confirm_cancel.too_late",
+              "code": "too_late",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "The café has started on it, so it cannot be cancelled.",
+              "next": "The question closes and the order loads again.",
+              "leads_to": ""
+            },
+            {
+              "id": "SCR-004.confirm_cancel.order_not_found",
+              "code": "order_not_found",
+              "mode": "",
+              "kept": "The screen stays as it is.",
+              "says": "This order is gone.",
+              "next": "Opens Orders.",
+              "leads_to": "SCR-005"
+            }
+          ],
+          "no_internet": "Says: No internet. Try again when you are online.",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.again",
+          "label": "Order it again",
+          "does": "Opens the drink of this order.",
+          "stands": "the main button at the bottom, only while the order is Collected or Cancelled",
+          "works_when": [
+            {
+              "condition": "the order is Collected or Cancelled",
+              "says_otherwise": ""
+            }
+          ],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=getOrder.drink_id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-004.back",
+          "label": "Back",
+          "does": "Goes to the list of orders.",
+          "stands": "the arrow at the top left",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-005",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [
+        {
+          "id": "SCR-004.moment.moves_on",
+          "moment": "the café goes on with the order while the screen is open",
+          "happens": "The steps move on by themselves within 10 seconds.",
+          "says": "",
+          "can_do": "Nothing to do",
+          "question": "",
+          "leads_to": "SCR-004"
+        }
+      ],
+      "rules": [
+        "RUL-004",
+        "RUL-005"
+      ],
+      "handover": [
+        {
+          "id": "SCR-004.handover.1",
+          "text": "The names of the steps are the words order.steps.placed, .being_made, .ready, .collected.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-004.handover.2",
+          "text": "The names of size and milk are the words drink.size.* and drink.milk.*.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-004.handover.3",
+          "text": "While the order is Being made there is no button at the bottom.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-004.number",
+        "SCR-004.steps",
+        "SCR-004.cancelled",
+        "SCR-004.pickup",
+        "SCR-004.address",
+        "SCR-004.drink",
+        "SCR-004.options",
+        "SCR-004.note",
+        "SCR-004.total",
+        "SCR-004.confirm_title",
+        "SCR-004.confirm_text",
+        "SCR-004.loading",
+        "SCR-004.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-004.test.1",
+          "given": "an order that is Placed",
+          "when": "“Cancel order” and then “Yes, cancel it” are pressed",
+          "then": "it says This order was cancelled and shows no steps",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-004.test.2",
+          "given": "an order that is Placed",
+          "when": "“Cancel order” and then “Keep it” are pressed",
+          "then": "the question closes and the order is still Placed",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-004.test.3",
+          "given": "an order that is Ready",
+          "when": "“I have my drink” is pressed",
+          "then": "Collected is the current step",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-004.test.4",
+          "given": "an order that is Being made",
+          "when": "the order opens",
+          "then": "Being made is the current step and there is no “Cancel order”",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-004.test.5",
+          "given": "a collected order of a Cappuccino",
+          "when": "“Order it again” is pressed",
+          "then": "the drink screen shows Cappuccino",
+          "rules": []
+        },
+        {
+          "id": "SCR-004.test.6",
+          "given": "an order",
+          "when": "“Back” is pressed",
+          "then": "the list of orders shows",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-005",
+      "job": "The customer finds the orders under way and the past ones.",
+      "first_question": "Where are my orders?",
+      "kind": "list",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "empty",
+          "when": "there is no order of the chosen time"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-005.title",
+          "what": "The screen title.",
+          "says": "Orders",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.list",
+          "what": "The orders, newest first, one row each: cups and drink, café and pickup time, state, total. Now: Placed, Being made and Ready. Past: Collected and Cancelled.",
+          "says": "",
+          "sources": [
+            "listOrders.orders"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-005.empty",
+          "what": "Shown in place of the list when it has no row.",
+          "says": "No orders here. Pick a drink and it shows up here.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "empty"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading your orders...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "Your orders did not load. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [
+        {
+          "id": "SCR-005.time",
+          "label": "Show",
+          "what": "Shows the orders under way or the past ones, as soon as it is touched.",
+          "type": "choice",
+          "required": false,
+          "limits": "now or past",
+          "starts_as": "now",
+          "when_wrong": "",
+          "kept": "What was chosen stays until the screen is left.",
+          "writes": ""
+        }
+      ],
+      "actions": [
+        {
+          "id": "SCR-005.open_order",
+          "label": "Open order",
+          "does": "Opens the order that was touched.",
+          "stands": "each row of the list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-004",
+          "hands_over": [
+            "order_id=listOrders.orders.id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-005.to_menu",
+          "label": "See the menu",
+          "does": "Opens the menu.",
+          "stands": "the button under the line of an empty list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-004"
+      ],
+      "handover": [
+        {
+          "id": "SCR-005.handover.1",
+          "text": "Now and Past work on the orders that are loaded already: no server call.",
+          "topic": "screen"
+        },
+        {
+          "id": "SCR-005.handover.2",
+          "text": "The names of the states are the words order.steps.*.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-005.title",
+        "SCR-005.list",
+        "SCR-005.empty",
+        "SCR-005.loading",
+        "SCR-005.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-005.test.1",
+          "given": "six orders, three of them under way",
+          "when": "Orders opens and “Open order” is pressed on the first row",
+          "then": "the order of that row opens",
+          "rules": []
+        },
+        {
+          "id": "SCR-005.test.2",
+          "given": "six orders, three of them past",
+          "when": "Past is chosen",
+          "then": "the two collected orders and the cancelled one show, and no other",
+          "rules": [
+            "RUL-004"
+          ]
+        },
+        {
+          "id": "SCR-005.test.3",
+          "given": "no order at all",
+          "when": "Orders opens and “See the menu” is pressed",
+          "then": "the menu shows",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    },
+    {
+      "id": "SCR-006",
+      "job": "The customer opens a drink they have kept.",
+      "first_question": "Where is my usual?",
+      "kind": "list",
+      "main": true,
+      "modes": [
+        {
+          "name": "loading",
+          "when": "while the screen loads"
+        },
+        {
+          "name": "error",
+          "when": "the screen could not be loaded"
+        },
+        {
+          "name": "empty",
+          "when": "no drink is a favourite"
+        }
+      ],
+      "parts": [
+        {
+          "id": "SCR-006.title",
+          "what": "The screen title.",
+          "says": "Favourites",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.list",
+          "what": "The drinks whose favourite is yes, in the rows of the menu.",
+          "says": "",
+          "sources": [
+            "listDrinks.drinks"
+          ],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [],
+          "in_place_of": "",
+          "rules": [
+            "RUL-002"
+          ]
+        },
+        {
+          "id": "SCR-006.empty",
+          "what": "Shown in place of the list when there is no favourite.",
+          "says": "No favourites yet. Open a drink and touch the heart.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "empty"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.loading",
+          "what": "Shown while the screen loads.",
+          "says": "Loading your favourites...",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "loading"
+          ],
+          "in_place_of": "",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.error",
+          "what": "Shown when the screen did not load, with a way to try again.",
+          "says": "Your favourites did not load. Check your connection and try again.",
+          "sources": [],
+          "format": "text",
+          "missing": "",
+          "longest": "",
+          "modes": [
+            "error"
+          ],
+          "in_place_of": "",
+          "rules": []
+        }
+      ],
+      "inputs": [],
+      "actions": [
+        {
+          "id": "SCR-006.open_drink",
+          "label": "Open drink",
+          "does": "Opens the drink that was touched.",
+          "stands": "each row of the list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-002",
+          "hands_over": [
+            "drink_id=listDrinks.drinks.id"
+          ],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        },
+        {
+          "id": "SCR-006.to_menu",
+          "label": "See the menu",
+          "does": "Opens the menu.",
+          "stands": "the button under the line of an empty list",
+          "works_when": [],
+          "operation": "",
+          "sends": [],
+          "never": [],
+          "second_press": "",
+          "locked": "",
+          "danger": "",
+          "changes": "",
+          "says": "",
+          "leads_to": "SCR-001",
+          "hands_over": [],
+          "back_from_there": "",
+          "reloads": [],
+          "empties": [],
+          "failures": [],
+          "no_internet": "",
+          "answer_lost": "",
+          "others_see": "",
+          "other_ways": []
+        }
+      ],
+      "moments": [],
+      "rules": [
+        "RUL-002"
+      ],
+      "handover": [
+        {
+          "id": "SCR-006.handover.1",
+          "text": "The same row as on the menu.",
+          "topic": "screen"
+        }
+      ],
+      "reader_order": [
+        "SCR-006.title",
+        "SCR-006.list",
+        "SCR-006.empty",
+        "SCR-006.loading",
+        "SCR-006.error"
+      ],
+      "for_everybody": [],
+      "tests": [
+        {
+          "id": "SCR-006.test.1",
+          "given": "Filter coffee and Masala chai are the favourites",
+          "when": "Favourites opens and “Open drink” is pressed on Filter coffee",
+          "then": "the drink screen shows Filter coffee",
+          "rules": []
+        },
+        {
+          "id": "SCR-006.test.2",
+          "given": "no drink is a favourite",
+          "when": "Favourites opens and “See the menu” is pressed",
+          "then": "the menu shows",
+          "rules": []
+        }
+      ],
+      "still_open": []
+    }
+  ],
+  "pretend": [
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-cappuccino",
+        "name": "Cappuccino",
+        "about": "Espresso, steamed milk and a thick cap of foam.",
+        "category": "hot_coffee",
+        "shade": "milky",
+        "price": 19000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-filter",
+        "name": "Filter coffee",
+        "about": "South Indian decoction with hot milk, poured long until it froths.",
+        "category": "hot_coffee",
+        "shade": "milky",
+        "price": 12000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": true
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-flat-white",
+        "name": "Flat white",
+        "about": "Two shots under a thin layer of silky milk.",
+        "category": "hot_coffee",
+        "shade": "milky",
+        "price": 21000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-americano",
+        "name": "Americano",
+        "about": "Espresso let down with hot water. Black and clean.",
+        "category": "hot_coffee",
+        "shade": "dark",
+        "price": 16000,
+        "usual_milk": "none",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-mocha",
+        "name": "Mocha",
+        "about": "Espresso and dark chocolate from Kerala with steamed milk.",
+        "category": "hot_coffee",
+        "shade": "dark",
+        "price": 24000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-cold-coffee",
+        "name": "Cold coffee",
+        "about": "Coffee, milk and a little sugar, blended until it foams.",
+        "category": "cold_coffee",
+        "shade": "milky",
+        "price": 18000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-cold-brew",
+        "name": "Cold brew",
+        "about": "Coorg beans steeped for 18 hours, over ice.",
+        "category": "cold_coffee",
+        "shade": "dark",
+        "price": 20000,
+        "usual_milk": "none",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-iced-latte",
+        "name": "Iced latte",
+        "about": "Espresso poured over cold milk and ice.",
+        "category": "cold_coffee",
+        "shade": "amber",
+        "price": 21000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-espresso-tonic",
+        "name": "Espresso tonic",
+        "about": "Espresso on tonic water with a slice of lime.",
+        "category": "cold_coffee",
+        "shade": "amber",
+        "price": 22000,
+        "usual_milk": "none",
+        "sold_out": true,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-chai",
+        "name": "Masala chai",
+        "about": "Assam tea boiled with milk, ginger and cardamom.",
+        "category": "tea",
+        "shade": "amber",
+        "price": 9000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": true
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-lemon-tea",
+        "name": "Lemon tea",
+        "about": "Black tea with lemon and a spoon of honey.",
+        "category": "tea",
+        "shade": "amber",
+        "price": 8000,
+        "usual_milk": "none",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Drink",
+      "set": "typical",
+      "values": {
+        "id": "dr-hot-chocolate",
+        "name": "Hot chocolate",
+        "about": "Melted dark chocolate in hot milk. No coffee in it.",
+        "category": "tea",
+        "shade": "dark",
+        "price": 20000,
+        "usual_milk": "dairy",
+        "sold_out": false,
+        "favourite": false
+      }
+    },
+    {
+      "thing": "Cafe",
+      "set": "typical",
+      "values": {
+        "id": "cafe-baner",
+        "name": "Baner",
+        "address": "Baner Road, next to the Mahabaleshwar Hotel lane",
+        "hours": "7:30 am to 10 pm",
+        "is_open": false
+      }
+    },
+    {
+      "thing": "Cafe",
+      "set": "typical",
+      "values": {
+        "id": "cafe-fc-road",
+        "name": "FC Road",
+        "address": "Fergusson College Road, opposite the college gate",
+        "hours": "7 am to 11 pm",
+        "is_open": true
+      }
+    },
+    {
+      "thing": "Cafe",
+      "set": "typical",
+      "values": {
+        "id": "cafe-koregaon",
+        "name": "Koregaon Park",
+        "address": "Lane 6, North Main Road",
+        "hours": "8 am to 11 pm",
+        "is_open": true
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-214",
+        "number": 214,
+        "drink": "dr-cappuccino",
+        "drink_name": "Cappuccino",
+        "size": "large",
+        "milk": "oat",
+        "extra_shot": true,
+        "vanilla": false,
+        "quantity": 2,
+        "total": 68000,
+        "cafe": "cafe-fc-road",
+        "cafe_name": "FC Road",
+        "customer_name": "Asha",
+        "note": "Less foam, please",
+        "state": "placed",
+        "placed_at": "2027-01-02T03:10:00Z",
+        "pickup_at": "2027-01-02T03:30:00Z"
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-213",
+        "number": 213,
+        "drink": "dr-chai",
+        "drink_name": "Masala chai",
+        "size": "regular",
+        "milk": "dairy",
+        "extra_shot": false,
+        "vanilla": false,
+        "quantity": 1,
+        "total": 12000,
+        "cafe": "cafe-koregaon",
+        "cafe_name": "Koregaon Park",
+        "customer_name": "Asha",
+        "note": null,
+        "state": "being_made",
+        "placed_at": "2027-01-02T03:05:00Z",
+        "pickup_at": "2027-01-02T03:20:00Z"
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-212",
+        "number": 212,
+        "drink": "dr-americano",
+        "drink_name": "Americano",
+        "size": "small",
+        "milk": "none",
+        "extra_shot": false,
+        "vanilla": false,
+        "quantity": 1,
+        "total": 16000,
+        "cafe": "cafe-fc-road",
+        "cafe_name": "FC Road",
+        "customer_name": "Asha",
+        "note": null,
+        "state": "ready",
+        "placed_at": "2027-01-02T03:00:00Z",
+        "pickup_at": "2027-01-02T03:15:00Z"
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-198",
+        "number": 198,
+        "drink": "dr-filter",
+        "drink_name": "Filter coffee",
+        "size": "regular",
+        "milk": "dairy",
+        "extra_shot": false,
+        "vanilla": false,
+        "quantity": 2,
+        "total": 30000,
+        "cafe": "cafe-koregaon",
+        "cafe_name": "Koregaon Park",
+        "customer_name": "Asha",
+        "note": "Very hot",
+        "state": "collected",
+        "placed_at": "2026-12-30T04:20:00Z",
+        "pickup_at": "2026-12-30T04:40:00Z"
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-187",
+        "number": 187,
+        "drink": "dr-cold-brew",
+        "drink_name": "Cold brew",
+        "size": "large",
+        "milk": "none",
+        "extra_shot": false,
+        "vanilla": true,
+        "quantity": 1,
+        "total": 28000,
+        "cafe": "cafe-fc-road",
+        "cafe_name": "FC Road",
+        "customer_name": "Asha",
+        "note": null,
+        "state": "cancelled",
+        "placed_at": "2026-12-28T10:45:00Z",
+        "pickup_at": "2026-12-28T11:15:00Z"
+      }
+    },
+    {
+      "thing": "Order",
+      "set": "typical",
+      "values": {
+        "id": "ord-176",
+        "number": 176,
+        "drink": "dr-cappuccino",
+        "drink_name": "Cappuccino",
+        "size": "regular",
+        "milk": "dairy",
+        "extra_shot": false,
+        "vanilla": false,
+        "quantity": 1,
+        "total": 22000,
+        "cafe": "cafe-baner",
+        "cafe_name": "Baner",
+        "customer_name": "Asha",
+        "note": null,
+        "state": "collected",
+        "placed_at": "2026-12-24T05:00:00Z",
+        "pickup_at": "2026-12-24T05:15:00Z"
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "thing": "Drink",
+      "more": "Keep these twelve drinks. Exactly one is sold out and two are favourites.",
+      "empty": "The menu says No drink like that; Favourites says No favourites yet."
+    },
+    {
+      "thing": "Cafe",
+      "more": "Keep these three cafés. Baner is closed.",
+      "empty": "The form has no café to pick and Place order cannot be used."
+    },
+    {
+      "thing": "Order",
+      "more": "Orders whose total follows RUL-001 and whose names match their drink and café.",
+      "empty": "Orders says No orders here."
+    }
+  ],
+  "character": {
+    "in_short": "Kadak Coffee is a small, old-fashioned café chain that has your drink ready when you walk in.",
+    "answers": [],
+    "world": "An Irani café in Pune, on a phone.",
+    "must_hold": [
+      "Words are plain, short and friendly.",
+      "Money is shown in rupees, without paise when they are zero.",
+      "There is no sign-in: the app has one customer, and every order in it is theirs."
+    ],
+    "must_not": [
+      "No payment in the app. The customer pays at the counter.",
+      "No brown coffee-shop look."
+    ]
+  },
+  "looks": [
+    {
+      "number": 1,
+      "name": "Irani café",
+      "idea": "An old Irani café in Pune: an enamel sign, a cream menu card with thin ruled lines, turmeric yellow, and a drink drawn for every row.",
+      "recommended": true,
+      "colours": [
+        {
+          "role": "ground",
+          "light": "#F7F2E6",
+          "dark": "#14201E",
+          "used_for": "The screen behind everything: cream paper, and bottle green at night."
+        },
+        {
+          "role": "card",
+          "light": "#FFFCF5",
+          "dark": "#1D2C29",
+          "used_for": "Dialogs, fields and what lies on top."
+        },
+        {
+          "role": "text",
+          "light": "#1F2A27",
+          "dark": "#F3EEDF",
+          "used_for": "Main text."
+        },
+        {
+          "role": "quiet_text",
+          "light": "#55605B",
+          "dark": "#B3BDB5",
+          "used_for": "Second lines."
+        },
+        {
+          "role": "line",
+          "light": "#DDD5C1",
+          "dark": "#34453F",
+          "used_for": "Thin lines between rows."
+        },
+        {
+          "role": "main",
+          "light": "#0E5A50",
+          "dark": "#7FD1BF",
+          "used_for": "The main button and what is chosen: the green of an enamel sign."
+        },
+        {
+          "role": "text_on_main",
+          "light": "#FFFFFF",
+          "dark": "#08211D",
+          "used_for": "Words on the main button."
+        },
+        {
+          "role": "second",
+          "light": "#F0B23C",
+          "dark": "#F0B23C",
+          "used_for": "Turmeric: the ring behind the large cup and the current step."
+        },
+        {
+          "role": "text_on_second",
+          "light": "#2B1D00",
+          "dark": "#2B1D00",
+          "used_for": "Words on turmeric."
+        },
+        {
+          "role": "success",
+          "light": "#2B6B3A",
+          "dark": "#8AD49A",
+          "used_for": "Ready and collected."
+        },
+        {
+          "role": "text_on_success",
+          "light": "#FFFFFF",
+          "dark": "#0B2411",
+          "used_for": "Words on the success colour."
+        },
+        {
+          "role": "warning",
+          "light": "#8A4B00",
+          "dark": "#F4B869",
+          "used_for": "Sold out and closed."
+        },
+        {
+          "role": "text_on_warning",
+          "light": "#FFFFFF",
+          "dark": "#2A1700",
+          "used_for": "Words on the warning colour."
+        },
+        {
+          "role": "error",
+          "light": "#A62B1F",
+          "dark": "#FF9C8E",
+          "used_for": "Errors and the cancel button."
+        },
+        {
+          "role": "text_on_error",
+          "light": "#FFFFFF",
+          "dark": "#2D0904",
+          "used_for": "Words on the error colour."
+        }
+      ],
+      "own_colours": [],
+      "other_colours": [],
+      "other_name": "",
+      "shares": "",
+      "mend": "",
+      "first_sight": "Phone of 390 x 844.",
+      "fonts": [
+        {
+          "name": "Young Serif titles, Commissioner text",
+          "why": "A chunky old serif like a painted sign, and a calm sans for everything else.",
+          "uses": [
+            {
+              "role": "display",
+              "family": "Young Serif",
+              "points": 32,
+              "weight": 400,
+              "line_height": 1.15,
+              "note": "Screen titles and the name of the drink. Never a price: the font has no rupee sign."
+            },
+            {
+              "role": "heading",
+              "family": "Commissioner",
+              "points": 18,
+              "weight": 700,
+              "line_height": 1.3,
+              "note": "Names in rows, the price."
+            },
+            {
+              "role": "body",
+              "family": "Commissioner",
+              "points": 16,
+              "weight": 400,
+              "line_height": 1.45,
+              "note": "Sentences and fields."
+            },
+            {
+              "role": "button",
+              "family": "Commissioner",
+              "points": 17,
+              "weight": 700,
+              "line_height": 1.2,
+              "note": "Buttons."
+            },
+            {
+              "role": "note",
+              "family": "Commissioner",
+              "points": 13,
+              "weight": 500,
+              "line_height": 1.35,
+              "note": "Second lines, labels and tags."
+            }
+          ]
+        }
+      ],
+      "shapes": "Soft corners of 10 points; chips and the drawn cups are round",
+      "corner_points": 10,
+      "spacing": "8 point grid",
+      "spacing_points": 8,
+      "depth": "Thin lines, no shadows",
+      "icons": "Line icons of one thickness, only in the bar, for the heart and for the way back",
+      "pictures": "No photos. Every drink is drawn: flat shapes with one dark outline, on a round turmeric or cream ground",
+      "touch_feedback": "The touched thing gets a little darker for 100 ms",
+      "sound": "None",
+      "motion": [
+        {
+          "what": "The price changes to the new number",
+          "why": "The eye sees that the choice counted",
+          "how_fast": "180 ms",
+          "without_motion": "The new number stands there at once."
+        }
+      ],
+      "parts": [
+        {
+          "component": "DrinkRow",
+          "looks": "No box: the cup at the left, name and sentence in the middle, the price at the right edge, a thin line under it.",
+          "states": "normal, pressed, sold out (the price gives way to Sold out)"
+        },
+        {
+          "component": "PrimaryButton",
+          "looks": "Full width, enamel green, white words.",
+          "states": "normal, pressed, busy, grey with the reason under it"
+        },
+        {
+          "component": "CupDrawing",
+          "looks": "Flat shapes, one outline in the text colour, the drink itself in dark brown, amber or milky beige.",
+          "states": "small in a row, large on the drink screen"
+        }
+      ],
+      "spoilers": [
+        {
+          "would_spoil": "Brown on brown, as most coffee apps have it",
+          "better": "Cream, enamel green and a little turmeric"
+        },
+        {
+          "would_spoil": "Every row in its own card",
+          "better": "Rows on the cream ground with thin lines between them"
+        }
+      ],
+      "patterns": [
+        "PAT-01"
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "PAT-01",
+      "topic": "bar",
+      "name": "Main places",
+      "how": "Menu, Orders and Favourites at the bottom, in this order, each with a sign and a word. The bar shows on these three screens only.",
+      "for_looks": [
+        1
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "CMP-01",
+      "name": "PageHeader",
+      "job": "The top of a page.",
+      "holds": "The title, the way back on pages that are no main place, and room for one sign.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-02",
+      "name": "DrinkRow",
+      "job": "One drink in a list.",
+      "holds": "The drawn cup, name, sentence and price, or Sold out in place of the price.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-006"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-03",
+      "name": "CupDrawing",
+      "job": "A drawn drink.",
+      "holds": "A cup for hot coffee, a tall glass with ice for cold coffee, a small ribbed glass for tea, filled in the drink's shade.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-04",
+      "name": "HeartButton",
+      "job": "Keeps a drink as a favourite or not.",
+      "holds": "A heart, full when it is a favourite.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-05",
+      "name": "ChoiceChips",
+      "job": "Chooses one of a few.",
+      "holds": "Chips or rows, one of them chosen, each with room for a small second line.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-005"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-06",
+      "name": "SwitchRow",
+      "job": "Turns one extra on or off.",
+      "holds": "A label, what it adds, and a switch.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-07",
+      "name": "NumberStepper",
+      "job": "Chooses a small number.",
+      "holds": "Less, the number, more.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-003"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-08",
+      "name": "TextField",
+      "job": "Takes one typed value.",
+      "holds": "A label, the typed text and a message under it.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-003"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-09",
+      "name": "PrimaryButton",
+      "job": "Runs the main action.",
+      "holds": "One label.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-003",
+        "SCR-004"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-10",
+      "name": "QuietButton",
+      "job": "Runs a smaller action.",
+      "holds": "One label.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-004"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-11",
+      "name": "InfoLine",
+      "job": "One fact of a drink or an order.",
+      "holds": "A line of text, large for a price.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-002",
+        "SCR-003",
+        "SCR-004"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-12",
+      "name": "StepTrack",
+      "job": "How far an order is.",
+      "holds": "Four steps, the done ones ticked and the current one marked.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-004"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-13",
+      "name": "OrderRow",
+      "job": "One order in a list.",
+      "holds": "Drink and number of cups, café and pickup time, state, total.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-005"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-14",
+      "name": "Notice",
+      "job": "One line that must be seen.",
+      "holds": "Loading, an error, sold out, a closed café, a cancelled order.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-002",
+        "SCR-003",
+        "SCR-004",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-15",
+      "name": "EmptyNote",
+      "job": "An empty list and what to do.",
+      "holds": "One sentence and one button.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-16",
+      "name": "ConfirmDialog",
+      "job": "Asks one yes or no question.",
+      "holds": "A question, a short line and two buttons.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-004"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    },
+    {
+      "id": "CMP-17",
+      "name": "PlaceBar",
+      "job": "Leads to the main places.",
+      "holds": "Menu, Orders and Favourites, each with a sign and a word.",
+      "states": [
+        "normal"
+      ],
+      "used_on": [
+        "SCR-001",
+        "SCR-005",
+        "SCR-006"
+      ],
+      "reader": "Says its words, and its state where it has one."
+    }
+  ],
+  "screen_looks": [
+    {
+      "id": "SCR-001",
+      "came_for": "The customer looks through the drinks and opens one.",
+      "layouts": [
+        {
+          "id": "SCR-001.layout.A",
+          "name": "One column",
+          "idea": "A printed menu card: the search and the kinds stay at the top, the drinks run under them.",
+          "recommended": true,
+          "leads": "The names of the drinks and their cups.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "The main places at the bottom edge",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-001.title",
+                  "component": "PageHeader",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-001.search",
+                  "component": "TextField",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.category",
+                  "component": "ChoiceChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.list",
+                  "component": "DrinkRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.open_drink",
+                  "component": "DrinkRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.empty",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-001.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-002",
+      "came_for": "The customer chooses size, milk and extras, sees the price change, and goes on to pickup.",
+      "layouts": [
+        {
+          "id": "SCR-002.layout.A",
+          "name": "One column",
+          "idea": "The drawn cup large at the top, then the choices, and the price with the button always at the bottom.",
+          "recommended": true,
+          "leads": "The cup and the price.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-002.back",
+                  "component": "PageHeader",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-002.name",
+                  "component": "PageHeader",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-002.keep",
+                  "component": "HeartButton",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-002.unkeep",
+                  "component": "HeartButton",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-002.cup",
+                  "component": "CupDrawing",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.about",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.size",
+                  "component": "ChoiceChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.milk",
+                  "component": "ChoiceChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.extra_shot",
+                  "component": "SwitchRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.vanilla",
+                  "component": "SwitchRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.quantity",
+                  "component": "NumberStepper",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-002.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-002.sold_out",
+                  "component": "Notice",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-002.price",
+                  "component": "InfoLine",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-002.choose_pickup",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-003",
+      "came_for": "The customer picks a café and a time, gives a name for the cup and places the order.",
+      "layouts": [
+        {
+          "id": "SCR-003.layout.A",
+          "name": "One column",
+          "idea": "What is ordered in two lines at the top, then the cafés as rows, the time, the name and the note.",
+          "recommended": true,
+          "leads": "The cafés, with the first open one chosen already.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-003.back",
+                  "component": "PageHeader",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-003.title",
+                  "component": "PageHeader",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-003.summary",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.options",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.cafe",
+                  "component": "ChoiceChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.cafe_closed",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.pickup_in",
+                  "component": "NumberStepper",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.customer_name",
+                  "component": "TextField",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.note",
+                  "component": "TextField",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-003.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-003.total",
+                  "component": "InfoLine",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-003.place",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-004",
+      "came_for": "The customer follows an order from placed to collected, and can cancel it while it is only placed.",
+      "layouts": [
+        {
+          "id": "SCR-004.layout.A",
+          "name": "One column",
+          "idea": "The steps lead, large; where and when under them; what was ordered last.",
+          "recommended": true,
+          "leads": "The current step.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "none",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-004.back",
+                  "component": "PageHeader",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-004.number",
+                  "component": "PageHeader",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-004.steps",
+                  "component": "StepTrack",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.cancelled",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.pickup",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.address",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.drink",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.options",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.note",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.total",
+                  "component": "InfoLine",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.confirm_title",
+                  "component": "ConfirmDialog",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.confirm_text",
+                  "component": "ConfirmDialog",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.keep_order",
+                  "component": "ConfirmDialog",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.confirm_cancel",
+                  "component": "ConfirmDialog",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-004.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-004.collect",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-004.again",
+                  "component": "PrimaryButton",
+                  "place": "bottom"
+                },
+                {
+                  "part": "SCR-004.ask_cancel",
+                  "component": "QuietButton",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-005",
+      "came_for": "The customer finds the orders under way and the past ones.",
+      "layouts": [
+        {
+          "id": "SCR-005.layout.A",
+          "name": "One column",
+          "idea": "Now and Past at the top, the orders under them.",
+          "recommended": true,
+          "leads": "The orders under way, with their state.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "The main places at the bottom edge",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-005.title",
+                  "component": "PageHeader",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-005.time",
+                  "component": "ChoiceChips",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.list",
+                  "component": "OrderRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.open_order",
+                  "component": "OrderRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.empty",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.to_menu",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-005.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    },
+    {
+      "id": "SCR-006",
+      "came_for": "The customer opens a drink they have kept.",
+      "layouts": [
+        {
+          "id": "SCR-006.layout.A",
+          "name": "One column",
+          "idea": "The rows of the menu, only the kept ones.",
+          "recommended": true,
+          "leads": "The kept drinks.",
+          "grouping": "More room between groups than inside a group; no box round a group.",
+          "action_place": "bottom",
+          "bar": "The main places at the bottom edge",
+          "thumb": "What is pressed most is in the lower half.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 15,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-006.title",
+                  "component": "PageHeader",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 15,
+              "to_percent": 82,
+              "stays": false,
+              "parts": [
+                {
+                  "part": "SCR-006.list",
+                  "component": "DrinkRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.open_drink",
+                  "component": "DrinkRow",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.empty",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.to_menu",
+                  "component": "EmptyNote",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.loading",
+                  "component": "Notice",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-006.error",
+                  "component": "Notice",
+                  "place": "middle"
+                }
+              ]
+            },
+            {
+              "name": "bottom",
+              "from_percent": 82,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "",
+                  "component": "PlaceBar",
+                  "place": "bottom"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and go under each other; nothing is cut.",
+          "remembered_for": "Nothing is kept."
+        }
+      ],
+      "same_in_all": []
+    }
+  ],
+  "words": [
+    {
+      "key": "menu.title",
+      "language": "en",
+      "text": "Menu",
+      "where": "SCR-001.title"
+    },
+    {
+      "key": "menu.empty",
+      "language": "en",
+      "text": "No drink like that. Try another word or another kind.",
+      "where": "SCR-001.empty"
+    },
+    {
+      "key": "menu.loading",
+      "language": "en",
+      "text": "Loading the menu...",
+      "where": "SCR-001.loading"
+    },
+    {
+      "key": "menu.error",
+      "language": "en",
+      "text": "The menu did not load. Check your connection and try again.",
+      "where": "SCR-001.error"
+    },
+    {
+      "key": "menu.search.label",
+      "language": "en",
+      "text": "Search the menu",
+      "where": "SCR-001.search"
+    },
+    {
+      "key": "menu.category.label",
+      "language": "en",
+      "text": "Kind",
+      "where": "SCR-001.category"
+    },
+    {
+      "key": "menu.open_drink",
+      "language": "en",
+      "text": "Open drink",
+      "where": "SCR-001.open_drink"
+    },
+    {
+      "key": "drink.name",
+      "language": "en",
+      "text": "{name}",
+      "where": "SCR-002.name"
+    },
+    {
+      "key": "drink.about",
+      "language": "en",
+      "text": "{about}",
+      "where": "SCR-002.about"
+    },
+    {
+      "key": "drink.price",
+      "language": "en",
+      "text": "{price}",
+      "where": "SCR-002.price"
+    },
+    {
+      "key": "drink.sold_out",
+      "language": "en",
+      "text": "We have run out of this one. You can still keep it as a favourite.",
+      "where": "SCR-002.sold_out"
+    },
+    {
+      "key": "drink.loading",
+      "language": "en",
+      "text": "Loading the drink...",
+      "where": "SCR-002.loading"
+    },
+    {
+      "key": "drink.error",
+      "language": "en",
+      "text": "This drink could not be found. Go back to the menu.",
+      "where": "SCR-002.error"
+    },
+    {
+      "key": "drink.size.label",
+      "language": "en",
+      "text": "Size",
+      "where": "SCR-002.size"
+    },
+    {
+      "key": "drink.milk.label",
+      "language": "en",
+      "text": "Milk",
+      "where": "SCR-002.milk"
+    },
+    {
+      "key": "drink.extra_shot.label",
+      "language": "en",
+      "text": "Extra shot",
+      "where": "SCR-002.extra_shot"
+    },
+    {
+      "key": "drink.vanilla.label",
+      "language": "en",
+      "text": "Vanilla syrup",
+      "where": "SCR-002.vanilla"
+    },
+    {
+      "key": "drink.quantity.label",
+      "language": "en",
+      "text": "Cups",
+      "where": "SCR-002.quantity"
+    },
+    {
+      "key": "drink.choose_pickup",
+      "language": "en",
+      "text": "Choose pickup",
+      "where": "SCR-002.choose_pickup"
+    },
+    {
+      "key": "drink.keep",
+      "language": "en",
+      "text": "Add to favourites",
+      "where": "SCR-002.keep"
+    },
+    {
+      "key": "drink.keep.drink_not_found",
+      "language": "en",
+      "text": "This drink is not on the menu any more.",
+      "where": "SCR-002.keep.drink_not_found"
+    },
+    {
+      "key": "drink.unkeep",
+      "language": "en",
+      "text": "Remove from favourites",
+      "where": "SCR-002.unkeep"
+    },
+    {
+      "key": "drink.unkeep.drink_not_found",
+      "language": "en",
+      "text": "This drink is not on the menu any more.",
+      "where": "SCR-002.unkeep.drink_not_found"
+    },
+    {
+      "key": "drink.back",
+      "language": "en",
+      "text": "Back",
+      "where": "SCR-002.back"
+    },
+    {
+      "key": "order_form.title",
+      "language": "en",
+      "text": "Where and when?",
+      "where": "SCR-003.title"
+    },
+    {
+      "key": "order_form.summary",
+      "language": "en",
+      "text": "{quantity} × {name}",
+      "where": "SCR-003.summary"
+    },
+    {
+      "key": "order_form.options",
+      "language": "en",
+      "text": "{size}, {milk}",
+      "where": "SCR-003.options"
+    },
+    {
+      "key": "order_form.total",
+      "language": "en",
+      "text": "{price} to pay at the counter",
+      "where": "SCR-003.total"
+    },
+    {
+      "key": "order_form.cafe_closed",
+      "language": "en",
+      "text": "This café is closed today. Pick another one.",
+      "where": "SCR-003.cafe_closed"
+    },
+    {
+      "key": "order_form.loading",
+      "language": "en",
+      "text": "Loading the cafés...",
+      "where": "SCR-003.loading"
+    },
+    {
+      "key": "order_form.error",
+      "language": "en",
+      "text": "The cafés did not load. Check your connection and try again.",
+      "where": "SCR-003.error"
+    },
+    {
+      "key": "order_form.cafe.label",
+      "language": "en",
+      "text": "Café",
+      "where": "SCR-003.cafe"
+    },
+    {
+      "key": "order_form.pickup_in.label",
+      "language": "en",
+      "text": "Ready in",
+      "where": "SCR-003.pickup_in"
+    },
+    {
+      "key": "order_form.customer_name.label",
+      "language": "en",
+      "text": "Name on the cup",
+      "where": "SCR-003.customer_name"
+    },
+    {
+      "key": "order_form.note.label",
+      "language": "en",
+      "text": "Note for the café",
+      "where": "SCR-003.note"
+    },
+    {
+      "key": "order_form.place",
+      "language": "en",
+      "text": "Place order",
+      "where": "SCR-003.place"
+    },
+    {
+      "key": "order_form.place.sold_out",
+      "language": "en",
+      "text": "This drink has just sold out. Nothing was ordered.",
+      "where": "SCR-003.place.sold_out"
+    },
+    {
+      "key": "order_form.place.cafe_closed",
+      "language": "en",
+      "text": "This café has just closed. Nothing was ordered.",
+      "where": "SCR-003.place.cafe_closed"
+    },
+    {
+      "key": "order_form.place.server",
+      "language": "en",
+      "text": "Your order was not placed. Please try again.",
+      "where": "SCR-003.place.server"
+    },
+    {
+      "key": "order_form.back",
+      "language": "en",
+      "text": "Back",
+      "where": "SCR-003.back"
+    },
+    {
+      "key": "order.number",
+      "language": "en",
+      "text": "Order {number}",
+      "where": "SCR-004.number"
+    },
+    {
+      "key": "order.cancelled",
+      "language": "en",
+      "text": "This order was cancelled. There is nothing to pay.",
+      "where": "SCR-004.cancelled"
+    },
+    {
+      "key": "order.pickup",
+      "language": "en",
+      "text": "{cafe_name}, {pickup_at}, for {customer_name}",
+      "where": "SCR-004.pickup"
+    },
+    {
+      "key": "order.address",
+      "language": "en",
+      "text": "{cafe_address}",
+      "where": "SCR-004.address"
+    },
+    {
+      "key": "order.drink",
+      "language": "en",
+      "text": "{quantity} × {drink_name}",
+      "where": "SCR-004.drink"
+    },
+    {
+      "key": "order.options",
+      "language": "en",
+      "text": "{size}, {milk}",
+      "where": "SCR-004.options"
+    },
+    {
+      "key": "order.note",
+      "language": "en",
+      "text": "“{note}”",
+      "where": "SCR-004.note"
+    },
+    {
+      "key": "order.total",
+      "language": "en",
+      "text": "{total} at the counter",
+      "where": "SCR-004.total"
+    },
+    {
+      "key": "order.confirm_title",
+      "language": "en",
+      "text": "Cancel this order?",
+      "where": "SCR-004.confirm_title"
+    },
+    {
+      "key": "order.confirm_text",
+      "language": "en",
+      "text": "The café has not started on it yet.",
+      "where": "SCR-004.confirm_text"
+    },
+    {
+      "key": "order.loading",
+      "language": "en",
+      "text": "Loading your order...",
+      "where": "SCR-004.loading"
+    },
+    {
+      "key": "order.error",
+      "language": "en",
+      "text": "This order could not be found. Look in Orders.",
+      "where": "SCR-004.error"
+    },
+    {
+      "key": "order.collect",
+      "language": "en",
+      "text": "I have my drink",
+      "where": "SCR-004.collect"
+    },
+    {
+      "key": "order.collect.not_ready",
+      "language": "en",
+      "text": "This order is not ready yet.",
+      "where": "SCR-004.collect.not_ready"
+    },
+    {
+      "key": "order.collect.order_not_found",
+      "language": "en",
+      "text": "This order is gone.",
+      "where": "SCR-004.collect.order_not_found"
+    },
+    {
+      "key": "order.ask_cancel",
+      "language": "en",
+      "text": "Cancel order",
+      "where": "SCR-004.ask_cancel"
+    },
+    {
+      "key": "order.keep_order",
+      "language": "en",
+      "text": "Keep it",
+      "where": "SCR-004.keep_order"
+    },
+    {
+      "key": "order.confirm_cancel",
+      "language": "en",
+      "text": "Yes, cancel it",
+      "where": "SCR-004.confirm_cancel"
+    },
+    {
+      "key": "order.confirm_cancel.too_late",
+      "language": "en",
+      "text": "The café has started on it, so it cannot be cancelled.",
+      "where": "SCR-004.confirm_cancel.too_late"
+    },
+    {
+      "key": "order.confirm_cancel.order_not_found",
+      "language": "en",
+      "text": "This order is gone.",
+      "where": "SCR-004.confirm_cancel.order_not_found"
+    },
+    {
+      "key": "order.again",
+      "language": "en",
+      "text": "Order it again",
+      "where": "SCR-004.again"
+    },
+    {
+      "key": "order.back",
+      "language": "en",
+      "text": "Back",
+      "where": "SCR-004.back"
+    },
+    {
+      "key": "orders.title",
+      "language": "en",
+      "text": "Orders",
+      "where": "SCR-005.title"
+    },
+    {
+      "key": "orders.empty",
+      "language": "en",
+      "text": "No orders here. Pick a drink and it shows up here.",
+      "where": "SCR-005.empty"
+    },
+    {
+      "key": "orders.loading",
+      "language": "en",
+      "text": "Loading your orders...",
+      "where": "SCR-005.loading"
+    },
+    {
+      "key": "orders.error",
+      "language": "en",
+      "text": "Your orders did not load. Check your connection and try again.",
+      "where": "SCR-005.error"
+    },
+    {
+      "key": "orders.time.label",
+      "language": "en",
+      "text": "Show",
+      "where": "SCR-005.time"
+    },
+    {
+      "key": "orders.open_order",
+      "language": "en",
+      "text": "Open order",
+      "where": "SCR-005.open_order"
+    },
+    {
+      "key": "orders.to_menu",
+      "language": "en",
+      "text": "See the menu",
+      "where": "SCR-005.to_menu"
+    },
+    {
+      "key": "favourites.title",
+      "language": "en",
+      "text": "Favourites",
+      "where": "SCR-006.title"
+    },
+    {
+      "key": "favourites.empty",
+      "language": "en",
+      "text": "No favourites yet. Open a drink and touch the heart.",
+      "where": "SCR-006.empty"
+    },
+    {
+      "key": "favourites.loading",
+      "language": "en",
+      "text": "Loading your favourites...",
+      "where": "SCR-006.loading"
+    },
+    {
+      "key": "favourites.error",
+      "language": "en",
+      "text": "Your favourites did not load. Check your connection and try again.",
+      "where": "SCR-006.error"
+    },
+    {
+      "key": "favourites.open_drink",
+      "language": "en",
+      "text": "Open drink",
+      "where": "SCR-006.open_drink"
+    },
+    {
+      "key": "favourites.to_menu",
+      "language": "en",
+      "text": "See the menu",
+      "where": "SCR-006.to_menu"
+    },
+    {
+      "key": "menu.category.all",
+      "language": "en",
+      "text": "All",
+      "where": "SCR-001.category"
+    },
+    {
+      "key": "menu.category.hot_coffee",
+      "language": "en",
+      "text": "Hot coffee",
+      "where": "SCR-001.category"
+    },
+    {
+      "key": "menu.category.cold_coffee",
+      "language": "en",
+      "text": "Cold coffee",
+      "where": "SCR-001.category"
+    },
+    {
+      "key": "menu.category.tea",
+      "language": "en",
+      "text": "Tea and chocolate",
+      "where": "SCR-001.category"
+    },
+    {
+      "key": "menu.list.sold_out",
+      "language": "en",
+      "text": "Sold out",
+      "where": "SCR-001.list"
+    },
+    {
+      "key": "drink.size.small",
+      "language": "en",
+      "text": "Small",
+      "where": "SCR-002.size"
+    },
+    {
+      "key": "drink.size.regular",
+      "language": "en",
+      "text": "Regular",
+      "where": "SCR-002.size"
+    },
+    {
+      "key": "drink.size.large",
+      "language": "en",
+      "text": "Large",
+      "where": "SCR-002.size"
+    },
+    {
+      "key": "drink.milk.none",
+      "language": "en",
+      "text": "No milk",
+      "where": "SCR-002.milk"
+    },
+    {
+      "key": "drink.milk.dairy",
+      "language": "en",
+      "text": "Dairy",
+      "where": "SCR-002.milk"
+    },
+    {
+      "key": "drink.milk.oat",
+      "language": "en",
+      "text": "Oat",
+      "where": "SCR-002.milk"
+    },
+    {
+      "key": "drink.milk.almond",
+      "language": "en",
+      "text": "Almond",
+      "where": "SCR-002.milk"
+    },
+    {
+      "key": "order_form.cafe.closed",
+      "language": "en",
+      "text": "Closed today",
+      "where": "SCR-003.cafe"
+    },
+    {
+      "key": "order.steps.placed",
+      "language": "en",
+      "text": "Placed",
+      "where": "SCR-004.steps"
+    },
+    {
+      "key": "order.steps.being_made",
+      "language": "en",
+      "text": "Being made",
+      "where": "SCR-004.steps"
+    },
+    {
+      "key": "order.steps.ready",
+      "language": "en",
+      "text": "Ready",
+      "where": "SCR-004.steps"
+    },
+    {
+      "key": "order.steps.collected",
+      "language": "en",
+      "text": "Collected",
+      "where": "SCR-004.steps"
+    },
+    {
+      "key": "order.steps.cancelled",
+      "language": "en",
+      "text": "Cancelled",
+      "where": "SCR-004.steps"
+    },
+    {
+      "key": "orders.time.now",
+      "language": "en",
+      "text": "Now",
+      "where": "SCR-005.time"
+    },
+    {
+      "key": "orders.time.past",
+      "language": "en",
+      "text": "Past",
+      "where": "SCR-005.time"
+    },
+    {
+      "key": "order_form.pickup_in.value",
+      "language": "en",
+      "text": "{minutes} min",
+      "where": "SCR-003.pickup_in"
+    }
+  ],
+  "flags": []
+}

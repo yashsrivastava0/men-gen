@@ -3,11 +3,10 @@ import type { AppModel, RoleName, TaskRecord } from '../contracts/index.ts';
 import { branchLines, callText, ruleText, sharedText } from './records.ts';
 import { renderSheet } from './sheet/index.ts';
 import { clean, cut, fence, line, oneLine } from './text.ts';
-import { callsOf, common, rulesOf, sharedOf } from './used.ts';
 
 const ids = (records: Record<string, unknown>) => Object.keys(records).sort();
 
-export interface GroupBlock { key: string; text: string; names: ReadonlySet<string> }
+export interface GroupBlock { key: string; text: string }
 
 /** `branches` off: what goes another way stands in each screen's own sheet, so a screen worker reads only its own. */
 function journeys(model: AppModel, screens: string[], branches = true): string[] {
@@ -27,24 +26,24 @@ const screenLines = (model: AppModel, screens: string[]) => screens.flatMap((id)
   return [`- ${id} ${s.name} "${s.title}": ${oneLine(s.job)}`, ...line('modes', Object.keys(s.modes).join(', '), '    '), ...line('leads to', to.join(', '), '    ')];
 });
 
+/**
+ * What the screens of a group share, in short. The calls, rules and values a screen uses stand in its own sheet, in full:
+ * the ones only its neighbours use took more room here than the cache saved.
+ */
 function forScreens(model: AppModel, group: string): GroupBlock {
   const screens = [...(model.groups[group]?.screens ?? [])].filter((id) => model.screens[id]).sort();
-  const list = screens.map((id) => model.screens[id]!);
-  const [calls, rules, shared] = [callsOf, rulesOf, sharedOf].map((f) => common(list.map((s) => f(model, s)))) as [string[], string[], string[]];
   const body = [
-    `GROUP ${group} ${model.groups[group]?.name ?? ''}`, ...screenLines(model, screens), '', 'JOURNEYS THROUGH THEM (what can go another way is in your screen\'s sheet)', ...journeys(model, screens, false), '',
-    'CALLS TWO OR MORE OF THEM USE', ...calls.flatMap((c) => callText(model, c)), '',
-    'SHARED VALUES TWO OR MORE USE', ...shared.flatMap((s) => sharedText(model, s)), '',
-    'RULES TWO OR MORE USE', ...rules.flatMap((r) => ruleText(model, r)),
+    `GROUP ${group} ${model.groups[group]?.name ?? ''}`, ...screens.map((id) => `- ${id} ${model.screens[id]!.name}: ${oneLine(model.screens[id]!.job)}`), '',
+    'JOURNEYS THROUGH THEM (what can go another way is in your screen\'s sheet)', ...journeys(model, screens, false),
   ].join('\n');
-  return { key: group, text: clean(fence('the build book', `group ${group}`, body)), names: new Set([...calls, ...rules, ...shared]) };
+  return { key: group, text: clean(fence('the build book', `group ${group}`, body)) };
 }
 
 function forArea(model: AppModel, area: string): GroupBlock {
   const calls = ids(model.calls).filter((c) => model.calls[c]!.area === area);
   const used = ids(model.rules).filter((r) => model.rules[r]!.calls.some((c) => calls.includes(c)));
   const body = ['CALLS', ...calls.flatMap((c) => callText(model, c)), '', 'RULES', ...used.flatMap((r) => ruleText(model, r))].join('\n');
-  return { key: area, text: clean(fence('the build book', `calls of ${area}`, body)), names: new Set() };
+  return { key: area, text: clean(fence('the build book', `calls of ${area}`, body)) };
 }
 
 /** What one screen's other layouts cost the art director: a line a screen, each idea cut short, and no more than this. */
@@ -84,12 +83,12 @@ export function groupBlock(model: AppModel, task: TaskRecord): GroupBlock {
   const group = task.group ?? (task.screen ? model.screens[task.screen]?.group ?? null : null);
   if ((task.role === 'screen' || task.role === 'example') && group) return forScreens(model, group);
   if (task.role === 'fixer' && task.screen && model.screens[task.screen]) {
-    return { key: task.screen, text: clean(fence('the build book', `screen ${task.screen}`, renderSheet(model, task.screen, 'screen'))), names: new Set() };
+    return { key: task.screen, text: clean(fence('the build book', `screen ${task.screen}`, renderSheet(model, task.screen, 'screen'))) };
   }
   if ((task.role === 'calls' || task.role === 'backend') && task.area) return forArea(model, task.area);
   if ((task.role === 'test-writer' || task.role === 'reviewer') && group) {
     const screens = [...(model.groups[group]?.screens ?? [])].filter((id) => model.screens[id]).sort();
-    return { key: group, text: clean(fence('the build book', `group ${group}`, ['SCREENS', ...screenLines(model, screens), '', 'JOURNEYS', ...journeys(model, screens)].join('\n'))), names: new Set() };
+    return { key: group, text: clean(fence('the build book', `group ${group}`, ['SCREENS', ...screenLines(model, screens), '', 'JOURNEYS', ...journeys(model, screens)].join('\n'))) };
   }
-  return { key: 'app', text: clean(fence('the build book', 'the whole app', wholeApp(model, task.role))), names: new Set() };
+  return { key: 'app', text: clean(fence('the build book', 'the whole app', wholeApp(model, task.role))) };
 }

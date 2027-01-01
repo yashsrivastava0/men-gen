@@ -85,9 +85,17 @@ export async function runSkeleton(p: Parts): Promise<JobResult> {
   await d.generators.seed(model, live);
   const twice = await d.generators.verify(model, live);
   if (!twice.same) return fail(`Our builder broke: the same plan gave other files (${twice.different.slice(0, 5).join(', ')}).`);
+  // side by side: each took a minute and more, and neither reads what the other writes
+  const stop = new AbortController();
+  const building = d.trials.buildWeb(live, { signal: stop.signal });
+  building.catch(() => undefined);
   const whole = await d.checks.whole(live, model);
+  if (whole.verdict !== 'pass') {
+    stop.abort();
+    await building.catch(() => undefined);
+  }
   if (whole.verdict !== 'pass') return fail(`The empty app did not pass its checks. ${whole.text.slice(0, 600)}`, whole.verdict === 'fail');
-  const built = await d.trials.buildWeb(live);
+  const built = await building;
   if (!built.ok) return fail(`The empty app does not build. ${texts(built.problems)}`);
   const running = await d.trials.serve(built.app, { mode: 'test', dataDir: join(d.paths.trial, 'skeleton') });
   try {

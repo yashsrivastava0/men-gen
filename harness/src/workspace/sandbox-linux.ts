@@ -77,8 +77,9 @@ export function linuxBox(cmd: string[], o: BoxSpec, relay?: { dir: string } & Po
     ...base(),
     // not harness/config, nor anything else of the repository
     ...[join(HARNESS_ROOT, 'node_modules'), join(HARNESS_ROOT, 'template'), INSIDE, paths.template, paths.libraries].flatMap(read),
-    // of this build only what holds the app: its state, logs and trial caches are not there at all
-    '--tmpfs', paths.root, ...[paths.live, paths.inputs, paths.staging, paths.preview, paths.work].flatMap(read),
+    // of this build only what holds the app: its state, logs and trial caches are not there at all. What the
+    // user entered may be read, as on a Mac: the step to a database copies it from there.
+    '--tmpfs', paths.root, ...[paths.live, paths.inputs, paths.staging, paths.preview, paths.work, paths.data].flatMap(read),
     ...[o.temp, o.cwd, ...o.writable, ...(relay ? [relay.dir] : [])].flatMap((p) => (existsSync(p) ? ['--bind', p, p] : [])),
     ...theme.args,
     ...(existsSync(git) ? (statSync(git).isDirectory() ? ['--tmpfs', git, '--remount-ro', git] : ['--ro-bind', '/dev/null', git]) : []),

@@ -3,6 +3,7 @@ import type { Gate, GateVerdict } from '../contracts/index.ts';
 import { HarnessError, SerialQueue, messageOf, newId } from '../core/index.ts';
 import { Baseline } from './baseline.ts';
 import { formBatch } from './batch.ts';
+import { EmptyAppsAhead } from './judge/empty-apps.ts';
 import { Preview } from './preview.ts';
 import { GateQueue } from './queue.ts';
 import { recoverPublication } from './recover.ts';
@@ -16,6 +17,8 @@ import { didNotRun } from './types.ts';
 export type { GateDeps, Health, CrashPoint } from './types.ts';
 
 const WITH_VERSIONS = new Set(['preview1', '6', '7', 'preview2']);
+/** Whose work may share a batch (kinds.ts). */
+const JOINS = new Set(['test-writer', 'screen', 'example', 'fixer']);
 const READ_ERRORS_MS = 3000;
 const FAULT_RETRIES = 2; // a machine fault while publishing: the same tasks go again this often before they are blocked
 const FAULT_WAIT_MS = 1000;
@@ -24,6 +27,7 @@ export function createGate(d: GateDeps): Gate {
   const queue = new GateQueue();
   const preview = new Preview(d);
   const live = new Baseline(d);
+  const ahead = new EmptyAppsAhead(d);
   const work = new SerialQueue(); // batches, restores and preview starts never overlap
   const { batch_max, batch_wait_s, max_wait_s } = d.config.settings.gate;
   const faulted = new Map<string, number>(); // task -> machine faults in a row
@@ -60,11 +64,12 @@ export function createGate(d: GateDeps): Gate {
     for (const w of queue.ready((id) => d.state.task(id))) { // cancelled or stopped while it waited
       if (w.task.status !== 'publishing') queue.settle(w.task.id, { verdict: 'did-not-run', text: 'did-not-run: the task was stopped before it was published.', faults: [], commit: null });
     }
-    const more = d.state.tasks().some((t) => t.status === 'running'); // what is sent in already stands at 'publishing'
+    // what is sent in already stands at 'publishing'; who writes a shared part goes alone, so nobody waits for that one
+    const more = d.state.tasks().some((t) => t.status === 'running' && t.change === null && JOINS.has(t.role));
     const choice = formBatch(queue.ready((id) => d.state.task(id)), d.clock.ms(),
       { max: batch_max, fillMs: batch_wait_s * 1000, maxWaitMs: max_wait_s * 1000 }, (a, b) => d.state.leases.overlaps(a, b), more);
     if (choice.kind === 'wait') wakeIn(choice.ms);
-    if (choice.kind !== 'go') return;
+    if (choice.kind !== 'go') return void ahead.start(); // not awaited: the gate is free for the next batch
     const ids = choice.batch.map((t) => t.id);
     // the last time each goes alone: a fault that one task causes blocks that one only
     const alone = ids.some((id) => (faulted.get(id) ?? 0) >= FAULT_RETRIES);

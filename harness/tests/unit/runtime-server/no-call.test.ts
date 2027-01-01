@@ -45,6 +45,15 @@ it('only a test whose world was never acted on is said to lack its data', async 
     beforeAll(async () => { w = await startCalls(); }); afterAll(() => w.end());
     test('shared first', async () => { await w.as('a').call('x'); });
     test('shared then', async () => { expect(await w.data('Booking')).toHaveLength(1); });`);
+  await writeFile(join(app, 'tests/calls/a/loaded.test.ts'), `
+    import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+    import { startCalls } from '../../../runtime/testing/calls';
+    let w: Awaited<ReturnType<typeof startCalls>>;
+    beforeAll(async () => { w = await startCalls(); }); afterAll(() => w.end());
+    beforeEach(async () => { await w.load({ base: 'typical' }); });
+    test('loaded first', async () => { await w.as('a').call('x'); });
+    test('loaded then searched', async () => { expect(await w.data('Booking')).toHaveLength(1); });
+    test('loaded then called', async () => { expect((await w.as('a').call('x')).ok).toBe(true); });`);
   const report = join(app, 'report.json');
   await new Promise<void>((done) => { execFile(join(app, 'node_modules/.bin/vitest'), ['run', '--reporter=json', `--outputFile=${report}`], { cwd: app }, () => done()); });
   const answer = JSON.parse(await readFile(report, 'utf8')) as { testResults: { assertionResults: { title: string; status: string; failureMessages: string[] }[] }[] };
@@ -52,5 +61,6 @@ it('only a test whose world was never acted on is said to lack its data', async 
   expect(seen).toEqual({
     called: 'failed', searched: 'failed, no call', waited: 'failed', refused: 'failed, no call', passes: 'passed', 'no world': 'failed',
     'shared first': 'passed', 'shared then': 'failed',
+    'loaded first': 'passed', 'loaded then searched': 'failed, no call', 'loaded then called': 'failed',
   });
 }, 90_000);

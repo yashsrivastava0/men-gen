@@ -24,7 +24,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
     import { go, server, tid, useAction, useCall } from '@runtime';
     export default function Screen({ task_id }: RouteValues['task_show']) {
       const { value, state } = useCall(server.getTask, { task_id });
-      const done = useAction(server.markTaskDone, { id: 'SCR-007.done', about: task_id });
+      const done = useAction(server.markTaskDone, { id: 'SCR-007.done' });
       ...
     }
 
@@ -89,7 +89,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
      state: 'loading' | 'ready' | 'failed' | 'no_internet'. The last good value stays while it loads again.
      value is null only when nothing was ever loaded. Live calls ask again by themselves.
   useAction(server.<call>, { id, about?, onDone? }): { run(values), busy, outcome, clear() }
-     id: the button's ID. about: the entity ID of a row. One send for each press; a second press while busy does nothing.
+     id: the button's ID. about: the entity ID, only for a button that stands in every row. One send for each press; a second press while busy does nothing.
      onDone(value, outcome) runs after a yes, also when the screen was left: put the jump there.
      outcome: { ok, id, suffix, code, value, about } or null. <Outcome of={action} /> of the kit shows the sentence.
   loadAgain(server.a, server.b): Promise<void>     after a write the call's own `reloads` load by themselves

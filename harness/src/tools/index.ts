@@ -86,7 +86,7 @@ export function createTools(deps: ToolDeps & { plugins?: Pick<PluginHost, 'tools
       if (!task.copy) throw new HarnessError('harness', `The task ${task.id} has no copy yet, so it can have no tools.`);
       const s: Session = {
         deps, role, seats, taskId: task.id, attempt: task.attempt, copy: task.copy.replace(/\/$/, ''),
-        versions: new Map(), editMisses: new Map(), pictures: 0, lastPicture: null, lastShot: null, cannotRefused: false, reported: [], webCalls: 0,
+        versions: new Map(), editMisses: new Map(), pictures: 0, lastPicture: null, lastElements: null, lastShot: null, cannotRefused: false, reported: [], webCalls: 0,
       };
       const own = role.tools.map((name) => {
         const spec = TOOLS[name];

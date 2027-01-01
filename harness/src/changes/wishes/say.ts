@@ -26,9 +26,18 @@ export const loses = (model: AppModel, what: string[]) => {
   return `This takes ${join(names)} out of the app. You may have entered something there. If you keep it, it can come back later; deleting cannot be undone.`;
 };
 export const tooBig = 'I can add this only after my planning step has written it, because it needs its own plan first. I will keep it for later.';
-export const PLAN_IT = 'Yes, plan it and build it';
+export const BUILD_IT = 'Yes, build it';
 export const NOT_NOW = 'Keep it for later';
-export const planIt = (understanding: string) => `${understanding.replace(/([^.!?])$/, '$1.')} This is more than a small change, so I would plan it first and then build it, which takes longer and costs more. Shall I?`;
+/** The short plan of a big new piece, as its owner reads it before anything is built: what is added, from the model. */
+export function specText(before: AppModel, after: AppModel, understanding: string): string {
+  const added = <T>(a: Record<string, T>, b: Record<string, T>): [string, T][] => Object.entries(b).filter(([id]) => !a[id]);
+  const screens = added(before.screens, after.screens).map(([, s]) => `- New screen “${s.title}”: ${s.job}`);
+  const things = added(before.things, after.things).map(([name, t]) => `- New data: ${t.label || name}, with ${short(Object.keys(t.fields).filter((f) => f !== 'id').map((f) => f.replaceAll('_', ' ')))}`);
+  const fields = Object.entries(before.things).flatMap(([name, t]) => added(t.fields, after.things[name]?.fields ?? {}).map(([f]) => `- ${t.label || name} also keeps: ${f.replaceAll('_', ' ')}`));
+  const buttons = Object.values(before.screens).flatMap((s) => added(s.actions, after.screens[s.id]?.actions ?? {}).map(([, a]) => `- New button “${after.words[after.app.languages[0] ?? 'en']?.[a.word]?.text ?? a.does}” on “${s.title}”`));
+  const rules = added(before.rules, after.rules).map(([, r]) => `- New rule: ${r.text}`);
+  return [`${understanding.replace(/([^.!?])$/, '$1.')} This is more than a small change, so here is the plan first:`, ...screens, ...things, ...fields, ...buttons, ...rules, 'It takes longer and costs more than a small change. Shall I build it?'].join('\n');
+}
 export const keptForLater = 'I kept it for later.';
 export const noPlan = 'I could not write a plan for it that your app can take.';
 export const notPossible = (instead: string) => `I cannot add this now. ${instead}`.trim();

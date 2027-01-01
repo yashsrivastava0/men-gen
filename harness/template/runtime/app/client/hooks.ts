@@ -23,14 +23,15 @@ export function useCall<In, Out, Err extends string>(call: ServerCall<In, Out, E
   const watch = useCallback((w: () => void) => runtime.answers.watch(name, given, w), [name, given]);
   const look = useCallback(() => runtime.answers.view(name, given), [name, given]);
   const view = useSyncExternalStore(watch, look, look);
-  const user = useSyncExternalStore(runtime.session.subscribe, runtime.session.user, runtime.session.user);
+  // Not the user: an app without a sign-in has none, and its first screen would wait for ever after other data was loaded.
+  const life = useSyncExternalStore(watch, runtime.answers.life, runtime.answers.life);
   const focused = useIsFocused();
   const appOpen = useAppOpen();
   const online = useInternet();
   const spec = specs[name];
   const live = spec ? shouldAskAgain({ live: spec.live, refreshMs: spec.refreshMs, focused, appOpen, online }) : false;
 
-  useEffect(() => { void runtime.answers.read(name, given); }, [name, given, user]);
+  useEffect(() => { void runtime.answers.read(name, given); }, [name, given, life]);
   const was = useRef(online);
   useEffect(() => {
     if (online && !was.current) void runtime.answers.read(name, given, 'refresh');

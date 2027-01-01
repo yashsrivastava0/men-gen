@@ -40,7 +40,7 @@ function MarkLine({ kind, mark, markFirst, ...p }: MarkProps & { kind: 'switch' 
         </View>
       </Press>
       {p.blocked ? <Txt role="note" tone="quiet" testID={subId(p.testID, 'not_1')}>{p.blocked}</Txt> : null}
-      {p.error ? <Txt role="note" tone="onError" testID={subId(p.testID, p.errorCode ?? 'error')} live>{p.error}</Txt> : null}
+      {p.error ? <Txt role="note" tone="wrong" testID={subId(p.testID, p.errorCode ?? 'error')} live>{p.error}</Txt> : null}
     </View>
   );
 }
@@ -133,7 +133,7 @@ export function Choice<V extends string>({ testID, label, showLabel = true, opti
           );
         })}
       </View>
-      {error ? <Txt role="note" tone="onError" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
+      {error ? <Txt role="note" tone="wrong" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
     </View>
   );
 }

@@ -15,15 +15,18 @@ function heads(screen: ScreenModel): string[] {
 
 export function callsOf(model: AppModel, screen: ScreenModel): string[] {
   const names = heads(screen);
-  for (const a of Object.values(screen.actions)) names.push(a.call, ...a.reloads);
-  for (const [name, call] of Object.entries(model.calls)) if (call.screens.includes(screen.id)) names.push(name);
+  const actions = Object.values(screen.actions);
+  for (const a of actions) names.push(a.call);
+  // the book lists what a write loads again on other screens too: that is no call of this one (reloadedOnly)
+  const elsewhere = new Set(actions.flatMap((a) => a.reloads));
+  for (const [name, call] of Object.entries(model.calls)) if (call.screens.includes(screen.id) && !elsewhere.has(name)) names.push(name);
   return sorted(names.filter((n) => model.calls[n]));
 }
 
 /** Calls the runtime loads again after a write of this screen, though the screen itself never uses them. */
 export function reloadedOnly(model: AppModel, screen: ScreenModel): string[] {
   const own = new Set(callsOf(model, screen));
-  return sorted(Object.values(screen.actions).flatMap((a) => model.calls[a.call]?.reloads ?? []).filter((n) => model.calls[n] && !own.has(n)));
+  return sorted(Object.values(screen.actions).flatMap((a) => [...a.reloads, ...(model.calls[a.call]?.reloads ?? [])]).filter((n) => model.calls[n] && !own.has(n)));
 }
 
 export function rulesOf(model: AppModel, screen: ScreenModel): string[] {
@@ -38,11 +41,4 @@ export function sharedOf(model: AppModel, screen: ScreenModel): string[] {
     if ([...s.read_by, ...s.written_by].some((r) => r === screen.id || r.startsWith(`${screen.id}.`))) names.push(name);
   }
   return sorted(names.filter((n) => model.shared[n]));
-}
-
-/** Names used by two or more of these screens: they stand once, in the group message. */
-export function common(lists: string[][]): string[] {
-  const count = new Map<string, number>();
-  for (const list of lists) for (const name of list) count.set(name, (count.get(name) ?? 0) + 1);
-  return sorted([...count].filter(([, n]) => n > 1).map(([name]) => name));
 }

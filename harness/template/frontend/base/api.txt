@@ -1,13 +1,15 @@
 READY PARTS (@kit, base). Behaviour, accessibility and states are done; YOU give the look: theme values, className, style, or a draw function.
 Rules: testID = the book's ID (SCR-007.book); a repeated item adds ":<entity ID>". Words are always passed in (say(...)). label = what a screen reader says.
-tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError disabled onDisabled focus.
+tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError wrong disabled onDisabled focus.
+   on<X> = letters that lie on the surface <X>. wrong = words about a mistake straight on the ground or a card, never onError there.
 Numbers for gap, pad, padX, padY, size of Spacer are steps of the look's spacing (0.5 = half). `?` = may be left out. style and className work on all but a few.
 blocked = the reason why it cannot be used now (string) or null: it turns grey, says why, and never fires.
 In a screen only layout and words take a look (Screen Column Row Txt Section List Appear Picture Icon Drawing …). Press, and style/className/fill/letters on any
 other part below, belong to the kit: check refuses them in a screen (HR-32).
 
 THEME (@theme)
-useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, motion[name], textScale, largeText, reducedMotion, effects }
+useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, radius, buttonCorner, elevation(level?), motion[name], textScale, largeText, reducedMotion, effects }
+   radius.full = round or a pill, whatever the size; radius.s small things, radius.m controls, radius.l cards. elevation(1) a raised card, (2) floating, (3) over everything: a style
 cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
 
 LAYOUT
@@ -51,7 +53,7 @@ CONTROLS
 <Celebrate testID when label title? note? size?=104 tone?='main' haptic?=true/>   the one special moment of a journey; nothing until `when`, then plays once
 
 LIST
-<List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
+<List testID? items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
    scrolls itself; the first rows arrive one after another and a new row fades in by itself. inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
 <Section title note? side? level?=2 gap?>   <SwipeRow testID actions=[MenuItem] moreIcon moreLabel>  swipe on the phone, and a button for everyone
 

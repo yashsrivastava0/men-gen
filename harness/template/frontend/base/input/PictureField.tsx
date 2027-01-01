@@ -42,14 +42,14 @@ export function PictureField({ testID, label, value, onChange, pick, words, icon
     <View style={{ gap: theme.space(0.375) }}>
       <Txt role="label">{label}</Txt>
       <Press testID={testID} label={`${label}: ${value ? words.change : words.add}`} onPress={choose} busy={busy} blocked={blocked} className={className}
-        style={[{ borderRadius: theme.corner, borderWidth: 1, borderStyle: value ? 'solid' : 'dashed', borderColor: error ? theme.tone.onError : theme.tone.quiet, overflow: 'hidden' }, style]}>
+        style={[{ borderRadius: theme.corner, borderWidth: 1, borderStyle: value ? 'solid' : 'dashed', borderColor: error ? theme.tone.wrong : theme.tone.quiet, overflow: 'hidden' }, style]}>
         {value
           ? <Picture source={value} alt={words.there} ratio={ratio} />
           : <View style={{ aspectRatio: ratio, alignItems: 'center', justifyContent: 'center', gap: theme.space(0.5), padding: theme.space(1) }}>{icon}<Txt align="center">{words.add}</Txt></View>}
       </Press>
       {value && words.remove && !blocked ? <LinkText testID={subId(testID, 'remove')} label={words.remove} onPress={() => onChange(null)} /> : null}
       {blocked ? <Txt role="note" tone="quiet" testID={subId(testID, 'not_1')}>{blocked}</Txt> : null}
-      {error ? <Txt role="note" tone="onError" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
+      {error ? <Txt role="note" tone="wrong" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
     </View>
   );
 }

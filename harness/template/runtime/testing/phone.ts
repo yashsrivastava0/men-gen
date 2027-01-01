@@ -18,7 +18,8 @@ export interface Phone {
   open(route: string, values?: Record<string, unknown>): Promise<void>;
   /** Looked up in the front screen only. */
   id(testID: string): Locator;
-  type(testID: string, text: string): Promise<void>;
+  /** the ID, or what `id` gave for it */
+  type(testID: string | Locator, text: string): Promise<void>;
   back(): Promise<void>;
   link(address: string): Promise<void>;
   /** A message arrives and is touched. */
@@ -92,7 +93,7 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
       await phone.idle();
     },
     id: (testID) => frontLocator(phone.page, testID, () => phone.idle()),
-    async type(testID, text) { await phone.id(testID).fill(text); },
+    async type(testID, text) { await (typeof testID === 'string' ? phone.id(testID) : testID).fill(text); },
     async back() { await phone.idle(); await phone.page.goBack(); await phone.idle(); },
     async link(address) {
       const asked = new URL(address, `${setup.url}/`);

@@ -99,7 +99,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
     ...(config.spend_file ? { spendFile: config.spend_file } : {}), ...(o.maxRunMicroUsd ? { maxRunMicroUsd: o.maxRunMicroUsd } : {}),
   });
   const runner = trackRunner(createRunner({ config, state, clock, modelPort }));
-  const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock });
+  const trials = createTrials({ paths, config, state, processes, workspace, checks: checksLater.part, clock, isStub: generators.isStub });
   const checks = checksLater.bind(createChecks({ paths, config, clock, processes, state, generators, models }));
   // a practice art director keeps the book's look: nobody chose a face, so there is none to hold apart from earlier apps
   const lookProblems = lookProblemsOf(paths, config.live ? config.settings.quality.look_axes_min : null);
