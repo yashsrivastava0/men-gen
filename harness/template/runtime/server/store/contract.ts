@@ -85,7 +85,7 @@ const table = (thing: string, fields: Record<string, TableField>): TableSpec =>
 
 /** The server's own tables. They live beside the app's, so one transaction covers them all. */
 export const systemTables: Record<string, TableSpec> = {
-  _meta: table('_meta', { data: f('text'), clock_offset_ms: f('whole_number') }), // one row, id 'meta'
+  _meta: table('_meta', { data: f('text'), clock_offset_ms: f('whole_number'), content: f('text') }), // one row, id 'meta'
   _once: table('_once', { call: f('text'), user: f('text'), values: f('text'), answer: f('record'), at: f('moment') }),
   _outbox: table('_outbox', {
     at: f('moment'), channel: f('text'), to: f('text'), message: f('text'), text: f('text'), values: f('record'),
@@ -96,6 +96,7 @@ export const systemTables: Record<string, TableSpec> = {
     at: f('moment'), actor: f('text'), role: f('text'), call: f('text'), thing: f('text'), thingId: f('text'), before: f('record'),
     after: f('record'), req: f('text'), tap: f('text'), screen: f('text'), version: f('text'),
   }),
+  _codes: table('_codes', { to: f('text'), digits: f('text'), at: f('moment'), n: f('whole_number'), wrong: f('whole_number'), used: f('yes_no') }), // sign-in codes
   _files: table('_files', { type: f('text'), size: f('whole_number'), at: f('moment'), user: f('text') }),
   _marks: table('_marks', { thing: f('text'), row: f('text'), mark: f('text') }), // demo, user, gone
   _payments: table('_payments', { amount: f('whole_number'), currency: f('text'), about: f('text'), state: f('text'), at: f('moment') }),

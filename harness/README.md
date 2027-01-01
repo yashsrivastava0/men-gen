@@ -14,7 +14,35 @@ pnpm install && (cd template && pnpm install)
 node src/cli/main.ts help
 ```
 
-Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key (Anthropic or OpenAI; with both, review and backup go to the other vendor) and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. Keys may also sit in the `.env` at the top of the repository (in a git worktree, the main checkout's); `harness/.env` wins over it.
+Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. Keys may also sit in the `.env` at the top of the repository (in a git worktree, the main checkout's); `harness/.env` wins over it.
+
+### Choosing the vendor
+
+With no `--settings`, a job gets the first model of its tier whose vendor has a key, so an Anthropic key wins. To use one vendor only, give its settings file to `check`, `build`, `resume` and `models`; the build remembers it:
+
+```bash
+node src/cli/main.ts models --settings config/vendors/gemini.yaml
+```
+
+| File | Key | Good for |
+| --- | --- | --- |
+| `config/vendors/anthropic.yaml` | `ANTHROPIC_API_KEY` | a whole build |
+| `config/vendors/gemini.yaml` | `GEMINI_API_KEY` | a whole build, if the account's daily limit per model allows it |
+| `config/vendors/openrouter.yaml` | `OPENROUTER_API_KEY` | `check` and a few small tasks (50 requests a day without bought credits) |
+
+Groq has no file: its free account allows 8,000 tokens a minute, far below one worker's first request.
+
+### Money
+
+Every build has its own limit (`budget.build` in the settings). `--max-usd 3` allows one run no more than that. `budget.vendor_total` is the most all builds together may spend with a vendor (USD 5 each for Anthropic and OpenAI as shipped); it is added up in `data/harness/spend.jsonl` of the main checkout. To go on after it is reached, raise the number or delete that file.
+
+### After a run
+
+```bash
+node src/cli/main.ts trace <app>           # what happened and where the money went
+node src/cli/main.ts trace <app> <task>    # one worker: its conversation and why it stopped
+node src/cli/main.ts eval <app>            # the score card as JSON
+```
 
 ## Studio: watch a build in one window
 
@@ -50,7 +78,7 @@ Open the same build again with `node src/cli/main.ts studio gym-classes`. **This
 | `src/compose/` | puts all parts together: the best map of who needs whom |
 | `template/` | the fixed app every build starts from: folders, libraries, runtime, ready component behaviour, test kit |
 | `skills/` | the working instructions the AI workers read |
-| `config/` | `settings.yaml` (who uses which model, limits, budget), `models.yaml` (prices and abilities) |
+| `config/` | `settings.yaml` (who uses which model, limits, budget, plug-ins), `vendors/` (one vendor each), `models.yaml` (prices and abilities) |
 | `tests/` | `unit/<part>/`, `integration/`, `fixtures/` |
 | `scripts/` | small helpers: the layer check, samples, demos |
 | `builds/` | what a run makes (not in git): `builds/<app>/live/` is the app itself |
@@ -61,7 +89,7 @@ Open the same build again with `node src/cli/main.ts studio gym-classes`. **This
 | --- | --- |
 | a build that stopped | `builds/<app>/state/build.json`, then the last lines of `builds/<app>/logs/build.jsonl` |
 | a screen that failed | `builds/<app>/logs/faults/<fault>.md`: what was checked, expected, got, and what was tried |
-| what a worker did | `builds/<app>/state/transcripts/<conversation>.jsonl` |
+| what a worker did, and why it stopped | `trace <app> <task>`; raw: `builds/<app>/state/transcripts/<conversation>.jsonl` |
 | an error inside the app | `builds/<app>/logs/app.jsonl`, or `/debug` on the preview's address |
 
 ## Rules for changing it

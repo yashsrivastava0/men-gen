@@ -21,9 +21,11 @@ const START_LIMIT_MS = 30_000;
 export async function startCalls(first: StartingState = { base: 'typical' }, options: { app?: string; store?: 'memory' | 'pg' } = {}): Promise<CallWorld> {
   const app = options.app ?? process.cwd();
   const data = await mkdtemp(join(tmpdir(), 'app-calls-'));
-  const child = spawn(join(app, 'node_modules/.bin/tsx'), ['runtime/server/main.ts'], {
+  // tsx as a loader, not as a program: the program opens a socket in /tmp, which the safety box of a build refuses.
+  // The loader keeps its cache in the temp folder, so the server gets the one the test runner was given.
+  const child = spawn(process.execPath, ['--import', 'tsx', 'runtime/server/main.ts'], {
     cwd: app, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { NODE_ENV: 'test', PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', MDE_MODE: 'test', MDE_STORE: options.store ?? 'memory', MDE_PORT: '0', MDE_DATA: data, MDE_LOG: join(data, 'app.jsonl') },
+    env: { NODE_ENV: 'test', PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', TMPDIR: tmpdir(), MDE_MODE: 'test', MDE_STORE: options.store ?? 'memory', MDE_PORT: '0', MDE_DATA: data, MDE_LOG: join(data, 'app.jsonl') },
   });
   const ended = new Promise<void>((done) => { child.once('exit', () => done()); child.once('error', () => done()); });
   const end = async () => {

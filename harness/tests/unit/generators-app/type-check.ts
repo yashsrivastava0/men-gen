@@ -8,6 +8,7 @@ import { appOutputs, appSeeds } from '../../../src/generators/app/index.ts';
 const ROOT = '/app';
 const STAND_INS: Record<string, string> = {
   'env.d.ts': `
+declare module '*.css' {}
 declare namespace React { type ReactNode = string | number | boolean | null | undefined | object }
 declare module 'react' { export type ReactNode = React.ReactNode; export type ComponentType<P> = (p: P) => object | null; export function useState<T>(v: T): [T, (v: T) => void] }
 declare namespace JSX { type Element = object; interface ElementChildrenAttribute { children: object } interface IntrinsicAttributes { key?: string } }
@@ -33,6 +34,8 @@ export declare function Field(p: { testID: string; label: string; value: string;
 export interface BarPlace { route: string; label: string; active: boolean; testID?: string }
 export interface BarProps { places: readonly BarPlace[]; onGo: (route: string) => void; label?: string; className?: string; style?: object }
 export declare function Bar(p: BarProps): JSX.Element;`,
+  'frontend/base/gallery.ts': `
+export declare const readyParts: { name: string; states: string[]; part: object }[];`,
   'runtime/shell/index.ts': `
 import type { RouteName, RouteValues } from '../../shared/generated/routes';
 type Part = () => JSX.Element;
@@ -53,6 +56,7 @@ export function typeProblems(model: AppModel, more: Record<string, string> = {})
   for (const [path, data] of [...appOutputs(model), ...appSeeds(model)]) if (typeof data === 'string') put(path, data);
   for (const [path, data] of Object.entries({ ...STAND_INS, ...more })) put(path, data);
   put('runtime/contract.ts', readFileSync(join(import.meta.dirname, '../../../template/runtime/contract.ts'), 'utf8'));
+  put('frontend/theme/kinds.ts', readFileSync(join(import.meta.dirname, '../../../template/frontend/theme/kinds.ts'), 'utf8'));
 
   const options: ts.CompilerOptions = {
     strict: true, noUncheckedIndexedAccess: true, noEmit: true, skipLibCheck: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,

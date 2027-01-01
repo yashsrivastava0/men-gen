@@ -57,7 +57,7 @@ it.each([['verify.json'], ['evidence/verify.json']])('the report of the checking
     memory: { model: { groups: { g: {} }, examples: ['SCR-001'], hard_screen: 'SCR-001' } },
     d: {
       paths, state: { publications: () => [], build: () => ({ book_dir: join(run, 'book') }) },
-      workspace: { initLive: async () => {}, linkLibraries: async () => {} },
+      workspace: { initLive: async () => {}, linkLibraries: async () => {} }, generators: {}, config: { settings: {} },
       models: { check: () => [{ id: 'SCR-001', at: 'here' }] }, // the job stops after the copy
     },
   } as unknown as Parts;

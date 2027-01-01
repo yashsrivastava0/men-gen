@@ -11,6 +11,7 @@ export interface Harness {
   conductor: Conductor;
   web(port: number, o?: { studio?: boolean; log?: (line: string) => void }): Promise<{ url: string; stop(): Promise<void> }>;
   intake(o: IntakeRequest): Promise<IntakeResult>;
+  keepSettings?(): Promise<void>;
   close(): Promise<void>;
 }
 export interface IntakeRequest {
@@ -19,7 +20,8 @@ export interface IntakeRequest {
   allowUnverifiedHash?: boolean;
   inputsDir?: string;
 }
-export type Compose = (o: { buildsDir: string; app: string; env: NodeJS.ProcessEnv }) => Promise<Harness>;
+export interface RunOverrides { settingsFile?: string; maxRunMicroUsd?: number }
+export type Compose = (o: { buildsDir: string; app: string; env: NodeJS.ProcessEnv } & RunOverrides) => Promise<Harness>;
 
 export interface CliContext {
   out(line: string): void;
@@ -27,7 +29,7 @@ export interface CliContext {
   env: NodeJS.ProcessEnv;
   buildsDir: string;
   compose: Compose;
-  loadConfig(env: NodeJS.ProcessEnv): Promise<HarnessConfig>;
+  loadConfig(env: NodeJS.ProcessEnv, settingsFile?: string): Promise<HarnessConfig>;
   /** asks on the terminal; null when nobody can answer */
   ask(question: string): Promise<string | null>;
   openUrl(url: string): Promise<void>;
@@ -37,9 +39,10 @@ export interface CliContext {
 }
 
 export function modeLine(config: HarnessConfig): string {
-  return config.live
+  const mode = config.live
     ? 'Live: real models, real cost. The money limit is in force.'
     : 'Practice model: no real AI, no cost. Set LLM_MODE=live for real models.';
+  return config.settings_overlay ? `${mode}\nSettings laid over config/settings.yaml: ${config.settings_overlay}` : mode;
 }
 
 export function money(microUsd: number): string {

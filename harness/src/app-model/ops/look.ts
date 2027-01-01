@@ -1,6 +1,7 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
-import { MAX_PLACES } from '../check.ts';
+import { fontCatalogue } from '../../core/index.ts';
+import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
 
@@ -25,9 +26,27 @@ export function nearestReadable(front: string, ground: string): string {
   return target ? '#ffffff' : '#000000';
 }
 
+const { says: SAYS, families } = fontCatalogue();
+const SHIPPED = families.map((one) => one.family);
+/** "Inter: neutral interface sans; body. Lora: …": the list a worker chooses from. */
+export const FONT_LIST = SHIPPED.map((family) => `${family} (${SAYS[family] ?? 'no description'})`).join(', ');
+const PHONE_FONT = /^system(-ui)?$/i;
+
+/** A worker may only name letters the app can draw: a family the harness ships, the owner's own file, or the phone's. */
+function checkFamilies(fonts: { family: string }[], owned: string[]): void {
+  const known = new Map([...SHIPPED, ...owned].map((family) => [family.trim().toLowerCase(), family]));
+  for (const font of fonts) {
+    const wanted = font.family.trim();
+    if (PHONE_FONT.test(wanted)) continue;
+    const found = known.get(wanted.toLowerCase());
+    if (!found) refuse('font_missing', `The app has no font "${wanted}". Choose one of these: ${[...owned, ...SHIPPED].join(', ')}; or system-ui for the phone's own letters.`);
+    font.family = found;
+  }
+}
+
 export const lookOps: Operation[] = [
   operation({
-    op: 'look.set', about: 'Changes the look. `colours`, `motion`, `parts`, `patterns` are merged by name; every other value is replaced.', who: ['art-director', 'editor', 'code'],
+    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}. \`navigation.kind\`: bottom-bar (up to 5 places), side-menu (a Menu button and a panel, up to 8), hub (the first place shows tiles of the others, up to 8) or none.`, who: ['art-director', 'editor', 'code'],
     args: lookRecord.omit({ by: true, colours: true, motion: true, navigation: true }).partial().extend({
       colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
       navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
@@ -36,6 +55,9 @@ export const lookOps: Operation[] = [
     run(d, { colours = {}, motion = [], parts, navigation, patterns, drop_colours: drop = [], ...rest }) {
       const look = d.model.look;
       const before = structuredClone(look);
+      if (rest.fonts && (d.ctx.actor === 'art-director' || d.ctx.actor === 'editor')) {
+        checkFamilies(rest.fonts, Object.values(d.model.assets).filter((asset) => asset.kind === 'font').map((asset) => asset.title.replace(/ w[1-9]00$/i, '')));
+      }
       for (const [role, pair] of Object.entries(colours)) {
         const now = look.colours[role];
         if (!now && (!pair.light || !pair.dark)) refuse('bad_args', `The new colour ${role} needs \`light\` and \`dark\`.`);
@@ -61,7 +83,8 @@ export const lookOps: Operation[] = [
       Object.assign(look.parts, parts);
       Object.assign(look.patterns, patterns);
       Object.assign(look.navigation, navigation);
-      for (const [role, places] of Object.entries(look.navigation.places)) if (places.length > MAX_PLACES) refuse('bad_args', `The bar of ${role} holds at most ${MAX_PLACES} places, not ${places.length}.`);
+      const most = placesAtMost(look.navigation.kind);
+      for (const [role, places] of Object.entries(look.navigation.places)) if (places.length > most) refuse('bad_args', `The bar of ${role} holds at most ${most} places, not ${places.length}.`);
       Object.assign(look, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)));
       if (same(before, look)) return d.already('the look has these values');
       look.by = d.ctx.by;

@@ -73,6 +73,11 @@ describe('a batch (design 4.12)', () => {
     expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
     expect(weak!.text).toContain('proves_nothing');
   });
+  test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
+    const before = w.calls.tests;
+    const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);
+    expect([only!.verdict, w.calls.tests - before]).toEqual(['pass', 0]);
+  });
   test('backend tasks are judged one at a time, each on a new database', async () => {
     const serve = w.deps.trials.serve;
     const open = new Set<string>(), found: string[][] = [];
@@ -88,6 +93,22 @@ describe('a batch (design 4.12)', () => {
     const verdicts = await all(w, [await nothing('a'), await nothing('b')]);
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass']);
     expect(found).toEqual([[], []]);
+  });
+  test('a backend task re-tests the screens that call its area, on both stores; other backend work re-tests all (S11)', async () => {
+    const screens = await Promise.all(['SCR-1', 'SCR-2'].map((s) => w.screenTask(s, 'good')));
+    await all(w, screens);
+    for (const t of screens) w.mem.tasks.find((x) => x.id === t.id)!.status = 'done';
+    const load = w.deps.models.load;
+    w.deps.models.load = async (dir) => ({ ...(await load(dir)), calls: { addBox: { area: 'a' } } }) as never;
+    w.deps.models.uses = () => ({ addBox: { screens: ['SCR-2'], calls: [], rules: [], words: [], messages: [], tests: [], files: [] } });
+    const run = async (area: string) => {
+      w.calls.asked.length = 0;
+      const t = await w.task(null, { [`backend/${area}/h.ts`]: 'x' }, { role: 'backend', area, lease: [`backend/${area}/`] });
+      expect((await all(w, [t]))[0]!.verdict).toBe('pass');
+      return w.calls.asked.map((o) => [...o.screens].sort().join(' '));
+    };
+    expect(await run('a')).toEqual(['SCR-2', 'SCR-2']); // memory, then the database
+    expect(await run('tables')).toEqual(['SCR-1 SCR-2', 'SCR-1 SCR-2']);
   });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });
@@ -126,6 +147,11 @@ describe('a batch (design 4.12)', () => {
     expect(pick(10, screen, shared)).toEqual({ kind: 'go', batch: [shared] });
     expect(pick(301, screen, shared)).toEqual({ kind: 'go', batch: [screen] });
     expect(pick(10, screen, tests)).toEqual({ kind: 'go', batch: [tests] });
+    // a batch of one waits to be filled only while something is still being written that could join it
+    const alone = [{ task: screen, since: 0 }];
+    const filling = { max: 5, fillMs: 30_000, maxWaitMs: 300_000 };
+    expect(formBatch(alone, 10, filling, () => false, true)).toEqual({ kind: 'wait', ms: 29_990 });
+    expect(formBatch(alone, 10, filling, () => false, false)).toEqual({ kind: 'go', batch: [screen] });
   });
 });
 

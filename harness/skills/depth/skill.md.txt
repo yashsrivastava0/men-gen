@@ -1,7 +1,7 @@
 ---
 name: depth
 description: "A feature with all its steps, states and links, and surfaces that lie on each other and hold on every phone."
-roles: [kit, example, screen, shared-fixer, editor, test-writer]
+roles: [kit, example, screen, shared-fixer, editor]
 version: 2
 source: ours
 ---

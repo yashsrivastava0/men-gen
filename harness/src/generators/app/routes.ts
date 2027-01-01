@@ -13,7 +13,7 @@ interface RouteSpec {
   signIn: ScreenModel['sign_in']; fallback: string | null; main: boolean; jumps: string[]; whenMissingKey?: string;
 }
 interface NavigationSpec {
-  kind: 'bottom-bar' | 'none'; places: Record<string, string[]>; barOn: string[]; first: Record<string, string>; start: string;
+  kind: 'bottom-bar' | 'side-menu' | 'hub' | 'none'; places: Record<string, string[]>; barOn: string[]; first: Record<string, string>; start: string;
 }
 
 export function needsOf(place: Place): Need[] {
@@ -76,7 +76,7 @@ export function navigationOf(model: AppModel): NavigationSpec {
     if (name) first[role.name] = name;
   }
   return {
-    kind: main.size ? 'bottom-bar' : 'none',
+    kind: main.size ? model.look.navigation.kind : 'none',
     places: Object.fromEntries(Object.entries(bar).map(([role, ids]) => [role, names(ids)])),
     barOn: main.size ? names([...new Set(model.look.navigation.bar_on)].filter((id) => !main.has(id))) : [],
     first,
@@ -154,7 +154,8 @@ export function routesFile(model: AppModel): string {
 export function routeFiles(model: AppModel): Map<string, string> {
   const out = new Map<string, string>();
   const places = placesOf(model);
-  out.set('app/_layout.tsx', file([exportsFrom('{ AppRoot as default }', '@runtime/shell')]));
+  // The class names of the theme (bg-main, p-4 …) exist only where the styles of global.css are loaded.
+  out.set('app/_layout.tsx', file(["import '../global.css';", exportsFrom('{ AppRoot as default }', '@runtime/shell')]));
   if (mainScreens(model).size) out.set('app/(main)/_layout.tsx', file([exportsFrom('{ MainPlaces as default }', '@runtime/shell')]));
   for (const place of places) {
     const screen = posix.relative(posix.dirname(place.file), `frontend/screens/${place.screen.id}/Screen`);
@@ -209,10 +210,13 @@ function galleryFile(model: AppModel): string {
   const names = sortedKeys(model.components).map(ident);
   return file([
     imports('{ kitGallery }', '@runtime/shell'),
+    imports('{ readyParts }', '../frontend/base/gallery'),
     ...names.map((name) => imports(`* as ${name}`, `../frontend/kit/${name}`)),
     '',
     'export default kitGallery([',
     ...names.map((name) => `  { name: ${quote(name)}, states: ${block(model.components[name]!.states, '  ')}, part: ${name} },`),
+    '  // the ready parts every app has, drawn in this look',
+    '  ...readyParts,',
     ']);',
   ]);
 }

@@ -6,8 +6,9 @@ export interface Waiting { task: TaskRecord; since: number }
 export interface BatchRules { max: number; fillMs: number; maxWaitMs: number }
 export type BatchChoice = { kind: 'none' } | { kind: 'wait'; ms: number } | { kind: 'go'; batch: TaskRecord[] };
 
+/** `more`: something is still being written that may join; without it there is nothing to wait for (S8). */
 export function formBatch(
-  waiting: Waiting[], now: number, rules: BatchRules, overlaps: (a: string[], b: string[]) => boolean,
+  waiting: Waiting[], now: number, rules: BatchRules, overlaps: (a: string[], b: string[]) => boolean, more = true,
 ): BatchChoice {
   const late = waiting.filter((w) => now - w.since >= rules.maxWaitMs).sort((a, b) => a.since - b.since);
   // workers wait on shared changes, so they go first, but never before a task that waited too long
@@ -24,7 +25,7 @@ export function formBatch(
     batch.push(next);
   }
   const waited = now - Math.min(...batch.map((b) => b.since));
-  if (batch.length < rules.max && waited < rules.fillMs) return { kind: 'wait', ms: rules.fillMs - waited };
+  if (more && batch.length < rules.max && waited < rules.fillMs) return { kind: 'wait', ms: rules.fillMs - waited };
   return { kind: 'go', batch: batch.map((b) => b.task) };
 }
 

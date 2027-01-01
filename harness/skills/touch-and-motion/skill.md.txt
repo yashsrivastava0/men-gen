@@ -1,0 +1,55 @@
+---
+name: touch-and-motion
+description: "Open before adding any movement, swipe or vibration, or when a press or a change feels dead, jumpy or overdone."
+roles: [kit, example, screen, shared-fixer, fixer, editor]
+version: 1
+source: "adapted from expo/skills (MIT), LICENSE.txt beside"
+---
+Goes further than the skill motion. First decide whether it moves at all.
+
+| How often a person meets it | Movement |
+| --- | --- |
+| all day: typing, scrolling, tabs, a switch | none of your own |
+| many times a day: a press, a row, a chip | only what the part already does |
+| now and then: a sheet, a message, a next step | enter or swap |
+| rarely: a first time, a finished task | confirm or special, once |
+
+Then name why in one word: answer, place, change, or (rarely) joy. No word, no motion.
+
+Already moving. Do not add it twice.
+- Screen content arrives, pages change by the look, a large title comes into the bar, a Sheet follows the finger.
+- A List brings its first rows in one after another, fades a new row in and dims a leaving one.
+- Press and ButtonBase give under the finger. Put no usePressMotion on top of them.
+- A full-width row or a large card shows the touch with the veil and does not shrink: give={1} on its Press (kit). A shrinking row looks as if the screen sinks.
+
+A moment of your own
+| Moment | Part |
+| --- | --- |
+| something comes later: a result, a block that opens | Appear |
+| new content in the same place: a count, total, step | `<Swap of={value}>` |
+| something the person did turned true: saved, ticked | `<Confirm when={flag} haptic>` |
+
+- Appear on a few things, with `order`; never on the rows of a List, which moves them itself.
+
+Vibration
+- One for one act of the person, at the moment the eye sees the result. Never on scroll, arriving data or opening a screen.
+- On the touch: `haptic` on the button. On the answer: phone.haptics.play('good') in onDone. One of the two, not both. 'bad' is for a failure the person must notice.
+- Never the only sign: many phones have it off.
+
+The finger
+- SwipeRow, a Sheet pulled down and pull to refresh are the gestures there are. Build no other. Every swipe has a button that does the same; SwipeRow brings it.
+
+A kit part that moves a value of its own (a screen never does this)
+```tsx
+const move = useMotion('swap');
+const shown = useSharedValue(open ? 1 : 0);
+useEffect(() => { move.started(); shown.set(move.to(open ? 1 : 0)); }, [open, move, shown]);
+const faded = useAnimatedStyle(() => ({ opacity: shown.value }));
+return <Animated.View style={faded}>{children}</Animated.View>;
+```
+- Move only transform and opacity. width, height, margin, padding, top and flex lay the screen out again on every frame and stutter. One exception: an absolutely placed bar without children, such as a progress fill.
+- Nothing grows from scale 0: start at 0.95 with opacity 0.
+- Call set() in an effect or a touch, never while drawing. No state change for each frame.
+- No duration or spring numbers of your own: move.to does it, and check refuses them.
+- Never move towards a fixed height: text grows.
+- When move.still, the end state shows at once, and nothing is told by movement alone.

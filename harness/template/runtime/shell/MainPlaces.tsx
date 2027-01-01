@@ -4,9 +4,10 @@ import { Tabs } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 import { Bar as ReadyBar } from '../../frontend/base/Bar';
+import { Hub, SideMenu } from '../../frontend/base/Places';
 import { front } from '../app/moving/front';
 import { allRoutes, jumpTo, nav } from '../app/moving/go';
-import { tabName } from '../app/moving/values';
+import { barLeads, barName, tabName } from '../app/moving/values';
 import { hasWord, sayAny } from '../app/words/say';
 import { ownBar, type BarPart } from './bar-parts';
 import { me } from './seam';
@@ -19,23 +20,25 @@ type KitBar = ComponentType<BarProps> & BarPart;
 export const barFor = (parts: Record<string, KitBar | undefined>): ComponentType<BarProps> => ownBar(parts) ?? ReadyBar;
 const Drawn = barFor(kit as unknown as Record<string, KitBar | undefined>);
 
-/** The places of a role, at most 5; without a role those of the only role there is. Empty: no bar. */
+/** The places of a role, at most 5 in a bar and 8 otherwise; without a role those of the only role there is. Empty: no bar. */
 export function placesFor(role: string | null): string[] {
   const all = Object.values(nav.places);
   const mine = role ? nav.places[role] : all.length === 1 ? all[0] : undefined;
-  return (mine ?? []).slice(0, 5);
+  return (mine ?? []).slice(0, nav.kind === 'bottom-bar' ? 5 : 8);
 }
 
 export function MainBar() {
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
   const { route } = front.useValue();
   const names = placesFor(person?.role ?? null);
-  if (nav.kind === 'none' || names.length === 0) return null;
+  if (nav.kind === 'none' || !barLeads(names, route)) return null;
   const places = names.map((name) => ({
     route: name, active: name === route, testID: `bar.${name}`,
-    label: hasWord(`bar.${name}`) ? sayAny(`bar.${name}`) : allRoutes[name]?.title ?? name,
+    label: hasWord(`bar.${name}`) ? sayAny(`bar.${name}`) : barName(allRoutes[name]?.title ?? name),
   }));
-  return <Drawn places={places} onGo={(name) => void jumpTo(name)} />;
+  // the app's own bar part draws a bar; the two other kinds have ready parts
+  const Places = nav.kind === 'side-menu' ? SideMenu : nav.kind === 'hub' ? Hub : Drawn;
+  return <Places places={places} onGo={(name) => void jumpTo(name)} />;
 }
 
 export function MainPlaces() {

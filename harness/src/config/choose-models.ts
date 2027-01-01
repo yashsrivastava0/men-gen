@@ -29,8 +29,10 @@ export function chooseModels(file: FileSettings, models: Record<string, ModelRec
       }
     }
     const main = first(listOf(job.model));
-    // its own model is no backup; where nothing else has a key, the backup stays the model itself and is never used
-    job.backup = listOf(job.backup).find((id) => id !== main && usable(id)) ?? main;
+    // its own model is no backup; where nothing else has a key, the backup stays the model itself and is never used.
+    // A cheap job tries another cheap model first: the backup tier costs many times as much (C6).
+    const others = job.model === 'cheap' ? [...listOf(job.model), ...listOf(job.backup)] : listOf(job.backup);
+    job.backup = others.find((id) => id !== main && usable(id)) ?? main;
     job.model = main;
   }
   const tiers = Object.fromEntries(Object.entries(file.tiers).map(([tier, ids]) => [tier, first(ids)]));

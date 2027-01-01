@@ -41,7 +41,8 @@ async function writeData(model: AppModel): Promise<string> {
   await writeFile(join(dir, 'runtime/server.ts'), "export function handle(name: string, run: (c: { fail(code: string): never }) => Promise<unknown>) { return { name, run }; }\n");
   // what the generated app gets from template/tsconfig.json (DOM lib, node types): Metro's require, and structuredClone for the upgrade steps
   await writeFile(join(dir, 'globals.d.ts'), 'declare function require(path: string): unknown;\ndeclare function structuredClone<T>(value: T): T;\n');
-  await symlink(join(HARNESS_ROOT, 'node_modules'), join(dir, 'node_modules'));
+  // the libraries of the app the code goes into, not the harness's own
+  await symlink(join(HARNESS_ROOT, 'template/node_modules'), join(dir, 'node_modules'));
   return dir;
 }
 
@@ -91,6 +92,9 @@ test('only what the model says about loading and signing in becomes a setting', 
   expect(reloadFacts(model, { ...me, reload_on: ['online'], reload_after: [] })).toEqual({ filledBy: 'getMe' });
   expect(reloadFacts(model, { ...me, reload_on: [] })).toEqual({});
   expect(Object.keys(model.calls).filter((name) => signsIn(model, name))).toEqual(['signIn']);
+  // a book may name the person by `member_id` in `me` and in the answer of signing in (seen in a live build)
+  const byMember = { ...model, shared: { me: { fields: { member_id: { refers_to: 'Person' } } } }, calls: { signIn: call({ method: 'POST', writes: true, sign_in: false, out: { member_id: field('id', 'Person.id') } }) } } as unknown as AppModel;
+  expect(signsIn(byMember, 'signIn')).toBe(true);
 });
 
 test('a public form is no sign-in because the thing it makes has an email address', () => {

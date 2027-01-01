@@ -26,22 +26,51 @@ export async function everyPartDrawn(phone: Phone, ids: string[], notThere: stri
   for (const id of notThere) await expect(phone.id(id), `${id} should not be there in this state`).toHaveCount(0);
 }
 
+/** Empty when the element at this one's centre is itself; else what is wrong. Runs in the page. */
+const coveredBy = (el: Element): string => {
+  const box = el.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return 'it lies outside the screen';
+  const top = document.elementFromPoint(x, y);
+  if (top && (el.contains(top) || top.contains(el))) return '';
+  return `${top?.getAttribute('data-testid') ?? top?.tagName ?? 'nothing'} lies over it`;
+};
+
 /** TC-04, 7.13 "covered": the element at the button's centre is the button, also after scrolling. */
 export async function buttonsReachable(phone: Phone, ids: string[]): Promise<void> {
   await phone.idle();
   for (const id of ids) {
     const button = phone.id(id).first();
     await button.scrollIntoViewIfNeeded();
-    const covered = await button.evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      const x = box.left + box.width / 2;
-      const y = box.top + box.height / 2;
-      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return 'it lies outside the screen';
-      const top = document.elementFromPoint(x, y);
-      if (top && (el.contains(top) || top.contains(el))) return '';
-      return `${top?.getAttribute('data-testid') ?? top?.tagName ?? 'nothing'} lies over it`;
-    });
-    expect(covered, `${id} cannot be touched`).toBe('');
+    expect(await button.evaluate(coveredBy), `${id} cannot be touched`).toBe('');
+  }
+}
+
+/** About the height of a phone's keyboard. The browser has none, so this much is taken from the page. */
+const KEYBOARD = 320;
+
+/** TC-20: with the keyboard open every field can be brought into sight, and the buttons that send it stay in reach. */
+export async function inReachWithKeyboard(phone: Phone, fields: string[], buttons: string[]): Promise<void> {
+  await phone.idle();
+  const before = phone.page.viewportSize() ?? SMALL;
+  await phone.page.setViewportSize({ width: before.width, height: before.height - KEYBOARD });
+  try {
+    await phone.idle();
+    for (const id of fields) {
+      const one = phone.id(id).first();
+      if (!(await one.count()) || !(await one.isVisible())) continue; // shows only after a step of its own
+      const typedInto = one.locator('input, textarea');
+      const field = (await typedInto.count()) ? typedInto.first() : one;
+      await field.focus().catch(() => undefined);
+      await field.scrollIntoViewIfNeeded();
+      expect(await field.evaluate(coveredBy), `${id} is hidden when the keyboard is open`).toBe('');
+    }
+    const here: string[] = [];
+    for (const id of buttons) if ((await phone.id(id).count()) > 0) here.push(id);
+    await buttonsReachable(phone, here);
+  } finally {
+    await phone.page.setViewportSize(before);
   }
 }
 

@@ -14,9 +14,10 @@ const noExamples = { examples: [] } as unknown as AppModel;
 
 const NEEDED: [skill: string, roles: RoleName[]][] = [
   ['layout', ['kit', 'example', 'screen', 'reviewer', 'editor']],
-  ['depth', ['kit', 'example', 'screen', 'shared-fixer', 'editor', 'test-writer']],
+  // not the test writer: both told it to follow every button to every state, and it wrote 27 to 42 checks a screen (C1)
+  ['depth', ['kit', 'example', 'screen', 'shared-fixer', 'editor']],
   ['pictures', ['art-director', 'data', 'kit', 'example', 'screen', 'editor']],
-  ['journeys', ['example', 'screen', 'fixer', 'editor', 'test-writer', 'reviewer']],
+  ['journeys', ['example', 'screen', 'fixer', 'editor', 'reviewer']],
   ['joining', ['backend']],
 ];
 

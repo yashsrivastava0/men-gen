@@ -2,7 +2,7 @@
 name: starting-states
 description: "The JSON of a starting state: one small world for a test or a picture."
 roles: [test-writer]
-version: 1
+version: 2
 source: ours
 ---
 One file is one world: tests/<screen>/states/<name>.json. The name says what is special: last-place, moved-by-other, signed-out.
@@ -35,5 +35,12 @@ Rules
 - Rows obey the store: references exist, choices are known, unique stays unique. An impossible world does not load.
 - Give your rows speaking IDs. Do not lean on IDs of the base set; it may change.
 - Always set now when a day or a time matters. Choose days far from month ends, unless that is the point.
-- Every mode of the sheet needs one world. So do empty, very full, and longest values.
+- Write the worlds your task lists, and one for a test that needs more. No others.
+
+Names the checks made by code look for (write these first, spelled exactly so)
+- typical.json: the screen's everyday world.
+- A screen opened with values (a booking_id): EVERY state of it says them under route.values, or it opens empty.
+- <button>.json (join_waiting.json) when a button shows only in a special world: that world.
+- <mode>.json for each mode of the sheet, named as the mode: error.json, loading.json. A mode that only a touch on
+  the screen reaches (an open dialog, a sent code) has no world: write none for it.
 - Name only what the test needs. A reader should see at once why this world is special.

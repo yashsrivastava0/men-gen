@@ -11,11 +11,12 @@ import { faultsOf, report } from './faults.ts';
 import { fingerprint } from './fingerprint.ts';
 import { runHouseRules, themeNames } from './house/index.ts';
 import { spokenValues } from './house/words.ts';
+import { momentProblems } from './moments.ts';
 import { Resolver } from './resolve.ts';
 import { openSource, type SourceView } from './source.ts';
 import { lintFiles } from './steps/lint.ts';
 import { parseFile } from './steps/parse.ts';
-import { TypeChecks } from './steps/types.ts';
+import { TypeThreads } from './steps/types-threads.ts';
 import { unitTests } from './steps/unit.ts';
 import { lintTests } from './tests-lint.ts';
 import { reportText, verdictOf } from './text.ts';
@@ -33,7 +34,7 @@ type Found = { problems: Problem[]; note?: string } | { why: string };
 interface Scope { appDir: string; model: AppModel; files: string[]; task: TaskRecord | null; whole: boolean; signal?: AbortSignal }
 
 export function createChecks(deps: ChecksDeps): CheckService {
-  const types = new TypeChecks(deps.paths.template);
+  const types = new TypeThreads(deps.paths.template);
   const { state, clock, processes, generators } = deps;
   const real = (dir: string) => { try { return realpathSync(dir); } catch { throw new HarnessError('not_found', `The folder ${dir} is not there.`); } };
 
@@ -94,6 +95,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
       else if (isStarter(main.text)) starter(main.path);
       else out.push(...checkScreen(s.model, screen, files), ...files.flatMap(standIn));
     }
+    // of the worker who writes the screen only: an app built before this rule still publishes and restores
+    if (!s.whole) out.push(...await momentProblems(s.model, s.appDir, screens, (path) => readFile(join(s.appDir, path), 'utf8').catch(() => null), isStarter));
     for (const v of views) {
       const kind = kindOf(v.path);
       if (kind === 'screen' || kind === 'test') continue;
@@ -122,8 +125,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
     // a file that does not parse makes every later answer a guess; a missing import does not
     const broken = !parsed && steps.at(-1)!.problems.some((p) => p.check === 'parse') ? 'a file does not parse; correct that first' : null;
     await step('house', broken, () => house(s));
-    const typed = await step('types', broken, () => {
-      const r = types.run(s.appDir, s.whole ? null : s.files);
+    const typed = await step('types', broken, async () => {
+      const r = await types.run(s.appDir, s.whole ? null : s.files);
       if ('why' in r) return r;
       // the shared parts of a change are made before its screens are rewritten: until then they may not fit, and this task may not edit them
       const later = (path: string | null): boolean => s.task?.brief?.['stage'] === 'shape' && !s.files.includes(path ?? '') && s.task.screens.includes(screenOfPath(path ?? '') ?? '');
@@ -140,6 +143,13 @@ export function createChecks(deps: ChecksDeps): CheckService {
     return { verdict: verdictOf(steps), steps, text: reportText(steps, notes) };
   }
 
+  /** A check that did not run gets 2 retries, here and nowhere else: retried by each caller it ran up to 9 times (S10). */
+  async function tried(s: Scope): Promise<CheckReport> {
+    let report = await runSteps(s);
+    for (let again = 0; again < 2 && report.verdict === 'did-not-run'; again += 1) report = await runSteps(s);
+    return report;
+  }
+
   return {
     async check(o) {
       const appDir = real(o.appDir);
@@ -152,7 +162,7 @@ export function createChecks(deps: ChecksDeps): CheckService {
         if (inside.length) inside.forEach((f) => files.add(`${p.replace(/\/$/, '')}/${f}`)); else if (/\.\w+$/.test(p)) files.add(p);
       }
       if (asked && files.size === 0) throw new HarnessError('not_found', `None of these files is there: ${asked.join(', ')}. Correct the path.`);
-      return runSteps({ appDir, model: o.model, files: [...files].sort(), task: o.task, whole: false, ...(o.signal ? { signal: o.signal } : {}) });
+      return tried({ appDir, model: o.model, files: [...files].sort(), task: o.task, whole: false, ...(o.signal ? { signal: o.signal } : {}) });
     },
     async quick(dir, path) {
       const appDir = real(dir);
@@ -161,7 +171,7 @@ export function createChecks(deps: ChecksDeps): CheckService {
     async whole(dir, model, signal) {
       const appDir = real(dir);
       const files = (await listFiles(appDir)).filter((f) => WRITTEN.test(f) && !f.startsWith('tests/generated/'));
-      return runSteps({ appDir, model, files, task: null, whole: true, ...(signal ? { signal } : {}) });
+      return tried({ appDir, model, files, task: null, whole: true, ...(signal ? { signal } : {}) });
     },
     faultsOf,
     report: (fault, o) => report(fault, o, deps.config.settings.repairs.per_group, state.hasBuild() ? state.build().shared_revision : 0),

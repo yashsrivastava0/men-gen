@@ -26,7 +26,7 @@ function each<T>(was: Record<string, T>, want: Record<string, T>, o: { add?(k: s
 }
 
 /** what belongs to a screen and has operations of its own */
-const INSIDE = ['modes', 'parts', 'inputs', 'actions', 'moments', 'order', 'layouts', 'layout', 'tests'];
+const INSIDE = ['modes', 'parts', 'inputs', 'actions', 'moments', 'order', 'layouts', 'layout', 'layout_why', 'tests'];
 const ELEMENTS = [['mode', 'modes'], ['part', 'parts'], ['input', 'inputs'], ['button', 'actions'], ['moment', 'moments']] as const;
 const bare = (id: string) => ({ modes: {}, parts: {}, inputs: {}, actions: {}, moments: {}, order: { parts: [], inputs: [], actions: [] }, layouts: { [`${id}.layout.A`]: {} }, layout: `${id}.layout.A`, tests: {} }) as unknown as ScreenModel;
 

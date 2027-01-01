@@ -8,6 +8,7 @@ import type { AppModel, HarnessConfig, SharedNote, TaskRecord } from '../../../s
 import { ROLES } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT, buildPaths, newId } from '../../../src/core/index.ts';
 import { planBackend } from '../../../src/backend/plan.ts';
+import { testsFor } from '../../../src/checks/checklist.ts';
 import { createContext } from '../../../src/context/index.ts';
 import { fence } from '../../../src/context/text.ts';
 import { roleOf } from '../../../src/roles/index.ts';
@@ -51,6 +52,16 @@ describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
     await writeFile(join(paths.inputs, 'd.mp4'), 'not a picture');
     const seen = await context.build(task({ role: 'art-director', kind: 'art-direction' }), { appDir: paths.live, model, notes: [] });
     expect(seen.pictures.map((p) => p.mime)).toEqual(['image/jpeg', 'image/jpeg', 'image/jpeg']);
+  });
+  it('a failing screen\'s picture goes with the task message, not with the group\'s cached one (C7)', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const screen = Object.keys(model.screens).sort()[0]!;
+    await mkdir(join(paths.shots, screen), { recursive: true });
+    await writeFile(join(paths.shots, screen, 'flt_1.png'), await sharp({ create: { width: 4, height: 4, channels: 3, background: '#336699' } }).png().toBuffer());
+    const fault = { id: 'flt_1', screen, status: 'open', check: 'TC-01', message: 'broken', expected: null, got: null, book_lines: [], sorted_as: 'unsorted', file: null, symbol: null } as never;
+    const seen = await context.build(task({ role: 'fixer', screen, brief: { faults: ['flt_1'], key: 'x' } }), { appDir: paths.live, model, notes: [], faults: [fault] });
+    expect([seen.pictures.length, seen.taskPictures?.length]).toEqual([0, 1]);
+    expect(seen.task).not.toContain('# key');
   });
 });
 
@@ -155,5 +166,60 @@ describe('what a backend worker is told', () => {
     const said = [...c.system, c.group, c.task, await readFile(join(HARNESS_ROOT, 'template/backend/README.md'), 'utf8')].join('\n');
     expect(said).toContain('indexes.json'); // the one file of a worker that code reads
     for (const gone of ['services/<name>', '/services/', 'Read the generated tables', 'Run the same call tests against the database store']) expect(said).not.toContain(gone);
+  });
+});
+
+describe('a test writer asked about a test (B4)', () => {
+  it('is told that "it is right" is an answer and what a TC check reads; a first writer is not', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const screen = Object.keys(model.screens).sort()[0]!;
+    const o = { appDir: paths.live, model, notes: [] };
+    const asked = (await context.build(task({ role: 'test-writer', kind: 'tests', screen, brief: { dispute: { items: [], screen } } }), o)).task;
+    expect(asked).toContain('If both are right, change nothing and call done');
+    expect(asked).toContain(`tests/${screen}/states/`);
+    expect((await context.build(task({ role: 'test-writer', kind: 'tests', screen }), o)).task).not.toContain('Judging a test');
+  });
+});
+
+describe('what the test writer is given (C1)', () => {
+  it('the tests and worlds to write, its screen only, and the testing API without skills it does not need', async () => {
+    const { model, paths } = await setUp(sampleNames[0]!);
+    const context = createContext({ paths, config: { settings: { pictures: { max: 12, max_side_px: 1568 } } } as HarnessConfig, roleOf, skills: createSkills(join(HARNESS_ROOT, 'skills')), testsFor });
+    const screen = Object.keys(model.screens).find((id) => testsFor(model, id).tests.length && Object.keys(model.screens[id]!.modes).length)!;
+    const built = await context.build(task({ role: 'test-writer', kind: 'tests', screen, screens: [screen] }), { appDir: paths.live, model, notes: [] });
+    expect(built.task).toContain(`# What to write for ${screen}, and no more`);
+    for (const t of testsFor(model, screen).tests) expect(built.task).toContain(`- ${t.id} (${t.why})`);
+    for (const w of testsFor(model, screen).worlds) expect(built.task).toContain(`- ${w.name}.json:`);
+    expect(built.task).not.toContain('{not needed}');
+    expect(built.system[1]).toContain('# The testing API, all of it');
+    expect(built.system[1]).not.toMatch(/# Skill: (depth|journeys|demo-data)/);
+  });
+  it('the testing API names only what the runtime has', async () => {
+    const api = await readFile(join(HARNESS_ROOT, 'src/context/prompts/testing-api.txt'), 'utf8');
+    const source = (await Promise.all(['world.ts', 'phone.ts', 'server-link.ts'].map((f) => readFile(join(HARNESS_ROOT, 'template/runtime/testing', f), 'utf8')))).join('\n');
+    const named = [...api.matchAll(/\b(?:world|phone)\.(\w+)(?:\.(\w+))?/g)].flatMap((m) => [m[1]!, m[2] ?? '']).filter(Boolean);
+    expect(named.length).toBeGreaterThan(15);
+    for (const name of named) expect(source, name).toMatch(new RegExp(`(^|[\\s{,|'])${name}\\??[(:<]`, 'm'));
+  });
+});
+
+describe('what a test writer of an area writes (C1)', () => {
+  it('a calls area asks for one test of each write and guard only', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const built = await context.build(task({ role: 'test-writer', kind: 'tests', area: 'calls/accounts' }), { appDir: paths.live, model, notes: [] });
+    expect(built.task).toContain('For each call that writes: one test that it saves what it should.');
+    expect(built.system[1]).toContain('startCalls');
+  });
+});
+
+describe('workers are handed what they would look for (C2)', () => {
+  it('the written rules stand as signatures in the app text, a stub does not', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    await mkdir(join(paths.live, 'shared/rules'), { recursive: true });
+    await writeFile(join(paths.live, 'shared/rules/places.ts'), '/** places left */\nexport function placesLeft(capacity: number, booked: number): number {\n  return capacity - booked;\n}\n');
+    await writeFile(join(paths.live, 'shared/rules/later.ts'), 'export const isStub = true;\nexport const later = 1;\n');
+    const app = (await context.build(task({ role: 'screen', screen: Object.keys(model.screens).sort()[0]! }), { appDir: paths.live, model, notes: [] })).system[0]!;
+    expect(app).toContain("# The rules, as written (from '@rules')\nplaces.ts\n/** places left */\nexport function placesLeft(capacity: number, booked: number): number");
+    expect(app).not.toContain('later.ts');
   });
 });

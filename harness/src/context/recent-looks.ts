@@ -18,8 +18,16 @@ function described(look: LookRecord): string[] {
   ];
 }
 
-/** `root` is this build's folder; its siblings are the other builds. A look nobody set (`by` is the book) is not one to avoid. */
-export async function recentLooks(root: string): Promise<string> {
+/** What the gate measures (checks/look-variety.ts), said so that the look is right the first time. */
+const rule = (least: number) => `A look too like one of these apps is refused at done. It must differ from each of them in at least ${least} of: `
+  + 'navigation (another kind); fonts (another family for titles or for body text); colour (a clearly other ground or main colour); '
+  + 'corners and depth (the corner by 4 or more, or shadows against none); motion (other styles, times or easing); picture style (mostly other words).';
+
+/**
+ * `root` is this build's folder; its siblings are the other builds. A look nobody set (`by` is the book) is not one to
+ * avoid, and neither is this same `book` built before. `least` is how many things must differ; null: nothing is refused.
+ */
+export async function recentLooks(root: string, book: string, least: number | null): Promise<string> {
   const builds = dirname(root);
   const found: { at: number; name: string; look: LookRecord }[] = [];
   for (const name of (await readdir(builds).catch(() => [] as string[])).sort()) {
@@ -27,12 +35,12 @@ export async function recentLooks(root: string): Promise<string> {
     const file = join(builds, name, 'live', 'shared', 'model', 'app.json');
     try {
       const at = (await stat(file)).mtimeMs;
-      const { look } = await readJson<{ look: LookRecord }>(file);
-      if (look.by !== 'book') found.push({ at, name, look });
+      const { look, source } = await readJson<{ look: LookRecord; source?: { book_hash?: string } }>(file);
+      if (look.by !== 'book' && source?.book_hash !== book) found.push({ at, name, look });
     } catch { /* no build, or one that cannot be read: it is only a hint */ }
   }
   const newest = found.sort((a, b) => b.at - a.at || a.name.localeCompare(b.name)).slice(0, MOST);
   if (!newest.length) return '';
   const rows = newest.flatMap((b) => { try { return described(b.look); } catch { return []; } });
-  return `# Looks of recent apps\n${fence('earlier builds', 'looks', cut(rows.join('\n'), ROOM, 'the older ones are left out'))}`;
+  return `# Looks of recent apps\n${least === null ? '' : `${rule(least)}\n`}${fence('earlier builds', 'looks', cut(rows.join('\n'), ROOM, 'the older ones are left out'))}`;
 }

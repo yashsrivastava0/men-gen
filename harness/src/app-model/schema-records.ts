@@ -66,7 +66,10 @@ export const phoneRecord = z.strictObject({
 });
 export const wordRecord = z.strictObject({ text: s, at: s, placeholders: list, by });
 export const colourPair = z.strictObject({ light: s, dark: s, used_for: s });
-export const fontRecord = z.strictObject({ role: s, family: s, points: z.number(), weight: z.number(), line_height: z.number(), note: s });
+export const fontRecord = z.strictObject({
+  role: s, family: s, points: z.number(), weight: z.number(), line_height: z.number(), note: s,
+  tracking: z.number().min(-0.08).max(0.3).optional(), caps: z.boolean().optional(),
+});
 export const motionStyle = z.strictObject({
   name: s, what: s, why: s, how_fast: s, duration_ms: z.number(), easing: z.enum(['ease-out', 'ease-in-out', 'spring', 'linear']), without_motion: s,
 });
@@ -76,8 +79,11 @@ export const lookRecord = z.strictObject({
   parts: rec(z.strictObject({ looks: s, states: s })), spoilers: z.array(z.strictObject({ would_spoil: s, better: s })),
   patterns: rec(z.strictObject({ topic: s, name: s, how: s })),
   character: z.strictObject({ in_short: s, must_hold: list, must_not: list }),
-  navigation: z.strictObject({ kind: z.enum(['bottom-bar', 'none']), places: rec(list), bar_on: list }),
+  navigation: z.strictObject({ kind: z.enum(['bottom-bar', 'side-menu', 'hub', 'none']), places: rec(list), bar_on: list }),
   chosen_assets: list, by,
+  elevation: z.enum(['flat', 'line', 'soft', 'lifted', 'hard', 'glow']).optional(),
+  button_corner: z.number().int().min(0).max(999).optional(),
+  page_motion: z.enum(['slide', 'rise', 'fade', 'zoom']).optional(),
 });
 export const componentRecord = z.strictObject({ id: s, job: s, holds: s, states: list, used_on: list, reader: s, by });
 export const demoSet = z.enum(['typical', 'full', 'broken']);

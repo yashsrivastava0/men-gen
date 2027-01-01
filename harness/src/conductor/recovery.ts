@@ -2,6 +2,7 @@
 import { FINAL } from './decide/view.ts';
 import type { Parts } from './parts.ts';
 import { answer } from './questions.ts';
+import { letGo } from './worker.ts';
 
 export const CRASHED = 'I stopped unexpectedly. Nothing is spent until you press resume.';
 
@@ -24,6 +25,8 @@ export async function recover(p: Parts, wanted: boolean): Promise<void> {
     const replay = REPLAYS.has(t.role) ? t.conversations.at(-1) : undefined;
     await tasks.patch(t.id, { status: 'pending', step: 'waiting', waiting_on: null, restarts: t.restarts + 1 }, replay ? { replay } : undefined);
   }
+  // a worker that waited for a person is gone now: its folders are free until the answer (B1)
+  for (const t of d.state.tasks()) if (t.status === 'needs_user' && t.holds_lease) await letGo(p, t.id, {});
   await finishAnswers(p);
   for (const t of d.state.tasks()) {
     if (['done', 'placeholder', 'failed', 'cancelled', 'blocked'].includes(t.status) && t.holds_lease) await tasks.patch(t.id, { holds_lease: false });

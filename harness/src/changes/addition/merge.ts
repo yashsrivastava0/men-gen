@@ -18,6 +18,7 @@ function derived(path: string[], before: AppModel): boolean {
   const [top = '', one = '', two = ''] = path;
   if (['model_schema', 'model_version', 'shape_version', 'source', 'groups', 'examples', 'hard_screen', 'removed', 'assets'].includes(top)) return true;
   if (top === 'app') return ['slug', 'scheme', 'story_day'].includes(one);
+  if (path.length === 3 && top === 'screens' && two === 'layout_why') return true; // written by `layout.set choose` from its reason
   if (path.length === 3 && ((top === 'screens' && two === 'group') || (top === 'things' && two === 'screens') || (top === 'components' && two === 'used_on')
     || (top === 'phone' && two === 'id') || (top === 'calls' && two === 'area' && one in before.calls))) return true;
   if (top === 'words' && path.at(-1) === 'placeholders') return true;

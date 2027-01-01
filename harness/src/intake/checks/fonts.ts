@@ -19,7 +19,7 @@ export function checkFonts(book: Book, assets: Record<string, AssetRecord>, libr
     return shipped ? `the package ${shipped.package} is not installed (run pnpm install in harness/)` : 'no file of yours that may ship';
   };
   return item('B24', 'warn', families.filter((f) => !have.has(f.toLowerCase())).map((f) => `${f}: ${why(f)}`),
-    'Some fonts of the look are not in the app. The phone’s own letters are shown in their place.',
+    'Some fonts of the look are not in the app. A close family of the harness stands in for each.',
     'Put each font file in your --inputs folder and list it in manifest.json (kind font, title = the family name, may_ship yes, licence named).',
     'Every font of the look is the phone’s own, one of the harness’s open-licence files, or a file of yours that may ship and names its licence.');
 }

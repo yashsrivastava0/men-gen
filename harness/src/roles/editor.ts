@@ -13,5 +13,7 @@ export const editor: RoleDefinition = {
   noRead: () => [],
   mayReadInputs: true,
   copyHasTests: true, // its copy is the change copy: the test writer's work lands there too
-  skills: ['change-by-wish', 'build-a-screen', 'layout', 'depth', 'journeys', 'build-the-kit', 'art-direction', 'motion', 'write-a-handler', 'write-rules', 'demo-data', 'pictures', 'forms', 'lists', 'phone-abilities', 'large-text-and-dark', 'uniwind-and-base', 'skia-and-effects', 'repair-a-fault', 'backend-area'],
+  // pasted: what most wishes need; the rest a wish opens when it is about them (C5)
+  skills: ['change-by-wish', 'build-a-screen', 'layout', 'depth', 'journeys', 'pictures', 'uniwind-and-base', 'large-text-and-dark'],
+  listed: ['build-the-kit', 'art-direction', 'motion', 'write-a-handler', 'write-rules', 'demo-data', 'forms', 'lists', 'phone-abilities', 'skia-and-effects', 'repair-a-fault', 'backend-area', 'native-feel', 'touch-and-motion', 'smooth-lists', 'no-slop'],
 };

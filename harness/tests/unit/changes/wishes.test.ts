@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { createChanges } from '../../../src/changes/index.ts';
-import { parse } from '../../../src/changes/wishes/read-wish.ts';
+import { aboutLook, parse, vague } from '../../../src/changes/wishes/read-wish.ts';
 import { smallModel, world } from './fakes.ts';
 
 type World = Awaited<ReturnType<typeof world>>;
@@ -77,6 +77,73 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     expect(only(w)).toMatchObject({ status: 'held', say: expect.stringContaining('planning step') });
     expect(w.submitted).toEqual([]);
   });
+  const SPEC = { understanding: 'A chat between members.', operations: [{ op: 'thing.add', thing: { name: 'Note' }, why: 'w' }, { op: 'screen.add', screen: { id: 'SCR-H01' }, why: 'w' }] };
+  /** a model that calls the wish big, then writes `plans` one by one */
+  async function bigWish(plans: string[]) {
+    const w = await world({ live: true });
+    const asked: string[] = [];
+    (w.deps as { modelPort: unknown }).modelPort = { ask: async (_job: string, _who: unknown, prompt: { system: string; user: string }) => {
+      asked.push(prompt.user);
+      return { text: prompt.system.startsWith('You plan') ? plans.shift() ?? '' : JSON.stringify({ kind: 'big', understanding: 'A chat between members' }), cost_micro_usd: 1 };
+    } };
+    const service = createChanges(w.deps);
+    await service.wish('let members chat with each other');
+    await drive(w, service);
+    return { w, service, asked };
+  }
+
+  it('with a model a big new piece is offered, planned by a worker and then built (M6)', async () => {
+    const { w, service, asked } = await bigWish(['not json', JSON.stringify(SPEC)]);
+    expect(only(w).status).toBe('asking');
+    expect(w.state.questions().at(-1)).toMatchObject({ options: ['Yes, plan it and build it', 'Keep it for later'] });
+    expect(w.copies).toEqual([]);
+    await answer(w, 'Yes, plan it and build it');
+    const seen = await drive(w, service);
+    expect(seen.map((t) => t.brief!.stage)).toContain('shape');
+    expect(only(w)).toMatchObject({ status: 'done', after_version: 'v2' });
+    expect(w.state.task(w.submitted[0]!)).toMatchObject({ role: 'reviewer', model_ops: expect.arrayContaining([expect.objectContaining({ op: 'thing.add' })]) });
+    // the second plan was told why the first was refused
+    expect(asked.at(-1)).toContain('Your last plan was refused');
+  });
+
+  it.each([
+    ['Keep it for later', [], 'I kept it for later.'],
+    ['Yes, plan it and build it', ['', '{"operations": []}'], 'I could not write a plan'],
+  ])('a big new piece stays held after "%s" and nothing is built', async (say, plans, why) => {
+    const { w, service } = await bigWish(plans);
+    await answer(w, say);
+    await drive(w, service);
+    expect(only(w)).toMatchObject({ status: 'held', say: expect.stringContaining(why) });
+    expect(w.submitted).toEqual([]);
+  });
+
+  it.each([false, true])('a vague wish gets one short question before anything is built (live: %s)', async (live) => {
+    const w = await world({ live });
+    if (live) (w.deps as { modelPort: unknown }).modelPort = { ask: async () => ({ text: JSON.stringify({ kind: 'look', understanding: 'A nicer app' }), cost_micro_usd: 1 }) };
+    const service = createChanges(w.deps);
+    await service.wish('make it nicer');
+    await drive(w, service);
+    expect(only(w).status).toBe('asking');
+    expect(w.state.questions().at(-1)).toMatchObject({ text: 'What should be different?', options: ['How it looks', 'What it says', 'How it works', 'Leave it as it is'] });
+    expect(w.copies).toEqual([]);
+    await answer(w, 'How it looks');
+    await drive(w, service);
+    expect(w.state.questions()).toHaveLength(1);
+    expect(only(w).status).not.toBe('asking');
+  });
+
+  it('knows what the look alone can answer, and says a wish from before the preview waits', async () => {
+    expect(['Warmer colours and rounder corners', 'make it feel like a sports magazine', 'add a search to the list', 'remind me the day before'].map(aboutLook)).toEqual([true, true, false, false]);
+    const w = await world();
+    const change = await createChanges(w.deps).wish('add a search to the list', { later: true });
+    expect(change).toMatchObject({ status: 'queued', say: 'Noted. I will make this change as soon as your app is ready to try.' });
+  });
+
+  it('a wish that names what to change is not vague', () => {
+    expect(['make it nicer', 'improve the home screen', 'make the corners rounder', 'rename "Save" to "Keep"', 'show how long each task takes', 'it looks boring'].map(vague))
+      .toEqual([true, true, false, false, false, true]);
+  });
+
   it('taking a screen out always asks first; "leave it" changes nothing', async () => {
     const w = await world({ impact: { removed: ['SCR-003'] } });
     const service = createChanges(w.deps);

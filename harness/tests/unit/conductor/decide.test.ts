@@ -27,10 +27,35 @@ const flight = (id: string, o: Partial<Flight> = {}): Flight => ({ task: id, att
 const started = (v: View): string[] => startTasks(v, NOW, false).flatMap((a) => (a.do === 'start' ? [a.task] : []));
 
 describe('who may start', () => {
-  it('one lane for each group, and never an overlapping lease', () => {
+  it('one screen of a lane at a time, and never an overlapping lease', () => {
     const v = view({ tasks: [task('a', { group: 'G1', status: 'running', holds_lease: true }), task('b', { group: 'G1' }), task('c', { group: 'G2', lease: ['x/a/deep/'] })] });
     expect([laneFree(v, v.tasks[1]!), leaseFree(v, v.tasks[2]!)]).toEqual([false, false]);
     expect(started(v)).toEqual([]);
+  });
+  it('a lane is a journey: other journeys run side by side, but never two screens that hand over to each other', () => {
+    const steps = (...ids: string[]) => ({ steps: ids.map((screen) => ({ screen })) });
+    const model = { ...pretendModel(), journeys: { 'FLW-001': steps('S1', 'S2', 'S3'), 'FLW-002': steps('S4', 'S5'), 'FLW-003': steps('S6', 'S3') } } as unknown as View['model'];
+    const screen = (id: string, o: Partial<TaskRecord> = {}) => task(id, { screen: id, group: 'G1', ...o });
+    const v = view({ model, tasks: [screen('S1', { status: 'running' }), screen('S3'), screen('S4'), screen('S6'), screen('S2')] });
+    // S3 and S2 are of S1's journey; S4 and S6 are of others, all in one group of intake
+    expect(v.tasks.slice(1).map((t) => laneFree(v, t))).toEqual([false, true, true, false]);
+    const handing = view({ model, tasks: [screen('S6', { status: 'running' }), screen('S3')] });
+    expect(laneFree(handing, handing.tasks[1]!)).toBe(false); // another journey, but S6 hands over to S3
+  });
+  it('a screen that waits for the gate or an answer gives its lane back', () => {
+    for (const status of ['publishing', 'waiting'] as const) {
+      const v = view({ tasks: [task('a', { group: 'G1', status }), task('b', { group: 'G1' })] });
+      expect(laneFree(v, v.tasks[1]!), status).toBe(true);
+    }
+  });
+  it('a job never has more at work than its `parallel`', () => {
+    const s = settings();
+    s.jobs.screen.parallel = 2;
+    const tasks = [task('r', { status: 'running', group: 'G0' }), task('a', { group: 'G1' }), task('b', { group: 'G2' })];
+    const front = { screen: { first: 0, last: 0, warmed: true } };
+    expect(started(view({ settings: s, tasks, run: { flights: [flight('r')], fronts: front } }))).toEqual(['a']);
+    expect(started(view({ settings: s, tasks, run: { flights: [flight('r'), flight('q')], fronts: front } }))).toEqual([]);
+    expect(started(view({ settings: s, tasks, run: { flights: [flight('r'), flight('q', { seat: false })], fronts: front } }))).toEqual(['a']);
   });
   it('one worker warms the front, the rest follow with a gap', () => {
     const tasks = ['a', 'b'].map((id) => task(id, { group: id }));
@@ -41,10 +66,12 @@ describe('who may start', () => {
   });
   it('seats: full means nothing new, but a shared fixer still starts, and a returning worker goes first', () => {
     const six = [1, 2, 3, 4, 5, 6].map((n) => flight(`f${n}`));
+    const s = settings();
+    s.workers.max = 6;
     const tasks = [task('a', { group: 'G1' }), task('s', { kind: 'shared-fix', role: 'shared-fixer' }), ...six.map((f) => task(f.task, { status: 'running', kind: 'fix' }))];
-    expect(started(view({ tasks, run: { flights: six } }))).toEqual(['s']);
+    expect(started(view({ settings: s, tasks, run: { flights: six } }))).toEqual(['s']);
     const back = six.map((f, i) => (i === 0 ? { ...f, seat: false, wantsSeat: true } : f));
-    expect(startTasks(view({ tasks, run: { flights: back } }), NOW, false)).toEqual([{ do: 'resume', task: 'f1' }, { do: 'start', task: 's', job: 'shared-fixer' }]);
+    expect(startTasks(view({ settings: s, tasks, run: { flights: back } }), NOW, false)).toEqual([{ do: 'resume', task: 'f1' }, { do: 'start', task: 's', job: 'shared-fixer' }]);
   });
   it('back-pressure stops screens only; low disk and an outage stop everything', () => {
     const tasks = [task('a', { group: 'G1' }), task('t', { kind: 'tests', role: 'test-writer' })];
@@ -53,7 +80,7 @@ describe('who may start', () => {
     expect(started(view({ tasks, run: { diskFreeGb: 1 } }))).toEqual([]);
     expect(started(view({ tasks, run: { outage: { since: T0, until: NOW + 1 } } }))).toEqual([]);
   });
-  it('tests stay at most two screens ahead of their group', () => {
+  it('tests stay at most two screens ahead of their lane', () => {
     const pair = (n: number, status: TaskRecord['status']) => [task(`t${n}`, { kind: 'tests', role: 'test-writer', screen: `S${n}`, group: 'G1', status }), task(`s${n}`, { screen: `S${n}`, group: 'G1', depends_on: [`t${n}`] })];
     const v = view({ tasks: [...pair(1, 'done'), ...pair(2, 'done'), ...pair(3, 'pending')] });
     expect(testsAhead(v, v.tasks[4]!)).toBe(false);
@@ -70,7 +97,7 @@ describe('order', () => {
     const v = view({ tasks: [task('t', { kind: 'tests' }), task('h', { depends_on: ['t'], brief: { hard: true } }), task('r', { kind: 'review' })] });
     expect([effective(v, v.tasks[0]!, NOW), effective(v, v.tasks[2]!, NOW), effective(v, v.tasks[2]!, T0 + 50 * 60_000)]).toEqual([2, 5, 0]);
   });
-  it('the group that waited longest goes first', () => {
+  it('the lane that waited longest goes first', () => {
     const v = view({ tasks: [task('a1', { group: 'G1', status: 'done', brief: { started_at: 9 } }), task('a2', { group: 'G1' }), task('b1', { group: 'G2' })] });
     expect(inOrder(v, v.tasks.slice(1), NOW).map((t) => t.id)).toEqual(['b1', 'a2']);
   });
@@ -84,6 +111,8 @@ describe('tries and repair', () => {
     expect(at(1, { done_failures: 6 })).toBe('stand-in');
     expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'test' })], s).next).toBe('tests');
     expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'book' })], s).next).toBe('book');
+    // the test writer looked once and left the test: the same fault is not sent to it again
+    expect(afterTries(task('a', { screen: 'S', tries: { f: 2 } }), [fault('f', { sorted_as: 'test' })], s, true).next).toBe('strong');
   });
   it('a shared fault stops the screen faults that touch its file; other screens get one fixer each', () => {
     const kit = 'frontend/kit/Button.tsx';

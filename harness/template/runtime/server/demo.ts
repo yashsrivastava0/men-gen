@@ -1,5 +1,6 @@
 /** Demo data and starting states: relative dates become real ones, gaps get defaults, everything passes the store's checks. */
-import type { DemoRow, StartingState, TableSpec } from '../contract';
+import { createHash } from 'node:crypto';
+import type { DemoRow, DemoSetName, StartingState, TableSpec } from '../contract';
 import { newId } from './ids';
 import type { Dump, Row, Store } from './store/contract';
 import { addDays } from './times';
@@ -45,10 +46,14 @@ export function contentOf(g: Generated, state: StartingState, now: string): Dump
   return out;
 }
 
+/** Which demo data a store was filled from: the set's name and a print of its rows as written (dates not yet made real). */
+export const demoMark = (g: Generated, set: DemoSetName): string =>
+  `${set}:${createHash('sha256').update(JSON.stringify([g.demoSets[set] ?? [], g.extra?.[set] ?? []])).digest('hex').slice(0, 16)}`;
+
 /** A full reset: rows, stored answers, jobs, messages. The data set gets a new ID, so phones drop what they kept. */
 export async function loadState(g: Generated, store: Store, state: StartingState, now: string, offsetMs: number): Promise<string> {
   const content = contentOf(g, state, now), data = newId('data');
   const marks = Object.entries(content).flatMap(([thing, rows]) => rows.map((r) => ({ id: `${thing}/${r.id}`, thing, row: r.id, mark: 'demo' })));
-  await store.reset({ ...content, _marks: marks, _meta: [{ id: 'meta', data, clock_offset_ms: Math.round(offsetMs) }] });
+  await store.reset({ ...content, _marks: marks, _meta: [{ id: 'meta', data, clock_offset_ms: Math.round(offsetMs), content: demoMark(g, state.base) }] });
   return data;
 }

@@ -1,6 +1,7 @@
 /** What there is to check, one row for each thing of the book (design 7.11), and where each row stands. */
 import type { AppModel, CheckService, CoverageState, ScreenModel, VerificationRecord } from '../contracts/index.ts';
 import { fullId } from './deps.ts';
+import { showsSaved } from './typed/index.ts';
 
 export type ChecklistRow = ReturnType<CheckService['checklist']>[number];
 
@@ -47,6 +48,29 @@ export function neededTests(model: AppModel, screen: ScreenModel): { id: string;
     if (model.rules[rule]?.formula && !lines.some(([, t]) => t.rules.includes(rule))) out.push({ id: rule, why: 'a value this rule works out on the screen' });
   }
   return out;
+}
+
+/**
+ * What the test writer of a screen is asked to write, and no more: the lines it may not leave out, every other tagged
+ * line (design 7.6), and the starting states the checks made by code open by name (checks/typed).
+ */
+export function testsFor(model: AppModel, screenId: string): { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] } {
+  const s = model.screens[screenId]!;
+  const tests = neededTests(model, s);
+  const named = new Set(tests.map((t) => t.id));
+  const lines = Object.entries(s.tests).filter(([, t]) => !t.replaced_by);
+  for (const [k, line] of lines) {
+    const id = fullId(s.id, k);
+    const tags = tagsOf(model, s, line);
+    if (!named.has(id) && tags.length) tests.push({ id, why: tags.join(', ') });
+  }
+  if (!tests.length && lines.length) tests.push({ id: fullId(s.id, lines[0]![0]), why: 'the screen has no other' });
+  const worlds = new Map<string, string>();
+  if (s.needs.some((n) => n.required)) worlds.set('typical', `the everyday world, with ${s.needs.map((n) => n.name).join(', ')} under route.values`);
+  for (const [mode, m] of Object.entries(s.modes).sort()) worlds.set(mode, `the mode: ${m.when}`);
+  if (showsSaved(model, screenId)) worlds.set('second', 'other or changed rows, so that the screen shows something else');
+  if (!tests.length && !worlds.size) worlds.set('typical', 'the everyday world');
+  return { tests, worlds: [...worlds].map(([name, why]) => ({ name, why })) };
 }
 
 export function checklist(model: AppModel): ChecklistRow[] {

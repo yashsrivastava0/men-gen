@@ -22,6 +22,7 @@ export class Draft {
   readonly warnings: string[] = [];
   readonly dropped = new Map<string, number>(); // what was removed -> index of the operation
   index = 0;
+  why = ''; // of the operation that runs now
   changed = false;
   assigned: Record<string, unknown> = {}; // IDs code chose, kept in the applied operation so that a replay gives the same
 

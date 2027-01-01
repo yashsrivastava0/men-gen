@@ -74,8 +74,7 @@ async function goOn(s: Session): Promise<void> {
 }
 
 async function judge(s: Session, signal: AbortSignal, notes: DoneNotes): Promise<ToolResult> {
-  let report = await runCheck(s, signal, 900_000);
-  for (let again = 0; again < 2 && report.verdict === 'did-not-run'; again++) report = await runCheck(s, signal, 900_000);
+  const report = await runCheck(s, signal, 900_000);
   if (report.verdict !== 'pass') {
     const text = await cap(s, `done: ${report.verdict} in check. Not sent to the gate, no try counted.\n${report.text}`);
     return report.verdict === 'fail' ? { text } : { text, error: 'harness' };
@@ -137,6 +136,13 @@ export const done = (role: RoleDefinition): ToolSpec => ({
     }
     if (s.role.name === 'art-director' && !task.model_ops.length) fail('bad_args', 'done: the look is unchanged', 'Set it with model_op first.');
     await refreshRecorded(s);
+    // A test writer asked to judge tests (a dispute, or a fault sorted as a wrong test) may find them right: then there
+    // is nothing to write, and saying so ends the task. The test it kept was through the gate when it was written.
+    const judging = s.role.name === 'test-writer' && (task.brief.dispute !== undefined || task.brief.answers === true);
+    if (judging && !s.deps.state.task(s.taskId).files.length) {
+      await changeTask(s, () => ({ outcome: { kind: 'done', say: notes.summary, notes, commit: null } }));
+      return { text: 'done: pass. The tests stand as they are.', ends: 'done' };
+    }
     if (MUST_WRITE.includes(s.role.name) && !s.deps.state.task(s.taskId).files.length) fail('bad_args', 'done: you have written nothing', 'Write your files first, or call cannot.');
     const stubs = await stubsLeft(s);
     if (stubs.length) return { text: `done: fail. Still a stub, nothing written yet:\n${stubs.slice(0, 40).map((f) => `  ${f}`).join('\n')}\nWrite them, then call done again. No try was counted.` };

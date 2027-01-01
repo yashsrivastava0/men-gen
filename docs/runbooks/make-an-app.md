@@ -1,0 +1,91 @@
+# Make an app: from an idea to a running app
+
+Written 2027-01-01. Every command runs from the repository root unless it says otherwise. Tried so far: the free
+website walk (steps 1 to 7) and `check`; the rest of the table is filled in as the proofs run. This page needs the harness of Phase 5, which is not in `main` yet.
+
+## The short way, when you already have a book
+
+A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Anthropic key in
+`harness/.env` or the repository's `.env` as `ANTHROPIC_API_KEY=...`.
+
+Once:
+
+```bash
+cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwright install chromium
+```
+
+Then, from `harness/`:
+
+```bash
+LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR
+```
+
+It prints what the build will likely cost and what is left of the money limit, builds, and opens its page in the
+browser. Use your own country and currency codes.
+
+## From an idea to a book (agents 1 to 3)
+
+1. Start the website and the three agents. Free practice (the research is made up):
+
+   ```bash
+   uv run python scripts/flow.py
+   ```
+
+   Real models (costs money). The three limits raise what the agents may still spend; they are your money, so change the
+   numbers as you like:
+
+   ```bash
+   LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 LLM_BUDGET_USD=8.00 SPEC_LIVE_BUDGET_USD=10.00 SPEC_TRIPWIRE_USD=9.50 uv run python scripts/flow.py --memory
+   ```
+
+   Without those two `SPEC_` settings a live Spec run is refused today: its record already holds USD 4.84 of 5.00.
+
+2. Open <http://127.0.0.1:5180/>. Type your idea (name the city and country) and press **Build my app**. A sign-in box
+   opens: it is an example, no account is made, any address like `test@example.com` passes it. (If the first page load
+   stays empty, reload it once: the dev server was still warming up.)
+3. Answer Compass's cards (about 7), or press **Decide the rest for me**, then **Yes, decide the rest**.
+4. Read the Brief and press **Approve the Brief**.
+5. Research runs. When it ends, press **Write my plan**.
+6. In live mode it first says what the plan will cost; press **Yes, write it**.
+7. Pick one of the looks, then press **Approve the plan**. The page then says the builder is not connected: the website
+   ends here, and the next steps are the commands below.
+
+### Find the book
+
+```bash
+ls -td agents/spec/.runtime/runs/*/book | head -1
+```
+
+A practice run writes to `data/practice/spec/runs/<run>/book` instead (`ls -td data/practice/spec/runs/*/book | head -1`).
+The newest folder is not always the one you approved: check with `uv run python -m mde_spec_agent book show <run id>`.
+
+## Check, build, look, change
+
+From `harness/`.
+
+| Step | Command |
+| --- | --- |
+| Is the book and this computer ready? (free) | `node src/cli/main.ts check "<book>" --country IN --currency INR` |
+| Which models will work, and which keys are seen | `node src/cli/main.ts models` |
+| Build | `LLM_MODE=live node src/cli/main.ts build "<book>" --country IN --currency INR` |
+| Build with your own pictures or screen recordings | add `--inputs <folder>` to `build` |
+| Where it is | `node src/cli/main.ts status <app>` |
+| Open its page and preview again | `node src/cli/main.ts open <app>` |
+| Say yes to what it asks | `node src/cli/main.ts approve <app>` or `answer <app> "<your answer>"` |
+| Go on after a pause | `LLM_MODE=live node src/cli/main.ts resume <app>` |
+| Change something | `LLM_MODE=live node src/cli/main.ts wish <app> "make the buttons round"` |
+| Go back to a version | `node src/cli/main.ts restore <app> v1` |
+| Add the server and database | `LLM_MODE=live node src/cli/main.ts backend <app>` |
+| What works and what does not | `node src/cli/main.ts report <app>` |
+| What happened and what it cost | `node src/cli/main.ts trace <app>` and `eval <app>` |
+| On a phone in the same Wi-Fi | `node src/cli/main.ts phone <app>` |
+
+Without `LLM_MODE=live` a scripted practice model does the work: free, and no real AI. A phone app of its own is
+described in [the phone design](../harness-study/design/10-phone-preview.md).
+
+## When it stops
+
+- **For money:** the message names the settings file and the line to raise. The limit over all builds is
+  `budget.vendor_total` in `harness/config/settings.yaml`.
+- **For a question or a stuck screen:** `status <app>` shows it; answer with `answer`.
+- **A screen with a placeholder:** `trace <app> <screen ID>` shows what was tried.

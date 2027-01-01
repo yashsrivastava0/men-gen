@@ -15,6 +15,8 @@ export const TOOLS = [
   'model_op', 'done', 'cannot', 'bash', 'tap', 'logs', 'ask_user', 'report',
 ] as const;
 export type ToolName = (typeof TOOLS)[number];
+/** A tool of a plug-in: `<plug-in>__<tool>`. None of our own has two underscores in a row. */
+export type PluginToolName = `${string}__${string}`;
 
 export const TASK_STATUSES = [
   'pending', 'running', 'waiting', 'publishing', 'done', 'placeholder', 'failed', 'blocked', 'needs_user', 'cancelled',

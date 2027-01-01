@@ -30,7 +30,7 @@ export function Opener({ testID, label, shown, placeholder, hint, error, errorCo
       {hint ? <Txt role="note" tone="quiet">{hint}</Txt> : null}
       <Press
         testID={testID} label={shown || placeholder ? `${label}: ${shown ?? placeholder}` : label} expanded={open} blocked={blocked} onPress={onOpen} className={className}
-        style={[{ minHeight: 48, paddingHorizontal: theme.space(0.75), paddingVertical: theme.space(0.5), borderRadius: theme.corner, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.onError : theme.tone.quiet }, blocked ? { backgroundColor: theme.tone.disabled } : null, style]}
+        style={[{ minHeight: 48, paddingHorizontal: theme.space(1.5), paddingVertical: theme.space(1), borderRadius: theme.radius.m, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.onError : theme.tone.quiet }, blocked ? { backgroundColor: theme.tone.disabled } : null, style]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(0.5) }}>
           <View style={{ flex: 1 }}><Txt tone={blocked ? 'onDisabled' : shown === null ? 'quiet' : 'onGround'}>{shown ?? placeholder ?? ''}</Txt></View>

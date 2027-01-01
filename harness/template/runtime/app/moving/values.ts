@@ -87,3 +87,11 @@ export function addressOf(path: string, values: Values = {}): string {
     .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(asText(values[k]))}`);
   return rest.length ? `${filled}?${rest.join('&')}` : filled;
 }
+
+/** A bar has room for about twelve letters a place. A longer page title drops its "this week", which the page itself says. */
+export function barName(title: string): string {
+  return title.length <= 12 ? title : title.replace(/\s+(this (week|month|year)|today|tonight)$/i, '');
+}
+
+/** A bar that would only show the page one is on leads nowhere and is left out. */
+export const barLeads = (places: readonly string[], route: string): boolean => places.length > 1 || (places.length === 1 && places[0] !== route);

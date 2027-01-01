@@ -6,6 +6,7 @@ import { Txt } from '../layout/Txt';
 import { ButtonBase } from '../press/ButtonBase';
 import { LinkText } from '../press/LinkText';
 import { useHasInternet } from '../runtime-link';
+import { EmptyArt } from './art';
 
 export interface TryAgain { testID: string; label: string; onPress: () => unknown; busy?: boolean; blocked?: string | null }
 
@@ -13,6 +14,7 @@ export interface PlaceProps {
   testID?: string;
   title?: string;
   text: string;
+  /** left out: a small drawing in the look's colours; null: none */
   drawing?: ReactNode;
   className?: string;
   style?: StyleProp<ViewStyle>;
@@ -21,11 +23,11 @@ export interface PlaceProps {
 function Place({ testID, title, text, drawing, children, className, style, alert }: PlaceProps & { children?: ReactNode; alert?: boolean }) {
   const theme = useTheme();
   return (
-    <View testID={testID} role={alert ? 'alert' : undefined} className={className} style={[{ gap: theme.space(0.75), paddingVertical: theme.space(1.5) }, style]}>
-      {drawing}
-      {title ? <Txt role="heading" heading={2}>{title}</Txt> : null}
-      <Txt>{text}</Txt>
-      {children}
+    <View testID={testID} role={alert ? 'alert' : undefined} className={className} style={[{ gap: theme.space(0.75), paddingVertical: theme.space(3) }, style]}>
+      {drawing === undefined ? <EmptyArt failed={alert} /> : drawing}
+      {title ? <Txt role="heading" heading={2} align="center">{title}</Txt> : null}
+      <Txt align="center" tone={title ? 'quiet' : undefined}>{text}</Txt>
+      {children ? <View style={{ marginTop: theme.space(0.75) }}>{children}</View> : null}
     </View>
   );
 }

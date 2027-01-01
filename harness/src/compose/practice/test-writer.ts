@@ -6,7 +6,7 @@ import { kindOf } from './screen-inputs.ts';
 import { ScreenScope, Words } from './screen-values.ts';
 import { pathNames, personThing, senseOf, targetState } from './sense.ts';
 import { areaTests } from './test-areas.ts';
-import { demoIdFor, keptValue, needsOfScreen, ownValue, rowOfPage, stage, type Pick, type Stage } from './test-stage.ts';
+import { demoIdFor, keptValue, needsOfScreen, otherRecords, ownValue, rowOfPage, stage, type Pick, type Stage } from './test-stage.ts';
 import { file, q, safe, sorted, tail } from './text.ts';
 import { answer, type PracticeAnswer, type PracticeFile } from './types.ts';
 
@@ -125,18 +125,24 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
   const part = Object.keys(s.parts).sort()[0];
   if (!tests.length) add(s.id, 'is on the screen', [`  await expect(phone.id(${q(part ? fullId(s.id, part) : s.id)}).first()).toBeAttached();`]);
-  // for the check that other data changes what is shown: another demo person, else more rows
+  // for the check that other data changes what is shown: another demo person, else another record, else more rows
   const other = stage(model, s, on.user ?? '');
   // one who has nothing to hand to a page that needs something is no second look at it: more rows are, then
   const another = on.user !== null && other.user !== null && other.user !== on.user && needsOfScreen(model, s.id).every((n) => !n.required || !!other.values[n.name]);
   // an app with one demo person: what is only theirs (a profile) does not change with more rows, so their name does
   const person = personThing(model) ?? '';
   const renamed = !another && on.user !== null && model.things[person]?.fields['name'] ? { [person]: [...(on.rows?.[person] ?? []).filter((r) => r['id'] !== on.user), { ...on.rows?.[person]?.find((r) => r['id'] === on.user), id: on.user, name: 'Robin Other' }] } : undefined;
+  // a page about one record shows the same however many rows there are: it is opened for another one
+  const elsewhere = another ? null : otherRecords(model, s, on.values);
   const second = {
-    about: another ? 'Another demo person, with other rows.' : 'The same screen with many more rows.', base: another ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user,
-    ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : on.values },
+    about: another ? 'Another demo person, with other rows.' : elsewhere ? 'The same screen opened for another record.' : 'The same screen with many more rows.',
+    base: another || elsewhere ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user,
+    ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : elsewhere ?? on.values },
   };
+  // a screen opened with values needs its everyday world by this name, for the checks made by code
+  const everyday = needsOfScreen(model, s.id).some((n) => n.required) ? [{ path: `tests/${s.id}/states/typical.json`, content: `${JSON.stringify(state, null, 2)}\n` }] : [];
   return [
+    ...everyday,
     ...namedStates(model, s, state, on.pick),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
@@ -298,6 +304,8 @@ function typeAll(model: AppModel, s: ScreenModel, scope: ScreenScope, action: Ac
     else if (['whole_number', 'number', 'money'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, '1');`);
     // a code that must be the one that was sent: the demo row's, as the state's email is the demo row's
     else if (/digits|code|otp|pin/i.test(short) && keptValue(model, null, call.in[short]?.ref ?? '')) lines.push(`  await phone.type(${q(id)}, ${q(keptValue(model, null, call.in[short]!.ref)!)});`);
+    // a sign-in code: in a test the server makes it 123456
+    else if (/^(code|digits|otp|pin)$/i.test(short) && Object.keys(call.in).some((n) => /e_?mail|phone(_number)?$/i.test(n))) lines.push(`  await phone.type(${q(id)}, '123456');`);
     else if (['text', 'long_text'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, ${q(/mail/.test(short) ? 'new@example.com' : 'Something new')});`);
     else return null;
   }

@@ -24,15 +24,25 @@ export function parseEnv(text: string): Env {
  */
 export function envFiles(harness: string): string[] {
   const repo = dirname(harness);
-  const files = [join(harness, '.env'), join(repo, '.env')];
+  const main = mainCheckout(repo);
+  return [join(harness, '.env'), join(repo, '.env'), ...(main === repo ? [] : [join(main, '.env')])];
+}
+
+/** The repository's main checkout: `repo` itself, or where a git worktree came from. */
+export function mainCheckout(repo: string): string {
   try {
     // in a worktree `.git` is a file that points into the main checkout's `.git/worktrees/`
     const main = /^gitdir:\s*(.+?)[/\\]\.git[/\\]worktrees[/\\][^/\\]+\s*$/.exec(readFileSync(join(repo, '.git'), 'utf8'));
-    if (main) files.push(join(main[1]!, '.env'));
+    if (main) return main[1]!;
   } catch {
     // `.git` is a folder, or there is none: not a worktree
   }
-  return files;
+  return repo;
+}
+
+/** Where the spend of all builds is added up: `HARNESS_SPEND_FILE`, else the main checkout's data folder. */
+export function spendFile(harness: string, env: Env): string {
+  return env['HARNESS_SPEND_FILE'] || join(mainCheckout(dirname(harness)), 'data', 'harness', 'spend.jsonl');
 }
 
 function fileValues(file: string): Env {

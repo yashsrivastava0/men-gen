@@ -50,7 +50,7 @@ function screen(scope: Scope, r: BookRoute, w: BookWorks, wordAt: (route: string
     handover: w.handover.map((l) => l.text), reader_order: w.reader_order, for_everybody: w.for_everybody.map((l) => l.text),
     rules: [...new Set([...w.rules, ...(brief?.rules ?? [])])],
     layouts: byKey(layouts, (l) => l.id, (l) => layout(l, looks?.same_in_all ?? [])),
-    layout: (layouts.find((l) => l.recommended) ?? layouts[0])?.id ?? '',
+    ...chosen(layouts),
     tests: byKey(w.tests, (t) => t.id, (t) => ({ given: t.given, when: t.when, then: t.then, rules: t.rules })),
     still_open: w.still_open, by: 'book',
   };
@@ -86,6 +86,17 @@ const handed = (scope: Scope, lines: string[]): Record<string, string> =>
 
 type BookLayout = Book['screen_looks'][number]['layouts'][number];
 
+/**
+ * The layout that is built: the one the book recommends, else its first. Where it offers several, the reason is kept with
+ * it, from the book's own words; the art director or a wish of the user may choose another (`layout.set`).
+ */
+function chosen(layouts: BookLayout[]): Pick<ScreenModel, 'layout' | 'layout_why'> {
+  const one = layouts.find((l) => l.recommended) ?? layouts[0];
+  if (layouts.length < 2 || !one) return { layout: one?.id ?? '' };
+  const because = one.recommended ? 'the book recommends it' : 'the book recommends none, so its first';
+  return { layout: one.id, layout_why: one.good_when ? `${because}; good when: ${one.good_when}` : because };
+}
+
 function layout(l: BookLayout, same: string[]): LayoutRecord {
   const filled = (names: string[]) => [...new Set(names.filter(Boolean))];
   return {
@@ -97,5 +108,6 @@ function layout(l: BookLayout, same: string[]): LayoutRecord {
     bar: l.bar, thumb: l.thumb, moves: l.moves.map((m) => ({ what: m.what, why: m.why, without_motion: m.without_motion })),
     moments: l.moments.map((m) => ({ moment: m.moment, looks: m.looks })), small_phone: l.small_phone, large_text: l.large_text,
     same_in_all: same, remembered_for: l.remembered_for,
+    ...(l.good_when ? { good_when: l.good_when } : {}), ...(l.weak_when ? { weak_when: l.weak_when } : {}),
   };
 }

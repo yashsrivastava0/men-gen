@@ -75,7 +75,7 @@ const layout = rec({
     name: s, from_percent: n, to_percent: n, stays: b, parts: z.array(rec({ part: s, component: s, place: s })),
   })),
   moves: z.array(rec({ what: s, why: s, without_motion: s })), moments: z.array(rec({ moment: s, looks: s })),
-  small_phone: s, large_text: s, remembered_for: s,
+  small_phone: s, large_text: s, remembered_for: s, good_when: s.optional(), weak_when: s.optional(),
 });
 const look = rec({
   number: n, name: s, idea: s, recommended: b,

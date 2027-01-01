@@ -35,7 +35,9 @@ export function createGit(processes: Processes): Git {
     const env = isNew ? ENV : { ...ENV, GIT_DIR: join(dir, '.git'), GIT_WORK_TREE: dir };
     const result = await processes.run(['git', ...OPTIONS, ...args], { cwd: dir, env, timeoutMs: 120_000, ...(o.stdin === undefined ? {} : { stdin: o.stdin }) });
     if (result.code !== 0 && !o.mayFail) {
-      throw new HarnessError('git', `git ${args[0]} failed in ${dir}: ${redact((result.stderr || result.stdout).trim().slice(0, 600))}`, { code: result.code, timedOut: result.timedOut });
+      // no exit code and no words: the command was stopped (a shutdown, the time limit), git itself found nothing wrong
+      const why = redact((result.stderr || result.stdout).trim().slice(0, 600)) || (result.code === null ? 'it was stopped before it ended' : `exit code ${result.code}`);
+      throw new HarnessError('git', `git ${args[0]} failed in ${dir}: ${why}`, { code: result.code, timedOut: result.timedOut });
     }
     if (isNew) await freshSettings(dir);
     return result;

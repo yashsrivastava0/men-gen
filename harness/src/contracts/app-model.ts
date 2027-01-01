@@ -213,7 +213,13 @@ export interface LookRecord {
   name: string;
   idea: string;
   colours: Record<string, ColourPair>; // role -> pair: ground, main, on_main …
-  fonts: { role: string; family: string; points: number; weight: number; line_height: number; note: string }[];
+  fonts: { role: string; family: string; points: number; weight: number; line_height: number; note: string; tracking?: number; caps?: boolean }[];
+  /** how raised things are told apart; where absent it is read from `depth` */
+  elevation?: 'flat' | 'line' | 'soft' | 'lifted' | 'hard' | 'glow';
+  /** corner of buttons and chips, 999 for a pill; where absent it follows `shapes` and `corner` */
+  button_corner?: number;
+  /** how a screen arrives; where absent it follows the `enter` motion */
+  page_motion?: 'slide' | 'rise' | 'fade' | 'zoom';
   corner: number;
   spacing: number;
   spacing_text: string;
@@ -228,7 +234,7 @@ export interface LookRecord {
   spoilers: { would_spoil: string; better: string }[];
   patterns: Record<string, { topic: string; name: string; how: string }>;
   character: { in_short: string; must_hold: string[]; must_not: string[] };
-  navigation: { kind: 'bottom-bar' | 'none'; places: Record<string, string[]>; bar_on: string[] }; // places: role -> screen IDs
+  navigation: { kind: 'bottom-bar' | 'side-menu' | 'hub' | 'none'; places: Record<string, string[]>; bar_on: string[] }; // places: role -> screen IDs
   chosen_assets: string[];
   by: By;
 }
@@ -301,6 +307,7 @@ export interface ScreenModel {
   rules: string[];
   layouts: Record<string, LayoutRecord>;
   layout: string; // the chosen one
+  layout_why?: string; // why it is the chosen one, where the book offers several
   tests: Record<string, { given: string; when: string; then: string; rules: string[]; replaced_by?: string }>;
   still_open: string[];
   by: By;
@@ -377,6 +384,9 @@ export interface LayoutRecord {
   large_text: string;
   same_in_all: string[];
   remembered_for: string;
+  /** the book's own reasons for and against this layout */
+  good_when?: string;
+  weak_when?: string;
 }
 
 // ---------------------------------------------------------------- named operations (design 2.6)

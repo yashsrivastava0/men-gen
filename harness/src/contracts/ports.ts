@@ -4,13 +4,13 @@
  * every other part as an argument. Only `src/compose` knows them all. `pnpm layers` checks this.
  */
 import type { AppModel, ModelOp, OpContext, OpResult } from './app-model.ts';
-import type { JobName, Phase, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
+import type { JobName, Phase, PluginToolName, RoleName, SharedArea, TaskStatus, ToolName, Verdict } from './names.ts';
 import type {
   BuildLogLine, BuildRecord, ChangeRecord, ChatMessage, DoneNotes, FaultRecord, Finding, HarnessEvent, HarnessEventType,
   LedgerLine, PublicationRecord, QuestionRecord, RecordedFile, RequestItem, RequestRecord, SharedNote, TaskRecord,
   VerificationRecord,
 } from './records.ts';
-import type { HarnessConfig, Level, ModelRecord } from './settings.ts';
+import type { HarnessConfig, Level, ModelRecord, Settings } from './settings.ts';
 
 // ---------------------------------------------------------------- basics (src/core)
 
@@ -124,6 +124,8 @@ export interface AppModelStore {
   check(model: AppModel): { id: string; at: string; why: string }[]; // empty: every reference resolves
   uses(model: AppModel): UsesIndex;
   impact(before: AppModel, after: AppModel): ImpactReport;
+  /** the operations this actor may use to add and correct, one line each, for a prompt */
+  help?(actor: OpContext['actor']): string;
 }
 export type UsesIndex = Record<string, { screens: string[]; calls: string[]; rules: string[]; words: string[]; messages: string[]; tests: string[]; files: string[] }>;
 export interface ImpactReport { screens: { id: string; why: string[] }[]; added: string[]; removed: string[]; calls: string[]; tests: string[]; shape_changed: boolean; look_changed: boolean; big: boolean }
@@ -134,6 +136,8 @@ export interface Generators {
   generate(model: AppModel, appDir: string): Promise<GeneratedManifest>;
   /** writes a seed only where the file is absent: call stubs, kit stubs, screen placeholders */
   seed(model: AppModel, appDir: string): Promise<string[]>;
+  /** writes the libraries of the settings into a new app; what is wrong when one is not installed, else null */
+  addLibraries?(appDir: string, libraries: Settings['libraries']): Promise<string | null>;
   /** a screen with every part drawn and nothing working; only to test the tests */
   shell(model: AppModel, screen: string): string;
   placeholder(model: AppModel, screen: string, say: string): string;
@@ -158,6 +162,8 @@ export interface ModelPort {
   streamFor(model: ResolvedModel, who: CallIdentity): PiStream;
   sort(message: { stopReason?: string; errorMessage?: string } | Error): VendorProblem;
   waitBeforeRetry(problem: VendorProblem, attempt: number, message?: string): number | null; // ms, null: do not retry
+  /** the allowance used up belongs to this one model, so another model of the same vendor still answers */
+  oneModelOnly?(message: string): boolean;
   /** one question, one answer, no tools (comparing tests with the book, a sentence for the user) */
   ask(job: JobName, who: Omit<CallIdentity, 'job'>, prompt: { system: string; user: string; pictures?: Picture[] }): Promise<{ text: string; cost_micro_usd: number }>;
   probe(jobs: JobName[]): Promise<IntakeItem[]>; // R1 to R6
@@ -179,6 +185,8 @@ export interface RoleDefinition {
   mayReadInputs: boolean;
   copyHasTests: boolean;
   skills: string[];
+  /** skills the role text only names, each with its line: a worker opens one with `read skill:<name>` when its task needs it */
+  listed?: string[];
 }
 
 /** src/context: createContext(deps) */
@@ -197,7 +205,8 @@ export interface WorkerContext {
   task: string; // second message
   hash: string; // of system + group
   tokens: number; // estimate
-  pictures: Picture[];
+  pictures: Picture[]; // go with the group message, so they stay cached: the same for the whole group
+  taskPictures?: Picture[]; // go with the task message: this task's own (a failing screen), which would rewrite the group's cache
 }
 
 // ---------------------------------------------------------------- tools (src/tools): createTools(deps) -> toolsFor(role, task)
@@ -216,7 +225,7 @@ export interface ToolResult {
 }
 
 export interface ToolDefinition {
-  name: ToolName;
+  name: ToolName | PluginToolName;
   description: string;
   parameters: Record<string, unknown>; // JSON Schema object, simple
   mode: 'parallel' | 'sequential';
@@ -225,6 +234,16 @@ export interface ToolDefinition {
 }
 
 export interface ToolBox { toolsFor(role: RoleDefinition, task: TaskRecord): ToolDefinition[] }
+
+// ---------------------------------------------------------------- plug-ins (src/plugins): createPlugins(deps)
+
+export interface PluginHost {
+  /** starts the servers and reads their tool lists, once; never fails: what is missing is told and left out */
+  start(): Promise<void>;
+  /** the same list, in the same order, every time after `start` */
+  toolsFor(role: RoleName): ToolDefinition[];
+  close(): Promise<void>;
+}
 
 // ---------------------------------------------------------------- the runner (src/runner): createRunner(deps)
 
@@ -335,7 +354,10 @@ export interface RequestService {
   settle(task: TaskRecord, verdict: 'done' | 'failed', notes: DoneNotes | null, revision: number | null): Promise<void>;
 }
 export interface ChangeService {
-  wish(text: string, at?: { screen?: string; element?: string }): Promise<ChangeRecord>;
+  /** `later`: said before the app could be tried; it waits and is made at the first preview (M8) */
+  wish(text: string, at?: { screen?: string; element?: string; later?: boolean }): Promise<ChangeRecord>;
+  /** is the wish about the look alone? The art director and the kit then cover all of it. */
+  aboutLook?(text: string): boolean;
   tick(): Promise<Partial<TaskRecord>[]>; // starts the next change when none runs
   settle(task: TaskRecord): Promise<void>;
   cancel(id: string): Promise<void>;

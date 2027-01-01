@@ -91,6 +91,14 @@ describe('phase 0 with the keys there are', () => {
     expect(new Set(sent.map((s) => new URL(s.url).host))).toEqual(new Set(['api.openai.com']));
     expect(items.filter((i) => i.id === 'R2').every((i) => i.say.startsWith('gpt-'))).toBe(true);
   });
+  it('an Anthropic key alone: every job of a build asks Anthropic only, Sonnet and Haiku, no Opus (O2)', async () => {
+    const sent: Sent[] = [];
+    vi.stubGlobal('fetch', refusing(sent));
+    const t = live(A);
+    await until(t.clock, t.port.probe([...JOBS]), 100);
+    expect(new Set(sent.map((s) => new URL(s.url).host))).toEqual(new Set(['api.anthropic.com']));
+    expect(new Set(sent.map((s) => String(s.body['model'])))).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
+  });
   it('with no key: one plain blocker that names both variables, and no call', async () => {
     const sent: Sent[] = [];
     vi.stubGlobal('fetch', refusing(sent));
@@ -99,7 +107,7 @@ describe('phase 0 with the keys there are', () => {
     expect(sent).toEqual([]);
     expect(t.lines).toEqual([]);
     expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'fail']]);
-    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY. One vendor is enough.');
+    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
     expect(noKeyHelp(t.config.models)).toBe(items[1]!.do);
   });
 });

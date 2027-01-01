@@ -4,7 +4,7 @@ import type { NavigationSpec, RouteSpec } from '../../../template/runtime/contra
 import { askGate, createRedirectLimit } from '../../../template/runtime/app/moving/gate-order.ts';
 import { createJumpLock } from '../../../template/runtime/app/moving/jump-lock.ts';
 import { matchLink, splitAddress } from '../../../template/runtime/app/moving/link-match.ts';
-import { addressOf, parseValue, parseValues, tabName } from '../../../template/runtime/app/moving/values.ts';
+import { addressOf, barLeads, barName, parseValue, parseValues, tabName } from '../../../template/runtime/app/moving/values.ts';
 import type { ScreenModel } from '../../../src/contracts/index.ts';
 import { placeOf } from '../../../src/generators/app/places.ts';
 
@@ -91,4 +91,12 @@ describe('jumps and links', () => {
     expect(matchLink(links, '/t/5')).toMatchObject({ route: 'show', values: { id: '5' } });
     expect(matchLink(links, '/other')).toBeNull();
   });
+});
+
+it('a long name in the bar drops its time phrase, and a bar with nowhere to go is left out', () => {
+  expect(['Classes this week', 'My bookings', 'Profile', 'What is on today', 'Shopping basket'].map(barName)).toEqual(['Classes', 'My bookings', 'Profile', 'What is on', 'Shopping basket']);
+  expect(barLeads(['home'], 'home')).toBe(false);
+  expect(barLeads(['home'], 'settings')).toBe(true); // a page that shows the bar without being in it: it leads home
+  expect(barLeads(['home', 'profile'], 'home')).toBe(true);
+  expect(barLeads([], 'home')).toBe(false);
 });

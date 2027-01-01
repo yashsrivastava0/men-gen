@@ -11,6 +11,7 @@ import { Button, IconButton } from './ui/Button.tsx';
 export function ChatDock() {
   const envelope = useLive((s) => s.envelope);
   const picked = usePointing((s) => s.picked);
+  const where = usePointing((s) => s.where);
   const [open, setOpen] = useState(true);
   const [text, setText] = useState(() => sessionStorage.getItem('wish') ?? '');
   const [sending, setSending] = useState(false);
@@ -99,6 +100,7 @@ export function ChatDock() {
         {picked && (
           <p className="mb-1.5 flex w-fit max-w-full items-center gap-1 rounded-full bg-sunk py-0.5 pr-1 pl-2.5 t-mark text-ink-soft">
             <span className="truncate">About {picked.element || picked.screen} on {picked.screen}</span>
+            {where && <span className="truncate text-ink-faint">{where}</span>}
             <IconButton label="Do not point at this" className="h-5 w-5" onClick={() => usePointing.setState({ picked: null })}>
               <X size={12} aria-hidden="true" />
             </IconButton>

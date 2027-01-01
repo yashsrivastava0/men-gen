@@ -15,6 +15,10 @@ interface Ui {
   side: SideView;
   bottom: BottomView;
   bottomHeight: number;
+  /** a line the code view has still to go to */
+  goto: { path: string; line: number } | null;
+  /** open a file at a line: a tapped element leads to the line that draws it */
+  jump(path: string, line: number): void;
   /** open a tab and show it. `byPerson: false` is the follower: it keeps following */
   open(tab: Tab, o?: { byPerson?: boolean }): void;
   close(id: string): void;
@@ -29,6 +33,11 @@ export const useUi = create<Ui>((set) => ({
   side: 'files',
   bottom: 'activity',
   bottomHeight: 220,
+  goto: null,
+  jump: (path, line) => {
+    useUi.getState().open({ kind: 'file', path });
+    set({ goto: { path, line } });
+  },
   open: (tab, o = {}) => set((s) => {
     const id = tabId(tab);
     const tabs = s.tabs.some((t) => tabId(t) === id) ? s.tabs : [...s.tabs, tab].slice(-12);

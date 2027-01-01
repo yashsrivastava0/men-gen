@@ -1,13 +1,14 @@
 /** One conversation of one worker on Pi's Agent, from the first block to its result (design 5.1). */
 import { Agent } from '@earendil-works/pi-agent-core';
 import type { AgentMessage, AgentTurnContext, StreamFn } from '@earendil-works/pi-agent-core';
-import type { ResolvedModel, TaskRecord, ToolResult, WorkerResult, WorkerSpec } from '../contracts/index.ts';
+import type { Picture, ResolvedModel, TaskRecord, ToolResult, WorkerResult, WorkerSpec } from '../contracts/index.ts';
 import { messageOf, redact, redactDeep, sha256 } from '../core/index.ts';
 import type { RunnerDeps } from './index.ts';
-import { Room, WorkTime } from './limits.ts';
+import { guessTokens, Room, WorkTime } from './limits.ts';
 import { afterFailure } from './retry.ts';
 import { Stuck } from './stuck.ts';
 import { ToolAdapter } from './tools.ts';
+import { cutPoint, trimmed } from './trim.ts';
 
 type Assistant = Extract<AgentMessage, { role: 'assistant' }>;
 type Outcome = Pick<WorkerResult, 'kind' | 'why' | 'problem'>;
@@ -31,6 +32,7 @@ export class Conversation {
   private readonly before: TaskRecord['used'];
   private readonly stuck = new Stuck();
   private readonly room = new Room();
+  private cutTo = 0; // tool results before this message are sent cut (C3)
   private readonly stopper = new AbortController();
   private readonly waitOver = new AbortController();
   private readonly time: WorkTime;
@@ -157,6 +159,7 @@ export class Conversation {
     const agent = new Agent({
       initialState: { model: pi.model as never, thinkingLevel: pi.thinkingLevel as 'medium', messages: history.length ? [...history] : [system], tools },
       streamFn, sessionId: pi.sessionId, steeringMode: 'all', identity: { attribution: null },
+      transformContext: async (messages) => (this.cutTo ? trimmed(messages, this.cutTo) : messages),
       beforeToolCall: async ({ assistantMessage, toolCall }) => this.mayRun(assistantMessage, toolCall.id),
       missingToolError: (call) => `error not_found: this role has no ${call.name}. Use one of: ${spec.tools.map((t) => t.name).join(', ')}.`,
       finishTurn: async (turn) => {
@@ -191,12 +194,12 @@ export class Conversation {
   }
 
   private firstMessages(): AgentMessage[] {
-    const { group, task, pictures } = this.spec.context;
-    const images = pictures.map((p) => ({ type: 'image' as const, data: p.base64, mimeType: p.mime }));
+    const { group, task, pictures, taskPictures = [] } = this.spec.context;
+    const image = (p: Picture) => ({ type: 'image' as const, data: p.base64, mimeType: p.mime });
     const words = (text: string): { type: 'text'; text: string } => ({ type: 'text', text });
     return [
-      ...(group ? [{ role: 'user' as const, content: [words(group), ...images], timestamp: 0 }] : []),
-      { role: 'user', content: [words(task), ...(group ? [] : images)], timestamp: 0 },
+      ...(group ? [{ role: 'user' as const, content: [words(group), ...pictures.map(image)], timestamp: 0 }] : []),
+      { role: 'user', content: [words(task), ...(group ? [] : pictures.map(image)), ...taskPictures.map(image)], timestamp: 0 },
     ];
   }
 
@@ -230,7 +233,7 @@ export class Conversation {
     this.numbers();
     const u = message.usage;
     const at = context.messages.indexOf(message);
-    this.room.count(u.input + u.cacheRead + u.cacheWrite, u.output, context.messages.slice(0, at), at + 1);
+    this.room.count(u.input + u.cacheRead + u.cacheWrite, u.output, trimmed(context.messages.slice(0, at), this.cutTo), at + 1);
     await this.spec.onUse({ ...this.used });
     const said = message.content.flatMap((c) => (c.type === 'text' ? [c.text] : [])).join(' ').trim();
     if (said) this.lastResults.push(`said: ${redact(said).slice(-300)}`);
@@ -274,9 +277,22 @@ export class Conversation {
     const role = this.model.record.note_role;
     for (const note of notes) this.agent?.steer(role === 'system' ? { role: 'system', content: note, timestamp: 0 } : { role: 'user', content: note, timestamp: 0 });
     if (hints.length) this.agent?.steer({ role: 'user', content: hints.join('\n'), timestamp: 0 });
-    const left = this.room.left(this.model, settings.context, [...context.messages, ...notes.map((n) => ({ content: n }))]);
+    const next = [...context.messages, ...notes.map((n) => ({ content: n }))];
+    let left = this.room.left(this.model, settings.context, next);
+    if (left < settings.context.reserve && this.cut(context.messages, settings.context.reserve / 2)) left = this.room.left(this.model, settings.context, next);
     if (left < settings.context.reserve) return { kind: 'handover', why: `The conversation is nearly full (${left} tokens left).` };
     return null;
+  }
+
+  /** Cuts old tool results when that frees enough to go on: cheaper than a new conversation that reads it all again. */
+  private cut(messages: readonly AgentMessage[], enough: number): boolean {
+    const upTo = cutPoint(messages);
+    if (upTo <= this.cutTo) return false;
+    const freed = Math.floor((guessTokens(trimmed(messages, this.cutTo)) - guessTokens(trimmed(messages, upTo))) * this.room.measure);
+    if (freed < enough) return false;
+    this.cutTo = upTo;
+    this.room.drop(freed);
+    return true;
   }
 
   private triesOver(): string | null {

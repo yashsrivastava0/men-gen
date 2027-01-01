@@ -1,4 +1,5 @@
 /** Phase 1 on the sample books, with the real parts and no model (design 2.9, proofs 1 to 4): every route opens (START-HERE phase 3). */
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BuiltApp } from '../../src/contracts/index.ts';
@@ -64,6 +65,8 @@ describe.each([
     expect(built.ok ? [] : built.problems).toEqual([]);
     if (built.ok) app = built.app;
     expect(await exists(join(app!.webDir, 'index.html'))).toBe(true);
+    // the maps turn an app error's position into the app's own file and line (B11)
+    expect((await readdir(join(app!.webDir, '_expo/static/js/web'))).filter((f) => f.endsWith('.js.map'))).not.toEqual([]);
   });
 
   it('starts its server, answers /_health, and opens every route with its root ID and a clean console', async () => {

@@ -1,5 +1,5 @@
 /** Small bridges between what one part gives and what another part asks for. Each says why it is needed. */
-import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, RoleName, StateStore } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, Conductor, IntakeInput, IntakeResult, ModelOpName, OpActor, PluginHost, RoleDefinition, RoleName, Settings, StateStore, TaskRecord } from '../contracts/index.ts';
 import { opHelp, opHelpText } from '../app-model/index.ts';
 import { tooAlike } from '../checks/look-variety.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
@@ -88,6 +88,29 @@ export function onBuildSlot(lock: BuildLock & { state: StateStore }, take: () =>
   };
 }
 
+/**
+ * The plug-ins start when a run takes the build's lock: after the lock, so a second harness on the same build starts none,
+ * and before any worker, so a worker's tool list is complete from its first turn.
+ */
+export function startingPlugins(state: StateStore, plugins: Pick<PluginHost, 'start'>): StateStore {
+  return {
+    ...state,
+    async lock() {
+      const held = await state.lock();
+      await plugins.start();
+      return held;
+    },
+  };
+}
+
+/** `skills:` of the settings: what a role reads besides its own. Only the context is given this. */
+export function withExtraSkills(roleOf: (name: RoleName) => RoleDefinition, extra: Settings['skills']): (name: RoleName) => RoleDefinition {
+  return (name) => {
+    const role = roleOf(name);
+    return { ...role, skills: [...new Set([...role.skills, ...(extra?.[name] ?? [])])] };
+  };
+}
+
 export interface EndableConductor extends Conductor { end(): Promise<void> }
 
 /**
@@ -134,8 +157,9 @@ export function opHelpLine(op: ModelOpName): string {
 
 /** The gate wants every look fault as { id, at, why }; the generators give the contrast faults as { code, message, … }. */
 export function lookProblemsOf(paths: Pick<BuildPaths, 'root'>, axesMin: number | null) {
-  return (model: AppModel): { id: string; at: string; why: string }[] => [
+  return (model: AppModel, task?: TaskRecord): { id: string; at: string; why: string }[] => [
     ...lookProblems(model.look).map((p) => ({ id: `look.${p.code}`, at: [p.front, p.back, p.mode].filter(Boolean).join(' / ') || 'look', why: p.message })),
-    ...tooAlike(paths.root, model, axesMin), // design 7.20: unlike the apps built before, where the number is set
+    // design 7.20: unlike the apps built before, where the number is set. A look the user asked for is theirs.
+    ...(task?.brief['wish'] ? [] : tooAlike(paths.root, model, axesMin)),
   ];
 }

@@ -39,6 +39,17 @@ describe('done (design 5.3)', () => {
     expect((await b.run('done', NOTES)).text).toContain('Still a stub');
     expect(b.calls.gate).toBe(0);
   });
+  it('a test writer asked to judge a test may say it is right without writing', async () => {
+    const role = { name: 'test-writer' as const, tools: ['done' as const] };
+    for (const brief of [{ dispute: { items: [] } }, { answers: true }]) {
+      const b = await bench({ role, task: { role: 'test-writer', brief } });
+      const r = await b.run('done', { summary: 'The test stands: line L-4 says so.' });
+      expect([r.ends, b.now().outcome?.say, b.calls.gate]).toEqual(['done', 'The test stands: line L-4 says so.', 0]);
+    }
+    // writing the tests of a screen for the first time, it must write
+    const b = await bench({ role, task: { role: 'test-writer', brief: {} } });
+    expect((await b.run('done', { summary: 'x' })).error).toBe('bad_args');
+  });
   it('a reviewer must judge every question', async () => {
     const b = await bench({ role: { name: 'reviewer', tools: ['done'] }, task: { role: 'reviewer', brief: { questions: ['a', 'b'] } } });
     expect((await b.run('done', { summary: 's', verdicts: [{ question: '1', answer: 'ok' }] })).text).toContain('question 2');

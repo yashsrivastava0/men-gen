@@ -13,9 +13,25 @@ export interface JobSettings {
   soft_cap?: number;
 }
 
+/** One MCP server (`plugins:`): the roles named here get the tools named here, beside their own. */
+export interface PluginSettings {
+  command: string[];
+  /** names of variables the server is given, besides PATH and HOME */
+  env?: string[];
+  jobs: RoleName[];
+  tools: string[];
+  /** for the start, and for each call */
+  timeout_s?: number;
+}
+
 export interface Settings {
   tiers: Record<string, string>;
   jobs: Record<JobName, JobSettings>;
+  plugins?: Record<string, PluginSettings>;
+  /** libraries the owner adds to every app, by name: the exact version and what it is for */
+  libraries?: Record<string, { version: string; use: string }>;
+  /** skills a role reads besides its own (`skills:`) */
+  skills?: Partial<Record<RoleName, string[]>>;
   context: { reserve: number; margin: number; handovers_per_task: number };
   pictures: { max: number; max_side_px: number };
   cache: { life_front: string; life_turns: string; anchor_picture: boolean };
@@ -43,7 +59,8 @@ export interface Settings {
     stall_s: number;
     disputes_max: number;
   };
-  budget: { build: number; phase: number; warn_at: number };
+  /** `vendor_total`: the most every build together may spend with a vendor, ever (kept in the spend file) */
+  budget: { build: number; phase: number; warn_at: number; vendor_total?: Record<string, number> };
   intake: { screens_max: number; file_max: number; ready_ttl: number; allow_unverified_hash: boolean };
   backpressure: { trial_queue: number; fixer_queue: number; gate_queue: number };
   queue: { age_step_min: number };
@@ -75,6 +92,8 @@ export interface ModelRecord {
   level_floor?: Level;
   pictures: { input: boolean; in_results: boolean; patch_px: number; max_per_request: number };
   price: { input: number; output: number; read: number; write_short: number; write_long: number };
+  /** a model the vendor gives away: only then may a price be zero */
+  free?: boolean;
   price_step?: { above: number; input_times: number; output_times: number };
   /** how many tokens a conversation may grow to; without it, the price step is the limit, else the window */
   context_cap?: number;
@@ -86,5 +105,9 @@ export interface HarnessConfig {
   /** true only when LLM_MODE=live: the one switch for paid calls (repository rule 13) */
   live: boolean;
   /** names of the keys that are set; values are read only by src/models and src/tools/find-image */
-  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean };
+  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean; openrouter?: boolean; groq?: boolean };
+  /** the file in which the spend of all builds is added up; only real calls write it */
+  spend_file?: string;
+  /** the file given with `--settings`, laid over config/settings.yaml */
+  settings_overlay?: string;
 }

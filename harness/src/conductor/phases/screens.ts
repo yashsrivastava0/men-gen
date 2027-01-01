@@ -1,4 +1,4 @@
-/** Phases 3 and 4: the examples and the user's yes, then one hard screen alone, then the rest by group (design 4.4, 4.6). */
+/** Phases 3 and 4: the examples and the user's yes, then the rest side by side, the hardest one first (design 4.4, 4.6). */
 import { answerOf, byKey, FINAL, type NewTask, type View } from '../decide/view.ts';
 import { chosen, empty, passed, settled, type PhaseDefinition } from './plan.ts';
 import { galleryReview } from './shared.ts';
@@ -46,17 +46,6 @@ export const phase3: PhaseDefinition = {
   },
 };
 
-/** The first writer of a shared value goes before the other writers. Edges only go forward in one order, so no cycle. */
-export function firstWriters(v: View, id: string): string[] {
-  const order = [...examplesOf(v), ...restOf(v)];
-  const before: string[] = [];
-  for (const shared of Object.values(v.model?.shared ?? {})) {
-    const writers = order.filter((s) => shared.written_by.some((w) => w === s || w.startsWith(`${s}.`)));
-    if (writers.includes(id) && writers[0] !== id) before.push(writers[0]!);
-  }
-  return [...new Set(before)];
-}
-
 export const phase4: PhaseDefinition = {
   phase: '4', name: 'Screens', says: 'Building your screens.',
   plan: (v) => {
@@ -66,13 +55,15 @@ export const phase4: PhaseDefinition = {
     plan.tasks = restTests(v);
     rest.forEach((id, i) => plan.tasks.push({
       key: `screen:${id}`, kind: 'screen', role: 'screen', phase: '4', title: titleOf(v, id), screen: id, group: groupOf(v, id), place: 100 + i,
-      after: [`tests:${id}`, ...(hard && id !== hard ? [`screen:${hard}`] : []), ...(id === hard ? [] : firstWriters(v, id).map((w) => `screen:${w}`))],
+      // A screen waits only for its own tests (S3). The shape of a shared value is generated code, so a second writer
+      // needs nothing from the first; the hard screen goes first, and if it cannot be built nothing new starts.
+      after: [`tests:${id}`],
       brief: id === hard ? { hard: true } : {},
     }));
     const hardTask = hard ? byKey(v, `screen:${hard}`) : undefined;
     if (hardTask?.status === 'placeholder' && !chosen(hardTask) && answerOf(v, 'hard-screen') !== 'Go on without it') {
       plan.holdScreens = 'the hardest screen did not work';
-      plan.asks.push({ id: 'hard-screen', text: `I could not build "${hardTask.title}", the hardest screen. Shall I build the others?`, options: ['Go on without it', 'Stop'] });
+      plan.asks.push({ id: 'hard-screen', text: `I could not build "${hardTask.title}", the hardest screen. Shall I build the rest?`, options: ['Go on without it', 'Stop'] });
     }
     plan.done = rest.every((id) => settled(v, `screen:${id}`)) && !plan.holdScreens;
     return plan;

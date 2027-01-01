@@ -4,7 +4,7 @@ import { FINAL, type Action, type View } from '../decide/view.ts';
 import type { Parts } from '../parts.ts';
 import { submitPlaceholder } from '../placeholder.ts';
 import { ask } from '../questions.ts';
-import { end, finish, pauseBuild, startWorker, submit } from '../worker.ts';
+import { end, finish, letGo, pauseBuild, startWorker, submit } from '../worker.ts';
 import { startJob } from './jobs.ts';
 
 export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
@@ -35,8 +35,7 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
         if (flights.has(id)) await flights.stop(id, 'stop');
         const t = d.state.task(id);
         if (FINAL.has(t.status) || t.status === 'publishing') continue;
-        await tasks.patch(id, { holds_lease: false, ...(t.status === 'needs_user' ? {} : { status: 'pending' as const, step: 'waiting' }) });
-        await d.state.leases.release(id);
+        await letGo(p, id, t.status === 'needs_user' ? {} : { status: 'pending', step: 'waiting' });
       }
       return true;
     case 'unblock': await tasks.patch(a.task, { status: 'pending', step: 'waiting' }); return true;

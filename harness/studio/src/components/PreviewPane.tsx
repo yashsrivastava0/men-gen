@@ -1,9 +1,12 @@
 /** The running app in a phone frame, or the empty phone that says why there is none. */
 import { Crosshair, ExternalLink, RotateCw, Smartphone } from 'lucide-react';
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { reveal } from '../editor/watch.ts';
+import { getElement } from '../lib/api.ts';
 import { cn } from '../lib/cn.ts';
 import { useLive } from '../lib/live.ts';
-import { BEZEL, fitScale, originOf, PHONE, readPicked, SCREEN, versionLabel, type NoApp, whyNoApp } from '../lib/preview.ts';
+import { BEZEL, fitScale, originOf, PHONE, readPicked, SCREEN, versionLabel, type NoApp, type Picked, whyNoApp } from '../lib/preview.ts';
+import { useUi } from '../lib/ui.ts';
 import { usePointing } from './pointing.ts';
 import { Button, IconButton } from './ui/Button.tsx';
 
@@ -73,6 +76,15 @@ export function PreviewPane() {
   );
 }
 
+/** A tapped element opens its file at the line that draws it (M9). */
+async function leadTo(found: Picked): Promise<void> {
+  const at = await getElement(found.screen, found.element).catch(() => null);
+  if (!at?.file || usePointing.getState().picked !== found) return;
+  reveal(at.file);
+  useUi.getState().jump(at.file, at.line);
+  usePointing.setState({ where: `${at.file}, line ${at.line}` });
+}
+
 /** The phone's outer edge at this scale. */
 const outer = (scale: number): CSSProperties => ({ width: PHONE.width * scale, height: PHONE.height * scale, borderRadius: 46 * scale });
 
@@ -121,7 +133,9 @@ function AppFrame({ url, scale, online, reload }: { url: string; scale: number; 
     const picked = (e: MessageEvent) => {
       const screens = useLive.getState().envelope?.snapshot.tiles.map((t) => t.screen) ?? [];
       const found = readPicked(e, { frame: frame.current?.contentWindow, url, screens });
-      if (found && usePointing.getState().pointing) usePointing.setState({ pointing: false, picked: found });
+      if (!found || !usePointing.getState().pointing) return;
+      usePointing.setState({ pointing: false, picked: found, where: null });
+      void leadTo(found);
     };
     window.addEventListener('message', picked);
     return () => window.removeEventListener('message', picked);

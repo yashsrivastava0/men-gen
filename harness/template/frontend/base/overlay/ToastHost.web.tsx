@@ -29,7 +29,7 @@ export function ToastHost({ above = 0 }: { above?: number }) {
       {messages.map((message) => {
         const [ground, letters] = TONES[message.tone ?? 'plain'];
         return (
-          <Appear key={message.key} style={{ backgroundColor: theme.tone[ground], borderRadius: theme.corner, paddingHorizontal: theme.space(1), paddingVertical: theme.space(0.75), gap: theme.space(0.25) }}>
+          <Appear key={message.key} style={{ backgroundColor: theme.tone[ground], borderRadius: theme.radius.m, paddingHorizontal: theme.space(2), paddingVertical: theme.space(1.5), ...theme.elevation(3), gap: theme.space(0.25) }}>
             <Txt testID={message.testID} tone={letters}>{message.text}</Txt>
           </Appear>
         );

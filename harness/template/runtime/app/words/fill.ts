@@ -17,6 +17,13 @@ export function findWord(all: Record<string, Record<string, string>>, key: strin
   return all[language]?.[key] ?? all[main]?.[key] ?? null;
 }
 
+/** An element ID as a key of the words: `SCR-006.cancel.class_started` is written `<route name>.cancel.class_started`. */
+export function keyOfId(all: Record<string, Record<string, string>>, key: string, names: Record<string, string>, language: string, main: string): string {
+  if (findWord(all, key, language, main) !== null) return key;
+  const named = key.replace(/^SCR-\d+(?=\.)/, (id) => names[id] ?? id);
+  return named !== key && findWord(all, named, language, main) !== null ? named : key;
+}
+
 /** `one|other` forms: the key `tasks.count` may stand as `tasks.count.one` and `tasks.count.other`. */
 export function pluralKey(all: Record<string, Record<string, string>>, key: string, count: number, language: string, main: string): string {
   let form = 'other';
