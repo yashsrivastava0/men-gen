@@ -40,4 +40,25 @@ Nothing closed yet.
 
 ## Items
 
-Filled in as helpers report.
+Filled in as helpers report. "Done" means code and unit tests; **nothing here has been seen with a real model yet**.
+
+### Cost (C), B4, O2, O3
+
+| Item | State | What was done |
+| --- | --- | --- |
+| B4 | done | a test writer can say "the test stands" (once); disputes about code-made checks go to starting states or `cannot`; tests may not use screens not built yet |
+| C1 | done | the test writer gets an exact list: needed lines, money/permission/saved-data lines, starting states; nothing else |
+| C2 | done | rules as signatures; the given lists are said to be complete |
+| C3, C4 | done, then mended by the lead | old tool results are cut near 100,000 tokens; handover only if that frees too little. Review found a screen worker (opens at 59,000 to 74,000) would have handed over at 80,000, a step or two in; 5,000 is now kept before the price step instead of 20,000 (`16159857`) |
+| C5 | done | editor and fixers list rare skills instead of pasting them |
+| C6 | done | no Opus in default or Anthropic-only settings; a refused request is asked once more of the same model |
+| C7 | done | fault pictures go with the task, not the cached group message |
+| C8 | done | the prompt asks for independent calls in one reply |
+| O2 | done | with only an Anthropic key every job asks Anthropic (unit tests) |
+| O3 | done | the estimate prices each job at its model; a live build prints what is left of each total; a stop names file, line and value |
+
+- With default settings the gym book is estimated at **USD 5.35, more than the shipped USD 5.00 Anthropic total**
+  (the total counts all builds ever; 3.41 is already used). The owner's next build would stop unless this changes.
+  Decided after the paid proof shows the real cost.
+- A Gemini key in `.env` now lets a spent Anthropic total move work to Gemini instead of pausing.
+- Expected on Haiku, from the failed real run: USD 0.05 to 0.07 a screen (a projection, not measured).
