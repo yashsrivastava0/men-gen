@@ -31,7 +31,7 @@ preinstalled_video() {
   || missing+=("bubblewrap: without it the harness runs no real model's code")
 if [ -n "${PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD:-}" ] && [ -x /opt/pw-browsers/chromium ]; then
   preinstalled_video || missing+=("ffmpeg for the screen recordings")
-  echo "cloud-setup: use the preinstalled browser: export MDE_CHROMIUM=/opt/pw-browsers/chromium"
+  echo "cloud-setup: the harness uses the preinstalled browser by itself"
 else
   (cd harness && { pnpm exec playwright install --with-deps chromium || pnpm exec playwright install chromium; }) \
     || missing+=("the test browser: allow cdn.playwright.dev and playwright.download.prss.microsoft.com in the environment's network settings, then run this again")

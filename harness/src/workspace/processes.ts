@@ -1,11 +1,11 @@
 /** Child processes under one roof: own process group, short clean environment, limits, nothing left behind (design 5.6, 4.9). */
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
-import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { setPriority, totalmem } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { BuildPaths, Processes, RunOptions, RunResult, RunningProcess } from '../contracts/index.ts';
 import { HarnessError, messageOf, redact, sha256 } from '../core/index.ts';
-import { killNoted, signalGroup, type ProcessNote } from './leftover-processes.ts';
+import { askBoxedGroup, killNoted, signalGroup, type ProcessNote } from './leftover-processes.ts';
 import { openRelay } from './relay.ts';
 import { boxed, sandboxWorks } from './sandbox.ts';
 
@@ -75,15 +75,20 @@ class Kept {
 const HEAD_BYTES = 1_000_000;
 const TAIL_BYTES = 4_000_000;
 
-/** A private home and temp folder with a short path: programs put sockets there, and those names may have 104 letters. */
-function privateFolders(root: string): { home: string; temp: string; base: string } {
+/**
+ * A private home and temp folder with a short path: programs put sockets there, and those names may have 104 letters.
+ * `own` lies beside them: what the harness makes for one box, which no other box may see.
+ */
+function privateFolders(root: string): { home: string; temp: string; base: string; own: string } {
   const user = process.getuid?.() ?? 0;
   const base = `/private/tmp/mobigen-${user}-${sha256(root).slice(0, 8)}`;
   const parent = process.platform === 'darwin' ? base : base.replace('/private', '');
-  const at = { base: parent, home: join(parent, 'home'), temp: join(parent, 't') };
-  for (const dir of [at.base, at.home, at.temp]) mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const is = lstatSync(at.base);
-  if (!is.isDirectory() || is.uid !== user) throw new HarnessError('harness', `The folder ${at.base} belongs to someone else.`);
+  const at = { base: parent, home: join(parent, 'home'), temp: join(parent, 't'), own: `${parent}-box` };
+  for (const dir of [at.base, at.home, at.temp, at.own]) mkdirSync(dir, { recursive: true, mode: 0o700 });
+  for (const dir of [at.base, at.own]) {
+    const is = lstatSync(dir);
+    if (!is.isDirectory() || is.uid !== user) throw new HarnessError('harness', `The folder ${dir} belongs to someone else.`);
+  }
   return at;
 }
 
@@ -125,15 +130,17 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     o.signal?.throwIfAborted();
     const folders = privateFolders(paths.root);
     const env = cleanEnv(folders, o.env);
+    const inLinuxBox = o.sandbox === 'model-code' && process.platform === 'linux' && sandboxWorks().ok;
     // only the Linux box has a network of its own, so only there do the named ports need carrying
-    const carry = o.sandbox === 'model-code' && (o.reach?.length || o.serves) && process.platform === 'linux' && sandboxWorks().ok;
+    const carry = inLinuxBox && (o.reach?.length || o.serves);
     const ports = { ...(o.reach ? { reach: o.reach } : {}), ...(o.serves ? { serves: o.serves } : {}) };
-    const relay = carry ? await openRelay(folders.base, ports) : null;
+    const relay = carry ? await openRelay(folders.own, ports) : null;
     let box = { cmd, done: (): void => undefined };
     const release = (): void => { box.done(); relay?.close(); };
     const start = (): ChildProcess => {
-      if (o.sandbox === 'model-code') box = boxed(cmd, { paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base }, { ...options, ...(relay ? { relay: { dir: relay.dir, ...ports } } : {}) });
-      const full = box.cmd;
+      if (o.sandbox === 'model-code') box = boxed(cmd, { paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base, own: folders.own }, { ...options, ...(relay ? { relay: { dir: relay.dir, ...ports } } : {}) });
+      // bubblewrap starts the command at once: a priority set on it afterwards would come too late for the command
+      const full = inLinuxBox && o.lowPriority ? ['/usr/bin/nice', '-n', '10', ...box.cmd] : box.cmd;
       return spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
     };
     let child: ChildProcess;
@@ -171,7 +178,8 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
       });
     });
     const stop = async (): Promise<void> => {
-      signalGroup(pid, 'SIGTERM');
+      if (inLinuxBox) askBoxedGroup(pid);
+      else signalGroup(pid, 'SIGTERM');
       const hard = setTimeout(() => signalGroup(pid, 'SIGKILL'), GRACE_MS);
       await exited;
       clearTimeout(hard);
@@ -186,7 +194,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
       onStopped(stopped);
       signalGroup(pid, 'SIGKILL');
     });
-    if (o.lowPriority) {
+    if (o.lowPriority && !inLinuxBox) {
       try {
         setPriority(pid, 10);
       } catch {
@@ -227,6 +235,8 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     async killLeftovers() {
       const old = leftBehind();
       await killNoted(old);
+      const { own } = privateFolders(paths.root); // what a killed harness left there
+      if (!mine.size) for (const name of readdirSync(own)) rmSync(join(own, name), { recursive: true, force: true });
       before = [];
       note();
     },

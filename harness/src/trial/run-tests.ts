@@ -141,7 +141,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     const before = running.errors().length;
     // one journey of each group runs with motion on; its video is kept when the app under test is the live one (design 7.10)
     const moving = await motionFiles(files.filter((f) => f.screen === null).map((f) => f.path), join(root, 'journeys'), o.model);
-    const videos = moving.size && o.appDir === deps.paths.live ? join(dir, 'video') : null;
+    const videos = moving.size && o.appDir === deps.paths.live && (await browsers.canRecord()) ? join(dir, 'video') : null;
     try {
       const report = join(dir, 'report.json');
       const configFile = join(dir, 'playwright.config.mjs');

@@ -22,5 +22,7 @@ export default defineConfig({
     deviceScaleFactor: 2,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // another Chromium than Playwright's own download
+    launchOptions: process.env.MDE_CHROMIUM ? { executablePath: process.env.MDE_CHROMIUM } : {},
   },
 });

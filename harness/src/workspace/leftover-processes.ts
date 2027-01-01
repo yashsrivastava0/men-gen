@@ -1,5 +1,6 @@
 /** Finds and kills process groups that outlived a crashed harness, without hitting a process that got the same number later. */
 import { spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { uptime } from 'node:os';
 
 export interface ProcessNote { pid: number; started: number; name: string }
@@ -32,6 +33,30 @@ export function signalGroup(pid: number, signal: NodeJS.Signals): void {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code !== 'ESRCH' && code !== 'EPERM') throw error; // EPERM: only dead ones are left in the group
+  }
+}
+
+/**
+ * The polite signal for a boxed command on Linux. bubblewrap itself must not get it: it would end at once, and the box
+ * with it, before the command could save anything.
+ */
+export function askBoxedGroup(pid: number): void {
+  const inside = readdirSync('/proc').filter((name) => /^\d+$/.test(name)).filter((name) => {
+    try {
+      const stat = readFileSync(`/proc/${name}/stat`, 'utf8'); // "12 (name) S parent group ..."; a name may hold anything
+      const group = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2]);
+      return group === pid && !stat.includes('(bwrap)');
+    } catch {
+      return false; // it ended meanwhile
+    }
+  });
+  if (!inside.length) return signalGroup(pid, 'SIGKILL'); // the command has not begun
+  for (const one of inside) {
+    try {
+      process.kill(Number(one), 'SIGTERM');
+    } catch {
+      // it ended meanwhile
+    }
   }
 }
 

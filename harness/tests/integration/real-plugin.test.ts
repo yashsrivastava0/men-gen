@@ -6,11 +6,12 @@ import { createServer, type Server } from 'node:http';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { fence } from '../../src/context/text.ts';
 import type { PluginHost, TaskRecord, ToolResult } from '../../src/contracts/index.ts';
-import { HARNESS_ROOT } from '../../src/core/index.ts';
+import { HARNESS_ROOT, findBrowser } from '../../src/core/index.ts';
 import { createPlugins } from '../../src/plugins/index.ts';
 
 const told: string[] = [];
@@ -18,6 +19,7 @@ let host: PluginHost;
 let web: Server;
 let address = '';
 let out = '';
+const browser = findBrowser(chromium.executablePath());
 
 beforeAll(async () => {
   out = await mkdtemp(join(tmpdir(), 'real-plugin-'));
@@ -30,7 +32,7 @@ beforeAll(async () => {
   host = createPlugins({
     plugins: {
       browser: {
-        command: [process.execPath, join(HARNESS_ROOT, 'node_modules/playwright/cli.js'), 'mcp', '--headless', '--isolated', '--browser', 'chromium', '--output-dir', out],
+        command: [process.execPath, join(HARNESS_ROOT, 'node_modules/playwright/cli.js'), 'mcp', '--headless', '--isolated', ...(browser ? ['--executable-path', browser] : ['--browser', 'chromium']), '--output-dir', out],
         jobs: ['fixer'], tools: ['browser_navigate', 'browser_snapshot', 'browser_take_screenshot'], timeout_s: 90,
       },
     },

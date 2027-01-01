@@ -58,7 +58,7 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
       if (!lost.length && !faults.length) model = made.model;
     }
   }
-  items.push(...await checkMachine(machine, input.paths, { freeMinGb: settings.disk.free_min_gb, port: settings.preview.port, readyTtlS: settings.intake.ready_ttl }));
+  items.push(...await checkMachine(machine, input.paths, { freeMinGb: settings.disk.free_min_gb, port: settings.preview.port, readyTtlS: settings.intake.ready_ttl, live: input.config.live }));
   items.push(...(await models(input)));
   const questions = book ? [...questionsFor(book, input.answers), ...asked] : [];
   const report = makeReport(items, { questions, not_built, guessed, estimate: estimate(model, settings, input.config.models) });

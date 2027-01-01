@@ -2,9 +2,12 @@
  * One Chromium for the whole process, a fresh context for each use, started again if it dies. It runs as a server so
  * that the test runner (a child inside the sandbox) can use the same browser from outside the sandbox.
  */
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import type { Browser, BrowserContext, BrowserContextOptions, BrowserServer } from 'playwright';
-import { HarnessError, messageOf } from '../core/index.ts';
+import { HarnessError, findBrowser, messageOf } from '../core/index.ts';
 
 export const DEVICES = {
   'web-small': { width: 360, height: 740 },
@@ -12,18 +15,24 @@ export const DEVICES = {
 } as const;
 export type WebDevice = keyof typeof DEVICES;
 
+/** The browser shows model-written pages, so it gets no key of ours, and no proxy that would lead it out. */
+const browserEnv = (): Record<string, string> => Object.fromEntries(
+  ['PATH', 'HOME', 'TMPDIR', 'LANG', 'PLAYWRIGHT_BROWSERS_PATH'].flatMap((name) => (process.env[name] ? [[name, process.env[name]]] : [])));
+const CLOSED = ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost', '--no-proxy-server'];
+
 const INSTALL = 'node_modules/.bin/playwright install chromium';
 
 export class BrowserHouse {
   private server: BrowserServer | null = null;
   private browser: Promise<Browser> | null = null;
+  private records: Promise<boolean> | null = null;
 
   /** Nothing outside this computer can be reached, not even by name. */
   private async start(): Promise<Browser> {
     try {
-      this.server = await chromium.launchServer({
-        headless: true, host: '127.0.0.1', ...(process.env['MDE_CHROMIUM'] ? { executablePath: process.env['MDE_CHROMIUM'] } : {}), args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'],
-      });
+      const executablePath = findBrowser(chromium.executablePath());
+      if (!executablePath) throw new Error("Executable doesn't exist");
+      this.server = await chromium.launchServer({ headless: true, host: '127.0.0.1', executablePath, env: browserEnv(), args: CLOSED });
       const browser = await chromium.connect(this.server.wsEndpoint());
       browser.on('disconnected', () => (this.browser = null));
       return browser;
@@ -39,6 +48,21 @@ export class BrowserHouse {
   async open(): Promise<Browser> {
     this.browser ??= this.start();
     return this.browser;
+  }
+
+  /** Playwright records with a program of its own that is downloaded apart; without it a page with a recording never opens. */
+  canRecord(): Promise<boolean> {
+    return (this.records ??= (async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'mobigen-video-'));
+      try {
+        await this.use({ recordVideo: { dir } }, (context) => context.newPage());
+        return true;
+      } catch {
+        return false;
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    })());
   }
 
   async endpoint(): Promise<string> {

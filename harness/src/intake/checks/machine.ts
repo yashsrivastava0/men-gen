@@ -4,7 +4,7 @@ import { readFile, statfs } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import type { BuildPaths, IntakeItem } from '../../contracts/index.ts';
-import { exists, HARNESS_ROOT, readJson } from '../../core/index.ts';
+import { exists, findBrowser, HARNESS_ROOT, readJson } from '../../core/index.ts';
 import type { Book } from '../book-schema.ts';
 import { item, notRun } from './item.ts';
 import { checkLock, lockHeld } from './lock.ts';
@@ -50,8 +50,7 @@ export const thisMachine: Machine = {
   hasPath: exists,
   async chromium() {
     const { chromium } = await import('playwright');
-    const path = process.env['MDE_CHROMIUM'] || chromium.executablePath();
-    return (await exists(path)) ? path : null;
+    return findBrowser(chromium.executablePath());
   },
   sandbox: () => new Promise((done) => {
     // the same two boxes workspace/ uses; a part may not import another, so the one trial line stands here too
@@ -71,7 +70,7 @@ export const thisMachine: Machine = {
   fontLibrary: () => shippedFonts(),
 };
 
-export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb: number; port: number; readyTtlS: number }): Promise<IntakeItem[]> {
+export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb: number; port: number; readyTtlS: number; live?: boolean }): Promise<IntakeItem[]> {
   const [major = 0, minor = 0] = m.node().split('.').map(Number);
   const git = await m.git();
   const free = await m.freeDiskGb(paths.root);
@@ -83,8 +82,10 @@ export async function checkMachine(m: Machine, paths: BuildPaths, o: { freeMinGb
     item('M2', 'block', libraries ? [] : [paths.libraries], 'The libraries of the app template are not installed.', 'Run pnpm install in harness/template.', 'The template has its libraries.'),
     item('M3', 'block', free >= o.freeMinGb ? [] : [`${free.toFixed(1)} GB free`], `Less than ${o.freeMinGb} GB of the disk is free.`, 'Make room on the disk.', 'There is room on the disk.'),
     item('M4', 'block', (await m.portFree(o.port)) ? [] : [`port ${o.port}`], 'The port of the preview is taken.', 'Close the other program or change preview.port.', `Port ${o.port} is free.`),
-    item('M5', 'block', browser ? [] : ['Chromium'], 'The browser for the checks is not installed.', 'Run: pnpm exec playwright install chromium.', 'The browser for the checks is installed; it was not started here.'),
-    item('M7', 'warn', [await m.sandbox()].filter(Boolean), 'The box around the commands of a worker does not work on this machine.', 'Do not run a real model here before it works.', 'A boxed command runs.'),
+    item('M5', 'block', browser ? [] : ['Chromium'], 'The browser for the checks is not installed.', 'Run: pnpm exec playwright install chromium.', `The browser for the checks is installed (${browser}); it was not started here.`),
+    // a real model's first command would be refused, after its plan was paid for
+    item('M7', o.live ? 'block' : 'warn', [await m.sandbox()].filter(Boolean), 'The safety box around the commands of a worker does not work on this machine, and no real model builds without it.',
+      process.platform === 'linux' ? 'Run: apt-get install bubblewrap.' : 'Start the harness outside any other sandbox.', 'A boxed command runs.'),
     notRun('M2', 'info', 'The lockfile of the template was not compared with the installed libraries.'),
     checkMemory(await m.freeMemoryGb().catch(() => null)),
     await checkLock(() => m.lockHeld(paths.state)),

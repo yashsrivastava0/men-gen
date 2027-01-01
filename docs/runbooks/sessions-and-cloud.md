@@ -66,8 +66,8 @@ Good for the cloud: code changes, tests, reviews, docs, long practice builds. Ke
 
 ## The box around model-written code
 
-macOS uses `sandbox-exec`. Linux uses bubblewrap (`harness/src/workspace/sandbox-linux.ts`, installed by `cloud-setup.sh`): the system read only, its own process list, no capabilities, the person's home, other builds, the harness's settings and every `.env` of the project hidden. It is stricter on the network than macOS: the box has only its own loopback, and reaches this machine only on ports the harness names (the test browser, the app's server), carried over socket files. Without bubblewrap a real model is still refused.
+macOS uses `sandbox-exec`. Linux uses bubblewrap (`harness/src/workspace/sandbox-linux.ts`, installed by `cloud-setup.sh`): inside there are only the system's programs (read only), the app's libraries, the app's copies and its own folders; the home folder, the rest of the repository, other builds, the harness's settings, its state and every `.env` are not there at all. It has its own process list and no capabilities, and ends with the harness. It is stricter on the network than macOS: the box has only its own loopback, and reaches this machine only on ports the harness names (the test browser, the app's server), carried over socket files. Without bubblewrap a real model is still refused.
 
-Not covered, on both systems: the test runner drives a browser that runs outside the box.
+Not covered, on both systems: the test runner drives a browser that runs outside the box. That browser gets no key and no proxy, and looks up no name outside this machine.
 
-A cloud image that forbids browser downloads: `export MDE_CHROMIUM=/opt/pw-browsers/chromium` (the setup script says so).
+The browser for the checks is found by itself: Playwright's own build, else another one it installed, else the system's Chromium or Chrome. `MDE_CHROMIUM` names a certain one.
