@@ -51,7 +51,7 @@ CONTROLS
 <Celebrate testID when label title? note? size?=104 tone?='main' haptic?=true/>   the one special moment of a journey; nothing until `when`, then plays once
 
 LIST
-<List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
+<List testID? items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
    scrolls itself; the first rows arrive one after another and a new row fades in by itself. inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
 <Section title note? side? level?=2 gap?>   <SwipeRow testID actions=[MenuItem] moreIcon moreLabel>  swipe on the phone, and a button for everyone
 

@@ -11,7 +11,8 @@ import { useHeldRows, type HeldRow } from './held-rows';
 import { RowMotion } from './RowMotion';
 
 export interface ListProps<T> {
-  testID: string;
+  /** the book's ID of the list, when its sheet names one */
+  testID?: string;
   items: readonly T[];
   /** the entity's ID */
   keyOf: (item: T) => string;

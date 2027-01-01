@@ -49,6 +49,16 @@ const CASES: [rule: string, path: string, bad: string, good: string][] = [
   ['HR-32', S, "import { ButtonBase } from '@kit';\nconst b = <ButtonBase testID=\"SCR-003.title\" fill=\"card\" />;", "import { ButtonBase, Column, Txt } from '@kit';\nconst b = <Column style={{ flex: 1 }}><Txt style={{ flexShrink: 1 }}>a</Txt><ButtonBase testID=\"SCR-003.title\" label=\"a\" busy={false} /></Column>;"],
 ];
 
+describe('about belongs to a row (HR-22)', () => {
+  it('is refused with the value the page was opened with, and fine with an item', () => {
+    const need = model.screens['SCR-003']!.needs[0]!.name;
+    const hook = (about: string) => `${RT}function X({ ${need} }: V) { const a = useAction(server.${write}, { id: 'SCR-003.borrow', about: ${about} }); return <Row testID="SCR-003.title" />; }`;
+    expect(ids(S, hook(need))).toContain('HR-22');
+    expect(ids(S, hook('item.id'))).toEqual([]);
+    expect(ids(S, hook(`item.${need}`))).toEqual([]);
+  });
+});
+
 describe('one look in an app (HR-32)', () => {
   const part = Object.keys(model.components)[0]!;
   it('refuses the bare touch and a restyled part, however they are imported', () => {
