@@ -19,7 +19,7 @@ export function kitFiles(model: AppModel): Map<string, string> {
     ...(names.length ? ['', '// A name written here wins over the same name in base.'] : []),
     ...names.map((name) => exportsFrom(`{ ${name}, type ${name}Props }`, `../../frontend/kit/${fileName(name)}`)),
   ]));
-  for (const name of names) out.set(`tests/generated/kit/${name}.unit.test.tsx`, kitTest(name, statesOf(model.components[name]!)));
+  if (names.length) out.set('tests/generated/kit/kit.unit.test.tsx', kitTest(model, names));
   return out;
 }
 
@@ -35,33 +35,47 @@ function statesOf(component: ComponentRecord): string[] {
   return states.length ? states : ['normal'];
 }
 
-function kitTest(name: string, states: string[]): string {
-  const bar = BAR_NAMES.includes(name);
+/**
+ * One file for all parts: each test file loads React Native anew, a second and more, and a kit has 17 parts. Each part is
+ * loaded in its own place, so one that cannot be loaded fails alone.
+ */
+function kitTest(model: AppModel, names: string[]): string {
+  const bar = names.some((name) => BAR_NAMES.includes(name));
   return file([
     imports(bar ? '{ fireEvent, render, screen }' : '{ render }', '@testing-library/react-native'),
     ...(bar ? [imports('type { ComponentType }', 'react'), imports('type { BarProps }', '../../../frontend/base')] : []),
-    imports('* as part', `../../../frontend/kit/${name}`),
     '',
-    ...(bar ? [
-      "// the bar keeps clear of the phone's lower edge: the library's own stand-in says how wide that edge is here",
-      "jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);",
-      '',
-    ] : []),
-    `const states: string[] = ${block(states)};`,
-    '// Waiting: a stub is neither a pass nor a fault. The tests count from the moment the stub mark is gone.',
-    "const waiting = 'isStub' in part && part.isStub === true;",
-    `const examples: Record<string, part.${name}Props | undefined> = part.examples;`,
-    `const ${name} = part.${name};`,
-    '',
+    'function load<T>(part: () => T): T | null {',
+    '  try {',
+    '    return part();',
+    '  } catch (error) {',
+    "    it('can be loaded', () => { throw error; });",
+    '    return null;',
+    '  }',
+    '}',
+    ...names.flatMap((name) => ['', ...partTest(name, statesOf(model.components[name]!))]),
+  ]);
+}
+
+function partTest(name: string, states: string[]): string[] {
+  const path = quote(`../../../frontend/kit/${name}`);
+  return [
     `describe(${quote(`kit ${name}`)}, () => {`,
+    `  const part = load(() => jest.requireActual<typeof import(${path})>(${path}));`,
+    '  if (!part) return;',
+    `  const states: string[] = ${block(states)};`,
+    '  // Waiting: a stub is neither a pass nor a fault. The tests count from the moment the stub mark is gone.',
+    "  const waiting = 'isStub' in part && part.isStub === true;",
+    `  const examples: Record<string, import(${path}).${name}Props | undefined> = part.examples;`,
+    `  const ${name} = part.${name};`,
     '  (waiting ? it.skip : it).each(states)(\'draws: %s\', async (state) => {',
     '    const example = examples[state];',
     `    if (!example) throw new Error(\`${name} has no example for the state "\${state}". Add it to \\\`examples\\\`.\`);`,
     `    await render(<${name} {...example} />);`,
     '  });',
-    ...(bar ? barTest(name) : []),
+    ...(BAR_NAMES.includes(name) ? barTest(name) : []),
     '});',
-  ]);
+  ];
 }
 
 /**

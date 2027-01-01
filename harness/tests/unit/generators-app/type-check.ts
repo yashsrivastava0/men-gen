@@ -17,7 +17,7 @@ declare module '@testing-library/react-native' {
   export const fireEvent: { press(e: object): Promise<void> };
   export const screen: { getByTestId(id: string): object; queryByTestId(id: string): object | null; queryByText(text: string): object | null; queryByLabelText(text: string): object | null };
 }
-declare const jest: { fn(): () => void; mock(name: string, factory: () => object): void };
+declare const jest: { fn(): () => void; mock(name: string, factory: () => object): void; requireActual<T>(name: string): T };
 declare function require(name: string): { default: object };
 declare function setTimeout(run: () => void, ms: number): void;
 declare function expect(value: unknown): { toHaveBeenLastCalledWith(...values: unknown[]): void };
