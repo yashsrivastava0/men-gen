@@ -4,7 +4,8 @@ Session A of the night of 2027-01-01 (cloud, Linux, no live call). Brief: [A-who
 
 ## Verdict
 
-**Not final yet** (11:00 UTC). On the code before the second review the gym book walked the whole way. Two reviews then found real faults; they are fixed, unit tests pass, and the walks on the fixed code are still running.
+**In practice mode both books go the whole way, to "finished, on a database"** (13:13 UTC). No live call was made, so nothing here says how a real model does.
+What is still running: typing the commands by hand, the unit tests and two short integration tests.
 
 ## Results
 
@@ -18,7 +19,7 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 | 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests; `backend-join` passed before the later changes to the join and the move. Not seen in a whole build: no walk had a placeholder |
 | 5. Held change: try again / drop | both act | unit tests; not tried on a really held change |
 | 6. Command line `approve`, `answer`, `backend` | added; phase 6 entered | unit tests. `status` and `resume` typed on a stopped build; the three new commands were not |
-| 7. One test walks the whole way | done on the gym book, on the final code | `practice-build` 16 of 16 from scratch (2 hours, ended 12:56 UTC): five changes, restore, "Build backend", "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed in a walk on earlier code. Its server build would not have made the test's 4-hour limit, so I stopped that walk and resumed the build from the command line: not finished yet |
+| 7. One test walks the whole way | done; for Box by Box partly by hand | Gym: `practice-build` 16 of 16 from scratch on the final code (2 hours, ended 12:56 UTC): five changes, restore, "Build backend", "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed in the test on earlier code; its server build would not have made the test's 4-hour limit, so I stopped the test and resumed the build from the command line on the final code. It ended "finished" at 13:13 UTC: 111 tasks done, none held or placeholder, 20 of 20 screens, on the database, all 14 journeys passed the whole-app check earlier in the build and none is listed as untried. Not checked there: the health page of the second preview |
 | 8. Open D rows D2, D5, D14, D15 | already done before this session | commits `9b2a4189`, `77aae238` |
 
 ## Decisions
