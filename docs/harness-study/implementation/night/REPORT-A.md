@@ -4,12 +4,14 @@ Session A of the night of 2027-01-01 (cloud, Linux, no live call). Brief: [A-who
 
 ## Verdict
 
-**In practice mode both books go the whole way, to "finished, on a database"** (13:13 UTC). No live call was made, so nothing here says how a real model does.
-What is still running: the last two typed commands (`backend`, then `approve preview2`).
+**Done in practice mode: both books go the whole way to "finished, on a database", and the commands work when typed.**
+No live call was made, so nothing here says how a real model does.
+Weakest: the server step is slow, and neither a placeholder nor a really held change was tried in a whole build.
 
 ## Results
 
 Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `pnpm check` green, 1106 unit tests passed, 33 skipped.
+End state (`1ed71641`): `pnpm check` green, 1212 unit tests passed, 33 skipped.
 
 | Brief item | State | Proof |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 | 3. Changes and repairs can land | work | the gym walk: words, corners, a new field, a removed button, a new screen, then back to the first preview |
 | 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests, and `backend-join` 7 of 7 on the final code. Not seen in a whole build: no walk had a placeholder |
 | 5. Held change: try again / drop | both act | unit tests; not tried on a really held change |
-| 6. Command line `approve`, `answer`, `backend` | work; phase 6 entered | typed for real on a fresh build of the gym book: `build --no-web`, `approve examples`, `status`, `resume`, `wish`, `answer` (refused while two questions were open, then acted), `backend` (still running) |
+| 6. Command line `approve`, `answer`, `backend` | work; phase 6 entered | typed for real on a fresh build of the gym book: `build --no-web`, `approve examples`, `status`, `resume`, `wish`, `answer` (refused while two questions were open, then acted), `backend` (to the second preview), `approve preview2` ("Build finished"), `report` (8 of 8 screens, 96 checks passed, 0 failed) |
 | 7. One test walks the whole way | done; for Box by Box partly by hand | Gym: `practice-build` 16 of 16 from scratch on the final code (2 hours, ended 12:56 UTC): five changes, restore, "Build backend", "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed in the test on earlier code; its server build would not have made the test's 4-hour limit, so I stopped the test and resumed the build from the command line on the final code. It ended "finished" at 13:13 UTC: 111 tasks done, none held or placeholder, 20 of 20 screens, on the database, all 14 journeys passed the whole-app check earlier in the build and none is listed as untried. Not checked there: the health page of the second preview |
 | 8. Open D rows D2, D5, D14, D15 | already done before this session | commits `9b2a4189`, `77aae238` |
 
@@ -112,6 +114,10 @@ D2, D5, D14 and D15 (item 8 of the brief) were already done before this session,
 - `src/contracts/ports.ts`: `ChangeService.retry` (A7).
 - `tests/unit/` got tests for what changed; `tests/fixtures/gym-add-booking-rules/` is new.
 - `docs/harness-study/design/03-runtime-server-backend.md`: the rules of A25, A26, A27 and what is kept of removed rows.
+
+## Merge
+
+Merged to `main` on the owner's word. There, agent 5's decisions D-475 and D-476 are D-499 and D-500, as the phase 5 branch already named them. The phase 5 branch (`claude/agent-5-phase-5-c1d1fc`) is not merged.
 
 ## Spend
 
