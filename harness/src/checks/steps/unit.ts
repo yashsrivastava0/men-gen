@@ -2,8 +2,11 @@
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
-import { exists, listFiles, messageOf, readJson, sha256File } from '../../core/index.ts';
+import { exists, listFiles, messageOf, readJson, sha256, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
+
+/** Component tests that passed, by what they ran against (design 7.15 does the same for screens). They take 12 s a run. */
+const passed = new Map<string, { problems: Problem[]; waiting: number; ran: number }>();
 
 /** For one tool. 150 s was too short on a busy Mac (measured 2026-12-27, load 28). */
 const LIMIT_MS = 300_000;
@@ -80,8 +83,11 @@ async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   const total = { problems: [] as Problem[], waiting: 0, ran: 0 };
   for (const [i, files] of sets.entries()) {
     if (!files.length) continue;
-    const answer = await runSet(o, i === 0 ? 'jest' : 'vitest', files);
+    const key = i === 0 ? await inputsOf(o.appDir, files) : null;
+    const known = key ? passed.get(key) : undefined;
+    const answer = known ?? await runSet(o, i === 0 ? 'jest' : 'vitest', files);
     if ('why' in answer) return answer;
+    if (key && !answer.problems.length) passed.set(key, answer);
     total.problems.push(...answer.problems); total.waiting += answer.waiting; total.ran += answer.ran;
   }
   return total;
@@ -120,5 +126,14 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
     }
   }
   return { problems, waiting, ran };
+}
+/** Everything a component test can import or be set up with: no screen, no test but the made ones, nothing of the server. */
+const NOT_AN_INPUT = /^(frontend\/screens|backend|spec|data|dist)\/|^tests\/(?!generated\/)/;
+
+/** One value for the files a set of component tests runs against, in whatever folder the app lies. */
+async function inputsOf(appDir: string, tests: string[]): Promise<string> {
+  const files = [...new Set([...(await listFiles(appDir)).filter((f) => !NOT_AN_INPUT.test(f)), ...tests])].sort();
+  const marks = await Promise.all(files.map(async (f) => `${f} ${await sha256File(join(appDir, f)).catch(() => 'gone')}`));
+  return sha256(marks.join('\n'));
 }
 const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('at ')).slice(0, 4).join(' ').slice(0, 300);
