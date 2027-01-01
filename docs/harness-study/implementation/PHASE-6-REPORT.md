@@ -20,8 +20,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-01 22:18 | Spark: the same without effort (8 calls) | 0.0541 | 0.0597 |
 | 2027-01-01 22:24 | both: reading a real screenshot, from a user message and from a tool | 0.0102 | 0.0699 |
 | 2027-01-01 22:17 | a live start that was blocked (the start check's picture was too small for Spark, a port was taken) | 0.0120 | 0.0819 |
-| 2027-01-01 22:19 to 23:15 | live build 1 of the coffee app, still running: look, rules, demo data, calls and their tests, the kit, its review and repair, the first screen begun | 0.8290 | 0.9109 |
-| 2027-01-01 22:57 | one call without `NODE_USE_ENV_PROXY`: the proxy is found by itself | 0.0001 | 0.9110 |
+| 2027-01-01 22:19 to 23:49 | live build 1 of the coffee app, **paused**: look, rules, data, calls, kit, tests; Menu, Drink and Favourites published, Pickup 33 of 34 tests (then wrongly replaced by a placeholder), Order 34 of 43 | 0.8947 | 0.9766 |
+| 2027-01-01 22:57 | one call without `NODE_USE_ENV_PROXY`: the proxy is found by itself | 0.0001 | 0.9767 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -63,6 +63,10 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | The kit was judged half hidden by an open dialog, and on its normal state only | the gallery | `ec15276`, `40bb0be` |
 | Every screen asked for the words "Try again" and waited 40 s | the worked example uses words no book gives | `6490375` |
 | `--move-over` said "nothing has changed" though the template was repaired | it looked at three files only | `58d9d7e` |
+| Pickup: 33 of 34 tests passed, the last one was wrong (it found an equal order in the demo data), and the finished screen was thrown away for a placeholder | a test searched all rows; `cannot` with `--answers yes` took the placeholder | the test half `23f9bc9` (`world.added`); the conductor half in work |
+| Order: six checks waited for a button that stands there only while the order is ready | no starting state had such an order, and the failure said only "Timeout" | `de2d24d` |
+| Screens correct but plain beside the reference pictures | nothing in the look decided the top of a page or the bar | `5ec0e8d` (coloured top with pattern and drawing, floating bar) |
+| "Cups" and "Ready in" were bare text fields, the cafés plain radio dots | the old check typed into a stepper, so the worker took it out | `8e1308d`, `fcb9171` |
 
 ## Blunders found on the path of a first build, and fixed
 
