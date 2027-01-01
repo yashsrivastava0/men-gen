@@ -16,6 +16,9 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
   cost (`context`, `roles`, `runner`, `models`, `skills/`, model config), app (`template/`, `generators`, `app-model`,
   `changes`, `plugins`, `web`, `studio`), hand-off (`intake`, `agents/spec` printing, the golden input).
 - Free runs always with `LLM_MODE=practice` (a `.env` may otherwise switch live mode on).
+- **The owner's yes (2027-01-01): bring this work into `feat/combined-work` once the phase is finished**, that is after
+  the final report and full checks. Check that the main checkout is clean first. Nothing into `main`.
+- One build or test run at a time: the owner's Mac has 16 GB and they work on it meanwhile.
 
 ## Money
 
@@ -34,7 +37,15 @@ Live settings for Claude are written outside git with `budget.vendor_total.anthr
 | Minutes to the first preview | more than 53.9 (not there when the app restarted and stopped it) | running |
 | Most screens in progress at once | not yet computed | running |
 
-So D5 is shown if the new code reaches its first preview in 35.9 minutes or less.
+So D5 is shown if the new code reaches its first preview in 35.9 minutes or less. **It did not** (2027-01-01 run of
+the code with `6d7f08df`): its last stage began at 34.6 minutes. Where the time went, from the build's own log:
+
+- Phases 2b and 3 took 10.5 and 13.2 minutes, phase 4 (the screens) 8.4 against 19.6 before.
+- The gate takes one batch at a time and everything waits for it. In phase 3 it spent 10.3 minutes with screen tests
+  running, nearly all of them the "new tests must fail on an empty screen" runs, where each missing button is waited for
+  (up to 10 s a click, 5 s an expectation), first on the empty screen and then on the shell.
+- In phase 2b it ran the whole-app check 19 times (19 s each), some of them for a copy of the published app that only
+  needed unit tests.
 
 ## Memory on the owner's Mac, and the cloud
 
