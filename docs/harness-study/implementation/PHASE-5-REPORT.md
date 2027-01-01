@@ -47,11 +47,20 @@ the code with `6d7f08df`): its last stage began at 34.6 minutes. Where the time 
 - In phase 2b it ran the whole-app check 19 times (19 s each), some of them for a copy of the published app that only
   needed unit tests.
 
+**Fixed in `c2ac07d8` (D-509), each seen on the built app:** one screen's tries on an empty screen and the shell went
+from 71 s to 26 s with the same ten failures, and a test that proves nothing still passes on the shell and is refused;
+the whole check of an unchanged app went from 35 s to 3 s; the published app is copied, not built, for its unit results.
+A second timed run of the fixed code is running.
+
 ## Memory on the owner's Mac, and the cloud
 
 The owner saw builds take too much RAM (16 GB Mac). Measured on the gym app (2027-01-01): a cold web bundle 2.5 GB,
 a whole-app check 2.6 GB, a type-checking thread 1 to 1.6 GB. Under 24 GB the harness now runs one web bundle at a
-time, 2 trial and 2 check seats and 1 type thread (`6d7f08df`). The peak of a whole build with this is not yet known.
+time, 2 trial and 2 check seats and 1 type thread (`6d7f08df`). With this the timed Box by Box build peaked at **7.2 GB**
+and the Mac's swap did not grow.
+
+The first timed build was stopped by force after 30 s and left four test servers behind (1.3 GB); they were stopped
+by hand. Whether a normal stop leaves any is being checked in the second run.
 
 A Claude cloud session does not give more room: about 4 processor cores, 16 GB of memory and 30 GB of disk, with no
 stated way to raise them, and it keeps `ANTHROPIC_API_KEY` from commands
