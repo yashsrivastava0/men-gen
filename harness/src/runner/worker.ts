@@ -260,7 +260,7 @@ export class Conversation {
         this.nudges += 1;
         if (this.nudges > 2) return { kind: 'stalled', why: 'The worker answered without calling a tool, after two reminders.' };
         hints.push(said ? 'Call a tool through the tool interface, or end with `done` or `cannot`.' : 'Your reply was empty. Continue: call a tool, or end with `done` or `cannot`.');
-      }
+      } else this.nudges = 0; // in a row, as with cut replies: a long task may think aloud now and then
     }
     const circle = this.stuck.turn();
     if (circle?.stop) return { kind: 'stalled', why: circle.say };
