@@ -9,6 +9,7 @@ import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { actions } from '../../../src/context/sheet/behaviour.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
+import { addSentences } from '../../../src/intake/convert/app-wide.ts';
 import { wrongExample } from '../../../src/intake/checks/calculator.ts';
 import { config, machine } from './fakes.ts';
 
@@ -90,6 +91,28 @@ describe('the sample books', () => {
     const key = 'class_details.book.not_1';
     expect(model!.words['en']![key]).toMatchObject({ text: book.works_when[0]!.says_otherwise, at: 'SCR-003.book', by: 'code' });
     expect(actions(model!, model!.screens['SCR-003']!).join('\n')).toContain(`else say('${key}') "`);
+  });
+
+  it('each end of a button that saves has its sentence, the book’s own or a ready one', async () => {
+    const { model } = await run(GYM, { answers: { country: 'DE', currency: 'EUR' } });
+    const silent = structuredClone(model!);
+    const words = silent.words['en']!;
+    const book = silent.screens['SCR-003']!.actions['SCR-003.book']!;
+    for (const key of Object.keys(words)) if (key.startsWith('class_details.book.')) delete words[key];
+    Object.assign(book, { says: 'Booked.', no_internet: 'Says: “No internet.”', answer_lost: '' });
+    silent.calls[book.call]!.errors['server'] = { ...Object.values(silent.calls[book.call]!.errors)[0]!, status: 500 };
+    addSentences(silent);
+    const text = (end: string) => words[`class_details.book.${end}`]?.text;
+    expect([text('done'), text('no_internet'), text('answer_lost'), text('server')]).toEqual([
+      'Booked.', 'No internet.', 'We do not know yet whether this was saved. Look before you try again.', 'Something went wrong. Nothing was saved. Try again.']);
+
+    // what happens is not what is said; and the book's sentences are of one language only
+    for (const key of Object.keys(words)) if (key.startsWith('class_details.book.')) delete words[key];
+    book.no_internet = 'Grey. Nothing is sent later.';
+    silent.words['de'] = structuredClone(words);
+    addSentences(silent);
+    expect([text('done'), text('no_internet')]).toEqual([undefined, undefined]);
+    expect(silent.words['de']['class_details.book.answer_lost']!.text).toContain('Wir wissen noch nicht');
   });
 
   it('lists the fields of a row where the book types an answer as a whole thing', async () => {

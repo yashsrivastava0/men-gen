@@ -2,7 +2,7 @@
 import type {
   AppModel, ComponentRecord, JourneyRecord, MessageRecord, PhoneRecord, RuleRecord, WordRecord,
 } from '../../contracts/index.ts';
-import { READY_WORDS } from '../ready-words.ts';
+import { READY_ENDS, READY_WORDS } from '../ready-words.ts';
 import { byKey, jump, pairs, screensOf, type Scope } from './scope.ts';
 
 export function rules(scope: Scope): Record<string, RuleRecord> {
@@ -54,21 +54,36 @@ export function words(scope: Scope): AppModel['words'] {
   return found;
 }
 
+/** `Says: “No internet.”` -> the sentence; '' when the text tells what happens instead of what is said. */
+const quoted = (text: string): string => /^says:\s*[“"]?(.+?)[”"]?$/i.exec(text.trim())?.[1] ?? '';
+
 /**
- * A sentence the book gives only beside its button ("works only when … else …") becomes a word too: nothing may be written
- * in the code, and without a key each such screen asked for one. In an app of one language; for more the book must give it.
+ * A sentence the book gives only beside its button becomes a word too: why it is grey, what it says when it is done, without
+ * internet, when no answer came. Nothing may be written in the code, so without a word each screen asked for one, or its
+ * button said nothing. The book's own sentences are of one language; an app of more gets only the ready ones.
  */
-export function addReasons(all: AppModel['words'], screens: AppModel['screens']): void {
-  const [words, other] = Object.values(all);
-  if (!words || other) return;
-  for (const s of Object.values(screens)) {
+export function addSentences(model: AppModel): void {
+  const languages = Object.entries(model.words);
+  const main = languages[0]?.[1];
+  if (!main) return;
+  const add = (key: string, at: string, texts: (language: string) => string | undefined) => {
+    const all = languages.map(([language]) => texts(language)?.trim() ?? '');
+    if (!main[key] && all.every((text) => text && !/[{}]/.test(text))) languages.forEach(([, words], i) => { words[key] = { text: all[i]!, at, placeholders: [], by: 'code' }; });
+  };
+  const own = (key: string, at: string, text: string) => { if (languages.length === 1) add(key, at, () => text); };
+  for (const s of Object.values(model.screens)) {
     for (const [id, a] of Object.entries(s.actions)) {
-      a.works_when.forEach((w, i) => {
-        const key = `${a.word}.not_${i + 1}`;
-        const text = w.says_otherwise.trim();
-        if (!a.word || !text || /[{}]/.test(text) || words[key] || Object.values(words).some((x) => x.text.trim() === text)) return;
-        words[key] = { text, at: id, placeholders: [], by: 'code' };
-      });
+      const name = `${s.name}.${id.replace(`${s.id}.`, '')}`; // Outcome looks a sentence up by the ID of its button (runtime/app/words/fill.ts)
+      a.works_when.forEach((w, i) => { if (!Object.values(main).some((x) => x.text.trim() === w.says_otherwise.trim())) own(`${name}.not_${i + 1}`, id, w.says_otherwise); });
+      const call = model.calls[a.call];
+      if (!call?.writes) continue;
+      own(`${name}.done`, id, a.says);
+      own(`${name}.no_internet`, id, quoted(a.no_internet));
+      own(`${name}.answer_lost`, id, quoted(a.answer_lost));
+      const ready = (texts: Record<string, string>) => (language: string) => texts[language.split('-')[0]!.toLowerCase()];
+      if (!a.answer_lost) add(`${name}.answer_lost`, id, ready(READY_ENDS.answer_lost));
+      const crash = Object.keys(call.errors).find((code) => call.errors[code]!.status === 500);
+      if (crash && !Object.entries(a.failures).some(([key, f]) => f.code === crash || key.endsWith(`.${crash}`))) add(`${name}.${crash}`, id, ready(READY_ENDS.failed));
     }
   }
 }

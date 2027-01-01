@@ -141,7 +141,7 @@ done.busy; done.outcome
 1. The lock is a plain flag set in the same tick as the press. React state is too slow: two taps in one frame both pass. One lock for each button and item, so task A does not lock task B.
 2. `newMark()` stays the same for the same try. A new one is made after a clear answer or when the values change. A draft stores its mark, so it survives a restart.
 3. Reloads, empties, shared writes and a jump the book wants happen even if the user has left the screen. Messages show only if it is still there.
-4. **Every message carries its book ID as `testID`:** the button ID plus `.done`, `.<failure code>`, `.answer_lost`, `.no_internet` or `.not_1` (why it is grey), for example `SCR-007.book.changed_meanwhile`. A sentence carried to another screen keeps the ID.
+4. **Every message carries its book ID as `testID`:** the button ID plus `.done`, `.<failure code>`, `.answer_lost`, `.no_internet` or `.not_1` (why it is grey), for example `SCR-007.book.changed_meanwhile`. A sentence carried to another screen keeps the ID. Where the book gives such a sentence only beside its button, intake makes it a word; for a lost answer and a crash there is a ready one.
 5. `atNextStart(job)` stores data (call, values, mark), not a function. It belongs to one user, is dropped at sign-out and removed after a clear answer.
 6. What to ask after a lost answer is screen behaviour (42 of 88 buttons in the sample say).
 

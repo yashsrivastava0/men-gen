@@ -125,7 +125,7 @@ Code makes browser checks **only from the structured fields** of the sheet's rec
 | TC-12 | opening the screen sends no writing call |
 | TC-13 | signed out, or not allowed, lands where the route says |
 | TC-14 | changed demo data and a second id change what is shown |
-| TC-15 | every pressable on the screen belongs to the sheet and has a visible effect |
+| TC-15 | every pressable on the screen belongs to the sheet (or stands inside a field of it, as a stepper's two buttons do) and has a visible effect |
 | TC-16 | no shown text holds `{`, `undefined`, `null`, `NaN` or `Invalid Date` |
 | TC-17 | the layout checks of section 7.13 |
 

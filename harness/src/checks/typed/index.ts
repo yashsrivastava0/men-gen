@@ -193,7 +193,10 @@ export function typedSpec(model: AppModel, screenId: string): string {
   test('TC-15', s.id, 'has nothing to press that the sheet does not name', everyday, [
     `const known = new Set<string>(${q([...knownIds(s)].sort())});`,
     `const found = await phone.id(${q(s.id)}).first().locator('[role="button"], button, input, textarea, [role="switch"], [role="checkbox"]').evaluateAll((all) => all.map((el) => el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'));`,
-    "expect(found.map((id) => id.split(':')[0]!).filter((id) => !known.has(id))).toEqual([]);"]);
+    // a ready field brings buttons of its own inside it: a stepper's .less and .more, a way to empty it
+    `const inside = ${q(Object.keys(s.inputs).map((k) => `${fullId(s.id, k)}.`).sort())} as string[];`,
+    "const foreign = [...new Set(found.map((id) => id.split(':')[0]!).filter((id) => !known.has(id) && !inside.some((field) => id.startsWith(field))))];",
+    "expect(foreign, `can be pressed, but no button of the sheet: ${foreign.join(', ')}`).toEqual([]);"]);
   test('TC-17', s.id, 'keeps its layout on a small phone and with large text', everyday, ['await atSmallAndLargeText(phone, async (p) => { await noSidewaysScroll(p); await nothingCutOff(p); });', 'await enoughContrast(phone);']);
   test('TC-18', s.id, 'keeps its text readable in dark mode', everyday, ['await inDarkMode(phone, async (p) => { await enoughContrast(p); });']);
   const refusable = new Set(Object.entries(model.phone).filter(([, p]) => p.screens.includes(s.id)).flatMap(([ability]) => PERMISSION[ability] ?? []));
