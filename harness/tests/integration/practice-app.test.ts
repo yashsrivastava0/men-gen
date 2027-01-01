@@ -4,8 +4,10 @@
  * tests of the gate. It says nothing about the conductor, the gate or the order in which work lands.
  * PRACTICE_BOOK=gym|box|bread runs one book only.
  */
+import { execFile } from 'node:child_process';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAppModelStore, pickExamples } from '../../src/app-model/index.ts';
 import { createChecks } from '../../src/checks/index.ts';
@@ -52,6 +54,7 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
   let appDir: string;
   let model: AppModel;
   let checks: CheckService;
+  const generators = createGenerators();
   let app: BuiltApp | null = null;
   const gaveUp: string[] = [];
   const logged: unknown[] = [];
@@ -77,7 +80,6 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
       }
     }
     await models.save(appDir, model);
-    const generators = createGenerators();
     await generators.generate(model, appDir);
     await generators.seed(model, appDir);
 
@@ -128,6 +130,33 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
       await running.stop();
       await rm(join(temp.dir, 'data'), { recursive: true, force: true });
     }
+  }, 4_500_000);
+
+  // the gate's own question (design 7.7): would this test also pass where nothing works?
+  it('every written screen test fails on a screen with every part drawn and nothing working, and on an empty one', async () => {
+    const screens = Object.keys(model.screens).sort();
+    const proves: string[] = [];
+    for (const kind of ['shell', 'placeholder'] as const) {
+      const dir = join(temp.dir, kind);
+      await promisify(execFile)('cp', ['-a', appDir, dir]);
+      for (const screen of screens) {
+        const source = kind === 'shell' ? generators.shell(model, screen) : generators.placeholder(model, screen, 'This screen is not built yet.');
+        await writeFile(join(dir, 'frontend/screens', screen, 'Screen.tsx'), source);
+      }
+      const built = await harness.trials.buildWeb(dir);
+      expect(built.ok ? [] : built.problems).toEqual([]);
+      if (!built.ok) continue;
+      const running = await harness.trials.serve(built.app, { mode: 'test', dataDir: join(temp.dir, `data-${kind}`) });
+      try {
+        const run = await harness.trials.runTests(running, { appDir: dir, testsDir: join(appDir, 'tests'), screens, typed: false, reruns: 0, model });
+        proves.push(...run.results.filter((r) => r.verdict === 'pass').map((r) => `${kind}: ${r.title}`));
+      } finally {
+        await running.stop();
+        await rm(dir, { recursive: true, force: true });
+        await rm(join(temp.dir, `data-${kind}`), { recursive: true, force: true });
+      }
+    }
+    expect(proves).toEqual([]);
   }, 4_500_000);
 
   it('the rule and call tests pass', async () => {
