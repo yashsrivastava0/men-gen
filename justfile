@@ -27,7 +27,7 @@ db-reset:
     uv run python scripts/dev_db.py reset
 
 # --- run ------------------------------------------------------------------
-# the whole flow with the website, or only the parts named (compass research spec web); practice unless LLM_MODE=live
+# the whole flow with the website, or only the parts named (compass research spec web); alone: verify [book], harness [book or app]; practice unless LLM_MODE=live
 flow *PARTS:
     uv run python scripts/flow.py {{PARTS}}
 
@@ -112,7 +112,7 @@ test-int: db-up
 scan-secrets:
     uv run pytest tests/security -q
 
-# Live batches: the lead / live-runner only. Needs LLM_MODE=live in the OUTER environment,
+# Live batches: the lead or the owner only. Needs LLM_MODE=live in the OUTER environment,
 # otherwise every live test skips itself (see root conftest.py).
 live-smoke:
     uv run pytest tests/live -m live -k smoke -q

@@ -17,7 +17,7 @@ An AI mobile-app builder. The user talks to it, it writes a plain-language Brief
 
 ## Read little
 
-At the start read only this file and `docs/implementation/CURRENT_STATE.md` (one page: where the work is, what is open). Then only what the task needs; `docs/README.md` is the index. Do not read whole: `docs/implementation/DECISIONS.md` (one line per decision: grep it; full old texts in `docs/implementation/archive/`), the archive, chat logs (`docs/ai/sessions/log/`), the product spec and `BRIEF.md` (the first version's design, historic where the code differs). Hand wide searches to a subagent.
+At the start read only this file and `docs/implementation/CURRENT_STATE.md` (one page: where the work is, what is open). Then only what the task needs: `docs/architecture/overview.md` is the product on one page, `docs/README.md` the index (31 KB: grep it), `docs/ai/skills/add-llm-call/SKILL.md` says how a model call is added. Do not read whole: `docs/implementation/DECISIONS.md` (one line per decision: grep it; full old texts in `docs/implementation/archive/`), the archive, chat logs (`docs/ai/sessions/log/`), the product spec and `BRIEF.md` (the first version's design, historic where the code differs). Hand wide searches to a subagent.
 
 @docs/ai/sessions/REFERENCE.md
 

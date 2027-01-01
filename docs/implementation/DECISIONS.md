@@ -523,3 +523,8 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-521 Compass: one question engine, 2027-01-01
 - D-522 Every branch is in `main` but the phase 5 one; old code removed, 2027-01-01
 - D-523 Work goes on on `main` (owner), 2027-01-02
+- D-524 The first version of the pipeline is removed: seven packages, three apps and their tests (owner), 2027-01-01
+- D-525 One heavy job at a time on a computer under 24 GB, over all sessions; `just ram` (owner), 2027-01-01
+- D-526 `just check` runs the tests near a change, sorted by part; whole suites run on GitHub, each part alone (owner), 2027-01-01
+- D-527 A session reads two short pages at the start; decisions are one line, old text is archived, docs_check holds the sizes (owner), 2027-01-01
+- D-528 Old design drafts, double exports and saved runs that nothing reads are removed from `docs/` (owner), 2027-01-01
