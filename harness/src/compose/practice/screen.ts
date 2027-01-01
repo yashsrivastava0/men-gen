@@ -57,17 +57,19 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
     const draw = (to: string[], element: string): number => to.push(part.modes.length
       ? `{!standInMode || ${part.modes.length === 1 ? `standInMode === ${q(part.modes[0]!)}` : `[${part.modes.map(q).join(', ')}].includes(standInMode)`} ? ${element} : null}`
       : element);
+    // an empty line is not drawn, and a mode names its parts whether or not there is a value to show
+    const filled = (inner: string): string => (part.modes.length ? `String((${inner}) ?? '') || '—'` : inner);
     const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other'].includes(v.type) && !v.many);
-    if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${speak(word, here, part.sources)}}</Txt>`);
-    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${shown(found)}}</Txt>`);
+    if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(speak(word, here, part.sources))}}</Txt>`);
+    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(shown(found))}}</Txt>`);
     else {
-      draw(target, `<Column testID=${testId(id(name), here)} />`);
+      draw(target, part.modes.length ? `<Txt testID=${testId(id(name), here)}>{'—'}</Txt>` : `<Column testID=${testId(id(name), here)} />`);
       out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
     }
     // a part that is the list itself ("each row shows …"): one line for each row, of what a person can read in it
     for (const rows of part.sources.map((x) => scope.wholeList(x)).filter((x): x is ListRef => x !== null)) {
       const texts = scope.rowTexts(rows);
-      if (texts.length) draw(rowsOf(rows).body, `<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')}</Txt>`);
+      if (texts.length) draw(rowsOf(rows).body, `<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{${filled(`[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')`)}}</Txt>`);
     }
   }
 
