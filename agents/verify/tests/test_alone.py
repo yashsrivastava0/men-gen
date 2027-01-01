@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import logging
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+import structlog
 from verify_support.book_sample import MAIN, sample
 
 from mde_core.errors import BudgetExceeded
@@ -24,9 +27,16 @@ from mde_verify_agent.__main__ import (
 
 
 @pytest.fixture(autouse=True)
-def _practice(monkeypatch: pytest.MonkeyPatch) -> None:
+def _practice(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("MDE_ENV_FILE", "")
     monkeypatch.setenv("LLM_MODE", "mock")
+    before, root = structlog.get_config(), logging.getLogger()
+    handlers, level = root.handlers[:], root.level
+    yield
+    # main() sends the log of the whole process to this test's stderr, which is closed when the test ends
+    structlog.configure(**before)
+    root.handlers[:] = handlers
+    root.setLevel(level)
 
 
 def _write(folder: Path, book: Any) -> Path:
