@@ -21,6 +21,14 @@ it('the lock of a killed process that was not collected yet is taken over; the l
     lockFolder(folder)();
     writeFileSync(join(folder, 'store.lock'), String(parent.pid));
     expect(() => lockFolder(folder)).toThrow(/in_use/);
+    if (process.platform === 'linux') {
+      // in a box the numbers start again: the killed server's number is another program's now, which began at another time
+      writeFileSync(join(folder, 'store.lock'), `${process.pid} 1`);
+      const unlock = lockFolder(folder);
+      expect(readFileSync(join(folder, 'store.lock'), 'utf8')).toMatch(new RegExp(`^${process.pid} \\d\\d+$`));
+      expect(() => lockFolder(folder)).toThrow(/in_use/); // its own, and still held
+      unlock();
+    }
   } finally {
     parent.kill('SIGKILL');
     rmSync(folder, { recursive: true, force: true });
