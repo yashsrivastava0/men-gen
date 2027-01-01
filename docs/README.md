@@ -195,6 +195,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [implementation/PROMPT-verify.md](implementation/PROMPT-verify.md): the prompt for building Verify alone (2027-01-01)
 - [implementation/PROMPT-spec-agent.md](implementation/PROMPT-spec-agent.md): the prompt for improving the Spec agent alone (2026-12-31)
 - [implementation/PROMPT-compass-agent.md](implementation/PROMPT-compass-agent.md): the prompt for building the Compass agent alone, on Haiku only (2026-12-31)
+- [implementation/PLAN-compass-old-code-removal.md](implementation/PLAN-compass-old-code-removal.md): what still runs of Compass's older code and how to remove it (2027-01-01, proposed, not started)
 - [implementation/AGENTS-CHECKLIST.md](implementation/AGENTS-CHECKLIST.md): **agents 1 to 4, the owner's decisions and the work they create** (2026-12-31): Compass, Research, Spec and Verify checklists, what is parked, how to test
 - [implementation/PROGRESS.md](implementation/PROGRESS.md): checklist, ticked with commit hashes
 - [implementation/DECISIONS.md](implementation/DECISIONS.md): decision log (D-001 onward)
