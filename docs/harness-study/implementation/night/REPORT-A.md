@@ -5,7 +5,7 @@ Session A of the night of 2027-01-01 (cloud, Linux, no live call). Brief: [A-who
 ## Verdict
 
 **In practice mode both books go the whole way, to "finished, on a database"** (13:13 UTC). No live call was made, so nothing here says how a real model does.
-What is still running: typing the commands by hand, the unit tests and two short integration tests.
+What is still running: the last two typed commands (`backend`, then `approve preview2`).
 
 ## Results
 
@@ -16,9 +16,9 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 | 1. Practice screens with modes | written | a Box by Box practice build: 20 of 20 screens done, no placeholder (the run was killed halfway and resumed with `resume`) |
 | 2. Gym book stops at phase 2b | gone | the gym build reaches the first preview with every screen done |
 | 3. Changes and repairs can land | work | the gym walk: words, corners, a new field, a removed button, a new screen, then back to the first preview |
-| 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests; `backend-join` passed before the later changes to the join and the move. Not seen in a whole build: no walk had a placeholder |
+| 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests, and `backend-join` 7 of 7 on the final code. Not seen in a whole build: no walk had a placeholder |
 | 5. Held change: try again / drop | both act | unit tests; not tried on a really held change |
-| 6. Command line `approve`, `answer`, `backend` | added; phase 6 entered | unit tests. `status` and `resume` typed on a stopped build; the three new commands were not |
+| 6. Command line `approve`, `answer`, `backend` | work; phase 6 entered | typed for real on a fresh build of the gym book: `build --no-web`, `approve examples`, `status`, `resume`, `wish`, `answer` (refused while two questions were open, then acted), `backend` (still running) |
 | 7. One test walks the whole way | done; for Box by Box partly by hand | Gym: `practice-build` 16 of 16 from scratch on the final code (2 hours, ended 12:56 UTC): five changes, restore, "Build backend", "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed in the test on earlier code; its server build would not have made the test's 4-hour limit, so I stopped the test and resumed the build from the command line on the final code. It ended "finished" at 13:13 UTC: 111 tasks done, none held or placeholder, 20 of 20 screens, on the database, all 14 journeys passed the whole-app check earlier in the build and none is listed as untried. Not checked there: the health page of the second preview |
 | 8. Open D rows D2, D5, D14, D15 | already done before this session | commits `9b2a4189`, `77aae238` |
 
@@ -95,6 +95,13 @@ A second review round (three readers of the whole night's diff) found these, fix
 | Held or retried tasks counted as built or as placeholders | wrong tiles, report and journeys |
 | After the switch the person was never told what stayed behind | silent |
 
+Typing the commands for real found two more, fixed in `1ed71641`:
+
+| Bug | What it did |
+| --- | --- |
+| While a change waited for an answer, an empty job ran every tick (older than this session) | the build never said it needs a person, and `wish` never returned |
+| A command on a stopped build | said only "The builder is not running yet" |
+
 ## Open D rows of START-HERE
 
 D2, D5, D14 and D15 (item 8 of the brief) were already done before this session, by commits `9b2a4189` and `77aae238`. The table in START-HERE still says "open". I did not edit it.
@@ -116,7 +123,7 @@ The “Money” line of `status` in a practice build (for example USD 1.48) is t
 
 All commands run in `harness/`, with Node 24 (`export PATH=/opt/node24/bin:$PATH` on a cloud machine). Practice mode is the default: no key, no cost.
 
-A build of the small gym book, from the command line (these commands are read from the code; not yet typed in this order):
+A build of the small gym book, from the command line, in the order they were typed:
 
 ```bash
 node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name night-a-gym --country DE --currency EUR --allow-unverified-hash --no-web
@@ -130,6 +137,16 @@ Then, on the same build (`night-a-gym` is in `harness/builds/`):
 
 ```bash
 node src/cli/main.ts status night-a-gym
+```
+
+A wish the practice model has to ask about, then its answer (`status` shows the question's ID; with one open question `--question` is not needed):
+
+```bash
+node src/cli/main.ts wish night-a-gym "don't remove \"Class details\""
+```
+
+```bash
+node src/cli/main.ts answer night-a-gym 1 --question <ID from status>
 ```
 
 ```bash
@@ -160,10 +177,12 @@ PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integ
 
 - **Building the server is slow.** After each area, the tests of every screen run twice (in memory and on the database). On Box by Box one run is about 12 minutes (807 tests, measured), so an area takes 25 to 30. A live build runs the same checks.
 - One build at a time per computer, and one preview port: the commands below need no other build running.
+- If a journey test was never written, the whole-app check stops the build, and "Try again" on that card does not write it.
+- One unit test failed once while two builds were running and passed on the next run. I did not capture which.
+- `backend-join.test.ts` had not run since the review fixes and failed 2 of 7. Its set-up lacked things a real build has; no assertion changed.
 - On Linux, intake says the box around a worker's commands does not work "on this Mac".
 - Practice screens are stand-ins. Some show the wrong text (a child's next task shows the draft's title), and a mode is shown because a test names it, not because the data says so.
 - The third stand-in book (Morning Bread, not in the brief) does not build: three screens are refused and some call tests fail. Not looked into.
-- Typed on a saved build: `status`, `resume`, and refusals of `approve` and `answer`. An `answer` that acts and `backend` were tested as code only.
 - A rename of a thing that also drops a field and moves no row is not caught by the start.
 - A sign-up with none of A26's three signs is not seen as one.
 - A build made in practice and then checked live would be flagged by `BK-mode`.
