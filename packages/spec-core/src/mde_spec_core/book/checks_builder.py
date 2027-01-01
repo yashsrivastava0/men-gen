@@ -18,6 +18,7 @@ from .builder import (
     says_refusal,
 )
 from .checking import Check, CheckInput, Finding
+from .checks_intake import not_said_yet
 from .looks import BUTTON_ROLES, COLOUR_ROLES, TEXT_ROLES
 from .screens import ScreenWorks
 from .texts import snake
@@ -135,6 +136,7 @@ def builder_reads(ci: CheckInput) -> list[Finding]:
     book = ci.book
     return [
         *_one_each(book),
+        *not_said_yet(ci),
         *_messages(book),
         *_abilities(book),
         *_colours(book),

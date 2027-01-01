@@ -403,6 +403,29 @@ def test_a_decision_for_two_screens_and_a_contradiction_reach_the_other_sheet_in
     assert not [f for f in run.book.flags if f.code == "critic" and f.where == there]
 
 
+def test_a_repaired_sheet_that_names_nothing_is_mended_once_more(small, written):
+    """The repair mends one source and brings another that leads nowhere: the builder would refuse the whole book."""
+    here, asked = "SCR-001", list[str]()
+
+    def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = handle(given)
+        if given.asked and here in given.screens:
+            asked.append(given.questions)
+            source = "fixed" if "madeUp.second" in given.questions else "madeUp.second"
+            out.parts = [ws.PartRow(screen=here, key=key, what="a line", format="", missing="", longest="", sources=[source], from_lines=[])]  # fmt: skip
+        return out
+
+    run = written(small, "book_anchors", "book_screens")
+    part = run.book.work(here).parts[0]
+    key = part.id.partition(".")[2]
+    part.sources = ["madeUp.first"]
+    run.ctx.runner.answers.update({W: script})  # type: ignore[union-attr]
+    steps(run, "book_check")
+    assert len(asked) == 2 and "madeUp.first" in asked[0] and "madeUp.second" in asked[1]
+    assert next(p for p in run.book.work(here).parts if p.id == part.id).sources == ["fixed"]
+    assert not [f for f in run.book.flags if f.where == part.id and "no source" in f.text]
+
+
 def test_what_the_critic_calls_wrong_goes_to_whoever_wrote_it(small, written):
     """Two sheets were right and the name book was not; and of two decisions that contradict each other one is replaced, so
     that no third one stands beside them."""

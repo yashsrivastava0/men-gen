@@ -67,7 +67,6 @@ KNOWN_SLOW = frozenset(
         "mde_spec_agent.lanes.book.character.lines._BECAUSE[0]",
         "mde_spec_agent.lanes.book.character.lines._WORDS[0]",
         "mde_spec_agent.views.journey._ARROW[0]",
-        "mde_spec_core.book.builder._AND[0]",
         "mde_spec_core.book.builder._SENDS[0]",
         "mde_spec_core.book.builder._WORRY[0]",
         "mde_spec_core.book.calculator._TOKEN[0]",

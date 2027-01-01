@@ -15,6 +15,7 @@ import yaml
 
 from .base import Line, Rec
 from .book import Book
+from .builder_refs import mend_names, mend_writes, one_call_each
 from .checks_screens import source_problem
 from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
 from .screens import Motion, ScreenWorks
@@ -352,8 +353,6 @@ def _motion(book: Book) -> None:
 # name the app can fill (its fill() takes letters, digits, _ and dots). Writers sometimes write a little more than that.
 _BRACES = re.compile(r"\{([^{}\n]{1,80})\}")
 _FILLABLE = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
-_BRACKETED = re.compile(r"\([^()]*\)")
-_AND = re.compile(r"\s*(?:,|;|\band then\b|\bthen\b|\band\b)\s*")
 
 
 def value_name(said: str) -> str:
@@ -422,20 +421,6 @@ def _plain_sources(book: Book) -> None:
                         a.does = _noted(a.does, name.strip(), found[1])
 
 
-def _one_call_each(book: Book) -> None:
-    """A button that "calls" two reads and sends nothing only loads them again: it names no call and reloads both."""
-    for works in book.works:
-        for a in works.actions:
-            if not a.operation or book.operation(a.operation) is not None or a.sends:
-                continue
-            names = [x for x in _AND.split(_BRACKETED.sub("", a.operation).strip()) if x]
-            calls = [book.operation(x) for x in names]
-            if len(names) < 2 or any(c is None or c.method != "GET" for c in calls):
-                continue  # a write, or words that are no call: a writer has to say what is meant
-            a.reloads = list(dict.fromkeys([*a.reloads, *names]))
-            a.operation = ""
-
-
 def _one_id_each(book: Book) -> None:
     """A part and a button (or input) with one key are two elements: the part gets a key of its own, with its words and
     its place. Paths, failures and ``typed.<key>`` keep pointing at the button or input."""
@@ -487,8 +472,9 @@ def fit_for_builder(book: Book) -> None:
         book.app = [x for x in book.app if x.id != PLATFORM_LINE]
         book.app.append(Line(id=PLATFORM_LINE, topic="platform", text=PLATFORM_TEXT, origin="usual", reason="added: the package says nothing about the platform"))  # fmt: skip
     _plain_sources(book)
-    _one_call_each(book)
+    one_call_each(book)
     _one_id_each(book)
+    mend_names(book)
     _value_names(book)
     _take_back_added_rules(book)
     _messages(book)
@@ -496,3 +482,4 @@ def fit_for_builder(book: Book) -> None:
     _look(book)
     _motion(book)
     _choices(book)
+    mend_writes(book)

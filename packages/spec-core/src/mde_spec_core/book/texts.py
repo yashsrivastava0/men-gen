@@ -234,7 +234,9 @@ def places(book: Book, worded: Iterable[Word] = ()) -> list[Place]:
                     add_told(f"{screen}.{middle}{name}.{ending}", text, record.id)
         for line in w.handover:  # the sentence the next screen says
             for text in told(line.text):
-                add_told(f"{screen}.hands_over", text, line.id)
+                add_told(
+                    f"{screen}.hands_over", text, w.id
+                )  # the builder knows no place for a line
     for r in book.routes:
         if r.main_place and book.in_scope(r.id):
             add(f"main_place.{r.name}", briefs.get(r.id), "name", r.id)

@@ -32,6 +32,7 @@ from mde_spec_core.book.works import Decision
 Orders = Sequence[Sequence[str]]
 Questions = Mapping[str, Sequence[str]]  # screen -> what is still open there
 FIRST, AGAIN, DEEPER, REPAIR, PLACES = 1, 2, 3, 4, 5
+LAST = 7  # the second repair; 6 is the verifying's
 NOT_SAID = ": not said: "
 
 

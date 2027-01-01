@@ -539,3 +539,4 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-536 Cloud browser: `MDE_CHROMIUM` names another Chromium; recordings use the system ffmpeg, 2027-01-01
 - D-537 Phase 6 is a new cloud session on `mem-gen2`, not the moved Phase 5 one: Meta only, at most USD 10 (owner's budget 15), pushed to `main`; replaces D-511, 2027-01-02
 - D-538 Harness: Meta's Muse models stand first in the default tiers; with one vendor a busy or refusing model falls back to another model of it, 2027-01-01
+- D-539 Spec mends names that lead nowhere by code (two writes in one button become one call) and asks the harness's intake questions itself; the harness's checks stay as strict, 2027-01-01
