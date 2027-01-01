@@ -8,10 +8,22 @@ import type { AppModel, TaskRecord } from '../../contracts/index.ts';
 
 export const isScreen = (t: TaskRecord): boolean => t.kind === 'screen' || t.kind === 'example';
 
+// asked many times in one sort, each second: worked out once for each model
+const firstJourneys = new WeakMap<AppModel, Map<string, string>>();
+function firstJourney(model: AppModel, screen: string): string | undefined {
+  let known = firstJourneys.get(model);
+  if (!known) {
+    firstJourneys.set(model, (known = new Map()));
+    for (const id of Object.keys(model.journeys ?? {}).sort()) {
+      for (const step of model.journeys[id]!.steps) if (!known.has(step.screen)) known.set(step.screen, id);
+    }
+  }
+  return known.get(screen);
+}
+
 /** The lane of a screen task. A screen on no journey stays with its group. */
 export function laneOf(model: AppModel | null, t: Pick<TaskRecord, 'screen' | 'group'>): string {
-  const journeys = model?.journeys ?? {};
-  const first = t.screen ? Object.keys(journeys).sort().find((id) => journeys[id]!.steps.some((s) => s.screen === t.screen)) : undefined;
+  const first = model && t.screen ? firstJourney(model, t.screen) : undefined;
   return first ?? t.group ?? t.screen ?? '';
 }
 

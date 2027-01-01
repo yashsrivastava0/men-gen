@@ -16,7 +16,7 @@ export function level(v: View, t: TaskRecord): number {
   if (t.brief.freeze) return 0; // a frozen part is a shared fault
   if (t.brief.dispute || t.brief.answers) return 1;
   if (t.kind === 'example' || t.brief.hard) return 2;
-  if (t.kind === 'screen') return v.tasks.some((o) => isScreen(o) && laneOf(v.model, o) === laneOf(v.model, t) && isOpen(o)) ? 3 : 2;
+  if (t.kind === 'screen') return v.tasks.some((o) => isScreen(o) && isOpen(o) && laneOf(v.model, o) === laneOf(v.model, t)) ? 3 : 2;
   if (t.kind === 'tests' || t.kind === 'journey-tests') return 4;
   return t.kind === 'review' ? 5 : 3;
 }
