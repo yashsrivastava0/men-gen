@@ -28,17 +28,18 @@ const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a pe
 /**
  * What `--answers yes` says next. The first option of a question is the recommended one, for an approval the yes. A change
  * on hold waits for a person: its first option tries the same work again, which costs money and may fail the same way.
+ * `left`: questions that came back too often; they stay open for a person while the other work goes on.
  */
-export function nextYes(s: BuildSnapshot): UserAction | null {
-  const question = s.questions.find((q) => q.answer === null && q.options.length > 0 && !q.id.startsWith('held:'));
+export function nextYes(s: BuildSnapshot, left: ReadonlySet<string> = new Set()): UserAction | null {
+  const question = s.questions.find((q) => q.answer === null && q.options.length > 0 && !q.id.startsWith('held:') && !left.has(q.id));
   if (question) return { do: 'answer', question: question.id, text: question.options[0]! };
   if (s.build.phase === '6' && s.build.store === 'memory' && s.build.status === 'needs_user') return { do: 'build-backend' };
   return null;
 }
 
 /** The next question that is still open, without the steps that a yes starts by itself. */
-export function nextOpen(s: BuildSnapshot): UserAction | null {
-  const next = nextYes(s);
+export function nextOpen(s: BuildSnapshot, left: ReadonlySet<string> = new Set()): UserAction | null {
+  const next = nextYes(s, left);
   return next?.do === 'answer' ? next : null;
 }
 
@@ -85,6 +86,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
   let forget = async () => {};
   let first = o.first ?? null;
   const given = new Map<string, number>();
+  const left = new Set<string>();
   let fault: string | null = null; // Studio only: why the builder broke
   const exit = () => (fault ? EXIT.broke : exitOf(conductor.snapshot()));
   try {
@@ -128,21 +130,27 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         if (!answer.ok) return EXIT.refused;
         continue;
       }
-      let yes = o.yes ? nextYes(s) : null;
+      let yes = o.yes ? nextYes(s, left) : null;
       if (yes) {
+        let answered = false;
         // every open question is answered before work goes on: what follows the answers then runs side by side
         while (yes) {
           const about = yesAbout(conductor.snapshot(), yes);
           given.set(about, (given.get(about) ?? 0) + 1);
           if (given.get(about)! > SAME_ANSWER_MAX) {
             ctx.out('The same question came back again. A person has to look.');
-            return EXIT.waits;
+            if (yes.do !== 'answer') return EXIT.waits;
+            left.add(yes.question);
+            yes = nextOpen(conductor.snapshot(), left);
+            continue;
           }
           const answer = await conductor.act(yes);
           ctx.out(`Answered for you: ${yes.do === 'answer' ? plain(yes.text) : 'build the backend'}. ${plain(answer.say)}`);
           if (!answer.ok) return EXIT.waits;
-          yes = yes.do === 'answer' ? nextOpen(conductor.snapshot()) : null;
+          answered = true;
+          yes = yes.do === 'answer' ? nextOpen(conductor.snapshot(), left) : null;
         }
+        if (!answered) return EXIT.waits; // only questions for a person are left
         continue;
       }
       if (!page || o.yes) return exitOf(s);

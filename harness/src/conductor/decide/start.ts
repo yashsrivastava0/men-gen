@@ -4,7 +4,7 @@ import { contains } from '../../core/index.ts';
 import { handsOver, isScreen, laneOf } from './lanes.ts';
 import { dependencies, inOrder } from './priority.ts';
 import { jobFor } from './retry.ts';
-import { isOpen, type Action, type View } from './view.ts';
+import { goesWithout, isOpen, type Action, type View } from './view.ts';
 
 export const takesSeat = (t: { role: string }): boolean => t.role !== 'shared-fixer' && t.role !== 'editor';
 export const overlap = (a: string[], b: string[]): boolean => a.some((x) => b.some((y) => contains(x, y) || contains(y, x)));
@@ -14,7 +14,7 @@ export function leaseFree(v: View, t: TaskRecord): boolean {
 }
 
 export const dependenciesMet = (v: View, t: TaskRecord): boolean =>
-  dependencies(v, t).every((d) => d.status === 'done' || d.status === 'placeholder');
+  dependencies(v, t).every((d) => d.status === 'done' || d.status === 'placeholder' || goesWithout(d));
 
 /** At most `lanes_per_group` screens of a lane are written at once, and never one next to another in a journey (lanes.ts). */
 export function laneFree(v: View, t: TaskRecord): boolean {

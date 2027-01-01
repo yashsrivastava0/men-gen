@@ -88,6 +88,11 @@ export type Action =
 
 export const FINAL = new Set(['done', 'placeholder', 'failed', 'cancelled']);
 export const isOpen = (t: TaskRecord): boolean => ['running', 'waiting', 'publishing'].includes(t.status);
+/**
+ * Work the app can do without: when its tries are used up, nobody waits for it and nobody is asked. What is missing is
+ * said in the honest list (snapshot). A screen without written tests is still judged by every check made by code.
+ */
+export const goesWithout = (t: TaskRecord): boolean => t.status === 'failed' && t.change === null && ['tests', 'review'].includes(t.kind);
 export const keyOf = (t: TaskRecord): string => String(t.brief.key ?? t.id);
 
 /** The newest task of a key: a "try again" makes `key~2`, which stands for `key`. */

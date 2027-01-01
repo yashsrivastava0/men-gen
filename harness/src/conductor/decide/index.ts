@@ -5,7 +5,7 @@ import { placeholders, type PhasePlan } from '../phases/plan.ts';
 import { dependencies } from './priority.ts';
 import { repair } from './repair.ts';
 import { startTasks } from './start.ts';
-import { answerOf, asked, byKey, FINAL, keyOf, type Action, type View } from './view.ts';
+import { answerOf, asked, byKey, FINAL, goesWithout, keyOf, type Action, type View } from './view.ts';
 
 const JOB_TRIES = 3; // the first run and 2 retries, then a person is asked
 const REPAIR_PHASES = new Set(['2b', '3', '4', '5', 'preview1', '6', '7', 'preview2']);
@@ -75,7 +75,7 @@ function missingTasks(v: View, plan: PhasePlan): Action[] {
 function dependants(v: View): Action[] {
   const actions: Action[] = [];
   for (const t of v.tasks) {
-    const bad = dependencies(v, t).filter((d) => d.status === 'failed' || d.status === 'cancelled');
+    const bad = dependencies(v, t).filter((d) => (d.status === 'failed' && !goesWithout(d)) || d.status === 'cancelled');
     if (t.status === 'pending' && bad.length) actions.push({ do: 'end', task: t.id, status: 'blocked', say: `It needs "${bad[0]!.title}", which did not work.` });
     if (t.status === 'blocked' && t.brief.blocked_by === 'dependency' && bad.length === 0) actions.push({ do: 'unblock', task: t.id });
   }
@@ -93,7 +93,7 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
   return v.tasks.filter((t) => byKey(v, keyOf(t).split('~')[0]!) === t && !t.brief.by_code)
     .filter((t) => (t.status === 'blocked' && t.brief.blocked_by !== 'dependency')
       || (t.status === 'needs_user' && !t.waiting_on)
-      || (t.status === 'failed' && !['fix', 'review', 'change'].includes(t.kind) && t.change === null)
+      || (t.status === 'failed' && !goesWithout(t) && !['fix', 'shared-fix', 'change'].includes(t.kind) && t.change === null)
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
       id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
