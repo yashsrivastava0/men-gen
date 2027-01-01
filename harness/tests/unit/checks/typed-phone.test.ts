@@ -44,6 +44,7 @@ describe('typed checks of a button that needs something first', () => {
     const text = typedSpec(model, 'SCR-003');
     const at = (key: string): string => (key.startsWith('SCR-003.') ? key : `SCR-003.${key}`);
     expect(text).toContain('await phone.type("SCR-003.pin", "1234");'); // TC-03 types digits where only digits go in
+    expect(text).toContain(`await ready(phone, "SCR-003.pin", [], [`); // an input may show only after a step
     expect(text).toContain(`await ready(phone, "${at(second![0])}", [["SCR-003.pin","1234"]], [["${at(first![0])}",[]]]);`);
     expect(text).toContain('async function ready(phone: Phone');
   });

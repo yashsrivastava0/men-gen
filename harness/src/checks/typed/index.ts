@@ -82,10 +82,6 @@ export function typedSpec(model: AppModel, screenId: string): string {
     test('TC-16', item, 'shows no left-over of the code', [mode], ['await noBrokenText(phone);']);
   }
   const inputs = new Map(Object.entries(s.inputs).map(([k, i]) => [fullId(s.id, k), i]));
-  for (const [id, i] of inputs) {
-    const typed = /^(text|long[_ ]text)$/i.test(i.type) ? sample(i) : null;
-    if (typed !== null) test('TC-03', id, 'takes what is typed', [id.slice(s.id.length + 1), ...everyday], [`await phone.type(${q(id)}, ${q(typed)});`, `await expect(phone.id(${q(id)}).first()).toHaveValue(${q(typed)});`]);
-  }
   // A button may be grey until what it sends is typed, or show only after another button of the same screen (a
   // dialog, a second step). Both are read from the sheet: `sends` names the inputs, `leads_to` who stays here.
   const fillsOf = (a: (typeof actions)[number]): [string, string][] => Object.values(a.a.sends).flatMap((from) => {
@@ -96,10 +92,15 @@ export function typedSpec(model: AppModel, screenId: string): string {
     return typed === null ? [] : [[id, typed] as [string, string]];
   });
   const steps = actions.filter((x) => !x.a.leads_to || x.a.leads_to === s.id).sort((x, y) => Number(!!x.call) - Number(!!y.call));
-  const ready = (a: (typeof actions)[number]): string[] => {
-    const before = steps.filter((x) => x.at !== a.at).map((x) => [x.at, fillsOf(x)]);
-    return fillsOf(a).length || before.length ? [`await ready(phone, ${q(a.at)}, ${q(fillsOf(a))}, ${q(before)});`] : [];
+  const reach = (at: string, fills: [string, string][]): string[] => {
+    const before = steps.filter((x) => x.at !== at).map((x) => [x.at, fillsOf(x)]);
+    return fills.length || before.length ? [`await ready(phone, ${q(at)}, ${q(fills)}, ${q(before)});`] : [];
   };
+  const ready = (a: (typeof actions)[number]): string[] => reach(a.at, fillsOf(a));
+  for (const [id, i] of inputs) {
+    const typed = /^(text|long[_ ]text)$/i.test(i.type) ? sample(i) : null;
+    if (typed !== null) test('TC-03', id, 'takes what is typed', [id.slice(s.id.length + 1), ...everyday], [...reach(id, []), `await phone.type(${q(id)}, ${q(typed)});`, `await expect(phone.id(${q(id)}).first()).toHaveValue(${q(typed)});`]);
+  }
   if (actions.length) {
     test('TC-04', s.id, 'every button can be reached and is large enough', everyday, [
       'const here: string[] = [];', `for (const id of ${q(actions.map((a) => a.at))}) if ((await phone.id(id).count()) > 0) here.push(id);`,
