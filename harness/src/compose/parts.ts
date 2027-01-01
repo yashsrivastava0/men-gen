@@ -10,6 +10,7 @@ import { createBackend } from '../backend/index.ts';
 import { createAdditions } from '../changes/addition/index.ts';
 import { createChanges, createRequests, routeDone } from '../changes/index.ts';
 import { createChecks } from '../checks/index.ts';
+import { testsFor } from '../checks/checklist.ts';
 import { createConductor } from '../conductor/index.ts';
 import { Tasks } from '../conductor/tasks.ts';
 import { createContext } from '../context/index.ts';
@@ -91,7 +92,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
   const models = createAppModelStore();
   const generators = createGenerators();
   const skills = createSkills(join(HARNESS_ROOT, 'skills'));
-  const context = createContext({ paths, config, skills, roleOf: withExtraSkills(roleOf, config.settings.skills), opHelp: opHelpFor });
+  const context = createContext({ paths, config, skills, roleOf: withExtraSkills(roleOf, config.settings.skills), opHelp: opHelpFor, testsFor });
   const answers = typeof o.practice === 'object' ? o.practice.answers : practiceAnswers({ paths, state });
   const modelPort = createModelPort({
     config, state, clock, env, ...(config.live ? {} : { practice: createPracticeModel(defaultPractice(answers)) }),

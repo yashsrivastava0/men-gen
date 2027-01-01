@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import sharp from 'sharp';
-import type { BuildPaths, ContextBuilder, FaultRecord, HarnessConfig, Picture, RoleDefinition, RoleName, TaskRecord } from '../contracts/index.ts';
+import type { AppModel, BuildPaths, ContextBuilder, FaultRecord, HarnessConfig, Picture, RoleDefinition, RoleName, TaskRecord } from '../contracts/index.ts';
 import { listFiles, sha256 } from '../core/index.ts';
 import { anchorPicture } from './anchor.ts';
 import { appBlock } from './app-block.ts';
@@ -12,7 +12,7 @@ import { handoverText, noteText } from './notes.ts';
 import { recentLooks } from './recent-looks.ts';
 import { prompt, roleBlock } from './role-block.ts';
 import { renderSheet } from './sheet/index.ts';
-import { faultNote, taskBlock } from './task-block.ts';
+import { faultNote, taskBlock, type ScreenTests } from './task-block.ts';
 import { clean, tokensOf } from './text.ts';
 
 export interface SkillText { name: string; text: string; /** the line by which a listed skill is chosen */ description?: string }
@@ -25,6 +25,8 @@ export interface ContextDeps {
   opHelp?(role: RoleName): string;
   /** the tool list as sent, only to count its size */
   toolText?(role: RoleName): string;
+  /** what the test writer of a screen is asked for: its tests and starting states (checks/checklist) */
+  testsFor?(model: AppModel, screen: string): ScreenTests;
 }
 
 const WANTS_PICTURES = new Set<RoleName>(['art-director', 'kit', 'reviewer']);
@@ -76,7 +78,7 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       const since = Math.min(app.revision, text.revision, shared.revision);
       const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root) : '';
       const own = await taskBlock({
-        task, role, model, appDir, paths: deps.paths, inGroup: group.names,
+        task, role, model, appDir, paths: deps.paths, inGroup: group.names, ...(deps.testsFor ? { testsFor: deps.testsFor } : {}),
         notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
       const anchor = await anchorPicture(deps, task, model);

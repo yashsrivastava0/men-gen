@@ -73,6 +73,11 @@ describe('a batch (design 4.12)', () => {
     expect([weak!.verdict, good!.verdict]).toEqual(['fail', 'pass']);
     expect(weak!.text).toContain('proves_nothing');
   });
+  test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
+    const before = w.calls.tests;
+    const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);
+    expect([only!.verdict, w.calls.tests - before]).toEqual(['pass', 0]);
+  });
   test('backend tasks are judged one at a time, each on a new database', async () => {
     const serve = w.deps.trials.serve;
     const open = new Set<string>(), found: string[][] = [];

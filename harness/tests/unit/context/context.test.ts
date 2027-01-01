@@ -8,6 +8,7 @@ import type { AppModel, HarnessConfig, SharedNote, TaskRecord } from '../../../s
 import { ROLES } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT, buildPaths, newId } from '../../../src/core/index.ts';
 import { planBackend } from '../../../src/backend/plan.ts';
+import { testsFor } from '../../../src/checks/checklist.ts';
 import { createContext } from '../../../src/context/index.ts';
 import { fence } from '../../../src/context/text.ts';
 import { roleOf } from '../../../src/roles/index.ts';
@@ -167,5 +168,27 @@ describe('a test writer asked about a test (B4)', () => {
     expect(asked).toContain('If both are right, change nothing and call done');
     expect(asked).toContain(`tests/${screen}/states/`);
     expect((await context.build(task({ role: 'test-writer', kind: 'tests', screen }), o)).task).not.toContain('Judging a test');
+  });
+});
+
+describe('what the test writer is given (C1)', () => {
+  it('the tests and worlds to write, its screen only, and the testing API without skills it does not need', async () => {
+    const { model, paths } = await setUp(sampleNames[0]!);
+    const context = createContext({ paths, config: { settings: { pictures: { max: 12, max_side_px: 1568 } } } as HarnessConfig, roleOf, skills: createSkills(join(HARNESS_ROOT, 'skills')), testsFor });
+    const screen = Object.keys(model.screens).find((id) => testsFor(model, id).tests.length && Object.keys(model.screens[id]!.modes).length)!;
+    const built = await context.build(task({ role: 'test-writer', kind: 'tests', screen, screens: [screen] }), { appDir: paths.live, model, notes: [] });
+    expect(built.task).toContain(`# What to write for ${screen}, and no more`);
+    for (const t of testsFor(model, screen).tests) expect(built.task).toContain(`- ${t.id} (${t.why})`);
+    for (const w of testsFor(model, screen).worlds) expect(built.task).toContain(`- ${w.name}.json:`);
+    expect(built.task).not.toContain('{not needed}');
+    expect(built.system[1]).toContain('# The testing API, all of it');
+    expect(built.system[1]).not.toMatch(/# Skill: (depth|journeys|demo-data)/);
+  });
+  it('the testing API names only what the runtime has', async () => {
+    const api = await readFile(join(HARNESS_ROOT, 'src/context/prompts/testing-api.txt'), 'utf8');
+    const source = (await Promise.all(['world.ts', 'phone.ts', 'server-link.ts'].map((f) => readFile(join(HARNESS_ROOT, 'template/runtime/testing', f), 'utf8')))).join('\n');
+    const named = [...api.matchAll(/\b(?:world|phone)\.(\w+)(?:\.(\w+))?/g)].flatMap((m) => [m[1]!, m[2] ?? '']).filter(Boolean);
+    expect(named.length).toBeGreaterThan(15);
+    for (const name of named) expect(source, name).toMatch(new RegExp(`(^|[\\s{,|'])${name}\\??[(:<]`, 'm'));
   });
 });

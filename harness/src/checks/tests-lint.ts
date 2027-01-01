@@ -55,10 +55,17 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     if (missing.length) say(path, null, `This starting state does not say what the screen opens with. Add "route": {"name": …, "values": {${missing.map((n) => `"${n}": <an ID of your rows>`).join(', ')}}}. For a "not found" world give an ID that no row has.`);
   }
 
+  // screens that still hold the placeholder made by code: only their title is there
+  const unbuilt = new Set<string>();
+  for (const id of Object.keys(model.screens)) {
+    if (/^export const isStub = true;/m.test(await readFile(join(appDir, 'frontend/screens', id, 'Screen.tsx'), 'utf8').catch(() => ''))) unbuilt.add(id);
+  }
+
   let count = 0;
   const tested = new Set<string>(); // the lines and records some test names
   for (const path of files.filter((f) => /\.(spec|test)\.[jt]sx?$/.test(f))) {
     const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
+    const ownScreen = /^tests\/(SCR-[^/]+)\//.exec(path)?.[1];
     file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
     walk(file.sf, (n) => {
       if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
@@ -71,6 +78,12 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
       if (arg && isStringy(arg)) {
         if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.`, arg.text);
+        // a screen's tests run while it is built: a part of a screen built later is never there
+        const at = arg.text.split(':')[0]!;
+        const other = at.split('.')[0]!;
+        if (ownScreen && (last === 'id' || last === 'type') && other !== ownScreen && unbuilt.has(other) && at !== `${other}.title`) {
+          say(path, file.line(n), `${other} is not built yet, so "${at}" is not there when ${ownScreen} is tested. After a jump expect (await phone.screen()).screen to be "${other}", and check what was saved with world.data or world.as(user).call.`, arg.text);
+        }
         if (/^(say|words)$/.test(name) && !words.has(arg.text)) say(path, file.line(n), `There is no word "${arg.text}".`, arg.text);
         if (name === 'world.load') {
           const cut = arg.text.lastIndexOf('/');

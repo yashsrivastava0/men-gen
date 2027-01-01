@@ -7,7 +7,7 @@ import { noteText } from './notes.ts';
 import { renderSheet } from './sheet/index.ts';
 import type { SheetReader } from './sheet/index.ts';
 import { callText, ruleText } from './records.ts';
-import { clean, cut, fence, line, tokensOf } from './text.ts';
+import { clean, cut, fence, line, oneLine, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
 const SHEETS_ROOM = 24_000;
@@ -95,6 +95,22 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
+export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] }
+type TestsFor = (model: AppModel, screen: string) => ScreenTests;
+
+/** What the test writer of a screen writes, and no more. A change, a correction and an area have their own words. */
+function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefined): string[] {
+  if (task.role !== 'test-writer' || !testsFor || task.area || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
+  return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
+    const { tests, worlds } = testsFor(model, id);
+    return [
+      `# What to write for ${id}, and no more`,
+      tests.length ? `Tests in tests/${id}/screen.spec.ts:\n${tests.map((t) => `- ${t.id} (${t.why})`).join('\n')}` : 'No line needs a written test: write no screen.spec.ts.',
+      worlds.length ? `Starting states in tests/${id}/states/, each opened by this name:\n${worlds.map((w) => `- ${w.name}.json: ${oneLine(w.why)}`).join('\n')}\nA mode that only a touch reaches gets no file: its test starts with ${id}.mode.<name>. <button>.json only for a button that shows in no other world.` : '',
+    ].filter(Boolean).join('\n');
+  });
+}
+
 /** A test writer asked about a test that exists: what it may change, and that "it is right" is a full answer. */
 function judging(task: TaskRecord): string {
   if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
@@ -130,7 +146,7 @@ export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir:
   return clean(['Message from the build system.', 'More is wrong than your task message says. Repair this too before you call `done`.', ...text].join('\n'));
 }
 
-export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
+export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
@@ -139,7 +155,7 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
-    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...await standing(task, lease, o.appDir),
+    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
     ...faults.text, ...brief(task, o.appDir, faults.said), judging(task),

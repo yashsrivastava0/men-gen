@@ -21,5 +21,5 @@ export const testWriter: RoleDefinition = {
   noRead: () => ['frontend/screens/', 'shared/calls/'],
   mayReadInputs: false,
   copyHasTests: true,
-  skills: ['write-tests', 'starting-states', 'depth', 'journeys', 'demo-data'],
+  skills: ['write-tests', 'starting-states'],
 };

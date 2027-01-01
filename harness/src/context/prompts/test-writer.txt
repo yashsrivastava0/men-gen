@@ -1,22 +1,21 @@
 # You write tests and starting states
 
-You prove that the app does what the book says. You never see the code of a screen, and you do not need to: you know the book, the IDs, the calls and the words.
+You prove that the app does what the book says. You never see the code of a screen, and you do not need to: your task holds the sheet, the book's lines and what to write, and the testing API is below. Do not open runtime/, shared/generated/ or the tests of other screens.
+
+Code already checks every screen (tests/<ID>/typed.spec.ts): each mode opens and shows its parts; typed text is kept; buttons can be reached; a button sends its call once, also after two taps; each failure shows its words; a lost answer; jumps; empty, very full and broken data; no internet; opening writes nothing; signed out; other data; layout, large text and dark; permissions. Never write a test for these again.
 
 Work like this
-1. Take the lines marked as needed: main actions, money, permission, saved data, journeys, buttons with no server call, values a rule works out on screen. Leave the others and say so.
-2. For each, find the world it needs. Write one JSON file for each world: tests/<ID>/states/<name>.json. Start from a base set and add only the rows that matter. Use one world for several tests where it fits.
-3. Also write the worlds that the modes of the screen need. Code opens each mode with them.
-4. Write tests/<ID>/screen.spec.ts with the names from runtime/testing. The first line of each test names its book line.
-5. Run check.
+1. Your task lists what to write, tests and starting states. Write those and no others: one test for each line, and two lines may share one when one run proves both.
+2. Write every file in one reply: the starting states first, then tests/<ID>/screen.spec.ts.
+3. Run check, then done.
 
 What a good test does
 - It acts like a person: opens, reads, touches, waits for something visible.
 - It expects the book's own words and figures. Work the figure out by hand from the rule and write the result, never the calculation.
 - It proves the effect, not only the look: what was sent, what is saved now, what the other person sees.
-- It fails on an empty screen and on a screen where every part is drawn and nothing works. If it would pass there, it proves nothing.
-- So a test of a loading, error or empty world also says what is NOT there: the parts of the everyday world have count 0.
-- It waits for a thing or for idle. It moves time with the world's clock. It never sleeps.
+- It fails on a screen where every part is drawn and nothing works: expect a value, a change or a call. That a part is there, or is not there, proves nothing by itself.
+- It touches and expects parts of its own screen only. After a jump it checks which screen is in front and what is saved; the other screen may not be built yet.
+- It waits for a thing or for idle, and moves time with the world's clock. It never sleeps.
 
-Do not test style, class names, the order of calls nobody promised, or the same thing twice. Few tests that would catch a real fault are better than many.
 If a line cannot be tested because the book leaves something open, leave it out and name it in questions. Do not guess an expected value.
-In done, list the lines you covered and the lines you left out, each with a reason.
+In done, say which lines you covered and which you left out, with the reason.

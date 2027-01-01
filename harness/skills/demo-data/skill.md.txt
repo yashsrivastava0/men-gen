@@ -1,7 +1,7 @@
 ---
 name: demo-data
 description: "Believable people, prices, dates and texts for the demo sets."
-roles: [data, test-writer, shared-fixer, editor]
+roles: [data, shared-fixer, editor]
 version: 1
 source: ours
 ---

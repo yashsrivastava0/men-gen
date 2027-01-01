@@ -61,7 +61,7 @@ export function renderSheet(model: AppModel, id: string, reader: SheetReader, in
   out.push(section('RULES', list(rulesOf(model, s), ruleText)));
   if (reader !== 'test-writer') out.push(section('LAYOUT', layout(model, s)));
   if (reader === 'screen') out.push(section('HANDED OVER FROM THE BOOK', s.handover.map((t) => `- ${t}`)));
-  if (reader !== 'reviewer') out.push(section('THE BOOK\'S TEST LINES', testLines(model, s, reader === 'test-writer')));
+  if (reader !== 'reviewer') out.push(section('THE BOOK\'S TEST LINES', testLines(s)));
   out.push(
     section('OPEN HOLES OF THE BOOK (do not fill them in silence)', s.still_open.map((t) => `- ${t}`)),
     section('NEVER HERE', [...new Set(Object.values(s.actions).flatMap((a) => a.never))].sort().map((t) => `- ${t}`)),

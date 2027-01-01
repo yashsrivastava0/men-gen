@@ -1,0 +1,23 @@
+# The testing API, all of it (nothing to look up in runtime/)
+
+import { expect, test } from '../../runtime/testing';
+test('SCR-003.t1 a booked member sees the place', async ({ world }) => { ... });   // the book line first in the title
+
+world.load('full')                  tests/<this screen>/states/full.json, or 'SCR-005/full' for another screen's
+const phone = await world.phone()   the state's user; world.phone('MEM-002') another one; world.phone(null) signed out
+phone.open('class_details', { class_id: 'CLS-01' })    by route name, with the route's values
+phone.id('SCR-003.book')            a locator in the front screen; one row of a list: phone.id('SCR-005.row:BKG-001')
+phone.type(id, text)  phone.back()  phone.link(url)  phone.message('MSG-001', values)  phone.openAgain()  phone.idle()
+(await phone.screen()).screen       the screen in front, such as 'SCR-004'; also .route and .values
+phone.internet('on' | 'off' | 'server_down')
+
+expect(locator).toBeVisible() toHaveText(t) toContainText(t) toHaveValue(v) toHaveCount(n) toBeDisabled() toBeEnabled()
+await expect.poll(async () => (await phone.screen()).screen).toBe('SCR-004')
+
+world.as('MEM-002').call('bookClass', { class_id: 'CLS-01' })  -> { ok, code, value }     somebody acts without a screen
+world.data('Booking')  -> every row;  world.data('Booking', 'BKG-001') -> the row or null
+world.calls('bookClass', 'MEM-001')  -> what this person's touches sent: [{ call, user, values, result }]  ('ok' or a code)
+world.messages()  -> [{ to, text }]
+world.fail('bookClass', 'class_full')  that code once; '' the answer is lost; '!' the server breaks
+world.clock.advance(ms)  world.clock.set('2027-04-20T08:00:00Z')  world.idle()  world.allow(/expected error line/)
+A sign-in code typed in a test is always 123456.

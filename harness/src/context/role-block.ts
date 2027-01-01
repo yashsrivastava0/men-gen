@@ -30,7 +30,7 @@ export async function roleBlock(deps: ContextDeps, role: RoleDefinition, model: 
   const listed = await Promise.all((role.listed ?? []).map((name) => deps.skills.load(name)));
   const ops = role.tools.includes('model_op') ? deps.opHelp?.(role.name) ?? '' : '';
   return clean([
-    await prompt('how-to-work'), await prompt(role.name), thirdTry ? await prompt('fixer-try3') : '',
+    await prompt('how-to-work'), await prompt(role.name), role.name === 'test-writer' ? await prompt('testing-api') : '', thirdTry ? await prompt('fixer-try3') : '',
     ops && `# Operations of model_op\n${ops}`,
     SEES_EXAMPLES.has(role.name) ? await examples(model, appDir) : '',
     ...skills.map((s) => `# Skill: ${s.name}\n${s.text}`),

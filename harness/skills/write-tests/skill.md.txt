@@ -2,7 +2,7 @@
 name: write-tests
 description: "How a necessary test is written, from a book line to a proof."
 roles: [test-writer]
-version: 1
+version: 2
 source: ours
 ---
 ```ts
@@ -31,16 +31,16 @@ Tools
 
 From line to test
 1. Given becomes the state, when becomes touches, then becomes what is seen and what is saved.
-2. One line, one test. The line's ID stands first in the title.
+2. The line's ID stands first in the title.
 3. Ask of each expectation: which fault would it catch? If none, take it out.
 
 What to prove
-- a main action: the screen shows it, the store holds it, it is still there after opening again;
-- money: the exact figure, worked out by hand; the figure at the limit; the sum of the parts;
+- a main action: the screen shows it and the store holds it;
+- money: the exact figure, worked out by hand, and the figure at the limit the line names;
 - permission: the other person gets the refusal and nothing changed;
-- saved data: a lost answer, then the same touch again, leaves one row;
+- saved data: what is saved is what was typed or picked, once;
 - a button with no server call: what is different on the screen or on the next one;
-- a journey: seed once, carry the same things through all steps, end at the book's "done when".
+- a journey: seed once, carry the same things through all steps, end at the book's "done when"; what is carried is the same thing and figure on the next screen and after going back.
 
 Traps
 - A part that appears after a touch (a dialog, a note, an error): prove it is hidden first, touch, then prove it shows.
