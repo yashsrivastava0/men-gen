@@ -272,6 +272,7 @@ not shown in a browser: blur, haptics
 ```
 
 - Pictures are downscaled **before** they enter history and are never removed. `pictures.max` per conversation; after it, `words_only`.
+- A close look at one part of the gallery lists that part's elements only; a long list identical to the last one is not sent again (`words_only` lists it).
 - A picture identical to the last one is replaced by "same as before".
 - The browser cannot show liquid glass, mesh gradient, maps, keyboard handling or shared transitions; `Alert.alert` does nothing there. The result names what it cannot show.
 - No simulator on the machine: `did-not-run`. On a model that cannot see, a job that needs pictures fails loudly.
