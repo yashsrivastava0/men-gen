@@ -33,7 +33,7 @@ type Found = { problems: Problem[]; note?: string } | { why: string };
 interface Scope { appDir: string; model: AppModel; files: string[]; task: TaskRecord | null; whole: boolean; signal?: AbortSignal }
 
 export function createChecks(deps: ChecksDeps): CheckService {
-  const types = new TypeChecks(deps.paths.template);
+  const types = new TypeThreads(deps.paths.template);
   const { state, clock, processes, generators } = deps;
   const real = (dir: string) => { try { return realpathSync(dir); } catch { throw new HarnessError('not_found', `The folder ${dir} is not there.`); } };
 
@@ -121,8 +121,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
     // a file that does not parse makes every later answer a guess; a missing import does not
     const broken = !parsed && steps.at(-1)!.problems.some((p) => p.check === 'parse') ? 'a file does not parse; correct that first' : null;
     await step('house', broken, () => house(s));
-    const typed = await step('types', broken, () => {
-      const r = types.run(s.appDir, s.whole ? null : s.files);
+    const typed = await step('types', broken, async () => {
+      const r = await types.run(s.appDir, s.whole ? null : s.files);
       if ('why' in r) return r;
       // the shared parts of a change are made before its screens are rewritten: until then they may not fit, and this task may not edit them
       const later = (path: string | null): boolean => s.task?.brief?.['stage'] === 'shape' && !s.files.includes(path ?? '') && s.task.screens.includes(screenOfPath(path ?? '') ?? '');

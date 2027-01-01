@@ -10,6 +10,7 @@ import { enclosingName } from '../source.ts';
 
 const WARM_MAX = 3;
 type Versioned = ts.SourceFile & { version?: string };
+export type TypeResult = { problems: Problem[]; elsewhere: number } | { why: string };
 
 export class TypeChecks {
   private readonly template: string;
@@ -24,7 +25,7 @@ export class TypeChecks {
   }
 
   /** `about`: the files of the task; null: everything */
-  run(appDir: string, about: string[] | null): { problems: Problem[]; elsewhere: number } | { why: string } {
+  run(appDir: string, about: string[] | null): TypeResult {
     const settings = settingsFor(this.template, appDir);
     if (!settings) return { why: 'the template has no tsconfig.json' };
     if (settings.files.length === 0) return { why: 'the tsconfig of the template finds no file here' };
