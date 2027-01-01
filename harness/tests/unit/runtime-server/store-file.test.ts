@@ -63,3 +63,11 @@ await s.write((tx) => tx.add('Person', { id: 'x', name: 'x', role: 'owner' })); 
   expect(await b.read((tx: { count: (t: string) => Promise<number> }) => tx.count('Person'))).toBe(1);
   await b.close();
 });
+
+// each box on Linux counts processes from one, so a lock's number alone may belong to somebody else by now
+it.runIf(process.platform === 'linux')('a lock whose number another process has now is taken over', async () => {
+  const folder = folderOf();
+  writeFileSync(join(folder, 'store.lock'), `${process.ppid} 1`);
+  const a = await open(folder);
+  await a.close();
+});

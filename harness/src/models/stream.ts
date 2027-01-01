@@ -62,7 +62,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     let ticket: Ticket;
     let settle: () => void;
     try {
-      if (!(await breaker.pass(options.signal))) return fail(`error outage: the model service has not answered for ${settings.outage.max_min} minutes.`);
+      if (!(await breaker.pass(options.signal))) return fail(breaker.offline ? `error outage: the model service has not answered for ${settings.outage.max_min} minutes.` : `error busy: ${record.id} has only answered with errors for ${settings.outage.max_min} minutes.`);
       const fitsTotal = (): boolean => totals === null || totals.fits(record.vendor, worst);
       ticket = await limiter.acquire({
         priority: who.priority, room: () => (money.fits(who.phase, worst) && fitsTotal()) || (money.settled && (totals?.settled(record.vendor) ?? true)),
@@ -102,7 +102,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
         ...rest, signal: cut.signal, reasoning: model.level, maxTokens: model.output, cacheRetention: 'short', sessionId,
         disableContinuation: true, maxRetries: 0, maxRetryDelayMs: 0, identity: { attribution: null },
         onPayload: (payload) => {
-          const marked = fixRequest(record.vendor, placeMarks(payload, record, context.messages, settings.cache));
+          const marked = fixRequest(record.vendor, placeMarks(payload, record, context.messages, settings.cache), who.build);
           return search ? searcher!.add(marked, search) : marked;
         },
         onProviderStreamEvent: (event) => {
@@ -163,7 +163,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     const refusedForRate = problem === 'ramp' || (problem === 'try_again' && /(?<![\w.])429(?!\w)|rate.?limit|slow_down|too many requests/i.test(said.errorMessage));
     if (refusedForRate) limiter.rateError(ticket.sentAt, wait ?? settings.retry.first_wait_s * 1000);
     // a tool call the vendor could not read is the model's slip, not an outage
-    if (problem === 'offline' || (problem === 'try_again' && !refusedForRate && !isBadToolCall(said.errorMessage))) breaker.fail();
+    if (problem === 'offline' || (problem === 'try_again' && !refusedForRate && !isBadToolCall(said.errorMessage))) breaker.fail(problem === 'offline');
     else if (problem !== 'aborted') breaker.ok();
     out.push({ type: 'error', reason: said.stopReason === 'aborted' ? 'aborted' : 'error', error: said });
     out.end();

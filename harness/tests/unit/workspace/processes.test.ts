@@ -111,6 +111,13 @@ describe.skipIf(!sandboxWorks().ok)('the box for model-written code (design 5.6)
     expect(unnamed.stdout.trim()).toBe(process.platform === 'linux' ? 'refused refused' : 'open refused');
   });
 
+  it('a boxed command gets the time to end its own way when stopped', async () => {
+    const child = await p.start('slow-end', [process.execPath, '-e', `process.on('SIGTERM', () => setTimeout(() => { require('node:fs').writeFileSync('ended', 'x'); process.exit(0); }, 150)); setInterval(() => {}, 1000); console.log('READY');`], { cwd: cwd(), sandbox: 'model-code' });
+    await new Promise<void>((found) => { child.onLine(() => found()); if (child.output().includes('READY')) found(); });
+    await child.stop();
+    expect(await readFile(join(cwd(), 'ended'), 'utf8')).toBe('x');
+  });
+
   it('a boxed server is reached on the port it was given', async () => {
     const port = await freePort();
     const child = await p.start('served', [process.execPath, '-e', `require('node:http').createServer((_, r) => r.end('hello')).listen(${port}, '127.0.0.1', () => console.log('READY'))`], { cwd: cwd(), sandbox: 'model-code', serves: port });

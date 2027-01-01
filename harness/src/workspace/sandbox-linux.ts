@@ -87,7 +87,9 @@ export function linuxBox(cmd: string[], o: BoxSpec, relay?: { dir: string } & Po
   ];
   const inner = relay ? [process.execPath, INSIDE, JSON.stringify({ dir: relay.dir, reach: relay.reach, serve: relay.serves }), ...cmd] : cmd;
   return {
-    cmd: [BWRAP, ...args, '--chdir', o.cwd, '--', ...inner],
+    // The stop signal goes to the whole group. bwrap itself must not die of it, or the box is torn down before the
+    // command has ended its own way (a server saving its data). The command gets the signal; a hard one follows.
+    cmd: ['/bin/sh', '-c', 'trap "" TERM; exec "$@"', 'sh', BWRAP, ...args, '--chdir', o.cwd, '--', ...inner],
     done: () => { if (theme.made) rmSync(theme.made, { recursive: true, force: true }); },
   };
 }

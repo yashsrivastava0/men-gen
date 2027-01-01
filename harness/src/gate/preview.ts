@@ -41,7 +41,7 @@ export class Preview {
       await mkdir(join(dir, '.out'), { recursive: true });
       await cp(from.app.webDir, join(dir, '.out', 'web'), { recursive: true });
     } else {
-      const built = await this.d.trials.buildWeb(dir);
+      const built = await this.d.trials.buildWeb(dir, { mode: 'preview' });
       if (!built.ok) throw new HarnessError('preview', `The published app could not be built again: ${built.problems[0]?.message ?? 'no reason'}`);
       key = built.app.key;
     }

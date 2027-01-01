@@ -14,7 +14,7 @@ const MOST_WAIT_MS = 60_000; // a vendor that asks for more is not worth waiting
 
 const ANSWER = { name: 'answer', description: 'Gives the answer.', parameters: { type: 'object', properties: { word: { type: 'string' } }, required: ['word'] } };
 
-export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' | 'sort' | 'waitBeforeRetry'>, clock: Pick<Clock, 'sleep'>, config: HarnessConfig, build: string, jobs: JobName[]): Promise<IntakeItem[]> {
+export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' | 'sort' | 'waitBeforeRetry' | 'plainWords'>, clock: Pick<Clock, 'sleep'>, config: HarnessConfig, build: string, jobs: JobName[]): Promise<IntakeItem[]> {
   const items: IntakeItem[] = [];
   const models = new Map<string, { model: ResolvedModel; looks: boolean; main: boolean }>();
   for (const job of jobs) {
@@ -57,7 +57,7 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
     };
     const silent = (id: string, reply: Awaited<ReturnType<typeof tried>>): IntakeItem => ({
       id, level, verdict: 'fail', say: `${name} does not answer: ${reply.errorMessage ?? 'no reason given'}`,
-      do: !main ? 'The build works without this backup.' : port.sort(reply) === 'try_again' ? 'This vendor is busy. Try again in a few minutes.' : 'Check the key and the credit of this vendor.',
+      do: !main ? 'The build works without this backup.' : port.sort(reply) === 'try_again' ? 'This vendor is busy. Try again in a few minutes.' : port.plainWords?.(port.sort(reply), reply.errorMessage ?? '') ?? 'Check the key and the credit of this vendor.',
     });
     // Long enough to be cached: the smallest cached size differs by vendor.
     const system = `You answer in one word.\n${'This line only fills the cache test. '.repeat(Math.ceil(record.cache.min_tokens / 6))}`;
