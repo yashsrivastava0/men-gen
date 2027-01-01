@@ -31,8 +31,21 @@ Live settings for Claude are written outside git with `budget.vendor_total.anthr
 
 | | Baseline (commit `2652c85c`, Box by Box, practice) | Now |
 | --- | --- | --- |
-| Minutes to the first preview | running | not measured |
-| Most screens in progress at once | running | not measured |
+| Minutes to the first preview | more than 53.9 (not there when the app restarted and stopped it) | running |
+| Most screens in progress at once | not yet computed | running |
+
+So D5 is shown if the new code reaches its first preview in 35.9 minutes or less.
+
+## Memory on the owner's Mac, and the cloud
+
+The owner saw builds take too much RAM (16 GB Mac). Measured on the gym app (2027-01-01): a cold web bundle 2.5 GB,
+a whole-app check 2.6 GB, a type-checking thread 1 to 1.6 GB. Under 24 GB the harness now runs one web bundle at a
+time, 2 trial and 2 check seats and 1 type thread (`6d7f08df`). The peak of a whole build with this is not yet known.
+
+A Claude cloud session does not give more room: about 4 processor cores, 16 GB of memory and 30 GB of disk, with no
+stated way to raise them, and it keeps `ANTHROPIC_API_KEY` from commands
+([Anthropic's page](https://code.claude.com/docs/en/cloud-environments), read 2027-01-01). It could run the practice
+builds off the Mac. Real-model builds refuse on Linux until the harness has a Linux safety box.
 
 ## D1 to D8
 
