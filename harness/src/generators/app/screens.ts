@@ -54,7 +54,8 @@ export function placeholder(model: AppModel, id: string, say: string): string {
   const buttons = out.map((other) => `      <ButtonBase testID=${quote(`${id}.way_on:${other.name}`)} label={${titleOf(model, other)}} onPress={() => go.${other.name}({})} />`);
   const back = main.has(id) ? [] : [`      <ButtonBase testID=${quote(`${id}.way_on:back`)} label="Back" onPress={() => go.back()} />`];
   const body = [
-    `      <Txt role="title" heading={1}>{${titleOf(model, screen)}}</Txt>`,
+    // the title keeps its ID, so a test of another screen can say it landed here before this page is built
+    `      <Txt ${Object.keys(screen.parts).some((key) => fullId(id, key) === `${id}.title`) ? `testID=${quote(`${id}.title`)} ` : ''}role="title" heading={1}>{${titleOf(model, screen)}}</Txt>`,
     `      <Txt>{${quote(say)}}</Txt>`,
     ...buttons,
     ...back,

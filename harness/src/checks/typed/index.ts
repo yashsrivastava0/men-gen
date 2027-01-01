@@ -151,7 +151,8 @@ export function typedSpec(model: AppModel, screenId: string): string {
         guards(a, ...(/not_allowed|signed_out/.test(code) ? ['@permission'] : [])), undefined, a.at);
       }
     } else if (model.screens[a.a.leads_to]) {
-      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', states, [`await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`]);
+      // a button of a dialog is reached as every other check reaches it: the button that opens the dialog is pressed first
+      test('TC-09', `${a.id}->${a.a.leads_to}`, 'opens the right screen', worlds, [...ready(a), `await phone.id(${q(a.at)}).first().click();`, `await expect.poll(async () => (await phone.screen()).screen).toBe(${q(a.a.leads_to)});`], [], undefined, a.at);
     }
   }
   for (const base of ['typical', 'empty', 'full', 'broken']) test('TC-10', s.id, `stands with ${base} data`, [`data-${base}`, `=${base}`], ['await noBrokenText(phone);', 'await noSidewaysScroll(phone);']);
