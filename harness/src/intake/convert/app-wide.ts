@@ -33,7 +33,8 @@ export function phone(scope: Scope): Record<string, PhoneRecord> {
 export const everywhere = (scope: Scope): AppModel['everywhere'] =>
   byKey(scope.book.everywhere, (l) => l.id, (l) => ({ topic: l.topic, text: l.text }));
 
-export const placeholdersIn = (text: string): string[] => [...new Set([...text.matchAll(/\{([A-Za-z_]\w*)\}/g)].map((m) => m[1]!))];
+/** Everything in braces, as the app model's own check counts it. A name the app cannot fill is said by check B13. */
+export const placeholdersIn = (text: string): string[] => [...new Set([...text.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]!))];
 
 export function words(scope: Scope): AppModel['words'] {
   const found: Record<string, Record<string, WordRecord>> = {};
