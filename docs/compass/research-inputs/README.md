@@ -24,8 +24,8 @@ found in them are in [Known limits](#known-limits).
 Added for the Research overhaul (D-154, D-156) to check that intake survives Compass format changes. **They are test
 inputs, not product output:** three are real but older exports (format 1, or a trimmed export with no consumer views)
 and three are synthetic, hand-made files in format 2 that a person wrote to cover a small, a medium and a big app in
-countries the first three do not. The originals stay in [../outputs/](../outputs/); these are copies and must not be
-edited by hand. `agents/compass/tests/test_research_inputs.py` checks only the first three runs. What Research does
+countries the first three do not. This folder holds the only copy (until 2027-01-01 the same six files also lay in
+`docs/compass/outputs/`); they must not be edited by hand. `agents/compass/tests/test_research_inputs.py` checks only the first three runs. What Research does
 with each is shown by the zero-cost preview (`GET /api/inputs`, or `uv run pytest agents/research/tests/plan/test_nine_inputs.py`).
 
 | File | Origin and format | Seal (`input_binding`) | Views and structure | Brief | What Research makes of it |

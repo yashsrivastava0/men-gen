@@ -37,4 +37,4 @@ def test_an_old_export_loads_and_keeps_its_hash(file: Path) -> None:
 
 
 def test_there_are_old_exports_to_check() -> None:
-    assert len(FILES) >= 17
+    assert len(FILES) >= 13
