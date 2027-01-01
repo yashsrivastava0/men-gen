@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { createChanges } from '../../../src/changes/index.ts';
-import { parse } from '../../../src/changes/wishes/read-wish.ts';
+import { parse, vague } from '../../../src/changes/wishes/read-wish.ts';
 import { smallModel, world } from './fakes.ts';
 
 type World = Awaited<ReturnType<typeof world>>;
@@ -115,6 +115,26 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     await drive(w, service);
     expect(only(w)).toMatchObject({ status: 'held', say: expect.stringContaining(why) });
     expect(w.submitted).toEqual([]);
+  });
+
+  it.each([false, true])('a vague wish gets one short question before anything is built (live: %s)', async (live) => {
+    const w = await world({ live });
+    if (live) (w.deps as { modelPort: unknown }).modelPort = { ask: async () => ({ text: JSON.stringify({ kind: 'look', understanding: 'A nicer app' }), cost_micro_usd: 1 }) };
+    const service = createChanges(w.deps);
+    await service.wish('make it nicer');
+    await drive(w, service);
+    expect(only(w).status).toBe('asking');
+    expect(w.state.questions().at(-1)).toMatchObject({ text: 'What should be different?', options: ['How it looks', 'What it says', 'How it works', 'Leave it as it is'] });
+    expect(w.copies).toEqual([]);
+    await answer(w, 'How it looks');
+    await drive(w, service);
+    expect(w.state.questions()).toHaveLength(1);
+    expect(only(w).status).not.toBe('asking');
+  });
+
+  it('a wish that names what to change is not vague', () => {
+    expect(['make it nicer', 'improve the home screen', 'make the corners rounder', 'rename "Save" to "Keep"', 'show how long each task takes', 'it looks boring'].map(vague))
+      .toEqual([true, true, false, false, false, true]);
   });
 
   it('taking a screen out always asks first; "leave it" changes nothing', async () => {
