@@ -1,19 +1,22 @@
-import { cp, readFile, writeFile } from 'node:fs/promises';
+import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { parseBuildErrors } from '../../../src/trial/build-errors.ts';
 import { facts, summarise, named } from '../../../src/trial/report.ts';
 import { fixture } from './fixture.ts';
 
+/** Every copy of an app is bundled in this one folder. */
+const bench = (f: { paths: { root: string } }, file: string): string => join(f.paths.root, 'bundler/bench-1', file);
+
 test('an unchanged app is not built again; a changed one is', { timeout: 45_000 }, async () => {
   const f = await fixture();
   const one = await f.trials.buildWeb(f.app);
   const two = await f.trials.buildWeb(f.app);
   expect(one.ok && two.ok && one.app.key === two.app.key).toBe(true);
-  expect(await readFile(join(f.app, '.out/expo-runs'), 'utf8')).toBe('x');
+  expect(await readFile(bench(f, '.out/expo-runs'), 'utf8')).toBe('x');
   await writeFile(join(f.app, 'other.ts'), 'export {};');
   await f.trials.buildWeb(f.app);
-  expect(await readFile(join(f.app, '.out/expo-runs'), 'utf8')).toBe('xx');
+  expect(await readFile(bench(f, '.out/expo-runs'), 'utf8')).toBe('xx');
 });
 
 test('two folders with the same sources that ask at the same time share one export', { timeout: 45_000 }, async () => {
@@ -22,22 +25,28 @@ test('two folders with the same sources that ask at the same time share one expo
   await cp(f.app, other, { recursive: true, verbatimSymlinks: true });
   const [one, two] = await Promise.all([f.trials.buildWeb(f.app), f.trials.buildWeb(other)]);
   expect(one.ok && two.ok && one.app.key === two.app.key).toBe(true);
-  const runs = await Promise.all([f.app, other].map((d) => readFile(join(d, '.out/expo-runs'), 'utf8').catch(() => '')));
-  expect(runs.join('')).toBe('x');
+  expect(await readFile(bench(f, '.out/expo-runs'), 'utf8')).toBe('x');
   expect(await readFile(join(other, '.out/web/index.html'), 'utf8')).toBeTruthy();
 });
 
-test('a folder with no bundler cache starts from one made at the same depth, without the list of screens', { timeout: 45_000 }, async () => {
+test('every copy of an app, at any depth and in both modes, goes on with the same bundler cache', { timeout: 45_000 }, async () => {
   const f = await fixture();
-  const build = async (dir: string, change: string): Promise<string> => {
+  await f.put(join(f.app, 'switches.ts'), 'export const on = process.env.EXPO_PUBLIC_MDE_MODE;\n');
+  const build = async (dir: string, change: string, mode: 'test' | 'preview' = 'test'): Promise<string> => {
     await cp(f.app, dir, { recursive: true, verbatimSymlinks: true }).catch(() => undefined);
     await writeFile(join(dir, 'other.ts'), change); // other sources, so no earlier export is copied
-    expect((await f.trials.buildWeb(dir)).ok).toBe(true);
-    return readFile(join(dir, '.out/cache-seen'), 'utf8');
+    expect((await f.trials.buildWeb(dir, { mode })).ok).toBe(true);
+    return readFile(bench(f, '.out/cache-seen'), 'utf8');
   };
+  await f.put(join(f.app, 'gone.ts'), 'export {};');
   expect(await build(f.app, 'export {};')).toBe('');
-  const twin = join(f.paths.work, 'tsk_2');
-  expect(await build(twin, 'export const a = 1;')).toBe('plain');
+  await rm(join(f.app, 'gone.ts'));
+  const twin = join(f.paths.trial, 'gate-shell/tsk_2/app');
+  expect(await build(twin, 'export const a = 1;', 'preview')).toBe('plain routes');
+  await expect(readFile(bench(f, 'gone.ts'))).rejects.toThrow(); // the bench holds this copy's files and no other's
+  // the bundler writes the mode into what it keeps: a file that asks for it must not look the same in both
+  expect(await readFile(bench(f, 'switches.ts'), 'utf8')).toMatch(/^export const on = .*;\n\n\/\/ bundled for: preview\n$/);
+  expect(await readFile(join(twin, 'switches.ts'), 'utf8')).not.toContain('bundled for');
   // an app's name stands inside a cached file: after it changes, no earlier cache is used
   await f.put(join(twin, 'shared/model/app.json'), '{"app":{"name":"Renamed"}}');
   expect(await build(twin, 'export const a = 2;')).toBe('');

@@ -30,7 +30,7 @@ export async function cleanList(root: string): Promise<{ remove: string[]; kept:
   }
   const remove: string[] = [];
   for (const path of await newestFirst(paths.work)) (inUse.has(path) ? kept : remove).push(path);
-  remove.push(...await newestFirst(paths.trial));
+  remove.push(...await newestFirst(paths.trial), ...await newestFirst(join(paths.root, 'bundler')));
   for (const screen of await newestFirst(paths.shots)) remove.push(...(await newestFirst(screen)).slice(SHOTS_KEPT));
   // previews/<commit> are old builds; `preview` is a link to the one in use, which always stays
   const served = await realpath(paths.preview).catch(() => '');
