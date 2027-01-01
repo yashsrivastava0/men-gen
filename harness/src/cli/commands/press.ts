@@ -34,7 +34,7 @@ function yesTo(s: BuildSnapshot, app: string, what: Card | null): Choice {
   const card = what ?? asked.at(-1);
   if (!card) return { refuse: s.build.phase === '6' ? `No card is open. To build the backend: backend ${app}` : `Nothing waits for your yes. See: status ${app}` };
   // "I want changes" closes the first preview's card, and its yes still stands
-  if (!asked.includes(card) && !(card === 'preview1' && s.build.phase === '6')) return { refuse: `${NAMES[card]} is not waiting for your yes. See: status ${app}` };
+  if (!asked.includes(card) && !(card === 'preview1' && s.build.phase === '6')) return { refuse: `${NAMES[card]} ${card === 'examples' ? 'are' : 'is'} not waiting for your yes. See: status ${app}` };
   return card === 'preview1' ? { do: 'build-backend' } : { do: 'approve', what: card };
 }
 
