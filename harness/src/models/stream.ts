@@ -9,7 +9,7 @@ import type { Limiter, Ticket } from './limiter.ts';
 import type { Money } from './money.ts';
 import type { PracticeModel } from './practice/model.ts';
 import { costOf, estimateTokens, worstCase } from './price.ts';
-import type { VendorTotals } from './totals.ts';
+import { totalSetting, type VendorTotals } from './totals.ts';
 import { SilenceWatch } from './silence.ts';
 import { isBadToolCall, sortProblem } from './sort.ts';
 import { fixRequest, keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
@@ -74,7 +74,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
       }
       if (totals && !fitsTotal()) {
         ticket.release();
-        return fail(`error total: this request (up to ${usd(worst)}) does not fit the total for ${record.vendor}: ${usd(totals.spent(record.vendor))} of ${usd(totals.limit(record.vendor) ?? 0)} is spent. Raise budget.vendor_total in the settings to go on.`);
+        return fail(`error total: this request (up to ${usd(worst)}) does not fit the total for ${record.vendor}: ${usd(totals.spent(record.vendor))} of ${usd(totals.limit(record.vendor) ?? 0)} is spent. To go on, raise ${totalSetting(config, record.vendor)}, then resume.`);
       }
       const held = [money.hold(worst), ...(totals ? [totals.hold(record.vendor, worst)] : [])];
       settle = () => held.forEach((release) => release());

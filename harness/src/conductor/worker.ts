@@ -261,7 +261,8 @@ async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
   }
   // another vendor cannot read this conversation: its worker starts one of its own over the files
   if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true, replay: undefined } }));
-  if (r.why.startsWith('error total')) return pauseBuild(p, 'A spend limit over all builds is reached. Raise budget.vendor_total in the settings to go on.');
+  // the vendor port's words: how much is spent, and the exact settings line to raise (O3)
+  if (r.why.startsWith('error total: ')) return pauseBuild(p, `A spend limit over all builds is reached: ${r.why.slice('error total: '.length)}`);
   await pauseBuild(p, passing ? 'The AI service is not answering.' : 'The AI service refused us. Nothing is lost.');
 }
 

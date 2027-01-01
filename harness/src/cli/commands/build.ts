@@ -7,6 +7,7 @@ import { modeLine } from '../context.ts';
 import { drive } from '../drive.ts';
 import { EXIT } from '../exit.ts';
 import { intakeLines } from '../intake-text.ts';
+import { moneyLines } from '../money-lines.ts';
 
 export interface BuildCommand {
   book: string;
@@ -42,6 +43,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     const used = report.info.find((i) => i.id === 'inputs'); // which pictures and taste rules this build got
     if (used) ctx.out(used.say);
     if (report.result === 'blocked') return EXIT.blocked;
+    for (const line of await moneyLines(harness.config, report.estimate.cost_micro_usd)) ctx.out(line);
     if (!harness.state.hasBuild()) {
       const now = new Date().toISOString();
       await harness.state.saveBuild({

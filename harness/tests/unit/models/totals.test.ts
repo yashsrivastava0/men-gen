@@ -6,7 +6,7 @@ import { normalizeContext } from '@earendil-works/pi-ai';
 import type { Api, AssistantMessage, AssistantMessageEventStream, Model, TranscriptContext } from '@earendil-works/pi-ai';
 import { describe, expect, it } from 'vitest';
 import type { HarnessConfig, JobName } from '../../../src/contracts/index.ts';
-import { FakeClock } from '../../../src/core/index.ts';
+import { FakeClock, HARNESS_ROOT } from '../../../src/core/index.ts';
 import { createModelPort, VendorTotals } from '../../../src/models/index.ts';
 import { fakeState, testConfig, until, who } from './helpers.ts';
 
@@ -61,6 +61,9 @@ describe('the total for a vendor over all builds', () => {
     const second = await call({ job: 'screen', file, answer: claudeAnswer });
     const refused = await second.one();
     expect(refused.errorMessage).toMatch(/^error total: .*anthropic: USD 0\.07 of USD 0\.20 is spent/);
+    // it names the line to change, and that line is the one (O3)
+    const line = Number(/raise budget\.vendor_total\.anthropic in config\/settings\.yaml, line (\d+)/.exec(refused.errorMessage ?? '')?.[1]);
+    expect(readFileSync(join(HARNESS_ROOT, 'config/settings.yaml'), 'utf8').split('\n')[line - 1]).toMatch(/vendor_total: \{anthropic:/);
     expect(second.sent).toEqual([]);
     expect(second.port.sort(refused)).toBe('billing'); // so the task may move to another vendor
 

@@ -6,4 +6,4 @@ export type { PracticeModel, PracticeReply, PracticeRequest, PracticeScript } fr
 export { defaultPractice } from './practice/default.ts';
 export type { PracticeAnswer, PracticeAnswers } from './practice/default.ts';
 export { keyNamesOf, listedPrice, noKeyHelp, vendorNames } from './vendors.ts';
-export { VendorTotals } from './totals.ts';
+export { totalSetting, VendorTotals } from './totals.ts';

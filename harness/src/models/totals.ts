@@ -2,8 +2,23 @@
  * What every build together has spent with each vendor, in one file that no build owns. The limits come from
  * `budget.vendor_total`. This is a money limit, not a live switch: it only ever refuses a call that would cost too much.
  */
-import { appendFileSync, closeSync, mkdirSync, openSync, readSync, statSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import type { HarnessConfig } from '../contracts/index.ts';
+import { HARNESS_ROOT } from '../core/index.ts';
+
+/** The line of the settings that holds a vendor's total, for the person who raises it (O3). */
+export function totalSetting(config: Pick<HarnessConfig, 'settings' | 'settings_overlay'>, vendor: string): string {
+  const now = config.settings.budget.vendor_total?.[vendor];
+  const name = `budget.vendor_total.${vendor}`;
+  const value = now === undefined ? '' : ` (now ${now}, in millionths of a dollar: USD ${(now / 1_000_000).toFixed(2)})`;
+  for (const file of [config.settings_overlay, join(HARNESS_ROOT, 'config/settings.yaml')]) {
+    if (!file) continue;
+    const at = readFileSync(file, 'utf8').split('\n').findIndex((line) => /^[^#]*\bvendor_total\s*:/.test(line));
+    if (at >= 0) return `${name} in ${relative(HARNESS_ROOT, file)}, line ${at + 1}${value}`;
+  }
+  return `${name} in config/settings.yaml${value}`;
+}
 
 export interface Spent { ts: string; build: string; vendor: string; model: string; cost_micro_usd: number }
 
