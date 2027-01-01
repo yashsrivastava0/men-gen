@@ -25,9 +25,9 @@ export const shellSwitches = {
     const { screen, route, values } = front.get();
     return { screen, route, values };
   },
-  go: (route: string, values: Values = {}) => {
+  go: (route: string, values: Values = {}, how: { first?: boolean } = {}) => {
     jumpLock.arrived();
-    if (!jumpTo(route, values)) throw new Error(`No route is named "${route}".`);
+    if (!jumpTo(route, values, how)) throw new Error(`No route is named "${route}".`);
   },
   permission: forcePermission,
   consulted,

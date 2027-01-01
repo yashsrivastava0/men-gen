@@ -148,7 +148,8 @@ export interface MdeSwitches {
   clock: { now(): string; set(moment: string): void; advance(ms: number): Promise<void>; hold(): void; release(): void };
   idle(timeoutMs?: number): Promise<{ idle: boolean; waitingFor: string[] }>;
   screen(): { screen: string; route: string; values: Record<string, unknown> };
-  go(route: string, values?: Record<string, unknown>): void;
+  /** `first`: nothing stays behind it, as when a starting state opens its screen. */
+  go(route: string, values?: Record<string, unknown>, how?: { first?: boolean }): void;
   internet(state: 'on' | 'off' | 'server_down'): void;
   endSession(): void;
   signInAs(user: string | null): Promise<void>;
