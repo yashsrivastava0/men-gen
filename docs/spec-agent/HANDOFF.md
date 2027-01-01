@@ -32,7 +32,7 @@ It was built from the owner's "prompt 12 v4". That prompt is kept outside the re
 3. `docs/spec-agent/BUILD-PLAN.md`: phases, exit checks and the proof gates.
 4. `docs/spec-agent/README.md`: the package index and the live results (also partly stale, see section 9).
 5. `docs/spec-agent/proof-tools.md`: the proof harness in `evals/spec/`, its verdicts and how to call it.
-6. `docs/implementation/DECISIONS.md`, lines 258 to 275 (D-174 to D-190). The next free number is **D-191**.
+6. `docs/implementation/archive/DECISIONS-D-001-to-D-523.md`, D-174 to D-190. The next free number is **D-191**.
 7. When needed: the design, `docs/architecture-v3/19-spec-big-apps-bench-and-result-first.md` first (it wins), then 18, 17, 16 and 15; the HTTP contract `docs/api/spec-agent.md`; the package pages `docs/packages/spec-core.md`, `compass-intake.md`, `spec-agent.md` and `verify-agent.md`.
 
 ## 3. Hard rules that apply
@@ -286,7 +286,7 @@ Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in 
 | `docs/architecture-v3/15` to `19` | the design (19 wins, then 18, 17, 16, 15) |
 | `docs/api/spec-agent.md` | the HTTP contract |
 | `docs/packages/spec-core.md`, `compass-intake.md`, `spec-agent.md`, `verify-agent.md` | package pages |
-| `docs/implementation/DECISIONS.md`, lines 258 to 275 | D-174 to D-190 |
+| `docs/implementation/archive/DECISIONS-D-001-to-D-523.md` | D-174 to D-190 |
 | `docs/compass/research-inputs/` | the nine Compass exports the Spec build reads (three real ones are used by `bench`) |
 
 `packages/spec-builder/` and `packages/spec-loader/` belong to the earlier Context Engine (CURRENT_STATE section 1), not to this build.
