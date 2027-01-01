@@ -26,6 +26,11 @@ export const loses = (model: AppModel, what: string[]) => {
   return `This takes ${join(names)} out of the app. You may have entered something there. If you keep it, it can come back later; deleting cannot be undone.`;
 };
 export const tooBig = 'I can add this only after my planning step has written it, because it needs its own plan first. I will keep it for later.';
+export const PLAN_IT = 'Yes, plan it and build it';
+export const NOT_NOW = 'Keep it for later';
+export const planIt = (understanding: string) => `${understanding.replace(/([^.!?])$/, '$1.')} This is more than a small change, so I would plan it first and then build it, which takes longer and costs more. Shall I?`;
+export const keptForLater = 'I kept it for later.';
+export const noPlan = 'I could not write a plan for it that your app can take.';
 export const notPossible = (instead: string) => `I cannot add this now. ${instead}`.trim();
 /** No test proves a look, so that is said and the user decides (design 8.5). */
 export const doneText = (understanding: string, version: string, proven: string, look = false) => {

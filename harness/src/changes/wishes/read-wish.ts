@@ -35,7 +35,7 @@ Ask only when the answer changes data, money, who may see what, many screens, or
 not_possible: real sign-in, codes by SMS, real payment, store publishing, downloading the code, an admin website, a new library.
 big: two or more new screens, a new kind of data with its own calls, or a new kind of user.`;
 
-function indexOf(model: AppModel): string {
+export function indexOf(model: AppModel): string {
   const rows = [
     ...Object.values(model.screens).map((s) => `screen ${s.id} "${s.title}": ${s.job}`),
     ...Object.entries(model.things).map(([n, t]) => `thing ${n}: ${Object.values(t.fields).map((f) => `${f.name} (${f.type})`).join(', ')}`),

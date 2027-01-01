@@ -124,6 +124,8 @@ export interface AppModelStore {
   check(model: AppModel): { id: string; at: string; why: string }[]; // empty: every reference resolves
   uses(model: AppModel): UsesIndex;
   impact(before: AppModel, after: AppModel): ImpactReport;
+  /** the operations this actor may use to add and correct, one line each, for a prompt */
+  help?(actor: OpContext['actor']): string;
 }
 export type UsesIndex = Record<string, { screens: string[]; calls: string[]; rules: string[]; words: string[]; messages: string[]; tests: string[]; files: string[] }>;
 export interface ImpactReport { screens: { id: string; why: string[] }[]; added: string[]; removed: string[]; calls: string[]; tests: string[]; shape_changed: boolean; look_changed: boolean; big: boolean }

@@ -11,7 +11,8 @@ import type { Plan } from './plan-file.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
 import { readWish } from './read-wish.ts';
 import { join, NOTHING, questionFor, seriousIn, without } from './must-ask.ts';
-import { DELETE_IT, doneText, heldText, LEAVE_IT, notPossible, tooBig, touches } from './say.ts';
+import { DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, PLAN_IT, planIt, tooBig, touches } from './say.ts';
+import { writeSpec } from './big-spec.ts';
 
 export interface ChangeServiceMore extends ChangeService {
   /** `done` of a task inside a change (instead of gate.submit) */
@@ -108,19 +109,30 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       const model = await models.load(paths.live);
       const added = await deps.additions?.read(change.id, model, old.answer); // design 2.13: a new piece of the book, not a wish
       if (added && 'hold' in added) return await hold(change.id, added.hold);
-      const reading = added ? added.reading : await readWish(deps, change, model, old.answer, stop.signal);
+      const offered = old.reading?.kind === 'big';
+      if (offered && old.answer === NOT_NOW) return await end(change.id, 'held', heldText(keptForLater));
+      const planned = offered && old.answer === PLAN_IT ? await writeSpec(deps, change, model, old.reading!.understanding, stop.signal) : undefined;
       if (get(change.id).status === 'cancelled') return;
-      const p: Plan = { ...old, reading };
+      if (planned === null) return await hold(change.id, noPlan);
+      const reading = added ? added.reading : planned ?? await readWish(deps, change, model, old.answer, stop.signal);
+      if (get(change.id).status === 'cancelled') return;
+      const p: Plan = { ...old, reading, ...(planned ? { planned: true } : {}) };
+      // the operations of an addition and of a written plan are applied by code, which may give IDs
+      const byCode = Boolean(added || planned);
+      /** what is too big for one change is planned first, once the user says yes; without a model it waits */
+      const tooMuch = () => (deps.config.live && !old.question
+        ? ask(change.id, { ...p, reading: { ...reading, kind: 'big', operations: [] } }, planIt(reading.understanding), [PLAN_IT, NOT_NOW])
+        : end(change.id, 'held', tooBig));
       if (old.answer === LEAVE_IT) return await end(change.id, 'cancelled', 'I left it as it is.');
       if (reading.kind === 'question') return await end(change.id, 'done', reading.answer || 'I looked, and found nothing in the app that answers this.');
       if (reading.kind === 'not_possible') return await end(change.id, 'cancelled', notPossible(reading.answer));
-      if (reading.kind === 'big') return await end(change.id, 'held', tooBig);
+      if (reading.kind === 'big') return await tooMuch();
       if (reading.kind === 'restore') return await restore(change, p);
 
-      const applied = models.apply(model, reading.operations, { actor: added ? 'code' : 'editor', by: change.id, add_only: false, user_change: true });
+      const applied = models.apply(model, reading.operations, { actor: byCode ? 'code' : 'editor', by: change.id, add_only: false, user_change: true });
       const ops = applied.ok ? reading.operations : []; // a refused operation goes to the editor, who sees the wish as typed
       const impact = applied.ok && ops.length ? models.impact(model, applied.model) : null; // no operations yet: known after the shared parts
-      if (!added && impact && isBig(model, impact, applied.ok ? applied.model : model)) return await end(change.id, 'held', tooBig);
+      if (!byCode && impact && isBig(model, impact, applied.ok ? applied.model : model)) return await tooMuch();
       const serious = join(applied.ok ? seriousIn(model, applied.model) : NOTHING, {
         rules: reading.overrides.filter((r) => model.rules[r]?.by === 'book'), screens: reading.kind === 'remove_screen' ? reading.screens : [],
       });
@@ -142,7 +154,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       const screens = [...new Set([...(impact?.screens.map((s) => s.id) ?? []), ...reading.screens])].filter((s) => !impact?.removed.includes(s) && !(reading.kind === 'remove_screen' && reading.screens.includes(s)));
       // One task holds the change copy from here to the gate. It waits on itself, so no worker is ever started for it.
       // the gate applies an editor's operations as an editor, who may not give the book's IDs; a role it does not know applies them as code
-      const holder = fullTask(deps, { kind: 'change', role: added ? 'reviewer' : 'editor', change: change.id, status: 'waiting', step: 'building', title: change.wish, copy, base_commit: live, brief: { by_code: true, publish: true, alone: true, change_copy: copy } });
+      const holder = fullTask(deps, { kind: 'change', role: byCode ? 'reviewer' : 'editor', change: change.id, status: 'waiting', step: 'building', title: change.wish, copy, base_commit: live, brief: { by_code: true, publish: true, alone: true, change_copy: copy } });
       await state.saveTask({ ...holder, depends_on: [holder.id] });
       await savePlan(deps, { ...p, reading: { ...reading, operations: ops, overrides: rules }, copy, live_commit: live, copy_commit: start, impact, screens, supersedes, publish_task: holder.id });
       const say = `${impact ? touches(model, reading.understanding, impact) : reading.understanding}${supersedes.length ? ` This reverses your change in ${supersedes.join(', ')}.` : ''}`;
@@ -233,7 +245,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
         if (stage === 'shape' && !p.shape_checked) { // always, whatever was known before: the editor may have done more
           const [before, after] = [await models.load(paths.live), await models.load(p.copy!)];
           const impact = models.impact(before, after);
-          if (isBig(before, impact, after) && !(await deps.additions?.has(change.id))) {
+          if (!p.planned && isBig(before, impact, after) && !(await deps.additions?.has(change.id))) {
             await end(change.id, 'held', tooBig);
             return [];
           }
@@ -402,7 +414,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       await closeHeld(id, HELD[0]!);
       for (const t of tasksOf(id)) await state.saveTask({ ...t, brief: { ...t.brief, past: true } });
       const p = await loadPlan(deps, id);
-      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, copy: null, live_commit: null, copy_commit: null, impact: null, screens: [], supersedes: [], publish_task: null, restore: null, proof: null });
+      await savePlan(deps, { ...p, reading: null, question: null, answer: null, covered: NOTHING, shape_checked: false, planned: false, copy: null, live_commit: null, copy_commit: null, impact: null, screens: [], supersedes: [], publish_task: null, restore: null, proof: null });
       await update(id, { status: 'queued', task: null, say: 'I will try this again.' });
       await tell(id, 'I will try this again.');
     },
