@@ -30,7 +30,7 @@ export { shell, placeholder } from './screens.ts';
 export { isStub } from './stub.ts';
 export { lookProblems } from './contrast.ts';
 export { fontProblems, withLibraryFonts } from './fonts.ts';
-export type { FontProblem, LibraryFamily } from './fonts.ts';
+export type { FontProblem, LibraryFamily, StandIns } from './fonts.ts';
 export type { LookProblem } from './contrast.ts';
 export { idsOf } from './ids.ts';
 export { placesOf } from './places.ts';

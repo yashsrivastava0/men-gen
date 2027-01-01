@@ -1,7 +1,7 @@
 /** Builds the two or three screens that set the bar for the whole app. */
 import type { RoleDefinition } from '../contracts/index.ts';
 import { END, READ, SEE, WRITE, screenFolders } from './groups.ts';
-import { SCREEN_SKILLS } from './screen.ts';
+import { DESIGN_SKILLS, SCREEN_SKILLS } from './screen.ts';
 
 export const example: RoleDefinition = {
   name: 'example',
@@ -11,4 +11,5 @@ export const example: RoleDefinition = {
   mayReadInputs: true,
   copyHasTests: false,
   skills: SCREEN_SKILLS,
+  listed: DESIGN_SKILLS,
 };

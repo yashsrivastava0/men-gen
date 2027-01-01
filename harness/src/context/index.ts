@@ -15,7 +15,7 @@ import { renderSheet } from './sheet/index.ts';
 import { faultNote, taskBlock } from './task-block.ts';
 import { clean, tokensOf } from './text.ts';
 
-export interface SkillText { name: string; text: string }
+export interface SkillText { name: string; text: string; /** the line by which a listed skill is chosen */ description?: string }
 export interface ContextDeps {
   paths: BuildPaths;
   config: HarnessConfig;

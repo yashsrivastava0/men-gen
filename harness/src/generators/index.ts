@@ -3,7 +3,7 @@ import { readFile, rm } from 'node:fs/promises';
 import { basename, isAbsolute, join, resolve } from 'node:path';
 import type { AppModel, GeneratedManifest, Generators } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError, appPath, canonicalJson, exists, listFiles, readJson, sha256, writeAtomic } from '../core/index.ts';
-import { appOutputs, appSeeds, isStub, placeholder, shell, withLibraryFonts, type LibraryFamily } from './app/index.ts';
+import { appOutputs, appSeeds, isStub, placeholder, shell, withLibraryFonts, type LibraryFamily, type StandIns } from './app/index.ts';
 import { assetFile, dataOutputs, dataSeeds } from './data/index.ts';
 import { compare } from './shared/text.ts';
 
@@ -20,10 +20,12 @@ type Installed = LibraryFamily & { licenceText: string };
 
 export function createGenerators(fonts: string = FONTS, packages: string = PACKAGES): Generators {
   let library: Promise<Installed[]> | undefined;
+  let standIns: Promise<StandIns | undefined> | undefined;
   /** The model as it is drawn, with the library's files for the fonts of the look, and the licence that goes with them. */
   const drawn = async (given: AppModel) => {
     const all = await (library ??= fontLibrary(fonts, packages));
-    const model = withLibraryFonts(given, all);
+    standIns ??= readJson<{ stand_ins?: StandIns }>(join(fonts, 'catalogue.json')).then((file) => file.stand_ins, () => undefined);
+    const model = withLibraryFonts(given, all, await standIns);
     const used = new Set(Object.values(model.assets).map((asset) => asset.source));
     const licences = all.filter((f) => used.has(f.from)).map((f): [string, string] => [`shared/generated/assets/licences/${basename(f.dir)}.OFL.txt`, f.licenceText]);
     return { model, licences };

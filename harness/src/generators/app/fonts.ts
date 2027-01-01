@@ -19,6 +19,25 @@ type Font = LookRecord['fonts'][number];
 /** A family of harness/fonts/catalogue.json whose package is installed: `dir` is the package, `notice` its licence in there. */
 export interface LibraryFamily { family: string; licence: string; from: string; notice: string; dir: string; files: { weight: number; file: string; sha256: string }[] }
 
+/** Which shipped family takes the place of a family nobody has a file of (harness/fonts/catalogue.json, `stand_ins`). */
+export interface StandIns { rules: { like: string[]; body: string; display: string }[]; else: { body: string; display: string } }
+/** A font of the drawn model that is not the one the look names. It is never stored: the model on disk keeps its name. */
+export type DrawnFont = Font & { instead_of?: string };
+const BIG_ROLES = /display|title|heading|number|headline|hero/i;
+
+export function standInFor(font: Font, standIns: StandIns): string {
+  const name = font.family.trim().toLowerCase();
+  const rule = standIns.rules.find((one) => one.like.some((word) => name.includes(word))) ?? standIns.else;
+  return BIG_ROLES.test(font.role) || font.points >= 22 ? rule.display : rule.body;
+}
+
+/** The families the app can draw with besides the library's: the phone's own letters and the owner's font files. */
+export function ownFamilies(assets: AppModel['assets']): string[] {
+  return Object.values(assets).filter((asset) => asset.kind === 'font').map((asset) => WEIGHTED.exec(asset.title)?.[1] ?? asset.title);
+}
+
+export const isPhoneLetters = (family: string): boolean => OWN_LETTERS.test(family.trim());
+
 const titles = (model: AppModel) => Object.values(model.assets).filter((asset) => asset.kind === 'font').map((asset) => asset.title);
 
 /** The closest weight; between two that are as close, the heavier one for bold letters, else the lighter one. */
@@ -61,22 +80,40 @@ export function missingFonts(model: AppModel): Record<string, string[]> {
 
 /**
  * The model with a library file for each family and weight of the look that the owner gave no file for. It is made while the
- * app is generated, so a family the art director or a wish chooses later gets its file too. The model on disk is not changed.
+ * app is generated, so a family the art director or a wish chooses later gets its file too. A family with no file anywhere
+ * (a book may name "Georgia") gets a shipped stand-in, which the generated files say. The model on disk is not changed.
  */
-export function withLibraryFonts(model: AppModel, library: LibraryFamily[]): AppModel {
-  const owned = new Set(titles(model).map((title) => (WEIGHTED.exec(title)?.[1] ?? title).trim().toLowerCase()));
+export function withLibraryFonts(model: AppModel, library: LibraryFamily[], standIns?: StandIns): AppModel {
+  const owned = new Set(ownFamilies(model.assets).map((family) => family.trim().toLowerCase()));
+  const shipped = (family: string) => library.find((one) => one.family.toLowerCase() === family.trim().toLowerCase());
   const added: Record<string, AssetRecord> = {};
-  for (const font of model.look.fonts) {
+  let stood = false;
+  const fonts = model.look.fonts.map((font): DrawnFont => {
     const wanted = font.family.trim().toLowerCase();
-    const family = library.find((one) => one.family.toLowerCase() === wanted);
-    const file = family && !owned.has(wanted) ? nearest(family.files, font.weight) : undefined;
-    if (!family || !file) continue;
-    added[`ast_font_${wanted.replace(/[^a-z0-9]+/g, '_')}_${file.weight}`] = {
-      file: join(family.dir, file.file), kind: 'font', title: `${family.family} w${file.weight}`,
-      source: family.from, licence: family.licence, may_ship: 'yes', sha256: file.sha256,
-    };
-  }
-  return Object.keys(added).length ? { ...model, assets: { ...added, ...model.assets } } : model;
+    if (owned.has(wanted) || isPhoneLetters(wanted)) return font;
+    let drawn: DrawnFont = font;
+    let family = shipped(wanted);
+    if (!family && standIns) {
+      family = shipped(standInFor(font, standIns));
+      if (family) { drawn = { ...font, family: family.family, instead_of: font.family.trim() }; stood = true; }
+    }
+    const file = family && !owned.has(family.family.toLowerCase()) ? nearest(family.files, font.weight) : undefined;
+    if (family && file) {
+      added[`ast_font_${family.family.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${file.weight}`] = {
+        file: join(family.dir, file.file), kind: 'font', title: `${family.family} w${file.weight}`,
+        source: family.from, licence: family.licence, may_ship: 'yes', sha256: file.sha256,
+      };
+    }
+    return drawn;
+  });
+  if (!Object.keys(added).length && !stood) return model;
+  return { ...model, assets: { ...added, ...model.assets }, look: stood ? { ...model.look, fonts } : model.look };
+}
+
+/** "<asked> -> <drawn>" for each family a stand-in took the place of. */
+export function stoodIn(model: AppModel): Record<string, string> {
+  const out = (model.look.fonts as DrawnFont[]).filter((font) => font.instead_of).map((font) => [font.instead_of!, font.family] as const);
+  return Object.fromEntries([...new Map(out)].sort(([a], [b]) => compare(a, b)));
 }
 
 export interface FontProblem { code: 'font_missing'; family: string; roles: string[]; message: string }

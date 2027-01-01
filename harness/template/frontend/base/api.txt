@@ -3,20 +3,25 @@ Rules: testID = the book's ID (SCR-007.book); a repeated item adds ":<entity ID>
 tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError disabled onDisabled focus.
 Numbers for gap, pad, padX, padY, size of Spacer are steps of the look's spacing (0.5 = half). `?` = may be left out. style and className work on all but a few.
 blocked = the reason why it cannot be used now (string) or null: it turns grey, says why, and never fires.
+In a screen only layout and words take a look (Screen Column Row Txt Section List Appear Picture Icon Drawing …). Press, and style/className/fill/letters on any
+other part below, belong to the kit: check refuses them in a screen (HR-32).
 
 THEME (@theme)
 useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, motion[name], textScale, largeText, reducedMotion, effects }
 cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
 
 LAYOUT
-<Screen testID head? foot? scroll?=true pad?=1 gap?=1 onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, foot on the keyboard. A List inside needs scroll={false}
-<Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true testID? label?>  goes below each other with very large text; stack={false} keeps it
-<Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points testID? label?>
+<Screen testID header? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, foot on the keyboard. A List inside needs scroll={false}
+   header={{ title?, testID?, back?:{testID,label,onPress?}, large?, line?, lineTestID?, side? }}  the top of the page: the way back (goes back by itself) and the title.
+   large: a main place; the title stands big and moves into the bar on scroll. side: IconButtons. Never draw your own header or back button
+<Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true self? testID? label?>  goes below each other with very large text; stack={false} keeps it
+   A Row or Column is as wide as its parent. self='start' makes it only as wide as what is in it: use it for a tag or a pill.
+<Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points self? testID? label?>
 <Txt role?='body' tone? lines? align?='start'|'center'|'end' heading?=1..6 live? testID?>  role = font role: display title heading body button note … leave `lines` out where words must show in full
 <Rule thickness?=1 tone?='line' upright?/>  (also Divider)   <Spacer size?/>  no size: takes all room left   <Scroll sideways? contentStyle?>
 
 PRESS
-<Press testID label onPress blocked? onBlocked? busy? role?='button' selected? checked? expanded? haptic? veil?=true|false|0..1 onPressIn? onPressOut? style?=style|(state)=>style>{children | ({pressed,focused,blocked,busy}) => …}</Press>
+<Press testID label onPress blocked? onBlocked? busy? role?='button' selected? checked? expanded? haptic? veil?=true|false|0..1 give?=0.98 onPressIn? onPressOut? style?=style|(state)=>style>{children | ({pressed,focused,blocked,busy}) => …}</Press>
    the base of everything touchable: one touch counts once (until a returned promise ends), 44x44 at least, veil, keyboard ring
 <ButtonBase testID label onPress about? busyLabel? busy? blocked? icon? iconAfter? fill?='main'|tone|'none' letters?=tone font?='button' wide?=true showReason?=true reasonNumber?=1 haptic?>
    keeps its width while busy; the reason line has testID <testID>.not_<n>
@@ -35,9 +40,19 @@ INPUT   (with react-hook-form: value={field.value} onChange={field.onChange} onB
 <TimeField testID label value:'HH:mm'|null onChange(time) step?=15 min? max? format?(time) placeholder? hint? error? blocked? icon?/>
 <PictureField testID label value:uri|null onChange(uri|null) pick:()=>Promise<uri|null> words={{add,change,there,remove?}} icon? ratio?=4/3 error? blocked?/>
 
+CONTROLS
+<Segmented testID label options=[{value,label,blocked?}] value onChange(value) showLabel? blocked?/>   two to four in one track; each: <testID>:<value>
+<Avatar testID name source? size?=44 label? decorative? onPress?/>   picture, or the initials of name; source as in Picture
+<ProgressRing testID label value:0..1 words? note? size?=132 thickness? tone?='main'>{children?}</ProgressRing>   a ring that fills, words in the middle
+<Stepper testID label value onChange(number) lessLabel moreLabel min?=0 max? step?=1 shown?(value) showLabel?=true blocked?/>   <testID>.less .more .value
+<Slider testID label value onChange(number) min?=0 max?=100 step?=1 shown?(value) showLabel?=true ends?=[low,high] blocked?/>   drag, tap, arrows
+<Rating testID label value onChange?(stars) max?=5 shown? starLabel?(n) size? tone?='main' blocked?/>   no onChange: read only, parts of stars; each: <testID>:<n>
+<Pager testID label value:page from 0 onChange(page) pageLabel(n,of) peek?=0 gap?=1>{one child per page}</Pager>   swipe sideways, dots <testID>:<page>; peek: carousel
+<Celebrate testID when label title? note? size?=104 tone?='main' haptic?=true/>   the one special moment of a journey; nothing until `when`, then plays once
+
 LIST
 <List testID items keyOf(item) row(item,place)=>node rowID? head? foot? empty? onEnd? onRefresh? refreshing? gap? extra? inScreen? label? contentStyle?/>
-   scrolls itself; inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
+   scrolls itself; the first rows arrive one after another and a new row fades in by itself. inScreen for a short list inside a scrolling Screen. rowID gives rows <rowID>:<entity ID>. A row removed by a touch keeps its place for one second.
 <Section title note? side? level?=2 gap?>   <SwipeRow testID actions=[MenuItem] moreIcon moreLabel>  swipe on the phone, and a button for everyone
 
 OVERLAY   (Escape, Android back and a touch beside it close it; focus stays inside and comes back)
@@ -47,7 +62,7 @@ OVERLAY   (Escape, Android back and a touch beside it close it; focus stays insi
 
 STATES
 <Loading label testID? rows?=3 afterMs?=300>{own shapes from Bone}</Loading>   <Bone width? height? corner?/>
-<CouldNotLoad text again={{testID,label,onPress,busy?,blocked?}} title? drawing? testID?/>   <Empty text title? drawing? action?={{testID,label,onPress}} testID?/>
+<CouldNotLoad text again={{testID,label,onPress,busy?,blocked?}} title? drawing? testID?/>   <Empty text title? drawing? action?={{testID,label,onPress}} testID?/>   both bring a small drawing of the look; drawing={null}: none
 <NoInternetLine text testID? again?/>  shows itself only without internet   <Stale text testID? again?/>  you decide when
 <Outcome of={action} words?(outcome)=>text values? showDone?=true/>   the book's sentence of what the touch brought; testID <button ID>.done | .<code> | .answer_lost | .no_internet
 
@@ -57,11 +72,15 @@ MEDIA
 <Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 label?/>   Lucide names; no label = decoration
 <Drawing field=[w,h] width? label?>…Path, Circle, Rect, Line, G, Ellipse, Polygon, Polyline, Defs, LinearGradient, RadialGradient, Stop…</Drawing>
 <Lottie source width height standIn? loop? stillAt?=1 label? onEnd?/>   stands still with reduced motion; standIn when it cannot be loaded
-<BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value. No map part.
+<BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value
+<LineChart testID label items=[{label,value,shown?}] height?=160 tone?='main' empty?/>   oldest first; smooth line over a soft area, last value marked and written
+<DonutChart testID label items=[{label,value,shown?,tone?}] total?={label,shown?} size?=184 thickness?=22 empty?/>   a ring, the total in the middle, a legend with each value
+<MapView testID label pins=[{id,label,latitude,longitude}] onPin?(id) selected?=id height?=240 empty?/>   iPhone: its own map; web and Android: a drawn one, same pins; a pin: <testID>:<id>
 
 EFFECTS   (never an effect library; each has a plain form that must look finished, so look at both)
 <GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (slow phone) the flat `from`
 <GlassSurface strength?=40 …Column/>   blur over a picture or list (glass on iPhone, blur in the browser); Android, slow phone: a plain card with a line
+<MeshSurface …Column/>   a soft mesh of the look's colours behind a greeting or the card that matters; effects not 'full': the flat card colour
 
 MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
 <Appear motion?='enter' from?=12 order?=0>   something arrives; order lets rows follow each other

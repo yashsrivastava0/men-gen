@@ -15,7 +15,7 @@ export function IconButton({ icon, size = 44, style, ...press }: IconButtonProps
   const theme = useTheme();
   const side = Math.max(44, size);
   return (
-    <Press {...press} style={[{ width: side, height: side, alignItems: 'center', justifyContent: 'center', borderRadius: theme.corner }, press.blocked ? { opacity: 0.5 } : null, style]}>
+    <Press {...press} style={[{ width: side, height: side, alignItems: 'center', justifyContent: 'center', borderRadius: theme.buttonCorner }, press.blocked ? { opacity: 0.5 } : null, style]}>
       {icon}
     </Press>
   );

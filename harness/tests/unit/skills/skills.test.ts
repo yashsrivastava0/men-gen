@@ -11,11 +11,11 @@ const skills = createSkills(join(HARNESS_ROOT, 'skills'));
 describe('skills', () => {
   it('every skill a role names exists, and the skill names the role too', async () => {
     for (const role of allRoles) {
-      for (const name of role.skills) expect((await skills.load(name)).roles, `${name} for ${role.name}`).toContain(role.name);
+      for (const name of [...role.skills, ...(role.listed ?? [])]) expect((await skills.load(name)).roles, `${name} for ${role.name}`).toContain(role.name);
     }
   });
   it('no skill is left that no role reads', async () => {
-    const read = new Set(allRoles.flatMap((r) => r.skills));
+    const read = new Set(allRoles.flatMap((r) => [...r.skills, ...(r.listed ?? [])]));
     for (const { name } of await skills.index()) expect(read, name).toContain(name);
   });
   it('loads by skill:<name> and names the choices when it is unknown', async () => {

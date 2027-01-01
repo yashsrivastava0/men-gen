@@ -46,7 +46,21 @@ const CASES: [rule: string, path: string, bad: string, good: string][] = [
   ['HR-29', S, `${RT}shared.me.set({ a: 1 });`, `${RT}const me = shared.me.get();`],
   ['HR-30', C, "import { readFileSync } from 'node:fs';", "import { handle } from '@server';"],
   ['HR-31', R, 'let last = 0;\nexport const a = () => last;', "import type { Me } from '@runtime';\nexport function a(n: number) { let x = n; x += 1; return x; }"],
+  ['HR-32', S, "import { ButtonBase } from '@kit';\nconst b = <ButtonBase testID=\"SCR-003.title\" fill=\"card\" />;", "import { ButtonBase, Column, Txt } from '@kit';\nconst b = <Column style={{ flex: 1 }}><Txt style={{ flexShrink: 1 }}>a</Txt><ButtonBase testID=\"SCR-003.title\" label=\"a\" busy={false} /></Column>;"],
 ];
+
+describe('one look in an app (HR-32)', () => {
+  const part = Object.keys(model.components)[0]!;
+  it('refuses the bare touch and a restyled part, however they are imported', () => {
+    expect(ids(S, "import { Press } from '@kit';")).toContain('HR-32');
+    expect(ids(S, "import { IconButton as Round } from '../../base';\nconst b = <Round style={s} />;")).toContain('HR-32');
+    expect(ids(S, "import * as kit from '@kit';\nconst b = <kit.Field className=\"px-4\" />;")).toContain('HR-32');
+  });
+  it('leaves the parts of the app’s own kit alone', () => {
+    expect(ids(S, `import { ${part} } from '@kit';\nconst b = <${part} style={s} />;`)).not.toContain('HR-32');
+    expect(ids(K, "import { Press } from '../base';\nconst b = <Press style={s} />;")).not.toContain('HR-32');
+  });
+});
 
 describe('house rules (design 7.4)', () => {
   it('has one case for each rule', () => expect(CASES.map((c) => c[0]).sort()).toEqual(HOUSE_RULES.map((r) => r.id).sort()));

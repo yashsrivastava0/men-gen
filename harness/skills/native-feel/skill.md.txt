@@ -1,0 +1,56 @@
+---
+name: native-feel
+description: "Open when a screen leads elsewhere, adds, edits, picks or deletes: sheet or new screen, the way back, foot button and keyboard, what shows after a save."
+roles: [kit, example, screen, fixer, editor]
+version: 1
+source: "adapted from expo/skills (MIT), LICENSE.txt beside"
+---
+A screen feels native when the phone's own habits hold: the way back is where the thumb knows it, a sheet pulls away, the keyboard never hides the button, nothing blinks. The sheet of your task comes first; this fills what it leaves open.
+
+Where it opens
+| What the person does | Part |
+| --- | --- |
+| goes deeper, to a thing with its own content | a new screen: go.<route>(values) |
+| takes a short side step and comes back: filter, pick, add one thing | Sheet |
+| picks one of a few actions on one item | Menu; SwipeRow for a row |
+| says yes to what cannot be undone | ask({ title, yes, no, danger: true }) |
+| picks one of up to five | Choice, open on the page; more go into a Picker |
+
+- Dialog is for one short answer. A form or a long list goes into a Sheet or a screen.
+- The phone's Sheet has a grabber and is pulled away. Add no X of your own. `held` only when a pull would lose work and a button inside closes it.
+- A sheet that saves closes in onDone, after the yes. After a failure it stays open, with what was typed.
+- ask only where something is lost for good. Routine steps get no question.
+
+```tsx
+const add = useAction(server.addNote, { id: 'SCR-004.add', onDone: () => setOpen(false) });
+
+<Sheet testID={tid('SCR-004.sheet')} open={open} onClose={() => setOpen(false)} label={say('note.new')}
+  foot={<ButtonBase testID={tid('SCR-004.add')} label={say('note.add')} onPress={() => add.run({ text })} busy={add.busy} />}>
+  <Field testID={tid('SCR-004.text')} label={say('note.text')} value={text} onChange={setText} />
+  <Outcome of={add} />
+</Sheet>
+```
+
+The way back
+- A screen opened from another has header={{ title, back }}. `large: true` for a main place only.
+- header `side`: one or two IconButtons, never a row of words.
+- After a thing is made or a step is over, Back must not return to the spent form: go.note_show({ note_id }, { replace: true }). After first start or signing out: { first: true }.
+- Unsaved words: useLeaveGuard(dirty, () => ask('note_write.asks')).
+
+The foot and the keyboard
+- The one action of the screen goes into foot. It rides on the keyboard and clears the home bar by itself. Add no padding for notch, home bar or keyboard.
+- With the bar of main places under the screen, give Screen aboveBar.
+- One main button in foot, at most one quiet link below it.
+- Every field gets the keyboard, autoComplete, capitals and returnKey that fit it.
+
+After a touch
+- The button that was touched shows busy. Never cover the whole screen.
+- The answer shows where the eyes are: the changed thing itself, or `<Outcome of={action} />` beside the button.
+- A change nobody can see (sent, copied): announce(say(key), { show: true, kind: 'good' }), unless Outcome already says it. Never a dialog to say that it worked.
+
+Loading and coming back
+- Content stays while it loads again. Bones only when nothing was ever there; Empty only after an answer that is empty.
+- What others can change gets pull to refresh: onRefresh={list.again} refreshing={list.refreshing}.
+- The frame already brings the content in. Do not wrap the screen in Appear.
+
+Before done: could this be a web page in a narrow window? A "Back" word in the body, a centred box for a form, a save button half way down the scroll, a success pop-up, a word such as "hover": each has its own part above.

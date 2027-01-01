@@ -116,7 +116,7 @@ export function Choice<V extends string>({ testID, label, showLabel = true, opti
         {options.map((one) => {
           const on = value.includes(one.value);
           const face: ViewStyle = chips
-            ? { paddingHorizontal: theme.space(0.75), paddingVertical: theme.space(0.375), borderRadius: theme.corner, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.quiet }
+            ? { paddingHorizontal: theme.space(1.75), paddingVertical: theme.space(0.75), borderRadius: theme.buttonCorner, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.quiet }
             : { minHeight: 48, borderRadius: theme.corner };
           return (
             <Press key={one.value} testID={itemId(testID, one.value)} label={one.label} role={many ? 'checkbox' : 'radio'} checked={on} blocked={one.blocked} onPress={() => pick(one.value)} className={optionClassName} style={[face, optionStyle?.(on)]}>

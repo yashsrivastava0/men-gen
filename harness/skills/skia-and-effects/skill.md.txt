@@ -12,6 +12,6 @@ An effect is worth it when it carries the idea of the look: a paper edge, a ligh
 - Slow phones show the plain form, and so does glass on every Android. So nothing important may exist only in the effect.
 - One effect on a screen. Never behind small text, never under a list that scrolls.
 - Text on a picture needs a calm area or a tone beneath it. Measure contrast at the brightest place.
-- Ready in '@kit', each with its plain form: <GradientSurface from="main" to="second">, <GlassSurface>, and <BarChart> for a small chart. Use them before drawing your own.
+- Ready in '@kit', each with its plain form: <GradientSurface from="main" to="second">, <MeshSurface> for a soft background behind a greeting, <GlassSurface>, and <BarChart>, <LineChart> or <DonutChart> for a chart, <MapView> for places. Use them before drawing your own.
 - Simple shapes, marks and small charts: Drawing is enough and works everywhere.
 - Look at both forms, with effects and without, before done.

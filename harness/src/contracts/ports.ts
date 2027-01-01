@@ -179,6 +179,8 @@ export interface RoleDefinition {
   mayReadInputs: boolean;
   copyHasTests: boolean;
   skills: string[];
+  /** skills the role text only names, each with its line: a worker opens one with `read skill:<name>` when its task needs it */
+  listed?: string[];
 }
 
 /** src/context: createContext(deps) */
