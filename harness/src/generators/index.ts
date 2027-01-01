@@ -4,6 +4,7 @@ import { basename, isAbsolute, join, resolve } from 'node:path';
 import type { AppModel, GeneratedManifest, Generators } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError, appPath, canonicalJson, exists, listFiles, readJson, sha256, writeAtomic } from '../core/index.ts';
 import { appOutputs, appSeeds, isStub, placeholder, shell, withLibraryFonts, type LibraryFamily, type StandIns } from './app/index.ts';
+import { addLibraries } from './app/libraries.ts';
 import { assetFile, dataOutputs, dataSeeds } from './data/index.ts';
 import { compare } from './shared/text.ts';
 
@@ -31,6 +32,7 @@ export function createGenerators(fonts: string = FONTS, packages: string = PACKA
     return { model, licences };
   };
   return {
+    addLibraries,
     async generate(given, appDir) {
       const { model, licences } = await drawn(given);
       const files = new Map([...allOutputs(model), ...licences]);

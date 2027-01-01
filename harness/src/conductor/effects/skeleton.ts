@@ -75,6 +75,8 @@ export async function runSkeleton(p: Parts): Promise<JobResult> {
     await keepReport(book, join(live, 'spec'));
   }
   await d.workspace.linkLibraries(live);
+  const lacking = await d.generators.addLibraries?.(live, d.config.settings.libraries);
+  if (lacking) return fail(lacking, false);
 
   const lost = d.models.check(model);
   if (lost.length) return fail(`The plan points to things it does not have: ${lost.slice(0, 5).map((x) => `${x.id} at ${x.at}`).join(', ')}.`);

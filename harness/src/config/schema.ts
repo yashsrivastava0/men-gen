@@ -72,6 +72,10 @@ export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
     search_uses: z.number().int().min(1).max(5),
     search_price: count, // micro-USD the vendor charges for one search, on top of the tokens
   }).optional(),
+  libraries: z.record(z.string().regex(/^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/, 'the name of a package'), z.strictObject({
+    version: z.string().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, 'an exact version such as 4.1.0, never a range'),
+    use: z.string().min(1).max(200),
+  })).optional(),
   plugins: z.record(pluginName, plugin, { error: (issue) => (issue.code === 'invalid_key' ? 'a plug-in is named with small letters, digits and -, at most 32' : undefined) }).optional(),
   // which skills exist is seen in skills/ (src/config/index.ts); a third try reads those of its task's own role
   skills: z.strictObject(Object.fromEntries(ROLES.map((r) => [r, skillNames])) as Record<(typeof ROLES)[number], typeof skillNames>).optional(),

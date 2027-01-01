@@ -28,6 +28,8 @@ export interface Settings {
   tiers: Record<string, string>;
   jobs: Record<JobName, JobSettings>;
   plugins?: Record<string, PluginSettings>;
+  /** libraries the owner adds to every app, by name: the exact version and what it is for */
+  libraries?: Record<string, { version: string; use: string }>;
   /** skills a role reads besides its own (`skills:`) */
   skills?: Partial<Record<RoleName, string[]>>;
   context: { reserve: number; margin: number; handovers_per_task: number };
