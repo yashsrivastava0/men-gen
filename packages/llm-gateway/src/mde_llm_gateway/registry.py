@@ -1,6 +1,5 @@
-"""Spec registry protocol. The gateway never imports ``mde_prompts`` (layering): whoever builds the
-gateway passes in an object that can look call specs up. ``mde_prompts.registry.PromptRegistry``
-implements this protocol; tests use :class:`StaticRegistry`.
+"""Spec registry protocol. The gateway never imports an agent's calls (layering): whoever builds the
+gateway passes in an object that can look call specs up, such as :class:`StaticRegistry`.
 """
 
 from __future__ import annotations

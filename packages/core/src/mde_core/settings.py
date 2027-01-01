@@ -1,7 +1,7 @@
 """Settings (brief 6.1). Names match the environment variables exactly (case-insensitive).
 
 Never print a Settings object's secret fields: they are ``SecretStr``. Use :func:`describe_presence`
-for a safe "is it set?" report (used by ``scripts/doctor.py`` and ``mde doctor``).
+for a safe "is it set?" report (used by ``scripts/doctor.py``).
 """
 
 from __future__ import annotations
@@ -20,7 +20,6 @@ from mde_core.paths import anchor_to_main_repo
 
 LlmMode = Literal["mock", "replay", "live"]
 Route = Literal["fast", "standard", "deep"]
-ResearchDepth = Literal["light", "standard", "deep"]
 ROUTES: tuple[Route, ...] = ("fast", "standard", "deep")
 
 DEFAULT_MODEL = "gpt-6-luna"
@@ -57,18 +56,6 @@ class Settings(BaseSettings):
         default="postgresql+psycopg://mde:mde@127.0.0.1:54329/mde", repr=False, exclude=True
     )
 
-    gateway_mode: Literal["inprocess", "http"] = "inprocess"
-    gateway_url: str | None = None
-    gateway_service_token: SecretStr | None = None
-
-    research_depth: ResearchDepth = "light"
-    research_concurrency: int = 1
-
-    api_dev_token: SecretStr = SecretStr("dev-token")
-    # Hand-off git repositories (``PROJECTS_DIR``): a relative value is anchored to the main
-    # repository root, so every worktree and working directory shares one hand-off location.
-    projects_dir: Path = Field(default=Path("data/projects"), validate_default=True)
-
     # LLM cassettes (D-034): ``CASSETTE_DIR`` (anchored like the ledger) and
     # ``MDE_RECORD_CASSETTES=1`` (record a cassette after every successful live call).
     cassette_dir: Path = Field(default=Path("tests/cassettes"), validate_default=True)
@@ -84,12 +71,12 @@ class Settings(BaseSettings):
         default=False, validation_alias=AliasChoices("MDE_FORBID_LIVE", "forbid_live")
     )
 
-    @field_validator("llm_budget_ledger", "projects_dir", "cassette_dir")
+    @field_validator("llm_budget_ledger", "cassette_dir")
     @classmethod
     def _anchor_shared_path(cls, value: Path) -> Path:
         """A relative shared-data path means "in the main repository", never "in the cwd": a second
         worktree or another working directory must not see an empty ledger and a fresh budget (nor
-        its own private hand-off repositories or cassettes). Absolute values are untouched."""
+        its own private cassettes). Absolute values are untouched."""
         return anchor_to_main_repo(value)
 
     @field_validator("llm_trace_file", mode="before")
@@ -146,8 +133,6 @@ class Settings(BaseSettings):
             self.anthropic_api_key,
             self.gemini_api_key,
             self.meta_api_key,
-            self.gateway_service_token,
-            self.api_dev_token,
         ):
             if s is not None and s.get_secret_value():
                 out.append(s.get_secret_value())
@@ -181,7 +166,6 @@ def describe_presence(settings: Settings) -> dict[str, str]:
         "anthropic_api_key",
         "gemini_api_key",
         "meta_api_key",
-        "gateway_service_token",
     ):
         report[name.upper()] = "present" if getattr(settings, name) is not None else "absent"
     report["OPENAI_MODEL"] = "default" if settings.openai_model == DEFAULT_MODEL else "custom"
@@ -189,6 +173,4 @@ def describe_presence(settings: Settings) -> dict[str, str]:
     report["LLM_MODE"] = settings.llm_mode
     report["LLM_BUDGET_USD"] = str(settings.llm_budget_usd)
     report["DATABASE_URL"] = "set"
-    report["GATEWAY_MODE"] = settings.gateway_mode
-    report["RESEARCH_DEPTH"] = settings.research_depth
     return report

@@ -23,7 +23,6 @@ from mde_core.errors import (
     UntrustedWithTools,
 )
 from mde_llm_gateway import Picture, PictureError, Pricing, pictures
-from mde_llm_gateway.http_client import HttpGatewayClient
 from mde_llm_gateway.ledger import MemoryLedger
 from mde_llm_gateway.providers import ProviderRequest
 from mde_llm_gateway.providers.anthropic_messages import build_create_kwargs as anthropic_kwargs
@@ -172,13 +171,6 @@ async def test_tools_and_pictures_do_not_go_together(spec) -> None:
     with pytest.raises(UntrustedWithTools):
         await gateway.run(both, _input(), make_ctx())
     assert provider.calls == []
-
-
-async def test_the_http_client_refuses_pictures(spec) -> None:
-    client = HttpGatewayClient("http://gateway.invalid", "token")
-    with pytest.raises(PictureError, match="HTTP"):
-        await client.run(spec, _input(), make_ctx())
-    await client.aclose()
 
 
 # --------------------------------------------------------------------------------------------------- the two vendors

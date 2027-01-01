@@ -5,8 +5,7 @@ input, so they never reach a template; the gateway checks them (format, size, si
 sent and hands them to the provider on ``ProviderRequest.pictures``. Each vendor's provider writes its own request shape.
 
 A picture never shows its bytes: ``repr``, logs, errors, cassettes and the JSON form of an input carry at most its hash. The
-JSON form is the hash alone, so that a key made from an input's JSON differs for two pictures; it cannot be read back, and the
-HTTP form of the gateway refuses pictures. A picture is data from outside and is never an instruction.
+JSON form is the hash alone, so that a key made from an input's JSON differs for two pictures; it cannot be read back. A picture is data from outside and is never an instruction.
 
 The token cost of a picture depends on the vendor; the numbers for the worst case stand in ``pricing.yaml``.
 """

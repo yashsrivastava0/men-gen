@@ -4,18 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import sys
-import time
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from mde_contracts.ports import Store, UnitOfWork
 from mde_core.settings import Settings
 from mde_persistence import db, jsonutil
-from mde_persistence.models import ALL_MODELS, Base
-from mde_persistence.store import PgUnitOfWork, PostgresStore
-from mde_persistence.testing_plugin import _ulid_ms, admin_dsn
 
 # --------------------------------------------------------------------------- urls
 
@@ -92,56 +87,3 @@ def test_utc_normalises_database_timestamps() -> None:
     )
     assert jsonutil.utc(None) is None
     assert jsonutil.utc_required(local).tzinfo is not None
-
-
-# --------------------------------------------------------------------------- schema shape
-
-
-def test_every_model_is_registered_and_tenant_scoped() -> None:
-    tables = {m.__tablename__ for m in ALL_MODELS}
-    assert tables == set(Base.metadata.tables)
-    global_tables = {"tenant", "llm_call", "research_job", "research_fact"}
-    for name, table in Base.metadata.tables.items():
-        if name in global_tables - {"research_job", "research_fact"}:
-            continue
-        assert "tenant_id" in table.c or name == "tenant", f"{name} has no tenant_id"
-
-
-def test_no_money_or_timestamp_without_the_right_type() -> None:
-    llm = Base.metadata.tables["llm_call"]
-    assert llm.c.cost_micros.type.python_type is int  # integer micro-dollars, never float
-    for table in Base.metadata.tables.values():
-        for column in table.c:
-            if column.name.endswith("_at") or column.name == "at":
-                assert getattr(column.type, "timezone", False), f"{table.name}.{column.name}"
-
-
-# --------------------------------------------------------------------------- plugin helpers
-
-
-def test_ulid_timestamp_decoding_for_stale_database_cleanup() -> None:
-    from mde_core.ids import new_ulid
-
-    before = int(time.time() * 1000)
-    decoded = _ulid_ms(new_ulid().lower())
-    assert decoded is not None and before - 10 <= decoded <= int(time.time() * 1000) + 10
-    assert _ulid_ms("not-a-ulid") is None and _ulid_ms("u" * 26) is None
-
-
-def test_admin_dsn_honours_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("MDE_TEST_PG_URL", "postgresql+psycopg://x:y@db.example:5555/postgres")
-    assert admin_dsn() == "postgresql://x:y@db.example:5555/postgres"
-    monkeypatch.delenv("MDE_TEST_PG_URL")
-    assert "54329" in admin_dsn()  # the private cluster, never 5432
-
-
-# --------------------------------------------------------------------------- static conformance
-
-
-def test_postgres_store_satisfies_the_ports() -> None:
-    """Checked by pyright: the assignments below only type-check if the protocols are met."""
-
-    def check(store: PostgresStore, uow: PgUnitOfWork) -> tuple[Store, UnitOfWork]:
-        return store, uow
-
-    assert callable(check)

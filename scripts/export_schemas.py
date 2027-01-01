@@ -1,6 +1,6 @@
-"""Export JSON Schemas for every contract model and (if importable) the context API OpenAPI doc.
+"""Export the JSON Schema of every contract model.
 
-Output: docs/api/schemas/<name>.json and docs/api/openapi.json. Deterministic (sorted keys).
+Output: docs/api/schemas/<name>.json. Deterministic (sorted keys).
 Usage: python scripts/export_schemas.py [--check]   (--check fails if files would change)
 """
 
@@ -25,12 +25,6 @@ def main(argv: list[str]) -> int:
     files: dict[Path, str] = {}
     for name, model in sorted(exported_models().items()):
         files[OUT / f"{name}.json"] = dump(model.model_json_schema())
-    try:
-        from mde_context_api.main import create_app  # type: ignore[import-not-found]
-
-        files[ROOT / "docs" / "api" / "openapi.json"] = dump(create_app().openapi())
-    except Exception as exc:
-        print(f"openapi skipped: {type(exc).__name__}")
 
     stale = 0
     OUT.mkdir(parents=True, exist_ok=True)

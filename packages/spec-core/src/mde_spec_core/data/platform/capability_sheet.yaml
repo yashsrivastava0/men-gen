@@ -15,7 +15,7 @@ stack:
   react_native_read: "0.88"      # compatibility table for SDK 58 (docs); bundledNativeModules pins 0.88.1
   source_url: https://docs.expo.dev/versions/latest/
   bundled_modules_url: https://github.com/expo/expo/blob/sdk-58/packages/expo/bundledNativeModules.json
-  project_stack_kit: packages/content/src/mde_content/data/stack-profile.yaml
+  project_stack_kit: docs/specs/stack-profile.yaml
   project_stack_kit_pinned: false
   project_stack_kit_note: "The Stack Kit never writes version numbers: `pinned_at_build` lists expo_sdk, react_native, expo_router and typescript for the build step to pin. The versions above are what the docs showed on checked_on and must be re-read when the build step pins a version."
 
@@ -252,7 +252,7 @@ capabilities:
     expo_go: null
     in_sdk_bundled_modules: false
     platforms: []
-    source_url: packages/content/src/mde_content/data/stack-profile.yaml
+    source_url: docs/specs/stack-profile.yaml
     checked_on: "2026-11-14"
     note: "Project Stack Kit, `unsupported_types` entry `game`: games need a real-time graphics engine and a game loop; the builder makes standard screens, lists and forms. Closest option: a companion app around the game. This is the project's own scope decision, not a vendor claim."
 

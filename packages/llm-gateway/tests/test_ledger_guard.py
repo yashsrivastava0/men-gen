@@ -14,7 +14,7 @@ from mde_core.errors import BudgetExceeded, LedgerIntegrityError
 from mde_core.settings import Settings
 from mde_llm_gateway import budget_cli
 from mde_llm_gateway.budget import BudgetGuard
-from mde_llm_gateway.errors import ERROR_CLASSES, ERROR_STATUS
+from mde_llm_gateway.errors import ERROR_CLASSES
 from mde_llm_gateway.factory import create_gateway
 from mde_llm_gateway.ledger import FileLedger
 from mde_llm_gateway.pricing import Pricing
@@ -138,9 +138,8 @@ def test_a_corrupt_guard_refuses_rather_than_trusts(tmp_path: Path, clock: FakeC
         guard.reserve(["adhoc:x"], 10, model=MODEL, mode="live", purpose="must-run")
 
 
-def test_the_error_is_mapped_for_the_http_api() -> None:
+def test_the_error_has_its_code() -> None:
     assert ERROR_CLASSES["ledger_integrity"] is LedgerIntegrityError
-    assert ERROR_STATUS["ledger_integrity"] == 503
 
 
 # ---------------------------------------------------------------------------- factory: refuse to start

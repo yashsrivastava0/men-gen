@@ -1,6 +1,6 @@
 """Test-only call specs, input/output models, mock handlers and templates.
 
-Shared by the gateway tests and the gateway-API tests (the gateway must not import ``mde_prompts``).
+Shared by the gateway tests, the live smoke test and evals.
 Templates live in ``testing_fixtures/``. Nothing here is registered in production.
 """
 

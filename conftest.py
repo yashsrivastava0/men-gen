@@ -3,14 +3,12 @@
 * Autouse guard: every test runs in mock mode with no API key and MDE_FORBID_LIVE=1, so any live
   provider construction raises ``LiveCallForbidden``. Only tests marked ``live`` may call the API,
   and only when ``LLM_MODE=live`` is already set in the OUTER environment.
-* If ``mde_persistence.testing_plugin`` exists it is registered (ephemeral Postgres fixtures).
 * Caches go to ``.cache/`` at the repository root, not into the source tree (D-259): bytecode
   (``sys.pycache_prefix``, honoured by pytest's assertion rewriting too) and Hypothesis's storage.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -22,11 +20,6 @@ os.environ.setdefault("HYPOTHESIS_STORAGE_DIRECTORY", str(_CACHE / "hypothesis")
 if sys.pycache_prefix is None:  # an outer PYTHONPYCACHEPREFIX (the justfile sets one) wins
     sys.pycache_prefix = str(_CACHE / "pycache")
 os.environ.setdefault("PYTHONPYCACHEPREFIX", sys.pycache_prefix)  # child Python processes too
-
-if importlib.util.find_spec("mde_persistence") is not None and (
-    importlib.util.find_spec("mde_persistence.testing_plugin") is not None
-):
-    pytest_plugins = ["mde_persistence.testing_plugin"]
 
 
 @pytest.fixture(autouse=True)

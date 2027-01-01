@@ -117,11 +117,11 @@ def test_the_database_password_is_scrubbed_from_logs(monkeypatch: pytest.MonkeyP
 
 def test_a_url_without_a_password_adds_no_secret_value() -> None:
     settings = Settings(_env_file=None, database_url="postgresql+psycopg://u@h/db")  # type: ignore[call-arg]
-    assert settings.secret_values() == [settings.api_dev_token.get_secret_value()]
+    assert settings.secret_values() == []
 
 
 # ---------------------------------------------------------------- shared-data paths and cassette settings
-def test_projects_dir_and_cassette_dir_anchor_to_the_main_checkout_not_the_cwd(
+def test_shared_paths_anchor_to_the_main_checkout_not_the_cwd(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = main_repo_root()
@@ -130,7 +130,6 @@ def test_projects_dir_and_cassette_dir_anchor_to_the_main_checkout_not_the_cwd(
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)  # a different cwd must not matter
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.projects_dir == root / "data" / "projects"
     assert settings.cassette_dir == root / "tests" / "cassettes"
     assert settings.llm_budget_ledger == root / "data" / ".budget" / "ledger.jsonl"
 
@@ -140,21 +139,17 @@ def test_relative_overrides_are_anchored_and_absolute_ones_are_untouched(
 ) -> None:
     root = main_repo_root()
     assert root is not None
-    monkeypatch.setenv("PROJECTS_DIR", "out/handoff")
     monkeypatch.setenv("CASSETTE_DIR", "my/cassettes")
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.projects_dir == root / "out" / "handoff"
     assert settings.cassette_dir == root / "my" / "cassettes"
     absolute = tmp_path / "abs"
-    monkeypatch.setenv("PROJECTS_DIR", str(absolute / "projects"))
     monkeypatch.setenv("CASSETTE_DIR", str(absolute / "cassettes"))
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
-    assert settings.projects_dir == absolute / "projects"
     assert settings.cassette_dir == absolute / "cassettes"
-    assert Settings(_env_file=None, projects_dir=tmp_path).projects_dir == tmp_path  # type: ignore[call-arg]
+    assert Settings(_env_file=None, cassette_dir=tmp_path).cassette_dir == tmp_path  # type: ignore[call-arg]
 
 
-def test_a_worktree_shares_one_projects_dir_with_the_main_checkout(tmp_path: Path) -> None:
+def test_a_worktree_shares_the_data_folder_of_the_main_checkout(tmp_path: Path) -> None:
     main, worktree = _fake_repo(tmp_path)
     assert anchor_to_main_repo("data/projects", start=worktree) == (
         anchor_to_main_repo("data/projects", start=main)

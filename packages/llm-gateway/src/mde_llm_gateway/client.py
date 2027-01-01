@@ -1,8 +1,4 @@
-"""In-process ``GatewayClient`` (brief 7.12): the library flavour of the interface.
-
-The HTTP flavour (:class:`mde_llm_gateway.http_client.HttpGatewayClient`) implements the same
-protocol, and one shared contract suite runs against both.
-"""
+"""In-process ``GatewayClient`` (brief 7.12): the protocol of ``mde_contracts`` over a ``Gateway``."""
 
 from __future__ import annotations
 

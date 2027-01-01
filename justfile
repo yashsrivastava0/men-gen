@@ -26,20 +26,7 @@ db-down:
 db-reset:
     uv run python scripts/dev_db.py reset
 
-migrate:
-    uv run alembic -c packages/persistence/alembic.ini upgrade head
-
 # --- run ------------------------------------------------------------------
-# Windows needs a selector event loop for async Postgres: always start through the module entry point.
-dev:
-    uv run python -m mde_context_api --port 8100
-
-worker:
-    uv run python -m mde_context_api.worker
-
-gateway-dev:
-    uv run uvicorn mde_llm_gateway_api.main:app --port 8101
-
 # the whole flow with the website, or only the parts named (compass research spec web); practice unless LLM_MODE=live
 flow *PARTS:
     uv run python scripts/flow.py {{PARTS}}
@@ -115,9 +102,6 @@ test:
 test-int: db-up
     uv run pytest -m integration -q
 
-test-e2e: db-up
-    uv run pytest -m e2e -q
-
 scan-secrets:
     uv run pytest tests/security -q
 
@@ -126,23 +110,11 @@ scan-secrets:
 live-smoke:
     uv run pytest tests/live -m live -k smoke -q
 
-# BATCH is L1, L2, L3 or L4 (see docs/evals/eval-plan.md); lead only, needs LLM_MODE=live.
-live-eval BATCH:
-    uv run python -m evals.runners.live_batch --batch {{BATCH}}
-
-# Offline eval run (mock mode, writes a report); free.
-eval-mock:
-    uv run python -m evals.runners.mock_batch
-
 budget:
     uv run python -m mde_llm_gateway.budget_cli
 
 # --- docs / schemas ---------------------------------------------------------
 export-schemas:
-    uv run python scripts/export_schemas.py
-
-gen-docs:
-    uv run python scripts/gen_prompt_catalog.py
     uv run python scripts/export_schemas.py
 
 docs-check:
@@ -155,7 +127,7 @@ clean *ARGS:
 # --- aggregates -----------------------------------------------------------
 ci-fast: lint typecheck layers test
 
-ci: ci-fast test-int test-e2e docs-check scan-secrets
+ci: ci-fast test-int docs-check scan-secrets
 
 # --- Spec (the third agent): the Spec Bench app (API and front end on 127.0.0.1:8130) ---------------------------
 # The money cap comes from the launch environment (SPEC_LIVE_BUDGET_USD, SPEC_TRIPWIRE_USD), never from .env.
