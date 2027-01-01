@@ -4,7 +4,7 @@ import { FINAL_STATUSES } from '../../contracts/index.ts';
 import { contains, messageOf, newId } from '../../core/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask, list } from '../deps.ts';
-import { answerByCode } from './answer-by-code.ts';
+import { answerByCode, runtimeAnswer } from './answer-by-code.ts';
 import type { Wanted } from './batch.ts';
 import { ANSWER_FORMAT, areasOf, batchRequests, failedTasksOf, wantedOf } from './batch.ts';
 import { freezeTasks, frozenParts } from './freeze.ts';
@@ -114,6 +114,12 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
           continue;
         }
         add(task.change ? 'behaviour' : 'code', item);
+        continue;
+      }
+      const runtime = item.kind === 'call' ? runtimeAnswer(nameOf(item)) : null;
+      if (runtime) {
+        await finish(again ?? await save(task, where, [item]), 'answered', runtime);
+        says.push({ status: 'answered', say: runtime, revision: null });
         continue;
       }
       if (item.kind === 'call' && model.calls[nameOf(item)] && !task.change) {

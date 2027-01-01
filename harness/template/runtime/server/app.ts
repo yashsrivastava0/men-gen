@@ -28,7 +28,7 @@ export interface Server extends CallContext { options: ServerOptions; jobs: Jobs
 export function createApp(options: ServerOptions): Server {
   const { generated, store, mode, log } = options;
   const clock: Clock = createClock(), faults = createFaults(), people = createPeople(generated);
-  const services = createServices({ generated, store, people, faults, clock });
+  const services = createServices({ generated, store, people, faults, clock, mode });
   const context: CallContext = { generated, store, clock, log, people, services, faults, mode, version: options.version ?? '', calls: [], ended: new Set(), busy: { count: 0 } };
   const server: Server = {
     ...context, options, hono: new Hono(), jobs: createJobs(context), files: createFiles(options.files ?? '', options.pictures ?? ''),

@@ -105,6 +105,19 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
     expect((await service.make(task, [item], go())).status).toBe('refused');
   });
+  it('a worker that asks for what the runtime does is told how, and nobody is started for it', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001', role: 'calls' });
+    const digits: RequestItem = { kind: 'call', what: 'send.code answers the six digits as code', why: 'to store them', detail: { name: 'send.code' } };
+    const answer = await service.make(task, [digits], go());
+    expect(answer).toMatchObject({ status: 'answered', text: expect.stringContaining('send.checkCode') });
+    expect(answer.text).toContain('{ ok, id, digits }');
+    const table = await service.make(w.state.task(task.id), [{ kind: 'field', what: 'where a sent code is kept', why: 'to check it', detail: { thing: 'SignInCode', field: 'code' } }], go());
+    expect(table).toMatchObject({ status: 'refused', text: expect.stringContaining('Add no thing or field for codes') });
+    expect(w.state.task(task.id).degraded.length).toBeLessThanOrEqual(1);
+    expect(await service.tick()).toEqual([]);
+  });
   it('a library goes to the operator and nothing is installed', async () => {
     const w = await world();
     const answer = await createRequests(w.deps).make(await w.add({}), [{ kind: 'library', what: 'charts-lib', why: 'x' }], go());

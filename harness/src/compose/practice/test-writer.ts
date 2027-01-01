@@ -301,6 +301,8 @@ function typeAll(model: AppModel, s: ScreenModel, scope: ScreenScope, action: Ac
     else if (['whole_number', 'number', 'money'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, '1');`);
     // a code that must be the one that was sent: the demo row's, as the state's email is the demo row's
     else if (/digits|code|otp|pin/i.test(short) && keptValue(model, null, call.in[short]?.ref ?? '')) lines.push(`  await phone.type(${q(id)}, ${q(keptValue(model, null, call.in[short]!.ref)!)});`);
+    // a sign-in code: in a test the server makes it 123456
+    else if (/^(code|digits|otp|pin)$/i.test(short) && Object.keys(call.in).some((n) => /e_?mail|phone(_number)?$/i.test(n))) lines.push(`  await phone.type(${q(id)}, '123456');`);
     else if (['text', 'long_text'].includes(kind.field)) lines.push(`  await phone.type(${q(id)}, ${q(/mail/.test(short) ? 'new@example.com' : 'Something new')});`);
     else return null;
   }

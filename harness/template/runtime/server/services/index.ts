@@ -4,21 +4,22 @@ import type { Faults } from '../faults';
 import { randomKey } from '../ids';
 import type { People } from '../people';
 import type { Store, Tx } from '../store/contract';
-import type { Generated, Later, Send } from '../types';
-import { code } from './codes';
+import type { Generated, Later, Mode, Send } from '../types';
+import { checkCode, code, codesSent } from './codes';
 import { mail, sms } from './mail';
 import type { Context } from './outbox';
 import { payment, social } from './payments';
 import { push } from './push';
 
 export interface Services { sendFor(tx: Tx, now: string): Send; laterFor(tx: Tx, call: string, user: string): Later; deliver(): Promise<void> }
-export function createServices(o: { generated: Generated; store: Store; people: People; faults: Faults; clock: Clock }): Services {
+export function createServices(o: { generated: Generated; store: Store; people: People; faults: Faults; clock: Clock; mode?: Mode }): Services {
   const jobId = (call: string, key: string) => JSON.stringify([call, key]);
   return {
     sendFor(tx, now) {
       const c: Context = { tx, now, refused: (service) => o.faults.take(`send.${service}`) };
       return {
-        mail: mail(c), sms: sms(c), push: push(c, o.generated, o.people), code: code(c), payment: payment(c), social: social(c),
+        mail: mail(c), sms: sms(c), push: push(c, o.generated, o.people), payment: payment(c), social: social(c),
+        code: code(c, o.mode === 'test'), codesSent: codesSent(c), checkCode: checkCode(c),
         link: ({ path }) => { const key = randomKey(24); return { key, url: `${o.generated.app.scheme}://${path.replace(/^\//, '').replace(/\{\w+\}/, key)}` }; },
         async file(id) { const f = await tx.get('_files', id); return f ? { id: f.id, type: String(f.type), size: Number(f.size) } : null; },
       };

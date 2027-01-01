@@ -7,6 +7,18 @@ export type CodeAnswer =
   | { kind: 'ops'; ops: ModelOp[]; use: string }
   | { kind: 'refused'; say: string };
 
+/** Sign-in codes are kept by the server (template/runtime/server/services/codes.ts): an app has no table for them. */
+const CODES = 'The server keeps sign-in codes itself, with their time: send.code({ to, by }) answers { ok, id, digits }, send.codesSent({ to, minutes }) counts what went out, and send.checkCode({ to, code, minutes, tries }) answers \'ok\' | \'wrong\' | \'expired\' | \'too_many\'. Add no thing or field for codes.';
+
+/** A worker that asks for what the fixed runtime already does is told how, at once: no model could add it there. */
+export function runtimeAnswer(name: string): string | null {
+  if (/^(send\.)?(code|sendCode|checkCode|codesSent)$/.test(name) && name.startsWith('send.')) return CODES;
+  if (/^(send\.(mail|sms|push|payment|social|link|file)|later(\.cancel)?)$/.test(name)) {
+    return `${name} is part of the fixed runtime, which nobody may change. Use it as "A CALL HANDLER" of the runtime list says.`;
+  }
+  return null;
+}
+
 export function answerByCode(model: AppModel, item: RequestItem): CodeAnswer {
   const d = item.detail ?? {};
   if (item.kind === 'field') {
@@ -14,7 +26,10 @@ export function answerByCode(model: AppModel, item: RequestItem): CodeAnswer {
     const given = d.field && typeof d.field === 'object' ? (d.field as Record<string, unknown>) : { name: d.field ?? d.name, type: d.type };
     const name = text(given.name);
     const record = model.things[thing];
-    if (!record || !name) return { kind: 'refused', say: `No thing called "${thing}" in the app. Use one of: ${Object.keys(model.things).join(', ')}.` };
+    if (!record || !name) {
+      const forCodes = /code|otp/i.test(`${thing} ${name}`);
+      return { kind: 'refused', say: `No thing called "${thing}" in the app. Use one of: ${Object.keys(model.things).join(', ')}.${forCodes ? ` ${CODES}` : ''}` };
+    }
     const there = record.fields[name];
     const type = text(given.type) || 'text';
     if (there && there.type !== type && given.type) return { kind: 'refused', say: `${thing}.${name} already exists with the type ${there.type}. Use it as it is.` };

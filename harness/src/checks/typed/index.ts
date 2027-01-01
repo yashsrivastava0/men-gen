@@ -97,11 +97,14 @@ export function typedSpec(model: AppModel, screenId: string): string {
   const inputs = new Map(Object.entries(s.inputs).map(([k, i]) => [fullId(s.id, k), i]));
   // A button may be grey until what it sends is typed, or show only after another button of the same screen (a
   // dialog, a second step). Both are read from the sheet: `sends` names the inputs, `leads_to` who stays here.
-  const fillsOf = (a: (typeof actions)[number]): [string, string][] => Object.values(a.a.sends).flatMap((from) => {
+  // a sign-in code goes with the address it was sent to; in a test the server makes it 123456 (runtime/server/services/codes.ts)
+  const isSentCode = (a: (typeof actions)[number], field: string): boolean =>
+    /(^|_)(code|otp|pin|digits)$/i.test(field) && Object.keys(a.call?.in ?? {}).some((n) => /e_?mail|(^|_)phone(_number)?$/i.test(n));
+  const fillsOf = (a: (typeof actions)[number]): [string, string][] => Object.entries(a.a.sends).flatMap(([field, from]) => {
     if (!from.startsWith('typed.')) return [];
     const id = fullId(s.id, from.slice('typed.'.length));
     const input = inputs.get(id);
-    const typed = input ? sample(input) : null;
+    const typed = input ? (isSentCode(a, field) ? '123456' : sample(input)) : null;
     return typed === null ? [] : [[id, typed] as [string, string]];
   });
   const steps = actions.filter((x) => !x.a.leads_to || x.a.leads_to === s.id).sort((x, y) => Number(!!x.call) - Number(!!y.call));
