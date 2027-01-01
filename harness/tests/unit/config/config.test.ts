@@ -39,7 +39,7 @@ it('keys from .env are only said to be set, and are hidden everywhere after that
   const key = 'planted-value-0123456789';
   await writeFile(join(dir, '.env'), `# note\nexport ANTHROPIC_API_KEY="${key}" # mine\nOPENAI_API_KEY=\nLLM_MODE=mock\n`);
   const c = loadConfig({ envFile: join(dir, '.env'), env: {} });
-  expect(c.keys).toEqual({ anthropic: true, openai: false, google: false, pexels: false, openrouter: false, groq: false });
+  expect(c.keys).toEqual({ anthropic: true, openai: false, google: false, pexels: false, openrouter: false, groq: false, meta: false });
   expect(JSON.stringify(c)).not.toContain(key);
   expect(redact(`x ${key} y`)).toBe('x [hidden] y');
   expect(loadKeys({ envFile: join(dir, '.env'), env: {} }).anthropic === key).toBe(true);

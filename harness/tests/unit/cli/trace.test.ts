@@ -86,10 +86,13 @@ describe('eval', () => {
   });
 });
 
-describe('--settings and --max-usd', () => {
+describe('--settings, --model and --max-usd', () => {
   it('reach compose with every command that may call a model', async () => {
     await run(['resume', 'gym', '--no-web', '--settings', 'free.yaml', '--max-usd', '1.50'], ctx);
     expect(overrides[0]).toMatchObject({ settingsFile: join(process.cwd(), 'free.yaml'), maxRunMicroUsd: 1_500_000 });
+    await run(['resume', 'gym', '--no-web', '--model', 'muse-spark-1.3'], ctx);
+    expect(overrides[1]).toMatchObject({ model: 'muse-spark-1.3' });
+    expect(await run(['status', 'gym', '--model', 'muse-spark-1.3'], ctx)).toBe(5); // calls no model
     expect(await run(['resume', 'gym', '--max-usd', '0'], ctx)).toBe(5);
     expect(await run(['resume', 'gym', '--max-usd', 'ten'], ctx)).toBe(5);
     expect(await run(['status', 'gym', '--max-usd', '1'], ctx)).toBe(5);

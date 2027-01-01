@@ -3,6 +3,7 @@ import { normalizeContext } from '@earendil-works/pi-ai';
 import type { Api, AssistantMessage, AssistantMessageEventStream, Model, TranscriptContext } from '@earendil-works/pi-ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { JobName } from '../../../src/contracts/index.ts';
+import { loadConfig } from '../../../src/config/index.ts';
 import { JOBS } from '../../../src/contracts/index.ts';
 import { FakeClock } from '../../../src/core/index.ts';
 import { createModelPort, listedPrice, noKeyHelp } from '../../../src/models/index.ts';
@@ -11,6 +12,7 @@ import { BOTH_KEYS, fakeState, testConfig, until, who } from './helpers.ts';
 
 const A = { ANTHROPIC_API_KEY: BOTH_KEYS.ANTHROPIC_API_KEY };
 const O = { OPENAI_API_KEY: BOTH_KEYS.OPENAI_API_KEY };
+const M = { META_API_KEY: 'fake-key-m-123' };
 afterEach(() => vi.unstubAllGlobals());
 
 type Sent = { url: string; headers: Headers; body: Record<string, unknown> };
@@ -34,7 +36,7 @@ async function send(env: Record<string, string>, job: JobName, budget?: (b: { bu
 }
 
 describe('prices of every model a set of keys can pick', () => {
-  it.each([['anthropic', A], ['openai', O]])('%s alone: a price for each, and the same as the library lists', (vendor, env) => {
+  it.each([['anthropic', A], ['openai', O], ['meta', M]])('%s alone: a price for each, and the same as the library lists', (vendor, env) => {
     const { port } = live(env);
     for (const job of JOBS) {
       for (const backup of [false, true]) {
@@ -62,6 +64,17 @@ describe('the live request with one key', () => {
       expect(headers.get('authorization')).toBe(`Bearer ${O.OPENAI_API_KEY}`);
       expect(body).toMatchObject({ model, max_output_tokens: cap, store: false, prompt_cache_key: 'bld_1' });
       expect(JSON.stringify(body)).toContain(`"effort":"${job === 'screen' ? 'medium' : 'high'}"`); // screen is pinned by the helper
+    }
+  });
+  it('Meta: its own address and key, the Responses shape, a level and the cache key, and nothing it refuses', async () => {
+    for (const [job, model] of [['data', 'muse-ember-1.1'], ['kit', 'muse-spark-1.3']] as const) {
+      const { sent } = await send(M, job);
+      expect(sent).toHaveLength(1);
+      const { url, headers, body } = sent[0]!;
+      expect(url).toBe('https://api.meta.ai/v1/responses');
+      expect(headers.get('authorization')).toBe(`Bearer ${M.META_API_KEY}`);
+      expect(body).toMatchObject({ model, store: false, prompt_cache_key: 'bld_1', reasoning: { effort: 'high' }, include: ['reasoning.encrypted_content'] });
+      expect(body['temperature'] ?? body['truncation'] ?? body['prompt_cache_options']).toBeUndefined();
     }
   });
   it('Anthropic: review goes to another Claude model, with adaptive thinking and no fallback list', async () => {
@@ -99,6 +112,15 @@ describe('phase 0 with the keys there are', () => {
     expect(new Set(sent.map((s) => new URL(s.url).host))).toEqual(new Set(['api.anthropic.com']));
     expect(new Set(sent.map((s) => String(s.body['model'])))).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
   });
+  it('one model for every job and no key for it: the blocker names that vendor only, also when another key is there', async () => {
+    const clock = new FakeClock();
+    const config = loadConfig({ model: 'muse-spark-1.3', envFile: '/nonexistent/.env', env: { ...A, LLM_MODE: 'live' } });
+    const fake = fakeState();
+    const items = await createModelPort({ config, state: fake.state, clock, env: A }).probe([...JOBS]);
+    expect(fake.lines).toEqual([]);
+    expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'fail']]);
+    expect(items[1]!.do).toBe('Put the key in harness/.env: META_API_KEY.');
+  });
   it('with no key: one plain blocker that names both variables, and no call', async () => {
     const sent: Sent[] = [];
     vi.stubGlobal('fetch', refusing(sent));
@@ -107,7 +129,7 @@ describe('phase 0 with the keys there are', () => {
     expect(sent).toEqual([]);
     expect(t.lines).toEqual([]);
     expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'fail']]);
-    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
-    expect(noKeyHelp(t.config.models)).toBe(items[1]!.do);
+    expect(items[1]!.do).toBe('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY or META_API_KEY. One vendor is enough.');
+    expect(noKeyHelp(t.config.models, t.config.choices)).toBe(items[1]!.do);
   });
 });

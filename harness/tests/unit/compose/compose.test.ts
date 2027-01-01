@@ -33,6 +33,19 @@ describe('composeHarness', () => {
     await harness.close();
   });
 
+  it('a build begun with --model keeps that model for the commands after it, until another one is named', async () => {
+    const one = async (more: { model?: string } = {}): Promise<string> => {
+      const harness = await composeHarness({ buildsDir: dir, app: 'demo', env: PRACTICE, ...more });
+      await harness.keepSettings();
+      await harness.close();
+      return harness.config.settings.jobs.kit.model;
+    };
+    expect(await one({ model: 'muse-spark-1.3' })).toBe('muse-spark-1.3');
+    expect(await one()).toBe('muse-spark-1.3');
+    expect(await one({ model: 'gpt-6-luna' })).toBe('gpt-6-luna');
+    expect(await one()).toBe('gpt-6-luna');
+  });
+
   it('refuses a name that leaves the builds folder and writes nothing', async () => {
     await mkdir(join(dir, 'builds'));
     await expect(composeHarness({ buildsDir: join(dir, 'builds'), app: '../out', env: PRACTICE })).rejects.toThrow('folder name');

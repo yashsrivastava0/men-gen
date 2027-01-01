@@ -4,11 +4,11 @@ import { loadConfig } from '../../../src/config/index.ts';
 import type { CliContext } from '../../../src/cli/context.ts';
 import { run } from '../../../src/cli/run.ts';
 
-async function lines(env: Record<string, string>): Promise<string[]> {
+async function lines(env: Record<string, string>, ...args: string[]): Promise<string[]> {
   const out: string[] = [];
   // no .env is read: the keys are the ones given here
-  const ctx = { out: (l: string) => out.push(l), err: (l: string) => out.push(l), env: {}, loadConfig: async () => loadConfig({ envFile: '/nonexistent/.env', env }) } as unknown as CliContext;
-  expect(await run(['models'], ctx)).toBe(0);
+  const ctx = { out: (l: string) => out.push(l), err: (l: string) => out.push(l), env: {}, loadConfig: async (_env: unknown, _file: unknown, model?: string) => loadConfig({ envFile: '/nonexistent/.env', env, ...(model ? { model } : {}) }) } as unknown as CliContext;
+  expect(await run(['models', ...args], ctx)).toBe(0);
   return out;
 }
 const row = (text: string[], start: string): string[] => text.find((l) => l.startsWith(`${start} `))!.split(/\s+/);
@@ -28,6 +28,12 @@ describe('models', () => {
   it('with none: says so, and what to do', async () => {
     const text = (await lines({})).join('\n');
     expect(text).toContain('No key for any model below');
-    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY. One vendor is enough.');
+    expect(text).toContain('Put one key in harness/.env: ANTHROPIC_API_KEY or OPENAI_API_KEY or GEMINI_API_KEY or META_API_KEY. One vendor is enough.');
+  });
+  it('with --model: that one for every job, and whose key is missing although another one is there', async () => {
+    const text = await lines({ OPENAI_API_KEY: 'sk-fake' }, '--model', 'muse-spark-1.3');
+    expect(row(text, 'screen')).toEqual(['screen', 'muse-spark-1.3', 'high', 'none']);
+    expect(text).toContain('No key for any model below. Put the key in harness/.env: META_API_KEY.');
+    expect(text.join('\n')).toContain('One model for every job: muse-spark-1.3');
   });
 });

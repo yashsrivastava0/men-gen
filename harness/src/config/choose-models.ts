@@ -5,19 +5,25 @@ import type { FileSettings } from './schema.ts';
 
 const LEVELS: Level[] = ['low', 'medium', 'high', 'xhigh', 'max'];
 
-/** Tier names become model IDs, and every job must fit every model it could get, not only the one picked here. */
-export function chooseModels(file: FileSettings, models: Record<string, ModelRecord>, hasKey: (vendor: string) => boolean): { settings: Settings; problems: string[] } {
+/**
+ * Tier names become model IDs, and every job must fit every model it could get, not only the one picked here.
+ * `choices` is all of those. With `model` in the settings there is one choice for every job, and no backup.
+ */
+export function chooseModels(file: FileSettings, models: Record<string, ModelRecord>, hasKey: (vendor: string) => boolean): { settings: Settings; problems: string[]; choices: string[] } {
+  if (file.model && !models[file.model]) return { settings: { ...file, tiers: {} }, problems: [`model: ${noRecord(file.model, models)}`], choices: [] };
   const keyed = (id: string): boolean => hasKey(models[id]?.vendor ?? '');
   // With no key for any model (practice mode, a new checkout) the first choices stand.
   const usable = Object.keys(models).some(keyed) ? keyed : () => true;
-  const listOf = (named: string): string[] => file.tiers[named] ?? [named];
+  const listOf = (named: string): string[] => (file.model ? [file.model] : file.tiers[named] ?? [named]);
   const first = (ids: string[]): string => ids.find(usable) ?? ids[0]!;
 
   const problems: string[] = [];
+  const choices = new Set<string>();
   const jobs = structuredClone(file.jobs);
   for (const [name, job] of Object.entries(jobs)) {
-    for (const use of ['model', 'backup'] as const) {
+    for (const use of file.model ? ['model'] as const : ['model', 'backup'] as const) {
       for (const id of listOf(job[use])) {
+        choices.add(id);
         const at = `jobs.${name}.${use}`;
         const record = models[id];
         if (record) {
@@ -36,7 +42,13 @@ export function chooseModels(file: FileSettings, models: Record<string, ModelRec
     job.model = main;
   }
   const tiers = Object.fromEntries(Object.entries(file.tiers).map(([tier, ids]) => [tier, first(ids)]));
-  return { settings: { ...file, tiers, jobs }, problems };
+  return { settings: { ...file, tiers, jobs }, problems, choices: [...choices] };
+}
+
+/** What to say of a model nobody has described: the closest known one, all of them, and how to add it. */
+export function noRecord(id: string, models: Record<string, ModelRecord>): string {
+  const near = nearest(id, Object.keys(models));
+  return `"${id}" has no record in config/models.yaml.${near ? ` Did you mean "${near}"?` : ''} There are: ${Object.keys(models).join(', ')}. For another one, add its record (vendor, window, price) there first.`;
 }
 
 function misfits(job: JobSettings, record: ModelRecord): string[] {

@@ -16,25 +16,36 @@ node src/cli/main.ts help
 
 Without `LLM_MODE=live` a scripted **practice model** plays the workers: no key, no cost, no real AI. For real models, copy `.env.example` to `.env`, put in one AI key and set `LLM_MODE=live`. `node src/cli/main.ts models` shows which model each job will use. Keys may also sit in the `.env` at the top of the repository (in a git worktree, the main checkout's); `harness/.env` wins over it.
 
-### Choosing the vendor
+### Choosing the model
 
-With no `--settings`, a job gets the first model of its tier whose vendor has a key, so an Anthropic key wins. To use one vendor only, give its settings file to `check`, `build`, `resume` and `models`; the build remembers it:
+Nothing here needs a code change. `models` shows the result before anything is spent: each job's model and whether its key is there.
+
+| You want | Do this |
+| --- | --- |
+| nothing special | put one key in `harness/.env`. A job gets the first model of its tier whose vendor has a key, so an Anthropic key wins |
+| **one model for every job** | `--model <id>`, for example `--model muse-spark-1.3`. For every build: a line `model: <id>` in `config/settings.yaml` |
+| one vendor only | `--settings config/vendors/<vendor>.yaml` (table below) |
+| another model for one job | in a file of your own for `--settings`, for example `jobs: {screen: {model: muse-spark-1.3}}` |
+| a model that is not listed | add its record to `config/models.yaml` (name, window, largest answer, prices), then `--model <id>`. OpenRouter sells models of every maker with one key: copy the last record of that file |
 
 ```bash
-node src/cli/main.ts models --settings config/vendors/gemini.yaml
+node src/cli/main.ts models --model muse-spark-1.3
 ```
+
+`--model` and `--settings` work with every command that may call a model (`check`, `build`, `resume`, `studio`, `wish` and so on), and the build remembers them. With one model for every job there is no backup: when it stops answering, the build pauses. A name that is not in `config/models.yaml` and a key that is missing are said in one sentence, before any call.
 
 | File | Key | Good for |
 | --- | --- | --- |
 | `config/vendors/anthropic.yaml` | `ANTHROPIC_API_KEY` | a whole build |
 | `config/vendors/gemini.yaml` | `GEMINI_API_KEY` | a whole build, if the account's daily limit per model allows it |
+| `config/vendors/meta.yaml` | `META_API_KEY` | Meta's Muse models (Meta's own service has no Llama; take a Llama from OpenRouter). Not yet tried live |
 | `config/vendors/openrouter.yaml` | `OPENROUTER_API_KEY` | `check` and a few small tasks (50 requests a day without bought credits) |
 
 Groq has no file: its free account allows 8,000 tokens a minute, far below one worker's first request.
 
 ### Money
 
-Every build has its own limit (`budget.build` in the settings). `--max-usd 3` allows one run no more than that. `budget.vendor_total` is the most all builds together may spend with a vendor (USD 5 each for Anthropic and OpenAI as shipped); it is added up in `data/harness/spend.jsonl` of the main checkout. To go on after it is reached, raise the number or delete that file.
+Every build has its own limit (`budget.build` in the settings). `--max-usd 3` allows one run no more than that. `budget.vendor_total` is the most all builds together may spend with a vendor (USD 5 each for Anthropic, OpenAI and Meta as shipped); it is added up in `data/harness/spend.jsonl` of the main checkout. To go on after it is reached, raise the number or delete that file.
 
 ### After a run
 

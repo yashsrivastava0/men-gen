@@ -3,11 +3,12 @@
 # A backup is the first of its tier that is not the job's own model; a cheap job first takes another cheap one. "other"
 # is for review and backup: another vendor where there is a key for one, else another model of the same vendor. Change a
 # list to move every job that uses it. No default list holds the dearest models: name one here to use it.
+# One model for every job, whatever the lists say: `--model <id>` on the command line, or a line `model: <id>` here.
 tiers:
-  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
-  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
-  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]
-  other:  [gpt-6.1-sol,       claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
+  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium, muse-spark-1.3]
+  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium, muse-spark-1.3]
+  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite, muse-ember-1.1]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash, muse-spark-1.3]
 # The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
 # consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
@@ -57,7 +58,7 @@ task:     # turn and money caps are per role (chapter 5); stall_s stays above th
 budget:   {build: 60000000, phase: 25000000, warn_at: 0.8,  # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
            # The most every build together may ever spend with a vendor. The sum is kept in data/harness/spend.jsonl of
            # the main checkout. A vendor not named here has no total. Raise a number, or delete the file, to go on.
-           vendor_total: {anthropic: 5000000, openai: 5000000}}
+           vendor_total: {anthropic: 5000000, openai: 5000000, meta: 5000000}}
 # intake, queues and the machine (chapters 2 and 4)
 intake:   {screens_max: 60, file_max: 20000000, ready_ttl: 3600, allow_unverified_hash: false}
 backpressure: {trial_queue: 4, fixer_queue: 6, gate_queue: 8}

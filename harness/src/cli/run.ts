@@ -26,13 +26,13 @@ const OPTIONS = {
   name: { type: 'string' }, country: { type: 'string' }, currency: { type: 'string' }, builds: { type: 'string' },
   'allow-unverified-hash': { type: 'boolean' }, 'no-web': { type: 'boolean' }, port: { type: 'string' }, answers: { type: 'string' },
   json: { type: 'boolean' }, data: { type: 'string' }, yes: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, platform: { type: 'string' },
-  inputs: { type: 'string' }, 'move-over': { type: 'boolean' }, question: { type: 'string' }, settings: { type: 'string' }, 'max-usd': { type: 'string' },
+  inputs: { type: 'string' }, 'move-over': { type: 'boolean' }, question: { type: 'string' }, settings: { type: 'string' }, model: { type: 'string' }, 'max-usd': { type: 'string' },
 } as const;
-const SPENDS = ['settings', 'max-usd']; // every command that may call a model
+const SPENDS = ['settings', 'model', 'max-usd']; // every command that may call a model
 const ALLOWED: Record<string, string[]> = {
   check: ['country', 'currency', 'allow-unverified-hash', ...SPENDS],
   build: ['name', 'country', 'currency', 'allow-unverified-hash', 'no-web', 'port', 'answers', 'inputs', ...SPENDS],
-  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over', ...SPENDS], status: ['json'], wish: SPENDS, add: SPENDS, restore: ['data', ...SPENDS], report: [], open: ['port', ...SPENDS], clean: ['yes'], models: ['settings'], help: [], phone: ['platform'],
+  resume: ['no-web', 'port', 'answers', 'allow-unverified-hash', 'move-over', ...SPENDS], status: ['json'], wish: SPENDS, add: SPENDS, restore: ['data', ...SPENDS], report: [], open: ['port', ...SPENDS], clean: ['yes'], models: ['settings', 'model'], help: [], phone: ['platform'],
   studio: ['country', 'currency', 'allow-unverified-hash', 'port', ...SPENDS], trace: [], eval: [],
   approve: SPENDS, answer: ['question', ...SPENDS], backend: SPENDS,
 };
@@ -60,7 +60,7 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
       if (name !== 'builds' && !ALLOWED[command]!.includes(name)) throw new UsageError(`"${command}" has no option --${name}.`);
     }
     if (v.builds) ctx = { ...ctx, buildsDir: v.builds };
-    ctx = overridden(ctx, v.settings, maxUsdOf(v['max-usd']));
+    ctx = overridden(ctx, v.settings, v.model, maxUsdOf(v['max-usd']));
     const wanted = command === 'models' ? 0 : ['wish', 'restore', 'add', 'answer'].includes(command) ? 2 : 1;
     const most = command === 'approve' || command === 'trace' ? 2 : wanted; // which card or task may be left out
     if (positionals.length < wanted) throw new UsageError('Something is missing.');
@@ -114,11 +114,12 @@ export async function run(argv: string[], ctx: CliContext): Promise<number> {
   }
 }
 
-/** `--settings` and `--max-usd` go with every harness this command puts together. */
-function overridden(ctx: CliContext, settings: string | undefined, maxRunMicroUsd: number | null): CliContext {
-  if (!settings && maxRunMicroUsd === null) return ctx;
-  const extra = { ...(settings ? { settingsFile: resolve(settings) } : {}), ...(maxRunMicroUsd === null ? {} : { maxRunMicroUsd }) };
-  return { ...ctx, compose: (o) => ctx.compose({ ...o, ...extra }), loadConfig: (env) => ctx.loadConfig(env, extra.settingsFile) };
+/** `--settings`, `--model` and `--max-usd` go with every harness this command puts together. */
+function overridden(ctx: CliContext, settings: string | undefined, model: string | undefined, maxRunMicroUsd: number | null): CliContext {
+  if (model === '') throw new UsageError('--model is the name of a model in config/models.yaml.');
+  if (!settings && !model && maxRunMicroUsd === null) return ctx;
+  const extra = { ...(settings ? { settingsFile: resolve(settings) } : {}), ...(model ? { model } : {}), ...(maxRunMicroUsd === null ? {} : { maxRunMicroUsd }) };
+  return { ...ctx, compose: (o) => ctx.compose({ ...o, ...extra }), loadConfig: (env) => ctx.loadConfig(env, extra.settingsFile, extra.model) };
 }
 function maxUsdOf(value: string | undefined): number | null {
   if (value === undefined) return null;

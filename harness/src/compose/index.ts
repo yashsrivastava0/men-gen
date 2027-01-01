@@ -1,10 +1,9 @@
 /** Puts the parts together: the only place, with `src/cli`, that sees them all (PLAN.md section 3). */
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BuildPaths, Conductor, HarnessConfig, IntakeResult, StateStore } from '../contracts/index.ts';
 import { buildPaths, systemClock, writeAtomic } from '../core/index.ts';
 import { existsSync } from 'node:fs';
-import { loadConfig } from '../config/index.ts';
+import { keptSettings, loadConfig } from '../config/index.ts';
 import { prepareStudio } from '../studio/build.ts';
 import { mountStudio } from '../studio/routes.ts';
 import { createWeb } from '../web/index.ts';
@@ -24,6 +23,8 @@ export interface ComposeOptions {
   practice?: PracticeOptions;
   /** `--settings`: laid over config/settings.yaml, and remembered by the build (see `keepSettings`) */
   settingsFile?: string;
+  /** `--model`: this one model for every job; remembered too */
+  model?: string;
   /** `--max-usd`: the most this process may spend */
   maxRunMicroUsd?: number;
   /** a line for the terminal (a plug-in that is not there); standard error when left out */
@@ -40,17 +41,17 @@ export interface Harness {
   web(port: number, o?: { studio?: boolean; log?: (line: string) => void }): Promise<{ url: string; stop(): Promise<void> }>;
   /** phase 0 only; takes (folder, options) or one object with `bookDir`, as the commands call it */
   intake(book: string | IntakeRequest, options?: IntakeOptions): Promise<IntakeResult>;
-  /** remembers the `--settings` file in the build folder, so a later command uses it without being told */
+  /** remembers `--settings` and `--model` in the build folder, so a later command uses them without being told */
   keepSettings(): Promise<void>;
   close(): Promise<void>;
 }
 
 export async function composeHarness(o: ComposeOptions): Promise<Harness> {
   const paths = buildPaths(o.buildsDir, appFolderName(o.app));
-  // a build begun with `--settings` keeps them: a bare `resume` must not move a free build to a paid vendor
+  // a build begun with `--settings` or `--model` keeps them: a bare `resume` must not move a free build to a paid vendor
   const kept = join(paths.state, 'settings-overlay.yaml');
   const overlayFile = o.settingsFile ?? (existsSync(kept) ? kept : undefined);
-  const config = loadConfig({ env: o.env, ...(overlayFile ? { overlayFile } : {}) });
+  const config = loadConfig({ env: o.env, ...(overlayFile ? { overlayFile } : {}), ...(o.model ? { model: o.model } : {}) });
   const parts = await makeParts({ config, paths, env: o.env, clock: systemClock, practice: o.practice, maxRunMicroUsd: o.maxRunMicroUsd, tell: o.tell });
   const { state, conductor, runner, trials, gate, processes, lock } = parts;
   const pages: { stop(): Promise<void> }[] = [];
@@ -58,7 +59,7 @@ export async function composeHarness(o: ComposeOptions): Promise<Harness> {
   return {
     config, paths, state, conductor, parts,
     async keepSettings() {
-      if (o.settingsFile && o.settingsFile !== kept) await writeAtomic(kept, await readFile(o.settingsFile, 'utf8'));
+      if (o.model || (o.settingsFile && o.settingsFile !== kept)) await writeAtomic(kept, keptSettings(overlayFile, o.model));
     },
     async web(port, o = {}) {
       const dist = o.studio ? await prepareStudio({ log: o.log }) : null;

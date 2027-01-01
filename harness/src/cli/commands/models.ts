@@ -8,7 +8,7 @@ import { loadPart } from '../load.ts';
 
 export type VendorFacts = Pick<typeof Models, 'keyNamesOf' | 'listedPrice' | 'noKeyHelp' | 'vendorNames'>;
 
-const perMillion = (micro: number) => (micro / 1_000_000).toFixed(2);
+const perMillion = (micro: number) => (micro / 1_000_000).toFixed(micro % 10_000 ? 3 : 2);
 
 function table(head: string[], body: string[][]): string[] {
   const widths = head.map((h, i) => Math.max(h.length, ...body.map((r) => r[i]!.length)));
@@ -27,7 +27,7 @@ export function modelLines(config: HarnessConfig, facts: VendorFacts): string[] 
   return [
     `AI keys: ${keys.join('; ')}`,
     `Picture key (PEXELS_API_KEY, optional): ${config.keys.pexels ? 'yes' : 'no'}`,
-    ...(set.some((m) => has(m.vendor)) ? [] : [`No key for any model below, so the first choices are shown. ${facts.noKeyHelp(config.models)}`]),
+    ...(used.some((id) => has(config.models[id]!.vendor)) ? [] : [`No key for any model below${set.some((m) => has(m.vendor)) || config.settings.model ? '' : ', so the first choices are shown'}. ${facts.noKeyHelp(config.models, config.choices)}`]),
     '',
     ...table(['Job', 'Model', 'Level', 'Backup'], jobs.map(([job, s]) => [job, s.model, s.level, s.backup === s.model ? 'none' : s.backup])),
     '',

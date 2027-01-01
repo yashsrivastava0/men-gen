@@ -20,7 +20,7 @@ const ctx: CliContext = {
   buildsDir: process.env.HARNESS_BUILDS_DIR ?? join(HARNESS_ROOT, 'builds'),
   // loaded only when needed, so `help` works in any state of the checkout
   compose: async (o) => (await loadPart('compose', () => import('../compose/index.ts'))).composeHarness(o),
-  loadConfig: async (env, settingsFile) => (await loadPart('config', () => import('../config/index.ts'))).loadConfig({ env, ...(settingsFile ? { overlayFile: settingsFile } : {}) }),
+  loadConfig: async (env, settingsFile, model) => (await loadPart('config', () => import('../config/index.ts'))).loadConfig({ env, ...(settingsFile ? { overlayFile: settingsFile } : {}), ...(model ? { model } : {}) }),
   ask: async (question) => {
     if (!process.stdin.isTTY) return null;
     const lines = createInterface({ input: process.stdin, output: process.stdout });

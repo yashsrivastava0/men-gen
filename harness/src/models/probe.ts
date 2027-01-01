@@ -37,7 +37,7 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
   }
   const keys = config.keys as Record<string, boolean>;
   if (![...models.values()].some(({ model }) => keys[model.record.vendor])) {
-    items.push({ id: 'R2', level: 'block', verdict: 'fail', say: 'No AI key is set for any model of this build, so no model can be asked.', do: noKeyHelp(config.models) });
+    items.push({ id: 'R2', level: 'block', verdict: 'fail', say: 'No AI key is set for any model of this build, so no model can be asked.', do: noKeyHelp(config.models, config.choices) });
     return items;
   }
   for (const { model, looks, main } of models.values()) {

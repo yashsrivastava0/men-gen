@@ -58,6 +58,25 @@ gemini-3.5-flash-lite:
   <<: *gemini
   levels: [low, medium, high]
   price: {input: 300000, output: 2500000, read: 30000, write_short: 300000, write_long: 300000}
+# Meta Model API: Meta's own service has the Muse models and no Llama (see the end of this file). Prices: Meta's page on
+# 2027-01-01; windows, largest answers and levels: the catalogue of the installed pi-ai 1.12.0. Not yet tried live.
+muse-spark-1.3: &muse
+  vendor: meta
+  window: 1048576
+  context_cap: 200000        # as for Gemini: the window would let a lost worker cost dollars
+  max_output: 131072
+  cache: {kind: automatic, min_tokens: 1024, lives: [5m], warm_after: first_reply, key_rule: build}   # the smallest cached size is not published
+  system_mid_conversation: false
+  note_role: user
+  levels: [low, medium, high, xhigh, max]
+  pictures: {input: true, in_results: false, patch_px: 32, max_per_request: 50}
+  price: {input: 1250000, output: 4250000, read: 150000, write_short: 1250000, write_long: 1250000}
+muse-ember-1.1:
+  <<: *muse
+  price: {input: 70000, output: 350000, read: 2000, write_short: 70000, write_long: 70000}
+muse-wonder-1.0:             # Meta's dearest: in no default list, name it to use it
+  <<: *muse
+  price: {input: 4000000, output: 20000000, read: 200000, write_short: 4000000, write_long: 4000000}
 # OpenRouter's ":free" models: 20 requests a minute, and 50 a day until credits have been bought once. A build of a small
 # app needs hundreds, so these serve a probe or a few small tasks.
 "particle-ai/particle-1:free": &openrouter_free
@@ -76,3 +95,16 @@ gemini-3.5-flash-lite:
   <<: *openrouter_free
   window: 262144
   max_output: 32768
+# Any other model: OpenRouter sells several hundred of every maker with one key. Copy this record, and take the name, window,
+# largest answer and prices from the model's page there. No code changes. Then: --model <name>. Not yet tried live.
+meta-llama/llama-4-maverick:
+  vendor: openrouter
+  window: 524288
+  context_cap: 200000
+  max_output: 32768
+  cache: {kind: automatic, min_tokens: 1024, lives: [5m], warm_after: first_reply, key_rule: none}
+  system_mid_conversation: false
+  note_role: user
+  levels: [low, medium, high, xhigh, max]   # this one does not think: the level is then not sent
+  pictures: {input: true, in_results: false, patch_px: 28, max_per_request: 20}
+  price: {input: 350000, output: 1000000, read: 170000, write_short: 350000, write_long: 350000}

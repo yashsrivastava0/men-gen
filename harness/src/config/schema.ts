@@ -33,6 +33,7 @@ const choices = z.union([z.string().min(1).transform((id) => [id]), z.array(z.st
 export type FileSettings = Omit<Settings, 'tiers'> & { tiers: Record<string, string[]> };
 
 export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
+  model: z.string().min(1).optional(),
   tiers: z.record(z.string(), choices),
   jobs: z.strictObject(Object.fromEntries(JOBS.map((j) => [j, job])) as Record<(typeof JOBS)[number], typeof job>),
   context: z.strictObject({ reserve: count, margin: z.number().min(0).max(0.9), handovers_per_task: count }),

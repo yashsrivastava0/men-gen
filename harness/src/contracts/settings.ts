@@ -25,6 +25,8 @@ export interface PluginSettings {
 }
 
 export interface Settings {
+  /** one model for every job (`--model` sets it too); the tiers then count for nothing */
+  model?: string;
   tiers: Record<string, string>;
   jobs: Record<JobName, JobSettings>;
   plugins?: Record<string, PluginSettings>;
@@ -105,7 +107,9 @@ export interface HarnessConfig {
   /** true only when LLM_MODE=live: the one switch for paid calls (repository rule 13) */
   live: boolean;
   /** names of the keys that are set; values are read only by src/models and src/tools/find-image */
-  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean; openrouter?: boolean; groq?: boolean };
+  keys: { anthropic: boolean; openai: boolean; google: boolean; pexels: boolean; openrouter?: boolean; groq?: boolean; meta?: boolean };
+  /** every model a job could get with these settings, whichever keys are set: whose key is worth asking for */
+  choices?: string[];
   /** the file in which the spend of all builds is added up; only real calls write it */
   spend_file?: string;
   /** the file given with `--settings`, laid over config/settings.yaml */

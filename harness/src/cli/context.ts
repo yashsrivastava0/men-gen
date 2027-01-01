@@ -20,7 +20,7 @@ export interface IntakeRequest {
   allowUnverifiedHash?: boolean;
   inputsDir?: string;
 }
-export interface RunOverrides { settingsFile?: string; maxRunMicroUsd?: number }
+export interface RunOverrides { settingsFile?: string; model?: string; maxRunMicroUsd?: number }
 export type Compose = (o: { buildsDir: string; app: string; env: NodeJS.ProcessEnv } & RunOverrides) => Promise<Harness>;
 
 export interface CliContext {
@@ -29,7 +29,7 @@ export interface CliContext {
   env: NodeJS.ProcessEnv;
   buildsDir: string;
   compose: Compose;
-  loadConfig(env: NodeJS.ProcessEnv, settingsFile?: string): Promise<HarnessConfig>;
+  loadConfig(env: NodeJS.ProcessEnv, settingsFile?: string, model?: string): Promise<HarnessConfig>;
   /** asks on the terminal; null when nobody can answer */
   ask(question: string): Promise<string | null>;
   openUrl(url: string): Promise<void>;
@@ -42,7 +42,11 @@ export function modeLine(config: HarnessConfig): string {
   const mode = config.live
     ? 'Live: real models, real cost. The money limit is in force.'
     : 'Practice model: no real AI, no cost. Set LLM_MODE=live for real models.';
-  return config.settings_overlay ? `${mode}\nSettings laid over config/settings.yaml: ${config.settings_overlay}` : mode;
+  return [
+    mode,
+    ...(config.settings_overlay ? [`Settings laid over config/settings.yaml: ${config.settings_overlay}`] : []),
+    ...(config.settings.model ? [`One model for every job: ${config.settings.model}`] : []),
+  ].join('\n');
 }
 
 export function money(microUsd: number): string {
