@@ -630,6 +630,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Spec's work up to `20100881` and Compass merged (`b11006dc`, `96c87558`, `b4f84403`)
 - [x] Wired as `book_verify`, the estimate, what approval shows, `book verify <run>`; offline the builder's check says ready and reads `verify.json` (`581d8167`, `d6193eaf`, `e62cfd41`)
 - [x] Live: a six-screen book, six planted faults, a second reading (`6a7c320b`, `1d671ebf`, `db917c92`, `1fe3a7d6` mend what they showed)
+- [x] Merged into `main` and pushed on the owner's word; safe point `pre/verify-main-20270101-0608` (undo: `git revert -m 1` of the merge). Full unit suite 15,306 passed, website 842, types, lint, layers
 - [ ] Not met: 5 of 6 planted faults (3 were), and a good book left unchanged (23 more notes)
 - [ ] Not done: a live book through Spec's last check step and the builder's check (money)
 - [ ] Spec's own test `test_the_planted_faults_that_have_their_check_are_found` failed on Spec's branch at the merge (check 10): for Spec to fix
