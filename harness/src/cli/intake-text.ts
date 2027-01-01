@@ -20,5 +20,7 @@ export function intakeLines(report: IntakeReport): string[] {
     ...part('Guessed', report.guessed.map((line) => `  ${plain(line)}`)),
     '',
     `Estimate (a guess): ${money(report.estimate.cost_micro_usd)}, ${report.estimate.minutes} minutes. ${plain(report.estimate.note)}`,
+    // the list is long: the last line says the same as the first
+    ...(report.result === 'ready' ? [] : ['', `Blocked: ${report.blockers.length === 1 ? 'one thing has' : `${report.blockers.length} things have`} to be solved first, listed above under "Must be solved first".`]),
   ];
 }

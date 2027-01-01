@@ -58,7 +58,7 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
       const answer = await ask(port, clock, spent(job, who), job, who, prompt, { search: { ...o, done: (found) => (searches = found) } });
       return { ...answer, searches };
     },
-    probe: (jobs) => probeModels(port, config, state.hasBuild() ? state.build().id : 'probe', jobs),
+    probe: (jobs) => probeModels(port, clock, config, state.hasBuild() ? state.build().id : 'probe', jobs),
     room: (job) => parts.limiter(resolveModel(config, job)).admits(),
     warmed: (job, key) => parts.warm.has(resolveModel(config, job).record, job, key),
   };

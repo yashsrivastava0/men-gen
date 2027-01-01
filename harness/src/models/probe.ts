@@ -1,15 +1,22 @@
-/** Phase 0 for models, R1 to R6 (design 2.4). Real calls only in live mode; without them the answer is did-not-run. */
+/**
+ * Phase 0 for models, R1 to R6 (design 2.4). Real calls only in live mode; without them the answer is did-not-run.
+ * A busy vendor is asked again, as in a build. A model that is only ever a backup warns and never stops the start:
+ * the owner's other keys add backups, and one busy vendor must not stop a build whose own models answer.
+ */
 import { crc32, deflateSync } from 'node:zlib';
-import type { CallIdentity, HarnessConfig, IntakeItem, JobName, ModelPort, Picture, ResolvedModel } from '../contracts/index.ts';
+import type { CallIdentity, Clock, HarnessConfig, IntakeItem, JobName, ModelPort, Picture, ResolvedModel } from '../contracts/index.ts';
 import { messageOf } from '../core/index.ts';
 import { askOnce } from './ask.ts';
 import { noKeyHelp } from './vendors.ts';
 
+const TRIES = 3; // of a model that a job works with; a backup is asked once
+const MOST_WAIT_MS = 60_000; // a vendor that asks for more is not worth waiting for at the start
+
 const ANSWER = { name: 'answer', description: 'Gives the answer.', parameters: { type: 'object', properties: { word: { type: 'string' } }, required: ['word'] } };
 
-export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor'>, config: HarnessConfig, build: string, jobs: JobName[]): Promise<IntakeItem[]> {
+export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' | 'sort' | 'waitBeforeRetry'>, clock: Pick<Clock, 'sleep'>, config: HarnessConfig, build: string, jobs: JobName[]): Promise<IntakeItem[]> {
   const items: IntakeItem[] = [];
-  const models = new Map<string, { model: ResolvedModel; looks: boolean }>();
+  const models = new Map<string, { model: ResolvedModel; looks: boolean; main: boolean }>();
   for (const job of jobs) {
     for (const backup of [false, true]) {
       try {
@@ -17,7 +24,7 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor'>
         const looks = model.pictures === 'required';
         if (looks && !model.record.pictures.input) items.push({ id: 'R4', level: 'block', verdict: 'fail', say: `The job ${job} must see pictures, but ${model.record.id} cannot.`, do: 'Choose a model with picture input in config/settings.yaml.' });
         const key = `${model.record.id}|${model.level}`;
-        models.set(key, { model, looks: looks || (models.get(key)?.looks ?? false) });
+        models.set(key, { model, looks: looks || (models.get(key)?.looks ?? false), main: !backup || (models.get(key)?.main ?? false) });
       } catch (error) {
         items.push({ id: 'R1', level: 'block', verdict: 'fail', say: messageOf(error), do: 'Correct config/settings.yaml or config/models.yaml.' });
       }
@@ -33,28 +40,48 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor'>
     items.push({ id: 'R2', level: 'block', verdict: 'fail', say: 'No AI key is set for any model of this build, so no model can be asked.', do: noKeyHelp(config.models) });
     return items;
   }
-  for (const { model, looks } of models.values()) {
+  for (const { model, looks, main } of models.values()) {
     const { record } = model;
     const small = { ...model, output: Math.min(model.output, 2000) };
     const who: CallIdentity = { build, phase: '0', job: model.job, role: null, task: null, conversation: `probe-${record.id}`, group: null, priority: 0 };
+    const level = main ? 'block' : 'warn';
+    const name = main ? record.id : `${record.id}, a backup model,`;
+    const tried = async (prompt: Parameters<typeof askOnce>[3], tools?: Parameters<typeof askOnce>[4]) => {
+      for (let attempt = 1; ; attempt += 1) {
+        const reply = await askOnce(port, small, who, prompt, tools);
+        if (reply.stopReason !== 'error' || !main || attempt >= TRIES) return reply;
+        const wait = port.waitBeforeRetry(port.sort(reply), attempt, reply.errorMessage ?? '');
+        if (wait === null || wait > MOST_WAIT_MS) return reply;
+        await clock.sleep(wait);
+      }
+    };
+    const silent = (id: string, reply: Awaited<ReturnType<typeof tried>>): IntakeItem => ({
+      id, level, verdict: 'fail', say: `${name} does not answer: ${reply.errorMessage ?? 'no reason given'}`,
+      do: !main ? 'The build works without this backup.' : port.sort(reply) === 'try_again' ? 'This vendor is busy. Try again in a few minutes.' : 'Check the key and the credit of this vendor.',
+    });
     // Long enough to be cached: the smallest cached size differs by vendor.
     const system = `You answer in one word.\n${'This line only fills the cache test. '.repeat(Math.ceil(record.cache.min_tokens / 6))}`;
-    const first = await askOnce(port, small, who, looks ? { system, user: 'Which colour is the square in the picture? One word.', pictures: [redSquare()] } : { system, user: 'Say yes.' });
+    const first = await tried(looks ? { system, user: 'Which colour is the square in the picture? One word.', pictures: [redSquare()] } : { system, user: 'Say yes.' });
     if (first.stopReason === 'error') {
-      items.push({ id: 'R2', level: 'block', verdict: 'fail', say: `${record.id} does not answer: ${first.errorMessage ?? 'no reason given'}`, do: 'Check the key and the credit of this vendor.' });
+      items.push(silent('R2', first));
       continue;
     }
-    items.push({ id: 'R2', level: 'block', verdict: 'pass', say: `${record.id} answers.` });
+    items.push({ id: 'R2', level, verdict: 'pass', say: `${record.id} answers.` });
     if (looks) {
       const saw = first.content.some((c) => c.type === 'text' && /red/i.test(c.text));
-      items.push({ id: 'R4', level: 'block', verdict: saw ? 'pass' : 'fail', say: saw ? `${record.id} reads pictures.` : `${record.id} did not see the red square in the test picture.` });
+      items.push({ id: 'R4', level, verdict: saw ? 'pass' : 'fail', say: saw ? `${record.id} reads pictures.` : `${name} did not see the red square in the test picture.` });
     }
     items.push({ id: 'R5', level: 'warn', verdict: 'pass', say: `${record.id} accepts the level ${model.level}${first.providerThinkingLevel ? ` and used ${first.providerThinkingLevel}` : ''}.` });
-    const second = await askOnce(port, small, who, { system, user: 'Say no.' });
-    items.push({ id: 'R6', level: 'warn', verdict: second.usage.cacheRead > 0 ? 'pass' : 'fail', say: second.usage.cacheRead > 0 ? `${record.id} reads its cache.` : `${record.id} did not read its cache on the second call; the build will cost more.` });
-    const third = await askOnce(port, small, who, { system, user: 'Call the tool `answer` with word "ready".' }, [ANSWER]);
+    const second = await tried({ system, user: 'Say no.' });
+    if (second.stopReason === 'error') items.push({ id: 'R6', level: 'warn', verdict: 'did-not-run', say: `The cache of ${record.id} was not tried: no answer.` });
+    else items.push({ id: 'R6', level: 'warn', verdict: second.usage.cacheRead > 0 ? 'pass' : 'fail', say: second.usage.cacheRead > 0 ? `${record.id} reads its cache.` : `${record.id} did not read its cache on the second call; the build will cost more.` });
+    const third = await tried({ system, user: 'Call the tool `answer` with word "ready".' }, [ANSWER]);
+    if (third.stopReason === 'error') {
+      items.push(silent('R3', third));
+      continue;
+    }
     const called = third.content.some((c) => c.type === 'toolCall' && c.name === 'answer' && typeof c.arguments['word'] === 'string');
-    items.push({ id: 'R3', level: 'block', verdict: called ? 'pass' : 'fail', say: called ? `${record.id} calls tools.` : `${record.id} did not call the test tool as its schema says.` });
+    items.push({ id: 'R3', level, verdict: called ? 'pass' : 'fail', say: called ? `${record.id} calls tools.` : `${name} did not call the test tool as its schema says.` });
   }
   return items;
 }
