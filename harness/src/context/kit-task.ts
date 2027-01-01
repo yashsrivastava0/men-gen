@@ -33,3 +33,17 @@ export async function forKit(task: TaskRecord, appDir: string): Promise<string[]
     shown.length ? `# Parts that are finished\n${shown.map(([f, text]) => `--- frontend/kit/${f}\n${text.trimEnd()}`).join('\n')}` : '',
   ].filter(Boolean);
 }
+
+/** For the review of the gallery: what there is this app's own, what is fixed, and what one picture cannot show. */
+export async function forGallery(task: TaskRecord, appDir: string): Promise<string[]> {
+  if (task.role !== 'reviewer' || !task.brief['gallery']) return [];
+  const own = (await listFiles(join(appDir, 'frontend/kit')).catch(() => [])).filter((f) => /^\w+\.tsx$/.test(f)).map((f) => f.replace('.tsx', '')).sort();
+  const page = await readFile(join(appDir, 'frontend/base/gallery.tsx'), 'utf8').catch(() => '');
+  const ready = [...page.matchAll(/^ {2}part\('(\w+)'/gm)].map((m) => m[1]!);
+  return [[
+    '# What stands on that page',
+    `This app's own parts, which can be changed: ${own.join(', ')}.`,
+    ready.length ? `Below them the ready parts every app has, with sample words: ${ready.join(', ')}. Nobody can change them or take them out, and a screen shows one only if it needs it. Report one only when it cannot be read in this look. That it is there, that its words are samples or that this app needs no chart is no finding.` : '',
+    'Each part shows the states the book gives it. Pressed, busy, grey and the message of a field come from the ready button and field and are shown when they happen: that they are not drawn as an extra picture is no finding.',
+  ].filter(Boolean).join('\n')];
+}

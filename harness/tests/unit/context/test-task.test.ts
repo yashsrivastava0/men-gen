@@ -5,8 +5,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT } from '../../../src/core/index.ts';
-import { forKit } from '../../../src/context/kit-task.ts';
+import { forGallery, forKit } from '../../../src/context/kit-task.ts';
 import { concerns } from '../../../src/context/notes.ts';
+import { forFixer } from '../../../src/context/screen-task.ts';
 import { callTester } from '../../../src/context/role-block.ts';
 import { callTests, forTests } from '../../../src/context/test-task.ts';
 import { referenceModel } from '../checks/model.ts';
@@ -68,5 +69,21 @@ describe('who is told of a shared change', () => {
     expect(concerns(note(['shared/demo/index.ts'], { kind: 'user_wish' }), 'kit')).toBe(true);
     expect(concerns(note([], { area: 'model' }), 'calls')).toBe(true);
     expect(concerns(note(['shared/demo/index.ts']), 'editor')).toBe(true);
+  });
+});
+
+describe('the review of the kit and its repair', () => {
+  it('the reviewer knows which parts are the app\'s own; the repair brings the files that are named', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'gallery-'));
+    await mkdir(join(dir, 'frontend/kit'), { recursive: true }); await mkdir(join(dir, 'frontend/base'), { recursive: true });
+    for (let i = 0; i < 14; i += 1) await writeFile(join(dir, `frontend/kit/Part${i}.tsx`), `// body of ${i}\n`);
+    await writeFile(join(dir, 'frontend/base/gallery.tsx'), "export const readyParts = [\n  part('Rating', () => <Stars />),\n  part('LineChart', () => null),\n];\n");
+    const seen = (await forGallery(task({ role: 'reviewer', brief: { gallery: 'the page' } }), dir)).join('\n');
+    expect(seen).toMatch(/can be changed: Part0, Part1,/);
+    expect(seen).toContain('with sample words: Rating, LineChart. Nobody can change them');
+    expect(await forGallery(task({ role: 'reviewer', brief: {} }), dir)).toEqual([]);
+    const brought = (await forFixer(task({ role: 'fixer' }), dir, ['frontend/kit/'], 'Part3, Part12 The words break')).join('\n');
+    expect([...brought.matchAll(/body of (\d+)/g)].map((m) => m[1])).toEqual(['12', '3']);
+    expect(await forFixer(task({ role: 'fixer' }), dir, ['frontend/kit/'], 'nothing named')).toEqual([]);
   });
 });

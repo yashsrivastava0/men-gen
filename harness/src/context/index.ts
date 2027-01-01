@@ -8,7 +8,7 @@ import { anchorPicture } from './anchor.ts';
 import { appBlock, audienceOf } from './app-block.ts';
 import { BlockStore } from './blocks.ts';
 import { groupBlock } from './group-block.ts';
-import { forKit } from './kit-task.ts';
+import { forGallery, forKit } from './kit-task.ts';
 import { concerns, handoverText, noteText } from './notes.ts';
 import { recentLooks } from './recent-looks.ts';
 import { callTester, prompt, roleBlock } from './role-block.ts';
@@ -93,7 +93,8 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       // a look the user asked for is theirs: nothing is refused then (gate/judge/still.ts)
       const least = task.brief['wish'] ? null : deps.config.settings.quality?.look_axes_min ?? null;
       const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root, model.source.book_hash, least) : '';
-      const start = [...forTests(task, model), ...await forKit(task, appDir), ...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task))];
+      const named = [...(faults ?? []).map((f) => `${f.file ?? ''} ${f.message}`), ...(findings ?? []).filter((f) => JSON.stringify(task.brief['findings'] ?? '').includes(f.id)).map((f) => `${f.where ?? ''} ${f.note}`)].join(' ');
+      const start = [...forTests(task, model), ...await forKit(task, appDir), ...await forGallery(task, appDir), ...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task), named)];
       const own = await taskBlock({
         start, task, role, model, appDir, paths: deps.paths, ...(deps.testsFor ? { testsFor: deps.testsFor } : {}),
         notes: notes.filter((n) => n.revision > since && (task.change !== null || concerns(n, task.role))).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),

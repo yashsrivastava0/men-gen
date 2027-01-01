@@ -111,6 +111,8 @@ The two finished screens of the role text are the reference app's own (`tests/fi
 
 **A very large app.** Routes, signatures, types and kit signatures grow with the app. Above a set size, code **cuts the shared block by group**: the facts, users, app rules, route list and look stay the same for everyone; signatures, types and kit signatures shrink to what that group uses. So phase 0 never fails on size. It loses some of the cache, because each group then has its own front.
 
+**The review of the kit's gallery** is told which parts are the app's own and which are the ready library below them, so that it reports nothing nobody can change; the repair that follows brings the files the findings name (`kit-task.ts`, `forFixer`).
+
 **Shared changes** are told only to a job that reads the changed folder (`concerns`, `notes.ts`): rules to screens, calls and test writers, demo rows to test writers, the kit to screens. The user's wishes and changes of the model reach everybody.
 
 **The group message** of a screen worker: the group's screens in one line each and the journeys through them. The calls, rules and shared values a screen uses stand in its own sheet, in full, whoever else uses them: what only the neighbours use took more room than the cache saved. A journey's other ways stand in each screen's sheet, and once the kit is written one tag for each part replaces the book's component texts (`kit-lines.ts`).

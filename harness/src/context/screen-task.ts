@@ -89,8 +89,8 @@ export async function forScreen(deps: Pick<ContextDeps, 'skills'>, task: TaskRec
   ].filter(Boolean);
 }
 
-/** For the worker that repairs a screen: the files its faults are in, so that it does not start by opening them. */
-export async function forFixer(task: TaskRecord, appDir: string, lease: string[]): Promise<string[]> {
+/** For the worker that repairs: the files its faults are in, so that it does not start by opening them. `said`: its faults and findings, which name files and parts. */
+export async function forFixer(task: TaskRecord, appDir: string, lease: string[], said = ''): Promise<string[]> {
   if (task.role !== 'fixer') return [];
   const all: [string, string][] = [];
   for (const path of [...lease].sort()) {
@@ -98,6 +98,9 @@ export async function forFixer(task: TaskRecord, appDir: string, lease: string[]
     const found = /\.\w+$/.test(folder) ? [folder] : (await listFiles(join(appDir, folder)).catch(() => [])).filter((f) => /\.tsx?$/.test(f)).map((f) => `${folder}/${f}`);
     for (const file of found) { const text = await readFile(join(appDir, file), 'utf8').catch(() => null); if (text !== null) all.push([file, text]); }
   }
-  // a wide lease (the whole kit) is not pasted: then the fault names the file
-  return all.length && all.length <= 12 ? [`# The files you may repair, as they stand now (no need to read them again)\n${files(all, FILES_ROOM)}`] : [];
+  // of a wide lease (the whole kit) only the files that are named
+  const words = new Set(said.match(/\w+/g));
+  const wide = all.length > 12;
+  const shown = wide ? all.filter(([file]) => words.has(file.split('/').at(-1)!.replace(/\.\w+$/, ''))) : all;
+  return shown.length ? [`# The files you may repair, as they stand now (no need to read them again)\n${wide ? 'Those the report names; the others of the folder are fine as they are.\n' : ''}${files(shown, FILES_ROOM)}`] : [];
 }
