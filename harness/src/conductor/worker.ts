@@ -308,7 +308,10 @@ async function judge(p: Parts, id: string): Promise<void> {
   if (!task.copy) return end(p, id, 'blocked', 'It stopped without an answer.');
   const model = await d.models.load(sourceOf(p, task));
   const report = await d.checks.check({ appDir: task.copy, task, model }); // it retries what did not run
-  if (report.verdict === 'did-not-run') return end(p, id, 'blocked', 'A check could not run.');
+  if (report.verdict === 'did-not-run') {
+    await tasks.patch(id, {}, { not_run: true });
+    return end(p, id, 'blocked', 'A check could not run.');
+  }
   const pass = report.verdict === 'pass' && task.files.length + task.model_ops.length > 0 && !(NEEDS_NO_STUB.has(task.role) && report.steps.some((s) => s.problems.length > 0));
   if (pass) {
     d.state.log({ kind: 'check', result: 'pass', what: 'finished by code at a limit', task: id, role: task.role, ...screensOf(task) });

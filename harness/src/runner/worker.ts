@@ -13,6 +13,8 @@ import { cutPoint, trimmed } from './trim.ts';
 type Assistant = Extract<AgentMessage, { role: 'assistant' }>;
 type Outcome = Pick<WorkerResult, 'kind' | 'why' | 'problem'>;
 const GRACE_MS = 10_000;
+/** The task is over for everybody else; another model call for it would be paid for nothing. */
+const OVER = new Set(['blocked', 'done', 'placeholder', 'failed', 'cancelled']);
 
 /** One line for a read or a search that worked, so the next conversation knows without doing it again. */
 export function seen(name: string, input: Record<string, unknown>, text: string): string | null {
@@ -244,6 +246,9 @@ export class Conversation {
       if (r.isError && /not_run|bad_args|not_found|Invalid arguments|Validation failed|not executed/.test(text)) this.stuck.record(r.toolName, {}, text, true);
     }
     if (this.ending) return { kind: this.ending.ends ?? 'done', why: this.ending.text };
+    // the gate blocked it, or it was ended from outside, while this conversation stood in a tool
+    const now = this.deps.state.tasks().find((t) => t.id === this.spec.task.id);
+    if (now && OVER.has(now.status)) return { kind: 'cancelled', why: `The task is ${now.status}, so its conversation ends.` };
     if (this.doneFailed) {
       this.doneFailed = false;
       const over = this.triesOver();

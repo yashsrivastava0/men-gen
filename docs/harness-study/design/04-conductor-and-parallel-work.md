@@ -98,7 +98,7 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-`done`, `placeholder`, `failed` and `cancelled` are final. Another go is a **new** task with `retry_of`. Every final state releases its lease, and so does `blocked`, which gets it again when it goes back to work.
+`done`, `placeholder`, `failed` and `cancelled` are final. Another go is a **new** task with `retry_of`; when the old one was blocked because something did not run, it goes on in the old copy. Every final state releases its lease, and so does `blocked`, which gets it again when it goes back to work.
 
 | From | To | When | Caused by |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ stateDiagram-v2
 | running | publishing | tries used: code writes a placeholder screen with one plain sentence and its way-out buttons | conductor |
 | publishing | done, placeholder | publication `recorded`; lease released | gate |
 | publishing | running | a conflict, a check or test of this task failing in the gate (a try is counted), or a rollback; the same conversation gets it as the result of `done` | gate |
-| publishing | blocked | a gate check did not run after 2 retries (a missing starting state goes back to the test writer instead) | gate |
+| publishing | blocked | a gate check did not run after 2 retries, or the machine failed three times in a row while publishing (a missing starting state goes back to the test writer instead) | gate |
 | running | needs_user | `ask_user`; `cannot`; a safety refusal on the backup model too; the failure sorted as "book wrong or unclear" | worker or conductor |
 | needs_user | pending | the user answered; a new conversation gets the answer | user |
 | needs_user | publishing | the user says skip | user |

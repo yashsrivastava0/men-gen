@@ -72,6 +72,19 @@ describe('loops without an end', () => {
   });
 });
 
+describe('a task that is over', () => {
+  it('ends the conversation after the turn in which the gate blocked it: no more model calls are paid', async () => {
+    const w = world((_r, n) => say(n === 2 ? 'done' : 'write', { n }));
+    const blocked = tool('done', () => {
+      w.tasks[0]!.status = 'blocked';
+      return { text: 'done: did-not-run in the gate.', error: 'harness' };
+    });
+    const result = await until(w.clock, w.start([tool('write', (i) => ({ text: `w${String(i['n'])}` })), blocked]).result);
+    expect(result).toMatchObject({ kind: 'cancelled', why: 'The task is blocked, so its conversation ends.', used: { turns: 2 } });
+    expect(w.asked).toHaveLength(2);
+  });
+});
+
 describe('budgets', () => {
   it('a build budget that is used up is provider with its reason, and no backup is tried', async () => {
     const w = world((_r, n) => ({ ...say('write', { n }), usage: { input: 100_000, output: 1000 } }), (c) => (c.settings.budget.build = 700_000));
