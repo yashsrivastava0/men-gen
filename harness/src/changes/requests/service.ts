@@ -4,7 +4,7 @@ import { FINAL_STATUSES } from '../../contracts/index.ts';
 import { contains, messageOf, newId } from '../../core/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask, list } from '../deps.ts';
-import { answerByCode, runtimeAnswer } from './answer-by-code.ts';
+import { answerByCode, asksForMore, runtimeAnswer } from './answer-by-code.ts';
 import type { Wanted } from './batch.ts';
 import { ANSWER_FORMAT, areasOf, batchRequests, failedTasksOf, wantedOf } from './batch.ts';
 import { freezeTasks, frozenParts } from './freeze.ts';
@@ -76,7 +76,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     let disputes = 0;
     const own = state.requests().filter((r) => r.task === task.id);
 
-    for (const item of items) {
+    for (let item of items) {
       const where = sortItem(item);
       const again = own.find((r) => isOpen(r) && r.items.some((i) => keyOf(i) === keyOf(item))); // asked before a restart: the clock goes on
       // In the asker's own folder nobody else may write while the asker waits: waiting would end only at the time limit.
@@ -122,12 +122,15 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
         says.push({ status: 'answered', say: runtime, revision: null });
         continue;
       }
-      if (item.kind === 'call' && model.calls[nameOf(item)] && !task.change) {
-        const say = `The call ${nameOf(item)} already exists. Use it from @generated/calls.`;
+      const there = item.kind === 'call' ? model.calls[nameOf(item)] : undefined;
+      if (there && !task.change && !asksForMore(there, item)) {
+        const say = `The call ${nameOf(item)} already exists. Use it from @generated/calls. If it must do more, ask again and say what: detail.errors, detail.input or detail.output.`;
         await finish(await save(task, where, [item]), 'answered', say);
         says.push({ status: 'answered', say, revision: null });
         continue;
       }
+      // a call that grows is written where its handler lies
+      if (there) item = { ...item, detail: { ...item.detail, area: there.area } };
       const ice = frozen.find((f) => contains(targetOf(item), f.file));
       if (ice) {
         const say = `${ice.file} takes no more changes: ${ice.why}. Use it as it is now.`;

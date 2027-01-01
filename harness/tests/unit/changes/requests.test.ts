@@ -118,6 +118,24 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(w.state.task(task.id).degraded.length).toBeLessThanOrEqual(1);
     expect(await service.tick()).toEqual([]);
   });
+  it('a request to add a failure to a call that exists adds it, and the handler is written for it', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const name = Object.keys(smallModel().calls)[0]!;
+    const plain = await service.make(task, [{ kind: 'call', what: `the call ${name}`, why: 'to use it', detail: { name } }], go());
+    expect(plain).toMatchObject({ status: 'answered', text: expect.stringContaining('already exists') });
+    const ask: RequestItem = { kind: 'call', what: `Add the failure code class_started (409, "the class has started") to ${name}, with its words: "This class has started. You cannot cancel it now."`, why: 'the book refuses after the start', detail: { name } };
+    const answer = service.make(w.state.task(task.id), [ask], go());
+    await w.settleDown();
+    const [fix] = await service.tick();
+    expect(fix).toMatchObject({ role: 'shared-fixer', area: 'behaviour' });
+    const ops = fix!.model_ops!;
+    expect(ops[0]).toMatchObject({ op: 'call.change', call: name, errors: { class_started: { status: 409 } } });
+    expect(ops.filter((o) => o.op === 'word.add').every((o) => String(o.key).endsWith('.class_started'))).toBe(true);
+    await service.settle(await w.add({ ...fix }), 'done', notes([`call:${name.toLowerCase()}: fail('class_started')`]), 2);
+    expect((await answer).status).toBe('answered');
+  });
   it('a library goes to the operator and nothing is installed', async () => {
     const w = await world();
     const answer = await createRequests(w.deps).make(await w.add({}), [{ kind: 'library', what: 'charts-lib', why: 'x' }], go());
