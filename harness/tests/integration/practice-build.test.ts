@@ -4,7 +4,8 @@
  * build: who held what, what was published, what `live/` is, what the report admits.
  *
  * PRACTICE_BOOK=gym takes the small book. A build takes a long time, so PRACTICE_SAVE=<dir> keeps a copy of it at the
- * first preview, and PRACTICE_FROM=<dir> starts from such a copy instead of building again.
+ * first preview, and PRACTICE_FROM=<dir> starts from such a copy instead of building again. PRACTICE_PORT=<n> lets a
+ * second walk run beside the first.
  */
 import { execFile } from 'node:child_process';
 import { readdir, rm } from 'node:fs/promises';
@@ -66,6 +67,8 @@ describe(`the whole way in practice: ${which}`, () => {
     harness = await composeHarness({ buildsDir: temp.dir, app, env: { PATH: process.env['PATH'] } });
     const { state, conductor } = harness;
     harness.config.settings.intake.allow_unverified_hash = true; // a stand-in book (design 2.4, B3)
+    const port = process.env['PRACTICE_PORT']; // two walks at once need a preview port each
+    if (port) harness.config.settings.preview.port = Number(port);
     if (!from) {
       const answers = { country: 'DE', currency: 'EUR' };
       const { report, bookHash } = await harness.intake(way.book, { answers, allowUnverifiedHash: true });
