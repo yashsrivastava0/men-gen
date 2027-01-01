@@ -1,6 +1,6 @@
 # Docs index
 
-Everything about the Context Engine lives here. Every behavior change updates `docs/` (hard rule 11). Every page below exists; `uv run python scripts/docs_check.py` (`just docs-check`) fails when an indexed link breaks or markdown appears outside the allowed places. Generated files are produced by `just gen-docs` / `just export-schemas`, never edited by hand.
+Every document of the project lives here. Every behavior change updates `docs/` (hard rule 11). Every page below exists; `uv run python scripts/docs_check.py` (`just docs-check`) fails when an indexed link breaks or markdown appears outside the allowed places. `api/schemas/` is produced by `just export-schemas`, never edited by hand.
 
 Start with [../CLAUDE.md](../CLAUDE.md) (commands, hard rules) and [../README.md](../README.md) (quickstart).
 
@@ -91,7 +91,6 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 - [specs/events-and-api.md](specs/events-and-api.md): the Context API: auth, routes, SSE, errors, event catalog
 - [api/compass.md](api/compass.md): the Compass HTTP API (`/v1/compass`): auth, events, Brief, Gate 1, SSE replay, errors, curl walk-through
 - [spec-agent/README.md](spec-agent/README.md): the Spec agent in one page and where everything is
-- [packages/spec-core.md](packages/spec-core.md), [packages/compass-intake.md](packages/compass-intake.md), [packages/spec-agent.md](packages/spec-agent.md), [packages/verify-agent.md](packages/verify-agent.md): the Spec engine's package pages
 - [adr/0022-build-book-fixed-and-free-half.md](adr/0022-build-book-fixed-and-free-half.md): the build book: what works is fixed, how it looks is free; how it is written, checked and approved
 - [evals/reports/spec-book-stand-in-2026-12-25.md](evals/reports/spec-book-stand-in-2026-12-25.md): what the first build books were measured with: stand-in runs, builders, blind judges, planted faults, cost
 - [build-prompts/16-spec-agent-prompt.md](build-prompts/16-spec-agent-prompt.md): the owner's order for it (prompt 16), with the example screen the runs are compared with
@@ -111,9 +110,9 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 
 ## Packages (one short page each)
 
-Libraries: [core](packages/core.md), [contracts](packages/contracts.md), [llm-gateway](packages/llm-gateway.md), [prompts](packages/prompts.md), [content](packages/content.md), [persistence](packages/persistence.md), [spec-loader](packages/spec-loader.md), [discovery](packages/discovery.md), [research](packages/research.md), [spec-builder](packages/spec-builder.md), [flow](packages/flow.md).
+Libraries: [core](packages/core.md), [contracts](packages/contracts.md), [llm-gateway](packages/llm-gateway.md), [persistence](packages/persistence.md), [spec-core](packages/spec-core.md), [compass-intake](packages/compass-intake.md).
 
-Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gateway-api.md), [cli](packages/cli.md), [compass](packages/compass.md) (the Compass agent: Brief, calls, catalog, API, test UI; also [agents/compass/README.md](../agents/compass/README.md)), [research-agent](packages/research-agent.md) (the Research agent `mde_research_agent`: plan, search, verified quotes, `research.json`; also [agents/research/README.md](../agents/research/README.md)). The older [research](packages/research.md) package is untouched.
+Agents: [compass](packages/compass.md) (also [agents/compass/README.md](../agents/compass/README.md)), [research-agent](packages/research-agent.md) (also [agents/research/README.md](../agents/research/README.md)), [spec-agent](packages/spec-agent.md), [verify-agent](packages/verify-agent.md).
 
 ## ADRs
 

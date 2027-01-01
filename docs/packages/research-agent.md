@@ -1,10 +1,10 @@
 # research-agent
 
-Package `mde_research_agent` (`agents/research/`, distribution `mde-research-agent`). The second agent of the Context Engine: after Gate 1 it turns the approved Brief into `research.json` (`research.v5`), a quote-verified, id-indexed playbook for the Spec lanes. Not the older `mde_research` (`packages/research`, see [research](research.md)), which is untouched (D-126). Design: [architecture-v3/13](../architecture-v3/13-research-agent-design.md). Contract: [api/research-agent](../api/research-agent.md). Run it: [runbooks/research-agent](../runbooks/research-agent.md). Decision: [ADR 0018](../adr/0018-research-agent-architecture.md).
+Package `mde_research_agent` (`agents/research/`, distribution `mde-research-agent`). The second agent: after the person approved the Brief it reads the web and writes what the Spec agent needs, each find with a quote that code checked. A Brief with a complete package gets a research book (below), any other `research.json` (`research.v5`). Design: [architecture-v3/13](../architecture-v3/13-research-agent-design.md). Contract: [api/research-agent](../api/research-agent.md). Run it: [runbooks/research-agent](../runbooks/research-agent.md). Decision: [ADR 0018](../adr/0018-research-agent-architecture.md).
 
 ## The research book (D-300, [ADR 0021](../adr/0021-research-book-and-pictures.md))
 
-An export with a complete package gets a **research book** instead: `research_book.json` (`research.book.v1`) and `research_book.md`. It says for each feature, path and screen how the best apps solve it, with a quote for every find. Everything lives in the subpackage `book/`; the older engine below is untouched and comes back with `RESEARCH_BOOK=off`. Design: [AGENT-2-DESIGN](../frontend-engine/AGENT-2-DESIGN.md).
+An export with a complete package gets a **research book** instead: `research_book.json` (`research.book.v1`) and `research_book.md`. It says for each feature, path and screen how the best apps solve it, with a quote for every find. Everything lives in the subpackage `book/`; the older engine below comes back with `RESEARCH_BOOK=off`. Design: [AGENT-2-DESIGN](../frontend-engine/AGENT-2-DESIGN.md).
 
 - **Calls:** twelve, `rsch.book.*`: `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `check_finds`, `write_sheet`, `builder_check`, `enhance_sheet`, `look`, `summary`. Some have one spec for each kind of sheet. Reading uses `fast`, sorting and checking `standard`, writing `deep`.
 - **Pictures** go through the gateway (`ImagePart`); only `see_screen` sends any. They are read once and never leave the run folder.
@@ -17,7 +17,7 @@ An export with a complete package gets a **research book** instead: `research_bo
 
 ## Boundaries
 
-Imports only `mde_core`, `mde_contracts`, `mde_llm_gateway` and third-party libraries (`httpx`, `trafilatura`, `pypdf`, `lxml`, `jsonschema`, `regex`, FastAPI, SQLAlchemy). Never another agent, an app, or the older research package; enforced by `just layers` (contract `research-agent-isolated`) and by a scan in `tests/test_generality.py`. Only the gateway imports `openai`. It is the only part of the repository that fetches web pages, through its own `FetchPort` (SSRF checks on every hop, robots.txt read by our own RFC 9309 matcher since D-207, size caps).
+Imports only `mde_core`, `mde_contracts`, `mde_llm_gateway` and third-party libraries (`httpx`, `trafilatura`, `pypdf`, `lxml`, `jsonschema`, `regex`, FastAPI, SQLAlchemy). Never another agent or an app; enforced by `just layers` (contract `research-agent-isolated`) and by a scan in `tests/test_generality.py`. Only the gateway imports `openai`. It is the only part of the repository that fetches web pages, through its own `FetchPort` (SSRF checks on every hop, robots.txt read by our own RFC 9309 matcher since D-207, size caps).
 
 ## Interface
 
@@ -47,7 +47,7 @@ Research also reads `brief.package` (`intake/package.py`; a broken record is lef
 
 ## Store
 
-In-memory and PostgreSQL behind one Protocol with a shared contract suite (ADR 0007). Tables (migration chain `research_alembic_version`): `rsch_runs`, `rsch_events`, `rsch_targets`, `rsch_results`, `rsch_decisions`, `rsch_spend`, evidence and shared search and page caches. Migrations are append-only.
+Files (`store/files.py`, the default of the app), memory and PostgreSQL (`RESEARCH_STORE=postgres`) behind one Protocol with a shared contract suite. Tables (version table `research_alembic_version`): `rsch_runs`, `rsch_events`, `rsch_results`, `rsch_decisions`. Migrations are append-only.
 
 ## Validators
 

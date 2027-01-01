@@ -1,8 +1,8 @@
 """SQLAlchemy 2.0 declarative models: the schema of record of the Compass store (prompt 5.8).
 
-Conventions (adapted from ``mde_persistence.models``)
+Conventions
 - Compass has its OWN ``MetaData`` and every table is prefixed ``compass_``, so it shares a database
-  with the persistence package without touching its tables (own Alembic version table too).
+  with other agents without touching their tables (own Alembic version table too).
 - Every timestamp is ``timestamptz`` (UTC, from the injected clock). Structured payloads are
   ``jsonb``; the JSONB on a record table is the source of truth. Money is integer micro-dollars.
 - Every tenant-scoped table has ``tenant_id`` and references ``compass_sessions`` through the
