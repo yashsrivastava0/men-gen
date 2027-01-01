@@ -57,7 +57,7 @@ Read from Meta's pages (dev.meta.ai) on 2027-01-02. USD per million tokens.
 | Model | Input / cached / output | Use |
 | --- | --- | --- |
 | `muse-ember-1.1` | 0.07 / 0.002 / 0.35 | **every job** |
-| `muse-spark-1.3` | 1.25 / 0.15 / 4.25 | the art director (about USD 0.10), and a job Ember failed twice |
+| `muse-spark-1.3` | 1.25 / 0.15 / 4.25 | the art director, kit and reviewer (they set the look), and a job Ember failed twice |
 | `muse-wonder-1.0` | 4 / 0.20 / 20 | not used |
 
 - 1M context. Effort: minimal to max, sent as `reasoning.effort`; **Ember's default is max**, so always send one.
