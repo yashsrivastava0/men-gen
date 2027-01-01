@@ -17,16 +17,26 @@ The last of the [five phases](STATUS.md). Written 2027-01-01, after the three ni
 
 Sources: [REPORT-A](night/REPORT-A.md), [REPORT-B](night/REPORT-B.md), [REPORT-C](night/REPORT-C.md). REPORT-A's verdict line was never filled in; trust its table.
 
+## What the five phases still owe
+
+| Phase | Done by | By its own "done when" |
+| --- | --- | --- |
+| 1 Context | before the night | done |
+| 2 The whole flow | session A | a 20-screen app builds and changes land, but changes were seen only on the 8-screen one (F15) |
+| 3 Premium look | session B | built; its test is the owner's word "premium", not given yet |
+| 4 Plug-ins and watching | session C | met: a worker uses a plug-in tool in a test, against a fake server. Libraries added by settings were never built (F14) |
+| 5 Real testing | this session | not started |
+
 ## Done means
 
 In this order of importance. Each needs to be **seen**, with a real model unless it says otherwise.
 
-1. The gym app (8 screens): every screen published, **no placeholder**, every journey tapped through in the browser.
+1. The gym app (8 screens), written by Claude: every screen published, **no placeholder**, every journey tapped through in the browser. This is the one paid proof.
 2. Five change wishes land on it, and going back works.
 3. "Build backend", the second preview, and the data still there after a restart.
-4. The golden app (10 screens): the same three, scored against its pass list.
+4. The golden app (10 screens): written, `check` says "Ready", and a practice build reaches the first preview with 10 of 10. Live on free models as far as they get; on Claude only with money left. Every pass-list line marked.
 5. A real agent 3 book passes `check`, or what is left is named as needing a new agent 3 run.
-6. Three apps with three different looks, in pictures, light and dark.
+6. Pictures of each app built, light and dark. Don't spend Claude money only for this.
 7. A score card (`eval`), cost per screen and time per screen.
 
 Only the owner can close: the app on a phone, and whether it is premium.
@@ -50,21 +60,30 @@ Only the owner can close: the app on a phone, and whether it is premium.
 
 ## Money
 
-The limit for this phase is the number in the owner's message, for all builds together. If it names none, use **USD 25 of Anthropic**.
+**Anthropic: USD 3 at the very most, for this whole phase, all builds together. Aim for 2.** Gemini, OpenRouter and Groq: as much as wanted.
 
-Already spent on 2027-01-01: USD 4.29 of Anthropic (USD 3.41 is recorded in `data/harness/spend.jsonl` of the main checkout; session B's 0.88 is not). The shipped total in `config/settings.yaml` is USD 5, so a live build stops almost at once unless you change it.
+`data/harness/spend.jsonl` of the main checkout already holds USD 3.41 of Anthropic, and the shipped total is USD 5. So set `budget.vendor_total.anthropic: 6410000` (micro-dollars: 3.41 spent and 3 more) in a settings file that is **not committed**, and pass it with `--settings` on every live command that uses Claude.
 
-- Make one settings file that is **not committed**, from `config/vendors/anthropic.yaml` or the default, and pass it with `--settings` on every live command, plus `--max-usd`. In it: `budget.vendor_total.anthropic` = 3410000 + the limit (micro-dollars), and `budget.build` and `budget.phase` under the gate below.
-- **No Opus.** The default backup of the Sonnet jobs is `claude-opus-5-6`, at twice Sonnet's price. Check with `node src/cli/main.ts models --settings <file>` that no job or backup names it.
-- Gemini and OpenRouter are free to use but were weak (session C: the light Gemini model stalls and writes tests that prove nothing; the larger one allows 20 requests a day). Groq's free limit is too small for workers. Do not give them screen work that counts.
+**Free models first,** to find where the harness breaks (`config/vendors/gemini.yaml`, `openrouter.yaml`).
+
+- They were weak on 2027-01-01: the light Gemini model stalls, repeats a failing try and writes tests that prove nothing; the larger one allows 20 requests a day; Groq's free limit was too small for a worker. A stall there is a harness fault only if `trace` says so, and their apps prove nothing about quality.
+- Gemini calls are counted at list price against the per-build limit (C9), so don't give a free run a small `--max-usd`.
+
+**Then Claude, only for what free models cannot prove.**
+
+- Every job on `claude-haiku-5-5`. The art director may use Sonnet, which is one short task. No other Sonnet and no Opus, **not even as a backup**: the default backup of a Haiku job is Sonnet, at 20 times the price. Check with `node src/cli/main.ts models --settings <file>`.
+- A Haiku request over 100,000 tokens costs five times as much. Put the soft cap of the screen and test jobs near 100,000, and raise it only if workers run out of room.
+- `tests.reruns: 1`.
+- Never pay to repeat the same failure: read `trace`, fix the harness, then resume.
+- After the first two screens, work out the whole app's cost. If it passes what is left, stop and fix why.
 
 | Gate | Most it may use |
 | --- | --- |
-| Proving single fixes live (step 1) | USD 3 |
-| The gym app (step 4) | USD 9 |
-| The golden app (step 6) | USD 13 |
+| Proving single fixes (step 1) | USD 0.30 |
+| The gym app with its changes and backend (step 4) | what is left, at most 2.70 |
+| The golden app on Claude (step 6) | only what is still left |
 
-After the first two screens of a live build, work out what the whole app will cost at that rate. If it is over the gate, stop the build, find why with `trace`, and fix that before spending more. When the money is gone, stop live work, finish the rest and report.
+When the money is gone, stop using Claude, finish everything else with the practice and free models, and say in the report what was not proven.
 
 ## Work, in order
 
@@ -89,6 +108,8 @@ From the night reports. Each gets a test; most need no live call.
 | F11 | The report shows raw tool errors under "Degraded" and faults of old tries under "Not fixed" (C) | a person can read it |
 | F12 | One shutdown logged "git ls-tree failed" (C) | cause found or shown harmless |
 | F13 | `approve`, `answer` and `backend` were tested as code, never typed at a running build (A) | each typed once in step 2 |
+| F14 | Left over from Phase 4: a library cannot be allowed by settings. The rule: versions are pinned and a new library needs a request (requirements, section 20) | a setting names a package and version, the app gets it, the import check allows it and workers are told what it is for; seen in a practice build |
+| F15 | Left over from Phase 2: change requests were seen to land only on the 8-screen app | the walk through changes passes on Box by Box (20 screens) in practice: `practice-build` without `PRACTICE_BOOK`, in the background, up to 4 hours |
 
 The Morning Bread stand-in does not build (A). Look only if everything else is done.
 
@@ -111,10 +132,10 @@ For each kind, decide which side is wrong: the harness reads too strictly, or ag
 
 ### 4. The gym app, live
 
-A **fresh** build, not `night-c-gym` (older code):
+First the same book on free models until nothing in the harness stops it. Then on Claude, a **fresh** build, not `night-c-gym` (older code):
 
 ```bash
-LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name phase5-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings <file> --max-usd 9
+LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name phase5-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings <file> --max-usd 2.70
 ```
 
 The loop: run; when it stops or a screen fails its tries, read `trace phase5-gym <screen>`; fix the cause in the harness, with a test; `resume` (with `--move-over` if the template changed). Then, in this order:
@@ -150,11 +171,11 @@ Beside it, `docs/harness-study/implementation/golden-pass-list.md`: for each scr
 
 ### 6. The golden app, live
 
-Only after line 1 of "Done means" passed. The same loop as step 4. **Do not change the golden book to make it pass**; a real defect of the book is fixed and listed. Mark every pass-list line `pass`, `fail` or `did not run`.
+Only after line 1 of "Done means" passed, and on Claude only with money left; else on free models, with the unreached lines marked `did not run`. The same loop as step 4. **Do not change the golden book to make it pass**; a real defect of the book is fixed and listed. Mark every pass-list line `pass`, `fail` or `did not run`.
 
 ### 7. Looks and phone
 
-- Pictures of three apps side by side (gym, golden, bakery). If two look alike, fix the cause.
+- Pictures of the apps side by side. If two look alike, fix the cause.
 - The phone: **Xcode is not installed** (command line tools only, 28 GB free on 2027-01-01). If it is there by now, `phone <app> --platform ios` and the iOS Simulator tool, with pictures. If not, write the owner the exact steps and what it needs.
 
 ## At the end
