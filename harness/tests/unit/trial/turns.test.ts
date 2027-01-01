@@ -5,6 +5,7 @@ import { expect, test } from 'vitest';
 import type { AppModel, Processes } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT, systemClock } from '../../../src/core/index.ts';
 import { createTrials } from '../../../src/trial/index.ts';
+import { createRunTests } from '../../../src/trial/run-tests.ts';
 import { fixture, testProcesses } from './fixture.ts';
 
 test('two runs against one app server take turns, and one that fails does not stop the next', async () => {
@@ -81,4 +82,38 @@ test('a server the trials started gets a twin with its own data, so its runs go 
   expect([all.verdict, all.results.length]).toEqual(['did-not-run', 2]); // the fake runner writes no report: one line for each part
   await app.stop();
   for (const url of servers) await expect(fetch(`${url}/_health`)).rejects.toThrow();
+});
+
+test('when the twin does not start, every run that waited for it takes its turn on the app itself', async () => {
+  const f = await fixture();
+  await mkdir(join(f.app, 'tests/SCR-001'), { recursive: true });
+  await cp(join(HARNESS_ROOT, 'tests/unit/trial/fixture.ts'), join(f.app, 'tests/SCR-001/screen.spec.ts'));
+  await mkdir(join(f.app, 'node_modules/@playwright'), { recursive: true });
+  await symlink(join(HARNESS_ROOT, 'template/node_modules/@playwright/test'), join(f.app, 'node_modules/@playwright/test'));
+  let now = 0;
+  let most = 0;
+  const processes: Processes = {
+    ...testProcesses,
+    run: async () => {
+      most = Math.max(most, (now += 1));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      now -= 1;
+      return { code: 1, stdout: '', stderr: '', timedOut: false } as never;
+    },
+  };
+  let asked = 0;
+  const running = { url: 'http://127.0.0.1:1', errors: () => [], stop: async () => {} } as never;
+  const runTests = createRunTests({
+    paths: f.paths, processes, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => '' },
+    config: { settings: { trials: { max: 2 }, tests: { reruns: 0 }, pictures: { max_side_px: 700 } } } as never,
+    state: { log: () => undefined } as never,
+  }, { endpoint: async () => 'ws://127.0.0.1:1' } as never, () => async () => {
+    asked += 1;
+    if (asked > 20) return running; // asked again and again is the fault: end it here so the test fails instead of hanging
+    throw new Error('no room');
+  });
+  const model = { screens: { 'SCR-001': {} }, removed: [], journeys: {} } as unknown as AppModel;
+  const run = () => runTests(running, { appDir: f.app, testsDir: join(f.app, 'tests'), screens: ['SCR-001'], typed: false, model });
+  const results = await Promise.all([run(), run(), run(), run(), run()]);
+  expect([results.length, most, asked]).toEqual([5, 1, 1]);
 });

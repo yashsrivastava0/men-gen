@@ -69,7 +69,9 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     return mine.then((run) => {
       if (run) return run;
       noTwin.add(running); // the second server did not start: this app is tested one run at a time
-      lanes.get(running)?.splice(lanes.get(running)!.indexOf(lane), 1);
+      const list = lanes.get(running)!;
+      const at = list.indexOf(lane);
+      if (at >= 0) list.splice(at, 1); // a second run that waited for it finds it gone
       return inTurn(running, o);
     });
   }
