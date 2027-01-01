@@ -46,7 +46,7 @@ export interface Script {
   why?: string;
 }
 export interface Life {
-  conductor: ReturnType<typeof createConductor>; clock: FakeClock; disk: Disk; saves: () => number; dead: () => boolean;
+  conductor: ReturnType<typeof createConductor>; clock: FakeClock; disk: Disk; saves: () => number; dead: () => boolean; die: () => void;
   starts: { key: string; job: string; at: number }[]; most: () => number; overlaps: string[]; pauses: () => number;
 }
 
@@ -188,7 +188,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     gate, requests: { tick: async () => [], settle: async () => {}, open: () => [] }, changes: { tick: async () => [], settle: async () => {}, wish: async () => ({ say: '' }), cancel: async () => {}, retry: async () => {} },
     backend: { plan: () => [{ area: 'tasks', title: 'Database for tasks' }], ready: async () => ({ ok: true, say: '' }), join: async () => ({ ok: true, say: '' }) },
   } as unknown as ConductorDeps;
-  return { conductor: createConductor(deps), clock, disk, saves: () => saves, dead: () => dead, starts, most: () => most, overlaps, pauses: () => pauses };
+  return { conductor: createConductor(deps), clock, disk, saves: () => saves, dead: () => dead, die: () => { dead = true; }, starts, most: () => most, overlaps, pauses: () => pauses };
 }
 
 /** Moves the clock until the promise settles or the process "dies". */
