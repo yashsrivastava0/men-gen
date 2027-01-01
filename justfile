@@ -89,8 +89,9 @@ format:
     uv run ruff check --fix .
     uv run ruff format .
 
+# one heavy job at a time on a computer under 24 GB (scripts/heavy.py)
 typecheck:
-    uv run pyright
+    uv run python scripts/heavy.py "pyright"
 
 layers:
     uv run lint-imports --cache-dir .cache/import-linter
@@ -119,6 +120,10 @@ export-schemas:
 
 docs-check:
     uv run python scripts/docs_check.py
+
+# what this project is running (in every checkout) and its memory; --stop ends leftovers, --stop-apps the agents too
+ram *ARGS:
+    uv run python scripts/ram.py {{ARGS}}
 
 # remove caches and build output, nothing else (D-259); add --dry-run to only list, --web for the website's build output
 clean *ARGS:
