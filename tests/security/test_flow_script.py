@@ -49,7 +49,6 @@ def test_practice_runs_research_offline_and_keeps_its_runs_apart() -> None:
     traced = {"LLM_TRACE_FILE": str(flow.TRACE)}
     assert compass.env == {
         "COMPASS_INTERVIEW_ENGINE": "planner",
-        "COMPASS_STRUCTURE": "on",
         **traced,
     }
     assert research.cmd[1].endswith("fake_app.py")

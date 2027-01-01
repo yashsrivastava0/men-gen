@@ -1,6 +1,6 @@
 # Compass call catalog (`cmp.*`)
 
-Hand-written catalog of the thirty LLM calls of [Compass](../packages/compass.md). Each has a folder in `agents/compass/src/mde_compass/calls/<name>/`: twelve from the first build, the planner's calls ([ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md), [ADR 0016](../adr/0016-compass-v2-interview-mechanics.md)), three that draft the structure of the app (ADR 0017) and [nine for the complete package](#the-calls-of-the-complete-package) (D-282 to D-285). It is **not** generated and is separate from [prompt-catalog.md](prompt-catalog.md): Compass specs are not registered in `mde_prompts` or `CALL_IO` ([ADR 0014](../adr/0014-call-spec-registration-from-agent-packages.md)). Behaviour source: [doc 11](../architecture-v3/11-discovery-agent-design.md), sections 12 and 17, and [AGENT-1-DESIGN](../frontend-engine/AGENT-1-DESIGN.md). Update this page in the same change as any call.
+Hand-written catalog of the twenty-seven LLM calls of [Compass](../packages/compass.md). Each has a folder in `agents/compass/src/mde_compass/calls/<name>/`: twelve from the first build, the planner's calls ([ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md), [ADR 0016](../adr/0016-compass-v2-interview-mechanics.md)) and [nine for the complete package](#the-calls-of-the-complete-package) (D-282 to D-285). It is **not** generated and is separate from [prompt-catalog.md](prompt-catalog.md): Compass specs are not registered in `mde_prompts` or `CALL_IO` ([ADR 0014](../adr/0014-call-spec-registration-from-agent-packages.md)). Behaviour source: [doc 11](../architecture-v3/11-discovery-agent-design.md), sections 12 and 17, and [AGENT-1-DESIGN](../frontend-engine/AGENT-1-DESIGN.md). Update this page in the same change as any call.
 
 Two question engines exist (`InterviewPolicy.engine`). `planner` is the default; `legacy` is a rollback (`COMPASS_INTERVIEW_ENGINE=legacy`). The talk of the complete package (`COMPASS_PACKAGE`, on in every started app) needs `planner`. The table below says which uses which call.
 
@@ -37,9 +37,6 @@ Two question engines exist (`InterviewPolicy.engine`). `planner` is the default;
 | `cmp.compile_brief` | low | 12000 | writer | standard | 120 s | `BriefCompiler` | `CompileAdapter` | planner |
 | `cmp.rephrase_question` | medium | 1500 | writer | standard | 45 s | `QuestionRephraser` | `RephraseAdapter` | planner |
 | `cmp.decide_answers` | low | 2000 | writer | standard | 30 s | `AnswerDecider` | `DecideAdapter` | planner |
-| `cmp.draft_outline` | low | 4000 | writer | standard | 40 s | `StructureOutliner` | `OutlineAdapter` | planner |
-| `cmp.draft_module` | low | 5000 | writer | standard | 55 s | `StructureModuleDrafter` | `ModuleAdapter` | planner |
-| `cmp.review_structure` | low | 2500 | critic | standard | 45 s | `StructureReviewer` | `ReviewAdapter` | planner |
 | `cmp.propose_features` | low | 5000 | writer | standard | 55 s | `Ports.feature_proposer` | `FeaturesAdapter` | package |
 | `cmp.propose_look` | low | 5000 | writer | standard | 55 s | `Ports.look_proposer` | `LookAdapter` | package |
 | `cmp.package_outline` | medium | 12000 | writer | deep | 120 s | `Ports.package_outliner` | `PackageOutlineAdapter` | package |
@@ -256,28 +253,7 @@ The writing run is: outline, then slices and shared side by side, then the readi
 
 ## The structure of the app (ADR 0017)
 
-Three calls draft and review the structure of the app (modules, screens, flows, entities) that the person approves at Gate 1. They run on the standard route (up to 8 at once), have no tools, take the person's words, documents and earlier drafts as untrusted data, and every one has a mock handler (the deterministic floor with a `[mock]` tag) and a floor in `calls/structure_floor.py` built only from the Brief's own features, roles and apps and `catalog/structure_patterns.yaml`. A floor is a failure to be fixed and counted (`meta.interview.fallback_count`), never a feature. The wire models live in `engine/structure_wire.py`; the outputs are FLAT lists that point at each other by ref because a strict output schema nests at most five levels.
-
-### cmp.draft_outline
-
-* **Version / spec:** v1; effort low, 4000 tokens, 40 s (live: about 15 s typical; a call that hangs is asked once more before the floor); untrusted inputs `project_card`, `features`, `roles`, `apps`, `integrations`, `org`, `fact_digest`, `seeds`, `pinned`, `instruction`; validator `structural` (no modules for in-scope features, duplicate or empty refs, a nameless module); fallback `compass.draft_outline`.
-* **Purpose:** the short, serial step: the modules (areas), the entity NAMES and the journeys (with legs, a module may repeat) of the app. The shared vocabulary is frozen here so the module calls can run in parallel. Field detail is deliberately not here (it would make this call about 3.5K tokens at large size).
-* **Input (`OutlineInput`):** `language`, `band` (the size band as numbers: guidance, not a quota), `project_card`, `features[]` (id, name, intent, priority, scope_status, family, apps), `roles[]`, `apps[]`, `integrations`, `auth_methods`, `org`, `fact_digest`, `seeds[]` (things the person or a document said about screens, flows, entities), `pinned[]` (accepted or written by the person: kept exactly), `instruction`.
-* **Output (`OutlineOutput`):** `modules[]` (ref, kind, name, purpose, apps, features, roles, screen_target), `entities[]` (ref, name, purpose, owner_module), `journeys[]` (ref, name, role, goal, legs, owner_module).
-* **Floor / mock:** one module per in-scope feature (or per family with two or more features, named after the family), an account module when the Brief says how people sign in, the standard modules the band allows (notifications; help and administration for large), one entity per feature and one journey per must-have feature.
-
-### cmp.draft_module
-
-* **Version / spec:** v1; effort low, 5000 tokens, 55 s; untrusted inputs the group, the vocabulary, roles, apps, features, journeys, existing screens, facts, instruction and issues; validator `structural` (a requested module with no screens, two screens with one ref, a nameless screen).
-* **Purpose:** one call per module GROUP (at most all modules for small, 3 for medium, 2 for large, and never more screens than the call can write: the groups are built from the outline's screen targets, about 12 screens per call, so an answer never outgrows the output cap; a call for several modules that fails is asked again one module at a time before any module gets its floor), in parallel: the screens, the journey segments over them, and the fields, states and access of the entities the group owns. Also the repair-and-expansion call: `issues` lists machine-written problems (a role that cannot open a step of its own journey, a thin feature, a detail no module received) and `instruction` carries the person's own words for a regeneration.
-* **Output (`ModuleOutput`, flat):** `screens[]`, `uses[]` (screen, entity, view|create|edit), `entries[]`, `segments[]` (journey, leg, module, steps), `entities[]` (ref, key, states), `fields[]`, `access[]` (entity, role, level), `journeys[]` (acceptance, alternates).
-* **Floor / mock:** the patterns of `structure_patterns.yaml` for each feature of each module (2, 3 or 4 per feature by band) named with the feature's own words, segments over them, minimal fields, and access that is consistent by construction.
-
-### cmp.review_structure
-
-* **Version / spec:** v1; lane critic, effort low, 2500 tokens, 45 s; untrusted inputs `outline`, `facts`, `permissions`; medium and large bands only.
-* **Purpose:** a findings-only critic: contradictions with stated facts, things that cannot work as drawn, something clearly missing, a permission that differs from the role's own words. It can only REPORT; the engine keeps a finding only when it cites a real id and a real fact.
-* **Output (`ReviewOutput`):** `findings[]` (code, ids, fact_id, note). Floor and mock: no findings.
+No call drafts the structure any more: the complete package writes the screens and paths, and the three calls that used to do it were removed (D-520).
 
 ### Changes to existing calls (ADR 0017)
 

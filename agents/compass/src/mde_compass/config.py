@@ -63,10 +63,6 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.decide_answers", "medium", 5000, "writer", "standard", 90),
         _p("cmp.compile_brief", "medium", 20000, "writer", "standard", 300),
         _p("cmp.rephrase_question", "medium", 4000, "writer", "standard", 90),
-        # the structure of the app (ADR 0017): not used while the package is written
-        _p("cmp.draft_outline", "medium", 4000, "writer", "standard", 40),
-        _p("cmp.draft_module", "medium", 5000, "writer", "standard", 55),
-        _p("cmp.review_structure", "medium", 2500, "critic", "standard", 45),
         # the complete package (D-285). Thinking counts against the output limit and against the time limit.
         _p("cmp.propose_features", "high", 16000, "writer", "standard", 420),
         _p("cmp.propose_look", "high", 12000, "writer", "standard", 420),
@@ -190,11 +186,6 @@ class InterviewPolicy:
         0.8  # a fact at or above this closes its need (becomes a confirmation)
     )
     understand_concurrency: int = 4  # answer-all form: parallel understand_turn calls
-    # ADR 0017: draft the structure of the app (modules, screens, flows, entities) while the Brief is built. Off by
-    # default so every test and scenario keeps its call counts; on in the live product policy. ``structure_prefetch``
-    # starts the draft while the closing question is on screen (optional, off until a live run shows it pays).
-    structure_enabled: bool = False
-    structure_prefetch: bool = False
     # D-285: the complete package. The whole talk has at most 8 questions, the look is a batch of its own, the person is
     # never asked for a size, and the package is written after the talk. Off here so that the older engine tests keep
     # their call counts; on in ``PRODUCT_INTERVIEW_POLICY``, which is what every started app runs.
@@ -337,7 +328,6 @@ PRODUCT_INTERVIEW_POLICY = InterviewPolicy(
     fan_out=False,  # a batch is small: one call sees all of it, so two questions never overlap
     parallel_initial_plan=True,
     deterministic_taps=True,
-    structure_enabled=True,
     package_enabled=True,
 )
 

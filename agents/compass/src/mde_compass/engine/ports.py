@@ -39,14 +39,6 @@ from mde_compass.domain.situation import (
     GlossaryCandidate,
     SituationProfile,
 )
-from mde_compass.engine.structure_wire import (
-    ModuleInput,
-    ModuleOutput,
-    OutlineInput,
-    OutlineOutput,
-    ReviewInput,
-    ReviewOutput,
-)
 
 # --- the compact context every call receives (never the whole chat) -------------------------------
 
@@ -546,39 +538,6 @@ class AnswerDecider(Protocol):
     async def decide(self, ctx: TurnContext, request: DecideRequest) -> DecideResult: ...
 
 
-# --- the structure of the app (ADR 0017) ---------------------------------------------------------------
-
-
-class OutlineResult(Strict):
-    output: OutlineOutput
-    used_fallback: bool = False  # the deterministic floor answered: a failure, counted
-    reason: str = ""
-
-
-class ModuleResult(Strict):
-    output: ModuleOutput
-    used_fallback: bool = False
-    reason: str = ""
-
-
-class ReviewResult(Strict):
-    output: ReviewOutput
-    used_fallback: bool = False
-    reason: str = ""
-
-
-class StructureOutliner(Protocol):
-    async def outline(self, ctx: TurnContext, request: OutlineInput) -> OutlineResult: ...
-
-
-class StructureModuleDrafter(Protocol):
-    async def draft(self, ctx: TurnContext, request: ModuleInput) -> ModuleResult: ...
-
-
-class StructureReviewer(Protocol):
-    async def review(self, ctx: TurnContext, request: ReviewInput) -> ReviewResult: ...
-
-
 class SummaryRequest(Strict):
     language: str = "en"
     previous: InterviewSummary
@@ -709,10 +668,6 @@ class Ports:
     answer_decider: (
         AnswerDecider  # "you decide" for questions without a usable recommendation (ADR 0016)
     )
-    # the structure of the app (ADR 0017)
-    structure_outliner: StructureOutliner
-    structure_drafter: StructureModuleDrafter
-    structure_reviewer: StructureReviewer
     # the complete package (D-285); None where a test builds the ports by hand without them
     feature_proposer: WireCall[Any, Any] | None = None
     look_proposer: WireCall[Any, Any] | None = None

@@ -256,14 +256,10 @@ class StructureCounts(Strict):
 class StructureViewModel(Strict):
     language: str = "en"
     session_id: str = ""
-    enabled: bool = False  # the structure draft is on for this session
     drafted: bool = False
     band: StructureBandView
     counts: StructureCounts = Field(default_factory=StructureCounts)
     verdict: Literal["fits", "over", "under"] = "fits"
-    suggested_band: str = ""  # a larger band the idea asked for ("" = none)
-    unreviewed: int = 0  # modules not accepted yet
-    review_blocks: bool = False  # the band makes unreviewed modules a Gate 1 blocker
     modules: list[StructureModuleView] = Field(default_factory=list)
     flows: list[StructureFlowView] = Field(default_factory=list)
     entities: list[StructureEntityView] = Field(default_factory=list)

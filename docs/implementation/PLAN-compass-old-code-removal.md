@@ -1,6 +1,6 @@
 # Plan: remove Compass's old code paths (checklist A20)
 
-**Status: proposed on 2027-01-01, not started. It waits for the owner's yes.** Measured on commit `cc114582`.
+**Status: the owner said yes on 2027-01-01. Cut 1 is done (D-520).** Measured on commit `cc114582`.
 
 ## Verdict
 

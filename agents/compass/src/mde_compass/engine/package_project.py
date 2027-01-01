@@ -40,6 +40,8 @@ from mde_compass.domain.package import (
 from mde_compass.domain.research import ResearchRequest
 from mde_compass.domain.situation import DiscoveryPlan
 from mde_compass.domain.structure import (
+    DRAFT_REF,
+    FLOOR_REF,
     AccessLevel,
     EntityField,
     EntityRecord,
@@ -51,7 +53,6 @@ from mde_compass.domain.structure import (
 )
 from mde_compass.engine.package_text import fold, has_phrase, t
 from mde_compass.engine.structure_checks import slug_key
-from mde_compass.engine.structure_merge import DRAFT_REF, FLOOR_REF
 
 PACKAGE_REF = "package"
 BUDGET: dict[SizeName, Literal["quick", "standard", "thorough"]] = {

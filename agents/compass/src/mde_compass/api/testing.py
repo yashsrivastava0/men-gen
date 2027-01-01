@@ -1108,7 +1108,6 @@ class ScriptedService:
             language=language or s.rec.locale,
             band="medium",
             source="tier",
-            enabled=True,
             session_id=session_id,
         )
         return cast(dict[str, JsonValue], view.model_dump(mode="json"))

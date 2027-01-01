@@ -49,7 +49,13 @@ from mde_compass.domain.interview import (
 from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import closing as closing_mod
-from mde_compass.engine import document_facts, fact_projector, interview_policy, lock_guard
+from mde_compass.engine import (
+    document_facts,
+    fact_projector,
+    interview_policy,
+    lock_guard,
+    structure_actions,
+)
 from mde_compass.engine import facts as facts_mod
 from mde_compass.engine import needs as needs_mod
 from mde_compass.engine import terms as terms_mod
@@ -1930,9 +1936,7 @@ class InterviewController:
         if self.talk.on:
             gone += self.talk.start_over(turn)
         self._reproject(turn, gone)
-        self.svc.structure.clear(
-            turn
-        )  # ADR 0017: the old structure and its pins go; the next draft starts clean
+        structure_actions.clear(turn.brief)  # the old screens and journeys go with the old idea
         situation = await self.svc.ports.situator.situate(self.svc._ctx(turn), user_text=text)
         turn.brief.meta.hypothesis = situation.hypothesis
         turn.notice(

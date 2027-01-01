@@ -84,7 +84,6 @@ from mde_compass.domain.events import (
     PlaybackItem,
     ProbeResultEvent,
     Progress,
-    StructureAction,
     UploadAdded,
     UserMessage,
 )
@@ -139,7 +138,6 @@ from mde_compass.engine.ports import (
 from mde_compass.engine.router import route as route_text
 from mde_compass.engine.router import route_help
 from mde_compass.engine.slots import SlotStore, plain
-from mde_compass.engine.structure_controller import StructureController
 from mde_compass.engine.validate import must_slots_missing
 from mde_compass.intake import (
     ingest_bytes,
@@ -433,7 +431,6 @@ class Service(FlowHooks):
         self.url_resolver: Any = None  # tests inject; None means the production resolver
         self.url_fetcher: Any = None
         self.interview = InterviewController(self)
-        self.structure = StructureController(self)  # ADR 0017: modules, screens, flows, entities
         self.package = PackageController(self)  # D-285: the look, the complete package, its changes
 
     def bind_ports(self, ports: Ports) -> None:
@@ -599,10 +596,6 @@ class Service(FlowHooks):
             return event.model_copy(update={"answers": rows})
         if isinstance(event, BriefEdit | AssumptionDecision):
             return event.model_copy(update={"value": _screen_value(event.value)})
-        if isinstance(event, StructureAction):
-            return event.model_copy(
-                update={"text": screen(event.text).text, "value": _screen_value(event.value)}
-            )
         return event
 
     async def _emit_error(self, tenant: str, session_id: str, turn_id: str, exc: Exception) -> None:
@@ -637,8 +630,6 @@ class Service(FlowHooks):
             await self._on_feedback(turn, event)
         elif isinstance(event, AssumptionDecision):
             await self._on_assumption(turn, event)
-        elif isinstance(event, StructureAction):
-            await self._on_structure_action(turn, event)
         elif isinstance(event, PackageAction):
             await self.package.act(turn, event)
         elif isinstance(event, CardOthers):
@@ -899,7 +890,6 @@ class Service(FlowHooks):
             supplied_hash=supplied_hash,
             current_hash=cur_hash,
             current_version=cur_version,
-            structure_unreviewed=self.structure.unreviewed(turn),
         )
         if self.package.written(brief):
             # what is assumed and what is still open stands on top of the page the person says yes to: the yes covers it
@@ -1149,9 +1139,6 @@ class Service(FlowHooks):
         if hyp.subcategory and not turn.slots.filled("idea.subcategory"):
             turn.slots.write("idea.subcategory", hyp.subcategory, state="assumed", provenance=Provenance(type="model_knowledge", ref="hypothesis", date=self.clock.now()), confidence=hyp.confidence, turn_id=turn.turn_id)  # fmt: skip
         self._rebuild(turn)
-        self.structure.suggest(
-            turn
-        )  # the idea asks for a bigger app than the tier plans for: say so once
         self._go(turn, "idea_received", "UNDERSTANDING")
         self._go(turn, "understood", "UNDERSTANDING")
         summary_rec = turn.slots.get("idea.summary")
@@ -1231,18 +1218,10 @@ class Service(FlowHooks):
                 await self._compile_brief(
                     turn
                 )  # research seeding and the probes read the full Brief
-                self.structure.prepare(
-                    turn
-                )  # the size band: research depth and the draft both read it
-                # the ambiguity scan only needs the compiled Brief: it runs while research is seeded, and the
-                # structure of the app is drafted in the same wave (it reads a snapshot and applies after it, because
-                # ``_seed`` rebuilds ``turn.brief``; ADR 0017)
-                _, turn.scan_findings, structure = await asyncio.gather(
-                    self._seed(turn),
-                    review_mod.scan_findings(self, turn),
-                    self.structure.compute(turn),
+                # the ambiguity scan only needs the compiled Brief: it runs while research is seeded
+                _, turn.scan_findings = await asyncio.gather(
+                    self._seed(turn), review_mod.scan_findings(self, turn)
                 )
-                self.structure.apply(turn, structure)
             else:
                 await self._seed(turn)
             self._go(turn, "research_seeded", "PROBING")
@@ -1731,7 +1710,7 @@ class Service(FlowHooks):
                 turn
             )  # compile fills slots from the facts: a need that now applies gets its default
         # "must be ready on day one" / "can follow later" set the features' priority (prompt 13 fix 3); written into the
-        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) and the structure draft keep them
+        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) keeps them
         priority_mod.apply(turn.brief, turn.slots, turn.memory.active_facts())
         compiled = await self.ports.compiler.compile(self._ctx(turn), turn.brief)
         turn.brief.summary = compiled.summary
@@ -1742,9 +1721,6 @@ class Service(FlowHooks):
         led = self.package.written(turn.brief)
         if not led:
             await self._compile_brief(turn)
-            await self.structure.run(
-                turn
-            )  # a digest no-op unless an input changed since it was drafted (ADR 0017)
             await self._flag_ambiguity(turn)
         blockers = self._blockers(turn)
         lines = self._blocker_lines(turn, blockers)
@@ -2458,52 +2434,6 @@ class Service(FlowHooks):
                     return f"{rec.name} › {parts[2]}"
         return path
 
-    async def _on_structure_action(self, turn: _Turn, ev: StructureAction) -> None:
-        """Accept, add, remove, redraft or re-size the structure of the app (ADR 0017). Each action is ONE change set:
-        undo restores it whole. Renaming and moving use ``brief_edit``."""
-        if self.package.written(turn.brief):  # these sections are printed from the package
-            turn.notice("use_package", self._t(turn, "package.use_page"))
-            return
-        named = ""  # the record's name as the person knows it (read before a removal takes it away)
-        try:
-            if ev.action in ("regenerate", "set_band"):
-                await self.structure.redraft(turn, ev)
-                return
-            if not ev.section:
-                raise actions_mod.ActionError("a section is needed")
-            if ev.action != "add":
-                named = str(
-                    getattr(actions_mod.find(turn.brief, ev.section, ev.target), "name", "")
-                )
-            if ev.action == "add":
-                ops = actions_mod.add_ops(
-                    ev.section, ev.value, [self._prov(turn, "user_text", _text(ev.value))]
-                )
-            elif ev.action == "accept":
-                ops = actions_mod.accept_ops(
-                    turn.brief, ev.section, ev.target, actions_mod.not_evidence(turn.turn_id)
-                )
-            else:
-                ops = actions_mod.remove_ops(
-                    turn.brief, ev.section, ev.target, actions_mod.not_evidence(turn.turn_id)
-                )
-        except actions_mod.ActionError as exc:
-            raise NotFound(str(exc)) from exc
-        if not ops:
-            turn.notice("structure_nothing_to_do", self._t(turn, "change.nothing_changed"))
-            return
-        name = (
-            str(ev.value.get("name", ""))
-            if ev.action == "add" and isinstance(ev.value, dict)
-            else named
-        )
-        await self._apply_change(
-            turn,
-            ops,
-            source="structure",
-            what=self._t(turn, f"structure.what.{ev.action}", name=name or ev.target),
-        )
-
     async def _on_assumption(self, turn: _Turn, ev: AssumptionDecision) -> None:
         if self.package.written(turn.brief) and await self.package.on_assumption(turn, ev):
             return
@@ -2955,8 +2885,8 @@ class Service(FlowHooks):
             turn.brief
         )  # the yes covers what the page shows; nothing is rewritten
         pending_asms = [] if led else assumptions_mod.approve_all_assumptions(turn.brief)
-        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
-        # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
+        # the structure of a Brief from before the package is approved in the SAME change set (one change set per turn):
+        # accepted, never Locked. What a failed draft left (CMP-01) is not accepted.
         undrafted = actions_mod.undrafted_modules(turn.brief)
         structure_ops = (
             []
@@ -3133,7 +3063,6 @@ class Service(FlowHooks):
         """The Structure tab of the page (ADR 0017): modules with their screens, journeys, data, who can open what,
         the size band and what is still wrong."""
         session, rec = await self._structure_brief(caller, session_id)
-        block = rec.brief.meta.interview
         band, source = derive_mod.band_of_brief(rec.brief)
         view = build_structure_view(
             rec.brief,
@@ -3141,9 +3070,7 @@ class Service(FlowHooks):
             language=language or session.locale,
             band=band,
             source=source,
-            enabled=self.config.interview.structure_enabled,
             session_id=session_id,
-            suggested=block.size_suggested if block is not None else "",
         )
         return cast("dict[str, JsonValue]", view.model_dump(mode="json"))
 

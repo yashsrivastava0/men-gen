@@ -46,7 +46,6 @@ def page(brief: Brief, *, band: str = "medium", language: str = "en"):
         language=language,
         band=band,
         source="tier",
-        enabled=True,
         session_id="ses_x",
     )
 
@@ -57,7 +56,7 @@ def page(brief: Brief, *, band: str = "medium", language: str = "en"):
 def test_the_page_lays_out_modules_with_their_screens_in_the_persons_words() -> None:
     brief = sample_app()
     vm = page(brief)
-    assert vm.drafted and vm.enabled and vm.session_id == "ses_x"
+    assert vm.drafted and vm.session_id == "ses_x"
     assert [m.id for m in vm.modules] == [m.id for m in brief.modules]
     names = {s.id: s.name for s in brief.screens}
     for module in vm.modules:
@@ -134,19 +133,10 @@ def test_the_size_banner_carries_the_band_numbers_from_data() -> None:
     assert set(bands.bands) == {"small", "medium", "large"}
 
 
-def test_the_large_band_blocks_on_unreviewed_modules_and_the_small_one_does_not() -> None:
-    large = page(sample_app(), band="large")
-    assert large.review_blocks and large.unreviewed == len(large.modules)
-    small = page(sample_app(), band="small")
-    assert not small.review_blocks
-
-
-def test_an_accepted_module_is_not_counted_as_unreviewed() -> None:
+def test_an_accepted_module_says_so() -> None:
     brief = sample_app()
     brief.modules[0] = brief.modules[0].model_copy(update={"decision": "accepted"})
-    vm = page(brief, band="large")
-    assert vm.unreviewed == len(brief.modules) - 1
-    assert vm.modules[0].decision == "accepted"
+    assert [m.decision for m in page(brief).modules[:2]] == ["accepted", "proposed"]
 
 
 def test_an_empty_brief_is_an_undrafted_page_with_no_issues_and_no_band_text() -> None:

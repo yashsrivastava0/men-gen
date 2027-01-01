@@ -78,22 +78,18 @@ def test_an_empty_or_undrafted_structure_says_so_instead_of_showing_an_empty_pag
 # ---- what is shown -------------------------------------------------------------------------------------------
 
 
-def test_the_banner_shows_the_size_the_counts_the_verdict_and_what_is_left_to_accept() -> None:
+def test_the_banner_shows_the_size_the_counts_and_the_verdict() -> None:
     banner = function_body("structureBanner")
     for needle in (
         "sizeText(b.label, b.screens, b.open_upper)",
         't("ui.v2.structure_counts"',
         'vm.verdict === "over"',
         'vm.verdict === "under"',
-        "vm.unreviewed > 0",
-        "vm.review_blocks",
     ):
         assert needle in banner, needle
 
 
 def test_the_numbers_of_each_size_come_from_the_server_never_from_the_page() -> None:
-    assert 'fetch(BASE + "/size-bands")' in function_body("loadBands")
-    assert "loadBands()" in function_body("boot")
     assert "sizeText(" in function_body("structureBanner"), "the served range, on the banner"
     for pattern in (r"\b8\s*(?:to|-)\s*15\b", r"\b20\s*(?:to|-)\s*30\b", r"\b40\s*(?:to|-)\s*60\b"):
         assert not re.search(pattern, BODY), f"the page hardcodes a screen range: {pattern}"
@@ -109,7 +105,7 @@ def test_a_module_card_collapses_its_screens_and_every_screen_is_written_with_te
     for fn in ("moduleCard", "screenLine", "flowItem", "entityItem", "matrixEl", "renderStructure"):
         body = function_body(fn)
         assert "innerHTML" not in body and "insertAdjacentHTML" not in body, fn
-    assert "state.ui.open" in function_body("freshUi") or "open: {}" in function_body("freshUi")
+    assert "open: {}" in function_body("freshUi")
 
 
 def test_the_role_by_area_matrix_scrolls_inside_its_own_box() -> None:
@@ -131,31 +127,11 @@ def test_nothing_in_the_structure_page_can_push_the_page_sideways_on_a_phone() -
 # ---- what the person can do ----------------------------------------------------------------------------------
 
 
-def test_accept_redraft_remove_and_plan_as_send_one_structure_action_each() -> None:
-    card = function_body("moduleCard")
-    assert 'structAct("accept", { section: "modules", target: m.id })' in card
-    assert 'structAct("regenerate", { section: "modules", target: m.id, text: v })' in card
-    assert 'removeControl("modules", m.id, m.name)' in card
-    assert 'structAct("set_band", { band: to })' in function_body("structureBanner")
-    assert "sendStructureAction(action, fields)" in function_body("structAct")
-    send = function_body("sendStructureAction")
-    assert 'type: "structure_action"' in send and '["section", "target", "text", "band"]' in send
-
-
-def test_removing_a_record_and_planning_for_another_size_ask_first() -> None:
-    remove = function_body("removeControl")
-    assert (
-        "state.ui.confirm === id" in remove
-        and 't("ui.v2.remove_confirm", { name: name })' in remove
-    )
-    assert 'structAct("remove", { section: section, target: id })' in remove
-    banner = function_body("structureBanner")
-    assert 'state.ui.confirm = "band:" + id' in banner and 't("ui.v2.plan_as_confirm")' in banner
-    for fn in (
-        "removeControl",
-        "structureBanner",
-    ):  # the question is a live alert for a screen reader
-        assert 'role: "alert"' in function_body(fn)
+def test_the_structure_is_read_only_but_for_names() -> None:
+    """Screens, journeys and data come from the complete package: a change is asked for in the chat (D-520)."""
+    assert "structure_action" not in JS
+    for fn in ("structureBanner", "moduleCard", "screenLine", "flowItem", "entityItem"):
+        assert "sendEvent" not in function_body(fn), fn
 
 
 def test_a_rename_is_a_plain_brief_edit_of_the_name_path() -> None:
@@ -165,20 +141,10 @@ def test_a_rename_is_a_plain_brief_edit_of_the_name_path() -> None:
     assert 'renameControl("screens", s.id, s.name)' in function_body("screenLine")
 
 
-def test_screens_flows_and_data_can_be_removed_with_their_dependents() -> None:
-    assert 'removeControl("screens", s.id, s.name)' in function_body("screenLine")
-    assert 'removeControl("flows", f.id, f.name)' in function_body("flowItem")
-    assert 'removeControl("entities", e.id, e.name)' in function_body("entityItem")
-
-
-def test_the_brief_panels_module_rows_can_be_accepted_and_open_the_structure_tab() -> None:
+def test_the_brief_panels_module_rows_open_the_structure_tab() -> None:
     row = function_body("rowEl")
     assert 'row.id.indexOf("modules.") === 0' in row
-    assert 'sendStructureAction("accept", { section: "modules", target: mid })' in row
     assert 'setTab("structure")' in row and "state.ui.open[mid] = true" in row
-    assert 'b.kind === "assumed"' in row, (
-        "Accept is offered only while the module is still proposed"
-    )
 
 
 def test_a_notice_can_offer_one_tap_that_sends_its_command_once() -> None:

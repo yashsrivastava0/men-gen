@@ -47,12 +47,6 @@ def resolve_config(config: CompassConfig | None = None) -> CompassConfig:
     engine = os.environ.get("COMPASS_INTERVIEW_ENGINE", "").strip().lower()
     if engine in ("legacy", "planner"):
         cfg = replace(cfg, interview=replace(cfg.interview, engine=engine))  # type: ignore[arg-type]
-    structure = os.environ.get("COMPASS_STRUCTURE", "").strip().lower()
-    if structure in (
-        "on",
-        "off",
-    ):  # ADR 0017: the structure draft, for mock runs and the owner's browser
-        cfg = replace(cfg, interview=replace(cfg.interview, structure_enabled=structure == "on"))
     package = os.environ.get("COMPASS_PACKAGE", "").strip().lower()
     if package in ("on", "off"):  # D-285: the complete package, and the talk that goes with it
         cfg = replace(cfg, interview=replace(cfg.interview, package_enabled=package == "on"))

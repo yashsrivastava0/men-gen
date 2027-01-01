@@ -106,11 +106,10 @@ COMPASS_MEMORY=1 uv run python -m mde_compass       # same as --memory
 | `DATABASE_URL` | PostgreSQL URL (default: the private cluster) |
 | `COMPASS_INTERVIEW_ENGINE` | `legacy` or `planner`: which question engine runs (see below); read when the service is built, so restart the server after changing it |
 | `COMPASS_PACKAGE` | `on` or `off`: the talk of the complete package. On in every started app; read when the service is built |
-| `COMPASS_STRUCTURE` | `on` or `off`: draft the structure of the app (modules, screens, flows, entities, ADR 0017) while the Brief is built. On in live product runs; for a mock run set `COMPASS_STRUCTURE=on` (`COMPASS_STRUCTURE=on uv run python -m mde_compass --memory --port 8110`). Read when the service is built |
 | `MDE_WEB_DIR` | the directory served at `/ui/` (default `apps/web/console`) |
 | `COMPASS_LIVE_BUDGET_USD` | the Compass spend cap, at most 3.00 (live mode only matters; see section 5) |
 
-**The structure draft (ADR 0017)** is on in every started app and can be switched with `COMPASS_STRUCTURE`. With a written package the structure sections are printed from the package, and structure actions point to the approval page.
+**The screens and paths (ADR 0017)** are printed into the Brief from the written package; a change is asked for in the chat or on the approval page.
 
 Checks: `curl -s http://127.0.0.1:8110/healthz` returns `{"status":"ok"}`; `/readyz` is 200 as soon as the app has a service or a factory to build one; it does **not** check the database (the service is composed lazily on the first request that needs it). Create a session and read the stream with the curl walk-through in [api/compass.md](../api/compass.md). To follow what the model calls did, open the Developer drawer in the UI or `GET /v1/compass/sessions/{id}/calls`; in mock mode every call shows cost 0.0000.
 
@@ -167,18 +166,6 @@ LLM_MODE=live uv run python -m evals.compass.live_talk      # the same with the 
 
 It ends with an error when a talk does not reach the yes or a live call fell back. Read `package.md` yourself: the numbers do not say whether it is good.
 
-### Batch H: the structure drafted on a recorded ledger (ADR 0017)
-
-`mde_compass.live_structure` runs only the structure calls (outline, module groups, critic, one repair pass) on the Brief and the active facts of a recorded session, so the structure can be calibrated for about USD 0.01 to 0.03 a run instead of paying for a whole interview. The inputs are `delhi` and `pune` (the two real exports of `docs/compass/outputs`) and `hospital` (a Thorough session with a ten-role document, the enterprise-size case), or the path of any export.
-
-```
-uv run python -m mde_compass.live_structure --replay pune --band medium --mock        # offline, free
-uv run python -m mde_compass.live_structure --replay hospital --band large --dry-run  # plan only, no call
-LLM_MODE=live uv run python -m mde_compass.live_structure --replay hospital --band large
-```
-
-It prints the wall-clock of every call, fallbacks, cost, the counts against the band, the checks that are left and the structure as plain text (every module with its screens and roles, the flows with their acceptance lines, the entities with fields and access) for a manual realism review; the full report goes to `agents/compass/evals/reports/` (git-ignored). A live run goes through the same `preflight` as every batch (allowance against the ledger, `LLM_MODE=live` in the outer environment).
-
 ### The numbers
 
 | What | Value | Where it lives |
@@ -224,9 +211,8 @@ Live batches E, F, G: runner documented when merged.
 
 The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#context-fixes-prompt-13-2026-12-23)) are proven offline only. Run these in order, cheapest first; each line says what it proves. With Claude instead of OpenAI, put `MODEL_ROUTES=claude-haiku-5-5` (or a `fast=..,standard=..,deep=..` mapping) in the launch environment and have `ANTHROPIC_API_KEY` set; nothing else changes.
 
-1. `uv run python -m mde_compass.live_structure --replay docs/compass/research-inputs/thorough-freight-fleet-india.json --dry-run`, then the same with `LLM_MODE=live` in front and without `--dry-run`. Proves the outline call gets all 152 freight facts (no `structure_fact_digest_cut` warning in the log) and every module call the cross-cutting ones. Read the structure text: driver flows should now carry a weak-network path (CMP-09). A call that fails must leave its records marked `structure:floor` in the report, not silently templated (CMP-01).
-2. `LLM_MODE=live uv run pytest agents/compass/tests/live -m live -q -s` (batch A, at most USD 0.10). Proves every call's schema is accepted by the vendor the routes use and nothing falls back.
-3. One large interview in the test console (`just compass-dev`), an idea of the freight kind: two sign-in methods in one answer, a language typed by name, one feature said to "come later", one said to be "needed on day one", an uploaded document that repeats a role in the singular. Then check the review: both sign-in methods kept (CMP-02), the language as a code (CMP-02), the features `later` and `must` (CMP-04), one role, not two (CMP-14), no `structure:floor` record left after a second review open, and "Approve all" leaving any "these two do not fit together" item for you (CMP-05). This is SCL-08: export the session and replace the freight file's evidence only after the owner agrees.
+1. `LLM_MODE=live uv run pytest agents/compass/tests/live -m live -q -s` (batch A, at most USD 0.10). Proves every call's schema is accepted by the vendor the routes use and nothing falls back.
+2. One large interview in the test console (`just compass-dev`), an idea of the freight kind: two sign-in methods in one answer, a language typed by name, one feature said to "come later", one said to be "needed on day one", an uploaded document that repeats a role in the singular. Then check the review: both sign-in methods kept (CMP-02), the language as a code (CMP-02), the features `later` and `must` (CMP-04), one role, not two (CMP-14), and "Approve all" leaving any "these two do not fit together" item for you (CMP-05). This is SCL-08: export the session and replace the freight file's evidence only after the owner agrees.
 
 ### Rules that apply to any live run
 

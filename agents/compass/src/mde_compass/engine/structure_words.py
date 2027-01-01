@@ -1,8 +1,7 @@
 """Plain words for a structure issue the person reads (CMP-13, audit D11).
 
 ``structure_checks.Issue.detail`` is English machine text built from record ids ("ROL-002 can open SCR-005, which views
-ENT-001, but may only none it"). It feeds the repair and critic calls, so it is never changed. Where an issue becomes
-something the person reads (an assumption of ``StructureController._assumptions``, a line of the structure page),
+ENT-001, but may only none it"). Where an issue becomes something the person reads (a line of the structure page),
 ``plain_claim`` says the same thing in the person's language (``catalog/strings``, keys ``brief.structure.plain.*``),
 naming every record by its name from the Brief, quoted, and never by its id.
 
@@ -13,21 +12,16 @@ it cannot find in the Brief, keeps today's text (``detail``, else the code).
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Sequence
 
 from mde_compass.catalog.structure_patterns import load_structure_patterns, words_of
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.structure import EntityField, EntityRecord
 from mde_compass.engine.structure_checks import Issue
-from mde_compass.engine.structure_wire import FINDING_CODES
 
 Translate = Callable[..., str]  # ``t(key, **values)``: a UI string in the person's language
 KEY = "brief.structure.plain."
 FACT_CHARS = 120  # as much of a detail's statement as the check itself quotes
-RECORD_ID = re.compile(r"\b(?:APP|ROL|FTR|MOD|SCR|FLW|ENT|FCT)-\d{3,}\b")
-CRITIC_CODE = re.compile(rf"^(?:{'|'.join(FINDING_CODES)}): ")
-CRITIC_FACT = re.compile(r"\s*\(fact FCT-\d{3,}\)$")
 
 
 class _Missing(LookupError):
@@ -162,23 +156,6 @@ def _hint_type(fld: EntityField) -> str:
     raise _Missing(fld.key)
 
 
-def _critic(issue: Issue, w: _Words) -> str:
-    """The critic's own note (one plain sentence in the person's language), without the finding code and the fact id,
-    with every record id it names replaced by the record's name."""
-    note = CRITIC_FACT.sub("", CRITIC_CODE.sub("", issue.detail.strip()))
-
-    def named(m: re.Match[str]) -> str:
-        try:
-            return w.name(m.group(0))
-        except _Missing:
-            return m.group(0)
-
-    text = RECORD_ID.sub(named, note).strip()
-    if not text:
-        raise _Missing("note")
-    return text
-
-
 def _render(issue: Issue, w: _Words) -> str | None:
     code, ids = issue.code, issue.ids
     if code in _ONE_RECORD:
@@ -210,8 +187,6 @@ def _render(issue: Issue, w: _Words) -> str | None:
         return (
             issue.detail or None
         )  # already plain words in the person's language (``structure_rules.yaml``)
-    if code == "critic_finding":
-        return _critic(issue, w)
     return None
 
 

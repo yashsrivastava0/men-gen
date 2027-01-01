@@ -23,10 +23,8 @@ from mde_compass.catalog.size_bands import (
     BandId,
     SizeBand,
     band_for_tier,
-    band_from_claims,
     get_band,
     load_size_bands,
-    wider,
 )
 from mde_compass.domain.brief import Brief, DomainFact
 from mde_compass.domain.common import BriefItem
@@ -128,20 +126,6 @@ def excluded_features(brief: Brief) -> set[str]:
 # ------------------------------------------------------------------------------------------ size and band
 
 
-def effective_band(
-    tier: str, *, claims: int = 0, override: str | None = None
-) -> tuple[BandId, BandSource]:
-    """The band of a session: the tier's, raised by a document's verified claims, or the person's own choice.
-    A document or a person can only RAISE what the tier gives; an override is the person's word and wins."""
-    if override in load_size_bands().bands:
-        return get_band(str(override)).id, "user"
-    base = band_for_tier(tier).id
-    doc = band_from_claims(claims)
-    if doc is not None and wider(base, doc) != base:
-        return doc, "document"
-    return base, "tier"
-
-
 def band_of_brief(brief: Brief) -> tuple[BandId, BandSource]:
     """The band a Brief is planned for: the one the engine recorded (``meta.interview.size_band``, hash-free), else the
     tier's (the Standard tier when none was chosen). Old Briefs, which never recorded one, read as their tier says."""
@@ -153,49 +137,12 @@ def band_of_brief(brief: Brief) -> tuple[BandId, BandSource]:
         return get_band(block.size_band).id, source
     plan = brief.meta.plan
     tier = plan.interview_budget if plan is not None and plan.interview_budget else "standard"
-    return effective_band(tier)
-
-
-def _distinct_roles(brief: Brief) -> int:
-    if brief.roles:
-        return len(brief.roles)
-    hypothesis = brief.meta.hypothesis
-    names = {
-        r.strip().casefold() for r in (hypothesis.likely_roles if hypothesis else []) if r.strip()
-    }
-    return len(names)
-
-
-def suggest_band(brief: Brief, tier_band: BandId) -> BandId | None:
-    """A larger band than the tier's when the idea clearly asks for one (idea time; the caller shows ONE notice with
-    a one-tap tier chip, it never switches the tier). None when the tier already fits or the signals are weak."""
-    data = load_size_bands()
-    profile = brief.meta.situation_profile
-    plan = brief.meta.plan
-    roles = _distinct_roles(brief)
-    apps = len(brief.apps)
-    features = len(brief.scope) or len(
-        brief.meta.hypothesis.likely_features if brief.meta.hypothesis else []
-    )
-    found: BandId | None = None
-    for rule in data.suggest:
-        hit = (
-            (profile is not None and profile.size_stakes in rule.size_stakes)
-            or (plan is not None and plan.depth in rule.plan_depth)
-            or (rule.roles_min and roles >= rule.roles_min)
-            or (rule.apps_min and apps >= rule.apps_min)
-            or (rule.features_min and features >= rule.features_min)
-        )
-        if hit:
-            found = rule.band if found is None else wider(found, rule.band)
-    if found is None or wider(found, tier_band) == tier_band:
-        return None
-    return found
+    return band_for_tier(tier).id, "tier"
 
 
 def size_verdict(brief: Brief, band: SizeBand) -> Literal["fits", "over", "under"]:
-    """How the drafted size compares with the band: ``over`` recommends the next band up, ``under`` is only a warning
-    (a small app in a large tier stays small)."""
+    """How the planned size compares with the band. Both ``over`` and ``under`` are only said (a small app in a large tier
+    stays small)."""
     data = load_size_bands()
     n = len(brief.screens)
     if band.over_limit(n, data.over_band_factor):

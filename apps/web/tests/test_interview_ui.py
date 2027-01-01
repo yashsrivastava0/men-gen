@@ -636,8 +636,6 @@ def test_the_readme_documents_the_interview_screens() -> None:
         "WAIT",
         "fileInput",
         "tab-structure",
-        "size-bands",
-        "structure_action",
         "smatrix",
         "notice-action",
     ):

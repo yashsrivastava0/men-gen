@@ -24,7 +24,7 @@ async def test_the_structure_page_returns_modules_flows_entities_matrix_and_the_
     r = await client.get(f"{P}/sessions/{session_id}/structure")
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["session_id"] == session_id and body["drafted"] and body["enabled"]
+    assert body["session_id"] == session_id and body["drafted"]
     assert body["band"]["id"] == "medium" and body["band"]["screens"] == [21, 39]
     assert body["counts"]["modules"] == len(body["modules"]) >= 3
     assert body["modules"][0]["screens"] and body["flows"] and body["entities"]

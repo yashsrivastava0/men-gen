@@ -1,26 +1,22 @@
 """Plain words for what the structure checks found (CMP-13, audit D11): the person reads record names from the Brief,
 never ids, and every access level reads as a sentence ("may not see that data at all", never "may only none it").
-``Issue.detail`` is the machine text the repair and critic calls read, so it is never changed here."""
+``Issue.detail`` is the machine text; it is never changed here."""
 
 from __future__ import annotations
 
 import re
-from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.size_bands import get_band
-from mde_compass.catalog.structure_rules import CHECK_CODES, load_check_policy
-from mde_compass.compose import build_service
+from mde_compass.catalog.structure_rules import CHECK_CODES
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.interview import InterviewBlock
 from mde_compass.engine import structure_checks as checks
-from mde_compass.engine import structure_draft as draft
 from mde_compass.engine.structure_testing import DOCTOR, FRONT_DESK, PATIENT, sample_app
 from mde_compass.engine.structure_words import plain_claim
-from mde_core.clock import FakeClock
 
 CATALOG = load_catalog()
 MEDIUM = get_band("medium")
@@ -151,13 +147,11 @@ def _sample_issue(code: str, brief: Brief) -> checks.Issue:
         "over_band": (),
         "fact_orphan": ("FCT-001",),
         "rule_unmet": ("health_data", "consent_privacy"),
-        "critic_finding": ("SCR-012", FRONT_DESK),
         "unknown_pattern": ("SCR-006",),
         "unknown_field_type": ("ENT-001", "fee"),
     }
     detail = {
         "rule_unmet": "Health information needs a consent and privacy screen.",
-        "critic_finding": "unrealistic: ROL-003 works on SCR-012 but may not see the notes. (fact FCT-001)",
     }.get(code, f"machine text naming {' '.join(ids[code])}")
     return checks.make_issue(code, ids[code], detail=detail)
 
@@ -186,25 +180,8 @@ def test_every_check_code_has_plain_words_without_ids(code: str, lang: str) -> N
     assert (
         "brief.structure" not in text and "{" not in text
     )  # no missing string, no unfilled placeholder
-    if lang == "hi" and code not in ("rule_unmet", "critic_finding"):
+    if lang == "hi" and code != "rule_unmet":
         assert re.search(r"[ऀ-ॿ]", text), text
-
-
-def test_a_critic_note_keeps_its_words_and_names_the_records() -> None:
-    brief = sample_app()
-    issue = _sample_issue("critic_finding", brief)
-    assert (
-        plain_claim(issue, brief, EN)
-        == "“Receptionist” works on “Visit notes” but may not see the notes."
-    )
-    cites = checks.make_issue(
-        "critic_finding",
-        ("SCR-012",),
-        detail="contradiction: SCR-012 breaks FCT-001. (fact FCT-001)",
-    )
-    assert plain_claim(cites, brief, EN) == (
-        "“Visit notes” breaks “Patients can only see their own visit notes”."
-    )
 
 
 def test_a_fact_that_reached_no_module_is_quoted() -> None:
@@ -221,54 +198,3 @@ def test_an_unknown_code_or_a_record_that_is_gone_keeps_todays_text() -> None:
     assert plain_claim(gone, brief, EN) == "no screen shows ENT-404"
     bare = checks.Issue("not_a_code", "warn", "none")
     assert plain_claim(bare, brief, EN) == "not_a_code"
-
-
-def test_every_code_the_controller_can_list_is_covered() -> None:
-    """The codes ``StructureController._assumptions`` turns into assumptions (errors, and warnings someone fixes)."""
-    policy = load_check_policy()
-    listed = [
-        c
-        for c in CHECK_CODES
-        if not (policy[c].fix == "none" and policy[c].severity != "error")
-        and c not in ("screen_near_duplicate", "screen_unreachable")
-    ]
-    brief = _app_with_a_date_hint()
-    for code in listed:
-        issue = _sample_issue(code, brief)
-        assert plain_claim(issue, brief, EN) != issue.detail or code == "rule_unmet", code
-
-
-# --------------------------------------------------------------------------- through the real controller
-
-
-def _controller_rows(brief: Brief, lang: str = "en") -> list[Any]:
-    svc = build_service(memory=True, clock=FakeClock())
-    turn = SimpleNamespace(lang=lang, brief=brief)
-    result = draft.StructureResult(work=brief, issues=checks.run_checks(brief, MEDIUM))
-    return svc.structure._assumptions(turn, result)  # type: ignore[arg-type]
-
-
-def test_the_assumptions_the_person_reviews_name_records_by_name() -> None:
-    brief = set_screen(sample_app(), "SCR-012", roles=[DOCTOR, FRONT_DESK])
-    rows = _controller_rows(brief)
-    access = [r for r in rows if r.provenance[0].ref == "structure:screen_entity_access_conflict"]
-    assert [r.claim for r in access] == [
-        "“Receptionist” can open the screen “Visit notes”, which changes “Visit note”, "
-        "but may not see that data at all."
-    ]
-    for r in rows:
-        assert not RECORD_ID.search(r.claim), r.claim
-        assert r.what_changes and "_" not in r.what_changes  # never the machine code
-    assert access[0].what_changes == CATALOG.t("brief.structure.issue_what_changes", "en")
-
-
-def test_the_same_brief_gives_the_same_claims_so_a_decision_is_kept() -> None:
-    brief = set_screen(sample_app(), "SCR-012", roles=[DOCTOR, FRONT_DESK])
-    first, again = _controller_rows(brief), _controller_rows(brief.model_copy(deep=True))
-    assert [r.claim for r in first] == [r.claim for r in again] and first
-
-
-def test_the_assumptions_are_in_the_persons_language() -> None:
-    brief = set_screen(sample_app(), "SCR-012", roles=[DOCTOR, FRONT_DESK])
-    rows = _controller_rows(brief, "hi")
-    assert rows and all(re.search(r"[ऀ-ॿ]", r.claim) for r in rows)
