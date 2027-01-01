@@ -27,6 +27,8 @@ function search(job: GrepJob, signal: AbortSignal): Promise<GrepAnswer> {
   });
 }
 
+const plain = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
 export const grep: ToolSpec = {
   name: 'grep',
   description: 'Search file contents. Answers "path:line: text", at most 100 matches. Libraries are not searched, unless path is node_modules/<name>.',
@@ -50,18 +52,20 @@ export const grep: ToolSpec = {
     let source = String(input.pattern);
     if (!source) fail('bad_args', 'pattern is empty', 'Give the text to look for.');
     let flags = input.ignoreCase ? 'i' : '';
-    if (input.literal) source = source.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+    if (input.literal) source = plain(source);
     else if (source.startsWith('(?i)')) [source, flags] = [source.slice(4), 'i'];
+    let note = '';
     try {
       new RegExp(source, flags);
-    } catch {
-      fail('bad_args', 'pattern is not a valid regular expression', 'Correct it, or use literal: true for plain text.');
+    } catch { // such as `useCall(`: a piece of code, meant as it is written
+      source = plain(source);
+      note = '(searched as plain text: the pattern is no regular expression)\n';
     }
     const wanted = input.glob ? matcher(String(input.glob)) : () => true;
     const files = (await readableFiles(s, input.path)).filter((f) => wanted(f.path));
     const limit = Math.min(LIMIT, Math.max(1, Number(input.limit ?? LIMIT)));
     const { rows, matches, cut } = await search({ files, source, flags, context: Math.min(10, Math.max(0, Number(input.context ?? 0))), limit, lineMax: 500 }, call.signal);
-    if (!matches) return { text: `no match in ${files.length} files` };
-    return { text: `${rows.join('\n')}${cut ? `\n[first ${matches} matches only. Narrow the pattern or give a path]` : ''}` };
+    if (!matches) return { text: `${note}no match in ${files.length} files` };
+    return { text: `${note}${rows.join('\n')}${cut ? `\n[first ${matches} matches only. Narrow the pattern or give a path]` : ''}` };
   },
 };

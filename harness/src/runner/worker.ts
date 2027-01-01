@@ -17,7 +17,8 @@ const GRACE_MS = 10_000;
 /** One line for a read or a search that worked, so the next conversation knows without doing it again. */
 export function seen(name: string, input: Record<string, unknown>, text: string): string | null {
   const head = text.split('\n')[0]!;
-  if (name === 'read') return head.replace(/\s+/g, ' ');
+  // one call may read several files: each has its own head line
+  if (name === 'read') return (text.match(/^\S+ {2}(?:lines \d+-\d+ of \d+|picture, .*)$/gm) ?? [head]).slice(0, 8).join('; ').replace(/ +/g, ' ');
   if (name === 'glob') return `glob ${String(input.pattern)}: ${text.split('\n').length} found`;
   if (name !== 'grep') return null;
   const files = [...new Set([...text.matchAll(/^([^\n:]+):\d+:/gm)].map((m) => m[1]!))];

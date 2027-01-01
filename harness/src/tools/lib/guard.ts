@@ -31,16 +31,30 @@ export function fixedReason(s: Session, path: string): string | null {
   return s.deps.generators.isGenerated(path) ? 'code writes it from the app model' : null;
 }
 
+/** The import names, used as paths. */
+const IMPORT_NAMES: readonly [RegExp, string][] = [[/^@kit(?=\/|$)/, 'frontend/kit'], [/^@theme(?=\/|$)/, 'frontend/theme'], [/^@rules(?=\/|$)/, 'shared/rules'], [/^@generated(?=\/|$)/, 'shared/generated'], [/^@demo(?=\/|$)/, 'shared/demo']];
+const named = (path: string): string => IMPORT_NAMES.reduce((p, [name, folder]) => p.replace(name, folder), path);
+const TOP = new Set(['frontend', 'shared', 'backend', 'tests']);
+/** `/frontend/kit/X.tsx`, `app/frontend/kit/X.tsx`, `/work/app/shared/rules/x.ts`: a folder of the app with something before it. */
+function fromAppFolder(path: string): string | null {
+  const parts = path.split('/').filter(Boolean);
+  const at = parts.findIndex((p) => TOP.has(p));
+  return at < 0 || at === parts.length - 1 || parts.includes('..') ? null : parts.slice(at).join('/');
+}
+/** `app/` is also a folder of the app, for the route files; none of them lies under these names. */
+const PUT_BEFORE = /^(app|live|work|workspace|project|harness)\/(frontend|shared|backend|tests)\//;
+
 function tidy(s: Session, input: unknown): string {
   if (typeof input !== 'string' || !input.trim() || input.includes('\0')) fail('bad_args', 'path is missing', 'Give a path inside the app, for example frontend/kit/Button.tsx.');
-  let path = input.trim().replace(/^file:\/\//, '');
+  let path = named(input.trim().replace(/^[`'"]+|[`'"]+$/g, '').replace(/^file:\/\//, ''));
   if (isAbsolute(path)) {
-    const inside = path.normalize('NFC').startsWith(`${s.copy}${sep}`) ? path.slice(s.copy.length + 1) : null;
+    const inside = path.normalize('NFC').startsWith(`${s.copy}${sep}`) ? path.slice(s.copy.length + 1) : fromAppFolder(path);
     if (inside === null) fail('outside_lease', 'that path is outside the app', 'Use a path inside the app, for example frontend/kit/Button.tsx.');
     path = inside;
   }
   try {
-    return appPath(path);
+    const clean = appPath(path);
+    return PUT_BEFORE.test(clean) ? fromAppFolder(clean) ?? clean : clean;
   } catch (error) {
     if (error instanceof HarnessError) fail('outside_lease', 'that path leaves the app folder', 'Use a path inside the app without "..".');
     throw error;
@@ -75,8 +89,26 @@ export function isHidden(s: Session, path: string): boolean {
     || (/[*?[{]/.test(rule) ? picomatch(rule, { nocase: true, dot: true })(path) : contains(rule, path) || contains(rule.endsWith('/') ? rule : `${rule}/`, path)));
 }
 
+/** A bare name of a code file means the worker's own folder, when it has one: at the top of the app stand only settings. */
+async function inOwnFolder(s: Session, path: string): Promise<string> {
+  if (path.includes('/') || !/^[\w-]+(\.(spec|test))?\.tsx?$/.test(path)) return path;
+  const folders = s.deps.state.task(s.taskId).lease.filter((l) => l.endsWith('/'));
+  return folders.length !== 1 || (await walk(s.copy, path)).exists ? path : `${folders[0]}${path}`;
+}
+
+/** `frontend/kit/Button` for `frontend/kit/Button.tsx`, as an import would name it. */
+async function withEnding(root: string, path: string): Promise<Awaited<ReturnType<typeof walk>>> {
+  const found = await walk(root, path);
+  if (found.exists || /\.[a-z]{2,5}$/i.test(path)) return found;
+  for (const end of ['.tsx', '.ts', '/index.ts']) {
+    const other = await walk(root, `${path}${end}`);
+    if (other.exists) return other;
+  }
+  return found;
+}
+
 export async function safeRead(s: Session, input: unknown): Promise<SafePath> {
-  const asked = tidy(s, input);
+  const asked = await inOwnFolder(s, tidy(s, input));
   if (isSecret(asked)) fail('secret_path', `${asked} may hold a secret`, 'Nobody reads it. Go on without it.');
   if (contains('inputs/', asked) || samePathKey(asked) === 'inputs') {
     if (!s.role.mayReadInputs) fail('refused', 'your role does not read inputs/', 'Use what your first messages say.');
@@ -87,7 +119,7 @@ export async function safeRead(s: Session, input: unknown): Promise<SafePath> {
     if (found.exists && !(await isInside(root, full))) fail('outside_lease', `${asked} is a link that leads out`, 'Read another file.');
     return { path: `inputs/${found.stored}`, full, exists: found.exists };
   }
-  const found = await walk(s.copy, asked);
+  const found = await withEnding(s.copy, asked);
   const full = join(s.copy, found.stored);
   const key = samePathKey(found.stored);
   if (isSecret(found.stored)) fail('secret_path', `${asked} may hold a secret`, 'Nobody reads it. Go on without it.');
@@ -101,6 +133,14 @@ export async function safeRead(s: Session, input: unknown): Promise<SafePath> {
   return { path: found.stored, full, exists: found.exists };
 }
 
+/** For a file that is not there: what its folder holds, so the next call can be right. */
+export async function namesBeside(s: Session, path: string): Promise<string> {
+  const folder = path.split('/').slice(0, -1).join('/');
+  if (path.startsWith('inputs/') || path.startsWith('node_modules')) return 'Check the spelling.';
+  const names = (await readdir(join(s.copy, folder)).catch(() => [])).filter((n) => !isSecret(n) && !isHidden(s, folder ? `${folder}/${n}` : n)).sort();
+  return names.length ? `${folder || 'The app'} holds: ${names.slice(0, 40).join(', ')}.` : `There is no folder ${folder} either. Look where the file is with grep.`;
+}
+
 /** The task as it is now. An older attempt, or a task that is over, may change nothing. */
 export function currentTask(s: Session): TaskRecord {
   const task = s.deps.state.task(s.taskId);
@@ -110,7 +150,7 @@ export function currentTask(s: Session): TaskRecord {
 }
 
 export async function safeWrite(s: Session, input: unknown): Promise<SafePath> {
-  const asked = tidy(s, input);
+  const asked = await inOwnFolder(s, tidy(s, input));
   const found = await walk(s.copy, asked);
   let path = found.stored;
   if (isSecret(asked) || isSecret(path)) fail('secret_path', `${asked} is a name for secrets`, 'Use another file name.');

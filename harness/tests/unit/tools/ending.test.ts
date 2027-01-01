@@ -5,11 +5,13 @@ const FILE = { path: 'frontend/screens/SCR-006/a.ts', content: 'a\n' };
 const NOTES = { summary: 'The order screen.', states: { loading: 'bones', empty: 'a line', error: 'a card', offline: 'a bar' } };
 
 describe('done (design 5.3)', () => {
-  it('names every missing field and does not reach the gate', async () => {
+  it('names an exception nobody approved and does not reach the gate; "none" is no exception', async () => {
     const b = await bench();
-    const r = await b.run('done', { summary: 'x', states: { loading: 'a' } });
+    await b.run('write', FILE);
+    const r = await b.run('done', { summary: 'x', exceptions: [{ rule: 'HR-03', request_id: '' }, { rule: 'none', request_id: '' }] });
     expect(r.error).toBe('bad_args');
-    expect(r.text).toContain('states.empty, states.error, states.offline');
+    expect(r.text).toContain('exception HR-03 names no approved request');
+    expect(r.text).not.toContain('exception none');
     expect(b.calls.gate).toBe(0);
   });
   it('a gate failure comes back and the worker goes on; a pass ends the task', async () => {

@@ -5,10 +5,27 @@ import { fail } from './lib/errors.ts';
 import { safeWrite } from './lib/guard.ts';
 import { quickText } from './lib/quick.ts';
 import { recordDelete, recordWrites } from './lib/record.ts';
-import type { ToolSpec } from './lib/types.ts';
+import { repairArgs, unfence } from './lib/repair.ts';
+import { asItStands } from './lib/stands.ts';
+import type { Args, ToolSpec } from './lib/types.ts';
 import { withFileMutationQueue } from './pi/file-mutation-queue.ts';
 
 const LAZY = /^\s*(?:\/\/|\/\*|\{\/\*|#)\s*(?:\.\.\.|…)?\s*(?:the )?(?:rest|remaining|existing|other|previous)\b[^\n]*(?:unchanged|same|as before|here|code)|^\s*(?:\/\/|\/\*|\{\/\*)\s*(?:\.\.\.|…)\s*(?:\*\/\}?)?\s*$/im;
+
+/** the names are put right first, so that the text is found under any of them */
+const NAMES = { properties: { path: {}, content: {} } };
+/** A file is sent as plain text. What a chat puts around or into it comes off: fences, \\n written as two characters, an object for a JSON file. */
+export function prepareWrite(input: Args): Args {
+  let { content } = input;
+  const path = String(input.path ?? '');
+  if (content && typeof content === 'object' && /\.json$/i.test(path)) content = `${JSON.stringify(content, null, 2)}\n`;
+  if (typeof content !== 'string') return input;
+  if (!/\.(md|txt)$/i.test(path)) content = unfence(content);
+  if (/\.tsx?$/i.test(path) && !(content as string).includes('\n') && ((content as string).match(/\\n/g)?.length ?? 0) > 2) {
+    content = (content as string).replace(/\\(n|t|"|\\)/g, (_all, c: string) => ({ n: '\n', t: '\t' })[c] ?? c);
+  }
+  return { ...input, content: (content as string).replace(/\r\n/g, '\n') };
+}
 
 export const write: ToolSpec = {
   name: 'write',
@@ -24,6 +41,7 @@ export const write: ToolSpec = {
   },
   mode: 'sequential',
   timeoutMs: 30_000,
+  prepare: (input) => prepareWrite(repairArgs(NAMES, input) as Args),
   async run(input, call, s) {
     const remove = input.delete === true;
     const content = input.content as string | undefined;
@@ -41,7 +59,7 @@ export const write: ToolSpec = {
         const known = s.versions.get(file.path);
         const bytes = await readFile(file.full);
         // a stub made by code holds nobody's work, so it may be replaced unseen
-        if (known !== sha256(bytes) && (known || !s.deps.generators.isStub(bytes.toString('utf8')))) fail('stale_file', known ? `${file.path} changed since you read it` : `${file.path} is there already and you have not read it`, 'Read it first.');
+        if (known !== sha256(bytes) && (known || !s.deps.generators.isStub(bytes.toString('utf8')))) fail('stale_file', known ? `${file.path} changed since you read it` : `${file.path} is there already and you have not read it`, remove ? 'Read it first.' : asItStands(s, file.path, bytes, 'write'));
       } else if (remove) fail('not_found', `there is no file ${file.path}`, 'Nothing to delete.');
       call.signal.throwIfAborted();
       if (remove) {

@@ -19,16 +19,13 @@ const strings = (description: string) => ({ type: 'array', items: { type: 'strin
 
 function notesOf(input: Args, s: Session): DoneNotes {
   const wrong: string[] = [];
-  const summary = str(input.summary);
+  const summary = str(input.summary) || s.deps.state.task(s.taskId).title || '';
   if (!summary) wrong.push('summary is missing: one or two sentences on what you made');
   const given = (input.states ?? {}) as Args;
   const states: DoneNotes['states'] = {};
   for (const name of STATES) if (str(given[name])) states[name] = str(given[name]);
-  if (s.role.name === 'screen' || s.role.name === 'example') {
-    const missing = STATES.filter((n) => !states[n]);
-    if (missing.length) wrong.push(`states.${missing.join(', states.')} missing: say what the screen shows then, or "not needed: why"`);
-  }
-  const exceptions = (Array.isArray(input.exceptions) ? input.exceptions as Args[] : []).map((e) => ({ rule: str(e.rule), request_id: str(e.request_id) }));
+  const exceptions = (Array.isArray(input.exceptions) ? input.exceptions as Args[] : []).map((e) => ({ rule: str(e.rule), request_id: str(e.request_id) }))
+    .filter((e) => e.request_id || !/^(none|no|n\/a|-)?$/i.test(e.rule)); // "none" is no exception
   for (const e of exceptions) {
     const request = s.deps.state.requests().find((r) => r.id === e.request_id && r.status === 'answered' && r.items.some((i) => i.kind === 'exception'));
     if (!e.rule || !request) wrong.push(`exception ${e.rule || '(no rule)'} names no approved request; ask with request, kind exception`);
@@ -113,9 +110,7 @@ function schemaFor(role: RoleDefinition): Record<string, unknown> {
   }
   if (!['art-director', 'test-writer'].includes(role.name)) {
     properties.exceptions = { type: 'array', description: 'House rules you may break, each with the ID of the approved request', items: { type: 'object', properties: { rule: { type: 'string' }, request_id: { type: 'string' } }, required: ['rule', 'request_id'] } };
-    properties.states = { type: 'object', description: 'What a screen shows in each case', properties: Object.fromEntries(STATES.map((n) => [n, { type: 'string' }])) };
   }
-  if (role.name === 'screen' || role.name === 'example') required.push('states');
   return { type: 'object', properties, required };
 }
 
