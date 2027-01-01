@@ -250,6 +250,33 @@ describe("from the Brief to the plan", () => {
     expect([...spec.started, ...research.started]).toEqual([]);
   });
 
+  it("asks before a plan that costs money, and writes it after a yes", async () => {
+    const question = "Writing your plan takes USD 1.21 to 2.22 and 15 to 87 minutes. Shall I write it?";
+    Object.assign(spec, { cost: async () => question });
+    open();
+    compass.tell(approved);
+    await soon();
+    expect(spec.started).toEqual([]);
+    expect(notices()).toContain(question);
+    expect(await transport.send({ type: "write_plan" })).toMatchObject({ ok: true });
+    await soon();
+    expect(spec.started).toEqual([BRIEF]);
+    expect(saved).toMatchObject({ research: "skipped", spec: "spec-1" });
+  });
+
+  it("takes a typed yes for that, and nothing less than a yes", async () => {
+    Object.assign(spec, { cost: async () => "It costs money. Shall I write it?" });
+    open();
+    compass.tell(approved);
+    await soon();
+    expect(await transport.send({ type: "say", text: "maybe later" })).toMatchObject({ ok: false });
+    await soon();
+    expect(spec.started).toEqual([]);
+    expect(await transport.send({ type: "say", text: "Yes please!" })).toMatchObject({ ok: true });
+    await soon();
+    expect(spec.started).toEqual([BRIEF]);
+  });
+
   it("with Research: the plan waits for the person, and gets the run they have read", async () => {
     here = true;
     open();

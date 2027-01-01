@@ -446,7 +446,12 @@ async function checkResearch(ports: AgentPorts, run: string, hash: string) {
  * Starts Spec or Research from an approved Brief. The Brief goes from agent to agent here, so the page
  * that asks for it can neither change it nor hand over one that nobody approved.
  */
-async function startRun(ports: AgentPorts, agent: "spec" | "research", req: IncomingMessage) {
+async function startRun(
+  ports: AgentPorts,
+  agent: "spec" | "research",
+  req: IncomingMessage,
+  costOnly = false,
+) {
   if (!isJson(req)) throw wrongType();
   const { session, version, hash, research: about } = parsed(await collect(req, 2 * KB));
   if (typeof session !== "string" || !SESSION.test(session)) throw notFound();
@@ -496,6 +501,7 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
     // the agent says which way it can work; the website neither knows nor decides it
     const offline = health.data?.mode !== "live";
     const order = { compass_id: taken.data.id, offline };
+    if (costOnly) return await costOfRun(post, order, used ? about : undefined);
     const begin = (more: Json) =>
       post("/api/runs", Buffer.from(JSON.stringify({ ...order, ...more })), 2 * MINUTE);
     started = await begin(used ? { research_id: about } : {});
@@ -512,6 +518,25 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
   const run = started.data?.run_id;
   if (!isRun(agent, run)) throw new Refusal(502, "agent_down", "No run was started.");
   return { status: 200, body: { run_id: run, ...(agent === "spec" ? { research: used } : {}) } };
+}
+
+/** What writing the plan would cost, before anything runs: Spec counts it without calling a model. */
+async function costOfRun(
+  post: (path: string, body: Buffer, patience: number) => ReturnType<typeof askAgent>,
+  order: Json & { offline: boolean },
+  research: unknown,
+) {
+  if (order.offline) return { status: 200, body: { live: false } };
+  const count = (more: Json) =>
+    post("/api/preview", Buffer.from(JSON.stringify({ ...order, ...more })), 2 * MINUTE);
+  let said = await count(research === undefined ? {} : { research_id: research });
+  if (research !== undefined && said.status === 404) said = await count({});
+  const estimate = isObject(said.data?.estimate) ? said.data.estimate : null;
+  if (said.status >= 300 || !estimate) return { status: said.status, body: refusalOf(said.data) };
+  const steps = isObject(said.data?.calls_by_step) ? Object.values(said.data.calls_by_step) : [];
+  const calls = steps.reduce<number>((sum, n) => sum + (typeof n === "number" ? n : 0), 0);
+  const { low_micros, high_micros, minutes_low, minutes_high } = estimate;
+  return { status: 200, body: { live: true, calls, low_micros, high_micros, minutes_low, minutes_high } };
 }
 
 /** An agent's "no", in one shape and without anything it says about its own computer. */
@@ -536,8 +561,9 @@ export async function answerAgents(req: IncomingMessage, res: ServerResponse, po
     // our own addresses take no query, so one with a query is not ours
     const own = `${method} ${url.pathname}${url.search}`;
     if (own === "GET /status") return answer(res, 200, await status(ports));
-    if (own === "POST /spec/runs" || own === "POST /research/runs") {
-      const { status, body } = await startRun(ports, own.includes("spec") ? "spec" : "research", req);
+    if (own === "POST /spec/runs" || own === "POST /spec/cost" || own === "POST /research/runs") {
+      const agent = own.includes("spec") ? "spec" : "research";
+      const { status, body } = await startRun(ports, agent, req, own === "POST /spec/cost");
       return answer(res, status, body);
     }
     const rule = RULES.find((r) => r.method === method && r.path.test(url.pathname));

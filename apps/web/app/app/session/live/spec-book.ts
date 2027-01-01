@@ -91,6 +91,22 @@ export function whyNoChange(error: Json): string {
   return "";
 }
 
+const UNCOUNTED =
+  "What writing your plan costs could not be counted just now. Shall I write it all the same?";
+
+/** The sentence the person says yes to before the plan is written; "" when writing it costs nothing. */
+export function askToWrite(answer: unknown): string {
+  const a = object(answer);
+  if (a.live === false) return "";
+  const [low, high] = [number(a.low_micros), number(a.high_micros)];
+  const [from, to] = [number(a.minutes_low), number(a.minutes_high)];
+  if (low === null || high === null || from === null || to === null) return UNCOUNTED;
+  const calls = number(a.calls);
+  const size = calls ? `about ${calls} AI calls, ` : "";
+  const money = `${usd(low, Math.ceil)} to ${usd(high, Math.ceil)}`;
+  return `Writing your plan takes ${size}${money} and ${from} to ${to} minutes. Shall I write it?`;
+}
+
 /** What Spec says a change would cost (POST .../changes/preview). Null: nothing, or it did not say. */
 export function costOf(answer: unknown): ChangeCost | null {
   const a = object(answer);
