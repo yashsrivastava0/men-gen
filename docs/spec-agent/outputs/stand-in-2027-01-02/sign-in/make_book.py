@@ -140,6 +140,26 @@ def main():
                     if p["component"] != "PlaceBar" and p["part"] not in GONE_PARTS
                 ]
                 used |= {p["component"] for p in zone["parts"]}
+    # a second layout, so that switching the layout of a screen can be tried here too
+    first = next(x for x in book["screen_looks"] if x["id"] == "SCR-007")["layouts"]
+    zones = {z["name"]: z["parts"] for z in first[0]["zones"]}
+    first.append(
+        {
+            **first[0],
+            "id": "SCR-007.layout.B",
+            "name": "Sign out first",
+            "idea": "The button stands right under the title, the facts below it in one wide card.",
+            "recommended": False,
+            "leads": "Sign out is at the top, beside the title.",
+            "grouping": "Title and button, then all facts in one card.",
+            "action_place": "top",
+            "thumb": "The button is high on the screen: it is rarely needed.",
+            "zones": [
+                zone("top", 0, 30, [{**p, "place": "top"} for p in zones["top"] + zones["bottom"]]),
+                zone("middle", 30, 100, zones["middle"]),
+            ],
+        }
+    )
     for part in book["components"]:
         part["used_on"] = [s for s in part["used_on"] if s in SCREENS]
     keep("components", lambda c: c["name"] in used)
@@ -200,6 +220,10 @@ def main():
     )
     (out / "START.md").write_text(START, encoding="utf-8")
     sys.stdout.write(f"wrote {out} screens={len(book['works'])} calls={len(book['operations'])}\n")
+
+
+def zone(name, start, end, parts):
+    return {"name": name, "from_percent": start, "to_percent": end, "stays": True, "parts": parts}
 
 
 def step(screen, action, does, worries=""):
