@@ -26,8 +26,8 @@ export interface GalleryPart { name: string; states: string[]; part: Record<stri
 type Shown = ComponentType<Record<string, unknown>>;
 
 /**
- * Every component in every state it declares. A component file may export `examples`: state name -> props;
- * without one the part is drawn with `state` alone. In a production build the route answers "not found".
+ * Every component in every state it declares. A component file may export `examples`: state name -> props; what it
+ * names beyond the declared states (busy, blocked, long words) is drawn too. Without one the part is drawn with `state` alone. In a production build the route answers "not found".
  */
 export function kitGallery(parts: GalleryPart[], Around: ComponentType<{ children: ReactNode }> = ({ children }) => children): ComponentType {
   return function KitGallery() {
@@ -42,7 +42,7 @@ export function kitGallery(parts: GalleryPart[], Around: ComponentType<{ childre
             return (
               <View key={name} testID={`kit.${name}`} style={{ gap: 12 }}>
                 <Text style={{ fontWeight: '700', color: colour.text ?? '#111' }}>{name}</Text>
-                {(states.length ? states : ['normal']).map((state) => (
+                {[...new Set([...(states.length ? states : ['normal']), ...Object.keys(examples)])].map((state) => (
                   <View key={state} testID={`kit.${name}:${state}`} style={{ gap: 4 }}>
                     <Text style={{ fontSize: 12, color: colour.text ?? '#111' }}>{state}</Text>
                     {Part ? <ErrorFence where={`kit.${name}:${state}`} canGoBack={false}><Part {...(examples[state] ?? { state })} /></ErrorFence>

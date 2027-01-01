@@ -65,7 +65,7 @@ The family, decided before the first file
 - Rows: the same space left and right, the text column starts at one line down the whole screen.
 
 States, each drawn on purpose
-- normal, pressed, busy, grey with a reason, wrong, chosen, empty. Take the list from the component's record.
+- normal, busy, grey with a reason, wrong, chosen, empty. The component's record names some. What the part can show beyond them gets an entry in `examples` too, with a name of your own: the gallery draws every entry, and nobody can judge a state that is not drawn.
 - Busy keeps the size, so nothing jumps.
 - Grey stays readable. Its reason stands below in small letters.
 - Wrong shows words and a mark, never only a colour.
