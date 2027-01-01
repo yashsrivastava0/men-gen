@@ -1024,7 +1024,7 @@ class Service(FlowHooks):
         first = not has_draft
         understood, named_references = self._flow_hold_references(understood)
         if _is_chat_language_switch(text):
-            # about the chat language, never the app's languages (as ``_write_updates`` does, BUG-23)
+            # about the chat language, never the app's languages (BUG-23)
             understood = _without_effects_on(understood, "locales")
         applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
         if first and not turn.slots.filled("idea.summary") and len(text.strip()) >= 3:
@@ -1055,26 +1055,6 @@ class Service(FlowHooks):
             return
         turn.reshow_pending = True  # BUG-27: a question still on screen is shown again, not skipped
         await self._advance(turn)
-
-    def _write_updates(self, turn: _Turn, updates: Sequence[Any], text: str) -> list[str]:
-        chips: list[str] = []
-        for u in updates:
-            if u.slot_id not in self.catalog.slots:
-                continue
-            if u.slot_id == "locales" and _is_chat_language_switch(text):
-                continue
-            if u.basis in ("user_text", "voice"):
-                state, ptype = "volunteered", u.basis
-            else:
-                state, ptype = "assumed", "model_knowledge"
-            res = turn.slots.write(
-                u.slot_id, u.value, state=state, provenance=self._prov(turn, ptype, u.quote),
-                confidence=u.confidence, turn_id=turn.turn_id, remove=u.remove,
-                contributor_id=getattr(turn.event, "contributor_id", None),
-            )  # fmt: skip
-            if res.applied and state == "volunteered":
-                chips.append(f"{self._label(turn, u.slot_id)}: {_text(u.value)}"[:80])
-        return chips
 
     async def _decline(self, turn: _Turn, match: Any) -> None:
         turn.notice(
