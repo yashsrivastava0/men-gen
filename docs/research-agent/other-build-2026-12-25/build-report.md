@@ -1,6 +1,6 @@
 # Build report: agent 2, Market Research (prompt 15, 2026-12-24 and 2026-12-25)
 
-What was built, what was measured, and what is weak. This report is about the build of agent 2 that is not in use ([why it is here](README.md)). How it works: `docs/frontend-engine/AGENT-2-DESIGN.md` at commit `0aed77c7`. The books and their numbers: [the same folder](README.md).
+What was built, what was measured, and what is weak. This report is about the build of agent 2 that is not in use ([why it is here](README.md)). How it works: `docs/frontend-engine/AGENT-2-DESIGN.md` at commit `0aed77c7`. The books and their numbers are in git history: [which files and where](README.md).
 
 **STAND-IN** means: in books A and B the model was played by coding-assistant subagents that saw only the request in front of them. Searches, pages, pictures, checks and printing were real. A is the whole small laundry-room app, B is nine numbers of a choir app in Greek, C is a medium trekking app (searches only).
 
