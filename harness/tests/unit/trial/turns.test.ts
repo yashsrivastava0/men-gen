@@ -59,6 +59,8 @@ test('a server the trials started gets a twin with its own data, so its runs go 
       if (!cmd.includes('test')) return testProcesses.run(cmd, o); // the web build
       servers.add(o.env!['MDE_URL']!);
       most = Math.max(most, (now += 1));
+      // a run is held until the other is there too: on a busy machine the second server starts after a short run has ended
+      for (const until = Date.now() + 10_000; most < 2 && Date.now() < until;) await new Promise((resolve) => setTimeout(resolve, 20));
       await new Promise((resolve) => setTimeout(resolve, 150));
       now -= 1;
       return { code: 1, stdout: '', stderr: '', timedOut: false } as never;
@@ -82,7 +84,7 @@ test('a server the trials started gets a twin with its own data, so its runs go 
   expect([all.verdict, all.results.length]).toEqual(['did-not-run', 2]); // the fake runner writes no report: one line for each part
   await app.stop();
   for (const url of servers) await expect(fetch(`${url}/_health`)).rejects.toThrow();
-});
+}, 90_000);
 
 test('when the twin does not start, every run that waited for it takes its turn on the app itself', async () => {
   const f = await fixture();
