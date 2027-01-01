@@ -6,7 +6,7 @@ Everything that stood here before (342 done boxes, and open ones of work that is
 
 ## Agent 5, the harness (the active work)
 
-The full list, in order and with commands: [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "What is left, in order". Start page: [START-HERE.md](../harness-study/implementation/START-HERE.md).
+The work now: [PHASE-6.md](../harness-study/implementation/PHASE-6.md), which takes over what phase 5 left. Start page: [START-HERE.md](../harness-study/implementation/START-HERE.md).
 
 - [ ] The whole practice walk on the code of today: gym classes, then Box by Box
 - [ ] No app has been built by a real model: gym classes with Claude, then five wishes, a restore, the backend, a restart
