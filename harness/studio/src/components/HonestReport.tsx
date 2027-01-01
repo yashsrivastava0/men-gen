@@ -6,6 +6,7 @@ import { Spinner } from './ui/Button.tsx';
 /** The fields of HonestReport (src/web/report.ts) that are shown here. */
 interface Report {
   version: string;
+  unproven?: string[];
   stand_in: boolean;
   practice: boolean;
   screens: { total: number; done: number; placeholders: { screen: string; title: string; why: string }[] };
@@ -23,6 +24,7 @@ export function HonestReportView() {
   const t = r.tests;
   return (
     <div className="grid gap-1 t-small text-ink-soft">
+      {!!r.unproven?.length && <p className="text-warn-ink">Not proven by tests: {r.unproven.join(', ')}.</p>}
       {r.practice && <p className="text-warn-ink">Practice: made by a scripted model, no real AI, no cost.</p>}
       {r.stand_in && <p className="text-warn-ink">Made from a stand-in book, not an approved one.</p>}
       <p>Screens: {r.screens.done} of {r.screens.total} done, {r.screens.placeholders.length} placeholder.</p>

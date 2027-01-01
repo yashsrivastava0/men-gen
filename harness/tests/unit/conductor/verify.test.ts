@@ -31,7 +31,7 @@ async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], l
         tasks: () => [...placeholders.map((screen) => ({ status: 'placeholder', screen })), ...later].map((t) => ({ files: [], brief: {}, ...t })), changes: () => [],
         verifications: () => rows,
         publications: () => [{ state: 'recorded', commit: 'c1' }],
-        faults: () => [], questions: () => [], addVerifications: async (given: VerificationRecord[]) => { rows.push(...given); },
+        faults: () => [], questions: () => [], log: () => {}, addVerifications: async (given: VerificationRecord[]) => { rows.push(...given); },
       },
     },
   } as unknown as Parts;
@@ -61,11 +61,10 @@ describe('a check of the app that has placeholders (design 4.11, 7.18)', () => {
   it.each([
     ['no journey has a test', [] as string[]],
     ['the other one walks over a placeholder', ['SCR-002']],
-  ])('does not pass when no journey can be walked and %s, and says which have no test', async (_, placeholders) => {
+  ])('goes on but never passes when no journey can be walked and %s', async (_, placeholders) => {
     const w = await world(placeholders, []);
-    expect(await w.run()).toMatchObject({ ok: false, ran: true, say: expect.stringContaining('no test was written for “FLW-001”') });
-    expect(w.rows.map((r) => r.item)).not.toContain('whole:c1'); // no marker: phase 5 stays open
-    expect(w.notRun()).toContain('FLW-001');
+    expect(await w.run()).toMatchObject({ ok: true, ran: true, say: 'did-not-run' });
+    expect(w.notRun()).toEqual(expect.arrayContaining(['FLW-001', 'FLW-002', 'whole:c1']));
   });
   it('a screen that was built after its placeholder is tried again', async () => {
     const w = await world(['SCR-002'], undefined, [{ kind: 'screen', status: 'done', screen: 'SCR-002' }, { kind: 'tests', status: 'done', screen: 'SCR-001' }]);

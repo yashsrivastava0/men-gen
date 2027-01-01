@@ -4,6 +4,7 @@ import { FINAL, type Action, type View } from '../decide/view.ts';
 import type { Parts } from '../parts.ts';
 import { submitPlaceholder } from '../placeholder.ts';
 import { ask } from '../questions.ts';
+import { notProven } from '../snapshot.ts';
 import { end, finish, letGo, pauseBuild, startWorker, submit } from '../worker.ts';
 import { startJob } from './jobs.ts';
 
@@ -54,7 +55,7 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
       for (const f of d.state.faults()) if (a.faults.includes(f.id)) await d.state.saveFault({ ...f, status: a.status });
       return true;
     case 'job': startJob(p, a.job); return true;
-    case 'ask': await ask(d.state, a.ask, tasks.now()); return true;
+    case 'ask': await ask(d.state, notProven(p, a.ask), tasks.now()); return true;
     case 'phase':
       await d.state.saveBuild({ phase: a.to });
       d.state.emit('phase.changed', { phase: a.to });

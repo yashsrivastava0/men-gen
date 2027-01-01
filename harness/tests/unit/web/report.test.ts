@@ -20,7 +20,7 @@ const task = { id: 'tsk_1', screen: 'SCR-003', title: 'Class details', status: '
 ] } as unknown as TaskRecord;
 
 const report = () => honestReport({
-  conductor: { snapshot: () => ({ build: { name: 'gym', app_version: 'v1' }, tiles: [{ screen: 'SCR-002', title: 'Classes this week', state: 'placeholder' }, { screen: 'SCR-003', title: 'Class details', state: 'done' }], honest: { not_run: 0, placeholders: [], degraded: ['raw'], never_on_a_phone: true, stand_in: false, gaps: [] }, questions: [] }) } as never,
+  conductor: { snapshot: () => ({ build: { name: 'gym', app_version: 'v1' }, tiles: [{ screen: 'SCR-002', title: 'Classes this week', state: 'placeholder' }, { screen: 'SCR-003', title: 'Class details', state: 'done' }], honest: { not_run: 0, placeholders: [], degraded: ['raw'], never_on_a_phone: true, stand_in: false, gaps: [], unproven: ['Class details'] }, questions: [] }) } as never,
   state: { verifications: () => [result('SCR-003.book', 'TC-05', 'pass', '2027-01-01T02:00:00Z'), result('SCR-003.book', 'TC-08', 'fail', '2027-01-01T02:00:00Z')], findings: () => [], faults: () => faults, tasks: () => [task], ledger: { spent: () => 1 } } as never,
   config: { live: true, settings: { tests: { min_pass_share: null } } } as never,
 });
@@ -32,6 +32,9 @@ describe('the report a person reads', () => {
       ['SCR-004', 'SCR-004.error shows error when booking is not found: its test would pass even if nothing worked, so it proves nothing'],
       [null, 'shared/rules/gate.ts was never written'],
     ]);
+  });
+  it('says first what no test proves', () => {
+    expect(reportText(report()).split('\n')[1]).toBe('Not proven by tests: Class details');
   });
   it('says what a screen was built without, never what a worker was told', () => {
     expect(report().screens.degraded).toEqual([

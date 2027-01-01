@@ -399,7 +399,8 @@ export interface BuildSnapshot {
   spent_micro_usd: number;
   budget_micro_usd: number;
   preview: { url: string | null; version: string };
-  honest: { not_run: number; placeholders: string[]; degraded: string[]; never_on_a_phone: boolean; stand_in: boolean; gaps: string[] };
+  honest: { not_run: number; placeholders: string[]; degraded: string[]; never_on_a_phone: boolean; stand_in: boolean; gaps: string[];
+    /** screens, calls and journeys that no written test proves: said first, everywhere */ unproven: string[] };
   last_seq: number;
 }
 

@@ -4,6 +4,7 @@ import { messageOf } from '../../core/index.ts';
 import { FINAL, type JobResult, type JobSpec } from '../decide/view.ts';
 import { lastRecorded, passedJob, type Parts } from '../parts.ts';
 import { ask } from '../questions.ts';
+import { notProven } from '../snapshot.ts';
 import { runIntakeJob, runSkeleton, startPreview } from './skeleton.ts';
 import { writeReports } from './reports.ts';
 import { notTried, openFaults, runVerify } from './verify.ts';
@@ -69,8 +70,8 @@ async function preview(p: Parts, which: 'preview1' | 'preview2'): Promise<JobRes
   if (!url) return { ok: false, ran: false, say: 'The preview did not start.' };
   if (p.d.state.build().app_version === 'v0') await p.d.state.saveBuild({ app_version: 'v1' });
   const first = which === 'preview1';
-  await ask(p.d.state, first
+  await ask(p.d.state, notProven(p, first
     ? { id: which, text: 'Your app is ready to try. Is it right?', options: ['Approve and build the backend', 'I want changes'] }
-    : { id: which, text: 'Your app now runs on its own database. Is it right?', options: ['Approve', 'I want changes'] }, p.tasks.now());
+    : { id: which, text: 'Your app now runs on its own database. Is it right?', options: ['Approve', 'I want changes'] }), p.tasks.now());
   return passedJob;
 }

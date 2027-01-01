@@ -64,20 +64,15 @@ describe('a whole pretend build of 8 screens in 3 groups', () => {
     expect(l.disk.build.status).toBe('finished');
   });
 
-  it('stays in phase 5 while no journey has a test, says which, and goes on once it is written', async () => {
-    let cannot = true;
-    const l = live(newDisk(), { gate: (key) => !(cannot && key.startsWith('journey:')) });
+  it('goes on when no journey has a test, says so first, and never counts the walk as passed', async () => {
+    const l = live(newDisk(), { gate: (key) => !key.startsWith('journey:') });
     await drive(l, l.conductor.start());
     await drive(l, l.conductor.act({ do: 'approve', what: 'examples' }));
     await drive(l, l.conductor.start());
-    const open = () => l.disk.questions.filter((q) => q.answer === null);
-    expect(l.disk.build).toMatchObject({ phase: '5', status: 'needs_user' });
-    expect(open().map((q) => q.text)).toContain('No walk through your app was tried: no test was written for “Main”.');
-    cannot = false;
-    await drive(l, l.conductor.act({ do: 'answer', question: open().find((q) => q.task)!.id, text: 'Try again' }));
-    await drive(l, l.conductor.start());
     expect(l.disk.build.phase).toBe('preview1');
-    expect(open().map((q) => q.id)).toEqual(['preview1']); // the card of the check that failed is not left behind
+    expect(l.conductor.snapshot().honest.unproven).toEqual(['"Main"']);
+    expect(l.disk.questions.find((q) => q.id === 'preview1')!.text).toBe('Your app is ready to try. Not proven by tests: "Main". Is it right?');
+    expect(l.disk.verifications.filter((v) => v.check === 'whole-app').map((v) => v.verdict)).not.toContain('pass');
   });
 
   it('a check that did not run never closes a phase', async () => {
