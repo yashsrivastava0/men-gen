@@ -39,6 +39,7 @@ describe('the worlds of the checks made by code', () => {
     const lint = async (): Promise<string> => (await lintTests(dir, model, id, null)).map((p) => p.message).join('\n');
     expect(await lint()).toContain(`Write tests/${id}/states/second.json`);
     expect(typedSpec(model, id)).toContain('"TC-14 ');
+    expect(typedSpec(model, id)).toContain(`tests/${id}/states/second.json`); // a failure says which data to look at
     put(`tests/${id}/states/second.json`, '{"base":"full"}');
     expect(await lint()).not.toContain('second.json');
   });

@@ -182,7 +182,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
     `test(${q(`TC-13 ${s.id} signed out does not see it`)}, { tag: ["@permission"] }, async ({ world }) => {`, "  await world.load({ base: 'typical', user: null });", '  const phone = await world.phone(null);',
     `  await phone.open(${q(s.name)}, routeValues(${q(everyday)}));`, `  await expect.poll(async () => (await phone.screen()).screen).not.toBe(${q(s.id)});`, '});', '');
   if (showsSaved(model, screenId)) test('TC-14', s.id, 'other data changes what is shown', everyday, [
-    `const one = (await phone.id(${q(s.id)}).first().innerText()).trim();`, 'const two = await start(world, ["second"]);', `expect((await two.id(${q(s.id)}).first().innerText()).trim()).not.toBe(one);`]);
+    `const one = (await phone.id(${q(s.id)}).first().innerText()).trim();`, 'const two = await start(world, ["second"]);',
+    // the screen is not the only thing that can be wrong here, so the failure says both
+    `expect((await two.id(${q(s.id)}).first().innerText()).trim(), ${q(`The screen shows the same with the other data of tests/${screenId}/states/second.json: either it has values written into its code, or that state changes nothing this screen shows.`)}).not.toBe(one);`]);
   test('TC-15', s.id, 'has nothing to press that the sheet does not name', everyday, [
     `const known = new Set<string>(${q([...knownIds(s)].sort())});`,
     `const found = await phone.id(${q(s.id)}).first().locator('[role="button"], button, input, textarea, [role="switch"], [role="checkbox"]').evaluateAll((all) => all.map((el) => el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'));`,
