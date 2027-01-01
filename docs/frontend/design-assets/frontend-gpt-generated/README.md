@@ -11,14 +11,14 @@ The real website in `apps/web/app/` follows this version exactly (D-238). Keep t
 | File or folder | Contents |
 | --- | --- |
 | `Mobigen-Living-Meadow.html` | Interactive, self-contained desktop website with embedded assets and font. |
-| `Mobigen-Living-Meadow.mp4` | Silent 24-second preview of both transitions at 1600 × 900 and 60 fps. The video changes automatically. The site waits for a click. |
-| `Previews/` | Screenshots of the homepage in both themes and the light checkout in the night workspace. |
 | `Source/masters/` | Full-size PNGs for day, twilight, starry night, ladybird, moth and the meal. These files can be reused independently. |
 | `Source/images/` | Browser-ready WebP versions. The HTML uses these. |
 | `Source/work/` | Editable interface, motion modules, font, license, tests and renderer. |
 | `Artwork-prompts.txt` | The five built-in image generation prompts and the relationship between the photographs. |
-| `Design history/` | From V1: the three earlier image studies with their prompts (Bright Day After Rain, The Waterline, Summer Meadow), and the motion notes with the builder research and the first background and food prompts. For reference only. The owner rejected Bright Day After Rain. |
+| `Design history/` | From V1: the prompts of the three earlier image studies (Bright Day After Rain, The Waterline, Summer Meadow), and the motion notes with the builder research and the first background and food prompts. For reference only. The owner rejected Bright Day After Rain. |
 | `Checksums.txt` | SHA-256 values for everything in this folder except the manifest itself. |
+
+Removed on 2027-01-01 because nothing used them: the 24-second video, the three screenshots in `Previews/` (the HTML shows the same, and `Source/work/render.cjs` makes the video again) and the pictures of the three earlier image studies. They are in git history; the last commit that had them is `a10cbafb`.
 
 ## 2. Try the demo
 
@@ -176,4 +176,4 @@ They are in git history. Nothing in the current version depends on them. This re
 git checkout afadda1 -- "docs/frontend/design-assets/frontend-gpt-generated/01 Original" "docs/frontend/design-assets/frontend-gpt-generated/02 Meadow Breeze"
 ```
 
-V1's daytime background picture is also still in `../v4-starting-assets/meadow.png`.
+V1's daytime background picture comes back with them, in the first folder.
