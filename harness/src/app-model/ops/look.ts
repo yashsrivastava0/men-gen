@@ -1,6 +1,6 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
-import catalogue from '../../../fonts/catalogue.json' with { type: 'json' };
+import { fontCatalogue } from '../../core/index.ts';
 import { MAX_PLACES } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
@@ -26,8 +26,8 @@ export function nearestReadable(front: string, ground: string): string {
   return target ? '#ffffff' : '#000000';
 }
 
-const SAYS: Record<string, string> = catalogue.says;
-const SHIPPED = catalogue.families.map((one) => one.family);
+const { says: SAYS, families } = fontCatalogue();
+const SHIPPED = families.map((one) => one.family);
 /** "Inter: neutral interface sans; body. Lora: …": the list a worker chooses from. */
 export const FONT_LIST = SHIPPED.map((family) => `${family} (${SAYS[family] ?? 'no description'})`).join(', ');
 const PHONE_FONT = /^system(-ui)?$/i;
