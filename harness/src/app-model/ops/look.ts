@@ -1,7 +1,7 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
 import { fontCatalogue } from '../../core/index.ts';
-import { MAX_PLACES } from '../check.ts';
+import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
 
@@ -46,7 +46,7 @@ function checkFamilies(fonts: { family: string }[], owned: string[]): void {
 
 export const lookOps: Operation[] = [
   operation({
-    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}.`, who: ['art-director', 'editor', 'code'],
+    op: 'look.set', about: `Changes the look. \`colours\`, \`motion\`, \`parts\`, \`patterns\` are merged by name; every other value is replaced. The app can draw only these font families (and system-ui): ${FONT_LIST}. \`navigation.kind\`: bottom-bar (up to 5 places), side-menu (a Menu button and a panel, up to 8), hub (the first place shows tiles of the others, up to 8) or none.`, who: ['art-director', 'editor', 'code'],
     args: lookRecord.omit({ by: true, colours: true, motion: true, navigation: true }).partial().extend({
       colours: z.record(z.string(), colourPair.partial().strict()).optional(), motion: z.array(motionStyle).optional(),
       navigation: lookRecord.shape.navigation.partial().strict().optional(), drop_colours: list.optional(),
@@ -83,7 +83,8 @@ export const lookOps: Operation[] = [
       Object.assign(look.parts, parts);
       Object.assign(look.patterns, patterns);
       Object.assign(look.navigation, navigation);
-      for (const [role, places] of Object.entries(look.navigation.places)) if (places.length > MAX_PLACES) refuse('bad_args', `The bar of ${role} holds at most ${MAX_PLACES} places, not ${places.length}.`);
+      const most = placesAtMost(look.navigation.kind);
+      for (const [role, places] of Object.entries(look.navigation.places)) if (places.length > most) refuse('bad_args', `The bar of ${role} holds at most ${most} places, not ${places.length}.`);
       Object.assign(look, Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)));
       if (same(before, look)) return d.already('the look has these values');
       look.by = d.ctx.by;

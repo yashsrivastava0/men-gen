@@ -79,7 +79,7 @@ export const lookRecord = z.strictObject({
   parts: rec(z.strictObject({ looks: s, states: s })), spoilers: z.array(z.strictObject({ would_spoil: s, better: s })),
   patterns: rec(z.strictObject({ topic: s, name: s, how: s })),
   character: z.strictObject({ in_short: s, must_hold: list, must_not: list }),
-  navigation: z.strictObject({ kind: z.enum(['bottom-bar', 'none']), places: rec(list), bar_on: list }),
+  navigation: z.strictObject({ kind: z.enum(['bottom-bar', 'side-menu', 'hub', 'none']), places: rec(list), bar_on: list }),
   chosen_assets: list, by,
   elevation: z.enum(['flat', 'line', 'soft', 'lifted', 'hard', 'glow']).optional(),
   button_corner: z.number().int().min(0).max(999).optional(),

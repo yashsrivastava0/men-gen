@@ -4,6 +4,8 @@ import { HarnessError, samePathKey } from '../../core/index.ts';
 import { compare, sortedKeys } from '../shared/text.ts';
 
 export const BAR_LIMIT = 5;
+/** a side menu and a hub (navigation.kind) */
+const LIST_LIMIT = 8;
 
 /** First parts of a path that the app server or the web export already use (runtime/contract.ts, "The app server"). */
 const TAKEN = new Set(['api', 'files', 'debug', 'assets', 'index', '_expo', '_health', '_log', '__test', '__demo', '__kit', '__not-built', '_layout', '_sitemap']);
@@ -29,8 +31,9 @@ export function barPlaces(model: AppModel): Record<string, string[]> {
     const chosen = model.look.navigation.places;
     const own = chosen[id] ?? chosen[role.name] ?? role.main_places;
     const screens = [...new Set(own)].filter((screen) => Object.hasOwn(model.screens, screen));
-    if (screens.length > BAR_LIMIT) {
-      throw new HarnessError('not_valid', `The bar of "${role.name}" has ${screens.length} places; ${BAR_LIMIT} is the most a phone can show. Take places out of look.navigation.`, { role: id, screens });
+    const most = model.look.navigation.kind === 'bottom-bar' ? BAR_LIMIT : LIST_LIMIT;
+    if (screens.length > most) {
+      throw new HarnessError('not_valid', `The bar of "${role.name}" has ${screens.length} places; ${most} is the most a phone can show. Take places out of look.navigation.`, { role: id, screens });
     }
     if (screens.length) places[role.name] = screens;
   }

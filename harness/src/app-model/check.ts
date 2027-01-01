@@ -13,6 +13,8 @@ const RESERVED = new Set(('break case catch class const continue debugger defaul
   + 'instanceof new null return super switch this throw true try typeof var void while with yield let static await async implements interface package '
   + 'private protected public arguments eval').split(' '));
 export const MAX_PLACES = 5;
+/** A side menu and a hub hold more than a bar has room for. */
+export const placesAtMost = (kind: AppModel['look']['navigation']['kind']): number => (kind === 'side-menu' || kind === 'hub' ? 8 : MAX_PLACES);
 
 export const isSafeName = (name: string): boolean => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !RESERVED.has(name) && !(name in Object.prototype);
 export const placeholdersIn = (text: string): string[] => [...new Set([...text.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]!))];
@@ -125,8 +127,9 @@ function checkPlaces(model: AppModel, say: Say): void {
   for (const [id, role] of Object.entries(model.roles)) {
     if (role.main_places.length > MAX_PLACES) say('places', id, `${role.name} has ${role.main_places.length} main places. The bar holds at most ${MAX_PLACES}.`);
   }
+  const most = placesAtMost(model.look.navigation.kind);
   for (const [role, places] of Object.entries(model.look.navigation.places)) {
-    if (places.length > MAX_PLACES) say('places', 'look', `The bar of ${role} has ${places.length} places. It holds at most ${MAX_PLACES}.`);
+    if (places.length > most) say('places', 'look', `The bar of ${role} has ${places.length} places. It holds at most ${most}.`);
   }
   const home = new Map<string, string>();
   for (const [id, group] of Object.entries(model.groups)) for (const scr of group.screens) {

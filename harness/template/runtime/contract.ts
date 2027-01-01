@@ -56,8 +56,8 @@ export interface RouteSpec {
   whenMissingKey?: string; // word shown when a needed value is missing and the person is sent on
 }
 export interface NavigationSpec {
-  kind: 'bottom-bar' | 'none';
-  places: Record<string, string[]>; // role name -> route names in bar order, at most 5
+  kind: 'bottom-bar' | 'side-menu' | 'hub' | 'none';
+  places: Record<string, string[]>; // role name -> route names in order (the first is home): at most 5 in a bar, else 8
   barOn: string[]; // route names that also show the bar though they are not a main place
   first: Record<string, string>; // role name -> route name after sign-in
   start: string; // the route the app opens when nobody is signed in

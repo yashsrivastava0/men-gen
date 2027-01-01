@@ -234,7 +234,7 @@ export interface LookRecord {
   spoilers: { would_spoil: string; better: string }[];
   patterns: Record<string, { topic: string; name: string; how: string }>;
   character: { in_short: string; must_hold: string[]; must_not: string[] };
-  navigation: { kind: 'bottom-bar' | 'none'; places: Record<string, string[]>; bar_on: string[] }; // places: role -> screen IDs
+  navigation: { kind: 'bottom-bar' | 'side-menu' | 'hub' | 'none'; places: Record<string, string[]>; bar_on: string[] }; // places: role -> screen IDs
   chosen_assets: string[];
   by: By;
 }

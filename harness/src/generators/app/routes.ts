@@ -13,7 +13,7 @@ interface RouteSpec {
   signIn: ScreenModel['sign_in']; fallback: string | null; main: boolean; jumps: string[]; whenMissingKey?: string;
 }
 interface NavigationSpec {
-  kind: 'bottom-bar' | 'none'; places: Record<string, string[]>; barOn: string[]; first: Record<string, string>; start: string;
+  kind: 'bottom-bar' | 'side-menu' | 'hub' | 'none'; places: Record<string, string[]>; barOn: string[]; first: Record<string, string>; start: string;
 }
 
 export function needsOf(place: Place): Need[] {
@@ -76,7 +76,7 @@ export function navigationOf(model: AppModel): NavigationSpec {
     if (name) first[role.name] = name;
   }
   return {
-    kind: main.size ? 'bottom-bar' : 'none',
+    kind: main.size ? model.look.navigation.kind : 'none',
     places: Object.fromEntries(Object.entries(bar).map(([role, ids]) => [role, names(ids)])),
     barOn: main.size ? names([...new Set(model.look.navigation.bar_on)].filter((id) => !main.has(id))) : [],
     first,
