@@ -155,8 +155,10 @@ def main():
             "action_place": "top",
             "thumb": "The button is high on the screen: it is rarely needed.",
             "zones": [
-                zone("top", 0, 30, [{**p, "place": "top"} for p in zones["top"] + zones["bottom"]]),
-                zone("middle", 30, 100, zones["middle"]),
+                zone_of(
+                    "top", 0, 30, [{**p, "place": "top"} for p in zones["top"] + zones["bottom"]]
+                ),
+                zone_of("middle", 30, 100, zones["middle"]),
             ],
         }
     )
@@ -222,7 +224,7 @@ def main():
     sys.stdout.write(f"wrote {out} screens={len(book['works'])} calls={len(book['operations'])}\n")
 
 
-def zone(name, start, end, parts):
+def zone_of(name, start, end, parts):
     return {"name": name, "from_percent": start, "to_percent": end, "stays": True, "parts": parts}
 
 

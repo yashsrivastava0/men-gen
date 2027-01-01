@@ -1533,6 +1533,80 @@
           "small_phone": "The text wraps; the buttons keep their full width.",
           "large_text": "Lines grow and the buttons move down; nothing is cut.",
           "remembered_for": "It is plain and short."
+        },
+        {
+          "id": "SCR-007.layout.B",
+          "name": "Sign out first",
+          "idea": "The button stands right under the title, the facts below it in one wide card.",
+          "recommended": false,
+          "leads": "Sign out is at the top, beside the title.",
+          "grouping": "Title and button, then all facts in one card.",
+          "action_place": "top",
+          "bar": "none",
+          "thumb": "The button is high on the screen: it is rarely needed.",
+          "zones": [
+            {
+              "name": "top",
+              "from_percent": 0,
+              "to_percent": 30,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.title",
+                  "component": "TitleBlock",
+                  "place": "top"
+                },
+                {
+                  "part": "SCR-007.sign_out",
+                  "component": "SecondaryButton",
+                  "place": "top"
+                }
+              ]
+            },
+            {
+              "name": "middle",
+              "from_percent": 30,
+              "to_percent": 100,
+              "stays": true,
+              "parts": [
+                {
+                  "part": "SCR-007.name",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.email",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan_title",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.plan",
+                  "component": "InfoCard",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.loading",
+                  "component": "Banner",
+                  "place": "middle"
+                },
+                {
+                  "part": "SCR-007.error",
+                  "component": "Banner",
+                  "place": "middle"
+                }
+              ]
+            }
+          ],
+          "moves": [],
+          "moments": [],
+          "small_phone": "The text wraps; the buttons keep their full width.",
+          "large_text": "Lines grow and the buttons move down; nothing is cut.",
+          "remembered_for": "It is plain and short."
         }
       ],
       "same_in_all": []
