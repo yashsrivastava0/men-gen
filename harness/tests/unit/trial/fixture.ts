@@ -44,6 +44,8 @@ process.on('SIGTERM', () => process.exit(0));`;
 const EXPO = `#!/usr/bin/env node
 const fs = require('node:fs');
 fs.appendFileSync('.out/expo-runs', 'x');
+const cache = process.env.MDE_METRO_CACHE; // what the bundler found there, then one plain entry and one list of screens
+if (cache) { fs.writeFileSync('.out/cache-seen', fs.readdirSync(cache).join(' ')); fs.writeFileSync(cache + '/plain', '{"output":1}'); fs.writeFileSync(cache + '/routes', '{"data":{"contextParams":{}}}'); }
 if (process.env.CI && process.env.CI !== 'false') { console.error('CI must not be set'); process.exit(9); }
 const bad = fs.existsSync('bad.txt') && fs.readFileSync('bad.txt', 'utf8');
 if (bad) { console.error(bad.split('<APP>').join(process.cwd())); process.exit(1); }

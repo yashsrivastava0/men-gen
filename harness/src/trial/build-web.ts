@@ -1,7 +1,8 @@
 /** One web export of an app folder (design 7.14). The key is the hash of its sources, so an unchanged app is not built again. */
 import { constants } from 'node:fs';
-import { cp, mkdir, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises';
-import { join } from 'node:path';
+import { cp, mkdir, readFile, readdir, realpath, rename, rm, stat, utimes } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
+import { join, relative } from 'node:path';
 import { HarnessError, SerialQueue, exists, listFiles, sha256, sha256File, writeAtomic } from '../core/index.ts';
 import { parseBuildErrors } from './build-errors.ts';
 import { clean, problem } from './common.ts';
@@ -14,6 +15,7 @@ export type BuildResult = { ok: true; app: BuiltApp } | { ok: false; problems: P
 
 const KEEP = 32; // about 8 MB each; the copies of one gate batch must not push out what the next one asks for
 const KEEP_METRO = 16; // more than the copies that can be open at once
+const KEEP_SEEDS = 6;
 const LIMIT_MS = 600_000;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
 const NOT_IN_THE_APP = /^(tests|spec|backend)\//;
@@ -24,8 +26,38 @@ export async function sourceKey(appDir: string, mode: BuildMode): Promise<string
   return sha256([mode, ...lines].join('\n')).slice(0, 24);
 }
 
+/**
+ * What `app.config.ts` reads. Metro keeps it inside a cached file of its own, so a cache from before a change of the
+ * app's name or permission texts would put the old ones into the build.
+ */
+async function appSettings(appDir: string, mode: BuildMode): Promise<string> {
+  const read = (path: string): Promise<string> => readFile(join(appDir, path), 'utf8').catch(() => '');
+  const files = await Promise.all(['app.config.ts', 'metro.config.js', 'babel.config.js', 'package.json', 'shared/generated/phone.json'].map(read));
+  const model = await read('shared/model/app.json');
+  let app = model;
+  try { app = JSON.stringify((JSON.parse(model) as { app?: unknown }).app ?? null); } catch { /* not there yet */ }
+  const pictures = await Promise.all(['icon', 'splash'].map((name) => exists(join(appDir, `shared/generated/brand/${name}.png`))));
+  return sha256(JSON.stringify([mode, files, app, pictures]));
+}
+
+/**
+ * A folder that has no bundler cache yet starts from a copy of one made at the same depth: its keys hold each file's
+ * place relative to the folder. Without the results of `require.context`: the router's list of screens names the
+ * folder it was made in, and a shared one would export another copy's screens.
+ */
+export async function keepSeed(cache: string, seed: string): Promise<void> {
+  if (await exists(seed)) return;
+  const half = `${seed}.${process.pid}.half`;
+  await rm(half, { recursive: true, force: true });
+  await copy(cache, half);
+  for (const file of await listFiles(half, [])) {
+    if ((await readFile(join(half, file))).includes('"contextParams":{')) await rm(join(half, file));
+  }
+  await rename(half, seed).catch(() => rm(half, { recursive: true, force: true })); // another build was first
+}
+
 export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text: string) => void) {
-  const { paths, processes, workspace, state } = deps;
+  const { paths, processes, workspace, state, config } = deps;
   const cache = join(paths.trial, 'builds');
   const perFolder = new Map<string, SerialQueue>();
   /** By key: folders with the same sources that ask at the same time wait for one export, then copy it. */
@@ -73,12 +105,20 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     }
     // one cache for each app folder: a shared one can carry another copy's app/ folder into this export
     const caches = join(paths.trial, 'metro');
-    const metro = join(caches, sha256(appDir).slice(0, 16));
+    const settings = await appSettings(appDir, mode);
+    const metro = join(caches, sha256(`${appDir}\n${settings}`).slice(0, 16));
+    const libraries = relative(await realpath(appDir), await realpath(join(appDir, 'node_modules')));
+    const seeds = join(paths.trial, 'metro-seed');
+    const seed = join(seeds, sha256(`${libraries}\n${settings}`).slice(0, 16));
+    // a cold build takes 40 CPU seconds and 2 GB, one from a warm cache a tenth of that (S9)
+    if (!(await exists(metro)) && (await exists(seed))) await copy(seed, metro);
     await mkdir(metro, { recursive: true });
     await utimes(metro, new Date(), new Date());
     await prune(caches, KEEP_METRO);
     // CI is set for every child process by default; Metro must not see it (design 3.10)
-    const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web'], {
+    // each bundler gets a share of the cores (design 4.5): with one per core, builds side by side took 3 GB each
+    const workers = Math.max(2, Math.ceil(availableParallelism() / (config.settings.trials.max + 1)));
+    const result = await processes.run([expo, 'export', '--platform', 'web', '--output-dir', '.out/web', '--max-workers', String(workers)], {
       cwd: appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
       env: { CI: 'false', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', EXPO_PUBLIC_MDE_MODE: mode, MDE_METRO_CACHE: metro },
       ...(o.signal ? { signal: o.signal } : {}), ...(o.lowPriority ? { lowPriority: true } : {}),
@@ -93,6 +133,8 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     if (!good) return { ok: false, problems: parseBuildErrors(output, appDir) };
     await writeAtomic(mark, key);
     await keep(webDir, kept);
+    await mkdir(seeds, { recursive: true });
+    await keepSeed(metro, seed).then(() => prune(seeds, KEEP_SEEDS)).catch(() => undefined); // a speed-up only
     return { ok: true, app };
   }
 

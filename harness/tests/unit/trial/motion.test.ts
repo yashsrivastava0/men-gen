@@ -25,6 +25,7 @@ async function liveApp() {
   await cp(f.app, live, { recursive: true, verbatimSymlinks: true });
   await cp(join(TEMPLATE, 'runtime/testing'), join(live, 'runtime/testing'), { recursive: true });
   await cp(join(TEMPLATE, 'runtime/contract.ts'), join(live, 'runtime/contract.ts'));
+  await cp(join(TEMPLATE, 'runtime/source-map.ts'), join(live, 'runtime/source-map.ts')); // the test kit reads the export's maps
   await mkdir(join(live, 'node_modules/@playwright'), { recursive: true });
   await symlink(join(TEMPLATE, 'node_modules/@playwright/test'), join(live, 'node_modules/@playwright/test'));
   const server = await readFile(join(live, 'runtime/server/main.ts'), 'utf8');
