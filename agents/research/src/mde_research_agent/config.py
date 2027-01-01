@@ -8,7 +8,6 @@ There is NO per-run cap and no call-count cap: the only limit is money (owner di
 
 from __future__ import annotations
 
-import os
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -18,6 +17,7 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
+from mde_core.paths import env_files
 from mde_llm_gateway import BudgetConfig, GatewayConfig, RetryPolicy
 from mde_research_agent.adapters.services import book_user_agent, engine_services, services
 
@@ -100,9 +100,8 @@ def _clean_key(secret: SecretStr | None) -> SecretStr | None:
 
 
 def load_research_settings(**overrides: object) -> ResearchSettings:
-    """From the process environment and the dotenv file (``MDE_ENV_FILE`` selects it; empty disables it)."""
-    env_file = os.environ.get("MDE_ENV_FILE", ".env")
-    return ResearchSettings(_env_file=env_file or None, **overrides)  # type: ignore[arg-type]
+    """From the process environment, and the project's ``.env`` (:func:`mde_core.paths.env_files`) if there is one."""
+    return ResearchSettings(_env_file=env_files() or None, **overrides)  # type: ignore[arg-type]
 
 
 def keys_present(settings: ResearchSettings | None = None) -> dict[str, bool]:
