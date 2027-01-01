@@ -134,9 +134,11 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   const renamed = !another && on.user !== null && model.things[person]?.fields['name'] ? { [person]: [...(on.rows?.[person] ?? []).filter((r) => r['id'] !== on.user), { ...on.rows?.[person]?.find((r) => r['id'] === on.user), id: on.user, name: 'Robin Other' }] } : undefined;
   // a page about one record shows the same however many rows there are: it is opened for another one
   const elsewhere = another ? null : otherRecords(model, s, on.values);
+  // the practice data worker adds rows only for people: where nobody signs in, "full" can be the very same rows
+  const base = another || elsewhere ? 'typical' : person ? 'full' : 'empty';
   const second = {
-    about: another ? 'Another demo person, with other rows.' : elsewhere ? 'The same screen opened for another record.' : 'The same screen with many more rows.',
-    base: another || elsewhere ? 'typical' : 'full', now: state.now, user: another ? other.user : on.user,
+    about: another ? 'Another demo person, with other rows.' : elsewhere ? 'The same screen opened for another record.' : base === 'full' ? 'The same screen with many more rows.' : 'The same screen with no rows.',
+    base, now: state.now, user: another ? other.user : on.user,
     ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : elsewhere ?? on.values },
   };
   // a screen opened with values needs its everyday world by this name, for the checks made by code
