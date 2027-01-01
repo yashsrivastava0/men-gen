@@ -307,6 +307,7 @@ export interface ScreenModel {
   rules: string[];
   layouts: Record<string, LayoutRecord>;
   layout: string; // the chosen one
+  layout_why?: string; // why it is the chosen one, where the book offers several
   tests: Record<string, { given: string; when: string; then: string; rules: string[]; replaced_by?: string }>;
   still_open: string[];
   by: By;
@@ -383,6 +384,9 @@ export interface LayoutRecord {
   large_text: string;
   same_in_all: string[];
   remembered_for: string;
+  /** the book's own reasons for and against this layout */
+  good_when?: string;
+  weak_when?: string;
 }
 
 // ---------------------------------------------------------------- named operations (design 2.6)

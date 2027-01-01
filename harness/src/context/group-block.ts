@@ -2,7 +2,7 @@
 import type { AppModel, RoleName, TaskRecord } from '../contracts/index.ts';
 import { branchLines, callText, ruleText, sharedText } from './records.ts';
 import { renderSheet } from './sheet/index.ts';
-import { clean, fence, line, oneLine } from './text.ts';
+import { clean, cut, fence, line, oneLine } from './text.ts';
 import { callsOf, common, rulesOf, sharedOf } from './used.ts';
 
 const ids = (records: Record<string, unknown>) => Object.keys(records).sort();
@@ -47,6 +47,22 @@ function forArea(model: AppModel, area: string): GroupBlock {
   return { key: area, text: clean(fence('the build book', `calls of ${area}`, body)), names: new Set() };
 }
 
+/** What one screen's other layouts cost the art director: a line a screen, each idea cut short, and no more than this. */
+const LAYOUTS_ROOM = 1500;
+const IDEA = 90;
+const brief = (text: string) => { const t = oneLine(text); return t.length > IDEA ? `${t.slice(0, IDEA).replace(/\s+\S*$/, '')}…` : t; };
+
+/** Screens for which the book offers more than one layout: the art director may choose another (`layout.set choose`). */
+function layoutChoices(model: AppModel, screens: string[]): string[] {
+  const rows = screens.flatMap((id) => {
+    const s = model.screens[id]!;
+    const offered = Object.entries(s.layouts);
+    if (offered.length < 2) return [];
+    return [`- ${id}: ${offered.map(([layout, l]) => `${layout.replace(`${id}.layout.`, '')}${layout === s.layout ? '*' : ''} "${l.name}" ${brief(l.idea)}`).join(' | ')}`];
+  });
+  return rows.length ? ['', 'LAYOUTS THE BOOK OFFERS (* is in use; the ID of one is <screen>.layout.<letter>)', cut(rows.join('\n'), LAYOUTS_ROOM, 'shared/model/screens/')] : [];
+}
+
 function wholeApp(model: AppModel, role: RoleName): string {
   const screens = ids(model.screens);
   if (role === 'rules') return ['RULES', ...ids(model.rules).flatMap((r) => ruleText(model, r)), '', 'SHARED VALUES', ...ids(model.shared).flatMap((s) => sharedText(model, s))].join('\n');
@@ -57,7 +73,7 @@ function wholeApp(model: AppModel, role: RoleName): string {
       const p = model.look.parts[c];
       return [`- ${c}: ${oneLine(x.job)}`, ...line('holds', x.holds, '    '), ...line('states', x.states.join(', '), '    '), ...line('used on', x.used_on.join(', '), '    '),
         ...line('screen reader', x.reader, '    '), ...line('looks', p?.looks, '    '), ...line('states look', p?.states, '    ')];
-    }), '', 'SCREENS', ...screenLines(model, screens)].join('\n');
+    }), '', 'SCREENS', ...screenLines(model, screens), ...(role === 'art-director' ? layoutChoices(model, screens) : [])].join('\n');
   }
   if (role === 'shared-fixer') return ['SCREENS', ...screenLines(model, screens)].join('\n');
   return ['SCREENS', ...screenLines(model, screens), '', 'JOURNEYS', ...journeys(model, screens)].join('\n');

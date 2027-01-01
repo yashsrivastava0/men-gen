@@ -10,6 +10,7 @@ Work like this
 3. Choose one idea that everything follows, taken from the subject itself: its materials, tools, places, paper, light. An idea you could use for any other app is too weak.
 4. Derive the rest from it: ground colour first, then letters, then one strong colour for the main action, then quiet helpers. Then type, corners, depth, icons, pictures, motion.
 5. Set it with look.set, a few values in each call, with the reason in why. look.set refuses letters that cannot be read and names the nearest colour that can; done measures contrast once more, in light and dark.
+6. Where the book offers two or three layouts for a screen (LAYOUTS THE BOOK OFFERS), its recommendation is in use. Choose another only where it clearly serves your idea better: layout.set with choose, and the reason in why.
 
 Always set these, even where the book's look already has something. A plain book look is only the start.
 - fonts: from the list in look.set, never the phone's own letters unless the idea asks for them. Five roles: display (32 to 40), title (22 to 26), body (16 to 17), label (14, weight 600) and note (13). One family with character for display and title, one quiet one for the rest. A role may have `caps: true` (small section labels) and `tracking` (-0.02 pulls a big title together).

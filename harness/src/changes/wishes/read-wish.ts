@@ -47,7 +47,8 @@ Answer with one JSON object and nothing else:
  "answer": "for kind question: the answer; for not_possible: what is possible instead"}
 Ask only when the answer changes data, money, who may see what, many screens, or cannot be undone, or when the wish does not say what should be different; one short question, 2 to 4 concrete options.
 not_possible: real sign-in, codes by SMS, real payment, store publishing, downloading the code, an admin website, a new library.
-big: two or more new screens, a new kind of data with its own calls, or a new kind of user.`;
+big: two or more new screens, a new kind of data with its own calls, or a new kind of user.
+Another layout of a screen, from those listed: kind look, operations [{"op":"layout.set","screen":"SCR-…","choose":"SCR-….layout.B","why":"…"}].`;
 
 export function indexOf(model: AppModel): string {
   const rows = [
@@ -55,6 +56,8 @@ export function indexOf(model: AppModel): string {
     ...Object.entries(model.things).map(([n, t]) => `thing ${n}: ${Object.values(t.fields).map((f) => `${f.name} (${f.type})`).join(', ')}`),
     ...Object.entries(model.rules).map(([id, r]) => `rule ${id}: ${r.text}`),
     ...Object.entries(model.words[model.app.languages[0] ?? 'en'] ?? {}).map(([k, w]) => `word ${k}: "${w.text}"`),
+    ...Object.values(model.screens).filter((s) => Object.keys(s.layouts ?? {}).length > 1)
+      .map((s) => `layouts of ${s.id}: ${Object.entries(s.layouts).map(([id, l]) => `${id}${id === s.layout ? ' (in use)' : ''} "${l.name}" ${l.idea}`).join('; ')}`),
   ];
   return rows.join('\n').slice(0, 60_000);
 }
@@ -100,6 +103,9 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
   }
   if (/(does nothing|(doesn'?t|does not|not) work|broken|crash|came back|goes wrong|\bbug\b)/.test(low)) return { ...blank('bug', `Something goes wrong: ${said}`), screens };
 
+  const laid = layoutWish(change, model, screens);
+  if (laid) return laid;
+
   if (vague(wish)) {
     if (!answer) return { ...blank('behaviour', said), screens, question: WHAT_CHANGES };
     return { ...blank(/looks/i.test(answer) ? 'look' : /says/i.test(answer) ? 'words' : 'behaviour', said), screens };
@@ -140,6 +146,25 @@ export function readByRules(change: ChangeRecord, model: AppModel, answer: strin
   }
   if (/\b(show|add|store|remember|say)\b.*\b(which|how long|how many|each|date|note|number|field)\b/.test(low)) return { ...blank('data', said), screens };
   return { ...blank('behaviour', said), screens };
+}
+
+/** `use the other layout on the Classes screen`, or one of a screen's layouts by the name the book gave it. */
+function layoutWish(change: ChangeRecord, model: AppModel, named: string[]): Reading | null {
+  const low = change.wish.toLowerCase();
+  if (!/\blayouts?\b/.test(low)) return null;
+  const offered = (named.length ? named : Object.keys(model.screens)).flatMap((id) => {
+    const s = model.screens[id]!;
+    return Object.keys(s.layouts ?? {}).length > 1 ? [s] : [];
+  });
+  const byName = offered.flatMap((s) => Object.entries(s.layouts).filter(([id, l]) => id !== s.layout && l.name && low.includes(l.name.toLowerCase())).map(([id]) => ({ s, id })));
+  const [only] = offered.length === 1 && named.length === 1 && /\b(other|another|different|second|next)\b/.test(low) ? offered : [];
+  const ids = only ? Object.keys(only.layouts) : [];
+  const pick = byName.length === 1 ? byName[0]! : only ? { s: only, id: ids[(ids.indexOf(only.layout) + 1) % ids.length]! } : null;
+  if (!pick) return null;
+  return {
+    ...blank('look', `“${pick.s.title}” gets the layout “${pick.s.layouts[pick.id]!.name}”.`), screens: [pick.s.id],
+    operations: [{ op: 'layout.set', screen: pick.s.id, choose: pick.id, why: change.wish }],
+  };
 }
 
 const CORNER_STEP = 8;

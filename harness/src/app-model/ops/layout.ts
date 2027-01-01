@@ -4,16 +4,17 @@ import { EDITORS, find, operation, refuse, text, type Operation } from './draft.
 
 export const layoutOps: Operation[] = [
   operation({
-    op: 'layout.set', about: 'Chooses a layout of a screen (`choose`) or changes its values (`set`). Only parts and components that exist.', who: EDITORS,
+    op: 'layout.set', about: 'Chooses a layout of a screen (`choose`, with the reason in `why`) or changes its values (`set`). Only parts and components that exist.', who: [...EDITORS, 'art-director'],
     args: { screen: text, layout: text.optional(), choose: text.optional(), set: layoutRecord.partial().strict().optional() },
-    example: { screen: 'SCR-006', set: { zones: [{ name: 'top', from_percent: 0, to_percent: 100, stays: false, parts: [], components: [] }] } },
+    example: { screen: 'SCR-006', choose: 'SCR-006.layout.B' },
     run(d, { screen, layout, choose, set }) {
       const scr = find(d.model.screens, screen, 'screen');
       if (!choose && !set) refuse('bad_args', 'Give `choose` (a layout ID) or `set` (values of the layout), or both.');
+      if (set && d.ctx.actor === 'art-director') refuse('not_allowed', 'You choose a layout with `choose`; its zones stay as the book drew them.');
       if (choose) {
         find(scr.layouts, choose, 'layout');
         if (scr.layout === choose) d.already(`${screen} uses ${choose}`);
-        else { scr.layout = choose; d.touch(choose, screen); }
+        else { scr.layout = choose; scr.layout_why = d.why; d.touch(choose, screen); }
       }
       const id = layout ?? choose ?? scr.layout;
       if (set && d.change(id, find(scr.layouts, id, 'layout'), set)) d.touch(screen);

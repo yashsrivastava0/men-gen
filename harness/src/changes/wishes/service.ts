@@ -201,10 +201,12 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     const ops = p.reading!.operations;
     const codeDidIt = (ops.length > 0 && ops.every((o) => VALUES_ONLY.has(o.op)))
       || (ops.length === 0 && editors.length > 0 && editors.every((o) => (kind === 'look' && o.op === 'look.set') || (kind === 'words' && o.op === 'word.set_text')));
+    // another layout changes nothing shared: only its screens are written again, each by a screen worker with its sheet
+    const layoutOnly = ops.length > 0 && ops.every((o) => o.op === 'layout.set' && !o.set);
     const base = { change: change.id, priority: 0 } as const;
     const title = (s: string) => after.screens[s]?.title ?? s;
     if (stage === 'shape') {
-      if (codeDidIt) return [];
+      if (codeDidIt || layoutOnly) return [];
       return [{ ...base, kind: 'change', role: 'editor', title: `Shared parts for: ${change.wish}`, screens: p.screens, lease: ['shared/calls/', 'shared/rules/', 'shared/demo/', 'shared/upgrades/', 'frontend/kit/', 'frontend/theme/'], brief: { ...brief(change, p, stage), goal: 'Change the app model with model_op and the shared parts. Leave the screens and the tests alone.' } }];
     }
     if (stage === 'tests') {
@@ -215,7 +217,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       return (own.length ? own : p.screens).map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
     }
     if (codeDidIt || !p.screens.length) return [];
-    if (p.screens.length <= deps.config.settings.change.editor_screens) {
+    if (!layoutOnly && p.screens.length <= deps.config.settings.change.editor_screens) {
       return [{ ...base, kind: 'change', role: 'editor', title: change.wish, screens: p.screens, lease: ['frontend/kit/', ...p.screens.map((s) => `frontend/screens/${s}/`)], brief: { ...brief(change, p, stage), goal: 'Change these screens. The new tests are in place; never edit them.' } }];
     }
     const lastOf = new Map<string, string>(); // one screen of a group at a time
