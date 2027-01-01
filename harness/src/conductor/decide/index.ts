@@ -1,5 +1,6 @@
 /** `decide`: state and time in, actions out. No file, no clock, no random number (design 4.1, 4.5). */
 import type { TaskRecord } from '../../contracts/index.ts';
+import { signsIn } from '../../core/index.ts';
 import { nextPhase, phaseOf } from '../phases/index.ts';
 import { placeholders, type PhasePlan } from '../phases/plan.ts';
 import { dependencies } from './priority.ts';
@@ -101,14 +102,22 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
       id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
-      options: offered(t),
+      options: offered(v, t),
     }));
 }
 
-/** The first one is the recommended one. A worker that said it cannot would say it again, so there the placeholder comes first. */
-function offered(t: View['tasks'][number]): string[] {
+/** The sign-in, or the first screen of a role. */
+function isWayIn({ model }: View, screen: string): boolean {
+  if (!model) return false;
+  return Object.values(model.roles ?? {}).some((r) => r.first_screen === screen)
+    || Object.values(model.screens[screen]?.actions ?? {}).some((a) => !!model.calls[a.call] && signsIn(model, a.call));
+}
+
+/** The first one is the recommended one. A worker that said it cannot would say it again, so there the placeholder comes first.
+ * Not at once for a screen people come in by: behind a placeholder there nobody reaches the rest of the app. */
+function offered(v: View, t: View['tasks'][number]): string[] {
   if (!t.screen || !['screen', 'example'].includes(t.kind)) return ['Try again', 'Stop'];
-  return t.outcome?.kind === 'cannot' ? ['Leave a placeholder', 'Try again', 'Stop'] : ['Try again', 'Leave a placeholder', 'Stop'];
+  return t.outcome?.kind === 'cannot' && !(t.retry_of === null && isWayIn(v, t.screen)) ? ['Leave a placeholder', 'Try again', 'Stop'] : ['Try again', 'Leave a placeholder', 'Stop'];
 }
 
 function failedJobs(v: View): { id: string; text: string; options: string[] }[] {

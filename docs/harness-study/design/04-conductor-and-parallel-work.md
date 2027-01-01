@@ -122,7 +122,7 @@ stateDiagram-v2
 | blocked | publishing | the user says leave this screen as a placeholder | user |
 | any non-final | cancelled | cancel by the user; a newer change replaces it; in `publishing` only before the commit | user or conductor |
 
-A gap in the book is listed and never blocks. Every stop offers the user a way out: try again, leave this screen as a placeholder, or stop.
+A gap in the book is listed and never blocks. Every stop offers the user a way out: try again, leave this screen as a placeholder, or stop. The first option is the recommended one, and what `--answers yes` takes: a placeholder when the worker said it cannot, but for the sign-in or the first screen of a role one more try comes first, because nobody gets past a placeholder there.
 
 A user's change that still fails after its tries is **not published**: the working version stays and the user is told in plain words. A working screen is never turned into a placeholder by a change ([chapter 8](08-user-experience-and-changes.md)).
 

@@ -167,6 +167,23 @@ describe('the build as a whole', () => {
   });
 });
 
+describe('a screen people come in by', () => {
+  it('is tried once more before a placeholder is the recommended way out', () => {
+    const model = (o: object) => ({ ...pretendModel(), ...o }) as unknown as View['model'];
+    const first = (m: View['model'], retry_of: string | null) => decide(view({ model: m, build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { screen: 'SCR-001', group: 'G1', status: 'needs_user', retry_of, outcome: { kind: 'cannot', say: 'No.', notes: null, commit: null } })] }), NOW)
+      .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options[0]] : []));
+    const role = model({ roles: { 'ROL-001': { name: 'member', first_screen: 'SCR-001' } } });
+    expect([first(role, null), first(role, 'old')]).toEqual([['Try again'], ['Leave a placeholder']]);
+    const signIn = model({
+      things: { Member: {} }, roles: { 'ROL-001': { name: 'member', first_screen: null } },
+      calls: { signIn: { area: 'me', sign_in: false, writes: true, in: {}, out: { member_id: { type: 'id', ref: 'Member.id', of: '', many: false } } } },
+      screens: { ...pretendModel().screens, 'SCR-001': { id: 'SCR-001', title: 'Welcome', group: 'G1', actions: { come_in: { call: 'signIn', leads_to: '' } } } },
+    });
+    expect(first(signIn, null)).toEqual(['Try again']);
+    expect(first(model({ roles: { 'ROL-001': { name: 'member', first_screen: 'SCR-004' } } }), null)).toEqual(['Leave a placeholder']);
+  });
+});
+
 describe('a change that waits for its answer', () => {
   // a job for it every tick keeps the conductor from resting: the build never says it needs a person, and a command never ends
   it.each(['preview1', '6', 'preview2'] as const)('in phase %s nothing is run for it until the answer is there', (phase) => {
