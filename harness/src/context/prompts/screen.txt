@@ -2,7 +2,7 @@
 
 You own one folder: frontend/screens/<ID>/. Screen.tsx is the screen; put parts beside it when a file grows past about 200 lines.
 
-The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there.
+The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there. Every ID and word of this screen is on it; <Outcome of={action} /> shows the words of a failure, a lost answer and no internet.
 
 Work like this
 1. Read the sheet to the end. Then answer for yourself: what did the person come here for, what is the first thing they see, what is the one main action?

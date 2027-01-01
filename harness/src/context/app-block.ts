@@ -9,7 +9,7 @@ import { clean, cut, fence, line, oneLine } from './text.ts';
 
 const names = (records: Record<string, unknown>) => Object.keys(records).sort();
 /** Tokens of the parts that grow with the app (design 6.3); past these the full text is read from its file. */
-const ROOM = { calls: 6000, types: 4000, decided: 6000, kit: 8000, base: 6000, runtime: 7000 };
+const ROOM = { calls: 6000, types: 4000, decided: 6000, kit: 8000, base: 6000, runtime: 7000, rules: 3000 };
 
 /** Once the kit is written it carries how its parts look, so the book's description of them is not said again. */
 function look(model: AppModel, built: boolean): string[] {
@@ -54,6 +54,18 @@ async function kitSignatures(appDir: string): Promise<string> {
   return out.join('\n\n');
 }
 
+/** Exported signatures of the written rules, so a screen or a handler need not open them to use them. Stubs say nothing. */
+async function ruleSignatures(appDir: string): Promise<string> {
+  const folder = join(appDir, 'shared/rules');
+  const out: string[] = [];
+  for (const file of (await listFiles(folder).catch(() => [])).filter((f) => f.endsWith('.ts') && f !== 'index.ts' && f !== 'examples.ts' && !f.includes('.test.')).sort()) {
+    const text = await readFile(join(folder, file), 'utf8');
+    const found = /^export const isStub = true;/m.test(text) ? [] : signatures(file, text);
+    if (found.length) out.push(`${file}\n${found.join('\n')}`);
+  }
+  return out.join('\n\n');
+}
+
 interface Kept { kind?: string; revision?: number; how?: string; wish?: string; understanding?: string; at?: string; undone_by?: string | null }
 
 /**
@@ -73,7 +85,7 @@ async function decided(appDir: string): Promise<string> {
 
 export async function appBlock(model: AppModel, appDir: string, fixed: string): Promise<string> {
   const file = (path: string) => readFile(join(appDir, path), 'utf8').catch(() => '');
-  const [base, runtime, kit, choices] = await Promise.all([file('frontend/base/api.txt'), file('runtime/api-sheet.txt'), kitSignatures(appDir), decided(appDir)]);
+  const [base, runtime, kit, choices, rules] = await Promise.all([file('frontend/base/api.txt'), file('runtime/api-sheet.txt'), kitSignatures(appDir), decided(appDir), ruleSignatures(appDir)]);
   const components = kit ? [`${names(model.components).join(', ')}: written, their signatures stand under "The kit, as written".`]
     : names(model.components).map((c) => `- ${c}: ${oneLine(model.components[c]!.job)} States: ${model.components[c]!.states.join(', ') || 'one'}.`);
   const book = [
@@ -88,6 +100,7 @@ export async function appBlock(model: AppModel, appDir: string, fixed: string): 
     fence('the build book', 'the app', book), fixed,
     choices && `# Decided while building this app: keep to it\n${cut(choices, ROOM.decided, 'shared/changes/')}`,
     kit && `# The kit, as written (from '@kit')\n${cut(kit, ROOM.kit, 'frontend/kit/<Name>.tsx')}`,
+    rules && `# The rules, as written (from '@rules')\n${cut(rules, ROOM.rules, 'shared/rules/<topic>.ts')}`,
     base && `# Base components (from '@kit')\n${cut(base, ROOM.base, 'frontend/base/api.txt')}`,
     runtime && `# The runtime, every public name\n${cut(runtime, ROOM.runtime, 'runtime/api-sheet.txt')}`,
   ].filter(Boolean).join('\n\n'));

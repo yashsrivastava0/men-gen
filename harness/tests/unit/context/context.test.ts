@@ -201,3 +201,15 @@ describe('what a test writer of an area writes (C1)', () => {
     expect(built.system[1]).toContain('startCalls');
   });
 });
+
+describe('workers are handed what they would look for (C2)', () => {
+  it('the written rules stand as signatures in the app text, a stub does not', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    await mkdir(join(paths.live, 'shared/rules'), { recursive: true });
+    await writeFile(join(paths.live, 'shared/rules/places.ts'), '/** places left */\nexport function placesLeft(capacity: number, booked: number): number {\n  return capacity - booked;\n}\n');
+    await writeFile(join(paths.live, 'shared/rules/later.ts'), 'export const isStub = true;\nexport const later = 1;\n');
+    const app = (await context.build(task({ role: 'screen', screen: Object.keys(model.screens).sort()[0]! }), { appDir: paths.live, model, notes: [] })).system[0]!;
+    expect(app).toContain("# The rules, as written (from '@rules')\nplaces.ts\n/** places left */\nexport function placesLeft(capacity: number, booked: number): number");
+    expect(app).not.toContain('later.ts');
+  });
+});
