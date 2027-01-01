@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from mde_compass.domain.package import Package, RuleRecord, UserWords
+from mde_compass.domain.package import Line, Package, PersonRecord, RuleRecord, UserWords
 from mde_compass.engine import package_marks as marks
 
 
@@ -49,13 +49,9 @@ def test_said_without_a_number_is_a_guess() -> None:
 @pytest.mark.parametrize(
     ("line", "kind"),
     [
-        ("It costs ₹499 a month", "price"),
-        ("Pay 12 euros to join", "price"),
         ("Write to help@example.com", "contact"),
-        ("The office is open from 9:00 to 18:00", "hours"),
         ("We are licensed by the ministry", "legal"),
         ("In partnership with the city bank", "partner"),
-        ("महीने के 499 रुपये", "price"),
     ],
 )
 def test_an_invented_fact_becomes_a_stand_in_and_a_question(line: str, kind: str) -> None:
@@ -69,6 +65,23 @@ def test_an_invented_fact_becomes_a_stand_in_and_a_question(line: str, kind: str
     assert marks.take_out_invented(pack) == []  # doing it again changes nothing
     marks.open_lines(pack)
     assert pack.model_dump_json() == before
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "It costs ₹499 a month",
+        "Pay 12 euros to join",
+        "The office is open from 9:00 to 18:00",
+        "महीने के 499 रुपये",
+    ],
+)
+def test_a_price_or_opening_time_nobody_named_stays_as_a_visible_guess(line: str) -> None:
+    pack = says("An app for my block")
+    pack.rules = [RuleRecord(id="R01", text=line, mark="said")]
+    assert marks.take_out_invented(pack) == [] and not pack.open_points
+    assert pack.rules[0].text == line and pack.rules[0].mark == "guess"
+    assert marks.guessed_values(pack) == [("R01", line)]
 
 
 @pytest.mark.parametrize(
@@ -95,6 +108,17 @@ def test_a_line_marked_open_gets_its_question_once() -> None:
     marks.open_lines(pack)
     marks.open_lines(pack)
     assert len(pack.open_points) == 1 and "Who answers the letters" in pack.open_points[0].question
+
+
+def test_a_whole_sentence_about_a_person_is_a_guess_not_a_gap() -> None:
+    pack = says("An app")
+    who = PersonRecord(id="W01", name="Keeper")
+    who.signs_in = Line(text="With a name picked from the list", mark="open")
+    who.wants = Line(text="[you tell us: what the keeper is after]", mark="open")
+    pack.people = [who]
+    marks.open_lines(pack)
+    assert pack.people[0].signs_in.mark == "guess"
+    assert [o.about for o in pack.open_points] == [["W01"]]
 
 
 def test_the_example_keeps_its_open_point(example: Any) -> None:

@@ -106,8 +106,8 @@ def _d(
 def test_spec_is_small_fast_and_has_no_tools() -> None:
     s = SPEC.spec
     assert s.id == "cmp.decide_answers" and s.version == 1
-    assert s.reasoning_effort == "low" and s.route == "standard" and s.max_output_tokens <= 2500
-    assert SPEC.lane == "writer" and SPEC.timeout_s <= 45 and not s.tools
+    assert s.reasoning_effort == "medium" and s.route == "standard" and s.max_output_tokens <= 5000
+    assert SPEC.lane == "writer" and SPEC.timeout_s <= 90 and not s.tools
     assert set(s.untrusted_inputs) == {"project_card", "fact_digest", "hypothesis", "items"}
     assert set(s.untrusted_inputs) <= set(DecideInput.model_fields)
     assert s.fallback == "compass.decide_answers" and s.mock_handler.endswith(

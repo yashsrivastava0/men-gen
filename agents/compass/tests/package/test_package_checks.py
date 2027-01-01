@@ -130,7 +130,7 @@ FAULTS: list[tuple[str, Fault]] = [
     ("state_without_message", _told_without_message),
     ("message_incomplete", _set("M01", "opens", "")),
     ("said_without_words", _line("F03", "does", "Something", "said")),
-    ("invented_fact", _line("F03", "does", "Pays 12 euros")),
+    ("invented_fact", _line("F03", "does", "Write to help@acme-shop.com")),
     ("too_many_checks", _too_many),
     ("check_incomplete", lambda p: setattr(p.please_check[0], "proposal", "a9")),
 ]

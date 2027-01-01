@@ -1,5 +1,6 @@
 """``python -m mde_spec_agent book show|why|trace <run>``: read a build book from a terminal. The API gives the same
 texts (``views/why``, ``views/trace``). ``book take-back <run>`` takes back a change that ended without a new book.
+``book verify <run>`` runs agent 4 alone on a copy of a finished book.
 
 ``<run>`` is a run id, a run folder, a book folder or a ``records.json``."""
 
@@ -102,6 +103,31 @@ def take_back(folder: Path) -> str:
     return f"The change is taken back. The earlier book waits for your yes: {snap['content_hash']}"
 
 
+def verify(folder: Path, *, offline: bool) -> str:
+    from mde_spec_agent.service import SpecServiceError, build_service
+    from mde_spec_agent.verify_run import NotFinished, verify_copy
+
+    if folder.parent.name != "runs" or not (folder / "run.json").is_file():
+        raise NoBook(f"{folder} is no run of the app")
+    try:
+        service = build_service(data=folder.parents[1])
+        got = asyncio.run(verify_copy(service, folder.name, offline=offline))
+    except NotFinished as exc:
+        raise NoBook(str(exc)) from exc
+    except SpecServiceError as exc:
+        raise NoBook(f"{exc.message} {exc.fix}".rstrip()) from exc
+    head = [
+        f"run {got['run_id']} ({got['status']}{', ' + got['partial_reason'] if got['partial_reason'] else ''}), "
+        f"USD {got['cost_micros'] / 1_000_000:.4f}",
+        got["run_dir"],
+    ]
+    if not got["same_prompts"]:
+        head.append(
+            "The source was written with other prompts: the checks after Verify may have written more."
+        )
+    return "\n".join([*head, *got["said"]])
+
+
 def _run(args: argparse.Namespace) -> int:
     try:
         folder = folder_of(args.run)
@@ -111,6 +137,8 @@ def _run(args: argparse.Namespace) -> int:
             text = why_text(folder, " ".join(args.number))
         elif args.book_command == "take-back":
             text = take_back(folder.resolve())
+        elif args.book_command == "verify":
+            text = verify(folder.resolve(), offline=args.offline)
         else:
             text = show(folder, args.number or "")
     except NoBook as exc:
@@ -121,7 +149,7 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:  # pyright: ignore[reportPrivateUsage]
-    book = sub.add_parser("book", help="a build book: show, why, trace, take-back")
+    book = sub.add_parser("book", help="a build book: show, why, trace, take-back, verify")
     bsub = book.add_subparsers(dest="book_command", required=True)
     s = bsub.add_parser("show", help="the book in short, or one sheet or record")
     s.add_argument("run")
@@ -133,5 +161,8 @@ def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None
     t.add_argument("run")
     b = bsub.add_parser("take-back", help="the book from before a change that did not finish")
     b.add_argument("run")
-    for p in (s, w, t, b):
+    v = bsub.add_parser("verify", help="agent 4 alone, on a copy of a finished book")
+    v.add_argument("run")
+    v.add_argument("--offline", action="store_true", help="no model call: deterministic stand-ins")
+    for p in (s, w, t, b, v):
         p.set_defaults(func=_run)

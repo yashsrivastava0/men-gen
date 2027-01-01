@@ -111,6 +111,16 @@ class BriefMeta(Strict):
     # the Brief content was last written from. A section whose digest is unchanged is not compiled again, so a
     # re-run with the same ledger changes nothing. Bookkeeping about the hash, never content: popped from the hash.
     compile_digests: dict[str, str] = Field(default_factory=dict)
+    # part of the app -> "money" or "failed": what the code wrote alone because a call failed (``engine/basic_parts``).
+    # About how the Brief was written, never what it says: left out of the hash, and of the dump while empty.
+    basic_parts: dict[str, str] = Field(default_factory=dict)
+
+    @model_serializer(mode="wrap")
+    def _omit_no_failures(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data = handler(self)
+        if not data.get("basic_parts"):
+            data.pop("basic_parts", None)
+        return data
 
 
 class AppRecord(ItemMeta):

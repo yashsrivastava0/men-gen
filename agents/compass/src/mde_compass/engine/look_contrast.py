@@ -9,6 +9,7 @@ from __future__ import annotations
 import colorsys
 import math
 import re
+from collections.abc import Sequence
 
 from mde_compass.domain.package import PALETTE_ROLES, Palette
 
@@ -162,6 +163,35 @@ def repair(palette: Palette) -> Palette | None:
     return fix_text(clean)
 
 
+# the colours that say "done", "careful", "wrong" and "take note": code picks them, readable on ground and card
+NEAR_REFUSED = 0.25  # the reds are far apart from one another and still all red
+STATUS_BASE: dict[str, str] = {
+    "success": "#1E7F4F",
+    "warning": "#8A5A00",
+    "error": "#B3261E",
+    "notice": "#1F5FBF",
+}
+
+
+STATUS_ERROR_NOT_RED = "#8E2F6B"  # a dark plum, for somebody who says "no red"
+
+
+def with_status(palette: Palette, refused: Sequence[str] = ()) -> Palette:
+    bases = dict(STATUS_BASE)
+    if any(distance(bases["error"], r) < NEAR_REFUSED for r in refused):
+        bases["error"] = STATUS_ERROR_NOT_RED
+    grounds = [clean_hex(palette.ground), clean_hex(palette.card)]
+    if not all(grounds):
+        return palette
+    solid = [g for g in grounds if g]
+    return palette.model_copy(
+        update={
+            role: _nearest_readable(base, solid) or _nearest_readable(base, solid[:1]) or base
+            for role, base in bases.items()
+        }
+    )
+
+
 def differ(a: Palette, b: Palette) -> bool:
     """Clearly another set: another main colour, or another ground."""
     return distance(a.main, b.main) >= MAIN_APART or distance(a.ground, b.ground) >= GROUND_APART
@@ -172,6 +202,7 @@ __all__ = [
     "GROUND_APART",
     "MAIN_APART",
     "MIN_CONTRAST",
+    "STATUS_BASE",
     "TEXT_PAIRS",
     "TEXT_ROLES",
     "clean_hex",
@@ -184,4 +215,5 @@ __all__ = [
     "repair",
     "rgb",
     "told_apart",
+    "with_status",
 ]

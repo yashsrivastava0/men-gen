@@ -26,7 +26,7 @@ version: 1
 bands:
   small:
     tier: quick
-    screens: [8, 15]
+    screens: [8, 20]
     modules: [2, 4]
     flows: [2, 6]
     entities: [3, 8]
@@ -38,7 +38,7 @@ bands:
     research: {depth: light, searches: 6, gap_fill: false, max_requests: 6}
   medium:
     tier: standard
-    screens: [20, 30]
+    screens: [21, 39]
     modules: [4, 8]
     flows: [5, 12]
     entities: [6, 15]

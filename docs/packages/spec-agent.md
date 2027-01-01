@@ -29,13 +29,14 @@ A Brief with a complete package (`Brief.package`) becomes a **build book**: a fi
 - **Room to think** (D-484, D-485): deep and screen calls run at "medium" effort, the judge and the look ideas at "high"; ways and server calls may write 40,000 tokens, things, patterns and looks 32,000. A feature line `settle` leaves out is asked for once more and does not fail the part: the check that every line is used finds it.
 - **Server calls without overlap** (`backbone_operations.py`, `backbone_once.py`, `backbone_join.py`): several orders write at the same time, so code says who writes what. A change of state belongs to the order that has the screen with its button; the ready-made calls for accounts and files are written once and named to the others; "load again whatever brings this thing" is filled in by code when all calls are there (D-348, D-350).
 - **The judge** (`judging.py`, `judge/`) never wrote what it judges, sees no names, and puts every idea, look and layout to four tests: does it fit any app, is it like another one, does it feel at home on a phone, does it fit this app. What fails goes back once with a reason; what stays may carry small faults (`mend`), which also go back once and are then printed for the builder (D-346, D-354).
+- **Second reader** (agent 4, D-494, D-495): the step `book_verify` asks `mde_verify_agent` through `mde_spec_core.verify_port`, has the screen writers answer what it found (`step_verify.py`) and writes `verify.json` beside the book. `book verify <run>` runs it alone on a copy.
 - **Second yes** (`views/book_looks.py`, `service_book.py`): the person sees the plan in plain words, three looks and the layouts of the most important screens. The yes binds the hash of the whole book and the chosen look; an approved book does not change.
 - **Reading a run**: `uv run python -m mde_spec_agent book show|why|trace <run>`; the same over HTTP in [api/spec-agent](../api/spec-agent.md).
 - **Quality without a model**: `evals/spec_book` holds 16 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
 
-### What agent 4 has to check in the new book
+### What the built app can be checked against
 
-`agents/verify` reads the old Spec Pack only; a book run skips it. The book checks itself before the second yes (20 checks of code, the critic, the judge), so agent 4 checks two other things: that the app that was built holds the fixed half, and that it did not simply ignore the free half. Everything it needs is a record in `records.json`; the printed files say the same.
+Verify (agent 4) reads the book itself before the second yes (`book_verify`, above). Nothing yet reads the app that was built from it; that check would compare the two: the app holds the fixed half, and did not simply ignore the free half. Everything it needs is a record in `records.json`; the printed files say the same.
 
 | What | Where it stands | How |
 | --- | --- | --- |

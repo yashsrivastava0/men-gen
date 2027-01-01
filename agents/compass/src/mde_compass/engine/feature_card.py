@@ -456,11 +456,13 @@ def put_feature(
     group: str = "",
     must: bool = True,
     reason: str = "",
+    added: bool = False,
 ) -> None:
-    """This feature is in the first version. Decided again (an edit), it keeps its number."""
+    """This feature is in the first version. Decided again (an edit), it keeps its number. ``added``: Compass ticked it
+    beforehand and the person left it so without ever naming it."""
     old = next((f for f in package.features if key(f.name) == key(name)), None)
     if old is not None:
-        old.mark, old.words, old.reason = mark, list(words), reason
+        old.mark, old.words, old.reason, old.added = mark, list(words), reason, added
         old.group = old.group or group
         return
     _remove(package, name)
@@ -473,6 +475,7 @@ def put_feature(
             mark=mark,
             words=list(words),
             reason=reason,
+            added=added,
             sentence=Line(text=sentence, mark="usual") if sentence else Line(),
         )
     )
@@ -549,6 +552,7 @@ def apply_features_answer(
                 group=_group_id(package, o),
                 must=own or o.area in MUST_AREAS,
                 reason=why,
+                added=not own and o.choice == "first" and o.id not in touched,
             )
             outcome.first.append(o.label)
         elif choice == "later":
@@ -627,6 +631,7 @@ def take_in(
     word: Callable[[], str] = lambda: "",
     refused: Sequence[str] = (),
     listed: bool = False,
+    later: Sequence[str] = (),
 ) -> list[str]:
     """Features and refusals that came up outside the card (typed beside it, in a later answer, in a document): they go
     into the package too. ``word`` gives the U number of what was said; it is asked for only when something is new.
@@ -649,6 +654,8 @@ def take_in(
             or (status == "in" and is_refused(name, noes))
         ):
             continue
+        if status == "in" and any(same_feature(name, x) for x in later):
+            status = "later"  # their own "voice later" is not the first version
         fresh.append((name, {"in": "in", "later": "later"}.get(status, "refused"), ""))
     for what in (r.strip() for r in refused):
         if not what or any(same_feature(n.what, what) for n in package.not_included):

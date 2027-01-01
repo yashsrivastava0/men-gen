@@ -98,6 +98,7 @@ class FactWords:
     refuse_before: tuple[str, ...]
     refuse_after: tuple[str, ...]
     refuse_not: frozenset[str]
+    on_screen: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -131,6 +132,7 @@ def fact_words() -> FactWords:
         refuse_before=flat(raw["typed"]["refuse_before"]),
         refuse_after=flat(raw["typed"]["refuse_after"]),
         refuse_not=frozenset(flat(raw["typed"]["refuse_not"])),
+        on_screen=flat(raw["on_screen"]),
     )
 
 

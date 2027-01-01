@@ -16,6 +16,15 @@ cards:
     question: {en: "How should the main screen show things?", hi: "मुख्य स्क्रीन चीज़ें कैसे दिखाए?"}
     why: {en: "It is the screen people see most.", hi: "लोग यही स्क्रीन सबसे ज़्यादा देखते हैं।"}
     placeholder: {en: "Or describe how you see it", hi: "या बताइए आप कैसा सोचते हैं"}
+  pictures:
+    question: {en: "What kind of pictures should it have?", hi: "इसमें किस तरह की तस्वीरें हों?"}
+    why: {en: "Pictures set the feel of every screen.", hi: "तस्वीरें हर स्क्रीन का एहसास तय करती हैं।"}
+    placeholder: {en: "Or say it in your own words", hi: "या अपने शब्दों में बताइए"}
+    options:
+      - {id: photos, recommended: true, label: {en: Real photos, hi: असली तस्वीरें}, line: {en: "Warm and true to life", hi: "असली जैसी और अपनापन भरी"}}
+      - {id: drawings, label: {en: Friendly drawings, hi: प्यारे रेखाचित्र}, line: {en: "Soft illustrations in your colours", hi: "आपके रंगों में हल्के चित्र"}}
+      - {id: icons, label: {en: Simple icons and shapes, hi: सादे आइकन और आकार}, line: {en: "Calm and quick to read", hi: "शांत और झट से समझ आने वाले"}}
+      - {id: words, label: {en: "Few pictures, mostly words", hi: "कम तस्वीरें, ज़्यादातर शब्द"}, line: {en: "Plain and light", hi: "सादा और हल्का"}}
   liked_app:
     question: {en: "Is there an app you like, and what about it?", hi: "कोई ऐप जो आपको पसंद है, और उसमें क्या?"}
     with_colours:
@@ -99,6 +108,10 @@ complete:
 
 # --------------------------------------------------------------------------- reading what somebody said
 # Latin cues match whole words; Devanagari cues match as a part of the text.
+# a wish about colour that names no colour: which of the offered sets is taken
+temperature_words:
+  warm: [warm, warmer, earthy, sunny, garam, गर्म, गुनगुने]
+  cool: [cool colours, cool colors, cool tones, cooler, thande, ठंडे]
 rule_cues: [must, has to, have to, needs to be, need to be, should always, always, never, mandatory, required,
   our brand, brand colour, brand color, zaroori, zaruri, hona chahiye, hi hona, ज़रूरी, जरूरी, होना चाहिए, ही होगा,
   हमेशा, अनिवार्य, tiene que, debe, obligatorio, siempre, doit, obligatoire, toujours, muss, immer, tem que, deve]

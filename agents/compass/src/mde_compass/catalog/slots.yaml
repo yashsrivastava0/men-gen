@@ -936,6 +936,8 @@ slots:
     options:
     - phone_otp
     - email_password
+    - social_login
+    - guest
     - no_sign_in
   ask_if: filled('roles.list')
   brief_path: access.auth_methods
@@ -947,7 +949,7 @@ slots:
     fact_types: [requirement, constraint, preference]
     min_facts: 1
   fallback_card:
-    type: choose_one
+    type: pick_many
     question:
       en: How should people sign in?
       hi: लोग साइन-इन कैसे करें?
@@ -966,6 +968,16 @@ slots:
         hi: ईमेल और पासवर्ड
       value: email_password
     - id: C
+      label:
+        en: With a social account they already have
+        hi: पहले से बने सोशल खाते से
+      value: social_login
+    - id: D
+      label:
+        en: Look around as a guest, sign in later
+        hi: पहले मेहमान बनकर देखें, बाद में साइन-इन
+      value: guest
+    - id: E
       label:
         en: No sign-in at first
         hi: शुरू में साइन-इन नहीं

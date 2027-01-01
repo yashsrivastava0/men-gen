@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mde_compass.domain.package import (
+    APP_LINES,
+    PAYMENTS,
     RECORD_LISTS,
     AppPart,
     AreaAnswer,
@@ -28,10 +30,12 @@ from mde_compass.domain.package import (
     ScreenSheet,
     ThingRecord,
 )
+from mde_compass.engine import fixed_cards
 from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import names_it
+from mde_compass.engine.package_details import MAX_SCREENS_BUILT, on_screen_text
 from mde_compass.engine.package_marks import supported
 from mde_compass.engine.package_text import areas, fold, t
 from mde_compass.engine.package_wire import (
@@ -51,7 +55,7 @@ from mde_compass.engine.package_wire import (
     blocks,
 )
 
-MAX_ADDED = 5
+MAX_ADDED = 3
 MAX_FEATURES = 6  # a bigger group is split
 MAX_SCREENS = 9  # and so is one with many screens
 SPLIT_SHARED = 10  # from here the shared call runs as two, side by side
@@ -111,6 +115,14 @@ def feature_in(pack: Package, f: FeatureCard) -> FeatureIn:
     )
 
 
+def screen_budget(features: int) -> tuple[int, int]:
+    """How many screens an app with this many chosen features comes to. Without a figure the same answers gave 10
+    screens in one run and 19 in the next."""
+    low = min(features + 6, MAX_SCREENS_BUILT - 8)
+    high = min(features * 3 // 2 + 9, MAX_SCREENS_BUILT)
+    return low, max(high, low + 3)
+
+
 def outline_input(inp: WriteInput) -> OutlineInput:
     pack = inp.package
     return OutlineInput(
@@ -119,11 +131,12 @@ def outline_input(inp: WriteInput) -> OutlineInput:
         chosen=_chosen(pack),
         left_out=left_out_rows(pack),
         look=look_rows(pack),
-        known=blocks(inp.known),
+        known=blocks([*fixed_cards.decided_rows(pack), *inp.known]),
         words=word_rows(pack),
         keep=blocks(
             f"{r.id} {r.model_dump_json(exclude_defaults=True)}" for r in _edited(inp.before)
         ),
+        screens="{} to {}".format(*screen_budget(len(pack.features))),
     )
 
 
@@ -153,7 +166,13 @@ def make_plan(inp: WriteInput, out: OutlineOutput, numbers: join.Numbers) -> Pla
     # an old number the call was given means the record that has it (a group, a record changed by hand)
     out = join.renumber(out, _new_numbers(pack, out, numbers, plan))
     _groups(pack, out, numbers)
-    pack.app = AppPart(**{n: join.line(getattr(out.app, n)) for n in AppPart.model_fields})
+    decided = pack.app
+    pack.app = AppPart()
+    for name in APP_LINES:
+        setattr(pack.app, name, join.line(getattr(out.app, name)))
+    # the phones are asked or assumed by code; how paying works is the person's answer, else what the model read
+    pack.app.platform = decided.platform or "both"
+    pack.app.payment = decided.payment or (out.app.payment if out.app.payment in PAYMENTS else "")
     pack.niche = NichePart(
         who=join.line(out.niche.who),
         situation=join.line(out.niche.situation),
@@ -224,14 +243,16 @@ def _new_numbers(
         refs[a.id] = number
         group = next((g.id for g in out.groups if a.id in g.features), "")
         pack.features.append(
-            FeatureCard(id=number, name=name, group=group, mark="guess", reason=a.reason.strip())
+            FeatureCard(
+                id=number, name=name, group=group, mark="guess", reason=a.reason.strip(), added=True
+            )
         )
         plan.added[number] = a.needed_by if a.needed_by in known else ""
     rows = (
         ("W", out.people, "name"),
         ("S", out.screens, "name"),
         ("R", out.rules, "text"),
-        ("M", out.messages, "when"),
+        ("M", [m for m in out.messages if not on_screen_text(m.when, m.text, "")], "when"),
         ("T", out.things, "name"),
         ("P", out.paths, "name"),
     )
@@ -280,6 +301,8 @@ def _screens(out: OutlineOutput, plan: Plan, numbers: join.Numbers) -> None:
     groups = {g.id for g in pack.groups}
     places: set[tuple[int, str]] = set()  # each kind of person has a row of places of its own
     for s in _once(out.screens):
+        if len(pack.screens) >= MAX_SCREENS_BUILT:
+            break
         mine = [f for f in dict.fromkeys(s.features) if f in group_of]
         if not mine:
             mine = [f.id for f in pack.features if f.group == s.group][:1]
@@ -473,9 +496,10 @@ def plan_rows(pack: Package, to: dict[str, list[str]] | None = None) -> list[str
 def app_rows(pack: Package) -> list[str]:
     rows = [
         f"{n}: {line.text} ({line.mark})"
-        for n in AppPart.model_fields
+        for n in APP_LINES
         if (line := getattr(pack.app, n)).filled()
     ]
+    rows += fixed_cards.decided_rows(pack)
     rows += [
         f"niche, {n}: {getattr(pack.niche, n).text}"
         for n in ("who", "situation", "gap")

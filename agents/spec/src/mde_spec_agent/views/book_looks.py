@@ -128,6 +128,25 @@ def looks_view(book: Book, run_id: str) -> dict[str, Any]:
     }
 
 
+def second_read(book: Book, state: dict[str, Any]) -> list[str]:
+    """What agent 4 found, changed and left (``verify-state.json``), in plain words. Empty: nobody read the book."""
+    if not state:
+        return []
+    names = names_of_screens(book)
+    found = [x for x in state.get("found", []) if x["source"] != "checklist"]
+    changed = [str(names.get(s, s)) for s in state.get("rewrote", [])]
+    added = state.get("added", [])
+    kept = [*state.get("held", []), *state.get("refused", [])]
+    left = [d for d in state.get("open", []) if d.get("severity") == "warning"]
+    out = [f"Every screen was read a second time: {len(found) + len(added)} things to mend or add, {len(changed)} screens changed."]  # fmt: skip
+    out += [f"Changed: {', '.join(changed)}."] if changed else []
+    out += [f"Your choice was put back: {plain_text(book, x)}" for x in kept]
+    out += [plain_text(book, f"{a['screen']}: {a['text']}") for a in added]
+    out += [plain_text(book, f"Left open, {d['node']}: {d['reason']}")[:300] for d in left]
+    out += [f"Not checked: {x}." for x in state.get("not_checked", [])]
+    return out
+
+
 def drawing(book: Book, name: str, look: int = 0, dark: bool = False) -> str:
     """The drawing of one layout in one look. ``KeyError`` when the book has no such layout or look."""
     m = DRAWING.match(name)

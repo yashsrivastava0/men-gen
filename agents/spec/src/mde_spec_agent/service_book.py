@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any
 from mde_compass_intake.book_package import Package, package_of_export
 from mde_spec_agent.compose import route_prices_of
 from mde_spec_agent.lanes.book.engine import CHANGES, PREVIOUS
+from mde_spec_agent.lanes.book.screen_keep import VERIFIED
 from mde_spec_agent.lanes.book.step_print import (
     SELF_CHECK,
     book_hash,
@@ -29,9 +30,10 @@ from mde_spec_agent.lanes.book.step_print import (
 )
 from mde_spec_agent.run import kept
 from mde_spec_agent.run.orchestrator import Orchestrator
+from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.views.book_estimate import change_preview
 from mde_spec_agent.views.book_load import load_book
-from mde_spec_agent.views.book_looks import looks_view
+from mde_spec_agent.views.book_looks import looks_view, second_read
 from mde_spec_core.book import Book, CheckInput
 from mde_spec_core.book.checks import run_checks
 
@@ -84,6 +86,11 @@ def book_of(service: SpecService, run_id: str, *, being_written: bool = False) -
 def view_looks(service: SpecService, run_id: str) -> dict[str, Any]:
     rec, book = book_of(service, run_id)
     out = looks_view(book, run_id)
+    try:
+        read = json.loads(service.store.read_text(run_id, VERIFIED))
+    except (StoreNotFound, ValueError):
+        read = {}
+    out["second_read"] = second_read(book, read)
     out.update(
         {
             "run_id": run_id,

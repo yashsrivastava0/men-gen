@@ -108,8 +108,10 @@ def words_of_another_sentence(b: Book) -> None:
     b.works[0].actions[0].works_when[0].says_otherwise = "Please wait until the shop has opened."
 
 
-def zone_with_a_hole(b: Book) -> None:
-    b.screen_looks[0].layouts[0].zones[0].to_percent -= 5
+def zone_without_height(b: Book) -> None:
+    """A gap between zones is allowed (percent is rough room); a zone with no height is not."""
+    zone = b.screen_looks[0].layouts[0].zones[0]
+    zone.to_percent = zone.from_percent
 
 
 @dataclass(frozen=True)
@@ -136,7 +138,7 @@ FAULTS = (
     Fault("a value without a source", value_without_a_source, 3),
     Fault("a state nobody can leave", state_nobody_can_leave, 5),
     Fault("a form word as a rule", form_word_as_a_rule, 9),
-    Fault("a zone with a hole", zone_with_a_hole, 10),
+    Fault("a zone without height", zone_without_height, 10),
     Fault("words made from another sentence", words_of_another_sentence, 14),
 )
 

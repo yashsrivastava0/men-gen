@@ -5,6 +5,13 @@
  "otherwise": "you_decide",
  "answers": [
   {
+   "about": "how should people pay",
+   "pick": [
+    "Nothing is paid"
+   ],
+   "say": "Free for now. Later maybe a paid plan."
+  },
+  {
    "about": "type:features",
    "no": [
     "video",

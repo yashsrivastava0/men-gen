@@ -26,8 +26,18 @@ OUTPUTS = Path(__file__).resolve().parents[4] / "evals/spec_book/packages"
 WRITER = load_profiles().get("weak-default")
 # a kind of call and the rows that count it: the first writing and every later one
 ROWS = {
-    "screen_works": ("screen_works", "works_again", "works_deepened", "works_repaired"),
-    "screen_layouts": ("screen_layouts", "layouts_again", "layouts_repaired"),
+    "screen_works": (
+        "screen_works",
+        "works_again",
+        "works_deepened",
+        "works_repaired",
+        "works_verified",
+    ),
+    "screen_layouts": ("screen_layouts", "layouts_again", "layouts_repaired", "layouts_verified"),
+    "same": ("verify_same",),
+    "clash": ("verify_clash",),
+    "thin": ("verify_thin",),
+    "enrich": ("verify_enrich",),
     "look": ("look", "looks_again"),
 }
 SHARED = {"things", "ways", "operations", "patterns", "paths", "messages", "words", "pretend_data"}

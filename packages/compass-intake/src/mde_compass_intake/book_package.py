@@ -100,6 +100,8 @@ class Message(Frozen):
     to_whom: str = ""
     opens: str = ""
     switch: str = ""
+    channel: str = ""  # push, text message, sms, email, in the app, inbox
+    if_refused: str = ""  # what happens when the person does not allow it
     features: tuple[str, ...] = ()
     to: tuple[str, ...] = ()  # ROL-###
     words: tuple[str, ...] = ()
@@ -428,6 +430,8 @@ def read_book_package(brief: Mapping[str, Any]) -> Package | None:
                 to_whom=s(r.get("to_whom")),
                 opens=s(r.get("opens")),
                 switch=s(r.get("switch")),
+                channel=s(r.get("channel")),
+                if_refused=s(r.get("if_refused")),
                 features=strs(r.get("features")),
                 to=strs(r.get("to")),
                 words=strs(r.get("words")),

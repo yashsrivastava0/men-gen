@@ -1,0 +1,52 @@
+# The questions code asks in its own words (D-476): how paying works, and which phones. Both count among the 8.
+# "cues" are words of the person that show a thing matters, or that they already answered it. Data, not logic.
+version: 1
+
+# words somebody may type on the approval page instead of the whole choice (read in the order of PAYMENTS)
+typed:
+  in_app: [in the app, inside the app, online, ऐप में]
+  at_place: [at the place, cash, on the spot, जगह पर, नकद]
+  pay_later: [later, bill, transfer, बाद में]
+  app_features: [extra features, subscription, premium, अतिरिक्त सुविधा]
+  none: [nothing, free, no payment, कुछ भी नहीं, मुफ़्त]
+
+group: {en: Two quick choices, hi: दो छोटे चुनाव}
+
+money:
+  question: {en: "How should people pay?", hi: "लोग भुगतान कैसे करें?"}
+  why: {en: "It decides which payment screens are built.", hi: "इससे तय होता है कि भुगतान की कौन सी स्क्रीन बनें।"}
+  placeholder: {en: "Or say how paying works", hi: "या बताइए भुगतान कैसे होता है"}
+  options:
+    - {value: in_app, recommended: true, label: {en: "Pay in the app, for a service or product", hi: "ऐप में भुगतान, किसी सेवा या सामान के लिए"}}
+    - {value: at_place, label: {en: "Pay at the place", hi: "जगह पर भुगतान"}}
+    - {value: pay_later, label: {en: "Pay later, by bill or transfer", hi: "बाद में, बिल या ट्रांसफ़र से"}}
+    - {value: app_features, label: {en: "Pay in the app, for extra features of the app", hi: "ऐप में भुगतान, ऐप की अतिरिक्त सुविधाओं के लिए"}, note: {en: "The preview only pretends this payment.", hi: "प्रीव्यू में यह भुगतान केवल दिखावे का होगा।"}}
+    - {value: none, label: {en: "Nothing is paid", hi: "कुछ भी भुगतान नहीं"}}
+
+# the feature that stands for paying inside the app: it agrees with the answer
+pay_line:
+  name: {en: Pay inside the app, hi: ऐप में भुगतान}
+  sentence: {en: "Money is paid here, not outside", hi: "पैसे यहीं दिए जाते हैं, बाहर नहीं"}
+  why: {en: Paying does not happen inside the app, hi: भुगतान ऐप के अंदर नहीं होता}
+
+platform:
+  question: {en: "Which phones should the app run on?", hi: "ऐप किन फ़ोन पर चले?"}
+  why: {en: "It is built for these.", hi: "ऐप इन्हीं के लिए बनेगा।"}
+  placeholder: {en: "Or say it in your own words", hi: "या अपने शब्दों में बताइए"}
+  options:
+    - {value: both, recommended: true, label: {en: "iPhone and Android", hi: "iPhone और Android दोनों"}}
+    - {value: iphone, label: {en: "iPhone only", hi: "केवल iPhone"}}
+    - {value: android, label: {en: "Android only", hi: "केवल Android"}}
+
+cues:
+  # money is talked about: the money question may be asked
+  money:
+    en: [pay, pays, paid, paying, payment, payments, price, prices, fee, fees, cost, costs, money, charge, charges, subscription, subscribe, deposit, refund, buy, sell, rent]
+    hi: [भुगतान, पैसे, पैसा, कीमत, फ़ीस, शुल्क, किराया, खरीद, बेच]
+  # the person named the phones themselves: not asked again
+  iphone:
+    en: [iphone, ios]
+    hi: [आईफ़ोन, आईफोन]
+  android:
+    en: [android]
+    hi: [एंड्रॉइड, एंड्रॉयड]

@@ -226,6 +226,7 @@ export function mountLooks(box, ctx, id, onChanged) {
         card("Open points", arr(page.open_points).length ? arr(page.open_points).map((x) => point(x, locked)) : h("p", { class: "muted" }, "No open points.")),
         arr(page.answered).length ? card("Answered", bullets(arr(page.answered).map((x) => textOf(x.question) + " " + textOf(x.answer)))) : null,
         arr(page.holes).length ? card("What is not settled yet", holes(arr(page.holes))) : null,
+        arr(page.second_read).length ? card("Checked by a second reader", bullets(page.second_read)) : null,
         approved
           ? banner("Approved with look " + textOf(page.chosen_look) + ".", "ok")
           : h(

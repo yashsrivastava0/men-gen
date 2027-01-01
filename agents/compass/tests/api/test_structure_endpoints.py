@@ -25,7 +25,7 @@ async def test_the_structure_page_returns_modules_flows_entities_matrix_and_the_
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["session_id"] == session_id and body["drafted"] and body["enabled"]
-    assert body["band"]["id"] == "medium" and body["band"]["screens"] == [20, 30]
+    assert body["band"]["id"] == "medium" and body["band"]["screens"] == [21, 39]
     assert body["counts"]["modules"] == len(body["modules"]) >= 3
     assert body["modules"][0]["screens"] and body["flows"] and body["entities"]
     assert len(body["matrix"]["rows"]) == len(body["modules"])
@@ -106,7 +106,7 @@ async def test_the_size_bands_are_public_static_data_straight_from_the_catalog(
     assert [b["id"] for b in body["bands"]] == list(data.bands)
     assert body["tier_to_band"] == data.tier_to_band
     by_id = {b["id"]: b for b in body["bands"]}
-    assert by_id["small"]["screens"][0] == 8 and by_id["medium"]["screens"] == [20, 30]
+    assert by_id["small"]["screens"][0] == 8 and by_id["medium"]["screens"] == [21, 39]
     assert by_id["large"]["open_upper"] is True and by_id["large"]["review"] == "hard"
     assert [by_id[b]["research"]["depth"] for b in ("small", "medium", "large")] == [
         "light",

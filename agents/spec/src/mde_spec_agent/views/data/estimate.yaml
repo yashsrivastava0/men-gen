@@ -89,6 +89,12 @@ book:
   words:          {in: 12000, out: 15000}
   pretend_data:   {in: 5000, out: 8000}
   user_page:      {in: 7500, out: 7000}
+  # agent 4 reads across the screens; packed by size, at most 22000 tokens a call. `out` is what its live runs of
+  # 2027-01-01 were billed for, the thinking included
+  verify_same:    {in: 10000, out: 11000}
+  verify_clash:   {in: 23000, out: 25000}
+  verify_thin:    {in: 21000, out: 5000}
+  verify_enrich:  {in: 5000, out: 1500}
   # the work that is done a second time: a row of its own; `like` takes the numbers of another row
   looks_again:    {like: look}
   works_again:    {in: 47000, out: 14000}    # reads its first writing and what is wrong with it; gives only what changes
@@ -98,7 +104,14 @@ book:
   layouts_repaired: {like: layouts_again}
   shared_repaired: {like: operations}
   reasks:         {like: works_again}
+  works_verified:   {like: works_again}   # what agent 4 sends back to the writers
+  layouts_verified: {like: layouts_again}
   # shares and counts behind the number of calls [J]: from what mock runs and STAND-IN runs did
+  verify_screens_per_same: 40       # screens one look for "the same thing" holds
+  verify_screens_per_clash: 25      # screens one look for contradictions holds
+  verify_screens_per_read: 5        # sheets one look for thin screens holds
+  verify_works_percent: 80          # orders agent 4 sends back for what a screen does
+  verify_layouts_percent: 40        # orders agent 4 sends back for how a screen looks
   works_again_percent: 50           # orders written once more because a sheet is thin beside its anchor
   works_deepened_percent: 100       # orders written once more with the builder's questions answered
   works_repaired_percent: 60        # orders sent back by the checks at the end

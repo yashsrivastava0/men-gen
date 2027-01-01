@@ -214,7 +214,7 @@ class Family(_Model):
 class CapabilityRule(_Model):
     id: str
     label: L10n
-    kind: Literal["tier_b", "declined"]
+    kind: Literal["built", "tier_b", "declined"]  # built now, not in this build, never
     keywords: list[str]
     reason: L10n | None = None
     alternative: L10n | None = None

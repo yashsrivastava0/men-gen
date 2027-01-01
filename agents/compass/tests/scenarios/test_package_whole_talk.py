@@ -22,6 +22,7 @@ from mde_compass.domain.events import (
     UserMessage,
 )
 from mde_compass.domain.package import Package
+from mde_compass.engine.look_contrast import with_status
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_project import project
 from mde_compass.engine.ports import Caller
@@ -124,7 +125,7 @@ async def test_a_whole_talk_from_the_first_line_to_the_yes() -> None:
     asked = [c for c in w.cards.values() if c.origin != "look"]
     look = [c for c in w.cards.values() if c.origin == "look"]
     assert 5 <= len(asked) <= 8
-    assert 3 <= len(look) <= 4
+    assert 4 <= len(look) <= 5
     assert asked[0].type == "features"
     assert not any(e.type == "probe_result" for e in w.events)
 
@@ -133,7 +134,8 @@ async def test_a_whole_talk_from_the_first_line_to_the_yes() -> None:
     assert pack.written and run_checks(pack) == []
     assert any(u.text == IDEA for u in pack.words)
     chosen = next(c for c in look if c.look_question == "colours").options[0]
-    assert pack.look.palette == chosen.look.palette
+    assert chosen.look.palette is not None  # the four status colours are added by code
+    assert pack.look.palette == with_status(chosen.look.palette)
     assert pack.look.colours.mark == "said"
     # the older sections say the same, for the agents behind this one
     assert {f.name for f in rec.brief.scope if f.scope_status == "in"} == {

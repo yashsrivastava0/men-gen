@@ -22,7 +22,7 @@ import re
 from collections.abc import Iterator
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 
 from mde_compass.domain.common import Strict
 
@@ -32,6 +32,24 @@ Strength = Literal["rule", "wish"]
 SizeName = Literal["small", "medium", "large"]
 FeatureChoice = Literal["first", "later", "no"]
 NotIncludedKind = Literal["refused", "later", "not_picked", "not_possible"]
+
+# the choices code offers or checks (D-476); "" is "not decided", so a package written before them still loads
+PLATFORMS: tuple[str, ...] = ("iphone", "android", "both")
+PAYMENTS: tuple[str, ...] = ("app_features", "in_app", "at_place", "pay_later", "none")
+# how a message reaches a person, spelled as the builder reads it
+CHANNELS: tuple[str, ...] = ("push", "text message", "sms", "email", "in the app", "inbox")
+PICTURE_SOURCES: tuple[str, ...] = ("stock", "upload", "placeholder")
+MAX_MOTION = 3
+
+
+def _leave_out_empty(data: dict[str, Any], names: tuple[str, ...]) -> dict[str, Any]:
+    """Fields added later are not written while empty: a package saved before them keeps its hash, and the code of that
+    time still reads it."""
+    for name in names:
+        if name in data and not data[name]:
+            del data[name]
+    return data
+
 
 PACKAGE_ID_RE = re.compile(r"^(?P<kind>[FSRMTPWGVNACOLU])(?P<n>\d{2,})$")
 
@@ -74,6 +92,19 @@ class AppPart(Strict):
     money: Line = Field(default_factory=Line)
     devices: Line = Field(default_factory=Line)
     apps: Line = Field(default_factory=Line)  # how many apps, and who uses which
+    platform: str = ""  # one of PLATFORMS
+    payment: str = (
+        ""  # one of PAYMENTS; how the money moves, where ``money`` says who pays whom for what
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), ("platform", "payment"))
+
+
+APP_LINES: tuple[str, ...] = tuple(
+    n for n in AppPart.model_fields if n not in ("platform", "payment")
+)
 
 
 class Consequence(Line):
@@ -159,6 +190,11 @@ class FeatureCard(PackageRecord):
     needs: list[str] = Field(default_factory=list)
     leads_to: list[str] = Field(default_factory=list)
     not_applicable: list[str] = Field(default_factory=list)  # names out of FEATURE_LINES
+    added: bool = False  # nobody asked for it: we added it, and the page says so
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), ("added",))
 
 
 class NotIncluded(PackageRecord):
@@ -213,6 +249,14 @@ class MessageRecord(PackageRecord):
     text: str
     opens: str = ""  # an S number
     switch: str = ""  # the name of the switch in the settings; "" = always comes
+    channel: str = ""  # one of CHANNELS
+    if_refused: str = (
+        ""  # what happens, and what stands on the screen, when the person does not allow it
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), ("channel", "if_refused"))
 
 
 # -------------------------------------------------------------------------------- 9 and 10: remember, outside, offline
@@ -255,6 +299,9 @@ PALETTE_ROLES: tuple[str, ...] = (
 )
 
 
+STATUS_ROLES: tuple[str, ...] = ("success", "warning", "error", "notice")
+
+
 class Palette(Strict):
     """Eight named roles, each ``#RRGGBB``. Contrast is checked by code (``engine/look_contrast.py``)."""
 
@@ -267,6 +314,15 @@ class Palette(Strict):
     text_on_main: str
     second: str
     text_on_second: str
+    # filled by code, checked against ground and card ("notice" is what others call info)
+    success: str = ""
+    warning: str = ""
+    error: str = ""
+    notice: str = ""
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), STATUS_ROLES)
 
 
 class StyleLook(Strict):
@@ -334,6 +390,12 @@ class LookPart(Strict):
     pictures: Line = Field(default_factory=Line)
     avoid: list[Line] = Field(default_factory=list)
     sketch: MainScreenSketch | None = None
+    effects: list[str] = Field(default_factory=list)  # which effects the app may use; never none
+    motion: list[str] = Field(default_factory=list)  # how things move: at most MAX_MOTION styles
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), ("effects", "motion"))
 
 
 # --------------------------------------------------------------------------------------------------- 12: the screens
@@ -341,6 +403,15 @@ class ScreenAction(Strict):
     text: str  # what one can do
     follows: str = ""  # what happens then
     to: str = ""  # an S number, "" when one stays
+
+
+class Picture(Strict):
+    """A picture a screen needs."""
+
+    subject: str
+    mood: str = ""
+    shape: str = ""  # wide, square, round, tall ...
+    source: str = "placeholder"  # one of PICTURE_SOURCES
 
 
 class ScreenSheet(PackageRecord):
@@ -357,6 +428,15 @@ class ScreenSheet(PackageRecord):
     shows: list[Line] = Field(default_factory=list)  # in the order of importance
     does: list[ScreenAction] = Field(default_factory=list)
     special: list[Line] = Field(default_factory=list)  # empty, limit reached, not allowed, gone ...
+    loading: str = ""  # what stands there while it loads
+    empty: str = ""  # what stands there while there is nothing
+    error: str = ""  # what stands there when it did not work
+    retry: str = ""  # how one tries again
+    picture: Picture | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit(self, handler: SerializerFunctionWrapHandler):
+        return _leave_out_empty(handler(self), ("loading", "empty", "error", "retry", "picture"))
 
 
 # ------------------------------------------------------------------------------ 13: guesses, open points, look-ups

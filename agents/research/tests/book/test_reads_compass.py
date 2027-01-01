@@ -41,11 +41,11 @@ def test_every_key_of_a_sample_package_is_read(path: Path, patch: Any) -> None:
 @pytest.mark.parametrize(
     "planted",
     [
-        ("platform",),
-        ("app", "payment"),
-        ("features", 0, "added_by_us"),
-        ("messages", 0, "channel"),
-        ("look", "effects"),
+        ("watch",),
+        ("app", "refunds"),
+        ("features", 0, "priority"),
+        ("messages", 0, "sound"),
+        ("look", "gestures"),
     ],
     ids=lambda p: ".".join(str(x) for x in p),
 )
