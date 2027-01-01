@@ -36,7 +36,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
   const { config, state, clock, money, totals } = parts;
   const { record } = model;
   const { settings } = config;
-  const usd = (micro: number): string => `USD ${(micro / 1_000_000).toFixed(2)}`;
+  const usd = (micro: number): string => `USD ${(micro / 1_000_000).toFixed(micro > 0 && micro < 100_000 ? 4 : 2)}`;
   let cached = 0; // what the vendor's cache holds of this conversation, by its own count
   let attempt = 0;
 

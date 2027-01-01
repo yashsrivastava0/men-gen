@@ -8,6 +8,7 @@ import { drive } from '../drive.ts';
 import { EXIT } from '../exit.ts';
 import { intakeLines } from '../intake-text.ts';
 import { moneyLines } from '../money-lines.ts';
+import { usePorts } from '../ports.ts';
 
 export interface BuildCommand {
   book: string;
@@ -34,6 +35,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     // the conductor reads the book again in its own phase 0, with the settings
     if (o.allowUnverifiedHash) harness.config.settings.intake.allow_unverified_hash = true;
     const answers = { country: o.country, currency: o.currency };
+    await usePorts(ctx, harness, o.port); // before the book is checked: a taken port is no reason to stop
     // intake copies them into the build folder, which is what every later step reads
     const inputs = o.inputs ? { inputsDir: resolve(o.inputs) } : {};
     const { report, bookHash } = await harness.intake({ bookDir, answers, allowUnverifiedHash: o.allowUnverifiedHash, ...inputs });

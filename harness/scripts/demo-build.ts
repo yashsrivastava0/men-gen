@@ -29,7 +29,7 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
     tiles: (o.titles ?? TITLES).map(([title, group], i) => ({ screen: `SCR-${String(i + 1).padStart(3, '0')}`, title, group, state: 'waiting', shot: null })),
     phases: (['0', '1', '2a', '2b', '3', '4', '5', 'preview1', '6', '7', 'preview2'] as const).map((phase, i) => ({ phase, name: phase, state: i < 5 ? 'done' : i === 5 ? 'running' : 'waiting' })),
     tasks: [], questions: [], changes: [], versions: [], spent_micro_usd: 0, budget_micro_usd: 60_000_000, preview: { url: null, version: 'v0' },
-    honest: { not_run: 41, placeholders: [], degraded: [], never_on_a_phone: true, stand_in: true, gaps: [] }, last_seq: 0,
+    honest: { not_run: 41, placeholders: [], degraded: [], never_on_a_phone: true, stand_in: true, gaps: [], unproven: [] }, last_seq: 0,
   };
   const emit: StateStore['emit'] = (type, data, where) => {
     const event: HarnessEvent = { seq: (s.last_seq += 1), ts: new Date().toISOString(), type, data, ...where };

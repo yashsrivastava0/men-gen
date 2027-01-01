@@ -37,8 +37,8 @@ export async function untriable(model: AppModel, testsDir: string, journeys: str
 }
 
 /**
- * Only a placeholder excuses the walk through the app. When no journey can be walked and some have no test, nothing may
- * pass on it: this is the sentence for the person, naming them. Otherwise null.
+ * When no journey can be walked and some have no test, nothing may pass on it: this is the sentence for the person, naming
+ * them. Otherwise null.
  */
 export function noWalk(model: AppModel, journeys: string[], left: { journey: string; why: string }[]): string | null {
   const names = left.filter((x) => x.why === NO_TEST).map((x) => `“${model.journeys[x.journey]?.name ?? x.journey}”`);
@@ -150,10 +150,10 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   }
   const unwalked = noWalk(model, job.journeys ?? [], left);
   if (unwalked) {
-    await d.state.addVerifications(rows); // without the marker: the phase stays open, and a person is told
-    return { ok: false, ran: true, say: unwalked };
+    // the app goes on, and every report says first that no walk proves it; this check itself never counts as passed
+    d.state.log({ kind: 'decision', result: 'did-not-run', what: 'no walk through the app', why: unwalked });
   }
   // a card that an earlier check of the whole app left open asks nothing any more
   if (job.whole) for (const q of d.state.questions()) if (q.answer === null && q.id.startsWith('job:whole:')) await answer(d.state, q.id, 'Checked again', tasks.now());
-  return finish(run.verdict, rows);
+  return finish(unwalked && run.verdict === 'pass' ? 'did-not-run' : run.verdict, rows);
 }

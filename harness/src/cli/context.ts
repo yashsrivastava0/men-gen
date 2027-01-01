@@ -49,6 +49,7 @@ export function modeLine(config: HarnessConfig): string {
   ].join('\n');
 }
 
+/** Under ten cents with four decimals: a whole task on a cheap model costs less than one cent, and that is not nothing. */
 export function money(microUsd: number): string {
-  return `USD ${(Math.round(microUsd / 10_000) / 100).toFixed(2)}`;
+  return `USD ${(microUsd / 1_000_000).toFixed(microUsd > 0 && microUsd < 100_000 ? 4 : 2)}`;
 }

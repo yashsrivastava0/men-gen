@@ -4,8 +4,10 @@ import type { BuildSnapshot, UserAction } from '../contracts/index.ts';
 import { messageOf } from '../core/index.ts';
 import type { CliContext, Harness } from './context.ts';
 import { EXIT } from './exit.ts';
+import { unprovenLines } from './commands/status.ts';
 import { createInterrupt } from './interrupt.ts';
 import { followLines, plain } from './live-lines.ts';
+import { usePorts } from './ports.ts';
 import { notePage } from './running.ts';
 
 export interface DriveOptions {
@@ -22,6 +24,9 @@ export interface DriveOptions {
   /** one thing to do as soon as the build has been recovered; its refusal ends the command */
   first?: UserAction;
 }
+
+/** The app can be used now: what nobody proved is said with it. */
+const atAnEnd = (s: BuildSnapshot): boolean => s.build.status === 'finished' || s.build.phase.startsWith('preview');
 
 const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a person
 
@@ -65,6 +70,7 @@ const mark = (s: BuildSnapshot) => JSON.stringify([s.build.phase, s.build.status
 
 export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions): Promise<number> {
   const { conductor, state } = harness;
+  const pagePort = await usePorts(ctx, harness, o.port); // also without a page: the preview needs its own
   const stopLines = followLines(state, ctx.out, (phase) => conductor.snapshot().phases.find((p) => p.phase === phase)?.name ?? '');
   let halt = false;
   let waiting = false;
@@ -91,7 +97,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
   const exit = () => (fault ? EXIT.broke : exitOf(conductor.snapshot()));
   try {
     if (o.web) {
-      page = await harness.web(o.port ?? harness.config.settings.preview.port - 1, o.studio ? { studio: true, log: ctx.out } : undefined);
+      page = await harness.web(pagePort, o.studio ? { studio: true, log: ctx.out } : undefined);
       forget = await notePage(harness.paths, page.url);
     }
     const address = page && o.studio ? `${page.url}/studio` : page?.url;
@@ -153,6 +159,7 @@ export async function drive(ctx: CliContext, harness: Harness, o: DriveOptions):
         if (!answered) return EXIT.waits; // only questions for a person are left
         continue;
       }
+      if (!fault && atAnEnd(s)) unprovenLines(s).forEach((line) => ctx.out(line)); // before any word that it is finished
       if (!page || o.yes) return exitOf(s);
       const stays = fault ? 'The build broke. Studio stays open' : s.build.status === 'finished' ? 'Finished. The page stays open' : 'Waiting for you on the page';
       ctx.out(`${stays}: ${address}  (Ctrl+C closes it)`);

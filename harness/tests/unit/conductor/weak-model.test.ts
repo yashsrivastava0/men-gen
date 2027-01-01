@@ -21,8 +21,15 @@ describe('a build with a weak model', () => {
     const l = await build({ gate: (key) => !key.startsWith('tests:SCR-002') });
     expect(l.disk.build.status).toBe('finished');
     expect(l.disk.tasks.filter((t) => t.brief.key === 'tests:SCR-002').map((t) => t.status)).toEqual(['failed']);
+    expect(l.conductor.snapshot().honest.unproven).toEqual(['Screen SCR-002']);
     expect(l.disk.tasks.find((t) => t.brief.key === 'screen:SCR-002')!.status).toBe('done');
     expect(l.conductor.snapshot().honest.gaps).toContain('No written tests for Screen SCR-002: only the checks made by code looked at it');
+  });
+
+  it('gives the strong model one more try at tests about money, permission or saved data, and only at those', async () => {
+    const jobs = async (screen: string) => (await build({ gate: (key) => key !== `tests:${screen}` })).starts.filter((s) => s.key === `tests:${screen}`).map((s) => s.job);
+    expect(await jobs('SCR-003')).toEqual(['test-writer', 'fixer-try3']);
+    expect(await jobs('SCR-002')).toEqual(['test-writer', 'fixer-try3', 'fixer-try3']); // its book line is about money
   });
 
   it('goes on when a reviewer never answers, after asking once more, and says nobody looked', async () => {

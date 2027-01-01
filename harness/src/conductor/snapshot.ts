@@ -1,6 +1,6 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
-import { FINAL, goesWithout, isOpen, keyOf } from './decide/view.ts';
+import { FINAL, goesWithout, isOpen, keyOf, type Ask } from './decide/view.ts';
 import { placeholderScreens } from './effects/verify.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
@@ -24,16 +24,41 @@ function tileState(tasks: TaskRecord[], screen: string, empty: Set<string>): Til
 }
 
 /** What nobody tested or looked at, because the one who should have gave up: the app went on without it. */
-function without(tasks: TaskRecord[], titleOf: (screen: string) => string): string[] {
+function without(tasks: TaskRecord[]): string[] {
   const newest = new Map(tasks.map((t) => [keyOf(t).split('~')[0]!, t]));
   return [...newest.values()].flatMap((t) => {
-    const of = t.screen ? titleOf(t.screen) : t.area?.startsWith('calls/') ? `the ${t.area.slice(6)} calls` : t.title;
+    const of = testedBy(t);
     const gaveUp = goesWithout(t) && !t.brief.dispute && !t.brief.answers;
     if (gaveUp && t.kind === 'tests') return [`No written tests for ${of}: only the checks made by code looked at it`];
     if (gaveUp && t.kind === 'review') return [`Nobody reviewed the look: ${t.title} gave no answer`];
     const left = t.status === 'done' ? t.brief.left_out as string[] | undefined : undefined;
     return left?.length ? [`Tests left out for ${of}, not run: ${left.join(', ')}`] : [];
   });
+}
+
+/** What a test task is about, from its own title: `status` reads a build from disk, without the model. */
+const testedBy = (t: TaskRecord): string => t.title.replace(/^Writing (tests|a test) for /, '');
+
+/** What no written test proves. A later task that did write them takes the name off the list. */
+function unproven(tasks: TaskRecord[]): string[] {
+  const newest = new Map(tasks.filter((t) => ['tests', 'journey-tests'].includes(t.kind) && !t.brief.dispute && !t.brief.answers).map((t) => [keyOf(t).split('~')[0]!, t]));
+  return [...newest.values()].flatMap((t) => {
+    if (goesWithout(t)) return [testedBy(t)];
+    const left = t.status === 'done' ? t.brief.left_out as string[] | undefined : undefined;
+    return left?.length ? [`${testedBy(t)} (in part: ${left.join(', ')})`] : [];
+  });
+}
+
+/** The card of a preview names what is not proven: who says yes there knows what they say yes to. */
+export function notProven(p: Parts, card: Ask): Ask {
+  const open = /^preview[12]\b/.test(card.id) ? unproven(ofTheApp(p)) : [];
+  return open.length ? { ...card, text: card.text.replace(/ (?=Is it right\?$)|$/, ` Not proven by tests: ${open.join(', ')}. `).trim() } : card;
+}
+
+/** A change on hold or dropped, and an earlier try, worked on a copy the app never got: they say nothing about the app. */
+function ofTheApp({ d: { state } }: Parts): TaskRecord[] {
+  const dropped = new Set(state.changes().filter((c) => c.status === 'held' || c.status === 'cancelled').map((c) => c.id));
+  return state.tasks().filter((t) => !t.brief.past && !(t.change && dropped.has(t.change)));
 }
 
 /** An approval asked again (after a change) replaces the earlier card, which is not shown again. */
@@ -53,9 +78,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const latest = new Map(state.verifications().map((r) => [r.item, r])); // the newest result of each line
   const done = tasks.filter((t) => t.status === 'done');
   const empty = placeholderScreens(tasks, state.changes());
-  // a change on hold or dropped, and an earlier try, worked on a copy the app never got: they say nothing about a tile
-  const dropped = new Set(state.changes().filter((c) => c.status === 'held' || c.status === 'cancelled').map((c) => c.id));
-  const ofApp = tasks.filter((t) => !t.brief.past && !(t.change && dropped.has(t.change)));
+  const ofApp = ofTheApp(p);
   return {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
@@ -76,8 +99,9 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
       degraded: done.filter((t) => t.degraded.length).map((t) => `${t.title}: ${t.degraded.join(', ')}`),
       never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
       stand_in: /stand.?in/i.test(model?.source.label ?? ''),
+      unproven: unproven(ofApp),
       gaps: [
-        ...without(ofApp, (id) => model?.screens[id]?.title || id),
+        ...without(ofApp),
         ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
         ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
         ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),

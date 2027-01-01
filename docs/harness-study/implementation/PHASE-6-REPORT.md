@@ -20,7 +20,7 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-01 22:18 | Spark: the same without effort (8 calls) | 0.0541 | 0.0597 |
 | 2027-01-01 22:24 | both: reading a real screenshot, from a user message and from a tool | 0.0102 | 0.0699 |
 
-**A second session spends from the same USD 10.** "Agent 5 harness phase 5" also runs Phase 6 (the owner told it to go on at 22:00 UTC) and has a live gym build with its own cap of USD 3.00. It is counted here as 3.00 until it says what it spent.
+**A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
 ## First 20 minutes
 
@@ -43,3 +43,19 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Speed | about 350 output tokens a second; a small code task 3 to 6 s | about 100 to 150 |
 | Effort low to max on a small task | 800 to 2,000 thinking tokens, no clear order | not measured |
 | Errors | 400, 401, 404 and 429 come as JSON with a clear sentence | the same |
+
+## Blunders found on the path of a first build, and fixed
+
+Found by a fresh helper reading the path and by simulated weak models; most important first. Unit tests near each change; seen in a real build only where it says so.
+
+| Fault | Fixed in |
+| --- | --- |
+| A server killed in the Linux box left a data lock that looked alive, so the next one did not start | `bcd82c5` |
+| A preview that failed again while going back left the record behind and stopped the gate for good | `7c59970` |
+| One test writer out of tries stopped the whole build. Now the screen goes on and the report names it as not proven by tests | `aa93d31` |
+| A reviewer without an answer, a first "cannot", a refused request (400), a limit reached with nothing written: each stopped or blocked the build | `aa93d31` |
+| `--answers yes` gave up at the first repeated question | `aa93d31` |
+| Work blocked by the machine was paid for twice, and its worker talked on | `025e44a` |
+| Three replies without a tool anywhere in a conversation counted as stuck; now three in a row | `bb868ff` |
+| The model that compares tests with the book had to answer with a bare "yes" | `da97031` |
+| The start check's test picture (32 px) was read as white by Spark and **blocked a live start** (seen) | `da55feb` |

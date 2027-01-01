@@ -25,3 +25,18 @@ export function freePort(): Promise<number> {
     });
   });
 }
+
+export const portFree = (port: number): Promise<boolean> => new Promise((done) => {
+  const server = createServer();
+  server.once('error', () => done(false));
+  server.listen(port, '127.0.0.1', () => server.close(() => done(true)));
+});
+
+export const PORTS_TRIED = 20;
+/** This port, or the next free one after it; null when none of them is. */
+export async function firstFreePort(from: number, o: { most?: number; not?: ReadonlySet<number>; free?: (port: number) => Promise<boolean> } = {}): Promise<number | null> {
+  for (let port = from; port <= Math.min(from + (o.most ?? PORTS_TRIED), 65_535); port += 1) {
+    if (!o.not?.has(port) && await (o.free ?? portFree)(port)) return port;
+  }
+  return null;
+}

@@ -354,8 +354,22 @@ export async function next(p: Parts, id: string, why: string): Promise<void> {
   }
   if (step.next === 'book') return needsUser(p, id, `The plan is unclear: ${step.fault.message}`);
   if (step.next === 'stand-in') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, give_up: 'This screen could not be built yet.' } }));
+  if (mustBeProven(p, task)) {
+    const s = d.config.settings.tries;
+    const tries = Object.fromEntries(Object.entries(task.tries).map(([f, n]) => [f, Math.min(n, s.per_fault - 1)])); // one more `done`, no more
+    d.state.log({ kind: 'decision', result: 'ok', what: 'the strong model writes these tests once more', task: id, role: task.role, ...screensOf(task) });
+    return void (await tasks.patch(id, { status: 'pending', step: 'waiting', tries, done_failures: Math.min(task.done_failures, s.per_task - 1) }, { strong: true, last_strong: true, used_before: task.used, handover: await handover(p, task) }));
+  }
   if (await shortenTests(p, id)) return; // the tests that are right go in without the ones that are not
   return end(p, id, 'failed', why);
+}
+
+const PROVEN = ['money', 'permission', 'saved data'];
+/** Tests about money, permission or saved data get one more try of the strong model before the app goes without them. */
+function mustBeProven(p: Parts, task: TaskRecord): boolean {
+  if (!['tests', 'journey-tests'].includes(task.kind) || task.change || task.brief.dispute || task.brief.answers || task.brief.last_strong) return false;
+  if (!task.screen || !p.memory.model) return true; // the calls and the journeys: all of them save data or ask who may
+  return p.d.checks.checklist(p.memory.model).some((row) => row.screen === task.screen && row.tags.some((tag) => PROVEN.includes(tag)));
 }
 
 async function handover(p: Parts, task: TaskRecord): Promise<string> {

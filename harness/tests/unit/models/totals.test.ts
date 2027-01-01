@@ -60,7 +60,7 @@ describe('the total for a vendor over all builds', () => {
     // another build, with its own ledger: what the first spent still counts
     const second = await call({ job: 'screen', file, answer: claudeAnswer });
     const refused = await second.one();
-    expect(refused.errorMessage).toMatch(/^error total: .*anthropic: USD 0\.07 of USD 0\.20 is spent/);
+    expect(refused.errorMessage).toMatch(/^error total: .*anthropic: USD 0\.0700 of USD 0\.20 is spent/);
     // it names the line to change, and that line is the one (O3)
     const line = Number(/raise budget\.vendor_total\.anthropic in config\/settings\.yaml, line (\d+)/.exec(refused.errorMessage ?? '')?.[1]);
     expect(readFileSync(join(HARNESS_ROOT, 'config/settings.yaml'), 'utf8').split('\n')[line - 1]).toMatch(/vendor_total: \{anthropic:/);

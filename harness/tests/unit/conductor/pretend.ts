@@ -183,7 +183,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
       const quit = (kind: WorkerResult['kind']) => () => { working.delete(spec.task.id); if (state.task(spec.task.id).status !== 'publishing') stop({ kind, why: kind, used: spec.task.used, lastResults: [] }); };
       return { conversation: spec.conversation, result: Promise.race([work(spec), stopped]), pause: quit('paused'), stop: async () => quit('cancelled')() };
     } },
-    checks: { check: async () => pass, whole: async () => ({ ...pass, verdict: script.verify?.() ?? 'pass' }), faultsOf: () => [], fingerprint: async () => 'f' },
+    checks: { checklist: () => [{ item: 'SCR-002.t1', screen: 'SCR-002', kind: 'line', tags: ['money'], needed: true, text: '' }], check: async () => pass, whole: async () => ({ ...pass, verdict: script.verify?.() ?? 'pass' }), faultsOf: () => [], fingerprint: async () => 'f' },
     trials: { buildWeb: async () => ({ ok: true, app: {} }), serve: async () => ({ stop: async () => {} }), startTest: async () => [], runTests: async () => ({ verdict: 'pass', results: [], console: [] }), closeTask: async () => {}, closeAll: async () => {}, queueLength: () => 0 },
     gate, requests: { tick: async () => [], settle: async () => {}, open: () => [] }, changes: { tick: async () => [], settle: async () => {}, wish: async () => ({ say: '' }), cancel: async () => {}, retry: async () => {} },
     backend: { plan: () => [{ area: 'tasks', title: 'Database for tasks' }], ready: async () => ({ ok: true, say: '' }), join: async () => ({ ok: true, say: '' }) },
