@@ -65,6 +65,18 @@ export function showsSaved(model: AppModel, screenId: string): boolean {
   return Object.values(s.parts).some((p) => p.sources.some((x) => shownAtOnce(model, x, given)));
 }
 
+/**
+ * A mode no starting state can show: the screen asks the server nothing when it opens and is opened with no values, so
+ * it opens the same in every world. What the phone itself brings (no internet, a refused permission) is left out.
+ */
+export function onlyByTouch(model: AppModel, screenId: string, mode: string): boolean {
+  const s = model.screens[screenId]!;
+  const pressed = new Set(Object.values(s.actions).map((a) => a.call));
+  return Object.keys(s.actions).length > 0 && !s.needs.length && Object.values(s.parts).every((p) => !p.sources.length)
+    && s.works_on.every((name) => !model.calls[name] || pressed.has(name))
+    && !/internet|offline|online|connect|permission|refused|allowed|signed/i.test(`${mode} ${s.modes[mode]?.when ?? ''}`);
+}
+
 // Modes in which the screen has nothing to show yet, or nothing at all: what it reads is not there.
 const NOTHING_READ = /^(loading|error|failed|not_found)$/i;
 const NOTHING_THERE = /^empty$/i;

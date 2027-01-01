@@ -271,7 +271,7 @@ The sample has 64 modes, 219 moments, 88 buttons and 106 failure codes. Code kee
 
 | Thing | Rule |
 | --- | --- |
-| mode | needs a starting state; a missing one goes back to the test writer |
+| mode | needs a starting state; a missing one goes back to the test writer. A screen that reads nothing when it opens shows its modes only after a touch: there the writer is asked for a test, and a state named like the mode is refused |
 | failure code | forced once by TC-07 |
 | moment | covered if a typed check or a tagged line reaches it, else not run |
 | book line | passed only if a test carrying its number passed |
@@ -467,7 +467,7 @@ Many faults are repaired at once, each under its own lease, by screen and by gro
 2. A strong worker that did not write the screen answers: change the test, keep it (with a reason), or ask you. Inside a change the request goes to the editor, and the test writer changes the test in the change copy. The judge may write the folder the disputed test lies in: the screen's, `tests/calls/<area>/`, `tests/rules/` or `tests/journeys/`. If the test is right and only the demo data lacks its rows, it says `starting data missing: <rows>` in `done.decisions`: the same request then goes to a shared fixer, who may write `shared/demo/`, and the asker waits for that.
 3. A changed test keeps its line number, must fail on the placeholder again, and makes old results stale. A judge that takes the test of a line out is refused (`error test_gone`).
 4. Both versions are logged. A removed assertion is marked **weakened** and listed in the report.
-5. A dispute is not a try. `task.disputes_max` (to be measured) stops endless ones.
+5. A dispute is not a try. `task.disputes_max` (to be measured) stops endless ones. It counts the disputes in which the test stood; one that was right is given back, and `request.max` still limits all of them.
 
 A way to complain, plus a ban on cheating, cut test gaming in one study ([lessons L37](../analysis/research/lessons.md)).
 

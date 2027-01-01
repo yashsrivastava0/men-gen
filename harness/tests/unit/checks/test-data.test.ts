@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { lintTests } from '../../../src/checks/tests-lint.ts';
+import { testsFor } from '../../../src/checks/checklist.ts';
 import { showsSaved, typedSpec } from '../../../src/checks/typed/index.ts';
 import type { AppModel } from '../../../src/contracts/index.ts';
 import { referenceModel } from './model.ts';
@@ -55,5 +56,72 @@ describe('the worlds of the checks made by code', () => {
     expect(stateOf(['data-empty', '=empty'])).toEqual({ base: 'empty', user: null, route: everyday.route });
     expect(stateOf(['data-typical', '=typical'])).toEqual(everyday);
     expect(stateOf(['full'])).toBeNull();
+  });
+});
+
+describe('a screen that asks the server nothing when it opens', () => {
+  const sheet = base.screens[SCREEN]!;
+  const [name, action] = Object.entries(sheet.actions).find(([, a]) => a.call)!;
+  const quiet: AppModel = { ...base, screens: { ...base.screens, [SCREEN]: {
+    ...sheet, needs: [], tests: {}, works_on: [action.call], actions: { [name]: action },
+    parts: Object.fromEntries(Object.entries(sheet.parts).map(([k, p]) => [k, { ...p, sources: [], rules: [] }])),
+    modes: { loading: { when: 'while it is sent' }, offline: { when: 'there is no internet' } },
+  } } };
+  const lint = async (m = quiet): Promise<string> => (await lintTests(dir, m, SCREEN, null)).map((p) => p.message).join('\n');
+
+  it('its modes are reached by touch: the writer is asked for tests, not for worlds that would show nothing', async () => {
+    const asked = testsFor(quiet, SCREEN);
+    expect(asked.tests.map((t) => t.id)).toContain(`${SCREEN}.mode.loading`);
+    expect(asked.worlds.map((w) => w.name)).toEqual(['offline']);
+    expect(testsFor(model, SCREEN).worlds.map((w) => w.name)).toContain('error'); // one that reads keeps its worlds
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put(`tests/${SCREEN}/screen.spec.ts`, `test('${SCREEN}.title', async () => {});\n`);
+    expect(await lint()).toContain('only a touch brings it');
+    put(`tests/${SCREEN}/states/loading.json`, '{"base":"typical"}');
+    expect(await lint()).toContain('No starting state can show the mode "loading"');
+    put(`tests/${SCREEN}/states/loading.json`, '{"base":"typical","shared":{}}');
+    expect(await lint()).not.toContain('mode "loading"');
+  });
+
+  it('a test that waits for a slow answer must let it come before the app gives up', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    const limit = quiet.calls[action.call]!.time_limit_ms;
+    const spec = (rest: string): void => put(`tests/${SCREEN}/screen.spec.ts`, `test('${SCREEN}.mode.loading', async ({ world }) => { await world.load('slow'); ${rest} });\n`);
+    const slow = (ms: number): void => put(`tests/${SCREEN}/states/slow.json`, JSON.stringify({ base: 'typical', delay: [{ call: action.call, ms }] }));
+    slow(limit + 1);
+    spec('await world.clock.advance(60000);');
+    expect(await lint()).toContain(`the app gives up after ${limit} ms`);
+    slow(limit / 2);
+    expect(await lint()).not.toContain('gives up');
+    slow(limit + 1);
+    spec(''); // only the loading part is looked at: any delay will do
+    expect(await lint()).not.toContain('gives up');
+  });
+});
+
+describe('a button that is there from the start and grey until a later field is typed', () => {
+  const text = typedSpec(base, SCREEN);
+  const source = /async function fill[\s\S]*?\n\}\nasync function pressable[\s\S]*?\n\}\nasync function ready[\s\S]*?\n\}/.exec(text)![0]
+    .replace(/\(phone: Phone, at: string, fills: Fill\[\], steps: \[string, Fill\[\]\]\[\]\): Promise<void>/, '(phone, at, fills, steps)')
+    .replace(/\(phone: Phone, at: string, fills: Fill\[\]\): Promise<boolean>/, '(phone, at, fills)').replace(/\(phone: Phone, fills: Fill\[\]\): Promise<void>/, '(phone, fills)');
+  const ready = new Function('address', `${source}; return ready;`)('a@b.c') as (phone: unknown, at: string, fills: unknown, steps: unknown) => Promise<void>;
+  /** email and send; the code field is there from the start, or once the code is sent; come_in is always there */
+  const phoneOf = (codeAtOnce: boolean) => {
+    const typed: Record<string, string> = {};
+    const pressed: string[] = [];
+    const there = (id: string): boolean => id !== 'code' || codeAtOnce || pressed.includes('send');
+    const on = (id: string): boolean => (id === 'send' ? !!typed.email : !!typed.code && !!typed.email);
+    const id = (name: string) => {
+      const one = { count: async () => Number(there(name)), isEnabled: async () => on(name), click: async () => { pressed.push(name); }, first: () => one };
+      return one;
+    };
+    return { typed, pressed, on, phone: { id, type: async (name: string, to: string) => { typed[name] = to; }, idle: async () => {} } };
+  };
+  it('the step that brings the field is pressed first, and no step when the field is there', async () => {
+    for (const atOnce of [false, true]) {
+      const p = phoneOf(atOnce);
+      await ready(p.phone, 'come_in', [['email', '@email'], ['code', '123456']], [['send', [['email', '@email']]]]);
+      expect([p.on('come_in'), p.pressed]).toEqual([true, atOnce ? [] : ['send']]);
+    }
   });
 });
