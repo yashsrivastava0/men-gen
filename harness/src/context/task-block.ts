@@ -98,9 +98,20 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
 export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] }
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
-/** What the test writer of a screen writes, and no more. A change, a correction and an area have their own words. */
+const AREA_TESTS: Record<string, string> = {
+  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule.',
+  rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
+  journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
+};
+
+/** What the test writer writes, and no more. A change and a correction have their own words. */
 function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefined): string[] {
-  if (task.role !== 'test-writer' || !testsFor || task.area || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
+  if (task.role !== 'test-writer' || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
+  if (task.area) {
+    const about = AREA_TESTS[task.area.split('/')[0]!];
+    return about ? [`# What to write, and no more\n${about}`] : [];
+  }
+  if (!testsFor) return [];
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
     const { tests, worlds } = testsFor(model, id);
     return [
