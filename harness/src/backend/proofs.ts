@@ -2,10 +2,9 @@
  * The proofs that are vitest runs inside the app: the store rules on both stores, and the call tests on the database.
  * The files that are run are the app's own, under runtime/server/store/proofs (design 3.9).
  */
-import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import type { Processes, Verdict } from '../contracts/index.ts';
-import { exists, newId, redact } from '../core/index.ts';
+import { exists, freshBoxFolder, newId, readBoxFile, redact, removeBoxPath } from '../core/index.ts';
 
 export const PROOF_FOLDER = 'runtime/server/store/proofs';
 export const TEST_PROOFS = {
@@ -24,8 +23,9 @@ export async function runTestProof(processes: Processes, o: { appDir: string; pr
   const vitest = join(o.appDir, 'node_modules/.bin/vitest');
   if (!(await exists(vitest))) return nothing('The test runner is not installed in the app.');
   if (!(await exists(join(o.appDir, PROOF_FOLDER, 'vitest.config.ts')))) return nothing(`The app has no ${PROOF_FOLDER}.`);
-  const out = join(o.appDir, '.out/proofs', newId('pub').slice(4));
-  await mkdir(out, { recursive: true });
+  const folder = `.out/proofs/${newId('pub').slice(4)}`;
+  const out = join(o.appDir, folder);
+  await freshBoxFolder(o.appDir, folder);
   try {
     const report = join(out, 'report.json');
     const marks = join(out, 'started-on-the-database.txt');
@@ -34,12 +34,12 @@ export async function runTestProof(processes: Processes, o: { appDir: string; pr
       cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [out], env: { TMPDIR: out, FORCE_COLOR: '0', MDE_PROOF_MARKS: marks },
       ...(o.signal ? { signal: o.signal } : {}),
     });
-    const text = await readFile(report, 'utf8').catch(() => null);
+    const text = await readBoxFile(o.appDir, `${folder}/report.json`).catch(() => null);
     if (text === null) return nothing(redact(run.timedOut ? 'The tests took too long and were stopped.' : `The test runner gave no report: ${(run.stderr || run.stdout).trim().slice(-600)}`));
-    const started = o.proof === 'calls_pg' ? (await readFile(marks, 'utf8').catch(() => '')).split('\n') : null;
+    const started = o.proof === 'calls_pg' ? (await readBoxFile(o.appDir, `${folder}/started-on-the-database.txt`).catch(() => '')).split('\n') : null;
     return judge(JSON.parse(text) as Report, run.code, o.appDir, started);
   } finally {
-    await rm(out, { recursive: true, force: true });
+    await removeBoxPath(o.appDir, folder);
   }
 }
 

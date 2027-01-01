@@ -4,6 +4,7 @@ export * from './ids.ts';
 export * from './clock.ts';
 export * from './hash.ts';
 export * from './files.ts';
+export * from './box-files.ts';
 export * from './redact.ts';
 export * from './paths.ts';
 export * from './queue.ts';
