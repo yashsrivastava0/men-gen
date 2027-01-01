@@ -25,6 +25,20 @@ export function measureScreen([rootId, minTarget]: readonly [string, number]): M
     const s = getComputedStyle(e);
     if ((e.scrollWidth > e.clientWidth + 1 && s.overflowX !== 'visible' && e.clientWidth > 0) || (e.scrollHeight > e.clientHeight + 2 && s.overflowY === 'hidden' && e.clientHeight > 0)) faults.add(`text cut in ${nameOf(e)}`);
   }
+  // scripts without spaces may break anywhere; a very long word has to
+  const anywhere = /[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+  for (const e of texts) {
+    for (const node of e.childNodes) {
+      if (node.nodeType !== 3) continue;
+      for (const word of (node.textContent ?? '').matchAll(/[\p{L}\p{M}\p{N}.,']{3,24}/gu)) {
+        if (anywhere.test(word[0])) continue;
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        if (new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) faults.add(`word broken over two lines in ${nameOf(e)}: "${word[0]}" has too little room`);
+      }
+    }
+  }
   for (const e of controls) {
     const b = e.getBoundingClientRect();
     if (b.width < minTarget || b.height < minTarget) faults.add(`small target ${nameOf(e)} (${Math.round(b.width)} by ${Math.round(b.height)})`);

@@ -7,7 +7,8 @@ In a screen only layout and words take a look (Screen Column Row Txt Section Lis
 other part below, belong to the kit: check refuses them in a screen (HR-32).
 
 THEME (@theme)
-useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, motion[name], textScale, largeText, reducedMotion, effects }
+useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(steps?), corner, radius, buttonCorner, elevation(level?), motion[name], textScale, largeText, reducedMotion, effects }
+   radius.full = round or a pill, whatever the size; radius.s small things, radius.m controls, radius.l cards. elevation(1) a raised card, (2) floating, (3) over everything: a style
 cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
 
 LAYOUT

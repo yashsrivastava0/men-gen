@@ -1,4 +1,4 @@
-/** After a restart the fixer and the editor go on in their saved conversation; other roles start a new one (design 4.14). */
+/** After a restart every worker goes on in its saved conversation; only a new one reads, and pays for, everything again (design 4.14). */
 import { describe, expect, it, vi } from 'vitest';
 import type { RoleName, TaskKind, TaskRecord, ToolDefinition, ToolResult } from '../../../src/contracts/index.ts';
 import type { ConductorDeps } from '../../../src/conductor/deps.ts';
@@ -22,11 +22,12 @@ async function until(l: Life, ready: () => boolean): Promise<void> {
 }
 
 describe.each([
-  { role: 'fixer' as RoleName, kind: 'fix' as TaskKind, resumes: true },
-  { role: 'editor' as RoleName, kind: 'change' as TaskKind, resumes: true },
-  { role: 'screen' as RoleName, kind: 'screen' as TaskKind, resumes: false },
-])('a $role interrupted by a restart', ({ role, kind, resumes }) => {
-  it(resumes ? 'goes on in the same conversation, with the system prompt it had' : 'starts a new conversation', async () => {
+  { role: 'fixer' as RoleName, kind: 'fix' as TaskKind },
+  { role: 'editor' as RoleName, kind: 'change' as TaskKind },
+  { role: 'screen' as RoleName, kind: 'screen' as TaskKind },
+  { role: 'kit' as RoleName, kind: 'kit' as TaskKind },
+])('a $role interrupted by a restart', ({ role, kind }) => {
+  it('goes on in the same conversation, with the system prompt it had', async () => {
     const fake = fakeState();
     const asked: PracticeRequest[] = [];
     let life = 1;
@@ -77,15 +78,9 @@ describe.each([
     expect([task(after).status, task(after).restarts, task(after).done_failures]).toEqual(['done', 1, 0]);
     const request = asked[0]!;
     const words = JSON.stringify(request.messages);
-    if (resumes) {
-      expect(task(after).conversations).toEqual([saved]);
-      expect(request.conversation).toBe(saved);
-      expect(words).toContain('interrupted by a restart');
-      expect(words).not.toContain('APP changed');
-    } else {
-      expect(task(after).conversations).toHaveLength(2);
-      expect(request.conversation).not.toBe(saved);
-      expect(words).toContain('APP changed');
-    }
+    expect(task(after).conversations).toEqual([saved]);
+    expect(request.conversation).toBe(saved);
+    expect(words).toContain('interrupted by a restart');
+    expect(words).not.toContain('APP changed');
   }, 60_000);
 });

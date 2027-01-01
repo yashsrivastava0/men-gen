@@ -20,3 +20,6 @@ export async function roleBlock(deps: ContextDeps, role: RoleDefinition, thirdTr
     listed.length ? `# More skills\nOpen one with read, path skill:<name>, when your task needs it.\n${listed.map((s) => `- ${s.name}: ${s.description ?? ''}`).join('\n')}` : '',
   ].filter(Boolean).join('\n\n'));
 }
+
+/** Tests of calls have no browser and no starting states: a text of their own says less, and shows one whole file. */
+export const callTester = async (): Promise<string> => clean([await prompt('how-to-work'), await prompt('test-writer-calls')].join('\n\n'));

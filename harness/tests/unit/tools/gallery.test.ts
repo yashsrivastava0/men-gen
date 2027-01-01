@@ -6,6 +6,8 @@ import { bench } from './bench.ts';
 
 const png = async (red: number): Promise<string> => (await sharp({ create: { width: 30, height: 30, channels: 3, background: { r: red, g: 0, b: 0 } } }).png().toBuffer()).toString('base64');
 
+const LIST = `kit.Button "Button normal Save"; kit.Button:normal "normal Save"; primary button "Save"; kit.ButtonRow "ButtonRow normal"; kit.Card "${'a long text; with a stop '.repeat(30)}"`;
+
 async function reviewer() {
   const asked: LookInput[] = [];
   const whole = await png(10);
@@ -13,7 +15,7 @@ async function reviewer() {
   const trials = {
     look: async (o: LookInput) => {
       asked.push(o);
-      return { ok: true, picture: { mime: 'image/png', base64: whole }, text: 'look: the gallery of parts, web-small', shot: 'shots/__kit/a.png', problems: [], ...(o.element ? { element: { x: 0, y: 0, width: 30, height: 30, picture: part } } : {}) };
+      return { ok: true, picture: { mime: 'image/png', base64: whole }, text: `look: the gallery of parts, web-small\nelements: ${LIST}\nconsole: none`, shot: 'shots/__kit/a.png', problems: [], ...(o.element ? { element: { x: 0, y: 0, width: 30, height: 30, picture: part } } : {}) };
     },
   };
   const b = await bench({
@@ -38,6 +40,15 @@ describe('the gallery, screen "__kit"', () => {
     const result = await b.run('look', { screen: '__kit', part: 'Button' });
     expect(asked[0]!.element).toBe('kit.Button');
     expect(await red(result.pictures![0]!.base64)).toBeGreaterThan(200);
+  });
+
+  it('a part lists its own elements only, and a list that did not change is not sent again', async () => {
+    const { b } = await reviewer();
+    const said = async (args: Record<string, unknown>) => (await b.run('look', { screen: '__kit', ...args })).text;
+    expect(await said({})).toContain(LIST);
+    expect(await said({ part: 'Button' })).toContain('\nelements: kit.Button "Button normal Save"; kit.Button:normal "normal Save"; primary button "Save"\nconsole');
+    expect(await said({ dark: true })).toContain('elements: the same as in your last look');
+    expect(await said({ words_only: true })).toContain(LIST);
   });
 
   it('report saves a finding about it', async () => {

@@ -7,6 +7,7 @@ import { noteText } from './notes.ts';
 import { renderSheet } from './sheet/index.ts';
 import type { SheetReader } from './sheet/index.ts';
 import { callText, ruleText } from './records.ts';
+import { areaCalls, callTests } from './test-task.ts';
 import { clean, cut, fence, line, oneLine, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
@@ -18,7 +19,7 @@ const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
 const OURS = new Set([
   'paths', 'not_run', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
-  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup',
+  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup', 'calls_area',
 ]);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
@@ -102,7 +103,7 @@ export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { n
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
 const AREA_TESTS: Record<string, string> = {
-  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule.',
+  calls: 'One file of vitest tests for this area, a test for each line here. Each title starts with the ID of its line.',
   rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
   journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
 };
@@ -111,8 +112,9 @@ const AREA_TESTS: Record<string, string> = {
 function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefined): string[] {
   if (task.role !== 'test-writer' || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
   if (task.area) {
-    const about = AREA_TESTS[task.area.split('/')[0]!];
-    return about ? [`# What to write, and no more\n${about}`] : [];
+    const calls = areaCalls(model, task);
+    const about = AREA_TESTS[calls.length ? 'calls' : task.area.split('/')[0]!];
+    return about ? [`# What to write, and no more\n${[about, callTests(model, calls)].filter(Boolean).join('\n')}`] : [];
   }
   if (!testsFor) return [];
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {

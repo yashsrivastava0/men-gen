@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { expect, test } from 'vitest';
 import { HARNESS_ROOT } from '../../../src/core/index.ts';
 import { fixture } from './fixture.ts';
@@ -22,6 +23,9 @@ test('the gallery is opened at /__kit, with no starting state and no check of th
     expect(seen.problems.map((p) => p.message)).toEqual([]);
     expect(seen.shot).toMatch(/^shots\/__kit\/.*-gallery-web-small\.png$/);
     expect(existsSync(join(f.paths.root, seen.shot!))).toBe(true);
+    // the whole gallery, as columns side by side
+    const { width, height } = await sharp(join(f.paths.root, seen.shot!)).metadata();
+    expect(width / height).toBeCloseTo((360 * 2 + 12) / 1500, 1);
     const one = await f.trials.look({ ...at, element: 'kit.Button', dark: true });
     expect(one.element).toMatchObject({ height: 48 });
     expect((await f.trials.look({ ...at, state: 'typical', full_page: true })).ok).toBe(true);

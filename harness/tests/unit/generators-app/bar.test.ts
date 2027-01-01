@@ -19,7 +19,7 @@ import { typeProblems } from './type-check.ts';
 
 const component = { id: 'CMP-09', job: 'The bar of the main places.', holds: 'The places.', states: ['normal'], used_on: [], reader: '', by: 'book' as const };
 const PART = 'frontend/kit/PlaceBar.tsx';
-const TEST = 'tests/generated/kit/PlaceBar.unit.test.tsx';
+const TEST = 'tests/generated/kit/kit.unit.test.tsx';
 
 describe('the part that is the bar', () => {
   it('is known by the same names to the generators and to the shell', () => {
@@ -42,14 +42,14 @@ describe('the part that is the bar', () => {
     expect(stub).toContain(`${name}.drawsPlaces = true;`);
     expect(stub).toContain('<base.Bar places={places} onGo={onGo}');
     expect(stub).toContain('{ route: "mine", label: "My notes", active: false }');
-    expect(appOutputs(app).get(`tests/generated/kit/${name}.unit.test.tsx`)).toContain('as the bar of the main places');
+    expect(appOutputs(app).get(TEST)).toContain('as the bar of the main places');
     expect(typeProblems(app)).toEqual([]);
   });
 
   it('is only the bar: another part gets no such test and no mark', () => {
     const app = small();
     expect(appSeeds(app).get('frontend/kit/MainButton.tsx')).not.toContain('drawsPlaces');
-    expect(appOutputs(app).get('tests/generated/kit/MainButton.unit.test.tsx')).not.toContain('bar of the main places');
+    expect(appOutputs(app).get(TEST)).not.toContain('bar of the main places');
   });
 });
 
@@ -79,12 +79,12 @@ describe('in an assembled app', () => {
 
   const kitTest = async (source: string) => {
     await writeFile(join(app, PART), source);
-    return run(app, 'jest', ['--config', join(app, 'jest.config.js'), '--forceExit', '--runTestsByPath', TEST]);
+    return run(app, 'jest', ['--config', join(app, 'jest.config.js'), '--forceExit', '--testNamePattern', '^kit (PlaceBar) ', '--runTestsByPath', TEST]);
   };
 
   it('the stub waits, and the built bar with the mark passes', async () => {
     const waiting = await kitTest(stub);
-    expect([waiting.code, /2 skipped/.test(waiting.said)], waiting.said).toEqual([0, true]);
+    expect([waiting.code, /\d+ skipped/.test(waiting.said), /\d passed/.test(waiting.said)], waiting.said).toEqual([0, true, false]);
     const built = await kitTest(stub.replace('export const isStub = true;\n', '').replace('PlaceBar.isStub = isStub;\n', ''));
     expect([built.code, /2 passed/.test(built.said)], built.said).toEqual([0, true]);
   }, 180_000);
@@ -95,6 +95,14 @@ describe('in an assembled app', () => {
     expect(plain.code, plain.said).toBe(0);
     const typed = await run(app, 'tsc', ['--noEmit']);
     expect(typed.code, typed.said).toBe(0);
+  }, 180_000);
+
+  it('a part that cannot be loaded fails alone', async () => {
+    await writeFile(join(app, PART), "throw new Error('the part is broken');\nexport {};\n");
+    const all = await run(app, 'jest', ['--config', join(app, 'jest.config.js'), '--forceExit', '--runTestsByPath', TEST]);
+    expect([all.code, /Tests: +1 failed/.test(all.said)], all.said).toEqual([1, true]);
+    expect(all.said).toContain('kit PlaceBar › can be loaded');
+    expect(all.said).toContain('the part is broken');
   }, 180_000);
 
   it('a part that says it is the bar and draws no tabs fails', async () => {

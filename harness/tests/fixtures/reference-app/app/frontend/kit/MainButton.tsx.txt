@@ -1,0 +1,15 @@
+/** The one main action of a screen: full width, in the strong colour. */
+import { ButtonBase } from '../base';
+
+export interface MainButtonProps { testID: string; label: string; onPress: () => unknown; busy?: boolean; /** why it does not work now; null: it works */ blocked?: string | null }
+
+const one = { testID: 'main', label: 'Borrow', onPress: () => undefined };
+export const examples: Record<string, MainButtonProps | undefined> = {
+  normal: one,
+  busy: { ...one, busy: true },
+  grey: { ...one, blocked: 'Choose a day first.' },
+};
+
+export function MainButton({ testID, label, onPress, busy = false, blocked = null }: MainButtonProps) {
+  return <ButtonBase testID={testID} label={label} onPress={onPress} busy={busy} blocked={blocked} fill="main" letters="onMain" font="label" wide />;
+}

@@ -66,6 +66,24 @@ describe('the builder or the book changed under a build', () => {
     for (const [id, before] of conversations) expect(disk.tasks.find((t) => t.id === id)!.conversations.length).toBeGreaterThanOrEqual(before);
   }, 120_000);
 
+  it('after the move a worker with files hears how the work stands', async () => {
+    const disk = await halfBuilt();
+    const begun = openTasks(disk).find((t) => t.status === 'running')!;
+    Object.assign(begun, { copy: begun.copy ?? '/copy', files: [{ path: 'frontend/screens/x/Screen.tsx', action: 'write', sha256: null }] });
+    Object.assign(begun.brief, { handover: 'an old one' });
+    const told = new Map<string, string | undefined>();
+    hooks.change = (deps) => {
+      builtWith({ ...SAME, harness: '2' })(deps);
+      const d = deps as ConductorDeps;
+      const { build } = d.context;
+      d.context = { ...d.context, build: async (task, o) => { if (!told.has(task.id)) told.set(task.id, o.handover); return build(task, o); } };
+    };
+    const l = live(disk);
+    await drive(l, l.conductor.act({ do: 'move-over' }));
+    await play(l);
+    expect(told.get(begun.id)).toBe('handover'); // written anew from the conversation that ended, not the old one
+  }, 120_000);
+
   it('the yes counts before the build has started, which is when the command line says it', async () => {
     const disk = await halfBuilt();
     let moves = 0;
@@ -108,6 +126,24 @@ describe('the builder or the book changed under a build', () => {
     disk.build.book_hash = 'h';
     hooks.change = builtWith({ ...SAME, node: '24.9.0' });
     const l = live(disk);
+    await play(l);
+    expect(disk.build.status).toBe('finished');
+  }, 120_000);
+
+  it.each([
+    ['a repaired template file is taken when asked for', { ok: true, say: '' }, { ok: true, say: 'The build goes on with the builder of today.' }],
+    ['nothing new is said', { ok: true, say: '', nothing: true }, { ok: false, say: 'Nothing has changed since this build began.' }],
+    ['what does not fit does not stop the build', { ok: false, say: 'It does not fit.' }, { ok: false, say: 'I did not move this build over. It does not fit. It goes on with the files it has.' }],
+  ])('with the same versions: %s', async (_name, moved, says) => {
+    const disk = await halfBuilt();
+    hooks.change = (deps) => {
+      builtWith(SAME)(deps);
+      (deps as ConductorDeps).gate.moveTemplate = async () => moved;
+    };
+    const l = live(disk);
+    let said: { ok: boolean; say: string } | null = null;
+    await drive(l, l.conductor.act({ do: 'move-over' }).then((s) => (said = s)));
+    expect(said).toEqual(says);
     await play(l);
     expect(disk.build.status).toBe('finished');
   }, 120_000);

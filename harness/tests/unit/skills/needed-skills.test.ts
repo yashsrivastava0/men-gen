@@ -25,6 +25,13 @@ const NEEDED: [skill: string, roles: RoleName[]][] = [
   ['joining', ['backend']],
 ];
 
+describe('the finished files the skills show', () => {
+  it('are kit parts of the reference app', async () => {
+    const { text } = await skills.load('build-the-kit');
+    for (const name of ['MainButton', 'ToolRow']) expect(text, name).toContain((await readFile(join(HARNESS_ROOT, `tests/fixtures/reference-app/app/frontend/kit/${name}.tsx.txt`), 'utf8')).trim());
+  });
+});
+
 describe('the two finished screens', () => {
   it('are the ones of the reference app, whose browser tests pass', async () => {
     const { text } = await skills.load('build-a-screen');

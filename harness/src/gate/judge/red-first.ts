@@ -2,13 +2,13 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
-import { listFiles, writeAtomic } from '../../core/index.ts';
-import { copyApp } from '../app-copy.ts';
+import { listFiles } from '../../core/index.ts';
 import { testedScreens } from '../kinds.ts';
 import { buildAndStart } from '../steps/build-batch.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 import { compareWithBook } from './compare.ts';
+import { EMPTY_KINDS, layEmptyApp } from './empty-apps.ts';
 import { callTestsMustFail } from './units.ts';
 
 /** `tests/journeys/<name>/…` or `tests/journeys/<name>.spec.ts`: the folder names the journey, not the file in it. */
@@ -38,14 +38,10 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
   const tried = mine.filter((_, i) => written[i]);
   if (!tried.length && !journeys.length) return { ...PASS, notes: [`not run: no written test for ${screens.join(', ')}; the checks made by code cover them`] };
   const problems: Problem[] = [];
-  for (const kind of ['placeholder', 'shell'] as const) {
+  for (const kind of EMPTY_KINDS) {
     const slot = join(`gate-${kind}`, task.id); // the test writers of a batch are judged side by side
     const dir = join(d.paths.trial, slot, 'app');
-    await copyApp(d, d.paths.staging, dir);
-    for (const s of screens) {
-      const source = kind === 'shell' ? d.generators.shell(staged.model, s) : d.generators.placeholder(staged.model, s, 'This screen is not built yet.');
-      await writeAtomic(join(dir, 'frontend/screens', s, 'Screen.tsx'), source);
-    }
+    await layEmptyApp(d, { from: d.paths.staging, to: dir, model: staged.model, kind, tested: screens });
     // nothing of the whole check is used here, and it costs minutes for each writer of the batch
     const app = await buildAndStart(d, dir, staged.model, slot, screens, false);
     if (app.kind !== 'ok') return didNotRun(`The ${kind} of ${screens.join(', ')} could not be built, so the tests were not tried on it.`);

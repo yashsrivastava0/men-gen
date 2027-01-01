@@ -13,6 +13,8 @@ const COMMON: Record<string, number> = {
 };
 export const statusOf = (spec: CallSpec | null, code: string): number => COMMON[code] ?? spec?.errors[code] ?? 409;
 export const isKnown = (spec: CallSpec, code: string): boolean => code in COMMON || code in spec.errors;
+/** What a fault of ours is called to the app: the book's own name for a broken server, so that its words show; else `failed`. */
+export const crashCode = (spec: CallSpec): string => Object.keys(spec.errors).find((code) => spec.errors[code] === 500) ?? 'failed';
 
 /** A store error a handler let through; null means it is a fault of ours. */
 export function asFailure(spec: CallSpec, error: unknown): CallFailure | null {

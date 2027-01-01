@@ -50,7 +50,7 @@ async function builtApp() {
     conductor: {
       start: drive,
       act: async (a: UserAction) => { if (a.do === 'wish') await service.wish(a.text); return { ok: true, say: '' }; },
-      snapshot: () => ({ build: { ...w.state.build(), status: 'finished' }, changes: w.state.changes(), questions: [], phases: [], tasks: [], honest: { unproven: [] } }),
+      snapshot: () => ({ build: { ...w.state.build(), status: 'finished' }, changes: w.state.changes(), questions: [], phases: [], tasks: [], honest: {} }),
     },
   } as unknown as Harness;
   const ctx = { out: (l: string) => lines.push(l), err: (l: string) => lines.push(l), env: {}, buildsDir: dirname(w.paths.root), compose: async () => harness, onInterrupt: () => () => {} } as unknown as CliContext;

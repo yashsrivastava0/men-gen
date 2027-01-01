@@ -21,6 +21,7 @@ import { unitTests } from './steps/unit.ts';
 import { lintTests } from './tests-lint.ts';
 import { reportText, verdictOf } from './text.ts';
 import { typedSpec } from './typed/index.ts';
+import { LastPass } from './unchanged.ts';
 
 export type { ChecksDeps } from './deps.ts';
 export { coverageOf } from './checklist.ts';
@@ -35,6 +36,7 @@ interface Scope { appDir: string; model: AppModel; files: string[]; task: TaskRe
 
 export function createChecks(deps: ChecksDeps): CheckService {
   const types = new TypeThreads(deps.paths.template);
+  const last = new LastPass();
   const { state, clock, processes, generators } = deps;
   const real = (dir: string) => { try { return realpathSync(dir); } catch { throw new HarnessError('not_found', `The folder ${dir} is not there.`); } };
 
@@ -65,13 +67,14 @@ export function createChecks(deps: ChecksDeps): CheckService {
   async function house(s: Scope): Promise<{ problems: Problem[]; note?: string }> {
     const css = await readFile(join(s.appDir, 'global.css'), 'utf8').catch(() => '');
     const theme = themeNames(css);
+    const libraries = Object.keys(JSON.parse(await readFile(join(s.appDir, 'shared/libraries.json'), 'utf8').catch(() => '{}')) as object);
     const out: Problem[] = []; const allowed = new Set<string>();
     const states = new Map<string, { thing: string; values: Record<string, unknown> }[]>();
     for (const file of await sources(s)) {
       if (isStarter(file.text)) continue;
       const id = screenOfPath(file.path);
       if (id && !states.has(id)) states.set(id, await testRows(join(deps.paths.live, 'tests', id, 'states')));
-      const found = runHouseRules(file, { model: s.model, screen: id ? s.model.screens[id] ?? null : null, classes: theme, spoken: spokenValues({ model: s.model }, id ? states.get(id) : []) });
+      const found = runHouseRules(file, { model: s.model, screen: id ? s.model.screens[id] ?? null : null, classes: theme, libraries, spoken: spokenValues({ model: s.model }, id ? states.get(id) : []) });
       for (const p of found) { const by = excepted(p, s); if (by) allowed.add(`${p.check} (${by})`); else out.push(p); }
     }
     return { problems: out, ...(allowed.size ? { note: `allowed exceptions: ${[...allowed].sort().join(', ')}` } : {}) };
@@ -162,7 +165,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
         if (inside.length) inside.forEach((f) => files.add(`${p.replace(/\/$/, '')}/${f}`)); else if (/\.\w+$/.test(p)) files.add(p);
       }
       if (asked && files.size === 0) throw new HarnessError('not_found', `None of these files is there: ${asked.join(', ')}. Correct the path.`);
-      return tried({ appDir, model: o.model, files: [...files].sort(), task: o.task, whole: false, ...(o.signal ? { signal: o.signal } : {}) });
+      const scope = { appDir, model: o.model, files: [...files].sort(), task: o.task, whole: false, ...(o.signal ? { signal: o.signal } : {}) };
+      return last.or({ ...scope, live: deps.paths.live, requests: state.requests() }, () => tried(scope));
     },
     async quick(dir, path) {
       const appDir = real(dir);

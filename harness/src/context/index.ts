@@ -8,12 +8,14 @@ import { anchorPicture } from './anchor.ts';
 import { appBlock, audienceOf } from './app-block.ts';
 import { BlockStore } from './blocks.ts';
 import { groupBlock } from './group-block.ts';
-import { handoverText, noteText } from './notes.ts';
+import { forGallery, forKit } from './kit-task.ts';
+import { concerns, handoverText, noteText } from './notes.ts';
 import { recentLooks } from './recent-looks.ts';
-import { prompt, roleBlock } from './role-block.ts';
+import { callTester, prompt, roleBlock } from './role-block.ts';
 import { forFixer, forScreen } from './screen-task.ts';
 import { renderSheet } from './sheet/index.ts';
 import { faultNote, taskBlock, type ScreenTests } from './task-block.ts';
+import { areaCalls, forTests } from './test-task.ts';
 import { clean, tokensOf } from './text.ts';
 
 export interface SkillText { name: string; text: string; /** the line by which a listed skill is chosen */ description?: string }
@@ -84,16 +86,18 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       // inside a user's change the change copy moves without notes, so nothing older may be sent
       const pinned = task.change === null;
       const app = await store.keep(`${task.phase} app ${audience}`, await appBlock(model, appDir, clean(await prompt('house-rules')), audience), notes, pinned);
-      const text = await store.keep(`${task.phase} role ${task.role}${thirdTry ? ' try3' : ''}`, await roleBlock(deps, role, thirdTry), notes, pinned);
+      const ofCalls = task.role === 'test-writer' && areaCalls(model, task).length > 0;
+      const text = await store.keep(`${task.phase} role ${task.role}${ofCalls ? ' calls' : ''}${thirdTry ? ' try3' : ''}`, await (ofCalls ? callTester() : roleBlock(deps, role, thirdTry)), notes, pinned);
       const shared = await store.keep(`${task.phase} group ${task.role} ${group.key}`, group.text, notes, pinned);
       const since = Math.min(app.revision, text.revision, shared.revision);
       // a look the user asked for is theirs: nothing is refused then (gate/judge/still.ts)
       const least = task.brief['wish'] ? null : deps.config.settings.quality?.look_axes_min ?? null;
       const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root, model.source.book_hash, least) : '';
-      const start = [...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task))];
+      const named = [...(faults ?? []).map((f) => `${f.file ?? ''} ${f.message}`), ...(findings ?? []).filter((f) => JSON.stringify(task.brief['findings'] ?? '').includes(f.id)).map((f) => `${f.where ?? ''} ${f.note}`)].join(' ');
+      const start = [...forTests(task, model), ...await forKit(task, appDir), ...await forGallery(task, appDir), ...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task), named)];
       const own = await taskBlock({
         start, task, role, model, appDir, paths: deps.paths, ...(deps.testsFor ? { testsFor: deps.testsFor } : {}),
-        notes: notes.filter((n) => n.revision > since).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
+        notes: notes.filter((n) => n.revision > since && (task.change !== null || concerns(n, task.role))).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),
       });
       const anchor = await anchorPicture(deps, task, model);
       const { pictures, words } = anchor ? { pictures: [anchor.picture], words: anchor.words } : await references(deps, task.role);
@@ -105,6 +109,7 @@ export function createContext(deps: ContextDeps): ContextBuilder {
     },
     sheet: (model, screen, reader) => renderSheet(model, screen, reader),
     noteText,
+    concerns,
     faultNote: (task, faults, o) => faultNote(task, faults, o.appDir, deps.paths),
     handover: handoverText,
   };

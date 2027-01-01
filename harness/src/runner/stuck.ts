@@ -46,6 +46,8 @@ export class Stuck {
   turn(): StuckVerdict {
     this.idleTurns = this.moved ? 0 : this.idleTurns + 1;
     this.moved = false;
+    // before the first file four turns of looking round are enough: the task message holds what the work needs
+    if (this.copy === 0 && this.idleTurns === 4) this.judge(3, 'Four turns and nothing written yet. Your task message holds what you need: write the files now, all of them in one reply, and then run check. What you are unsure of, check will tell you.');
     if (this.idleTurns === 8) this.judge(3, 'Eight turns without a changed file or a new check result. Write the next file now, or end with `cannot`.');
     if (this.idleTurns >= 16) this.judge(5, 'No progress for 16 turns.');
     const found = this.verdict;

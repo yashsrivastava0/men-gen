@@ -65,6 +65,19 @@ describe('the owner\'s reference pictures (design 2.1, 6.9)', () => {
   });
 });
 
+describe('a library the owner added by settings', () => {
+  it('is told to everybody who writes code with the runtime', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const sheet = join(paths.live, 'runtime/api-sheet.txt');
+    await writeFile(sheet, `${(await readFile(sheet, 'utf8')).trimEnd()}\n\nLIBRARIES THE OWNER ADDED: import them by name.\n- date-fns 4.1.0: dates\n`); // as addLibraries writes it
+    const screen = Object.keys(model.screens).sort()[0]!;
+    for (const role of ['screen', 'kit', 'calls', 'rules', 'fixer', 'editor'] as const) {
+      const built = await context.build(task({ role, ...(role === 'screen' ? { screen } : {}), brief: role === 'fixer' ? { paths: [`frontend/screens/${screen}/Screen.tsx`] } : {} }), { appDir: paths.live, model, notes: [] });
+      expect([role, JSON.stringify(built).includes('date-fns 4.1.0: dates')]).toEqual([role, true]);
+    }
+  });
+});
+
 describe('what was decided earlier (design 4.11)', () => {
   it('reaches a later worker whose block is written fresh, the user\'s wish first, an undone one not at all', async () => {
     const { model, paths, context } = await setUp(sampleNames[0]!);
@@ -211,8 +224,9 @@ describe('what the test writer is given (C1)', () => {
 describe('what a test writer of an area writes (C1)', () => {
   it('a calls area asks for one test of each write and guard only', async () => {
     const { model, paths, context } = await setUp(sampleNames[0]!);
-    const built = await context.build(task({ role: 'test-writer', kind: 'tests', area: 'calls/accounts' }), { appDir: paths.live, model, notes: [] });
-    expect(built.task).toContain('For each call that writes: one test that it saves what it should.');
+    const built = await context.build(task({ role: 'test-writer', kind: 'tests', area: 'calls/tasks' }), { appDir: paths.live, model, notes: [] });
+    expect(built.task).toMatch(/a test for each line here[\s\S]*\n- OP-\d+ \w+: what it saves/);
+    expect(built.system[1]).not.toContain('starting-states');
     expect(built.system[1]).toContain('startCalls');
   });
 });

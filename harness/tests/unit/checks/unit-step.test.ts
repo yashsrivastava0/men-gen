@@ -95,6 +95,20 @@ describe('the unit test step', () => {
     expect(runs).toBe(4);
   });
 
+  it('one file tests all parts: only the written ones asked about are run and counted', async () => {
+    const test = 'tests/generated/kit/kit.unit.test.tsx';
+    await put(test, `// ${app}\ndescribe("kit Card", () => {});\ndescribe("kit CardRow", () => {});\ndescribe("kit Chip", () => {});\n`);
+    await put('node_modules/.bin/jest', '');
+    await put('frontend/kit/Chip.tsx', 'STUB');
+    let asked: string[] = [];
+    const row = (fullName: string, status: string) => ({ status, fullName, failureMessages: status === 'failed' ? ['it broke'] : [] });
+    const report = JSON.stringify({ testResults: [{ name: join(app, test), status: 'failed', assertionResults: [row('kit Card draws: normal', 'failed'), row('kit CardRow draws: normal', 'pending'), row('kit Chip draws: normal', 'pending')] }] });
+    const seeing = { run: async (cmd: string[]) => { asked = cmd; return runner(report).run(cmd, {} as never); } } as unknown as Processes;
+    const result = await run(seeing, ['frontend/kit/Card.tsx', 'frontend/kit/Chip.tsx', 'frontend/kit/colours.ts'], (text) => text === 'STUB');
+    expect(asked[asked.indexOf('--testNamePattern') + 1]).toBe('^kit (Card) ');
+    expect(result).toMatchObject({ waiting: 1, ran: 1, problems: [{ file: test, symbol: 'kit Card draws: normal' }] });
+  });
+
   it('a part that is still the empty start waits without a run of the tool', async () => {
     await put('tests/generated/kit/Card.unit.test.tsx', '// a test\n');
     await put('frontend/kit/Card.tsx', 'STUB');

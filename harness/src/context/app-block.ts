@@ -1,9 +1,10 @@
 /** Block 2, the app text: what a worker of this kind must know of the app. No task, no path of this machine (design 6.2). */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { AppModel, TaskRecord } from '../contracts/index.ts';
+import type { AppModel, RoleName, TaskRecord } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
 import { kitLines } from './kit-lines.ts';
+import { concerns } from './notes.ts';
 import { commonErrors, shortSignature, thingLine } from './records.ts';
 import { signatures } from './signatures.ts';
 import { clean, cut, fence, line, oneLine } from './text.ts';
@@ -64,17 +65,17 @@ async function ruleSignatures(appDir: string): Promise<string> {
   return out.join('\n\n');
 }
 
-interface Kept { kind?: string; revision?: number; how?: string; wish?: string; understanding?: string; at?: string; undone_by?: string | null }
+interface Kept { kind?: string; area?: string; files?: string[]; revision?: number; how?: string; wish?: string; understanding?: string; at?: string; undone_by?: string | null }
 
 /**
  * What earlier shared changes decided (the look's use of colour, how the kit is put together, what a call returns), so a
  * later worker keeps to it. The user's wishes come first: they win, and they are the last to be cut.
  */
-async function decided(appDir: string): Promise<string> {
+async function decided(appDir: string, role: RoleName | undefined): Promise<string> {
   const folder = join(appDir, 'shared/changes');
   const files = (await listFiles(folder)).filter((f) => f.endsWith('.json')).sort();
   const all = await Promise.all(files.map((f) => readFile(join(folder, f), 'utf8').then((t) => JSON.parse(t) as Kept).catch(() => null)));
-  const kept = all.filter((n): n is Kept => !!n && !n.undone_by);
+  const kept = all.filter((n): n is Kept => !!n && !n.undone_by && (!role || concerns(n, role)));
   const wished = (n: Kept) => (n.kind === 'user_wish' ? 0 : 1);
   kept.sort((a, b) => wished(a) - wished(b) || (a.revision ?? 0) - (b.revision ?? 0) || (a.at ?? '').localeCompare(b.at ?? ''));
   const said = (n: Kept): string => (n.wish ? `the user asked: ${oneLine(n.wish)} Meant: ${oneLine(n.understanding ?? '')}` : oneLine(n.how ?? ''));
@@ -99,10 +100,11 @@ const CHAPTERS: Partial<Record<Audience, number[]>> = { screen: [3, 4, 5, 6, 7, 
 function runtimeFor(audience: Audience, sheet: string, model: AppModel): string {
   const wanted = CHAPTERS[audience];
   if (!wanted) return sheet;
-  return parted(sheet, /^(?=\d+\. [A-Z])/m).filter((part) => {
+  const [chapters = '', added = ''] = sheet.split(/^(?=LIBRARIES THE OWNER ADDED)/m); // no chapter of the runtime: for everybody who writes code
+  return [...parted(chapters, /^(?=\d+\. [A-Z])/m).filter((part) => {
     const n = Number(/^(\d+)\. /.exec(part)?.[1] ?? 0);
     return wanted.includes(n) && !(n === 8 && !Object.keys(model.phone).length);
-  }).map((part) => part.trimEnd()).join('\n\n');
+  }), ...(added ? [added] : [])].map((part) => part.trimEnd()).join('\n\n');
 }
 
 /** The house rules are written once, in sections that say whom they are for. */
@@ -120,6 +122,8 @@ const READER: Partial<Record<TaskRecord['role'], Audience>> = {
   screen: 'screen', example: 'screen', calls: 'server', backend: 'server', rules: 'rules', data: 'rows',
   'test-writer': 'tests', kit: 'kit', 'art-director': 'look', reviewer: 'eyes',
 };
+/** whose notes an audience is told of */
+const ROLE_OF: Partial<Record<Audience, RoleName>> = { screen: 'screen', server: 'calls', rules: 'rules', rows: 'data', tests: 'test-writer', kit: 'kit', look: 'art-director', eyes: 'reviewer' };
 export function audienceOf(task: TaskRecord): Audience {
   if (task.role !== 'fixer') return READER[task.role] ?? 'all';
   const paths = Array.isArray(task.brief['paths']) ? (task.brief['paths'] as string[]) : [];
@@ -143,7 +147,7 @@ const TOPICS: Record<Audience, Topic[]> = {
 export async function appBlock(model: AppModel, appDir: string, fixed: string, audience: Audience = 'all'): Promise<string> {
   const file = (path: string) => readFile(join(appDir, path), 'utf8').catch(() => '');
   const has = (topic: Topic) => TOPICS[audience].includes(topic);
-  const [base, runtime, kit, choices, rules] = await Promise.all([file('frontend/base/api.txt'), file('runtime/api-sheet.txt'), writtenKit(appDir), decided(appDir), ruleSignatures(appDir)]);
+  const [base, runtime, kit, choices, rules] = await Promise.all([file('frontend/base/api.txt'), file('runtime/api-sheet.txt'), writtenKit(appDir), decided(appDir, ROLE_OF[audience]), ruleSignatures(appDir)]);
   const open = names(model.components).filter((c) => !kit.names.includes(c));
   const section = (topic: Topic, title: string, lines: string[]): string[] => (has(topic) && lines.length ? ['', title, ...lines] : []);
   const book = [

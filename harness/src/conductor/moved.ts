@@ -35,7 +35,7 @@ export async function checkBuilder(p: Parts): Promise<void> {
   d.state.emit('build.changed', { status: 'paused', because: p.memory.moved });
 }
 
-/** What was blocked for this goes on, in new conversations over its files. */
+/** What was blocked for this goes on, in new conversations over its files: tools and rules may be others now. `work` tells them how it stands. */
 async function comeBack(p: Parts): Promise<void> {
   for (const t of p.d.state.tasks()) {
     if (t.status !== 'blocked' || t.brief.blocked_by !== 'versions') continue;
@@ -48,9 +48,15 @@ async function comeBack(p: Parts): Promise<void> {
 export async function moveOver(p: Parts): Promise<{ ok: boolean; say: string }> {
   const { d } = p;
   const build = d.state.build();
-  const now = p.memory.moved ? await d.builtWith?.(build.book_dir) : undefined;
+  const now = await d.builtWith?.(build.book_dir);
   if (!now) return { ok: false, say: 'Nothing has changed since this build began.' };
-  const moved = await d.gate.moveTemplate().catch((error: unknown) => ({ ok: false, say: messageOf(error) }));
+  const moved: { ok: boolean; say: string; nothing?: boolean } = await d.gate.moveTemplate().catch((error: unknown) => ({ ok: false, say: messageOf(error) }));
+  // the versions name only what stops a build from going on. A repaired file of the template stops nothing, and is taken when asked for
+  if (!p.memory.moved) {
+    if (moved.nothing) return { ok: false, say: 'Nothing has changed since this build began.' };
+    return moved.ok ? { ok: true, say: 'The build goes on with the builder of today.' }
+      : { ok: false, say: `I did not move this build over. ${moved.say} It goes on with the files it has.` };
+  }
   if (!moved.ok) {
     const say = `I did not move this build over. ${moved.say} Your published app stays as it is.`;
     p.memory.moved = say;

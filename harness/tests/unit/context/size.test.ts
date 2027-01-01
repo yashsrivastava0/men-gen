@@ -36,7 +36,7 @@ async function writeKit(appDir: string, model: AppModel): Promise<void> {
 
 /** Tokens before a job's first word: app, role, group and task, on the biggest sample book. Tool texts (about 7,000) and pictures come on top. */
 const LIMIT: Partial<Record<RoleName, number>> = {
-  screen: 70_000, 'test-writer': 65_000, reviewer: 65_000, kit: 45_000, calls: 42_000, rules: 42_000, 'art-director': 41_000, data: 36_000,
+  screen: 56_000, 'test-writer': 47_000, reviewer: 49_000, kit: 36_000, calls: 22_000, rules: 22_000, 'art-director': 30_000, data: 15_000,
 };
 
 describe('how much each job is given', () => {

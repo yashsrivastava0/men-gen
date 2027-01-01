@@ -3,7 +3,7 @@
  * (a phone's Sheet is TrueSheet, Sheet.tsx). The Modal keeps the focus inside and gives it back on the web; Escape,
  * Android back and a touch beside it close it, unless `held`.
  */
-import { useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -28,7 +28,11 @@ export interface SheetProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/** On the gallery page a dialog is drawn where it stands, without its veil: on top of everything it would hide the other parts. */
+export const InPlace = createContext(false);
+
 export function Overlay({ place, ...p }: SheetProps & { place: 'below' | 'middle' }) {
+  const here = useContext(InPlace);
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const move = useMotion(p.motion ?? 'enter');
@@ -46,6 +50,15 @@ export function Overlay({ place, ...p }: SheetProps & { place: 'below' | 'middle
   const shape: ViewStyle = place === 'below'
     ? { borderTopStartRadius: corner, borderTopEndRadius: corner, paddingBottom: theme.space(1) + insets.bottom, alignSelf: 'stretch' }
     : { borderRadius: corner, marginHorizontal: theme.space(1), paddingBottom: theme.space(1), width: '90%', maxWidth: 420, alignSelf: 'center' };
+  if (here) {
+    return open ? (
+      <View testID={p.testID} role="group" aria-label={p.label} className={p.className}
+        style={[{ padding: theme.space(1), gap: theme.space(1), borderRadius: corner, backgroundColor: theme.tone.card }, theme.elevation(2), p.style]}>
+        {p.children}
+        {p.foot}
+      </View>
+    ) : null;
+  }
   const content = (
     <View style={{ flex: 1, justifyContent: place === 'below' ? 'flex-end' : 'center', paddingTop: insets.top + theme.space(1) }}>
       {/* The veil has no place in the reading order: Escape, back and the buttons inside do the same. */}

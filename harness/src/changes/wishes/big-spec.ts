@@ -35,12 +35,12 @@ function answerOf(raw: string): { understanding: string; operations: ModelOp[] }
   }
 }
 
-/** Two tries: the second is told why the first was refused. Null: no plan that the app can take. */
-export async function writeSpec(deps: ChangesDeps, change: ChangeRecord, model: AppModel, understood: string, signal: AbortSignal): Promise<Reading | null> {
+/** Two tries: the second is told why the first was refused, and made by the strong model. Null: no plan that the app can take. */
+export async function writeSpec(deps: ChangesDeps, change: ChangeRecord, model: AppModel, understood: string, signal: AbortSignal): Promise<{ reading: Reading; model: AppModel } | null> {
   const build = deps.state.build();
   let refused = '';
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const reply = await deps.modelPort.ask('editor', { build: build.id, phase: build.phase, role: 'editor', task: null, conversation: newId('cnv'), group: null, priority: 0 }, {
+    const reply = await deps.modelPort.ask(attempt ? 'fixer-try3' : 'editor', { build: build.id, phase: build.phase, role: 'editor', task: null, conversation: newId('cnv'), group: null, priority: 0 }, {
       system: system(model.app.languages, deps.models.help?.('code') ?? ''),
       user: `<wish>${change.wish}</wish>\n<understood>${understood}</understood>\n<app>\n${indexOf(model)}\n</app>${refused ? `\nYour last plan was refused: ${refused}\nWrite the whole list again, corrected.` : ''}`,
     });
@@ -52,7 +52,7 @@ export async function writeSpec(deps: ChangesDeps, change: ChangeRecord, model: 
     const added = Object.keys(applied.model.screens).filter((id) => !model.screens[id]);
     if (added.length > NEW_SCREENS) { refused = `${added.length} new screens are more than ${NEW_SCREENS}`; continue; }
     const kind = added.length ? 'new_screen' : answer.operations.some((o) => o.op === 'thing.add' || o.op === 'field.add') ? 'data' : 'behaviour';
-    return { kind, understanding: answer.understanding || understood, operations: answer.operations, screens: added, question: null, overrides: [], answer: '', version: null };
+    return { model: applied.model, reading: { kind, understanding: answer.understanding || understood, operations: answer.operations, screens: added, question: null, overrides: [], answer: '', version: null } };
   }
   deps.state.log({ kind: 'error', result: 'fail', what: 'change', change: change.id, message: `no plan for the new piece: ${refused}` });
   return null;

@@ -17,6 +17,9 @@ import type { Page } from 'playwright';
 
 const MIN_TARGET = 44;
 const TALLEST = 3000;
+/** The gallery is long and read part by part: the whole of it, cut into columns this high, so that one picture shows every part at a size that can be judged. */
+const COLUMN = 1500;
+const GALLERY_TALLEST = COLUMN * 4;
 /** The page of parts (template/runtime/shell `kitGallery`): a page of the app, no screen of the book, so it has no starting state. */
 const GALLERY = '__kit';
 const rootIdOf = (screen: string): string => (screen === GALLERY ? 'kit_gallery' : screen);
@@ -71,8 +74,10 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       let picture = null;
       let shot: string | null = null;
       if (!o.words_only) {
-        if (o.full_page) await growToContent(page, rootIdOf(o.screen), DEVICES[device].width);
-        const raw = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
+        const gallery = o.screen === GALLERY;
+        if (o.full_page || gallery) await growToContent(page, rootIdOf(o.screen), DEVICES[device].width, gallery ? GALLERY_TALLEST : TALLEST);
+        const shotOf = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
+        const raw = gallery ? await inColumns(shotOf) : shotOf;
         const side = deps.config.settings.pictures.max_side_px;
         const png = await sharp(raw).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
         picture = { mime: 'image/png' as const, base64: png.toString('base64') };
@@ -101,9 +106,22 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
 }
 
 /** A long screen scrolls in its own area, so a full-page shot misses it: the window grows to hold it. */
-async function growToContent(page: Page, screen: string, width: number): Promise<void> {
+async function growToContent(page: Page, screen: string, width: number, tallest: number): Promise<void> {
   const more = await rootOf(page, screen).evaluate((root) => Math.max(0, ...[root, ...root.querySelectorAll('*')].map((e) => e.scrollHeight - e.clientHeight))).catch(() => 0);
   const height = page.viewportSize()?.height ?? 740;
-  if (more > 0) await page.setViewportSize({ width, height: Math.min(TALLEST, height + more) });
+  if (more > 0) await page.setViewportSize({ width, height: Math.min(tallest, height + more) });
   await idle(page);
+}
+
+/** A long picture as columns side by side. */
+async function inColumns(png: Buffer): Promise<Buffer> {
+  const { width, height } = await sharp(png).metadata();
+  const count = Math.ceil(height / COLUMN);
+  if (count < 2) return png;
+  const gap = 12;
+  const parts = await Promise.all(Array.from({ length: count }, async (_, i) => ({
+    left: i * (width + gap), top: 0,
+    input: await sharp(png).extract({ left: 0, top: i * COLUMN, width, height: Math.min(COLUMN, height - i * COLUMN) }).toBuffer(),
+  })));
+  return sharp({ create: { width: count * width + (count - 1) * gap, height: COLUMN, channels: 3, background: '#808080' } }).composite(parts).png().toBuffer();
 }

@@ -24,9 +24,12 @@ const LIMIT_MS = 600_000;
 const BUNDLERS = isSmallMachine() ? 1 : 2;
 const SKIP = ['node_modules', '.git', '.out', '.expo', 'dist'];
 const NOT_IN_THE_APP = /^(tests|spec|backend)\//;
+/** Nor the server's own code: metro.config.js shuts these folders out, so new calls or demo rows need no new bundle. */
+const NOT_IN_THE_BUNDLE = /^(tests|spec|backend|shared\/(calls|demo)|runtime\/(server|testing))\//;
 
-export async function sourceKey(appDir: string, mode: BuildMode): Promise<string> {
-  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_APP.test(f));
+/** Of all the running app is made of, its server too; with `NOT_IN_THE_BUNDLE` of the web bundle alone. */
+export async function sourceKey(appDir: string, mode: BuildMode, not = NOT_IN_THE_APP): Promise<string> {
+  const files = (await listFiles(appDir, SKIP)).filter((f) => !not.test(f));
   const lines = await Promise.all(files.map(async (f) => `${f} ${await sha256File(join(appDir, f))}`));
   return sha256([mode, ...lines].join('\n')).slice(0, 24);
 }
@@ -55,7 +58,7 @@ const MODE = 'EXPO_PUBLIC_MDE_MODE';
  */
 async function lay(appDir: string, bench: string, mode: BuildMode): Promise<void> {
   await mkdir(bench, { recursive: true });
-  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_APP.test(f));
+  const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_BUNDLE.test(f));
   const wanted = new Set(files);
   for (const old of await listFiles(bench, SKIP)) if (!wanted.has(old)) await removeBoxPath(bench, old);
   await Promise.all(files.map(async (f) => {
@@ -114,23 +117,23 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
   async function build(appDir: string, o: BuildOptions): Promise<BuildResult> {
     o.signal?.throwIfAborted();
     const mode = o.mode ?? (appDir === paths.staging || appDir === paths.live ? 'preview' : 'test');
-    const key = await sourceKey(appDir, mode);
+    const key = await sourceKey(appDir, mode, NOT_IN_THE_BUNDLE);
     const webDir = join(appDir, '.out', 'web');
-    const app: BuiltApp = { dir: appDir, webDir, key };
+    const app: BuiltApp = { dir: appDir, webDir, key: await sourceKey(appDir, mode) };
     while (exporting.has(key)) await exporting.get(key);
     o.signal?.throwIfAborted();
     let free = (): void => {};
     exporting.set(key, new Promise<void>((done) => { free = done; })); // claimed before anything else is awaited
     try {
-      return await make(app, mode, o);
+      return await make(app, key, mode, o);
     } finally {
       exporting.delete(key);
       free();
     }
   }
 
-  async function make(app: BuiltApp, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
-    const { dir: appDir, key } = app;
+  async function make(app: BuiltApp, key: string, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
+    const { dir: appDir } = app;
     // the app's own code writes .out from inside its box: no link there is followed (core/box-files.ts)
     const isBuilt = (): Promise<boolean> => hasBoxFile(appDir, '.out/web/index.html');
     const here = await readBoxFile(appDir, MARK).catch(() => '');
@@ -141,7 +144,7 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
     const kept = join(cache, key);
     if (await exists(join(kept, 'index.html'))) {
       await utimes(kept, new Date(), new Date());
-      await give(kept, app);
+      await give(kept, appDir, key);
       return { ok: true, app };
     }
 
@@ -179,18 +182,18 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
       if (result.timedOut) return { ok: false, problems: [problem('build', `did-not-run: the web build took longer than ${LIMIT_MS / 60_000} minutes`)] };
       if (!good) return { ok: false, problems: parseBuildErrors(output, appDir) };
       await keep(bench, kept);
-      await give(kept, app);
+      await give(kept, appDir, key);
       if (BUNDLERS > 1) await keepSeed(metro, seed).then(() => prune(dirname(seed), KEEP_METRO)).catch(() => undefined); // a speed-up only
       return { ok: true, app };
     });
   }
 
   /** A kept export becomes the app's own, and the mark says of which sources it is. */
-  async function give(kept: string, app: BuiltApp): Promise<void> {
+  async function give(kept: string, appDir: string, key: string): Promise<void> {
     const aside = `${kept}.${newId('pub').slice(4)}.out`;
     await copy(kept, aside);
-    await moveIntoBox(aside, app.dir, '.out/web');
-    await writeBoxFile(app.dir, MARK, app.key);
+    await moveIntoBox(aside, appDir, '.out/web');
+    await writeBoxFile(appDir, MARK, key);
   }
 
   async function keep(bench: string, kept: string): Promise<void> {

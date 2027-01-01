@@ -13,13 +13,16 @@ const LIMIT_MS = 300_000;
 
 interface JestAnswer { testResults: { name: string; message?: string; status?: string; assertionResults: { status: string; fullName: string; failureMessages?: string[] }[] }[] }
 
+const KIT_TEST = 'tests/generated/kit/kit.unit.test.tsx';
+const partOf = (file: string): string => file.split('/')[2]!.replace(/\.[jt]sx?$/, '');
+
 export function testFoldersFor(files: string[]): string[] {
   const out = new Set<string>();
   for (const f of files) {
     const kind = kindOf(f);
     if (kind === 'rule') ['tests/rules/', 'tests/generated/rules/'].forEach((d) => out.add(d));
     if (kind === 'call') { out.add(`tests/calls/${f.split('/')[2]}/`); out.add(`tests/generated/calls/${f.split('/')[2]}/`); }
-    if (kind === 'kit') out.add(`tests/generated/kit/${f.split('/')[2]!.replace(/\.[jt]sx?$/, '')}.`);
+    if (kind === 'kit') { out.add(KIT_TEST); out.add(`tests/generated/kit/${partOf(f)}.`); } // the second: an app made before one file tested all parts
   }
   return [...out].sort();
 }
@@ -81,17 +84,24 @@ async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   // component tests run in Jest, rules and calls in Vitest (the template's settings); both answer in the same form
   const component: string[] = []; const plainTests: string[] = [];
   const total = { problems: [] as Problem[], waiting: 0, ran: 0 };
+  // a part that is still the empty start skips itself: known without a minute of Jest
+  const parts: string[] = [];
+  const all = here.includes(KIT_TEST) ? await readFile(join(o.appDir, KIT_TEST), 'utf8') : null;
+  for (const part of [...new Set(o.files.filter((f) => kindOf(f) === 'kit').map(partOf))].sort()) {
+    if (all ? !all.includes(`describe("kit ${part}"`) : !here.includes(`tests/generated/kit/${part}.unit.test.tsx`)) continue; // a helper file of a part
+    if (await partIsStub(o, part)) total.waiting += 1;
+    else parts.push(part);
+  }
   for (const f of here) {
     if (!f.includes('.unit.test.')) plainTests.push(f);
-    else if (await partIsStub(o, f)) total.waiting += 1; // it skips itself: known without a minute of Jest
-    else component.push(f);
+    else if (f === KIT_TEST ? parts.length : !all && parts.some((part) => f === `tests/generated/kit/${part}.unit.test.tsx`)) component.push(f);
   }
   const sets = [component, plainTests];
   for (const [i, files] of sets.entries()) {
     if (!files.length) continue;
-    const key = await inputsOf(o.appDir, files, i === 0 ? NOT_OF_A_PART : NOT_OF_A_RULE);
+    const key = `${await inputsOf(o.appDir, files, i === 0 ? NOT_OF_A_PART : NOT_OF_A_RULE)} ${i === 0 ? parts.join(' ') : ''}`;
     const known = passed.get(key);
-    const answer = known ?? await runSet(o, i === 0 ? 'jest' : 'vitest', files);
+    const answer = known ?? await runSet(o, i === 0 ? 'jest' : 'vitest', files, i === 0 && all ? parts : []);
     if ('why' in answer) return answer;
     if (!answer.problems.length) passed.set(key, answer);
     total.problems.push(...answer.problems); total.waiting += answer.waiting; total.ran += answer.ran;
@@ -99,14 +109,14 @@ async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   return total;
 }
 
-async function runSet(o: { appDir: string; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+async function runSet(o: { appDir: string; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }, tool: 'jest' | 'vitest', here: string[], parts: string[]): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
   const program = join(o.appDir, 'node_modules/.bin', tool);
   if (!(await exists(program))) return { why: `${tool} is not in the libraries of the copy` };
   // The answer goes to a file: Vitest 5 writes its JSON report to a file, not to the output.
   const answers = `.out/unit-${tool}.json`;
   const report = join(o.appDir, answers);
   await inBoxFolder(o.appDir, '.out', (at) => rm(join(at, `unit-${tool}.json`), { recursive: true, force: true }), { make: true }); // the answer of an earlier run is never read as this one's
-  const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', `--outputFile=${report}`, '--silent', '--forceExit', '--runTestsByPath', ...here]
+  const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', `--outputFile=${report}`, '--silent', '--forceExit', ...(parts.length ? ['--testNamePattern', ofParts(parts).source] : []), '--runTestsByPath', ...here]
     : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', `--outputFile=${report}`, ...here];
   let run;
   try {
@@ -124,6 +134,7 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
     const path = relative(o.appDir, file.name).split(sep).join('/');
     if (!file.assertionResults.length && file.status === 'failed') problems.push(problem('unit', path, null, `The test file did not start: ${plain(file.message ?? '')}`));
     for (const t of file.assertionResults) {
+      if (parts.length && !ofParts(parts).test(t.fullName)) continue; // another part, which nobody asked about
       const message = plain(t.failureMessages?.[0] ?? '');
       // a test asserts on what the call answers, not on why: an unwritten handler is known from its file
       if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && (unwritten.has(callArea(path)) || /not[ _]built/i.test(message)))) { waiting += 1; continue; }
@@ -133,11 +144,10 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   }
   return { problems, waiting, ran };
 }
-const partIsStub = async (o: UnitInput, test: string): Promise<boolean> => {
-  const part = /^tests\/generated\/kit\/(\w+)\.unit\.test\./.exec(test)?.[1];
-  const source = part ? await readFile(join(o.appDir, 'frontend/kit', `${part}.tsx`), 'utf8').catch(() => null) : null;
-  return source !== null && o.isStub(source);
-};
+const partIsStub = async (o: UnitInput, part: string): Promise<boolean> =>
+  o.isStub(await readFile(join(o.appDir, 'frontend/kit', `${part}.tsx`), 'utf8').catch(() => ''));
+/** The tests of these parts, by the name the generator gives them. */
+const ofParts = (parts: string[]): RegExp => new RegExp(`^kit (${parts.join('|')}) `);
 
 /** What a component test can neither import nor be set up with: screens, routes, other tests, demo rows and all of the server. */
 const NOT_OF_A_PART = /^(frontend\/screens|app|backend|spec|data|dist|shared\/(calls|demo|generated\/(server|demo)))\/|^tests\/(?!generated\/)|^shared\/generated\/(uses|manifest)\.json$/;

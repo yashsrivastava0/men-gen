@@ -43,7 +43,7 @@ flowchart LR
 
 ## 7.3 What `check` does
 
-Cheap steps first. A step that could not run says so.
+Cheap steps first. A step that could not run says so. A pass stands until something the checks read has changed (`src/checks/unchanged.ts`), so `done` right after a clean `check` does not run it all again; a failure is always looked at again.
 
 | Step | Asks |
 | --- | --- |
@@ -162,7 +162,7 @@ A separate conversation and a strong model. It can run far ahead of the screen w
 3. Every test starts with its line or record: `// T-113 (SCR-007.t6, RUL-901, RUL-044)`.
 4. `check` for tests: compiles; each line exists; each state fits the generated types; each ID is on the sheet; no `test.only`, `test.skip`, fixed sleeps, style or class assertions, or reaching into the app's insides.
 5. **Every state is loaded once** on the gate's build. A state that cannot be built goes back to the test writer and is nobody's try.
-6. **Red first:** each test must fail on the empty placeholder **and on a shell** (every part drawn, nothing working), which code generates. One that passes either ("no error shows") is refused.
+6. **Red first:** each test must fail on the empty placeholder **and on a shell** (every part drawn, nothing working), which code generates. One that passes either ("no error shows") is refused. In the two apps every page that is not built yet is empty, so all writers of a version share the same two web builds, made ahead while they write; a built page stays real.
 7. **A second model** compares the money, permission and saved-data tests with their book lines, so a wrong expected value is caught.
 8. `done` lists lines covered and lines left out with the reason. The gate passes a test task when its tests compile and fail as in step 6. They are published before the screen is built, are never in the screen worker's copy, and are then frozen (section 7.18 changes them). Inside a change the test writer commits them into the change copy, and they are published with the change.
 
@@ -290,7 +290,7 @@ A `testID` turns off view flattening ([docs](https://reactnative.dev/docs/view))
 | repeated item | `SCR-006.done:task-1` (spec ID, colon, entity ID), never a list position |
 | layout and decoration | none |
 
-- Every kit part passes `testID` down. A kit test proves it (react-native-web renders it as `data-testid`).
+- Every kit part passes `testID` down. A kit test proves it (react-native-web renders it as `data-testid`). One generated file, `tests/generated/kit/kit.unit.test.tsx`, draws all parts: each file more loads React Native again.
 - **On the web the screens behind stay in the page.** Every test lookup is scoped to the focused screen, and a jump is proven by which screen is in front, not by an ID existing somewhere.
 
 ## 7.13 Pictures and layout

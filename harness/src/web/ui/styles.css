@@ -33,7 +33,7 @@ progress { width: 90px; height: 5px; appearance: none; border: 0; background: va
 .phases { display: flex; gap: 16px; font-size: 13px; color: var(--soft); flex-wrap: wrap; }
 .phases li { padding-top: 6px; border-top: 3px solid var(--line); min-width: 44px; } .phases .is-done { border-color: var(--good); } .phases .is-running { border-color: var(--work); color: var(--ink); font-weight: 600; }
 .turn { grid-column: 1 / -1; background: var(--turn-ground); border-block: 1px solid var(--turn); padding: 14px 24px; display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; max-height: 38dvh; overflow: auto; } .turn h2 { color: var(--turn); }
-.asks { display: grid; gap: 16px; } .ask { display: grid; gap: 8px; max-width: 75ch; } .own { display: flex; gap: 8px; } .own input { flex: 1; min-width: 0; }
+.asks { display: grid; gap: 16px; } .ask { display: grid; gap: 8px; max-width: 75ch; } .ask > p { white-space: pre-line; } .own { display: flex; gap: 8px; } .own input { flex: 1; min-width: 0; }
 .work { min-height: 0; display: flex; flex-direction: column; min-width: 0; }
 .tabs { display: flex; gap: 22px; padding: 0 24px; border-bottom: 1px solid var(--line); overflow-x: auto; flex: none; }
 .tabs button { background: none; border: 0; border-radius: 0; padding: 9px 0; color: var(--soft); white-space: nowrap; border-bottom: 2px solid transparent; } .tabs button[aria-selected=true] { color: var(--ink); border-color: var(--ink); font-weight: 600; } #tab-talk { display: none; }

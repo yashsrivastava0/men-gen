@@ -16,6 +16,7 @@ import { Stepper } from './controls/Stepper';
 import { MeshSurface } from './effects/MeshSurface';
 import { Column, Row } from './layout/pieces';
 import { Txt } from './layout/Txt';
+import { InPlace } from './overlay/Overlay';
 import { CouldNotLoad, Empty } from './states/places';
 import { MapView } from './map/MapView';
 import { ButtonBase } from './press/ButtonBase';
@@ -74,6 +75,9 @@ function Moment() {
     </Column>
   );
 }
+
+/** Around the whole gallery: dialogs and sheets stand among the other parts. */
+export const Around = ({ children }: { children: ReactNode }) => <InPlace value>{children}</InPlace>;
 
 export const readyParts = [
   part('Segmented', () => <Choices />),

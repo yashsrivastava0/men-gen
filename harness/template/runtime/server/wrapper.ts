@@ -1,7 +1,7 @@
 /** One way for every call (design 3.5): the seven steps, in this order. */
 import type { CallLogRow, CallSpec, Envelope } from '../contract';
 import type { Clock } from './clock';
-import { asFailure, CallFailure, statusOf } from './errors';
+import { asFailure, CallFailure, crashCode, statusOf } from './errors';
 import type { Faults } from './faults';
 import { newId } from './ids';
 import { blank, describeError, type Log, request, type RequestInfo } from './log';
@@ -32,7 +32,7 @@ export async function runCall(c: CallContext, r: CallRequest): Promise<CallAnswe
     } catch (e) {
       const failure = forced && e instanceof CallFailure && e.code === forced ? e : asFailure(spec, e);
       if (!failure) error = e;
-      answer = { ok: false, code: failure?.code ?? 'failed', value: failure?.value ?? null };
+      answer = { ok: false, code: failure?.code ?? crashCode(spec), value: failure?.value ?? null };
     }
     const lost = forced === '';
     const status = answer.ok ? 200 : statusOf(spec, answer.code);
