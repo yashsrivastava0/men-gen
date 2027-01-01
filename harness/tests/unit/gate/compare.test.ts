@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { checklist } from '../../../src/checks/checklist.ts';
 import type { AppModel, ModelPort, ScreenModel } from '../../../src/contracts/index.ts';
-import { systemClock } from '../../../src/core/index.ts';
+import { HarnessError, systemClock } from '../../../src/core/index.ts';
 import { createGate, type GateDeps } from '../../../src/gate/index.ts';
 import { answerOf } from '../../../src/gate/judge/compare.ts';
 import { createModelPort, createPracticeModel, type PracticeRequest } from '../../../src/models/index.ts';
@@ -66,6 +66,24 @@ describe('a test writer’s money test', () => {
     const { verdict } = await judging(second('These look mostly fine to me.'))();
     expect([verdict.verdict, w.calls.moves, asked.length]).toEqual(['did-not-run', 0, 2]); // asked once more, in plainer words
     expect(text(asked[1]!)).toContain('nothing else');
+  });
+  test('an empty answer is asked once more, and the second answer counts', async () => {
+    let n = 0;
+    const ask = (async (_job: unknown, _who: unknown, prompt: { user: string }) => {
+      n += 1;
+      if (n === 1) throw new HarnessError('model', 'The model did not answer the question for test-compare: the answer was empty');
+      expect(prompt.user).toContain('nothing else');
+      return { text: 'yes', cost_micro_usd: 0 };
+    }) as ModelPort['ask'];
+    expect([(await judging(ask)()).verdict.verdict, n]).toEqual(['pass', 2]);
+  });
+  test('two empty answers are said as not run, and an empty purse is not asked twice', async () => {
+    for (const [code, times] of [['model', 2], ['budget', 1]] as const) {
+      let n = 0;
+      const { verdict } = await judging((async () => { n += 1; throw new HarnessError(code, 'the answer was empty'); }) as ModelPort['ask'])();
+      expect([verdict.verdict, n]).toEqual(['did-not-run', times]);
+      expect(verdict.text).toContain('the answer was empty');
+    }
   });
   test('the answer of a talkative model is read only where it is clear', () => {
     const ids = new Set(['SCR-1.t1']);

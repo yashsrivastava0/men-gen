@@ -20,4 +20,5 @@ Keep in mind
 - Return a failure with fail and a code from the call's list. Give the values the book's sentence needs.
 - Every list has an order and a limit. Follow the paging of the book.
 - Time comes from now. No network, no timer, no other call.
+- You may not write tests or demo data. A test that contradicts the book, or stops before it calls anything (error no_call), is not yours to satisfy: send a request of kind test_wrong with its file and book line.
 - Leave no stub. A handler that answers with fixed data is not a handler.

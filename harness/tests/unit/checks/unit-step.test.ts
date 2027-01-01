@@ -42,6 +42,12 @@ describe('the unit test step', () => {
     expect(await run(runner(answer('passed')))).toEqual({ problems: [], waiting: 0, ran: 1 });
   });
 
+  it('says first that a test stopped before any call: then the handler is not at fault', async () => {
+    const both = JSON.stringify({ testResults: [{ name: join(app, RULE_TEST), status: 'failed', assertionResults: [{ status: 'failed', fullName: 'cancels', failureMessages: ['expected null not to be null', 'Error: error no_call: no handler can make it pass. Use startCalls({ base, now, rows }).\n    at x'] }] }] });
+    const got = await run(runner(both));
+    expect('problems' in got && got.problems[0]!.message).toBe('cancels: error no_call: no handler can make it pass. Use startCalls({ base, now, rows }). It said: expected null not to be null');
+  });
+
   it('a copy with no tests borrows those in reach from live, runs them and removes them again', async () => {
     const part = 'tests/generated/kit/Card.unit.test.tsx';
     await put(part, '// a test\n');

@@ -102,7 +102,7 @@ export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { n
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
 const AREA_TESTS: Record<string, string> = {
-  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule.',
+  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule. Write the situation a test needs in rows of its own (startCalls): a test that searches the demo data for one and finds none can never pass, and is sent back.',
   rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
   journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
 };
@@ -128,11 +128,13 @@ function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefine
 /** A test writer asked about a test that exists: what it may change, and that "it is right" is a full answer. */
 function judging(task: TaskRecord): string {
   if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
-  const folder = `tests/${task.screen ?? 'journeys'}`;
+  const folder = `tests/${task.screen ?? task.area ?? 'journeys'}`;
+  const units = /^tests\/(calls|rules)(\/|$)/.test(folder);
   return [
     '# Judging a test that exists',
     'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
-    `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
+    'If the test is right and only shared/demo/ lacks rows that the book says are there, change nothing and write one line in done.decisions: "starting data missing: <the rows, with their values>". They are then added for it.',
+    units ? 'These tests start from the data they name in startCalls({ base, now, rows }). A test that looks for a situation no demo set holds can never pass: give it that situation in rows, and keep what it expects. Keep every test and its line number.' : `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
   ].join('\n');
 }
 

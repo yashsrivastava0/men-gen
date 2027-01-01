@@ -24,3 +24,6 @@ export const earlierTries = (logs: string, fault: string): Promise<string[]> => 
 export async function addTry(logs: string, fault: string, what: string): Promise<void> {
   await writeAtomic(triesFile(logs, fault), JSON.stringify([...(await earlierTries(logs, fault)), what]));
 }
+
+/** Said by `template/runtime/testing/vitest-setup.ts` of a call test that failed before it acted on the app; '' when none of the messages says so. */
+export const noCallIn = (messages: string[]): string => /error no_call: [^\n]*?rows \}\)\./.exec(messages.join('\n'))?.[0] ?? '';

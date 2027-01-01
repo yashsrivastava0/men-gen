@@ -2,7 +2,7 @@
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
-import { exists, listFiles, messageOf, readJson, sha256, sha256File } from '../../core/index.ts';
+import { exists, listFiles, messageOf, noCallIn, readJson, sha256, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
 
 /** Component tests that passed, by what they ran against (design 7.15 does the same for screens). They take 12 s a run. */
@@ -118,7 +118,8 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
     const path = relative(o.appDir, file.name).split(sep).join('/');
     if (!file.assertionResults.length && file.status === 'failed') problems.push(problem('unit', path, null, `The test file did not start: ${plain(file.message ?? '')}`));
     for (const t of file.assertionResults) {
-      const message = plain(t.failureMessages?.[0] ?? '');
+      const noCall = noCallIn(t.failureMessages ?? []);
+      const message = `${noCall ? `${noCall} It said: ` : ''}${plain(t.failureMessages?.[0] ?? '')}`;
       // a test asserts on what the call answers, not on why: an unwritten handler is known from its file
       if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && (unwritten.has(callArea(path)) || /not[ _]built/i.test(message)))) { waiting += 1; continue; }
       ran += 1;

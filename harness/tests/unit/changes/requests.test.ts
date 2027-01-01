@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestItem } from '../../../src/contracts/index.ts';
+import type { RequestItem, TaskRecord } from '../../../src/contracts/index.ts';
 import { createRequests, guardSharedChange } from '../../../src/changes/index.ts';
 import { smallModel, world } from './fakes.ts';
 
@@ -91,6 +91,43 @@ describe('requests', { timeout: 60_000 }, () => {
     expect((await Promise.all(answers)).map((x) => x.status)).toEqual(['timeout', 'timeout']);
     expect(w.state.task(a.id).degraded).toHaveLength(1);
     expect(await service.tick()).toEqual([]);
+  });
+  const disputed: RequestItem = { kind: 'test_wrong', what: 'the test finds no class with people waiting', why: 'no demo set holds one', book_ref: 'RUL-003.t1' };
+  it('a dispute without a screen goes to who may change that very test', async () => {
+    const lease = async (asker: Partial<TaskRecord>, item = disputed) => {
+      const w = await world();
+      await w.put(w.paths.live, 'tests/calls/bookings/bookings.test.ts', "test('RUL-003.t1 cancels', () => {});");
+      await w.put(w.paths.live, 'tests/rules/rules.test.ts', "test('RUL-003.t10 counts', () => {});");
+      const service = createRequests(w.deps);
+      void service.make(await w.add({ screen: null, ...asker }), [item], go());
+      await w.settleDown();
+      const [judge] = await service.tick();
+      return [judge!.area, judge!.lease];
+    };
+    expect(await lease({ role: 'calls', kind: 'calls', area: 'bookings' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]);
+    expect(await lease({ role: 'rules', kind: 'rules' })).toEqual(['rules', ['tests/rules/']]);
+    expect(await lease({ role: 'shared-fixer', area: 'behaviour' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]); // found by its line
+    expect(await lease({ role: 'calls', area: 'me' }, { ...disputed, what: 'tests/calls/bookings/bookings.test.ts is wrong' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]);
+  });
+  it('a right test whose demo rows are missing becomes work on the demo data, and the asker waits for that', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const answer = service.make(await w.add({ screen: null, role: 'calls', area: 'bookings', lease: ['shared/calls/bookings/'], holds_lease: true }), [disputed], go());
+    await w.settleDown();
+    const [partial] = await service.tick();
+    const judge = await w.add({ ...partial, status: 'running' });
+    const said = { ...notes(['starting data missing: one booked Booking in CLS-02 for MEM-003']), summary: 'The test is right.' };
+    await w.state.saveTask({ ...judge, status: 'done', outcome: { kind: 'done', say: '', notes: said, commit: null } });
+    await w.settleDown();
+    const [fixer, ...more] = await service.tick();
+    expect(more).toEqual([]);
+    expect(fixer).toMatchObject({ role: 'shared-fixer', area: 'behaviour', brief: { wanted: [{ what: expect.stringContaining('one booked Booking in CLS-02') }] } });
+    expect(fixer!.lease).toContain('shared/demo/');
+    await w.state.saveTask({ ...w.state.task(judge.id), copy: null }); // a late save of the judge answers nothing
+    await w.settleDown();
+    const done = await w.add({ ...fixer, status: 'done' });
+    await service.settle(done, 'done', notes([]), 2);
+    expect(await answer).toMatchObject({ status: 'answered', revision: 2 });
   });
   it('a disputed test goes to a strong worker that did not write the screen; the limit holds', async () => {
     const w = await world();

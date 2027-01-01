@@ -1,7 +1,7 @@
 /** Vitest for tests/rules, tests/calls and tests/generated: the same result form as the browser tests. */
 import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { HARNESS_ROOT, exists, listFiles, newId } from '../core/index.ts';
+import { HARNESS_ROOT, exists, listFiles, newId, noCallIn } from '../core/index.ts';
 import { clean, short, testsRoot } from './common.ts';
 import type { TrialDeps } from './common.ts';
 import { broken, facts, named, summarise } from './report.ts';
@@ -10,6 +10,13 @@ import type { TestRun } from './types.ts';
 
 interface VitestReport { testResults?: { name: string; message?: string; assertionResults?: { title: string; fullName: string; status: string; duration?: number; failureMessages?: string[] }[] }[] }
 const LIMIT_MS = 300_000;
+
+/** The first message is the failure; that the test never acted on the app (vitest-setup.ts) is said before it. */
+function failure(messages: string[]): ReturnType<typeof facts> {
+  const first = facts(messages[0] ?? '');
+  const noCall = noCallIn(messages);
+  return noCall ? { ...first, message: short(`${noCall} It said: ${first.message}`, 600) } : first;
+}
 
 export function createRunUnits(deps: TrialDeps) {
   /** `from`: filled with the file of each result, so that only the failing files are run again */
@@ -33,7 +40,7 @@ export function createRunUnits(deps: TrialDeps) {
           const base = { ...named(a.fullName, a.title, '', null), ms: Math.round(a.duration ?? 0) };
           const result: TestResult = a.status === 'passed' ? base
             : a.status !== 'failed' ? { ...base, verdict: 'did-not-run', message: 'the test was skipped' }
-            : { ...base, verdict: 'fail', ...facts(clean(a.failureMessages?.[0] ?? '', o.appDir)) };
+            : { ...base, verdict: 'fail', ...failure((a.failureMessages ?? []).map((m) => clean(m, o.appDir))) };
           o.from?.set(result, file.name);
           return result;
         });

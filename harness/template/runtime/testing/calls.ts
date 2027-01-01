@@ -18,6 +18,11 @@ export interface CallWorld extends Omit<ServerLink, 'clock' | 'url'> {
 
 const START_LIMIT_MS = 30_000;
 
+/** What the tests of this file did, read by vitest-setup.ts: a test that fails before it acts says nothing about a handler. */
+export interface Acted { worlds: number; acts: number }
+const KEY = Symbol.for('app.calls.acted');
+export const acted = ((globalThis as Record<symbol, unknown>)[KEY] ??= { worlds: 0, acts: 0 }) as Acted;
+
 export async function startCalls(first: StartingState = { base: 'typical' }, options: { app?: string; store?: 'memory' | 'pg' } = {}): Promise<CallWorld> {
   const app = options.app ?? process.cwd();
   const data = await mkdtemp(join(tmpdir(), 'app-calls-'));
@@ -54,11 +59,17 @@ export async function startCalls(first: StartingState = { base: 'typical' }, opt
     await clock(state.now ? { set: state.now, hold: true } : { hold: true });
     return id;
   };
-  await load(first);
+  try { await load(first); } catch (error) {
+    await end(); // or a refused state would leave the server running
+    if (/error (test_switch|bad_state)/.test(String(error))) acted.worlds += 1; // refused: the test's own fault; no answer is the machine's
+    throw error;
+  }
+  acted.worlds += 1;
   return {
     ...link, load, end,
+    as: (user) => ({ call: (name, values) => { acted.acts += 1; return link.as(user).call(name, values); } }),
     now: () => clock({}),
-    async set(moment) { await clock({ set: moment }); },
-    async advance(ms) { await clock({ advance: ms }); },
+    async set(moment) { acted.acts += 1; await clock({ set: moment }); },
+    async advance(ms) { acted.acts += 1; await clock({ advance: ms }); },
   };
 }

@@ -76,6 +76,7 @@ export type Action =
   | { do: 'stop-first'; tasks: string[] } // they hold what a settling task needs: stopped, copies kept
   | { do: 'end'; task: string; status: 'failed' | 'blocked' | 'cancelled'; say: string }
   | { do: 'unblock'; task: string }
+  | { do: 'again'; task: string } // its checks did not run: once more over its files, by itself
   | { do: 'tidy'; task: string } // final, but its copy is still there: a crash or the gate's own recovery ended it
   | { do: 'join-faults'; task: string; faults: string[] }
   | { do: 'close-faults'; faults: string[]; status: 'unfixed' | 'dropped' }
@@ -94,6 +95,9 @@ export const isOpen = (t: TaskRecord): boolean => ['running', 'waiting', 'publis
  * said first in every report (snapshot, `unproven`). A screen without written tests is still judged by every check made by code.
  */
 export const goesWithout = (t: TaskRecord): boolean => t.status === 'failed' && t.change === null && ['tests', 'journey-tests', 'review'].includes(t.kind);
+/** Tests whose judging did not run (a model without an answer, a machine fault): nobody is asked before one more go. A judge of a dispute has told its asker already. */
+export const goesAgain = (t: TaskRecord): boolean => t.status === 'blocked' && t.brief.not_run === true && t.retry_of === null && t.change === null
+  && ['tests', 'journey-tests'].includes(t.kind) && !['dependency', 'versions'].includes(String(t.brief.blocked_by)) && t.brief.requests === undefined;
 export const keyOf = (t: TaskRecord): string => String(t.brief.key ?? t.id);
 
 /** The newest task of a key: a "try again" makes `key~2`, which stands for `key`. */

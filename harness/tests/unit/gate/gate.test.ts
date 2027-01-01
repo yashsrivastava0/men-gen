@@ -167,6 +167,29 @@ describe('a batch (design 4.12)', () => {
     const [v] = await all(w, [t]);
     expect(v!.text).toContain('U-weak: error proves_nothing');
   });
+  test('a call test that stops before any call is refused with its file; another writer\'s is not this task\'s', async () => {
+    const real = w.deps.trials.runUnits;
+    const message = 'error no_call: the test stopped. startCalls({ base, now, rows }). It said: expected null not to be null';
+    const one = (id: string) => ({ id, title: `${id} cancels`, screen: null, verdict: 'fail', unsteady: false, ms: 1, message, book_lines: [id], guards: [] });
+    w.deps.trials.runUnits = (async () => ({ verdict: 'fail', results: [one('OP-3.t1'), one('OP-9.t1')], console: [] })) as never;
+    try {
+      const t = await w.task(null, { 'tests/calls/b/b.test.ts': "test('OP-3.t1 cancels', () => {});" }, { role: 'test-writer', lease: ['tests/calls/b/'] });
+      const [v] = await all(w, [t]);
+      expect(v!.verdict).toBe('fail');
+      expect(v!.text).toContain('OP-3.t1: error starting_data');
+      expect(v!.text).not.toContain('OP-9');
+    } finally { w.deps.trials.runUnits = real; }
+  });
+  test('who judges a disputed test may correct it, never take it out', async () => {
+    const path = 'tests/calls/c/c.test.ts';
+    const as: Partial<TaskRecord> = { role: 'test-writer', lease: ['tests/calls/c/'] };
+    const two = "test('OP-1.t1 good', () => {});\ntest('OP-1.t2 good', () => {});";
+    expect((await all(w, [await w.task(null, { [path]: two }, as)]))[0]!.verdict).toBe('pass');
+    const judge = (text: string) => w.task(null, { [path]: text }, { ...as, brief: { dispute: {} } });
+    const [gone] = await all(w, [await judge("test('OP-1.t1 good', () => {});")]);
+    expect([gone!.verdict, gone!.text.includes('OP-1.t2: error test_gone')]).toEqual(['fail', true]);
+    expect((await all(w, [await judge(two.replace('good', 'better'))]))[0]!.verdict).toBe('pass');
+  });
   test('a journey writer is judged on its journey alone, on empty screens of every screen it walks', async () => {
     const t = await w.task(null, { 'tests/journeys/flw-1/start.spec.ts': 'x' }, { role: 'test-writer', kind: 'journey-tests', screens: ['SCR-1', 'SCR-2'], lease: ['tests/journeys/flw-1/'] });
     await all(w, [t]);

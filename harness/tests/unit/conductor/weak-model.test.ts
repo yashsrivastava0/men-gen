@@ -8,7 +8,7 @@ import { shortenTests, withoutTests } from '../../../src/conductor/shorten-tests
 import { Tasks } from '../../../src/conductor/tasks.ts';
 import { FakeClock } from '../../../src/core/index.ts';
 import type { FaultRecord, StateStore, TaskRecord, VerificationRecord } from '../../../src/contracts/index.ts';
-import { live, newDisk, play, type Script } from './pretend.ts';
+import { drive, live, newDisk, play, type Script } from './pretend.ts';
 
 async function build(script: Script) {
   const l = live(newDisk(), script);
@@ -66,6 +66,23 @@ describe('a task blocked through no fault of its own', () => {
     expect(next).toMatchObject({ status: 'pending', retry_of: 'old', copy: '/work/old', base_commit: 'c1', done_failures: 1, brief: { key: 'screen:SCR-2~2', let_go: true } });
     expect(next.files).toHaveLength(1);
     expect(old()).toMatchObject({ status: 'cancelled', copy: null });
+  });
+
+  it('goes again by itself once when the checks of its tests did not run, and a person is asked only after that', async () => {
+    for (const [times, status, asked] of [[1, 'done', 0], [2, 'blocked', 1]] as const) {
+      const disk = newDisk();
+      let n = 0;
+      const l = live(disk, { worker: (spec, key) => {
+        if (key.split('~')[0] !== 'call-tests:boxes' || (n += 1) > times) return null;
+        const t = disk.tasks.find((x) => x.id === spec.task.id)!; // what the gate saves for a did-not-run
+        Object.assign(t, { status: 'blocked', holds_lease: false, brief: { ...t.brief, not_run: true } });
+        return 'stalled';
+      } });
+      await drive(l, l.conductor.start()).catch(() => undefined);
+      const mine = disk.tasks.filter((t) => String(t.brief.key).startsWith('call-tests:boxes'));
+      expect(mine.map((t) => t.status), String(times)).toEqual(['cancelled', status]);
+      expect(disk.questions.filter((q) => q.task === mine[1]!.id)).toHaveLength(asked);
+    }
   });
 
   it('starts from nothing when it had failed itself', async () => {

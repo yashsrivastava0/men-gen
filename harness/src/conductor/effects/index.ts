@@ -44,6 +44,10 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
       }
       return true;
     case 'unblock': await tasks.patch(a.task, { status: 'pending', step: 'waiting' }); return true;
+    case 'again':
+      await tasks.again(a.task);
+      await d.state.leases.release(a.task);
+      return true;
     case 'join-faults': {
       const t = d.state.task(a.task);
       const more = (key: string) => [...((t.brief[key] as string[] | undefined) ?? []), ...a.faults];

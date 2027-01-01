@@ -5,7 +5,7 @@ import { placeholders, type PhasePlan } from '../phases/plan.ts';
 import { dependencies } from './priority.ts';
 import { repair } from './repair.ts';
 import { startTasks } from './start.ts';
-import { answerOf, asked, byKey, FINAL, goesWithout, keyOf, type Action, type View } from './view.ts';
+import { answerOf, asked, byKey, FINAL, goesAgain, goesWithout, keyOf, type Action, type View } from './view.ts';
 
 const JOB_TRIES = 3; // the first run and 2 retries, then a person is asked
 const REPAIR_PHASES = new Set(['2b', '3', '4', '5', 'preview1', '6', '7', 'preview2']);
@@ -29,6 +29,9 @@ export function decide(v: View, now: number): Action[] {
     const holders = t.status === 'pending' ? stopFirst(v, t) : [];
     if (holders.length) actions.push({ do: 'stop-first', tasks: holders });
   }
+
+  const again = v.tasks.filter((t) => goesAgain(t) && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id));
+  if (again.length) return [...actions, ...again.map((t): Action => ({ do: 'again', task: t.id }))];
 
   const plan = phaseOf(v.build.phase).plan(v);
   const changes: Action[] = [...missingTasks(v, plan), ...(REPAIR_PHASES.has(v.build.phase) ? repair(v) : []), ...dependants(v)];
@@ -92,7 +95,7 @@ function tooManyPlaceholders(v: View): { id: string; text: string; options: stri
 /** Every stop offers a way out: try again, a placeholder where one can stand in, or stop. */
 function stoppedTasks(v: View): { id: string; text: string; options: string[]; task: string }[] {
   return v.tasks.filter((t) => byKey(v, keyOf(t).split('~')[0]!) === t && !t.brief.by_code)
-    .filter((t) => (t.status === 'blocked' && t.brief.blocked_by !== 'dependency')
+    .filter((t) => (t.status === 'blocked' && t.brief.blocked_by !== 'dependency' && !goesAgain(t))
       || (t.status === 'needs_user' && !t.waiting_on)
       || (t.status === 'failed' && !goesWithout(t) && !['fix', 'shared-fix', 'change'].includes(t.kind) && t.change === null)
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))

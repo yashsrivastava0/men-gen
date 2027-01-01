@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { TaskRecord } from '../../contracts/index.ts';
-import { messageOf, newId } from '../../core/index.ts';
+import { HarnessError, messageOf, newId } from '../../core/index.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 
@@ -49,16 +49,21 @@ export async function compareWithBook(d: GateDeps, task: TaskRecord, staged: Sta
   ].join('\n');
   let wrong: string[][] | null = null;
   let reply = '';
-  try {
-    const who = { build: d.state.build().id, phase: task.phase, role: 'test-writer' as const, task: task.id, conversation: newId('cnv'), group: task.group, priority: task.priority };
-    const ids = new Set(lines.map((l) => l.id));
-    for (let asked = 0; asked < 2 && !wrong; asked += 1) { // a small model explains itself first: it is told the form once more
+  let broke = '';
+  const who = { build: d.state.build().id, phase: task.phase, role: 'test-writer' as const, task: task.id, conversation: newId('cnv'), group: task.group, priority: task.priority };
+  const ids = new Set(lines.map((l) => l.id));
+  for (let asked = 0; asked < 2 && !wrong; asked += 1) { // a small model explains itself first: it is told the form once more
+    try {
       reply = (await d.ask('test-compare', who, { system: SYSTEM, user: asked ? `${user}\n\n${AGAIN}` : user })).text.trim();
-      wrong = answerOf(reply, ids);
+      broke = '';
+    } catch (error) { // an empty answer comes as an error too: it is asked once more like an unclear one
+      broke = messageOf(error);
+      if (error instanceof HarnessError && error.code === 'budget') break;
+      continue;
     }
-  } catch (error) {
-    return didNotRun(`The second model did not compare the tests: ${messageOf(error)}`);
+    wrong = answerOf(reply, ids);
   }
+  if (!wrong && broke) return didNotRun(`The second model did not compare the tests: ${broke}`);
   if (!wrong) return didNotRun(`The second model gave no usable answer on the tests: ${reply.slice(0, 200)}`);
   if (!wrong.length) return PASS;
   return failWith(wrong.map(([, id, why]) => problem('test-compare', `error wrong_expectation: a second model compared the test of ${id} with the book: ${why!.trim()}. Correct the test; if it is right, say why in done.decisions.`, {

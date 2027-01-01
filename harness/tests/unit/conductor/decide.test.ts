@@ -26,6 +26,18 @@ const view = (o: Partial<Omit<View, 'run'>> & { run?: Partial<View['run']> } = {
 const flight = (id: string, o: Partial<Flight> = {}): Flight => ({ task: id, attempt: 1, role: 'screen', job: 'screen', seat: true, wantsSeat: false, ...o });
 const started = (v: View): string[] => startTasks(v, NOW, false).flatMap((a) => (a.do === 'start' ? [a.task] : []));
 
+describe('tests whose judging did not run', () => {
+  const blocked = (o: Partial<TaskRecord> = {}) => task('call-tests:a', { kind: 'tests', role: 'test-writer', status: 'blocked', ...o, brief: { not_run: true, ...o.brief } });
+  const does = (t: TaskRecord, run = {}) => decide(view({ tasks: [t], run }), NOW).flatMap((a) => (a.do === 'again' || a.do === 'halt' ? [a.do] : []));
+  it('go once more by themselves, and only once', () => {
+    expect(does(blocked())).toEqual(['again']);
+    expect(does(blocked(), { flights: [flight('call-tests:a')] })).toEqual(['halt']); // its worker stops first
+    expect(does(blocked({ retry_of: 'older' }))).toEqual([]);
+    expect(does(blocked({ brief: { not_run: false } }))).toEqual([]);
+    expect(does(blocked({ brief: { requests: ['req_1'] } }))).toEqual([]); // its asker has an answer already
+  });
+});
+
 describe('who may start', () => {
   it('one screen of a lane at a time, and never an overlapping lease', () => {
     const v = view({ tasks: [task('a', { group: 'G1', status: 'running', holds_lease: true }), task('b', { group: 'G1' }), task('c', { group: 'G2', lease: ['x/a/deep/'] })] });

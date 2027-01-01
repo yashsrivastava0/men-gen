@@ -92,7 +92,7 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
   for (const t of ordered) {
     if (takesSeat(t) && seats <= 0) continue;
     if (pending.some((o) => (o.brief.stop_first as string[] | undefined)?.includes(t.id))) continue; // that one goes first
-    const answers = t.kind === 'shared-fix' || t.brief.answers === true || t.brief.dispute === true;
+    const answers = t.kind === 'shared-fix' || t.brief.answers === true || t.brief.dispute !== undefined;
     if (!answers && open >= 2 * v.settings.workers.max) continue;
     if (t.kind === 'screen' && !t.holds_lease && (isSlow || holdScreens)) continue;
     if (!dependenciesMet(v, t) || !testsAhead({ ...v, tasks: withStarted(v, taken) }, t)) continue;

@@ -25,3 +25,4 @@ A sign-in code typed in a test is always 123456.
 A test of calls or rules is a vitest file (tests/calls/<area>/<name>.test.ts):
 import { expect, test } from 'vitest';  import { startCalls } from '../../../runtime/testing/calls';
 const world = await startCalls({ base: 'typical', now: '2027-04-20T08:00:00Z' });   then world.as(user).call(...), world.data(...), world.advance(ms), await world.end()
+The situation a test needs is in its own rows: startCalls({ base: 'typical', now: '...', rows: { Booking: [{ id: 'bkg-first', ... }] } }); rows are added, or changed when the id is in the base.
