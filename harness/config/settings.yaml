@@ -32,7 +32,7 @@ cache:    {life_front: 1h, life_turns: 5m, anchor_picture: false}
 retry:    {per_request: 5, first_wait_s: 1, max_wait_s: 600}
 stream:   {first_event_s: 120, silence_s: 90, silence_s_high_effort: 300}
 # scheduling and limits (chapter 4); checks and repair (chapter 7)
-workers:  {max: 6, lanes_per_group: 1}
+workers:  {max: 10, lanes_per_group: 1}   # seats for model calls; each job also has `parallel`. A lane is a user journey
 trials:   {max: 2}
 checks:   {max: 2}
 gate:     {batch_max: 5, batch_wait_s: 30, max_wait_s: 300}

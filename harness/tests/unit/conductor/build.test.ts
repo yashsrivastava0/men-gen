@@ -5,17 +5,18 @@ const keys = (d: Disk): string[] => d.tasks.map((t) => String(t.brief.key)).sort
 const byKey = (d: Disk, key: string) => d.tasks.find((t) => t.brief.key === key)!;
 
 describe('a whole pretend build of 8 screens in 3 groups', () => {
-  it('ends finished, tests before screens, hard screen alone, no shared folder, never too many workers', async () => {
+  it('ends finished, tests before screens, hard screen first, no shared folder, never too many workers', async () => {
     const l = live(newDisk());
     await play(l);
     expect(l.disk.build).toMatchObject({ status: 'finished', phase: 'preview2', store: 'pg' });
     expect(l.disk.tasks.every((t) => t.status === 'done')).toBe(true);
     expect(l.overlaps).toEqual([]);
-    expect(l.most()).toBeLessThanOrEqual(6);
+    expect(l.most()).toBeLessThanOrEqual(10);
     expect(l.most()).toBeGreaterThan(2);
     const at = (key: string): number => l.starts.find((s) => s.key === key)!.at;
     for (let i = 1; i <= 8; i += 1) expect(at(`tests:SCR-00${i}`)).toBeLessThan(at(`screen:SCR-00${i}`));
-    for (const id of ['002', '003', '006', '007', '008']) expect(at('screen:SCR-005')).toBeLessThan(at(`screen:SCR-${id}`));
+    // S3: the others no longer wait for the hardest screen to pass; it only starts no later than they do
+    for (const id of ['002', '003', '006', '007', '008']) expect(at('screen:SCR-005')).toBeLessThanOrEqual(at(`screen:SCR-${id}`));
     expect(new Set(keys(l.disk)).size).toBe(l.disk.tasks.length);
   });
 
