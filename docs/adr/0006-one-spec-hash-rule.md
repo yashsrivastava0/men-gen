@@ -1,3 +1,5 @@
+> **Superseded on 2027-01-01 (D-524): the code it describes is removed.** The lesson still holds: one shared rule for a hash, and one test that runs the real producer into the real consumer.
+
 # ADR 0006: One spec hash rule, one implementation
 
 - **Status:** accepted
@@ -30,4 +32,4 @@
 
 ## References
 
-[flow-and-gates](../architecture/flow-and-gates.md), [app-spec-format](../specs/app-spec-format.md), [spec-loader](../packages/spec-loader.md), [eval plan, BUG-1](../evals/eval-plan.md), DECISIONS D-061.
+[flow-and-gates](../architecture/flow-and-gates.md), app-spec-format, spec-loader, [eval plan, BUG-1](../evals/eval-plan.md), DECISIONS D-061.

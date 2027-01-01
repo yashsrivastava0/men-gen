@@ -1,3 +1,5 @@
+> **Superseded on 2027-01-01 (D-524): the code it describes is removed.** The idea lives on in the stores of Compass and Research (`mde_compass.store.contract`, `agents/research/tests/support/store_contract.py`).
+
 # ADR 0007: The in-memory fake store is validated by the production contract suite
 
 - **Status:** accepted

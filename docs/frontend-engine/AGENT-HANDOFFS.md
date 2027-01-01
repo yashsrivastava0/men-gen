@@ -171,7 +171,7 @@ The chain works well up to the last step. There it breaks: both screens with the
 2. Agent 5 opens `build/build-plan.json`. This is the list of tasks.
 3. For each task it opens the files on the task card, and nothing else.
 
-How agent 5 gets the signal is open. The older engine sends an event, `spec_ready`; the newer Spec agent only marks the run as approved.
+There is no signal: Spec marks the book as approved by its hash, and the harness refuses a book that is not the approved one (`harness/src/intake/checks/source.ts`).
 
 ### 6.2 Every file in the pack
 
@@ -334,7 +334,7 @@ The repository's documents contradict each other on these points. The first five
 | # | Question | What the documents say today |
 | --- | --- | --- |
 | 1 | Where does agent 5 live? | `CLAUDE.md`: outside this repository |
-| 2 | Which input does it read? | the Spec Pack (new) or the one file `APP_SPEC.md` (`docs/specs/frontend-consumption.md`, old) |
+| 2 | Which input does it read? | the build book. The one file `APP_SPEC.md` of the older engine is gone (D-524) |
 | 3 | What is one unit of work? | one screen (old), 2 to 3 screens (doc 18), up to 12 in practice |
 | 4 | Who chooses the look, and when does the person see it? | the person picks one of three (doc 17), or code picks one (today) |
 | 5 | Which Expo version? | 58 is in the pack; 59 is in beta since 16 December and expected in January |
@@ -347,4 +347,4 @@ The repository's documents contradict each other on these points. The first five
 | 12 | How do pilots work? | required (audit), or may be skipped (doc 17) |
 | 13 | Own coding loop or an existing coding agent? | open, "decide by comparison" |
 
-Where each statement comes from: `docs/architecture-v3/` (documents 00 to 19), `docs/specs/frontend-consumption.md`, and the audit folder `docs/status/context-audit-2026-12-22/`. That folder also holds the outside research on how code generators use context (`external.md`), so it does not need to be done again.
+Where each statement comes from: `docs/architecture-v3/` (documents 00 to 19) and the audit folder `docs/status/context-audit-2026-12-22/`. That folder also holds the outside research on how code generators use context (`external.md`), so it does not need to be done again.

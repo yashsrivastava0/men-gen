@@ -1,3 +1,5 @@
+> **Superseded on 2027-01-01 (D-524): the code it describes is removed.** Research today: [0018](0018-research-agent-architecture.md), [0021](0021-research-book-and-pictures.md).
+
 # ADR 0010: Research runs after Gate 1, as a bounded sequential pipeline
 
 - **Status:** accepted
@@ -40,7 +42,7 @@ Research is **step 3**, starts only when Gate 1 approves the Brief, and runs ins
 
 ## References
 
-Spec section 4, brief 8.3, [research package](../packages/research.md), [flow-and-gates](../architecture/flow-and-gates.md), DECISIONS D-046, D-047, D-048.
+Spec section 4, brief 8.3, research package, [flow-and-gates](../architecture/flow-and-gates.md), DECISIONS D-046, D-047, D-048.
 
 ## Update 2026-11-08: the per-job query cap follows the depth (D-078)
 

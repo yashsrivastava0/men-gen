@@ -107,7 +107,7 @@ ADR 0019 has versions, rules and rejected options. In short: TypeScript, React 1
 
 Version 4 starts as a front-end demo with example data; label it as an example. When it is connected:
 
-- The Python services own all logic. Contracts: `docs/api/compass.md`, `docs/api/research-agent.md`, `docs/api/spec-agent.md`, `docs/specs/events-and-api.md`, `docs/api/openapi.json`.
+- The Python services own all logic. Contracts: `docs/api/compass.md`, `docs/api/research-agent.md`, `docs/api/spec-agent.md`.
 - There are **two approvals**, not one: the Brief, then the Plan, each by version and hash. Show progress only from server events.
 - The engine currently ends with an approved specification. It does not generate an app, so never say "Your app is ready" for a real project yet.
 - Undecided: the sign-in provider, whether the site talks to the Context API or to the separate agents, and hosting. Today's API sign-in is a developer token and is not for customers.

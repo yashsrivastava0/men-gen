@@ -21,7 +21,7 @@ Names only. Never paste values into a file or a chat.
 | `MODEL_ROUTES=claude-haiku-5-5` | all routes | sends all three routes to one model |
 | `LLM_MODE=live` | every live step | the one mode setting (owner policy, CLAUDE.md rule 13) |
 
-Presence check, no values shown: `uv run mde doctor`.
+Presence check, no values shown: `uv run python scripts/doctor.py`.
 
 ## 2. Money limits
 
@@ -49,7 +49,7 @@ Then the live steps, in this order.
 
 ```bash
 # (a) presence only, no values
-uv run mde doctor
+uv run python scripts/doctor.py
 
 # (b) agent 1: one talk, the owner's runbook, under USD 1.00
 LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 uv run python -m evals.compass.live_talk
@@ -85,7 +85,7 @@ Notes on the commands:
 ## 5. What will probably fail first
 
 1. **Agent 4 (Verify) cannot be run at all.** No script starts it and it has no entry point. G-1301.
-2. **Agent 2 needs a search key.** A missing key stops step (c) or (d) at once. Check with `uv run mde doctor` first. Keenable keyless use is reported, not checked.
+2. **Agent 2 needs a search key.** A missing key stops step (c) or (d) at once. Check with `uv run python scripts/doctor.py` first. Keenable keyless use is reported, not checked.
 3. **Agent 3 may write "approved" by itself.** The headless bench picks Gate 2 for you. B-1202 and B-4002. Read the output and do not count it as your approval.
 4. **Spec output may miss the pretend world and role topics.** These are content faults, not crashes. G-1002 and B-3001.
 5. **Choice values and font groups may be lost.** B-3202 and B-1401. Check `records.json`.

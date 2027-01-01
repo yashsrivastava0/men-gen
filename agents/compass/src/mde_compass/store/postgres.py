@@ -1,8 +1,7 @@
 """``PostgresStore``: the ``Store`` / ``UnitOfWork`` implementation over SQLAlchemy Core (prompt 5.8).
 
 ``Store.begin(tenant_id)`` opens one transaction on one pooled connection and hands out repositories
-bound to that tenant; it commits on clean exit and rolls back on any exception. Adapted from
-``mde_persistence.store`` and its repositories. Rules kept:
+bound to that tenant; it commits on clean exit and rolls back on any exception. The rules:
 
 * Every query filters by ``tenant_id``; a foreign or unknown session id is ``NotFound``.
 * Constraint violations never abort the transaction: ``ON CONFLICT ... RETURNING`` (or an explicit

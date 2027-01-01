@@ -289,4 +289,3 @@ Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in 
 | `docs/implementation/archive/DECISIONS-D-001-to-D-523.md` | D-174 to D-190 |
 | `docs/compass/research-inputs/` | the nine Compass exports the Spec build reads (three real ones are used by `bench`) |
 
-`packages/spec-builder/` and `packages/spec-loader/` belong to the earlier Context Engine (`docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 1), not to this build.

@@ -1,3 +1,5 @@
+> Note of 2027-01-01 (D-524): most of the code this review read is removed, and its findings tables left `security.md`; they are in git history. The way of working still holds.
+
 # ADR 0009: An independent security review before live work, and how its findings are routed
 
 - **Status:** accepted

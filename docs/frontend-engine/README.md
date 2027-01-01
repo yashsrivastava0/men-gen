@@ -17,7 +17,7 @@ Everything you need to design the fifth agent, the engine that writes the Expo /
 | Enterprise | freight fleet, India: 6 apps, 4 of them on the web | 134 | [enterprise-freight.md](examples/enterprise-freight.md) | [pack](../spec-agent/outputs/stand-in-2026-12-23/run_01MAGYZRT0MW2MSN0MFMDSYR3C/pack/INDEX.md) |
 
 4. [examples/task-inputs/](examples/task-inputs/): the exact text agent 5 would read for single tasks. This is the closest you can get to standing in its place.
-5. [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps.
+5. [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md): the whole project as it was on 2026-12-23. Today: [repo-layout](../architecture/repo-layout.md).
 
 ## How the examples were made
 

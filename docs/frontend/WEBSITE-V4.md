@@ -85,7 +85,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 
 ## 7. Connecting to the real product (later)
 
-The Python services own the logic (`docs/api/compass.md`, `docs/api/research-agent.md`, `docs/api/spec-agent.md`, `docs/specs/events-and-api.md`). When connected: TanStack Query for requests, `EventSource` for progress, an HttpOnly session cookie, one address with a proxy (ADR 0019 rules 1 to 5). Two approvals, each by version and hash; progress only from server events. The demo store (`app/demo/`) is the seam that will be replaced.
+The Python services own the logic (`docs/api/compass.md`, `docs/api/research-agent.md`, `docs/api/spec-agent.md`). When connected: TanStack Query for requests, `EventSource` for progress, an HttpOnly session cookie, one address with a proxy (ADR 0019 rules 1 to 5). Two approvals, each by version and hash; progress only from server events. The demo store (`app/demo/`) is the seam that will be replaced.
 
 ## 8. Quality bar: no "AI slop" (the review checklist)
 

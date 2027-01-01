@@ -1,5 +1,7 @@
 # Project structure: what is really in this repository
 
+> **Old: the state of 2026-12-23.** The "older engine" it describes was removed on 2027-01-01 (D-524), and the harness now exists. Today: [repo-layout](../architecture/repo-layout.md).
+
 Written 2026-12-23 from the code on branch `feat/frontend-engine-inputs`, not from the older documents. Where a document and the code disagree, this page follows the code and the difference is listed in section 12. Nothing here is a plan: things that exist only on paper are marked **designed**.
 
 Words used for status:

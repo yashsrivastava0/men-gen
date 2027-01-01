@@ -1,3 +1,5 @@
+> **Superseded on 2027-01-01 (D-524): the code it describes is removed.** The rule itself still holds: no transaction is open during a model call.
+
 # ADR 0004: Transactions never span engine calls
 
 - **Status:** accepted

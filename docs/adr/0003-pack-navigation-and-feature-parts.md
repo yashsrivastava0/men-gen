@@ -1,3 +1,5 @@
+> **Superseded on 2027-01-01 (D-524): the code it describes is removed.**
+
 # ADR 0003: Pack navigation type and feature sidecar (contracts 1.0.1)
 
 - **Status:** accepted
