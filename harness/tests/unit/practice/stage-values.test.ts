@@ -38,3 +38,11 @@ it('the second look at a screen differs from the first, also in an app where nob
     expect(rowsOf(two.base) !== rowsOf(one.base) || JSON.stringify(two.route.values) !== JSON.stringify(one.route.values), id).toBe(true);
   }
 });
+
+it('a page that asks only what the first screen asked already is proven by touching a row, not by that call', () => {
+  const made = practiceAnswers(book(), task({ role: 'test-writer', kind: 'tests', screen: 'SCR-006', screens: ['SCR-006'] }));
+  const code = made.files.find((f) => f.path === 'tests/SCR-006/screen.spec.ts')!.content;
+  expect(code).not.toContain('allCalls');
+  expect(code).toMatch(/phone\.id\('SCR-006\.open_drink:dr-[\w-]+'\)\.click\(\)/);
+  expect(code).toContain("toBe('SCR-002')");
+});

@@ -49,7 +49,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
     body = [...typing, `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
       `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"];
   } else if (shown) body = shown.body;
-  else if (jump) body = [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`];
+  else if (jump) body = goesOn(model, s, scope, jump, on);
   else return null;
   const { route, about: _, ...state } = (action && typing ? own : undefined) ?? ready;
   return { state, phone: `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});\n  await phone.open(${q(s.name)}, ${JSON.stringify(route.values)});`, body };
@@ -64,7 +64,9 @@ const away = (model: AppModel, s: ScreenModel, to: string): boolean => to !== s.
  */
 function shownProof(model: AppModel, s: ScreenModel, scope: ScreenScope, user: string | null): { says: string; body: string[] } | null {
   const person = personThing(model);
-  const read = scope.reads.find((r) => senseOf(model, model.calls[r]!).thing !== person);
+  // the app opens on its first screen: what that one asks for is asked whether this page works or not
+  const before = new Set(Object.values(model.roles).map((r) => r.first_screen).filter((id) => id && id !== s.id && model.screens[id]).flatMap((id) => new ScreenScope(model, model.screens[id!]!).reads));
+  const read = scope.reads.find((r) => !before.has(r) && senseOf(model, model.calls[r]!).thing !== person);
   if (read) return { says: `asks ${read}`, body: [`  expect((await world.allCalls(${q(read)})).length).toBeGreaterThan(0);`] };
   for (const [name, part] of sorted(s.parts)) {
     if (part.modes.length) continue;
@@ -122,7 +124,7 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   const shown = shownProof(model, s, scope, on.user);
   if (!tests.length && shown) add(s.id, shown.says, shown.body);
   const jump = ordered(s).find((a) => !s.actions[a]!.call && away(model, s, s.actions[a]!.leads_to));
-  if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, [`  await phone.id(${q(fullId(s.id, jump))}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(s.actions[jump]!.leads_to)});`]);
+  if (!tests.length && jump) add(fullId(s.id, jump), `opens ${s.actions[jump]!.leads_to}`, goesOn(model, s, scope, jump, on));
   const part = Object.keys(s.parts).sort()[0];
   if (!tests.length) add(s.id, 'is on the screen', [`  await expect(phone.id(${q(part ? fullId(s.id, part) : s.id)}).first()).toBeAttached();`]);
   // for the check that other data changes what is shown: another demo person, else another record, else more rows
@@ -277,6 +279,14 @@ function changeTest(before: AppModel, model: AppModel, s: ScreenModel): string |
   const on = stage(model, s);
   return [`// ${s.id}`, `test(${q(`${s.id} shows what was asked for`)}, async ({ world }) => {`, `  await world.load('${s.id}/ready');`,
     `  const phone = await world.phone(${on.user === null ? 'null' : q(on.user)});`, `  await phone.open(${q(s.name)}, ${JSON.stringify(on.values)});`, ...seen, '});'].join('\n');
+}
+
+/** Touches a button that only opens another page: the one in a row, when what it hands over comes from a list. */
+function goesOn(model: AppModel, s: ScreenModel, scope: ScreenScope, name: string, on: { pick: Pick; values: Record<string, unknown> }): string[] {
+  const action = s.actions[name]!;
+  const list = Object.values(action.hands_over).map((x) => scope.listOf(x)).find(Boolean);
+  const row = list ? rowOfPage(model, on.pick, list.thing, null, on.values)?.values['id'] : undefined;
+  return [`  await phone.id(${q(`${fullId(s.id, name)}${row === undefined ? '' : `:${String(row)}`}`)}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(action.leads_to)});`];
 }
 
 /** The row whose button is touched, or null for a button of the page itself. */
