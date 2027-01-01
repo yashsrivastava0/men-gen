@@ -93,6 +93,7 @@ test('a build follows no link the app left in .out: nothing of the state is take
   await f.put(join(f.paths.state, 'expo-runs'), '');
   await rm(join(f.app, '.out'), { recursive: true });
   await symlink('../../state', join(f.app, '.out'));
+  await symlink(join(f.paths.state, 'web/index.html'), join(f.app, 'stolen.html')); // and no source that is a link
   expect((await f.trials.buildWeb(f.app)).ok).toBe(true);
   expect(await readFile(join(f.paths.state, 'web/index.html'), 'utf8')).toBe('STATE');
   expect(await readFile(join(f.app, '.out/web/index.html'), 'utf8')).toContain('<html');

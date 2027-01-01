@@ -166,7 +166,7 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
       // each bundler gets a share of the cores (design 4.5): with one per core, builds side by side took 3 GB each
       const workers = Math.max(2, Math.ceil(availableParallelism() / (seatsFor(config.settings.trials.max, 2) + 1)));
       const result = await processes.run([join(bench, 'node_modules', '.bin', 'expo'), 'export', '--platform', 'web', '--output-dir', '.out/web', '--source-maps', '--max-workers', String(workers)], {
-        cwd: bench, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
+        cwd: bench, timeoutMs: LIMIT_MS, sandbox: 'model-code', reads: [await realpath(join(bench, 'node_modules'))], writable: [metro],
         env: { CI: 'false', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', [MODE]: mode, MDE_METRO_CACHE: metro },
         ...(o.signal ? { signal: o.signal } : {}), ...(o.lowPriority ? { lowPriority: true } : {}),
       });

@@ -56,6 +56,12 @@ it('what is written, made or removed stays in the folder; a link in the way is r
   await untouched();
 });
 
+it('many files written at once into folders that are not there yet are all there', async () => {
+  const names = Array.from({ length: 200 }, (_, i) => `new/${i % 5}/deep/${i}.txt`);
+  await Promise.all(names.map((name) => writeBoxFile(app, name, name)));
+  for (const name of names) expect(await readBoxFile(app, name)).toBe(name);
+});
+
 it('a copy takes folders and plain files, no link and no pipe', async () => {
   await writeBoxFile(app, '.out/web/index.html', 'page');
   await writeBoxFile(app, '.out/web/js/a.js', 'code');

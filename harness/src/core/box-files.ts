@@ -26,9 +26,10 @@ export async function inBoxFolder<T>(base: string, path: string, job: (at: strin
   try {
     for (const part of parts) {
       const next = join(at, part);
-      const opened = await openFolder(next).catch(async (error: unknown) => {
+      const opened = await openFolder(next).catch(async (error: NodeJS.ErrnoException) => {
         if (!o.make) throw error;
-        await rm(next, { recursive: true, force: true });
+        // a link or a file; never a folder, which another write may have made since
+        if (error.code !== 'ENOENT') await rm(next, { force: true });
         await mkdir(next).catch((e: NodeJS.ErrnoException) => { if (e.code !== 'EEXIST') throw e; }); // made by another meanwhile
         return openFolder(next);
       });

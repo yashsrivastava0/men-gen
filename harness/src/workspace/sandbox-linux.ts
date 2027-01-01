@@ -105,12 +105,13 @@ export function linuxBox(cmd: string[], o: BoxSpec, relay?: { dir: string } & Po
   straight(cwd, [paths.root]);
   // what lies inside a writable `cwd` is written through it: a mount of its own would follow a link the command left there
   const writable = o.writable.filter((p) => there(p) && (o.readOnly || !inside(cwd, p)));
-  const reads = (o.reads ?? []).filter((p) => there(p) && !inside(cwd, p));
+  // not harness/config, nor anything else of the repository
+  const fixed = [join(HARNESS_ROOT, 'node_modules'), join(HARNESS_ROOT, 'template'), INSIDE, paths.template, paths.libraries];
+  const reads = (o.reads ?? []).filter((p) => there(p) && ![cwd, ...fixed].some((f) => inside(f, p)));
   const theme = themeNames(paths.libraries, o.own);
   const args = [
     ...base(),
-    // not harness/config, nor anything else of the repository
-    ...[join(HARNESS_ROOT, 'node_modules'), join(HARNESS_ROOT, 'template'), INSIDE, paths.template, paths.libraries].flatMap(read),
+    ...fixed.flatMap(read),
     // of this build only what the command needs: live, staging, the other copies and the harness's state are not there at all
     '--tmpfs', paths.root, ...reads.flatMap(read),
     '--bind', o.temp, o.temp, o.readOnly ? '--ro-bind' : '--bind', cwd, cwd,
