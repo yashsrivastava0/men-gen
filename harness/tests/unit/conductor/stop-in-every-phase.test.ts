@@ -30,6 +30,7 @@ describe('a build that is ended in the middle of a phase', () => {
       const run = first.conductor.start();
       run.catch(() => {});
       expect(await until(first, phase), 'somebody works in this phase').toBe(true);
+      expect(disk.build.paused_because, 'an answered question is no reason any more').toBeNull();
       if (how === 'kill') first.die();
       else {
         await drive(first, first.conductor.act({ do: how }));

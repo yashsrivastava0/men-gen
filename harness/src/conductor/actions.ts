@@ -35,14 +35,14 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
       if (build.approvals[a.what]) return no('You already said yes.');
       // an early yes to the second preview would finish the build without anybody seeing it
       if (a.what === 'preview2' && !d.state.questions().some((q) => q.answer === null && q.id.split(':')[0] === 'preview2')) return no('The second preview has not been shown to you yet.');
-      await d.state.saveBuild({ approvals: { ...build.approvals, [a.what]: tasks.now() }, ...(build.status === 'needs_user' ? { status: 'running' as const } : {}) });
+      await d.state.saveBuild({ approvals: { ...build.approvals, [a.what]: tasks.now() }, ...(build.status === 'needs_user' ? { status: 'running' as const, paused_because: null } : {}) });
       await answerCard(p, a.what);
       return yes(a.what === 'examples' ? 'Good. Building the rest in this look.' : 'Good.');
     }
     case 'build-backend': {
       if (build.phase !== 'preview1' && build.phase !== '6') return no('The backend comes after the first preview.');
       if (d.state.changes().some((c) => !['done', 'held', 'cancelled'].includes(c.status))) return no('A change is still running. Press again when it is done.');
-      await d.state.saveBuild({ phase: '7', status: 'running', approvals: { ...build.approvals, preview1: build.approvals.preview1 ?? tasks.now() } });
+      await d.state.saveBuild({ phase: '7', status: 'running', paused_because: null, approvals: { ...build.approvals, preview1: build.approvals.preview1 ?? tasks.now() } });
       await answerCard(p, 'preview1');
       d.state.emit('phase.changed', { phase: '7' });
       return yes('Adding the server and database.');
@@ -52,7 +52,7 @@ export async function act(p: Parts, a: UserAction): Promise<Said> {
     case 'wish': {
       if (atPreview(build)) {
         const change = await d.changes.wish(a.text, { ...(a.screen ? { screen: a.screen } : {}), ...(a.element ? { element: a.element } : {}) });
-        if (build.status === 'finished' || build.status === 'needs_user') await d.state.saveBuild({ status: 'running' });
+        if (build.status === 'finished' || build.status === 'needs_user') await d.state.saveBuild({ status: 'running', paused_because: null });
         return yes(change.say || 'I will make this change.');
       }
       // before there is an app to try, the wish waits and is made at the first preview
@@ -120,7 +120,7 @@ async function heldChange(p: Parts, q: QuestionRecord, text: string): Promise<Sa
     if (!atPreview(build)) return no('Your app is still being built. Try this again at the next preview.');
     await d.changes.retry(change);
   } else await d.changes.cancel(change);
-  if (['finished', 'needs_user'].includes(d.state.build().status)) await d.state.saveBuild({ status: 'running' });
+  if (['finished', 'needs_user'].includes(d.state.build().status)) await d.state.saveBuild({ status: 'running', paused_because: null });
   return yes(text === q.options[0] ? 'Trying it again.' : 'Dropped. Your app is as it was.');
 }
 
