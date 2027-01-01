@@ -14,6 +14,8 @@ export function afterFailure(o: {
   if (wait !== null) return { do: 'wait', ms: wait };
   if (problem === 'too_long' || /different conversation/i.test(message)) return { do: 'end', kind: 'handover', why: `The conversation is too long for the model: ${message}` };
   if (problem === 'bad_request' || problem === 'aborted') return { do: 'end', kind: 'harness_fault', why: message };
+  // A refusal of a harmless request often passes the second time, and the same model is cheaper than its backup (C6).
+  if (problem === 'refused' && o.attempt === 1 && !model.isBackup) return { do: 'wait', ms: o.config.settings.retry.first_wait_s * 1000 };
   // Our own money is used up: another vendor would cost the same money, so the build pauses.
   const backup = model.isBackup || problem === 'budget' ? null : port.resolve(model.job, { backup: true });
   const keys = o.config.keys as Record<string, boolean>;

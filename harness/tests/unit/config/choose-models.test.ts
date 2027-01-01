@@ -21,14 +21,18 @@ beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'mobigen-choose-'));
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 describe('the choice by keys', () => {
-  it('Anthropic alone: every job and backup is Anthropic, and no backup is the job’s own model', () => {
+  it('Anthropic alone, default settings: only Sonnet and Haiku, no Opus anywhere, not even as a backup (O2, C6)', () => {
     const c = load(A);
     expect(vendors(c)).toEqual(new Set(['anthropic']));
-    for (const [model, backup] of Object.values(table(c))) expect(backup).not.toBe(model);
+    expect(new Set(Object.values(table(c)).flat())).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
     expect(table(c)).toMatchObject({
-      kit: ['claude-sonnet-5-6', 'claude-opus-5-6'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
-      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-sonnet-5-6', 'claude-opus-5-6'],
+      kit: ['claude-sonnet-5-6', 'claude-sonnet-5-6'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'], // same: no backup
+      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-sonnet-5-6', 'claude-sonnet-5-6'],
     });
+  });
+  it('the Anthropic-only settings file holds no Opus either', () => {
+    const c = loadConfig({ overlayFile: join(HARNESS_ROOT, 'config/vendors/anthropic.yaml'), envFile: none, env: A });
+    expect(new Set(Object.values(table(c)).flat())).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
   });
   it('OpenAI alone: every job and backup is OpenAI, and no backup is the job’s own model', () => {
     const c = load(O);
@@ -42,8 +46,8 @@ describe('the choice by keys', () => {
   it('both keys: as before the lists, with review and backup on the other vendor', () => {
     const c = load({ ...A, ...O });
     expect(table(c)).toMatchObject({
-      kit: ['claude-sonnet-5-6', 'gpt-6.1-sol'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'], calls: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
-      data: ['claude-haiku-5-5', 'claude-sonnet-5-6'], fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
+      kit: ['claude-sonnet-5-6', 'gpt-6.1-sol'], screen: ['claude-haiku-5-5', 'gpt-6-luna'], calls: ['claude-haiku-5-5', 'gpt-6-luna'],
+      data: ['claude-haiku-5-5', 'gpt-6-luna'], fixer: ['claude-haiku-5-5', 'gpt-6-luna'],
       reviewer: ['gpt-6.1-sol', 'claude-sonnet-5-6'], 'test-compare': ['gpt-6.1-sol', 'claude-sonnet-5-6'],
     });
     expect(c.settings.tiers).toEqual({ strong: 'claude-sonnet-5-6', middle: 'claude-sonnet-5-6', cheap: 'claude-haiku-5-5', other: 'gpt-6.1-sol' });
@@ -64,7 +68,7 @@ describe('the choice by keys', () => {
     const fromFile = loadConfig({ envFile, env: { ANTHROPIC_API_KEY: '' } });
     expect(fromFile.keys).toMatchObject({ anthropic: false, openai: true, pexels: true });
     expect(vendors(fromFile)).toEqual(new Set(['openai']));
-    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-haiku-5-5', backup: 'claude-sonnet-5-6' });
+    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-haiku-5-5', backup: 'gpt-6-luna' });
   });
 });
 

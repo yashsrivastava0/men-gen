@@ -154,6 +154,12 @@ describe('failed replies (6.12)', () => {
     expect((await until(s.clock, s.again({ conversation: 'cnv_2' }).result)).kind).toBe('done');
     expect(s.fake.lines.at(-1)!.vendor).toBe('openai');
   });
+  it('a refusal is tried once more by the same model before any backup (C6)', async () => {
+    const s = start((_r, n) => (n === 1 ? { error: { message: 'The model refused to complete the request' } } : say('done')));
+    expect((await end(s)).kind).toBe('done');
+    expect(s.asked).toHaveLength(2);
+    expect(new Set(s.fake.lines.map((l) => l.model))).toEqual(new Set([s.port.resolve('screen').record.id]));
+  });
   it('refused by both models, too long, and a bad request each have their own end', async () => {
     expect((await end(start(() => ({ error: { message: 'The model refused to complete the request' } })))).kind).toBe('refused');
     expect((await end(start(() => ({ error: { status: 400, message: 'prompt is too long: 2 tokens > 1 maximum' } })))).kind).toBe('handover');

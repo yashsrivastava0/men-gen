@@ -1,12 +1,13 @@
 # config/settings.yaml: what each job uses. Money is in micro-dollars.
 # A tier is a list in order of choice: a job gets the first model whose vendor has a key, so one vendor's key is enough.
-# A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
-# where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
+# A backup is the first of its tier that is not the job's own model; a cheap job first takes another cheap one. "other"
+# is for review and backup: another vendor where there is a key for one, else another model of the same vendor. Change a
+# list to move every job that uses it. No default list holds the dearest models: name one here to use it.
 tiers:
   strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
   middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
   cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]
-  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra, gemini-3.8-flash]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
 # The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
 # consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
@@ -78,6 +79,10 @@ web:
 # A server starts once when a build runs, from the harness folder. It gets PATH, HOME and the variables named in env,
 # nothing else. Only the roles in jobs get the tools in tools, as <plug-in>__<tool>. A server that does not start, or
 # lacks a tool, is said on the terminal and in the build log, and the build goes on without it.
+# libraries:                                 # added to every new app and allowed in its screens
+#   date-fns:                                # install it once: pnpm add --save-exact date-fns@4.1.0 in template/
+#     version: 4.1.0                         # exact, never a range
+#     use: adding and comparing dates        # what workers are told it is for
 # plugins:
 #   tickets:                                # small letters, digits and -
 #     command: [node, tools/tickets.mjs]    # the program and its arguments
