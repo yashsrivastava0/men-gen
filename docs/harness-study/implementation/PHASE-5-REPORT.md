@@ -4,24 +4,72 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 
 ## Verdict
 
-**Not finished yet. Work is running.** Nothing below counts as done until it says what was seen.
+**Not finished, and stopped: Phase 6 took over what is left.** Nothing below counts as done until it says what was seen.
 
-## Pick up here (paused 2027-01-02)
+## Pick up here (going to the cloud, 2027-01-02)
 
-The owner asked for a pause to discuss a few things, then for these notes and `main` brought up to date.
-**On "continue": start at "What is left, in order". Until then, start no build.** Nothing is running.
+**This session moves to a Claude Code cloud machine and carries out Phase 6**, which took over everything Phase 5
+left. The brief is `PHASE-6.md` beside this page, on branch `claude/agent-5-progress-3a2db3` until merged. **Until the
+owner says to move, start no build.** Run Phase 6 once: do not also start a new session from its prompt (the same work
+twice, two money records, pushes colliding).
+
+### The owner's word for this run (it wins where the brief differs)
+
+| | |
+| --- | --- |
+| Machine | cloud environment `mem-gen2` (`env_01TCS3KEhfWENkkskxoewnTy`); the app's default is another one |
+| Models | Meta only: `muse-ember-1.1` is the cheapest, `muse-spark-1.3` stronger |
+| Money | aim at USD 3, **at most USD 5**, harness and agents together |
+| Live calls | allowed in this session. This is an exception to D-530, the root `CLAUDE.md` and [sessions-and-cloud](../../runbooks/sessions-and-cloud.md), which keep cloud machines free of keys |
+| Key | the environment's proxy adds it for `api.meta.ai`: set `META_API_KEY=dummy`, never ask for it |
+| Git | `git push origin HEAD:main` after each checked step; never by force |
+
+### First, in this order
+
+1. Check that the machine is `mem-gen2`. Then `bash scripts/cloud-setup.sh`, `uv sync --all-packages`, and start every
+   command with `export PATH=/opt/node24/bin:$PATH`.
+2. `git fetch origin && git merge origin/claude/agent-5-progress-3a2db3 && git merge origin/main`, then read the brief.
+   Another session was updating it for the cloud.
+3. **The box.** The harness refuses to run a real model's code on Linux: its box is macOS `sandbox-exec`
+   (`harness/src/workspace/sandbox.ts`, `harness/src/compose/parts.ts`). [START-HERE](START-HERE.md) left "build one,
+   or keep real builds on the Mac?" open. Build a Linux one first (`bubblewrap` or `unshare`; neither tried) and prove
+   by test that a boxed command cannot reach the network, read what is secret or write outside its folders. If it cannot
+   be made to work there, do no live build on that machine: do the rest and say so. Never run a real model's code
+   without a box unless the owner says yes.
+4. One tiny live call from the harness before anything bigger. Node's `fetch` ignores a proxy unless
+   `NODE_USE_ENV_PROXY=1` is set (likely needed; not checked). Only the Python gateway has been tried on the cloud.
+
+### Money on the cloud
+
+- **The harness reads neither `MODEL_ROUTES` nor `LLM_BUDGET_USD`.** Its limits are `budget.vendor_total.meta` and
+  `--max-usd`, and a new machine's record starts at zero. Use a settings file that is not committed:
+
+  ```yaml
+  tiers: {strong: [muse-ember-1.1], middle: [muse-ember-1.1], cheap: [muse-ember-1.1], other: [muse-ember-1.1]}
+  budget: {vendor_total: {meta: 4000000}}
+  ```
+
+  Move one job to Spark (`jobs:`) only after Ember failed it twice; `config/vendors/meta.yaml` puts Spark on most tiers.
+  Run `models --settings <file>` before every build.
+- Agents (at most USD 1 in all):
+  `LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 META_API_KEY=dummy LLM_BUDGET_USD=0.50 <command>`
+- The records are lost with the machine: write the spend here after every live command.
+
+### Also different there
+
+A command is cut off after 10 minutes (run builds and walks in the background). Tags cannot be pushed. PostgreSQL will
+not start as root. The test browser needs `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` allowed in
+the environment's network settings. The Mac's `data/` and `harness/builds/` do not go along.
 
 ### Where the code is
 
-- `main` holds all of it: this phase, agent 5's session A (the whole flow in practice mode), and Compass's old code
-  removed (D-520 to D-522). Others had merged this branch into `main` up to `cfe97d12`; the rest went in on 2027-01-02
-  on the owner's word.
-- Work goes on in `claude/agent-5-phase-5-c1d1fc`, in the worktree of the same name, now level with `main`.
-  `feat/combined-work` was moved up to the same commit (the owner's yes, 2027-01-02). Restore point from before the phase: tag `pre/agent5-phase5-20270101-1709`.
-- Checks on the combined code: `pnpm check` 1,392 passed, 31 skipped, 0 failed; security tests 148 passed, 1 skipped (the
-  comparison with real keys, which needs a `.env`); docs check clean. Not run on it: integration tests and the long walk.
+- `main` holds all of Phase 5, agent 5's session A, Compass's old code removed (D-520 to D-522) and the later work on
+  the shared `.env`, per-agent models and running one part alone (D-524 to D-534). Restore point from before Phase 5:
+  tag `pre/agent5-phase5-20270101-1709`.
+- Last full checks seen by this session, before that later work: `pnpm check` 1,392 passed, 31 skipped, 0 failed;
+  security tests 148 passed, 1 skipped. Run `pnpm check` again before building on it.
 
-### Done, and how it was seen
+### Done in Phase 5, and how it was seen
 
 | What | Where | Seen |
 | --- | --- | --- |
@@ -30,59 +78,12 @@ The owner asked for a pause to discuss a few things, then for these notes and `m
 | Builds fit a 16 GB Mac (D-509) | `6d7f08df` | peak 7.2 to 7.3 GB, swap did not grow |
 | First preview in 33.7 minutes, against more than 53.9 | `c2ac07d8` | two timed Box by Box practice builds |
 | A book that keeps its own sign-in codes keeps them | `23e32a09` | the route on the built app; not a whole build |
-| The whole gym app in practice, build to database | on `23e32a09` | 16 of 16 in 30 minutes; **before** `main`'s newer work |
+| The whole gym app in practice, build to database | on `23e32a09` | 16 of 16 in 30 minutes, before the later work |
 | A busy backup model no longer blocks the start (D-510) | `7b9d6e15` | unit tests |
 | Golden input, runbook (`make-an-app.md`), phone design | `docs/` | `check` says Ready for the golden book |
 
-### What is left, in order
-
-Run from `harness/`. One build at a time. Stop a build with Ctrl+C once (it saves; a second stops at once).
-
-1. **The whole gym walk on the combined code** (30 to 85 minutes, free). The other sessions checked it with unit,
-   integration and the gym practice app, not with this long walk:
-   `LLM_MODE=practice PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integration/practice-build.test.ts`
-   (without `PRACTICE_BOOK` it walks Box by Box for up to 4 hours; that is step 6).
-2. **Gym book on free models**, to meet what only a real model does. Google's two larger models answered "busy" twice,
-   so set every tier (`strong`, `middle`, `cheap`, `other`) to `[gemini-3.5-flash-lite]` in a copy of
-   `config/vendors/gemini.yaml`, with `workers: {max: 2}` and `retry: {per_request: 8, first_wait_s: 5, max_wait_s: 600}`:
-   `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name p5-free-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings <copy> --no-web`
-   The one attempt that started was stopped at phase 1, so it has shown nothing about screens.
-3. **Claude gym build** (D3):
-   `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name phase5-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings "<main checkout>/data/harness/phase5-claude.yaml" --max-usd 2.70`
-   When it stops or a screen fails: `trace phase5-gym <screen>`, fix the harness with a test, `resume` (`--move-over` if
-   the template changed). Wanted: 8 of 8 published. After two screens, work out the whole cost.
-4. **On that app** (D3, D4): every screen opened light and dark and every journey tapped (pictures in `shots/phase5/`);
-   five wishes (a text; a colour or corners; a new field; a removed button; a new screen); one restore; Build backend;
-   second preview; restart with the data still there; `eval`; cost and minutes per screen.
-5. **Golden plant shop** (D7): practice build 10 of 10, then live as far as the money left and free models go; mark each
-   line of `golden-pass-list.md`. Never change the book.
-6. **Box by Box whole practice walk** on the combined code (up to 4 hours); it also shows the Welcome screen fix.
-7. **Close:** try the runbook's remaining commands during the builds (`status`, `open`, `approve`, `answer`, `resume`,
-   `wish`, `restore`, `backend`, `report`, `trace`, `eval`, `phone`, `models`); `template/eas.json` (optional);
-   decide the vendor total (below); final report with D1 to D8; `DECISIONS.md`, `STATUS.md`, `PROGRESS.md`; push; then
-   `main` and `feat/combined-work` (the owner's yes for the latter, given for when the phase is finished).
-
-**Vendor total (O3), open:** with default settings the gym app is estimated at USD 5.35, over the shipped USD 5.00
-Anthropic total, of which 3.41 is used. The owner's next build would stop on it. Decide after the paid build shows the
-real cost, then write the line to change and the first command for the owner's own app here.
-
-### Settings that are not in git
-
-`<main checkout>/data/harness/phase5-claude.yaml`: tiers `strong`, `middle`, `cheap`, `other` all
-`[claude-haiku-5-5]`; `jobs: {art-director: {model: claude-sonnet-5-6, backup: claude-haiku-5-5}}`;
-`budget: {vendor_total: {anthropic: 6410000}}`. Check with `models --settings <file>`: no Opus anywhere.
-
-### Standing rules for the rest
-
-Anthropic: at most USD 3 for the whole phase, aim for 2; **nothing spent yet** (the ledger still reads 3.41). Free
-models first. Fix the harness, never a generated app by hand; a fault a real model hits gets a test. Don't weaken a
-check. Never read or print a key. Free runs with `LLM_MODE=practice`. One build or test run at a time (the owner works
-on the same Mac, and saw builds take too much memory).
-
-### For the discussion
-
-The owner has not yet said what they want to discuss. Asked so far: how long the rest takes (a rough guess given:
-6 to 10 hours of running), these notes, and `main`.
+Left from Phase 5 and not named in the Phase 6 brief: the whole Box by Box practice walk (up to 4 hours), which would
+show the Welcome screen fix in a full build. The Claude and free-model builds of Phase 5 are dropped (Meta only).
 
 ## Money
 

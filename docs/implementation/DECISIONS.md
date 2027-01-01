@@ -519,6 +519,7 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-508 Agent 5: the look-variety check runs in live builds only, 2027-01-01
 - D-509 Agent 5: one web bundle at a time under 24 GB of memory, 2027-01-01
 - D-510 Agent 5: a busy backup model does not stop a build, 2027-01-02
+- D-511 Phase 6 runs as the Phase 5 session on a cloud machine: live calls allowed there, Meta only, at most USD 5, pushed to `main` (owner), 2027-01-02
 - D-520 Compass: the old drafting of screens is gone, 2027-01-01
 - D-521 Compass: one question engine, 2027-01-01
 - D-522 Every branch is in `main` but the phase 5 one; old code removed, 2027-01-01
