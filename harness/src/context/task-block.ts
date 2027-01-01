@@ -95,6 +95,17 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
+/** A test writer asked about a test that exists: what it may change, and that "it is right" is a full answer. */
+function judging(task: TaskRecord): string {
+  if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
+  const folder = `tests/${task.screen ?? 'journeys'}`;
+  return [
+    '# Judging a test that exists',
+    'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
+    `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
+  ].join('\n');
+}
+
 /** The files of the job's folders as they stand, when together they are small. */
 async function standing(task: TaskRecord, lease: string[], appDir: string): Promise<string[]> {
   if (!SHOWN.has(task.role)) return [];
@@ -131,7 +142,7 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
     ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...await standing(task, lease, o.appDir),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
-    ...faults.text, ...brief(task, o.appDir, faults.said),
+    ...faults.text, ...brief(task, o.appDir, faults.said), judging(task),
     o.notes.length ? `# Shared changes since the text above was made\n${o.notes.map(noteText).join('\n')}` : '',
     o.handover ?? '',
   ].filter(Boolean).join('\n\n'));

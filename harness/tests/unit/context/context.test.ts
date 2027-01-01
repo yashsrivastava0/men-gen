@@ -157,3 +157,15 @@ describe('what a backend worker is told', () => {
     for (const gone of ['services/<name>', '/services/', 'Read the generated tables', 'Run the same call tests against the database store']) expect(said).not.toContain(gone);
   });
 });
+
+describe('a test writer asked about a test (B4)', () => {
+  it('is told that "it is right" is an answer and what a TC check reads; a first writer is not', async () => {
+    const { model, paths, context } = await setUp(sampleNames[0]!);
+    const screen = Object.keys(model.screens).sort()[0]!;
+    const o = { appDir: paths.live, model, notes: [] };
+    const asked = (await context.build(task({ role: 'test-writer', kind: 'tests', screen, brief: { dispute: { items: [], screen } } }), o)).task;
+    expect(asked).toContain('If both are right, change nothing and call done');
+    expect(asked).toContain(`tests/${screen}/states/`);
+    expect((await context.build(task({ role: 'test-writer', kind: 'tests', screen }), o)).task).not.toContain('Judging a test');
+  });
+});
