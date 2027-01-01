@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { useEffect } from 'react';
 import { useTheme } from '@theme';
 import { itemId, subId } from '../ids';
+import { Scroll } from '../layout/pieces';
 import { Txt } from '../layout/Txt';
 import { useMotion } from '../motion/motion';
 import { Press } from '../press/Press';
@@ -93,6 +94,8 @@ export interface ChoiceProps<V extends string = string> {
   many?: boolean;
   /** side by side (chips) or below each other (rows) */
   as?: 'rows' | 'chips';
+  /** chips in one line that goes sideways: for the kinds above a list. With very large letters they wrap */
+  oneLine?: boolean;
   error?: string | null;
   errorCode?: string;
   /** draws one option in the app's own look */
@@ -102,37 +105,38 @@ export interface ChoiceProps<V extends string = string> {
 }
 
 /** One or many of a few. Each option has the test ID `<testID>:<value>`. */
-export function Choice<V extends string>({ testID, label, showLabel = true, options, value, onChange, many = false, as = 'rows', error, errorCode = 'error', option: draw, optionClassName, optionStyle }: ChoiceProps<V>) {
+export function Choice<V extends string>({ testID, label, showLabel = true, options, value, onChange, many = false, as = 'rows', oneLine = false, error, errorCode = 'error', option: draw, optionClassName, optionStyle }: ChoiceProps<V>) {
   const theme = useTheme();
   const chips = as === 'chips';
+  const line = chips && oneLine && !theme.largeText;
   const pick = (one: V) => {
     if (!many) onChange([one]);
     else onChange(value.includes(one) ? value.filter((other) => other !== one) : [...value, one]);
   };
+  const drawn = options.map((one) => {
+    const on = value.includes(one.value);
+    const face: ViewStyle = chips
+      ? { paddingHorizontal: theme.space(1.75), paddingVertical: theme.space(0.75), borderRadius: theme.buttonCorner, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.quiet }
+      : { minHeight: 48, borderRadius: theme.corner };
+    return (
+      <Press key={one.value} testID={itemId(testID, one.value)} label={one.label} role={many ? 'checkbox' : 'radio'} checked={on} blocked={one.blocked} onPress={() => pick(one.value)} className={optionClassName} style={[face, optionStyle?.(on)]}>
+        {draw ? draw(one, on) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(0.5), opacity: one.blocked ? 0.6 : 1 }}>
+            {chips ? null : <CheckMark on={on} round={!many} />}
+            <View style={{ flexShrink: 1 }}>
+              <Txt>{one.label}</Txt>
+              {one.hint ? <Txt role="note" tone="quiet">{one.hint}</Txt> : null}
+            </View>
+          </View>
+        )}
+      </Press>
+    );
+  });
   return (
     <View testID={testID} role={many ? 'group' : 'radiogroup'} aria-label={label} style={{ gap: theme.space(0.5) }}>
       {showLabel ? <Txt role="label">{label}</Txt> : null}
-      <View style={chips ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(0.5) } : { gap: theme.space(0.25) }}>
-        {options.map((one) => {
-          const on = value.includes(one.value);
-          const face: ViewStyle = chips
-            ? { paddingHorizontal: theme.space(1.75), paddingVertical: theme.space(0.75), borderRadius: theme.buttonCorner, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.quiet }
-            : { minHeight: 48, borderRadius: theme.corner };
-          return (
-            <Press key={one.value} testID={itemId(testID, one.value)} label={one.label} role={many ? 'checkbox' : 'radio'} checked={on} blocked={one.blocked} onPress={() => pick(one.value)} className={optionClassName} style={[face, optionStyle?.(on)]}>
-              {draw ? draw(one, on) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(0.5), opacity: one.blocked ? 0.6 : 1 }}>
-                  {chips ? null : <CheckMark on={on} round={!many} />}
-                  <View style={{ flexShrink: 1 }}>
-                    <Txt>{one.label}</Txt>
-                    {one.hint ? <Txt role="note" tone="quiet">{one.hint}</Txt> : null}
-                  </View>
-                </View>
-              )}
-            </Press>
-          );
-        })}
-      </View>
+      {line ? <Scroll sideways contentStyle={{ gap: theme.space(0.5) }}>{drawn}</Scroll>
+        : <View style={chips ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(0.5) } : { gap: theme.space(0.25) }}>{drawn}</View>}
       {error ? <Txt role="note" tone="wrong" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
     </View>
   );

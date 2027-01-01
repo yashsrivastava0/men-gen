@@ -2,13 +2,19 @@
 name: art-direction
 description: "Choose colours, type, shape, navigation and pictures from one idea of this app."
 roles: [art-director, editor]
-version: 1
+version: 2
 source: ours
 ---
 Start with nouns, not with adjectives. "Calm and modern" gives every app the same face. "Chalk board, brown paper, a stamp" gives one.
 
 1. List ten things a person of this app touches or sees. Choose one or two with a colour, a surface and a shape of their own.
 2. Write the idea in one sentence. Test: would it fit a bank, a gym and a bakery alike? Then it is too weak.
+
+What makes an app look made and not filled in
+- One bold place on each main screen, and quiet everywhere else. Ten small decorations are weaker than one large one.
+- The bold place is the top: colour to the edges, a pattern taken from the subject, one large drawing cut by the edge.
+- Big letters beside small ones. A title of 34 beside a note of 13 is a decision; 20 beside 16 looks like an accident.
+- Things, not signs: draw the cup, the key, the ticket of this app. An outline icon in a grey circle says nothing.
 
 Colours
 - Ground and letters make most of every screen. Choose them first; a ground with a slight warmth or coolness looks more considered than pure white.

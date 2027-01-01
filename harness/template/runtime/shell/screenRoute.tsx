@@ -1,10 +1,12 @@
 /** `screenRoute(name, Screen)`: the frame around every screen. Checks, values, error fence, testID (design 3.2). */
+import * as kit from '@kit';
 import { sharedSpecs } from '@generated/shared-values';
 import * as rules from '@rules';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { ComponentType } from 'react';
 import { View } from 'react-native';
+import { PageArt } from '../../frontend/base/layout/page';
 import { front, takeOrigin } from '../app/moving/front';
 import type { Origin } from '../app/moving/front';
 import { askGate, createRedirectLimit } from '../app/moving/gate-order';
@@ -23,6 +25,9 @@ import { enterScreen, me, screenLeft } from './seam';
 type Gate = (q: { route: string; user: Person | null; role: string | null; shared: Record<string, unknown> }) => string | null;
 const redirects = createRedirectLimit(3);
 const emptied = Object.values(sharedSpecs as Record<string, SharedSpec>).filter((s) => s.emptyOn.includes('screen_left')).map((s) => s.name);
+
+/** The app's own large drawing for the coloured top of a main place, when the kit has built it. */
+const TopArt = (kit as unknown as { TopArt?: ComponentType<{ place: string }> & { isStub?: boolean } }).TopArt;
 
 export function screenRoute<P extends object>(routeName: string, Screen: ComponentType<P>): ComponentType {
   const route = allRoutes[routeName];
@@ -82,7 +87,9 @@ export function screenRoute<P extends object>(routeName: string, Screen: Compone
     return (
       <View testID={route!.screen} style={ground}>
         <ErrorFence where={route!.screen}>
-          <Screen key={person?.id ?? 'nobody'} {...(values as P)} />
+          <PageArt.Provider value={route!.main && TopArt && !TopArt.isStub ? <TopArt place={routeName} /> : null}>
+            <Screen key={person?.id ?? 'nobody'} {...(values as P)} />
+          </PageArt.Provider>
         </ErrorFence>
       </View>
     );

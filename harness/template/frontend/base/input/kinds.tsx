@@ -1,6 +1,7 @@
 /** Fields for one kind of value: a number, a code of digits, a long text, a search. All are the Field with other settings. */
 import { useState, type ReactNode } from 'react';
 import { Field, type FieldProps } from './Field';
+import { Icon } from '../media/Icon';
 import { IconButton } from '../press/IconButton';
 import { asNumber, asTyped, digitsOnly, typedNumber } from './typed';
 
@@ -49,5 +50,6 @@ export function Search({ clearIcon, clearLabel, ...field }: SearchProps) {
   const clear = clearIcon && clearLabel && field.value !== ''
     ? <IconButton testID={`${field.testID}.clear`} label={clearLabel} icon={clearIcon} onPress={() => field.onChange('')} />
     : null;
-  return <Field showLabel={false} capitals="none" returnKey="search" {...field} keyboard="web-search" after={clear} />;
+  // its words stand inside it and a glass says what it is: a label above would make a form of a list
+  return <Field showLabel={false} placeholder={field.label} before={<Icon name="search" size={20} tone="quiet" />} capitals="none" returnKey="search" {...field} keyboard="web-search" after={clear} />;
 }

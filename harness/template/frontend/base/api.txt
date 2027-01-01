@@ -1,6 +1,6 @@
 READY PARTS (@kit, base). Behaviour, accessibility and states are done; YOU give the look: theme values, className, style, or a draw function.
 Rules: testID = the book's ID (SCR-007.book); a repeated item adds ":<entity ID>". Words are always passed in (say(...)). label = what a screen reader says.
-tone = ground onGround card onCard quiet main onMain second onSecond line success onSuccess warning onWarning error onError wrong disabled onDisabled focus.
+tone = ground onGround card onCard quiet main onMain second onSecond band onBand line success onSuccess warning onWarning error onError wrong disabled onDisabled focus.
    on<X> = letters that lie on the surface <X>. wrong = words about a mistake straight on the ground or a card, never onError there.
 Numbers for gap, pad, padX, padY, size of Spacer are steps of the look's spacing (0.5 = half). `?` = may be left out. style and className work on all but a few.
 blocked = the reason why it cannot be used now (string) or null: it turns grey, says why, and never fires.
@@ -13,9 +13,13 @@ useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(step
 cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
 
 LAYOUT
-<Screen testID header? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, side room (head and foot too), foot on the keyboard. A List inside needs scroll={false}
+<Screen testID header? band? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, side room (head and foot too), foot on the keyboard. A List inside needs scroll={false}
    header={{ title?, testID?, back?:{testID,label,onPress?}, large?, line?, lineTestID?, side? }}  the top of the page: the way back (goes back by itself) and the title.
    large: a main place; the title stands big and moves into the bar on scroll. side: IconButtons. Never draw your own header or back button
+   A main place (large) has the look's own coloured top by itself, with the kit's TopArt in it: pass nothing for that. Above a List it folds away on scroll.
+   band={{ children?, art?, tone?='band', pattern?, strength?, round? }}  adds to that top, or gives one to another screen: children stand under the title
+   (the figure or sentence that leads); art: one large drawing at the end side, 120 to 200 points; null: none. band={false}: a plain top.
+   Words and signs inside a coloured surface take its letters by themselves: give them no tone. In the top stand words, one figure, a drawing or picture; no field, list or chart.
 <Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true self? testID? label?>  goes below each other with very large text; stack={false} keeps it
    A Row or Column is as wide as its parent. self='start' makes it only as wide as what is in it: use it for a tag or a pill.
 <Column gap? pad? padX? padY? align?='start'|'center'|'end'|'stretch' spread? grow? tone? corner?=true|points self? testID? label?>
@@ -34,9 +38,9 @@ INPUT   (with react-hook-form: value={field.value} onChange={field.onChange} onB
 <Field testID label value onChange(text) onBlur? onSubmit? showLabel?=true hint? error? errorCode?='error' placeholder? max? leftWords?(n) showLeftFrom? keyboard? autoComplete? capitals? returnKey? secret? rows? locked? before? after? clean?(text) align? font? boxStyle? textStyle? ref?>
    the error line has testID <testID>.<errorCode>
 <LongField …Field rows?=4/>   <NumberField …Field value:number|null onChange(number|null) decimals?=0 negative?/>
-<CodeField …Field digits onFull?(code)/>   <Search …Field clearIcon? clearLabel?/>
+<CodeField …Field digits onFull?(code)/>   <Search …Field clearIcon? clearLabel?/>  a glass and the words inside, no label above
 <Switch testID label value:boolean onChange(boolean) hint? blocked? busy? haptic? error? errorCode? mark?(on)=>node/>   <Check …same/>   mark draws your own mark
-<Choice testID label options=[{value,label,hint?,blocked?}] value=[…] onChange([…]) many?=false as?='rows'|'chips' showLabel? error? errorCode? option?(option,on)=>node optionStyle?(on) optionClassName?/>   each option: <testID>:<value>
+<Choice testID label options=[{value,label,hint?,blocked?}] value=[…] onChange([…]) many?=false as?='rows'|'chips' oneLine? showLabel? error? errorCode? option?(option,on)=>node optionStyle?(on) optionClassName?/>   each option: <testID>:<value>. oneLine: chips go sideways to the edge, for the kinds above a list
 <Picker testID label options value:string|null onChange(value) placeholder? searchLabel? nothingFound? hint? error? errorCode? blocked? icon? option?(option,on)=>node/>   many options, in a sheet
 <DateField testID label value:'YYYY-MM-DD'|null onChange today words={{previousMonth,nextMonth,clear?}} format?(day) language? min? max? firstDay?=1 placeholder? hint? error? blocked? icon?/>   a day: <testID>:<YYYY-MM-DD>
 <TimeField testID label value:'HH:mm'|null onChange(time) step?=15 min? max? format?(time) placeholder? hint? error? blocked? icon?/>
@@ -71,7 +75,7 @@ STATES
 MEDIA
 <Picture source (alt | decorative) (ratio width? | width height) standIn? fit?='cover'|'contain' corner? testID?/>
    source: a picture's ID from the data, `/files/<ID>`, an address, a picked uri or asset(…); on a phone the server's address is added
-<Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 label?/>   Lucide names; no label = decoration
+<Icon name='arrow-left' | source={asset(…)} size?=24 tone? colour? thickness?=2 filled? label?/>   filled: a chosen heart or star. Lucide names; no label = decoration
 <Drawing field=[w,h] width? label?>…Path, Circle, Rect, Line, G, Ellipse, Polygon, Polyline, Defs, LinearGradient, RadialGradient, Stop…</Drawing>
 <Lottie source width height standIn? loop? stillAt?=1 label? onEnd?/>   stands still with reduced motion; standIn when it cannot be loaded
 <BarChart testID label items=[{label,value,shown?}] height?=120 tone?='main'/>   a few upright bars; `shown` is the written value
@@ -82,6 +86,7 @@ MEDIA
 EFFECTS   (never an effect library; each has a plain form that must look finished, so look at both)
 <GradientSurface from?='card' to?='ground' across? …Column/>   two tones of the look; with effects not 'full' (slow phone) the flat `from`
 <GlassSurface strength?=40 …Column/>   blur over a picture or list (glass on iPhone, blur in the browser); Android, slow phone: a plain card with a line
+<PatternSurface kind='checks'|'stripes'|'tiles'|'dots'|'grid'|'waves'|'rays' tone?='card' ink?=tone strength?=0.1 size? …Column/>   a drawn pattern on a colour: cloth, tiles, a sign. Also as band.pattern
 <MeshSurface …Column/>   a soft mesh of the look's colours behind a greeting or the card that matters; effects not 'full': the flat card colour
 
 MOTION   (durations and easing from the look; still with reduced motion; never animate in another way)
@@ -91,6 +96,6 @@ const { style, handlers } = usePressMotion(depth?=0.97)   {...handlers} on Press
 useMotion(name) -> { still, ms, to(value), started() }   for your own shared values: call started() with each move
 
 BAR
-<Bar places=[{route,label,icon?,active,badge?,testID?}] onGo(route) label?/>   an app's own PlaceBar/TabBar takes the same props,
+<Bar places=[{route,label,icon?,active,badge?,testID?}] onGo(route) label? floating? tone? mark?='line'|'pill'/>   form and mark come from the look; an app's own PlaceBar/TabBar takes the same props,
    puts testID={place.testID} on each button and keeps `PlaceBar.drawsPlaces = true` (without it the app shows this ready one)
 itemId('SCR-006.done', task.id) -> SCR-006.done:<id>   subId('SCR-006.done:7', 'no') -> SCR-006.done.no:7

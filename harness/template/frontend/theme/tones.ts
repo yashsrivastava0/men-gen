@@ -1,7 +1,8 @@
 /**
  * The colours the ready parts need, found among the look's own role names. Every look names its roles itself
  * (`text` or `letters`, `text_on_main` or `on_main`), so each tone has a short list of names and a colour of the
- * same look to fall back on. No colour is ever made up here.
+ * same look to fall back on. No colour is made up here but one: the coloured top of a page in the dark, which is the
+ * strong colour laid thinly over the ground, because a strong colour is light in the dark and would glare from edge to edge.
  */
 import type { LookSpec } from '../../runtime/contract';
 
@@ -11,6 +12,8 @@ export interface Tones {
   quiet: string;
   main: string; onMain: string;
   second: string; onSecond: string;
+  /** a large surface in the app's own colour, for the top of a page or one box: the strong colour by day, a deep form of it in the dark */
+  band: string; onBand: string;
   line: string;
   success: string; onSuccess: string;
   warning: string; onWarning: string;
@@ -26,6 +29,17 @@ export function coloursOf(look: LookSpec, side: 'light' | 'dark'): Record<string
   const colours: Record<string, string> = {};
   for (const [role, pair] of Object.entries(look.colours)) colours[role] = pair[side];
   return colours;
+}
+
+/** Does a dark colour lie here, so that light letters read better on it? */
+export const isDark = (colour: string): boolean => contrast(colour, '#FFFFFF') > contrast(colour, '#000000');
+
+/** `share` of one colour over another; what is no plain #rrggbb stays the one below. */
+export function laidOver(below: string, above: string, share: number): string {
+  const parts = (colour: string) => /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour)?.slice(1).map((part) => parseInt(part, 16));
+  const [a, b] = [parts(below), parts(above)];
+  if (!a || !b) return below;
+  return `#${a.map((v, i) => Math.round(v + (b[i]! - v) * share).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }
 
 /** How far two colours stand apart for the eye, 1 to 21 (WCAG). What is no plain #rrggbb counts as apart. */
@@ -63,9 +77,13 @@ export function tonesOf(colours: Record<string, string>): Tones {
   const onError = on('error', onGround);
   // one look has a red surface with white letters, another a pale one with red letters: the one of the two that can be read here
   const wrong = [error, onError].find((colour) => Math.min(contrast(colour, ground), contrast(colour, card)) >= 4.5) ?? onGround;
+  const onMain = on('main', ground);
+  // at most as strong as the letters of the ground can still be read on
+  const deep = [0.3, 0.2, 0.1].map((share) => laidOver(ground, main, share)).find((colour) => contrast(colour, onGround) >= 4.5) ?? ground;
+  const [band, onBand] = isDark(ground) ? [deep, onGround] : [main, onMain];
   return {
     ground, onGround, card, onCard: on('card', onGround), quiet,
-    main, onMain: on('main', ground), second, onSecond: on('second', ground), line,
+    main, onMain, second, onSecond: on('second', ground), band, onBand, line,
     success: find(['success', 'good'], card), onSuccess: on('success', onGround),
     warning: find(['warning', 'caution'], card), onWarning: on('warning', onGround),
     error, onError, wrong,

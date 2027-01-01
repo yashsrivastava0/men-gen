@@ -2,6 +2,7 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { alpha, useTheme } from '@theme';
 import { subId } from '../ids';
+import { OnGround } from '../layout/on';
 import { Txt } from '../layout/Txt';
 import { Icon } from '../media/Icon';
 import { Swap } from '../motion/Swap';
@@ -51,11 +52,13 @@ export function Stepper({ testID, label, value, onChange, min = 0, max = Number.
       <View style={{ flexDirection: theme.largeText ? 'column' : 'row', alignItems: theme.largeText ? 'flex-start' : 'center', justifyContent: 'space-between', gap: theme.space(1) }}>
         {showLabel ? <Txt role="body" style={theme.largeText ? null : { flexShrink: 1 }}>{label}</Txt> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', direction: 'ltr', padding: 4, borderRadius: theme.buttonCorner + 4, backgroundColor: well(theme) }}>
+          <OnGround>
           {button('less', lessLabel, 'minus', to(value - step))}
           <View testID={subId(testID, 'value')} accessible aria-live="polite" aria-label={`${label}: ${written}`} style={{ minWidth: 52, paddingHorizontal: theme.space(1), alignItems: 'center' }}>
             <Swap of={value}><Txt role="title" align="center">{written}</Txt></Swap>
           </View>
           {button('more', moreLabel, 'plus', to(value + step))}
+          </OnGround>
         </View>
       </View>
       <Reason testID={testID} blocked={blocked} />

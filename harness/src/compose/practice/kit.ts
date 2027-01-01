@@ -1,10 +1,11 @@
 /** The kit worker: one plain file for each component of the model, built from frontend/base with theme values (design 5.2). */
 import type { AppModel, ComponentRecord } from '../../contracts/index.ts';
+import { TOP_ART } from '../../generators/app/kit.ts';
 import { sorted, file, q, safe } from './text.ts';
 import { answer, type PracticeAnswer, type PracticeFile } from './types.ts';
 
 export function kit(model: AppModel): PracticeAnswer {
-  const files = sorted(model.components).map(([name, component]) => componentFile(name, component));
+  const files = sorted(model.components).map(([name, component]) => (name === TOP_ART ? topArtFile(component) : componentFile(name, component)));
   return answer(files, `${files.length} components draw every state the book names.`, {
     decisions: ['Each state has its own tone of the look; a state that waits is busy, one that cannot be used is grey.'],
   });
@@ -14,6 +15,36 @@ const TONES: [RegExp, string][] = [
   [/grey|disabled|blocked|cannot|not possible|off\b/i, 'disabled'], [/error|wrong|failed|refused|late/i, 'error'],
   [/success|saved|done|sent\b/i, 'success'], [/warn/i, 'warning'], [/chosen|selected|active|the place one is in|\bon\b/i, 'second'],
 ];
+
+/** A plain round for each main place, so that a practice build shows the coloured top too. */
+function topArtFile(component: ComponentRecord): PracticeFile {
+  return {
+    path: `frontend/kit/${TOP_ART}.tsx`,
+    content: file([
+      `/** ${TOP_ART}: ${safe(component.job)} */`,
+      "import { useTheme } from '@theme';",
+      "import * as base from '../base';",
+      '',
+      `export interface ${TOP_ART}Props { place: ${component.states.map(q).join(' | ')} }`,
+      '',
+      `export const examples: Record<string, ${TOP_ART}Props | undefined> = {`,
+      ...component.states.map((place) => `  ${q(place)}: { place: ${q(place)} },`),
+      '};',
+      '',
+      `const inner: Record<${TOP_ART}Props['place'], number> = { ${component.states.map((place, i) => `${q(place)}: ${12 + (i % 5) * 5}`).join(', ')} };`,
+      '',
+      `export function ${TOP_ART}({ place }: ${TOP_ART}Props) {`,
+      '  const { colour, tone } = useTheme();',
+      '  return (',
+      '    <base.Drawing field={[96, 96]} width={150}>',
+      '      <base.Circle cx={48} cy={48} r={44} fill={tone.second} />',
+      "      <base.Circle cx={48} cy={48} r={inner[place]} fill={tone.card} stroke={colour['text'] ?? tone.onCard} strokeWidth={2} />",
+      '    </base.Drawing>',
+      '  );',
+      '}',
+    ]),
+  };
+}
 
 function componentFile(name: string, component: ComponentRecord): PracticeFile {
   const states = [...new Set(component.states.filter((s) => s.trim()))];

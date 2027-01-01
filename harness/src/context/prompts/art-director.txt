@@ -16,11 +16,13 @@ Always set these, even where the book's look already has something. A plain book
 - fonts: from the list in look.set, never the phone's own letters unless the idea asks for them. Five roles: display (32 to 40), title (22 to 26), body (16 to 17), label (14, weight 600) and note (13). One family with character for display and title, one quiet one for the rest. A role may have `caps: true` (small section labels) and `tracking` (-0.02 pulls a big title together).
 - elevation: how raised things are told apart. `soft` quiet shadows, `lifted` strong shadows, `line` hairlines, `hard` a solid offset shadow (poster, print), `glow` a soft light of the main colour (dark, night), `flat` tone only.
 - corner (2 to 24) and button_corner (999 is a pill). They must agree: sharp cards with pill buttons is allowed once, if the idea says so.
+- top: how every main place begins. It is the first thing a person sees, so it carries the idea. `band`: the app's own colour from edge to edge under the clock, a pattern of the subject on it (checks a tablecloth, tiles a floor, rays a shop sign, stripes an awning, waves water, grid squared paper, dots cloth) at a strength of 0.08 to 0.18, and one large drawing by the kit. `plain` only where the idea is quiet and a very large title carries the page alone.
+- bar: form `floating` (a free pill) or `strip`, mark `pill` or `line`.
 - page_motion: how a screen arrives: `slide` from the side, `rise` from below, `zoom` grows into place, `fade`.
 - spacing 8 (6 dense, 10 airy).
 
 What good looks like
-- One strong colour, used rarely, so the main action is found without searching.
+- One strong colour. Its one large place is the band; below it, it marks the main action and what is chosen, nothing else.
 - A type pair with real contrast between display and text. Body text at least 16 points.
 - Corners, spacing and depth that belong together. Pick soft or sharp and stay there.
 - Ground and card differ enough to be seen: cards are how a screen gets depth.

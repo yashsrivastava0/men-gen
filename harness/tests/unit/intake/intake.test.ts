@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IntakeInput } from '../../../src/contracts/index.ts';
+import type { AppModel } from '../../../src/contracts/index.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
 import { actions } from '../../../src/context/sheet/behaviour.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
@@ -272,5 +273,12 @@ describe('the owner’s files', () => {
     const { model, report } = await run(BOX, { inputsDir: dir, paths: buildPaths(temp, 'one-asset') });
     expect(Object.keys(model!.assets)).toEqual(['ast_01']);
     expect(report.warnings.find((w) => w.id === 'assets')?.places).toEqual(['ast_02 tick: may_ship is unknown']);
+  });
+
+  it('gives every app with main places a drawing for the top of each, named by their routes', async () => {
+    const { model } = (await run(BOX)) as { model: AppModel };
+    const main = [...new Set(Object.values(model.look.navigation.places).flat())].sort();
+    expect(main.length).toBeGreaterThan(1);
+    expect(model.components['TopArt']).toMatchObject({ used_on: main, states: main.map((id) => model.screens[id]!.name), by: 'harness' });
   });
 });
