@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2027-01-02 (D-523): work goes on on `main`, and `main` holds every commit GitHub has ever recorded for this repository.** `feat/combined-work` and `claude/agent-5-phase-5-c1d1fc` were level with it when this was checked. Three old branches wait for the owner to delete them on GitHub: `claude/agent-5-progress-3a2db3`, `claude/compass-agent-improvements-349a3f`, `claude/vigilant-archimedes-2jljsk`; nothing in them is missing from `main`.
+> **2027-01-02 (D-523): work goes on on `main`, and `main` holds every commit GitHub has ever recorded for this repository.** `feat/combined-work` and `claude/agent-5-phase-5-c1d1fc` were level with it when this was checked. GitHub has only these three branches: the owner deleted the last three old ones the same day, and nothing in them is missing from `main`.
 
 > **2027-01-02 (agent 5, Phase 5): paused on the owner's word, and `main` holds it all.** What is done, what is left and the exact commands: `docs/harness-study/implementation/PHASE-5-REPORT.md`, "Pick up here". Work goes on in `claude/agent-5-phase-5-c1d1fc`; `main` and `feat/combined-work` were level with it when it paused. No app has been built by real Claude in this phase.
 
