@@ -1,6 +1,6 @@
 # Consumer audit: can a front-end code generator build a good app from the Spec Pack?
 
-Role taken: the future Expo / React Native engine. Input: the four mock packs in `docs/spec-agent/outputs/mock-2026-11-14/`.
+Role taken: the future Expo / React Native engine. Input: the four mock packs in `docs/spec-agent/outputs/mock-2026-11-14/` (the fourth, synth60, is in git history only, last in commit `a10cbafb`).
 Short names: yoga (287S, 18 screens, compact), market (28A6, 37 screens, 4 apps, standard), freight (28H1, 65 screens, 5 apps, deep), synth60 (28TP, 60 screens, 1 app, deep).
 
 Evidence tags: **[V]** I verified it in a file, in code, or by running a read-only script. **[I]** I infer it. **[M]** seen in a mock run and may differ live.
