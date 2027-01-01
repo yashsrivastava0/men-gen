@@ -12,7 +12,6 @@ Zero model cost, no network. `contract_files(graph)` is what `mde_spec_core.pack
 from __future__ import annotations
 
 import json
-import marshal
 import math
 import re
 import tempfile
@@ -136,19 +135,16 @@ class _Dumper(yaml.SafeDumper):
 
 
 _KEPT_TEXTS = 512  # a pack has about a hundred; most are the same when it is assembled again
-_texts: OrderedDict[bytes, str] = OrderedDict()
+_texts: OrderedDict[str, str] = OrderedDict()
 
 
 def dump_yaml(value: Any) -> str:
     """The YAML of plain data. Writing it is the slow part of a pack, so equal data is written once."""
-    try:
-        key = marshal.dumps(value, 2)  # by value and exact type; version 2 knows no references
-    except ValueError:  # something yaml may know and marshal does not, such as a date
-        return _write_yaml(value)
-    if key in _texts:
-        _texts.move_to_end(key)
-        return _texts[key]
-    text = _texts[key] = _write_yaml(value)
+    key = repr(value)  # exact in value and type for plain data: 1, 1.0, True and "1" all differ
+    text = _texts.pop(key, None)
+    if text is None:
+        text = _write_yaml(value)
+    _texts[key] = text  # the newest at the end
     if len(_texts) > _KEPT_TEXTS:
         _texts.popitem(last=False)
     return text
