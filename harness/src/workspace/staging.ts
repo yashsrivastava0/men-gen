@@ -2,7 +2,7 @@
 import { lstat, readFile, readdir, realpath, rm, rmdir } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import type { RecordedFile } from '../contracts/index.ts';
-import { HarnessError, appPath, sha256, writeAtomic } from '../core/index.ts';
+import { HarnessError, appPath, inBoxFolder, removeBoxPath, sha256, writeAtomic } from '../core/index.ts';
 import { linkLibraries, removeFolder } from './copies.ts';
 import { hasGit, type GitRun } from './git.ts';
 import { initRepository } from './live.ts';
@@ -24,8 +24,10 @@ export async function resetStaging(git: GitRun, o: { live: string; staging: stri
     await removeFolder(o.staging);
     await fill();
   }
-  const out = join(o.staging, '.out');
-  for (const name of await readdir(out).catch(() => [] as string[])) if (name !== 'cache') await removeFolder(join(out, name));
+  // a command may have put a link in place of .out: what it leads to is not staging's to empty
+  await inBoxFolder(o.staging, '.out', async (at) => {
+    for (const name of await readdir(at)) if (name !== 'cache') await removeFolder(join(at, name));
+  }).catch(() => removeBoxPath(o.staging, '.out'));
   await linkLibraries(o.staging, o.libraries);
 }
 

@@ -77,6 +77,16 @@ describe('staging and live (design 4.12)', () => {
     expect(await b.workspace.showFile(b.paths.live, made, 'shared/old.ts')).toBeNull();
   });
 
+  it('staging made again empties no folder that a link in place of .out leads to', async () => {
+    await b.workspace.resetStaging(b.first);
+    await put(b.paths.root, { 'state/kept.json': 'STATE' });
+    await rm(join(b.paths.staging, '.out'), { recursive: true, force: true });
+    await symlink('../state', join(b.paths.staging, '.out'));
+    await b.workspace.resetStaging(b.first);
+    expect(await text(b.paths.root, 'state/kept.json')).toBe('STATE');
+    expect(await exists(join(b.paths.staging, '.out'))).toBe(false);
+  });
+
   it('a link, or a file changed after it was recorded, is never published', async () => {
     const copy = await b.workspace.makeCopy(task('tsk_1'));
     await b.workspace.resetStaging(b.first);
