@@ -105,11 +105,11 @@ it('switches when no journey can be tried, and compares the reads that need no i
   expect([answer.ok, build.store, answer.not_run?.map((n) => n.journey)]).toEqual([true, 'pg', ['FLW-002']]);
 });
 
-it('does not switch when no journey can be walked and some have no test, and says which', async () => {
-  const { answer, build, walked } = await joinWith({ written: ['FLW-002'] }); // FLW-002 walks over the placeholder
-  expect([answer.ok, build.store, walked]).toEqual([false, 'memory', []]);
-  expect(answer.say).toContain('Not tried yet: the journeys on the database.');
-  expect(answer.say).toContain('no test was written for “Borrow”, “Sign out”');
+it('switches when no journey can be walked and some have no test, and tells the person which are not proven', async () => {
+  const { answer, build, walked, said } = await joinWith({ written: ['FLW-002'] }); // FLW-002 walks over the placeholder
+  expect([answer.ok, build.store, walked]).toEqual([true, 'pg', []]);
+  expect(said).toEqual([expect.stringMatching(/Not proven on the database: .*no test was written for “Borrow”, “Sign out”/)]);
+  expect(answer.not_run?.map((n) => n.journey)).toEqual(['FLW-001', 'FLW-002', 'FLW-003']); // recorded as not run, never as passed
 });
 
 it('a journey that can be tried and did not run still stops the switch', async () => {
