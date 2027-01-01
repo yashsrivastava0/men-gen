@@ -3,6 +3,10 @@
     uv run python scripts/flow.py                the whole flow: Compass, Research, Spec and the website
     uv run python scripts/flow.py compass        one agent alone, with its own page
     uv run python scripts/flow.py spec web       any mix
+    uv run python scripts/flow.py verify [book]  Verify reads one build book, prints what it found and ends
+    uv run python scripts/flow.py harness [book or app]   the builder (Studio): the app built last, or the one named
+
+Verify and the harness run alone, in front, and take what stands behind their name. They are never part of the whole flow.
 
 The mode is the agents' own ``LLM_MODE`` (environment or ``.env``); this file never sets it. ``live``: the real apps,
 real models and web search, which cost money. Anything else is practice: stand-in answers, no network, no money, and
@@ -30,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "apps" / "web" / "app"
+HARNESS = ROOT / "harness"
 LOGS = ROOT / ".cache" / "flow"
 PRACTICE = ROOT / "data" / "practice"
 TRACE = ROOT / "data" / "trace" / "calls.jsonl"
@@ -48,6 +53,8 @@ NAMES = {
     "web": "The website (all of them in one flow)",
 }
 START_SECONDS = 90
+ALONE = ("verify", "harness")
+NODE = (24, 3)  # the harness runs its TypeScript as it is
 
 
 @dataclass(frozen=True)
@@ -175,6 +182,74 @@ def _show_trouble(part: str, seen: dict[str, int]) -> None:
             print(f"  [{part}] {line[:240]}", flush=True)
 
 
+def newest(pattern: str, *folders: Path) -> Path | None:
+    """The file changed last among those that fit."""
+    found = [path for folder in folders for path in folder.glob(pattern)]
+    return max(found, key=lambda path: path.stat().st_mtime, default=None)
+
+
+def newest_book(environ: Mapping[str, str]) -> Path | None:
+    """The book Spec wrote last, live or in practice."""
+    own = environ.get("SPEC_DATA_DIR")
+    homes = [Path(own)] if own else [ROOT / "agents" / "spec" / ".runtime", PRACTICE / "spec"]
+    file = newest("runs/*/book/records.json", *homes)
+    return file.parent if file else None
+
+
+def _from_here(path: Path) -> str:
+    return str(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path)
+
+
+def alone(
+    part: str, rest: Sequence[str], environ: Mapping[str, str], *, python: str, node: str
+) -> list[str] | str:
+    """The command of ``verify`` or ``harness``, or what to say when there is nothing to start it with."""
+    if part == "verify":
+        command = [python, "-m", "mde_verify_agent", *rest]
+        if rest:
+            return command
+        book = newest_book(environ)
+        if book is None:
+            return "Spec has written no book here yet. Name one: just flow verify <book folder>"
+        return [*command, str(book)]
+    studio = [node, str(HARNESS / "src" / "cli" / "main.ts"), "studio"]
+    if rest:
+        return [*studio, *rest]
+    builds = Path(environ.get("HARNESS_BUILDS_DIR") or HARNESS / "builds")
+    app = newest("*/state/build.json", builds)
+    if app is not None:
+        return [*studio, app.parents[1].name]
+    # a build takes long and, live, costs money: it starts only from a book that was named
+    book = newest_book(environ)
+    which = _from_here(book) if book else "<book folder>"
+    return f"No app was built here yet. Name a book to build one: just flow harness {which}"
+
+
+def _in_front(command: Sequence[str], env: Mapping[str, str]) -> int:
+    """Runs until it ends by itself. Ctrl+C reaches it directly, and it says what it does with it."""
+    with subprocess.Popen(command, env=env) as process:
+        signal.signal(signal.SIGINT, lambda *_: None)
+        signal.signal(signal.SIGTERM, lambda *_: process.terminate())
+        return process.wait()
+
+
+def _start_alone(part: str, rest: Sequence[str]) -> int:
+    node = shutil.which("node") or ""
+    if part == "harness":
+        said = subprocess.run([node, "--version"], capture_output=True, text=True) if node else None
+        have = tuple(int(n) for n in re.findall(r"\d+", said.stdout)[:2]) if said else ()
+        if have < NODE or not (HARNESS / "node_modules").is_dir():
+            print(
+                f"The harness needs Node {NODE[0]}.{NODE[1]} or later and its packages: cd harness, then pnpm install."
+            )
+            return 2
+    command = alone(part, rest, os.environ, python=sys.executable, node=node)
+    if isinstance(command, str):
+        print(command)
+        return 2
+    return _in_front(command, {"LLM_TRACE_FILE": str(TRACE), **os.environ})
+
+
 def _interrupt(*_: object) -> None:
     raise KeyboardInterrupt
 
@@ -216,19 +291,27 @@ def run(services: Sequence[Service]) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ALONE:
+        return _start_alone(argv[0], argv[1:])
     parser = argparse.ArgumentParser(
-        description="Start the agents and the website, together or one at a time."
+        description="Start the agents and the website, together or one at a time.",
+        epilog="Alone, and with what stands behind it: verify [book folder] | harness [book folder or app]",
     )
     parser.add_argument(
-        "parts", nargs="*", metavar="part", help=f"any of: {', '.join(PARTS)} (none: all)"
+        "parts", nargs="*", metavar="part", help=f"any of: {', '.join(PARTS)} (none: all four)"
     )
     parser.add_argument(
         "--memory", action="store_true", help="live: Compass keeps projects in memory, not Postgres"
     )
     args = parser.parse_args(argv)
+    for part in [p for p in args.parts if p in ALONE]:
+        parser.error(f"{part} runs alone: just flow {part}, in a terminal of its own")
     unknown = [p for p in args.parts if p not in PARTS]
     if unknown:
-        parser.error(f"unknown part: {', '.join(unknown)} (choose from {', '.join(PARTS)})")
+        parser.error(
+            f"unknown part: {', '.join(unknown)} (choose from {', '.join([*PARTS, *ALONE])})"
+        )
     parts = args.parts or list(PARTS)
 
     from mde_core.settings import load_settings

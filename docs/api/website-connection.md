@@ -29,6 +29,9 @@ just flow compass         # one agent alone, with its own page (also: research, 
 just flow spec web        # any mix
 ```
 
+Verify and the harness start alone too, in a terminal of their own (`just flow verify <book>`, `just flow harness <book or app>`).
+They are not part of the whole flow and the website does not talk to them: [run-one-part](../runbooks/run-one-part.md).
+
 Without `just`: `uv run python scripts/flow.py [compass research spec web]`. The website needs `pnpm install` once, in
 `apps/web/app`.
 

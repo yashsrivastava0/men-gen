@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -77,6 +78,69 @@ def test_the_ports_are_the_ones_the_website_asks() -> None:
     )
     for part in ("compass", "research", "spec"):
         assert str(flow.PORTS[part]) in proxy
+
+
+def _touch(file: Path, at: int) -> Path:
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text("{}", encoding="utf-8")
+    os.utime(file, (at, at))
+    return file
+
+
+def test_the_whole_flow_leaves_verify_and_the_builder_out() -> None:
+    assert flow.PARTS == ("compass", "research", "spec", "web")
+    assert not set(flow.ALONE) & set(flow.PARTS)
+
+
+def test_verify_reads_the_book_named_or_the_one_written_last(tmp_path: Path) -> None:
+    def command(*rest: str) -> Any:
+        environ = {"SPEC_DATA_DIR": str(tmp_path)}
+        return flow.alone("verify", rest, environ, python="py", node="node")
+
+    assert "Name one: just flow verify" in command()
+    _touch(tmp_path / "runs" / "run_old" / "book" / "records.json", 1)
+    newest = _touch(tmp_path / "runs" / "run_new" / "book" / "records.json", 2).parent
+    assert command() == ["py", "-m", "mde_verify_agent", str(newest)]
+    assert command("mine", "--out", "x.json")[3:] == ["mine", "--out", "x.json"]
+
+
+def test_the_builder_opens_the_last_app_and_builds_only_from_a_named_book(tmp_path: Path) -> None:
+    builds, runs = tmp_path / "builds", tmp_path / "spec"
+    environ = {"HARNESS_BUILDS_DIR": str(builds), "SPEC_DATA_DIR": str(runs)}
+
+    def command(*rest: str) -> Any:
+        return flow.alone("harness", rest, environ, python="py", node="node")
+
+    book = _touch(runs / "runs" / "run_1" / "book" / "records.json", 1).parent
+    assert command().endswith(f"just flow harness {book}")  # a build takes long and can cost money
+    _touch(builds / "first" / "state" / "build.json", 1)
+    _touch(builds / "second" / "state" / "build.json", 2)
+    assert command()[2:] == ["studio", "second"]
+    assert command("first", "--model", "some-model")[2:] == ["studio", "first", "--model", "some-model"]  # fmt: skip
+
+
+def test_a_part_alone_gets_the_mode_as_it_is(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[tuple[list[str], dict[str, str]]] = []
+
+    def start(command: list[str], env: dict[str, str]) -> int:
+        started.append((command, env))
+        return 7
+
+    monkeypatch.setattr(flow, "_in_front", start)
+    monkeypatch.delenv("LLM_MODE", raising=False)
+    monkeypatch.delenv("LLM_TRACE_FILE", raising=False)
+    assert flow.main(["verify", "a-book"]) == 7
+    ((command, env),) = started
+    assert "LLM_MODE" not in env and not any("LLM_MODE" in x for x in command)
+    assert env["LLM_TRACE_FILE"] == str(flow.TRACE)
+
+
+def test_verify_and_the_builder_do_not_start_with_others(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit):
+        flow.main(["compass", "harness"])
+    assert "harness runs alone: just flow harness" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

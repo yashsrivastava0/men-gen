@@ -141,6 +141,7 @@ Agents: [compass](packages/compass.md) (also [agents/compass/README.md](../agent
 
 - [runbooks/make-an-app.md](runbooks/make-an-app.md): from an idea to a running app: the website (agents 1 to 3), then the harness commands
 - [runbooks/local-dev.md](runbooks/local-dev.md): run it on your computer: set-up, start, check, database, Mac and Windows notes
+- [runbooks/run-one-part.md](runbooks/run-one-part.md): start one part alone (Compass, Research, Spec, Verify, the harness, the website): the command, its page, its memory, and which model it uses
 - [runbooks/live-llm-budget.md](runbooks/live-llm-budget.md): live runs: the limits, what can run live, reading the budget, errors
 - [runbooks/trace-and-eval.md](runbooks/trace-and-eval.md): `just trace` (every model call of the agents) and `just eval` (grade the newest results), and where to look when a page misbehaves
 - [runbooks/troubleshooting.md](runbooks/troubleshooting.md): real failure modes: database, tests, ledger, worktrees, the running product
