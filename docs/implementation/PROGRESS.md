@@ -633,7 +633,7 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Merged into `main` and pushed on the owner's word; safe point `pre/verify-main-20270101-0608` (undo: `git revert -m 1` of the merge). Full unit suite 15,306 passed, website 842, types, lint, layers
 - [ ] Not met: 5 of 6 planted faults (3 were), and a good book left unchanged (23 more notes)
 - [ ] Not done: a live book through Spec's last check step and the builder's check (money)
-- [ ] Spec's own test `test_the_planted_faults_that_have_their_check_are_found` failed on Spec's branch at the merge (check 10): for Spec to fix
+- [x] Spec's planted-fault test failed once their work was in: the planted gap between zones is allowed since `b9e069fe`, so the fault is now a zone with no height (`evals/spec_book` is outside the regular suite)
 
 ## Agent 1, Compass: captures, assumes, details, shows and lets change (2026-12-31, D-475, D-476; safe point `pre/compass-20261231-2308`)
 
