@@ -42,7 +42,7 @@ It was built from the owner's "prompt 12 v4". That prompt is kept outside the re
 - **Only `mde_llm_gateway` imports a model vendor's SDK** (rule 2). Engines name a route (`fast`, `standard`, `deep`), never a model or a vendor (rule 14, D-171). The model is set in configuration: `MODEL_ROUTES=claude-haiku-5-5` in the launch shell.
 - **Every model call** goes through the gateway with a versioned call spec, a mock handler and a deterministic fallback (rule 4).
 - **Money is integer micro-USD**, never float. The hard cap for Spec live work is USD 5.00 (`SPEC_LIVE_BUDGET_USD=5.00`), with the tripwire at 4.50 (`SPEC_TRIPWIRE_USD=4.50`). Both are set in the launch shell, never in `.env` (D-177, D-184).
-- **Offline tests only**, except tests marked `live`. Live batches are run by the lead or `live-runner`, one at a time (CLAUDE.md rule 3).
+- **Offline tests only**, except tests marked `live`. Live batches are run by the lead or the owner, one at a time (CLAUDE.md rule 3).
 - **No SQLite anywhere**, not even in tests.
 - **Markdown only** in `README.md`, `CLAUDE.md`, `AGENTS.md` (any depth) and `docs/**`. `just docs-check` enforces it.
 - **Do not touch Compass or Research** (`agents/compass`, `apps/web`, `agents/research`, `apps/research-console`) from Spec work.
@@ -258,7 +258,7 @@ Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in 
 
 - **Branch from `main`** (see section 1). Name the new branch for its work, for example `feat/spec-proof`. Commit in small steps. Use the footer lines `Task:`, `Phase:` and `Refs:`, and the `Co-Authored-By` trailer that names the model that wrote the commit.
 - **Delegate lane fixes** to fresh subagents. Give each one the failure shape from `first_errors` and the test that reproduces it. The agent roster in `docs/ai/agents/` has no agent for `agents/spec`. `spec-engineer` and `builder-engineer` cover the older `spec-loader` and `spec-builder` packages, not this build.
-- **Run live batches yourself** (or through `live-runner`), one at a time, with the caps in section 7 set in the launch shell.
+- **Run live batches yourself**, one at a time, with the caps in section 7 set in the launch shell.
 - **Record every decision** in `docs/implementation/DECISIONS.md`, from D-191. Include the new money allocation (section 5b).
 - **Never call a gate Proven** until its bar is met and its numbers are in the report.
 

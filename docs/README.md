@@ -200,4 +200,4 @@ Agents: [compass](packages/compass.md) (also [agents/compass/README.md](../agent
 
 ## Where the agent tooling lives
 
-- [ai/README.md](ai/README.md): the subagent roster (`ai/agents/`), procedures (`ai/skills/`), path rules (`ai/rules/`) and the shared chat history (`ai/sessions/`); plain documents since the `.claude/` folder was retired (D-258). No Claude Code settings or hooks (D-241, D-247).
+- [ai/README.md](ai/README.md): roles for subagents (`ai/agents/`), procedures (`ai/skills/`), rules for some paths (`ai/rules/`), past chats (`ai/sessions/`)

@@ -1,18 +1,15 @@
-# tests/ (cross-package)
+# tests/ (tests that span parts)
 
-**Job:** everything that spans packages: `scenarios/`, `e2e/`, `security/`, `integration/`, `live/`, `cassettes/`. Per-package unit tests live in each package's own `tests/`. Full map, metrics and the list of product bugs found: [docs/evals/eval-plan.md](../docs/evals/eval-plan.md).
+The tests of one agent or package are in its own `tests/` folder. Here is only what belongs to none of them.
 
-**Contents**
-- `scenarios/`: one YAML per row of the situation catalog (spec section 9, 40 rows), played by `runner.py` (the file format is documented at its top) through the REAL Discover, Research and Spec Builder behind the real gateway in mock mode, the real flow, a fake clock. A meta-test pins the files to the spec table. `known_issue:` variants are strict xfails for product bugs.
-- `e2e/`: "hi" to `spec_ready` per archetype (Guided) and two policies (Enterprise), through `Driver` (every journey over `FlowDriver` and over `HttpDriver`), goldens, eval datasets and the live runner's refusal paths and batch logic.
-- `security/`: injection suite (9 payloads), pasted secrets everywhere, log redaction, tenant isolation on both stores, spec secrets, repo hygiene scans (`test_repo_hygiene.py`).
-- `integration/`: the in-memory store against the persistence contract; whole journeys on PostgreSQL.
-- `live/`: tests marked `live`; only the lead or `live-runner` runs them (`just live-smoke`).
-- `cassettes/`: recorded provider responses (format notes in `FORMAT.txt`; nothing recorded yet).
-- `conftest.py` puts the repository root on `sys.path` (`evals` is importable); the shared harness is `evals/harness`.
+- `contract/`: one agent reads what another really writes. Both Compass readers agree; every field of the package reaches Research.
+- `edge/`: 200 hard cases for Spec (broken input, sizes, languages, money, stops). `edge_support/` holds the helpers.
+- `security/`: scans over the whole repository (secrets, banned code, slow patterns, the one live switch) and the tests of `scripts/`.
+- `live/`: the gateway against a real model. Lead or owner only: `LLM_MODE=live just live-smoke`.
+- `cassettes/`: recorded model answers; the format is in `FORMAT.txt`. None yet.
 
-**Test:** `uv run pytest tests/scenarios tests/e2e tests/security -q` (offline); one row: `-k SIT-004`; PostgreSQL variants: `uv run python scripts/dev_db.py up`, then `-m integration`.
+`conftest.py` puts the repository root on the path, so `evals` can be imported.
 
-**Conventions:** see `docs/ai/rules/tests.md`. Offline unless `live`; no SQLite; never read `.env`; missing cassette fails, never goes live. Secret-looking fixtures carry `# secret-scan: allow` on the SAME line (run the formatter, then check the marker did not move; assign the fixture to a variable first if it did). A test that finds a product bug is a strict `xfail` with `BUG-n` or `GAP-n` in its reason; the package is never patched from here. Never print or assert on a secret value: compare, report the label.
+**Run:** `just check` picks the tests a change needs. By part: `just check repo` has `security/`, `just check spec` has `edge/`, `just check shared` has `contract/`. One file: `uv run pytest <file>`.
 
-**Owner:** `test-engineer`.
+**Rules:** `docs/ai/rules/tests.md`. Offline, no SQLite, never read `.env`. A planted secret carries `# secret-scan: allow` on the same line. Never print a secret, also not in an assertion.

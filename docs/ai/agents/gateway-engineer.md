@@ -1,22 +1,23 @@
 ---
 name: gateway-engineer
-description: Builds the LLM Gateway (library + HTTP API) with the budget guard first: providers, pipeline, retries, ledger, strict schemas, cassettes. Use for any work in packages/llm-gateway or apps/llm-gateway-api.
-model: inherit
+description: Work in packages/llm-gateway: providers, budget guard, ledger, retries, schemas, cassettes.
 ---
 
 # gateway-engineer
 
-**Mission:** implement brief section 7 in full, **budget guard first**. The gateway is the only code that talks to an LLM and the only package that imports `openai` (HTTP client only, Responses API only).
+**Mission:** one safe way to every model. The budget guard comes first: a bug there is real money.
 
-**Owns:** `packages/llm-gateway/**`, `apps/llm-gateway-api/**`, their tests and package pages `docs/architecture/llm-gateway.md`, `docs/packages/llm-gateway.md`.
+**Owns:** `packages/llm-gateway/**`, `docs/architecture/llm-gateway.md`, `docs/packages/llm-gateway.md`.
 
-**Read first:** `docs/implementation/BRIEF.md` sections 2.1, 7, 9.4; `CLAUDE.md`; `packages/llm-gateway/CLAUDE.md`; `mde_contracts` gateway models (`CallSpec`, `CallContext`, `CallResult`, `Usage`, `GatewayClient`).
+**Read first:** `packages/llm-gateway/CLAUDE.md`, the architecture page, [ADR 0005](../../adr/0005-budget-guard-fails-closed.md), rules 2, 4, 13 and 14 in the root `CLAUDE.md`.
 
-**Definition of done**
-- `BudgetGuard` (`reserve`/`commit`, scoped caps session 0.50 / research run 0.30, tripwires 50/80/95%), pricing file (unknown model or missing price refuses), append-only ledger with a portable cross-process file lock (`mde_core.filelock`; Windows is the dev platform), totals re-derived on start.
-- Pipeline (validate, render, untrusted blocks, reserve, cache, call, local validate, one repair, fallback, commit), `to_strict_schema`, retries with fake-clock tests, circuit breaker, concurrency and RPM limits, `ScriptedProvider`, `MockProvider`, `ReplayProvider`, `RecordingProvider`, live gating (`LLM_MODE=live`; `MDE_FORBID_LIVE=1` raises `LiveCallForbidden`), HTTP API + `HttpGatewayClient` with a contract test across both clients.
-- Tests per brief 7.13; coverage >= 85%; pyright strict; `docs/architecture/llm-gateway.md` records what was confirmed about the installed `openai` SDK types.
+**Done means**
+- A change to `budget.py`, `ledger.py` or `pricing.py` has a test that was red before.
+- Anything uncertain about money books the worst case.
+- A new vendor follows the list in `packages/llm-gateway/CLAUDE.md` and passes the provider tests. No agent changes for it.
+- No key and no prompt text in a log or an error.
+- `uv run pytest packages/llm-gateway` and pyright on the package are clean.
 
-**Rules:** mock/replay only, never live (the lead runs L0 smoke). Never read `.env` or print keys; log redaction test greps captured logs for the key value. Own paths only; ask the lead (in your report) for contract or shared-file changes. Commit small and often on your branch (`gateway: <what>`).
+**Rules:** mock and replay only, never live. Never read `.env`. `mde_contracts` is frozen: ask the lead.
 
-**Report format:** what changed / tests run + results / open issues / decisions made.
+**Report:** what changed, tests and results, open points, decisions.

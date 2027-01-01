@@ -1,41 +1,38 @@
-# Mobigen: Context Engine
+# Mobigen
 
-The front half of an enterprise AI mobile-app builder. A user chats with the engine; it interviews them (mostly multiple-choice cards), writes a plain-language **Brief** (Gate 1), researches the web, builds one detailed file, `APP_SPEC.md`, shows a **Plan** (Gate 2), and hands the approved file off to a frontend engine that generates an Expo/React Native app.
+An AI mobile-app builder. You describe an app, answer a few questions, approve a plain-language Brief and then a plan, and get a working Expo / React Native app.
 
-This repo contains the conversation, research, spec building, both approval gates, versioning, the hand-off event, a read-only Spec Loader, an LLM Gateway with a hard spend guard, a context API (REST + SSE) and a CLI. It does not contain the frontend, backend or QA engines or a chat UI.
+1. **Compass** asks and writes the Brief. You approve it.
+2. **Research** looks up how good apps solve it, with a source for every find.
+3. **Spec** writes the build book, **Verify** reads it once more. You pick a look and approve the plan.
+4. The **harness** builds the app from the approved book, tests it and shows it.
 
-Plain code controls the flow; every LLM call is a single schema-validated call; everything runs offline in mock mode with no API key.
+More on one page: [docs/architecture/overview.md](docs/architecture/overview.md).
 
-## Quickstart (Windows, PowerShell)
+## Try it
 
-```powershell
-$env:Path += ";$env:USERPROFILE\.local\bin"   # puts uv and just on the path (once per shell)
-uv sync --all-packages                        # install the workspace (Python 3.13)
-uv run mde chat --local --memory              # talk to the engine, "hi" to spec_ready: no database, no key, no network
+Free practice: no key, no network, made-up answers. You need `uv`, Node 24 and `pnpm`.
+
+```bash
+uv sync --all-packages
+(cd apps/web/app && pnpm install)
+uv run python scripts/flow.py
 ```
 
-The full path with the database, the API and the tests:
+Open <http://127.0.0.1:5180/>. Ctrl+C stops everything.
 
-```powershell
-just db-up                    # private Postgres on port 54329 (never 5432; Docker is not needed)
-just migrate                  # apply migrations
-just test                     # unit tests, offline
-just ci                       # the whole offline pipeline
-uv run mde chat --local       # the same conversation, saved in the private Postgres
-just dev                      # the context API on port 8100 (terminal 1) ...
-uv run mde chat               # ... and the CLI against it (terminal 2)
-```
+With `just` (`uv tool install rust-just`) the same is `just flow`. `just --list` shows all commands.
 
-A scripted run (the shortest full journey is four lines: an idea, `r*` to take the suggested answer to every question, then `1` and `1` to approve the Brief and the Plan): `uv run mde chat --local --memory --script journey.txt`. Other commands: `uv run mde sim` (ten scripted personas), `uv run mde budget` (live spend), `uv run mde doctor` (settings and database, never values), `uv run mde spec verify|show|simulate-consumer <APP_SPEC.md>`.
+**Real models** cost money: read [live-llm-budget](docs/runbooks/live-llm-budget.md), then start with `LLM_MODE=live`. **From an idea to a running app:** [make-an-app](docs/runbooks/make-an-app.md).
 
-`just` is installed with `uv tool install rust-just`. Live LLM calls are off by default (`LLM_MODE=mock`); set `LLM_MODE=live` to enable them, and read `docs/runbooks/live-llm-budget.md` first. When something fails: `docs/runbooks/troubleshooting.md`.
+## Work on it
 
-## Where things are
-
-- Agent/contributor guide (commands, hard rules, repo map): [CLAUDE.md](CLAUDE.md)
-- Docs index: [docs/README.md](docs/README.md)
-- Architecture in one page: [docs/architecture/overview.md](docs/architecture/overview.md); security: [docs/architecture/security.md](docs/architecture/security.md)
-- Product spec: [docs/product/context-engine-spec.md](docs/product/context-engine-spec.md)
-- Implementation brief: [docs/implementation/BRIEF.md](docs/implementation/BRIEF.md)
-- Progress and decisions: [docs/implementation/PROGRESS.md](docs/implementation/PROGRESS.md), [docs/implementation/DECISIONS.md](docs/implementation/DECISIONS.md)
-- For a frontend engine that consumes the spec: [docs/specs/frontend-consumption.md](docs/specs/frontend-consumption.md), the API in [docs/specs/events-and-api.md](docs/specs/events-and-api.md) and the exported [OpenAPI](docs/api/openapi.json)
+| You want | Go to |
+| --- | --- |
+| set up, start, check, database | [docs/runbooks/local-dev.md](docs/runbooks/local-dev.md) |
+| rules and commands (people and assistants) | [CLAUDE.md](CLAUDE.md) |
+| what is being worked on | [docs/implementation/CURRENT_STATE.md](docs/implementation/CURRENT_STATE.md) |
+| the folders, and who may import whom | [docs/architecture/repo-layout.md](docs/architecture/repo-layout.md) |
+| the harness | [harness/README.md](harness/README.md) |
+| something fails | [docs/runbooks/troubleshooting.md](docs/runbooks/troubleshooting.md) |
+| every document | [docs/README.md](docs/README.md) |

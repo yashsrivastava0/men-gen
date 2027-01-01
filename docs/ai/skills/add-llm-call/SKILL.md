@@ -1,18 +1,26 @@
 ---
 name: add-llm-call
-description: Add or change an LLM call spec (C1..C14, S1) end to end: IO models, templates, mock handler, fixtures, fallback, tests, catalog. Use whenever a prompt, schema or call is added or modified.
+description: Add or change a model call of one agent: schema, prompt, mock handler, fallback, checks, tests. Use whenever a prompt, a schema or a call is added or changed.
 ---
 
-# Add or change an LLM call
+# Add or change a model call
 
-Every LLM call is a versioned `CallSpec` run by the gateway. No prompt text lives in engines. Package page: [docs/packages/prompts.md](../../../docs/packages/prompts.md); generated table of all specs: [docs/prompts/prompt-catalog.md](../../../docs/prompts/prompt-catalog.md).
+Calls live in the agent that uses them ([ADR 0014](../../../adr/0014-call-spec-registration-from-agent-packages.md)). The rules are in [rules/prompts.md](../../rules/prompts.md). Copy a neighbour:
 
-1. **IO models.** Input and output models live in `mde_contracts` (`calls.py`) and the call id is listed with its models in `mde_contracts.registry.CALL_IO`. If they do not exist or need a field, do not edit the package: ask the lead in your report (an additive change, ADR 0011). Output models must convert to OpenAI strict schema (no open objects, no free-form JSON, depth <= 5; slot values as `value_text | value_list | value_bool`).
-2. **Folder.** Create `packages/prompts/src/mde_prompts/calls/<folder>/` where `<folder>` is `mde_contracts.registry.call_folder(call_id)` (for example `c7_extract` for `C7.extract`), containing `__init__.py`, `spec.py`, `system.jinja`, `user.jinja`, `mock.py` and `fixtures/`.
-3. **Spec.** In `spec.py` build `SPEC: CallSpec[I, O]`: `id`, `version=1`, `input_model`, `output_model` (None only for `S1.web_search`), the two templates and `template_root=Path(__file__).parent`, `route` (fast, standard or deep), `reasoning_effort` (what the catalog uses today: C1, C2, C3, C5, C6, C7, C13 and S1 low; C8, C9a/b/c, C10, C11, C12, C14 medium), `max_output_tokens` (always set; reasoning tokens count), `untrusted_inputs` (fields with web or upload text), `cacheable`, `repair`, `fallback` (a name the owning engine registers) and `mock_handler` (a dotted path `pkg.module:function`). A spec with `untrusted_inputs` must have no tools: `CallSpec` refuses the combination at construction and the gateway refuses it again.
-4. **Templates.** One job per call; short system prompt; two or three examples for C1 and C14 (including Hindi and Hinglish); the extraction rule "copy only what the content states; null when unknown; never infer"; the proposals rule "only additions or edits justified by the Brief or Research Note; reference baseline ids". Pass only the context the call needs. Appendix A of `docs/implementation/BRIEF.md` is the writing guide.
-5. **Mock handler.** `mock.py` has `def handle(input: I) -> O | FreeTextResult` (only S1 returns free text): deterministic, schema-valid output derived from the input, so the product runs offline with no key. Put golden cases in `fixtures/` next to it.
-6. **No registry edit.** `mde_prompts.registry` finds `calls/<folder>/spec.py` by convention (D-016) and checks that the spec's models are the ones in `CALL_IO`. Register the deterministic fallback by name in the owning engine (`FALLBACKS` in discovery, research and the builder); an engine refuses a spec whose fallback it does not register.
-7. **Tests** in `packages/prompts/tests/test_calls_<id>.py` (copy a neighbour): mock output validates, strict-schema conversion works, templates render with the fixtures, untrusted-plus-tools is rejected, the fallback exists. Run `uv run pytest packages/prompts`, then the owning engine's tests (`packages/discovery`, `packages/research` or `packages/spec-builder`).
-8. **Catalog and docs.** `uv run python scripts/gen_prompt_catalog.py` (writes `docs/prompts/prompt-catalog.md`); update the owning package page in `docs/packages/`.
-9. **Changing an existing call:** bump `version`, update fixtures, rerun the catalog. A new version or a changed prompt, model, tool set, effort or schema makes the old cassettes stale (a replay miss): flag the re-recording to the lead (live batches are for the lead or the user, never for you).
+| Agent | Where | Looks like |
+| --- | --- | --- |
+| Compass | `agents/compass/src/mde_compass/calls/<name>/` | `spec.py`, `schema.py`, `*.jinja`, `mock.py`, `fallback.py`, `validate.py`, `adapter.py`, `examples/` |
+| Research | `agents/research/src/mde_research_agent/calls/book/<name>.py` | one file; templates in `calls/templates/` |
+| Spec | `agents/spec/src/mde_spec_agent/lanes/book/<name>/` | `spec.py`, `schema.py`, `system.jinja`, `user.jinja`, `mock.py` |
+| Verify | `agents/verify/src/mde_verify_agent/book/calls/` | the same |
+
+1. **Ask whether code can do it.** A call costs money and time in every run.
+2. **Schema.** Models for input and answer, in the agent. Closed lists as `Literal`, no open objects, little nesting.
+3. **Spec.** `id` with the agent's prefix, `version=1`, `route` (`fast`, `standard`, `deep`), effort, `max_output_tokens`, `untrusted_inputs`, `mock_handler`, `fallback`. Never a model or vendor name.
+4. **Prompt.** One job, short. Say what to copy and what never to make up. Give only what the call needs.
+5. **Mock handler.** Same input, same valid answer, so practice mode goes through.
+6. **Checks and fallback.** Code checks the answer and sends the exact fault back once. Then the fallback, and the gap is said.
+7. **Tests.** The mock's answer is valid, the templates render, a wrong answer is refused, the fallback works. Then `just check`.
+8. **Changing a call.** Raise `version`. Saved answers and cassettes of the old one no longer fit.
+9. **Measure** a changed prompt with the small cases before and after ([eval-plan](../../../evals/eval-plan.md)). A live measurement is the lead's: put the command into your report.
+10. **Docs.** Compass: `docs/prompts/compass-calls.md`. The others: the package page, if what the agent does has changed.
