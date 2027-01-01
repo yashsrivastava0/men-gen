@@ -78,12 +78,12 @@ function brief(task: TaskRecord, appDir: string, said: ReadonlySet<string>): str
   });
 }
 
-function sheets(model: AppModel, task: TaskRecord, inGroup: ReadonlySet<string>): string[] {
+function sheets(model: AppModel, task: TaskRecord): string[] {
   const reader = READER[task.role];
   if (!reader) return [];
   let room = SHEETS_ROOM;
   return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
-    const text = renderSheet(model, id, reader, inGroup);
+    const text = renderSheet(model, id, reader);
     room -= tokensOf(text);
     if (room < 0 && !task.screen) return `${id} ${model.screens[id]!.title}: ${model.screens[id]!.job}`;
     return fence('the build book', `sheet of ${id}`, text);
@@ -160,7 +160,7 @@ export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir:
   return clean(['Message from the build system.', 'More is wrong than your task message says. Repair this too before you call `done`.', ...text].join('\n'));
 }
 
-export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
+export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string; /** what a screen or repair worker starts from (screen-task.ts) */ start?: string[] }): Promise<string> {
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
@@ -169,7 +169,7 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
-    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir),
+    ...sheets(o.model, task), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir), ...(o.start ?? []),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
     ...faults.text, ...brief(task, o.appDir, faults.said), judging(task),

@@ -25,7 +25,7 @@ A vendor cache matches from the first byte. So the order is the design.
 | 5 | task message | second `user` message | nobody | every task | none | 8-15k |
 | 6 | turns | replies, tool results, notes | this conversation | every turn | 4, moves to the end | grows |
 
-The **app text block** holds what every worker must know about the app: facts, users, the app's rules, routes, call signatures, types and the look. It holds no screen code and nothing about a role. The **role text** holds the job: who you are, how to work, house rules and what that job needs. The app block is the same bytes for every worker of a phase, but a cache is still per tool list, because the tools come first.
+The **app text block** holds what a worker of this kind must know about the app, and no more (`src/context/app-block.ts`, `TOPICS`): a screen worker the look, the routes, the kit, the rules and the runtime's names for screens; a call or backend worker the saved things, the rules and how a handler is written; a test writer the routes, the calls and the things. Only the editor, the shared fixer and a fixer with a wide lease read all of it. Until Phase 6 every role read the same 10,000 tokens, which saved no cache, because a cache is per tool list and the tools come first. The **role text** holds the job: who you are, how to work, and two finished files where there is a file to write.
 
 "Group message" is what earlier notes called the journey block.
 
@@ -89,38 +89,28 @@ flowchart TB
 | calls | role, store contract (3k) | one area's calls and rules (5-12k) | the job | 25-35k |
 | data | role, demo data rules (2k) | app model (5-8k), shapes, picture style (2k) | the sets to make | 20-30k |
 | kit | role, house rules (3k), library API sheet (8k) | book component list (4k), reference pictures (3-6k) | the job | 35-45k |
-| example | screen role text without examples (16k) | group message (8-19k) | screen sheet (6-15k) | 45-60k |
-| screen | screen role text, below (up to 23k) | group message (8-19k) | screen sheet and more (8-15k) | 50-65k |
+| example | the screen text, what an example adds, two finished screens of another app (4k) | the group in short (1-3k) | as a screen | 18-25k |
+| screen | screen text, two finished screens of another app (4k) | the group in short (1-3k) | sheet with its calls and rules (2-10k), wiring, nearest approved screen (up to 5k), know-how it needs, demo rows | 18-25k, a book with very full sheets up to 40k |
 | test-writer | role, test rules, starting-state and test ID rules (4k). **No screen code** | group goals (1-2k) | full screen sheet (10-15k) | 25-35k |
 | reviewer | role, questions, taste rules (4k). **No screen code** | reference and example pictures (3-8k), journey goals (2-4k) | which screens (last, all screens side by side); sheets are read on demand | 25-35k |
 | shared-fixer | role, house rules, kit signatures (7k) | every waiting request of one area (1-3k), change log (1-2k), who imports what (1k) | the job | 25-35k |
-| fixer | role, house rules (6k) | screen sheet (6-15k) | fault report (1-3k), the failed task's diff (2-8k) | 30-45k |
+| fixer | role and how to repair (2k) | screen sheet (3-10k) | fault report (1-3k), the files it may repair (up to 9k) | 15-25k |
 | editor | role, rules, kit signatures (10k) | file map of the app (5-10k) | the user's wish, impact report from code (2-5k) | 35-60k |
 | backend | role, store contract, server rules (4k) | the area's call sites and shared code (8-20k); the book only where those are silent | the area | 30-45k |
 
-**The screen system block**, in this order:
+**What a screen worker starts with** (`src/context/screen-task.ts`, `wiring.ts`), so that its first useful act is a write:
 
-| Part | Block | Tokens (guess) |
-| --- | --- | --- |
-| app text block | app facts, users, the app's rules | 3k |
-| app text block | routes, call signatures, types | 6k |
-| app text block | look: theme names, fonts, motion styles (after art direction) | 1.5k |
-| role text | role, how to work, what counts as data | 1k |
-| role text | house rules | 1.5k |
-| role text | kit signatures, read from the kit's source by the compiler (D-500) | 2-6k |
-| role text | API sheet for the exact library versions | 6k |
-| role text | 1 or 2 approved example screens, in full | 7k |
-| role text | skills of the job | 3k |
+- **wiring**, worked out from the sheet by code: imports, the function with its route values, `useCall` with its values, one `useAction` for each button that writes and where a yes leads, what each touch sends. What the book gives no plain source for stands as `TODO` with the book's words;
+- the **one approved example screen** most like this one (same kind, a list or not, fields or not), whole. A stand-in made by code is never shown as an example;
+- **know-how** only where the sheet needs it: forms, lists, pictures, phone abilities. Other skills are listed by name;
+- **demo rows**: one row of each thing its calls answer with, and the longest texts;
+- its **own files** when they are real work; a stand-in is only named.
 
-The examples show **how to write code**, not what layout to copy.
+The two finished screens of the role text are the reference app's own (`tests/fixtures/reference-app`): a test holds them equal, and that app's browser tests pass with them.
 
 **A very large app.** Routes, signatures, types and kit signatures grow with the app. Above a set size, code **cuts the shared block by group**: the facts, users, app rules, route list and look stay the same for everyone; signatures, types and kit signatures shrink to what that group uses. So phase 0 never fails on size. It loses some of the cache, because each group then has its own front.
 
-**The group message:** the journeys that pass through these screens (1-2k); the group's screens with purpose, states and links (3-8k); the calls, rules and shared values used by **two or more** of these screens, in full (3-7k); shared words (0.5-1.5k).
-
-A journey's other ways stand in each screen's sheet, not in the group message, and once the kit is written its signatures replace the book's component texts (D-500).
-
-**Where a call, rule or shared value goes** ([chapter 2](02-book-app-model-generators.md#210-the-screen-sheet) leaves this to us). Code decides from its "used" lists. Used by two or more screens of the group: group message. Used by one screen: that screen's sheet. Call **signatures** of the whole app are in the app text block (in a very large app, only the group's). The test writer gets the full sheet, because it has no group message.
+**The group message** of a screen worker: the group's screens in one line each and the journeys through them. The calls, rules and shared values a screen uses stand in its own sheet, in full, whoever else uses them: what only the neighbours use took more room than the cache saved. A journey's other ways stand in each screen's sheet, and once the kit is written one tag for each part replaces the book's component texts (`kit-lines.ts`).
 
 **The task message:**
 

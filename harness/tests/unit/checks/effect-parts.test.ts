@@ -41,9 +41,11 @@ it('a screen and a kit part may still not use an effect library, and are told wh
 
 it('the roles that draw load a depth skill that names the effect parts, and a pictures skill that covers a person\'s own photo', async () => {
   const skills = createSkills(join(HARNESS_ROOT, 'skills'));
-  for (const name of ['kit', 'example', 'screen', 'editor'] as const) {
-    expect(roleOf(name).skills).toEqual(expect.arrayContaining(['depth', 'pictures']));
-  }
+  for (const name of ['kit', 'editor'] as const) expect(roleOf(name).skills).toEqual(expect.arrayContaining(['depth', 'pictures']));
+  // a screen worker reads the rule in its role text and opens the skills when it needs more
+  for (const name of ['example', 'screen'] as const) expect(roleOf(name).listed).toEqual(expect.arrayContaining(['depth', 'pictures']));
+  const text = await readFile(join(HARNESS_ROOT, 'src/context/prompts/screen.txt'), 'utf8');
+  for (const part of ['GradientSurface', 'GlassSurface', 'MeshSurface']) expect(text).toContain(part);
   const [depth, pictures] = [(await skills.load('depth')).text, (await skills.load('pictures')).text];
   expect(depth).toContain('<GradientSurface ');
   expect(depth).toContain('<GlassSurface>');

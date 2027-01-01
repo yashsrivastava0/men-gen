@@ -119,7 +119,7 @@ Rules for the runner:
 | editor | apply a user's wish: edits up to `change.editor_screens` screens itself, hands more to screen workers | strong | wish, impact report, whole app |
 | backend | database and files for one area. Sign-in stays the demo login: pick or create a demo user, only the user ID is sent | middle | frontend, `shared/`; book only where silent (requirements 13) |
 
-Tool groups: **R** = `read, grep, glob`. **W** = `edit, write`. **END** = `done, cannot`. **SEE** = `try, look`. **DEEP** = `bash, tap, logs`.
+Tool groups: **R** = `read, grep`, and `glob` for the roles that look over the whole app (art-director, kit, shared-fixer, editor, backend). **W** = `edit, write`. **END** = `done, cannot`. **SEE** = `try, look`. **DEEP** = `bash, tap, logs`.
 
 | Role | Tools | Lease (may write) | Ends with | Turn cap | Money cap, USD |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +133,7 @@ Tool groups: **R** = `read, grep, glob`. **W** = `edit, write`. **END** = `done,
 | test-writer | R W `check` END | `tests/<screen, journey, rules or calls area>/` | `done` | 25 | 2 |
 | reviewer | `read look tap report done` | nothing | `done` | 30 | 2 |
 | shared-fixer | R W `check model_op` SEE DEEP END | look: `frontend/kit/`, `frontend/theme/`. Behaviour: `shared/calls/`, `rules/`, `demo/` | `done` for the batch | 40 | 4 |
-| fixer | R W `check request` SEE DEEP END (web tools optional) | only what its task names | `done` or `cannot` | 40 | 2 |
+| fixer | R W `check request` SEE `tap logs` END (web tools optional) | only what its task names | `done` or `cannot` | 40 | 2 |
 | editor | R W `check request model_op find_image ask_user` SEE DEEP END | `shared/` except `generated/`, `model/`, `changes/`; `frontend/`; `backend/`; the model by `model_op`. The test writer writes the tests | `done` | 100 | 8 |
 | backend | R W `check request` SEE DEEP END | `backend/<area>/` | `done` | 80 | 3 |
 

@@ -1,10 +1,10 @@
 /** Writes the book's rules as plain functions, and the store facts of the model. */
 import type { RoleDefinition } from '../contracts/index.ts';
-import { END, READ, WRITE } from './groups.ts';
+import { END, WRITE } from './groups.ts';
 
 export const rules: RoleDefinition = {
   name: 'rules',
-  tools: [...READ, ...WRITE, 'check', 'request', 'model_op', ...END],
+  tools: ['read', 'grep', ...WRITE, 'check', 'request', 'model_op', ...END],
   lease: () => ['shared/rules/'],
   noRead: () => [],
   mayReadInputs: false,

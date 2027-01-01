@@ -93,7 +93,12 @@ describe.each(sampleNames)('context of %s', (name) => {
     expect([...b.system, b.group]).toEqual([...a.system, a.group]);
     expect(b.hash).toBe(a.hash);
     expect(b.task).not.toBe(a.task);
-    expect((await context.build(task({ role: 'test-writer', kind: 'tests', screen: one, group }), o)).system[0]).toBe(a.system[0]);
+    // another kind of worker is given what its own work touches: a test writer no look and no components
+    const tests = (await context.build(task({ role: 'test-writer', kind: 'tests', screen: one, group }), o)).system[0]!;
+    expect(tests).toContain('CALLS (');
+    expect(tests).not.toContain('THE LOOK');
+    expect(a.system[0]).not.toContain('CALLS (');
+    expect(a.system[0]).not.toContain('A CALL HANDLER');
     const shared = [...a.system, a.group].join('\n');
     for (const bad of [paths.root, paths.live, first.id, first.build, '/Users/', '/tmp/', 'localhost']) expect(shared).not.toContain(bad);
     expect(shared).not.toMatch(/\b(tsk|cnv|bld)_[0-9A-Z]{26}\b/);

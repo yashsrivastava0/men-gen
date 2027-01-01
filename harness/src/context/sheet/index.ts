@@ -32,14 +32,10 @@ function section(title: string, lines: string[]): string {
   return lines.length ? `\n${title}\n${lines.join('\n')}` : '';
 }
 
-/** `inGroup`: names already written in the group message, so the sheet only points to them. */
-export function renderSheet(model: AppModel, id: string, reader: SheetReader, inGroup: ReadonlySet<string> = new Set()): string {
+export function renderSheet(model: AppModel, id: string, reader: SheetReader): string {
   const s = model.screens[id];
   if (!s) throw new HarnessError('not_found', `The app model has no screen ${id}.`);
-  const list = (names: string[], text: (m: AppModel, n: string) => string[]): string[] => {
-    const elsewhere = names.filter((n) => inGroup.has(n));
-    return [...names.filter((n) => !inGroup.has(n)).flatMap((n) => text(model, n)), ...line('in the group message', elsewhere.join(', '))];
-  };
+  const list = (names: string[], text: (m: AppModel, n: string) => string[]): string[] => names.flatMap((n) => text(model, n));
   const out = [
     facts(model, s).join('\n'),
     section('MODES (the screen is in one of these)', Object.keys(s.modes).map((m) => `- ${m}: ${s.modes[m]!.when}`)),

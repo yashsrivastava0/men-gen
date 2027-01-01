@@ -1,19 +1,26 @@
 # House rules
 
 - Write only the paths of your task. Import only names that exist. No new library.
+- No any, no @ts-ignore, no eslint-disable, no empty catch, no console, no question whether a test is running, no branch for one platform.
+- Time, timers and random marks come from the runtime: clock, newMark. No Date, setTimeout or Math.random.
+
+## for: screen kit
 - Screens are made of kit components and theme values. No View, Text, Pressable or Button from React Native, no raw colour, size or font, no made-up class name.
 - Every visible or spoken text comes from say(key, values). Money, days and times come from format.
-- Move with go.<route>(values) and go.back(). Reach the server only with server.<call>, and handle the answer that is not ok.
-- Time, timers and random marks come from the runtime: clock, newMark. No Date, setTimeout or Math.random.
-- A call that writes needs a touch. Opening a screen writes nothing.
-- Everything a person uses, or that shows data, carries its book ID: testID={tid('SCR-000.part')}, and for a row tid('SCR-000.part', item.id).
-- The screen frame gives safe areas, keyboard room, the header with the way back (`<Screen header={{ title, back }}>`), the bar and page changes. Do not build your own.
 - Motion uses the app's named styles only. Effects such as blur or glass go through the kit, which has a fallback.
-- No any, no @ts-ignore, no eslint-disable, no empty catch, no console, no question whether a test is running, no branch for one platform.
+- Everything a person uses, or that shows data, carries its book ID: testID={tid('SCR-000.part')}, and for a row tid('SCR-000.part', item.id).
+
+## for: screen
+- Move with go.<route>(values) and go.back(). Reach the server only with server.<call>, and handle the answer that is not ok.
+- A call that writes needs a touch. Opening a screen writes nothing.
+- The screen frame gives safe areas, keyboard room, the header with the way back (`<Screen header={{ title, back }}>`), the bar and page changes. Do not build your own.
 - No demo value typed into a screen, no picture address from the web.
 - Sign-in belongs to the runtime. A screen never handles it. One case: a sign-out button the book gives no call runs session.signOut().
+
+## for: server rules
 - Rules are pure functions: no storage, no clock, no random. Handlers touch data only through tx.
 
+## for: server rules rows kit tests all
 # Where things are
 
 app/                      route files, made by code

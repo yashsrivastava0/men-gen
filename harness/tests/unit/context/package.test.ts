@@ -7,6 +7,7 @@ import type { HarnessConfig, TaskRecord } from '../../../src/contracts/index.ts'
 import { HARNESS_ROOT, buildPaths, newId } from '../../../src/core/index.ts';
 import { appBlock } from '../../../src/context/app-block.ts';
 import { createContext } from '../../../src/context/index.ts';
+import { kitLines } from '../../../src/context/kit-lines.ts';
 import { signatures } from '../../../src/context/signatures.ts';
 import { roleOf } from '../../../src/roles/index.ts';
 import { createSkills } from '../../../src/skills/index.ts';
@@ -50,6 +51,19 @@ describe('the kit as the compiler reads it', () => {
   });
 });
 
+describe('the kit as a screen worker uses it', () => {
+  it('is one tag for each part, with short choices written out, words on props below, and no stub', () => {
+    const lines = kitLines('Card.tsx', [
+      "export type Tone = 'calm' | 'loud';", 'interface Base { testID?: string }',
+      'export interface CardProps extends Base {', '  /** already formatted */', '  title: string;', '  tone?: Tone;', '  onPress?: () => void;', '}',
+      'export const examples: Record<Tone, CardProps> = {} as never;',
+      '/** A card. */', 'export function Card({ tone }: CardProps) { return null; }',
+    ].join('\n'));
+    expect(lines).toEqual(["<Card  title: string  tone?: 'calm' | 'loud'  onPress?: () => void  testID?: string>   A card.", '   title: already formatted']);
+    expect(kitLines('Card.tsx', 'export const isStub = true;\nexport function Card() { return null; }')).toEqual([]);
+  });
+});
+
 describe('nothing is said twice', () => {
   it('once the kit is written the book\'s description of its parts is gone and their signatures stand instead', async () => {
     const { model, paths, put } = await setUp();
@@ -59,7 +73,7 @@ describe('nothing is said twice', () => {
     const after = await appBlock(model, paths.live, 'HOUSE');
     expect(before).toContain(`- ${part}: `);
     expect(after).not.toContain(`- ${part}: `);
-    expect(after).toContain(`export function ${part}(props: { title: string })`);
+    expect(after).toContain(`<${part}  title: string>`);
     expect(after.length).toBeLessThan(before.length);
   });
 
