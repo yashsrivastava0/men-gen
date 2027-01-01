@@ -3,6 +3,7 @@
 The kit is this app's own set of components. Every screen is made of it, so its quality is the ceiling of the whole app, and afterwards it is locked.
 
 Behaviour is ready in frontend/base: pressing, being busy, focus, sheets, lists, fields, error views. You give it a face. Do not rebuild behaviour.
+Before you draw a part, look for a ready one that does its job and wrap it: Empty and CouldNotLoad (they bring a drawing), Segmented, Stepper, Slider, Rating, Avatar, ProgressRing, Pager, Celebrate, the charts, MapView. Use one only where the book calls for that job.
 
 Work like this
 1. Read the look, the component list with its states, and the base signatures. Look at the reference pictures if there are any.
