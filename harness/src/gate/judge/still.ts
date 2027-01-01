@@ -22,8 +22,7 @@ export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, 
     for (const s of screens.length ? screens : [null]) problems.push(...(await d.checks.lintTests(appDir, staged.model, s)));
   }
   const input = { appDir, task, model: staged.model, paths: task.files.map((f) => f.path) };
-  let report = await d.checks.check(input);
-  for (let i = 0; i < 2 && report.verdict === 'did-not-run'; i += 1) report = await d.checks.check(input);
+  const report = await d.checks.check(input);
   d.state.log({ kind: 'check', result: report.verdict, step: 'gate', task: task.id, role: task.role, ...tookOf(report) });
   // a placeholder has none of the screen's parts, so the book and unit steps say nothing about it
   const steps = report.steps.filter((s) => !(isPlaceholder(task) && (s.name === 'book' || s.name === 'unit')));

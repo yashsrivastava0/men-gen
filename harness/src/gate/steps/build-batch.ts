@@ -19,7 +19,8 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
     try {
       const whole = checked ? await d.checks.whole(appDir, model) : { verdict: 'pass' as const, steps: [], text: '' };
       if (checked) d.state.log({ kind: 'check', result: whole.verdict, step: 'whole app', slot, ...tookOf(whole) });
-      if (whole.verdict === 'did-not-run') { why = whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run'; continue; }
+      // the check has had its retries; this loop is for the build and the server
+      if (whole.verdict === 'did-not-run') return { kind: 'did-not-run', why: whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run' };
       const web = await d.trials.buildWeb(appDir);
       if (!web.ok) return { kind: 'fail', problems: web.problems };
       const dataDir = join(d.paths.trial, slot, 'data');

@@ -74,8 +74,7 @@ async function goOn(s: Session): Promise<void> {
 }
 
 async function judge(s: Session, signal: AbortSignal, notes: DoneNotes): Promise<ToolResult> {
-  let report = await runCheck(s, signal, 900_000);
-  for (let again = 0; again < 2 && report.verdict === 'did-not-run'; again++) report = await runCheck(s, signal, 900_000);
+  const report = await runCheck(s, signal, 900_000);
   if (report.verdict !== 'pass') {
     const text = await cap(s, `done: ${report.verdict} in check. Not sent to the gate, no try counted.\n${report.text}`);
     return report.verdict === 'fail' ? { text } : { text, error: 'harness' };

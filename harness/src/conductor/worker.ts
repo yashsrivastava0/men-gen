@@ -6,7 +6,6 @@ import { writeReports } from './effects/reports.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
-const CHECK_RUNS = 3; // one run and 2 retries, then `blocked`
 const LOOKED_MOST = 40;
 const NEEDS_NO_STUB = new Set(['kit', 'rules', 'calls', 'data']);
 
@@ -280,12 +279,8 @@ async function judge(p: Parts, id: string): Promise<void> {
   const task = d.state.task(id);
   if (!task.copy || task.role === 'reviewer') return end(p, id, 'blocked', 'It stopped without an answer.');
   const model = await d.models.load(sourceOf(p, task));
-  let report: CheckReport | null = null;
-  for (let run = 0; run < CHECK_RUNS; run += 1) {
-    report = await d.checks.check({ appDir: task.copy, task, model });
-    if (report.verdict !== 'did-not-run') break;
-  }
-  if (!report || report.verdict === 'did-not-run') return end(p, id, 'blocked', 'A check could not run.');
+  const report = await d.checks.check({ appDir: task.copy, task, model }); // it retries what did not run
+  if (report.verdict === 'did-not-run') return end(p, id, 'blocked', 'A check could not run.');
   const pass = report.verdict === 'pass' && task.files.length + task.model_ops.length > 0 && !(NEEDS_NO_STUB.has(task.role) && report.steps.some((s) => s.problems.length > 0));
   if (pass) {
     d.state.log({ kind: 'check', result: 'pass', what: 'finished by code at a limit', task: id, role: task.role, ...screensOf(task) });

@@ -11,7 +11,7 @@ import { referenceModel } from './model.ts';
 
 const model = referenceModel();
 const SCREEN = 'frontend/screens/SCR-003/Screen.tsx';
-let live: string; let checks: CheckService; let requests: RequestRecord[];
+let live: string; let checks: CheckService; let requests: RequestRecord[]; let deps: ChecksDeps;
 const put = (path: string, text: string) => { const p = join(live, path); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, text); };
 const task = (files: string[]) => ({ id: 'tsk_1', role: 'fixer', screen: 'SCR-003', screens: [], change: null, lease: ['frontend/screens/SCR-003/'], files: files.map((path) => ({ path, action: 'write', sha256: null })) }) as unknown as TaskRecord;
 const run = (...files: string[]) => checks.check({ appDir: live, task: task(files), model });
@@ -24,15 +24,23 @@ beforeEach(() => {
   mkdirSync(live, { recursive: true }); mkdirSync(paths.template);
   writeFileSync(join(paths.template, 'tsconfig.json'), JSON.stringify({ compilerOptions: { strict: true, module: 'esnext', moduleResolution: 'bundler', jsx: 'preserve', types: [], lib: ['es2024'] }, include: ['**/*.ts', '**/*.tsx'] }));
   requests = [];
-  checks = createChecks({
+  deps = {
     paths, clock: systemClock, processes: {} as Processes,
     config: { settings: { tests: { per_screen_max: null }, repairs: { per_group: 5 } } } as unknown as HarnessConfig,
     state: { requests: () => requests, hasBuild: () => false } as unknown as StateStore,
     generators: { isGenerated: (p: string) => p.startsWith('shared/generated/'), isStub: () => false } as unknown as Generators,
-  } satisfies ChecksDeps);
+  };
+  checks = createChecks(deps);
 });
 
 describe('check (design 7.3)', () => {
+  it('a check that did not run gets its 2 retries here, so its callers ask once', async () => {
+    put(SCREEN, "export const isStub = true;\nexport default function Screen() { return null; }\n");
+    let ticks = 0; // the clock is read twice for each step
+    const counted = createChecks({ ...deps, clock: { ...systemClock, ms: () => { ticks += 1; return systemClock.ms(); } } });
+    const r = await counted.whole(live, model);
+    expect([r.verdict, step(r, 'lint').why, ticks / (2 * r.steps.length)]).toEqual(['did-not-run', 'ESLint is not in the libraries of the copy', 3]);
+  });
   it('stops after a file that does not parse: later steps did not run, and that is no pass', async () => {
     put(SCREEN, 'export default function Screen( {');
     const r = await run(SCREEN);
