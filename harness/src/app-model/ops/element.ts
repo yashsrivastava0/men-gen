@@ -46,6 +46,19 @@ function afterButton(d: Draft, screen: string, id: string, a: ActionRecord): voi
   if (missing.length) d.warn(`${id} calls ${a.call}, but has no failure for: ${missing.join(', ')}. The general sentence is shown for them.`);
 }
 
+/** A wish that adds a field and its input: the button that saves the form sends it, whether or not the list of operations says so. */
+export function sendTyped(d: Draft, screens: ScreenModel[], name: string): void {
+  if (!d.ctx.user_change) return;
+  for (const scr of screens) {
+    if (!scr.inputs[`${scr.id}.${name}`]) continue;
+    for (const [id, a] of Object.entries(scr.actions)) {
+      if (!d.model.calls[a.call]?.in[name] || name in a.sends) continue;
+      a.sends[name] = `typed.${name}`;
+      d.touch(scr.id, id);
+    }
+  }
+}
+
 export const elementOps: Operation[] = [
   operation({
     op: 'element.add', about: 'Adds a part, input, button, failure, moment or mode to a screen. `text` makes its word.', who: FIXERS,
@@ -80,6 +93,7 @@ export const elementOps: Operation[] = [
         order.splice(at < 0 ? order.length : at + 1, 0, id);
       }
       if (k === 'button') afterButton(d, screen, id, record as unknown as ActionRecord);
+      if (k === 'input') sendTyped(d, [scr], short);
       d.touch(screen, id);
     },
   }),

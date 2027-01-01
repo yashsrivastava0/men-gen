@@ -4,6 +4,7 @@ import type { CallField, CallRecord } from '../../contracts/index.ts';
 import { samePath } from '../check.ts';
 import { callError, callField, callRecord } from '../schema-records.ts';
 import { ASKERS, FIXERS, find, list, operation, refuse, same, text, type Draft, type Operation } from './draft.ts';
+import { sendTyped } from './element.ts';
 
 const STORE_FACTS = ['repeat', 'key_field', 'time_limit_ms', 'refresh_ms'];
 const field = callField.partial().extend({ type: callField.shape.type }).strict();
@@ -75,6 +76,7 @@ export const callOps: Operation[] = [
       if (Object.keys(set).length) d.change(name, call, set, { free: STORE_FACTS, fixed: ['method', 'path', 'sign_in', 'area'] });
       if (set.path || set.method) addressFree(d, name, call);
       mergeFields(d, name, call, 'in', ins);
+      for (const field of Object.keys(ins)) sendTyped(d, Object.values(d.model.screens).filter((s) => Object.values(s.actions).some((a) => a.call === name)), field);
       mergeFields(d, name, call, 'out', out);
       for (const [code, error] of Object.entries(errs)) {
         if (same(call.errors[code], error)) { d.already(`${name} has the error ${code}`); continue; }

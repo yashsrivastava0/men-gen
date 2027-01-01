@@ -24,6 +24,15 @@ describe('operations', () => {
     expect(again).toMatchObject({ ok: true, applied: [], touched: [] });
     if (again.ok) { expect(again.warnings).toHaveLength(5); expect(again.model.model_version).toBe(2); }
   });
+  it('a new input of a form is sent by its button as soon as the call takes it, in either order', () => {
+    const takes = { op: 'call.change', why, call: 'addNote', in: { pages: { type: 'whole_number' } } } as ModelOp;
+    const typed = { op: 'element.add', why, screen: 'SCR-H01', kind: 'input', name: 'pages', text: 'Pages' } as ModelOp;
+    for (const ops of [[takes, typed], [typed, takes]]) {
+      const made = ok(small, ops);
+      expect(made.screens['SCR-H01']!.actions['SCR-H01.add']!.sends).toEqual({ text: 'typed.text', pages: 'typed.pages' });
+      expect(store.check(made)).toEqual([]);
+    }
+  });
   it('applies all or none', () => {
     const r = store.apply(small, [{ op: 'rule.add', why, text: 'Two.' }, { op: 'field.add', why, thing: 'Nope', field: { name: 'a', type: 'text' } }], wish);
     expect(r).toMatchObject({ ok: false, at: 1, code: 'not_found' });
