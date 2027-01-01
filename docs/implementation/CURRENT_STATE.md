@@ -15,7 +15,7 @@ Last rewritten: 2027-01-01. `git log --oneline -20` shows what came after.
 
 ## What is being worked on
 
-**Agent 5, phase 5: the first real app.** Start at [START-HERE.md](../harness-study/implementation/START-HERE.md); what is done, what is left and every command: [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "Pick up here". It needs the Mac and a key for the paid steps ([NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md)).
+**Agent 5, phase 6: the first real app, on Meta's models.** The brief: [PHASE-6.md](../harness-study/implementation/PHASE-6.md). It takes over what phase 5 left when it was paused ([PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md)). It needs the Mac and `META_API_KEY`.
 
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
