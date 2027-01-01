@@ -25,6 +25,18 @@ function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
   return { lines, ids };
 }
 
+/** The screen's required needs that a starting state gives no value for. A file that is no JSON is another rule's. */
+function unopened(text: string, sheet: AppModel['screens'][string] | undefined): string[] {
+  const needs = sheet?.needs.filter((n) => n.required).map((n) => n.name) ?? [];
+  if (!needs.length) return [];
+  try {
+    const values = (JSON.parse(text) as { route?: { values?: Record<string, unknown> } }).route?.values ?? {};
+    return needs.filter((n) => values[n] === undefined);
+  } catch {
+    return [];
+  }
+}
+
 export async function lintTests(appDir: string, model: AppModel, screen: string | null, max: number | null): Promise<Problem[]> {
   const out: Problem[] = [];
   const files = (await listFiles(join(appDir, 'tests'))).map((f) => `tests/${f}`)
@@ -33,7 +45,13 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
   const words = new Set([...Object.values(model.words), pluralWords(model.words)].flatMap((w) => Object.keys(w)));
   const say = (file: string, line: number | null, message: string, symbol: string | null = null) => out.push(problem('TL', file, line, message, { symbol, ...(screen ? { screen } : {}) }));
 
-  for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) for (const why of stateProblems(await readFile(join(appDir, path), 'utf8'), model)) say(path, null, why);
+  for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) {
+    const text = await readFile(join(appDir, path), 'utf8');
+    for (const why of stateProblems(text, model)) say(path, null, why);
+    // a screen opened with values: a state without them opens it empty, and every check made by code fails for that
+    const missing = unopened(text, model.screens[path.split('/')[1]!]);
+    if (missing.length) say(path, null, `This starting state does not say what the screen opens with. Add "route": {"name": …, "values": {${missing.map((n) => `"${n}": <an ID of your rows>`).join(', ')}}}. For a "not found" world give an ID that no row has.`);
+  }
 
   let count = 0;
   const tested = new Set<string>(); // the lines and records some test names

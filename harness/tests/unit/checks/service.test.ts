@@ -135,6 +135,10 @@ describe('from the model', () => {
     expect(await said()).toContain(`Write tests/${screen.id}/states/typical.json`);
     put(`tests/${screen.id}/states/typical.json`, '{"base":"typical"}');
     expect(await said()).not.toContain('states/typical.json');
+    expect(await said()).toContain('does not say what the screen opens with'); // it would open empty
+    const values = Object.fromEntries(screen.needs.map((n) => [n.name, 'row-1']));
+    put(`tests/${screen.id}/states/typical.json`, JSON.stringify({ base: 'typical', route: { name: 'x', values } }));
+    expect(await said()).not.toContain('what the screen opens with');
     expect(checks.typedSpec(model, screen.id)).toContain("${written ? 'skipped, ' : ''}did-not-run: no starting state");
   });
   it('test lint: only, sleep, unknown line, unknown ID and state', async () => {
