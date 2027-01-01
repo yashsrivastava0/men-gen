@@ -2,6 +2,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
+import { sourceStack } from '../../source-map';
 import type { Server } from '../app';
 
 const TYPES: Record<string, string> = {
@@ -24,6 +25,9 @@ export function baseRoutes(s: Server): void {
     for (const line of (Array.isArray(list) ? list : [lines]).slice(0, 200)) {
       if (!line || typeof line !== 'object') continue;
       const { level, ...fields } = line as Record<string, unknown>;
+      // an app error names positions in the bundle: whoever reads the log gets the app's own file and line
+      const at = typeof fields.stack === 'string' && s.options.web ? sourceStack(fields.stack, s.options.web) : null;
+      if (at?.file) Object.assign(fields, { stack: at.stack, file: at.file, line: at.line });
       s.log.line(level === 'error' || level === 'warn' ? level : 'info', { ...fields, source: 'app' });
     }
     return c.json({ ok: true });
