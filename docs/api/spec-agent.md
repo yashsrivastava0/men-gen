@@ -1,12 +1,11 @@
 # Spec agent HTTP API (`mde_spec_agent`, the Spec Bench backend)
 
 Standalone app, one process, one address: `http://127.0.0.1:8130/` (static front end `apps/spec-bench/` plus `/api/*`).
-Loopback only, same-origin only (no CORS), strict CSP, no cookies. It is **not** part of the main flow and imports
-nothing from `mde_flow`, `context-api`, `web` or any other agent. Design: `docs/architecture-v3/19-spec-big-apps-bench-and-result-first.md`.
+Loopback only, same-origin only (no CORS), strict CSP, no cookies. The website reaches it through its proxy
+([website-connection](website-connection.md)). It imports no other agent. Design: `docs/architecture-v3/19-spec-big-apps-bench-and-result-first.md`.
 
-**Adapter contract (designed here, not built):** input = a Compass export plus an optional Research output
-(`research.v5`); output = a Spec Pack folder (`MANIFEST.json`, `index.json`, files), its manifest, and the
-`spec.event.v1` event stream. A later adapter into the main flow is a thin layer over exactly this.
+In: a Compass export and, if there is one, a result of Research. Out: the build book (or, without a package, a Spec
+Pack folder with `MANIFEST.json`) and the `spec.event.v1` event stream.
 
 ## Conventions
 - JSON everywhere. Errors: `{ "error": { "code", "message", "fix?" } }`; codes: `bad_request`, `not_found`, `conflict`,

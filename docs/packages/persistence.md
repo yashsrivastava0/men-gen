@@ -4,6 +4,7 @@ Small PostgreSQL helpers (`packages/persistence`). No tables, no migrations: eac
 
 ```python
 from mde_persistence import create_engine, normalize_url, redact_url
+from mde_persistence.db import ensure_selector_loop_policy
 from mde_persistence.jsonutil import clean_text, dump, strip_nul, utc, utc_required
 ```
 

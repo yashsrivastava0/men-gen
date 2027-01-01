@@ -79,7 +79,7 @@ MDE_PG_BIN=~/.local/share/mde-pg-tools/lib/python3.12/site-packages/pgserver/pgi
 
 ## 2. Migrate
 
-Compass has its **own** Alembic history and version table (`compass_alembic_version`), separate from the rest of the repo's `just migrate` ([ADR 0012](../adr/0012-compass-package-boundaries-and-layering.md)); its tables are all `compass_*`.
+Compass has its **own** Alembic history and version table (`compass_alembic_version`), separate from every other agent's ([ADR 0012](../adr/0012-compass-package-boundaries-and-layering.md)); its tables are all `compass_*`.
 
 ```bash
 just compass-migrate             # uv run python -m mde_compass.store.migrate  (upgrade to head)
@@ -138,7 +138,7 @@ just ci-fast                                         # lint, typecheck, layers, 
 
 ## 5. Live calls (lead or the user only)
 
-Subagents and everyday development stay in mock or replay. The one switch is `LLM_MODE=live` (rule 13). A live call also needs `MDE_FORBID_LIVE` unset (test fixtures set it) and the key of every vendor the routes use (never print, paste or commit it; `uv run mde doctor` reports presence only). Compass names routes, never a model; `MODEL_ROUTES` chooses the models.
+Subagents and everyday development stay in mock or replay. The one switch is `LLM_MODE=live` (rule 13). A live call also needs `MDE_FORBID_LIVE` unset (test fixtures set it) and the key of every vendor the routes use (never print, paste or commit it; `uv run python scripts/doctor.py` reports presence only). Compass names routes, never a model; `MODEL_ROUTES` chooses the models.
 
 A live talk, in the console or the website:
 

@@ -37,7 +37,7 @@ It was built from the owner's "prompt 12 v4". That prompt is kept outside the re
 
 ## 3. Hard rules that apply
 
-- **Never** read, print, log, commit or copy `.env` or any key. `.env` is git-ignored and not tracked. To see presence only, run `uv run mde doctor`.
+- **Never** read, print, log, commit or copy `.env` or any key. `.env` is git-ignored and not tracked. To see presence only, run `uv run python scripts/doctor.py`.
 - **Live mode is one setting: `LLM_MODE=live`** (CLAUDE.md rule 13, D-140). Do not add another key, permission flag, readiness check or hook that blocks live mode. `tests/security/test_single_live_switch.py` scans every tracked text file for forbidden phrases that describe such a gate. Read its `FORBIDDEN` list before you write about live mode. Say "LLM_MODE=live is the only live setting."
 - **Only `mde_llm_gateway` imports a model vendor's SDK** (rule 2). Engines name a route (`fast`, `standard`, `deep`), never a model or a vendor (rule 14, D-171). The model is set in configuration: `MODEL_ROUTES=claude-haiku-5-5` in the launch shell.
 - **Every model call** goes through the gateway with a versioned call spec, a mock handler and a deterministic fallback (rule 4).
@@ -190,7 +190,7 @@ uv run python -m mde_spec_agent bench auto
 uv run python -m mde_spec_agent bench run --input quick-yoga-studio-bengaluru --offline
 
 # a live run (spends money). Set these in the launch shell, never in .env.
-# A key for the route's vendor must already be present; `uv run mde doctor` shows presence only.
+# A key for the route's vendor must already be present; `uv run python scripts/doctor.py` shows presence only.
 export LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50
 uv run python -m mde_spec_agent bench run --input standard-produce-marketplace-nashik
 
