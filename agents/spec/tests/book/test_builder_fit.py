@@ -23,11 +23,11 @@ from mde_spec_core.book.builder import (
 )
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.looks import LookMotion
-from mde_spec_core.book.screens import Input, ScreenBrief
+from mde_spec_core.book.screens import Input, Part, ScreenBrief
 from mde_spec_core.book.standards import add_standards
 from mde_spec_core.book.texts import texts_of
 from mde_spec_core.book.typefaces import shipped, shown
-from mde_spec_core.book.works import Message
+from mde_spec_core.book.works import Message, Word
 
 HARNESS = Path(__file__).parents[4] / "harness"
 
@@ -187,3 +187,89 @@ def test_a_person_with_more_than_five_places_gets_a_more_screen() -> None:
     assert person.main_places == ["SCR-001", "SCR-002", "SCR-003", "SCR-004", "SCR-008"]
     assert book.briefs[-1].name == "More" and "Place 7 (SCR-007)" in book.briefs[-1].facts[0].text
     assert book.briefs[6].main_place == 0
+
+
+def test_a_source_with_words_after_it_is_the_name_and_the_words_stand_beside_it() -> None:
+    book = appendix_a()
+    works = book.works[0]
+    send = works.actions[0]
+    send.sends[0].comes_from = "basket.lines, sent as it stands (DEC-817)"
+    send.sends[1].comes_from = "fixed: yes, only when asked"
+    send.sends[2].comes_from = "Order.send_id"  # a thing is no source: it stays as written
+    send.hands_over = ["morning=basket.morning (the one that was chosen)"]
+    works.parts[0].sources = ["basket.morning of the basket"]
+    fit_for_builder(book)
+    send = book.works[0].actions[0]
+    assert [x.comes_from for x in send.sends] == ["basket.lines", "fixed", "Order.send_id"]
+    assert send.hands_over == ["morning=basket.morning"]
+    assert book.works[0].parts[0].sources == ["basket.morning"]
+    for said in (
+        "sent as it stands (DEC-817)",
+        "yes, only when asked",
+        "(the one that was chosen)",
+    ):
+        assert said in send.does
+    assert "of the basket" in book.works[0].parts[0].what
+    found = [f.what for f in run_checks(CheckInput(book=book), only=(3,)) if f.where == send.id]
+    assert len(found) == 1 and "Order is a thing, name the server call" in found[0]
+
+
+def test_a_button_that_only_loads_two_things_reloads_both_and_two_writes_are_said() -> None:
+    book = appendix_a()
+    button = book.works[0].actions[1]
+    button.operation, button.sends = "listBreads, getMyOrder (GET /orders)", []
+    send = book.works[0].actions[0]
+    send.operation = "checkOrder(lines), then sendOrder(check_id); both are calls of the name book"
+    fit_for_builder(book)
+    assert book.works[0].actions[1].operation == ""
+    assert book.works[0].actions[1].reloads == ["listBreads", "getMyOrder"]
+    assert book.works[0].actions[0].operation.startswith("checkOrder(lines)")  # a writer must say
+    found = [f for f in run_checks(CheckInput(book=book), only=(2,)) if f.where == send.id]
+    assert any("not checkOrder and then sendOrder" in f.fix for f in found)
+
+
+def test_a_part_and_a_button_with_one_key_get_an_id_each() -> None:
+    book = appendix_a()
+    works, button = book.works[0], book.works[0].actions[2]
+    assert button.id == "SCR-003.choose_sliced"
+    works.parts.append(Part(id=button.id, what="the tick", says="sliced", sources=["fixed"]))
+    works.reader_order = ["SCR-003.total", button.id]
+    book.words = [
+        Word(key="order.choose_sliced", language="en", text="sliced", where=button.id),
+        Word(key="order.choose_sliced_2", language="en", text="Sliced", where=button.id),
+        Word(key="order.choose_sliced.missing", language="en", text="none", where=button.id),
+        Word(key="order.choose_sliced.after", language="en", text="done", where=button.id),
+    ]
+    assert [f.where for f in run_checks(CheckInput(book=book), only=(21,)) if f.where == button.id]
+    fit_for_builder(book)
+    works = book.works[0]
+    new = f"{button.id}_shown"
+    assert [p.id for p in works.parts if p.id in (button.id, new)] == [new]
+    assert works.reader_order == ["SCR-003.total", new, button.id]
+    assert {w.key: w.where for w in book.words} == {
+        "order.choose_sliced_shown": new,
+        "order.choose_sliced": button.id,
+        "order.choose_sliced_shown.missing": new,
+        "order.choose_sliced.after": button.id,
+    }
+    placed = [
+        p.part for layout in book.screen_looks[0].layouts for z in layout.zones for p in z.parts
+    ]
+    assert placed.count(new) == placed.count(button.id) > 0
+    assert not [f for f in run_checks(CheckInput(book=book), only=(21,)) if f.where == button.id]
+    once = book.model_dump_json()
+    fit_for_builder(book)
+    assert book.model_dump_json() == once
+
+
+def test_a_value_the_app_cannot_fill_gets_a_name() -> None:
+    book = appendix_a()
+    part = book.works[0].parts[0]
+    part.says = "{flat name} until {slot.end}, {Día}"
+    book.words = [
+        Word(key="order.morning", language="en", text=part.says, draft=part.says, where=part.id)
+    ]
+    fit_for_builder(book)
+    expected = "{flat_name} until {slot.end}, {Dia}"
+    assert book.works[0].parts[0].says == expected
+    assert (book.words[0].text, book.words[0].draft) == (expected, expected)
