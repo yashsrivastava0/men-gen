@@ -41,6 +41,15 @@ describe.skipIf(!can.ok)(`the Linux box${can.ok ? '' : ` (left out: ${can.why})`
     expect([r.stdout, r.stderr.includes('No such file')]).toEqual(['end\n', false]);
   });
 
+  it('may read what the user entered, as the step to a database does, and not change it; the state stays out of sight', async () => {
+    await put(b.paths.root, { 'data/v1/store.json': 'mine', 'data/moved/x': '', 'state/secret.json': 'hidden' });
+    const r = await p.run(['/bin/bash', '-c', `cat ../../data/v1/store.json; : 2>/dev/null > ../../data/v1/store.json; cp ../../data/v1/store.json ../../data/moved/x; ls ../../state; echo; echo end`],
+      { ...box(), writable: [join(b.paths.data, 'moved')] });
+    expect(r.stdout, r.stderr).toBe('mine\nend\n');
+    expect(await readFile(join(b.paths.data, 'v1/store.json'), 'utf8')).toBe('mine');
+    expect(await readFile(join(b.paths.data, 'moved/x'), 'utf8')).toBe('mine');
+  });
+
   it('sees neither the harness nor its environment, and cannot change the system under it', async () => {
     process.env['PLANTED_FOR_TEST'] = 'must-not-travel';
     // opened for adding, and nothing is added: harmless also where it is open
