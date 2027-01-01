@@ -120,6 +120,9 @@ export function typedSpec(model: AppModel, screenId: string): string {
     return fills.length || before.length ? [`await ready(phone, ${q(at)}, ${q(fills)}, ${q(before)});`] : [];
   };
   const ready = (a: (typeof actions)[number]): string[] => reach(a.at, fillsOf(a));
+  // one field at a time, as a hand does it: a field that shows only after a step is brought there first, and the button
+  // that sends it has to stay in reach as well
+  if (inputs.size) test('TC-20', s.id, 'keeps its fields and buttons in reach with the keyboard open', everyday, [...inputs.keys()].flatMap((id) => [...reach(id, []), `await inReachWithKeyboard(phone, ${q([id])}, ${q(actions.filter((a) => fillsOf(a).some(([field]) => field === id)).map((a) => a.at))});`]));
   for (const [id, i] of inputs) {
     const typed = /^(text|long[_ ]text)$/i.test(i.type) ? sample(i) : null;
     if (typed !== null) test('TC-03', id, 'takes what is typed', [id.slice(s.id.length + 1), ...everyday], [...reach(id, []), `await phone.type(${q(id)}, ${q(typed)});`, `await expect(phone.id(${q(id)}).first()).toHaveValue(${q(typed)});`]);

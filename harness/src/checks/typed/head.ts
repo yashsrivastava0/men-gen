@@ -28,7 +28,7 @@ async function ready(phone: Phone, at: string, fills: Fill[], steps: [string, Fi
 `;
 
 /** The top of a typed check file: imports, and the helper that finds the first starting state that is there. */
-const HELPERS = ['atSmallAndLargeText', 'buttonsReachable', 'enoughContrast', 'everyPartDrawn', 'everyPartNamed', 'inDarkMode', 'lostAnswerIsSafe', 'noBrokenText', 'noInternetSendsNothing', 'noSidewaysScroll', 'nothingCutOff', 'openingWritesNothing', 'refusalIsAnswered', 'standsRefused', 'targetsLargeEnough', 'twoTapsSendOnce'];
+const HELPERS = ['atSmallAndLargeText', 'buttonsReachable', 'enoughContrast', 'everyPartDrawn', 'everyPartNamed', 'inDarkMode', 'inReachWithKeyboard', 'lostAnswerIsSafe', 'noBrokenText', 'noInternetSendsNothing', 'noSidewaysScroll', 'nothingCutOff', 'openingWritesNothing', 'refusalIsAnswered', 'standsRefused', 'targetsLargeEnough', 'twoTapsSendOnce'];
 
 export function typedHead(body: string, screen: string, route: string, needs: string[], user: string | null, address: string): string {
   const used = HELPERS.filter((n) => body.includes(`${n}(`));

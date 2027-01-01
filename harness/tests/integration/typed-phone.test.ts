@@ -1,7 +1,8 @@
 /**
  * The typed checks under real phone conditions, and a stored sound, on the reference app with faults put in (no model).
  * TC-18 (dark mode) must catch a colour that reads only in the light look; TC-19 (a refused permission) must catch a
- * touch that is met with nothing and a screen that breaks. What is right must pass. A browser stands in for the phone.
+ * touch that is met with nothing and a screen that breaks; TC-20 (the keyboard open) must catch a field that is then
+ * covered. What is right must pass. A browser stands in for the phone.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
@@ -102,16 +103,20 @@ beforeAll(async () => {
     ["const me = useShared('me');", "const me = useShared('me');\n  const [off, setOff] = useState(false);\n  useEffect(() => { void phone.location.status().then((now) => setOff(now === 'blocked')); }, []);"],
     ['      <ButtonBase testID="SCR-002.sign_out"', `      {off ? <Txt testID="SCR-002.no_place">Your place is off.</Txt> : null}\n      ${button('SCR-002', 'near', '() => { void phone.location.ask(); }')}\n      <ButtonBase testID="SCR-002.sign_out"`],
   ]);
-  // SCR-003: breaks when the place is refused
+  // SCR-003: breaks when the place is refused; and with room for the keyboard taken, something lies over its field
   await change('SCR-003', [
-    ["from '@runtime';", "from '@runtime';\nimport { phone } from '@runtime';\nimport { useEffect } from 'react';"],
-    ["const me = useShared('me');", "const me = useShared('me');\n  useEffect(() => { void phone.location.status().then((now) => { if (now === 'blocked') throw new Error('no place, no screen'); }); }, []);"],
+    ["from '@runtime';", "from '@runtime';\nimport { phone } from '@runtime';\nimport { useEffect } from 'react';\nimport { useWindowDimensions, View } from 'react-native';"],
+    ["const me = useShared('me');", "const me = useShared('me');\n  const short = useWindowDimensions().height < 600;\n  useEffect(() => { void phone.location.status().then((now) => { if (now === 'blocked') throw new Error('no place, no screen'); }); }, []);"],
+    ['<ButtonBase testID="SCR-003.borrow"', '{short ? <View testID="SCR-003.lid" style={{ marginTop: -90, height: 90 }} /> : null}\n          <ButtonBase testID="SCR-003.borrow"'],
   ]);
 
   // the typed checks as the harness runs them: from a folder of their own, told where the tests lie
   const sheet: AppModel = { ...model, screens: { ...model.screens, 'SCR-001': withActions(model.screens['SCR-001']!, ['silent', 'asks_first', 'told', 'picture', 'play']), 'SCR-002': withActions(model.screens['SCR-002']!, ['near']) } };
   await copyFile(join(app, 'tests/SCR-002/states/ada-looks.json'), join(app, 'tests/SCR-002/states/typical.json'));
   await copyFile(join(app, 'tests/SCR-003/states/drill-free.json'), join(app, 'tests/SCR-003/states/free.json'));
+  // the everyday world of a screen that is opened with a value, as the test writer must write it
+  const everyday = JSON.parse(await readFile(join(app, 'tests/SCR-003/states/drill-free.json'), 'utf8')) as Record<string, unknown>;
+  await writeFile(join(app, 'tests/SCR-003/states/typical.json'), JSON.stringify({ ...everyday, route: { name: 'tool_show', values: { tool_id: 'tool-drill' } } }));
   const own = join(app, '.out/typed-proof');
   await mkdir(own, { recursive: true });
   for (const id of ['SCR-001', 'SCR-002', 'SCR-003']) {
@@ -132,7 +137,7 @@ beforeAll(async () => {
     '});', '',
   ].join('\n'));
   await writeFile(join(own, 'playwright.config.mjs'), `export default { testDir: ${JSON.stringify(own)}, testMatch: ['*.spec.ts'], workers: 1, retries: 0, timeout: 45000, expect: { timeout: 5000 },
-  grep: /TC-1[789] |the stored sound/, outputDir: ${JSON.stringify(join(own, 'files'))}, reporter: [['json', { outputFile: ${JSON.stringify(join(own, 'report.json'))} }]] };\n`);
+  grep: /TC-(1[789]|20) |the stored sound/, outputDir: ${JSON.stringify(join(own, 'files'))}, reporter: [['json', { outputFile: ${JSON.stringify(join(own, 'report.json'))} }]] };\n`);
 }, 180_000);
 
 afterAll(async () => {
@@ -213,6 +218,11 @@ describe('in a browser', () => {
 
   test('a refused permission: a screen that breaks is caught', () => {
     fails('TC-19 SCR-003 stands when location is refused', /no place, no screen|not_clean/);
+  });
+
+  test('the keyboard open: a covered field is caught, a field and its button in reach pass', () => {
+    passes('TC-20 SCR-001 keeps its fields and buttons in reach with the keyboard open');
+    fails('TC-20 SCR-003 keeps its fields and buttons in reach with the keyboard open', /SCR-003\.note is hidden when the keyboard is open/);
   });
 
   test('a stored sound is served as sound and plays after a touch', () => passes('the stored sound plays'));
