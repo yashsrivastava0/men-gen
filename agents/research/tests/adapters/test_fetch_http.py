@@ -496,7 +496,7 @@ async def test_total_timeout_covers_a_server_that_never_answers(
         await asyncio.Event().wait()
         raise AssertionError("unreachable")
 
-    page = await build(Web({URL: never}), timeout=0.05).fetch(URL)
+    page = await build(Web({URL: never}), timeout=0.05, total_timeout=0.05).fetch(URL)
     assert page.reason == "timeout" and page.text == ""
 
 

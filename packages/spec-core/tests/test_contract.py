@@ -203,3 +203,14 @@ def test_dump_is_sorted_and_free_of_anchors():
     shared = {"a": 1}
     text = dump_yaml({"z": shared, "a": shared})
     assert text.index("a:") < text.index("z:") and "&id" not in text and "*id" not in text
+
+
+def test_equal_data_is_written_once_and_different_data_never_shares_a_text() -> None:
+    """``dump_yaml`` keeps its texts: the text must be the one a fresh write gives, for every exact type."""
+    from mde_spec_core import contract
+
+    lookalikes = [{"a": 1}, {"a": 1.0}, {"a": True}, {"a": "1"}, {1: "x"}, {"1": "x"}, {"a": None}]
+    for value in (*lookalikes, *reversed(lookalikes)):
+        assert contract.dump_yaml(value) == contract._write_yaml(value)
+    text = contract.dump_yaml({"b": [1, 2], "a": {"c": "é"}})
+    assert contract.dump_yaml({"b": [1, 2], "a": {"c": "é"}}) is text
