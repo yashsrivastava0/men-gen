@@ -46,6 +46,8 @@ export type RunStarted =
 export interface RunAgent {
   /** The person goes on with what a run found: the agent keeps that yes. Only Research takes one. */
   yes?(run: string): Promise<unknown>;
+  /** The question to say yes to before a run that costs money; "" when it costs nothing. Only Spec asks. */
+  cost?: (brief: ApprovedBrief) => Promise<string>;
   start: (brief: ApprovedBrief) => Promise<RunStarted>;
   follow: (run: string, sink: AgentSink) => AgentPart;
 }

@@ -96,6 +96,7 @@ JSON unless noted.
 | `GET /agents/status` | none | `{compass, spec, research}`, each true or false | From the agents' health pages, 1.5 s at most. Nothing else of those pages is passed on. |
 | `POST /agents/research/runs` | `{session, version, hash}` | `{run_id}` | Fetches the export from Compass, refuses it unless version and hash are the approved ones (409 `not_approved`), starts the run. |
 | `POST /agents/spec/runs` | `{session, version, hash, research?}` | `{run_id, research}` | The same towards Spec. `research` is the finished run about this very Brief; another one is a 409 `research_mismatch`. In the answer, `research: false` means that the plan is written without it: none was named, or Spec could not find it. |
+| `POST /agents/spec/cost` | `{session, version, hash, research?}` | `{live, calls, low_micros, high_micros, minutes_low, minutes_high}` | What writing the plan would cost, counted without calling a model; the same checks as the start, which it does not make. `{live: false}` in practice mode. Before a plan that costs money the page says this and waits for a yes (the button, or a typed yes) |
 
 ### Compass (`/v1/compass`, needs identity headers)
 

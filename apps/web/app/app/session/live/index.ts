@@ -87,6 +87,7 @@ const unsentIn = (json: string | undefined): Unsent[] =>
 
 type Run = "research" | "spec";
 const WORK = { research: "researching", spec: "planning" } as const;
+const CLEAR_YES = /^\s*(yes|yes please|ok|okay|sure|go ahead|start|do it|write it|write my plan)[\s.!]*$/i;
 
 /**
  * Makes sure the project has its conversation with Compass. False: Compass is not there and the project has
@@ -127,6 +128,8 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   /** What "Try again" does, when it is for us to do and not for an agent. */
   let again: (() => void) | null = null;
   let mayPlan = false;
+  /** The person was told what the plan costs and has not said yes yet. */
+  let asked = false;
   /** Why there is no research in the plan. It is said where the plan begins, so it stands beside the plan. */
   let note: string | null = null;
 
@@ -251,11 +254,28 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   }
 
   /** Starts a run from the approved Brief, once for all windows. `instead`: the run that did not work out. */
-  async function start(agent: Run, instead?: string): Promise<void> {
+  async function start(agent: Run, instead?: string, agreed = false): Promise<void> {
     if (!brief) return;
     const from = agent === "spec" && found ? { ...brief, research: found } : brief;
     again = null;
     mayPlan = false;
+    // a plan that costs money is written only after a yes to what it costs
+    if (agent === "spec" && !agreed && !live().spec && agents.spec.cost) {
+      const question = await agents.spec.cost(from);
+      if (closed) return;
+      if (question && !live().spec) {
+        asked = true;
+        mayPlan = true;
+        say(Date.now(), {
+          type: "notice",
+          tone: "info",
+          text: question,
+          command: { type: "write_plan" },
+          label: "Yes, write it",
+        });
+        return settled();
+      }
+    }
     say(Date.now(), { type: "work.started", work: WORK[agent], usual: USUAL[WORK[agent]] });
     const failed = await alone(`mobigen:${project.id}:${agent}`, async () => {
       const known = live()[agent];
@@ -286,16 +306,18 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
       retry,
     });
     if (agent === "research") researchFailed(retry);
-    if (retry) again = () => void start(agent, instead);
+    if (retry) again = () => void start(agent, instead, true);
   }
 
   /** The person goes on to the plan: with what Research found, or without it when it did not work out. */
   function toPlan(): SendResult {
-    if (!found) {
+    const agreed = asked; // the second time round, after the cost was said
+    asked = false;
+    if (!found && !agreed) {
       keep({ research: "failed" });
       note = "failed";
     }
-    void start("spec");
+    void start("spec", undefined, agreed);
     return OK;
   }
 
@@ -334,6 +356,9 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   }
 
   function send(command: StudioCommand): Promise<SendResult> {
+    // a typed yes to the cost is a yes, like the button
+    if (command.type === "say" && asked && mayPlan && CLEAR_YES.test(command.text))
+      return Promise.resolve(toPlan());
     const taken = part?.send(command);
     if (taken) return taken;
     if (command.type === "retry" && again) {

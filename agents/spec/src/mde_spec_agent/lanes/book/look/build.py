@@ -35,6 +35,11 @@ from mde_spec_core.book.typefaces import (
 )
 
 EXACT = ("ground", "card", "text", "main", "second")
+STATUS = (
+    "success",
+    "warning",
+    "error",
+)  # agent 1 checks these for contrast against its own grounds
 # a role nobody wrote: whose family it takes and how large it is beside the reading text
 _LIKE: dict[str, tuple[tuple[str, ...], float]] = {
     "display": (("title", "heading", "body"), 2.2),
@@ -74,6 +79,12 @@ def look_record(
     fonts = _fonts(out, wishes, asks)
     colours = _colours(out, "first", wishes, exact, asks)
     own = [own_colour(own_name(c.name), c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]  # fmt: skip
+    if exact and (
+        notice := wishes.palette.get("notice")
+    ):  # the fourth status colour has no role of its own
+        own = [c for c in own if c and c.name != "notice"][: OWN_MAX - 1]
+        if added := own_colour("notice", notice, "a message that only informs", colours):
+            own.append(added)
     look = Look(
         number=number,
         name=out.name.strip() or idea.name,
@@ -138,7 +149,7 @@ def _colours(out: LookOut, which: str, wishes: Wishes, exact: bool, asks: list[s
         if other:
             asks.append(f"You wrote {', '.join(other)}. {stays(wishes)}")
         given = {**own, **wishes.palette, **wishes.named}
-        keep = [r for r in EXACT if r in wishes.palette]
+        keep = [r for r in (*EXACT, *STATUS) if r in wishes.palette]
     else:
         given, keep = {**own, **wishes.named}, []
         ground = given.get("ground", "")

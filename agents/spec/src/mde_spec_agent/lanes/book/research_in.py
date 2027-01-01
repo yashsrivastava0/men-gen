@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
@@ -29,6 +29,7 @@ Mode = Literal["book", "facts", "none"]
 FACTS_MAX = 60
 WORD_FOR_WORD = ("quote", "url", "title", "site")  # of a page: an "S24" there is a phone, no screen
 _SHORT = re.compile(r"[SF]\d{2,}")
+_PART = re.compile(r"^([a-z][a-z ,]*):(?: |$)")  # the head line of one part of a sheet as text
 
 
 def short_number(package_id: str) -> str:
@@ -92,6 +93,42 @@ class ResearchIn:
         """The sheet of this feature, path, screen or look-up as text, with its layouts and finds; "" when there is none."""
         number = self._number(package_id) if self.mode == "book" else ""
         return sheet_for(self.data, number) if number else ""
+
+    def parts(self, package_ids: Iterable[str], keys: Sequence[str]) -> str:
+        """These parts of the sheets of these records, each under its sheet's name: what a step that writes no screen
+        takes. "" without a book, and for a record whose sheet has none of them."""
+        if self.mode != "book":
+            return ""
+        wanted, out = {k.replace("_", " ") for k in keys}, []
+        for number in dict.fromkeys(n for i in package_ids if (n := self._number(i))):
+            head, *lines = sheet_for(self.data, number).splitlines()
+            kept: list[str] = []
+            on = False
+            for line in lines:
+                if found := _PART.match(line):
+                    on = found[1] in wanted
+                elif line and line[0] not in " -":
+                    on = False
+                if on:
+                    kept.append(line)
+            if kept:
+                out.append("\n".join([head, *kept]))
+        return "\n\n".join(out)
+
+    def how_good_apps_do_it(self) -> str:
+        """What the good apps do and which way the look may go: for the character of this app."""
+        if self.mode != "book":
+            return ""
+        look = self.look()
+        out = [f"- {s(x.get('text'))}" for x in rows(self.data.get("summary"), "text")]
+        for title, key in (("Every one of them", "all_do"), ("None of them yet", "nobody_does")):
+            if lines := [f"- {s(x.get('text'))}" for x in rows(look.get(key), "text")]:
+                out += [f"{title}:", *lines]
+        for x in rows(look.get("directions"), "name"):
+            out.append(
+                f"Direction {s(x.get('name'))}: {s(x.get('idea'))} {s(x.get('fits'))}".rstrip()
+            )
+        return "\n".join(out)
 
     def digests(self, records: Iterable[str]) -> dict[str, str]:
         """``{record: digest}`` of what was found for each record, and for ``LOOK``: so that a later run sees which records

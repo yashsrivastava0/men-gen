@@ -182,3 +182,7 @@ other two copies.
 Commit in logical steps. Update the readme, runbook, `PROGRESS.md`, `CURRENT_STATE.md`, the checklist and
 `DECISIONS.md`. Report short and plain, verdict first: what works, what is weak (with examples from the book),
 money spent, time, what was not verified.
+
+## Owner's word during the work
+
+- 2027-01-01: "when it will be done, push it to the main branch." This replaces "No push" above: once the work is verified done, push this branch and bring it to `main`.

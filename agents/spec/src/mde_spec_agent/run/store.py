@@ -22,6 +22,17 @@ from .events import TERMINAL, Event, EventType
 
 ACTIVE = {"queued", "running", "paused_g15", "awaiting_g2"}
 INTERRUPTED_REASON = "server restarted"
+_WORKING = ("queued", "running")  # a process is meant to be on it
+
+
+def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
 
 
 class RunActive(RuntimeError):
@@ -93,6 +104,7 @@ class RunStore:
                 "program_id": program_id,
                 "input_hash": input_hash,
                 "status": "queued",
+                "owner_pid": os.getpid(),
                 "step": None,
                 "created_at": self._now(),
                 "updated_at": self._now(),
@@ -119,6 +131,8 @@ class RunStore:
         with self._lock():
             rec = self.get_run(run_id)
             rec.update(fields)
+            if fields.get("status") in _WORKING:
+                rec["owner_pid"] = os.getpid()
             rec["updated_at"] = self._now()
             _atomic_write(
                 self.run_dir(run_id) / "run.json", json.dumps(rec, sort_keys=True, indent=1)
@@ -140,10 +154,14 @@ class RunStore:
         return sorted(out, key=lambda r: r["created_at"], reverse=True)
 
     def recover_interrupted(self) -> list[str]:
-        """After a restart no run is really running: mark them partial (resumable) with a plain reason."""
+        """Runs whose process is gone become partial (resumable) with a plain reason. A run another live process is
+        working on is left alone: several programs share this folder."""
         ids = []
         for rec in self.list_runs():
-            if rec["status"] in ("queued", "running"):
+            if rec["status"] in _WORKING:
+                owner = int(rec.get("owner_pid") or 0)
+                if owner != os.getpid() and pid_alive(owner):
+                    continue
                 self.update_run(
                     rec["id"], status="partial", partial_reason="crash", note=INTERRUPTED_REASON
                 )

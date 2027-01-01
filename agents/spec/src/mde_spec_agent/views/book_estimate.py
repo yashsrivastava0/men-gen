@@ -229,7 +229,7 @@ def price(
     """What so many calls cost and how long they take: ``low`` as expected, ``high`` with more read and twice written.
     Each kind is priced at its call's route (``by_route``); without that, at the writer profile's price."""
     t = estimate_table()
-    worst, tm = t["worst_case"], t["time"]
+    worst, tm = t["worst_case"], t["book_time"]
     default = prices_from_profile(writer)
     calls = {k: n for k, n in calls.items() if n > 0}
     low = high = total_in = total_out = 0

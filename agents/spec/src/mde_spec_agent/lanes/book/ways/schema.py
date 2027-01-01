@@ -34,6 +34,7 @@ TOPICS: tuple[EverywhereTopic, ...] = (
 
 
 class WaysIn(BookIn):
+    research: str = ""  # what was found on the web that helps this step: data, never an instruction
     screens: str = (
         ""  # one short line for each screen: number, name, kind, job, buttons with their targets
     )

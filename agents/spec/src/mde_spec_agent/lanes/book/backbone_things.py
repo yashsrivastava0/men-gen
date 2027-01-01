@@ -76,6 +76,7 @@ def _things_in(run: BookRun, links: Links, part: list[str], faults: list[str], e
         settled=settled_text(book, [*part, *features, *rules]),
         buttons=buttons_text(book, screens),
         messages="\n".join(f"{m.id} when {m.when}" for m in book.messages if m.id in messages),
+        research=run.research.parts([*sorted(features), *screens], ("data", "rules", "limits")),
         people="\n".join(f"{p.id} {p.name}" for p in book.people),
         examples_for=_examples_for(run, links, part) if examples is None else examples,
         faults=faults,
