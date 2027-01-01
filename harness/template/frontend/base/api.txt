@@ -50,7 +50,7 @@ CONTROLS
 <Segmented testID label options=[{value,label,blocked?}] value onChange(value) showLabel? blocked?/>   two to four in one track; each: <testID>:<value>
 <Avatar testID name source? size?=44 label? decorative? onPress?/>   picture, or the initials of name; source as in Picture
 <ProgressRing testID label value:0..1 words? note? size?=132 thickness? tone?='main'>{children?}</ProgressRing>   a ring that fills, words in the middle
-<Stepper testID label value onChange(number) lessLabel moreLabel min?=0 max? step?=1 shown?(value) showLabel?=true blocked?/>   <testID>.less .more .value
+<Stepper testID label value onChange(number) min?=0 max? step?=1 shown?(value) showLabel?=true blocked? lessLabel? moreLabel?/>   every small number: cups, guests, minutes in steps;   <testID>.less .more .value
 <Slider testID label value onChange(number) min?=0 max?=100 step?=1 shown?(value) showLabel?=true ends?=[low,high] blocked?/>   drag, tap, arrows
 <Rating testID label value onChange?(stars) max?=5 shown? starLabel?(n) size? tone?='main' blocked?/>   no onChange: read only, parts of stars; each: <testID>:<n>
 <Pager testID label value:page from 0 onChange(page) pageLabel(n,of) peek?=0 gap?=1>{one child per page}</Pager>   swipe sideways, dots <testID>:<page>; peek: carousel

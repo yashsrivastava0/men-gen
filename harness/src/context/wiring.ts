@@ -1,6 +1,6 @@
 /** The fixed part of a screen file, worked out from the sheet: imports, loads, buttons with what they send and where they lead. */
 import type { ActionRecord, AppModel, CallField, ScreenModel } from '../contracts/index.ts';
-import { mainJourneys, momentScreen, screensNamed, specialStyle } from '../core/index.ts';
+import { mainJourneys, momentScreen, screensNamed, shortRange, specialStyle } from '../core/index.ts';
 import { oneLine } from './text.ts';
 import { callsOf } from './used.ts';
 
@@ -125,8 +125,9 @@ export function wiring(model: AppModel, id: string): string {
     const i = s.inputs[k]!;
     const name = k.split('.').at(-1)!;
     const choices = actions.flatMap(({ a }) => Object.entries(a.sends).filter(([, from]) => from === `typed.${name}`).flatMap(([field]) => model.calls[a.call]?.in[field]?.choices ?? []));
-    const [type, empty] = choices.length ? [[...new Set(choices)].map((c) => `'${c}'`).join(' | ') + ' | null', 'null'] : START[i.type.replace(/[ -]/g, '_').toLowerCase()] ?? ['string', "''"];
-    return { name, type, empty, from: /^(empty|nothing|none|blank|-|)\.?$/i.test(oneLine(i.starts_as)) ? '' : oneLine(i.starts_as) };
+    const range = shortRange(i.type, i.limits); // stepped, so it is never empty
+    const [type, empty] = range ? ['number', String(range.min)] : choices.length ? [[...new Set(choices)].map((c) => `'${c}'`).join(' | ') + ' | null', 'null'] : START[i.type.replace(/[ -]/g, '_').toLowerCase()] ?? ['string', "''"];
+    return { name, type, empty, range, id: k.startsWith(`${s.id}.`) ? k : `${s.id}.${k}`, word: i.word, from: /^(empty|nothing|none|blank|-|)\.?$/i.test(oneLine(i.starts_as)) ? '' : oneLine(i.starts_as) };
   });
   // a field that starts with something keeps apart what the person changed, so that new data never overwrites it
   const startsFilled = inputs.some((i) => i.from);
@@ -135,6 +136,7 @@ export function wiring(model: AppModel, id: string): string {
   const first = (i: (typeof inputs)[number]): string => {
     // a plain value of the book stands as it is; a number the person emptied stays empty
     if (i.type === 'number | null' && /^\d+(\.\d+)?$/.test(i.from)) return `${key(i.name)}: typed.${i.name} === undefined ? ${i.from} : typed.${i.name}`;
+    if (i.type === 'number' && /^\d+$/.test(i.from)) return `${key(i.name)}: typed.${i.name} ?? ${i.from}`;
     if (i.type.includes(`'${i.from}'`) && i.from) return `${key(i.name)}: typed.${i.name} ?? '${i.from}'`;
     return `${key(i.name)}: typed.${i.name} ?? ${i.empty}${i.from ? ` /* starts as: ${i.from.replaceAll('*/', '')} */` : ''}`;
   };
@@ -172,6 +174,7 @@ export function wiring(model: AppModel, id: string): string {
     const row = /\b(each|every) (row|card|line|item)\b/i.test(a.stands) || [...Object.values(a.sends), ...Object.values(a.hands_over)].some((x) => code(at, '', x)?.startsWith('item.'));
     return `- ${row ? `testID={tid('${button}', item.id)}` : button}: say('${a.word}')${row ? ', followed by the name of the item' : ''}`;
   });
+  const stepped = inputs.flatMap((i) => (i.range ? [`- ${i.id}: set with two buttons, never typed: the kit's part for a small number, else <Stepper testID="${i.id}" label={${i.word ? `say('${i.word}')` : '…'}} min={${i.range.min}} max={${i.range.max}}${i.range.step === 1 ? '' : ` step={${i.range.step}}`} … />`] : []));
   const today = at.used.has('useToday') ? ['  const today = useToday();'] : [];
   const shared = [...at.shared].sort().map((n) => { at.used.add('useShared'); return `  const ${camel(n)} = useShared('${n}');`; });
   const values = s.needs.length ? `{ ${s.needs.map((n) => n.name).join(', ')} }: RouteValues['${s.name}']` : '';
@@ -185,6 +188,7 @@ export function wiring(model: AppModel, id: string): string {
     ...today, ...shared, ...(askedWith ? [...form, ...loads] : [...loads, ...form]), ...hooks,
     '```',
     ...(touches.length ? ['What each touch does:', ...touches] : []),
+    ...(stepped.length ? ['Small numbers:', ...stepped] : []),
     ...(named.length ? ['The words of each button, in its label or in what it shows; check looks for them:', ...named] : []),
     ...around(model, s, reads),
     ...moment(model, s),

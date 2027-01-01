@@ -1,6 +1,7 @@
 /** HR-09, 11, 15, 16, 21, 22, 26, 29: moving, asking the server, touching, and no way round a check. */
 import ts from 'typescript';
 import type { Problem, ScreenModel } from '../../contracts/index.ts';
+import { shortRange } from '../../core/index.ts';
 import { fullId } from '../deps.ts';
 import type { SourceView } from '../source.ts';
 import { dotted, headOf, isStringy, possibleTexts, walk } from '../source.ts';
@@ -235,6 +236,23 @@ export const actingRules: HouseRule[] = [
     },
   },
   { id: 'HR-22', covers: ['screen'], what: 'a testID that is not a book ID, or twice', find: (f, c) => (c.screen ? [...testIds(f, c.screen), ...aboutThePage(f, c.screen)] : []) },
+  {
+    id: 'HR-33', covers: ['screen'], what: 'a small number that has to be typed',
+    find: (f, c) => {
+      const out: Problem[] = [];
+      const few = new Map(Object.entries(c.screen?.inputs ?? {}).flatMap(([k, i]) => { const range = shortRange(i.type, i.limits); return range ? [[fullId(c.screen!.id, k), range] as const] : []; }));
+      if (few.size) walk(f.sf, (n) => {
+        if (!isEl(n) || !/^(Number|Text|Long)?Field$/.test(n.tagName.getText())) return;
+        const given = attr(n, /^testID$/)?.initializer;
+        const value = given && ts.isJsxExpression(given) ? given.expression : given;
+        for (const { id } of value ? idsIn(f, value as ts.Expression) : []) {
+          const range = few.get(id);
+          if (range) out.push(at(f, 'HR-33', n, `${id} goes from ${range.min} to ${range.max}, so nobody types it. Use the kit's part for a small number, or <Stepper testID label value onChange min={${range.min}} max={${range.max}}${range.step === 1 ? '' : ` step={${range.step}}`} /> from @kit.`));
+        }
+      });
+      return out;
+    },
+  },
   { id: 'HR-26', covers: DRAWN, what: 'a writing call without a touch', find: (f, c) => untouchedWrites(f, (call) => c.model.calls[call]?.writes ?? false) },
   {
     id: 'HR-29', covers: DRAWN, what: 'a screen that handles the sign-in',

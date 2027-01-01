@@ -91,7 +91,7 @@ export function Field(props: FieldProps) {
         className={className}
         style={[
           { flexDirection: 'row', alignItems: long ? 'flex-start' : 'center', gap: theme.space(0.5), minHeight: 48, paddingHorizontal: theme.space(1.5), borderRadius: theme.radius.m, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.wrong : theme.tone.quiet },
-          className?.includes('bg-') ? null : { backgroundColor: locked ? theme.tone.disabled : theme.tone.ground },
+          className?.includes('bg-') ? null : { backgroundColor: locked ? theme.tone.disabled : theme.tone.card },
           boxStyle, focus.ring,
         ]}
       >

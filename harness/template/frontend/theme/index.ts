@@ -76,5 +76,5 @@ export { getLookSettings, motionIsReduced, setLookSettings, useLookSettings, typ
 export { fontRole, type LetterStyle } from './letters';
 export { alpha, type Level, type Radii } from './depth';
 export type { AppLook, Elevation, PageMotion, PatternKind } from './kinds';
-export { isDark, type Tones } from './tones';
+export { isDark, laidOver, type Tones } from './tones';
 export { sayTop, useTop } from './top';

@@ -1,5 +1,6 @@
 /** The right field for each input of a screen: what it writes and which values it may take decide the kind. */
 import type { AppModel, FieldType, InputRecord, ScreenModel } from '../../contracts/index.ts';
+import { shortRange } from '../../core/index.ts';
 import { emptyOf, ScreenScope, type Words } from './screen-values.ts';
 import { dot, key, q, wordsOf } from './text.ts';
 
@@ -83,7 +84,11 @@ export function fieldOf(id: string, name: string, label: string, kind: InputKind
   const more = max ? ` max={${max}}` : '';
   switch (kind.field) {
     case 'yes_no': return `<Switch ${head} value={${value}} onChange={${set('next')}} />`;
-    case 'whole_number': return `<NumberField ${head} value={${value}} onChange={${set('next')}} />`;
+    case 'whole_number': {
+      const range = shortRange(input.type, input.limits);
+      if (range) return `<Stepper ${head} min={${range.min}} max={${range.max}} step={${range.step}} value={${value} ?? ${range.min}} onChange={${set('next')}} />`;
+      return `<NumberField ${head} value={${value}} onChange={${set('next')}} />`;
+    }
     case 'number': return `<NumberField ${head} decimals={2} value={${value}} onChange={${set('next')}} />`;
     case 'money': return `<NumberField ${head} decimals={2} value={${value} === null ? null : ${value} / 100} onChange={${set('next === null ? null : Math.round(next * 100)')}} />`;
     case 'date': return `<DateField ${head} today={today} words={{ previousMonth: '‹', nextMonth: '›' }} value={${value}} onChange={${set('next')}} />`;

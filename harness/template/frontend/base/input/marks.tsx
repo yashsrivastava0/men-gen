@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useEffect } from 'react';
-import { useTheme } from '@theme';
+import { laidOver, useTheme } from '@theme';
 import { itemId, subId } from '../ids';
 import { Scroll } from '../layout/pieces';
 import { Txt } from '../layout/Txt';
@@ -117,14 +117,15 @@ export function Choice<V extends string>({ testID, label, showLabel = true, opti
     const on = value.includes(one.value);
     const face: ViewStyle = chips
       ? { paddingHorizontal: theme.space(1.75), paddingVertical: theme.space(0.75), borderRadius: theme.buttonCorner, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.quiet }
-      : { minHeight: 48, borderRadius: theme.corner };
+      // each row is a card of its own: one sees what can be touched, and which one is taken without looking for the mark
+      : { minHeight: 56, justifyContent: 'center', paddingHorizontal: theme.space(1.5) - (on ? 1 : 0), paddingVertical: theme.space(1) - (on ? 1 : 0), borderRadius: theme.radius.m, borderWidth: on ? 2 : 1, borderColor: on ? theme.tone.main : theme.tone.line, backgroundColor: on ? laidOver(theme.tone.card, theme.tone.main, theme.dark ? 0.16 : 0.08) : theme.tone.card };
     return (
       <Press key={one.value} testID={itemId(testID, one.value)} label={one.label} role={many ? 'checkbox' : 'radio'} checked={on} blocked={one.blocked} onPress={() => pick(one.value)} className={optionClassName} style={[face, optionStyle?.(on)]}>
         {draw ? draw(one, on) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(0.5), opacity: one.blocked ? 0.6 : 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space(chips ? 0.5 : 1), opacity: one.blocked ? 0.6 : 1 }}>
             {chips ? null : <CheckMark on={on} round={!many} />}
-            <View style={{ flexShrink: 1 }}>
-              <Txt>{one.label}</Txt>
+            <View style={{ flexShrink: 1, gap: chips ? 0 : 2 }}>
+              <Txt role={chips ? 'body' : 'label'}>{one.label}</Txt>
               {one.hint ? <Txt role="note" tone="quiet">{one.hint}</Txt> : null}
             </View>
           </View>
@@ -136,7 +137,7 @@ export function Choice<V extends string>({ testID, label, showLabel = true, opti
     <View testID={testID} role={many ? 'group' : 'radiogroup'} aria-label={label} style={{ gap: theme.space(0.5) }}>
       {showLabel ? <Txt role="label">{label}</Txt> : null}
       {line ? <Scroll sideways contentStyle={{ gap: theme.space(0.5) }}>{drawn}</Scroll>
-        : <View style={chips ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(0.5) } : { gap: theme.space(0.25) }}>{drawn}</View>}
+        : <View style={chips ? { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space(0.5) } : { gap: theme.space(0.75) }}>{drawn}</View>}
       {error ? <Txt role="note" tone="wrong" testID={subId(testID, errorCode)} live>{error}</Txt> : null}
     </View>
   );

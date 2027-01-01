@@ -247,7 +247,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
     uses('standInMode', own) ? 'const standInMode = useStandInMode();' : null,
     ...sharedHooks(model, own),
   ].filter((x): x is string => x !== null);
-  const kit = ['Appear', 'ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
+  const kit = ['Appear', 'ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Stepper', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
   const fromBase = [...kit.filter((n) => Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? ['Screen as Page'] : [])];
   const fromKit = [...kit.filter((n) => !Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? [] : ['Screen as Page'])];
   const hooks = [...before, ...body].join('\n');

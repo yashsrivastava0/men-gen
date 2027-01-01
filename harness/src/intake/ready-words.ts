@@ -4,6 +4,9 @@
  */
 export const READY_WORDS: Record<string, Record<string, string>> = {
   'common.back': { en: 'Back', de: 'Zurück', fr: 'Retour', es: 'Atrás', pt: 'Voltar', it: 'Indietro', nl: 'Terug', hi: 'वापस', mr: 'मागे' },
+  // the two buttons of a number that is stepped, before the name of what is counted
+  'common.less': { en: 'Less', de: 'Weniger', fr: 'Moins', es: 'Menos', pt: 'Menos', it: 'Meno', nl: 'Minder', hi: 'कम', mr: 'कमी' },
+  'common.more': { en: 'More', de: 'Mehr', fr: 'Plus', es: 'Más', pt: 'Mais', it: 'Più', nl: 'Meer', hi: 'ज़्यादा', mr: 'जास्त' },
   'common.try_again': { en: 'Try again', de: 'Erneut versuchen', fr: 'Réessayer', es: 'Intentar de nuevo', pt: 'Tentar de novo', it: 'Riprova', nl: 'Opnieuw proberen', hi: 'फिर से कोशिश करें', mr: 'पुन्हा प्रयत्न करा' },
 };
 
