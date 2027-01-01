@@ -17,7 +17,7 @@ The owner asked for a pause to discuss a few things, then for these notes and `m
   removed (D-520 to D-522). Others had merged this branch into `main` up to `cfe97d12`; the rest went in on 2027-01-02
   on the owner's word.
 - Work goes on in `claude/agent-5-phase-5-c1d1fc`, in the worktree of the same name, now level with `main`.
-  `feat/combined-work` was **not** moved. Restore point from before the phase: tag `pre/agent5-phase5-20270101-1709`.
+  `feat/combined-work` was moved up to the same commit (the owner's yes, 2027-01-02). Restore point from before the phase: tag `pre/agent5-phase5-20270101-1709`.
 - Checks on the combined code: `pnpm check` 1,392 passed, 31 skipped, 0 failed; security tests 148 passed, 1 skipped (the
   comparison with real keys, which needs a `.env`); docs check clean. Not run on it: integration tests and the long walk.
 
