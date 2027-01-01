@@ -163,6 +163,9 @@ For each job in `config/settings.yaml`, and for its backup:
 | R5 | the reasoning level is accepted; the level really used is logged | warn |
 | R6 | a second call reads the cache | warn |
 
+A model that a job works with is asked up to 3 times while its vendor is busy. A model that is only ever a backup is
+asked once, and its failure is a warning, not a block (D-510).
+
 Passing results are reused for a short time (`intake.ready_ttl`, to be measured). Keys are never printed.
 
 ### The report

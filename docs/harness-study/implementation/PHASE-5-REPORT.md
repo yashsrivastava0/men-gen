@@ -6,36 +6,83 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 
 **Not finished yet. Work is running.** Nothing below counts as done until it says what was seen.
 
-## Paused (2027-01-02): the owner wants to discuss first
+## Pick up here (paused 2027-01-02)
 
-**Start no build and change nothing until the owner says to go on.** Nothing is running. Then, in this order:
+The owner asked for a pause to discuss a few things, then for these notes and `main` brought up to date.
+**On "continue": start at "What is left, in order". Until then, start no build.** Nothing is running.
 
-1. **Free-model gym build** to catch what only a real model hits. `p5-free-gym3` is paused at phase 1 (`resume`, or start
-   again), on settings that set every tier to `gemini-3.5-flash-lite` (a copy of `config/vendors/gemini.yaml` with that
-   one model; Google's larger two were "busy").
-2. **Claude gym build** (D3), from `harness/`, on green code:
+### Where the code is
+
+- `main` holds all of it: this phase, agent 5's session A (the whole flow in practice mode), and Compass's old code
+  removed (D-520 to D-522). Others had merged this branch into `main` up to `cfe97d12`; the rest went in on 2027-01-02
+  on the owner's word.
+- Work goes on in `claude/agent-5-phase-5-c1d1fc`, in the worktree of the same name, now level with `main`.
+  `feat/combined-work` was **not** moved. Restore point from before the phase: tag `pre/agent5-phase5-20270101-1709`.
+- Checks on the combined code: `pnpm check` 1,392 passed, 31 skipped, 0 failed; security tests 148 passed, 1 skipped (the
+  comparison with real keys, which needs a `.env`); docs check clean. Not run on it: integration tests and the long walk.
+
+### Done, and how it was seen
+
+| What | Where | Seen |
+| --- | --- | --- |
+| Both branches of the brief merged | `2652c85c` | `pnpm check` green, 1,237 tests |
+| Four helpers' work: speed, cost, app bugs, missing features, hand-off | the item tables below | unit tests; **no real model** |
+| Builds fit a 16 GB Mac (D-509) | `6d7f08df` | peak 7.2 to 7.3 GB, swap did not grow |
+| First preview in 33.7 minutes, against more than 53.9 | `c2ac07d8` | two timed Box by Box practice builds |
+| A book that keeps its own sign-in codes keeps them | `23e32a09` | the route on the built app; not a whole build |
+| The whole gym app in practice, build to database | on `23e32a09` | 16 of 16 in 30 minutes; **before** `main`'s newer work |
+| A busy backup model no longer blocks the start (D-510) | `7b9d6e15` | unit tests |
+| Golden input, runbook (`make-an-app.md`), phone design | `docs/` | `check` says Ready for the golden book |
+
+### What is left, in order
+
+Run from `harness/`. One build at a time. Stop a build with Ctrl+C once (it saves; a second stops at once).
+
+1. **The whole gym walk on the combined code** (30 to 85 minutes, free). The other sessions checked it with unit,
+   integration and the gym practice app, not with this long walk:
+   `LLM_MODE=practice PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integration/practice-build.test.ts`
+   (without `PRACTICE_BOOK` it walks Box by Box for up to 4 hours; that is step 6).
+2. **Gym book on free models**, to meet what only a real model does. Google's two larger models answered "busy" twice,
+   so set every tier (`strong`, `middle`, `cheap`, `other`) to `[gemini-3.5-flash-lite]` in a copy of
+   `config/vendors/gemini.yaml`, with `workers: {max: 2}` and `retry: {per_request: 8, first_wait_s: 5, max_wait_s: 600}`:
+   `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name p5-free-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings <copy> --no-web`
+   The one attempt that started was stopped at phase 1, so it has shown nothing about screens.
+3. **Claude gym build** (D3):
    `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name phase5-gym --country DE --currency EUR --allow-unverified-hash --answers yes --settings "<main checkout>/data/harness/phase5-claude.yaml" --max-usd 2.70`
-3. On that app (D4): five change wishes, one restore, Build backend, restart with the data still there, `eval`, cost and
-   minutes per screen; every screen opened light and dark and every journey tapped (pictures in `shots/phase5/`).
-4. Golden plant shop (D7): practice 10 of 10, then live as far as money and free models go.
-5. Box by Box practice walk, whole (up to 4 hours; also proves the Welcome screen fix in a build).
-6. Runbook commands tried, phone design note, the vendor total decision (O3), then the final report, D1 to D8,
-   `DECISIONS.md`, `STATUS.md`, `PROGRESS.md`.
-7. Bring the work into `feat/combined-work` (the owner's yes). Nothing into `main`.
+   When it stops or a screen fails: `trace phase5-gym <screen>`, fix the harness with a test, `resume` (`--move-over` if
+   the template changed). Wanted: 8 of 8 published. After two screens, work out the whole cost.
+4. **On that app** (D3, D4): every screen opened light and dark and every journey tapped (pictures in `shots/phase5/`);
+   five wishes (a text; a colour or corners; a new field; a removed button; a new screen); one restore; Build backend;
+   second preview; restart with the data still there; `eval`; cost and minutes per screen.
+5. **Golden plant shop** (D7): practice build 10 of 10, then live as far as the money left and free models go; mark each
+   line of `golden-pass-list.md`. Never change the book.
+6. **Box by Box whole practice walk** on the combined code (up to 4 hours); it also shows the Welcome screen fix.
+7. **Close:** try the runbook's remaining commands during the builds (`status`, `open`, `approve`, `answer`, `resume`,
+   `wish`, `restore`, `backend`, `report`, `trace`, `eval`, `phone`, `models`); `template/eas.json` (optional);
+   decide the vendor total (below); final report with D1 to D8; `DECISIONS.md`, `STATUS.md`, `PROGRESS.md`; push; then
+   `main` and `feat/combined-work` (the owner's yes for the latter, given for when the phase is finished).
 
-## To continue this work in a new session
+**Vendor total (O3), open:** with default settings the gym app is estimated at USD 5.35, over the shipped USD 5.00
+Anthropic total, of which 3.41 is used. The owner's next build would stop on it. Decide after the paid build shows the
+real cost, then write the line to change and the first command for the owner's own app here.
 
-- Branch `claude/agent-5-phase-5-c1d1fc`, in the worktree of the same name. Both branches of the brief are merged
-  (`2652c85c`; `origin/main` had nothing newer). The harness's decisions D-475 and D-476 are now **D-499 and D-500**
-  (main's Compass and Verify hold D-475 to D-498). Safe point before the merge: `pre/agent5-phase5-<time>`.
-- Starting state: `pnpm check` green (1,237 passed, 31 skipped, 0 failed).
-- Four helpers, each with its own folders: speed (`conductor`, `gate`, `trial`, `checks`, `tools`, `workspace`),
-  cost (`context`, `roles`, `runner`, `models`, `skills/`, model config), app (`template/`, `generators`, `app-model`,
-  `changes`, `plugins`, `web`, `studio`), hand-off (`intake`, `agents/spec` printing, the golden input).
-- Free runs always with `LLM_MODE=practice` (a `.env` may otherwise switch live mode on).
-- **The owner's yes (2027-01-01): bring this work into `feat/combined-work` once the phase is finished**, that is after
-  the final report and full checks. Check that the main checkout is clean first. Nothing into `main`.
-- One build or test run at a time: the owner's Mac has 16 GB and they work on it meanwhile.
+### Settings that are not in git
+
+`<main checkout>/data/harness/phase5-claude.yaml`: tiers `strong`, `middle`, `cheap`, `other` all
+`[claude-haiku-5-5]`; `jobs: {art-director: {model: claude-sonnet-5-6, backup: claude-haiku-5-5}}`;
+`budget: {vendor_total: {anthropic: 6410000}}`. Check with `models --settings <file>`: no Opus anywhere.
+
+### Standing rules for the rest
+
+Anthropic: at most USD 3 for the whole phase, aim for 2; **nothing spent yet** (the ledger still reads 3.41). Free
+models first. Fix the harness, never a generated app by hand; a fault a real model hits gets a test. Don't weaken a
+check. Never read or print a key. Free runs with `LLM_MODE=practice`. One build or test run at a time (the owner works
+on the same Mac, and saw builds take too much memory).
+
+### For the discussion
+
+The owner has not yet said what they want to discuss. Asked so far: how long the rest takes (a rough guess given:
+6 to 10 hours of running), these notes, and `main`.
 
 ## Money
 
@@ -97,7 +144,16 @@ builds off the Mac. Real-model builds refuse on Linux until the harness has a Li
 
 ## D1 to D8
 
-Nothing closed yet.
+| | Wanted | Now |
+| --- | --- | --- |
+| D1 | The owner's way on one page, each command tried | page written; not every command tried |
+| D2 | A build needs only `ANTHROPIC_API_KEY` | unit tests; not seen in a real build |
+| D3 | Gym app by Claude, all screens, all journeys | **not done** |
+| D4 | Five wishes, going back, backend, restart | **not done** with Claude; practice walk passed |
+| D5 | 4+ screens at once, first preview a third faster | **shown** (33.7 min against more than 53.9) |
+| D6 | A real agent 3 book passes `check` | **not met**: needs a new agent 3 run (below, H) |
+| D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; not built |
+| D8 | Every item done or written down | open |
 
 ## Items
 
