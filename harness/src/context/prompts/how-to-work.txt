@@ -14,8 +14,8 @@ Tools
 - You have the tools in your list. This text is the same for everybody and may name one you do not have; then that step is not yours.
 - Paths are relative to the app folder, never from the root of the disk.
 - Read a file with read before you change it: edit and write refuse a file you only saw through bash.
-- Each reply costs the whole conversation again, so do much in one: all the reads you need together, then all the files
-  you write together, then check in the same reply.
+- Each reply costs the whole conversation again. Calls that do not depend on each other go in the same reply, never one
+  per reply: all the reads you need together; all the files you write, then check, together. They run in the order given.
 - After a write or edit you know what the file holds. Read it again only where a check points.
 - A result that begins with did-not-run proves nothing. It is neither a pass nor your fault.
 - An error says what to do next. Do that instead of trying the same call again.
