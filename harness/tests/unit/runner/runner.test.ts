@@ -161,6 +161,29 @@ describe('failed replies (6.12)', () => {
     const [, group, own] = s.asked[0]!.messages.map((m) => JSON.stringify(m.content));
     expect([group!.includes('AAAA'), group!.includes('BBBB'), own!.includes('AAAA'), own!.includes('BBBB')]).toEqual([true, false, false, true]);
   });
+  describe('with one vendor only', () => {
+    const ember = (c: HarnessConfig): void => { c.settings.jobs.screen.model = 'muse-ember-1.1'; c.settings.jobs.screen.backup = 'muse-spark-1.3'; };
+    const busy: PracticeReply = { error: { status: 429, code: 'rate_limit_error', retryAfterS: 60 } };
+    it('a busy model is asked again after the time it names, then its stronger sister takes over', async () => {
+      const s = start((_r, n) => (n <= 6 ? busy : say('done')), { config: ember });
+      const from = s.clock.ms();
+      expect((await end(s)).kind).toBe('done');
+      expect(s.fake.lines.map((l) => l.model)).toEqual([...Array.from({ length: 6 }, () => 'muse-ember-1.1'), 'muse-spark-1.3']);
+      expect(s.clock.ms() - from).toBeGreaterThanOrEqual(5 * 60_000);
+    });
+    it('a model that is down goes over too, although its breaker is open', async () => {
+      const s = start((_r, n) => (n <= 6 ? { error: { status: 503 } } : say('done')), { config: ember });
+      expect((await end(s)).kind).toBe('done');
+      expect(s.fake.lines.at(-1)!.model).toBe('muse-spark-1.3');
+    });
+    it('an account without money or with a wrong key is not asked again through the other model', async () => {
+      for (const [status, problem] of [[402, 'billing'], [401, 'key']] as const) {
+        const s = start(() => ({ error: { status, message: 'no' } }), { config: ember });
+        expect(await end(s)).toMatchObject({ kind: 'provider', problem });
+        expect(s.fake.lines).toHaveLength(1);
+      }
+    });
+  });
   it('a refusal is tried once more by the same model before any backup (C6)', async () => {
     const s = start((_r, n) => (n === 1 ? { error: { message: 'The model refused to complete the request' } } : say('done')));
     expect((await end(s)).kind).toBe('done');

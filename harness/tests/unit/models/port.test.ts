@@ -120,8 +120,8 @@ describe('the port in practice mode', () => {
     expect((await until(t.clock, three)).map((r) => r.stopReason)).toEqual(['stop', 'stop', 'stop']);
     down = true;
     let last = '';
-    for (let i = 0; i < 40 && !last.startsWith('error outage'); i += 1) last = (await until(t.clock, call(t.port))).errorMessage ?? '';
-    expect(last).toMatch(/^error outage/);
+    for (let i = 0; i < 40 && !last.startsWith('error busy'); i += 1) last = (await until(t.clock, call(t.port))).errorMessage ?? '';
+    expect(last).toMatch(/^error busy/);
     expect(t.port.waitBeforeRetry(t.port.sort({ stopReason: 'error', errorMessage: last }), 1, last)).toBeNull();
   });
   it('ask: waits and asks again, and says what all attempts cost', async () => {
@@ -132,6 +132,17 @@ describe('the port in practice mode', () => {
     expect(answer.text).toBe('same');
     expect(t.lines).toHaveLength(2);
     expect(answer.cost_micro_usd).toBe(t.state.ledger.spent());
+  });
+  it('ask, with one vendor only: a busy model hands the question to its sister, an empty account does not', async () => {
+    const meta = () => testConfig((c) => Object.assign(c.settings.jobs['test-compare'], { model: 'muse-ember-1.1', backup: 'muse-spark-1.3' }));
+    const { job: _job, ...rest } = who({ task: null });
+    let n = 0;
+    const busy = make(() => ((n += 1) <= 6 ? { error: { status: 429, code: 'rate_limit_error', retryAfterS: 60 } } : { text: 'same' }), meta());
+    expect((await until(busy.clock, busy.port.ask('test-compare', rest, { system: 'S', user: 'U' }))).text).toBe('same');
+    expect(busy.lines.at(-1)!.model).toBe('muse-spark-1.3');
+    const empty = make(() => ({ error: { status: 402 } }), meta());
+    await expect(until(empty.clock, empty.port.ask('test-compare', rest, { system: 'S', user: 'U' }))).rejects.toMatchObject({ code: 'model' });
+    expect(empty.lines).toHaveLength(1);
   });
   it('warns once when 80 percent of the budget is spent', async () => {
     const t = make(() => ({ text: 'hi', usage: { input: 100_000, output: 10 } }), testConfig((c) => (c.settings.budget.build = 1_000_000)));

@@ -9,7 +9,7 @@ import { createPracticeModel } from './practice/model.ts';
 import type { PracticeModel } from './practice/model.ts';
 import { probeModels } from './probe.ts';
 import { resolveModel } from './resolve.ts';
-import { oneModelOnly, sortProblem, waitMs } from './sort.ts';
+import { otherModelHelps, sortProblem, waitMs } from './sort.ts';
 import { streamFor } from './stream.ts';
 import type { SearchOptions, StreamParts } from './stream.ts';
 import { VendorTotals } from './totals.ts';
@@ -43,14 +43,14 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
     money: new Money(config, state, deps.maxRunMicroUsd), warm: new WarmFronts(clock, settings.cache),
     totals: config.live && deps.spendFile ? new VendorTotals(deps.spendFile, settings.budget.vendor_total ?? {}) : null,
     limiter: (m) => keep(limiters, `${m.record.vendor}|${m.record.id}`, () => new Limiter({ clock, max: settings.workers.max, calmMs: settings.rate.calm_s * 1000, ageMs: settings.queue.age_step_min * 60_000 })),
-    breaker: (m) => keep(breakers, m.record.vendor, () => new Breaker(clock, settings.outage.max_min * 60_000)),
+    breaker: (m) => keep(breakers, `${m.record.vendor}|${m.record.id}`, () => new Breaker(clock, settings.outage.max_min * 60_000)),
   };
   const spent = (job: JobName, who: Omit<CallIdentity, 'job'>) => () => state.ledger.spent(who.task ? { task: who.task } : { job });
   const port: ModelPortWithSearch = {
     resolve: (job, o) => resolveModel(config, job, o?.backup),
     streamFor: (model: ResolvedModel, who) => streamFor(parts, model, who),
     sort: sortProblem,
-    oneModelOnly,
+    otherModelHelps,
     waitBeforeRetry: (problem, attempt, message = '') => waitMs(problem, attempt, message, settings.retry, random()),
     ask: (job, who, prompt) => ask(port, clock, spent(job, who), job, who, prompt),
     search: async (job, who, prompt, o) => {

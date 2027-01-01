@@ -1,4 +1,4 @@
-/** Circuit breaker for one vendor: 5 connection or server errors in a row open it, one probe closes it (design 4.8). */
+/** Circuit breaker for one model: 5 connection or server errors in a row open it, one probe closes it (design 4.8). */
 import type { Clock } from '../contracts/index.ts';
 
 const IN_A_ROW = 5;
@@ -8,6 +8,7 @@ export class Breaker {
   private openedAt: number | null = null;
   private nextProbe = 0;
   private waitMs = 5000;
+  private unreachable = false;
   private readonly clock: Clock;
   private readonly maxMs: number;
 
@@ -18,6 +19,11 @@ export class Breaker {
 
   get open(): boolean {
     return this.openedAt !== null;
+  }
+
+  /** the last failure was the connection, not an answer that said no: then no model of this vendor can be reached */
+  get offline(): boolean {
+    return this.unreachable;
   }
 
   /** false: the outage is longer than `outage.max_min`; the caller goes to the backup model */
@@ -40,7 +46,8 @@ export class Breaker {
     this.waitMs = 5000;
   }
 
-  fail(): void {
+  fail(offline = false): void {
+    this.unreachable = offline;
     this.failures += 1;
     if (this.failures < IN_A_ROW) return;
     const now = this.clock.ms();

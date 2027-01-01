@@ -1,7 +1,7 @@
 /** Vendor errors as the vendors word them, and what the harness does about each. */
 import { describe, expect, it } from 'vitest';
 import type { VendorProblem } from '../../../src/contracts/index.ts';
-import { oneModelOnly, sortProblem, waitMs } from '../../../src/models/sort.ts';
+import { oneModelOnly, otherModelHelps, sortProblem, waitMs } from '../../../src/models/sort.ts';
 import { retryDelayIn } from '../../../src/models/stream.ts';
 
 const retry = { per_request: 5, first_wait_s: 1, max_wait_s: 600 };
@@ -59,5 +59,13 @@ describe('an allowance that belongs to one model', () => {
     expect(oneModelOnly('429 Quota exceeded for metric: x_free_tier_requests, limit: 20, model: some-model')).toBe(true);
     expect(oneModelOnly('402 This request requires more credits')).toBe(false);
     expect(oneModelOnly('429 Rate limit exceeded: free-models-per-day. Add 10 credits')).toBe(false);
+  });
+});
+
+describe('what another model of the same vendor can help with', () => {
+  it('a model that is busy, unwell or refuses; not the connection, the key or the account', () => {
+    const helps = (text: string): boolean => otherModelHelps(sortProblem({ stopReason: 'error', errorMessage: text }), text);
+    expect(['429 rate limit', '503 unavailable', 'error busy: m has only answered with errors for 10 minutes.', 'The model refused to complete the request'].map(helps)).toEqual([true, true, true, true]);
+    expect(['error outage: no answer', 'Connection error. (ECONNRESET)', '401 no', '402 no', 'error budget: x'].map(helps)).toEqual([false, false, false, false, false]);
   });
 });

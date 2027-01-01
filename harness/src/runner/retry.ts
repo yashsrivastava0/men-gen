@@ -20,7 +20,7 @@ export function afterFailure(o: {
   const backup = model.isBackup || problem === 'budget' ? null : port.resolve(model.job, { backup: true });
   const keys = o.config.keys as Record<string, boolean>;
   const usable = backup && backup.record.id !== model.record.id
-    && (problem === 'refused' || backup.record.vendor !== model.record.vendor || (problem === 'billing' && port.oneModelOnly?.(message) === true))
+    && (problem === 'refused' || backup.record.vendor !== model.record.vendor || port.otherModelHelps?.(problem, message) === true)
     && (!o.config.live || keys[backup.record.vendor] !== false);
   if (usable) {
     if (!o.answered) return { do: 'backup', model: backup };

@@ -19,7 +19,7 @@ export function sortProblem(message: { stopReason?: string; errorMessage?: strin
   if ('stopReason' in failed && failed.stopReason === 'aborted') return 'aborted';
   const text = failed.errorMessage ?? '';
   const raw = 'rawStopReason' in failed ? (failed.rawStopReason ?? '') : '';
-  if (has(text, /^error silent/)) return 'try_again';
+  if (has(text, /^error (silent|busy)/)) return 'try_again';
   if (has(text, /^error outage/)) return 'offline';
   if (has(text, /^error budget/)) return 'budget';
   if (has(text, /^error total/)) return 'billing'; // our own total for this vendor: another vendor may still do it
@@ -44,10 +44,14 @@ export function sortProblem(message: { stopReason?: string; errorMessage?: strin
 /** A free tier counts some allowances per model ("20 requests a day for this model"): another model still answers. */
 export const oneModelOnly = (message: string): boolean => /PerModel|\bper model\b|limit: *\d+, *model:/i.test(message);
 
+/** Another model of the same vendor may still answer: this one is busy or unwell, or it refused. Not for the key, the account or the connection. */
+export const otherModelHelps = (problem: VendorProblem, message: string): boolean =>
+  problem === 'refused' || problem === 'try_again' || problem === 'ramp' || (problem === 'billing' && oneModelOnly(message));
+
 /** What the server asked for, else 1 s doubling with jitter. null: do not wait, go to the backup or stop. */
 export function waitMs(problem: VendorProblem, attempt: number, message: string, retry: { per_request: number; first_wait_s: number; max_wait_s: number }, jitter: number): number | null {
   if (problem !== 'try_again' && problem !== 'ramp' && problem !== 'offline') return null;
-  if (/^error outage/.test(message) || attempt > retry.per_request) return null;
+  if (/^error (outage|busy)/.test(message) || attempt > retry.per_request) return null;
   const asked = /\[retry after (\d+) ms\]/.exec(message)?.[1];
   const wait = asked ? Number(asked) : retry.first_wait_s * 1000 * 2 ** (attempt - 1) * (problem === 'ramp' ? 4 : 1) * (0.75 + jitter * 0.5);
   return wait > retry.max_wait_s * 1000 ? null : Math.ceil(wait);

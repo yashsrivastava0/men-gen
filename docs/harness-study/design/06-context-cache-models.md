@@ -472,7 +472,7 @@ All calls go through one port around `pi-ai`. It owns retries (Pi set to 0), wai
 
 | What comes back | Our name | Action |
 | --- | --- | --- |
-| 429 with `retry-after`, 500, 502, 503, 504, 529, network reset, error inside a stream, OpenAI `slow_down` | `try_again` | wait what the server says, else 1 s doubling with jitter. After `retry.per_request`: backup |
+| 429 with `retry-after`, 500, 502, 503, 504, 529, network reset, error inside a stream, OpenAI `slow_down` | `try_again` | wait what the server says, else 1 s doubling with jitter. After `retry.per_request`: backup, also another model of the same vendor |
 | 429 "ramp limit" | `ramp` | spread the starts, halve workers |
 | 401, 402, 403; OpenAI `insufficient_quota` (it arrives as 429); Claude spend cap (429, no `retry-after`, `enforced_spend_limit_reached`) or your own spend limit (400 "specified API usage limits"); a vendor's "no balance" code | `money_or_key` | no retry. If the job's backup is **another vendor**, use it (new conversation); else **pause the whole build once**. Tell the operator either way |
 | "prompt too long", `model_context_window_exceeded` | `too_long` | harness fault; handover |
@@ -490,7 +490,7 @@ Rules:
 2. A wait longer than `retry.max_wait_s` pauses the job instead of sleeping.
 3. No tool has run yet when a request fails, so a retry cannot run anything twice.
 4. Backup: new conversation with a handover, kept until the task ends. The next task tries the main model again.
-5. Many connection errors across workers open the circuit breaker of [chapter 4](04-conductor-and-parallel-work.md#48-warm-fan-out-and-the-rate-limiter).
+5. Many connection or server errors in a row from one model open its circuit breaker, described in [chapter 4](04-conductor-and-parallel-work.md#48-warm-fan-out-and-the-rate-limiter).
 6. Backup fails too, or there is none of another vendor after a key or billing error: pause, keep every copy, resume the same screens. The first slice has no backup vendor yet.
 7. Pi drops Claude's keep-alive pings, so our silence watchdog cannot see them. High effort needs a longer silence limit. Measure it.
 8. Every attempt gets a ledger line, failed ones too: a cut stream is still billed. If usage is missing, estimate and mark `estimated`.
