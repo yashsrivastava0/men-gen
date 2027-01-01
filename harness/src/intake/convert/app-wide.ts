@@ -54,6 +54,25 @@ export function words(scope: Scope): AppModel['words'] {
   return found;
 }
 
+/**
+ * A sentence the book gives only beside its button ("works only when … else …") becomes a word too: nothing may be written
+ * in the code, and without a key each such screen asked for one. In an app of one language; for more the book must give it.
+ */
+export function addReasons(all: AppModel['words'], screens: AppModel['screens']): void {
+  const [words, other] = Object.values(all);
+  if (!words || other) return;
+  for (const s of Object.values(screens)) {
+    for (const [id, a] of Object.entries(s.actions)) {
+      a.works_when.forEach((w, i) => {
+        const key = `${a.word}.not_${i + 1}`;
+        const text = w.says_otherwise.trim();
+        if (!a.word || !text || /[{}]/.test(text) || words[key] || Object.values(words).some((x) => x.text.trim() === text)) return;
+        words[key] = { text, at: id, placeholders: [], by: 'code' };
+      });
+    }
+  }
+}
+
 export function components(scope: Scope): Record<string, ComponentRecord> {
   return byKey(scope.book.components, (c) => c.name, (c) => ({
     id: c.id, job: c.job, holds: c.holds, states: c.states, used_on: screensOf(scope, c.used_on), reader: c.reader, by: 'book',

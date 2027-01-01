@@ -2,7 +2,7 @@
 import type { AppModel, AssetRecord } from '../../contracts/index.ts';
 import type { Book } from '../book-schema.ts';
 import { appFacts, roles } from './app-facts.ts';
-import { components, demo, everywhere, journeys, messages, phone, rules, words } from './app-wide.ts';
+import { addReasons, components, demo, everywhere, journeys, messages, phone, rules, words } from './app-wide.ts';
 import { calls } from './calls.ts';
 import { examples, groups, hardScreen } from './groups.ts';
 import { look } from './look.ts';
@@ -32,6 +32,7 @@ export function convertBook(book: Book, o: {
     everywhere: everywhere(scope), words: words(scope), look: look(scope), components: components(scope), demo: demo(scope),
     assets: o.assets, screens: pages, examples: picked, hard_screen: hardScreen(pages, picked), removed: [],
   };
+  addReasons(model.words, model.screens);
   // the owner's taste rules hold for the look, beside what the person of the book asked for (design 2.1, who wins)
   model.look.character.must_hold = [...model.look.character.must_hold, ...(o.taste?.always ?? [])];
   model.look.character.must_not = [...model.look.character.must_not, ...(o.taste?.never ?? [])];

@@ -12,6 +12,14 @@ function word(model: AppModel, key: string, fallback: string): string {
   return `say('${key}'${values}) "${oneLine(w?.text ?? fallback)}"`;
 }
 
+/** Why a button is grey, as code: the book gives the sentence here and its key in the list of words. */
+function reason(model: AppModel, s: ScreenModel, id: string, text: string): string {
+  const all = Object.entries(main(model));
+  const same = all.filter(([, w]) => w.text.trim() === text.trim());
+  const key = (all.find(([, w]) => w.at === id) ?? same.find(([, w]) => w.at.startsWith(s.id)) ?? same[0])?.[0] ?? '';
+  return word(model, key, text);
+}
+
 /** The book's order first, then whatever it forgot. */
 function ordered(order: string[], records: Record<string, unknown>): string[] {
   return [...order.filter((id) => records[id]), ...Object.keys(records).filter((id) => !order.includes(id)).sort()];
@@ -46,7 +54,7 @@ export function actions(model: AppModel, s: ScreenModel): string[] {
     const a = s.actions[id]!;
     return [
       `- ${id}  ${word(model, a.word, a.label)}`, ...line('does', a.does, '    '), ...line('stands', a.stands, '    '),
-      ...a.works_when.map((w, n) => `    works only when: ${oneLine(w.condition)}${w.says_otherwise ? `; else ${id}.not_${n + 1} "${oneLine(w.says_otherwise)}"` : ''}`),
+      ...a.works_when.map((w, n) => `    works only when: ${oneLine(w.condition)}${w.says_otherwise ? `; else ${reason(model, s, `${id}.not_${n + 1}`, w.says_otherwise)}, given as blocked (the button draws it as ${id}.not_${n + 1})` : ''}`),
       a.call ? `    call: ${a.call}(${pairs(a.sends)})` : '    call: none',
       ...line('second press', a.second_press, '    '), ...line('while busy', a.locked, '    '), ...line('danger', a.danger, '    '),
       ...line('changes', a.changes, '    '), ...line(`afterwards says (${id}.done)`, a.says, '    '),

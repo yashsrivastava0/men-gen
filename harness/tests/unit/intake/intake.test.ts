@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IntakeInput } from '../../../src/contracts/index.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
+import { actions } from '../../../src/context/sheet/behaviour.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
 import { wrongExample } from '../../../src/intake/checks/calculator.ts';
@@ -81,6 +82,14 @@ describe('the sample books', () => {
     const { model, report } = await runIntake({ bookDir, paths: buildPaths(temp, 'app'), config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine, check);
     expect(report.blockers).toEqual([]);
     expect(check(model!)).toEqual([]);
+  });
+
+  it('the reason a button is grey is a word, and the sheet names its key', async () => {
+    const { model } = await run(GYM, { answers: { country: 'DE', currency: 'EUR' } });
+    const book = model!.screens['SCR-003']!.actions['SCR-003.book']!;
+    const key = 'class_details.book.not_1';
+    expect(model!.words['en']![key]).toMatchObject({ text: book.works_when[0]!.says_otherwise, at: 'SCR-003.book', by: 'code' });
+    expect(actions(model!, model!.screens['SCR-003']!).join('\n')).toContain(`else say('${key}') "`);
   });
 
   it('lists the fields of a row where the book types an answer as a whole thing', async () => {
