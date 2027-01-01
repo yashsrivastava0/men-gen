@@ -174,7 +174,7 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   const tasks = new Map<string, TaskRecord>();
   const join_ = backendPart({
     paths, gate,
-    state: { ...state, tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
+    state: { ...state, changes: () => [], tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as never,
     workspace: { makeCopy: async () => app, head: async () => 'c' } as never,
     models: { load: async () => model } as never,
     trials: { buildWeb: async () => ({ ok: true, app: built }), serve, runUnits: createRunUnits(trialDeps), runTests: journeys } as never,
