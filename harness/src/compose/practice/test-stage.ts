@@ -16,7 +16,7 @@ export const needsOfScreen = (model: AppModel, id: string) => needsOf(placesOf(m
  * one than that, best one who belongs somewhere else, so that other rows are seen. With `alone`, best one who belongs
  * nowhere yet, for a screen that makes or joins a group.
  */
-export function demoPerson(model: AppModel, who: string[], not = '', alone = false): { id: string; pick: Pick } {
+export function demoPerson(model: AppModel, who: string[], not = '', alone = false): { id: string; pick: Pick; visible: (thing: string, not?: string | null) => Row[] } {
   const rows: Row[] = demoSets(model).sets.typical;
   const person = personThing(model);
   const roles = who.map((r) => model.roles[r]?.name.toLowerCase());
@@ -30,15 +30,15 @@ export function demoPerson(model: AppModel, who: string[], not = '', alone = fal
   const nowhere = (r: Row) => alone && links.every((name) => r.values[name] === null || r.values[name] === undefined);
   const people = [...others.filter(nowhere), ...others.filter((r) => !nowhere(r) && apart(r)), ...others.filter((r) => !nowhere(r) && !apart(r))];
   const found = people.find((r) => Object.values(r.values).some((v) => typeof v === 'string' && roles.includes(v.toLowerCase()))) ?? people[0];
-  const pick: Pick = (thing, not = null) => {
+  const visible = (thing: string, not: string | null = null): Row[] => {
     const record = model.things[thing];
-    if (!record) return undefined;
+    if (!record) return [];
     const scope = scopeOf(model, thing);
     const state = stateField(record);
-    return rows.find((r) => r.thing === thing && (!scope || !found || r.values[scope.field] === (scope.mine ? found.values[scope.mine] : found.values['id']))
+    return rows.filter((r) => r.thing === thing && (!scope || !found || r.values[scope.field] === (scope.mine ? found.values[scope.mine] : found.values['id']))
       && (!state || !/^(deleted|removed|gone)$/.test(String(r.values[state]))) && (!state || !not || r.values[state] !== not));
   };
-  return { id: String(found?.values['id'] ?? ''), pick };
+  return { id: String(found?.values['id'] ?? ''), pick: (thing, not = null) => visible(thing, not)[0], visible };
 }
 
 /**
@@ -61,10 +61,28 @@ export function keptValue(model: AppModel, user: string | null, ref: string): st
 
 /** A demo row for a value named like a thing's ID: `class_id` asks for a GymClass too when no thing is called a class. */
 export function demoIdFor(model: AppModel, pick: Pick, name: string): unknown {
+  const thing = thingNamed(model, name);
+  return thing ? pick(thing)?.values['id'] : undefined;
+}
+
+function thingNamed(model: AppModel, name: string): string | undefined {
   const wanted = name.replace(/_?id$/, '');
   const names = Object.keys(model.things).sort().map((t): [string, string] => [t, t.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase()]);
-  const thing = (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
-  return thing ? pick(thing)?.values['id'] : undefined;
+  return (names.find(([, snake]) => snake === wanted) ?? names.find(([, snake]) => snake.split('_').at(-1) === wanted))?.[0];
+}
+
+/**
+ * The values of a screen that was opened for a record, with another record of the same kind in its place, for a second
+ * look at other data. Null when the screen is opened for no record, or this person has only the one.
+ */
+export function otherRecords(model: AppModel, s: ScreenModel, values: Record<string, unknown>): Record<string, unknown> | null {
+  const { visible } = demoPerson(model, s.who);
+  const changed = Object.entries(values).flatMap(([name, value]): [string, unknown][] => {
+    const thing = /_?id$/.test(name) ? thingNamed(model, name) : undefined;
+    const other = thing ? visible(thing).find((r) => r.values['id'] !== value)?.values['id'] : undefined;
+    return other === undefined ? [] : [[name, other]];
+  });
+  return changed.length ? { ...values, ...Object.fromEntries(changed) } : null;
 }
 
 /** What the signed-in person's own row has for a value the phone keeps about them: `me.move_id` is the move of that row. */
