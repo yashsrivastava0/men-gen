@@ -69,6 +69,9 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     });
   }
   const sheet = screen ? model.screens[screen] : undefined;
+  if (sheet?.needs.some((n) => n.required) && files.length && !files.includes(`tests/${screen}/states/typical.json`)) {
+    say(`tests/${screen}/`, null, `This screen is opened with ${sheet.needs.map((n) => n.name).join(', ')}, so the checks made by code need its everyday world. Write tests/${screen}/states/typical.json, with those under route.values.`);
+  }
   for (const need of sheet ? neededTests(model, sheet) : []) {
     if (!tested.has(need.id)) out.push(problem('TL', `tests/${screen}/`, null, `No test names ${need.id}, which needs one (${need.why}). Start a test's title with ${need.id}; it may not be left out.`, { symbol: need.id, book_lines: [need.id], screen: screen! }));
   }

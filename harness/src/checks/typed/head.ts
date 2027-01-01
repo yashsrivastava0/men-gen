@@ -47,7 +47,10 @@ function stateOf(names: string[]): StartingState | null {
 const routeValues = (names: string[]): Record<string, unknown> => stateOf(names)?.route?.values ?? {};
 async function start(world: World, names: string[], permissions?: Record<string, 'denied' | 'granted'>): Promise<Phone> {
   const state = stateOf(names);
-  test.skip(!state, \`did-not-run: no starting state \${names.filter((n) => !n.startsWith('=')).join(' or ')} for ${screen}. Write tests/${screen}/states/\${names[0]}.json.\`);
+  // a screen that has its everyday world was done by the test writer: a world it did not write (a mode only a touch
+  // reaches has none) is listed as not run and does not hold the screen back
+  const written = NEEDS.length === 0 || existsSync(fileOf('typical'));
+  test.skip(!state, \`\${written ? 'skipped, ' : ''}did-not-run: no starting state \${names.filter((n) => !n.startsWith('=')).join(' or ')} for ${screen}. Write tests/${screen}/states/\${names[0]}.json.\`);
 ${readies ? `  const own = Object.values(state!.rows ?? {}).flat().map((row) => row['email']).find((v) => typeof v === 'string');
   if (typeof own === 'string') address = own;
 ` : ''}  await world.load(permissions ? { ...state!, device: { ...state!.device, permissions } } : state!);

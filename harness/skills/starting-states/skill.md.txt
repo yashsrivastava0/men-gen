@@ -36,4 +36,11 @@ Rules
 - Give your rows speaking IDs. Do not lean on IDs of the base set; it may change.
 - Always set now when a day or a time matters. Choose days far from month ends, unless that is the point.
 - Every mode of the sheet needs one world. So do empty, very full, and longest values.
+
+Names the checks made by code look for (write these first, spelled exactly so)
+- typical.json: the screen's everyday world. A screen opened with values (a booking_id) keeps them under route.values.
+- <mode>.json for each mode of the sheet, named as the mode: error.json, loading.json. A mode that only a touch on
+  the screen reaches (an open dialog, a sent code) has no world: write none for it.
+- data-typical.json, data-empty.json, data-full.json, data-broken.json: for a screen opened with values, each with
+  that base and the route values.
 - Name only what the test needs. A reader should see at once why this world is special.
