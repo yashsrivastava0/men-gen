@@ -6,7 +6,7 @@ Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13
 
 > **2027-01-01 (agent 5, session A): the harness runs the whole way in practice mode, and that is on `main`** (merged on the owner's word). No live call was made, so nothing says how a real model does. Report: `docs/harness-study/implementation/night/REPORT-A.md`. Agent 5's decisions D-475 and D-476 are now D-499 and D-500.
 >
-> **Later the same day, on the owner's word, `claude/agent-5-phase-5-c1d1fc` was merged too, as it stood at `c2ac07d8`** (sessions B and C, and Phase 5 so far; D-501 to D-508). Its report still says "Not finished yet": `docs/harness-study/implementation/PHASE-5-REPORT.md`. Whatever that session pushes after `c2ac07d8` is not on `main`. The banner above was written before this merge; the branch itself was not touched.
+> **Later the same day, on the owner's word, `claude/agent-5-phase-5-c1d1fc` was merged too, as it stood at `cfe97d12`** (sessions B and C, and Phase 5 so far; D-501 to D-509). Its report still says "Not finished yet": `docs/harness-study/implementation/PHASE-5-REPORT.md`. Whatever that session pushes after `cfe97d12` is not on `main`. The banner above was written before this merge; the branch itself was not touched.
 
 > **2027-01-01 (Spec, D-480 to D-489): the improvements to agent 3 are on `main`** (merged on the owner's word, knowing no complete live book has confirmed them). Research data reaches every step, every new Compass field reaches the book, the website asks before a plan that costs money, and starting Spec no longer marks another running job as crashed. **Open:** one complete live book, then the comparison of two models (needs money and the owner's yes: USD 4.84 of Spec's 5.00 is recorded).
 

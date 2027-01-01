@@ -127,8 +127,9 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
          push({ to, message: 'MSG-001', values? })  code({ to, by: 'mail' | 'sms' })  link({ path }): { key, url }
          payment({ key, amount, currency, about? })  social({ provider })  file(id)
          Each answers { ok: true, id } or { ok: false, code }; link answers at once; code adds `digits`.
-  SIGN IN BY CODE: the server keeps every code with its time. Never add a thing or a field for codes, and never
-         ask for one.        const sent = await send.code({ to: input.email, by: 'mail' })     // sent.digits
+  SIGN IN BY CODE: when a thing of the book keeps sent codes, write and check that row as the book says. When none
+         does, the server keeps every code with its time: never add a thing or a field for codes, and never ask for one.
+         const sent = await send.code({ to: input.email, by: 'mail' })     // sent.digits
          await send.codesSent({ to, minutes? = 10 }): number       "at most 5 codes in 10 minutes": ask before sending
          await send.checkCode({ to, code: input.code, minutes? = 10, tries? }): 'ok' | 'wrong' | 'expired' | 'too_many'
          The newest code of the address counts, once. A limit on wrong tries: pass `tries` and answer with

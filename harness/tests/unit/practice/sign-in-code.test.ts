@@ -10,6 +10,7 @@ import { runIntake } from '../../../src/intake/index.ts';
 import { config, machine } from '../intake/fakes.ts';
 import { task } from './models.ts';
 
+const BOXES = resolve(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH/book');
 const GYM = resolve(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book');
 let temp = '';
 let model: AppModel;
@@ -29,3 +30,13 @@ it('sends a code that is kept, and signs in only with that one', () => {
   expect(handler('signIn')).toContain("if (checked !== 'ok') return fail('wrong_code');");
   expect(handler('signIn')).not.toContain('impossible: wrong_code');
 });
+
+it('writes and answers with its own record in a book that keeps sent codes (Box by Box)', async () => {
+  const other = (await runIntake({ bookDir: BOXES, paths: buildPaths(temp, 'boxes'), config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine)).model!;
+  const files = practiceAnswers(other, task({ role: 'calls', kind: 'calls', area: 'auth' })).files;
+  const request = files.find((f) => f.path.endsWith('/requestCode.ts'))!.content;
+  expect(request).toContain("await tx.add('SignInCode'");
+  expect(request).not.toContain('send.codesSent');
+  expect(files.find((f) => f.path.endsWith('/verifyCode.ts'))!.content).not.toContain('send.checkCode');
+});
+
