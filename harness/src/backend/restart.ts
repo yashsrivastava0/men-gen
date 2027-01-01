@@ -50,7 +50,7 @@ interface Server { url: string; process: RunningProcess }
 async function start(processes: Processes, o: RestartOptions): Promise<Server> {
   const serves = await freePort();
   const child = await processes.start('server-restart-proof', [join(o.appDir, 'node_modules/.bin/tsx'), 'runtime/server/main.ts'], {
-    cwd: o.appDir, sandbox: 'model-code', writable: [o.dataDir], serves, env: { MDE_MODE: 'test', MDE_STORE: 'pg', MDE_PORT: String(serves), MDE_DATA: o.dataDir },
+    cwd: o.appDir, sandbox: 'model-code', readOnly: true, writable: [o.dataDir], serves, env: { MDE_MODE: 'test', MDE_STORE: 'pg', MDE_PORT: String(serves), MDE_DATA: o.dataDir },
     ...(o.signal ? { signal: o.signal } : {}),
   });
   let timer: NodeJS.Timeout | undefined;
@@ -64,11 +64,11 @@ async function start(processes: Processes, o: RestartOptions): Promise<Server> {
     new Promise<null>((late) => { timer = setTimeout(() => late(null), START_MS); }),
   ]);
   clearTimeout(timer);
-  if (port === null) {
+  if (Number(port) !== serves) { // also when it names another port: that is another program of this computer
     await child.stop();
-    throw new Error(`The app server did not start on the database: ${child.output().trim().slice(-600)}`);
+    throw new Error(`The app server did not start on the database: ${port === null ? child.output().trim().slice(-600) : `it says port ${port}, and it was given ${serves}`}`);
   }
-  return { url: `http://127.0.0.1:${port}`, process: child };
+  return { url: `http://127.0.0.1:${serves}`, process: child };
 }
 
 /** The whole group at once: tsx runs the server in a second process. */
@@ -80,6 +80,7 @@ async function kill(child: RunningProcess): Promise<void> {
 async function ask(server: Server, path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
   const limit = AbortSignal.timeout(30_000);
   const answer = await fetch(server.url + path, {
+    redirect: 'error', // a boxed server must not lead the harness to another address
     signal: signal ? AbortSignal.any([signal, limit]) : limit,
     ...(body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });

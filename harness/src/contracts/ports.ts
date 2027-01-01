@@ -100,8 +100,10 @@ export interface RunOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   env?: Record<string, string>; // added to a short clean list; the harness's own environment is never passed on
-  sandbox?: 'model-code' | 'none'; // model-code: no write outside cwd and the extra folders, no outside network
+  sandbox?: 'model-code' | 'browser' | 'none'; // model-code: no write outside cwd and the extra folders, no outside network; browser: nothing of the build is there
   writable?: string[];
+  reads?: string[]; // folders beside cwd a boxed command needs; on Linux nothing else of the build is there
+  readOnly?: boolean; // on Linux: a boxed command that does not write cwd itself
   reach?: number[]; // loopback ports of this machine a boxed command may call; it can call no other
   serves?: number; // the loopback port a boxed command listens on, which the harness then reaches
   stdin?: string;
