@@ -35,6 +35,14 @@ def every_line(given: SettleIn, out: SettleOut) -> list[str]:
     ]
 
 
+def says_something(given: SettleIn, out: SettleOut) -> list[str]:
+    if any((out.decisions, out.rules, out.facts, out.not_needed)) or not left_out(given, out):
+        return []
+    return [
+        "The answer is empty: every line of the features ends in a decision, rule, fact or not_needed."
+    ]
+
+
 def what_does_not_work_says_what_it_was(given: SettleIn, out: SettleOut) -> list[str]:
     return [
         f"“{d.question}”: cannot_work needs in was what the package says"
@@ -49,7 +57,8 @@ CALL = make(
     given=SettleIn,
     answer=SettleOut,
     route="deep",
-    effort="high",
+    # a cheap model at "high" thought until the cap, twice, before it answered (live run A, 2027-01-01)
+    effort="medium",
     max_output_tokens=24000,
     untrusted=(
         "features",
@@ -66,5 +75,7 @@ CALL = make(
         "faults",
     ),
     fallback=handle,
-    validators=(every_line, what_does_not_work_says_what_it_was, sources_hold),
+    validators=(says_something, what_does_not_work_says_what_it_was, sources_hold),
+    # lines left out reach the screen writers anyway and check 1 asks for the ones nobody used
+    asks_again=(every_line,),
 )

@@ -96,7 +96,7 @@ class PairRow(BookOut):
 class MotionRow(BookOut):
     what: str
     why: str
-    how_fast: str = Field(description="in milliseconds, and how it begins and ends")
+    how_fast: str = Field(description="like: 220 ms, spring — or 180 ms, linear; 40 to 600 ms")
     without_motion: str = Field(description="what happens instead when motion is switched off")
 
 
@@ -138,6 +138,8 @@ class LookOut(BookOut):
     pictures: str = Field(description="which pictures, how they are cut, and what stands there without one")  # fmt: skip
     touch_feedback: str
     sound: str = Field(description="which sound and when, or that there is none and why")
-    motion: list[MotionRow] = Field(description="2 to 5")
+    motion: list[MotionRow] = Field(
+        description="three: when something is done, when something comes in, the one moment only this look has"
+    )
     parts: list[PartRow] = Field(description="one for each part")
     spoilers: list[SpoilerRow] = Field(description="exactly three")

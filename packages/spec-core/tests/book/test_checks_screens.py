@@ -223,16 +223,16 @@ def test_a_figure_a_decision_has_settled_may_stand_in_a_text(book: Book):
     assert not any("973" in f.what for f in run_checks(CheckInput(book=book), [14]))
 
 
-def test_check_10_finds_a_missing_place_a_hole_and_a_small_target(book: Book):
+def test_check_10_finds_a_missing_place_a_flat_zone_and_a_small_target(book: Book):
     layout = book.looks_of(S).layouts[1]
     foot = layout.zones[-1]
-    foot.from_percent = 86
+    foot.to_percent = foot.from_percent  # a zone without height
     foot.parts = [p for p in foot.parts if p.part != f"{S}.send_order"]
     layout.zones[1].parts[1].height_points = 44
     layout.zones[1].parts[0].part = f"{S}.bread"
     told = " ".join(f.what for f in holes(book, 10))
     assert f"no place for {S}.send_order" in told and f"no place for {S}.breads" in told
-    assert "a hole between 84 and 86" in told
+    assert "has no height" in told
     assert "44 points high" in told and "at least 48" in told
     assert f"places {S}.bread, which this screen does not have" in told
     book.looks_of(S).same_in_all.append(

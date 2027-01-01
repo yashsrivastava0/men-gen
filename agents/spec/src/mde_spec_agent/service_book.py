@@ -18,7 +18,9 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from mde_compass_intake.book_package import Package, package_of_export
+from mde_spec_agent.compose import route_prices_of
 from mde_spec_agent.lanes.book.engine import CHANGES, PREVIOUS
+from mde_spec_agent.lanes.book.screen_keep import VERIFIED
 from mde_spec_agent.lanes.book.step_print import (
     SELF_CHECK,
     book_hash,
@@ -28,9 +30,10 @@ from mde_spec_agent.lanes.book.step_print import (
 )
 from mde_spec_agent.run import kept
 from mde_spec_agent.run.orchestrator import Orchestrator
+from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.views.book_estimate import change_preview
 from mde_spec_agent.views.book_load import load_book
-from mde_spec_agent.views.book_looks import looks_view
+from mde_spec_agent.views.book_looks import looks_view, second_read
 from mde_spec_core.book import Book, CheckInput
 from mde_spec_core.book.checks import run_checks
 
@@ -83,6 +86,11 @@ def book_of(service: SpecService, run_id: str, *, being_written: bool = False) -
 def view_looks(service: SpecService, run_id: str) -> dict[str, Any]:
     rec, book = book_of(service, run_id)
     out = looks_view(book, run_id)
+    try:
+        read = json.loads(service.store.read_text(run_id, VERIFIED))
+    except (StoreNotFound, ValueError):
+        read = {}
+    out["second_read"] = second_read(book, read)
     out.update(
         {
             "run_id": run_id,
@@ -195,7 +203,8 @@ def _change_estimate(service: SpecService, run_id: str, asked: _Asked) -> dict[s
     assert package is not None  # a book run was started from one
     named, reached, looks = _screens_about(asked, package)
     writer, left = service.profiles.get("weak-default"), service.record.left_for(run_id)
-    return change_preview(package, writer, left, named, reached, looks=looks)
+    by_route = route_prices_of(service.core)
+    return change_preview(package, writer, left, named, reached, looks=looks, by_route=by_route)
 
 
 def preview_change(service: SpecService, run_id: str, payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -293,6 +302,14 @@ async def take_back(service: SpecService, run_id: str) -> dict[str, Any]:
     return service.snapshot(run_id)
 
 
+TEST_APPROVAL = "test approval"
+
+
+def approved_by(payload: Mapping[str, Any]) -> str:
+    """Who said yes. A bench run says it with ``test``: it must never look like a person's yes."""
+    return TEST_APPROVAL if payload.get("test") else "person"
+
+
 def approve(service: SpecService, run_id: str, content_hash: str, payload: Mapping[str, Any]) -> dict[str, Any]:  # fmt: skip
     """The yes. Without a look the recommended one is taken, and the book says that nobody picked it."""
     rec, book = _waiting_for_yes(service, run_id, content_hash)
@@ -320,6 +337,7 @@ def approve(service: SpecService, run_id: str, content_hash: str, payload: Mappi
         "final_hash": final,
         "look": book.meta.chosen_look,
         "look_chosen_by": book.meta.look_chosen_by,
+        "approved_by": approved_by(payload),
         "at": service.clock.now().isoformat(),
     }
     Orchestrator(store, []).approve_gate(run_id, "g2", record)
@@ -329,6 +347,7 @@ def approve(service: SpecService, run_id: str, content_hash: str, payload: Mappi
         approved_hash=content_hash,
         package_hash=final,
         chosen_look=book.meta.chosen_look,
+        approved_by=record["approved_by"],
     )
     store.append_event(
         run_id, "run.finished", data={"status": "approved", "content_hash": content_hash}

@@ -28,7 +28,10 @@ CALL = make(
     given=LookIn,
     answer=LookOut,
     route="deep",
-    effort="high",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="medium",
+    # a cheap model thinks far into its cap on the big app-wide calls (live run A, 2027-01-01)
+    max_output_tokens=32000,
     untrusted=(
         "character",
         "chosen",

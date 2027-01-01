@@ -17,6 +17,7 @@ live here so that neither side re-implements them.
 from __future__ import annotations
 
 import importlib.metadata as importlib_metadata
+import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, runtime_checkable
@@ -24,6 +25,8 @@ from typing import Any, Literal, Protocol, runtime_checkable
 from pydantic import BaseModel, ConfigDict, Field
 
 from mde_contracts.gateway import CallSpec
+from mde_spec_core.book.base import Line
+from mde_spec_core.book.book import Book
 from mde_spec_core.canon import sha256_json
 from mde_spec_core.config import SpecConfig
 from mde_spec_core.graph import SpecGraph
@@ -461,9 +464,135 @@ def load_verify_port(
     return None
 
 
+# ------------------------------------------------------------------------------------- the build book
+# A book run is Verify's too, for every size of app. Verify reads across the screens and against what the person said and
+# returns what it found. Spec writes: its screen writers answer the notes, and code applies the rest (``apply_review``).
+
+BOOK_ENTRY_POINT_GROUP = "mde.spec.verify.book"
+VERIFY_JSON_SCHEMA = "spec.verify.v1"  # what the builder reads beside the book
+Half = Literal["works", "layouts"]  # what a screen does, or how it looks
+
+
+class BookNote(_M):
+    """One thing a writer is asked to change on one screen."""
+
+    screen: str
+    half: Half
+    source: str  # same, clash, thin, enrich, left_open, checklist
+    question: str
+    about: str = ""  # left_open: the line of the sheet that is asked again
+
+
+class BookAdd(_M):
+    """A line code puts at the end of a screen's hand-over. Nothing may depend on it."""
+
+    screen: str
+    text: str
+
+
+class BookReview(_M):
+    notes: list[BookNote] = Field(default_factory=list)  # for the writers
+    added: list[BookAdd] = Field(default_factory=list)  # suggestions and pictures
+    hold: list[str] = Field(default_factory=list)  # to character.must_hold
+    refuse: list[str] = Field(default_factory=list)  # to character.must_not
+    open: list[Defect] = Field(default_factory=list)  # reported, not rewritten
+    not_checked: list[str] = Field(default_factory=list)  # calls that failed
+    dropped: list[str] = Field(default_factory=list)  # what was said and did not check out
+
+    @property
+    def empty(self) -> bool:
+        return not (self.notes or self.added or self.hold or self.refuse)
+
+
+class BookAsk(Protocol):
+    """Injected by Spec: one call on the run's money. None when it failed, so that nothing was checked."""
+
+    async def __call__(
+        self,
+        call: PortCallSpec,
+        given: VerifyCallInput,
+        *,
+        order: str,
+        about: Sequence[str] = (),
+    ) -> Any | None: ...
+
+
+@runtime_checkable
+class BookVerifier(Protocol):
+    @property
+    def calls(self) -> Sequence[PortCallSpec]: ...
+
+    async def review(self, book: Book, ask: BookAsk) -> BookReview: ...
+
+
+def apply_review(book: Book, review: BookReview) -> list[str]:
+    """Put into the book what needs no writer; returns the screens that got a line."""
+    for line in review.hold:
+        if line not in book.character.must_hold:
+            book.character.must_hold.append(line)
+    for line in review.refuse:
+        if line not in book.character.must_not:
+            book.character.must_not.append(line)
+    touched: list[str] = []
+    for add in review.added:
+        works = next((w for w in book.works if w.id == add.screen), None)
+        if works is None or any(x.text == add.text for x in works.handover):
+            continue
+        taken = {x.id for x in works.handover}
+        n = next(i for i in range(1, len(taken) + 2) if f"{works.id}.v.{i}" not in taken)
+        works.handover.append(
+            Line(id=f"{works.id}.v.{n}", text=add.text, origin="decided", reason="added by Verify")
+        )
+        touched.append(works.id)
+    return list(dict.fromkeys(touched))
+
+
+def book_verify_json(findings: Sequence[Defect], not_checked: Sequence[str] = ()) -> str:
+    """``verify.json``: only what is left open. A check that did not run is a finding too, never "nothing wrong"."""
+    rows = [
+        {k: getattr(d, k) for k in ("severity", "cls", "node", "field", "reason", "change")}
+        for d in findings
+    ]
+    rows += [
+        {
+            "severity": "warning",
+            "cls": "B",
+            "node": "APP",
+            "field": "",
+            "reason": f"Verify did not check {name}: the call failed.",
+            "change": "Run Verify again.",
+        }
+        for name in not_checked
+    ]
+    data = {"schema": VERIFY_JSON_SCHEMA, "checked_by": ["self_check", "verify"], "findings": rows}
+    return json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+
+
+def load_book_verifier(
+    *, entry_points: Callable[[], Iterable[Any]] | None = None
+) -> BookVerifier | None:
+    """The installed Verify for books, by the entry point group ``mde.spec.verify.book``; None when there is none."""
+    eps = (
+        list(entry_points())
+        if entry_points is not None
+        else list(importlib_metadata.entry_points(group=BOOK_ENTRY_POINT_GROUP))
+    )
+    for ep in sorted(eps, key=lambda e: str(e.name)):
+        verifier: BookVerifier = ep.load()()
+        return verifier
+    return None
+
+
 __all__ = [
+    "BOOK_ENTRY_POINT_GROUP",
     "ENTRY_POINT_GROUP",
+    "VERIFY_JSON_SCHEMA",
     "AcceptanceCover",
+    "BookAdd",
+    "BookAsk",
+    "BookNote",
+    "BookReview",
+    "BookVerifier",
     "BriefFeature",
     "BriefRule",
     "BriefView",
@@ -481,9 +610,12 @@ __all__ = [
     "VerifyCallInput",
     "VerifyPort",
     "VerifyReport",
+    "apply_review",
+    "book_verify_json",
     "canary_cards",
     "critic_vendor_for",
     "entry_point_name",
+    "load_book_verifier",
     "load_verify_port",
     "merge_canaries",
     "node_hash",

@@ -73,6 +73,10 @@ async def layouts(w: Writer, orders: Orders, *, round: int, wave: str, questions
     orders = orders if asked else w.keep.without_kept(orders)
     pairs = await w.ask(LAYOUTS, orders, lambda b: _given(w, b, asked), round)
     todo = [(w.keep.rest(got, batch), got) for batch, got in pairs]
+    if (
+        asked
+    ):  # a failed second writing changes nothing: the layouts that stand are better than stand-ins
+        todo = [(mine, got) for mine, got in todo if not got.flagged]
     rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
     names = await ask_names(w.run, [(r.screen, "component", r.needs, r.why, r.placeholder) for _, r in rows], wave=wave)  # fmt: skip
     for n, (mine, got) in enumerate(todo):

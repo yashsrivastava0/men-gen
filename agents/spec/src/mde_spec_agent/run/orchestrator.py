@@ -15,7 +15,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 from mde_core.errors import BudgetExceeded, CircuitOpen
-from mde_spec_agent.calls.base import NoCredit
+from mde_spec_agent.calls.base import FailedParts, NoCredit, NothingAnswers
 from mde_spec_agent.spend import SpendRefused, StopRequested
 from mde_spec_core.graph import SpecGraph
 
@@ -168,7 +168,11 @@ class Orchestrator:
             ),
         ]
         reason, msg = "", ""
-        if isinstance(exc, SpendRefused):
+        if isinstance(exc, FailedParts):
+            reason, msg = "failed_parts", str(exc)
+        elif isinstance(exc, NothingAnswers):
+            reason, msg = "model_silent", f"the run stopped: {exc}. Fix that, then resume."
+        elif isinstance(exc, SpendRefused):
             reason, msg = (
                 exc.reason,
                 "the money budget stopped the run; the pack was not delivered half-checked",

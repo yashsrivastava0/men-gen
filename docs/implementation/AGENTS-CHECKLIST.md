@@ -259,6 +259,8 @@ approval. Spec may add things, marked as added.
 
 ## Checklist D: Verify (agent 4)
 
+> **2027-01-01:** Verify is a step of the book run and was tried live (D-490 to D-498; results: `docs/packages/verify-agent.md`). The boxes below stay open: 3 of 6 planted faults, and a second reading still finds things.
+
 `V` = `agents/verify/src/mde_verify_agent`.
 
 **Job:** the last reader before the harness. It finds what is missing, wrong or thin and fixes or adds it. It changes

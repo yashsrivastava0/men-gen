@@ -222,7 +222,7 @@ def places_of(book: Book, works: ScreenWorks, looks: ScreenLooks, limits: BookLi
         for number, words in unplaced(works, looks, x):
             what = f"Layout “{x.name}” has no place for {number} (“{words[:60]}”)."
             out.append(_hole(10, x.id, what, "Give it a place in a zone, or say in which moment it stands where; when it stands alike in every layout or is only heard, one line of same_in_all with its number.", order))  # fmt: skip
-        out += [_hole(10, x.id, f"Layout “{x.name}”: {w}", "Zones fill 0 to 100 percent from top to bottom, each begins where the last one ends.", order) for w in _zone_faults(x)]  # fmt: skip
+        out += [_hole(10, x.id, f"Layout “{x.name}”: {w}", "Name the zones from top to bottom, each with some height.", order) for w in _zone_faults(x)]  # fmt: skip
         placed: list[Placed] = [p for z in x.zones for p in z.parts]
         # the name of a field may have a row of its own above it: only the tallest row of a piece is what one touches
         tallest = {
@@ -242,19 +242,18 @@ def places_of(book: Book, works: ScreenWorks, looks: ScreenLooks, limits: BookLi
 
 
 def _zone_faults(x: Layout) -> list[str]:
+    """Percent only says roughly how much room a zone takes: whoever builds adapts it to the phone. So a gap or a small
+    overlap is nothing to mend; a zone without height or out of order is."""
     if not x.zones:
         return ["it has no zones."]
     out: list[str] = []
     at = 0
     for z in (z for z in x.zones if not z.below):
-        if z.from_percent != at:
-            word = "a hole" if z.from_percent > at else "an overlap"
-            out.append(f"{word} between {at} and {z.from_percent} percent, before zone “{z.name}”.")
         if z.to_percent <= z.from_percent:
             out.append(f"zone “{z.name}” has no height ({z.from_percent} to {z.to_percent}).")
-        at = z.to_percent
-    if at != 100:
-        out.append(f"the last zone ends at {at} percent, not at 100.")
+        if z.from_percent < at:
+            out.append(f"zone “{z.name}” stands before the zone above it.")
+        at = z.from_percent
     return out
 
 

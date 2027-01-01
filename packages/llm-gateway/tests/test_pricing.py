@@ -194,7 +194,7 @@ def test_estimator_is_conservative_and_calibrates_downward_only() -> None:
 # ---------------------------------------------------------------------------- vendors and Claude rows
 def test_every_shipped_model_names_its_vendor(pricing: Pricing) -> None:
     assert pricing.vendor_for("gpt-6-luna") == "openai"
-    for model in ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"):
+    for model in ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-opus-5-5"):
         assert pricing.vendor_for(model) == "anthropic"
     with pytest.raises(UnknownModelPrice):
         pricing.vendor_for("gemini-9")  # an unlisted model has no vendor either
@@ -218,12 +218,17 @@ def test_shipped_claude_prices(pricing: Pricing) -> None:
         "0.50",
     )
     assert haiku.long_context_threshold == 100_000
-    sonnet = pricing.price_for("claude-sonnet-5-5")
-    assert (str(sonnet.input_per_m), str(sonnet.cached_input_per_m), str(sonnet.output_per_m)) == (
-        "2.00",
-        "0.10",
-        "10.00",
-    )
+    for name in ("claude-sonnet-5-5", "claude-sonnet-5-6"):
+        sonnet = pricing.price_for(name)
+        assert (
+            str(sonnet.input_per_m),
+            str(sonnet.cached_input_per_m),
+            str(sonnet.output_per_m),
+        ) == (
+            "2.00",
+            "0.10",
+            "10.00",
+        )
     opus = pricing.price_for("claude-opus-5-5")
     assert (str(opus.input_per_m), str(opus.cached_input_per_m), str(opus.output_per_m)) == (
         "4.00",

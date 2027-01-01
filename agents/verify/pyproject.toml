@@ -1,7 +1,7 @@
 [project]
 name = "mde-verify-agent"
 version = "0.1.0"
-description = "Verify: checks deep Spec packs (structure critic, canary per task card, final critic); proposes patches, never writes"
+description = "Verify: reads a build book across its screens before the builder does (and checks deep Spec packs of the old path); finds, never writes"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "mde-core",
@@ -14,6 +14,9 @@ dependencies = [
 
 [project.entry-points."mde.spec.verify"]
 verify = "mde_verify_agent.port:build_verify_port"
+
+[project.entry-points."mde.spec.verify.book"]
+book = "mde_verify_agent.book.port:build"
 
 [build-system]
 requires = ["hatchling"]

@@ -8,7 +8,7 @@ actual cost from whatever the gateway reports.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from typing import TypeVar
 
 from .record import Reservation, SpendRecord, SpendRefused
@@ -22,9 +22,12 @@ class StopRequested(RuntimeError):
 
 
 class SpendGuard:
-    def __init__(self, record: SpendRecord, prices: Prices) -> None:
+    def __init__(
+        self, record: SpendRecord, prices: Prices, by_route: Mapping[str, Prices] | None = None
+    ) -> None:
         self.record = record
         self.prices = prices
+        self.by_route = dict(by_route or {})
         self._stop = False
 
     def request_stop(self) -> None:
@@ -34,8 +37,10 @@ class SpendGuard:
     def stopping(self) -> bool:
         return self._stop
 
-    def estimate(self, input_tokens: int, max_output_tokens: int) -> int:
-        return worst_case_micros(input_tokens, max_output_tokens, self.prices)
+    def estimate(self, input_tokens: int, max_output_tokens: int, route: str = "") -> int:
+        return worst_case_micros(
+            input_tokens, max_output_tokens, self.by_route.get(route, self.prices)
+        )
 
     def start_wave(self) -> None:
         """Call before launching a wave of calls: tripwire and stop request are checked here."""
@@ -52,11 +57,12 @@ class SpendGuard:
         max_output_tokens: int,
         label: str,
         run_id: str = "",
+        route: str = "",
     ) -> T:
         if self._stop:
             raise StopRequested("stop requested")
         res: Reservation = self.record.reserve(
-            self.estimate(input_tokens, max_output_tokens), label=label, run_id=run_id
+            self.estimate(input_tokens, max_output_tokens, route), label=label, run_id=run_id
         )
         try:
             result = await run()

@@ -32,9 +32,12 @@ def language(book: Book) -> str:
 def order_text(book: Book, screens: Sequence[str]) -> str:
     out = [f"The first language of the app is “{language(book)}”."]
     names = {p.id: f"{p.name} ({p.id})" for p in book.people}
+    home = book.people[0].first_screen if book.people else ""
     for s in screens:
         b = book.brief(s)
         kind = "main screen" if b.main else "ordinary screen"
+        if s == home:
+            kind = "main screen, the first one of the main person: the richest screen of the app"
         out.append(
             f"{s} {b.name}: {kind}, kind {b.kind or 'not said'}, for {', '.join(names.get(p, p) for p in b.people)}"
         )

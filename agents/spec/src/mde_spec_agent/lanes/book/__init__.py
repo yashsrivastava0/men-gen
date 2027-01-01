@@ -42,6 +42,7 @@ from mde_spec_agent.lanes.book.step_screens import (
     screens_step,
 )
 from mde_spec_agent.lanes.book.step_side import side_step, words_step
+from mde_spec_agent.lanes.book.step_verify import verify_step
 from mde_spec_agent.lanes.book.things.spec import CALL as THINGS
 from mde_spec_agent.lanes.book.user_page.spec import CALL as USER_PAGE
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
@@ -81,6 +82,7 @@ STEPS: dict[str, Callable[[Any], Awaitable[None]]] = {
     "book_connect": connect_step,
     "book_deepen": deepen_step,
     "book_family": family_step,
+    "book_verify": verify_step,
     "book_words": words_step,
     "book_check": check_step,
     "book_page": page_step,

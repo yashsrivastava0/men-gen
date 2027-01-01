@@ -623,6 +623,18 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [x] Book checked against the package by a second reader: it goes against it in places; a sheet now also gets what other records say about it (D-473, not proven live)
 - [ ] The second live run and the quality bar (not made: it does not fit in the USD 8 ceiling)
 
+## Agent 4, Verify for the build book (2027-01-01, D-490 to D-498; safe point `pre/verify-20270101-0207`)
+
+- [x] Research and Spec up to `b9e069fe` merged into Verify's copy (`fa9d3944`)
+- [x] Verify's own side, offline: port, four calls, the person's choices by code, `verify.json`, planted faults, tests (`1fd6a070`)
+- [x] Spec's work up to `20100881` and Compass merged (`b11006dc`, `96c87558`, `b4f84403`)
+- [x] Wired as `book_verify`, the estimate, what approval shows, `book verify <run>`; offline the builder's check says ready and reads `verify.json` (`581d8167`, `d6193eaf`, `e62cfd41`)
+- [x] Live: a six-screen book, six planted faults, a second reading (`6a7c320b`, `1d671ebf`, `db917c92`, `1fe3a7d6` mend what they showed)
+- [x] Merged into `main` and pushed on the owner's word; safe point `pre/verify-main-20270101-0608` (undo: `git revert -m 1` of the merge). Full unit suite 15,306 passed, website 842, types, lint, layers
+- [ ] Not met: 5 of 6 planted faults (3 were), and a good book left unchanged (23 more notes)
+- [ ] Not done: a live book through Spec's last check step and the builder's check (money)
+- [ ] Spec's own test `test_the_planted_faults_that_have_their_check_are_found` failed on Spec's branch at the merge (check 10): for Spec to fix
+
 ## Agent 1, Compass: captures, assumes, details, shows and lets change (2026-12-31, D-475, D-476; safe point `pre/compass-20261231-2308`)
 
 - [x] Haiku limits; a failed step is named and can be redone (28d6bc4f)
@@ -635,3 +647,15 @@ The active work. The proofs and how to work: `docs/harness-study/implementation/
 - [ ] Not proven live (spend guard at 80%): the speed (about 12 minutes expected, not measured), the steadier size, the message list and the seed research fix
 - [ ] No talk of 40 or more screens has run; Hindi not run live; the older interview and structure paths are still in the code
 
+
+## Agent 3, Spec: a complete book a builder cannot misread (2027-01-01, D-480 to D-485; branch `claude/spec-agent-improvements-5edd0b`)
+
+- [x] Sonnet 5.6 priced, every call priced by its route, the two screen writers on the cheap route (24abcf67)
+- [x] A live book is never silently basic: a failed foundation part ends the run as partial (d9962c5e)
+- [x] The book written the way the builder reads it, three more checks, a bench yes recorded as test approval (598eb4fe)
+- [x] Signed in and out, lists, forms and design said once by code; "More" screen, motion, plural words (b9e069fe)
+- [x] Room to think for a cheap model on the big calls (6f173c32, 9105913e, a5cc0d1f)
+- [ ] Live run A read through: every screen, and what the builder would still make up
+- [ ] Research and Compass merged, everything they send used (needs both branches finished)
+- [ ] The estimate on the website before a run (needs the two merges)
+- [ ] Live runs B and C (need the owner's yes: the shared USD 8)

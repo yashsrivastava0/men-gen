@@ -42,6 +42,10 @@ def short_number(package_id: str) -> str:
     return f"{letter}{int(number):02d}" if letter in "FSRU" else f"{letter}{int(number)}"
 
 
+class UnreadableResearch(ValueError):
+    """The named research file cannot be used."""
+
+
 class ResearchIn:
     def __init__(self, data: Any = None, numbers: Iterable[str] = ()) -> None:
         self.data: Mapping[str, Any] = data if isinstance(data, Mapping) else {}
@@ -58,13 +62,22 @@ class ResearchIn:
 
     @classmethod
     def load(cls, path: Path | str | None, numbers: Iterable[str] = ()) -> ResearchIn:
-        """``numbers``: those of the package, so that a book with short ones speaks of the same records."""
+        """``numbers``: those of the package, so that a book with short ones speaks of the same records. A named file that
+        cannot be read, or holds no research, stops the run: going on without it would write a thinner book, unasked."""
         if not path:
             return cls()
         try:
-            return cls(json.loads(Path(path).read_text(encoding="utf-8")), numbers)
-        except (OSError, ValueError):
-            return cls()
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise UnreadableResearch(
+                f"The research file {path} cannot be read ({type(exc).__name__})."
+            ) from exc
+        found = cls(data, numbers)
+        if found.mode == "none":
+            raise UnreadableResearch(
+                f"{path} is no research: it has no sheet and no answered question."
+            )
+        return found
 
     def _number(self, package_id: str) -> str:
         """The number the book uses for a package id: the id itself, its short form or an older id the book maps."""

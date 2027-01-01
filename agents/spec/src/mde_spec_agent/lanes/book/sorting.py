@@ -16,7 +16,7 @@ from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_core.book import Book, Line, PackageLine, Refused, limits
 from mde_spec_core.book.base import ORIGIN_OF_MARK
 from mde_spec_core.book.languages import named_in
-from mde_spec_core.book.screens import ScreenBrief
+from mde_spec_core.book.screens import Fact, ScreenBrief
 from mde_spec_core.book.works import (
     Decision,
     Message,
@@ -159,6 +159,45 @@ def fill_from_package(book: Book, p: Package) -> None:
         for x in p.paths
     ]
     book.briefs = [_brief(book, p, s) for s in p.screens]
+    _more_screens(book)
+
+
+def _more_screens(book: Book) -> None:
+    """A bar holds five places: a person with more gets a fifth one, "More", a screen of its own that lists the rest."""
+    top = limits().main_places_max
+    for person in book.people:
+        if len(person.main_places) <= top or len(book.briefs) >= limits().screens_max:
+            continue
+        names = {b.id: b.name for b in book.briefs}
+        more = f"SCR-{max(int(b.id[4:]) for b in book.briefs) + 1:03d}"
+        kept, rest = person.main_places[: top - 1], person.main_places[top - 1 :]
+        person.main_places = [*kept, more]
+        for b in book.briefs:
+            if b.id in rest:  # reached from "More" now, not from this person's bar
+                b.main_for = [x for x in b.main_for if x != person.id]
+                others = any(b.id in x.main_places for x in book.people)
+                b.main_place = b.main_place if others else 0
+        listed = ", ".join(f"{names[x]} ({x})" for x in rest)
+        book.briefs.append(
+            ScreenBrief(
+                id=more,
+                name="More",
+                main=True,
+                main_because="main place: the rest of the bar",
+                people=[person.id],
+                main_place=top,
+                main_for=[person.id],
+                facts=[
+                    Fact(
+                        id=f"{more}.shows.1",
+                        topic="shows",
+                        text=f"One row each for {listed}, with its icon and name; each opens its screen.",
+                        origin="usual",
+                        reason="added: the bar holds five places",
+                    )
+                ],
+            )
+        )
 
 
 def apply_changes(book: Book, previous: Book | None, changes: Mapping[str, Any]) -> None:

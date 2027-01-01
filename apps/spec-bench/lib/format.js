@@ -113,6 +113,7 @@ const STEPS = {
   book_connect: "Connecting everything",
   book_deepen: "Asking what a builder must still make up",
   book_family: "Comparing screens of one family",
+  book_verify: "Reading the screens against each other",
   book_words: "Finishing the words",
   book_check: "Running the checks",
   book_page: "Preparing the second yes",

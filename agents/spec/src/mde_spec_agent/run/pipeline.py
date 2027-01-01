@@ -82,6 +82,9 @@ BOOK_LAYOUT: tuple[tuple[str, ...], ...] = (
     ("book_connect",),
     ("book_deepen",),
     ("book_family",),
+    (
+        "book_verify",
+    ),  # agent 4 reads across the screens; what it changes is worded, checked and printed with the rest
     ("book_words",),
     ("book_check",),
     ("book_page",),

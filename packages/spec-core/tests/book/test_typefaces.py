@@ -9,6 +9,7 @@ import yaml
 
 from mde_spec_core.book.typefaces import (
     PATH,
+    SHIPPED_ENOUGH,
     SYSTEM,
     families_for,
     missing_scripts,
@@ -17,6 +18,7 @@ from mde_spec_core.book.typefaces import (
     package_of,
     scripts_for,
     scripts_of,
+    shipped,
     shown,
     stand_in_note,
     stand_ins,
@@ -95,4 +97,6 @@ def test_the_order_shown_is_fixed_but_begins_elsewhere_for_each_turn():
 def test_families_made_for_another_script_are_not_shown_to_an_app_without_it():
     one = shown(["Latin"])
     assert "Noto Sans Georgian" not in one and "Noto Sans Georgian (" in shown(["Georgian"])
-    assert 100 <= len(one.splitlines()) < len(families_for(["Latin"]))
+    assert (
+        SHIPPED_ENOUGH <= len(one.splitlines()) <= len(shipped())
+    )  # what the builder has the files of

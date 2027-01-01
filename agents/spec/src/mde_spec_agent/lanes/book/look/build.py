@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import get_args
 
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES, FontRow, LookOut, PartKey
+from mde_spec_core.book.builder import MOTION_MAX, fit_motion, own_name
 from mde_spec_core.book.look_colours import contrast, grow, is_dark, own_colour, tidy
 from mde_spec_core.book.look_tables import empty_words_in
 from mde_spec_core.book.looks import (
@@ -72,7 +73,7 @@ def look_record(
     asks: list[str] = []
     fonts = _fonts(out, wishes, asks)
     colours = _colours(out, "first", wishes, exact, asks)
-    own = [own_colour(c.name, c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]
+    own = [own_colour(own_name(c.name), c.hex, c.used_for, colours) for c in out.own_colours[:OWN_MAX]]  # fmt: skip
     look = Look(
         number=number,
         name=out.name.strip() or idea.name,
@@ -95,7 +96,7 @@ def look_record(
         pictures=out.pictures,
         touch_feedback=out.touch_feedback,
         sound=out.sound,
-        motion=[LookMotion(**m.model_dump()) for m in out.motion],
+        motion=[fit_motion(LookMotion(**m.model_dump())) for m in out.motion[:MOTION_MAX]],
         parts=[
             LookPart(component=PART_NAMES[p.part], looks=p.looks, states=p.states)
             for p in out.parts

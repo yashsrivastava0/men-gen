@@ -24,6 +24,7 @@ from mde_spec_agent.lanes.book.ways.schema import RouteRow, SharedFieldRow, Ways
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
 from mde_spec_core.book import Book, Finding, Line, put
 from mde_spec_core.book.screens import ScreenBrief
+from mde_spec_core.book.standards import add_standards
 from mde_spec_core.book.works import (
     Decision,
     Route,
@@ -221,6 +222,7 @@ async def write_ways(run: BookRun, only: Sequence[str] = (), *, faults: Mapping[
         if whole and got is parts[0][1]:
             numbers += _said_once(run, first.output) if only else [*(s.id for s in book.shared), *(e.id for e in book.everywhere)]  # fmt: skip
         run.made(got, numbers)
+    add_standards(run.book, signs_in=signs_in(run))  # by code, not by the writer above
 
 
 def _said_once(run: BookRun, out: WaysOut) -> list[str]:

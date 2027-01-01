@@ -24,7 +24,8 @@ CALL = make(
     given=BuilderCheckIn,
     answer=BuilderCheckOut,
     route="standard",
-    effort="medium",
+    # a cheap model at "high" thought until the cap before it answered; see D-484
+    effort="high",
     untrusted=(
         "order",
         "sheets",
@@ -37,5 +38,6 @@ CALL = make(
     ),
     fallback=handle,
     validators=(about_these,),
-    max_output_tokens=12000,
+    # reasoning counts against this; at "high" a small cap is filled before the answer starts
+    max_output_tokens=40000,
 )

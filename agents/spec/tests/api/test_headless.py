@@ -21,11 +21,12 @@ def _data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_run_to_end_returns_the_documented_summary() -> None:
     res = run_to_end(compass_path=INPUTS / "quick-yoga-studio-bengaluru.json", offline=True)
     assert set(res) >= {"run_id", "run_dir", "status", "gates", "pack_hash"}
-    assert res["status"] == "approved" and res["gates"] == {"g2": "approved (headless)"}
+    assert res["status"] == "approved" and res["gates"] == {"g2": "test approval"}
     run_dir = Path(res["run_dir"])
     assert (run_dir / "pack" / "MANIFEST.json").is_file()
     rec = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     assert rec["approved_hash"] == rec["content_hash"] == res["content_hash"]
+    assert rec["approved_by"] == "test approval"  # never a person's yes
 
 
 def test_a_deep_input_goes_through_g15_headlessly() -> None:
