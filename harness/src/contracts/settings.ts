@@ -4,7 +4,7 @@ import type { JobName, RoleName } from './names.ts';
 export type Level = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
 export interface JobSettings {
-  model: string; // a tier name (strong, middle, cheap, other) or a model ID
+  model: string; // a tier name (strong, builder, middle, cheap, other, checker) or a model ID
   level: Level;
   backup: string;
   output: number;
@@ -99,6 +99,8 @@ export interface ModelRecord {
   price_step?: { above: number; input_times: number; output_times: number };
   /** how many tokens a conversation may grow to; without it, the price step is the limit, else the window */
   context_cap?: number;
+  /** a stream quiet for this long is cut, where that is sooner than `stream.silence_s...` says */
+  silence_s?: number;
 }
 
 export interface HarnessConfig {

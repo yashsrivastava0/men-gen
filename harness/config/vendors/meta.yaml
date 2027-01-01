@@ -1,7 +1,9 @@
-# Meta's Muse models only, backups too. Use with --settings: it lays over config/settings.yaml, so only what differs
-# stands here. Needs META_API_KEY.
+# Meta's Muse models only, backups too, also where META_API_KEY is missing: the same as the default with that key.
+# Use with --settings: it lays over config/settings.yaml, so only what differs stands here.
 tiers:
   strong: [muse-spark-1.3]
+  builder: [muse-ember-1.1]
   middle: [muse-spark-1.3]
-  cheap:  [muse-ember-1.1]
-  other:  [muse-spark-1.3]
+  cheap:  [muse-ember-1.1, muse-spark-1.3]
+  other:  [muse-spark-1.3, muse-ember-1.1]
+  checker: [muse-ember-1.1]

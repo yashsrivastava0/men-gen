@@ -9,6 +9,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { findBrowser } from '../../src/core/index.ts';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { demoBuild } from '../../scripts/demo-build.ts';
 import { createGenerators } from '../../src/generators/index.ts';
@@ -107,7 +108,7 @@ beforeAll(async () => {
   const dist = await prepareStudio();
   web = await createWeb({ ...demo, port: 0, mount: (app, { token }) => mountStudio(app, { paths: demo.paths, state: demo.state, token, dist }) });
   studioUrl = `${web.url.replace(/\/$/, '')}/studio`;
-  browser = await chromium.launch();
+  browser = await chromium.launch({ executablePath: findBrowser(chromium.executablePath()) ?? chromium.executablePath() });
   page = await open('dark');
 });
 

@@ -1,6 +1,6 @@
 /** The shape of one phase: what should exist now, what code should do now, and when it is finished. Pure. */
 import type { Phase, TaskRecord } from '../../contracts/index.ts';
-import { byKey, FINAL, keyOf, type Ask, type JobSpec, type NewTask, type View } from '../decide/view.ts';
+import { byKey, FINAL, goesWithout, keyOf, type Ask, type JobSpec, type NewTask, type View } from '../decide/view.ts';
 
 export interface PhasePlan {
   tasks: NewTask[];
@@ -17,7 +17,10 @@ export interface PhaseDefinition { phase: Phase; name: string; says: string; pla
 
 export const empty = (): PhasePlan => ({ tasks: [], jobs: [], asks: [], done: false, holdScreens: null });
 export const settled = (v: View, key: string): boolean => FINAL.has(byKey(v, key)?.status ?? 'pending');
-export const passed = (v: View, key: string): boolean => ['done', 'placeholder'].includes(byKey(v, key)?.status ?? 'pending');
+export const passed = (v: View, key: string): boolean => {
+  const t = byKey(v, key);
+  return !!t && (t.status === 'done' || t.status === 'placeholder' || goesWithout(t));
+};
 export const ofPhase = (v: View, phase: Phase): TaskRecord[] => v.tasks.filter((t) => t.phase === phase);
 
 /** A person took "leave it as a placeholder" for this task, so it does not hold anything up. */

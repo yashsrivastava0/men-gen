@@ -105,13 +105,18 @@ export function shorten(text: string, max = MAX_CHARS): string {
 export function shortSchemaError(schema: Record<string, unknown>, args: unknown): string | null {
   if (!args || typeof args !== 'object' || Array.isArray(args)) return 'the arguments must be an object.';
   const given = args as Record<string, unknown>;
-  const known = (schema['properties'] ?? {}) as Record<string, { enum?: unknown[] }>;
+  const known = (schema['properties'] ?? {}) as Record<string, { enum?: unknown[]; items?: { properties?: object; required?: string[] } }>;
   const missing = ((schema['required'] ?? []) as string[]).filter((name) => given[name] === undefined);
   if (missing.length) return `missing ${missing.join(', ')}.`;
   for (const [name, value] of Object.entries(given)) {
     const field = known[name];
     if (!field && schema['additionalProperties'] === false) return `${name} is not an argument. Known: ${Object.keys(known).join(', ')}.`;
     if (field?.enum && value !== null && !field.enum.includes(value)) return `${name} must be one of ${field.enum.join(', ')}.`;
+    const needed = Array.isArray(value) ? field?.items?.required ?? [] : [];
+    for (const [i, entry] of (Array.isArray(value) ? value : []).entries()) {
+      const gone = entry && typeof entry === 'object' ? needed.filter((n) => (entry as Record<string, unknown>)[n] === undefined) : [];
+      if (gone.length) return `entry ${i + 1} of ${name} misses ${gone.join(', ')}. Each entry needs ${needed.join(', ')}.`;
+    }
   }
   return null;
 }

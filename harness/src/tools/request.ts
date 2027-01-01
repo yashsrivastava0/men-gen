@@ -13,7 +13,10 @@ const DETAIL: Record<string, string[]> = { component: ['name'], field: ['thing',
 function itemsOf(raw: Args[], onlyLibrary: boolean): RequestItem[] {
   return raw.map((item, i) => {
     const [kind, what, why, book_ref] = [str(item.kind), str(item.what), str(item.why), str(item.book_ref)];
-    const detail = (typeof item.detail === 'object' && item.detail ? item.detail : {}) as Args;
+    const { kind: _k, what: _w, why: _y, book_ref: _b, detail: given, ...beside } = item;
+    const detail: Args = { ...beside, ...(typeof given === 'object' && given ? given as Args : {}) }; // the fields of detail are often written beside it
+    if ((kind === 'component' || kind === 'library') && !detail.name) detail.name = /\b[A-Z][a-z]+(?:[A-Z][a-z0-9]*)*\b/.exec(kind === 'component' ? what : '')?.[0];
+    for (const key of Object.keys(detail)) if (detail[key] === undefined) delete detail[key];
     const wrong: string[] = [];
     if (!KINDS.includes(kind)) wrong.push(`kind must be one of ${KINDS.join(', ')}`);
     if (!what) wrong.push('what is missing');

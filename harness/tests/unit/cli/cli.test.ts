@@ -99,6 +99,20 @@ it('app text cannot send control codes to the terminal', () => {
   expect(plain('a\u001b[31mred\nb')).toBe('a [31mred b');
 });
 
+it('an unattended run leaves a question that came back too often open and goes on with the others', async () => {
+  const s = demo.snapshot;
+  s.build.status = 'needs_user';
+  const ask = (id: string) => s.questions.push({ id, task: null, text: '?', options: ['Try again', 'Stop'], answer: null, asked: '', answered: null });
+  let n = 0;
+  demo.conductor.start = async () => {
+    if ((n += 1) <= 3) ask(`job:build:${n}`);
+    if (n === 3) ask('examples');
+    if (n > 3) s.build.status = 'finished'; // the other answer let the rest go on to the end
+  };
+  await run(['resume', 'demo', '--no-web', '--answers', 'yes'], ctx);
+  expect(demo.acts.flatMap((a) => (a.do === 'answer' ? [a.question] : []))).toEqual(['job:build:1', 'job:build:2', 'examples']);
+});
+
 it('an unattended run does not say "try again" for ever', async () => {
   const s = demo.snapshot;
   s.build.status = 'needs_user';

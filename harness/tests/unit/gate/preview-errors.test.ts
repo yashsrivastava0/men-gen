@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { FakeClock } from '../../../src/core/index.ts';
 import { createGate, type GateDeps } from '../../../src/gate/index.ts';
-import { all, world, type World } from './world.ts';
+import { all, git, world, type World } from './world.ts';
 
 vi.setConfig({ testTimeout: 90_000 }); // real git: slow when the machine is busy
 
@@ -48,6 +48,23 @@ describe('the running preview', () => {
     dead.add(first.url); // the watch gave up restarting it
     expect((await gate.startPreview()).url).not.toBe(first.url);
     await gate.stopPreview();
+  });
+
+  test('a preview that does not start, and does not come back either, costs one try and not the whole build', async () => {
+    let broken = false;
+    const serve = async (app: { dir: string }) => {
+      if (broken) throw new Error('The app server did not start');
+      return { url: app.dir, port: 1, stop: async () => {}, logs: () => [], errors: () => [] };
+    };
+    const probe = async (point: string) => { if (point === 'committed') broken = true; };
+    const gate = createGate({ ...w.deps, probe, trials: { ...w.deps.trials, serve } as unknown as GateDeps['trials'] });
+    await gate.startPreview();
+    expect((await all({ ...w, gate }, [await w.screenTask('SCR-2', 'works')])).map((v) => v.verdict)).toEqual(['fail']);
+    expect(w.mem.pubs.at(-1)).toMatchObject({ state: 'rolled_back', commit: await git(w.paths.live, 'rev-parse', 'HEAD') });
+    Object.assign(w.deps, { probe: undefined });
+    broken = false;
+    const again = createGate({ ...w.deps, trials: { ...w.deps.trials, serve } as unknown as GateDeps['trials'] });
+    expect((await all({ ...w, gate: again }, [await w.screenTask('SCR-3', 'works')])).map((v) => v.verdict)).toEqual(['pass']);
   });
 
   test('the check before a version counts never copies the running server\'s lock on the data folder', async () => {

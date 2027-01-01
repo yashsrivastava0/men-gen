@@ -2,11 +2,17 @@
 import type { CheckReport, FaultRecord, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId } from '../core/index.ts';
 import { afterTries, thirdTry } from './decide/retry.ts';
+import { goesWithout } from './decide/view.ts';
 import { writeReports } from './effects/reports.ts';
+import { shortenTests } from './shorten-tests.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const RESTARTS_MAX = 5;
+const HARNESS_FAULTS_MAX = 3;
+const RETESTS_MAX = 2; // how often the tests of one screen task go back to their writer
+const REVIEWS_MAX = 2; // conversations of one review that end without an answer
 const LOOKED_MOST = 40;
+const TURNS_IN_MINUTES_MAX = 40; // `minutes_max` is meant for a job of so many turns; the kit has 120 and gets the time for them
 const NEEDS_NO_STUB = new Set(['kit', 'rules', 'calls', 'data']);
 
 const screensOf = (task: TaskRecord): { screen?: string; screens?: string[] } => (task.screen ? { screen: task.screen } : task.screens?.length ? { screens: task.screens } : {});
@@ -91,7 +97,7 @@ async function work(p: Parts, id: string, job: JobName, conversation: string, sa
     task, job, backup: task.brief.backup === true, conversation, context, tools: d.toolbox.toolsFor(role, task),
     limits: { // `used` counts over all conversations, so a new try starts from what was used before it
       turns: before.turns + s.task.turns_max[task.role], cost_micro_usd: before.cost_micro_usd + s.task.cost_max[task.role],
-      minutes: before.active_ms / 60_000 + s.task.minutes_max * (task.role === 'shared-fixer' ? items : 1),
+      minutes: before.active_ms / 60_000 + s.task.minutes_max * (task.role === 'shared-fixer' ? items : Math.max(1, s.task.turns_max[task.role] / TURNS_IN_MINUTES_MAX)),
     },
     notes: () => notes(p, id, attempt),
     onUse: async (used) => { if (d.state.task(id).attempt === attempt) await tasks.patch(id, { used }); },
@@ -192,6 +198,13 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       // the reason is kept, and a person chooses: try again, a placeholder, or stop
       const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
       const say = task.outcome?.kind === 'cannot' ? task.outcome.say : r.why; // the worker's own words, not the tool's answer
+      // a small model gives up early: the strong one looks once before a person is asked or a placeholder stands there
+      if (!asked && task.brief.strong !== true && task.role !== 'reviewer') {
+        const said = `An earlier worker gave up on this task and said: ${say}\nDo not take its word for it: look for a way with what the app has. Call cannot only when you have seen yourself that there is none.`;
+        return void (await tasks.patch(id, { status: 'pending', step: 'waiting', outcome: null }, { strong: true, used_before: task.used, handover: [await handover(p, task), said].filter(Boolean).join('\n\n') }));
+      }
+      // nothing waits for these, and they can only be tried again: they end, and the honest list names them
+      if (!asked && task.change === null && ['tests', 'journey-tests', 'review', 'fix', 'shared-fix'].includes(task.kind)) return end(p, id, 'failed', say);
       return needsUser(p, id, say, asked?.id ?? null);
     }
     case 'tries_used':
@@ -218,7 +231,8 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       // it stopped between two turns, so it goes on where it was: a new conversation would pay to learn it all again (B10)
       return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }, goesOn(task)));
     case 'harness_fault':
-      return end(p, id, 'blocked', `Our builder broke here: ${r.why}`); // never a try
+      // never a try. Often it is this one conversation (the vendor refuses a message in it): a new one goes on over the files
+      return restart(p, id, `Our builder broke here: ${r.why}`, HARNESS_FAULTS_MAX);
   }
 }
 
@@ -226,17 +240,19 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
 const goesOn = (task: TaskRecord): Record<string, unknown> | undefined => (task.conversations.length ? { replay: task.conversations.at(-1) } : undefined);
 
 /** A lost worker goes again over its files; five times without progress and it is blocked. */
-async function restart(p: Parts, id: string, why: string): Promise<void> {
+async function restart(p: Parts, id: string, why: string, most = RESTARTS_MAX): Promise<void> {
   const task = p.d.state.task(id);
   const restarts = task.restarts + 1;
   p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...screensOf(task), why });
-  if (restarts >= RESTARTS_MAX) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
+  if (restarts >= most) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
   await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts });
 }
 
-function hasBackup(p: Parts, job: JobName): boolean {
+/** Another model that could go on. A refused key is refused for every model of its vendor. */
+function hasBackup(p: Parts, job: JobName, problem?: WorkerResult['problem']): boolean {
   try {
-    return p.d.modelPort.resolve(job, { backup: true }).record.vendor !== p.d.modelPort.resolve(job).record.vendor;
+    const [backup, own] = [p.d.modelPort.resolve(job, { backup: true }).record, p.d.modelPort.resolve(job).record];
+    return problem === 'key' ? backup.vendor !== own.vendor : backup.id !== own.id;
   } catch {
     return false;
   }
@@ -258,8 +274,8 @@ async function provider(p: Parts, id: string, r: WorkerResult): Promise<void> {
     memory.fronts = {}; // one worker tries first
     return;
   }
-  // another vendor cannot read this conversation: its worker starts one of its own over the files
-  if (task.brief.backup !== true && hasBackup(p, task.role)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true, replay: undefined } }));
+  // another model cannot read this conversation: its worker starts one of its own over the files
+  if (task.brief.backup !== true && hasBackup(p, task.role, r.problem)) return void (await tasks.patch(id, { brief: { ...task.brief, backup: true, replay: undefined } }));
   // the vendor port's words: how much is spent, and the exact settings line to raise (O3)
   if (r.why.startsWith('error total: ')) return pauseBuild(p, `A spend limit over all builds is reached: ${r.why.slice('error total: '.length)}`);
   const plain = r.problem ? d.modelPort.plainWords?.(r.problem, r.why) : null;
@@ -278,7 +294,11 @@ export async function pauseBuild(p: Parts, because: string): Promise<void> {
 async function judge(p: Parts, id: string): Promise<void> {
   const { d, tasks } = p;
   const task = d.state.task(id);
-  if (!task.copy || task.role === 'reviewer') return end(p, id, 'blocked', 'It stopped without an answer.');
+  if (task.role === 'reviewer') { // it has no files to judge; a model that cannot answer may not hold up the app
+    if (task.done_failures + 1 >= REVIEWS_MAX) return end(p, id, 'failed', 'The reviewer gave no answer, so nobody looked at this.');
+    return void (await tasks.patch(id, { status: 'pending', step: 'waiting', done_failures: task.done_failures + 1 }, { used_before: task.used }));
+  }
+  if (!task.copy) return end(p, id, 'blocked', 'It stopped without an answer.');
   const model = await d.models.load(sourceOf(p, task));
   const report = await d.checks.check({ appDir: task.copy, task, model }); // it retries what did not run
   if (report.verdict === 'did-not-run') {
@@ -295,6 +315,8 @@ async function judge(p: Parts, id: string): Promise<void> {
   return next(p, id, 'The checks still fail.');
 }
 
+const NOTHING = 'no_result';
+
 /** The count is saved before the next attempt starts. */
 async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<void> {
   const { d, tasks } = p;
@@ -309,6 +331,8 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
     tries[fault.id] = (tries[fault.id] ?? 0) + 1;
     charged.push(fault);
   }
+  // nothing was written, so nothing is wrong with it: counted like a fault, or the same model would be asked `per_task` times
+  if (!charged.length) tries[NOTHING] = (tries[NOTHING] ?? 0) + 1;
   d.state.log({ kind: 'check', result: 'fail', what: 'a try counted at a limit', task: id, role: task.role, ...screensOf(task), try: task.done_failures + 1, files: task.files.slice(0, 20).map((f) => f.path) });
   await writeReports(p, charged, { task: await tasks.patch(id, { tries, done_failures: task.done_failures + 1 }), picture: false });
 }
@@ -317,8 +341,9 @@ async function chargeTry(p: Parts, id: string, report: CheckReport): Promise<voi
 export async function next(p: Parts, id: string, why: string): Promise<void> {
   const { d, tasks } = p;
   const task = d.state.task(id);
-  // asked once and left as it was: asking again would go round for ever
-  const confirmed = d.state.tasks().some((x) => x.kind === 'tests' && x.status === 'done' && !x.files.length && String(x.brief.key ?? '').startsWith(`retest:${task.id}:`));
+  // asked and left as it was, or nobody could correct it, or asked often enough: asking again would go round for ever
+  const retests = d.state.tasks().filter((x) => x.kind === 'tests' && String(x.brief.key ?? '').startsWith(`retest:${task.id}:`));
+  const confirmed = retests.length >= RETESTS_MAX || retests.some((x) => x.status === 'failed' || (x.status === 'done' && !x.files.length));
   const step = afterTries(task, d.state.faults(), d.config.settings, confirmed);
   if (step.next === 'again' || step.next === 'strong') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, handover: await handover(p, task), used_before: task.used } }));
   if (step.next === 'tests') {
@@ -329,6 +354,7 @@ export async function next(p: Parts, id: string, why: string): Promise<void> {
   }
   if (step.next === 'book') return needsUser(p, id, `The plan is unclear: ${step.fault.message}`);
   if (step.next === 'stand-in') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, give_up: 'This screen could not be built yet.' } }));
+  if (await shortenTests(p, id)) return; // the tests that are right go in without the ones that are not
   return end(p, id, 'failed', why);
 }
 
@@ -356,7 +382,7 @@ export async function finish(p: Parts, id: string): Promise<void> {
   const task = d.state.task(id);
   const good = task.status === 'done';
   for (const f of d.state.faults()) {
-    if (f.status === 'open' && ((task.brief.faults as string[] | undefined)?.includes(f.id) || task.tries[f.id] !== undefined)) await d.state.saveFault({ ...f, status: good ? 'fixed' : task.status === 'cancelled' ? f.status : 'unfixed' });
+    if (f.status === 'open' && ((task.brief.faults as string[] | undefined)?.includes(f.id) || task.tries[f.id] !== undefined)) await d.state.saveFault({ ...f, status: good ? 'fixed' : task.status === 'cancelled' ? f.status : goesWithout(task) ? 'dropped' : 'unfixed' });
   }
   for (const f of d.state.findings()) if ((task.brief.findings as string[] | undefined)?.includes(f.id) && f.status === 'open') await d.state.saveFinding({ ...f, status: good ? 'fixed' : 'kept' });
   if (task.role === 'shared-fixer') await d.requests.settle(task, good ? 'done' : 'failed', task.outcome?.notes ?? null, good ? d.state.build().shared_revision : null);

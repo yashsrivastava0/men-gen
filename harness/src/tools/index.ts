@@ -13,6 +13,7 @@ import { grep } from './grep.ts';
 import { checkArgs } from './lib/args.ts';
 import { errorResult, ToolFail } from './lib/errors.ts';
 import { beforeCall, logCall } from './lib/log.ts';
+import { repairArgs } from './lib/repair.ts';
 import { cleanText } from './lib/text.ts';
 import type { Args, Session, ToolDeps, ToolSpec, WebSettings } from './lib/types.ts';
 import { logs } from './logs.ts';
@@ -44,7 +45,7 @@ function define(s: Session, spec: ToolSpec): ToolDefinition & { prepareArguments
   const prepare = (input: unknown): Args => (spec.prepare && input && typeof input === 'object' ? spec.prepare({ ...(input as Args) }) : input as Args);
   return {
     name: spec.name, description: spec.description, parameters: spec.parameters, mode: spec.mode, timeoutMs: spec.timeoutMs,
-    prepareArguments: prepare, // for a loop that checks arguments itself before it calls run
+    prepareArguments: (input) => repairArgs(spec.parameters, prepare(input)) as Args, // for a loop that checks arguments itself before it calls run
     async run(input, call) {
       const before = beforeCall(s);
       const answer = await (async (): Promise<ToolResult> => {

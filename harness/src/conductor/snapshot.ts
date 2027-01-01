@@ -1,6 +1,6 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
-import { FINAL, isOpen } from './decide/view.ts';
+import { FINAL, goesWithout, isOpen, keyOf } from './decide/view.ts';
 import { placeholderScreens } from './effects/verify.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
@@ -21,6 +21,19 @@ function tileState(tasks: TaskRecord[], screen: string, empty: Set<string>): Til
   if (t.status === 'done' || t.status === 'placeholder') return 'done';
   if (t.status === 'publishing' || t.status === 'blocked') return t.status;
   return t.step === 'checking' ? 'checking' : 'building';
+}
+
+/** What nobody tested or looked at, because the one who should have gave up: the app went on without it. */
+function without(tasks: TaskRecord[], titleOf: (screen: string) => string): string[] {
+  const newest = new Map(tasks.map((t) => [keyOf(t).split('~')[0]!, t]));
+  return [...newest.values()].flatMap((t) => {
+    const of = t.screen ? titleOf(t.screen) : t.area?.startsWith('calls/') ? `the ${t.area.slice(6)} calls` : t.title;
+    const gaveUp = goesWithout(t) && !t.brief.dispute && !t.brief.answers;
+    if (gaveUp && t.kind === 'tests') return [`No written tests for ${of}: only the checks made by code looked at it`];
+    if (gaveUp && t.kind === 'review') return [`Nobody reviewed the look: ${t.title} gave no answer`];
+    const left = t.status === 'done' ? t.brief.left_out as string[] | undefined : undefined;
+    return left?.length ? [`Tests left out for ${of}, not run: ${left.join(', ')}`] : [];
+  });
 }
 
 /** An approval asked again (after a change) replaces the earlier card, which is not shown again. */
@@ -64,6 +77,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
       never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
       stand_in: /stand.?in/i.test(model?.source.label ?? ''),
       gaps: [
+        ...without(ofApp, (id) => model?.screens[id]?.title || id),
         ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
         ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
         ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),

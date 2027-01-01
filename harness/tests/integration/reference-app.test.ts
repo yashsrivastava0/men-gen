@@ -8,6 +8,8 @@ import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
+import { chromium } from 'playwright';
+import { findBrowser } from '../../src/core/index.ts';
 import { createGenerators } from '../../src/generators/index.ts';
 import { assemble } from '../fixtures/reference-app/assemble.ts';
 
@@ -81,7 +83,7 @@ test('its calls keep their rules without a browser', async () => {
 
 test('its browser tests pass', async () => {
   expect(address, 'no app server, so the browser tests did not run').not.toBe('');
-  const { code, text } = await heavy(bin('playwright'), ['test'], { MDE_URL: address });
+  const { code, text } = await heavy(bin('playwright'), ['test'], { MDE_CHROMIUM: findBrowser(chromium.executablePath()) ?? '', MDE_URL: address });
   expect(code, text).toBe(0);
   const report = JSON.parse(await readFile(join(app, '.out/tests/report.json'), 'utf8')) as { stats: { expected: number; skipped: number; unexpected: number } };
   expect(report.stats).toMatchObject({ skipped: 0, unexpected: 0 });

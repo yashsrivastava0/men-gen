@@ -48,20 +48,23 @@ export function lockFolder(folder: string): () => void {
   mkdirSync(folder, { recursive: true });
   const path = join(folder, 'store.lock');
   for (let i = 0; i < 2; i++) {
-    try { writeFileSync(path, `${process.pid} ${startOf(process.pid)}`, { flag: 'wx' }); return () => rmSync(path, { force: true }); }
+    try { writeFileSync(path, `${process.pid} ${bornAt(process.pid)}`.trim(), { flag: 'wx' }); return () => rmSync(path, { force: true }); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
-    const [pid = 0, since = 0] = readFileSync(path, 'utf8').split(' ').map(Number);
-    // a number alone can be another process by now: each boxed server on Linux counts its processes from one again
-    if (isAlive(pid) && (!since || since === startOf(pid))) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
+    const [pid = 0, born = 0] = readFileSync(path, 'utf8').split(' ').map(Number);
+    if (isAlive(pid) && !isAnother(pid, born)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
     rmSync(path, { force: true });
   }
   throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
 }
-/** When a process started, as Linux counts it (the same number inside a box and outside); 0 where it cannot be read. */
-function startOf(pid: number): number {
+/**
+ * In a box with its own process list the numbers start again, so a killed server's number soon belongs to another program
+ * (or to this one). Linux says when a process began; 0 where that is not known, and then the number alone decides.
+ */
+function bornAt(pid: number): number {
   if (process.platform !== 'linux') return 0;
   try { return Number(readFileSync(`/proc/${pid}/stat`, 'utf8').split(')').at(-1)!.trim().split(' ')[19]) || 0; } catch { return 0; }
 }
+const isAnother = (pid: number, born: number): boolean => born > 0 && bornAt(pid) > 0 && bornAt(pid) !== born;
 function isAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0 || isZombie(pid)) return false;
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }

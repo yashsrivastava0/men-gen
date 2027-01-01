@@ -8,10 +8,11 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { chromium } from 'playwright';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { typedSpec } from '../../src/checks/typed/index.ts';
 import type { AppModel, ScreenModel } from '../../src/contracts/index.ts';
-import { sha256 } from '../../src/core/index.ts';
+import { findBrowser, sha256 } from '../../src/core/index.ts';
 import { createGenerators } from '../../src/generators/index.ts';
 import { assemble, loadReferenceModel } from '../fixtures/reference-app/assemble.ts';
 
@@ -137,7 +138,7 @@ beforeAll(async () => {
     '});', '',
   ].join('\n'));
   await writeFile(join(own, 'playwright.config.mjs'), `export default { testDir: ${JSON.stringify(own)}, testMatch: ['*.spec.ts'], workers: 1, retries: 0, timeout: 45000, expect: { timeout: 5000 },
-  grep: /TC-(1[789]|20) |the stored sound/, outputDir: ${JSON.stringify(join(own, 'files'))}, reporter: [['json', { outputFile: ${JSON.stringify(join(own, 'report.json'))} }]] };\n`);
+  grep: /TC-(1[789]|20) |the stored sound/, outputDir: ${JSON.stringify(join(own, 'files'))}, reporter: [['json', { outputFile: ${JSON.stringify(join(own, 'report.json'))} }]], use: { launchOptions: { executablePath: ${JSON.stringify(findBrowser(chromium.executablePath()) ?? '')} } } };\n`);
 }, 180_000);
 
 afterAll(async () => {

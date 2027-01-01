@@ -76,7 +76,10 @@ export async function rollBack(d: GateDeps, preview: Preview, pub: PublicationRe
   await d.probe?.('live-back');
   // the record must follow live even when the preview cannot be put back: a record behind it blocks every later publish
   let stuck = '';
-  try { await preview.rollback(pub, head); } catch (error) { stuck = ` (the preview did not come back: ${messageOf(error)})`; }
+  try { await preview.rollback(pub, head); } catch (error) {
+    stuck = ` (the preview did not come back: ${messageOf(error)})`;
+    d.state.log({ kind: 'error', result: 'fail', what: 'the preview did not come back after going back', why: messageOf(error) });
+  }
   await d.state.addPublication(line(d, pub, { state: 'rolled_back', commit: head, why: `undid ${broken.slice(0, 12)}: ${why}${stuck}`.slice(0, 500) }));
   d.state.emit('rolled_back', { publication: pub.id, why: `${why}${stuck}`.slice(0, 300) });
 }

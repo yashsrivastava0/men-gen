@@ -1,11 +1,14 @@
 /** What a build with Meta's key alone sends, and what it makes of the answers. A fake transport: nothing leaves the machine. */
+import { spawn } from 'node:child_process';
+import { createServer, type AddressInfo } from 'node:net';
+import { join } from 'node:path';
 import { normalizeContext } from '@earendil-works/pi-ai';
 import type { Api, AssistantMessage, AssistantMessageEventStream, Model, TranscriptContext } from '@earendil-works/pi-ai';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../../src/config/index.ts';
 import type { CallIdentity, JobName } from '../../../src/contracts/index.ts';
 import { JOBS } from '../../../src/contracts/index.ts';
-import { FakeClock } from '../../../src/core/index.ts';
+import { FakeClock, HARNESS_ROOT } from '../../../src/core/index.ts';
 import { createModelPort } from '../../../src/models/index.ts';
 import { fakeState, until, who } from './helpers.ts';
 
@@ -61,6 +64,19 @@ describe('a request to Meta', () => {
 });
 
 describe('the answer of Meta', () => {
+  it('too many requests, as it words it, and a name it does not know', async () => {
+    const say = (status: number, error: object) => world(() => new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json' } }));
+    const busy = say(429, { code: 'rate_limit_exceeded', message: 'Output token rate limit exceeded. Try lowering max_output_tokens to reduce reserved capacity. Please retry after a brief wait.', type: 'rate_limit_error' });
+    const reply = await busy.call('screen');
+    expect(busy.port.sort(reply)).toBe('try_again');
+    // the limit is counted by the minute and this answer names no time: five tries must outlast one
+    const waits = [1, 2, 3, 4, 5].map((n) => busy.port.waitBeforeRetry('try_again', n, reply.errorMessage)!);
+    expect(waits.reduce((a, b) => a + b, 0)).toBeGreaterThan(60_000);
+    expect(busy.port.waitBeforeRetry('try_again', 1, '500 server error')).toBe(1_000);
+    const unknown = say(404, { code: 'model_not_found', message: 'The requested model was not found.' });
+    const no = await unknown.call('screen');
+    expect(unknown.port.plainWords!(unknown.port.sort(no), no.errorMessage!)).toMatch(/no model of this name/);
+  });
   it('puts the cached tokens in the ledger and prices them as cached', async () => {
     const w = world(answer(USAGE));
     await w.call('screen');
@@ -85,5 +101,28 @@ describe('the answer of Meta', () => {
     expect(w.port.sort(reply)).toBe(problem);
     expect(w.port.waitBeforeRetry(problem as 'key', 1, reply.errorMessage)).toBeNull();
     expect(w.port.plainWords!(problem as 'key', reply.errorMessage!)).toMatch(words);
+  });
+});
+
+describe('the proxy of the machine', () => {
+  it('is used by itself for a live port, and never for this machine', async () => {
+    const asked: string[] = [];
+    const proxy = createServer((socket) => socket.once('data', (head) => { asked.push(String(head).split('\r\n')[0]!); socket.destroy(); }));
+    await new Promise<void>((done) => proxy.listen(0, '127.0.0.1', done));
+    const url = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`;
+    try {
+      const code = `import { createServer } from 'node:http'; import { useProxy } from ${JSON.stringify(join(HARNESS_ROOT, 'src/core/index.ts'))};
+        useProxy();
+        const here = createServer((_, r) => r.end('direct')); await new Promise((done) => here.listen(0, '127.0.0.1', done));
+        console.log(await (await fetch('http://127.0.0.1:' + here.address().port)).text());
+        await fetch('https://vendor.example/v1').catch(() => undefined); process.exit(0);`;
+      const child = spawn(process.execPath, ['--input-type=module', '-e', code], { env: { PATH: process.env['PATH'], HTTPS_PROXY: url, HTTP_PROXY: url }, stdio: ['ignore', 'pipe', 'inherit'] });
+      let said = '';
+      child.stdout.on('data', (c) => { said += String(c); });
+      await new Promise((done) => child.once('close', done));
+      expect([said.trim(), ...asked]).toEqual(['direct', 'CONNECT vendor.example:443 HTTP/1.1']);
+    } finally {
+      proxy.close();
+    }
   });
 });

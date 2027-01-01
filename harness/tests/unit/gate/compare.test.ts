@@ -4,6 +4,7 @@ import { checklist } from '../../../src/checks/checklist.ts';
 import type { AppModel, ModelPort, ScreenModel } from '../../../src/contracts/index.ts';
 import { systemClock } from '../../../src/core/index.ts';
 import { createGate, type GateDeps } from '../../../src/gate/index.ts';
+import { answerOf } from '../../../src/gate/judge/compare.ts';
 import { createModelPort, createPracticeModel, type PracticeRequest } from '../../../src/models/index.ts';
 import { fakeState, testConfig } from '../models/helpers.ts';
 import { world, type World } from './world.ts';
@@ -63,7 +64,14 @@ describe('a test writer’s money test', () => {
   });
   test('is not passed on an answer nobody can read', async () => {
     const { verdict } = await judging(second('These look mostly fine to me.'))();
-    expect([verdict.verdict, w.calls.moves]).toEqual(['did-not-run', 0]);
+    expect([verdict.verdict, w.calls.moves, asked.length]).toEqual(['did-not-run', 0, 2]); // asked once more, in plainer words
+    expect(text(asked[1]!)).toContain('nothing else');
+  });
+  test('the answer of a talkative model is read only where it is clear', () => {
+    const ids = new Set(['SCR-1.t1']);
+    expect(answerOf('I compared every line.\n\n**yes**', ids)).toEqual([]);
+    expect(answerOf('- **WRONG** `SCR-1.t1`: expects 21', ids)).toHaveLength(1);
+    for (const unclear of ['yes, but the fee is off', 'yes\nThe fee is off.', 'WRONG SCR-9.t9: no such line\nyes', 'no']) expect(answerOf(unclear, ids), unclear).toBeNull();
   });
   test('is not passed when no second model is connected', async () => {
     const { verdict } = await judging(undefined)();

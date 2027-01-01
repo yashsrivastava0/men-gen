@@ -4,8 +4,9 @@ import { join } from 'node:path';
 import { HARNESS_ROOT, redact, sha256, writeAtomic } from '../../core/index.ts';
 import type { Session } from './types.ts';
 
-export const MAX_LINES = 2000;
-export const MAX_BYTES = 50 * 1024;
+export const MAX_LINES = 600;
+/** About 4,500 tokens: a result is read again with every later turn, and the whole text is one read away. */
+export const MAX_BYTES = 16 * 1024;
 /** One read of a file: about 7,000 tokens. The rest comes with offset. */
 export const READ_BYTES = 24 * 1024;
 /** One read of the whole book or app model: a worker's package already holds its part of them. */

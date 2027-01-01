@@ -56,6 +56,7 @@ export const otherModelHelps = (problem: VendorProblem, message: string): boolea
 /** What a person is told when a vendor's answer stops the work, and what to do. null: nothing better than the error itself. */
 export function plainWords(problem: VendorProblem, message: string): string | null {
   if (/^error (total|budget)/.test(message)) return null; // our own limits say it themselves
+  if (has(message, /model_not_found|requested model was not found/i)) return 'The AI service has no model of this name. Correct the name in config/settings.yaml or config/models.yaml.';
   if (problem === 'billing') return 'The AI service wants to be paid first: the account has no credit left, its billing is not set up, or its free allowance is used up. Add credit there, then resume.';
   if (has(message, SAFETY_ID)) return 'The AI service did not accept the safety identifier of the request (safety_identifier). The harness sends a random one for each build, nothing personal. Look for a notice in the account at the AI service, then resume.';
   if (problem === 'key') return 'The AI service did not accept the key. Check the key in the .env at the top of the repository, then resume.';
@@ -63,11 +64,14 @@ export function plainWords(problem: VendorProblem, message: string): string | nu
   return null;
 }
 
-/** What the server asked for, else 1 s doubling with jitter. null: do not wait, go to the backup or stop. */
+/**
+ * What the server asked for, else 1 s doubling with jitter; four times that for too many requests, a limit that is
+ * counted by the minute. null: do not wait, go to the backup or stop.
+ */
 export function waitMs(problem: VendorProblem, attempt: number, message: string, retry: { per_request: number; first_wait_s: number; max_wait_s: number }, jitter: number): number | null {
   if (problem !== 'try_again' && problem !== 'ramp' && problem !== 'offline') return null;
   if (/^error (outage|busy)/.test(message) || attempt > retry.per_request) return null;
   const asked = /\[retry after (\d+) ms\]/.exec(message)?.[1];
-  const wait = asked ? Number(asked) : retry.first_wait_s * 1000 * 2 ** (attempt - 1) * (problem === 'ramp' ? 4 : 1) * (0.75 + jitter * 0.5);
+  const wait = asked ? Number(asked) : retry.first_wait_s * 1000 * 2 ** (attempt - 1) * (problem === 'ramp' || has(message, ...RATE) ? 4 : 1) * (0.75 + jitter * 0.5);
   return wait > retry.max_wait_s * 1000 ? null : Math.ceil(wait);
 }

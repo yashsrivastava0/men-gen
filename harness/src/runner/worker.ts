@@ -19,7 +19,8 @@ const OVER = new Set(['blocked', 'done', 'placeholder', 'failed', 'cancelled']);
 /** One line for a read or a search that worked, so the next conversation knows without doing it again. */
 export function seen(name: string, input: Record<string, unknown>, text: string): string | null {
   const head = text.split('\n')[0]!;
-  if (name === 'read') return head.replace(/\s+/g, ' ');
+  // one call may read several files: each has its own head line
+  if (name === 'read') return (text.match(/^\S+ {2}(?:lines \d+-\d+ of \d+|picture, .*)$/gm) ?? [head]).slice(0, 8).join('; ').replace(/ +/g, ' ');
   if (name === 'glob') return `glob ${String(input.pattern)}: ${text.split('\n').length} found`;
   if (name !== 'grep') return null;
   const files = [...new Set([...text.matchAll(/^([^\n:]+):\d+:/gm)].map((m) => m[1]!))];
@@ -264,7 +265,7 @@ export class Conversation {
         this.nudges += 1;
         if (this.nudges > 2) return { kind: 'stalled', why: 'The worker answered without calling a tool, after two reminders.' };
         hints.push(said ? 'Call a tool through the tool interface, or end with `done` or `cannot`.' : 'Your reply was empty. Continue: call a tool, or end with `done` or `cannot`.');
-      }
+      } else this.nudges = 0; // in a row, as with cut replies: a long task may think aloud now and then
     }
     const circle = this.stuck.turn();
     if (circle?.stop) return { kind: 'stalled', why: circle.say };

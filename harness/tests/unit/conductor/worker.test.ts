@@ -5,7 +5,7 @@ import type { TaskRecord } from '../../../src/contracts/index.ts';
 
 describe('the answer of a worker (design 4.2, 4.12)', () => {
   it('keeps the words a worker gave for what it cannot do: that is what the user is asked about', async () => {
-    const task = { id: 't', attempt: 1, status: 'running', outcome: { kind: 'cannot', say: 'The book names no time.' }, brief: {} } as unknown as TaskRecord;
+    const task = { id: 't', attempt: 1, status: 'running', outcome: { kind: 'cannot', say: 'The book names no time.' }, brief: { strong: true } } as unknown as TaskRecord;
     const patched: Partial<TaskRecord>[] = [];
     const p = {
       d: { state: { task: () => task, log: () => {}, questions: () => [], leases: { release: async () => {} } } },

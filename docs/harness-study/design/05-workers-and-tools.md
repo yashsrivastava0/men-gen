@@ -185,7 +185,7 @@ Turn and money caps are per role (`task.turns_max`, `task.cost_max`); the figure
 | `find_image` | in order | 60 s | up to 6 lines | `busy`, nothing found |
 | `done` | in order, ends | 900 s for `check`; the wait for the gate is not timed | the gate's verdict | `did-not-run`, `not_run` |
 | `cannot` | in order, ends | 10 s | accepted or refused | `bad_args` (no book line) |
-| `bash` | in order | 120 s, max 600 s | head and tail, 50 KB | `timeout`, exit code |
+| `bash` | in order | 120 s, max 600 s | head and tail, 16 KB | `timeout`, exit code |
 | `logs` | in order | 10 s | 100 lines | `not_found` (no trial yet) |
 | `ask_user` | in order, waits | none; saved | the answer | `bad_args` |
 | `report` | in order | 10 s | a finding number | `bad_args` |
@@ -206,7 +206,7 @@ frontend/screens/SCR-006/Screen.tsx  lines 1-120 of 212
 
 **`glob`** `{ pattern, path?, limit? }`. Result: sorted paths, one a line (`frontend/kit/Button.tsx`).
 
-**`edit`** `{ path, edits: [{ oldText, newText }] }`. Pi's code, copied. All edits match the file as it was before the call; they may not overlap. One change: Pi falls back to a loose match (quotes, dashes, trailing spaces) and can rewrite typed characters in the lines it touches. **We switch that off.** Line endings and byte-order mark are kept.
+**`edit`** `{ path, edits: [{ oldText, newText }] }`. Pi's code, copied. All edits match the file as it was before the call; they may not overlap. Exact first; else whole lines whose spaces, quotes or dashes differ, put in with the file's own indent. What fits is done, what does not is named with the nearest lines. Line endings and byte-order mark are kept. **Since Phase 6 arguments are repaired when their meaning is clear** (`src/tools/lib/repair.ts`): other tools' names (`old_string`, `file_path`), one value for a list, JSON sent as text, code fences round a file, a folder in front of the app's path. A refused write or edit of an unread file brings the file along.
 
 ```text
 edited frontend/screens/SCR-006/Screen.tsx: 2 places (lines 14-19, 40)

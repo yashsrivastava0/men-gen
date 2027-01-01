@@ -42,8 +42,8 @@ const settle = async (): Promise<void> => { for (let i = 0; i < 50; i += 1) awai
 
 describe('a task that stops with a question (B1)', () => {
   for (const kind of ['cannot', 'refused'] as const) {
-    it(`gives its files back when the worker ended with ${kind}, and keeps its copy`, async () => {
-      const f = fake(record({}));
+    it(`gives its files back when the strong worker ended with ${kind}, and keeps its copy`, async () => {
+      const f = fake(record({ brief: { strong: true } }));
       await afterWorker(f.p, 't', 1, { kind, why: 'no', used: record({}).used, lastResults: [] });
       expect(f.task()).toMatchObject({ status: 'needs_user', holds_lease: false, copy: '/work/t', brief: { let_go: true } });
       expect(f.released).toEqual(['t']);

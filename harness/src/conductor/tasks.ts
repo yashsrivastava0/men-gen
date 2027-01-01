@@ -1,9 +1,9 @@
 /** Makes task records and changes them. A change is always read, patched and saved without a wait in between. */
 import type { Clock, RoleDefinition, RoleName, StateStore, TaskRecord } from '../contracts/index.ts';
-import { contains, newId } from '../core/index.ts';
+import { newId } from '../core/index.ts';
 import { byKey, type NewTask, type View } from './decide/view.ts';
 
-const KEPT = 'This work was written before and is still in your folders. It was not found wrong: the machine failed while it was checked or published. Do not write it again. Run `check`, correct only what it names, then call `done`.';
+const HANDED_ON = 'An earlier worker wrote the files in your folders and was stopped by something that was not its fault. Look at them, finish what is missing and call done. Do not start anew.';
 
 export class Tasks {
   private readonly state: StateStore;
@@ -52,23 +52,21 @@ export class Tasks {
   }
 
   /**
-   * "Try again" is a new task that points to the old one (gap 11). Work that was blocked because a check did not run was
-   * never judged wrong: the new task goes on in the old one's copy, instead of writing it all again.
+   * "Try again" is a new task that points to the old one (gap 11). One that was blocked had no fault of its own (a check could
+   * not run, the builder broke): the new one goes on over its files, or they would be paid for twice.
    */
   async again(id: string): Promise<TaskRecord> {
     const old = this.state.task(id);
     const base = String(old.brief.key ?? old.id).split('~')[0]!;
     const n = this.state.tasks().filter((t) => String(t.brief.key ?? '').split('~')[0] === base).length + 1;
-    const keeps = old.status === 'blocked' && old.brief.not_run === true && !old.brief.placeholder && old.copy !== null && !old.change && old.files.length + old.model_ops.length > 0;
-    const mine = old.files.filter((f) => old.lease.some((l) => contains(l, f.path))); // a file outside its folders may be why it was refused
-    if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false, ...(keeps ? { copy: null } : {}) });
-    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, not_run: _nr, ...brief } = old.brief;
+    const goesOn = old.status === 'blocked' && old.change === null && old.copy !== null && old.files.length + old.model_ops.length > 0;
+    if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false, ...(goesOn ? { copy: null } : {}) });
+    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, ...brief } = old.brief;
     return this.fromPartial({
       kind: old.kind, role: old.role, phase: this.state.build().phase === old.phase ? old.phase : this.state.build().phase, title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
       place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id,
-      ...(keeps ? { copy: old.copy, files: mine, model_ops: old.model_ops, base_commit: old.base_commit } : {}),
-      // `let_go`: others may have published the same files meanwhile; the worker's start looks (`overtaken`)
-      brief: { ...brief, key: `${base}~${n}`, ...(keeps ? { let_go: true, handover: KEPT } : {}) },
+      ...(goesOn ? { copy: old.copy, base_commit: old.base_commit, files: old.files, model_ops: old.model_ops, tries: old.tries, done_failures: old.done_failures } : {}),
+      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
     });
   }
 }

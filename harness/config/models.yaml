@@ -59,7 +59,8 @@ gemini-3.5-flash-lite:
   levels: [low, medium, high]
   price: {input: 300000, output: 2500000, read: 30000, write_short: 300000, write_long: 300000}
 # Meta Model API: Meta's own service has the Muse models and no Llama (see the end of this file). Prices: Meta's page on
-# 2027-01-01; windows, largest answers and levels: the catalogue of the installed pi-ai 1.12.0. Not yet tried live.
+# 2027-01-01; windows, largest answers and levels: the catalogue of the installed pi-ai 1.12.0. Tried live
+# on 2027-01-02: several tool calls in one reply, pictures, the cache, every level.
 muse-spark-1.3: &muse
   vendor: meta
   window: 1048576
@@ -73,6 +74,7 @@ muse-spark-1.3: &muse
   price: {input: 1250000, output: 4250000, read: 150000, write_short: 1250000, write_long: 1250000}
 muse-ember-1.1:
   <<: *muse
+  silence_s: 120             # it writes 350 tokens a second: longer quiet is a dead stream, not thinking
   price: {input: 70000, output: 350000, read: 2000, write_short: 70000, write_long: 70000}
 muse-wonder-1.0:             # Meta's dearest: in no default list, name it to use it
   <<: *muse
