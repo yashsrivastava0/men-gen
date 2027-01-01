@@ -27,6 +27,16 @@ function pageMotionOf(look: AppModel['look']): NonNullable<AppModel['look']['pag
   return 'rise';
 }
 
+/** Every app has four motion styles (M5). One the look does not give is a plain one; a look's own fourth keeps its name. */
+const PLAIN_MOTION = { enter: { ms: 260, easing: 'ease-out' }, press: { ms: 100, easing: 'ease-out' }, confirm: { ms: 360, easing: 'ease-out' }, special: { ms: 520, easing: 'spring' } };
+
+function motionOf(look: AppModel['look']): Record<string, { ms: number; easing: string }> {
+  const given = Object.fromEntries(look.motion.map((style) => [style.name, { ms: style.duration_ms, easing: style.easing }]));
+  const ownSpecial = Object.keys(given).some((name) => !['enter', 'press', 'confirm', 'swap'].includes(name));
+  const missing = Object.entries(PLAIN_MOTION).filter(([name]) => !given[name] && !(name === 'special' && ownSpecial));
+  return { ...given, ...Object.fromEntries(missing) };
+}
+
 /** LookSpec of template/runtime/contract.ts, which the runtime reads. The first font of a role wins. */
 function lookSpec(model: AppModel) {
   const { look } = model;
@@ -38,7 +48,7 @@ function lookSpec(model: AppModel) {
     fonts,
     corner: look.corner,
     spacing: look.spacing,
-    motion: Object.fromEntries(look.motion.map((style) => [style.name, { ms: style.duration_ms, easing: style.easing }])),
+    motion: motionOf(look),
   };
 }
 

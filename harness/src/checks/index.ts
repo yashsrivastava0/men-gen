@@ -11,11 +11,12 @@ import { faultsOf, report } from './faults.ts';
 import { fingerprint } from './fingerprint.ts';
 import { runHouseRules, themeNames } from './house/index.ts';
 import { spokenValues } from './house/words.ts';
+import { momentProblems } from './moments.ts';
 import { Resolver } from './resolve.ts';
 import { openSource, type SourceView } from './source.ts';
 import { lintFiles } from './steps/lint.ts';
 import { parseFile } from './steps/parse.ts';
-import { TypeChecks } from './steps/types.ts';
+import { TypeThreads } from './steps/types-threads.ts';
 import { unitTests } from './steps/unit.ts';
 import { lintTests } from './tests-lint.ts';
 import { reportText, verdictOf } from './text.ts';
@@ -93,6 +94,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
       else if (isStarter(main.text)) starter(main.path);
       else out.push(...checkScreen(s.model, screen, files));
     }
+    // of the worker who writes the screen only: an app built before this rule still publishes and restores
+    if (!s.whole) out.push(...await momentProblems(s.model, s.appDir, screens, (path) => readFile(join(s.appDir, path), 'utf8').catch(() => null), isStarter));
     for (const v of views) {
       const kind = kindOf(v.path);
       if (kind === 'screen' || kind === 'test') continue;
