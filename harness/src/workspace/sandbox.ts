@@ -34,6 +34,16 @@ function real(path: string): string {
 const quoted = (path: string): string => `"${real(path).replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 const folders = (paths: string[]): string => paths.map((p) => `(subpath ${quoted(p)})`).join(' ');
 
+/**
+ * The one file of the libraries a bundle writes: Uniwind keeps the colour names of the app's theme (all set to `unset`)
+ * in its own package, through a temporary file beside it. Without this, no app that loads global.css can be built.
+ */
+function themeNames(libraries: string): string {
+  const folder = real(join(libraries, 'uniwind'));
+  const spelled = folder.replace(/[.^$*+?()[\]{}|\\]/g, '\\$&').replaceAll('"', '.');
+  return `(literal ${quoted(join(folder, 'uniwind.css'))}) (regex #"^${spelled}/\\.uniwind\\.css\\.[0-9]+\\.[0-9a-f]+\\.tmp$")`;
+}
+
 /** The last rule that matches wins, so the order is: open, closed, opened again for this process, closed for good. */
 export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: string[]; temp: string }): string {
   const home = homedir();
@@ -46,7 +56,7 @@ export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: st
     `(allow file-read-data ${folders([o.paths.root])})`,
     `(deny file-read-data ${folders([o.paths.state])})`,
     `(allow file-read-data ${folders(mine)})`,
-    `(allow file-write* ${folders(mine)} (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/fd/"))`,
+    `(allow file-write* ${folders(mine)} ${themeNames(o.paths.libraries)} (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper") (regex #"^/dev/fd/"))`,
     `(deny file-write* ${folders([join(o.cwd, '.git')])})`,
     `(deny file-read-data ${folders([join(o.cwd, '.git')])})`,
     '(deny file-read-data (regex #"/\\.env(\\.[^/]*)?$"))',

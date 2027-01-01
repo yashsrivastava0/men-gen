@@ -89,7 +89,7 @@ export function Field(props: FieldProps) {
       <View
         className={className}
         style={[
-          { flexDirection: 'row', alignItems: long ? 'flex-start' : 'center', gap: theme.space(0.5), minHeight: 48, paddingHorizontal: theme.space(0.75), borderRadius: theme.corner, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.onError : theme.tone.quiet },
+          { flexDirection: 'row', alignItems: long ? 'flex-start' : 'center', gap: theme.space(0.5), minHeight: 48, paddingHorizontal: theme.space(1.5), borderRadius: theme.radius.m, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.onError : theme.tone.quiet },
           className?.includes('bg-') ? null : { backgroundColor: locked ? theme.tone.disabled : theme.tone.ground },
           boxStyle, focus.ring,
         ]}

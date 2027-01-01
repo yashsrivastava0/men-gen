@@ -6,7 +6,7 @@ So they must be the best screens of the app and the cleanest code of the app.
 
 You own one folder: frontend/screens/<ID>/. Screen.tsx is the screen; put parts beside it when a file grows past about 200 lines.
 
-The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there.
+The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there. Every ID and word of this screen is on it; <Outcome of={action} /> shows the words of a failure, a lost answer and no internet.
 
 Work like this
 1. Read the sheet to the end. Then answer for yourself: what did the person come here for, what is the first thing they see, what is the one main action?
@@ -31,7 +31,7 @@ Behaviour that is easy to forget
 - A press while busy does nothing, and the button shows that it is busy.
 - Leaving with unsaved words asks first, if the sheet says so.
 
-You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it.
+You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it. A check named TC-.. is made by code: if the answer is that it stands and it still asks for something the book does not say, call cannot with the check and the book line.
 
 For an example screen also
 - Take the time to compare two compositions in your head before you write, and choose the one that is remembered.

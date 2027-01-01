@@ -11,6 +11,7 @@ import { knownIds } from './house/acting.ts';
 import { pluralWords } from './house/words.ts';
 import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
+import { showsSaved } from './typed/index.ts';
 
 const LINE = /\b((?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-\d+)/g;
 
@@ -20,9 +21,22 @@ function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
   for (const s of Object.values(model.screens)) {
     knownIds(s).forEach((i) => { ids.add(i); lines.add(i); });
     Object.keys(s.tests).forEach((t) => lines.add(fullId(s.id, t)));
+    Object.keys(s.modes).forEach((m) => lines.add(`${s.id}.mode.${m}`));
   }
   for (const [id, j] of Object.entries(model.journeys)) [id, ...j.done_when.map((d) => fullId(id, d.id)), ...j.branches.map((b) => fullId(id, b.id))].forEach((l) => lines.add(l));
   return { lines, ids };
+}
+
+/** The screen's required needs that a starting state gives no value for. A file that is no JSON is another rule's. */
+function unopened(text: string, sheet: AppModel['screens'][string] | undefined): string[] {
+  const needs = sheet?.needs.filter((n) => n.required).map((n) => n.name) ?? [];
+  if (!needs.length) return [];
+  try {
+    const values = (JSON.parse(text) as { route?: { values?: Record<string, unknown> } }).route?.values ?? {};
+    return needs.filter((n) => values[n] === undefined);
+  } catch {
+    return [];
+  }
 }
 
 export async function lintTests(appDir: string, model: AppModel, screen: string | null, max: number | null): Promise<Problem[]> {
@@ -33,12 +47,25 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
   const words = new Set([...Object.values(model.words), pluralWords(model.words)].flatMap((w) => Object.keys(w)));
   const say = (file: string, line: number | null, message: string, symbol: string | null = null) => out.push(problem('TL', file, line, message, { symbol, ...(screen ? { screen } : {}) }));
 
-  for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) for (const why of stateProblems(await readFile(join(appDir, path), 'utf8'), model)) say(path, null, why);
+  for (const path of files.filter((f) => /\/states\/[^/]+\.json$/.test(f))) {
+    const text = await readFile(join(appDir, path), 'utf8');
+    for (const why of stateProblems(text, model)) say(path, null, why);
+    // a screen opened with values: a state without them opens it empty, and every check made by code fails for that
+    const missing = unopened(text, model.screens[path.split('/')[1]!]);
+    if (missing.length) say(path, null, `This starting state does not say what the screen opens with. Add "route": {"name": …, "values": {${missing.map((n) => `"${n}": <an ID of your rows>`).join(', ')}}}. For a "not found" world give an ID that no row has.`);
+  }
+
+  // screens that still hold the placeholder made by code: only their title is there
+  const unbuilt = new Set<string>();
+  for (const id of Object.keys(model.screens)) {
+    if (/^export const isStub = true;/m.test(await readFile(join(appDir, 'frontend/screens', id, 'Screen.tsx'), 'utf8').catch(() => ''))) unbuilt.add(id);
+  }
 
   let count = 0;
   const tested = new Set<string>(); // the lines and records some test names
   for (const path of files.filter((f) => /\.(spec|test)\.[jt]sx?$/.test(f))) {
     const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
+    const ownScreen = /^tests\/(SCR-[^/]+)\//.exec(path)?.[1];
     file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
     walk(file.sf, (n) => {
       if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
@@ -51,6 +78,12 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
       if (arg && isStringy(arg)) {
         if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.`, arg.text);
+        // a screen's tests run while it is built: a part of a screen built later is never there
+        const at = arg.text.split(':')[0]!;
+        const other = at.split('.')[0]!;
+        if (ownScreen && (last === 'id' || last === 'type') && other !== ownScreen && unbuilt.has(other) && at !== `${other}.title`) {
+          say(path, file.line(n), `${other} is not built yet, so "${at}" is not there when ${ownScreen} is tested. After a jump expect (await phone.screen()).screen to be "${other}", and check what was saved with world.data or world.as(user).call.`, arg.text);
+        }
         if (/^(say|words)$/.test(name) && !words.has(arg.text)) say(path, file.line(n), `There is no word "${arg.text}".`, arg.text);
         if (name === 'world.load') {
           const cut = arg.text.lastIndexOf('/');
@@ -69,6 +102,18 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     });
   }
   const sheet = screen ? model.screens[screen] : undefined;
+  if (sheet?.needs.some((n) => n.required) && files.length && !files.includes(`tests/${screen}/states/typical.json`)) {
+    say(`tests/${screen}/`, null, `This screen is opened with ${sheet.needs.map((n) => n.name).join(', ')}, so the checks made by code need its everyday world. Write tests/${screen}/states/typical.json, with those under route.values.`);
+  }
+  // The checks made by code load their worlds by name. One that nobody wrote is not run, so the writer may not leave it.
+  if (sheet && files.length) {
+    const has = (name: string): boolean => files.includes(`tests/${screen}/states/${name}.json`);
+    for (const [mode, { when }] of Object.entries(sheet.modes).sort()) {
+      const line = `${screen}.mode.${mode}`;
+      if (!has(mode) && !tested.has(line)) out.push(problem('TL', `tests/${screen}/`, null, `Nothing shows the mode "${mode}"${when ? ` (${when})` : ''}, so no check can look at it. Write tests/${screen}/states/${mode}.json (a slow call: "delay"; a call that fails: "fail"). If only a touch on the screen reaches this mode, write no file for it: write a test that gets there by touching and starts its title with ${line}.`, { symbol: line, book_lines: [line], screen: screen! }));
+    }
+    if (showsSaved(model, screen!) && !has('second')) say(`tests/${screen}/`, null, `This screen shows saved data, and one check opens it with other data to see that what it shows is not written into the code. Write tests/${screen}/states/second.json: another person, or other or changed rows, so that the screen shows something else than in its everyday world.`, 'second');
+  }
   for (const need of sheet ? neededTests(model, sheet) : []) {
     if (!tested.has(need.id)) out.push(problem('TL', `tests/${screen}/`, null, `No test names ${need.id}, which needs one (${need.why}). Start a test's title with ${need.id}; it may not be left out.`, { symbol: need.id, book_lines: [need.id], screen: screen! }));
   }

@@ -1,0 +1,9 @@
+# OpenRouter's free models only. Needs OPENROUTER_API_KEY. 50 requests a day without bought credits: enough for
+# `check` and a few small tasks, not for a whole build. Use with --settings.
+tiers:
+  strong: ["particle-ai/particle-1:free", "google/gemma-4-31b-it:free"]
+  middle: ["particle-ai/particle-1:free", "google/gemma-4-31b-it:free"]
+  cheap:  ["google/gemma-4-31b-it:free", "particle-ai/particle-1:free"]
+  other:  ["google/gemma-4-31b-it:free", "particle-ai/particle-1:free"]
+workers: {max: 1}
+retry:   {per_request: 8, first_wait_s: 5, max_wait_s: 600}

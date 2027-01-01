@@ -30,6 +30,7 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
   const steps: Steps = { lines: [], sent: new Set() };
 
   if (person && (signsIn(model, name) || renewsSignIn(model, name))) signInSteps(a, steps);
+  else if (sendsSignInCode(model, name)) sendSteps(a, steps);
   else {
     groupSteps(a, steps, group);
     if (sense.kind === 'list') listSteps(a, steps);
@@ -336,6 +337,29 @@ function otherSteps(a: Around, name: string, s: Steps): void {
 
 // ------------------------------------------------------------------ demo sign-in (design 3.5)
 
+const CONTACT = /e_?mail|phone(_number)?$/;
+const CODE_INPUT = /code|digits|otp|pin/;
+
+/** The call that asks for a sign-in code: open to everybody, given only an address, and another call signs in with a code. */
+function sendsSignInCode(model: AppModel, name: string): boolean {
+  const call = model.calls[name]!;
+  const sent = Object.keys(call.in).filter((n) => !call.in[n]!.of);
+  if (call.sign_in || !call.writes || signsIn(model, name) || sent.length !== 1 || !CONTACT.test(sent[0]!)) return false;
+  return Object.entries(model.calls).some(([other, c]) => signsIn(model, other) && Object.keys(c.in).some((n) => CODE_INPUT.test(n)));
+}
+
+function sendSteps(a: Around, s: Steps): void {
+  const to = Object.keys(a.call.in).find((n) => !a.call.in[n]!.of)!;
+  const many = code(a.call, /too_many|_limit$/, 429);
+  if (many) {
+    s.sent.add(many);
+    s.lines.push(`  if ((await send.codesSent({ to: ${dot('input', to)}, minutes: 10 })) >= 5) return fail(${q(many)});`);
+  }
+  const server = code(a.call, /^server/, 500);
+  if (server) s.sent.add(server);
+  s.lines.push(`  const made = await send.code({ to: ${dot('input', to)}, by: ${/mail/.test(to) ? "'mail'" : "'sms'"} });`, `  if (!made.ok) return fail(${q(server ?? 'failed')});`);
+}
+
 /** Signing in is finding or making a demo person. A code that was asked for must be the one that was sent. */
 function signInSteps(a: Around, s: Steps): void {
   const person = a.person!;
@@ -346,6 +370,14 @@ function signInSteps(a: Around, s: Steps): void {
   const digits = inputs.find(([n]) => /code|digits|otp|pin/.test(n));
   const field = known && (a.model.things[person]!.fields[known[0]]?.name ?? (refOf(a.model, known[1].ref)?.thing === person ? refOf(a.model, known[1].ref)!.field : null));
   const at = digits && refOf(a.model, digits[1].ref);
+  // no thing of the book keeps a sent code: the server does
+  const kept = !!digits && !!known && CONTACT.test(known[0]) && !(at && at.thing !== person) && Object.keys(a.model.calls).some((name) => sendsSignInCode(a.model, name));
+  if (kept) {
+    s.lines.push(`  const checked = await send.checkCode({ to: ${dot('input', known[0])}, code: ${dot('input', digits[0])} });`);
+    const old = code(a.call, /expired|too_old/);
+    if (old) s.lines.push(`  if (checked === 'expired') ${refuse(s, old, 'too old')}`);
+    s.lines.push(`  if (checked !== 'ok') ${refuse(s, wrong ?? 'wrong_sign_in', 'wrong code')}`);
+  }
   if (at && known && at.thing !== person) {
     const codeField = Object.keys(a.model.things[at.thing]!.fields).find((n) => n === known[0]);
     if (codeField) {

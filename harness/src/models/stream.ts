@@ -9,15 +9,18 @@ import type { Limiter, Ticket } from './limiter.ts';
 import type { Money } from './money.ts';
 import type { PracticeModel } from './practice/model.ts';
 import { costOf, estimateTokens, worstCase } from './price.ts';
+import { totalSetting, type VendorTotals } from './totals.ts';
 import { SilenceWatch } from './silence.ts';
-import { sortProblem } from './sort.ts';
-import { keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
+import { isBadToolCall, sortProblem } from './sort.ts';
+import { fixRequest, keyFor, piModel, searchOf, streamsOf } from './vendors.ts';
 import type { SearchLimits } from './vendors.ts';
 import type { WarmFronts } from './warm.ts';
 
 export interface StreamParts {
   config: HarnessConfig; state: StateStore; clock: Clock; env: Record<string, string | undefined>;
   practice: PracticeModel; money: Money; warm: WarmFronts;
+  /** the limits over all builds, for real calls only */
+  totals: VendorTotals | null;
   limiter(m: ResolvedModel): Limiter; breaker(m: ResolvedModel): Breaker;
 }
 /** A web search inside one request: its limits, the price of one search, and how many came back with something. */
@@ -30,9 +33,10 @@ const TOKENS_A_SEARCH = 15_000; // what one search's results may add to the inpu
 const LEVEL_IS_HIGH = new Set(['high', 'xhigh', 'max']);
 
 export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIdentity): PiStream {
-  const { config, state, clock, money } = parts;
+  const { config, state, clock, money, totals } = parts;
   const { record } = model;
   const { settings } = config;
+  const usd = (micro: number): string => `USD ${(micro / 1_000_000).toFixed(2)}`;
   let cached = 0; // what the vendor's cache holds of this conversation, by its own count
   let attempt = 0;
 
@@ -59,15 +63,21 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     let settle: () => void;
     try {
       if (!(await breaker.pass(options.signal))) return fail(`error outage: the model service has not answered for ${settings.outage.max_min} minutes.`);
+      const fitsTotal = (): boolean => totals === null || totals.fits(record.vendor, worst);
       ticket = await limiter.acquire({
-        priority: who.priority, room: () => money.fits(who.phase, worst) || money.settled,
+        priority: who.priority, room: () => (money.fits(who.phase, worst) && fitsTotal()) || (money.settled && (totals?.settled(record.vendor) ?? true)),
         ...(options.signal ? { signal: options.signal } : {}),
       });
       if (!money.fits(who.phase, worst)) {
         ticket.release();
         return fail('error budget: this request does not fit the money left for the build. Raise the budget to go on.');
       }
-      settle = money.hold(worst);
+      if (totals && !fitsTotal()) {
+        ticket.release();
+        return fail(`error total: this request (up to ${usd(worst)}) does not fit the total for ${record.vendor}: ${usd(totals.spent(record.vendor))} of ${usd(totals.limit(record.vendor) ?? 0)} is spent. To go on, raise ${totalSetting(config, record.vendor)}, then resume.`);
+      }
+      const held = [money.hold(worst), ...(totals ? [totals.hold(record.vendor, worst)] : [])];
+      settle = () => held.forEach((release) => release());
     } finally {
       options.onWait?.(false);
     }
@@ -92,7 +102,7 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
         ...rest, signal: cut.signal, reasoning: model.level, maxTokens: model.output, cacheRetention: 'short', sessionId,
         disableContinuation: true, maxRetries: 0, maxRetryDelayMs: 0, identity: { attribution: null },
         onPayload: (payload) => {
-          const marked = placeMarks(payload, record, context.messages, settings.cache);
+          const marked = fixRequest(record.vendor, placeMarks(payload, record, context.messages, settings.cache));
           return search ? searcher!.add(marked, search) : marked;
         },
         onProviderStreamEvent: (event) => {
@@ -152,7 +162,8 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     const problem = sortProblem(said);
     const refusedForRate = problem === 'ramp' || (problem === 'try_again' && /(?<![\w.])429(?!\w)|rate.?limit|slow_down|too many requests/i.test(said.errorMessage));
     if (refusedForRate) limiter.rateError(ticket.sentAt, wait ?? settings.retry.first_wait_s * 1000);
-    if (problem === 'offline' || (problem === 'try_again' && !refusedForRate)) breaker.fail();
+    // a tool call the vendor could not read is the model's slip, not an outage
+    if (problem === 'offline' || (problem === 'try_again' && !refusedForRate && !isBadToolCall(said.errorMessage))) breaker.fail();
     else if (problem !== 'aborted') breaker.ok();
     out.push({ type: 'error', reason: said.stopReason === 'aborted' ? 'aborted' : 'error', error: said });
     out.end();
@@ -176,6 +187,8 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
     }
     const cost = costOf(record, u) + searchCost;
     const ok = end.type === 'done';
+    money.add(cost);
+    if (cost > 0) totals?.add({ ts: clock.now().toISOString(), build: who.build, vendor: record.vendor, model: record.id, cost_micro_usd: cost });
     await state.ledger.add({
       ts: clock.now().toISOString(), build: who.build, phase: who.phase, task: who.task, role: who.role, job: who.job,
       conversation: who.conversation, model: record.id, vendor: record.vendor, level: model.level,
@@ -228,8 +241,11 @@ function retryAfterMs(headers: Record<string, string>, clock: Clock): number | n
   return Number.isFinite(wait) ? Math.max(0, wait) : null;
 }
 
-/** Google writes the wait into the error body. */
-function retryDelayIn(text: string): number | null {
-  const found = /"retryDelay"\s*:\s*"([\d.]+)s"/.exec(text)?.[1];
-  return found ? Number(found) * 1000 : null;
+/** Google writes the wait into the error body, others into the sentence ("try again in 1m7.5s", "in 850ms"). */
+export function retryDelayIn(text: string): number | null {
+  const google = /"retryDelay"\s*:\s*"([\d.]+)s"/.exec(text)?.[1];
+  if (google) return Number(google) * 1000;
+  const said = /try again in (?:(\d+)m(?!s))?\s*(?:([\d.]+)(ms|s))?/i.exec(text);
+  if (!said || (!said[1] && !said[2])) return null;
+  return Number(said[1] ?? 0) * 60_000 + Number(said[2] ?? 0) * (said[3] === 'ms' ? 1 : 1000);
 }

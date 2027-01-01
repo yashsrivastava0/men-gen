@@ -29,7 +29,7 @@ export default function Screen() {
         <ToolRow key={tool.id} testID={tid('SCR-002.open', tool.id)} nameID={tid('SCR-002.tool_name', tool.id)} lineID={tid('SCR-002.tool_line', tool.id)}
           name={tool.name} line={line(tool)} lent={tool.state === 'lent'} onPress={() => go.tool_show({ tool_id: tool.id })} />
       ))}
-      <ButtonBase testID="SCR-002.sign_out" label={say('tool_list.sign_out')} fill="card" letters="onCard" busy={leave.busy}
+      <ButtonBase testID="SCR-002.sign_out" label={say('tool_list.sign_out')} busy={leave.busy}
         onPress={async () => { const done = await leave.run({}); if (done?.ok) go.sign_in({}, { first: true }); }} />
     </Frame>
   );

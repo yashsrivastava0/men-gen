@@ -1,8 +1,9 @@
 /** The honest preview report (design 7.22): made by code from the records. No model says what works. */
-import type { Conductor, CoverageState, HarnessConfig, StateStore } from '../contracts/index.ts';
+import type { Conductor, CoverageState, HarnessConfig, StateStore, TaskRecord } from '../contracts/index.ts';
 import { redactDeep } from '../core/index.ts';
 import { bookReport, type BookReport, type ChecklistRow, type Count, type LineState } from './book-lines.ts';
 import { coverage } from './coverage.ts';
+import { builtWithout, currentFaults, firstSentence } from './plain.ts';
 
 export { coverage } from './coverage.ts';
 
@@ -17,7 +18,8 @@ export interface HonestReport {
   not_checked: string[];
   never_on_a_phone: boolean;
   side_by_side: { screen: string; note: string; weight: string }[];
-  faults: { screen: string | null; message: string; attempts: number }[];
+  /** `message` is for a person; `detail` is what the tool said */
+  faults: { screen: string | null; message: string; detail: string; attempts: number }[];
   assumed: string[];
   exceptions: string[];
   open_questions: string[];
@@ -26,7 +28,7 @@ export interface HonestReport {
   minimum: { share: number | null; reached: boolean | null };
 }
 
-export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state: Pick<StateStore, 'verifications' | 'findings' | 'faults' | 'tasks'>; config: HarnessConfig; rows?: ChecklistRow[] | null; why?: string }): HonestReport {
+export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state: Pick<StateStore, 'verifications' | 'findings' | 'faults' | 'tasks' | 'ledger'>; config: HarnessConfig; rows?: ChecklistRow[] | null; why?: string }): HonestReport {
   const s = o.conductor.snapshot();
   const rows = coverage(o.state.verifications());
   const count = (state: CoverageState) => rows.filter((r) => r.state === state).length;
@@ -45,22 +47,23 @@ export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state:
     name: s.build.name,
     version: s.build.app_version,
     stand_in: s.honest.stand_in,
-    practice: !o.config.live,
+    // about the build, not about this process: one that cost money was made by real models, however the report is read
+    practice: !o.config.live && !o.state.ledger?.spent(),
     screens: {
       total: s.tiles.length,
       done: s.tiles.filter((t) => t.state === 'done').length,
       placeholders: wanted.map((screen) => {
         const task = tasks.findLast((t) => t.screen === screen && (t.status === 'placeholder' || t.outcome?.kind === 'placeholder'));
-        return { screen, title: titleOf.get(screen) ?? screen, why: task?.outcome?.say ?? 'It is not built yet.', task: task?.id ?? null };
+        return { screen, title: titleOf.get(screen) ?? screen, why: firstSentence(task?.outcome?.say ?? 'It is not built yet.'), task: task?.id ?? null };
       }),
-      degraded: s.honest.degraded,
+      degraded: builtWithout(tasks as TaskRecord[]),
     },
     tests,
     book,
     not_checked: ['how motion feels', 'vibration', 'the real keyboard', 'how iPhone and Android differ from the browser'],
     never_on_a_phone: s.honest.never_on_a_phone,
     side_by_side: o.state.findings().filter((f) => f.status === 'open').map((f) => ({ screen: f.screen, note: f.note, weight: f.weight })),
-    faults: o.state.faults().filter((f) => f.status === 'open' || f.status === 'unfixed').map((f) => ({ screen: f.screen, message: f.message, attempts: f.attempts })),
+    faults: currentFaults(o.state.faults(), o.state.verifications(), new Set(wanted)),
     assumed: [...new Set(notes.flatMap((n) => n.assumptions))],
     exceptions: notes.flatMap((n) => n.exceptions.map((e) => e.rule)),
     open_questions: [...new Set([...s.questions.filter((q) => q.answer === null).map((q) => q.text), ...notes.flatMap((n) => n.questions)])],
@@ -86,7 +89,7 @@ export function reportText(r: HonestReport): string {
     line('Not checked', r.not_checked.join(', ')),
     line('Phone', r.never_on_a_phone ? 'never run on a phone' : 'has run on a phone'),
     ...list('Side by side', r.side_by_side.map((f) => `${f.screen}: ${f.note}`)),
-    ...list('Not fixed', r.faults.map((f) => `${f.screen ? `${f.screen}: ` : ''}${f.message} (${f.attempts} tries)`)),
+    ...list('Not fixed', r.faults.map((f) => `${f.screen ? `${f.screen}: ` : ''}${f.message}${f.attempts ? ` (${f.attempts} ${f.attempts === 1 ? 'try' : 'tries'})` : ''}`)),
     ...list('Assumed', r.assumed),
     ...list('Exceptions', r.exceptions),
     ...list('Your call', r.open_questions),

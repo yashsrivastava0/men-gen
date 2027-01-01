@@ -31,7 +31,7 @@ export const zoneRecord = z.strictObject({
 export const layoutRecord = z.strictObject({
   name: s, idea: s, recommended: z.boolean(), leads: s, grouping: s, action_place: s, zones: z.array(zoneRecord), bar: s, thumb: s,
   moves: z.array(z.strictObject({ what: s, why: s, without_motion: s })), moments: z.array(z.strictObject({ moment: s, looks: s })),
-  small_phone: s, large_text: s, same_in_all: list, remembered_for: s,
+  small_phone: s, large_text: s, same_in_all: list, remembered_for: s, good_when: s.optional(), weak_when: s.optional(),
 });
 export const testLine = z.strictObject({ given: s, when: s, then: s, rules: list, replaced_by: s.optional() });
 export const needRecord = z.strictObject({ name: s, type: fieldType, means: s, required: z.boolean() });
@@ -42,7 +42,7 @@ export const screenModel = z.strictObject({
   back: s, after_leaving: s, opened_from: list, from_outside: list, works_on: list, modes: rec(modeRecord), parts: rec(partRecord),
   inputs: rec(inputRecord), actions: rec(actionRecord), moments: rec(momentRecord),
   order: z.strictObject({ parts: list, inputs: list, actions: list }), handover: list, reader_order: list, for_everybody: list,
-  rules: list, layouts: rec(layoutRecord), layout: s, tests: rec(testLine), still_open: list, by,
+  rules: list, layouts: rec(layoutRecord), layout: s, layout_why: s.optional(), tests: rec(testLine), still_open: list, by,
 });
 
 export const modelSchema = z.strictObject({

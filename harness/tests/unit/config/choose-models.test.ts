@@ -21,14 +21,18 @@ beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'mobigen-choose-'));
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 describe('the choice by keys', () => {
-  it('Anthropic alone: every job and backup is Anthropic, and no backup is the job’s own model', () => {
+  it('Anthropic alone, default settings: only Sonnet and Haiku, no Opus anywhere, not even as a backup (O2, C6)', () => {
     const c = load(A);
     expect(vendors(c)).toEqual(new Set(['anthropic']));
-    for (const [model, backup] of Object.values(table(c))) expect(backup).not.toBe(model);
+    expect(new Set(Object.values(table(c)).flat())).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
     expect(table(c)).toMatchObject({
-      kit: ['claude-sonnet-5-6', 'claude-opus-5-6'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
-      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-sonnet-5-6', 'claude-opus-5-6'],
+      kit: ['claude-sonnet-5-6', 'claude-sonnet-5-6'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'], // same: no backup
+      fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'], reviewer: ['claude-sonnet-5-6', 'claude-sonnet-5-6'],
     });
+  });
+  it('the Anthropic-only settings file holds no Opus either', () => {
+    const c = loadConfig({ overlayFile: join(HARNESS_ROOT, 'config/vendors/anthropic.yaml'), envFile: none, env: A });
+    expect(new Set(Object.values(table(c)).flat())).toEqual(new Set(['claude-sonnet-5-6', 'claude-haiku-5-5']));
   });
   it('OpenAI alone: every job and backup is OpenAI, and no backup is the job’s own model', () => {
     const c = load(O);
@@ -42,8 +46,8 @@ describe('the choice by keys', () => {
   it('both keys: as before the lists, with review and backup on the other vendor', () => {
     const c = load({ ...A, ...O });
     expect(table(c)).toMatchObject({
-      kit: ['claude-sonnet-5-6', 'gpt-6.1-sol'], screen: ['claude-haiku-5-5', 'claude-sonnet-5-6'], calls: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
-      data: ['claude-haiku-5-5', 'claude-sonnet-5-6'], fixer: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
+      kit: ['claude-sonnet-5-6', 'gpt-6.1-sol'], screen: ['claude-haiku-5-5', 'gpt-6-luna'], calls: ['claude-haiku-5-5', 'gpt-6-luna'],
+      data: ['claude-haiku-5-5', 'gpt-6-luna'], fixer: ['claude-haiku-5-5', 'gpt-6-luna'],
       reviewer: ['gpt-6.1-sol', 'claude-sonnet-5-6'], 'test-compare': ['gpt-6.1-sol', 'claude-sonnet-5-6'],
     });
     expect(c.settings.tiers).toEqual({ strong: 'claude-sonnet-5-6', middle: 'claude-sonnet-5-6', cheap: 'claude-haiku-5-5', other: 'gpt-6.1-sol' });
@@ -51,7 +55,12 @@ describe('the choice by keys', () => {
   it('no key, or only a key with no model set up: the first choices stand, so practice mode works', () => {
     const both = table(load({ ...A, ...O }));
     expect(table(load({}))).toEqual(both);
-    expect(table(load({ GEMINI_API_KEY: 'fake-key-g-123' }))).toEqual(both);
+    expect(table(load({ GROQ_API_KEY: 'fake-key-q-123' }))).toEqual(both);
+  });
+  it('a Gemini key alone builds too: the lists end with its models', () => {
+    const c = load({ GEMINI_API_KEY: 'fake-key-g-123' });
+    expect(vendors(c)).toEqual(new Set(['google']));
+    expect(table(c)).toMatchObject({ kit: ['gemini-helium', 'gemini-3.8-flash'], screen: ['gemini-3.5-flash-lite', 'gemini-helium'] });
   });
   it('takes a key from .env, and one in the process environment counts beside it', async () => {
     const envFile = join(dir, '.env');
@@ -59,7 +68,7 @@ describe('the choice by keys', () => {
     const fromFile = loadConfig({ envFile, env: { ANTHROPIC_API_KEY: '' } });
     expect(fromFile.keys).toMatchObject({ anthropic: false, openai: true, pexels: true });
     expect(vendors(fromFile)).toEqual(new Set(['openai']));
-    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-haiku-5-5', backup: 'claude-sonnet-5-6' });
+    expect(loadConfig({ envFile, env: A }).settings.jobs.screen).toMatchObject({ model: 'claude-haiku-5-5', backup: 'gpt-6-luna' });
   });
 });
 
@@ -78,10 +87,10 @@ describe('what the files may not hold', () => {
     expect(await changed('models.yaml', `  ${luna}`, '  price: null')).toThrow(/gpt-6-luna\.price/);
   });
   it('a wrong choice further down a list is refused even where these keys would not pick it', async () => {
-    expect(await changed('settings.yaml', 'gpt-6-luna]', 'gpt-6-lunar]')).toThrow(/jobs\.data\.model: "gpt-6-lunar" has no record.*"gpt-6-luna"/);
+    expect(await changed('settings.yaml', 'gpt-6-luna,', 'gpt-6-lunar,')).toThrow(/jobs\.data\.model: "gpt-6-lunar" has no record.*"gpt-6-luna"/);
   });
   it('a tier may still be one model, without a list', async () => {
-    const c = (await changed('settings.yaml', 'cheap:  [claude-haiku-5-5,  gpt-6-luna]', 'cheap:  claude-haiku-5-5'))();
+    const c = (await changed('settings.yaml', 'cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]', 'cheap:  claude-haiku-5-5'))();
     expect(c.settings.jobs.data.model).toBe('claude-haiku-5-5');
   });
 });

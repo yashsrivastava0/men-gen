@@ -42,7 +42,7 @@ export function Overlay({ place, ...p }: SheetProps & { place: 'below' | 'middle
   const veil = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value) * 0.45 }));
   const body = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value * 2), transform: [{ translateY: (1 - shown.value) * (place === 'below' ? 60 : 12) }] }));
   const close = () => { if (!p.held) p.onClose(); };
-  const corner = theme.corner;
+  const corner = theme.radius.l;
   const shape: ViewStyle = place === 'below'
     ? { borderTopStartRadius: corner, borderTopEndRadius: corner, paddingBottom: theme.space(1) + insets.bottom, alignSelf: 'stretch' }
     : { borderRadius: corner, marginHorizontal: theme.space(1), paddingBottom: theme.space(1), width: '90%', maxWidth: 420, alignSelf: 'center' };

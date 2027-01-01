@@ -61,7 +61,7 @@ export async function runIntake(input: IntakeInput, machine: Machine = thisMachi
   items.push(...await checkMachine(machine, input.paths, { freeMinGb: settings.disk.free_min_gb, port: settings.preview.port, readyTtlS: settings.intake.ready_ttl }));
   items.push(...(await models(input)));
   const questions = book ? [...questionsFor(book, input.answers), ...asked] : [];
-  const report = makeReport(items, { questions, not_built, guessed, estimate: estimate(model, settings) });
+  const report = makeReport(items, { questions, not_built, guessed, estimate: estimate(model, settings, input.config.models) });
   await writeAtomic(join(input.paths.state, 'intake-report.json'), canonicalJson(report));
   await writeAtomic(join(input.paths.state, 'intake-report.txt'), reportText(report));
   return { report, model, bookHash: read.bookHash };

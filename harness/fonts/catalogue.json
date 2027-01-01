@@ -1,5 +1,37 @@
 {
   "about": "The font families the harness can draw. Their files are in the npm packages named here, pinned in harness/package.json and the lockfile; `file` and `notice` are paths inside the package. SIL Open Font License 1.1.",
+  "says": {
+    "Andika": "very readable, school-like sans; body",
+    "Atkinson Hyperlegible Next": "clear sans made for weak eyes; body and titles",
+    "Big Shoulders": "tall narrow display, posters and sport; titles only",
+    "Bricolage Grotesque": "lively grotesk with character; titles and body",
+    "Commissioner": "calm modern sans; body",
+    "Familjen Grotesk": "tight friendly grotesk; titles and body",
+    "Inter": "neutral interface sans; body",
+    "Lora": "warm book serif; body and titles",
+    "Nunito": "rounded and soft; body and titles",
+    "Patrick Hand": "handwriting, small doses; titles only",
+    "Playfair Display": "elegant high-contrast serif; large titles only",
+    "Radio Canada": "humanist sans, easy to read; body",
+    "Schibsted Grotesk": "newspaper grotesk, very heavy weights; titles",
+    "Secular One": "one heavy round weight; titles only",
+    "Shantell Sans": "marker-pen letters, playful; titles",
+    "Space Grotesk": "geometric and technical; titles and figures",
+    "Stardos Stencil": "stencil, workshop and crates; titles only",
+    "Suez One": "one heavy serif weight; titles only",
+    "Young Serif": "chunky old-style serif, food and craft; titles only",
+    "Zen Maru Gothic": "rounded, bold weights only; titles",
+    "Zilla Slab": "sturdy slab serif, editorial; titles and body"
+  },
+  "stand_ins": {"rules": [
+    {"like": ["sans"], "body": "Inter", "display": "Schibsted Grotesk"},
+    {"like": ["mono", "courier", "consolas", "menlo"], "body": "Space Grotesk", "display": "Space Grotesk"},
+    {"like": ["slab", "rockwell", "arvo"], "body": "Zilla Slab", "display": "Zilla Slab"},
+    {"like": ["oswald", "bebas", "anton", "impact", "condensed", "fjalla"], "body": "Big Shoulders", "display": "Big Shoulders"},
+    {"like": ["rounded", "quicksand", "varela", "baloo", "fredoka", "comfortaa", "comic"], "body": "Nunito", "display": "Nunito"},
+    {"like": ["caveat", "kalam", "indie", "dancing", "pacifico", "hand", "script", "marker"], "body": "Patrick Hand", "display": "Shantell Sans"},
+    {"like": ["georgia", "times", "garamond", "merriweather", "baskerville", "cormorant", "serif", "fraunces", "crimson", "cambria", "palatino"], "body": "Lora", "display": "Playfair Display"}
+  ], "else": {"body": "Inter", "display": "Schibsted Grotesk"}},
   "families": [
     {"family": "Andika", "licence": "OFL-1.1", "from": "@expo-google-fonts/andika@0.4.1", "notice": "LICENSE_FONT",
      "files": [

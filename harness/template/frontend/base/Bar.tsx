@@ -30,13 +30,13 @@ export function Bar({ places, onGo, label, className, style }: BarProps) {
   // With very large letters five words do not fit side by side: they stand two by two.
   const two = theme.largeText && places.length > 2;
   return (
-    <View role="tablist" aria-label={label} className={className} style={[{ flexDirection: 'row', flexWrap: two ? 'wrap' : 'nowrap', paddingBottom: insets.bottom, borderTopWidth: 1, borderColor: theme.tone.line }, className?.includes('bg-') ? null : { backgroundColor: theme.tone.ground }, style]}>
+    <View role="tablist" aria-label={label} className={className} style={[{ flexDirection: 'row', flexWrap: two ? 'wrap' : 'nowrap', paddingBottom: Math.max(insets.bottom, 4), paddingHorizontal: 4, borderTopWidth: 1, borderColor: theme.tone.line }, className?.includes('bg-') ? null : { backgroundColor: theme.tone.ground }, style]}>
       {places.map((place) => {
         const tone = place.active ? 'onGround' : 'quiet';
         const badge = place.badge === null || place.badge === undefined || place.badge === 0 || place.badge === '' ? null : String(place.badge);
         return (
           <Press key={place.route} testID={place.testID ?? `bar.${place.route}`} role="tab" selected={place.active} label={badge ? `${place.label}, ${badge}` : place.label} onPress={() => onGo(place.route)} style={[{ minHeight: 56, minWidth: 0 }, two ? { width: '50%' } : { flex: 1 }]}>
-            <View style={{ alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 6, paddingHorizontal: 4 }}>
+            <View style={{ alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 6, paddingHorizontal: 6 }}>
               {/* not only colour: the place one is in has a mark above it */}
               <View aria-hidden style={{ height: 3, width: 28, borderRadius: 2, backgroundColor: place.active ? theme.tone.main : 'transparent' }} />
               {typeof place.icon === 'string' ? <Icon name={place.icon} tone={tone} /> : place.icon}

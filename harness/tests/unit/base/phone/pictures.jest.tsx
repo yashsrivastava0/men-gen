@@ -7,7 +7,7 @@ jest.mock('expo-image', () => {
   const { View } = require('react-native');
   return { Image: (p: any) => <View testID="image" source={p.source} /> };
 });
-jest.mock('@theme', () => ({ useTheme: () => ({ tone: new Proxy({}, { get: () => '#000000' }), corner: 12, reducedMotion: true }) }));
+jest.mock('@theme', () => ({ useTheme: () => ({ tone: new Proxy({}, { get: () => '#000000' }), corner: 12, radius: { s: 7, m: 12, l: 20, full: 999 }, buttonCorner: 12, depth: 'soft', elevation: () => ({}), reducedMotion: true }) }));
 let mockBase = '';
 jest.mock('@runtime', () => ({ serverAddress: (path: string) => `${mockBase}${path}` }));
 

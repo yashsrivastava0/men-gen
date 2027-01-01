@@ -55,6 +55,13 @@ const AXES: [string, (a: AppModel, b: AppModel) => boolean][] = [
 
 export const differingAxes = (a: AppModel, b: AppModel): string[] => AXES.filter(([, differs]) => differs(a, b)).map(([name]) => name);
 
+/** A saved model keeps its screens beside app.json, one file each (app-model/files.ts). */
+function saved(folder: string): AppModel {
+  const read = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  const screens = readdirSync(join(folder, 'screens')).filter((name) => name.endsWith('.json')).map((name) => read(join(folder, 'screens', name)) as AppModel['screens'][string]);
+  return { ...read(join(folder, 'app.json')) as AppModel, screens: Object.fromEntries(screens.map((screen) => [screen.id, screen])) };
+}
+
 /** The builds beside this one whose look somebody chose, newest first. The same book built again need not differ. */
 function earlier(root: string, book: string): { name: string; model: AppModel }[] {
   const builds = dirname(root);
@@ -63,10 +70,10 @@ function earlier(root: string, book: string): { name: string; model: AppModel }[
   try { names = readdirSync(builds).sort(); } catch { return []; }
   for (const name of names) {
     if (name === basename(root)) continue;
-    const file = join(builds, name, 'live', 'shared', 'model', 'app.json');
+    const folder = join(builds, name, 'live', 'shared', 'model');
     try {
-      const model = JSON.parse(readFileSync(file, 'utf8')) as AppModel;
-      if (model.look.by !== 'book' && model.source.book_hash !== book) found.push({ at: statSync(file).mtimeMs, name, model });
+      const model = saved(folder);
+      if (model.look.by !== 'book' && model.source.book_hash !== book) found.push({ at: statSync(join(folder, 'app.json')).mtimeMs, name, model });
     } catch { /* no build there, or one that cannot be read: nothing to differ from */ }
   }
   return found.sort((a, b) => b.at - a.at || a.name.localeCompare(b.name)).slice(0, MOST);

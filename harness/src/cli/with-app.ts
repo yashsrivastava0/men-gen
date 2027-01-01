@@ -9,6 +9,7 @@ export async function withApp<T>(ctx: CliContext, app: string, job: (harness: Ha
   const harness = await ctx.compose({ buildsDir: ctx.buildsDir, app, env: ctx.env });
   try {
     if (!harness.state.hasBuild()) throw new HarnessError('not_found', `The build "${app}" was never started. Use: build <book folder> --name ${app}`);
+    await harness.keepSettings?.();
     return await job(harness);
   } finally {
     await harness.close();

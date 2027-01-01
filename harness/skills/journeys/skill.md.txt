@@ -1,8 +1,8 @@
 ---
 name: journeys
 description: "Make the screens of one journey fit: the way in, the next step, the way back, what is carried, the one moment."
-roles: [example, screen, fixer, editor, test-writer, reviewer]
-version: 1
+roles: [example, screen, fixer, editor, reviewer]
+version: 2
 source: ours
 ---
 Read the whole journey before one screen of it: its steps and what each hands over, its branches, "left half way" and "done when". In the sheet: opened from, goes to ... with ..., back from there.
@@ -43,5 +43,4 @@ const arrived = openedFrom() === 'task_write';
 ```
 - Not on list rows, not on every save.
 
-For the test writer: what is carried is what to check: the same thing and figure on the next screen, and after going back.
 For the reviewer: walk the journey with one thing in mind. Is it the same on each screen? Can you step back? Where did you not know what comes next?

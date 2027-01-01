@@ -1,5 +1,5 @@
 /** The unit test step (design 7.3, step 7) reads each tool's answer from the report file it names: Vitest 5 writes there, not to the output. */
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -42,11 +42,57 @@ describe('the unit test step', () => {
     expect(await run(runner(answer('passed')))).toEqual({ problems: [], waiting: 0, ran: 1 });
   });
 
+  it('a copy with no tests borrows those in reach from live, runs them and removes them again', async () => {
+    const part = 'tests/generated/kit/Card.unit.test.tsx';
+    await put(part, '// a test\n');
+    await put('tests/generated/safe-area.js', '// set-up the tool names\n');
+    await put('tests/SCR-001/screen.spec.ts', '// a screen test\n');
+    const copy = await mkdtemp(join(tmpdir(), 'mde-unit-copy-'));
+    await mkdir(join(copy, 'node_modules/.bin'), { recursive: true });
+    await writeFile(join(copy, 'node_modules/.bin/jest'), '');
+    let held: string[] = [];
+    const seeing = { run: async (cmd: string[]) => {
+      held = cmd.filter((a) => a.endsWith('.tsx'));
+      await readFile(join(copy, 'tests/generated/safe-area.js')); // there while the tool runs
+      const out = cmd.find((a) => a.startsWith('--outputFile='))!.slice('--outputFile='.length);
+      await writeFile(out, JSON.stringify({ testResults: [{ name: join(copy, part), status: 'passed', assertionResults: [{ status: 'passed', fullName: 'draws' }] }] }));
+      return { code: 0, stdout: '', stderr: '', timedOut: false, ms: 1 };
+    } } as unknown as Processes;
+    expect(await unitTests({ appDir: copy, live: app, files: ['frontend/kit/Card.tsx'], writesTests: false, isStub: () => false, processes: seeing })).toEqual({ problems: [], waiting: 0, ran: 1 });
+    expect(held).toEqual([part]);
+    await expect(readFile(join(copy, part))).rejects.toThrow();
+    await expect(readFile(join(copy, 'tests/SCR-001/screen.spec.ts'))).rejects.toThrow();
+    await rm(copy, { recursive: true, force: true });
+  });
+
   it('asks Jest for a report file too', async () => {
     const part = 'tests/generated/kit/Card.unit.test.tsx';
     await put(part, '// a test\n');
     await put('node_modules/.bin/jest', '');
     expect(await run(runner(answer('passed', part)), ['frontend/kit/Card.tsx'])).toEqual({ problems: [], waiting: 0, ran: 1 });
+  });
+
+  it('does not run component tests again on the same inputs, and does after any of them changes', async () => {
+    const part = 'tests/generated/kit/Card.unit.test.tsx';
+    await put(part, `// ${app}\n`); // its own text, so no other test's answer counts for it
+    await put('node_modules/.bin/jest', '');
+    let runs = 0;
+    let status = 'failed';
+    const counting = { run: async (cmd: string[]) => { runs += 1; return runner(answer(status, part)).run(cmd, {} as never); } } as unknown as Processes;
+    const once = () => run(counting, ['frontend/kit/Card.tsx']);
+    await once();
+    await once();
+    expect(runs).toBe(2); // a failure is tried every time
+    status = 'passed';
+    await once();
+    expect(await once()).toEqual({ problems: [], waiting: 0, ran: 1 });
+    expect(runs).toBe(3);
+    await put('frontend/screens/SCR-001/Screen.tsx', '// no input of a component test\n');
+    await once();
+    expect(runs).toBe(3);
+    await put('shared/generated/kit/Card.tsx', '// the part itself\n');
+    await once();
+    expect(runs).toBe(4);
   });
 
   it('gives a failed test as a problem', async () => {

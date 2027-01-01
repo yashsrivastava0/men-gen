@@ -61,6 +61,16 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(there).toMatchObject({ status: 'answered', text: expect.stringContaining('already exists') });
     expect(w.submitted).toHaveLength(1);
   });
+  it('a need inside the asker’s own folder is refused at once: it would wait for itself', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const fixer = await w.add({ role: 'fixer', lease: ['frontend/kit/'], holds_lease: true });
+    expect(await service.make(fixer, [stepper], go())).toMatchObject({ status: 'refused', text: expect.stringContaining('in your own folder') });
+    const rule: RequestItem = { kind: 'exception', what: 'a raw font in the kit', why: 'the look names it', detail: { rule: 'HR-02', place: 'frontend/kit/TitleBlock.tsx' } };
+    expect(await service.make(w.state.task(fixer.id), [rule], go())).toMatchObject({ status: 'refused' });
+    expect(w.state.task(fixer.id).status).not.toBe('waiting');
+    expect(await service.tick()).toEqual([]);
+  });
   it('a folder another task holds is answered at once; a follow-up runs when it is free', async () => {
     const w = await world();
     const service = createRequests(w.deps);
@@ -94,6 +104,37 @@ describe('requests', { timeout: 60_000 }, () => {
     await service.settle(await w.add({ ...judge }), 'done', notes([]), null);
     expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
     expect((await service.make(task, [item], go())).status).toBe('refused');
+  });
+  it('a worker that asks for what the runtime does is told how, and nobody is started for it', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001', role: 'calls' });
+    const digits: RequestItem = { kind: 'call', what: 'send.code answers the six digits as code', why: 'to store them', detail: { name: 'send.code' } };
+    const answer = await service.make(task, [digits], go());
+    expect(answer).toMatchObject({ status: 'answered', text: expect.stringContaining('send.checkCode') });
+    expect(answer.text).toContain('{ ok, id, digits }');
+    const table = await service.make(w.state.task(task.id), [{ kind: 'field', what: 'where a sent code is kept', why: 'to check it', detail: { thing: 'SignInCode', field: 'code' } }], go());
+    expect(table).toMatchObject({ status: 'refused', text: expect.stringContaining('Add no thing or field for codes') });
+    expect(w.state.task(task.id).degraded.length).toBeLessThanOrEqual(1);
+    expect(await service.tick()).toEqual([]);
+  });
+  it('a request to add a failure to a call that exists adds it, and the handler is written for it', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const name = Object.keys(smallModel().calls)[0]!;
+    const plain = await service.make(task, [{ kind: 'call', what: `the call ${name}`, why: 'to use it', detail: { name } }], go());
+    expect(plain).toMatchObject({ status: 'answered', text: expect.stringContaining('already exists') });
+    const ask: RequestItem = { kind: 'call', what: `Add the failure code class_started (409, "the class has started") to ${name}, with its words: "This class has started. You cannot cancel it now."`, why: 'the book refuses after the start', detail: { name } };
+    const answer = service.make(w.state.task(task.id), [ask], go());
+    await w.settleDown();
+    const [fix] = await service.tick();
+    expect(fix).toMatchObject({ role: 'shared-fixer', area: 'behaviour' });
+    const ops = fix!.model_ops!;
+    expect(ops[0]).toMatchObject({ op: 'call.change', call: name, errors: { class_started: { status: 409 } } });
+    expect(ops.filter((o) => o.op === 'word.add').every((o) => String(o.key).endsWith('.class_started'))).toBe(true);
+    await service.settle(await w.add({ ...fix }), 'done', notes([`call:${name.toLowerCase()}: fail('class_started')`]), 2);
+    expect((await answer).status).toBe('answered');
   });
   it('a library goes to the operator and nothing is installed', async () => {
     const w = await world();

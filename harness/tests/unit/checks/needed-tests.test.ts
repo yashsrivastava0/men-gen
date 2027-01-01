@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { neededTests, testsFor } from '../../../src/checks/checklist.ts';
 import { createChecks } from '../../../src/checks/index.ts';
 import type { AppModel, CheckService, Generators, HarnessConfig, Problem, Processes, StateStore, TaskRecord } from '../../../src/contracts/index.ts';
 import { buildPaths, systemClock } from '../../../src/core/index.ts';
@@ -85,5 +86,30 @@ describe('the gate', () => {
     const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('SCR-003.title is reached', async () => {});\n" },
       { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
     expect((await gate.submit(t.id)).text).not.toContain('No test names');
+  });
+});
+
+describe('another screen in a screen test', () => {
+  it('is refused while that screen is a placeholder, except its title', async () => {
+    put('frontend/screens/SCR-001/Screen.tsx', 'export const isStub = true;\nexport default function Screen() { return null; }\n');
+    put('frontend/screens/SCR-002/Screen.tsx', 'export default function Screen() { return null; }\n');
+    put('tests/SCR-003/screen.spec.ts', "test('T-006 RUL-002 T-010 x', async ({ phone }) => {\n  await phone.id('SCR-001.go_in').click();\n  await phone.id('SCR-001.title');\n  await phone.id('SCR-002.title');\n  await phone.id('SCR-002.open');\n});\n");
+    const said = (await checks.lintTests(dir, model, 'SCR-003')).filter((p) => p.message.includes('is not built yet'));
+    expect(said.map((p) => p.symbol)).toEqual(['SCR-001.go_in']);
+  });
+});
+
+describe('what the test writer is asked to write (C1)', () => {
+  it('every tagged line once and the worlds the checks open by name, and never nothing at all', () => {
+    for (const id of Object.keys(model.screens)) {
+      const { tests, worlds } = testsFor(model, id);
+      const ids = tests.map((t) => t.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const need of neededTests(model, model.screens[id]!)) expect(ids).toContain(need.id);
+      for (const mode of Object.keys(model.screens[id]!.modes)) expect(worlds.map((w) => w.name)).toContain(mode);
+      expect(tests.length + worlds.length).toBeGreaterThan(0);
+    }
+    // a line that only saves (no money or permission) is written too: the checks made by code do not prove what is saved
+    expect(testsFor(model, 'SCR-003').tests.map((t) => t.id)).toContain('T-009');
   });
 });

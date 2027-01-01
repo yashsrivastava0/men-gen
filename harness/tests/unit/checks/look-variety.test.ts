@@ -45,9 +45,13 @@ function other(model: AppModel): AppModel {
   placed(model, 'a floating button at the top');
   return model;
 }
+/** As a build keeps it: app.json without the screens, and one file for each screen (app-model/files.ts). */
 async function built(name: string, model: AppModel): Promise<void> {
-  await mkdir(join(builds, name, 'live', 'shared', 'model'), { recursive: true });
-  await writeFile(join(builds, name, 'live', 'shared', 'model', 'app.json'), JSON.stringify(model));
+  const folder = join(builds, name, 'live', 'shared', 'model');
+  await mkdir(join(folder, 'screens'), { recursive: true });
+  const { screens, ...rest } = model;
+  await writeFile(join(folder, 'app.json'), JSON.stringify(rest));
+  for (const one of Object.values(screens)) await writeFile(join(folder, 'screens', `${one.id}.json`), JSON.stringify(one));
 }
 const paths = (name: string) => ({ root: join(builds, name) });
 
@@ -71,6 +75,14 @@ describe('three apps must not look like one', () => {
     expect(tooAlike(paths('now').root, mine, 3)).toEqual([]);
     mine.look.by = 'art-director';
     expect(tooAlike(paths('earlier').root, mine, 3)).toEqual([]); // a build is not compared with itself, nor with the same book
+  });
+
+  it('reads the earlier app’s screens from their own files', async () => {
+    await built('earlier', app('one'));
+    const mine = app('mine');
+    placed(mine, 'a floating button at the top'); // the only difference: where the main action stands
+    expect(tooAlike(paths('now').root, mine, 1)).toEqual([]);
+    expect(tooAlike(paths('now').root, mine, 2)[0]!.why).toContain('layout families');
   });
 
   it('reaches the gate, with the contrast problems, for a look the art director has set', async () => {

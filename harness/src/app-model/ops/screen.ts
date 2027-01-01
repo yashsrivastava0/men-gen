@@ -6,7 +6,7 @@ import { screenModel } from '../schema.ts';
 import { EDITORS, find, operation, refuse, text, type Draft, type Operation } from './draft.ts';
 
 const values = screenModel.omit({
-  id: true, name: true, modes: true, parts: true, inputs: true, actions: true, moments: true, order: true, layouts: true, layout: true, tests: true, by: true,
+  id: true, name: true, modes: true, parts: true, inputs: true, actions: true, moments: true, order: true, layouts: true, layout: true, layout_why: true, tests: true, by: true,
 }).partial().strict();
 
 function pathFree(d: Draft, id: string, path: string): void {

@@ -21,7 +21,7 @@ export async function shrink(bytes: Uint8Array, maxSide: number): Promise<{ mime
 /** `skill:<name>`: know-how the role text only lists. A worker opens the skills of its own role, no others (design 5.7). */
 async function readSkill(s: Session, asked: string): Promise<string> {
   const name = asked.trim().toLowerCase().replace(/\/$/, '');
-  const own = [...s.role.skills].sort();
+  const own = [...s.role.skills, ...(s.role.listed ?? [])].sort();
   if (!own.includes(name)) fail('not_found', `your role has no skill "${asked.trim()}"`, own.length ? `There are: ${own.join(', ')}.` : 'Your role has none.');
   if (!s.deps.skills) fail('harness', 'the skill store is not connected', 'Go on without it.');
   return `skill:${name}\n${(await s.deps.skills.load(name)).text}`;

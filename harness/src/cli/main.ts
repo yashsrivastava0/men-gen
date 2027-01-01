@@ -7,6 +7,12 @@ import { HARNESS_ROOT, messageOf } from '../core/index.ts';
 import type { CliContext } from './context.ts';
 import { loadPart } from './load.ts';
 
+// `trace <app> | head` closes the pipe early: that is not a fault
+process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EPIPE') process.exit(0);
+  throw error;
+});
+
 const ctx: CliContext = {
   out: (line) => console.log(line),
   err: (line) => console.error(line),
@@ -14,7 +20,7 @@ const ctx: CliContext = {
   buildsDir: process.env.HARNESS_BUILDS_DIR ?? join(HARNESS_ROOT, 'builds'),
   // loaded only when needed, so `help` works in any state of the checkout
   compose: async (o) => (await loadPart('compose', () => import('../compose/index.ts'))).composeHarness(o),
-  loadConfig: async (env) => (await loadPart('config', () => import('../config/index.ts'))).loadConfig({ env }),
+  loadConfig: async (env, settingsFile) => (await loadPart('config', () => import('../config/index.ts'))).loadConfig({ env, ...(settingsFile ? { overlayFile: settingsFile } : {}) }),
   ask: async (question) => {
     if (!process.stdin.isTTY) return null;
     const lines = createInterface({ input: process.stdin, output: process.stdout });

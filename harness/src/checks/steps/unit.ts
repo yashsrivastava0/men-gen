@@ -1,9 +1,12 @@
 /** Step 7, unit tests in reach: rules, calls and kit parts. A test whose subject is not built yet is waiting: neither pass nor fail. */
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
-import { exists, listFiles, messageOf, readJson, sha256File } from '../../core/index.ts';
+import { exists, listFiles, messageOf, readJson, sha256, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
+
+/** Component tests that passed, by what they ran against (design 7.15 does the same for screens). They take 12 s a run. */
+const passed = new Map<string, { problems: Problem[]; waiting: number; ran: number }>();
 
 /** For one tool. 150 s was too short on a busy Mac (measured 2026-12-27, load 28). */
 const LIMIT_MS = 300_000;
@@ -31,9 +34,40 @@ async function unwrittenAreas(appDir: string, isStub: (source: string) => boolea
 }
 const callArea = (test: string): string => /^tests\/(?:generated\/)?calls\/([^/]+)\//.exec(test)?.[1] ?? '';
 
-export async function unitTests(o: { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal }): Promise<{ problems: Problem[]; waiting: number; ran: number } | { why: string }> {
+/**
+ * Who builds or judges a screen gets no tests in its copy (rule B8), so a fix of a kit part, a rule or a call could
+ * never pass. The tests in reach are borrowed from live for the run and removed again; no screen test is ever in reach.
+ */
+async function borrowTests(appDir: string, live: string, reach: string[]): Promise<boolean> {
+  if (live === appDir || await exists(join(appDir, 'tests'))) return false;
+  // the files straight under tests/generated/ are what the test tools are set up with (jest.config.js names them)
+  const support = (f: string): boolean => /^tests\/generated\/[^/]+$/.test(f);
+  const all = (await listFiles(join(live, 'tests'))).map((f) => `tests/${f}`);
+  const wanted = all.filter((f) => reach.some((d) => f.startsWith(d)));
+  if (!wanted.length) return false;
+  wanted.push(...all.filter(support));
+  for (const f of wanted) {
+    await mkdir(dirname(join(appDir, f)), { recursive: true });
+    await copyFile(join(live, f), join(appDir, f));
+  }
+  return true;
+}
+
+type UnitInput = { appDir: string; live: string; files: string[]; writesTests: boolean; isStub(source: string): boolean; processes: Processes; signal?: AbortSignal };
+type UnitResult = { problems: Problem[]; waiting: number; ran: number } | { why: string };
+
+export async function unitTests(o: UnitInput): Promise<UnitResult> {
   const reach = testFoldersFor(o.files);
   if (!reach.length) return { problems: [], waiting: 0, ran: 0 };
+  const borrowed = !o.writesTests && await borrowTests(o.appDir, o.live, reach);
+  try {
+    return await runReach(o, reach);
+  } finally {
+    if (borrowed) await rm(join(o.appDir, 'tests'), { recursive: true, force: true });
+  }
+}
+
+async function runReach(o: UnitInput, reach: string[]): Promise<UnitResult> {
   const inReach = (f: string) => reach.some((d) => f.startsWith(d)) && /\.test\.[jt]sx?$/.test(f);
   const here = (await listFiles(join(o.appDir, 'tests'))).map((f) => `tests/${f}`).filter(inReach);
   if (!o.writesTests && o.live !== o.appDir) {
@@ -49,8 +83,11 @@ export async function unitTests(o: { appDir: string; live: string; files: string
   const total = { problems: [] as Problem[], waiting: 0, ran: 0 };
   for (const [i, files] of sets.entries()) {
     if (!files.length) continue;
-    const answer = await runSet(o, i === 0 ? 'jest' : 'vitest', files);
+    const key = i === 0 ? await inputsOf(o.appDir, files) : null;
+    const known = key ? passed.get(key) : undefined;
+    const answer = known ?? await runSet(o, i === 0 ? 'jest' : 'vitest', files);
     if ('why' in answer) return answer;
+    if (key && !answer.problems.length) passed.set(key, answer);
     total.problems.push(...answer.problems); total.waiting += answer.waiting; total.ran += answer.ran;
   }
   return total;
@@ -89,5 +126,14 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
     }
   }
   return { problems, waiting, ran };
+}
+/** Everything a component test can import or be set up with: no screen, no test but the made ones, nothing of the server. */
+const NOT_AN_INPUT = /^(frontend\/screens|backend|spec|data|dist)\/|^tests\/(?!generated\/)/;
+
+/** One value for the files a set of component tests runs against, in whatever folder the app lies. */
+async function inputsOf(appDir: string, tests: string[]): Promise<string> {
+  const files = [...new Set([...(await listFiles(appDir)).filter((f) => !NOT_AN_INPUT.test(f)), ...tests])].sort();
+  const marks = await Promise.all(files.map(async (f) => `${f} ${await sha256File(join(appDir, f)).catch(() => 'gone')}`));
+  return sha256(marks.join('\n'));
 }
 const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('at ')).slice(0, 4).join(' ').slice(0, 300);

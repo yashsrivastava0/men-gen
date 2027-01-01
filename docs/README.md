@@ -147,6 +147,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Runbooks
 
+- [runbooks/make-an-app.md](runbooks/make-an-app.md): from an idea to a running app: the website (agents 1 to 3), then the harness commands
 - [runbooks/local-dev.md](runbooks/local-dev.md): run it on Windows (private Postgres on 54329, `just` targets)
 - [runbooks/live-llm-budget.md](runbooks/live-llm-budget.md): USD 6.00 cap, tripwires, live mode, the ledger, the lead-only batch procedure
 - [runbooks/trace-and-eval.md](runbooks/trace-and-eval.md): `just trace` (every model call of the agents) and `just eval` (grade the newest results), and where to look when a page misbehaves

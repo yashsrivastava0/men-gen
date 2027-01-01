@@ -15,7 +15,7 @@ export const git = async (dir: string, ...args: string[]): Promise<string> =>
 
 export const SCREENS = ['SCR-1', 'SCR-2', 'SCR-3', 'SCR-4', 'SCR-5'];
 const model = {
-  screens: Object.fromEntries(SCREENS.map((id) => [id, { id, main: id === 'SCR-1', actions: {}, opened_from: [] }])), removed: [],
+  screens: Object.fromEntries(SCREENS.map((id) => [id, { id, main: id === 'SCR-1', actions: {}, opened_from: [] }])), removed: [], calls: {},
 } as unknown as AppModel;
 const bad = (check: string, message: string, more: Partial<Problem> = {}): Problem => ({ check, file: null, line: null, symbol: null, message, ...more });
 

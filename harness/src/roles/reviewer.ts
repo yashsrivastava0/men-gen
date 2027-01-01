@@ -9,4 +9,5 @@ export const reviewer: RoleDefinition = {
   mayReadInputs: true,
   copyHasTests: false,
   skills: ['review-a-screen', 'layout', 'journeys'],
+  listed: ['no-slop'],
 };

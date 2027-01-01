@@ -111,6 +111,13 @@ describe('a book broken by one value is blocked', () => {
   ];
   it.each(cases)('%s: %s', async (id, _what, change) => { expect(await blockers(change)).toContain(id); });
 
+  it('B13: a value in braces the app cannot fill is named once, not as a fault of the model too', async () => {
+    const { check } = createAppModelStore();
+    const dir = await broken((b) => { b.words[0]!.text = '{flat name} until {slot.end}'; });
+    const { report } = await runIntake({ bookDir: dir, paths: buildPaths(temp, 'app'), config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine, check);
+    expect(report.blockers.map((b) => b.id)).toEqual(['B13']);
+    expect(report.blockers[0]!.places).toEqual([expect.stringContaining('{flat name} is no name the app can fill')]);
+  });
   it('B5: too many screens', async () => {
     const small = structuredClone(config);
     small.settings.intake.screens_max = 3;

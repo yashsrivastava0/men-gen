@@ -1,7 +1,7 @@
 /** Words and formats (design 3.2 "Words, money, dates") and the list of abilities. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chooseLanguage, fill, findWord, pluralKey, tidOf } from '../../../template/runtime/app/words/fill.ts';
+import { chooseLanguage, fill, findWord, keyOfId, pluralKey, tidOf } from '../../../template/runtime/app/words/fill.ts';
 import { createFormat } from '../../../template/runtime/app/words/format-core.ts';
 
 const at = (language: string, zone = 'Europe/Berlin', currency: string | null = 'EUR') =>
@@ -61,4 +61,12 @@ it('capabilities.json uses only the three words, and the sheet stays short', () 
   expect(new Set(Object.values(known.phone))).toEqual(new Set(['works', 'web stand-in', 'missing']));
   expect(known.places_max).toBe(5);
   expect(readFileSync(new URL('api-sheet.txt', root), 'utf8').split('\n').length).toBeLessThan(220);
+});
+
+it('a sentence asked by a button\'s ID is the one the book wrote under the screen\'s name', () => {
+  const all = { en: { 'welcome.come_in.wrong_code': 'That code is not right.', 'SCR-002.title': 'Own key' } };
+  const names = { 'SCR-001': 'welcome', 'SCR-002': 'week' };
+  expect(keyOfId(all, 'SCR-001.come_in.wrong_code', names, 'en', 'en')).toBe('welcome.come_in.wrong_code');
+  expect(keyOfId(all, 'SCR-002.title', names, 'en', 'en')).toBe('SCR-002.title');
+  expect(keyOfId(all, 'SCR-001.come_in.done', names, 'en', 'en')).toBe('SCR-001.come_in.done');
 });

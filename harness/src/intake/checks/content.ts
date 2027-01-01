@@ -6,11 +6,16 @@ import { item, twice } from './item.ts';
 
 const AGAIN = 'Let agent 3 mend these places.';
 
+const FILLED = /^[A-Za-z_][A-Za-z0-9_.]*$/; // what the app can put a value into (template/runtime/app/words/fill.ts)
+
 export function checkWords(book: Book): IntakeItem[] {
   const perLanguage = book.meta.languages.map((l) => new Set(book.words.filter((w) => w.language === l).map((w) => w.key)));
   const all = new Set(book.words.map((w) => w.key));
   const wrong = twice(book.words.map((w) => `${w.language} ${w.key}`)).map((k) => `${k} stands twice`);
   book.meta.languages.forEach((l, i) => [...all].filter((k) => !perLanguage[i]!.has(k)).forEach((k) => wrong.push(`${k} is missing in ${l}`)));
+  // `{flat name}` would stand on the screen as it is written: the app fills only a name without spaces
+  book.words.forEach((w) => placeholdersIn(w.text).filter((x) => !FILLED.test(x))
+    .forEach((x) => wrong.push(`${w.key} (${w.language}): {${x}} is no name the app can fill`)));
   const named = new Set(book.words.map((w) => w.where));
   for (const w of book.works) {
     w.parts.filter((p) => p.says && !named.has(p.id)).forEach((p) => wrong.push(`${p.id} has no word`));
@@ -25,7 +30,7 @@ export function checkWords(book: Book): IntakeItem[] {
     return placeholdersIn(p.says).filter((x) => !ends.has(x)).map((x) => `${p.id}: {${x}} has no source of that name`);
   });
   return [
-    item('B13', 'block', wrong, 'Some texts of the app are missing or stand twice.', AGAIN, 'Every text is there once, in every language.'),
+    item('B13', 'block', wrong, 'Some texts of the app are missing, stand twice or hold a value that cannot be filled in.', AGAIN, 'Every text is there once, in every language.'),
     item('B14', 'warn', [...loose, ...lines], 'Some texts have no owner, or a value in them has no source of that name.',
       'Nothing: the screen worker chooses the value and says so.', 'Every text has an owner and every value a source.'),
   ];

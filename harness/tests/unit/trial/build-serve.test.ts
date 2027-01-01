@@ -27,6 +27,22 @@ test('two folders with the same sources that ask at the same time share one expo
   expect(await readFile(join(other, '.out/web/index.html'), 'utf8')).toBeTruthy();
 });
 
+test('a folder with no bundler cache starts from one made at the same depth, without the list of screens', { timeout: 45_000 }, async () => {
+  const f = await fixture();
+  const build = async (dir: string, change: string): Promise<string> => {
+    await cp(f.app, dir, { recursive: true, verbatimSymlinks: true }).catch(() => undefined);
+    await writeFile(join(dir, 'other.ts'), change); // other sources, so no earlier export is copied
+    expect((await f.trials.buildWeb(dir)).ok).toBe(true);
+    return readFile(join(dir, '.out/cache-seen'), 'utf8');
+  };
+  expect(await build(f.app, 'export {};')).toBe('');
+  const twin = join(f.paths.work, 'tsk_2');
+  expect(await build(twin, 'export const a = 1;')).toBe('plain');
+  // an app's name stands inside a cached file: after it changes, no earlier cache is used
+  await f.put(join(twin, 'shared/model/app.json'), '{"app":{"name":"Renamed"}}');
+  expect(await build(twin, 'export const a = 2;')).toBe('');
+});
+
 test('build errors name file and line, without the machine path', { timeout: 45_000 }, async () => {
   const f = await fixture();
   await writeFile(join(f.app, 'bad.txt'), '\u001b[31mSyntaxError: <APP>/frontend/screens/SCR-006/Screen.tsx: Unexpected token (12:4)\u001b[39m');

@@ -8,7 +8,7 @@ describe('the answer of a worker (design 4.2, 4.12)', () => {
     const task = { id: 't', attempt: 1, status: 'running', outcome: { kind: 'cannot', say: 'The book names no time.' }, brief: {} } as unknown as TaskRecord;
     const patched: Partial<TaskRecord>[] = [];
     const p = {
-      d: { state: { task: () => task, log: () => {}, questions: () => [] } },
+      d: { state: { task: () => task, log: () => {}, questions: () => [], leases: { release: async () => {} } } },
       tasks: { patch: async (_: string, change: Partial<TaskRecord>) => { patched.push(change); return task; } },
       flights: { attemptOf: () => 1, stoppedBy: () => undefined, end: () => {} },
       memory: { outage: null },

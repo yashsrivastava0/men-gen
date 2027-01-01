@@ -18,6 +18,21 @@ export function factOutputs(model: AppModel, out: Out): void {
   out.set('shared/generated/phone.json', canonicalJson(Object.fromEntries(sortedEntries(model.phone).map(([ability, phone]) => [ability, { iphone: phone.iphone, android: phone.android, text: phone.asks_with, part: phone.expo_part }]))));
   out.set('shared/generated/uses.json', canonicalJson(usesOf(model)));
   assetIndex(model, out);
+  plurals(languages, out);
+}
+
+/**
+ * The phone's JavaScript engine has no Intl.PluralRules (design 3: words), so "1 task, 3 tasks" would follow English in
+ * every language. The phone's build puts the rules in for the app's languages; the browser has its own.
+ */
+function plurals(languages: string[], out: Out): void {
+  const bases = [...new Set(languages.map((tag) => tag.split(/[-_]/)[0]!.toLowerCase()).filter((base) => /^[a-z]{2,3}$/.test(base)))].sort(compare);
+  out.set('shared/generated/plurals.ts', file(['// the browser knows the plural rules of every language itself', 'export {};']));
+  out.set('shared/generated/plurals.native.ts', file([
+    "import '@formatjs/intl-pluralrules/polyfill.js';",
+    ...bases.map((base) => `import '@formatjs/intl-pluralrules/locale-data/${base}.js';`),
+    'export {};',
+  ]));
 }
 
 function sharedFile(model: AppModel): string {

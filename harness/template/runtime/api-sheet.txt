@@ -58,7 +58,7 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
 7. LOOK
   useLook(): { dark, colour: Record<name, string>, letters, space, corner, motion, reducedMotion, textScale, largeText, effects }
      The names are the look's own (generated/look.ts). largeText: put side by side below each other. effects false: plain fallback.
-  Effects: GradientSurface and GlassSurface of @kit, never a library. Each has its plain form. Small charts: BarChart. No map part.
+  Effects: GradientSurface and GlassSurface of @kit, never a library. Each has its plain form. Charts: BarChart, LineChart, DonutChart. Places: MapView.
 
 8. PHONE: phone.<ability>
   With a permission: status() and ask() -> 'not_asked' | 'granted' | 'denied' | 'blocked' | 'unavailable'
@@ -83,6 +83,8 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
   server.<call>(values): Promise<Result>           const r = await server.addTask({ title })
      Besides its own codes a call may answer 'failed', 'signed_out' and 'not_valid'. The runtime handles 'signed_out'.
      The runtime signs the person in and out by itself (also after signOut or logOut): a screen only jumps.
+     A sign-out button the book gives NO call: import { session } from '@runtime'; session.signOut(), then the jump.
+     Never ask for a server call for it.
   useCall(server.<call>, values): { value, loadedAt, state, code, refreshing, again() }
      state: 'loading' | 'ready' | 'failed' | 'no_internet'. The last good value stays while it loads again.
      value is null only when nothing was ever loaded. Live calls ask again by themselves.
@@ -124,7 +126,14 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
   send   the pretend services: mail({ to, subject?, text, link?, code? })  sms({ to, text, code? })
          push({ to, message: 'MSG-001', values? })  code({ to, by: 'mail' | 'sms' })  link({ path }): { key, url }
          payment({ key, amount, currency, about? })  social({ provider })  file(id)
-         Each answers { ok: true, id } or { ok: false, code }; link answers at once.
+         Each answers { ok: true, id } or { ok: false, code }; link answers at once; code adds `digits`.
+  SIGN IN BY CODE: the server keeps every code with its time. Never add a thing or a field for codes, and never
+         ask for one.        const sent = await send.code({ to: input.email, by: 'mail' })     // sent.digits
+         await send.codesSent({ to, minutes? = 10 }): number       "at most 5 codes in 10 minutes": ask before sending
+         await send.checkCode({ to, code: input.code, minutes? = 10, tries? }): 'ok' | 'wrong' | 'expired' | 'too_many'
+         The newest code of the address counts, once. A limit on wrong tries: pass `tries` and answer with
+         fail(code, value, { keep: true }). In tests the code is always 123456; in the preview it is chance and the
+         demo panel shows it.
   later({ key, at, job, values? })  runs `export const jobs = { <job>: async ({ values, tx, now, me, send, later }) => {} }`
          of the same file at that moment; it must check again whether it still should. later.cancel(key)
   Return the output, or fail(...). A GET may not write. Nothing else may be reached: no network, timer, random, other call.

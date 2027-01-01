@@ -117,7 +117,7 @@ D2, D5, D14 and D15 (item 8 of the brief) were already done before this session,
 
 ## Merge
 
-Merged to `main` on the owner's word. There, agent 5's decisions D-475 and D-476 are D-499 and D-500, as the phase 5 branch already named them. The phase 5 branch (`claude/agent-5-phase-5-c1d1fc`) is not merged.
+Merged to `main` on the owner's word. There, agent 5's decisions D-475 and D-476 are D-499 and D-500, as the phase 5 branch already named them. The phase 5 branch (`claude/agent-5-phase-5-c1d1fc`) was merged later the same day, as it stood at `c2ac07d8`.
 
 ## Spend
 

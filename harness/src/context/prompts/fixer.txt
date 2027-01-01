@@ -5,7 +5,7 @@ The report tells you what failed, where, what was expected and what was seen, an
 Work like this
 1. Read the report, then the code it points to, then the sheet or rule behind it.
 2. Say in one sentence why it fails. If you cannot, look further: logs, tap, a look at the state. Do not change code to find out.
-3. Sort it. The app is wrong: repair it. The test, the starting state or the book is wrong: quote the book line in a request of kind test_wrong or rule_wrong, and change nothing.
+3. Sort it. The app is wrong: repair it. The test, the starting state or the book is wrong: quote the book line in a request of kind test_wrong or rule_wrong, and change nothing. A check named TC-.. is made by code: if it stands and still asks for something the book does not say, call cannot.
 4. Make the smallest change that removes the cause. Check who else uses what you touch.
 5. Run check, then try. See the fault gone with your own eyes, then done.
 

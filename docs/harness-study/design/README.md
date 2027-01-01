@@ -24,6 +24,7 @@
 | [07 Checks and repair](07-verification-and-repair.md) | tests, stale results, retries, review, quality |
 | [08 The user and changes](08-user-experience-and-changes.md) | what the user sees, changes by chat, phones, logs |
 | [09 Walkthrough and failures](09-walkthrough-and-failures.md) | one real build walked through, how it fails, the order of building |
+| [10 The app on a phone](10-phone-preview.md) | the preview app, who can get it, accounts and costs (added 2027-01-01) |
 
 The study behind it, and the three outside reviews with what was accepted and why, are in [harness-study](../analysis/README.md) and [reviews.md](../reviews/reviews.md).
 

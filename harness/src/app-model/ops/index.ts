@@ -72,6 +72,7 @@ export function applyOps(model: AppModel, ops: ModelOp[], ctx: OpContext): OpRes
       draft.index = i;
       draft.changed = false;
       draft.assigned = {};
+      draft.why = typeof given.why === 'string' ? given.why : '';
       const o = byName.get(given.op) ?? refuse('bad_args', `There is no operation "${String(given.op)}". The operations: ${MODEL_OPS.join(', ')}.`);
       if (!o.who.includes(ctx.actor)) refuse('not_allowed', `${ctx.actor} may not use ${o.op}. It is for: ${o.who.join(', ')}.`);
       if (o.removes && ctx.add_only) refuse('add_only', `${o.op} is refused while screens are built side by side: only add or correct. A rename is a remove and an add.`);

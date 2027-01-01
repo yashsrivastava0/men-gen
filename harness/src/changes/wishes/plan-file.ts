@@ -35,6 +35,7 @@ export interface Plan {
   supersedes: string[];
   undone_by: string | null;
   shape_checked: boolean; // the model was compared again after the shared parts were made
+  planned?: boolean; // a new piece whose plan a worker wrote first (M6): it may be big
   covered: Serious; // what the user was asked about and said yes to
   proof?: LookProof | null; // of a change of looks: what was compared, and the two pictures
 }

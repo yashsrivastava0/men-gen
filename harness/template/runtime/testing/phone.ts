@@ -1,7 +1,8 @@
 /** One pretend phone: its own browser context, so its own storage (design 3.3). */
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { MdeSwitches, StartingState } from '../contract';
+import { sourceStack } from '../source-map';
 import { frontLocator } from './front';
 
 declare global { interface Window { __mde?: MdeSwitches } }
@@ -57,7 +58,8 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
   const start = async (): Promise<Page> => {
     const page = await context.newPage();
     pages.push(page);
-    page.on('pageerror', (error) => setup.fault(`page error: ${error.stack ?? error.message}`));
+    // a page error names positions in the bundle; the export this run serves has its maps (run from the app's folder)
+    page.on('pageerror', (error) => setup.fault(`page error: ${sourceStack(error.stack ?? error.message, join(process.cwd(), '.out', 'web')).stack}`));
     page.on('console', (line) => {
       if (line.type() !== 'error') return;
       // The browser itself writes a line for every 4xx answer; named failures are normal here.

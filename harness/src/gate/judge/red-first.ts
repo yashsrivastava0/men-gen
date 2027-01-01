@@ -2,7 +2,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
-import { writeAtomic } from '../../core/index.ts';
+import { listFiles, writeAtomic } from '../../core/index.ts';
 import { copyApp } from '../app-copy.ts';
 import { testedScreens } from '../kinds.ts';
 import { buildAndStart } from '../steps/build-batch.ts';
@@ -32,7 +32,11 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
   }
   if (!screens.length) return task.files.some((f) => f.path.startsWith('tests/calls/')) ? PASS : { ...PASS, notes: ['not run: these tests name no screen, so they were not tried on an empty one'] };
   // a journey's writer is judged on the journey: the tests of its screens were tried when they were written, and are not its to change
-  const tried = journeys.length ? screens.filter((s) => task.files.some((f) => f.path.startsWith(`tests/${s}/`))) : screens;
+  const mine = journeys.length ? screens.filter((s) => task.files.some((f) => f.path.startsWith(`tests/${s}/`))) : screens;
+  // a screen with no written test has nothing to try here: the checks made by code cover it (they are not run red-first)
+  const written = await Promise.all(mine.map(async (s) => (await listFiles(join(d.paths.staging, 'tests', s)).catch(() => [])).some((f) => !f.startsWith('states/') && f !== 'typed.spec.ts')));
+  const tried = mine.filter((_, i) => written[i]);
+  if (!tried.length && !journeys.length) return { ...PASS, notes: [`not run: no written test for ${screens.join(', ')}; the checks made by code cover them`] };
   const problems: Problem[] = [];
   for (const kind of ['placeholder', 'shell'] as const) {
     const slot = join(`gate-${kind}`, task.id); // the test writers of a batch are judged side by side
@@ -46,11 +50,11 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
     const app = await buildAndStart(d, dir, staged.model, slot, screens, false);
     if (app.kind !== 'ok') return didNotRun(`The ${kind} of ${screens.join(', ')} could not be built, so the tests were not tried on it.`);
     try {
-      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens: tried, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, model: staged.model });
+      const run = await d.trials.runTests(app.built.running, { appDir: dir, testsDir: d.paths.staging, screens: tried, ...(journeys.length ? { journeys } : {}), typed: false, reruns: 0, quick: true, model: staged.model });
       if (run.verdict === 'did-not-run' || !run.results.length) return didNotRun(run.console.slice(-3).join(' ') || `No test ran on the ${kind}.`);
       for (const r of run.results) {
         const more = { ...(r.screen ? { screen: r.screen } : {}), book_lines: r.book_lines };
-        if (r.verdict === 'pass') problems.push(problem(r.id, `error proves_nothing: "${r.title}" passes on ${kind === 'shell' ? 'a screen where every part is drawn and nothing works' : 'an empty screen'}. Assert on what the book line promises.`, more));
+        if (r.verdict === 'pass') problems.push(problem(r.id, `error proves_nothing: "${r.title}" passes on ${kind === 'shell' ? 'a screen where every part is drawn and nothing works: a part being there proves nothing by itself. Assert what a touch changes (hidden before it, visible after), what is saved, or what was sent. A test of a loading, error or empty world also asserts that the parts of the everyday world are not there (toHaveCount(0))' : 'an empty screen. Assert on what the book line promises'}.`, more));
         else if (r.verdict === 'did-not-run') problems.push(problem(r.id, `error state: "${r.title}" could not start: ${r.message ?? 'no reason'}. Correct its starting state.`, more));
       }
     } finally {

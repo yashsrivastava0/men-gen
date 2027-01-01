@@ -1,12 +1,13 @@
 # config/settings.yaml: what each job uses. Money is in micro-dollars.
 # A tier is a list in order of choice: a job gets the first model whose vendor has a key, so one vendor's key is enough.
-# A backup is the first of its tier that is not the job's own model. "other" is for review and backup: another vendor
-# where there is a key for one, else another model of the same vendor. Change a list to move every job that uses it.
+# A backup is the first of its tier that is not the job's own model; a cheap job first takes another cheap one. "other"
+# is for review and backup: another vendor where there is a key for one, else another model of the same vendor. Change a
+# list to move every job that uses it. No default list holds the dearest models: name one here to use it.
 tiers:
-  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra]
-  middle: [claude-sonnet-5-6, gpt-6.1-terra]
-  cheap:  [claude-haiku-5-5,  gpt-6-luna]
-  other:  [gpt-6.1-sol,       claude-sonnet-5-6, claude-opus-5-6, gpt-6.1-terra]
+  strong: [claude-sonnet-5-6, gpt-6.1-sol, gpt-6.1-terra, gemini-helium]
+  middle: [claude-sonnet-5-6, gpt-6.1-terra, gemini-helium]
+  cheap:  [claude-haiku-5-5,  gpt-6-luna, gemini-3.5-flash-lite]
+  other:  [gpt-6.1-sol,       claude-sonnet-5-6, gpt-6.1-terra, gemini-3.8-flash]
 # The owner's choice (2027-01-01): Haiku at high reasoning does most of the work. Sonnet does what sets or protects
 # consistency (look, kit, examples, shared changes, stuck faults, the user's changes) and judges the result.
 jobs:                        # pictures: required | allowed | no
@@ -32,9 +33,9 @@ cache:    {life_front: 1h, life_turns: 5m, anchor_picture: false}
 retry:    {per_request: 5, first_wait_s: 1, max_wait_s: 600}
 stream:   {first_event_s: 120, silence_s: 90, silence_s_high_effort: 300}
 # scheduling and limits (chapter 4); checks and repair (chapter 7)
-workers:  {max: 6, lanes_per_group: 1}
-trials:   {max: 2}
-checks:   {max: 2}
+workers:  {max: 10, lanes_per_group: 1}   # seats for model calls; each job also has `parallel`. A lane is a user journey
+trials:   {max: 3}   # also the most servers of one build, so that test runs of it go side by side
+checks:   {max: 3}
 gate:     {batch_max: 5, batch_wait_s: 30, max_wait_s: 300}
 fanout:   {stagger_s: 3, warm_timeout_s: 90}
 rate:     {calm_s: 120}
@@ -42,9 +43,9 @@ outage:   {max_min: 10}
 tries:    {per_fault: 3, per_task: 6}
 repairs:  {per_group: 5}
 repair:   {placeholders_max: 3}
-tests:    {ahead: 2, per_screen_max: null, reruns: 3, min_pass_share: null}   # null: not decided
+tests:    {ahead: 2, per_screen_max: null, reruns: 1, min_pass_share: null}   # reruns of a failed test, to tell unsteady from broken. null: not decided
 review:   {rounds: 2}
-quality:  {look_axes_min: null}   # how many of 7 things a new look must differ in from earlier apps; null: not checked (3 is a first try)
+quality:  {look_axes_min: 3}      # how many of 7 things a new look must differ in from earlier apps (3 is a first try); null: not checked
 request:  {max: 5, timeout_min: 15}
 change:   {editor_screens: 2}
 task:     # turn and money caps are per role (chapter 5); stall_s stays above the longest silence limit
@@ -53,7 +54,10 @@ task:     # turn and money caps are per role (chapter 5); stall_s stays above th
   minutes_max: 30
   stall_s: 360
   disputes_max: 2
-budget:   {build: 60000000, phase: 25000000, warn_at: 0.8}   # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
+budget:   {build: 60000000, phase: 25000000, warn_at: 0.8,  # USD 60 and 25 (guesses; the owner sets them); the first slice uses the build cap only
+           # The most every build together may ever spend with a vendor. The sum is kept in data/harness/spend.jsonl of
+           # the main checkout. A vendor not named here has no total. Raise a number, or delete the file, to go on.
+           vendor_total: {anthropic: 5000000, openai: 5000000}}
 # intake, queues and the machine (chapters 2 and 4)
 intake:   {screens_max: 60, file_max: 20000000, ready_ttl: 3600, allow_unverified_hash: false}
 backpressure: {trial_queue: 4, fixer_queue: 6, gate_queue: 8}
@@ -71,3 +75,20 @@ web:
   timeout_s: 20
   search_uses: 3         # searches inside one call of web_search
   search_price: 10000    # micro-USD for one search (USD 10 for 1,000; check the vendor's page before turning it on)
+# Plug-ins: MCP servers (stdio) as tools, and more skills for a job. Neither block is there unless you add it.
+# A server starts once when a build runs, from the harness folder. It gets PATH, HOME and the variables named in env,
+# nothing else. Only the roles in jobs get the tools in tools, as <plug-in>__<tool>. A server that does not start, or
+# lacks a tool, is said on the terminal and in the build log, and the build goes on without it.
+# libraries:                                 # added to every new app and allowed in its screens
+#   date-fns:                                # install it once: pnpm add --save-exact date-fns@4.1.0 in template/
+#     version: 4.1.0                         # exact, never a range
+#     use: adding and comparing dates        # what workers are told it is for
+# plugins:
+#   tickets:                                # small letters, digits and -
+#     command: [node, tools/tickets.mjs]    # the program and its arguments
+#     env: [TICKETS_TOKEN]                  # names of variables (from the environment or .env), never values
+#     jobs: [fixer, editor]                 # role names
+#     tools: [search_issues, read_issue]    # the server's own names; what is not listed is not offered
+#     timeout_s: 30                         # for the start and for each call; 60 when left out
+# skills:                                   # folders of skills/ a role reads besides its own
+#   screen: [write-rules]

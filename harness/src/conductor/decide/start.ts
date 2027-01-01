@@ -1,6 +1,7 @@
 /** Which waiting tasks may start now (design 4.5, step 2 and 3). Each rule is one named function. Pure. */
 import type { JobName, TaskRecord } from '../../contracts/index.ts';
 import { contains } from '../../core/index.ts';
+import { handsOver, isScreen, laneOf } from './lanes.ts';
 import { dependencies, inOrder } from './priority.ts';
 import { jobFor } from './retry.ts';
 import { isOpen, type Action, type View } from './view.ts';
@@ -15,19 +16,23 @@ export function leaseFree(v: View, t: TaskRecord): boolean {
 export const dependenciesMet = (v: View, t: TaskRecord): boolean =>
   dependencies(v, t).every((d) => d.status === 'done' || d.status === 'placeholder');
 
+/** At most `lanes_per_group` screens of a lane are written at once, and never one next to another in a journey (lanes.ts). */
 export function laneFree(v: View, t: TaskRecord): boolean {
-  if (t.kind !== 'screen' && t.kind !== 'example') return true;
-  const open = v.tasks.filter((o) => (o.kind === 'screen' || o.kind === 'example') && o.group === t.group && o.id !== t.id && isOpen(o));
-  return open.length < v.settings.workers.lanes_per_group;
+  if (!isScreen(t)) return true;
+  // a screen that waits for an answer, a shared change or the gate is not being written: its lane is free again (S2)
+  const writing = v.tasks.filter((o) => isScreen(o) && o.id !== t.id && o.status === 'running');
+  const lane = laneOf(v.model, t);
+  return writing.filter((o) => laneOf(v.model, o) === lane).length < v.settings.workers.lanes_per_group
+    && !writing.some((o) => handsOver(v.model, t.screen, o.screen));
 }
 
-/** Tests run at most `tests.ahead` screens ahead of their group, except where other screens wait for this one. */
+/** Tests run at most `tests.ahead` screens ahead of their lane, except where other screens wait for this one. */
 export function testsAhead(v: View, t: TaskRecord): boolean {
   if (t.kind !== 'tests' || !t.screen || t.phase !== '4') return true;
   const screenOf = (id: string | null): TaskRecord | undefined => v.tasks.findLast((o) => o.kind === 'screen' && o.screen === id);
   const own = screenOf(t.screen);
   if (own && v.tasks.some((o) => o.status === 'pending' && o.id !== own.id && dependencies(v, o).some((d) => d.id === own.id))) return true;
-  const ahead = v.tasks.filter((o) => o.kind === 'tests' && o.phase === '4' && o.id !== t.id && o.group === t.group
+  const ahead = v.tasks.filter((o) => o.kind === 'tests' && o.phase === '4' && o.id !== t.id && laneOf(v.model, o) === laneOf(v.model, t)
     && (isOpen(o) || o.status === 'done') && (screenOf(o.screen)?.status ?? 'pending') === 'pending');
   return ahead.length < v.settings.tests.ahead;
 }
@@ -82,6 +87,8 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
   let open = v.tasks.filter(isOpen).length;
   const front = { ...v.run.fronts };
   const taken: TaskRecord[] = [];
+  const atWork = new Map<JobName, number>(); // `jobs.<job>.parallel`: the most of one job at a time
+  for (const f of v.run.flights) if (f.seat) atWork.set(f.job, (atWork.get(f.job) ?? 0) + 1);
   for (const t of ordered) {
     if (takesSeat(t) && seats <= 0) continue;
     if (pending.some((o) => (o.brief.stop_first as string[] | undefined)?.includes(t.id))) continue; // that one goes first
@@ -92,12 +99,14 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
     const seen: View = { ...v, tasks: withStarted(v, taken), run: { ...v.run, fronts: front } };
     if (!laneFree(seen, t) || !leaseFree(seen, t)) continue;
     const job = jobFor(t, v.settings);
+    if ((atWork.get(job) ?? 0) >= (v.settings.jobs[job]?.parallel ?? Infinity)) continue;
     if (!warmAllows(seen, job, now) || v.run.noRoom.includes(job)) continue;
     const cost = money(v, job);
     if (cost === 'wait') continue;
     if (cost === 'pause') { actions.push({ do: 'pause', because: 'The budget is used up.' }); break; }
     actions.push({ do: 'start', task: t.id, job });
     taken.push(t);
+    atWork.set(job, (atWork.get(job) ?? 0) + 1);
     front[job] = { first: front[job]?.first ?? now, last: now, warmed: front[job]?.warmed ?? false };
     open += 1;
     if (takesSeat(t)) seats -= 1;

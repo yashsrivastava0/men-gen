@@ -1,41 +1,48 @@
 /** Reads config/*.yaml and .env, and refuses a wrong value before any work starts (design 6.11). */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { z } from 'zod';
 import type { HarnessConfig, ModelRecord, Settings } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError, messageOf } from '../core/index.ts';
 import { chooseModels } from './choose-models.ts';
-import { envFiles, readEnv, type Env } from './env-file.ts';
+import { envFiles, readEnv, spendFile, type Env } from './env-file.ts';
 import { nearest } from './nearest.ts';
 import { modelSchema, settingsSchema } from './schema.ts';
 
 export { parseEnv, type Env } from './env-file.ts';
 
-export interface ConfigInput { settingsFile?: string; modelsFile?: string; envFile?: string; env?: Env }
+/** `overlayFile` holds only what differs from the settings file: it is laid over it, key by key (lists are replaced). */
+export interface ConfigInput { settingsFile?: string; overlayFile?: string; modelsFile?: string; envFile?: string; env?: Env }
 export type KeyName = keyof HarnessConfig['keys'];
 const KEY_NAMES: Record<KeyName, string[]> = {
   anthropic: ['ANTHROPIC_API_KEY'], openai: ['OPENAI_API_KEY'], google: ['GEMINI_API_KEY', 'GOOGLE_API_KEY'], pexels: ['PEXELS_API_KEY'],
+  openrouter: ['OPENROUTER_API_KEY'], groq: ['GROQ_API_KEY'],
 };
 const ENV_FILES = envFiles(HARNESS_ROOT);
 
 export function loadConfig(input: ConfigInput = {}): HarnessConfig {
   const settingsFile = input.settingsFile ?? join(HARNESS_ROOT, 'config/settings.yaml');
   const modelsFile = input.modelsFile ?? join(HARNESS_ROOT, 'config/models.yaml');
-  const file = checked(settingsFile, settingsSchema, readYaml(settingsFile));
+  const base = readYaml(settingsFile);
+  const file = input.overlayFile
+    ? checked(input.overlayFile, settingsSchema, laidOver(base, readYaml(input.overlayFile)))
+    : checked(settingsFile, settingsSchema, base);
   const models: Record<string, ModelRecord> = {};
   for (const [id, raw] of Object.entries(readYaml(modelsFile))) models[id] = { id, ...checked(modelsFile, modelSchema, raw, id) };
   const env = readEnv(input.envFile ?? ENV_FILES, input.env ?? process.env);
   const isSet = (key: KeyName): boolean => KEY_NAMES[key].some((name) => Boolean(env[name]));
-  const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels') };
+  const keys = { anthropic: isSet('anthropic'), openai: isSet('openai'), google: isSet('google'), pexels: isSet('pexels'), openrouter: isSet('openrouter'), groq: isSet('groq') };
 
   const chosen = chooseModels(file, models, (vendor) => (keys as Record<string, boolean>)[vendor] === true);
-  const problems = [...chosen.problems, ...together(chosen.settings)];
-  if (problems.length > 0) throw refused(settingsFile, problems);
+  const problems = [...chosen.problems, ...together(chosen.settings), ...unknownSkills(chosen.settings.skills)];
+  if (problems.length > 0) throw refused(input.overlayFile ?? settingsFile, problems);
   return {
     settings: chosen.settings, models,
     live: env['LLM_MODE'] === 'live', // the one switch for paid calls (repository rule 13)
     keys,
+    spend_file: spendFile(HARNESS_ROOT, env),
+    ...(input.overlayFile ? { settings_overlay: input.overlayFile } : {}),
   };
 }
 
@@ -48,6 +55,15 @@ export function loadKeys(input: Pick<ConfigInput, 'envFile' | 'env'> = {}): Part
     if (value) found[key] = value;
   }
   return found;
+}
+
+const isMap = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** Maps are merged, everything else (lists too) is replaced by what stands on top. */
+function laidOver(under: Record<string, unknown>, over: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...under };
+  for (const [name, value] of Object.entries(over)) out[name] = isMap(value) && isMap(out[name]) ? laidOver(out[name], value) : value;
+  return out;
 }
 
 function readYaml(file: string): Record<string, unknown> {
@@ -79,14 +95,24 @@ function checked<T>(file: string, schema: z.ZodType<T>, value: unknown, inside =
   throw refused(file, problems);
 }
 
-/** The names the schema knows at one place. */
+/** The names the schema knows at one place. Under a map of free names (`plugins`) every entry has the same ones. */
 function namesAt(schema: unknown, path: PropertyKey[]): string[] {
-  let at = schema as { shape?: Record<string, unknown>; unwrap?: () => unknown } | undefined;
+  let at = schema as { shape?: Record<string, unknown>; valueType?: unknown; unwrap?: () => unknown } | undefined;
   for (const step of path) {
-    at = at?.shape?.[String(step)] as typeof at;
+    at = (at?.shape ? at.shape[String(step)] : at?.valueType) as typeof at;
     while (at && !at.shape && at.unwrap) at = at.unwrap() as typeof at;
   }
   return Object.keys(at?.shape ?? {});
+}
+
+/** `skills:` names folders of skills/. */
+function unknownSkills(wanted: Settings['skills']): string[] {
+  if (!wanted) return [];
+  const there = readdirSync(join(HARNESS_ROOT, 'skills'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  return Object.entries(wanted).flatMap(([job, names]) => names.filter((name) => !there.includes(name)).map((name) => {
+    const near = nearest(name, there);
+    return `skills.${job}: there is no skill "${name}".${near ? ` Did you mean "${near}"?` : ''}`;
+  }));
 }
 
 /** Rules between two settings. */

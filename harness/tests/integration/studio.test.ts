@@ -155,6 +155,11 @@ test('pointing at an element of the app fills the wish with it', async () => {
     if (!(await chip.isVisible())) await target.click();
     return chip.isVisible();
   }, { timeout: 20_000 }).toBe(true);
+  // and it leads to the file and the line that draw it (M9)
+  const source = (await readFile(join(live, `${SCREENS}/SCR-001/Screen.tsx`), 'utf8')).split('\n');
+  const line = source.findIndex((text) => text.includes('SCR-001.go_in') && text.includes('testID')) + 1;
+  await page.getByText(`${SCREENS}/SCR-001/Screen.tsx, line ${line}`).waitFor();
+  await expect.poll(async () => (await editor(page).innerText()).replace(/\u00a0/g, ' ')).toContain('SCR-001.go_in');
   await page.getByRole('button', { name: 'Do not point at this' }).click();
 });
 

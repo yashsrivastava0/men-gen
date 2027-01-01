@@ -32,10 +32,12 @@ export function jumpTo(name: string, values: Values = {}, how: How = {}, origin?
   noteOrigin(name, origin ?? (front.get().route || 'start'));
   host.log('jump', { from: front.get().screen, to: route.screen, how });
   const to = address as Address;
+  // The screen in front, opened again with the same values, takes its own place: "back" never lands on a copy of it.
+  const again = front.get().route === name && addressOf(route.path, front.get().values) === address;
   if (how.first) {
     if (router.canDismiss()) router.dismissAll();
     router.replace(to);
-  } else if (how.replace) router.replace(to);
+  } else if (how.replace || again) router.replace(to);
   else if (route.main) {
     // A main place is a tab. From another tab: switch. From a screen above the tabs: go back down to them, never pile them up.
     if (allRoutes[front.get().route]?.main) router.navigate(to);

@@ -4,7 +4,7 @@ import { FINAL_STATUSES } from '../../contracts/index.ts';
 import { contains, listFiles } from '../../core/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { list } from '../deps.ts';
-import { callSignature } from './answer-by-code.ts';
+import { callAdditions, callSignature } from './answer-by-code.ts';
 import { AREA_LEASE, keyOf, nameOf, sortItem, targetOf } from './sort.ts';
 
 export interface Wanted { key: string; kind: string; area: SharedArea; name: string; what: string; why: string; book_ref: string | null; detail: Record<string, unknown>; requests: string[]; screens: string[] }
@@ -82,8 +82,9 @@ export async function batchRequests(deps: ChangesDeps, open: RequestRecord[], mo
     if (!lease.length) continue;
     areas.forEach((a) => busy.add(a));
     const wanted = wantedOf(group);
-    const ops = group.flatMap((r) => r.items).map((i) => callSignature(model, i)).filter((o): o is ModelOp => o !== null);
-    const unique = [...new Map(ops.map((o) => [String(o.name), o])).values()];
+    const items = group.flatMap((r) => r.items);
+    const ops = [...items.map((i) => callSignature(model, i)).filter((o): o is ModelOp => o !== null), ...callAdditions(model, items)];
+    const unique = [...new Map(ops.map((o) => [`${o.op}:${String(o.name ?? o.call ?? o.key)}`, o])).values()];
     const checked = unique.filter((op) => deps.models.apply(model, [op], { actor: 'request', by: 'harness', add_only: true, user_change: false }).ok);
     out.push({
       kind: 'shared-fix', role: 'shared-fixer', area: areas.length === 1 ? areas[0]! : 'behaviour', priority: 0, lease,

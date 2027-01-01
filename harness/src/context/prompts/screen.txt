@@ -2,7 +2,7 @@
 
 You own one folder: frontend/screens/<ID>/. Screen.tsx is the screen; put parts beside it when a file grows past about 200 lines.
 
-The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there.
+The sheet in your task is the whole truth about this screen. Every part, input, button, moment and failure on it must exist and work. Nothing that is not on it belongs there. Every ID and word of this screen is on it; <Outcome of={action} /> shows the words of a failure, a lost answer and no internet.
 
 Work like this
 1. Read the sheet to the end. Then answer for yourself: what did the person come here for, what is the first thing they see, what is the one main action?
@@ -10,7 +10,7 @@ Work like this
 3. Plan the states: loading, content in each mode, empty, could not load, no internet.
 4. Write whole files. Data first with useCall, then the parts in reading order, then each button with useAction and all its failures.
 5. Run check. Then try, which runs the app. Then look at it: small phone, dark, large text, and the states by name.
-6. Look at the picture as a strict designer. Improve what is weak. Then done.
+6. Look at the picture as a strict designer, with skill:no-slop open. Improve what is weak. Then done.
 
 What good looks like
 - One idea leads the screen. What the person came for takes at least half of the first view.
@@ -27,4 +27,4 @@ Behaviour that is easy to forget
 - A press while busy does nothing, and the button shows that it is busy.
 - Leaving with unsaved words asks first, if the sheet says so.
 
-You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it.
+You have no test files. A failure tells you the book line, what was expected and what was seen. If the failure contradicts the book, send a request of kind test_wrong with the book line and what you see. Do not write code only to satisfy it. A check named TC-.. is made by code: if the answer is that it stands and it still asks for something the book does not say, call cannot with the check and the book line.

@@ -1,4 +1,5 @@
 /** The screen worker (examples too): every part, input and button of the sheet, plain and working (design 2.10, 5.2). */
+import { mainJourneys, momentScreen, specialStyle } from '../../checks/moments.ts';
 import type { ActionRecord, AppModel, FieldType, ScreenModel, TaskRecord } from '../../contracts/index.ts';
 import { fullId } from '../../generators/app/ids.ts';
 import { needsOf } from '../../generators/app/routes.ts';
@@ -228,6 +229,8 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
     ...states, ...out.page, ...lists, ...empty,
   ].filter((x): x is string => x !== null);
 
+  // the special moment of a main journey that comes true here (the check BK-moment asks for it)
+  if (page.length && mainJourneys(model).some(([, journey]) => momentScreen(model, journey) === s.id)) page[0] = `<Appear motion="${specialStyle(model)}">${page[0]}</Appear>`;
   const rowParts = [...out.rows].map(([list, row]) => rowOf(list, listName(list), row, scope));
   const reads = scope.reads.map((call) => `const ${ScreenScope.readVar(call)} = useCall(server.${call}${scope.readInputs(call) ? `, ${scope.readInputs(call)} as never` : ''});`);
   const form = kinds.length ? [
@@ -244,7 +247,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
     uses('standInMode', own) ? 'const standInMode = useStandInMode();' : null,
     ...sharedHooks(model, own),
   ].filter((x): x is string => x !== null);
-  const kit = ['ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
+  const kit = ['Appear', 'ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
   const fromBase = [...kit.filter((n) => Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? ['Screen as Page'] : [])];
   const fromKit = [...kit.filter((n) => !Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? [] : ['Screen as Page'])];
   const hooks = [...before, ...body].join('\n');

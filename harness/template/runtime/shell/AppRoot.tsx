@@ -1,5 +1,6 @@
 /** The root layout: stored values first, then theme, screens, questions, messages, demo panel (design 3.2). */
 import { app } from '@generated/app';
+import '@generated/plurals';
 import * as kit from '@kit';
 import { Stack, useRootNavigationState } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -24,6 +25,7 @@ import { loadFonts } from './fonts';
 import { listenForMessages, touchedOnPhone } from './inbox';
 import { MainBar } from './MainPlaces';
 import { connect, me, mode, RuntimeProvider, startRuntime } from './seam';
+import { usePageOptions } from '../../frontend/base/motion/pages';
 import { takeLink, takeStartLink } from './server-link';
 
 connect();
@@ -71,6 +73,7 @@ function Inside() {
   const { dark, colour } = useLook();
   const { route } = front.useValue();
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
+  const pages = usePageOptions();
   const mounted = Boolean(useRootNavigationState()?.key);
 
   useEffect(() => {
@@ -104,7 +107,7 @@ function Inside() {
   return (
     <View style={{ flex: 1, backgroundColor: colour.ground ?? '#fff' }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colour.ground ?? '#fff' } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colour.ground ?? '#fff' }, ...pages }} />
       {nav.barOn.includes(route) ? <MainBar /> : null}
       <AskHost />
       <ToastHost />

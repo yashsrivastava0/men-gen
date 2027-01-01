@@ -119,9 +119,22 @@ def _sheets(ci: CheckInput) -> list[Finding]:
     return out
 
 
+def _one_each(book: Book) -> list[Finding]:
+    """The builder finds each part, input, button, moment, test and failure by its ID."""
+    out: list[Finding] = []
+    for w in book.works:
+        rows = (*w.parts, *w.inputs, *w.actions, *w.moments, *w.tests, *(f for a in w.actions for f in a.failures))  # fmt: skip
+        ids = [x.id for x in rows]
+        for twice in sorted({i for i in ids if ids.count(i) > 1}):
+            what = f"{twice} stands for two elements of the screen; the builder needs an ID for each."  # fmt: skip
+            out.append(_hole(21, twice, what, "Give one of them another key.", f"screen_works:{w.id}"))  # fmt: skip
+    return out
+
+
 def builder_reads(ci: CheckInput) -> list[Finding]:
     book = ci.book
     return [
+        *_one_each(book),
         *_messages(book),
         *_abilities(book),
         *_colours(book),

@@ -4,14 +4,15 @@
  * `--color-<role>` in global.css, so both ways of styling agree.
  */
 import { useMemo } from 'react';
-import { useColorScheme, useWindowDimensions } from 'react-native';
-import type { LookSpec } from '../../runtime/contract';
+import { useColorScheme, useWindowDimensions, type ViewStyle } from 'react-native';
+import { elevationOf, radiiOf, type Level, type Radii } from './depth';
+import type { AppLook, Elevation, PageMotion } from './kinds';
 import { lettersOf, type LetterStyle } from './letters';
 import { useLookSettings, type EffectsLevel } from './settings';
 import { coloursOf, tonesOf, type Tones } from './tones';
 import { values as generated } from './values';
 
-export const values: LookSpec = generated;
+export const values: AppLook = generated;
 
 export interface Theme {
   dark: boolean;
@@ -19,13 +20,23 @@ export interface Theme {
   colour: Record<string, string>;
   /** the same colours by the names the ready parts use */
   tone: Tones;
-  fonts: LookSpec['fonts'];
+  fonts: AppLook['fonts'];
   /** text style of a font role: display, title, body … */
   letters(role: string): LetterStyle;
   /** the look's spacing times `steps`; `space(0.5)` is half of it */
   space(steps?: number): number;
   corner: number;
-  motion: LookSpec['motion'];
+  /** more than one corner size: s for small things, m for controls, l for cards and sheets */
+  radius: Radii;
+  /** corner of buttons and chips; 999 is a pill */
+  buttonCorner: number;
+  /** how raised things are told apart in this look */
+  depth: Elevation;
+  /** the style of a thing raised 1 (card), 2 (floating) or 3 (over everything) */
+  elevation(level?: Level): ViewStyle;
+  /** how a screen and its content arrive */
+  transition: PageMotion;
+  motion: AppLook['motion'];
   /** what the switch adds to the text size; the phone's own text size comes on top of it by itself */
   textScale: number;
   /** text is so large that things side by side should go below each other */
@@ -49,7 +60,9 @@ export function useTheme(): Theme {
       fonts: values.fonts,
       letters: (role) => lettersOf(values.fonts, role, textScale),
       space: (steps = 1) => Math.round(values.spacing * steps * 100) / 100,
-      corner: values.corner, motion: values.motion,
+      corner: values.corner, radius: radiiOf(values.corner), buttonCorner: values.buttonCorner,
+      depth: values.elevation, elevation: (level = 1) => elevationOf(values.elevation, level, tonesOf(colour), dark),
+      transition: values.transition, motion: values.motion,
       textScale, largeText: textScale * (fontScale || 1) >= 1.3, reducedMotion, effects,
     };
   }, [dark, textScale, fontScale, reducedMotion, effects]);
@@ -58,4 +71,6 @@ export function useTheme(): Theme {
 export { cx, type ClassPart } from './cx';
 export { getLookSettings, motionIsReduced, setLookSettings, useLookSettings, type EffectsLevel, type LookSettings } from './settings';
 export { fontRole, type LetterStyle } from './letters';
+export { alpha, type Level, type Radii } from './depth';
+export type { AppLook, Elevation, PageMotion } from './kinds';
 export { type Tones } from './tones';

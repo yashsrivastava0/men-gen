@@ -7,6 +7,7 @@ import { modeLine } from '../context.ts';
 import { drive } from '../drive.ts';
 import { EXIT } from '../exit.ts';
 import { intakeLines } from '../intake-text.ts';
+import { moneyLines } from '../money-lines.ts';
 
 export interface BuildCommand {
   book: string;
@@ -29,6 +30,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     ctx.out(`Build ${app} in ${harness.paths.root}`);
     ctx.out(modeLine(harness.config));
     if (harness.state.hasBuild()) throw new HarnessError('name_taken', `A build named "${app}" exists. Use: resume ${app}`);
+    await harness.keepSettings?.();
     // the conductor reads the book again in its own phase 0, with the settings
     if (o.allowUnverifiedHash) harness.config.settings.intake.allow_unverified_hash = true;
     const answers = { country: o.country, currency: o.currency };
@@ -41,6 +43,7 @@ export async function build(ctx: CliContext, o: BuildCommand): Promise<number> {
     const used = report.info.find((i) => i.id === 'inputs'); // which pictures and taste rules this build got
     if (used) ctx.out(used.say);
     if (report.result === 'blocked') return EXIT.blocked;
+    for (const line of await moneyLines(harness.config, report.estimate.cost_micro_usd)) ctx.out(line);
     if (!harness.state.hasBuild()) {
       const now = new Date().toISOString();
       await harness.state.saveBuild({

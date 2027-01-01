@@ -5,6 +5,7 @@ import type { AppModel, Problem, TaskRecord } from '../../contracts/index.ts';
 import { messageOf } from '../../core/index.ts';
 import type { BuiltBatch, GateDeps } from '../types.ts';
 import { ownScreens } from '../kinds.ts';
+import { tookOf } from '../text.ts';
 
 export type BatchBuild =
   | { kind: 'ok'; built: BuiltBatch; problems: Problem[] } // problems: the start test's and the whole check's; the app does run
@@ -16,8 +17,10 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
   let why = '';
   for (let attempt = 0; attempt < 3; attempt += 1) { // a step that did not run gets 2 retries
     try {
-      const whole = checked ? await d.checks.whole(appDir, model) : { verdict: 'pass' as const, steps: [] };
-      if (whole.verdict === 'did-not-run') { why = whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run'; continue; }
+      const whole = checked ? await d.checks.whole(appDir, model) : { verdict: 'pass' as const, steps: [], text: '' };
+      if (checked) d.state.log({ kind: 'check', result: whole.verdict, step: 'whole app', slot, ...tookOf(whole) });
+      // the check has had its retries; this loop is for the build and the server
+      if (whole.verdict === 'did-not-run') return { kind: 'did-not-run', why: whole.steps.flatMap((s) => (s.why ? [`${s.name}: ${s.why}`] : [])).join('; ') || 'the whole check did not run' };
       const web = await d.trials.buildWeb(appDir);
       if (!web.ok) return { kind: 'fail', problems: web.problems };
       const dataDir = join(d.paths.trial, slot, 'data');

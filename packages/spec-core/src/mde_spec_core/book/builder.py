@@ -5,14 +5,17 @@ times: what it added before is taken out first. ``checks_builder`` holds the che
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 from .base import Line, Rec
 from .book import Book
+from .checks_screens import source_problem
 from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
 from .screens import Motion, ScreenWorks
 from .texts import snake
@@ -344,11 +347,149 @@ def _motion(book: Book) -> None:
                 layout.remembered_for = moment.what
 
 
+# ------------------------------------------------------------------------- one name, one call, one ID: what code can mend
+# The builder reads a source as one name, a button as one server call, an element's ID as one element and a {value} as a
+# name the app can fill (its fill() takes letters, digits, _ and dots). Writers sometimes write a little more than that.
+_BRACES = re.compile(r"\{([^{}\n]{1,80})\}")
+_FILLABLE = re.compile(r"[A-Za-z_][A-Za-z0-9_.]*")
+_BRACKETED = re.compile(r"\([^()]*\)")
+_AND = re.compile(r"\s*(?:,|;|\band then\b|\bthen\b|\band\b)\s*")
+
+
+def value_name(said: str) -> str:
+    """``flat name`` as ``flat_name``, so that the app can put the value in."""
+    plain = unicodedata.normalize("NFKD", said).encode("ascii", "ignore").decode()
+    name = re.sub(r"[^A-Za-z0-9_.]+", "_", plain).strip("_.")
+    if not name:
+        return "value"
+    return name if name[0].isalpha() or name[0] == "_" else f"v_{name}"
+
+
+def _braces(text: str) -> str:
+    return _BRACES.sub(lambda m: m[0] if _FILLABLE.fullmatch(m[1]) else f"{{{value_name(m[1])}}}", text)  # fmt: skip
+
+
+def _filled(value: Any) -> Any:
+    if isinstance(value, str):
+        return _braces(value) if "{" in value else value
+    if isinstance(value, list):
+        return [_filled(x) for x in value]
+    return {k: _filled(v) for k, v in value.items()} if isinstance(value, dict) else value
+
+
+def _value_names(book: Book) -> None:
+    """``{flat name}`` is filled by nothing and the person reads it as it stands: every text of the app names its values."""
+    for part in ("words", "works", "paths", "everywhere", "messages", "screen_looks", "patterns"):
+        rows: list[Rec] = getattr(book, part)
+        for n, row in enumerate(rows):
+            before = row.model_dump(mode="json", by_alias=True)
+            if (after := _filled(before)) != before:
+                rows[n] = type(row).model_validate(after)
+
+
+def _name_only(book: Book, works: ScreenWorks, source: str) -> tuple[str, str] | None:
+    """``(name, the words after it)`` when a source that holds (check 3) says more than its name."""
+    said = source.strip()
+    first = (said.split() or [""])[0]
+    name = first.rstrip(".,;:")
+    if name == said or source_problem(book, works, said):
+        return None
+    return name, said[len(first) :].strip()
+
+
+def _noted(text: str, about: str, note: str) -> str:
+    return f"{text.rstrip()} [{about}: {note}]".lstrip() if note else text
+
+
+def _plain_sources(book: Book) -> None:
+    """``booking_draft.slot, sent as Booking.slot`` is the source ``booking_draft.slot``; the rest is said beside it."""
+    for works in book.works:
+        for p in works.parts:
+            for n, source in enumerate(p.sources):
+                if found := _name_only(book, works, source):
+                    p.sources[n] = found[0]
+                    p.what = _noted(p.what, *found)
+        for a in works.actions:
+            for x in a.sends:
+                if found := _name_only(book, works, x.comes_from):
+                    x.comes_from = found[0]
+                    a.does = _noted(a.does, x.name, found[1])
+            for rows in (a.hands_over, *(o.hands_over for o in a.other_ways)):
+                for n, line in enumerate(rows):
+                    name, eq, source = line.partition("=")
+                    if eq and (found := _name_only(book, works, source)):
+                        rows[n] = f"{name}={found[0]}"
+                        a.does = _noted(a.does, name.strip(), found[1])
+
+
+def _one_call_each(book: Book) -> None:
+    """A button that "calls" two reads and sends nothing only loads them again: it names no call and reloads both."""
+    for works in book.works:
+        for a in works.actions:
+            if not a.operation or book.operation(a.operation) is not None or a.sends:
+                continue
+            names = [x for x in _AND.split(_BRACKETED.sub("", a.operation).strip()) if x]
+            calls = [book.operation(x) for x in names]
+            if len(names) < 2 or any(c is None or c.method != "GET" for c in calls):
+                continue  # a write, or words that are no call: a writer has to say what is meant
+            a.reloads = list(dict.fromkeys([*a.reloads, *names]))
+            a.operation = ""
+
+
+def _one_id_each(book: Book) -> None:
+    """A part and a button (or input) with one key are two elements: the part gets a key of its own, with its words and
+    its place. Paths, failures and ``typed.<key>`` keep pointing at the button or input."""
+    for works in book.works:
+        taken = {x.id for x in (*works.actions, *works.inputs)}
+        for part in [p for p in works.parts if p.id in taken]:
+            old, n = part.id, 2
+            new = f"{old}_shown"
+            while new in taken or any(p.id == new for p in works.parts):
+                new, n = f"{old}_shown_{n}", n + 1
+            part.id = new
+            for p in works.parts:
+                p.in_place_of = new if p.in_place_of == old else p.in_place_of
+            works.reader_order = [y for x in works.reader_order for y in ((new, x) if x == old else (x,))]  # fmt: skip
+            for row in works.answered:
+                row.where = [y for x in row.where for y in ((new, x) if x == old else (x,))]
+            for looks in book.screen_looks:
+                if looks.id != works.id:
+                    continue
+                for zone in (z for layout in looks.layouts for z in layout.zones):
+                    zone.parts = [
+                        y
+                        for x in zone.parts
+                        for y in ((x, x.model_copy(update={"part": new, "component": ""})) if x.part == old else (x,))
+                    ]  # fmt: skip
+            _move_words(book, old, new, said=bool(part.says.strip()))
+
+
+def _move_words(book: Book, old: str, new: str, *, said: bool) -> None:
+    """The keys are ``<route>.<key>``: what the part said goes with it, and the button gets the plain key back."""
+    was, now = old.rsplit(".", 1)[-1], new.rsplit(".", 1)[-1]
+    for i, word in enumerate(book.words):
+        if word.where != old:
+            continue
+        route, _, rest = word.key.partition(".")
+        head, dot, tail = rest.partition(".")
+        of_part = (said and head == was and tail in ("", "one", "other")) or (
+            head == was and re.fullmatch(r"(missing|reads)(_\d+)?", tail) is not None
+        )
+        if of_part:
+            book.words[i] = word.model_copy(update={"key": f"{route}.{now}{dot}{tail}", "where": new})  # fmt: skip
+        elif said and head == f"{was}_2":
+            book.words[i] = word.model_copy(update={"key": f"{route}.{was}{dot}{tail}"})
+
+
 def fit_for_builder(book: Book) -> None:
     """Every rule of the builder that code can keep without a writer."""
     if not any(_PLATFORM.search(x.text) for x in book.app if x.id != PLATFORM_LINE):
         book.app = [x for x in book.app if x.id != PLATFORM_LINE]
         book.app.append(Line(id=PLATFORM_LINE, topic="platform", text=PLATFORM_TEXT, origin="usual", reason="added: the package says nothing about the platform"))  # fmt: skip
+    _plain_sources(book)
+    _one_call_each(book)
+    _one_id_each(book)
+    _value_names(book)
     _take_back_added_rules(book)
     _messages(book)
     _states_and_worries(book)

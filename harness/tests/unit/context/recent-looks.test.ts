@@ -17,9 +17,9 @@ const task = (role: RoleName): TaskRecord => ({
   seen_revision: 0, waiting_on: null, conversations: [], tries: {}, done_failures: 0, restarts: 0, requests: 0, disputes: 0, used: { turns: 0, active_ms: 0, cost_micro_usd: 0 },
   degraded: [], retry_of: null, change: null, brief: {}, outcome: null, created: '', updated: '',
 });
-/** the model of an app whose letters and corner say which one it is */
-const wearing = (model: AppModel, family: string, corner: number, by: string): AppModel =>
-  ({ ...model, look: { ...model.look, by, corner, fonts: [{ ...model.look.fonts[0]!, family }] } });
+/** the model of an app whose letters and corner say which one it is; each app has its own book */
+const wearing = (model: AppModel, family: string, corner: number, by: string, book = family): AppModel =>
+  ({ ...model, source: { ...model.source, book_hash: book }, look: { ...model.look, by, corner, fonts: [{ ...model.look.fonts[0]!, family }] } });
 
 describe('looks of recent apps', () => {
   it('stand in the art director’s task, without its own app and without books nobody gave a look', async () => {
@@ -30,7 +30,8 @@ describe('looks of recent apps', () => {
     await saveModel(buildPaths(builds, 'bakery').live, wearing(model, 'Literata-Test', 28, 'art-director'));
     await saveModel(buildPaths(builds, 'gym').live, wearing(model, 'Changed-Letters', 2, 'chg_1'));
     await saveModel(buildPaths(builds, 'untouched').live, wearing(model, 'Book-Letters', 9, 'book'));
-    const config = { settings: { pictures: { max: 12, max_side_px: 1568 } } } as HarnessConfig;
+    await saveModel(buildPaths(builds, 'mine-before').live, wearing(model, 'Same-Book-Letters', 4, 'art-director', model.source.book_hash));
+    const config = { settings: { pictures: { max: 12, max_side_px: 1568 }, quality: { look_axes_min: 3 } } } as HarnessConfig;
     const context = createContext({ paths, config, roleOf, skills: createSkills(join(HARNESS_ROOT, 'skills')) });
     const o = { appDir: paths.live, model, notes: [] };
 
@@ -39,6 +40,21 @@ describe('looks of recent apps', () => {
     for (const words of ['Literata-Test', 'corner 28', 'Changed-Letters', `navigation ${model.look.navigation.kind}`]) expect(c.task).toContain(words);
     expect(c.task).not.toContain('Own-Letters');
     expect(c.task).not.toContain('Book-Letters');
+    expect(c.task).not.toContain('Same-Book-Letters'); // the same book built again need not differ
+    expect(c.task).toContain('differ from each of them in at least 3 of'); // told before, not only refused after
     expect((await context.build(task('kit'), o)).task).not.toContain('Looks of recent apps');
+    // a look the user asked for is theirs: the earlier apps are shown, nothing is refused
+    const wished = (await context.build({ ...task('art-director'), brief: { wish: 'square corners' } }, o)).task;
+    expect(wished).toContain('Literata-Test');
+    expect(wished).not.toContain('is refused');
+  });
+
+  it('are not there for a first app', async () => {
+    const model = await sampleModel('box-by-box');
+    const paths = buildPaths(await mkdtemp(join(tmpdir(), 'builds-')), 'first');
+    await saveModel(paths.live, model);
+    const config = { settings: { pictures: { max: 12, max_side_px: 1568 }, quality: { look_axes_min: 3 } } } as HarnessConfig;
+    const context = createContext({ paths, config, roleOf, skills: createSkills(join(HARNESS_ROOT, 'skills')) });
+    expect((await context.build(task('art-director'), { appDir: paths.live, model, notes: [] })).task).not.toContain('recent apps');
   });
 });

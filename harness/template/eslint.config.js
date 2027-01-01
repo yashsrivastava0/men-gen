@@ -6,6 +6,12 @@ const ts = require('typescript-eslint');
 const colourAndPress = ['View', 'Text', 'Pressable', 'TouchableOpacity', 'TouchableHighlight', 'TouchableWithoutFeedback', 'TouchableNativeFeedback', 'Button'];
 const silentOnWeb = ['Alert', 'Linking', 'Share', 'Platform'];
 
+// libraries the owner added by settings: written by the harness when the app was made, never by a worker
+const fs = require('node:fs');
+const path = require('node:path');
+const added = path.join(__dirname, 'shared/libraries.json');
+const owned = fs.existsSync(added) ? Object.keys(JSON.parse(fs.readFileSync(added, 'utf8'))).flatMap((name) => [`!${name}`, `!${name}/**`]) : [];
+
 const group = (patterns, message) => ({ group: patterns, message });
 const insides = [
   group(['**/runtime/*', '**/runtime/**'], 'HR-03: take it from @runtime, never from inside the runtime.'),
@@ -16,7 +22,7 @@ const outside = [
   group(['@tanstack/*', 'zustand', 'zustand/*'], 'HR-03: use `useCall` and `useShared` of @runtime.'),
   group(['react-native-reanimated', 'react-native-worklets', 'react-native-gesture-handler', 'lottie-react-native'], 'HR-23: motion comes from the four motion styles in @kit.'),
   group(['@shopify/react-native-skia', 'expo-blur', 'expo-glass-effect', 'expo-mesh-gradient'], 'HR-24: effects come from @kit, which has a fallback.'),
-];
+].map((g) => ({ ...g, group: [...g.group, ...owned] }));
 
 const time = [
   { selector: "NewExpression[callee.name='Date']", message: 'HR-12: time comes from `clock` of @runtime.' },

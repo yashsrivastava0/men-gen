@@ -7,7 +7,7 @@ import { noteText } from './notes.ts';
 import { renderSheet } from './sheet/index.ts';
 import type { SheetReader } from './sheet/index.ts';
 import { callText, ruleText } from './records.ts';
-import { clean, cut, fence, line, tokensOf } from './text.ts';
+import { clean, cut, fence, line, oneLine, tokensOf } from './text.ts';
 
 const READER: Partial<Record<TaskRecord['role'], SheetReader>> = { screen: 'screen', example: 'screen', 'test-writer': 'test-writer', reviewer: 'reviewer' };
 const SHEETS_ROOM = 24_000;
@@ -16,7 +16,10 @@ const SHOWN = new Set(['rules', 'calls', 'data']);
 const SHOWN_ROOM = 3000;
 const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
-const OURS = new Set(['paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold']);
+const OURS = new Set([
+  'paths', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
+  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup',
+]);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
 async function stateNames(paths: BuildPaths, screen: string): Promise<string[]> {
@@ -95,6 +98,44 @@ function areaRecords(model: AppModel, task: TaskRecord): string[] {
   return calls.length + rules.length ? [fence('the build book', area, [...calls, ...rules].join('\n'))] : [];
 }
 
+export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] }
+type TestsFor = (model: AppModel, screen: string) => ScreenTests;
+
+const AREA_TESTS: Record<string, string> = {
+  calls: 'One file of vitest tests for this area. For each call that writes: one test that it saves what it should. For each rule and failure code that guards money, permission or saved data: one test. No test that a read returns what was saved, and no second test of one rule.',
+  rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
+  journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
+};
+
+/** What the test writer writes, and no more. A change and a correction have their own words. */
+function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefined): string[] {
+  if (task.role !== 'test-writer' || task.change || task.brief.dispute !== undefined || task.brief.answers === true) return [];
+  if (task.area) {
+    const about = AREA_TESTS[task.area.split('/')[0]!];
+    return about ? [`# What to write, and no more\n${about}`] : [];
+  }
+  if (!testsFor) return [];
+  return (task.screen ? [task.screen] : [...task.screens].sort()).filter((id) => model.screens[id]).map((id) => {
+    const { tests, worlds } = testsFor(model, id);
+    return [
+      `# What to write for ${id}, and no more`,
+      tests.length ? `Tests in tests/${id}/screen.spec.ts:\n${tests.map((t) => `- ${t.id} (${t.why})`).join('\n')}` : 'No line needs a written test: write no screen.spec.ts.',
+      worlds.length ? `Starting states in tests/${id}/states/, each opened by this name:\n${worlds.map((w) => `- ${w.name}.json: ${oneLine(w.why)}`).join('\n')}\nA mode that only a touch reaches gets no file: its test starts with ${id}.mode.<name>. <button>.json only for a button that shows in no other world.` : '',
+    ].filter(Boolean).join('\n');
+  });
+}
+
+/** A test writer asked about a test that exists: what it may change, and that "it is right" is a full answer. */
+function judging(task: TaskRecord): string {
+  if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
+  const folder = `tests/${task.screen ?? 'journeys'}`;
+  return [
+    '# Judging a test that exists',
+    'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
+    `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
+  ].join('\n');
+}
+
 /** The files of the job's folders as they stand, when together they are small. */
 async function standing(task: TaskRecord, lease: string[], appDir: string): Promise<string[]> {
   if (!SHOWN.has(task.role)) return [];
@@ -119,7 +160,7 @@ export async function faultNote(task: TaskRecord, faults: FaultRecord[], appDir:
   return clean(['Message from the build system.', 'More is wrong than your task message says. Repair this too before you call `done`.', ...text].join('\n'));
 }
 
-export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
+export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; model: AppModel; appDir: string; paths: BuildPaths; notes: SharedNote[]; inGroup: ReadonlySet<string>; testsFor?: TestsFor; handover?: string; faults?: FaultRecord[]; findings?: Finding[]; recent?: string }): Promise<string> {
   const { task, role } = o;
   const lease = task.lease.length ? task.lease : role.lease(task);
   const states = task.screen && role.tools.includes('look') ? await stateNames(o.paths, task.screen) : [];
@@ -128,10 +169,10 @@ export async function taskBlock(o: { task: TaskRecord; role: RoleDefinition; mod
   return clean([
     `# Your task\n${task.title}`,
     lease.length ? `You may write: ${[...lease].sort().join(', ')}. Nothing else.` : 'You write no files.',
-    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...await standing(task, lease, o.appDir),
+    ...sheets(o.model, task, o.inGroup), ...areaRecords(o.model, task), ...wanted(o.model, task, o.testsFor), ...await standing(task, lease, o.appDir),
     states.length ? `Starting states you may name in look: ${states.join(', ')}.` : '',
     o.recent ?? '',
-    ...faults.text, ...brief(task, o.appDir, faults.said),
+    ...faults.text, ...brief(task, o.appDir, faults.said), judging(task),
     o.notes.length ? `# Shared changes since the text above was made\n${o.notes.map(noteText).join('\n')}` : '',
     o.handover ?? '',
   ].filter(Boolean).join('\n\n'));

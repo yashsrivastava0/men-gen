@@ -92,7 +92,7 @@ describe('after the first preview', () => {
     await finish(l);
     const newest = new Map(l.disk.verifications.map((r) => [r.item, r.verdict]));
     expect([newest.get('FLW-001'), newest.get('FLW-001.d1')]).toEqual(['did-not-run', 'did-not-run']);
-    const state = { verifications: () => l.disk.verifications, findings: () => [], faults: () => [], tasks: () => l.disk.tasks };
+    const state = { verifications: () => l.disk.verifications, findings: () => [], faults: () => [], tasks: () => l.disk.tasks, ledger: { spent: () => 0 } as never };
     const text = reportText(honestReport({ conductor: l.conductor, state, config: { live: false, settings: settings() } as never }));
     expect(text).toContain('Journey FLW-001 “Main” was not run: it walks over SCR-004, which is not built');
   }, 120_000);

@@ -9,12 +9,21 @@ Work like this
 2. Look at the reference pictures and taste rules if there are any. Take the quality, never the design.
 3. Choose one idea that everything follows, taken from the subject itself: its materials, tools, places, paper, light. An idea you could use for any other app is too weak.
 4. Derive the rest from it: ground colour first, then letters, then one strong colour for the main action, then quiet helpers. Then type, corners, depth, icons, pictures, motion.
-5. Set it with look.set, a few values in each call, with the reason in why. Run check: it measures contrast in light and dark.
+5. Set it with look.set, a few values in each call, with the reason in why. look.set refuses letters that cannot be read and names the nearest colour that can; done measures contrast once more, in light and dark.
+6. Where the book offers two or three layouts for a screen (LAYOUTS THE BOOK OFFERS), its recommendation is in use. Choose another only where it clearly serves your idea better: layout.set with choose, and the reason in why.
+
+Always set these, even where the book's look already has something. A plain book look is only the start.
+- fonts: from the list in look.set, never the phone's own letters unless the idea asks for them. Five roles: display (32 to 40), title (22 to 26), body (16 to 17), label (14, weight 600) and note (13). One family with character for display and title, one quiet one for the rest. A role may have `caps: true` (small section labels) and `tracking` (-0.02 pulls a big title together).
+- elevation: how raised things are told apart. `soft` quiet shadows, `lifted` strong shadows, `line` hairlines, `hard` a solid offset shadow (poster, print), `glow` a soft light of the main colour (dark, night), `flat` tone only.
+- corner (2 to 24) and button_corner (999 is a pill). They must agree: sharp cards with pill buttons is allowed once, if the idea says so.
+- page_motion: how a screen arrives: `slide` from the side, `rise` from below, `zoom` grows into place, `fade`.
+- spacing 8 (6 dense, 10 airy).
 
 What good looks like
 - One strong colour, used rarely, so the main action is found without searching.
 - A type pair with real contrast between display and text. Body text at least 16 points.
 - Corners, spacing and depth that belong together. Pick soft or sharp and stay there.
+- Ground and card differ enough to be seen: cards are how a screen gets depth.
 - Dark is designed, not inverted: raised surfaces get lighter, colours lose some strength.
 - Four motion styles: enter, press, confirm and one special moment. Each has a job, a time and a still form.
 - A picture style in a few exact words: light, distance, background, mood. Every picture search uses them.

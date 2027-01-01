@@ -13,8 +13,12 @@ export interface Send {
   sms(o: { to: string; text: string; code?: string }): Promise<Sent>;
   /** a message on the phone; `message` is an ID of @generated/links */
   push(o: { to: string; message: string; values?: Record<string, unknown> }): Promise<Sent>;
-  /** makes six digits and hands them to mail or sms; store them only when it says ok */
+  /** makes a sign-in code (six digits), hands it to mail or sms and keeps it with its time: the app stores nothing */
   code(o: { to: string; by: 'mail' | 'sms'; length?: number }): Promise<{ ok: true; id: string; digits: string } | { ok: false; code: string }>;
+  /** how many codes went to this address in the last minutes (10 unless said): for a limit such as "5 in 10 minutes" */
+  codesSent(o: { to: string; minutes?: number }): Promise<number>;
+  /** the newest code of the address, usable once; `tries` limits wrong ones (keep them with fail(…, { keep: true })) */
+  checkCode(o: { to: string; code: string; minutes?: number; tries?: number }): Promise<'ok' | 'wrong' | 'expired' | 'too_many'>;
   /** a key nobody can guess, and the address that opens the app with it */
   link(o: { path: string }): { key: string; url: string };
   /** one charge for each key */

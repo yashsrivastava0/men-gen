@@ -2,10 +2,11 @@
 import { Hono } from 'hono';
 import type { DemoSetName, StartingState } from '../contract';
 import { type Clock, createClock } from './clock';
-import { loadState } from './demo';
+import { demoMark, loadState } from './demo';
+import { mergeDemo } from './demo-merge';
 import { createFaults } from './faults';
 import { createJobs, type Jobs } from './jobs';
-import type { Log } from './log';
+import { describeError, type Log } from './log';
 import { createPeople } from './people';
 import { apiRoutes } from './routes/api';
 import { debugRoutes } from './routes/debug';
@@ -28,7 +29,7 @@ export interface Server extends CallContext { options: ServerOptions; jobs: Jobs
 export function createApp(options: ServerOptions): Server {
   const { generated, store, mode, log } = options;
   const clock: Clock = createClock(), faults = createFaults(), people = createPeople(generated);
-  const services = createServices({ generated, store, people, faults, clock });
+  const services = createServices({ generated, store, people, faults, clock, mode });
   const context: CallContext = { generated, store, clock, log, people, services, faults, mode, version: options.version ?? '', calls: [], ended: new Set(), busy: { count: 0 } };
   const server: Server = {
     ...context, options, hono: new Hono(), jobs: createJobs(context), files: createFiles(options.files ?? '', options.pictures ?? ''),
@@ -48,7 +49,20 @@ export function createApp(options: ServerOptions): Server {
     async start(set) {
       const meta = await store.read((tx) => tx.get('_meta', 'meta'));
       if (!meta) await server.load({ base: set });
-      else clock.reset(Number(meta.clock_offset_ms ?? 0));
+      else {
+        clock.reset(Number(meta.clock_offset_ms ?? 0));
+        // the preview keeps its data from version to version: demo rows a change added join it, typed rows stay
+        const loaded = (String(meta.content ?? '').split(':')[0] || set) as DemoSetName;
+        const mark = demoMark(generated, loaded);
+        if (mode === 'preview' && meta.content !== mark) {
+          try {
+            await mergeDemo(generated, store, loaded, clock.now());
+            await store.write((tx) => tx.change('_meta', 'meta', { content: mark }));
+          } catch (error) { // new demo rows that clash with typed ones: the app starts with the data it has
+            log.line('warn', { text: 'the new demo data could not be added', error: describeError(error) });
+          }
+        }
+      }
       await services.deliver();
     },
   };

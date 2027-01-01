@@ -47,10 +47,22 @@ def buttons_of(book: Book, works: ScreenWorks) -> list[Finding]:
         op = book.operation(a.operation)
         if a.operation and op is None:
             what = f"The button “{a.label}” calls {a.operation}, which is no server call of the name book."
-            out.append(_hole(2, a.id, what, "Use a server call of the name book.", order))
+            out.append(_hole(2, a.id, what, _one_of_the_calls(book, a.operation), order))
         if op is not None:
             out += _failures(book, works, a, op, order)
     return out
+
+
+def _one_of_the_calls(book: Book, said: str) -> str:
+    """What to answer a button that names no call: a writer who named two must be told that one is all it can have."""
+    named = [o.name for o in book.operations if re.search(rf"\b{re.escape(o.name)}\b", said)]
+    if len(named) < 2:
+        return "Use a server call of the name book."
+    return (
+        f"A button calls one server call, not {' and then '.join(named)}. Name the one that does it; when neither "
+        "does all of it, ask in needs_names for one that does. A button that only loads again names no call and "
+        "lists the calls in reloads."
+    )
 
 
 def _failures(
@@ -118,7 +130,11 @@ def source_problem(book: Book, works: ScreenWorks, source: str) -> str:
         return "" if not rest or rest.partition(".")[0] in has else f"{head} has no field {rest} (it has: {', '.join(has)})"  # fmt: skip
     if head == "me" and rest:
         return ""  # the signed-in person, also while the book has no record of it
-    return f"“{ref or source}” is no server call with a value, no shared state, route., typed., phone. or fixed"
+    why = f"“{ref or source}” is no server call with a value, no shared state, route., typed., phone. or fixed"
+    if book.thing(head) is None:
+        return why
+    gives = [f"{o.name}.{v.name}" for o in book.operations for v in o.outs if v.name == rest and not v.of]  # fmt: skip
+    return f"{why}: {head} is a thing, name the server call or shared state that gives it" + (f" ({', '.join(gives[:3])})" if gives else "")  # fmt: skip
 
 
 def _value_problem(book: Book, op: Operation, path: str) -> str:

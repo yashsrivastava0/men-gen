@@ -19,7 +19,7 @@ function Message({ message }: { message: ShownMessage }) {
   const theme = useTheme();
   const [ground, letters] = TONES[message.tone ?? 'plain'];
   return (
-    <View style={{ marginHorizontal: theme.space(1), backgroundColor: theme.tone[ground], borderRadius: theme.corner, paddingHorizontal: theme.space(1), paddingVertical: theme.space(0.75) }}>
+    <View style={{ marginHorizontal: theme.space(1), backgroundColor: theme.tone[ground], borderRadius: theme.radius.m, paddingHorizontal: theme.space(2), paddingVertical: theme.space(1.5), ...theme.elevation(3) }}>
       <Txt testID={message.testID} tone={letters}>{message.text}</Txt>
     </View>
   );

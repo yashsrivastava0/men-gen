@@ -60,6 +60,8 @@ export async function getJson<T>(path: string): Promise<T> {
 
 export const getFiles = () => getJson<StudioFiles>('/api/studio/files');
 export const getFile = (path: string) => getJson<StudioFileText>(`/api/studio/file?path=${encodeURIComponent(path)}`);
+/** the file and line of the app that draw a tapped element (src/web/element.ts) */
+export const getElement = (screen: string, element: string) => getJson<{ file: string; line: number } | { file: null }>(`/api/element?screen=${encodeURIComponent(screen)}&element=${encodeURIComponent(element)}`);
 export const getFaults = () => getJson<StudioFaults>('/api/studio/faults');
 export const getScreen = (id: string) => getJson<ScreenDetail>(`/api/screen/${encodeURIComponent(id)}`);
 export const getDiff = (version: string) => getJson<VersionDiff>(`/api/diff/${encodeURIComponent(version)}`);

@@ -11,5 +11,7 @@ export const sharedFixer: RoleDefinition = {
   noRead: () => [],
   mayReadInputs: false,
   copyHasTests: true,
-  skills: ['repair-a-fault', 'build-the-kit', 'depth', 'write-a-handler', 'write-rules', 'demo-data', 'uniwind-and-base', 'motion', 'skia-and-effects'],
+  // pasted: repairing the shared parts of screens; a request about the rest opens its skill (C5)
+  skills: ['repair-a-fault', 'build-the-kit', 'depth', 'uniwind-and-base'],
+  listed: ['write-a-handler', 'write-rules', 'demo-data', 'motion', 'skia-and-effects', 'touch-and-motion', 'smooth-lists'],
 };

@@ -29,6 +29,15 @@ export function goesAlone(task: TaskRecord): boolean {
   return task.change !== null || task.role === 'editor' || task.role === 'backend' || isSharedChange(task);
 }
 
+/**
+ * Does the batch write nothing but screen folders and their tests? Nothing outside them imports them, and each task's
+ * own check already ran on the staged app, so a check of the whole app would find nothing new (S6).
+ */
+export function onlyScreens(tasks: TaskRecord[]): boolean {
+  return tasks.every((t) => !goesAlone(t) && t.model_ops.length === 0
+    && t.files.every((f) => isPicture(f) || /^(frontend\/screens|tests\/(SCR-[^/]+|journeys))\//.test(f.path)));
+}
+
 export function isPlaceholder(task: TaskRecord): boolean {
   return task.outcome?.kind === 'placeholder' || !!task.brief.placeholder;
 }

@@ -54,8 +54,8 @@ describe('a repair worker reads what is wrong, not only its ID', () => {
     await writeAtomic(join(paths.shots, screen, 'flt_1.png'), await sharp({ create: { width: 20, height: 20, channels: 3, background: '#ff0000' } }).png().toBuffer());
     const c = await context.build(task({ brief: { faults: ['flt_1'] } }), { ...o, faults: [fault('flt_1')] });
     for (const words of ['TypeError: tools is undefined', 'try 1: reloaded on focus', 'last change: write Screen.tsx']) expect(c.task).toContain(words);
-    expect(c.pictures).toHaveLength(1);
-    expect((await context.build(task({ brief: {} }), o)).pictures).toEqual([]);
+    expect(c.taskPictures).toHaveLength(1);
+    expect((await context.build(task({ brief: {} }), o)).taskPictures).toBeUndefined();
   });
 
   it('holds the handover once', async () => {
