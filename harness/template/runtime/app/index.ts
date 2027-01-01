@@ -16,6 +16,7 @@ export { log } from './log/log';
 
 export * from './words';
 export { go, openedFrom, useLeaveGuard } from './moving';
+export { useStandInMode } from './moving/stand-in';
 export { onMessage } from './messages';
 export { phone } from './phone';
 export type { Result } from '../contract';

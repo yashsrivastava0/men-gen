@@ -166,5 +166,6 @@ describe.each(WANTED)('the practice answers as a whole app: %s', (_name, book) =
   }, 900_000);
 });
 
-const bad = (run: TestRun): string[] => run.results.filter((r) => r.verdict === 'fail').map((r) => `${r.id} ${r.title}: ${(r.message ?? '').slice(0, 300)}`);
+// a test that did not run blocks a task in a build as much as one that failed
+const bad = (run: TestRun): string[] => run.results.filter((r) => r.verdict !== 'pass').map((r) => `${r.id} ${r.title}: ${r.verdict}: ${(r.message ?? '').slice(0, 300)}`);
 const count = (run: TestRun): string => Object.entries(run.results.reduce<Record<string, number>>((n, r) => ({ ...n, [r.verdict]: (n[r.verdict] ?? 0) + 1 }), {})).map(([k, v]) => `${v} ${k}`).join(', ');

@@ -117,10 +117,7 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     ...(renamed ? { rows: { ...on.rows, ...renamed } } : {}), route: { name: s.name, values: another ? other.values : on.values },
   };
   return [
-    ...ordered(s).flatMap((action) => {
-      const own = buttonState(model, s, action, state, on.pick);
-      return own ? [{ path: `tests/${s.id}/states/${own.named}.json`, content: `${JSON.stringify(own.state, null, 2)}\n` }] : [];
-    }),
+    ...namedStates(model, s, state, on.pick),
     { path: `tests/${s.id}/states/second.json`, content: `${JSON.stringify(second, null, 2)}\n` },
     { path: `tests/${s.id}/screen.spec.ts`, content: file([`/** ${s.id} ${safe(s.title)}: the necessary tests. */`, "import { expect, test } from '../../runtime/testing';", '', tests.join('\n\n')]) },
     { path: `tests/${s.id}/states/ready.json`, content: `${JSON.stringify(state, null, 2)}\n` },
@@ -160,8 +157,7 @@ function buttonState(model: AppModel, s: ScreenModel, name: string, ready: Ready
     if (id !== undefined && !Object.values(call?.out ?? {}).length) values[key] = id;
   }
   const named = fullId(s.id, name).slice(s.id.length + 1); // as the typed checks look for it
-  // a state named like a mode is that mode's (the button "done" and the mode "done"): not one to write here
-  if ((!Object.keys(values).length && !Object.keys(kept).length) || named === 'ready' || named === 'second' || s.modes[named]) return null;
+  if ((!Object.keys(values).length && !Object.keys(kept).length) || named === 'ready' || named === 'second') return null;
   const state = {
     ...ready, about: `What “${name}” needs is there.`, route: { name: ready.route.name, values: { ...ready.route.values, ...values } },
     ...(Object.keys(kept).length ? { shared: kept } : {}),
@@ -182,6 +178,26 @@ function mainAction(model: AppModel, s: ScreenModel, scope: ScreenScope, ready: 
 }
 
 interface Ready { about?: string; base: string; now: string; user: string | null; rows?: Stage['rows']; route: { name: string; values: Record<string, unknown> } }
+
+/** One state for each button that needs one, and one for each mode of the page: the typed checks ask for both by name. */
+function namedStates(model: AppModel, s: ScreenModel, ready: Ready, pick: Stage['pick']): PracticeFile[] {
+  const states = new Map<string, Ready>();
+  for (const action of ordered(s)) {
+    const own = buttonState(model, s, action, ready, pick);
+    if (own) states.set(own.named, own.state);
+  }
+  // a screen that needs a value cannot be opened on a plain data set: it gets one state for each (TC-10)
+  if (needsOfScreen(model, s.id).some((n) => n.required)) {
+    for (const base of ['typical', 'empty', 'full', 'broken']) {
+      states.set(`data-${base}`, { ...ready, about: `${s.title || s.id} on the ${base} data.`, base, ...(base === 'empty' ? { user: null, rows: undefined } : {}) });
+    }
+  }
+  for (const mode of Object.keys(s.modes).sort()) {
+    const base = states.get(mode) ?? ready; // a button and a mode may share a name ("done"): one state serves both
+    states.set(mode, { ...base, about: `The page as it is in the mode “${mode}”.`, route: { name: base.route.name, values: { ...base.route.values, stand_in_mode: mode } } });
+  }
+  return [...states].map(([named, state]) => ({ path: `tests/${s.id}/states/${named}.json`, content: `${JSON.stringify(state, null, 2)}\n` }));
+}
 
 interface Shown { word: string; row: boolean; input: boolean; sometimes: boolean }
 

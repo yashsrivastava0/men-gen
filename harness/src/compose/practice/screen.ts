@@ -14,7 +14,7 @@ export function screen(model: AppModel, task: TaskRecord): PracticeAnswer {
   const names = ids.map((id) => model.screens[id]!.title || id).join(', ');
   // which mode is showing is said in the book's own words, and plain code cannot read them: every part is drawn at once
   const modes = ids.filter((id) => Object.keys(model.screens[id]!.modes).length)
-    .map((id) => `${id} shows the parts of all its modes at once (${Object.keys(model.screens[id]!.modes).sort().join(', ')}).`);
+    .map((id) => `${id} shows the parts of all its modes at once (${Object.keys(model.screens[id]!.modes).sort().join(', ')}), and one mode only when the address names it: a practice build cannot tell the mode from the data.`);
   const written = answer(made.map((m) => ({ path: `frontend/screens/${m.id}/Screen.tsx`, content: m.content })), `${names}: every part, field and button of the sheet is there.`, {
     assumptions: [...modes, ...made.flatMap((m) => m.left)],
     states: { loading: 'its own line while the first answer is on its way', empty: 'its own line for a list with no rows', error: 'a line and "again"', offline: 'a line on top; what was loaded stays' },
@@ -53,17 +53,21 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
     const here: Here = list ? { row: list } : {};
     const target = list ? rowsOf(list).body : out.page;
     const word = words.key(part.word, id(name), part.says);
+    // a part of some modes only is left out when the address names another one; without a name every part is drawn
+    const draw = (to: string[], element: string): number => to.push(part.modes.length
+      ? `{!standInMode || ${part.modes.length === 1 ? `standInMode === ${q(part.modes[0]!)}` : `[${part.modes.map(q).join(', ')}].includes(standInMode)`} ? ${element} : null}`
+      : element);
     const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other'].includes(v.type) && !v.many);
-    if (word) target.push(`<Txt testID=${testId(id(name), here)}>{${speak(word, here, part.sources)}}</Txt>`);
-    else if (found) target.push(`<Txt testID=${testId(id(name), here)}>{${shown(found)}}</Txt>`);
+    if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${speak(word, here, part.sources)}}</Txt>`);
+    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${shown(found)}}</Txt>`);
     else {
-      target.push(`<Column testID=${testId(id(name), here)} />`);
+      draw(target, `<Column testID=${testId(id(name), here)} />`);
       out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
     }
     // a part that is the list itself ("each row shows …"): one line for each row, of what a person can read in it
     for (const rows of part.sources.map((x) => scope.wholeList(x)).filter((x): x is ListRef => x !== null)) {
       const texts = scope.rowTexts(rows);
-      if (texts.length) rowsOf(rows).body.push(`<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')}</Txt>`);
+      if (texts.length) draw(rowsOf(rows).body, `<Txt testID={tid(${q(id(name))}, ${rowKey(rows)})}>{[${texts.map(shown).join(', ')}].filter(Boolean).join(' · ')}</Txt>`);
     }
   }
 
@@ -235,6 +239,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
   const before = [
     uses('online', own) ? 'const online = useInternet();' : null,
     uses('today', own) ? 'const today = useToday();' : null,
+    uses('standInMode', own) ? 'const standInMode = useStandInMode();' : null,
     ...sharedHooks(model, own),
   ].filter((x): x is string => x !== null);
   const kit = ['ButtonBase', 'Choice', 'Column', 'DateField', 'Field', 'LongField', 'NumberField', 'Picker', 'Switch', 'TimeField', 'Txt'].filter((n) => text.includes(`<${n} `) || text.includes(`<${n}>`) || (n === 'Txt' && text.includes('<Said ')));
@@ -242,7 +247,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
   const fromKit = [...kit.filter((n) => !Object.hasOwn(model.components, n)), ...(Object.hasOwn(model.components, 'Screen') ? [] : ['Screen as Page'])];
   const hooks = [...before, ...body].join('\n');
   const runtime = ['announce', 'format', 'go', 'say', 'server', 'tid', 'useAction', 'useCall'].filter((n) => uses(n));
-  for (const [n, test] of [['useInternet', /useInternet\(/], ['useShared', /useShared\(/], ['useToday', /useToday\(/]] as const) if (test.test(`${hooks}\n${text}`)) runtime.push(n);
+  for (const [n, test] of [['useInternet', /useInternet\(/], ['useShared', /useShared\(/], ['useToday', /useToday\(/], ['useStandInMode', /useStandInMode\(/]] as const) if (test.test(`${hooks}\n${text}`)) runtime.push(n);
   const usesValues = /(?<![\w.'"-])values\b/.test(own);
   return file([
     `/** ${s.id}: ${safe(s.job)} */`,
@@ -283,7 +288,7 @@ function rowOf(list: ListRef, name: string, row: { body: string[]; hooks: string
   const text = [...row.hooks, ...row.body].join('\n');
   const uses = (word: string): boolean => new RegExp(`(?<![\\w.'"-])${word}\\b`).test(text);
   const out = `CallTypes[${q(list.call)}]['out']`;
-  const hooks = [uses('online') ? 'const online = useInternet();' : null, uses('today') ? 'const today = useToday();' : null, ...sharedHooks(scope.model, text), ...row.hooks].filter((x): x is string => x !== null);
+  const hooks = [uses('online') ? 'const online = useInternet();' : null, uses('today') ? 'const today = useToday();' : null, uses('standInMode') ? 'const standInMode = useStandInMode();' : null, ...sharedHooks(scope.model, text), ...row.hooks].filter((x): x is string => x !== null);
   const given = ['item', 'at', 'page', 'values'].filter((word) => uses(word));
   return file([
     `/** One row of ${list.list}. */`,
