@@ -169,13 +169,13 @@ All queues are views of the task table or of saved requests. None lives only in 
 | --- | --- |
 | art direction; rules (phase 2a) | the skeleton. They are two tasks side by side |
 | kit; calls; demo data | art direction and rules; call workers also for their call tests, which are *waiting* (they neither pass nor block) until the code exists |
-| example screens | kit, calls, data, their tests |
+| example screens | kit, calls, data, their tests; the first one is made alone, the others read its file and may then be written side by side |
 | hard screen: code picks the screen, outside the examples, with the most parts, buttons and calls | the user's yes on the examples; one run of the kit and the examples on a real phone (if that is not possible, the preview says "never run on a phone"); its tests |
 | any other screen | the hard screen passed (if it cannot, the phase stops); its own tests published |
 | journey test | every screen on that journey, in any group, published or placeholder. One journey of each group runs with motion on, and each special moment is recorded for the user |
 | whole-app checks | every screen task final, gate queue empty, shared fixers idle |
 
-A screen never waits for the screens it opens: every route exists from phase 1. Test tasks may run while the user looks at the examples.
+A screen never waits for the screens it opens: every route exists from phase 1. Test tasks of the other screens run while the examples are made and while the user looks at them.
 
 ## 4.5 The scheduling algorithm
 

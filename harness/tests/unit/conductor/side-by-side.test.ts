@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { pickExamples, pickHardScreen, planGroups } from '../../../src/app-model/index.ts';
 import { startTasks } from '../../../src/conductor/decide/start.ts';
 import type { View } from '../../../src/conductor/decide/view.ts';
-import { phase4 } from '../../../src/conductor/phases/screens.ts';
+import { phase3, phase4 } from '../../../src/conductor/phases/screens.ts';
 import type { AppModel, TaskRecord } from '../../../src/contracts/index.ts';
 import { HARNESS_ROOT } from '../../../src/core/index.ts';
 import { convertBook } from '../../../src/intake/convert/index.ts';
@@ -70,5 +70,18 @@ describe('screens side by side', () => {
     const plan = phase4.plan(view);
     for (const t of plan.tasks.filter((x) => x.kind === 'screen')) expect(t.after).toEqual([`tests:${t.screen}`]);
     expect([plan.holdScreens !== null, plan.asks.map((a) => a.id)]).toEqual([true, ['hard-screen']]);
+  });
+  it('makes the first example alone, then the others, and the tests of the rest meanwhile', async () => {
+    const model = await boxByBox();
+    const [first, ...others] = model.examples;
+    const view = (tasks: TaskRecord[]) => ({ build: { ...newDisk().build, phase: '3' }, settings: settings(), model, tasks, questions: [], faults: [], findings: [], changes: [], revisions: [], requests: [] }) as unknown as View;
+    const after = new Map(phase3.plan(view([])).tasks.map((t) => [t.key, t.after]));
+    expect(after.get(`screen:${first}`)).toEqual([`tests:${first}`]);
+    for (const id of others) expect(after.get(`screen:${id}`)).toEqual([`tests:${id}`, `screen:${first}`]);
+    const isRest = (key: string): boolean => !model.examples.some((id) => key.endsWith(id));
+    expect([...after.keys()].some(isRest)).toBe(false); // the examples' own tests go first
+    const written = model.examples.map((id) => record(`tests:${id}`, { kind: 'tests', screen: id, phase: '3', status: 'done' }));
+    expect(phase3.plan(view(written)).tasks.filter((t) => isRest(t.key)).map((t) => t.kind)).toContain('tests');
+    expect(phase3.plan(view(written)).done).toBe(false);
   });
 });

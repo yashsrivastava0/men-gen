@@ -380,7 +380,7 @@ jobs:                        # pictures: required | allowed | no
   calls:        {model: middle, level: medium, backup: other,  output: 16000, pictures: no,       parallel: 4}
   data:         {model: cheap,  level: medium, backup: middle, output: 8000,  pictures: allowed,  parallel: 1}
   kit:          {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
-  example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 1}
+  example:      {model: strong, level: high,   backup: other,  output: 32000, pictures: required, parallel: 2}
   screen:       {model: middle, level: medium, backup: other,  output: 16000, pictures: required, parallel: 15, soft_cap: 180000}
   test-writer:  {model: strong, level: high,   backup: other,  output: 16000, pictures: no,       parallel: 6}
   reviewer:     {model: other,  level: high,   backup: strong, output: 32000, pictures: required, parallel: 3}
