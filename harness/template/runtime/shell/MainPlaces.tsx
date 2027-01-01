@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import { Bar as ReadyBar } from '../../frontend/base/Bar';
 import { front } from '../app/moving/front';
 import { allRoutes, jumpTo, nav } from '../app/moving/go';
-import { tabName } from '../app/moving/values';
+import { barLeads, barName, tabName } from '../app/moving/values';
 import { hasWord, sayAny } from '../app/words/say';
 import { ownBar, type BarPart } from './bar-parts';
 import { me } from './seam';
@@ -30,10 +30,10 @@ export function MainBar() {
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
   const { route } = front.useValue();
   const names = placesFor(person?.role ?? null);
-  if (nav.kind === 'none' || names.length === 0) return null;
+  if (nav.kind === 'none' || !barLeads(names, route)) return null;
   const places = names.map((name) => ({
     route: name, active: name === route, testID: `bar.${name}`,
-    label: hasWord(`bar.${name}`) ? sayAny(`bar.${name}`) : allRoutes[name]?.title ?? name,
+    label: hasWord(`bar.${name}`) ? sayAny(`bar.${name}`) : barName(allRoutes[name]?.title ?? name),
   }));
   return <Drawn places={places} onGo={(name) => void jumpTo(name)} />;
 }

@@ -76,7 +76,8 @@ export function Screen({ testID, children, header, head, foot, scroll = true, pa
   return (
     <View testID={testID} role="main" className={className} style={[{ flex: 1, paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }, className?.includes('bg-') ? null : { backgroundColor: theme.tone.ground }, style]}>
       {header && !headerFloats(header) ? <HeaderBar header={header} scrolled={scrolled} /> : null}
-      {head}
+      {/* the head keeps the side room of the page, as the content and the foot do */}
+      {head ? <View style={{ paddingHorizontal: room, paddingTop: header ? 0 : room, gap: between }}>{head}</View> : null}
       <View style={{ flex: 1 }}>
         {header && headerFloats(header) ? <HeaderBar header={header} scrolled={scrolled} /> : null}
         {Platform.OS === 'web' ? <View style={{ flex: 1 }}>{body}</View> : <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>{body}</KeyboardAvoidingView>}

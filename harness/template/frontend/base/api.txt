@@ -11,7 +11,7 @@ useTheme() -> { dark, colour[role], tone[tone], fonts, letters(role), space(step
 cx(...names) joins class names. Colour classes: bg-<role>, text-<role>, border-<role> by the look's own role names.
 
 LAYOUT
-<Screen testID header? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, foot on the keyboard. A List inside needs scroll={false}
+<Screen testID header? head? foot? scroll?=true pad? gap? onRefresh? refreshing? aboveBar? arrive?='enter'|false contentStyle?>  safe area, keyboard, side room (head and foot too), foot on the keyboard. A List inside needs scroll={false}
    header={{ title?, testID?, back?:{testID,label,onPress?}, large?, line?, lineTestID?, side? }}  the top of the page: the way back (goes back by itself) and the title.
    large: a main place; the title stands big and moves into the bar on scroll. side: IconButtons. Never draw your own header or back button
 <Row gap? pad? padX? padY? align? spread?='between'… grow? tone? corner? wrap? stack?=true self? testID? label?>  goes below each other with very large text; stack={false} keeps it
