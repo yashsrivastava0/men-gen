@@ -15,7 +15,7 @@ Last rewritten: 2027-01-01. `git log --oneline -20` shows what came after.
 
 ## What is being worked on
 
-**Agent 5, phase 5: the first real app.** Start at [START-HERE.md](../harness-study/implementation/START-HERE.md); what is done, what is left and every command: [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "Pick up here". It needs the Mac and a key for the paid steps ([NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md)).
+**Agent 5, phase 6: the first real app, on Meta's models.** It takes over what phase 5 left. It is to run on the cloud machine `mem-gen2`, with live calls allowed there and at most USD 5 (D-511). Where to start and every difference from the brief: [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "Pick up here". What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
 
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
@@ -48,6 +48,6 @@ The records are on the owner's Mac, not in git (`just budget`, `uv run python sc
 
 - **The owner's Mac:** 16 GB of memory, zsh. It has the keys (`.env`), the spend records (`data/`) and the phone. One heavy job at a time, which the scripts see to; `just ram` shows what runs.
 - **Postgres on the Mac** comes from a wheel, not from an installation: `MDE_PG_BIN=~/.local/share/mde-pg-tools/lib/python3.12/site-packages/pgserver/pginstall/bin just db-up` ([why](../runbooks/compass.md)). Port 54329, never 5432. Practice mode needs no database.
-- **Cloud machines:** Linux, no keys on purpose, real-model builds of the harness refuse there ([sessions-and-cloud.md](../runbooks/sessions-and-cloud.md)).
+- **Cloud machines:** Linux, no keys on purpose, except `mem-gen2` for phase 6 (a Meta key added by its proxy). Real-model builds of the harness refuse on Linux ([sessions-and-cloud.md](../runbooks/sessions-and-cloud.md)).
 - **A Windows laptop** was used earlier: the code still runs there, [troubleshooting.md](../runbooks/troubleshooting.md) has its traps.
 - Not in git: `.env`, `data/`, `agents/*/.runtime/`, `.cache/`, `harness/builds/`.
