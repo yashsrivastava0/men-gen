@@ -1,5 +1,5 @@
 /** What every file of the trials shares: the arguments of the factory and the cleaning of text that a model reads. */
-import { basename, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import type {
   AppModel, BuildPaths, CheckService, Clock, HarnessConfig, Problem, Processes, ScreenModel, StartingState, StateStore, Workspace,
 } from './types.ts';
@@ -36,6 +36,9 @@ export async function testsRoot(testsDir: string): Promise<string> {
   if (basename(testsDir) !== 'tests' && (await exists(join(testsDir, 'tests')))) return join(testsDir, 'tests');
   return testsDir;
 }
+
+/** The app the tests stand in: they import its files and its libraries, so a boxed runner needs all of it. */
+export const appOfTests = (root: string): string => (basename(root) === 'tests' ? dirname(root) : root);
 
 export const short = (text: string, max = 300) => (text.length > max ? `${text.slice(0, max)} …` : text);
 

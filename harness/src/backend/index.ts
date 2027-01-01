@@ -1,6 +1,6 @@
 /** Phase 7, the harness side: tables from the model, migrations, the data move, the proofs and the switch (design 3.9). */
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { AppModel, GateVerdict, Processes, StateStore, TaskRecord } from '../contracts/index.ts';
 import { exists, HarnessError, redact } from '../core/index.ts';
 import type { DiffOptions } from './diff.ts';
@@ -56,7 +56,7 @@ export function createBackend(deps: BackendDeps): Backend {
       if (!(await exists(o.storeFile))) return { ...nothing, say: `There is no saved data at ${o.storeFile}.` };
       const cmd = [join(o.appDir, 'node_modules/.bin/tsx'), 'runtime/server/store/pg/move-main.ts', o.storeFile, o.dataDir, join(o.appDir, MIGRATIONS)];
       await mkdir(o.dataDir, { recursive: true }); // inside the box only the folder itself may be written
-      const run = await deps.processes.run(cmd, { cwd: o.appDir, timeoutMs: MOVE_LIMIT_MS, sandbox: 'model-code', writable: [o.dataDir], ...(o.signal ? { signal: o.signal } : {}) });
+      const run = await deps.processes.run(cmd, { cwd: o.appDir, timeoutMs: MOVE_LIMIT_MS, sandbox: 'model-code', reads: [dirname(o.storeFile)], writable: [o.dataDir], ...(o.signal ? { signal: o.signal } : {}) });
       const last = run.stdout.trim().split('\n').at(-1) ?? '';
       let report: MoveReport;
       try { report = JSON.parse(last) as MoveReport; } catch {

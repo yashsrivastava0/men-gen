@@ -3,7 +3,7 @@ import { copyFile, mkdir, readFile, realpath, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { HARNESS_ROOT, exists, listFiles, newId, seatsFor, writeAtomic } from '../core/index.ts';
 import type { BrowserHouse } from './browser.ts';
-import { clean, short, testsRoot } from './common.ts';
+import { appOfTests, clean, short, testsRoot } from './common.ts';
 import { motionFiles } from './motion.ts';
 import type { TrialDeps } from './common.ts';
 import { readReport, summarise, broken } from './report.ts';
@@ -151,7 +151,7 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
         retries: o.reruns ?? config.settings.tests.reruns, quick: o.quick ?? false, endpoint, url: running.url,
       }));
       const result = await processes.run([process.execPath, cli, 'test', '--config', configFile], {
-        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir], reach: [Number(new URL(endpoint).port), Number(new URL(running.url).port)],
+        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', reads: [home, appOfTests(root)], writable: [dir], reach: [Number(new URL(endpoint).port), Number(new URL(running.url).port)],
         env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0', ...(videos ? { MDE_VIDEO_DIR: videos } : {}) },
         ...(o.signal ? { signal: o.signal } : {}),
       });
