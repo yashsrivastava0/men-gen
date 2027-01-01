@@ -70,7 +70,7 @@ Every chapter of this design follows this page. Where a chapter and this page di
 - The app model carries each call's store facts (unique keys, what deleting does, hard limits, what a second send does, refresh and time limit). Code fills what the book states; the rules worker fills the rest.
 - **The app model is changed only by named operations** (add a field, add a call, change a colour …) that code checks and applies one at a time. Neither fixer holds it, so they cannot block each other.
 - While screens are built side by side, a shared change may add or correct. It never renames or removes.
-- Each shared change gets a **shared revision** and a note: what changed, what it **replaces** of what the worker was told before, and how to use it.
+- Each shared change gets a **shared revision** and a note: what changed, what it **replaces** of what the worker was told before, and how to use it. A running worker hears it only when its job reads those folders, and never inside a change of the user.
 - A worker's copy and its conversation are updated **only between turns, after every tool result of the last reply**, never while a tool runs. The note arrives as a system message where the model supports one there, else as a user message.
 - Workers cannot write shared files, so an edit in flight cannot undo a shared change. The gate applies a task on top of the newest live app and checks again.
 
