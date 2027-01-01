@@ -1,6 +1,6 @@
 # Handoff: Compass AI-planned interview (task `compass-ai-interview`)
 
-Written 2026-11-09 at the end of a long session, for the next AI session. Read this first, then `docs/implementation/PROGRESS.md` (section "Compass: AI-planned interview"), `docs/implementation/DECISIONS.md` (D-090 to D-105) and `docs/adr/0015-ai-planned-interview-and-interview-memory.md`. The build prompt is `docs/compass/build-prompts/02-compass-ai-interview-prompt.md`. Design: `docs/architecture-v3/11-discovery-agent-design.md` section 17.
+Written 2026-11-09 at the end of a long session, for the next AI session. Read this first, then `docs/implementation/archive/PROGRESS-to-2027-01.md` (section "Compass: AI-planned interview"), `docs/implementation/DECISIONS.md` (D-090 to D-105) and `docs/adr/0015-ai-planned-interview-and-interview-memory.md`. The build prompt is `docs/compass/build-prompts/02-compass-ai-interview-prompt.md`. Design: `docs/architecture-v3/11-discovery-agent-design.md` section 17.
 
 ## 1. What the task is
 

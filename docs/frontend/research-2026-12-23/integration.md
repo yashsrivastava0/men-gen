@@ -25,7 +25,7 @@ Paths start at the repository root. I read code and docs only and ran no server,
 Verify is a library inside Spec. Each console is a static page served by its own agent.
 
 - **Who calls whom:** no agent calls another over HTTP. The Context API runs the older engines in-process. Compass's hand-off only logs (`agents/compass/src/mde_compass/engine/handoff.py:28-51`).
-- **Current path:** the agents are the active work; the older engine is finished in mock mode (`docs/implementation/CURRENT_STATE.md:37-44`). Which one the website uses is undecided (`docs/frontend/CLAUDE-FRONTEND-HANDOFF.md:113`).
+- **Current path:** the agents are the active work; the older engine is finished in mock mode (`docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 1). Which one the website uses is undecided (`docs/frontend/CLAUDE-FRONTEND-HANDOFF.md:113`).
 - **Brief to Research to Spec:** by file.
   - Compass's `GET /v1/compass/sessions/{id}/export` JSON goes to Research as a request body, an upload or a file.
   - Spec reads that JSON plus Research's run folder (`agents/spec/src/mde_spec_agent/bench/inputs.py:99-106`).
@@ -136,7 +136,7 @@ It also requires static output, a pinned lockfile, reduced motion, an API client
 
 **Checks:** `scripts/docs_check.py` rejects stray `.md` files, and the secret scan covers every tracked file. `apps/web/tests` covers the old console. CI has no Node step, so the website's lint, types, unit and e2e tests never run there.
 
-## 8. PROGRESS.md (354-372)
+## 8. PROGRESS.md of that day (354-372; now archive/PROGRESS-to-2027-01.md)
 
 - **Done:** homepage, demo sign-in, the workspace through both gates, V3 look, 111 unit and 47 e2e tests.
 - **Open:** a physical phone check, and the owner's review and merge. Website tests were not run on the combined branch (385).

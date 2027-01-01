@@ -1,6 +1,6 @@
 # Agents 1 to 4: decisions and checklist
 
-Agreed with the owner on 2026-12-31, except where an item says **proposed**. **Nothing here is built yet.** The source
+Agreed with the owner on 2026-12-31, except where an item says **proposed**. Most of it was built on 2026-12-31 and 2027-01-01: a ticked box is done. The source
 findings are in [the context-readiness report](../research/context-readiness/README.md); their IDs are kept so each can be
 traced. Context, traps, order and testing are in [the handoff](HANDOFF-agents-1-4.md). The harness (agent 5) is not
 changed for now. Privacy, security and safety findings are left out on the owner's order.

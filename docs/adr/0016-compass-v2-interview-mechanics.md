@@ -33,4 +33,4 @@ Owner testing of the AI-planned interview (ADR 0015) found: the Brief is thin fo
 
 ## References
 
-ADR 0012, 0013, 0015; doc 11 section 17; D-093, D-104, D-105, D-106, D-107; `docs/implementation/PROGRESS.md` (Compass v2).
+ADR 0012, 0013, 0015; doc 11 section 17; D-093, D-104, D-105, D-106, D-107; `docs/implementation/archive/PROGRESS-to-2027-01.md` (Compass v2).

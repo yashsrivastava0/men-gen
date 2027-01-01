@@ -28,7 +28,7 @@ It was built from the owner's "prompt 12 v4". That prompt is kept outside the re
 ## 2. Read first, in this order
 
 1. `CLAUDE.md` (root rules and commands) and `agents/spec/CLAUDE.md` (the package's job and test command).
-2. `docs/implementation/CURRENT_STATE.md`, section 2 (the Spec focus). It is partly stale: it says eight runs, USD 1.26 and next decision D-189. Section 9 below lists the stale lines.
+2. `docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 2a (the Spec focus). It is partly stale: it says eight runs, USD 1.26 and next decision D-189. Section 9 below lists the stale lines.
 3. `docs/spec-agent/BUILD-PLAN.md`: phases, exit checks and the proof gates.
 4. `docs/spec-agent/README.md`: the package index and the live results (also partly stale, see section 9).
 5. `docs/spec-agent/proof-tools.md`: the proof harness in `evals/spec/`, its verdicts and how to call it.
@@ -229,7 +229,7 @@ just layers                                                 # runs uv run lint-i
 just docs-check
 ```
 
-Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in Compass and Research tests, CURRENT_STATE section 5). Check it before you trust it. `timeout` is not installed on this Mac. Pipes into `tail` hide the exit code of `pytest`, so redirect to a file and read `$?`. Use `sed -i ''` on macOS.
+Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in Compass and Research tests, `docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 5). Check it before you trust it. `timeout` is not installed on this Mac. Pipes into `tail` hide the exit code of `pytest`, so redirect to a file and read `$?`. Use `sed -i ''` on macOS.
 
 ## 8. Lessons learned
 
@@ -264,7 +264,7 @@ Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in 
 
 ## Appendix A: docs that are out of date
 
-- `docs/implementation/CURRENT_STATE.md`, section 2: "eight" runs, "USD 1.26", next decision "D-189", and item 2 (uncommitted files and a failing edge test). The tree was clean on 2026-11-14, and the edge status is unknown.
+- `docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 2a: "eight" runs, "USD 1.26", next decision "D-189", and item 2 (uncommitted files and a failing edge test). The tree was clean on 2026-11-14, and the edge status is unknown.
 - `docs/spec-agent/README.md`, "Live results": eight runs (now nine); "Quick and Standard show no banner" (four of six Quick runs show `weak_route`); "Quick reports validators.ok true" (five of six do); "the eight reports add up to USD 1.08" (nine add to USD 1.38).
 - `docs/spec-agent/BUILD-PLAN.md`: "eight single live runs" in the status line; PS-12b says "one Thorough run" (there are two, one partial).
 - The branch was NOT in `main` when the build brief said it was; it was merged afterwards, at the owner's request (section 1).
@@ -289,4 +289,4 @@ Notes for this machine: `just ci-fast` was red on 2026-11-11 (pyright errors in 
 | `docs/implementation/archive/DECISIONS-D-001-to-D-523.md` | D-174 to D-190 |
 | `docs/compass/research-inputs/` | the nine Compass exports the Spec build reads (three real ones are used by `bench`) |
 
-`packages/spec-builder/` and `packages/spec-loader/` belong to the earlier Context Engine (CURRENT_STATE section 1), not to this build.
+`packages/spec-builder/` and `packages/spec-loader/` belong to the earlier Context Engine (`docs/implementation/archive/CURRENT_STATE-to-2027-01.md`, section 1), not to this build.

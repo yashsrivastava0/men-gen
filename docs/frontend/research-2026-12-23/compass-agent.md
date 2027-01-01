@@ -172,7 +172,7 @@ The README there calls the freight structure "indicative only" (partly fallback)
   - Visual questions are three generic swatches (792).
   - By code reading: a suggested single choice does not look ticked (1092), a re-worded question does not update the form (1294), and "approved" shows on any 200 (2145, 2164).
 - **Owner complaints:** the same generic questions for unlike ideas (D-090); too slow, "You decide" did nothing, features were single choice (ADR 0016).
-- **Owner requests** (`DOCS\implementation\PROGRESS.md:153`): tiers first, one batch submitted once, multi-select plus own text, only necessary questions, a reserved last question.
+- **Owner requests** (`DOCS\implementation\archive\PROGRESS-to-2027-01.md:153`): tiers first, one batch submitted once, multi-select plus own text, only necessary questions, a reserved last question.
 - **Layout rules** (D-109): form only, blank means skip, never show the hard cap.
 
 ## 9. Offline
