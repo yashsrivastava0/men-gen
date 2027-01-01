@@ -4,7 +4,7 @@ Session A of the night of 2027-01-01 (cloud, Linux, no live call). Brief: [A-who
 
 ## Verdict
 
-VERDICT-PENDING
+**Not final yet** (11:00 UTC). On the code before the second review the gym book walked the whole way. Two reviews then found real faults; they are fixed, unit tests pass, and the walks on the fixed code are still running.
 
 ## Results
 
@@ -15,10 +15,10 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 | 1. Practice screens with modes | written | a Box by Box practice build: 20 of 20 screens done, no placeholder (the run was killed halfway and resumed with `resume`) |
 | 2. Gym book stops at phase 2b | gone | the gym build reaches the first preview with every screen done |
 | 3. Changes and repairs can land | work | the gym walk: words, corners, a new field, a removed button, a new screen, then back to the first preview |
-| 4. "Build backend" with a placeholder | fixed | unit tests and `backend-join` (7 passed). Not seen in a whole build: no walk had a placeholder |
-| 5. Held change: try again / drop | both act | unit tests |
+| 4. "Build backend" with a placeholder | fixed, tightened after review | unit tests; `backend-join` passed before the later changes to the join and the move. Not seen in a whole build: no walk had a placeholder |
+| 5. Held change: try again / drop | both act | unit tests; not tried on a really held change |
 | 6. Command line `approve`, `answer`, `backend` | added; phase 6 entered | unit tests. `status` and `resume` typed on a stopped build; the three new commands were not |
-| 7. One test walks the whole way | passes on the gym book | `practice-build` 16 of 16, 84 minutes from the first preview's copy to "finished, on a database". Box by Box: not walked through the changes |
+| 7. One test walks the whole way | passed on the gym book, before the second review | `practice-build` 16 of 16, 84 minutes from a saved first preview to "finished, on a database". Box by Box: words, look, field, removal, `add` and restore passed; "Build backend" still running. Gym from scratch on the fixed code: still running |
 | 8. Open D rows D2, D5, D14, D15 | already done before this session | commits `9b2a4189`, `77aae238` |
 
 ## Decisions
@@ -40,12 +40,16 @@ Start state (merge of `claude/agent-5-progress-3a2db3`, `6be26489` included): `p
 - **A15.** The demo rows of an app with one person are tried a second time with another name, so a profile screen has something that changes.
 - **A16.** Test runs against one app server take turns (`src/trial/run-tests.ts`). The gate judged many screens at once on one server, and each test loads its own data into it.
 - **A17.** While the shared parts of a change are made, type errors in the screens that are rewritten afterwards do not block them (`src/checks/index.ts`). The whole app is checked again when the change is published.
-- **A18.** **Your call if you disagree.** After "go back" with the data kept, the move to the database takes the tables and fields this version has. Newer values stay in the saved file and are counted in the report; they are not in the database.
+- **A18.** **Your call if you disagree.** After "go back" with the data kept, the move to the database takes the tables and fields this version has. Newer values stay in the saved file and are not in the database. The page's chat and the build log say how many; `report` does not.
 - **A19.** The whole-way test no longer demands that something "did not run". At the gym book's first preview everything runs. It asks for the stand-ins' assumptions and every unsteady test instead.
 - **A20.** `--answers yes` leaves a change on hold for a person. Its first option is "Try again", which costs money with a real model.
 - **A21.** Rows of a table that this version of the app does not have stay in the saved file, through later upgrades too.
 - **A22.** Whether a public write signs the person in is no longer decided by "the first thing with an email address".
 - **A23.** The Box by Box walk got its own `add` step (`tests/integration/box-addition.ts`), made from the book's records: a "How boxes work" screen opened from Me.
+- **A24.** Only a placeholder screen excuses the walk through the app. When no journey can be walked and some have no test, neither phase 5 nor the switch to the database passes.
+- **A25.** **Your call if you disagree.** The move to the database never guesses a required value (a role would give rights). A state gets its start state; anything else stops the move and names the value.
+- **A26.** A call signs the phone in only when the book says so: open to everybody, writes, answers the person, and is named sign in/up or register, answers a token, or leads to a signed-in screen.
+- **A27.** A live build refuses a screen that asks for its mode by the address (`BK-mode`).
 
 ## Bugs a real build would have hit too
 
@@ -60,6 +64,13 @@ These are in the harness, not in the practice stand-ins.
 | A preview card asked twice was shown twice | two identical cards on the page |
 | The "screen asks for its data" proof was satisfied by the app frame | a practice test passed on a dead screen |
 | The type checker kept the files of every work copy | the harness was killed for lack of memory while building Box by Box |
+| A change's test writers were sent to screens that show nothing new | work with nothing to test |
+| An editor's own look change still went to every screen | needless screen work |
+| A change that altered nothing became a new version | an empty version |
+| `add` after a removal | always held |
+| "Try again" left the old tasks in the change | they looked stuck |
+| A book naming the person by role (`me.member_id`) got no sign-in mark | the app never learned who signed in |
+| A list typed as whole things had no fields | no screen could know what a row holds |
 | The fields of a thing-typed answer were placed by name | a field named like another answer took its fields, and the call refused the data |
 | The move to the database looked only at the file's version number | after "go back" and one write, "Build backend" failed on an unknown table |
 | `--answers yes` pressed "Try again" on a held change | two paid retries, then it gave up before the preview |
@@ -67,6 +78,21 @@ These are in the harness, not in the practice stand-ins.
 | An app with no person thing took an order for the person | a public order form signed the phone in |
 
 The last five (four from this session's own changes or beside them) were found by a second reader of the diff, and each has a test that fails without its fix.
+
+A second review round (three readers of the whole night's diff) found these, fixed in `4dd7c84f`, `4deafd78` and `5043af1c`:
+
+| Bug | What it did |
+| --- | --- |
+| A journey with no test counted as "cannot be tried" | the app could go to the database with nothing walked |
+| A row field ending in an answer's name took that answer's fields | a real ID was refused (the first fix was only half) |
+| A guest order could sign the phone in, or swallow a second order | wrong person signed in |
+| An upgrade that left rows under an old table name passed | the rows were dropped from the database without a word |
+| A newer version's choice stopped the move after "go back"; demo merge threw after a removal | "Build backend" or the demo data failed |
+| A look wish naming a screen ended done with only the look set | half the wish |
+| A page's own button was looked for inside each row of a list | a screen test failed on a working screen |
+| `remove the screen "X"` removed buttons; `don't remove "X"` removed X | the opposite of the wish |
+| Held or retried tasks counted as built or as placeholders | wrong tiles, report and journeys |
+| After the switch the person was never told what stayed behind | silent |
 
 ## Open D rows of START-HERE
 
@@ -76,7 +102,8 @@ D2, D5, D14 and D15 (item 8 of the brief) were already done before this session,
 
 - `src/core/person.ts` (new) and its export in `src/core/index.ts` (A3).
 - `src/contracts/ports.ts`: `ChangeService.retry` (A7).
-- `tests/unit/` got tests for what changed, and `tests/integration/box-addition.ts` (A23).
+- `tests/unit/` got tests for what changed; `tests/fixtures/gym-add-booking-rules/` is new.
+- `docs/harness-study/design/03-runtime-server-backend.md`: the rules of A25, A26, A27 and what is kept of removed rows.
 
 ## Spend
 
@@ -88,10 +115,14 @@ The “Money” line of `status` in a practice build (for example USD 1.48) is t
 
 All commands run in `harness/`, with Node 24 (`export PATH=/opt/node24/bin:$PATH` on a cloud machine). Practice mode is the default: no key, no cost.
 
-A build of the small gym book, from the command line:
+A build of the small gym book, from the command line (these commands are read from the code; not yet typed in this order):
 
 ```bash
-node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name night-a-gym --country DE --currency EUR --allow-unverified-hash --answers yes
+node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-31/gym-classes/book --name night-a-gym --country DE --currency EUR --allow-unverified-hash --no-web
+```
+
+```bash
+node src/cli/main.ts approve night-a-gym examples
 ```
 
 Then, on the same build (`night-a-gym` is in `harness/builds/`):
@@ -115,7 +146,7 @@ node src/cli/main.ts approve night-a-gym preview2
 The tests behind this report:
 
 ```bash
-node_modules/.bin/vitest run --project integration tests/integration/practice-app.test.ts
+PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integration/practice-app.test.ts
 ```
 
 ```bash
@@ -128,6 +159,10 @@ PRACTICE_BOOK=gym node_modules/.bin/vitest run --project integration tests/integ
 
 - Practice screens are stand-ins. Some show the wrong text (a child's next task shows the draft's title), and a mode is shown because a test names it, not because the data says so.
 - The third stand-in book (Morning Bread, not in the brief) does not build: three screens are refused and some call tests fail. Not looked into.
-- The command line's `approve`, `answer` and `backend` were tested as code, not typed against a running build.
+- Typed on a saved build: `status`, `resume`, and refusals of `approve` and `answer`. An `answer` that acts and `backend` were tested as code only.
+- A rename of a thing that also drops a field and moves no row is not caught by the start.
+- A sign-up with none of A26's three signs is not seen as one.
+- A build made in practice and then checked live would be flagged by `BK-mode`.
+- After the switch, demo data merged again loses the demo or user mark of rows kept from removed things (the rows stay).
 - An answer typed as a whole thing now asks for every required field of it (a member's email too). Before, it took anything. A book that means only part of the thing has to spell the fields.
 - On a loaded machine a test that guards saved data can come out unsteady and hold a change. "Try again" is there for that.
