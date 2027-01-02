@@ -1,5 +1,5 @@
 /** A test writer may not leave out a money, permission, no-call-button or rule-value line (design 7.6): `done` and the gate refuse. */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -109,6 +109,22 @@ describe('the gate', () => {
     const verdict = await gate.submit(t.id);
     expect([verdict.verdict, t.done_failures]).toEqual(['fail', 1]);
     expect(verdict.text).toContain('No test names T-010');
+  });
+
+  it('does not ask again for a test that was left out, and judges new files although live has none of them', async () => {
+    w = await world();
+    const real = make(w.paths.root);
+    const elsewhere = { check: 'X', file: 'shared/calls/other.ts', line: 1, symbol: null, code: 'X', message: 'a fault elsewhere' };
+    const check = async (o: { appDir: string; paths?: string[] }) => {
+      if (o.paths?.every((p) => !existsSync(join(o.appDir, p)))) throw new Error('None of these files is there'); // as the real check says
+      return { verdict: 'fail', steps: [{ name: 'types', verdict: 'fail', problems: [elsewhere] }], text: '' };
+    };
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: real.lintTests, check: check as never }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task('SCR-003', { 'tests/SCR-003/screen.spec.ts': "test('T-006 RUL-002 borrows', async () => {});\n" }, { role: 'test-writer', lease: ['tests/SCR-003/'], brief: { left_out: ['T-010'] } });
+    const verdict = await gate.submit(t.id);
+    expect(verdict.verdict).toBe('fail'); // not 'did-not-run', which waits for a person
+    expect(verdict.text).toContain('a fault elsewhere');
+    expect(verdict.text).not.toContain('No test names T-010');
   });
 
   it('does not ask a journey writer for the tests of the screens it walks through', async () => {

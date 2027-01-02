@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
-import { listFiles } from '../../core/index.ts';
+import { forItsTests, listFiles } from '../../core/index.ts';
 import type { Baseline } from '../baseline.ts';
 import { isPlaceholder, testedScreens } from '../kinds.ts';
 import { tookOf } from '../text.ts';
@@ -19,7 +19,7 @@ export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, 
   if (task.role === 'test-writer') {
     // a journey writer names the screens it walks through; their own tests are not its to write or to answer for
     const screens = testedScreens(task).filter((s) => d.state.leases.covers(task.lease, `tests/${s}/screen.spec.ts`));
-    for (const s of screens.length ? screens : [null]) problems.push(...(await d.checks.lintTests(appDir, staged.model, s)).filter((p) => !p.file || d.state.leases.covers(task.lease, p.file)));
+    for (const s of screens.length ? screens : [null]) problems.push(...forItsTests(task, await d.checks.lintTests(appDir, staged.model, s)));
   }
   const input = { appDir, task, model: staged.model, paths: task.files.map((f) => f.path) };
   const report = await d.checks.check(input);

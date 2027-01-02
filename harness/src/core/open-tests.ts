@@ -3,8 +3,9 @@
  * placeholder. What still fails stays open: it is named everywhere and taken up again in phase 5, and it never counts as
  * passed. The results decide, not the record: a test that passes later is off the list by itself.
  */
-import type { OwnTests, RecordedFile, TaskRecord, VerificationRecord } from '../contracts/index.ts';
+import type { OwnTests, Problem, RecordedFile, TaskRecord, VerificationRecord } from '../contracts/index.ts';
 import { sha256 } from './hash.ts';
+import { contains } from './paths.ts';
 
 export interface OpenTests extends OwnTests { screen: string; title: string; faults: string[] }
 /** `brief.open_tests`, written by the gate when it publishes such a screen. */
@@ -38,3 +39,12 @@ export function openWords(o: Pick<OpenTests, 'title' | 'total' | 'failed'>): str
   });
   return `${o.title} works, but ${n} of its ${o.total} tests ${n === 1 ? 'fails' : 'fail'}: ${names.join('; ')}${n > 3 ? `; and ${n - 3} more` : ''}`;
 }
+
+/**
+ * What the check of test files says to one worker: only of files in its own folders (the writer of a journey cannot change
+ * the tests of a screen), and not again that a test is missing which was left out because nobody got it right.
+ */
+export const forItsTests = (task: Pick<TaskRecord, 'lease' | 'brief'>, problems: Problem[]): Problem[] => {
+  const left = Array.isArray(task.brief?.['left_out']) ? (task.brief['left_out'] as string[]) : [];
+  return problems.filter((p) => (!p.file || task.lease.some((l) => contains(l, p.file!))) && !(p.symbol && left.includes(p.symbol) && p.message.startsWith('No test names')));
+};
