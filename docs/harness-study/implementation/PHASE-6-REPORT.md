@@ -34,6 +34,7 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:08 to 00:22 | live build 1 went on: Orders published, two missing starting states added; stopped by itself although Order was still being repaired (`6fa8ed1`) | 0.0745 | 1.0512 |
 | 2027-01-02 00:15 to 00:22 | **clean run 1**, stopped by me: the gate refused the look three times over a colour its own check had passed (`0547469`) | 0.1940 | 1.2452 |
 | 2027-01-02 00:25 to 00:34 | **clean run 2**, stopped by me: look, rules, data and call tests published; the drinks calls could not pass a test without `await`, and the judge might not change that test (`d2cf03c`) | 0.4253 | 1.6705 |
+| 2027-01-02 00:33 to 00:36 | **agent 1 (Compass) live on the cheap model**, a short talk: 3 questions, then "Decide the rest for me"; Brief approved, 7 features, 13 screens, 26 calls, no fallback, 3.8 minutes | 0.0825 | 1.7530 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
