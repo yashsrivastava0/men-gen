@@ -15,6 +15,7 @@ import { callTester, prompt, roleBlock } from './role-block.ts';
 import { forFixer, forScreen } from './screen-task.ts';
 import { renderSheet } from './sheet/index.ts';
 import { faultNote, taskBlock, type ScreenTests } from './task-block.ts';
+import { forCalls } from './call-task.ts';
 import { areaCalls, forTests } from './test-task.ts';
 import { clean, tokensOf } from './text.ts';
 
@@ -94,7 +95,7 @@ export function createContext(deps: ContextDeps): ContextBuilder {
       const least = task.brief['wish'] ? null : deps.config.settings.quality?.look_axes_min ?? null;
       const recent = task.role === 'art-director' ? await recentLooks(deps.paths.root, model.source.book_hash, least) : '';
       const named = [...(faults ?? []).map((f) => `${f.file ?? ''} ${f.message}`), ...(findings ?? []).filter((f) => JSON.stringify(task.brief['findings'] ?? '').includes(f.id)).map((f) => `${f.where ?? ''} ${f.note}`)].join(' ');
-      const start = [...forTests(task, model), ...await forKit(task, appDir), ...await forGallery(task, appDir), ...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task), named)];
+      const start = [...forTests(task, model), ...await forCalls(task, model, appDir), ...await forKit(task, appDir), ...await forGallery(task, appDir), ...await forScreen(deps, task, model, appDir), ...await forFixer(task, appDir, task.lease.length ? task.lease : role.lease(task), named)];
       const own = await taskBlock({
         start, task, role, model, appDir, paths: deps.paths, ...(deps.testsFor ? { testsFor: deps.testsFor } : {}),
         notes: notes.filter((n) => n.revision > since && (task.change !== null || concerns(n, task.role))).sort((a, b) => a.revision - b.revision), ...(handover ? { handover } : {}), ...(faults ? { faults } : {}), ...(findings ? { findings } : {}), ...(recent ? { recent } : {}),

@@ -156,4 +156,16 @@ describe('the unit test step', () => {
     await put('shared/calls/auth/signOut.ts', 'written');
     expect(await call()).toMatchObject({ waiting: 0, ran: 1, problems: [{ check: 'unit' }] });
   });
+
+  it('it waits too for an unwritten call of another area that its tests sign in through', async () => {
+    const test = 'tests/calls/machines/a.test.ts';
+    await put(test, "await world.call('signInWithCode', { code });\n");
+    await put('shared/calls/machines/blockMachine.ts', 'written');
+    await put('shared/calls/auth/signInWithCode.ts', 'STUB');
+    await put('shared/calls/house/getHouse.ts', 'STUB');
+    const call = () => run(runner(answer('failed', test)), ['shared/calls/machines/blockMachine.ts'], (text) => text === 'STUB');
+    expect(await call()).toEqual({ problems: [], waiting: 1, ran: 0 });
+    await put('shared/calls/auth/signInWithCode.ts', 'written'); // getHouse is still empty, but no test here asks for it
+    expect(await call()).toMatchObject({ waiting: 0, ran: 1, problems: [{ check: 'unit' }] });
+  });
 });

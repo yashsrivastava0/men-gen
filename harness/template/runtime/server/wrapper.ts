@@ -55,7 +55,7 @@ async function steps(c: CallContext, r: CallRequest, crash: boolean): Promise<un
   const input = checkInput(g, spec, r.values, r.fromText ?? false);
   // 2. who asks: only from the header, never from the body
   const known = c.mode === 'production' ? null : await c.store.read((tx) => c.people.find(tx, r.user));
-  if (spec.signIn && (!known || c.ended.has(r.user))) throw new CallFailure('signed_out');
+  if (spec.signIn && (!known || known.away || c.ended.has(r.user))) throw new CallFailure('signed_out');
   if (spec.signIn && spec.roles.length && !spec.roles.some((x) => foldSame(x) === foldSame(known!.role))) throw new CallFailure('not_allowed');
   const me: Me = { userId: known?.row.id ?? '', role: known?.role ?? '', name: String(known?.row.name ?? ''), phone: r.phone };
   const load = g.handlers[spec.name];

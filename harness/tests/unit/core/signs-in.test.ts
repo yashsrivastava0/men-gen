@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { handlerOf } from '../../../src/compose/practice/calls.ts';
 import type { AppModel } from '../../../src/contracts/index.ts';
-import { signsIn } from '../../../src/core/index.ts';
+import { personIn, signsIn } from '../../../src/core/index.ts';
 
 const value = (type: string, ref = '') => ({ type, book_type: type, required: true, many: false, ref, of: '', means: '', with_error: '', choices: [] });
 const thing = (...names: string[]) => ({
@@ -52,3 +52,13 @@ it.each([['signInWithCode', true], ['userSignUp', true], ['log_in', true], ['reg
     expect(flagged(app({ Member: thing('id', 'email') }, 'Guest', name, made, 'not_needed'), name)).toBe(expected);
   },
 );
+
+it('says under which name a sign-in answers with the person, and keeps silent when two could be it', () => {
+  const two = { phone_id: value('id', 'Phone.id'), flat_id: value('id', 'Flat.id') };
+  const model = app({ Phone: thing('id'), Flat: thing('id') }, 'Flat', 'signInWithCode', call('/auth/code', two), 'needed');
+  model.shared['me'] = { fields: { id: { refers_to: 'Phone' } } } as never;
+
+  expect(personIn(model, 'signInWithCode')).toBe('phone_id');
+  model.calls['signInWithCode']!.out['old_phone_id'] = value('id', 'Phone.id') as never;
+  expect(personIn(model, 'signInWithCode')).toBeNull();
+});

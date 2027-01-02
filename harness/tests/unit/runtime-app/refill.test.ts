@@ -66,6 +66,12 @@ describe('which call signs in', () => {
     expect(await user(join({ signsIn: true }), { parent_id: 'ben' })).toBe('ben');
     expect(await user(join({ signsIn: true }), { parent: { id: 'a' }, box: { id: 'b' } })).toBeNull(); // two candidates: never a guess
   });
+  it('the name the book gives it under wins, also among other IDs: a phone that signs in to a flat', async () => {
+    const answer = { phone_id: 'phone-1', flat_id: 'flat-1', who: { id: 'x' } };
+    expect(await user(join({ signsIn: true, personIn: 'phone_id' }), answer)).toBe('phone-1');
+    expect(await user(join({ signsIn: true, personIn: 'who.id' }), answer)).toBe('x');
+    expect(await user(join({ signsIn: true, personIn: 'phone_id' }), { phone_id: null, flat_id: null })).toBeNull();
+  });
   it('once any call has the flag, a call without it signs nobody in; with no flag at all the shape decides', async () => {
     const flagged = { ...join({}), enter: { ...calls.enter!, signsIn: true } };
     expect(await user(flagged, { user_id: 'anna' })).toBeNull();

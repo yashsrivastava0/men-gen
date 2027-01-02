@@ -37,7 +37,7 @@ function moved(value: unknown, storyDay: string): unknown {
 }
 
 /** The things some calls name, and those their rows point at. */
-function thingsOf(model: AppModel, calls: string[]): string[] {
+export function thingsOf(model: AppModel, calls: string[]): string[] {
   const named = calls.flatMap((c) => [...Object.values(model.calls[c]!.in), ...Object.values(model.calls[c]!.out)]).map((f: CallField) => f.ref.split('.')[0]!).filter((t) => model.things[t]);
   const near = named.flatMap((t) => Object.values(model.things[t]!.fields).map((f) => f.refers_to).filter((t2) => model.things[t2]));
   return [...new Set([...named, ...near])];
