@@ -96,6 +96,9 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Clean run 5: a right test of Order was called wrong, by three writers in turn | its line in the book carried "no server call" for one of two buttons | `9ce3f7c` |
 | Clean run 5: then the build waited for a person | the tests without the one left out were asked for it again, and were looked up in the published app | `c67769a` |
 | Clean run 5: Menu's list and its line of chips were failed | the checks took a name in a row for a button, and a chip one moves into view for cut off | `8259f85` |
+| Clean run 5: two right tests of Drink could not run | they typed "Large" into a group of chips, which has no field | `523c6fa` |
+| Clean run 5: Orders and Favourites stood still for three minutes | the tests of Order, tried again, had become work of the phase before | `67e2a4d` |
+| Clean run 5: three cafés in chips of three widths | options with a whole sentence below them were chips | `af624b9` |
 | Menu waited two minutes in the gate | the tests of three other screens were tried on two empty apps one after the other, and again | `c70faa7` |
 | Live build 1: four journeys written, passed and given up | `check` named a fault in the tests of a screen, which their writers may not change | `73a1d08` |
 | Clean run 2: the drinks calls could not pass | a test without `await`; the judge was sent to another folder | `d2cf03c` |
