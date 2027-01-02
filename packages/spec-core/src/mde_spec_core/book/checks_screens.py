@@ -103,6 +103,11 @@ def _failures(
         if v.required and not v.of and v.name not in sent:
             what = f"{op.name} needs {v.name}, but “{a.label}” does not send it."
             out.append(_hole(2, a.id, what, "Say where the value comes from.", order))
+    takes = {f"{v.of}.{v.name}" if v.of else v.name for v in op.ins}
+    for name in sorted(sent - takes):
+        what = f"“{a.label}” sends {name}, which {op.name} does not take."
+        fix = f"It takes: {', '.join(sorted(takes)) or 'nothing'}. Leave the value out, or call the one that takes it."
+        out.append(_hole(2, a.id, what, fix, order))
     return out
 
 
