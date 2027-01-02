@@ -24,7 +24,7 @@ How it should look
 - gap={2} or more between groups, gap={0.5} inside a group. One left edge. Figures that are compared end on one right edge.
 - Parts of the kit first. At most one filled button, in foot when the sheet places it low. Other actions are quieter.
 - Rows of a list are parted by space or a line, not each in a card (a Choice in rows draws its own). One level of cards.
-- Depth is <Column tone="card" corner pad={1}> on the ground. One GradientSurface, GlassSurface or MeshSurface at most, for the header or the card that matters.
+- Depth is <Column tone="card" corner pad={1}> on the ground: facts that belong together share one; loose lines of text on the ground look like a draft. One GradientSurface, GlassSurface or MeshSurface at most, for the header or the card that matters.
 - The title and the way back are the header of Screen. Draw none of your own.
 - The longest value of the sheet fits; nothing that holds text has a fixed height.
 - Motion: none of your own, except <Appear motion="special"> at the one moment the look names for this screen.
