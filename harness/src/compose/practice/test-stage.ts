@@ -29,7 +29,9 @@ export function demoPerson(model: AppModel, who: string[], not = '', alone = fal
   const others = rows.filter((r) => r.thing === person && r !== before && (!before || !gone(r)));
   const nowhere = (r: Row) => alone && links.every((name) => r.values[name] === null || r.values[name] === undefined);
   const people = [...others.filter(nowhere), ...others.filter((r) => !nowhere(r) && apart(r)), ...others.filter((r) => !nowhere(r) && !apart(r))];
-  const found = people.find((r) => Object.values(r.values).some((v) => typeof v === 'string' && roles.includes(v.toLowerCase()))) ?? people[0];
+  const fits = (r: Row) => Object.values(r.values).some((v) => typeof v === 'string' && roles.includes(v.toLowerCase()));
+  // nobody else has the role: another person could not open this page, so there is no other one
+  const found = people.find(fits) ?? (before && fits(before) ? undefined : people[0]);
   const visible = (thing: string, not: string | null = null): Row[] => {
     const record = model.things[thing];
     if (!record) return [];

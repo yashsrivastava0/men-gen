@@ -12,6 +12,19 @@ describe('calls that never throw (design 3.2)', () => {
     expect(await rt.caller.send('nothing_like_this')).toMatchObject({ ok: false, code: 'failed' });
     expect(await rt.caller.send('add', { n: 1n })).toMatchObject({ ok: false, code: 'failed' });
   });
+
+  it('a call the runtime asks by itself may be refused for a role; the same answer to a screen is an error in the log', async () => {
+    const { rt, sent, logged } = fake();
+    const levels = async (by: 'runtime' | 'refresh'): Promise<string> => {
+      const at = logged.length;
+      const asked = rt.caller.send('list', {}, { by }); await flush(); await sent.at(-1)!.answer({ code: 'not_allowed' });
+      expect(await asked).toMatchObject({ ok: false, code: 'failed' });
+      await rt.log.flush();
+      return logged.slice(at).join('');
+    };
+    expect(await levels('runtime')).not.toContain('"level":"error"');
+    expect(await levels('refresh')).toContain('unknown code');
+  });
   it('a named code comes back as it is, with its value', async () => {
     const { rt, sent } = fake();
     const a = rt.caller.send('add', {}); await flush(); await sent[0]!.answer({ code: 'full', value: { most: 3 } });

@@ -139,13 +139,13 @@ export function createCaller(ports: ClientPorts) {
           if (over) return;
           if (envelope.now) ports.clock.learnServerTime(envelope.now); // rule 9
           if (envelope.data) ports.dataSet?.(envelope.data);
-          finish(read(spec, envelope));
+          finish(read(spec, envelope, meta));
         })
         .catch(() => finish(NO_ANSWER));
     });
   };
 
-  const read = (spec: CallSpec, e: Envelope): AnyResult => {
+  const read = (spec: CallSpec, e: Envelope, meta: Meta): AnyResult => {
     if (e.ok) {
       const schema = ports.schemas.outputs[spec.name];
       const fits = schema ? schema.safeParse(e.value) : { success: true, data: e.value };
@@ -155,7 +155,10 @@ export function createCaller(ports: ClientPorts) {
     }
     const value = e.value !== null && typeof e.value === 'object' ? (withoutTokens(e.value) as Values) : null;
     if (e.code === 'signed_out' || e.code === 'failed' || e.code in spec.errors || e.code === 'not_valid') return { ok: false, code: e.code, value };
-    ports.log({ level: 'error', kind: 'call', call: spec.name, request: e.requestId, text: `the call answered with the unknown code "${e.code}"` });
+    // the runtime asks for `me` by itself, also for a person whose role may not ask that (the staff of a shop): no fault of a screen
+    const ownGuess = e.code === 'not_allowed' && meta.by === 'runtime';
+    ports.log(ownGuess ? { level: 'info', kind: 'call', call: spec.name, request: e.requestId, text: 'this person may not ask this call' }
+      : { level: 'error', kind: 'call', call: spec.name, request: e.requestId, text: `the call answered with the unknown code "${e.code}"` });
     return failed(value); // rule 1
   };
 
