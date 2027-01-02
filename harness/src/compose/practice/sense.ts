@@ -1,6 +1,7 @@
 /** What a practice worker can tell from the model alone: who is signed in, whose rows are whose, what a call does. */
 import type { AppModel, CallField, CallRecord, FieldRecord, FieldType, ThingRecord } from '../../contracts/index.ts';
 import { personThing } from '../../core/index.ts';
+import { demoSets } from './once.ts';
 import { last, sorted, wordsOf } from './text.ts';
 
 export { personThing };
@@ -36,6 +37,23 @@ export function scopeOf(model: AppModel, thing: string): Scope | null {
     if (own) return { field: own.name, mine: group.name, thing: group.refers_to };
   }
   return null;
+}
+
+/**
+ * Whose rows a caller with one of these roles may see. Somebody who owns no such row by role is there for those of
+ * everybody: the staff of a shop see the orders of its customers. The demo rows tell who owns what.
+ */
+export function scopeFor(model: AppModel, thing: string, who: string[]): Scope | null {
+  const scope = scopeOf(model, thing);
+  if (!scope || scope.mine) return scope;
+  const roles = who.flatMap((r) => (model.roles[r] ? [model.roles[r].name.toLowerCase()] : []));
+  const rows = demoSets(model).sets.typical;
+  const owners = new Set(rows.filter((r) => r.thing === thing).map((r) => r.values[scope.field]));
+  const people = rows.filter((r) => r.thing === scope.thing);
+  const told = (r: { values: Record<string, unknown> }, names: string[]): boolean => Object.values(r.values).some((v) => typeof v === 'string' && names.includes(v.toLowerCase()));
+  const every = Object.values(model.roles).map((r) => r.name.toLowerCase());
+  const mine = people.filter((r) => owners.has(r.values['id']));
+  return roles.length && mine.length && people.some((r) => told(r, roles)) && mine.every((r) => told(r, every) && !told(r, roles)) ? null : scope;
 }
 
 const isOwnerName = (field: string, person: string): boolean => ['owner', 'user', 'account', person.toLowerCase()].includes(field.replace(/_id$/, ''));

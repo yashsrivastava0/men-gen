@@ -60,12 +60,14 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
       : element);
     // an empty line is not drawn, and a mode names its parts whether or not there is a value to show
     const filled = (inner: string): string => (part.modes.length ? `String((${inner}) ?? '') || '—'` : inner);
-    const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other'].includes(v.type) && !v.many);
+    const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other', 'picture'].includes(v.type) && !v.many);
+    // the demo rows may have no picture, and then a stand-in holds its place, as it does in a finished app
+    const picture = part.sources.map((x) => scope.value(x, here)).some((v) => v?.type === 'picture');
     if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(speak(word, here, part.sources))}}</Txt>`);
     else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(shown(found))}}</Txt>`);
     else {
-      draw(target, part.modes.length ? `<Txt testID=${testId(id(name), here)}>{'—'}</Txt>` : `<Column testID=${testId(id(name), here)} />`);
-      out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
+      draw(target, part.modes.length || picture ? `<Txt testID=${testId(id(name), here)}>{'—'}</Txt>` : `<Column testID=${testId(id(name), here)} />`);
+      out.left.push(picture ? `${id(name)} is a stand-in: a practice screen draws no picture.` : `${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
     }
     // a part that is the list itself ("each row shows …"): one line for each row, of what a person can read in it
     for (const rows of part.sources.map((x) => scope.wholeList(x)).filter((x): x is ListRef => x !== null)) {
@@ -151,7 +153,7 @@ function buttonOf(model: AppModel, scope: ScreenScope, words: Words, speak: (w: 
     if (name === 'changed_fields') { sent.push(`${name}: Object.keys(typed)`); continue; }
     // a yes or no the button itself says ('fixed' in the book): yes for the one that confirms, such as "add a second one"
     if (action.sends[name] === 'fixed' && f.type === 'yes_no') { sent.push(`${key(name)}: ${/second|confirm|anyway|yes/i.test(b.id.split('.').at(-1)!)}`); continue; }
-    const found = (action.sends[name] ? scope.value(action.sends[name], here) : null) ?? (name === call.key_field ? null : scope.byName(name, here));
+    const found = (action.sends[name] ? scope.fixed(action.sends[name]) ?? scope.value(action.sends[name], here) : null) ?? (name === call.key_field ? null : scope.byName(name, here));
     if (found) sent.push(`${key(name)}: ${found.code}${f.required && !found.many ? ` ?? ${f.choices.length ? q(f.choices[0]!) : emptyOf(f.type)}` : ''}`);
     else if (f.required && name !== call.key_field) left.push(`${b.id} cannot fill "${name}" of ${action.call}: ${action.sends[name] ? `"${action.sends[name]}" is not on this screen` : 'the model does not say from where'}.`);
   }

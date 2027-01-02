@@ -37,7 +37,9 @@ export class ScreenScope {
       for (const node of outputTree(model.calls[call]!)) {
         if (!node.field.many || !node.children.length) continue;
         const id = node.children.find((c) => c.name === 'id') ?? node.children.find((c) => c.field.type === 'id' || c.field.type === 'reference');
-        this.lists.push({ call, list: node.name, thing: node.field.ref.split('.')[0] ?? '', key: id?.name ?? null });
+        // a list the book calls only "records" is of the thing its rows carry the ID of, else the first thing they show
+        const thing = [node.field.ref, id?.field.ref ?? '', ...node.children.map((c) => c.field.ref)].map((ref) => ref.split('.')[0]!).find(Boolean) ?? '';
+        this.lists.push({ call, list: node.name, thing, key: id?.name ?? null });
       }
     }
   }
@@ -125,6 +127,13 @@ export class ScreenScope {
     const f: CallField | undefined = name ? this.model.calls[call]!.out[name] : undefined;
     const thing = f && !f.many ? wholeRow(f, name!.slice(name!.lastIndexOf('.') + 1)) : '';
     return thing && Object.hasOwn(this.model.things, thing) ? thing : null;
+  }
+
+  /** `fixed.packing`, `fixed.0`: what a button always sends. */
+  fixed(source: string): Found | null {
+    const given = /^fixed\.(.+)$/.exec(source.trim())?.[1];
+    if (given === undefined) return null;
+    return /^(-?\d+(?:\.\d+)?|true|false)$/.test(given) ? this.value(given, {}) : { code: `String(${q(given)})`, type: 'text', many: false };
   }
 
   /** The value of one source of the book, or null when this place does not have it. */

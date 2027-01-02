@@ -1,7 +1,7 @@
 /** The answer of one call as source text: every output from the row it points at, or from what can be counted. */
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { dot, key, last, pascal, q, wordsOf } from './text.ts';
-import { isId, personThing, plainValue, refOf, scopeOf, stateField, type Scope } from './sense.ts';
+import { isId, personThing, plainValue, refOf, scopeFor, stateField, type Scope } from './sense.ts';
 import { wholeRow } from '../../generators/data/fields.ts';
 
 export interface Around {
@@ -138,7 +138,34 @@ export function valueOf(a: Around, node: Node, row: string | null, from: string 
     const found = record.states.find((s) => wordsOf(s.name).every((w) => wordsOf(name).includes(w)));
     if (found) return `${dot(row, state)} === ${q(found.name)}`;
   }
-  return counted(a, name, rows) ?? distance(a, name, row, from) ?? linked(a, node, row, from) ?? plain(node);
+  return counted(a, name, rows) ?? lineTotal(a, node, row, from) ?? ofTheList(a, node, row) ?? distance(a, name, row, from) ?? linked(a, node, row, from) ?? plain(node);
+}
+
+/** `quantity` times `price`: the price of the row itself, else of the one thing it points at that has one. */
+function lineTotal(a: Around, node: Node, row: string | null, from: string | null): string | null {
+  return row && from && node.field.type === 'money' && /(^|_)total$/.test(node.name) ? priceOf(a, row, from) : null;
+}
+function priceOf(a: Around, row: string, from: string): string | null {
+  const fields = a.model.things[from]?.fields ?? {};
+  if (fields['quantity']?.type !== 'whole_number') return null;
+  if (fields['price']?.type === 'money') return `(${row}.quantity ?? 0) * (${row}.price ?? 0)`;
+  const vias = Object.values(fields).filter((f) => f.type === 'reference' && !f.many && a.model.things[f.refers_to]?.fields['price']?.type === 'money');
+  return vias.length === 1 ? `(${row}.quantity ?? 0) * ((${dot(row, vias[0]!.name)} ? await tx.get(${q(vias[0]!.refers_to)}, ${dot(row, vias[0]!.name)}) : null)?.price ?? 0)` : null;
+}
+
+/** `count` and `total` beside the one list of an answer are about its rows: how many pieces, and what they cost together. */
+function ofTheList(a: Around, node: Node, row: string | null): string | null {
+  const lists = outputTree(a.call).filter((n) => n.field.many && n.children.length);
+  if (row || lists.length !== 1 || node.field.of) return null;
+  const list = lists[0]!;
+  const thing = refOf(a.model, list.field.ref)?.thing ?? list.children.map((child) => refOf(a.model, child.field.ref)?.thing).find(Boolean);
+  if (!thing) return null;
+  const rows = `(await tx.list(${q(thing)}, ${whereOf(a, thing, null, null)})).rows`;
+  if (node.field.type === 'whole_number' && /^(count|total|number_of_\w+)$/.test(node.name)) {
+    return a.model.things[thing]!.fields['quantity']?.type === 'whole_number' ? `${rows}.reduce((sum, one) => sum + (one.quantity ?? 0), 0)` : `${rows}.length`;
+  }
+  const price = node.field.type === 'money' && /^total$/.test(node.name) ? priceOf(a, 'one', thing) : null;
+  return price ? `(await Promise.all(${rows}.map(async (one) => ${price}))).reduce((sum, one) => sum + one, 0)` : null;
 }
 
 /** `name`, `starts_at` of the class a booking is for: the row points at one thing that has a field of that name. */
@@ -170,7 +197,7 @@ export function whereOf(a: Around, thing: string, row: string | null, from: stri
   const record = a.model.things[thing]!;
   const parts: string[] = [];
   const link = from && row ? Object.values(record.fields).find((f) => f.type === 'reference' && !f.many && f.refers_to === from) : undefined;
-  const scope = scopeOf(a.model, thing);
+  const scope = scopeFor(a.model, thing, a.call.who);
   if (link && row) parts.push(`${key(link.name)}: ${row}.id`);
   else if (scope) parts.push(`${key(scope.field)}: ${scope.mine ? `${dot('mine?', scope.mine)} ?? ''` : "mine?.id ?? ''"}`);
   const state = stateField(record);
