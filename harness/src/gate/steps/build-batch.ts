@@ -21,8 +21,11 @@ export function webAhead(d: GateDeps, appDir: string): WebAhead {
   return { result, stop: async () => { abort.abort(); await result.catch(() => undefined); } };
 }
 
-/** `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. */
-export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked = true, ahead?: WebAhead): Promise<BatchBuild> {
+/**
+ * `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. 'as-it-was' for an
+ * older version: it has to hold together and start, but a house rule that is younger than the version may not keep a person from it.
+ */
+export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked: boolean | 'as-it-was' = true, ahead?: WebAhead): Promise<BatchBuild> {
   let why = '';
   for (let attempt = 0; attempt < 3; attempt += 1) { // a step that did not run gets 2 retries
     const building = (attempt === 0 && ahead) || webAhead(d, appDir);
@@ -38,7 +41,7 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
       const running = await d.trials.serve(web.app, { mode: 'test', dataDir });
       try {
         const start = await d.trials.startTest(running, model, screens);
-        return { kind: 'ok', built: { app: web.app, running }, problems: [...whole.steps.flatMap((s) => s.problems), ...start] };
+        return { kind: 'ok', built: { app: web.app, running }, problems: [...whole.steps.filter((s) => checked !== 'as-it-was' || s.name === 'parse' || s.name === 'types').flatMap((s) => s.problems), ...start] };
       } catch (error) {
         await running.stop();
         throw error;

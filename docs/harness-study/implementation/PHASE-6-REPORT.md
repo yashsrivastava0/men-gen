@@ -1,12 +1,16 @@
 # Phase 6 report: the first real app, on Meta's models
 
-**Does app generation work? Not yet shown.** (Kept current while the work runs, 2027-01-01/02, UTC.)
+**Does app generation work? Yes, up to a tapped and working app of 6 screens; the last stretch of an untouched run was not seen.**
 
-The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it differs.
+- **Seen:** clean run 6, a fresh build from a green commit that nobody touched, made all 6 screens with Meta's models in 33 minutes for USD 0.63, no placeholder. By 57 minutes and USD 1.03 it had also repaired its look and written its four journeys. In a browser all 25 screens and states are right in light and dark, and all 8 journeys work.
+- **Not seen in that run:** the first preview, the backend and the changes by chat. I stopped it there because the money was used up. The run before it (clean run 5) did reach the preview, the real database and the second preview, but I had stopped it three times and repaired the harness in between.
+- **The limit of USD 10 was passed by 0.16** (see Money). Nothing paid has run since 03:02 UTC, and nothing will without your word.
+
+Pictures: [light](shots/phase6/clean-run-six-screens-light.jpg), [dark](shots/phase6/clean-run-six-screens-dark.jpg), [empty, failed, sold out, closed, cancelled](shots/phase6/clean-run-states-light.jpg).
+
+The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it differs. Times are UTC, 2027-01-01/02.
 
 ## Your morning
-
-(Written while clean run 6 is still running; the last numbers come when it ends.)
 
 On your Mac, with `META_API_KEY=...` in the `.env` at the top of the repository. Once:
 
@@ -18,38 +22,127 @@ git checkout main && git pull
 cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwright install chromium
 ```
 
-**1. The ready app** (a coffee shop's pre-orders, 6 screens; from `harness/`): about USD 1.30 and about an hour.
+**1. The ready app**, a coffee shop's pre-orders with 6 screens. From `harness/`. About USD 1.30; about 35 minutes to all screens and an hour to the preview on this cloud machine, your Mac was not measured.
 
 ```bash
-LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book --country IN --currency INR --allow-unverified-hash --max-usd 2.50
+LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book --country IN --currency INR --allow-unverified-hash --max-usd 2.50 --answers yes
 ```
 
-Its page opens in the browser and shows every step. It asks you twice: a look at the first three screens, and "Is it right?" at
-the end, where yes builds the server and the database. Add `--answers yes` if you will not be there. Ctrl+C pauses;
-`LLM_MODE=live node src/cli/main.ts resume kadak-coffee` goes on.
+Open the address it prints after `Page:`. The page shows every step, and the app in a phone frame as soon as there is one.
+Without `--answers yes` it asks you twice: a look at the first three screens, and "Is it right?" at the end, where yes builds the
+server and the database. Ctrl+C once pauses, and this goes on:
 
-**2. Your own idea**: [the runbook](../../runbooks/make-an-app.md), "From an idea to a book". Questions and Brief about USD 0.10,
-the plan about USD 0.45 for six screens, then the build as above with the folder that the website shows.
+```bash
+LLM_MODE=live node src/cli/main.ts resume kadak-coffee
+```
 
-**The limits**: `--max-usd` is for one build. Over all builds of a machine at most USD 5 go to Meta
-(`budget.vendor_total` in `harness/config/settings.yaml`); raise it there when it says so.
+Then say a change in the page, or here (a look or a new row cost well under a cent; a new field had cost 4 cents when I stopped it, so it has **not** been seen finished):
+
+```bash
+LLM_MODE=live node src/cli/main.ts wish kadak-coffee "make the buttons round"
+```
+
+**2. Your own idea:** [the runbook](../../runbooks/make-an-app.md), "From an idea to a book". The questions and the Brief cost about
+USD 0.10, the plan about 0.45 for six screens, then the build as above with the folder the website shows. The website itself has
+only been walked in practice mode; the agents behind it ran live by terminal. An app **with a sign-in** is the weak spot:
+the laundry app stopped there, the cause is fixed (`78ef989`), and no live build has shown it since.
+
+**The limits:** `--max-usd` is for one build. Over all builds of a machine at most USD 5 go to Meta (`budget.vendor_total` in
+`harness/config/settings.yaml`); when that is reached it says so and where to raise it.
+
+## What needs your word
+
+About USD 1.50 more of Meta would show what is missing, in this order. From `harness/`, on the cloud machine while it lives:
+
+| What | Command | About |
+| --- | --- | --- |
+| Clean run 6 to its end: one journey repaired, both previews, database | `LLM_MODE=live node src/cli/main.ts resume kadak-coffee --allow-unverified-hash` | 0.20 |
+| Three changes and a restore on it: a text, a colour, a new field | `wish` and `restore`, as above | 0.15 |
+| The laundry app, the first with sign-in and the first from an idea | `resume laundry-plan --move-over` | 0.60 to 1.00 |
+
+If the machine is gone by then, a fresh build of the coffee app on your Mac (command 1) shows the same for about 1.30.
+
+## Money
+
+| Part | Planned | Spent |
+| --- | --- | --- |
+| First calls and tests of the models | 1.30 | 0.26 |
+| Build and fix: live build 1, clean runs 1 to 5, wishes | 3.50 | 4.50 |
+| Clean final run (6) | 2.50 | 1.01 |
+| Idea to app: agents 1, 3 and 4 0.54, the laundry build 0.96 | 1.50 | 1.49 |
+| **This session** | | **7.27** |
+| The second session ("Agent 5 harness phase 5"), which built the gym book on Meta at the same time | | **2.89** |
+| **Together** | **10.00** | **10.16** |
+
+**Two mistakes of mine about money.** I counted the other session as part of the same 10 from 22:06 on, as I told you then, but let
+both of my builds run on until it reported its sum; so the total is 0.16 over. And clean run 6 was started with less than the 2.50
+you asked for, if the other session is counted. The other session has stopped too: it also saw Meta build a whole book there,
+8 of 8 screens of the gym app, no placeholder, USD 2.33, stopped in the phase of the whole app.
+
+## Time and cost per screen (clean run 6)
+
+33 minutes for 6 screens is 5.5 minutes a screen, all shared work included: look and rules 2, parts and calls 11, three example
+screens 12, the other three side by side 7. The writing of one screen with its tests and repairs:
+
+| Screen | Worker minutes | Turns | USD |
+| --- | --- | --- | --- |
+| Menu | 1.7 | 47 | 0.017 |
+| Drink | 1.5 | 34 | 0.015 |
+| Pickup (the form) | 3.5 | 73 | 0.033 |
+| Order | 2.1 | 36 | 0.020 |
+| Orders | 0.7 | 17 | 0.007 |
+| Favourites | 0.7 | 16 | 0.007 |
+
+The screens cost 10 cents together. USD 0.86 of the 1.03 went to the strong model: the reviewer 0.39, the parts 0.33, the look 0.06,
+a third try 0.07. Nine tenths of what both models read came from the cache.
+
+## Every item
+
+"Seen" means with a real model or in a browser. "Practice" means with the scripted model, which costs nothing and proves the machinery only.
+
+| | Item | State |
+| --- | --- | --- |
+| 1 | Box on Linux | **Done**: bubblewrap; tests show that network, secrets and other folders are closed |
+| 2 | Proxy by itself | **Done**, seen |
+| 3 | Long builds in the background | **Done**, seen |
+| 4 | Meta is the default | **Done**: every run since clean run 1 used the shipped settings (only the machine's total was raised) |
+| 5 | Tools, pictures, effort, cache, errors, fallback | **Done**, measured below; an empty account (402) was only tested offline |
+| 6 | Every worker tool used by Meta | **Done**, seen |
+| 7 | Each job on the cheap model | **Mostly**: all but the reviewer, which was only run on the strong one; table below |
+| 8 | Example screens and third tries cheaper | **Done**: three example screens USD 0.02 (clean run 6), third tries 0.07 |
+| 9 | Workers stop exploring | **Done**: they open with the files they need; old tool results leave; 2 failed `done` in the whole clean run |
+| 10 | Side by side | **Done**, seen: three screens, tests and journeys at once; not tried with more than 8 screens live |
+| 11 | No double work, steps log their time | **Done**; slowest left: the very first web bundle, 48 to 80 s |
+| 12 | A fresh helper walks the first build | **Done**: list below |
+| 13 | Stop, pause, resume | **Done**, seen many times; a stopped task frees its files |
+| 14 | Errors in plain words | **Mostly**: one question ("stopped: Writing demo data") still does not say why |
+| 15 | Premium look | **Partly**: one clear own look, a drawn top, icons and states in light and dark. Still plain on the pages without a top, and without real photos |
+| 16 | Prompts for a small model | **Done** |
+| 17 | Proof book | **Done**: coffee pre-order, `check` says Ready, practice build 6 of 6 |
+| 18 | Build it live and repair the harness | **Done** |
+| 19 | Clean run | **Partly**: 6 of 6, no placeholder, untouched; not run to its end (money) |
+| 20 | On that app | **Partly**: walk done, eval and pictures done. On clean run 5 instead: database, second preview, restart with the order still there, three other wishes. **Not seen: a text, a colour and a new field by chat** |
+| G | Seen with a real model | new demo rows in the preview; a vague wish with one question; the side menu |
+| G | Practice only | sign-in by code; a big feature with its short plan; switching a layout; the keyboard check; a library by settings (added live, no worker used it); a plug-in tool (its own tests only); an element to its file and line |
+| 21 | Idea to book to app | **Partly**: Compass, Spec and Verify live, the book is Ready; the build stopped in the shared parts (money) |
+| 22 | The runbook | **Done**, walked by a fresh helper in a new clone |
+| I | After A to H | the website shows folder and command: **done**; `dev_db.py` never starts Docker: **done**; golden plant shop, the whole 20 screen walk and 40 screens: **not run** |
+
+## What is broken or weak today
+
+- An app with a sign-in: two faults of ours were found in the laundry build and fixed, tried on the code the models had written (4, then 44 of its 123 server tests pass; the rest are calls nobody had finished), not in a new live build.
+- A new field by chat was held twice, once by a fault of ours (fixed), once by my stop. Not seen finished.
+- After a `git pull` that changes the builder, an app must be moved over (`resume <app> --move-over`) before it takes a wish or goes back a version. It says so.
+- `look` sometimes calls a page's title an overlap of the page itself; workers ignore it.
+- Small things in the pictures: "Sold out" can wrap, a drink that is not found offers "Try again", the order's facts stand without a card, the line between the order's steps was typed as dashes (the prompt now forbids it, `4976821`).
 
 ## Pick up here
 
-- Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved). Setup: `uv sync --all-packages`,
-  `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
-- **Live build 1** (the build that was repaired while it ran): 6 of 6 screens, journeys written; paused. It is the test bed
-  for wishes and the features never seen with a real model.
-- **Clean runs 1 to 4** were stopped by me at a fault of ours (see the money table). **Clean run 5** (began 00:53) has 6 of 6
-  screens and all journeys, and is in phase 5 (review and repair of the look). It was paused and resumed on a corrected
-  builder three times, so it is **not** the clean run of item 19.
-- **Clean run 6** runs since 02:04 from `8e0af6c` in the folder `clean6`; nobody touches it. Next: the walk of item 20 on it,
-  the wishes on live build 1, and the laundry book with what is left.
-- **Idea to book**: Compass and Spec have both run live (see the money table). The Ready book:
-  `agents/spec/.runtime/runs/run_01MB9Y21FW6DA9RJ828KJ5JAMW/book` (not in git; the harness guesses USD 4.84 for it).
-- Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
+- Machine: cloud, `mem-gen2`. Setup: `uv sync --all-packages`, `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
+- The builds lie in the session's scratch folder and go with the machine: `clean6` (clean run 6, paused), `clean5` (finished app), `laundry`.
+- Clean run 6 has one open fault, and it is a wrong test: it looked for a name of a row no sheet has. `check` now names that (`28f53e7`).
 
-## Money (Meta, USD; at most 10.00)
+### Every live command (this session)
 
 | When (UTC) | What | Cost | Sum |
 | --- | --- | --- | --- |
@@ -73,9 +166,9 @@ the plan about USD 0.45 for six screens, then the build as above with the folder
 | 2027-01-02 00:53 to 01:16 | **clean run 5** up to Menu: calls, rules, demo data, kit, kit review and the tests of all six screens went through at the first or second try; paused at two false faults of our checks and one dead end (`c67769a`, `8259f85`), then resumed | 0.6643 | 4.5834 |
 | 2027-01-02 01:19 to 01:44 | clean run 5 goes on: **6 of 6 screens published, no placeholder** (Order without written tests), and **all four journeys written, tried and published at the first try** for USD 0.015 together; two stops for harness faults (`0e1e48a`, `6ccfaa9`); in phase 5 the whole check finds the lost coloured top by itself and repairs it | 0.3814 | 4.9648 |
 | 2027-01-02 01:44 to 02:04 | clean run 5 to its end: look of the parts and of Menu improved from the reviewer's notes, **first preview offered (01:52, 59 minutes after the start, with my stops in it)**, tables written and **all screens with tests pass on the real database**; two more holes of ours closed (`74f2af2`, `8e0af6c`) | 0.2088 | 5.1736 |
-| 2027-01-02 02:04 | **clean run 6** starts from `8e0af6c`, default settings, at most USD 2.50; nobody touches it | | |
-
-**A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
+| 2027-01-02 02:15 to 02:43 | clean run 5 ends with its second preview; then wishes on it: a vague one, a new row, the side menu, and a new field that was not finished | 0.1238 | 5.2974 |
+| 2027-01-02 02:04 to 03:01 | **clean run 6** from `8e0af6c`, default settings, nobody touches it: 6 of 6 screens after 33 minutes; **stopped by me for the money limit** in phase 5 | 1.0112 | 6.3086 |
+| 2027-01-02 02:28 to 03:01 | **the laundry app**, from the book agents 1, 3 and 4 wrote: look, rules, kit and tests published, the calls of five areas written and none published; stopped by me for the money limit | 0.9567 | 7.2653 |
 
 ## First 20 minutes
 

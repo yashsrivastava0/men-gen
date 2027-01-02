@@ -432,4 +432,18 @@ describe('publication and recovery (design 4.14)', () => {
       expect(await git(w.paths.live, 'tag')).toBe('v1\nv2\nv3');
     });
   }
+  test('a house rule that is younger than a version does not keep a person from it, a type error does', async () => {
+    w.mem.build.phase = 'preview1';
+    await w.gate.startPreview();
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    const found = (name: 'house' | 'types', check: string) => async () => ({
+      verdict: 'fail' as const, text: '', steps: [{ name, verdict: 'fail' as const, ms: 1, problems: [{ check, file: 'frontend/screens/SCR-1/Screen.tsx', line: 1, symbol: null, message: 'not so' }] }],
+    });
+    w.deps.checks.whole = found('types', 'TS2322');
+    await expect(w.gate.restore('v1', 'keep')).rejects.toThrow('v1 does not start any more, so nothing was changed: not so');
+    expect(w.mem.build.app_version).toBe('v2');
+    w.deps.checks.whole = found('house', 'HR-34');
+    expect((await w.gate.restore('v1', 'keep')).app_version).toBe('v3');
+    expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe('empty');
+  });
 });
