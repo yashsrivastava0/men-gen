@@ -257,11 +257,14 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     }
   }
 
-  function disputeTask(r: RequestRecord): Partial<TaskRecord> {
+  function disputeTask(r: RequestRecord, asker: TaskRecord | undefined): Partial<TaskRecord> {
     const item = r.items[0]!;
+    // who writes calls or rules disputes the tests of these, and the judge has to be able to change them
+    const area = r.screen ? null : asker?.role === 'calls' && asker.area ? `calls/${asker.area}` : asker?.role === 'rules' ? 'rules' : 'journeys';
+    const of = r.screen ?? (area === 'journeys' ? 'the journeys' : area === 'rules' ? 'the rules' : `the ${asker!.area} calls`);
     return {
-      kind: 'tests', role: 'test-writer', screen: r.screen, area: r.screen ? null : 'journeys', priority: 0,
-      lease: [r.screen ? `tests/${r.screen}/` : 'tests/journeys/'], title: r.items.length > 1 ? `Are ${r.items.length} tests of ${r.screen ?? 'the journeys'} right?` : `Is the test for ${nameOf(item)} right?`,
+      kind: 'tests', role: 'test-writer', screen: r.screen, area, priority: 0,
+      lease: [`tests/${r.screen ?? area}/`], title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
         requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen },
         goal: 'Judge the test against the book line only. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
@@ -314,7 +317,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     for (const r of open) {
       const asker = taskOf(r);
       if (asker?.change) inChange.set(asker.change, [...(inChange.get(asker.change) ?? []), r]);
-      else if (r.area === 'dispute') out.push(disputeTask(r));
+      else if (r.area === 'dispute') out.push(disputeTask(r, asker));
       else shared.push(r);
     }
     for (const [change, rows] of inChange) out.push(editorTask(change, rows, taskOf(rows[0]!)!));

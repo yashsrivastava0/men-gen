@@ -132,7 +132,7 @@ function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefine
 /** A test writer asked about a test that exists: what it may change, and that "it is right" is a full answer. */
 function judging(task: TaskRecord): string {
   if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
-  const folder = `tests/${task.screen ?? 'journeys'}`;
+  const folder = `tests/${task.screen ?? task.area ?? 'journeys'}`;
   return [
     '# Judging a test that exists',
     'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',

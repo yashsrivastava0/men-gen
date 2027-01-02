@@ -32,6 +32,13 @@ describe('the worlds of the checks made by code', () => {
     expect(left).not.toContain('The book has no line'); // a mode is a line of the book
   });
 
+  it('names an expect that looks at a promise, which no screen and no call can ever pass', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put('tests/calls/drinks/drinks.test.ts', "test('OP-1', async () => {\n  expect(world.data('Drink')).toHaveLength(12);\n  expect(await world.data('Drink')).toHaveLength(12);\n  await expect(world.as(null).call('x', {})).resolves.toBeTruthy();\n  await expect(phone.id('a')).toBeVisible();\n  expect(phone.id('a').innerText()).toBe('b');\n});\n");
+    const named = (await lintTests(dir, model, null, null)).filter((p) => p.message.includes('a promise')).map((p) => [p.line, p.message.split('write ')[1]]);
+    expect(named).toEqual([[2, "expect(await world.data('Drink'))."], [6, "expect(await phone.id('a').innerText())."]]);
+  });
+
   it('a screen that shows saved data needs the other world too', async () => {
     dir = mkdtempSync(join(tmpdir(), 'lint-'));
     const id = Object.keys(model.screens).find((s) => showsSaved(model, s))!;
