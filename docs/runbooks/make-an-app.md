@@ -45,7 +45,7 @@ http://127.0.0.1:...`, and builds. **Open that address yourself**: the browser d
 country and currency codes (two and three letters, such as `IN` and `INR`). `--max-usd` is the most this build may spend;
 when it is reached the build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and
 add `--answers yes` if nobody will be there to answer its questions. Leave the terminal open. Ctrl+C once
-pauses: the running step is finished first, which can take minutes; Ctrl+C again stops at once, and what is published stays.
+pauses: a paid step is finished first, which can take minutes (free checks are cut at once); Ctrl+C again stops at once, and what is published stays.
 
 How long: a live build of 6 screens on 2027-01-02 had all six after 33 minutes, for about USD 1.03, and its first preview
 after about an hour. In practice mode the first preview came after 11 minutes on a busy machine. A practice app looks crude
