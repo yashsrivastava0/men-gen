@@ -1,6 +1,6 @@
 /** What both services of this part are given, and the one way they make a full task record. */
 import type {
-  AppModel, AppModelStore, BuildPaths, CheckService, Clock, Gate, Generators, HarnessConfig, ModelOp, ModelPort, Processes, StateStore,
+  AppModel, AppModelStore, BuildPaths, CheckService, Clock, Gate, Generators, HarnessConfig, ModelOp, ModelPort, PluginHost, Processes, StateStore,
   TaskRecord, TrialService, Workspace,
 } from '../contracts/index.ts';
 import { newId } from '../core/index.ts';
@@ -18,6 +18,8 @@ export interface ChangesDeps {
   checks: CheckService;
   trials: TrialService;
   gate: Gate;
+  /** the tools the owner's plug-ins give a role: the reader of a wish must know what the editor can look up */
+  plugins?: Pick<PluginHost, 'toolsFor'>;
   /** `migrate` of the backend, once the app has its own database: writes the next migration into the change copy */
   migrate?: (model: AppModel, appDir: string, o: { ops: ModelOp[]; drops: string[]; yes: string[] }) => Promise<{ status: 'written' | 'nothing' | 'needs-yes' | 'refused'; asks: string[]; refused: string[] }>;
 }
