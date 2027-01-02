@@ -11,7 +11,7 @@ Phase 6 is over: [what was built and what was not seen](../harness-study/impleme
 - [ ] One untouched live build to its very end: the clean run stopped for money after its 6 screens and journeys
 - [ ] Live, never seen finished: a text, a colour and a new field by chat; an app with a sign-in; a big feature; a plug-in tool
 - [ ] The golden plant shop: 10 of 10 live
-- [ ] Looks: real photos (a Pexels key and its hosts), and pages without a coloured top are still plain
+- [ ] Looks: the apps are still plain. Causes, plan and prompt: [PHASE-7.md](../harness-study/implementation/PHASE-7.md), a proposal that waits for the owner's yes, their reference pictures and a picture key
 - [ ] The app on a real phone
 
 ## Agents 1 to 4
