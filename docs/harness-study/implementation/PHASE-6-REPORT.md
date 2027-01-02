@@ -8,10 +8,13 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 
 - Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved). Setup: `uv sync --all-packages`,
   `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
-- **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published by 2027-01-02 00:16; Order is being
-  finished, Pickup comes back once Order stands.
-- **Clean run 1** began 2027-01-02 00:15 from commit `11c9e35`, GitHub green at `5a6091f`, default settings, the book in
-  `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most USD 2.50. Nobody touches it.
+- **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published by 2027-01-02 00:16; it goes on
+  since 00:25 from commit `6fa8ed1`: Order is being finished, Pickup comes back once Order stands.
+- **Clean run 1** (00:15, commit `11c9e35`) was stopped at the look by a fault of ours. **Clean run 2** began 00:25 from
+  `6fa8ed1`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
+  USD 2.50. Nobody touches it.
+- **Idea to book**: the saved laundry idea, six screens, agents 3 and 4 on the cheap Meta model, running since 00:17, at
+  most USD 1.40 (`uv run python -m mde_spec_agent bench run`, the command is in the runbook).
 - Then: the walk on the clean app (light, dark, journeys, three wishes, restore, backend, second preview, restart, eval),
   the never-seen features on copies of it, idea to book to app.
 - Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
@@ -28,6 +31,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-01 22:17 | a live start that was blocked (the start check's picture was too small for Spark, a port was taken) | 0.0120 | 0.0819 |
 | 2027-01-01 22:19 to 23:49 | live build 1 of the coffee app, **paused**: look, rules, data, calls, kit, tests; Menu, Drink and Favourites published, Pickup 33 of 34 tests (then wrongly replaced by a placeholder), Order 34 of 43 | 0.8947 | 0.9766 |
 | 2027-01-01 22:57 | one call without `NODE_USE_ENV_PROXY`: the proxy is found by itself | 0.0001 | 0.9767 |
+| 2027-01-02 00:08 to 00:22 | live build 1 went on: Orders published, two missing starting states added; stopped by itself although Order was still being repaired (`6fa8ed1`) | 0.0745 | 1.0512 |
+| 2027-01-02 00:15 to 00:22 | **clean run 1**, stopped by me: the gate refused the look three times over a colour its own check had passed (`0547469`) | 0.1940 | 1.2452 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
