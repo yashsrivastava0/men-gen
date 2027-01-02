@@ -1,6 +1,7 @@
 /** Which waiting tasks may start now (design 4.5, step 2 and 3). Each rule is one named function. Pure. */
 import type { JobName, TaskRecord } from '../../contracts/index.ts';
 import { contains } from '../../core/index.ts';
+import { atTheJudge } from '../own-tests.ts';
 import { handsOver, isScreen, laneOf } from './lanes.ts';
 import { dependencies, inOrder } from './priority.ts';
 import { jobFor } from './retry.ts';
@@ -26,9 +27,12 @@ export function laneFree(v: View, t: TaskRecord): boolean {
     && !writing.some((o) => handsOver(v.model, t.screen, o.screen));
 }
 
+const judges = (t: TaskRecord): boolean => t.brief.answers === true || t.brief.dispute !== undefined;
+
 /** Tests run at most `tests.ahead` screens ahead of their lane, except where other screens wait for this one. */
 export function testsAhead(v: View, t: TaskRecord): boolean {
-  if (t.kind !== 'tests' || !t.screen || t.phase !== '4') return true;
+  // who judges a test that exists writes nothing ahead: a screen waits for the answer
+  if (t.kind !== 'tests' || !t.screen || t.phase !== '4' || judges(t)) return true;
   const screenOf = (id: string | null): TaskRecord | undefined => v.tasks.findLast((o) => o.kind === 'screen' && o.screen === id);
   const own = screenOf(t.screen);
   if (own && v.tasks.some((o) => o.status === 'pending' && o.id !== own.id && dependencies(v, o).some((d) => d.id === own.id))) return true;
@@ -80,7 +84,7 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
   if (v.run.outage && now < v.run.outage.until) return actions;
   if (v.run.diskFreeGb < v.settings.disk.free_min_gb) return actions;
 
-  const pending = v.tasks.filter((t) => t.status === 'pending' && !t.brief.give_up && !v.run.flights.some((f) => f.task === t.id));
+  const pending = v.tasks.filter((t) => t.status === 'pending' && !t.brief.give_up && !atTheJudge(t) && !v.run.flights.some((f) => f.task === t.id));
   const sorted = inOrder(v, pending, now);
   const ordered = [...sorted.filter((t) => t.holds_lease), ...sorted.filter((t) => !t.holds_lease)];
   const isSlow = slow(v);
@@ -92,7 +96,7 @@ export function startTasks(v: View, now: number, holdScreens: boolean): Action[]
   for (const t of ordered) {
     if (takesSeat(t) && seats <= 0) continue;
     if (pending.some((o) => (o.brief.stop_first as string[] | undefined)?.includes(t.id))) continue; // that one goes first
-    const answers = t.kind === 'shared-fix' || t.brief.answers === true || t.brief.dispute === true;
+    const answers = t.kind === 'shared-fix' || judges(t);
     if (!answers && open >= 2 * v.settings.workers.max) continue;
     if (t.kind === 'screen' && !t.holds_lease && (isSlow || holdScreens)) continue;
     if (!dependenciesMet(v, t) || !testsAhead({ ...v, tasks: withStarted(v, taken) }, t)) continue;

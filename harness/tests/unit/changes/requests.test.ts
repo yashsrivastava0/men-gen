@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestItem } from '../../../src/contracts/index.ts';
+import type { RequestItem, RequestRecord } from '../../../src/contracts/index.ts';
 import { createRequests, guardSharedChange } from '../../../src/changes/index.ts';
 import { smallModel, world } from './fakes.ts';
 
@@ -91,6 +91,22 @@ describe('requests', { timeout: 60_000 }, () => {
     expect((await Promise.all(answers)).map((x) => x.status)).toEqual(['timeout', 'timeout']);
     expect(w.state.task(a.id).degraded).toHaveLength(1);
     expect(await service.tick()).toEqual([]);
+  });
+  it('the builder asks the judge by itself: several tests in one task, no time limit, and it costs the worker no dispute', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const t = await w.add({ screen: 'SCR-001' });
+    const r = await service.dispute(t, ['SCR-001.test.1', 'SCR-001.test.2'].map((id) => ({ kind: 'test_wrong', what: `${id} fails`, why: 'it looks in the demo data', book_ref: id, detail: { name: id, got: 'nothing' } })));
+    const [judge] = await service.tick();
+    expect(judge).toMatchObject({ kind: 'tests', role: 'test-writer', screen: 'SCR-001', lease: ['tests/SCR-001/'], title: 'Are 2 tests of SCR-001 right?', brief: { strong: true, not_by: t.id } });
+    const task = await w.add({ ...judge });
+    await w.clock.advance(60 * 60_000);
+    await service.tick();
+    const saved = () => (w.state.requests() as RequestRecord[]).find((x) => x.id === r.id)!;
+    expect(saved().status).toBe('working');
+    await service.settle({ ...task, files: [] }, 'done', notes([]), null);
+    expect(saved()).toMatchObject({ status: 'answered', answer: 'The test stands: Added.' });
+    expect(w.state.task(t.id)).toMatchObject({ disputes: 0, degraded: [] });
   });
   it('a disputed test goes to a strong worker that did not write the screen; the limit holds', async () => {
     const w = await world();

@@ -31,7 +31,8 @@ export function sentence(s) {
   if (b.status === 'failed') return `The builder broke. Your app is safe.${why} Press Resume to try again; the log at the bottom says what happened.`;
   if (b.status === 'needs_user' && b.phase !== 'preview1' && b.phase !== 'preview2') return b.paused_because || 'Waiting for you.';
   const open = s.honest?.unproven ?? [];
-  if (b.status === 'finished') return `Finished.${open.length ? ` Not proven by tests: ${open.join(', ')}.` : ''} You can still ask for changes.`;
+  const failing = (s.honest?.failing ?? []).map((/** @type {string} */ text) => ` ${text}.`).join('');
+  if (b.status === 'finished') return `Finished.${open.length ? ` Not proven by tests: ${open.join(', ')}.` : ''}${failing} You can still ask for changes.`;
   if (b.phase === '4') return `Building your screens: ${s.tiles.filter((/** @type {any} */ t) => t.state === 'done').length} of ${s.tiles.length} done.`;
   return PHASES[b.phase]?.[1] ?? '';
 }

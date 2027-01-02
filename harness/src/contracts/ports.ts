@@ -354,6 +354,8 @@ export interface Gate {
 
 export interface RequestService {
   make(task: TaskRecord, items: RequestItem[], signal: AbortSignal): Promise<{ status: RequestRecord['status']; text: string; revision: number | null }>;
+  /** the builder itself asks whether these tests of a task that has ended are right; the answer comes into the record */
+  dispute(task: TaskRecord, items: RequestItem[]): Promise<RequestRecord>;
   /** the open requests of one area, for its fixer task */
   open(area: SharedArea): RequestRecord[];
   /** answers what code can answer; returns the fixer tasks the conductor should create */
@@ -403,7 +405,8 @@ export interface BuildSnapshot {
   budget_micro_usd: number;
   preview: { url: string | null; version: string };
   honest: { not_run: number; placeholders: string[]; degraded: string[]; never_on_a_phone: boolean; stand_in: boolean; gaps: string[];
-    /** screens, calls and journeys that no written test proves: said first, everywhere */ unproven: string[] };
+    /** screens, calls and journeys that no written test proves: said first, everywhere */ unproven: string[];
+    /** screens that work but fail tests of their own, a sentence each */ failing?: string[] };
   last_seq: number;
 }
 

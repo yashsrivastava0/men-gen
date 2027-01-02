@@ -1,5 +1,5 @@
 /** Test results kept with the fingerprint of what they depend on; the same fingerprint is not run twice (design 7.15). */
-import type { AppModel, Problem, TestRun, VerificationRecord } from '../contracts/index.ts';
+import type { AppModel, OwnTests, Problem, TestRun, VerificationRecord } from '../contracts/index.ts';
 import type { BuiltBatch, GateDeps, Judgement } from './types.ts';
 import { PASS, didNotRun, failWith, problem } from './types.ts';
 
@@ -31,12 +31,18 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
   const problems: Problem[] = [];
   const notes: string[] = [];
   const missing: string[] = [];
+  const failed: OwnTests['failed'] = [];
+  const fails = (r: TestRun['results'][number]) => failed.push({ id: r.id, title: r.title, message: r.message ?? 'failed', ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}) });
   const rows: VerificationRecord[] = first.results.flatMap((r) => {
     const more = { screen: o.screen, book_lines: r.book_lines, ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}) };
     if (r.unsteady && r.guards.length) {
+      fails(r);
       problems.push(problem(r.id, `error unsteady: "${r.title}" passes and fails on the same build, and it guards ${r.guards.join(', ')}. Look for a race, such as a double send.`, more));
     } else if (r.unsteady) notes.push(`unsteady, not counted as passed: ${r.id} ${r.title}`);
-    else if (r.verdict === 'fail') problems.push(problem(r.id, `${r.title}: ${r.message ?? 'failed'}`, more));
+    else if (r.verdict === 'fail') {
+      fails(r);
+      problems.push(problem(r.id, `${r.title}: ${r.message ?? 'failed'}`, more));
+    }
     else if (r.verdict === 'did-not-run') {
       if (leftOut(r)) notes.push(`waiting: ${r.id} ${r.title}`);
       else missing.push(`${r.id}: ${r.message ?? 'did not run'}`);
@@ -46,7 +52,9 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
       ...(r.message ? { message: r.message } : {}),
     }));
   });
-  const judged: Judgement = problems.length ? { ...failWith(problems), notes, log: first.console.slice(-20) }
+  const counted = first.results.filter((r) => !leftOut(r));
+  const tests: OwnTests = { passed: counted.filter((r) => r.verdict === 'pass' && !r.unsteady).length, total: counted.length, failed };
+  const judged: Judgement = problems.length ? { ...failWith(problems), notes, tests, log: first.console.slice(-20) }
     : missing.length ? { ...didNotRun(missing.join('; ')), notes } : { ...PASS, notes };
   rows.push({ item: o.screen, check: WHOLE, screen: o.screen, verdict: judged.verdict, unsteady: false, fingerprint, commit: o.commit, at });
   await d.state.addVerifications(rows);

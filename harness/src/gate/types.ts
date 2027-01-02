@@ -1,6 +1,6 @@
 /** What the parts of the gate share (design 4.12). */
 import type {
-  AppModel, AppModelStore, BuildPaths, BuiltApp, CheckService, Clock, Generators, HarnessConfig, ModelPort, Problem, Processes,
+  AppModel, AppModelStore, BuildPaths, BuiltApp, CheckService, Clock, Generators, HarnessConfig, ModelPort, OwnTests, Problem, Processes,
   RunningApp, SharedNote, StateStore, TaskRecord, TrialService, Verdict, Workspace,
 } from '../contracts/index.ts';
 
@@ -48,6 +48,7 @@ export interface Judgement {
   problems: Problem[];
   why: string;
   notes: string[]; // unsteady and waiting lines, shown, never blocking
+  tests?: OwnTests; // a screen whose own tests were the only thing that failed, or that goes in with them open
   log?: string[]; // console lines when the app was run to judge it; they go into the fault reports
 }
 

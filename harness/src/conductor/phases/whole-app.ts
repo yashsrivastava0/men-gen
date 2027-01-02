@@ -1,4 +1,5 @@
 /** Phase 5: journey tests, one check of the whole app, reviewers, repair, and the check again on what repair changed. */
+import { openTests } from '../../core/index.ts';
 import { byKey, FINAL, type View } from '../decide/view.ts';
 import { empty, settled, verified, type PhaseDefinition } from './plan.ts';
 import { screenOrder } from './screens.ts';
@@ -21,6 +22,10 @@ export const phase5: PhaseDefinition = {
       const on = [...new Set(j.steps.map((s) => s.screen).filter((s) => screens.includes(s)))];
       plan.tasks.push({ key: `journey:${id}`, kind: 'journey-tests', role: 'test-writer', phase: '5', title: `Writing a test for "${j.name}"`, area: `journeys/${id}`, screens: on, place: i, brief: { journey: id } });
     });
+    // screens that went in with tests of their own failing: the rest stands now, so the strong model takes them up once more
+    for (const o of openTests(v.tasks, v.verifications)) {
+      plan.tasks.push({ key: `open-tests:${o.screen}`, kind: 'fix', role: 'fixer', phase: '5', title: `Repairing ${o.title}`, screen: o.screen, group: v.model?.screens[o.screen]?.group ?? null, place: 10, brief: { faults: o.faults, left_open: true, strong: true, paths: [`frontend/screens/${o.screen}/`] } });
+    }
     const journeysReady = journeys.every(([id]) => settled(v, `journey:${id}`));
     const fixing = v.tasks.some((t) => ['fix', 'shared-fix'].includes(t.kind) && !FINAL.has(t.status));
     const item = `whole:${v.run.head}`;

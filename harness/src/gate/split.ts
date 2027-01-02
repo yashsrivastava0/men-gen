@@ -2,7 +2,8 @@
 import type { AppModel, Problem, TaskRecord } from '../contracts/index.ts';
 import { messageOf } from '../core/index.ts';
 import type { Baseline } from './baseline.ts';
-import { charge, openFaults } from './faults.ts';
+import { charge, leaveOpen, openFaults } from './faults.ts';
+import { remember } from './kept.ts';
 import { ownScreens, sharedFiles, isPicture, onlyScreens } from './kinds.ts';
 import { judgeRunning } from './judge/running.ts';
 import { judgeStill } from './judge/still.ts';
@@ -87,6 +88,7 @@ async function publishBatch(g: Line, batch: TaskRecord[], watch: ReturnType<type
       const j = judged.get(t.id)!;
       return [t.id, await verdictText(t, { ...j, notes: [...j.notes, ...dropped(t)] })] as const;
     })));
+    for (const t of staged.tasks) if (t.role !== 'test-writer') await leaveOpen(d, t.id, judged.get(t.id)!);
     const done = await watch.time('publish', () => publishStaged(d, g.preview, staged, build.built.app));
     if (!done.ok) return () => batchFailed(g, staged.tasks, done.problems, false);
     for (const t of staged.tasks) g.queue.settle(t.id, { verdict: 'pass', text: texts.get(t.id)!, faults: [], commit: staged.commit });
@@ -163,6 +165,7 @@ export async function sendBack(g: Line, task: TaskRecord, j: Judgement): Promise
     return publish(g, [d.state.task(task.id)]);
   }
   const faults = failed ? await charge(d, task.id, j.problems, j.log) : [];
+  if (failed) await remember(d, task.id, j);
   const now = d.state.task(task.id);
   Object.assign(now, restored(now), failed
     ? { status: g.queue.isHeard(task.id) ? 'running' : 'pending', step: 'building' }

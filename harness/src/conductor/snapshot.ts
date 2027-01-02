@@ -1,5 +1,6 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
+import { openTests, openWords } from '../core/index.ts';
 import { FINAL, goesWithout, isOpen, keyOf, type Ask } from './decide/view.ts';
 import { placeholderScreens } from './effects/verify.ts';
 import type { Parts } from './parts.ts';
@@ -86,6 +87,8 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const done = tasks.filter((t) => t.status === 'done');
   const empty = placeholderScreens(tasks, state.changes());
   const ofApp = ofTheApp(p);
+  const open = openTests(ofApp, state.verifications());
+  const named = new Set(open.flatMap((o) => o.faults));
   return {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
@@ -107,9 +110,10 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
       never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
       stand_in: /stand.?in/i.test(model?.source.label ?? ''),
       unproven: unproven(ofApp),
+      failing: open.map(openWords),
       gaps: [
         ...without(ofApp),
-        ...state.faults().filter((f) => f.status === 'unfixed').map((f) => `Not fixed: ${f.message}`),
+        ...state.faults().filter((f) => f.status === 'unfixed' && !named.has(f.id)).map((f) => `Not fixed: ${f.message}`),
         ...state.findings().filter((f) => f.status !== 'fixed' && f.weight !== 'taste').map((f) => `${f.screen}: ${f.note}`),
         ...[...latest.values()].filter((r) => r.unsteady).map((r) => `Unsteady test: ${r.item}`),
         ...[...latest.values()].filter((r) => r.check === 'journey' && r.verdict === 'did-not-run').map((r) => `Journey ${r.item} ${r.message ?? 'was not run'}`),

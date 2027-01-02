@@ -6,9 +6,14 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import type {
   AppModel, BuildRecord, ChangeRecord, FaultRecord, Finding, HarnessEvent, PublicationRecord, QuestionRecord, RequestRecord, Settings, SharedNote,
-  TaskRecord, VerificationRecord, WorkerResult, WorkerSpec,
+  OwnTests, Problem, TaskRecord, VerificationRecord, WorkerResult, WorkerSpec,
 } from '../../../src/contracts/index.ts';
-import { contains, FakeClock, newId } from '../../../src/core/index.ts';
+import { contains, FakeClock, newId, sha256, workKey, writeAtomic } from '../../../src/core/index.ts';
+import type { ChangesDeps } from '../../../src/changes/deps.ts';
+import { createRequests } from '../../../src/changes/requests/service.ts';
+import { closeFaults, leaveOpen } from '../../../src/gate/faults.ts';
+import { remember } from '../../../src/gate/kept.ts';
+import type { GateDeps } from '../../../src/gate/types.ts';
 import type { ConductorDeps } from '../../../src/conductor/deps.ts';
 import { createConductor } from '../../../src/conductor/index.ts';
 
@@ -39,6 +44,14 @@ export interface Script {
   gate?: (key: string, job: string) => boolean;
   worker?: (spec: WorkerSpec, key: string) => WorkerResult['kind'] | null;
   verify?: () => 'pass' | 'did-not-run';
+  /** how a screen's own tests go at the gate: the files are then real ones, and so are the request service and what the gate keeps */
+  own?: (o: { key: string; job: string; times: number; task: TaskRecord }) => OwnTests | null;
+  /** screen -> the screen its button leads to */
+  leads?: Record<string, string>;
+  /** what the judge of a test does */
+  judge?: 'changes' | 'stands';
+  /** what the worker says when it ends with `cannot` */
+  says?: string;
   settings?: (s: Settings) => void;
   cost?: number;
   /** what the build log got, and what a stopped worker says why */
@@ -71,13 +84,14 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     saves += 1;
     if (saves >= killAfter)  { dead = true; return never(); }
   };
+  const heard = new Set<(e: HarnessEvent) => void>();
   const upsert = <T extends { id: string }>(list: T[], x: T) => () => { const i = list.findIndex((y) => y.id === x.id); if (i < 0) list.push(copyOf(x)); else list[i] = copyOf(x); };
   const hit = (a: string[], b: string[]): boolean => a.some((x) => b.some((y) => contains(x, y) || contains(y, x)));
   const state = {
     paths: {}, lock: async () => ({ release: async () => {} }), build: () => copyOf(disk.build), hasBuild: () => true,
     saveBuild: async (c: Partial<BuildRecord>) => { await put(() => { if (c.status === 'paused') pauses += 1; Object.assign(disk.build, copyOf(c)); }); return copyOf(disk.build); },
-    tasks: () => copyOf(disk.tasks), task: (id: string) => copyOf(disk.tasks.find((t) => t.id === id)!), saveTask: (t: TaskRecord) => put(upsert(disk.tasks, t)),
-    requests: () => copyOf(disk.requests), questions: () => copyOf(disk.questions), saveQuestion: (q: QuestionRecord) => put(upsert(disk.questions, q)),
+    tasks: () => copyOf(disk.tasks), task: (id: string) => copyOf(disk.tasks.find((t) => t.id === id)!), saveTask: async (t: TaskRecord) => { await put(upsert(disk.tasks, t)); for (const f of heard) f({ type: 'task.changed', task: t.id } as HarnessEvent); },
+    requests: () => copyOf(disk.requests), saveRequest: (r: RequestRecord) => put(upsert(disk.requests, r)), questions: () => copyOf(disk.questions), saveQuestion: (q: QuestionRecord) => put(upsert(disk.questions, q)),
     faults: () => copyOf(disk.faults), saveFault: (f: FaultRecord) => put(upsert(disk.faults, f)), findings: () => copyOf(disk.findings), saveFinding: (f: Finding) => put(upsert(disk.findings, f)),
     changes: () => copyOf(disk.changes), publications: () => copyOf(disk.publications), addPublication: (x: PublicationRecord) => put(() => disk.publications.push(copyOf(x))),
     revisions: () => copyOf(disk.revisions), verifications: () => copyOf(disk.verifications), addVerifications: (v: VerificationRecord[]) => put(() => disk.verifications.push(...copyOf(v))),
@@ -94,6 +108,8 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
   const starts: Life['starts'] = [];
   let queued = 0;
   const jobOf = new Map<string, string>();
+  const judgedTimes = new Map<string, number>();
+  const gateDeps = () => deps as unknown as GateDeps;
 
   const gate = {
     queueLength: () => queued, idle: () => queued === 0, tick: () => {}, startPreview: async () => ({ url: 'http://localhost:1' }), stopPreview: async () => {}, restore: async () => ({ app_version: 'v2' }), moveTemplate: async () => ({ ok: true, say: '' }),
@@ -103,10 +119,30 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
       await clock.sleep(2000);
       const t = state.task(id);
       const key = String(t.brief.key);
+      const own = t.brief.placeholder || !t.screen || !['screen', 'example', 'fixer'].includes(t.role) ? null : script.own?.({ key, job: jobOf.get(id) ?? '', times: (judgedTimes.set(key, (judgedTimes.get(key) ?? 0) + 1)).get(key)!, task: t }) ?? null;
+      if (own) { // as gate/results.ts and gate/judge/running.ts do it
+        const row = (check: string, verdict: 'pass' | 'fail') => ({ item: check === 'gate.screen' ? t.screen! : check, check, screen: t.screen, verdict, unsteady: false, fingerprint: '', commit: '', at: clock.now().toISOString() });
+        await state.addVerifications([...own.failed.map((f) => row(f.id, 'fail')), row('gate.screen', own.failed.length ? 'fail' : 'pass')]);
+        const j = { verdict: 'fail' as const, problems: [], why: '', notes: [], tests: own };
+        const goes = !own.failed.length || (t.brief.as_is && own.passed * 2 > own.total);
+        if (goes) {
+          await leaveOpen(gateDeps(), id, j);
+          await closeFaults(gateDeps(), state.task(id));
+        }
+        else {
+          const tries = { ...t.tries };
+          for (const f of own.failed) tries[`flt_${key}_${f.id}`] = (tries[`flt_${key}_${f.id}`] ?? 0) + 1;
+          for (const f of own.failed) await state.saveFault({ id: `flt_${key}_${f.id}`, key: f.id, group: f.id, screen: t.screen, check: f.id, file: null, symbol: null, code: 'x', message: f.message, expected: null, got: null, book_lines: [], sorted_as: 'app', status: 'open', attempts: 1, first_seen: '', last_seen: '' });
+          await state.saveTask({ ...state.task(id), status: 'running', tries, done_failures: t.done_failures + 1 });
+          await remember(gateDeps(), id, j);
+          queued -= 1;
+          return { verdict: 'fail', text: own.failed.map((f) => f.message).join('; '), faults: [], commit: null };
+        }
+      }
       if (!t.brief.placeholder && !(script.gate?.(key, jobOf.get(id) ?? '') ?? true)) {
         const flt = `flt_${key}`;
         await state.saveFault({ id: flt, key: flt, group: flt, screen: t.screen, check: 'T-1', file: `frontend/screens/${t.screen}/Screen.tsx`, symbol: null, code: 'x', message: 'wrong', expected: null, got: null, book_lines: [], sorted_as: 'app', status: 'open', attempts: (t.tries[flt] ?? 0) + 1, first_seen: '', last_seen: '' });
-        await state.saveTask({ ...state.task(id), status: 'running', tries: { ...t.tries, [flt]: (t.tries[flt] ?? 0) + 1 }, done_failures: t.done_failures + 1 });
+        await state.saveTask({ ...state.task(id), status: 'running', tries: { ...t.tries, [flt]: (t.tries[flt] ?? 0) + 1 }, done_failures: t.done_failures + 1, brief: { ...t.brief, gate_saw: workKey(t), last_tests: undefined } });
         queued -= 1;
         return { verdict: 'fail', text: 'wrong', faults: [flt], commit: null };
       }
@@ -145,10 +181,19 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
       await clock.sleep(5000);
       disk.spent += script.cost ?? 0;
       const said = script.worker?.(spec, key);
+      if (said === 'cannot' && script.says) await state.saveTask({ ...state.task(id), outcome: { kind: 'cannot', say: script.says, notes: null, commit: null } });
       if (said) return end(said);
+      if (script.own && spec.task.brief.dispute && script.judge !== 'changes') { // the judge leaves the test as it is
+        working.delete(id);
+        await state.saveTask({ ...state.task(id), status: 'done', holds_lease: false, outcome: { kind: 'done', say: 'ok', notes: { summary: 'The book says so.', decisions: [], assumptions: [], exceptions: [], states: {}, questions: [] }, commit: 'c' } });
+        return end('done');
+      }
       if (spec.task.role === 'reviewer') return end('done');
       working.delete(id);
-      await state.saveTask({ ...state.task(id), status: 'publishing', files: [{ path: `${spec.task.lease[0] ?? 'x'}a.ts`, action: 'write', sha256: '' }] });
+      const path = `${spec.task.lease[0] ?? 'x'}a.ts`;
+      const text = `${key} round ${starts.length} ${round}`;
+      if (script.own) await writeAtomic(join(root, 'work', id, path), text);
+      await state.saveTask({ ...state.task(id), status: 'publishing', files: [{ path, action: 'write', sha256: script.own ? sha256(text) : '' }] });
       const verdict = await gate.submit(id);
       if (verdict.verdict === 'pass') return end('done');
       const tries = Math.max(...Object.values(state.task(id).tries));
@@ -158,13 +203,14 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
   }
 
   const model = pretendModel();
+  for (const [from, to] of Object.entries(script.leads ?? {})) Object.assign(model.screens[from]!, { actions: { go: { leads_to: to, other_ways: [] } } });
   const LEASES: Record<string, (t: Pick<TaskRecord, 'screen' | 'screens' | 'area' | 'brief'>) => string[]> = {
     rules: () => ['shared/rules/'], kit: () => ['frontend/kit/'], data: () => ['shared/demo/'], calls: (t) => [`shared/calls/${t.area}/`], example: (t) => [`frontend/screens/${t.screen}/`],
     screen: (t) => [`frontend/screens/${t.screen}/`], fixer: (t) => (t.brief.paths as string[]) ?? [], 'test-writer': (t) => [t.area ? `tests/${t.area}/` : `tests/${t.screen}/`], 'shared-fixer': (t) => (t.area === 'look' ? ['frontend/kit/'] : ['shared/calls/']), backend: (t) => [`backend/${t.area}/`],
   };
   const pass = { verdict: 'pass', steps: [], text: '' };
   const deps = {
-    paths: { root, live: liveOf(disk), inputs: join(root, 'inputs'), work: join(root, 'work'), staging: '', trial: join(root, 'trial'), data: '', state: join(root, 'state'), logs: '', shots: '', preview: '', libraries: '', template: join(root, 'none') },
+    paths: { root, live: liveOf(disk), inputs: join(root, 'inputs'), work: join(root, 'work'), staging: '', trial: join(root, 'trial'), data: '', state: join(root, 'state'), logs: join(root, 'logs'), shots: '', preview: '', libraries: '', template: join(root, 'none') },
     config: { settings: s, models: {}, live: false, keys: { anthropic: false, openai: false, google: false, pexels: false } },
     clock, state, processes: { killAll: async () => {}, killLeftovers: async () => {} },
     workspace: {
@@ -183,11 +229,12 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
       const quit = (kind: WorkerResult['kind']) => () => { working.delete(spec.task.id); if (state.task(spec.task.id).status !== 'publishing') stop({ kind, why: kind, used: spec.task.used, lastResults: [] }); };
       return { conversation: spec.conversation, result: Promise.race([work(spec), stopped]), pause: quit('paused'), stop: async () => quit('cancelled')() };
     } },
-    checks: { checklist: () => [{ item: 'SCR-002.t1', screen: 'SCR-002', kind: 'line', tags: ['money'], needed: true, text: '' }], check: async () => pass, whole: async () => ({ ...pass, verdict: script.verify?.() ?? 'pass' }), faultsOf: () => [], fingerprint: async () => 'f' },
+    checks: { checklist: () => [{ item: 'SCR-002.t1', screen: 'SCR-002', kind: 'line', tags: ['money'], needed: true, text: '' }], check: async () => pass, whole: async () => ({ ...pass, verdict: script.verify?.() ?? 'pass' }), faultsOf: script.own ? (ps: Problem[], screen: string | null) => ps.map((x) => ({ key: x.check, group: x.check, screen, check: x.check, file: null, symbol: null, code: 'x', message: x.message, expected: null, got: null, book_lines: [], sorted_as: 'app' })) : () => [], report: () => 'report', fingerprint: async () => 'f' },
     trials: { buildWeb: async () => ({ ok: true, app: {} }), serve: async () => ({ stop: async () => {} }), startTest: async () => [], runTests: async () => ({ verdict: 'pass', results: [], console: [] }), closeTask: async () => {}, closeAll: async () => {}, queueLength: () => 0 },
     gate, requests: { tick: async () => [], settle: async () => {}, open: () => [] }, changes: { tick: async () => [], settle: async () => {}, wish: async () => ({ say: '' }), cancel: async () => {}, retry: async () => {} },
     backend: { plan: () => [{ area: 'tasks', title: 'Database for tasks' }], ready: async () => ({ ok: true, say: '' }), join: async () => ({ ok: true, say: '' }) },
   } as unknown as ConductorDeps;
+  if (script.own) Object.assign(deps, { requests: createRequests({ ...deps, state: { ...state, subscribe: (f: (e: HarnessEvent) => void) => { heard.add(f); return () => heard.delete(f); } } } as unknown as ChangesDeps) });
   return { conductor: createConductor(deps), clock, disk, saves: () => saves, dead: () => dead, die: () => { dead = true; }, starts, most: () => most, overlaps, pauses: () => pauses };
 }
 

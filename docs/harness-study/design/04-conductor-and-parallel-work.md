@@ -124,6 +124,8 @@ stateDiagram-v2
 
 A gap in the book is listed and never blocks. Every stop offers the user a way out: try again, leave this screen as a placeholder, or stop.
 
+**A screen that opens is never thrown away for its own tests.** When its worker gives up or its tries are used up, and the checks and the start test pass: (1) work the gate has not seen goes there as it stands; (2) the failing tests go to the judge by themselves, once, with the worker's words; (3) a changed test is run over the same files without a model, otherwise one last strong try hears the answer; (4) then the best try so far is published if more than half of its tests pass. Those that fail are named in `status`, the report, the page and `eval`, never count as passed, and are taken up once more by the strong model in phase 5. If half or fewer pass, a person is asked. A placeholder is for a screen of which no try opened; `--answers yes` takes "Try again" once before it leaves one. A placeholder is tried once more when a screen it leads to has been published since.
+
 A user's change that still fails after its tries is **not published**: the working version stays and the user is told in plain words. A working screen is never turned into a placeholder by a change ([chapter 8](08-user-experience-and-changes.md)).
 
 The screen tile shows plain words ([requirement 6](../requirements/OWNER-REQUIREMENTS.md)): waiting, writing tests, building, checking, publishing, done, placeholder, needs you, blocked.

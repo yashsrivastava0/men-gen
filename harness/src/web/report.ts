@@ -12,6 +12,8 @@ export interface HonestReport {
   version: string;
   /** screens, calls and journeys that no written test proves */
   unproven: string[];
+  /** screens that work but fail tests of their own, a sentence each */
+  failing: string[];
   stand_in: boolean;
   practice: boolean;
   screens: { total: number; done: number; placeholders: { screen: string; title: string; why: string; task: string | null }[]; degraded: string[] };
@@ -49,6 +51,7 @@ export function honestReport(o: { conductor: Pick<Conductor, 'snapshot'>; state:
     name: s.build.name,
     version: s.build.app_version,
     unproven: s.honest.unproven ?? [],
+    failing: s.honest.failing ?? [],
     stand_in: s.honest.stand_in,
     // about the build, not about this process: one that cost money was made by real models, however the report is read
     practice: !o.config.live && !o.state.ledger?.spent(),
@@ -82,6 +85,7 @@ export function reportText(r: HonestReport): string {
   return [
     `${r.name}, preview ${r.version}`,
     ...(r.unproven?.length ? [`Not proven by tests: ${r.unproven.join(', ')}`] : []),
+    ...(r.failing ?? []).map((text) => line('Not right yet', ` ${text}`)),
     ...(r.practice ? [line('Practice', 'made by a scripted model: no real AI, no cost')] : []),
     ...(r.stand_in ? [line('Book', 'a STAND-IN book, not an approved one')] : []),
     ...(r.minimum.reached === false ? [line('Attention', `fewer checks passed than your minimum of ${Math.round((r.minimum.share ?? 0) * 100)}%`)] : []),

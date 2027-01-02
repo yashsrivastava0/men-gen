@@ -12,7 +12,10 @@ import { mustExist, withApp } from '../with-app.ts';
 export const questionLine = (q: QuestionRecord): string => `Question ${plain(q.text)}  ${q.options.map(plain).join(' / ')}  [${q.id}]`;
 
 /** Said first, and wherever a build is called finished. */
-export const unprovenLines = (s: BuildSnapshot): string[] => (s.honest.unproven?.length ? [`Not proven by tests: ${s.honest.unproven.map(plain).join(', ')}`] : []);
+export const unprovenLines = (s: BuildSnapshot): string[] => [
+  ...(s.honest.unproven?.length ? [`Not proven by tests: ${s.honest.unproven.map(plain).join(', ')}`] : []),
+  ...(s.honest.failing ?? []).map((line) => `Not right yet: ${plain(line)}`),
+];
 
 export function statusLines(s: BuildSnapshot): string[] {
   const done = s.tiles.filter((t) => t.state === 'done').length;

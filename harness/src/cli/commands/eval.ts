@@ -1,7 +1,7 @@
 /** `eval <app>`: the score card of a build as JSON, from the saved files. Also written to logs/eval.json. Changes nothing else. */
 import { join } from 'node:path';
 import type { TaskRecord } from '../../contracts/index.ts';
-import { writeAtomic } from '../../core/index.ts';
+import { openTests, writeAtomic } from '../../core/index.ts';
 import { appFolderName } from '../../compose/build-options.ts';
 import type { CliContext } from '../context.ts';
 import { EXIT, UsageError } from '../exit.ts';
@@ -22,10 +22,12 @@ function screenRow(saved: Saved, screen: { id: string; title: string }) {
   const all = saved.tasks.filter((t) => t.screen === screen.id);
   const calls = saved.ledger.filter((l) => l.task !== null && all.some((t) => t.id === l.task));
   const spent = spendBy(calls, []);
+  const open = openTests(saved.tasks, saved.verifications).find((o) => o.screen === screen.id);
   return {
     screen: screen.id,
     title: screen.title,
     state: !task || task.status === 'pending' ? 'not built' : task.status,
+    ...(open ? { failing_tests: open.failed.map((f) => f.id), of_tests: open.total } : {}), // done, but not right: these never count as passed
     tries: all.reduce((n, t) => n + t.done_failures, 0),
     restarts: all.reduce((n, t) => n + t.restarts, 0),
     turns: all.reduce((n, t) => n + t.used.turns, 0),

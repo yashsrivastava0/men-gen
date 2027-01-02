@@ -35,16 +35,21 @@ const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a pe
  * on hold waits for a person: its first option tries the same work again, which costs money and may fail the same way.
  * `left`: questions that came back too often; they stay open for a person while the other work goes on.
  */
-export function nextYes(s: BuildSnapshot, left: ReadonlySet<string> = new Set()): UserAction | null {
+export function nextYes(s: BuildSnapshot, left: ReadonlySet<string> = new Set(), given: ReadonlyMap<string, number> = new Map()): UserAction | null {
   const question = s.questions.find((q) => q.answer === null && q.options.length > 0 && !q.id.startsWith('held:') && !left.has(q.id));
-  if (question) return { do: 'answer', question: question.id, text: question.options[0]! };
+  if (question) {
+    const yes: UserAction = { do: 'answer', question: question.id, text: question.options[0]! };
+    // tried again once and it stopped again: the app goes on with a placeholder there
+    const leave = question.options[0] === 'Try again' && given.get(yesAbout(s, yes)) ? question.options.find((o) => o === 'Leave a placeholder') : undefined;
+    return leave ? { ...yes, text: leave } : yes;
+  }
   if (s.build.phase === '6' && s.build.store === 'memory' && s.build.status === 'needs_user') return { do: 'build-backend' };
   return null;
 }
 
 /** The next question that is still open, without the steps that a yes starts by itself. */
-export function nextOpen(s: BuildSnapshot, left: ReadonlySet<string> = new Set()): UserAction | null {
-  const next = nextYes(s, left);
+export function nextOpen(s: BuildSnapshot, left: ReadonlySet<string> = new Set(), given: ReadonlyMap<string, number> = new Map()): UserAction | null {
+  const next = nextYes(s, left, given);
   return next?.do === 'answer' ? next : null;
 }
 
@@ -145,7 +150,7 @@ async function follow(ctx: CliContext, harness: Harness, o: DriveOptions): Promi
         if (!answer.ok) return EXIT.refused;
         continue;
       }
-      let yes = o.yes ? nextYes(s, left) : null;
+      let yes = o.yes ? nextYes(s, left, given) : null;
       if (yes) {
         let answered = false;
         // every open question is answered before work goes on: what follows the answers then runs side by side
@@ -156,14 +161,14 @@ async function follow(ctx: CliContext, harness: Harness, o: DriveOptions): Promi
             ctx.out('The same question came back again. A person has to look.');
             if (yes.do !== 'answer') return EXIT.waits;
             left.add(yes.question);
-            yes = nextOpen(conductor.snapshot(), left);
+            yes = nextOpen(conductor.snapshot(), left, given);
             continue;
           }
           const answer = await conductor.act(yes);
           ctx.out(`Answered for you: ${yes.do === 'answer' ? plain(yes.text) : 'build the backend'}. ${plain(answer.say)}`);
           if (!answer.ok) return EXIT.waits;
           answered = true;
-          yes = yes.do === 'answer' ? nextOpen(conductor.snapshot(), left) : null;
+          yes = yes.do === 'answer' ? nextOpen(conductor.snapshot(), left, given) : null;
         }
         if (!answered) return EXIT.waits; // only questions for a person are left
         continue;

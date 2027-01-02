@@ -151,7 +151,7 @@ describe('the build as a whole', () => {
     const offered = (outcome: TaskRecord['outcome']) => decide(view({ build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { kind: 'screen', screen: 'SCR-001', group: 'G1', status: 'needs_user', outcome })] }), NOW)
       .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));
     expect(offered(null)).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
-    expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Leave a placeholder', 'Try again', 'Stop']]);
+    expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
   });
 });
 

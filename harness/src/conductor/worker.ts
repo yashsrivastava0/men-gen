@@ -1,10 +1,13 @@
 /** One worker from task to result: copy, context, conversation, and what each result means (design 4.3, 5.1). */
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { CheckReport, FaultRecord, JobName, TaskRecord, WorkerResult } from '../contracts/index.ts';
 import { HarnessError, messageOf, newId } from '../core/index.ts';
 import { afterTries, thirdTry } from './decide/retry.ts';
 import { goesWithout } from './decide/view.ts';
 import { writeReports } from './effects/reports.ts';
 import { handover } from './handover.ts';
+import { bestTry, ownOf, ownTests } from './own-tests.ts';
 import { shortenTests } from './shorten-tests.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
@@ -201,19 +204,8 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
     case 'done':
       await tasks.patch(id, { status: 'done', step: 'done', outcome: task.outcome ?? { kind: 'done', say: r.why, notes: null, commit: null } });
       return finish(p, id);
-    case 'cannot': {
-      // the reason is kept, and a person chooses: try again, a placeholder, or stop
-      const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
-      const say = task.outcome?.kind === 'cannot' ? task.outcome.say : r.why; // the worker's own words, not the tool's answer
-      // a small model gives up early: the strong one looks once before a person is asked or a placeholder stands there
-      if (!asked && task.brief.strong !== true && task.role !== 'reviewer') {
-        const said = `An earlier worker gave up on this task and said: ${say}\nDo not take its word for it: look for a way with what the app has. Call cannot only when you have seen yourself that there is none.`;
-        return void (await tasks.patch(id, { status: 'pending', step: 'waiting', outcome: null }, { strong: true, used_before: task.used, handover: [await handover(p, task), said].filter(Boolean).join('\n\n') }));
-      }
-      // nothing waits for these, and they can only be tried again: they end, and the honest list names them
-      if (!asked && task.change === null && ['tests', 'journey-tests', 'review', 'fix', 'shared-fix'].includes(task.kind)) return end(p, id, 'failed', say);
-      return needsUser(p, id, say, asked?.id ?? null);
-    }
+    case 'cannot':
+      return gaveUp(p, id, task.outcome?.kind === 'cannot' ? task.outcome.say : r.why); // the worker's own words, not the tool's answer
     case 'tries_used':
       return next(p, id, r.why);
     case 'stalled':
@@ -241,6 +233,22 @@ export async function afterWorker(p: Parts, id: string, attempt: number, r: Work
       // never a try. Often it is this one conversation (the vendor refuses a message in it): a new one goes on over the files
       return restart(p, id, `Our builder broke here: ${r.why}`, HARNESS_FAULTS_MAX);
   }
+}
+
+/** The reason is kept, and when nothing else helps a person chooses: try again, a placeholder, or stop. */
+async function gaveUp(p: Parts, id: string, say: string): Promise<void> {
+  const { d, tasks } = p;
+  const asked = d.state.questions().find((q) => q.task === id && q.answer === null);
+  if (!asked && await ownTests(p, id, say)) return;
+  const task = d.state.task(id);
+  // a small model gives up early: the strong one looks once before a person is asked or a placeholder stands there
+  if (!asked && task.brief.strong !== true && task.role !== 'reviewer') {
+    const said = `An earlier worker gave up on this task and said: ${say}\nDo not take its word for it: look for a way with what the app has. Call cannot only when you have seen yourself that there is none.`;
+    return void (await tasks.patch(id, { status: 'pending', step: 'waiting', outcome: null }, { own: { ...ownOf(task), gave_up: undefined }, strong: true, used_before: task.used, handover: [await handover(p, task), said].filter(Boolean).join('\n\n') }));
+  }
+  // nothing waits for these, and they can only be tried again: they end, and the honest list names them
+  if (!asked && task.change === null && ['tests', 'journey-tests', 'review', 'fix', 'shared-fix'].includes(task.kind)) return end(p, id, 'failed', say);
+  return needsUser(p, id, say, asked?.id ?? null);
 }
 
 /** The conversation the task's next worker goes on with (`startWorker`). */
@@ -353,6 +361,9 @@ export async function next(p: Parts, id: string, why: string): Promise<void> {
   const retests = d.state.tasks().filter((x) => x.kind === 'tests' && String(x.brief.key ?? '').startsWith(`retest:${task.id}:`));
   const confirmed = retests.length >= RETESTS_MAX || retests.some((x) => x.status === 'failed' || (x.status === 'done' && !x.files.length));
   const step = afterTries(task, d.state.faults(), d.config.settings, confirmed);
+  const own = ownOf(task);
+  if ((own.gave_up !== undefined || own.judge || step.next === 'stand-in' || step.next === 'book') && await ownTests(p, id, own.gave_up ?? why)) return;
+  if (own.gave_up !== undefined) return gaveUp(p, id, own.gave_up);
   if (step.next === 'again' || step.next === 'strong') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, handover: await handover(p, task), used_before: task.used } }));
   if (step.next === 'tests') {
     const tries = Object.fromEntries(Object.entries(task.tries).filter(([f]) => !step.faults.includes(f)));
@@ -361,6 +372,9 @@ export async function next(p: Parts, id: string, why: string): Promise<void> {
     return void (await tasks.patch(id, { status: 'pending', step: 'waiting', tries, done_failures: Math.max(0, task.done_failures - step.faults.length), depends_on: [...task.depends_on, helper.id] }));
   }
   if (step.next === 'book') return needsUser(p, id, `The plan is unclear: ${step.fault.message}`);
+  // it opens, so nothing is put in its place without asking
+  const best = step.next === 'stand-in' ? bestTry(task) : undefined;
+  if (best) return needsUser(p, id, `It opens, but only ${best.passed} of its ${best.total} tests pass.`);
   if (step.next === 'stand-in') return void (await tasks.patch(id, { status: 'pending', step: 'waiting', brief: { ...task.brief, give_up: 'This screen could not be built yet.' } }));
   if (mustBeProven(p, task)) {
     const s = d.config.settings.tries;
@@ -410,6 +424,7 @@ export async function finish(p: Parts, id: string): Promise<void> {
   // the editor's copy is the change copy: other tasks of the change still build on it
   const needed = task.change !== null && d.state.changes().some((c) => c.task === id && !['done', 'held', 'cancelled'].includes(c.status));
   if (task.copy && !needed) await d.workspace.removeCopy(task).catch((e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'copy not removed', task: id, why: messageOf(e) }));
+  if (bestTry(task)) await rm(join(d.paths.state, 'kept', id), { recursive: true, force: true });
   if (task.holds_lease || (task.copy && !needed)) await tasks.patch(id, { holds_lease: false, copy: needed ? task.copy : null });
 }
 
@@ -426,7 +441,7 @@ export async function submit(p: Parts, id: string): Promise<void> {
   }
   if (verdict.verdict === 'did-not-run') return end(p, id, 'blocked', verdict.text);
   if (task.brief.placeholder) return end(p, id, 'blocked', `Even the placeholder did not pass: ${verdict.text}`);
-  if (verdict.conflict) return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }));
+  if (verdict.conflict) return void (await tasks.patch(id, { status: 'pending', step: 'waiting' }, { as_is: undefined }));
   return next(p, id, verdict.text);
 }
 

@@ -1,8 +1,9 @@
 /** Fault records: opened, seen again, closed; tries are counted here and nowhere else (design 7.17). */
 import { join } from 'node:path';
 import type { FaultRecord, Problem, TaskRecord } from '../contracts/index.ts';
-import { addTry, appLogLines, earlierTries, newId, writeAtomic } from '../core/index.ts';
-import type { GateDeps } from './types.ts';
+import { addTry, appLogLines, earlierTries, leftOpen, newId, openWords, writeAtomic } from '../core/index.ts';
+import type { GateDeps, Judgement } from './types.ts';
+import { problem } from './types.ts';
 import { ownScreens } from './kinds.ts';
 
 /** Opens or sees again. `charge` counts one attempt for each fault. */
@@ -68,12 +69,35 @@ export async function charge(d: GateDeps, id: string, problems: Problem[], seen?
   return faults.map((f) => f.id);
 }
 
-/** After a recorded pass: the faults this task was judged on are gone. */
+/** Just before a screen goes in with tests of its own that fail: they are written down with it. A later clean pass takes them off. */
+export async function leaveOpen(d: GateDeps, id: string, j: Judgement): Promise<void> {
+  const task = d.state.task(id);
+  if (!j.tests?.failed.length) {
+    if (task.brief.open_tests) await d.state.saveTask({ ...task, brief: { ...task.brief, open_tests: undefined } });
+    return;
+  }
+  const faults = await openFaults(d, j.tests.failed.map((f) => problem(f.id, `${f.title}: ${f.message}`, { screen: task.screen!, ...(f.expected ? { expected: f.expected } : {}), ...(f.got ? { got: f.got } : {}) })), task.screen, { charge: false });
+  const say = `${openWords({ title: task.title, total: j.tests.total, failed: j.tests.failed })}.`;
+  await d.state.saveTask({
+    ...task, brief: { ...task.brief, open_tests: { ...j.tests, faults: faults.map((f) => f.id) } },
+    outcome: { kind: 'done', say, notes: task.outcome?.notes ?? null, commit: null },
+  });
+  d.state.log({ kind: 'decision', result: 'fail', what: 'published with tests of its own that fail', task: id, screen: task.screen, passed: j.tests.passed, tests: j.tests.total, open: j.tests.failed.map((f) => f.id) });
+}
+
+/** After a recorded pass: the faults this task was judged on are gone, but for those it was published with. */
 export async function closeFaults(d: GateDeps, task: TaskRecord): Promise<void> {
   const screens = ownScreens(task);
   const named = new Set([...Object.keys(task.tries), ...(Array.isArray(task.brief.faults) ? (task.brief.faults as string[]) : [])]);
+  const stay = new Set(leftOpen(task)?.faults ?? []);
+  const before = new Set(d.state.tasks().flatMap((t) => leftOpen(t)?.faults ?? []));
   for (const f of d.state.faults()) {
-    if (f.status !== 'open' || f.sorted_as === 'book') continue;
+    if (stay.has(f.id)) {
+      // not `open`: a repair would start at once, and this one waits until the rest stands (phase 5)
+      if (f.status === 'open') await d.state.saveFault({ ...f, status: 'unfixed' });
+      continue;
+    }
+    if ((f.status !== 'open' && !(f.status === 'unfixed' && before.has(f.id))) || f.sorted_as === 'book') continue;
     if (!named.has(f.id) && !(f.screen && screens.includes(f.screen)) && !task.files.some((x) => x.path === f.file)) continue;
     await d.state.saveFault({ ...f, status: 'fixed', last_seen: d.clock.now().toISOString() });
     d.state.emit('fault.closed', { fault: f.id }, f.screen ? { screen: f.screen } : {});

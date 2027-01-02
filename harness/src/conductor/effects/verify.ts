@@ -1,7 +1,7 @@
 /** Checks live as it is published: a recheck after a shared change, or the whole app in phase 5 (design 4.11, 7.18). */
 import { join } from 'node:path';
 import type { AppModel, ChangeRecord, FaultRecord, Problem, TaskRecord, TestRun, Verdict, VerificationRecord } from '../../contracts/index.ts';
-import { listFiles, newId } from '../../core/index.ts';
+import { listFiles, newId, openTests } from '../../core/index.ts';
 import type { JobResult, JobSpec } from '../decide/view.ts';
 import { lastRecorded, type Parts } from '../parts.ts';
 import { answer } from '../questions.ts';
@@ -149,9 +149,11 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   const broke = run.results.some((r) => r.verdict === 'did-not-run' && !/^waiting|skipped/i.test(r.message ?? '')) || !run.results.some((r) => r.verdict !== 'did-not-run');
   if (run.verdict === 'did-not-run' && !nothing && broke) return { ok: false, ran: false, say: 'The tests of the app could not run.' };
   const rows: VerificationRecord[] = [...kept];
+  // these are known, named in every report and taken up in phase 5: not one more fault for a repair to start on at once
+  const open = new Set(openTests(d.state.tasks(), d.state.verifications()).flatMap((o) => o.failed.map((f) => `${o.screen} ${f.id}`)));
   for (const r of run.results) {
     const guards = r.guards.length > 0;
-    if (r.verdict === 'fail' && (!r.unsteady || guards)) {
+    if (r.verdict === 'fail' && (!r.unsteady || guards) && !open.has(`${r.screen ?? ''} ${r.id}`)) {
       found.push(...(await openFaults(p, [{ check: r.id, file: r.screen ? `frontend/screens/${r.screen}/Screen.tsx` : null, line: null, symbol: r.id, message: r.message ?? r.title, book_lines: r.book_lines, ...(r.expected ? { expected: r.expected } : {}), ...(r.got ? { got: r.got } : {}), ...(r.screen ? { screen: r.screen } : {}) }], r.screen)));
     }
     rows.push(mark(r.id, r.screen, r.verdict, { unsteady: r.unsteady, fingerprint: r.screen ? await d.checks.fingerprint(live, model, r.screen) : '', ...(r.message ? { message: r.message } : {}) }));
