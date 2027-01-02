@@ -18,6 +18,15 @@ const KINDS = {
   mode: { home: 'modes', shape: modeRecord, blank: { when: '' } },
 } as const;
 type Kind = keyof typeof KINDS;
+/** one small `set` for each kind, shown when `set` was not understood */
+const EXAMPLE: Record<Kind, Row> = {
+  part: { what: 'How many cups were ordered', sources: ['getOrder.cups'] },
+  input: { what: 'How many cups', type: 'number', required: true, limits: '1 to 9' },
+  button: { does: 'Opens the tip page.', leads_to: 'SCR-007' },
+  failure: { code: 'not_found', says: 'This order is gone.', next: 'Go back to the list.' },
+  moment: { moment: 'The order is ready', happens: 'The line turns green.', says: 'Ready' },
+  mode: { when: 'No order yet' },
+};
 const kind = z.enum(['part', 'input', 'button', 'failure', 'moment', 'mode']);
 const set = z.record(z.string(), z.unknown());
 const hasWord = (k: Kind): k is 'part' | 'input' | 'button' => k === 'part' || k === 'input' || k === 'button';
@@ -25,8 +34,9 @@ const hasWord = (k: Kind): k is 'part' | 'input' | 'button' => k === 'part' || k
 function checked(k: Kind, values: Row): Row {
   const parsed = KINDS[k].shape.safeParse(values);
   if (parsed.success) return parsed.data as Row;
-  const issue = parsed.error.issues[0]!;
-  return refuse('bad_args', `\`set\` of a ${k}, ${issue.path.join('.') || 'top'}: ${issue.message}. Allowed: ${Object.keys(KINDS[k].shape.shape).join(', ')}.`);
+  // every mistake at once: a small model that hears one at a time pays a turn for each
+  const problems = parsed.error.issues.slice(0, 4).map((i) => `${i.path.join('.') || 'top'}: ${i.message}`);
+  return refuse('bad_args', `\`set\` of a ${k}, ${problems.join('; ')}. Allowed: ${Object.keys(KINDS[k].shape.shape).join(', ')}. Example: ${JSON.stringify(EXAMPLE[k])}`);
 }
 const full = (scr: string, name: string): string => (name.startsWith(`${scr}.`) ? name : `${scr}.${name}`);
 /** the records of this kind and the full ID of a name; a failure lives in its button */

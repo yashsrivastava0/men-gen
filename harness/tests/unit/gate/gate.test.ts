@@ -1,7 +1,7 @@
 import { readFile, readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
-import { exists, openTests } from '../../../src/core/index.ts';
+import { HarnessError, exists, openTests } from '../../../src/core/index.ts';
 import { formBatch } from '../../../src/gate/batch.ts';
 import { createGate, type CrashPoint } from '../../../src/gate/index.ts';
 import { SCREENS, all, git, put, world, type World } from './world.ts';
@@ -190,6 +190,16 @@ describe('a batch (design 4.12)', () => {
     const before = w.calls.tests;
     const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);
     expect([only!.verdict, w.calls.tests - before]).toEqual(['pass', 0]);
+  });
+  test('demo rows the app cannot start with go back to their writer with the reason; they are no fault of the machine', async () => {
+    const serve = w.deps.trials.serve;
+    w.deps.trials.serve = async (app, o) => {
+      if (app.dir === w.paths.staging) throw new HarnessError('app_data', 'Booking b-11 points with "flat" at Flat flat-6, which does not exist');
+      return serve(app, o);
+    };
+    const [verdict] = await all(w, [await w.task(null, { 'shared/demo/index.ts': 'export const extra = {};' }, { role: 'data', lease: ['shared/demo/'] })]);
+    expect(verdict!.verdict).toBe('fail');
+    expect(verdict!.text).toContain('points with "flat" at Flat flat-6, which does not exist');
   });
   test('backend tasks are judged one at a time, each on a new database', async () => {
     const serve = w.deps.trials.serve;

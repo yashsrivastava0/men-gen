@@ -1,4 +1,4 @@
-import { chmod, lstat, readFile, rm, symlink } from 'node:fs/promises';
+import { chmod, lstat, readFile, readlink, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exists, sha256 } from '../../../src/core/index.ts';
@@ -118,6 +118,18 @@ describe('leftovers of a crash (design 4.9)', () => {
     for (const gone of [join(b.paths.work, 'tsk_gone'), join(b.paths.work, '.making-tsk_x'), join(b.paths.trial, 'slot-1')]) expect(await exists(gone)).toBe(false);
     expect(b.state.leases.holderOf('frontend/screens/scr-001/Screen.tsx')).toBe('tsk_keep');
   });
+});
+
+it('an app opened from another checkout of the harness gets the libraries of this one, in live and in open copies', async () => {
+  const keep = task('tsk_keep');
+  await b.state.saveTask(keep);
+  const kept = await b.workspace.makeCopy(keep);
+  for (const dir of [b.paths.live, kept]) {
+    await rm(join(dir, 'node_modules'), { recursive: true, force: true });
+    await symlink('/somewhere/else/template/node_modules', join(dir, 'node_modules'));
+  }
+  await b.workspace.cleanLeftovers([keep]);
+  for (const dir of [b.paths.live, kept]) expect(await readlink(join(dir, 'node_modules'))).toBe(b.paths.libraries);
 });
 
 it('makes a copy of about 1000 files', async () => {

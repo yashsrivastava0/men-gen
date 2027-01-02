@@ -2,8 +2,8 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel, Problem, TaskRecord } from '../../contracts/index.ts';
-import { messageOf } from '../../core/index.ts';
-import type { BuiltBatch, GateDeps } from '../types.ts';
+import { HarnessError, messageOf } from '../../core/index.ts';
+import { problem, type BuiltBatch, type GateDeps } from '../types.ts';
 import { ownScreens } from '../kinds.ts';
 import { tookOf } from '../text.ts';
 
@@ -45,6 +45,8 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
       }
     } catch (error) {
       why = messageOf(error);
+      // the same rows would stop the server again: this is a fault of the app, and its writer hears it
+      if (error instanceof HarnessError && error.code === 'app_data') return { kind: 'fail', problems: [problem('start', `The app cannot start with its demo rows: ${why}. Correct them in shared/demo/index.ts.`, { file: 'shared/demo/index.ts' })] };
     } finally {
       await building.stop(); // nothing may still write here when the next batch is staged
     }

@@ -17,6 +17,7 @@ import { openSource, type SourceView } from './source.ts';
 import { lintFiles } from './steps/lint.ts';
 import { parseFile } from './steps/parse.ts';
 import { TypeThreads } from './steps/types-threads.ts';
+import { demoRows } from './steps/demo.ts';
 import { unitTests } from './steps/unit.ts';
 import { lintTests } from './tests-lint.ts';
 import { reportText, verdictOf } from './text.ts';
@@ -141,7 +142,10 @@ export function createChecks(deps: ChecksDeps): CheckService {
     await step('book', broken, async () => ({ problems: [...(await book(s)), ...(s.task?.role === 'test-writer' ? forItsTests(s.task, await lintTests(s.appDir, s.model, s.task.screen, deps.config.settings.tests.per_screen_max)) : [])] }));
     await step('unit', broken ?? (typed ? null : 'the types are not right yet'), async () => {
       const r = await unitTests({ appDir: s.appDir, live: s.whole ? s.appDir : deps.paths.live, files: s.files, writesTests: s.task?.role === 'test-writer' || Boolean(s.task?.change), isStub: (text) => deps.generators.isStub(text), processes, ...(s.signal ? { signal: s.signal } : {}) });
-      return 'why' in r ? r : { problems: r.problems, ...(r.waiting ? { note: `unit: ${r.waiting} tests are waiting for something not built yet` } : {}) };
+      if ('why' in r) return r;
+      const rows = await demoRows({ appDir: s.appDir, files: s.files, processes, ...(s.signal ? { signal: s.signal } : {}) });
+      if ('why' in rows) return rows;
+      return { problems: [...r.problems, ...rows.problems], ...(r.waiting ? { note: `unit: ${r.waiting} tests are waiting for something not built yet` } : {}) };
     });
     return { verdict: verdictOf(steps), steps, text: reportText(steps, notes) };
   }
