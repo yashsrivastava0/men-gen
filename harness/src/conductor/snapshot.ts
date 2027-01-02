@@ -1,6 +1,6 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
-import { openTests, openWords, placeholderScreens } from '../core/index.ts';
+import { brokenJourneys, openTests, openWords, placeholderScreens } from '../core/index.ts';
 import { FINAL, goesWithout, isOpen, keyOf, type Ask } from './decide/view.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
@@ -122,7 +122,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
       never_on_a_phone: !state.verifications().some((r) => r.check === 'phone' && r.verdict === 'pass'),
       stand_in: /stand.?in/i.test(model?.source.label ?? ''),
       unproven: unproven(ofApp),
-      failing: open.map(openWords),
+      failing: [...open.map(openWords), ...brokenJourneys(model?.journeys ?? {}, state.verifications())],
       gaps: [
         ...without(ofApp),
         ...state.faults().filter((f) => f.status === 'unfixed' && !named.has(f.id)).map((f) => `Not fixed: ${f.message}`),

@@ -2,13 +2,13 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BuildSnapshot, ScreenModel } from '../contracts/index.ts';
-import { readJson } from '../core/index.ts';
+import { brokenJourneys, readJson } from '../core/index.ts';
 import type { Harness } from './context.ts';
 
 export async function savedSnapshot(harness: Harness): Promise<BuildSnapshot> {
   const s = harness.conductor.snapshot();
   const dir = join(harness.paths.live, 'shared', 'model');
-  const app = await readJson<{ source?: { label?: string } }>(join(dir, 'app.json')).catch(() => null);
+  const app = await readJson<{ source?: { label?: string }; journeys?: Record<string, { name: string }> }>(join(dir, 'app.json')).catch(() => null);
   if (!app || s.tiles.length) return s;
   const files = (await readdir(join(dir, 'screens')).catch(() => [])).filter((name) => name.endsWith('.json')).sort();
   const tasks = harness.state.tasks().filter((t) => t.kind === 'screen' || t.kind === 'example');
@@ -19,5 +19,6 @@ export async function savedSnapshot(harness: Harness): Promise<BuildSnapshot> {
     const state = status === 'done' || status === 'placeholder' || status === 'blocked' ? status : status === 'needs_user' ? 'needs you' : status === 'failed' ? 'blocked' : 'waiting';
     tiles.push({ screen: screen.id, title: screen.title, group: screen.group, state, shot: null });
   }
-  return { ...s, tiles, honest: { ...s.honest, stand_in: /stand.?in/i.test(app.source?.label ?? '') } };
+  const failing = [...(s.honest.failing ?? []), ...brokenJourneys(app.journeys ?? {}, harness.state.verifications())];
+  return { ...s, tiles, honest: { ...s.honest, failing, stand_in: /stand.?in/i.test(app.source?.label ?? '') } };
 }

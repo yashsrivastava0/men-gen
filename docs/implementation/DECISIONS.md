@@ -548,3 +548,4 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-545 Spec mends names that lead nowhere by code (two writes in one button become one call) and asks the harness's intake questions itself; the harness's checks stay as strict, 2027-01-01
 - D-546 Harness: a call test brings its own rows; one that fails before any call is refused, and a dispute goes to who may change that test, or for missing demo rows to the shared fixer, 2027-01-01
 - D-547 Harness: a mode that only says what a button says after saving has no starting state, and app code writes no calendar date as a constant (prompt), 2027-01-02
+- D-548 Harness: a journey that fails word for word the same without the database does not keep the app off it; it is never counted as passed, and every summary names it, 2027-01-02

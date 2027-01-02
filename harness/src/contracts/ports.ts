@@ -413,7 +413,7 @@ export interface BuildSnapshot {
   preview: { url: string | null; version: string };
   honest: { not_run: number; placeholders: string[]; degraded: string[]; never_on_a_phone: boolean; stand_in: boolean; gaps: string[];
     /** screens, calls and journeys that no written test proves: said first, everywhere */ unproven: string[];
-    /** screens that work but fail tests of their own, a sentence each */ failing?: string[] };
+    /** screens that work but fail tests of their own, and journeys that fail, a sentence each */ failing?: string[] };
   last_seq: number;
 }
 

@@ -42,6 +42,16 @@ export function openTests(tasks: TaskRecord[], results: VerificationRecord[]): O
   });
 }
 
+/** The journeys through several screens that failed when they were last walked, a sentence each: no screen's own tests say so. */
+export function brokenJourneys(journeys: Record<string, { name: string }>, results: VerificationRecord[]): string[] {
+  return Object.entries(journeys).flatMap(([id, { name }]) => {
+    const own = results.filter((v) => WHOLE.includes(v.check) && v.item.split('.')[0] === id && v.verdict !== 'did-not-run');
+    const last = own.at(-1);
+    const fails = last && own.some((v) => v.check === last.check && v.commit === last.commit && v.verdict === 'fail' && !v.unsteady);
+    return fails ? [`The way “${name}” through the app did not reach its end when it was last tried`] : [];
+  });
+}
+
 /** "Pickup works, but 1 of its 34 tests fails: …" */
 export function openWords(o: Pick<OpenTests, 'title' | 'total' | 'failed'>): string {
   const n = o.failed.length;
