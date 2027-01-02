@@ -4,6 +4,36 @@
 
 The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it differs.
 
+## Your morning
+
+(Written while clean run 6 is still running; the last numbers come when it ends.)
+
+On your Mac, with `META_API_KEY=...` in the `.env` at the top of the repository. Once:
+
+```bash
+git checkout main && git pull
+```
+
+```bash
+cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwright install chromium
+```
+
+**1. The ready app** (a coffee shop's pre-orders, 6 screens; from `harness/`): about USD 1.30 and about an hour.
+
+```bash
+LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book --country IN --currency INR --allow-unverified-hash --max-usd 2.50
+```
+
+Its page opens in the browser and shows every step. It asks you twice: a look at the first three screens, and "Is it right?" at
+the end, where yes builds the server and the database. Add `--answers yes` if you will not be there. Ctrl+C pauses;
+`LLM_MODE=live node src/cli/main.ts resume kadak-coffee` goes on.
+
+**2. Your own idea**: [the runbook](../../runbooks/make-an-app.md), "From an idea to a book". Questions and Brief about USD 0.10,
+the plan about USD 0.45 for six screens, then the build as above with the folder that the website shows.
+
+**The limits**: `--max-usd` is for one build. Over all builds of a machine at most USD 5 go to Meta
+(`budget.vendor_total` in `harness/config/settings.yaml`); raise it there when it says so.
+
 ## Pick up here
 
 - Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved). Setup: `uv sync --all-packages`,
