@@ -70,7 +70,7 @@ describe('operations on the real app model', () => {
   });
   it('wish: the model reads what the operations take and what the look is now, and is told once why they were refused', async () => {
     const look = { kind: 'look', understanding: 'The main colour is a deep blue.' };
-    const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' } }, why: 'asked' }];
+    const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' }, text_on_main: { light: '#FFFFFF', dark: '#10182E' } }, why: 'asked' }];
     const r = reader({ ...look, operations: [{ op: 'colour.change', to: 'blue' }] }, { ...look, operations: good });
     expect(await r.read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: good });
     expect(r.asked[0]!.system).toContain('look.set(');

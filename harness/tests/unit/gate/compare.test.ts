@@ -17,10 +17,10 @@ const screen = (id: string, more: Partial<ScreenModel> = {}): ScreenModel => ({
 }) as unknown as ScreenModel;
 const line = (given: string, when: string, then: string) => ({ given, when, then, rules: [] });
 const model = {
-  roles: {},
   screens: Object.fromEntries(['SCR-1', 'SCR-2', 'SCR-3', 'SCR-4', 'SCR-5'].map((id) => [id, screen(id, id === 'SCR-1'
     ? { tests: { t1: line('a box costs 12', 'she pays', 'the fee of 12 is charged'), t2: line('the list is open', 'she looks', 'the boxes are listed') } }
     : {})])),
+  roles: {}, rules: {}, calls: {}, journeys: {}, removed: [],
 } as unknown as AppModel;
 
 const SPEC = "test('SCR-1.t1 pays', async () => { await expect(phone.id('SCR-1')).toContainText('21'); });\n";
