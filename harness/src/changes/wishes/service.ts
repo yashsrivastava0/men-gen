@@ -359,7 +359,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     }
     const version = state.publications().findLast((x) => p.publish_task !== null && x.tasks.includes(p.publish_task))?.app_version ?? state.build().app_version;
     const now = await models.load(paths.live);
-    const names = p.restore ? [] : notBuilt(change, p, now).map((s) => now.screens[s]?.title ?? s);
+    const names = p.restore || p.reading!.kind === 'look' ? [] : notBuilt(change, p, now).map((s) => now.screens[s]?.title ?? s);
     await end(id, 'done', p.restore ? `${version} is ready: the app is as it was in ${p.restore.version}.` : doneText(p.reading!.understanding, version, change.proven, p.reading!.kind === 'look') + (names.length ? stillEmpty(names) : ''), { after_version: version });
   }
 

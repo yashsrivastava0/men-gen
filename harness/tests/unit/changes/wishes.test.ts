@@ -65,6 +65,9 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     const [own, done] = await run('show on the Four page how long each task takes');
     expect(own).toContain('SCR-004');
     expect(done).not.toContain('not built yet');
+    const [, look] = await run('Use a side menu'); // a stand-in shows the look and the menu like every page
+    expect(look).toContain('is ready');
+    expect(look).not.toContain('not built yet');
   });
   it('more screens than the editor takes go to screen workers, one of a group at a time', async () => {
     const w = await world({ impact: { screens: ['SCR-001', 'SCR-002', 'SCR-004'].map((id) => ({ id, why: ['x'] })) } });
