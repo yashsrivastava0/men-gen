@@ -134,7 +134,6 @@ a third try 0.07. Nine tenths of what both models read came from the cache.
 - A new field by chat was held twice, by two faults of ours, both fixed (`e655145` and before it; `2c81087`). Not seen finished since.
 - After a `git pull` that changes the builder, an app must be moved over (`resume <app> --move-over`) before it takes a wish or goes back a version. It says so.
 - `status` from a second terminal shows the money as "of USD 60.00", the limit of a whole build. The page shows your `--max-usd`.
-- `look` sometimes calls a page's title an overlap of the page itself; workers ignore it.
 - Small things in the pictures: "Sold out" can wrap, a drink that is not found offers "Try again", the order's facts stand without a card, the groups on the pickup page stand too close and the line between the order's steps was typed as dashes (a check and the prompt now stop both, `4976821`; not seen in a new build).
 
 ## Pick up here
@@ -280,6 +279,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | The journey test that held clean run 6 open looked for a name no sheet has; `check` did not see it | `28f53e7` |
 | Server tests compared a row with an ID, a count was typed as an ID, and helpers were not awaited (laundry app) | `1840c21` |
 | Finished work that a check held up asked its question with the worker's own "it is done" text as the reason | `728d2dd` |
+| `look` called a list that scrolls on under the bottom bar an overlap, about 40 times in two builds, and workers spent turns on it | the commit "look measures only what is seen" |
 | Website: after a reload "Build my app" did nothing | `d1bb705` |
 
 ## Blunders found on the path of a first build, and fixed

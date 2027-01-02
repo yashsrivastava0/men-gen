@@ -43,26 +43,48 @@ export function measureScreen([rootId, minTarget]: readonly [string, number]): M
       }
     }
   }
+  /** the part of an element a person sees now: a list that scrolls cuts off what has moved out of it */
+  const shown = (e: Element) => {
+    const b = e.getBoundingClientRect();
+    let [left, top, right, bottom] = [b.left, b.top, b.right, b.bottom];
+    for (let at = e.parentElement; at; at = at.parentElement) {
+      const s = getComputedStyle(at);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const c = at.getBoundingClientRect();
+      [left, top, right, bottom] = [Math.max(left, c.left), Math.max(top, c.top), Math.min(right, c.right), Math.min(bottom, c.bottom)];
+    }
+    return { left, top, right, bottom };
+  };
+  /** what lies under a bar is no fault when scrolling brings it out */
+  const scrollsFree = (e: Element, over: Element): boolean => {
+    let scroller = e.parentElement;
+    while (scroller && !(/auto|scroll/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight + 1)) scroller = scroller.parentElement;
+    if (!scroller || scroller.contains(over)) return false;
+    let bar = over; // the whole bar, not only the word on it
+    for (let up = bar.parentElement; up && !up.contains(e) && up.getBoundingClientRect().height < innerHeight / 2; up = up.parentElement) bar = up;
+    const [b, c] = [e.getBoundingClientRect(), bar.getBoundingClientRect()];
+    return b.bottom - (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop) <= c.top + 1 || b.top + scroller.scrollTop >= c.bottom - 1;
+  };
   for (const e of controls) {
     const b = e.getBoundingClientRect();
     if (b.width < minTarget || b.height < minTarget) faults.add(`small target ${nameOf(e)} (${Math.round(b.width)} by ${Math.round(b.height)})`);
     const x = b.left + b.width / 2;
     const y = b.top + b.height / 2;
     if (x < 0 || x > innerWidth) faults.add(`${nameOf(e)} is off the side of the screen`);
-    else if (y > 0 && y < innerHeight) {
+    else if (y > Math.max(0, shown(e).top) && y < Math.min(innerHeight, shown(e).bottom)) {
       const top = document.elementFromPoint(x, y);
-      if (top && !e.contains(top) && !top.contains(e)) faults.add(`${nameOf(e)} is covered by ${nameOf(top)}`);
+      if (top && !e.contains(top) && !top.contains(e) && !scrollsFree(e, top)) faults.add(`${nameOf(e)} is covered by ${nameOf(top)}`);
     }
   }
   const leaves = [...new Set([...texts, ...controls])].slice(0, 250);
   leaves.forEach((a, i) => {
     for (const b of leaves.slice(i + 1)) {
       if (a.contains(b) || b.contains(a)) continue;
-      const p = a.getBoundingClientRect();
-      const q = b.getBoundingClientRect();
+      const p = shown(a);
+      const q = shown(b);
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
       const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
-      if (w > 3 && h > 3) faults.add(`${nameOf(a)} overlaps ${nameOf(b)}`);
+      if (w > 3 && h > 3 && !scrollsFree(a, b) && !scrollsFree(b, a)) faults.add(`${nameOf(a)} overlaps ${nameOf(b)}`);
     }
   });
 
