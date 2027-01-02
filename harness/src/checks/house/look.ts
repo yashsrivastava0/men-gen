@@ -147,9 +147,24 @@ function ownLooks(file: SourceView, ctx: RuleContext): Problem[] {
   return out;
 }
 
+/** The groups of a page closer than one step run into each other: a form whose cards, stepper and fields stood 4 points apart. */
+function crowded(file: SourceView): Problem[] {
+  const out: Problem[] = [];
+  walk(file.sf, (n) => {
+    if (!(ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) || !ts.isIdentifier(n.tagName) || n.tagName.text !== 'Screen') return;
+    for (const a of n.attributes.properties) {
+      if (!ts.isJsxAttribute(a) || keyOf(a.name) !== 'gap' || !a.initializer || !ts.isJsxExpression(a.initializer) || !a.initializer.expression) continue;
+      const gap = a.initializer.expression;
+      if (ts.isNumericLiteral(gap) && Number(gap.text) < 1) out.push(at(file, 'HR-36', a, `gap={${gap.text}} sets the groups of the page on top of each other. Give Screen gap={2}, or gap={1} above a list, and put what belongs together into a Column with gap={0.5}.`));
+    }
+  });
+  return out;
+}
+
 const OWN_BAR = /^(App|Screen|Top|Page|Custom|My)?(Header|HeaderBar|AppBar|NavBar|NavigationBar|TopBar|TabBar|BottomBar|BottomTabs|Navigator)$/;
 
 export const lookRules: HouseRule[] = [
+  { id: 'HR-36', covers: ['screen'], what: 'groups of a page that stand on top of each other', find: crowded },
   { id: 'HR-04', covers: DRAWN, what: 'a raw colour, size, font, radius or shadow', find: rawLook },
   { id: 'HR-05', covers: DRAWN, what: 'a class name the theme has not', find: (f, c) => classNames(f, c.classes) },
   {

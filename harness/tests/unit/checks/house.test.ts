@@ -55,6 +55,7 @@ const CASES: [rule: string, path: string, bad: string, good: string][] = [
   ['HR-33', S, 'const a = <NumberField testID="SCR-003.cups" />;', 'const a = <Stepper testID="SCR-003.cups" label="a" />;'],
   ['HR-34', S, 'const a = <Screen testID="SCR-003" band={false} />;', 'const a = <Screen testID="SCR-003" header={{ title, large: true }} band={{ tone: "main" }} />;'],
   ['HR-35', K, 'export function Note({ testID, text }: P) { return <Column><Txt testID={`${testID}.text`}>{text}</Txt></Column>; }', 'export function Note({ testID, text }: P) { return <Column testID={testID}><Txt testID={`${testID}.text`}>{text}</Txt></Column>; }'],
+  ['HR-36', S, 'const a = <Screen testID="SCR-003" gap={0.5}><Txt testID="SCR-003.title" /></Screen>;', 'const a = <Screen testID="SCR-003" gap={2}><Column gap={0.5}><Txt testID="SCR-003.title" /></Column></Screen>;'],
 ];
 
 describe('about belongs to a row (HR-22)', () => {

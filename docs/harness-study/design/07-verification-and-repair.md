@@ -106,6 +106,7 @@ Each rule has an id, so a fault can name it. Each message says how to fix it. **
 | HR-33 | a whole number with at most 24 steps that has to be typed: it is set with two buttons | lint, with the sheet's limits |
 | HR-34 | a main place that takes the look's coloured top off: the places belong together | lint, with the roles and the look |
 | HR-35 | a part of the kit that takes a test ID and puts it on nothing | lint, AST walk |
+| HR-36 | the groups of a page less than one step apart (`<Screen gap={0.5}>`) | lint, AST walk |
 
 The rules ship with the template. A changed rule is a new template version, so old results turn stale.
 
