@@ -38,6 +38,12 @@ def _source(book: Book, works: ScreenWorks, name: str) -> str:
     return f"phone.{name}" if name in OF_THE_PHONE else ""
 
 
+def source_here(book: Book, works: ScreenWorks, name: str) -> str:
+    """The same, or the one shared value this screen works on that has it. Only after the writer was asked."""
+    shared = [s.name for s in book.shared if works.id in (*s.written_by, *s.read_by) and any(f.name == name for f in s.fields)]  # fmt: skip
+    return _source(book, works, name) or (f"{shared[0]}.{name}" if len(shared) == 1 else "")
+
+
 def _missing(a: Action, op: Operation) -> list[Value]:
     sent = {x.name for x in a.sends}
     return [

@@ -35,14 +35,16 @@ if nobody will be there to answer its questions.
    uv run python scripts/flow.py
    ```
 
-   Real models on Meta (costs money; **not run yet**). The limits are your money, so change the numbers as you like:
+   Real models on Meta (costs money; **the website itself has not been run on them yet**, the questions and the plan by
+   terminal have, see below). The limits are your money, so change the numbers as you like:
 
    ```bash
    LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 LLM_BUDGET_USD=8.00 SPEC_LIVE_BUDGET_USD=10.00 SPEC_TRIPWIRE_USD=9.50 uv run python scripts/flow.py --memory
    ```
 
-   `MODEL_ROUTES` names one model for every agent. Expect roughly USD 0.15 to 0.35 for the questions and the Brief, and 1
-   to 2 for the plan of a 12-screen app; what Research costs on Meta nobody has measured.
+   `MODEL_ROUTES` names one model for every agent. Measured by terminal on 2027-01-02: USD 0.08 for the questions and the
+   Brief, USD 0.45 and 25 minutes for the plan of 6 screens. A 12-screen plan is a guess, about 1; what Research costs on
+   Meta nobody has measured.
 
    Without those two `SPEC_` settings a live Spec run is refused today: its record already holds USD 4.84 of 5.00.
 
@@ -59,7 +61,7 @@ if nobody will be there to answer its questions.
 ### The questions without the website
 
 One scripted talk about a village bread oven, which ends with "Decide the rest for me" (practice: seen working 2027-01-02;
-on Meta **not run yet**, about USD 0.15 to 0.35 and 10 to 20 minutes). For your own idea use the website.
+on Meta once, 2027-01-02: approved, 26 calls, USD 0.08, 4 minutes). For your own idea use the website.
 
 ```bash
 LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 LLM_BUDGET_USD=1.00 COMPASS_LIVE_BUDGET_USD=0.60 uv run python -m evals.compass.live_talk short --limit 0.50
@@ -72,7 +74,9 @@ part takes as `<export>`.
 
 Seen working in practice mode (2027-01-02: book approved, the builder's `check` says Ready). With a real
 model it ran once, on another vendor's cheap one (2027-01-01: about USD 2, over an hour, stopped for money before the last
-five screens); **on Meta's models not yet**. From the repository root:
+five screens). On Meta's cheap model, 2027-01-02, six screens without research: 122 calls, USD 0.45, 25 minutes. The
+builder refused that book for names that led nowhere; `book mend` (below) put it right and `check` says Ready. New runs
+mend this before the yes; a live run since then has not been made. From the repository root:
 
 ```bash
 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
@@ -88,6 +92,18 @@ LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIR
 `LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.
 A run that stopped goes on with `--from-run <run id>` and pays only for the rest.
 `--only SCR-001,SCR-002` writes only these screens: cheaper, and the builder builds such a part of a book too.
+
+### A book from before 2027-01-02 that the builder refuses
+
+A new run puts this right by itself before it asks for your yes. Only a book that was finished before this fix needs it once:
+
+```bash
+uv run python -m mde_spec_agent book mend <run id> --yes
+```
+
+It makes a copy, takes out or puts right by code what the builder cannot follow, says each thing, and prints the folder of
+the copy. No model is asked. `--yes` approves the copy as a test; without it, it waits for your yes. If something is left
+that code cannot settle, it says so and approves nothing.
 
 ### Find the book
 

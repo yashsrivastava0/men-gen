@@ -38,6 +38,7 @@ from mde_spec_agent.lanes.book.research_in import short_number
 from mde_spec_agent.lanes.book.settle.schema import SettleIn, SettleOut
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_core.book import Finding, NotNeeded, PackageLine, Sourced
+from mde_spec_core.book.builder import added_rule
 from mde_spec_core.book.screens import Fact, Form, ScreenBrief
 from mde_spec_core.book.works import Decision, Rule, RuleExample
 from mde_spec_core.vocab import screen_types
@@ -340,7 +341,8 @@ def _kept_and_new(
 
 
 def _spec_rules(rules: Sequence[Rule]) -> list[Rule]:
-    return [r for r in rules if number(r.id) >= SPEC_RULES]
+    """The rules this step wrote: not those code adds for the builder, whose numbers stand as high."""
+    return [r for r in rules if number(r.id) >= SPEC_RULES and not added_rule(r)]
 
 
 def _without_examples(rules: Sequence[Rule]) -> list[Rule]:
@@ -406,15 +408,16 @@ def _same_lines(a: Sourced, b: Sourced) -> bool:
 
 def _write(run: BookRun, decisions: list[Decision], rules: list[Rule], facts: list[Fact]) -> None:
     book, before = run.book, run.final
+    added = [r for r in book.rules if added_rule(r)]
     decide(run, "settle", decisions, same=lambda a, b: a.question == b.question or _same_lines(a, b), instead=True)  # fmt: skip
     own = give_ids(
         rules,
         _spec_rules(before.rules) if before else [],
         lambda n: f"RUL-{n:03d}",
-        first=SPEC_RULES,
+        first=max([SPEC_RULES, *(number(r.id) + 1 for r in added)]),
         same=lambda a, b: a.text == b.text or _same_lines(a, b),
     )
-    book.rules = [*(r for r in book.rules if number(r.id) < SPEC_RULES), *own]
+    book.rules = [*(r for r in book.rules if number(r.id) < SPEC_RULES), *own, *added]
     for b in book.briefs:
         mine = [f for f in facts if f.id.partition(".")[0] == b.id]
         b.facts = [f for f in b.facts if not _added(f)]

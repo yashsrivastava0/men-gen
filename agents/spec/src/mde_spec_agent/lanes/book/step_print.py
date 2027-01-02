@@ -18,6 +18,7 @@ from mde_spec_core.book.printer import print_book
 from mde_spec_core.canon import sha256_json
 
 SELF_CHECK = "evidence/self-check.json"
+BLOCKS = (24,)  # a name that leads nowhere: the builder does not start with such a book
 
 
 def book_hash(files: dict[str, str]) -> str:
@@ -26,11 +27,11 @@ def book_hash(files: dict[str, str]) -> str:
 
 
 def self_check(findings: list[Finding]) -> str:
-    """What the second yes reads. A hole is said, never a blocker: the page shows it and the user decides."""
+    """What the second yes reads. A hole is said and the user decides; only what the builder refuses is a blocker."""
     rows = [
         {
             "code": f"B-{f.check:02d}",
-            "severity": "warning",
+            "severity": "blocker" if f.check in BLOCKS else "warning",
             "where": f.where,
             "why": f.what,
             "fix": f.fix,

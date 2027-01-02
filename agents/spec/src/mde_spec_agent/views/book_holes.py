@@ -36,6 +36,8 @@ _SAID: dict[str, str] = {
     "B-21": "Something is written in a way the builder of the app cannot use: {where}.",
     "B-22": "Signing in or out, or what a list or a form shows, is not complete: {where}.",
     "B-23": "A way through the app, or something you said, is not fully worked in: {where}.",
+    "B-24": "The builder of the app cannot start, because something is named that does not exist: {where}.",
+    "mended": "Something that led nowhere was put right by our own check: {where}.",
     "names": "Two things have one name, or a name was missing: {where}.",
     "fallback": "This part could not be written and holds only what you approved: {where}.",
     "critic": "A question somebody would ask while building it has no answer yet: {where}.",

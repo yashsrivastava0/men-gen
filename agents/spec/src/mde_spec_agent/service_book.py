@@ -310,9 +310,23 @@ def approved_by(payload: Mapping[str, Any]) -> str:
     return TEST_APPROVAL if payload.get("test") else "person"
 
 
+def _blocked(blockers: list[dict[str, str]]) -> Exception:
+    from mde_spec_agent.service import GateRequired
+
+    first = " ".join(b["why"] for b in blockers[:3])
+    return GateRequired(
+        f"The builder would refuse this plan: {len(blockers)} name(s) in it lead nowhere. {first}",
+        "Ask for a change about these places, or start a new run from this one: both write only those parts again.",
+        blocking_checks=blockers[:20],
+        blocking_checks_total=len(blockers),
+    )
+
+
 def approve(service: SpecService, run_id: str, content_hash: str, payload: Mapping[str, Any]) -> dict[str, Any]:  # fmt: skip
     """The yes. Without a look the recommended one is taken, and the book says that nobody picked it."""
     rec, book = _waiting_for_yes(service, run_id, content_hash)
+    if (blockers := service.blocking_checks(run_id)) and not payload.get("acknowledge_blockers"):
+        raise _blocked(blockers)
     asked = _look(book, payload.get("look"))
     picked = asked or int(rec.get("picked_look") or 0)
     if picked:
@@ -340,6 +354,8 @@ def approve(service: SpecService, run_id: str, content_hash: str, payload: Mappi
         "approved_by": approved_by(payload),
         "at": service.clock.now().isoformat(),
     }
+    if blockers:
+        record["acknowledged_blockers"] = [{k: b[k] for k in ("code", "where")} for b in blockers]
     Orchestrator(store, []).approve_gate(run_id, "g2", record)
     store.update_run(
         run_id,
