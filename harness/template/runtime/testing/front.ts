@@ -12,7 +12,7 @@ export function useFrontLookup(): Promise<void> {
     const shown = (el: Element) => el.getClientRects().length > 0 && !el.closest('[aria-hidden="true"], [inert]');
     const all = (id: string) => {
       const marked = [...document.querySelectorAll('[data-testid]')];
-      const roots = marked.filter((el) => /^[A-Z]+-\d+$/.test(el.getAttribute('data-testid') ?? ''));
+      const roots = marked.filter((el) => /^[A-Z]+-[A-Z]?\d+$/.test(el.getAttribute('data-testid') ?? ''));
       const name = (window as unknown as { __mde?: { screen(): { screen: string } } }).__mde?.screen().screen;
       const last = roots.filter((el) => el.getAttribute('data-testid') === name && shown(el)).pop() ?? null;
       // The route and the screen's own frame may both carry the screen's ID: the outer one is the screen.

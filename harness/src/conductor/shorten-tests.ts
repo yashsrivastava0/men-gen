@@ -12,7 +12,7 @@ import { sha256, writeAtomic } from '../core/index.ts';
 import { lastRecorded, type Parts } from './parts.ts';
 
 const SPEC = /\.(spec|test)\.tsx?$/;
-const LINE = /^(?:(?:SCR|FLW)-\d+(?:\.[\w-]+)*|(?:RUL|T|MSG)-\w+)$/;
+const LINE = /^(?:(?:SCR|FLW)-[A-Z]?\d+(?:\.[\w-]+)*|(?:RUL|T|MSG)-\w+)$/;
 
 /** The book lines a refused test names; a fault without one is about its whole file. */
 const linesOf = (f: FaultRecord): string[] => [...new Set([f.check, f.symbol ?? '', ...f.book_lines].filter((x) => LINE.test(x)))];

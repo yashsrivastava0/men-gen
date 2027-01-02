@@ -7,7 +7,7 @@ import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 
 const COMPARED = ['money', 'permission', 'saved data'];
-const NAMED = /\b(?:(?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+)/g;
+const NAMED = /\b(?:(?:SCR|FLW)-[A-Z]?\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+)/g;
 
 const SYSTEM = `You check tests of an app against its book. You get book lines and the test files that name them.
 For each book line decide whether the test that names it expects what the line says: amounts, dates, who may and may not, what is saved and what stays. Do not judge style, element names or how the test gets there.
