@@ -28,13 +28,16 @@ export function sortFault(p: Problem, screens: number): FaultRecord['sorted_as']
   return 'unsorted';
 }
 
+/** A check of code names a file, and a file of a screen is that screen's fault: without the screen nobody would be asked to repair it. */
+const screenOf = (p: Problem): string | null => p.screen ?? /^frontend\/screens\/([^/]+)\//.exec(p.file ?? '')?.[1] ?? null;
+
 export const faultsOf: CheckService['faultsOf'] = (problems, screen) => {
   const spread = new Map<string, Set<string>>();
   const groupOf = (p: Problem) => [p.file ?? '-', p.symbol ?? '-', codeOf(p)].join('|');
-  for (const p of problems) spread.set(groupOf(p), (spread.get(groupOf(p)) ?? new Set()).add(p.screen ?? screen ?? '-'));
+  for (const p of problems) spread.set(groupOf(p), (spread.get(groupOf(p)) ?? new Set()).add(screenOf(p) ?? screen ?? '-'));
   const out = new Map<string, ReturnType<CheckService['faultsOf']>[number]>();
   for (const p of sortProblems(problems)) {
-    const where = p.screen ?? screen;
+    const where = screenOf(p) ?? screen;
     const group = groupOf(p);
     const key = [where ?? '-', p.check, group].join('|');
     if (out.has(key)) continue;
