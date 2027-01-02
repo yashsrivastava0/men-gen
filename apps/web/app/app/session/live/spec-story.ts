@@ -24,6 +24,15 @@ export function specEvent(sent: unknown, seq: number): SpecEvent {
   return { seq, type: text(e.type), at: time(e.at), step: text(e.step), data: object(e.data) };
 }
 
+/** The folder of the approved book, and the command that builds the app from it. A practice plan is built in practice. */
+export function byHandOf(data: Json): { folder: string; command: string } | null {
+  const folder = text(data.book);
+  if (!folder) return null;
+  const quoted = `'${folder.replaceAll("'", "'\\''")}'`;
+  const live = data.offline === false ? "LLM_MODE=live " : "";
+  return { folder, command: `cd harness && ${live}node src/cli/main.ts build ${quoted}` };
+}
+
 /** After these Spec says nothing more until the run is asked to go on. */
 export const isLast = (e: SpecEvent): boolean =>
   e.type === "run.finished" || e.type === "run.partial" || e.type === "run.failed";
@@ -193,6 +202,7 @@ export class SpecStory {
         const hash = text(e.data.content_hash);
         const version = this.offered?.hash === hash ? this.offered.version : this.versionOf(hash);
         this.offered = null;
+        const byHand = byHandOf(e.data);
         return [
           { at, type: "approved", approval: { gate: "plan", version, hash, at, by: "You" } },
           {
@@ -201,7 +211,10 @@ export class SpecStory {
             handover: {
               to: "build",
               done: `Plan version ${version} approved and saved.`,
-              next: "The builder takes it from here. It is not connected yet, so your project ends with the plan for now.",
+              next: byHand
+                ? "The builder takes it from here. You start it yourself, with one command in a terminal."
+                : "The builder takes it from here. It is not connected yet, so your project ends with the plan for now.",
+              ...(byHand ? { byHand } : {}),
             },
           },
         ];

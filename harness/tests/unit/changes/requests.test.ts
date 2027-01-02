@@ -176,6 +176,15 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(w.state.task(task.id)).toMatchObject({ requests: 2, disputes: 1 });
     expect((await service.make(w.state.task(task.id), [item], go())).status).toBe('refused');
   });
+  it('the judge of a test of calls may change that test', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ role: 'calls', kind: 'calls', area: 'tasks' });
+    void service.make(task, [{ kind: 'test_wrong', what: 'line 35 looks at a promise', why: 'no handler can pass it', book_ref: 'OP-003' }], go());
+    await w.settleDown();
+    const [judge] = await service.tick();
+    expect(judge).toMatchObject({ role: 'test-writer', area: 'calls/tasks', lease: ['tests/calls/tasks/'] });
+  });
   it('a worker that asks for what the runtime does is told how, and nobody is started for it', async () => {
     const w = await world();
     const service = createRequests(w.deps);

@@ -25,7 +25,7 @@ it('every value a screen needs comes from a demo row and fits its type, or the a
 it('a field starts with what the book says, so a button that hands it on is taken by the next screen', () => {
   const made = practiceAnswers(book(), task({ role: 'screen', kind: 'screen', screen: 'SCR-002', screens: ['SCR-002'] }));
   const code = made.files.find((f) => f.path.endsWith('SCR-002/Screen.tsx'))!.content;
-  expect(code).toContain("const form = { size: typed.size ?? 'regular', milk: typed.milk ?? 'none', extra_shot: typed.extra_shot ?? false, vanilla: typed.vanilla ?? false, quantity: typed.quantity ?? 1 };");
+  expect(code).toContain("const form = { size: typed.size ?? ('regular' as const), milk: typed.milk ?? ('none' as const), extra_shot: typed.extra_shot ?? false, vanilla: typed.vanilla ?? false, quantity: typed.quantity ?? 1 };");
 });
 
 it('the second look at a screen differs from the first, also in an app where nobody signs in', () => {

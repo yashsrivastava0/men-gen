@@ -29,13 +29,15 @@ The script of the talk is one JSON file. Only ``messages`` is needed::
        {"about": "look:colours", "pick": ["part of a label"]},
        {"about": "sign in", "do": "you_decide"}],
      "otherwise": "you_decide",
+     "decide_rest_after": 3,
      "changes": [{"action": "set_feature", "target": "F03", "value": "later"}]}
 
 ``documents`` is a list of files the person uploads before the first message.
 
 ``about`` is searched (as a regular expression, upper and lower case the same) in the question, its intent and its needs, or
 is ``type:<card type>`` or ``look:<look question>``. The first answer that fits is taken; the list ``questions`` of the
-result shows every question and what was answered, so one sees which question the script did not expect. ``changes`` are
+result shows every question and what was answered, so one sees which question the script did not expect. After
+``decide_rest_after`` answers the person presses "Decide the rest for me" (0, or left out: never). ``changes`` are
 touches on the approval page (``domain/events.PackageAction``), applied one after the other when the package is written.
 
 When the status is ``done``, ``<work>/out`` holds ``package.md`` (to read), ``package.json``, ``brief.json``, ``view.json``
@@ -138,6 +140,9 @@ class Script(BaseModel):
     documents: list[str] = Field(default_factory=list)  # paths, uploaded before the first message
     answers: list[ScriptAnswer] = Field(default_factory=list)
     otherwise: Literal["you_decide", "recommended", "skip"] = "you_decide"
+    decide_rest_after: int = Field(
+        default=0, ge=0
+    )  # so many answers, then "Decide the rest for me"
     changes: list[dict[str, Any]] = Field(default_factory=list)
 
 
@@ -274,12 +279,18 @@ async def talk(
         form = forms[-1]
         done.add(form["batch_id"])
         cards = [Card.model_validate(c) for g in form["groups"] for c in g["cards"]]
+        left = script.decide_rest_after - len(asked)
+        enough = script.decide_rest_after > 0 and left <= len(cards)
+        cards = cards[:left] if enough else cards
         answers = [reply(script, c) for c in cards]
         for card, item in zip(cards, answers, strict=True):
             asked.append({"question": card.question, **item.model_dump(exclude_defaults=True)})
         await conv.send(
             BatchAnswer(
-                event_id=f"evt_form{len(done):02d}", batch_id=form["batch_id"], answers=answers
+                event_id=f"evt_form{len(done):02d}",
+                batch_id=form["batch_id"],
+                answers=answers,
+                decide_rest=enough,
             )
         )
     async with service.store.begin(conv.caller.tenant_id) as uow:

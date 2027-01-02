@@ -13,8 +13,10 @@ import ast
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 import yaml
@@ -204,6 +206,24 @@ def _load(path: Path, name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def test_dev_db_never_runs_docker(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Docker on the owner's computer belongs to other projects: with no PostgreSQL the script says what to do."""
+    dev_db = _load(ROOT / "scripts" / "dev_db.py", "dev_db_without_docker")
+    ran: list[Any] = []
+    monkeypatch.setattr(dev_db, "is_up", lambda timeout=1.0: False)
+    monkeypatch.setattr(dev_db, "find_bin", lambda: None)
+    monkeypatch.setattr(dev_db.subprocess, "run", lambda *a, **k: ran.append(a))
+    monkeypatch.setitem(sys.modules, "pgserver", None)
+    assert dev_db.main(["dev_db.py", "up"]) == 1
+    assert ran == []
+    said = capsys.readouterr().out
+    assert "install PostgreSQL" in said and "Docker is never used" in said
+    source = (ROOT / "scripts" / "dev_db.py").read_text(encoding="utf-8")
+    assert 'find_exe("docker")' not in source and '"compose"' not in source
 
 
 def test_dev_db_resolves_git_to_an_absolute_path_found_on_path_only(

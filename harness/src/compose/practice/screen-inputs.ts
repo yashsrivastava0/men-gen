@@ -51,7 +51,9 @@ export function kindOf(model: AppModel, s: ScreenModel, scope: ScreenScope, name
   }
   // a choice that must be made stands on the value of the book, else on its first one: the next screen refuses an empty one
   const chosen = field === 'choice' ? choices.find((c) => c === input.starts_as.trim()) ?? (input.required ? choices[0] : undefined) : undefined;
-  return { ...base, type: 'string', empty: chosen === undefined ? emptyOf('text') : q(chosen) };
+  // a choice keeps the values it may have as its type: the next screen and its call take no other text
+  if (field === 'choice' && choices.length) return { ...base, type: [...choices, ''].map(q).join(' | '), empty: `(${q(chosen ?? '')} as const)` };
+  return { ...base, type: 'string', empty: emptyOf('text') };
 }
 
 function labelOf(model: AppModel, thing: string): string | null {
@@ -98,7 +100,7 @@ export function fieldOf(id: string, name: string, label: string, kind: InputKind
         const word = words.named(new RegExp(`(^|[._])${wordsOf(c).join('_')}$`));
         return `{ value: ${q(c)}, label: ${word ? `say(${q(word)})` : q(c.replaceAll('_', ' '))} }`;
       });
-      return `<Choice ${head} options={[${options.join(', ')}]} value={${value} ? [${value}] : []} onChange={${set(`next[0] ?? ''`)}} />`;
+      return `<Choice ${head} options={[${options.join(', ')}]} value={${value} ? [${value}] : []} onChange={${set(`(next[0] ?? '') as Typed[${q(name)}]`)}} />`;
     } break;
     case 'reference': if (kind.options) return `<Picker ${head} options={${kind.options}} value={${value}} onChange={${set('next')}} />`; break;
     case 'long_text': return `<LongField ${head}${more} value={${value}} onChange={${set('next')}} />`;

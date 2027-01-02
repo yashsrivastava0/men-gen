@@ -2,7 +2,7 @@
 import { mainJourneys, momentScreen, specialStyle } from '../../checks/moments.ts';
 import type { ActionRecord, AppModel, FieldType, ScreenModel, TaskRecord } from '../../contracts/index.ts';
 import { fullId } from '../../generators/app/ids.ts';
-import { needsOf } from '../../generators/app/routes.ts';
+import { choicesHanded, needsOf } from '../../generators/app/routes.ts';
 import { placesOf } from './once.ts';
 import { fieldOf, kindOf, type InputKind } from './screen-inputs.ts';
 import { emptyOf, ScreenScope, shown, Words, type Here, type ListRef } from './screen-values.ts';
@@ -187,7 +187,10 @@ function jumpOf(model: AppModel, scope: ScreenScope, to: string, given: Record<s
   const values: string[] = [];
   for (const need of needsOf(place)) {
     const found = (given[need.name] ? scope.value(given[need.name]!, here) : null) ?? (need.required ? scope.byName(need.name, here) : null);
-    if (found) values.push(`${key(need.name)}: ${found.code} ?? ${need.required ? emptyOf(need.type) : 'undefined'}`);
+    // nothing chosen yet is no value the next screen knows: the first one goes along then, as it does to a call
+    const [first] = need.type === 'choice' ? choicesHanded(model, place.screen, need.name) : [];
+    if (found && first !== undefined) values.push(`${key(need.name)}: ${found.code} || ${need.required ? q(first) : 'undefined'}`);
+    else if (found) values.push(`${key(need.name)}: ${found.code} ?? ${need.required ? emptyOf(need.type) : 'undefined'}`);
     else if (need.required) return null;
   }
   return `go.${place.route}(${values.length ? `{ ${values.join(', ')} }` : needsOf(place).length ? '{}' : ''})`;

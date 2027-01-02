@@ -1,5 +1,5 @@
 # PostgreSQL for CI and machines where Docker is usable. Port 54329 on purpose (5432 is often taken).
-# On the primary dev box Docker is paused, so scripts/dev_db.py runs a private local cluster instead.
+# No script of this repository starts it: scripts/dev_db.py runs a private local cluster and never uses Docker.
 services:
   postgres:
     image: postgres:16-alpine

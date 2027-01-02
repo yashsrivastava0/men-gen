@@ -69,6 +69,10 @@ function fitting(model: AppModel, made: ts.CallExpression, title: string, screen
   return name && !screen ? `"${model.calls[name]!.id} "` : `the line, such as ${screen ?? 'SCR-…'}.t1`;
 }
 
+// what a world, its calls, a phone and a part on it answer later
+const LATER = /^(data|call|screen|now|innerText|textContent|inputValue|count|isVisible|isHidden|isEnabled|isDisabled|isChecked|getAttribute|allInnerTexts|allTextContents|evaluate)$/;
+const answersLater = (e: ts.Expression): boolean => ts.isCallExpression(e) && ts.isPropertyAccessExpression(e.expression) && LATER.test(e.expression.name.text);
+
 /** A row has no ID of its own: it is named by the button in it. */
 function rowHint(model: AppModel, id: string): string {
   const screen = model.screens[id.split(':')[0]!.split('.')[0]!];
@@ -113,6 +117,7 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       const name = dotted(n.expression);
       const last = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : name;
       const arg = n.arguments[0];
+      if (name === 'expect' && arg && answersLater(arg) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
       if (/^(test|it|describe|test\.describe)\.(only|skip|fixme|todo|fail)$/.test(name)) say(path, file.line(n), `${name} is not allowed. Every test runs.`);
       if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);

@@ -86,12 +86,23 @@ export function navigationOf(model: AppModel): NavigationSpec {
 
 const VALUE_TYPES: Partial<Record<FieldType, string>> = { whole_number: 'number', number: 'number', yes_no: 'boolean', money: 'unknown', place: 'unknown', record: 'unknown' };
 
+/** The values a page may be handed for a choice: those its own call takes, else those of the page it hands the choice on to. */
+export function choicesHanded(model: AppModel, screen: ScreenModel, name: string, seen: string[] = []): string[] {
+  const actions = Object.values(screen.actions);
+  const from = (record: Record<string, string>): string[] => Object.entries(record).filter(([, source]) => source === `route.${name}` || source === name).map(([to]) => to);
+  const own = actions.flatMap((a) => from(a.sends).flatMap((field) => model.calls[a.call]?.in[field]?.choices ?? []));
+  if (own.length) return [...new Set(own)];
+  const on = actions.flatMap((a) => {
+    const next = model.screens[a.leads_to];
+    return next && !seen.includes(next.id) ? from(a.hands_over).flatMap((need) => choicesHanded(model, next, need, [...seen, screen.id])) : [];
+  });
+  return [...new Set(on)];
+}
+
 /** A choice handed from page to page is one of the values its call takes: as plain text every page had to turn it back. */
 function valueType(model: AppModel, screen: ScreenModel, need: Need): string {
-  if (need.type !== 'choice') return VALUE_TYPES[need.type] ?? 'string';
-  const choices = Object.values(screen.actions).flatMap((a) => Object.entries(a.sends)
-    .filter(([, from]) => from === `route.${need.name}` || from === need.name).flatMap(([field]) => model.calls[a.call]?.in[field]?.choices ?? []));
-  return choices.length ? union([...new Set(choices)]) : 'string';
+  const choices = need.type === 'choice' ? choicesHanded(model, screen, need.name) : [];
+  return choices.length ? union(choices) : VALUE_TYPES[need.type] ?? 'string';
 }
 
 /** The word for the sentence the book quotes in `when_missing`; only a page that needs a value can miss one. */

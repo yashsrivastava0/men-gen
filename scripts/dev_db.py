@@ -1,9 +1,9 @@
 """Local PostgreSQL for development and tests (brief 6.3, decision D-003).
 
-Ladder: (0) already reachable on MDE_PG_PORT -> use it; (1) Docker, only if the daemon answers
-(never unpause/restart Docker Desktop); (2) a PRIVATE cluster from local PostgreSQL binaries
-(initdb into <main repo>/data/pg, port 54329, trust auth, 127.0.0.1 only); (3) ``pgserver``.
-Never SQLite. Never port 5432 (it belongs to other projects on this machine).
+Ladder: (0) already reachable on MDE_PG_PORT -> use it; (1) a PRIVATE cluster from local PostgreSQL binaries
+(initdb into <main repo>/data/pg, port 54329, trust auth, 127.0.0.1 only); (2) ``pgserver``.
+Never Docker, not even to ask whether it runs. Never SQLite. Never port 5432. Docker and that port belong to
+other projects on this machine.
 
 Usage: python scripts/dev_db.py [up|down|reset|status|url]
 """
@@ -31,7 +31,7 @@ IS_WIN = os.name == "nt"
 def find_exe(name: str) -> str | None:
     """Absolute path of an executable found on PATH only (never the current directory).
 
-    A bare ``git`` / ``docker`` is resolved by ``subprocess`` and ``shutil.which`` against the
+    A bare ``git`` is resolved by ``subprocess`` and ``shutil.which`` against the
     CURRENT DIRECTORY first on Windows, so a ``git.exe`` planted in a checkout would run. Empty and
     relative PATH entries (which mean "the current directory") are skipped.
     """
@@ -47,7 +47,6 @@ def find_exe(name: str) -> str | None:
 
 
 GIT = find_exe("git")  # found once; main_root() runs at import time
-DOCKER = find_exe("docker")
 
 
 def main_root() -> Path:
@@ -117,28 +116,6 @@ def _run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, capture_output=True, text=True, **kw)  # type: ignore[call-overload]
 
 
-def docker_usable() -> bool:
-    if DOCKER is None:
-        return False
-    try:
-        # `docker ps` needs a live (and unpaused) daemon; `docker info` can exit 0 when paused.
-        r = _run([DOCKER, "ps", "-q"], timeout=15)
-    except Exception:
-        return False
-    return r.returncode == 0
-
-
-def up_docker() -> bool:
-    if DOCKER is None:
-        return False
-    compose = Path(__file__).resolve().parent.parent / "docker-compose.yml"
-    r = _run([DOCKER, "compose", "-f", str(compose), "up", "-d", "postgres"], timeout=180)
-    if r.returncode != 0:
-        print("docker compose failed:", r.stderr.strip()[:300])
-        return False
-    return wait_up()
-
-
 def ensure_local_cluster(bin_dir: Path) -> bool:
     exe = ".exe" if IS_WIN else ""
     if not (DATA_DIR / "PG_VERSION").exists():
@@ -186,14 +163,6 @@ def cmd_up() -> int:
         print(f"postgres already reachable on {HOST}:{PORT}")
         ensure_database(None)
         return 0
-    if docker_usable():
-        print("docker is usable: docker compose up -d postgres")
-        if up_docker():
-            ensure_database(None)
-            print(f"ready: {URL}")
-            return 0
-    else:
-        print("docker unavailable or paused (left untouched); using local binaries")
     bin_dir = find_bin()
     if bin_dir and ensure_local_cluster(bin_dir):
         ensure_database(bin_dir)
@@ -207,7 +176,11 @@ def cmd_up() -> int:
         return 0
     except ImportError:
         print(
-            "No PostgreSQL available: install Docker, PostgreSQL 16+, or `uv pip install pgserver`."
+            "No PostgreSQL found on this computer. Do one of these, then run this command again:\n"
+            "  - install PostgreSQL 16 or newer (Mac: `brew install postgresql@16`, Linux: `apt-get install postgresql`)\n"
+            "  - run `uv pip install pgserver`, which brings its own\n"
+            "  - set MDE_PG_BIN to the `bin` folder of a PostgreSQL you already have\n"
+            "Docker is never used, also when it is running."
         )
         return 1
 
@@ -221,7 +194,9 @@ def cmd_down() -> int:
             (r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr) else "stopped"
         )
     elif is_up():
-        print("postgres is up but not managed by this script (docker?); leaving it alone")
+        print(
+            "postgres is up but not managed by this script (started by something else); leaving it alone"
+        )
     return 0
 
 

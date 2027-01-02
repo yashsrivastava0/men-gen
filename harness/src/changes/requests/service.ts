@@ -301,9 +301,11 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
   async function disputeTask(r: RequestRecord): Promise<Partial<TaskRecord>> {
     const item = r.items[0]!;
     const lease = await disputedFolders(r);
+    const area = r.screen ? null : lease[0]!.replace(/^tests\/|\/$/g, '');
+    const of = r.screen ?? (area!.startsWith('calls/') ? `the ${area!.slice(6)} calls` : `the ${area}`);
     return {
-      kind: 'tests', role: 'test-writer', screen: r.screen, area: r.screen ? null : lease[0]!.replace(/^tests\/|\/$/g, ''), priority: 0,
-      lease, title: r.items.length > 1 ? `Are ${r.items.length} tests of ${r.screen ?? 'the journeys'} right?` : `Is the test for ${nameOf(item)} right?`,
+      kind: 'tests', role: 'test-writer', screen: r.screen, area, priority: 0,
+      lease, title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
         requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen },
         goal: 'Judge the test against the book line only. Wrong: change it, same line number, and it must still fail on the placeholder. Its starting data belongs to the test: one that looks for rows nobody wrote is wrong, and gets rows of its own. Right: leave it and say why in done.summary.',

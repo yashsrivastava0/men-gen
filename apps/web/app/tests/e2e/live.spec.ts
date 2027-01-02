@@ -1,6 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { type StandIn, standIn } from "../stand-in";
 import { IDEA } from "../stand-in/compass";
+import { BOOK } from "../stand-in/runs";
 import { pageProblems, startWith } from "./help";
 
 // A project with our agents instead of a recording. Each test has agents of its own that play saved practice
@@ -76,6 +77,11 @@ test("from an own idea to the approved plan, with what our agents say", async ({
   await expect(page).toHaveURL(/\/plan(\?|$)/);
   await button(page, "Approve the plan").click();
   await expect(conversation(page).getByText("Plan version 1 approved and saved.")).toBeVisible();
+  // what builds the app: the folder of the plan and the command, to copy
+  const next = page.getByRole("region", { name: "What happens now" });
+  await expect(next).toContainText(`cd harness && LLM_MODE=live node src/cli/main.ts build '${BOOK}'`);
+  await expect(next.getByRole("button", { name: "Copy: The folder of your plan" })).toBeVisible();
+  await expect(next).not.toContainText("not connected");
   // each approval left this page once, and so did each start
   expect([agents.compass.times(/\/gate$/), agents.spec.times(/\/g2$/)]).toEqual([2, 1]);
   expect([agents.research.times(/\/runs$/), agents.spec.times(/\/api\/runs$/)]).toEqual([1, 1]);

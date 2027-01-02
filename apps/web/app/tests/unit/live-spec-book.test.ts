@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ByHand } from "~/components/build";
 import { changesOf } from "~/components/plan/book/choice";
 import { Looks } from "~/components/plan/book/Looks";
 import { OfferRow, Question } from "~/components/plan/book/Parts";
@@ -233,6 +234,36 @@ describe("a build book, from the start to the yes with a change between", () => 
     const state = reduce(emptyState(), numbered([...written, ...again, ...yes]));
     expect(state.approvals.plan?.version).toBe(2);
     expect(state.work).toBeNull();
+  });
+});
+
+describe("the plan is approved: what builds it", () => {
+  const handover = (data: Record<string, unknown>) =>
+    tell(new SpecStory(), [event("run.finished", { content_hash: HASH, ...data })], HASH).flatMap((e) =>
+      e.type === "handover" ? [e.handover] : [],
+    )[0];
+
+  it("shows the folder of the book and the command, live only for a plan that was written live", () => {
+    const folder = "/work/it's here/run_1/book";
+    expect(handover({ book: folder, offline: false })?.byHand).toEqual({
+      folder,
+      command: "cd harness && LLM_MODE=live node src/cli/main.ts build '/work/it'\\''s here/run_1/book'",
+    });
+    expect(handover({ book: folder, offline: true })?.byHand?.command).not.toContain("LLM_MODE");
+    expect(handover({ book: folder })?.next).not.toContain("not connected");
+  });
+
+  it("says that there is no builder when Spec names no folder", () => {
+    expect(handover({})?.byHand).toBeUndefined();
+    expect(handover({})?.next).toContain("not connected");
+  });
+
+  it("stands on the page as text, never as markup", () => {
+    const page = renderToStaticMarkup(
+      createElement(ByHand, { folder: "/a/<b>book</b>", command: "build '/a/<b>book</b>'", saved: true }),
+    );
+    expect(page).toContain("/a/&lt;b&gt;book&lt;/b&gt;");
+    expect(page).toContain("Open a terminal");
   });
 });
 

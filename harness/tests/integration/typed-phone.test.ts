@@ -102,7 +102,7 @@ beforeAll(async () => {
   await change('SCR-002', [
     ["from '@runtime';", "from '@runtime';\nimport { phone } from '@runtime';\nimport { useEffect, useState } from 'react';"],
     ["const me = useShared('me');", "const me = useShared('me');\n  const [off, setOff] = useState(false);\n  useEffect(() => { void phone.location.status().then((now) => setOff(now === 'blocked')); }, []);"],
-    ['      <ButtonBase testID="SCR-002.sign_out"', `      {off ? <Txt testID="SCR-002.no_place">Your place is off.</Txt> : null}\n      ${button('SCR-002', 'near', '() => { void phone.location.ask(); }')}\n      <ButtonBase testID="SCR-002.sign_out"`],
+    ['      {me?.name ? <Txt testID="SCR-002.hello">', `      {off ? <Txt testID="SCR-002.no_place">Your place is off.</Txt> : null}\n      ${button('SCR-002', 'near', '() => { void phone.location.ask(); }')}\n      {me?.name ? <Txt testID="SCR-002.hello">`],
   ]);
   // SCR-003: breaks when the place is refused; and with room for the keyboard taken, something lies over its field
   await change('SCR-003', [

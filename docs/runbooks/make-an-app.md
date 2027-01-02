@@ -36,12 +36,14 @@ if nobody will be there to answer its questions.
    uv run python scripts/flow.py
    ```
 
-   Real models (costs money). The three limits raise what the agents may still spend; they are your money, so change the
-   numbers as you like:
+   Real models on Meta (costs money; **not run yet**). The limits are your money, so change the numbers as you like:
 
    ```bash
    LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 LLM_BUDGET_USD=8.00 SPEC_LIVE_BUDGET_USD=10.00 SPEC_TRIPWIRE_USD=9.50 uv run python scripts/flow.py --memory
    ```
+
+   `MODEL_ROUTES` names one model for every agent. Expect roughly USD 0.15 to 0.35 for the questions and the Brief, and 1
+   to 2 for the plan of a 12-screen app; what Research costs on Meta nobody has measured.
 
    Without those two `SPEC_` settings a live Spec run is refused today: its record already holds USD 4.84 of 5.00.
 
@@ -52,8 +54,20 @@ if nobody will be there to answer its questions.
 4. Read the Brief and press **Approve the Brief**.
 5. Research runs. When it ends, press **Write my plan**.
 6. In live mode it first says what the plan will cost; press **Yes, write it**.
-7. Pick one of the looks, then press **Approve the plan**. The page then says the builder is not connected: the website
-   ends here, and the next steps are the commands below.
+7. Pick one of the looks, then press **Approve the plan**. The page then shows the folder of the book and the command that
+   builds the app, each with a button to copy it. The website ends here; the rest happens in the terminal.
+
+### The questions without the website
+
+One scripted talk about a village bread oven, which ends with "Decide the rest for me" (practice: seen working 2027-01-02;
+on Meta **not run yet**, about USD 0.15 to 0.35 and 10 to 20 minutes). For your own idea use the website.
+
+```bash
+LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 LLM_BUDGET_USD=1.00 COMPASS_LIVE_BUDGET_USD=0.60 uv run python -m evals.compass.live_talk short --limit 0.50
+```
+
+Without the variables in front it is the free practice. It writes `data/package-talks/short/out/export.json`, which the next
+part takes as `<export>`.
 
 ### From a saved Compass export, without the website
 
@@ -69,7 +83,7 @@ It prints the run folder; the book is `<run folder>/book`. The command approves 
 itself, as a test. For real models leave out `--offline` and put the switch, the model and **Spec's own limits** in front:
 
 ```bash
-LLM_MODE=live MODEL_ROUTES=<model> SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.75 uv run python -m mde_spec_agent bench run --input <export> --no-research
+LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.75 uv run python -m mde_spec_agent bench run --input <export> --no-research
 ```
 
 `LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.

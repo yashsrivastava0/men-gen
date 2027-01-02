@@ -89,6 +89,12 @@ describe('answer', () => {
     await run(['answer', 'demo', 'stop', '--question', 'task:tsk_1'], ctx);
     expect(demo.acts).toEqual([{ do: 'answer', question: 'tsk_2.q1', text: 'Blue, please' }, { do: 'answer', question: 'task:tsk_1', text: 'Stop' }]);
   });
+  it('the words of an option that only one question offers need no --question; a number does', async () => {
+    open('preview1', ask('preview1', ['Approve and build the backend', 'I want changes']), ask('q_chg_1', ['How it looks', 'What it says']));
+    expect(await run(['answer', 'demo', '1'], ctx)).toBe(6);
+    await run(['answer', 'demo', 'how it looks'], ctx);
+    expect(demo.acts).toEqual([{ do: 'answer', question: 'q_chg_1', text: 'How it looks' }]);
+  });
   it('does not let a loose text use up a card that needs one of its options', async () => {
     open('preview1', ask('preview1', PREVIEW1));
     expect(await run(['answer', 'demo', 'make the letters bigger'], ctx)).toBe(6);

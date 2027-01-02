@@ -1,10 +1,10 @@
 import { motion } from "motion/react";
-import { type CSSProperties, useEffect } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
-import { buttonClass } from "~/components/ui/Button";
+import { Button, buttonClass } from "~/components/ui/Button";
 import { Segmented } from "~/components/ui/bits";
 import { useTight } from "~/lib/media";
 import { EASE, TIME } from "~/lib/motion";
@@ -177,12 +177,58 @@ function OneAtATime() {
   );
 }
 
+/** The plan is approved and the builder is started in a terminal: the folder it needs and the command. */
+export function ByHand({ folder, command, saved }: { folder: string; command: string; saved: boolean }) {
+  return (
+    <section aria-label="What happens now" className="paper sheet w-full max-w-[460px] px-6 py-6">
+      <h2 className="t-head">Build your app</h2>
+      <p className="t-body mt-2 text-ink-soft">
+        {saved && "Your plan is approved and saved. "}
+        Open a terminal in the folder of Mobigen and run this command. It says what the build will cost,
+        builds your app and opens it in the browser.
+      </p>
+      <Copyable label="The command" text={command} />
+      <Copyable label="The folder of your plan" text={folder} />
+    </section>
+  );
+}
+
+function Copyable({ label, text }: { label: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // the browser said no; the text can still be selected
+    }
+  };
+  return (
+    <div className="mt-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="t-label">{label}</p>
+        <Button size="sm" onClick={() => void copy()} aria-label={`Copy: ${label}`}>
+          {copied ? "Copied" : "Copy"}
+        </Button>
+      </div>
+      <code className="t-small mt-1 block select-all break-all text-ink-soft">{text}</code>
+    </div>
+  );
+}
+
 /** The plan is approved and nobody builds it yet: say so, and show where it would happen. */
 function NoBuilder() {
   const { to, readOnly, narrow } = usePage();
   const approved = useStudio((s) => Boolean(s.approvals.plan));
   const screens = useStudio((s) => s.plan?.doc?.screens.filter((x) => x.release === "first").length ?? 0);
-  const words = (
+  const byHand = useStudio((s) => {
+    const last = s.chat.findLast((e) => e.kind === "handover" && e.handover.to === "build");
+    return approved && last?.kind === "handover" ? last.handover.byHand : undefined;
+  });
+  const words = byHand ? (
+    <ByHand {...byHand} saved={narrow} />
+  ) : (
     <section aria-label="What happens now" className="paper sheet w-full max-w-[340px] px-6 py-6">
       <h2 className="t-head">Here your app gets built</h2>
       <p className="t-body mt-2 text-ink-soft">

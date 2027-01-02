@@ -181,6 +181,10 @@ def test_without_a_look_the_recommended_one_is_taken_and_said(client: TestClient
     assert client.post(f"/api/runs/{run_id}/g2", json={"content_hash": ""}).status_code == 409
     yes = client.post(f"/api/runs/{run_id}/g2", json={"content_hash": snap["content_hash"]}).json()
     assert yes["look"] == 2 and yes["look_chosen_by"] == "recommended"
+    store = client.app.state.service.store  # type: ignore[attr-defined]
+    last = store.events(run_id)[-1]  # the website shows where the book lies
+    assert last.type == "run.finished" and last.data["offline"] is True
+    assert (Path(last.data["book"]) / "records.json").is_file()
 
 
 def test_a_change_that_was_stopped_goes_on_after_resume(client: TestClient, small) -> None:
