@@ -28,6 +28,12 @@ app. Backend on a real database, change wishes, going back, dark theme and large
 ### Other checks on the final code
 
 Practice walk of the gym app, build to database: 6 of 6 steps (2027-01-02).
+The golden plant shop builds 10 of 10 screens in practice mode (2027-01-02); practice tests show that calls are sent
+and failures told, not the book's test lines.
+
+Open, needs a decision: `BK-permission` (`harness/src/checks/book/index.ts`) rejects a signed-in write that never uses
+`me` when the book says whose rows it touches. For the shop's `moveOrder` the book says "any open order", and a real
+model that obeys the check would lock staff out. Changing it loosens a check, so it was left.
 
 ## Money on the cloud
 
@@ -143,7 +149,7 @@ builds off the Mac. Real-model builds refuse on Linux until the harness has a Li
 | D4 | Five wishes, going back, backend, restart | **not done** with Claude; practice walk passed |
 | D5 | 4+ screens at once, first preview a third faster | **shown** (33.7 min against more than 53.9) |
 | D6 | A real agent 3 book passes `check` | **not met**: needs a new agent 3 run (below, H) |
-| D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; not built |
+| D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; practice build: **10 of 10 screens, no fault** (about 20 minutes, up to the whole-app phase); not built live |
 | D8 | Every item done or written down | open items are in the tables here |
 
 ## Items

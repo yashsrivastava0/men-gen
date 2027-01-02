@@ -28,6 +28,7 @@ export interface Sent { url: string; method: string; headers: Record<string, str
 interface Options { phone?: ReturnType<typeof memoryKept>; slot?: string; start?: string; calls?: Record<string, CallSpec>; shared?: Record<string, SharedSpec> }
 export function fake(o: Options = {}) {
   const sent: Sent[] = [];
+  const logged: string[] = []; // what the log sent home
   let real = Date.parse(o.start ?? '2027-04-20T08:00:00Z');
   const phone = o.phone ?? memoryKept();
   const rt = createRuntime({
@@ -36,7 +37,7 @@ export function fake(o: Options = {}) {
     keep: { asked: (value: { count?: number }) => ((value.count ?? 0) > 2 ? 'empty' : 'keep') } as never,
     timers: { realNow: () => real, setTimer: () => 0, clearTimer: () => {} },
     fetch: (url, init) => new Promise((resolve, reject) => {
-      if (url.endsWith('/_log')) return resolve({ ok: true, status: 200, text: async () => '' });
+      if (url.endsWith('/_log')) return logged.push(init.body ?? ''), resolve({ ok: true, status: 200, text: async () => '' });
       sent.push({
         url, method: init.method, headers: init.headers, body: init.body,
         answer: async (a) => {
@@ -49,5 +50,5 @@ export function fake(o: Options = {}) {
     }),
   });
   rt.clock.hold();
-  return { rt, sent, phone, moveReal: (ms: number) => { real += ms; } };
+  return { rt, sent, logged, phone, moveReal: (ms: number) => { real += ms; } };
 }

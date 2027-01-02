@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { checkCall, checkKit, checkScreen } from '../../../src/checks/book/index.ts';
 import { openSource } from '../../../src/checks/source.ts';
+import { onlyByTouch } from '../../../src/checks/typed/index.ts';
 import { handlerOf } from '../../../src/compose/practice/calls.ts';
 import { practiceAnswers } from '../../../src/compose/practice/index.ts';
 import { bookSchema } from '../../../src/intake/book-schema.ts';
@@ -61,4 +62,28 @@ it('the check against the book finds nothing in any call, part or screen: a prac
   for (const s of Object.values(model.screens)) found.push(...checkScreen(model, s, files.filter((f) => f.screen === s.id && /\.tsx?$/.test(f.view.path)).map((f) => f.view)));
   expect(files.length).toBeGreaterThan(20);
   expect(found.map((p) => `${p.check} ${p.file}: ${p.message}`)).toEqual([]);
+});
+
+it('a mode no starting state can show has a test that touches, and proves it by what was sent', () => {
+  const modes = Object.keys(model.screens['SCR-002']!.modes);
+  expect(modes.length).toBe(3);
+  const files = written('SCR-002');
+  for (const mode of modes) {
+    expect(onlyByTouch(model, 'SCR-002', mode)).toBe(true);
+    expect(Object.keys(files)).not.toContain(`${mode}.json`);
+    const body = files['screen.spec.ts']!.split("test('").find((x) => x.startsWith(`SCR-002.mode.${mode} `));
+    expect(body).toContain("world.calls('requestCode')");
+    expect(body).toContain(`toBe('${mode === 'error' ? 'server' : 'ok'}')`);
+  }
+});
+
+it('the second look at the page of the staff is not by a customer, who may not open it', () => {
+  expect(JSON.parse(written('SCR-010')['second.json']!)).toMatchObject({ user: 'per-meera', base: 'full' });
+  expect(JSON.parse(written('SCR-005')['second.json']!)).toMatchObject({ user: 'per-rohan' });
+});
+
+it('no button of a row is pressed where the demo data has no such row', () => {
+  const none = { ...model, demo: { ...model.demo, rows: model.demo.rows.filter((r) => r.thing !== 'MyPlant' && r.thing !== 'Watering') } };
+  const made = practiceAnswers(none, task({ role: 'test-writer', kind: 'tests', screen: 'SCR-008' })).files;
+  expect(made.find((f) => f.path.endsWith('/screen.spec.ts'))!.content).not.toContain('SCR-008.water:');
 });

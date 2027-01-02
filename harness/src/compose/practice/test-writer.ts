@@ -1,5 +1,6 @@
 /** The test writer: one test for the main action of a screen and one for each named failure (design 7.7, 7.8). */
 import { neededTests, seldomButtons } from '../../checks/checklist.ts';
+import { onlyByTouch } from '../../checks/typed/index.ts';
 import type { ActionRecord, AppModel, ScreenModel, TaskRecord } from '../../contracts/index.ts';
 import { fullId } from '../../generators/app/ids.ts';
 import { kindOf } from './screen-inputs.ts';
@@ -46,7 +47,7 @@ export function proofOfWork(model: AppModel, s: ScreenModel): { state: Record<st
   if (action && typing) {
     const target = touched(model, scope, action, on.pick, (own ?? ready).route.values);
     const id = fullId(s.id, name!);
-    body = [...typing, `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
+    body = [...typing, `  await phone.id(${q(typeof target !== 'string' ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
       `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"];
   } else if (shown) body = shown.body;
   else if (jump) body = goesOn(model, s, scope, jump, on);
@@ -106,7 +107,7 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
     const opened = main?.state.route.values ?? on.values;
     const target = touched(model, scope, action, on.pick, opened);
     const typing = typeAll(model, s, scope, action, startsFilled(model, s, opened));
-    const press = [...(typing ?? []), `  await phone.id(${q(target === null ? id : `${id}:${target}`)}).click();`, '  await world.idle();'];
+    const press = [...(typing ?? []), `  await phone.id(${q(typeof target !== 'string' ? id : `${id}:${target}`)}).click();`, '  await world.idle();'];
     if (typing) add(id, `sends ${action.call} once`, [...press, `  const sent = await world.calls(${q(action.call)});`, '  expect(sent.length).toBe(1);', "  expect(sent[0]!.result).toBe('ok');"]);
     let made = 0;
     for (const [f, failure] of sorted(action.failures)) {
@@ -120,6 +121,11 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
         goes ? `  expect((await phone.screen()).screen).toBe(${q(failure.leads_to)});` : `  await expect(phone.id(${q(`${id}.${failure.code}`)})).toBeVisible();`,
       ]);
     }
+  }
+  for (const mode of Object.keys(s.modes).sort()) {
+    const body = onlyByTouch(model, s.id, mode) ? touchTest(model, s, scope, mode, startsFilled(model, s, main?.state.route.values ?? on.values), on.pick,
+      (a) => a === name || !buttonState(model, s, a, state, on.pick)) : null; // the others need a world of their own
+    if (body) add(`${s.id}.mode.${mode}`, 'comes by touching', body);
   }
   const shown = shownProof(model, s, scope, on.user);
   if (!tests.length && shown) add(s.id, shown.says, shown.body);
@@ -198,16 +204,44 @@ function buttonState(model: AppModel, s: ScreenModel, name: string, ready: Ready
   return { named, state };
 }
 
+/**
+ * The way to a mode that only a press brings ("a code was sent"): the button whose own sentence it shows, else one that
+ * stays on the page. An error comes from a call that fails. A practice page draws the parts of all modes at once, so what
+ * was sent is the proof that the touch did it. Null when no button that sends something can be pressed by a plain test.
+ */
+function touchTest(model: AppModel, s: ScreenModel, scope: ScreenScope, mode: string, prefilled: boolean, pick: Pick, here: (action: string) => boolean): string[] | null {
+  const parts = Object.entries(s.parts).filter(([, p]) => p.modes.includes(mode));
+  const ways = ordered(s).filter(here).flatMap((name) => {
+    const action = s.actions[name]!;
+    const call = model.calls[action.call];
+    const typing = call?.writes && touched(model, scope, action, pick) !== undefined ? typeAll(model, s, scope, action, prefilled) : null;
+    return call && typing ? [{ name, action, call, typing }] : [];
+  });
+  const way = ways.find((w) => w.action.says && parts.some(([, p]) => p.says.trim() === w.action.says.trim()))
+    ?? ways.find((w) => !away(model, s, w.action.leads_to)) ?? ways[0];
+  if (!way) return null;
+  const id = fullId(s.id, way.name);
+  const target = touched(model, scope, way.action, pick);
+  const code = /error|fail|refus|wrong/i.test(mode) ? Object.keys(way.call.errors).sort().find((c) => /^server/.test(c)) ?? Object.keys(way.call.errors).sort()[0] : undefined;
+  return [
+    ...(code ? [`  await world.fail(${q(way.action.call)}, ${q(code)});`] : []), ...way.typing,
+    `  await phone.id(${q(typeof target !== 'string' ? id : `${id}:${target}`)}).click();`, '  await world.idle();',
+    `  const sent = await world.calls(${q(way.action.call)});`, '  expect(sent.length).toBe(1);', `  expect(sent[0]!.result).toBe(${q(code ?? 'ok')});`,
+    ...parts.map(([name]) => `  await expect(phone.id(${q(fullId(s.id, name))})).toBeVisible();`),
+  ];
+}
+
 /** Whether the fields of the page start with something: not so when the row it would load is left out ("add", not "change"). */
 function startsFilled(model: AppModel, s: ScreenModel, values: Record<string, unknown>): boolean {
   const optional = needsOfScreen(model, s.id).filter((n) => !n.required);
   return !optional.length || optional.some((n) => values[n.name] !== undefined);
 }
 
-/** The writing button a plain test can press: the first one all of whose needed fields it can fill, else the first. */
+/** The writing button a plain test can press: of those on the page or on a row that is there, the first one all of whose needed fields it can fill, else the first. */
 function mainAction(model: AppModel, s: ScreenModel, scope: ScreenScope, ready: Ready, pick: Stage['pick']): string | undefined {
-  const writes = ordered(s).filter((a) => model.calls[s.actions[a]!.call]?.writes);
-  return writes.find((a) => typeAll(model, s, scope, s.actions[a]!, startsFilled(model, s, buttonState(model, s, a, ready, pick)?.state.route.values ?? ready.route.values)) !== null) ?? writes[0];
+  const opened = (a: string) => buttonState(model, s, a, ready, pick)?.state.route.values ?? ready.route.values;
+  const writes = ordered(s).filter((a) => model.calls[s.actions[a]!.call]?.writes && touched(model, scope, s.actions[a]!, pick, opened(a)) !== undefined);
+  return writes.find((a) => typeAll(model, s, scope, s.actions[a]!, startsFilled(model, s, opened(a))) !== null) ?? writes[0];
 }
 
 interface Ready { about?: string; base: string; now: string; user: string | null; rows?: Stage['rows']; route: { name: string; values: Record<string, unknown> } }
@@ -228,6 +262,7 @@ function namedStates(model: AppModel, s: ScreenModel, ready: Ready, pick: Stage[
     }
   }
   for (const mode of Object.keys(s.modes).sort()) {
+    if (onlyByTouch(model, s.id, mode)) continue; // no state shows it: it has a test that presses (touchTest)
     const base = states.get(mode) ?? ready; // a button and a mode may share a name ("done"): one state serves both
     states.set(mode, { ...base, about: `The page as it is in the mode “${mode}”.`, route: { name: base.route.name, values: { ...base.route.values, stand_in_mode: mode } } });
   }
@@ -294,14 +329,18 @@ function goesOn(model: AppModel, s: ScreenModel, scope: ScreenScope, name: strin
   return [`  await phone.id(${q(`${fullId(s.id, name)}${row === undefined ? '' : `:${String(row)}`}`)}).click();`, '  await phone.idle();', `  expect((await phone.screen()).screen).toBe(${q(action.leads_to)});`];
 }
 
-/** The row whose button is touched, or null for a button of the page itself. */
-function touched(model: AppModel, scope: ScreenScope, action: ActionRecord, pick: Pick, values: Record<string, unknown> = {}): string | null {
+/**
+ * The row whose button is touched, or null for a button of the page itself. Undefined when the demo data has no such row:
+ * an ID with nothing after its colon is on no page, so a test that presses it only waits for its time limit.
+ */
+function touched(model: AppModel, scope: ScreenScope, action: ActionRecord, pick: Pick, values: Record<string, unknown> = {}): string | null | undefined {
   const list = [...Object.values(action.sends), ...Object.values(action.hands_over)].map((x) => scope.listOf(x)).find(Boolean);
   if (!list) return null;
   const call = model.calls[action.call]!;
   const thing = senseOf(model, call).thing;
   const not = thing && model.things[thing] ? targetState(model.things[thing]!, action.call, call) : null;
-  return String(rowOfPage(model, pick, list.thing, not, values)?.values['id'] ?? '');
+  const row = rowOfPage(model, pick, list.thing, not, values)?.values['id'];
+  return row === undefined ? undefined : String(row);
 }
 
 /**
