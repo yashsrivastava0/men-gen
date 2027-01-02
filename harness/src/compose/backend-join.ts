@@ -7,10 +7,10 @@ import { join } from 'node:path';
 import type {
   AppModel, AppModelStore, BuildPaths, GateVerdict, Problem, RunningApp, StateStore, TaskRecord, TestRun, Verdict, Workspace,
 } from '../contracts/index.ts';
-import { exists, HarnessError, messageOf, newId, sha256File } from '../core/index.ts';
+import { exists, HarnessError, messageOf, newId, placeholderScreens, sha256File } from '../core/index.ts';
 import { callsFromLog, type createBackend, type JoinEvidence, type MigrateResult, type Proof, type ProofResult, type ReplayCall } from '../backend/index.ts';
 import type { BackendPart } from '../conductor/deps.ts';
-import { noWalk, placeholderScreens, untriable } from '../conductor/effects/verify.ts';
+import { noWalk, untriable } from '../conductor/effects/verify.ts';
 import type { createTrials } from '../trial/index.ts';
 
 export interface JoinDeps {

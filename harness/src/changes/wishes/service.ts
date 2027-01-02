@@ -1,7 +1,7 @@
 /** One wish at a time, from the sentence to a new version, or held with the old one untouched (design 8.5). */
 import type { AppModel, ChangeRecord, ChangeService, GateVerdict, ModelOp, RecordedFile, TaskRecord } from '../../contracts/index.ts';
 import { join as pathOf } from 'node:path';
-import { canonicalJson, exists, HarnessError, messageOf, newId, sha256File, writeAtomic } from '../../core/index.ts';
+import { canonicalJson, exists, HarnessError, messageOf, newId, placeholderScreens, sha256File, writeAtomic } from '../../core/index.ts';
 import type { Additions } from '../addition/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask } from '../deps.ts';
@@ -11,7 +11,7 @@ import type { Plan } from './plan-file.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
 import { aboutLook, readWish } from './read-wish.ts';
 import { join, NOTHING, questionFor, seriousIn, without } from './must-ask.ts';
-import { BUILD_IT, DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, specText, tooBig, touches } from './say.ts';
+import { BUILD_IT, DELETE_IT, doneText, heldText, keptForLater, LEAVE_IT, noPlan, NOT_NOW, notPossible, specText, stillEmpty, tooBig, touches } from './say.ts';
 import { writeSpec } from './big-spec.ts';
 
 export interface ChangeServiceMore extends ChangeService {
@@ -196,6 +196,13 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     before_commit: p.live_commit, overrides: p.reading?.overrides ?? [], impact: p.impact, operations: p.reading?.operations ?? [],
   });
 
+  /** Screens this change would touch that were never built, and that the wish is not about: a change does not build them on the side. */
+  const notBuilt = (change: ChangeRecord, p: Plan, model: AppModel): string[] => {
+    const empty = placeholderScreens(state.tasks(), state.changes());
+    const meant = (s: string) => change.at_screen === s || (p.reading!.screens.length === 1 && p.reading!.screens[0] === s) || change.wish.toLowerCase().includes((model.screens[s]?.title ?? s).toLowerCase());
+    return p.screens.filter((s) => empty.has(s) && !meant(s));
+  };
+
   /** The tasks of the next stage, or null when the stage has nothing to do. */
   function stageTasks(stage: 'shape' | 'tests' | 'screens', change: ChangeRecord, p: Plan, after: AppModel): Partial<TaskRecord>[] {
     const kind = p.reading!.kind;
@@ -204,9 +211,11 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     const ops = p.reading!.operations;
     const byEditor = ops.length === 0 && editors.length > 0 && editors.every((o) => (kind === 'look' && o.op === 'look.set') || (kind === 'words' && o.op === 'word.set_text'));
     // "bigger, warmer buttons on Home": the look is set for the whole app, and what else was asked of Home is its worker's job
-    const named = byEditor && kind === 'look' ? p.screens.filter((s) => p.reading!.screens.includes(s)) : [];
+    const unbuilt = notBuilt(change, p, after);
+    const touched = p.screens.filter((s) => !unbuilt.includes(s));
+    const named = byEditor && kind === 'look' ? touched.filter((s) => p.reading!.screens.includes(s)) : [];
     const codeDidIt = (ops.length > 0 && ops.every((o) => VALUES_ONLY.has(o.op))) || (byEditor && !named.length);
-    const worked = named.length ? named : p.screens;
+    const worked = named.length ? named : touched;
     // another layout changes nothing shared: only its screens are written again, each by a screen worker with its sheet
     const layoutOnly = ops.length > 0 && ops.every((o) => o.op === 'layout.set' && !o.set);
     const base = { change: change.id, priority: 0 } as const;
@@ -220,8 +229,8 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       if (kind === 'look' || (ops.length > 0 && ops.every((o) => DEMO_ONLY.has(o.op)))) return [];
       // a screen that shows nothing new gets no test writer: its test could never fail on the version before
       const shows = new Set([...p.reading!.screens, ...(p.impact?.screens.filter((x) => x.why.some((why) => SHOWS.test(why))).map((x) => x.id) ?? [])]);
-      const own = p.screens.filter((s) => shows.has(s));
-      return (own.length ? own : p.screens).map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
+      const own = touched.filter((s) => shows.has(s));
+      return (own.length ? own : touched).map((s) => ({ ...base, kind: 'tests', role: 'test-writer', screen: s, group: after.screens[s]?.group ?? null, lease: [`tests/${s}/`], title: `Tests for ${title(s)}`, brief: { ...brief(change, p, stage), must_fail_on: ['placeholder', 'shell', 'version before'] } }));
     }
     if (codeDidIt || !worked.length) return [];
     if (!layoutOnly && worked.length <= deps.config.settings.change.editor_screens) {
@@ -342,7 +351,9 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       return hold(id, 'It did not pass all its checks.');
     }
     const version = state.publications().findLast((x) => p.publish_task !== null && x.tasks.includes(p.publish_task))?.app_version ?? state.build().app_version;
-    await end(id, 'done', p.restore ? `${version} is ready: the app is as it was in ${p.restore.version}.` : doneText(p.reading!.understanding, version, change.proven, p.reading!.kind === 'look'), { after_version: version });
+    const now = await models.load(paths.live);
+    const names = p.restore ? [] : notBuilt(change, p, now).map((s) => now.screens[s]?.title ?? s);
+    await end(id, 'done', p.restore ? `${version} is ready: the app is as it was in ${p.restore.version}.` : doneText(p.reading!.understanding, version, change.proven, p.reading!.kind === 'look') + (names.length ? stillEmpty(names) : ''), { after_version: version });
   }
 
   async function checkPublishing(change: ChangeRecord): Promise<void> {

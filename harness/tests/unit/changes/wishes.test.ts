@@ -50,6 +50,22 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     expect(w.submitted).toHaveLength(1);
     expect(only(w).status).toBe('done');
   });
+  it('a screen that was never built is left as it is and named; a wish about it does build it', async () => {
+    const run = async (wish: string) => {
+      const w = await world({ impact: { screens: ['SCR-001', 'SCR-004'].map((id) => ({ id, why: ['the text x'] })) } });
+      await w.add({ id: 'tsk_old', kind: 'screen', screen: 'SCR-004', status: 'placeholder', change: null, files: [], brief: {} } as never);
+      const service = createChanges(w.deps);
+      await service.wish(wish);
+      const screens = (await drive(w, service)).filter((t) => t.brief!.stage !== 'shape').flatMap((t) => t.screen ?? t.screens!);
+      return [screens, only(w).say] as const;
+    };
+    const [other, say] = await run('show how long each task takes');
+    expect(other).not.toContain('SCR-004');
+    expect(say).toContain('Four page is not built yet, so this change does not show there.');
+    const [own, done] = await run('show on the Four page how long each task takes');
+    expect(own).toContain('SCR-004');
+    expect(done).not.toContain('not built yet');
+  });
   it('more screens than the editor takes go to screen workers, one of a group at a time', async () => {
     const w = await world({ impact: { screens: ['SCR-001', 'SCR-002', 'SCR-004'].map((id) => ({ id, why: ['x'] })) } });
     const service = createChanges(w.deps);
