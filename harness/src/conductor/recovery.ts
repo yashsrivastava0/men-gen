@@ -32,9 +32,10 @@ export async function recover(p: Parts, wanted: boolean): Promise<void> {
   await d.state.leases.rebuild(d.state.tasks().filter((t) => t.holds_lease));
   await d.workspace.cleanLeftovers(d.state.tasks().filter((t) => !['done', 'placeholder', 'failed', 'cancelled'].includes(t.status)));
   const status = d.state.build().status;
-  if (crashed && status === 'stopping') await d.state.saveBuild({ status: 'stopped', paused_because: null });
-  else if (crashed && !wanted && status === 'running') await d.state.saveBuild({ status: 'paused', paused_because: CRASHED });
-  else if (wanted) await d.state.saveBuild({ status: 'running', paused_because: null });
+  // who asks to go on goes on, also after Ctrl+C twice: that process ended while it was still stopping
+  if (wanted) await d.state.saveBuild({ status: 'running', paused_because: null });
+  else if (crashed && status === 'stopping') await d.state.saveBuild({ status: 'stopped', paused_because: null });
+  else if (crashed && status === 'running') await d.state.saveBuild({ status: 'paused', paused_because: CRASHED });
 }
 
 /** The process may have died between an answer and what the answer does. */
