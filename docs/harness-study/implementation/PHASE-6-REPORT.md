@@ -67,6 +67,27 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Effort low to max on a small task | 800 to 2,000 thinking tokens, no clear order | not measured |
 | Errors | 400, 401, 404 and 429 come as JSON with a clear sentence | the same |
 
+## Each job on the cheap model (clean run 5, item 7)
+
+One line per kind of worker; "first try" means its first `done` was published. Every worker tool was used by a Meta model
+in live build 1 or clean run 5: read, grep, glob, write, edit, look, tap, check, try, done, request, report, model_op.
+
+| Job | Model | Workers | Turns each | New input, k tokens each | Out, k tokens each | USD each | Finished |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Art director | strong | 1 | 3 | 15 | 6.6 | 0.051 | first try |
+| Rules | cheap | 1 | 9 | 18 | 8.5 | 0.0045 | first try |
+| Demo data | cheap | 1 | 7 | 26 | 11 | 0.0059 | first try |
+| Calls (backend logic) | cheap | 2 | 3 and 10 | 10 to 31 | 2 to 12 | 0.0015 to 0.0066 | first try |
+| Tests of calls and screens | cheap | 8 | 3 to 10 | 6 to 22 | 3 to 12 | 0.0015 to 0.0056 | 6 of 8 alone; two went to the strong model (0.07 to 0.18 each) |
+| Parts (kit) | strong | 1 | 18 | 65 | 30 | 0.33 | first try |
+| Example screens | cheap | 3 | 22 to 40 | 29 to 78 | 14 to 31 | 0.009 to 0.020 | 3 of 3 |
+| Screens | cheap | 4 | 7 to 22 | 20 to 46 | 7 to 14 | 0.005 to 0.010 | 3 first try, 1 after a fault of ours |
+| Journeys | cheap | 4 | 7 to 8 | 13 to 29 | 5 to 8 | 0.0032 to 0.0051 | 4 of 4 first try |
+| Repairs (own screen, shared parts) | cheap | 4 | 5 to 18 | 25 to 40 | 1 to 6 | 0.002 to 0.006 | all so far |
+| Reviewer | strong | 3 | 8 to 9 | 33 to 61 | 6 to 10 | 0.09 to 0.16 | first try |
+
+So three quarters of the money goes to the strong model: kit, reviewer, and a test that two cheap tries could not settle.
+
 ## Live build 1: what the workers needed (kept as the list of causes)
 
 | Seen | Cause | State |
