@@ -57,6 +57,10 @@ describe('necessary tests (design 7.6)', () => {
     expect(testsFor(list, 'SCR-002')).toMatchObject({ worlds: expect.arrayContaining([expect.objectContaining({ name: 'typical' })]), rows: ['SCR-002.open'] });
     put('tests/SCR-002/screen.spec.ts', "test('SCR-002.open opens', async ({ phone }) => { await phone.id('SCR-002.row:tool-1').click(); });\n");
     expect((await checks.lintTests(dir, list, 'SCR-002')).map((p) => p.message)).toContain('"SCR-002.row:tool-1" is not an ID of a sheet. A row is named by what is pressed in it: SCR-002.open:<id of the item>.');
+    // the same slip with the ID put in, as the journeys of an app are written
+    put('tests/SCR-002/screen.spec.ts', ["test('SCR-002.open opens', async ({ phone }) => {", '  await phone.id(`SCR-002.row:${tool.id}`).click();', "  await phone.id('SCR-002.line:' + tool.id).click();", '  await phone.id(`SCR-002.open:${tool.id}`).click();', '  await phone.id(`${row}`).click();', '});', ''].join('\n'));
+    const named = (await checks.lintTests(dir, list, 'SCR-002')).filter((p) => p.message.includes('not an ID of a sheet'));
+    expect(named.map((p) => [p.line, p.symbol])).toEqual([[2, 'SCR-002.row:'], [3, 'SCR-002.line:']]);
   });
   it('asks for the world of a button that stands there only while the saved data is so', async () => {
     const seldom = structuredClone(model);

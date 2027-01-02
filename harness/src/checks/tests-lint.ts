@@ -81,6 +81,13 @@ function searchedByFields(n: ts.CallExpression): string | null {
 }
 
 /** A row has no ID of its own: it is named by the button in it. */
+/** The ID a test asks for, also when the end is put in: `SCR-005.row:${order.id}` and 'SCR-005.row:' + order.id. Only what stands before the colon is the book's. */
+function idText(arg: ts.Expression): string {
+  if (isStringy(arg)) return arg.text;
+  const start = ts.isTemplateExpression(arg) ? arg.head.text : ts.isBinaryExpression(arg) && isStringy(arg.left) ? arg.left.text : '';
+  return start.includes(':') ? start : '';
+}
+
 function rowHint(model: AppModel, id: string): string {
   const screen = model.screens[id.split(':')[0]!.split('.')[0]!];
   const buttons = screen && id.includes(':') ? rowButtons(screen) : [];
@@ -129,8 +136,9 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       if (/^(test|it|describe|test\.describe)\.(only|skip|fixme|todo|fail)$/.test(name)) say(path, file.line(n), `${name} is not allowed. Every test runs.`);
       if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
+      const id = last === 'id' && arg ? idText(arg) : '';
+      if (/^SCR-/.test(id) && !ids.has(id.split(':')[0]!)) say(path, file.line(n), `"${id}" is not an ID of a sheet.${rowHint(model, id)}`, id);
       if (arg && isStringy(arg)) {
-        if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.${rowHint(model, arg.text)}`, arg.text);
         // a screen's tests run while it is built: a part of a screen built later is never there
         const at = arg.text.split(':')[0]!;
         const other = at.split('.')[0]!;
