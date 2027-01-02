@@ -222,6 +222,8 @@ export interface LookRecord {
   page_motion?: 'slide' | 'rise' | 'fade' | 'zoom';
   /** the top of every main place: in the app's own colour from edge to edge, or plain; where absent plain */
   top?: { style: 'band' | 'plain'; pattern?: 'none' | 'checks' | 'stripes' | 'tiles' | 'dots' | 'grid' | 'waves' | 'rays'; strength?: number; round?: boolean };
+  /** the sign on the app's icon and splash, a name of the icon library; where absent the initials of the name */
+  app_icon?: string;
   /** the ready bar of the main places: a strip or a free pill, and how the open place is marked */
   bar?: { form: 'strip' | 'floating'; mark: 'line' | 'pill' };
   corner: number;

@@ -101,6 +101,13 @@ describe('operations', () => {
     expect(ok(small, first.applied, director).look).toEqual(look);
     expect(store.apply(small, [{ op: 'look.set', why, fonts: 'something nice' }], director)).toMatchObject({ ok: false, code: 'bad_args' });
   });
+  it('takes the sign of the icon however it is written, and refuses one the library lacks with others like it', () => {
+    const director = { ...building, actor: 'art-director' as const };
+    expect(ok(small, [{ op: 'look.set', why, app_icon: 'CupSoda' }], director).look.app_icon).toBe('cup-soda');
+    const no = store.apply(small, [{ op: 'look.set', why, app_icon: 'coffee-machine-3000' }], director);
+    expect(no).toMatchObject({ ok: false, code: 'bad_args' });
+    if (!no.ok) expect(no.why).toMatch(/Like it: .*coffee/);
+  });
   it('takes the top of a main place and the bar as words or as values, and keeps what was not named', () => {
     const director = { ...building, actor: 'art-director' as const };
     const said = ok(small, [{ op: 'look.set', why, top: 'a band with checks', bar: 'a floating pill' } as unknown as ModelOp], director).look;

@@ -6,6 +6,7 @@ import { HARNESS_ROOT, HarnessError, appPath, canonicalJson, exists, listFiles, 
 import { appOutputs, appSeeds, isStub, placeholder, shell, withLibraryFonts, type LibraryFamily, type StandIns } from './app/index.ts';
 import { addLibraries } from './app/libraries.ts';
 import { brandFromLogo } from './app/logo.ts';
+import { brandFromSign } from './app/sign.ts';
 import { assetFile, dataOutputs, dataSeeds } from './data/index.ts';
 import { compare } from './shared/text.ts';
 
@@ -119,6 +120,7 @@ function allOutputs(model: AppModel): Files {
 /** What code writes: the owner's logo, where one is given, takes the place of the drawn mark (M12). */
 async function outputs(model: AppModel, licences: [string, string][], appDir: string): Promise<Files> {
   const files = new Map([...allOutputs(model), ...licences]);
+  for (const [path, data] of await brandFromSign(model) ?? []) files.set(path, data);
   const logo = shippable(model).find(([, asset]) => asset.kind === 'logo');
   if (logo) for (const [path, data] of await brandFromLogo(model, await assetBytes(logo[0], logo[1], appDir))) files.set(path, data);
   return files;

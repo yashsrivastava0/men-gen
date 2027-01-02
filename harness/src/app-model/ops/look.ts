@@ -1,6 +1,6 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
-import { fontCatalogue } from '../../core/index.ts';
+import { fontCatalogue, signNames, signShapes } from '../../core/index.ts';
 import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
@@ -59,7 +59,7 @@ export const lookOps: Operation[] = [
         { role: 'body', family: 'Commissioner', points: 16, weight: 400, line_height: 1.45, note: 'Sentences and fields' },
       ],
       corner: 12, button_corner: 999, spacing: 8, elevation: 'line', page_motion: 'slide',
-      top: { style: 'band', pattern: 'tiles', strength: 0.12, round: false }, bar: { form: 'floating', mark: 'pill' },
+      top: { style: 'band', pattern: 'tiles', strength: 0.12, round: false }, bar: { form: 'floating', mark: 'pill' }, app_icon: 'coffee',
       motion: [{ name: 'press', what: 'The touched thing darkens', why: 'Answers the touch', how_fast: 'very quick', duration_ms: 100, easing: 'ease-out', without_motion: 'The colour changes at once' }],
       character: { in_short: 'A quiet counter with one bright sign.', must_hold: ['One strong colour, used rarely'], must_not: ['Shadows'] },
       parts: { ItemRow: { looks: 'Paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },
@@ -71,6 +71,11 @@ export const lookOps: Operation[] = [
       const before = structuredClone(look);
       if (rest.fonts && (d.ctx.actor === 'art-director' || d.ctx.actor === 'editor')) {
         checkFamilies(rest.fonts, Object.values(d.model.assets).filter((asset) => asset.kind === 'font').map((asset) => asset.title.replace(/ w[1-9]00$/i, '')));
+      }
+      if (rest.app_icon && !signShapes(rest.app_icon)) {
+        const words = rest.app_icon.split('-');
+        const like = signNames().filter((name) => name.split('-').some((word) => words.includes(word))).slice(0, 8);
+        if (signNames().length) refuse('bad_args', `The icon library has no "${rest.app_icon}". ${like.length ? `Like it: ${like.join(', ')}.` : 'Take a plain word for a thing, such as coffee, leaf, dumbbell, book-open, key-round.'}`);
       }
       for (const [role, pair] of Object.entries(colours)) {
         const now = look.colours[role];
