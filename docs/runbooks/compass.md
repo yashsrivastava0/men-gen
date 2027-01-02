@@ -163,6 +163,8 @@ uv run python -m evals.compass.live_talk                    # offline first: the
 LLM_MODE=live uv run python -m evals.compass.live_talk      # the same with the model
 ```
 
+`live_talk short` is one short talk: three answers, then "Decide the rest for me" (`decide_rest_after` in the script). Its `out/export.json` is what agent 3 takes as `--input`.
+
 It ends with an error when a talk does not reach the yes or a live call fell back. Read `package.md` yourself: the numbers do not say whether it is good.
 
 ### The numbers

@@ -2,6 +2,7 @@
 
     uv run python -m evals.compass.live_talk                       # offline: the mock answers, free
     LLM_MODE=live uv run python -m evals.compass.live_talk         # the three talks with the model, under 1.00 dollar
+    LLM_MODE=live uv run python -m evals.compass.live_talk short   # three answers, then "Decide the rest for me"
 
 ``LLM_MODE`` is the only switch. ``--limit`` (dollars, default 1.00) is for all talks of this run together: the next talk
 starts only while something is left, and one session is never allowed more than what is left. The other caps (Compass,
@@ -31,6 +32,7 @@ from mde_core.logging import configure_logging
 
 TALKS = Path(__file__).parent / "talks"
 NAMES = ("small", "medium", "document")
+ON_REQUEST = ("short",)  # played only when it is named
 MICROS = 1_000_000
 
 
@@ -86,11 +88,15 @@ async def run(names: Sequence[str], work: Path, limit: Decimal) -> list[dict[str
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("talks", nargs="*", help=f"which of {', '.join(NAMES)} (default: all)")
+    ap.add_argument(
+        "talks",
+        nargs="*",
+        help=f"which of {', '.join((*NAMES, *ON_REQUEST))} (default: the first three)",
+    )
     ap.add_argument("--work", type=Path, default=Path("data/package-talks"))
     ap.add_argument("--limit", type=Decimal, default=Decimal("1.00"), help="dollars, all together")
     args = ap.parse_args(argv)
-    if unknown := set(args.talks) - set(NAMES):
+    if unknown := set(args.talks) - {*NAMES, *ON_REQUEST}:
         ap.error(f"no such talk: {', '.join(sorted(unknown))}")
     configure_logging("ERROR", stream=sys.stderr)
     results = asyncio.run(run(args.talks or NAMES, args.work, args.limit))
