@@ -1,7 +1,7 @@
 /** The money guard over all builds: one file, a total for each vendor, `--max-usd` for one run. No network. */
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { normalizeContext } from '@earendil-works/pi-ai';
 import type { Api, AssistantMessage, AssistantMessageEventStream, Model, TranscriptContext } from '@earendil-works/pi-ai';
 import { describe, expect, it } from 'vitest';
@@ -46,7 +46,7 @@ async function call(o: { job: JobName; file: string; answer?: () => Response; ch
     const stream = (s.streamFn as (m: Model<Api>, c: TranscriptContext, opt: object) => AssistantMessageEventStream)(s.model as Model<Api>, context, { fetch });
     return until(clock, stream.result(), 100);
   };
-  return { one, sent, port, ...fake };
+  return { one, sent, port, clock, ...fake };
 }
 
 describe('the total for a vendor over all builds', () => {
@@ -112,5 +112,25 @@ describe('--max-usd', () => {
     expect((await run.one()).stopReason).toBe('stop'); // worst case about USD 0.16
     expect((await run.one()).errorMessage).toMatch(/^error budget/); // 0.07 spent + 0.16 passes 0.20
     expect(run.sent).toHaveLength(1);
+  });
+});
+
+describe('the practice model and an app that real models built', () => {
+  const ask = async (file: string, id: string) => {
+    const t = await call({ job: 'screen', file, live: false });
+    const s = t.port.streamFor(t.port.resolve('screen'), { ...who(), build: id });
+    const context = normalizeContext({ systemPrompt: 'app', messages: [{ role: 'user', content: 'hello', timestamp: 0 }] });
+    const answer = await until(t.clock, (s.streamFn as (m: Model<Api>, c: TranscriptContext, opt: object) => AssistantMessageEventStream)(s.model as Model<Api>, context, {}).result(), 1);
+    return { said: answer.errorMessage ?? '', problem: t.port.sort(answer), plain: t.port.plainWords?.('key', answer.errorMessage ?? '') };
+  };
+  it('writes nothing into it and says what to type', async () => {
+    const file = newFile();
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify({ ts: 't', build: 'bld_REAL', vendor: 'v', model: 'm', cost_micro_usd: 1 })}\n`);
+    const real = await ask(file, 'bld_REAL');
+    expect(real.problem).toBe('key');
+    expect(`error practice: ${real.plain}`).toBe(real.said);
+    expect(real.said).toContain('Start the command again with LLM_MODE=live in front.');
+    expect((await ask(file, 'bld_PRACTICE')).said).not.toContain('Real models built this app');
   });
 });

@@ -27,7 +27,7 @@ export function sortProblem(message: { stopReason?: string; errorMessage?: strin
   if (has(text, /^error outage/)) return 'offline';
   if (has(text, /^error budget/)) return 'budget';
   if (has(text, /^error total/)) return 'billing'; // our own total for this vendor: another vendor may still do it
-  if (has(text, /^error key/)) return 'key';
+  if (has(text, /^error (key|practice)/)) return 'key'; // both are settled at the terminal, and no other model helps
   if (has(text, /^error (harness|config)/)) return 'bad_request';
   if (has(text, SAFETY_ID)) return 'key'; // the account must settle it: every other request would fail the same way
   if (/refusal|content_filter/.test(raw) || has(text, /refused to complete the request/i, /content_filter|content_policy|"refusal"/i, /stopped with: (sensitive|safety|prohibited|blocklist|spii|recitation|model_armor|image_)/i)) return 'refused';
@@ -56,6 +56,7 @@ export const otherModelHelps = (problem: VendorProblem, message: string): boolea
 /** What a person is told when a vendor's answer stops the work, and what to do. null: nothing better than the error itself. */
 export function plainWords(problem: VendorProblem, message: string): string | null {
   if (/^error (total|budget)/.test(message)) return null; // our own limits say it themselves
+  if (message.startsWith('error practice: ')) return message.slice('error practice: '.length);
   if (has(message, /model_not_found|requested model was not found/i)) return 'The AI service has no model of this name. Correct the name in config/settings.yaml or config/models.yaml.';
   if (problem === 'billing') return 'The AI service wants to be paid first: the account has no credit left, its billing is not set up, or its free allowance is used up. Add credit there, then resume.';
   if (has(message, SAFETY_ID)) return 'The AI service did not accept the safety identifier of the request (safety_identifier). The harness sends a random one for each build, nothing personal. Look for a notice in the account at the AI service, then resume.';

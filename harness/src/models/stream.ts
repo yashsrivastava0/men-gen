@@ -21,6 +21,8 @@ export interface StreamParts {
   practice: PracticeModel; money: Money; warm: WarmFronts;
   /** the limits over all builds, for real calls only */
   totals: VendorTotals | null;
+  /** real models made this build, and only the practice model is here */
+  notForPractice(build: string): boolean;
   limiter(m: ResolvedModel): Limiter; breaker(m: ResolvedModel): Breaker;
 }
 /** A web search inside one request: its limits, the price of one search, and how many came back with something. */
@@ -50,6 +52,9 @@ export function streamFor(parts: StreamParts, model: ResolvedModel, who: CallIde
       out.push({ type: 'error', reason: stopReason, error });
       out.end();
     };
+    if (parts.notForPractice(who.build)) {
+      return fail('error practice: Real models built this app, and only the practice model is here. It would write made-up work into your app, so nothing was done. Start the command again with LLM_MODE=live in front.');
+    }
     const breaker = parts.breaker(model);
     const limiter = parts.limiter(model);
     const search = options.search;

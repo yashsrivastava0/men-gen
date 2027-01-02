@@ -13,7 +13,7 @@ import { resolveModel } from './resolve.ts';
 import { otherModelHelps, plainWords, sortProblem, waitMs } from './sort.ts';
 import { streamFor } from './stream.ts';
 import type { SearchOptions, StreamParts } from './stream.ts';
-import { VendorTotals } from './totals.ts';
+import { builtByRealModels, VendorTotals } from './totals.ts';
 import { WarmFronts } from './warm.ts';
 
 export interface ModelPortDeps {
@@ -38,12 +38,14 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
   if (config.live) useProxy(deps.env ?? process.env);
   const random = deps.random ?? Math.random;
   const limiters = new Map<string, Limiter>();
+  const real = new Map<string, boolean>();
   const breakers = new Map<string, Breaker>();
   const parts: StreamParts = {
     config, state, clock, env: deps.env ?? process.env,
     practice: deps.practice ?? createPracticeModel(defaultPractice(() => null)),
     money: new Money(config, state, deps.maxRunMicroUsd), warm: new WarmFronts(clock, settings.cache),
     totals: config.live && deps.spendFile ? new VendorTotals(deps.spendFile, settings.budget.vendor_total ?? {}) : null,
+    notForPractice: (build) => !config.live && !!deps.spendFile && keep(real, build, () => builtByRealModels(deps.spendFile!, build)),
     limiter: (m) => keep(limiters, `${m.record.vendor}|${m.record.id}`, () => new Limiter({ clock, max: settings.workers.max, calmMs: settings.rate.calm_s * 1000, ageMs: settings.queue.age_step_min * 60_000 })),
     breaker: (m) => keep(breakers, `${m.record.vendor}|${m.record.id}`, () => new Breaker(clock, settings.outage.max_min * 60_000)),
   };
