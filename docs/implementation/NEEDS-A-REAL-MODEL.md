@@ -6,11 +6,10 @@ Before a live run: `git pull`, and `just ram` shows that nothing else is running
 
 | Step | Why it needs it | Command | Costs at most |
 | --- | --- | --- | --- |
-| The harness builds the gym book on free models | whether screens come out at all with a real model | [PHASE-5-REPORT.md](../harness-study/implementation/PHASE-5-REPORT.md), "What is left, in order", step 2 | USD 0 |
-| The harness builds the gym book with Claude | the same, and what a screen costs | the same list, step 3 | USD 2.70 |
-| Wishes, restore, backend and restart on that app | never seen with a real model | the same list, step 4 | in the sum above |
-| The golden plant shop | the harness's own pass list | the same list, step 5 | what is left |
+| One build to its very end on the code of today: screens, both previews, database | the clean run was stopped for money after its 6 screens | in `harness/`: `LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book --country IN --currency INR --allow-unverified-hash --max-usd 2.50 --answers yes` | USD 2.50 (1.30 measured) |
+| Changes by chat on that app: a text, a colour, a new field, then back | never seen finished with a real model | `LLM_MODE=live node src/cli/main.ts wish kadak-coffee "ask how many spoons of sugar, from 0 to 4, and show it on the order"`, then `restore kadak-coffee v2` | USD 0.15 |
+| An app with a sign-in | the laundry build stopped in its shared parts; the cause is fixed | the same `build`, with the folder `uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research` prints (see make-an-app.md) | USD 2 |
+| The golden plant shop, 10 screens | the harness's own pass list | the same `build` with `../docs/spec-agent/outputs/golden-2027-01-01/plant-shop/book` | USD 3 |
 | The phone preview by QR code | needs a phone | [make-an-app.md](../runbooks/make-an-app.md) | USD 0 |
 | Verify alone through OpenRouter | no OpenRouter answer has been seen yet | `LLM_MODE=live VERIFY_MODEL_ROUTES=meta-llama/llama-4-maverick just flow verify docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH` | about USD 0.20 |
-| The harness on a Meta model | its Meta part has only been tested offline | `LLM_MODE=live just flow harness docs/spec-agent/outputs/golden-2027-01-01/plant-shop/book --country IN --currency INR --allow-unverified-hash --model muse-spark-1.3 --max-usd 2` | USD 2 |
 | One heavy job at a time, on macOS | the lock was tested on Linux only | start `just check repo` in two terminals: the second says that it waits | USD 0 |

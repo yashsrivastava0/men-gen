@@ -114,14 +114,14 @@ a third try 0.07. Nine tenths of what both models read came from the cache.
 | 10 | Side by side | **Done**, seen: three screens, tests and journeys at once; not tried with more than 8 screens live |
 | 11 | No double work, steps log their time | **Done**; slowest left: the very first web bundle, 48 to 80 s |
 | 12 | A fresh helper walks the first build | **Done**: list below |
-| 13 | Stop, pause, resume | **Done**, seen many times; a stopped task frees its files |
+| 13 | Stop, pause, resume | **Done**, seen many times; a stopped task frees its files. Found last, on the real app: a **change** under way died at every restart; fixed (`2c81087`, `d1bb705`) and seen to go on |
 | 14 | Errors in plain words | **Mostly**: one question ("stopped: Writing demo data") still does not say why |
 | 15 | Premium look | **Partly**: one clear own look, a drawn top, icons and states in light and dark. Still plain on the pages without a top, and without real photos |
 | 16 | Prompts for a small model | **Done** |
 | 17 | Proof book | **Done**: coffee pre-order, `check` says Ready, practice build 6 of 6 |
 | 18 | Build it live and repair the harness | **Done** |
 | 19 | Clean run | **Partly**: 6 of 6, no placeholder, untouched; not run to its end (money) |
-| 20 | On that app | **Partly**: walk done, eval and pictures done. On clean run 5 instead: database, second preview, restart with the order still there, three other wishes. **Not seen: a text, a colour and a new field by chat** |
+| 20 | On that app | **Partly**: walk done, eval and pictures done. On clean run 5 instead: database, second preview, restart with the order still there, back to an older version (v9), three other wishes. **Not seen: a text, a colour and a new field by chat** |
 | G | Seen with a real model | new demo rows in the preview; a vague wish with one question; the side menu |
 | G | Practice only | sign-in by code; a big feature with its short plan; switching a layout; the keyboard check; a library by settings (added live, no worker used it); a plug-in tool (its own tests only); an element to its file and line |
 | 21 | Idea to book to app | **Partly**: Compass, Spec and Verify live, the book is Ready; the build stopped in the shared parts (money) |
@@ -131,10 +131,11 @@ a third try 0.07. Nine tenths of what both models read came from the cache.
 ## What is broken or weak today
 
 - An app with a sign-in: two faults of ours were found in the laundry build and fixed, tried on the code the models had written (4, then 44 of its 123 server tests pass; the rest are calls nobody had finished), not in a new live build.
-- A new field by chat was held twice, once by a fault of ours (fixed), once by my stop. Not seen finished.
+- A new field by chat was held twice, by two faults of ours, both fixed (`e655145` and before it; `2c81087`). Not seen finished since.
 - After a `git pull` that changes the builder, an app must be moved over (`resume <app> --move-over`) before it takes a wish or goes back a version. It says so.
+- The page and `status` show the money as "of USD 60.00", the limit of a whole build, not your `--max-usd`.
 - `look` sometimes calls a page's title an overlap of the page itself; workers ignore it.
-- Small things in the pictures: "Sold out" can wrap, a drink that is not found offers "Try again", the order's facts stand without a card, the line between the order's steps was typed as dashes (the prompt now forbids it, `4976821`).
+- Small things in the pictures: "Sold out" can wrap, a drink that is not found offers "Try again", the order's facts stand without a card, the groups on the pickup page stand too close and the line between the order's steps was typed as dashes (a check and the prompt now stop both, `4976821`; not seen in a new build).
 
 ## Pick up here
 
@@ -267,6 +268,18 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | Menu waited two minutes in the gate | the tests of three other screens were tried on two empty apps one after the other, and again | `c70faa7` |
 | Live build 1: four journeys written, passed and given up | `check` named a fault in the tests of a screen, which their writers may not change | `73a1d08` |
 | Clean run 2: the drinks calls could not pass | a test without `await`; the judge was sent to another folder | `d2cf03c` |
+
+## Found in the last hours without a paid call, on the finished app
+
+| Fault | Fixed in |
+| --- | --- |
+| A change under way died when the build was paused and resumed: its working copy was thrown away, and the build stood there as "running" | `2c81087` |
+| A given-up change kept its files, so the next change waited for ever | `d1bb705` |
+| Going back to an older version was refused over a style rule younger than that version | `f2b0df2` |
+| Without `LLM_MODE=live` the practice model would have written made-up work into a paid app | `a570a85` |
+| The journey test that held clean run 6 open looked for a name no sheet has; `check` did not see it | `28f53e7` |
+| Server tests compared a row with an ID, a count was typed as an ID, and helpers were not awaited (laundry app) | `1840c21` |
+| Website: after a reload "Build my app" did nothing | `d1bb705` |
 
 ## Blunders found on the path of a first build, and fixed
 

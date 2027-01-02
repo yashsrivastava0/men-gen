@@ -81,8 +81,8 @@ build (USD 60.00), not your `--max-usd`.
 
 2. Open <http://127.0.0.1:5180/>. Type your idea (name the city and country) and press **Build my app**. A sign-in box
    opens: it is an example, no account is made, any address like `test@example.com` passes it. (The very
-   first page load can stay empty, or load itself again while you type: the dev server is still warming up. If your text
-   is in the box but **Build my app** does nothing, type one more letter and press it again.)
+   first page load can stay empty, or load itself again while you type: the dev server is still warming up.
+   Your words come back by themselves.)
 3. Answer Compass's cards (about 7), or press **Decide the rest for me**, then **Yes, decide the rest**.
 4. Read the Brief and press **Approve the Brief**.
 5. Research runs. When it ends, press **Write my plan**.
@@ -182,9 +182,10 @@ the names that do. One build at a time: a second one says that this computer alr
 starts it later. Is a port in use, the next free one is taken; the `Page:` line says which.
 
 Without `LLM_MODE=live` a scripted practice model does the work: free, and no real AI. **For an app that real models build,
-put `LLM_MODE=live` in front of `approve`, `answer`, `open` and `restore` too**: when the build is not running in another
-terminal, these go on with the work themselves, and without the switch the practice model would do it. Near the top they say
-`Live:` or `Practice model:`. In practice `status`, `trace` and `eval` still show an amount of money: it is pretend, nothing was spent.
+put `LLM_MODE=live` in front of `approve`, `answer`, `open` and `wish` too**: when the build is not running in another
+terminal, these go on with the work themselves. If you forget it, nothing is spoilt: the practice model refuses an app that
+real models built, the build pauses and says so. Looking and going back (`open`, `restore`) work without it. Near the top they
+say `Live:` or `Practice model:`. In practice `status`, `trace` and `eval` still show an amount of money: it is pretend, nothing was spent.
 
 A phone app of its own is described in [the phone design](../harness-study/design/10-phone-preview.md).
 

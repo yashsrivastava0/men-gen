@@ -6,32 +6,31 @@ Everything that stood here before (342 done boxes, and open ones of work that is
 
 ## Agent 5, the harness (the active work)
 
-The work now: [PHASE-6.md](../harness-study/implementation/PHASE-6.md), which takes over what phase 5 left. Start page: [START-HERE.md](../harness-study/implementation/START-HERE.md).
+Phase 6 is over: [what was built and what was not seen](../harness-study/implementation/PHASE-6-REPORT.md). Start page: [START-HERE.md](../harness-study/implementation/START-HERE.md).
 
-- [ ] The whole practice walk on the code of today: gym classes, then Box by Box
-- [ ] No app has been built by a real model: gym classes with Claude, then five wishes, a restore, the backend, a restart
-- [ ] The golden plant shop: 10 of 10 in practice, then live
+- [ ] One untouched live build to its very end: the clean run stopped for money after its 6 screens and journeys
+- [ ] Live, never seen finished: a text, a colour and a new field by chat; an app with a sign-in; a big feature; a plug-in tool
+- [ ] The golden plant shop: 10 of 10 live
+- [ ] Looks: real photos (a Pexels key and its hosts), and pages without a coloured top are still plain
+- [ ] The page and `status` show the limit of a whole build, not `--max-usd`
 - [ ] The app on a real phone
-- [ ] Owner: the shipped total of USD 5 per vendor is lower than what the gym app is estimated to cost
 
 ## Agents 1 to 4
 
 What was agreed with the owner, item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
-- [ ] **One complete live book** through Spec's last check, Verify and the harness's `check`. No real book has passed `check` yet: the money ran out before Spec's last check
+- [ ] One live book of all its screens that `check` takes at once: the six-screen laundry book needed `book mend`, and new runs mend before the yes, which no live run has shown
 - [ ] Then compare two models on it (runs B and C)
-- [ ] Spec: a button that does two writes, and no source for a device token or a lock time, still block a book (D-504)
 - [ ] Research: a second live book, to compare quality. The first goes against Compass's package in places; the fix (D-473) is not seen live
 - [ ] Verify: finds 3 of 6 planted faults, and has new notes on a book it already fixed ([results](../packages/verify-agent.md))
 - [ ] Compass: the speed-up of D-477 (about 12 minutes expected, 20 measured) is not seen live; no talk with 40 or more screens, and none in Hindi, has run live
 - [ ] Compass: the talk without the package is old code, [cut 3 of the plan](PLAN-compass-old-code-removal.md); the older Brief sections are still read by Research and Spec (checklist A17)
-- [ ] Meta as a model vendor has never been called
 - [ ] The register of the 2026-12-22 audit ([findings.md](../status/context-audit-2026-12-22/findings.md)) is older than today's packages and books: check a finding in the code before you work on it
 
 ## Website
 
 - [ ] Going online: sign-in, a domain, and a server in place of the dev server's proxy
-- [ ] The build step is a labelled example; it is not connected to the harness
+- [ ] The build step is a labelled example; after the approved plan the page gives the folder and the command that builds
 - [ ] Not tried: two windows at once, stop and resume of a plan, a very large idea
 - [ ] Keyboard and screen reader: no "Skip to the content" link, focus after a page change, small targets on phones. A real screen reader and a real iPhone were never used
 - [ ] Weight: 227 KB of scripts on the homepage (goal 200), 398 to 543 KB in a project (goal 350)
@@ -39,6 +38,5 @@ What was agreed with the owner, item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECK
 
 ## Repository
 
-- [ ] `scripts/dev_db.py up` starts a Docker container when Docker answers, against the rule never to touch Docker
 - [ ] `tests/edge` holds expected failures for Spec points that were put off on purpose (D-199)
 - [ ] `credits.py` of Research has no lock between processes on Windows (D-203)
