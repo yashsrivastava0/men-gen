@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from mde_compass_intake.book_package import Package, package_of_export
 from mde_spec_agent.compose import route_prices_of
-from mde_spec_agent.lanes.book.engine import CHANGES, PREVIOUS
+from mde_spec_agent.lanes.book.engine import CHANGES, FOLDER, PREVIOUS
 from mde_spec_agent.lanes.book.screen_keep import VERIFIED
 from mde_spec_agent.lanes.book.step_print import (
     SELF_CHECK,
@@ -349,9 +349,13 @@ def approve(service: SpecService, run_id: str, content_hash: str, payload: Mappi
         chosen_look=book.meta.chosen_look,
         approved_by=record["approved_by"],
     )
-    store.append_event(
-        run_id, "run.finished", data={"status": "approved", "content_hash": content_hash}
-    )
+    done = {
+        "status": "approved",
+        "content_hash": content_hash,
+        "book": str((store.run_dir(run_id) / FOLDER).resolve()),  # what the builder is given
+        "offline": bool(rec.get("offline", True)),
+    }
+    store.append_event(run_id, "run.finished", data=done)
     return {
         "run_id": run_id,
         "status": "approved",

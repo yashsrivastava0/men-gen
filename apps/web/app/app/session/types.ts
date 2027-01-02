@@ -733,6 +733,8 @@ export interface Handover {
   next: string;
   usual?: string;
   meanwhile?: string[];
+  /** The page cannot start the next step itself: what it needs, and the command that starts it in a terminal. */
+  byHand?: { folder: string; command: string };
 }
 
 export type NoticeTone = "info" | "warn" | "error";

@@ -46,6 +46,9 @@ const RESEARCH = savedAnswer<{ events: Said[]; result: Json }>(
 );
 
 /** Research, playing the recorded run of its offline test app about a small yoga studio. */
+/** Where Spec says that the approved book lies. */
+export const BOOK = "/work/mobigen/agents/spec/.runtime/runs/run_1/book";
+
 export class Research extends Played {
   /** The pause between a few events. */
   pace = 40;
@@ -196,7 +199,11 @@ export class Spec extends Played {
     this.approvedHash = this.hash;
     this.status = "approved";
     run.say({ type: "gate.closed", step: null, data: { gate: "g2", decision: "approved" } });
-    run.say({ type: "run.finished", step: null, data: { status: "approved", content_hash: this.hash } });
+    run.say({
+      type: "run.finished",
+      step: null,
+      data: { status: "approved", content_hash: this.hash, book: BOOK, offline: false },
+    });
     return ok({ status: "approved", content_hash: this.hash });
   }
 }
