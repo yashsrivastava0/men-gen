@@ -2,7 +2,7 @@
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { dot, key, last, pascal, q, wordsOf } from './text.ts';
 import { isId, personThing, plainValue, refOf, scopeOf, stateField, type Scope } from './sense.ts';
-import { wholeRow } from '../../generators/data/fields.ts';
+import { wholeRow } from '../../core/index.ts';
 
 export interface Around {
   model: AppModel;

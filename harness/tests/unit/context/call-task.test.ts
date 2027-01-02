@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, it } from 'vitest';
 import { forCalls, whoIsSignedIn } from '../../../src/context/call-task.ts';
+import { signature } from '../../../src/context/records.ts';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
 import { referenceModel } from '../checks/model.ts';
 
@@ -35,4 +36,14 @@ it('says of which thing the signed-in person is a row, and what gives the role w
   expect(whoIsSignedIn(model)).toContain('`me.role` is one of Flat, Caretaker, read from is_caretaker of the row.');
   for (const call of Object.values(model.calls)) call.sign_in = false;
   expect(whoIsSignedIn(model)).toBe('');
+});
+
+it('says "row" where an answer is the whole row, and the ID where it is one: the words of the types the handler gets', () => {
+  const field = (ref: string, of = '') => ({ type: 'reference', book_type: 'reference', required: true, many: false, ref, of, choices: [], means: '', with_error: '' });
+  const model = structuredClone(referenceModel());
+  const call = model.calls['borrowTool']!;
+  call.out = { tool: field('Tool.id'), lent: field('Tool.id'), slot: { ...field('', ''), type: 'record', book_type: 'list' }, 'slot.tool': field('Tool.id', 'slot') } as never;
+  call.out_order = ['tool', 'lent', 'slot', 'slot.tool'];
+
+  expect(signature(model, 'borrowTool')).toContain('-> { tool: Tool row, lent: Tool.id, slot: record {tool: Tool.id} }');
 });

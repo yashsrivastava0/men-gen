@@ -1,8 +1,8 @@
 /** Calls: the call table, their types and Zod schemas, and the server's registry (design 2.7, 3.2, 3.5). */
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
-import { personIn, signsIn } from '../../core/index.ts';
+import { personIn, signsIn, wholeRow } from '../../core/index.ts';
 import { block, compare, doc, file, fileName, ident, ordered, property, quote, sortedEntries, union, importLine } from '../shared/text.ts';
-import { thingBehind, typeOf, wholeRow, zodOf, type Shape } from './fields.ts';
+import { thingBehind, typeOf, zodOf, type Shape } from './fields.ts';
 
 type Fields = Record<string, CallField>;
 interface Node { name: string; field: CallField; children: Node[] }

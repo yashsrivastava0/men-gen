@@ -48,7 +48,20 @@ function fitting(model: AppModel, made: ts.CallExpression, title: string, screen
 
 // what a world, its calls, a phone and a part on it answer later
 const LATER = /^(data|call|screen|now|innerText|textContent|inputValue|count|isVisible|isHidden|isEnabled|isDisabled|isChecked|getAttribute|allInnerTexts|allTextContents|evaluate)$/;
-const answersLater = (e: ts.Expression): boolean => ts.isCallExpression(e) && ts.isPropertyAccessExpression(e.expression) && LATER.test(e.expression.name.text);
+/** `helpers`: the async functions this file declares itself, such as `const blocked = async (user) => world.as(user).call(..)`. */
+const answersLater = (e: ts.Expression, helpers: ReadonlySet<string>): boolean => ts.isCallExpression(e)
+  && (ts.isPropertyAccessExpression(e.expression) ? LATER.test(e.expression.name.text) : ts.isIdentifier(e.expression) && helpers.has(e.expression.text));
+function asyncHelpers(source: ts.SourceFile): Set<string> {
+  const out = new Set<string>();
+  const late = (n: ts.Node): boolean => (ts.canHaveModifiers(n) ? ts.getModifiers(n) ?? [] : []).some((m) => m.kind === ts.SyntaxKind.AsyncKeyword);
+  const see = (n: ts.Node): void => {
+    if (ts.isFunctionDeclaration(n) && n.name && late(n)) out.add(n.name.text);
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isArrowFunction(n.initializer) && (late(n.initializer) || (!ts.isBlock(n.initializer.body) && answersLater(n.initializer.body, out)))) out.add(n.name.text);
+    ts.forEachChild(n, see);
+  };
+  see(source);
+  return out;
+}
 
 /** `{ ok: true, value: true }`: the one value written where the answer stands. */
 function bareAnswer(e: ts.Expression): string | null {
@@ -102,13 +115,14 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
     const ownScreen = /^tests\/(SCR-[^/]+)\//.exec(path)?.[1];
     file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
+    const helpers = asyncHelpers(file.sf);
     walk(file.sf, (n) => {
       if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
       if (!ts.isCallExpression(n)) return;
       const name = dotted(n.expression);
       const last = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : name;
       const arg = n.arguments[0];
-      if (name === 'expect' && arg && answersLater(arg) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
+      if (name === 'expect' && arg && answersLater(arg, helpers) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
       if (/^(toMatchObject|toEqual|toStrictEqual)$/.test(last) && arg && bareAnswer(arg)) say(path, file.line(n), `The value of an answer is an object with the names the call gives back: value: { <name>: ${bareAnswer(arg)} }.`);
       const searched = searchedByFields(n);
       if (searched) say(path, file.line(n), `This may find a row that was there before. Take the new one from world.added('${searched}'), and a known one by its ID: world.data('${searched}', '<id>').`);
