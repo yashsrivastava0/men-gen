@@ -61,3 +61,15 @@ test('a page reaches nothing outside, also not through the proxy of this machine
     names.forEach((n, i) => { if (before[i] === undefined) delete process.env[n]; else process.env[n] = before[i]; });
   }
 });
+
+test('the browser leaves Ctrl+C to the build: it does not end the process before the build has paused', { timeout: 60_000 }, async () => {
+  const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+  const before = signals.map((s) => process.listenerCount(s));
+  const house = new BrowserHouse();
+  try {
+    await house.open();
+    expect(signals.map((s) => process.listenerCount(s))).toEqual(before);
+  } finally {
+    await house.close();
+  }
+});

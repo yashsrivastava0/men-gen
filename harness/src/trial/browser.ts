@@ -32,7 +32,11 @@ export class BrowserHouse {
     try {
       const executablePath = findBrowser(chromium.executablePath());
       if (!executablePath) throw new Error("Executable doesn't exist");
-      this.server = await chromium.launchServer({ headless: true, host: '127.0.0.1', executablePath, env: browserEnv(), args: CLOSED });
+      this.server = await chromium.launchServer({
+        headless: true, host: '127.0.0.1', executablePath, env: browserEnv(), args: CLOSED,
+        // else Playwright ends this whole process at the first Ctrl+C, before the build has paused; it still closes the browser at the end
+        handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+      });
       const browser = await chromium.connect(this.server.wsEndpoint());
       browser.on('disconnected', () => (this.browser = null));
       return browser;
