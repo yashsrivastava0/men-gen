@@ -36,7 +36,7 @@ export const callsFromLog = (rows: CallLogRow[]): ReplayCall[] =>
 async function ask(url: string, call: ReplayCall, o: { timeoutMs?: number; signal?: AbortSignal }): Promise<Envelope> {
   const limit = AbortSignal.timeout(o.timeoutMs ?? 10_000);
   const answer = await fetch(new URL('/__test/as', url), {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(call), signal: o.signal ? AbortSignal.any([o.signal, limit]) : limit,
+    method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: JSON.stringify(call), signal: o.signal ? AbortSignal.any([o.signal, limit]) : limit,
   });
   return (await answer.json()) as Envelope;
 }

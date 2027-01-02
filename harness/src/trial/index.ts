@@ -38,7 +38,7 @@ export interface TrialServiceMore extends TrialService {
 export function createTrials(deps: TrialDeps): TrialServiceMore {
   const { paths, config } = deps;
   const slots = new Slots(paths.trial, seatsFor(config.settings.trials.max, 2));
-  const browsers = new BrowserHouse();
+  const browsers = new BrowserHouse(deps.processes);
   const logs = new TaskLogs();
   const sessions = new Map<string, Session>();
   const running = new Set<RunningApp>();
@@ -51,6 +51,7 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
     const mine: RunningApp = { ...made, stop: async () => {
       running.delete(mine);
       await Promise.all(spares.map((s) => s.then((x) => x.stop(), () => undefined)));
+      await browsers.leave(made.url);
       await made.stop();
     } };
     // a test loads its own data into the server it talks to, so test runs side by side need a server each (S4)

@@ -544,3 +544,7 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-541 Harness: the practice model refuses an app whose calls stand in the spend record as real; the build pauses and says to use `LLM_MODE=live`, 2027-01-02
 - D-542 Harness: going back to an older version asks only that it parses, type-checks and starts; house rules younger than it do not count, 2027-01-02
 - D-543 Harness: a page's groups stand at least one step apart (HR-36), 2027-01-02
+- D-544 Harness on Linux: the test browser has a bubblewrap box of its own for each app and test run, and a command sees of the build only its copy and what its caller names, 2027-01-01
+- D-545 Spec mends names that lead nowhere by code (two writes in one button become one call) and asks the harness's intake questions itself; the harness's checks stay as strict, 2027-01-01
+- D-546 Harness: a call test brings its own rows; one that fails before any call is refused, and a dispute goes to who may change that test, or for missing demo rows to the shared fixer, 2027-01-01
+- D-547 Harness: a mode that only says what a button says after saving has no starting state, and app code writes no calendar date as a constant (prompt), 2027-01-02

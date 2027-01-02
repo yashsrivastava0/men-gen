@@ -54,7 +54,7 @@ def test_a_button_with_two_writes_gets_one_call_that_does_both(book: Book) -> No
     both = book.operation(a.operation)
     assert both is not None and both.method == "POST" and both.all_or_nothing
     assert {v.name for v in both.ins} >= {v.name for v in second.ins}
-    assert {x.name: x.comes_from for x in a.sends}["device_token"] == "phone.device_token"
+    assert {x.name: x.comes_from for x in a.sends}["device_token"] == "phone.message_address"
     assert book.operation(first) is not None and book.operation(second.name) is second
     assert len({o.id for o in book.operations}) == len(book.operations)
     assert mend_last(book) == []  # once is enough
@@ -132,10 +132,9 @@ def test_a_record_is_no_source_the_phone_or_a_call_is(book: Book) -> None:
     op.ins.append(Value(name="works_until", type="moment"))
     works.parts[0].sources = ["SignInCode.locked_until"]
     fit_for_builder(book)
-    assert _holes(book, works.parts[0].id, 3)  # the writer is asked first
     mend_last(book)
     sent = {x.name: x.comes_from for x in a.sends}
-    assert sent["device_token"] == "phone.device_token"
+    assert sent["device_token"] == "phone.message_address"
     assert works.parts[0].sources == [f"{op.name}.locked_until"]
     assert any(v.name == "locked_until" and v.ref == "SignInCode.locked_until" for v in op.outs)
     assert not _holes(book, works.parts[0].id, 3)

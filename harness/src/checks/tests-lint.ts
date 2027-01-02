@@ -11,7 +11,7 @@ import { knownIds } from './house/acting.ts';
 import { pluralWords } from './house/words.ts';
 import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
-import { showsSaved } from './typed/index.ts';
+import { onlyByTouch, showsSaved } from './typed/index.ts';
 
 const LINE = /\b((?:SCR|FLW)-[A-Z]?\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-[A-Z]?\d+)/g;
 
@@ -34,6 +34,29 @@ function unopened(text: string, sheet: AppModel['screens'][string] | undefined):
   try {
     const values = (JSON.parse(text) as { route?: { values?: Record<string, unknown> } }).route?.values ?? {};
     return needs.filter((n) => values[n] === undefined);
+  } catch {
+    return [];
+  }
+}
+
+/** What makes a screen that reads nothing open differently all the same. */
+const bringsMore = (text: string): boolean => {
+  try {
+    const state = JSON.parse(text) as Record<string, unknown>;
+    return ['shared', 'internet', 'device', 'user'].some((key) => state[key] !== undefined && state[key] !== null);
+  } catch {
+    return true; // another rule's
+  }
+};
+
+/** Calls a state delays so long that the app gives up before the answer comes. A test moves the clock in steps of a second. */
+function tooSlow(text: string, model: AppModel): { call: string; limit: number }[] {
+  try {
+    const { delay } = JSON.parse(text) as { delay?: { call: string; ms: number }[] };
+    return (Array.isArray(delay) ? delay : []).flatMap(({ call, ms }) => {
+      const limit = model.calls[call]?.time_limit_ms ?? 0;
+      return limit > 0 && ms > limit - 1000 ? [{ call, limit }] : [];
+    });
   } catch {
     return [];
   }
@@ -122,6 +145,9 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     const file = openSource(path, await readFile(join(appDir, path), 'utf8'));
     const ownScreen = /^tests\/(SCR-[^/]+)\//.exec(path)?.[1];
     file.parseErrors.slice(0, 3).forEach((e) => say(path, e.line, `${e.message} Correct the syntax.`));
+    const loads: { line: number; at: string; name: string; pos: number }[] = [];
+    const moves: number[] = [];
+    const tests: { from: number; to: number }[] = [];
     const helpers = asyncHelpers(file.sf);
     walk(file.sf, (n) => {
       if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
@@ -150,9 +176,12 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
           const cut = arg.text.lastIndexOf('/');
           const at = `tests/${cut < 0 ? path.split('/').slice(1, -1).join('/') : arg.text.slice(0, cut)}/states/${arg.text.slice(cut + 1)}.json`;
           if (!existsSync(join(appDir, at))) say(path, file.line(n), `The starting state "${arg.text}" is not there. Write ${at}.`, arg.text);
+          else loads.push({ line: file.line(n), at, name: arg.text, pos: n.pos });
         }
       }
+      if (/^world\.clock\.(advance|set)$/.test(name)) moves.push(n.pos);
       if (!/^(test|it)$/.test(name) || !arg || n.arguments.length < 2) return;
+      tests.push({ from: n.pos, to: n.end });
       count += 1;
       const title = isStringy(arg) ? arg.text : '';
       const before = (ts.getLeadingCommentRanges(file.text, n.parent.pos) ?? []).map((r) => file.text.slice(r.pos, r.end)).join(' ');
@@ -161,6 +190,12 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       if (!named.length) say(path, file.line(n), `The test "${title.slice(0, 60)}" names no line of the book. Start its title with ${fitting(model, n, title, screen)}.`, title);
       else if (!named.some((l) => lines.has(l))) say(path, file.line(n), `The book has no line ${named.join(', ')}.`, title);
     });
+    // a test that lets a slow call come to its end: after the time limit there is no answer any more, whatever the screen does
+    for (const load of loads.filter((l) => tests.some((t) => t.from <= l.pos && l.pos < t.to && moves.some((m) => m > l.pos && m < t.to)))) {
+      for (const { call, limit } of tooSlow(await readFile(join(appDir, load.at), 'utf8'), model)) {
+        say(path, load.line, `"${load.name}" delays ${call} too long: the app gives up after ${limit} ms, so the answer comes too late for it. Write "ms": ${Math.min(8000, Math.floor(limit / 2))} in ${load.at}. For an answer that is lost use world.fail('${call}', '').`, call);
+      }
+    }
   }
   const sheet = screen ? model.screens[screen] : undefined;
   if (sheet?.needs.some((n) => n.required) && files.length && !files.includes(`tests/${screen}/states/typical.json`)) {
@@ -171,6 +206,13 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     const has = (name: string): boolean => files.includes(`tests/${screen}/states/${name}.json`);
     for (const [mode, { when }] of Object.entries(sheet.modes).sort()) {
       const line = `${screen}.mode.${mode}`;
+      if (onlyByTouch(model, screen!, mode)) {
+        const at = `tests/${screen}/states/${mode}.json`;
+        const alike = has(mode) && !bringsMore(await readFile(join(appDir, at), 'utf8'));
+        if (alike) say(at, null, `No starting state can show the mode "${mode}": this screen asks the server nothing when it opens, so it opens as in its everyday world. Delete this file${tested.has(line) ? '' : `, and write a test that gets there by touching and starts its title with ${line}`}. A state that such a test loads gets another name.`, line);
+        else if (!has(mode) && !tested.has(line)) out.push(problem('TL', `tests/${screen}/`, null, `Nothing shows the mode "${mode}"${when ? ` (${when})` : ''}, and only a touch brings it. Write a test that gets there by touching and starts its title with ${line}.`, { symbol: line, book_lines: [line], screen: screen! }));
+        continue;
+      }
       if (!has(mode) && !tested.has(line)) out.push(problem('TL', `tests/${screen}/`, null, `Nothing shows the mode "${mode}"${when ? ` (${when})` : ''}, so no check can look at it. Write tests/${screen}/states/${mode}.json (a slow call: "delay"; a call that fails: "fail"). If only a touch on the screen reaches this mode, write no file for it: write a test that gets there by touching and starts its title with ${line}.`, { symbol: line, book_lines: [line], screen: screen! }));
     }
     for (const { key, label, when } of seldomButtons(sheet)) {

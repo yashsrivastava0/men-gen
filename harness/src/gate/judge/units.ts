@@ -1,7 +1,8 @@
 /** Rule and call tests, which need no browser. A skipped test waits for its subject and never blocks (decision A1). */
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord, TestRun } from '../../contracts/index.ts';
+import { noCallIn } from '../../core/index.ts';
 import { copyApp } from '../app-copy.ts';
 import type { Baseline } from '../baseline.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
@@ -26,6 +27,19 @@ export async function judgeUnits(d: GateDeps, live: Baseline, task: TaskRecord):
   return problems.length ? { ...failWith(problems), notes } : { ...PASS, notes };
 }
 
+/** The tests of this task that stopped before any call. They fail on empty handlers and would fail on right ones too. */
+async function neverCalled(d: GateDeps, task: TaskRecord, failed: Result[]): Promise<Problem[]> {
+  const stopped = failed.filter((r) => noCallIn([r.message ?? '']));
+  if (!stopped.length) return [];
+  const own = await Promise.all(task.files.filter((f) => f.action === 'write' && f.path.startsWith('tests/calls/'))
+    .map(async (f) => ({ path: f.path, text: await readFile(join(d.paths.staging, f.path), 'utf8') })));
+  return stopped.flatMap((r) => {
+    const file = own.find((f) => f.text.includes(r.title) || f.text.includes(r.id))?.path;
+    if (!file) return []; // another writer's test: not this task's to correct
+    return [problem(r.id, `error starting_data: "${r.title}" can never pass. ${r.message!}`, { file, book_lines: r.book_lines })];
+  });
+}
+
 /** Call tests are tried on empty handlers: one that passes there proves nothing (design 7.7, step 6). */
 export async function callTestsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
   // a folder of its own: the test writers of a batch are judged side by side
@@ -41,7 +55,8 @@ export async function callTestsMustFail(d: GateDeps, task: TaskRecord, staged: S
   if (ranNothing(run)) return didNotRun(run.results[0]?.message ?? 'The call tests did not run.');
   const weak = run.results.filter((r) => r.verdict === 'pass')
     .map((r) => problem(r.id, `error proves_nothing: "${r.title}" passes while no call is written. Assert on what the book line promises.`, { book_lines: r.book_lines }));
-  return weak.length ? failWith(weak) : PASS;
+  const wrong = [...weak, ...(await neverCalled(d, task, run.results.filter((r) => r.verdict === 'fail')))];
+  return wrong.length ? failWith(wrong) : PASS;
 }
 
 function asProblem(r: Result): Problem {

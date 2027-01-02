@@ -52,7 +52,7 @@ export async function listFiles(dir: string, skip: string[] = ['node_modules', '
       if (skip.includes(entry.name)) continue;
       const path = join(folder, entry.name);
       if (entry.isDirectory()) await walk(path);
-      else found.push(relative(dir, path).split(sep).join('/'));
+      else if (entry.isFile() || entry.isSymbolicLink()) found.push(relative(dir, path).split(sep).join('/'));
     }
   }
   await walk(dir);

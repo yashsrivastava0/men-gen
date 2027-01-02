@@ -11,6 +11,7 @@ Work like this
 6. Run check. The worked examples run as tests.
 
 Take care with
+- no calendar date as a constant: "today", "this week" and the like are worked out from the day given as an argument, never from the dates of the demo rows;
 - edge days: today itself, the day before and after, month ends, leap days, a day that is missing;
 - counting: days between two plain dates, never hours divided by 24;
 - money: whole smallest units; round once, at the end, the way the book says;

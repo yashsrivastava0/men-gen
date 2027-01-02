@@ -167,8 +167,8 @@ A separate conversation and a strong model. It can run far ahead of the screen w
 3. Every test starts with its line or record: `// T-113 (SCR-007.t6, RUL-901, RUL-044)`.
 4. `check` for tests: compiles; each line exists; each state fits the generated types; each ID is on the sheet; no `test.only`, `test.skip`, fixed sleeps, style or class assertions, or reaching into the app's insides.
 5. **Every state is loaded once** on the gate's build. A state that cannot be built goes back to the test writer and is nobody's try.
-6. **Red first:** each test must fail on the empty placeholder **and on a shell** (every part drawn, nothing working), which code generates. One that passes either ("no error shows") is refused. In the two apps every page that is not built yet is empty, so all writers of a version share the same two web builds, made ahead while they write; a built page stays real.
-7. **A second model** compares the money, permission and saved-data tests with their book lines, so a wrong expected value is caught.
+6. **Red first:** each test must fail on the empty placeholder **and on a shell** (every part drawn, nothing working), which code generates. One that passes either ("no error shows") is refused. So is a call test that fails before it calls anything or moves the clock: it looks for data nobody wrote, so no handler could pass it (`error starting_data`). Its rows belong in the test: `startCalls({ base, now, rows })`. In the two apps every page that is not built yet is empty, so all writers of a version share the same two web builds, made ahead while they write; a built page stays real.
+7. **A second model** compares the money, permission and saved-data tests with their book lines, so a wrong expected value is caught. An empty or unclear answer is asked for once more. Tests whose judging did not run go again once by themselves; only then is a person asked.
 8. `done` lists lines covered and lines left out with the reason. The gate passes a test task when its tests compile and fail as in step 6. They are published before the screen is built, are never in the screen worker's copy, and are then frozen (section 7.18 changes them). Inside a change the test writer commits them into the change copy, and they are published with the change.
 
 ## 7.8 A starting state
@@ -276,7 +276,7 @@ The sample has 64 modes, 219 moments, 88 buttons and 106 failure codes. Code kee
 
 | Thing | Rule |
 | --- | --- |
-| mode | needs a starting state; a missing one goes back to the test writer |
+| mode | needs a starting state; a missing one goes back to the test writer. A screen that reads nothing when it opens shows its modes only after a touch: there the writer is asked for a test, and a state named like the mode is refused. The same for a mode whose own words are what a writing button says once it worked ("Saved."): the code-made checks open no such world, and check the part is absent elsewhere |
 | failure code | forced once by TC-07 |
 | moment | covered if a typed check or a tagged line reaches it, else not run |
 | book line | passed only if a test carrying its number passed |
@@ -469,10 +469,10 @@ Many faults are repaired at once, each under its own lease, by screen and by gro
 ## 7.18 Disputing a test
 
 1. The builder cannot see or edit a test. From the book's line and the failure output, it calls `request` with "this test looks wrong", the line and why.
-2. A strong worker that did not write the screen answers: change the test, keep it (with a reason), or ask you. Inside a change the request goes to the editor, and the test writer changes the test in the change copy.
-3. A changed test keeps its line number, must fail on the placeholder again, and makes old results stale.
+2. A strong worker that did not write the screen answers: change the test, keep it (with a reason), or ask you. Inside a change the request goes to the editor, and the test writer changes the test in the change copy. The judge may write the folder the disputed test lies in: the screen's, `tests/calls/<area>/`, `tests/rules/` or `tests/journeys/`. If the test is right and only the demo data lacks its rows, it says `starting data missing: <rows>` in `done.decisions`: the same request then goes to a shared fixer, who may write `shared/demo/`, and the asker waits for that. Not so for `tests/calls/`: these get the rows of the book and their own, never `shared/demo/`, so there the judge writes the rows into the test.
+3. A changed test keeps its line number, must fail on the placeholder again, and makes old results stale. A judge that takes the test of a line out is refused (`error test_gone`).
 4. Both versions are logged. A removed assertion is marked **weakened** and listed in the report.
-5. A dispute is not a try. `task.disputes_max` (to be measured) stops endless ones.
+5. A dispute is not a try. `task.disputes_max` (to be measured) stops endless ones. It counts the disputes in which the test stood; one that was right is given back, and `request.max` still limits all of them.
 
 A way to complain, plus a ban on cheating, cut test gaming in one study ([lessons L37](../analysis/research/lessons.md)).
 

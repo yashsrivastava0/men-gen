@@ -10,13 +10,22 @@ const START_AT = `async function startAt(world: World, button: string, names: st
 `;
 
 // Brings a button to where it can be pressed: what it sends is typed, and what has to be pressed first is pressed.
+// A button that is there but grey, while a field it sends is not there yet, waits for an earlier step too.
 const READY = `type Fill = [id: string, text: string];
 async function fill(phone: Phone, fills: Fill[]): Promise<void> {
   for (const [id, text] of fills) if ((await phone.id(id).count()) > 0) await phone.type(id, text === '@email' ? address : text);
 }
+async function pressable(phone: Phone, at: string, fills: Fill[]): Promise<boolean> {
+  if ((await phone.id(at).count()) === 0) return false;
+  let whole = true;
+  for (const [id] of fills) if ((await phone.id(id).count()) === 0) whole = false;
+  if (whole) return true;
+  await fill(phone, fills);
+  return phone.id(at).first().isEnabled();
+}
 async function ready(phone: Phone, at: string, fills: Fill[], steps: [string, Fill[]][]): Promise<void> {
   for (const [step, first] of steps) {
-    if ((await phone.id(at).count()) > 0) break;
+    if (await pressable(phone, at, fills)) break;
     if ((await phone.id(step).count()) === 0) continue;
     await fill(phone, first);
     if (!(await phone.id(step).first().isEnabled())) continue;

@@ -85,6 +85,7 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
     const screens = reTested(d, task, staged);
     const out: Judgement[] = [];
     // with no screen to try, the database server has still started, so the tables and handlers load
+    if (screens && !screens.length) out.push({ ...PASS, notes: ['not run: no screen is finished yet, so none was tried on the database'] });
     if (screens?.length) {
       // what failed when the screen was published with it is no fault of the database, and is known
       const open = new Set(openTests(d.state.tasks(), d.state.verifications()).flatMap((o) => o.failed.map((f) => `${o.screen} ${f.id}`)));

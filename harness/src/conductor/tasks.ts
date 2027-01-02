@@ -65,7 +65,7 @@ export class Tasks {
     const n = this.state.tasks().filter((t) => String(t.brief.key ?? '').split('~')[0] === base).length + 1;
     const goesOn = old.status === 'blocked' && old.change === null && old.copy !== null && old.files.length + old.model_ops.length > 0;
     if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false, ...(goesOn ? { copy: null } : {}) });
-    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, own: _o, kept: _k, last_tests: _lt, gate_saw: _gs, as_is: _ai, open_tests: _ot, ...brief } = old.brief;
+    const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, own: _o, kept: _k, last_tests: _lt, gate_saw: _gs, as_is: _ai, open_tests: _ot, not_run: _n, ...brief } = old.brief;
     return this.fromPartial({
       kind: old.kind, role: old.role, phase: later(old.phase, this.state.build().phase), title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
       place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id,

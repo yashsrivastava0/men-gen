@@ -15,6 +15,7 @@ from .works import Operation, OpError, Value
 
 PATH = Path(__file__).parents[1] / "data" / "contract" / "book-errors.yaml"
 REFRESH, DEVICE, UPLOAD = "refreshSession", "registerDevice", "uploadFile"
+TOO_MANY, WAIT = "too_many_tries", "try_again_at"
 SIGN_IN = ("verifyCode", "signInPassword", "signUpPassword", "signInSocial")  # they begin a session
 SIGN_IN_WAYS = {  # a word of the package, and the calls that way of signing in needs
     "code": ("requestCode", "verifyCode"),
@@ -39,6 +40,17 @@ def _name(key: str) -> str:
     return _data()["names"].get(key) or first + "".join(w.capitalize() for w in rest)
 
 
+def with_wait(op: Operation) -> Operation:
+    """``too_many_tries`` says how long to wait, so the answer has a value for it that a screen can show."""
+    if any(e.code == TOO_MANY for e in op.errors) and not any(
+        v.with_error == TOO_MANY or v.name == WAIT for v in op.outs
+    ):
+        op.outs.append(
+            Value(name=WAIT, type="moment", required=False, means="from when one may try again", with_error=TOO_MANY)
+        )  # fmt: skip
+    return op
+
+
 @cache
 def standard_calls() -> dict[str, Operation]:
     """``{name: call}`` for all of them, without number, people or screens; copy one before you change it."""
@@ -60,7 +72,7 @@ def standard_calls() -> dict[str, Operation]:
         codes = {**data["standard"], **(data["standard_public"] if o.public else {})}
         errors = [codes.get(e.code, e.code) for e in o.errors]
         name = _name(o.key)
-        out[name] = Operation(
+        out[name] = with_wait(Operation(
             id="",
             name=name,
             method=o.method,  # type: ignore[arg-type]
@@ -74,5 +86,5 @@ def standard_calls() -> dict[str, Operation]:
             second_call="the same answer; nothing happens twice",
             origin="usual",
             reason="every app with accounts needs it",
-        )
+        ))  # fmt: skip
     return out

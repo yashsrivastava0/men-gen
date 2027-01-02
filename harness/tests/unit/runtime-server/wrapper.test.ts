@@ -131,3 +131,20 @@ it('a picture is stored under an ID of ours and served again; what is no picture
   expect(await server.files.take(new TextEncoder().encode('no picture'), 'image/png')).toBe(null);
   expect(await server.files.take(new TextEncoder().encode('<script>'), 'text/html')).toBe(null);
 });
+it('a call parked by a test on the held clock is no work: the server is idle, and moving the clock brings the answer', async () => {
+  const { ask } = await tinyServer();
+  await ask('POST', '/__test/clock', { hold: true });
+  await ask('POST', '/__test/delay', { call: 'getTask', ms: 8000 });
+  const idle = async () => (await ask('GET', '/__test/idle')).json;
+  let answer: unknown = null;
+  const sent = ask('GET', '/api/tasks/t1').then((a) => { answer = a.json.value; });
+  await new Promise((next) => setTimeout(next, 100));
+  expect([await idle(), answer]).toEqual([{ idle: true, waitingFor: [] }, null]);
+  await ask('POST', '/__test/clock', { advance: 7000 });
+  await new Promise((next) => setTimeout(next, 100));
+  expect(answer).toBeNull();
+  await ask('POST', '/__test/clock', { advance: 1000 });
+  await sent;
+  expect(answer).toMatchObject({ task: { id: 't1' } });
+  expect(await idle()).toEqual({ idle: true, waitingFor: [] });
+});

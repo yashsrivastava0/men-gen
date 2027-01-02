@@ -31,7 +31,7 @@ export function createStartTest(browsers: BrowserHouse) {
 
   /** A page that is no screen of the book: the kit gallery, where every state of every component must draw (PLAN section 5). */
   async function openPath(running: RunningApp, path: string): Promise<Problem[]> {
-    return browsers.use(contextOptions('web-large'), async (context) => {
+    return browsers.use(running.url, contextOptions('web-large'), async (context) => {
       const page = await context.newPage();
       const ears = listen(page);
       await openApp(page, running, path);
@@ -51,7 +51,7 @@ export function createStartTest(browsers: BrowserHouse) {
     let first: Problem[] | null = null;
     for (const user of users) {
       const found = await browsers
-        .use(contextOptions('web-small', { language: model.app.languages[0] ?? 'en' }), async (context) => visit(await context.newPage(), running, screen, user, values))
+        .use(running.url, contextOptions('web-small', { language: model.app.languages[0] ?? 'en' }), async (context) => visit(await context.newPage(), running, screen, user, values))
         .catch((error: unknown) => [problem('start', `did-not-run: ${short(clean(messageOf(error)).split('\n')[0] ?? '')}`, { screen: screen.id })]);
       if (!found.length) return [];
       first ??= found;

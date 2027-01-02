@@ -16,6 +16,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/rules/**/*.test.ts', 'tests/calls/**/*.test.ts', 'tests/generated/rules/**/*.test.ts'],
+    setupFiles: [at('./runtime/testing/vitest-setup.ts')],
     passWithNoTests: true,
     // Tests of model-written code run sandboxed: the libraries folder may be read, not written. A cache kept there by one
     // run that could write would then stop every later run.

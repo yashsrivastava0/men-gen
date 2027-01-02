@@ -110,8 +110,7 @@ async def mend_copy(service: SpecService, source: str, *, test_yes: bool = False
     book = load_book(store, run_id)
     assert book is not None
     connect(book)
-    fit_for_builder(book)
-    done = [*mend_last(book), *mend_names(book)]
+    done = list(dict.fromkeys([*fit_for_builder(book), *mend_last(book), *mend_names(book)]))
     connect(book)
     # what a check found before is found again when it still holds; the print step says it
     book.flags = [f for f in book.flags if not f.code.startswith("B-")]

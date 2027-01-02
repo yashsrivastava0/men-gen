@@ -1,5 +1,5 @@
 /** A test proves something only if it fails on the empty placeholder and on the shell (design 7.7, decision B9). */
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
 import { listFiles, workKey } from '../../core/index.ts';
@@ -19,6 +19,8 @@ const passed = new WeakMap<GateDeps, Map<string, Judgement>>();
 
 /** A test task passes when its tests fail where nothing works (step 6) and expect what the book says (step 7). */
 export async function judgeTests(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
+  const gone = await testsGone(d, task);
+  if (gone.length) return failWith(gone);
   // a batch that loses one of its tasks is judged again: the same tests on the same app had their answer a minute ago
   const key = `${task.id} ${workKey(task)} ${await d.workspace.head(d.paths.live)}`;
   const known = passed.get(d)?.get(key);
@@ -33,6 +35,21 @@ async function judged(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Ju
   if (red.verdict !== 'pass') return red; // the second model costs money: it is asked only about tests that can stay
   const compared = await compareWithBook(d, task, staged);
   return compared.verdict === 'pass' ? red : { ...compared, notes: red.notes };
+}
+
+const TITLE_LINES = /\btest(?:\.\w+)*\(\s*(['"`])(.*?)\1/gs;
+const LINE = /\b(?:SCR|FLW|RUL|OP|T)-[A-Z]?\d+(?:\.[\w-]+)*/g;
+const linesOf = (text: string): string[] => [...text.matchAll(TITLE_LINES)].flatMap((m) => m[2]!.match(LINE) ?? []);
+
+/** Who judges a disputed test may correct it, never take it away: then nothing would prove its line any more. */
+async function testsGone(d: GateDeps, task: TaskRecord): Promise<Problem[]> {
+  if (task.brief.dispute === undefined) return [];
+  const own = task.files.filter((f) => /^tests\/(?!generated\/).*\.(test|spec)\.tsx?$/.test(f.path));
+  const read = async (root: string): Promise<{ path: string; lines: string[] }[]> =>
+    Promise.all(own.map(async (f) => ({ path: f.path, lines: linesOf(await readFile(join(root, f.path), 'utf8').catch(() => '')) })));
+  const now = new Set((await read(d.paths.staging)).flatMap((f) => f.lines));
+  return (await read(d.paths.live)).flatMap((f) => [...new Set(f.lines)].filter((l) => !now.has(l))
+    .map((l) => problem(l, `error test_gone: ${f.path} had a test for ${l} and has none now. Correct a wrong test, never take it out.`, { file: f.path, book_lines: [l] })));
 }
 
 async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {

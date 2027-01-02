@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 import unicodedata
 
+# no field, screen, call, thing or component may be called like a word of the language the app is written in
+RESERVED = frozenset(
+    ["break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "enum", "export", "extends", "false", "finally", "for", "function", "if", "import", "in", "instanceof", "new", "null", "return", "super", "switch", "this", "throw", "true", "try", "typeof", "var", "void", "while", "with", "yield", "let", "static", "await", "async", "implements", "interface", "package", "private", "protected", "public", "arguments", "eval", "constructor", "toString", "valueOf", "hasOwnProperty"]
+)  # fmt: skip
+
 
 def words_of(text: str) -> list[str]:
     """``Order for {day}``, ``orderLine``, ``order_line`` as plain words in lower case, ASCII only."""

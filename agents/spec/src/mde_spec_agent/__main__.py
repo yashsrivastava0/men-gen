@@ -105,8 +105,11 @@ def _resolve_research(
 ) -> tuple[Path | None, str] | int:
     if args.research:
         path = Path(args.research).expanduser()
-        if path.is_dir():
-            path = path / "research.json"
+        if (
+            path.is_dir()
+        ):  # a run folder: the older engine wrote research.json, the book research_book.json
+            names = ("research.json", "research_book.json")
+            path = next((path / n for n in names if (path / n).is_file()), path / names[0])
         if not path.is_file():
             _err(f"research file not found: {args.research}")
             return EXIT_USAGE

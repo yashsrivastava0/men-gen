@@ -20,6 +20,7 @@ from mde_spec_agent.lanes.book.screen_write import (
     AGAIN,
     DEEPER,
     FIRST,
+    LAST,
     PLACES,
     REPAIR,
     Orders,
@@ -224,7 +225,7 @@ def _closed(run: BookRun, texts: Sequence[str]) -> None:
             run.note(CRITIC, f"{len(mine)} closed in the last writing, not looked at again", [s])
 
 
-async def repair_works(run: BookRun, findings: list[Finding]) -> None:
+async def repair_works(run: BookRun, findings: list[Finding], round: int = REPAIR) -> None:
     """The rows a check found wrong are written again; what comes new gets its place in the layouts."""
     w = Writer(run)
     asked = {s: q for s, q in _asked(findings).items() if s in w.written()}
@@ -232,13 +233,13 @@ async def repair_works(run: BookRun, findings: list[Finding]) -> None:
     if not orders:
         return
     before = {d.id: d.decision for d in run.book.decisions}
-    closed = await w.works(orders, round=REPAIR, wave="repair", questions=asked)
+    closed = await w.works(orders, round=round, wave="repair", questions=asked)
     _closed(run, [t for texts in closed.values() for t in texts])
     for d in run.book.decisions:  # there is no writing after this one: what is not compared is said
         for s in d.holds_on if before.get(d.id) != d.decision else ():
             if s in w.written():
                 run.flag("decided_elsewhere", s, f"{d.id}, decided with {d.about[0]} in the last writing, was not compared with this sheet.")  # fmt: skip
-    await _places(w, list(asked), PLACES, checks=(10,))
+    await _places(w, list(asked), LAST if round == LAST else PLACES, checks=(10,))
 
 
 async def repair_layouts(run: BookRun, findings: list[Finding]) -> None:

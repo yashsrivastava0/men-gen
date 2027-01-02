@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestItem, RequestRecord } from '../../../src/contracts/index.ts';
+import type { RequestItem, RequestRecord, TaskRecord } from '../../../src/contracts/index.ts';
 import { createRequests, guardSharedChange } from '../../../src/changes/index.ts';
 import { smallModel, world } from './fakes.ts';
 
@@ -92,6 +92,53 @@ describe('requests', { timeout: 60_000 }, () => {
     expect(w.state.task(a.id).degraded).toHaveLength(1);
     expect(await service.tick()).toEqual([]);
   });
+  const disputed: RequestItem = { kind: 'test_wrong', what: 'the test finds no class with people waiting', why: 'no demo set holds one', book_ref: 'RUL-003.t1' };
+  it('a dispute without a screen goes to who may change that very test', async () => {
+    const lease = async (asker: Partial<TaskRecord>, item = disputed) => {
+      const w = await world();
+      await w.put(w.paths.live, 'tests/calls/bookings/bookings.test.ts', "test('RUL-003.t1 cancels', () => {});");
+      await w.put(w.paths.live, 'tests/rules/rules.test.ts', "test('RUL-003.t10 counts', () => {});");
+      const service = createRequests(w.deps);
+      void service.make(await w.add({ screen: null, ...asker }), [item], go());
+      await w.settleDown();
+      const [judge] = await service.tick();
+      return [judge!.area, judge!.lease];
+    };
+    expect(await lease({ role: 'calls', kind: 'calls', area: 'bookings' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]);
+    expect(await lease({ role: 'rules', kind: 'rules' })).toEqual(['rules', ['tests/rules/']]);
+    expect(await lease({ role: 'shared-fixer', area: 'behaviour' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]); // found by its line
+    expect(await lease({ role: 'calls', area: 'me' }, { ...disputed, what: 'tests/calls/bookings/bookings.test.ts is wrong' })).toEqual(['calls/bookings', ['tests/calls/bookings/']]);
+  });
+  it('a right test whose demo rows are missing becomes work on the demo data, and the asker waits for that', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const answer = service.make(await w.add({ screen: 'SCR-001' }), [{ ...disputed, book_ref: 'SCR-001.t3' }], go());
+    await w.settleDown();
+    const [partial] = await service.tick();
+    const judge = await w.add({ ...partial, status: 'running' });
+    const said = { ...notes(['starting data missing: one booked Booking in CLS-02 for MEM-003']), summary: 'The test is right.' };
+    await w.state.saveTask({ ...judge, status: 'done', outcome: { kind: 'done', say: '', notes: said, commit: null } });
+    await w.settleDown();
+    const [fixer, ...more] = await service.tick();
+    expect(more).toEqual([]);
+    expect(fixer).toMatchObject({ role: 'shared-fixer', area: 'behaviour', brief: { wanted: [{ what: expect.stringContaining('one booked Booking in CLS-02') }] } });
+    expect(fixer!.lease).toContain('shared/demo/');
+    await w.state.saveTask({ ...w.state.task(judge.id), copy: null }); // a late save of the judge answers nothing
+    await w.settleDown();
+    const done = await w.add({ ...fixer, status: 'done' });
+    await service.settle(done, 'done', notes([]), 2);
+    expect(await answer).toMatchObject({ status: 'answered', revision: 2 });
+  });
+  it('a test of calls never sees shared/demo, so nobody is asked for more rows there', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const answer = service.make(await w.add({ screen: null, role: 'calls', area: 'bookings' }), [disputed], go());
+    await w.settleDown();
+    const [judge] = await service.tick();
+    await service.settle(await w.add({ ...judge, files: [] }), 'done', notes(['starting data missing: one booked Booking']), null);
+    expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
+    expect(await service.tick()).toEqual([]);
+  });
   it('the builder asks the judge by itself: several tests in one task, no time limit, and it costs the worker no dispute', async () => {
     const w = await world();
     const service = createRequests(w.deps);
@@ -121,6 +168,24 @@ describe('requests', { timeout: 60_000 }, () => {
     await service.settle(await w.add({ ...judge }), 'done', notes([]), null);
     expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
     expect((await service.make(task, [item], go())).status).toBe('refused');
+  });
+  it('a dispute that was right does not use up the limit: the new test may be wrong too', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const task = await w.add({ screen: 'SCR-001' });
+    const item: RequestItem = { kind: 'test_wrong', what: 'T-1 is wrong', why: 'the book says 3', book_ref: 'SCR-001.t1' };
+    const ask = async (files: TaskRecord['files']) => {
+      const answer = service.make(w.state.task(task.id), [item], go());
+      await w.settleDown();
+      const [judge] = await service.tick();
+      await service.settle(await w.add({ ...judge, files }), 'done', notes([]), null);
+      return (await answer).text;
+    };
+    expect(await ask([{ path: 'tests/SCR-001/screen.spec.ts', action: 'write', sha256: 'x' }])).toContain('The test was wrong and is changed');
+    expect(w.state.task(task.id)).toMatchObject({ requests: 1, disputes: 0 });
+    expect(await ask([])).toContain('The test stands');
+    expect(w.state.task(task.id)).toMatchObject({ requests: 2, disputes: 1 });
+    expect((await service.make(w.state.task(task.id), [item], go())).status).toBe('refused');
   });
   it('the judge of a test of calls may change that test', async () => {
     const w = await world();

@@ -104,7 +104,7 @@ export interface ScreenTests { tests: { id: string; why: string }[]; worlds: { n
 type TestsFor = (model: AppModel, screen: string) => ScreenTests;
 
 const AREA_TESTS: Record<string, string> = {
-  calls: 'One file of vitest tests for this area, a test for each line here. Each title starts with the ID of its line.',
+  calls: 'One file of vitest tests for this area, a test for each line here. Each title starts with the ID of its line. A situation the rows of your task do not hold goes into rows of the test itself: a test that looks for it and finds none can never pass, and is sent back.',
   rules: 'One test for each rule that guards money, permission or saved data, with figures worked out by hand. The worked examples of the book have tests made by code already.',
   journeys: 'One test that walks this journey to its "done when", seeding once and carrying the same things through; one more only for a branch that guards money or saved data.',
 };
@@ -133,11 +133,13 @@ function wanted(model: AppModel, task: TaskRecord, testsFor: TestsFor | undefine
 function judging(task: TaskRecord): string {
   if (task.role !== 'test-writer' || (task.brief.dispute === undefined && task.brief.answers !== true)) return '';
   const folder = `tests/${task.screen ?? task.area ?? 'journeys'}`;
+  const units = /^tests\/(calls|rules)(\/|$)/.test(folder);
   return [
     '# Judging a test that exists',
     'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
+    folder.startsWith('tests/calls/') ? '' : 'If the test is right and only shared/demo/ lacks rows that the book says are there, change nothing and write one line in done.decisions: "starting data missing: <the rows, with their values>". They are then added for it.',
     folder.startsWith('tests/calls/') ? 'The form of an answer is not open: it stands in the line of the call and is made by code. `-> { favourite }` answers { ok: true, value: { favourite: true } }. A test that expects another form can never pass: it is wrong, change it.' : '',
-    `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
+    units ? 'These tests start from the data they name in world.load or startCalls({ base, now, rows }). A test that looks for a situation no demo set holds can never pass: give it that situation in rows, and keep what it expects. Keep every test and its line number.' : `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
   ].filter(Boolean).join('\n');
 }
 

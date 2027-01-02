@@ -17,12 +17,15 @@ from mde_spec_agent.lanes.book import (
 from mde_spec_agent.lanes.book.connecting import connect, gaps
 from mde_spec_agent.lanes.book.engine import FROZEN, BookRun, book_step
 from mde_spec_agent.lanes.book.screen_keep import Keep, names_given_later
+from mde_spec_agent.lanes.book.screen_write import LAST
 from mde_spec_agent.lanes.book.sorting import apply_changes, check_size, fill_from_package
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.builder import fit_for_builder
 from mde_spec_core.book.builder_calls import mend_last
+from mde_spec_core.book.builder_names import rename_reserved
 from mde_spec_core.book.builder_refs import mend_names
 from mde_spec_core.book.checks import numbers, run_checks
+from mde_spec_core.book.checks_intake import intake_problems
 from mde_spec_core.book.names import collect, doubles
 
 CHECKS_FILE = "book-checks.json"
@@ -47,6 +50,8 @@ async def freeze_step(run: BookRun) -> None:
     """Patterns and components, then every name gets into the name book before the first screen is written; from here on
     names are only added."""
     await step_looks.patterns_of_the_app(run)
+    for old, new in rename_reserved(run.book).items():
+        run.note("names", f"{old} is now {new}: the old name is a word of the programming language")
     run.book.names = collect(run.book)
     for twice in doubles(run.book.names):
         run.flag("names", twice, f"The name {twice} stands for two things.")
@@ -98,7 +103,7 @@ def checked(
 async def check_step(run: BookRun) -> None:
     """All checks, one repair, then what is still open is flagged: a flagged hole is honest, a hidden one is a bug."""
     connect(run.book)
-    fit_for_builder(run.book)
+    _fit(run)
     told = step_screens.told_by_others(run)
     stood = step_screens.in_name_book(run, told)
     await repair(run, [*checked(run), *told])
@@ -106,12 +111,31 @@ async def check_step(run: BookRun) -> None:
     if run.book.words:  # a repaired sheet says other sentences than the ones that were worded
         await side_words.write(run, round=2)
     connect(run.book)
-    fit_for_builder(run.book)  # a repaired part is written for the builder again
-    # the builder would stop there, and the writer is not asked a second time
+    _fit(run)  # a repaired part is written for the builder again
+    await _what_the_builder_refuses(run)
+    # what the writers left open and the builder would stop at: nobody is asked about it again
     for where, what in [*mend_last(run.book), *mend_names(run.book)]:
         run.flag("mended", where, what)
     connect(run.book)
     flag_holes(run, checked(run))
+
+
+def _fit(run: BookRun) -> None:
+    for where, what in fit_for_builder(run.book):
+        run.flag("mended", where, what)
+
+
+async def _what_the_builder_refuses(run: BookRun) -> None:
+    """A repaired sheet may bring a new name that leads nowhere, and the builder refuses the whole book for one of them.
+    So the sheets this is about, and no others, are mended one last time."""
+    left = [f for f in intake_problems(run.book) if f.order.startswith("screen_works:")]
+    if not left:
+        return
+    await step_screens.repair_works(run, left, round=LAST)
+    if run.book.words:
+        await side_words.write(run, round=3)
+    connect(run.book)
+    _fit(run)
 
 
 async def repair(run: BookRun, findings: Sequence[Finding]) -> None:

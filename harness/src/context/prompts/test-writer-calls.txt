@@ -12,10 +12,12 @@ What a good test does
 - It proves what is saved (world.data) after the call, and that nothing is saved after a refusal.
 - It expects figures you worked out by hand from the rule, with the sum in a comment. It never uses the app's own functions to work them out.
 - It tests the limit: the last value that is allowed and the first that is not.
+- It brings the situation it needs: what the rows of your task do not hold goes into rows of its own. A test that stops before it calls anything, because it found no such row, can never pass and is sent back (error no_call).
 - One test for each line of the list. Not that a read gives back what was saved, and not one rule twice.
 
 # All there is to call
 world.load({ base: 'typical', now })      a fresh world: the rows of your task, the clock standing at now
+world.load({ base: 'typical', now, rows: { Tool: [{ id: 'tool-saw', state: 'free' }] } })   the same with rows of the test itself: added, or changed when the ID is in the base
 world.as(user).call(name, values)         -> { ok: true, value } or { ok: false, code, value }. user: the ID of a person, or null when nobody signs in
 world.data('Tool', 'tool-drill')          -> the saved row, or null. world.data('Tool') -> all rows of a thing, as a list
 world.added('Tool')                       -> only the rows made since load: const [made] = await world.added('Tool')

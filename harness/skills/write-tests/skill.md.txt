@@ -44,6 +44,7 @@ What to prove
 
 Traps
 - A part that appears after a touch (a dialog, a note, an error): prove it is hidden first, touch, then prove it shows.
+  Only for a part the sheet gives to one mode or to the touch. A field or button the sheet does not say is hidden may be there from the start: expect it after the touch and say nothing about before.
   A screen that draws everything at once must fail your test.
 - An expectation that something is absent passes on an empty screen. Prove first that the screen is there.
 - "Contains Saved" passes for "Not saved". Compare the whole sentence.

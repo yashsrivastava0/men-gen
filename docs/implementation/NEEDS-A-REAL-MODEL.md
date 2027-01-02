@@ -13,3 +13,5 @@ Before a live run: `git pull`, and `just ram` shows that nothing else is running
 | The phone preview by QR code | needs a phone | [make-an-app.md](../runbooks/make-an-app.md) | USD 0 |
 | Verify alone through OpenRouter | no OpenRouter answer has been seen yet | `LLM_MODE=live VERIFY_MODEL_ROUTES=meta-llama/llama-4-maverick just flow verify docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJBN8DD3ME1P9J6J4DM8ZH` | about USD 0.20 |
 | One heavy job at a time, on macOS | the lock was tested on Linux only | start `just check repo` in two terminals: the second says that it waits | USD 0 |
+| A book agent 3 writes on Meta passes the harness's `check` | the mends (D-545) are only proven on faults put into a practice book | [make-an-app.md](../runbooks/make-an-app.md), "On Meta", steps 2 and 4 | USD 1.85 |
+| The test browser on macOS | since D-544 it is started as a program of its own; that was seen on Linux only | `cd harness && REAL_PROCESSES=1 node_modules/.bin/vitest run --project unit tests/unit/trial` | USD 0 |

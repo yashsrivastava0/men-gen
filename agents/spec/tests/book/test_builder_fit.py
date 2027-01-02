@@ -21,13 +21,15 @@ from mde_spec_core.book.builder import (
     runtime,
     send_time,
 )
+from mde_spec_core.book.builder_names import rename_reserved
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.looks import LookMotion
-from mde_spec_core.book.screens import Input, Part, ScreenBrief
+from mde_spec_core.book.screens import Input, Part, ScreenBrief, Send
+from mde_spec_core.book.standard_calls import standard_calls
 from mde_spec_core.book.standards import add_standards
 from mde_spec_core.book.texts import texts_of
 from mde_spec_core.book.typefaces import shipped, shown
-from mde_spec_core.book.works import Message, Word
+from mde_spec_core.book.works import DataField, Message, Operation, Value, Word
 
 HARNESS = Path(__file__).parents[4] / "harness"
 
@@ -273,3 +275,75 @@ def test_a_value_the_app_cannot_fill_gets_a_name() -> None:
     expected = "{flat_name} until {slot.end}, {Dia}"
     assert book.works[0].parts[0].says == expected
     assert (book.words[0].text, book.words[0].draft) == (expected, expected)
+
+
+def _call(name: str, **more: object) -> Operation:
+    return Operation(id=more.pop("id", "OP-90"), name=name, method="POST", path=f"/{name}", does=f"does {name}", who=["PER-01"], **more)  # type: ignore[arg-type]  # fmt: skip
+
+
+def test_a_button_with_two_writes_gets_one_call_that_does_both_or_nothing() -> None:
+    """The real book's ``SCR-004.reminder_yes``: it switched the reminder on and registered the phone."""
+    book = appendix_a()
+    book.operations += [
+        _call("setReminder", ins=[Value(name="on", type="yes_no")], outs=[Value(name="reminder_on", type="yes_no")]),
+        _call("registerDevice", id="OP-91", ins=[Value(name="device_token"), Value(name="platform")], reloads=["listBreads"]),
+    ]  # fmt: skip
+    button = book.works[0].actions[1]
+    button.operation = "setReminder and registerDevice"
+    button.sends = [Send(name="on", comes_from="fixed")]
+    fit_for_builder(book)
+    both = book.operation(button.operation)
+    assert both is not None and both.name == "setReminderAndRegisterDevice" and both.id == "OP-92"
+    assert [v.name for v in both.ins] == ["on", "device_token", "platform"]
+    assert "does setReminder" in both.does and "does registerDevice" in both.does
+    assert both.all_or_nothing and both.who == ["PER-01"] and both.reloads == ["listBreads"]
+    # what the phone knows by itself is sent without anybody writing it
+    assert {x.name: x.comes_from for x in button.sends} == {
+        "on": "fixed",
+        "device_token": "phone.message_address",
+        "platform": "phone.platform",
+    }
+    again = book.works[0].actions[2]
+    again.operation = "setReminder, then registerDevice"  # the same two elsewhere: the same call
+    fit_for_builder(book)
+    assert (
+        again.operation == both.name and len([o for o in book.operations if "And" in o.name]) == 1
+    )
+
+
+def test_a_secret_is_never_added_to_an_answer() -> None:
+    book = appendix_a()
+    thing = next(t for t in book.things if any(v.ref.startswith(f"{t.name}.") for o in book.operations if o.method == "GET" for v in o.outs))  # fmt: skip
+    thing.fields += [
+        DataField(id=f"{thing.id}.pin_code", name="pin_code", type="text", means="x"),
+        DataField(id=f"{thing.id}.margin", name="margin", type="text", means="x", seen_by="nobody, only the server"),
+    ]  # fmt: skip
+    part = book.works[0].parts[0]
+    part.sources = [f"{thing.name}.pin_code", f"{thing.name}.margin"]
+    fit_for_builder(book)
+    assert part.sources == [f"{thing.name}.pin_code", f"{thing.name}.margin"]
+    found = [f.what for f in run_checks(CheckInput(book=book)) if f.where == part.id]
+    assert any("pin_code" in x for x in found) and any("margin" in x for x in found)
+
+
+def test_too_many_tries_says_until_when() -> None:
+    calls = [o for o in standard_calls().values() if any(e.code == "too_many_tries" for e in o.errors)]  # fmt: skip
+    assert calls
+    for o in calls:
+        assert [v.with_error for v in o.outs if v.name == "try_again_at"] == ["too_many_tries"]
+
+
+def test_a_field_named_like_a_word_of_the_language_is_renamed_wherever_it_is_named() -> None:
+    book = appendix_a()
+    thing, op, route = book.things[0], book.operations[0], book.routes[0]
+    thing.fields.append(DataField(id=f"{thing.id}.class", name="class", type="text", means="x"))
+    op.outs.append(Value(name="kind", ref=f"{thing.name}.class"))
+    op.does = f"Reads {thing.name}.class and {thing.name}.classes."
+    route.name = "new"
+    rename_reserved(book)
+    new = thing.fields[-1].name
+    assert new != "class" and new.endswith("_class")
+    assert op.outs[-1].ref == f"{thing.name}.{new}"
+    assert op.does == f"Reads {thing.name}.{new} and {thing.name}.classes."
+    assert route.name == "new_screen"
+    assert rename_reserved(book) == {}

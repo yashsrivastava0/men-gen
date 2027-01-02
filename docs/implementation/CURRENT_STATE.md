@@ -9,7 +9,7 @@ Last rewritten: 2027-01-02. `git log --oneline -20` shows what came after.
 | Part | State |
 | --- | --- |
 | Compass (1), Research (2), Spec (3), Verify (4): `agents/` | built and tested offline. Live on Meta's cheap model: Compass reaches approval (USD 0.08), Spec and Verify wrote an approved six-screen book (USD 0.45) that the harness takes after `book mend`. Research has not run on Meta |
-| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **With Meta's models it built a six-screen app untouched in 33 minutes (USD 0.63; 1.03 with its review), every screen and journey right in a browser**; another went on to the preview and the database. Not seen: one untouched run to the very end, an app with a sign-in, a phone |
+| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **With Meta's models it built a six-screen app untouched in 33 minutes (USD 0.63; 1.03 with its review), every screen and journey right in a browser**; another went on to the preview and the database. Before it they built the 8-screen gym app on Linux ([report](../harness-study/implementation/PHASE-5-REPORT.md)). Not seen: one untouched run to the very end, an app with a sign-in, a phone |
 | The website: `apps/web/app` | the whole flow from the idea to the approved plan, with the real agents. Its build step is an example, its sign-in too, and it is not online |
 | The first version of the pipeline | removed on 2027-01-01 (commit `a3f1933d`). `BRIEF.md`, the product spec and older pages still describe it; where they differ from the code, the code is right |
 

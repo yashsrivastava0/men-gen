@@ -1,7 +1,9 @@
 /** The request service: saves needs, waits for their answer, hands work to code, fixers or the operator (design 4.11). */
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { DoneNotes, RequestItem, RequestRecord, RequestService, SharedArea, TaskRecord } from '../../contracts/index.ts';
 import { FINAL_STATUSES } from '../../contracts/index.ts';
-import { contains, messageOf, newId } from '../../core/index.ts';
+import { contains, listFiles, messageOf, newId } from '../../core/index.ts';
 import type { ChangesDeps } from '../deps.ts';
 import { fullTask, list } from '../deps.ts';
 import { answerByCode, asksForMore, runtimeAnswer } from './answer-by-code.ts';
@@ -11,6 +13,10 @@ import { freezeTasks, frozenParts } from './freeze.ts';
 import type { Frozen } from './freeze.ts';
 import { answersFrom, noteFor, useInstead } from './settle.ts';
 import { keyOf, nameOf, sortItem, targetOf } from './sort.ts';
+
+/** The line of `done.decisions` a judge writes (context `judging`). */
+const MISSING_ROWS = /^\W*starting data missing\W*:\s*(.+)/is;
+const UPHELD = 'The test was wrong and is changed';
 
 type Status = RequestRecord['status'];
 export interface ExceptionRow { rule: string; place: string; why: string; screen: string | null; request_id: string }
@@ -168,6 +174,8 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     try {
       for (const r of waiting) {
         const end = await answered(r, signal);
+        // The limit is for arguing with right tests. Who was right keeps the right to say so again: the new test may be wrong too.
+        if (r.area === 'dispute' && end.status === 'answered' && end.answer?.startsWith(UPHELD)) task.disputes = Math.max(0, task.disputes - r.items.length);
         says.push({ status: end.status, say: end.answer ?? '', revision: end.revision });
       }
     } finally {
@@ -268,20 +276,53 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     }
   }
 
-  function disputeTask(r: RequestRecord, asker: TaskRecord | undefined): Partial<TaskRecord> {
+  /** Where the disputed tests lie. A worker without a screen sees them: the file it names, else its own area's folder, else the file that holds the line. */
+  async function disputedFolders(r: RequestRecord): Promise<string[]> {
+    if (r.screen) return [`tests/${r.screen}/`];
+    const asker = state.tasks().find((t) => t.id === r.task);
+    const own = asker?.role === 'rules' ? 'tests/rules/' : asker?.role === 'calls' && asker.area ? `tests/calls/${asker.area}/` : null;
+    const files = (await listFiles(join(deps.paths.live, 'tests')).catch(() => [])).map((f) => `tests/${f}`).filter((f) => !f.startsWith('tests/generated/') && /\.(test|spec)\.tsx?$/.test(f));
+    const folderOf = (file: string): string => file.split('/').slice(0, file.startsWith('tests/calls/') ? 3 : 2).join('/') + '/';
+    const out = new Set<string>();
+    for (const item of r.items) {
+      const said = `${item.what} ${item.why} ${JSON.stringify(item.detail ?? {})}`;
+      const named = files.filter((f) => said.includes(f));
+      if (!named.length && !own) {
+        const line = new RegExp(`(?<![\\w.-])${(item.book_ref ?? '').replace(/[^\w.-]/g, '').replaceAll('.', '\\.')}(?![\\w-])`);
+        for (const f of item.book_ref ? files : []) if (line.test(await readFile(join(deps.paths.live, f), 'utf8'))) named.push(f);
+      }
+      for (const f of named.length ? named.map(folderOf) : own ? [own] : []) out.add(f);
+    }
+    return out.size ? [...out].sort() : ['tests/journeys/'];
+  }
+
+  /** The judge says the test is right and only the demo data lacks its rows: the same request goes to who may write them, and its asker waits on. */
+  async function askForData(r: RequestRecord, rows: string): Promise<void> {
+    const lines = r.items.map((i) => i.book_ref ?? nameOf(i));
+    const item: RequestItem = {
+      kind: 'rule_wrong', what: `Demo rows are missing in shared/demo/: ${rows}`, book_ref: lines[0]!,
+      why: `The test of ${lines.join(', ')} is right and looks for rows that no demo set holds. Add those rows only; change no rule and no handler for it.`,
+      detail: { name: `demo data for ${lines.join(', ')}`, demo: true, ...(byBuilder(r) ? { by_builder: true } : {}) },
+    };
+    handedOut.delete(r.id);
+    await state.saveRequest({ ...r, area: 'behaviour', status: 'open', items: [item] });
+    state.log({ kind: 'decision', result: 'ok', what: 'demo data asked for', request: r.id, task: r.task, rows });
+  }
+
+  async function disputeTask(r: RequestRecord): Promise<Partial<TaskRecord>> {
     const item = r.items[0]!;
-    // who writes calls or rules disputes the tests of these, and the judge has to be able to change them
-    const area = r.screen ? null : asker?.role === 'calls' && asker.area ? `calls/${asker.area}` : asker?.role === 'rules' ? 'rules' : 'journeys';
-    const of = r.screen ?? (area === 'journeys' ? 'the journeys' : area === 'rules' ? 'the rules' : `the ${asker!.area} calls`);
+    const lease = await disputedFolders(r);
+    const area = r.screen ? null : lease[0]!.replace(/^tests\/|\/$/g, '');
+    const of = r.screen ?? (area!.startsWith('calls/') ? `the ${area!.slice(6)} calls` : `the ${area}`);
     // what the test was given in its last run: without it the judge reads only what the test means to do
     const text = JSON.stringify(r.items);
     const seen = state.faults().filter((f) => f.status === 'open' && f.screen === r.screen && f.check && text.includes(f.check)).map((f) => ({ test: f.check, expected: f.expected, got: f.got, message: f.message }));
     return {
       kind: 'tests', role: 'test-writer', screen: r.screen, area, priority: 0,
-      lease: [`tests/${r.screen ?? area}/`], title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
+      lease, title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
         requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen, ...(seen.length ? { last_run: seen } : {}) },
-        goal: 'Judge the test against the book line only, and whether its last run could ever pass: a test that means the right thing and looks at the wrong row is wrong. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
+        goal: 'Judge the test against the book line only, and whether its last run could ever pass: a test that means the right thing and looks at the wrong row is wrong. Its starting data belongs to the test: one that looks for rows nobody wrote is wrong, and gets rows of its own. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
       },
     };
   }
@@ -312,7 +353,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
         continue;
       }
       if (r.status !== 'working') continue;
-      const carriers = state.tasks().filter((t) => list(t.brief.requests).includes(r.id));
+      const carriers = state.tasks().filter((t) => list(t.brief.requests).includes(r.id) && (r.area === 'dispute' || t.brief.dispute === undefined));
       if (carriers.length) handedOut.delete(r.id);
       const last = carriers.at(-1);
       if (!last && !handedOut.has(r.id)) await state.saveRequest({ ...r, status: 'open' });
@@ -331,7 +372,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     for (const r of open) {
       const asker = taskOf(r);
       if (asker?.change) inChange.set(asker.change, [...(inChange.get(asker.change) ?? []), r]);
-      else if (r.area === 'dispute') out.push(disputeTask(r, asker));
+      else if (r.area === 'dispute') out.push(await disputeTask(r));
       else shared.push(r);
     }
     for (const [change, rows] of inChange) out.push(editorTask(change, rows, taskOf(rows[0]!)!));
@@ -350,6 +391,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const mine = list(task.brief.requests).map(get).filter((r): r is RequestRecord => !!r && isOpen(r));
     if (verdict === 'failed') {
       for (const r of mine) {
+        if (task.brief.dispute !== undefined && r.area !== 'dispute') continue;
         const failures = failedTasksOf(state.tasks(), r.id);
         const wasAlone = list(task.brief.requests).length === 1;
         if (r.area === 'dispute') await finish(r, 'refused', 'The test stands: nobody could show that it is wrong. Make the screen do what the book line says.');
@@ -361,7 +403,13 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const built = task.change ? null : (revision ?? state.publications().findLast((p) => p.tasks.includes(task.id) && p.revision !== null)?.revision ?? state.build().shared_revision);
     if (task.role === 'test-writer') {
       const changed = task.files.length > 0;
-      for (const r of mine) await finish(r, 'answered', `${changed ? 'The test was wrong and is changed' : 'The test stands'}: ${notes?.summary ?? ''}`.trim(), built);
+      // tests of calls get the rows of the book and their own, never those of shared/demo: more of these would not help them
+      const rows = changed || task.area?.startsWith('calls/') ? undefined : (notes?.decisions ?? []).map((l) => MISSING_ROWS.exec(l)?.[1]).find(Boolean);
+      for (const r of mine) {
+        if (r.area !== 'dispute') continue; // handed on already: whoever writes the demo data answers it
+        if (rows) await askForData(r, rows);
+        else await finish(r, 'answered', `${changed ? UPHELD : 'The test stands'}: ${notes?.summary ?? ''}`.trim(), built);
+      }
       return;
     }
     const wanted = (task.brief.wanted as Wanted[] | undefined) ?? wantedOf(mine);

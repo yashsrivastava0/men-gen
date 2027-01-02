@@ -73,8 +73,7 @@ export const request: ToolSpec = {
     } finally {
       // counted here only if the request service did not count it already
       await changeTask(s, (now) => ({
-        requests: Math.max(now.requests, task.requests + 1),
-        disputes: Math.max(now.disputes, task.disputes + (disputes ? 1 : 0)),
+        ...(now.requests > task.requests ? {} : { requests: task.requests + 1, disputes: task.disputes + (disputes ? 1 : 0) }),
         ...(now.status === 'waiting' && !call.signal.aborted ? { status: 'running' as const, step: 'building', waiting_on: null } : {}),
       }));
     }

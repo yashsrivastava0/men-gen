@@ -2,7 +2,7 @@
  * TC-01 to TC-19 (design 7.5): one Playwright file for one screen, from structured fields only. It lies at tests/<SCR>/typed.spec.ts.
  * A check whose starting state is missing skips itself with "did-not-run: …": it is never a pass.
  */
-import type { AppModel, InputRecord } from '../../contracts/index.ts';
+import type { AppModel, InputRecord, ScreenModel } from '../../contracts/index.ts';
 import { HarnessError, personThing, rangeOf } from '../../core/index.ts';
 import { fullId } from '../deps.ts';
 import { knownIds } from '../house/acting.ts';
@@ -68,6 +68,29 @@ export function showsSaved(model: AppModel, screenId: string): boolean {
   return Object.values(s.parts).some((p) => p.sources.some((x) => shownAtOnce(model, x, given)));
 }
 
+/**
+ * A mode whose own parts only say what a button says once it has saved: "Saved.". Asked of a screen that just opened,
+ * it makes the builder draw the word before anything was pressed.
+ */
+function saidAfterPressing(model: AppModel, s: ScreenModel, mode: string): boolean {
+  const said = new Set(Object.values(s.actions).filter((a) => model.calls[a.call]?.writes && a.says.trim()).map((a) => a.says.trim()));
+  const own = Object.values(s.parts).filter((p) => p.modes.length === 1 && p.modes[0] === mode);
+  return own.length > 0 && own.every((p) => said.has(p.says.trim()));
+}
+
+/**
+ * A mode no starting state can show: the screen asks the server nothing when it opens and is opened with no values, so
+ * it opens the same in every world. What the phone itself brings (no internet, a refused permission) is left out.
+ */
+export function onlyByTouch(model: AppModel, screenId: string, mode: string): boolean {
+  const s = model.screens[screenId]!;
+  if (saidAfterPressing(model, s, mode)) return true;
+  const pressed = new Set(Object.values(s.actions).map((a) => a.call));
+  return Object.keys(s.actions).length > 0 && !s.needs.length && Object.values(s.parts).every((p) => !p.sources.length)
+    && s.works_on.every((name) => !model.calls[name] || pressed.has(name))
+    && !/internet|offline|online|connect|permission|refused|allowed|signed/i.test(`${mode} ${s.modes[mode]?.when ?? ''}`);
+}
+
 // Modes in which the screen has nothing to show yet, or nothing at all: what it reads is not there.
 const NOTHING_READ = /^(loading|error|failed|not_found)$/i;
 const NOTHING_THERE = /^empty$/i;
@@ -75,7 +98,8 @@ const NOTHING_THERE = /^empty$/i;
 export function typedSpec(model: AppModel, screenId: string): string {
   const s = model.screens[screenId];
   if (!s) throw new HarnessError('not_found', `There is no screen ${screenId} in the app model.`);
-  const modes = Object.keys(s.modes).sort();
+  // a mode only a press brings ("Saved.") has no world to open: its part is then checked to be absent everywhere else
+  const modes = Object.keys(s.modes).sort().filter((m) => !saidAfterPressing(model, s, m));
   // buttons and layout are tried in the everyday world; a screen that cannot be opened by plain data falls back to a mode
   const everyday = ['typical', ...modes.filter((m) => !NOTHING_READ.test(m) && !NOTHING_THERE.test(m)).slice(0, 1)];
   // an ID ending in `:?` also means its repeated items, `SCR-006.done:task-1` (design 7.12)

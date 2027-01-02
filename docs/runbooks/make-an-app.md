@@ -13,6 +13,7 @@ key in the `.env` at the top of the repository. If there is no such file yet, `c
 your key behind `META_API_KEY=`. Nothing else has to be set: with that key every job runs on a Meta model, the
 cheap one for most work and the strong one for the look, the kit and the review. An Anthropic key
 (`ANTHROPIC_API_KEY=...`) works too and costs more; with both, Meta is used first.
+`node src/cli/main.ts models` shows which model each job would use.
 
 Once:
 
@@ -126,6 +127,62 @@ LLM_MODE=live MODEL_ROUTES=muse-ember-1.1 SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIR
 `LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.
 A run that stopped goes on with `--from-run <run id>` and pays only for the rest.
 `--only SCR-001,SCR-002` writes only these screens: cheaper, and the builder builds such a part of a book too.
+
+### The same on Meta, with research: what it costs
+
+From a saved package (12 screens) to a checked book. Every command costs money unless it says free; write the spend down
+after each. `META_API_KEY=dummy` is right in the cloud session only: its proxy adds the real key. The sums are the agents' own
+estimates at Meta's prices. Measured so far: six screens without research, USD 0.45 (above).
+
+**Use Ember alone.** With Spark for the routes `standard` and `deep` the estimates are USD 21.77 for Research and USD 13.23 to
+23.53 for Spec; both refuse to start.
+
+| On `muse-ember-1.1` | Estimate (USD) |
+| --- | --- |
+| Research, whole | 1.79, and it starts only with 2.24 left |
+| Research, a slice (`--only F02,P02,S02,look --set pages=60`) | 0.40, starts with 0.50 left |
+| Spec with Verify inside, all 12 screens | 0.98 to 1.79 |
+| Spec, two screens only (not a book the harness builds whole) | 0.49 to 0.90 |
+
+Once per terminal:
+
+```bash
+export LLM_MODE=live META_API_KEY=dummy MODEL_ROUTES=muse-ember-1.1
+P=docs/compass/outputs/stand-in-package-small-laundry-room.json
+```
+
+1. **Research.** Needs a search key (`KEENABLE_API_KEY`, `TAVILY_API_KEY` or `SERPER_API_KEY`); without one it stops before the
+   first model call. The cloud has none: skip to step 2, which uses a saved research book of the same package.
+
+   ```bash
+   LLM_BUDGET_USD=3.00 RESEARCH_LIVE_BUDGET_USD=2.40 uv run python -m mde_research_agent.book run --export $P --out data/book-runs/laundry-meta
+   ```
+
+2. **Spec**, with Verify inside it. Behind `--research` goes the run folder of step 1, or this saved one; `--no-research` works too.
+
+   ```bash
+   SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.40 uv run python -m mde_spec_agent bench run --input $P --research docs/research-agent/outputs/stand-in-2026-12-25-book/small-laundry-room
+   ```
+
+   It starts only when its **highest** estimate (1.79) is left, so a limit of 1.50 refuses it. From 1.40 on no new wave of calls
+   starts and the run ends unfinished; `--from-run <run id>` takes over what is written. `LLM_BUDGET_USD` does not limit Spec:
+   `SPEC_LIVE_BUDGET_USD` does.
+3. **Verify alone** (only to read a book again; about USD 0.04):
+
+   ```bash
+   LLM_BUDGET_USD=0.50 uv run python -m mde_verify_agent "$(ls -td agents/spec/.runtime/runs/*/book | head -1)"
+   ```
+
+4. **Check** (free), from `harness/`; without `--allow-unverified-hash`, because agent 3 stores the hash itself:
+
+   ```bash
+   node src/cli/main.ts check "<book>" --country IN --currency INR
+   ```
+
+What stops them: `agents/spec/.runtime/spend-record.json` with `data/.budget/spec/` (Spec), and the shared
+`data/.budget/ledger.jsonl` (Research and Verify; ordinary calls end at 80% of `LLM_BUDGET_USD`, over all runs in that file).
+They are not in git, so a new cloud machine starts at zero, and the owner's Mac has USD 4.84 booked for Spec: there `SPEC_LIVE_BUDGET_USD` must be that much higher.
+`uv run python scripts/spec_spend_check.py` and `just budget` show what is booked.
 
 ### A book from before 2027-01-02 that the builder refuses
 

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import type { BuildPaths } from '../contracts/index.ts';
 import { HARNESS_ROOT, HarnessError } from '../core/index.ts';
 import type { Ports } from './relay.ts';
-import { bwrapWorks, linuxBox, type Box, type BoxSpec } from './sandbox-linux.ts';
+import { browserBox, bwrapWorks, linuxBox, type Box, type BoxSpec } from './sandbox-linux.ts';
 
 const BOX = '/usr/bin/sandbox-exec';
 let works: { ok: boolean; why: string } | null = null;
@@ -74,10 +74,15 @@ export function sandboxProfile(o: { paths: BuildPaths; cwd: string; writable: st
   ].join('\n');
 }
 
-/** `done` is called once the command has ended. */
-export function boxed(cmd: string[], spec: BoxSpec, o: { openWhereNoBox?: boolean; relay?: { dir: string } & Ports } = {}): Box {
+/**
+ * `done` is called once the command has ended. `browser`: the test browser. It has a box only on Linux; on macOS it
+ * runs as it always did, with the closed names and ports of its own settings (docs/runbooks/sessions-and-cloud.md).
+ */
+export function boxed(cmd: string[], spec: BoxSpec, o: { browser?: boolean; openWhereNoBox?: boolean; relay?: { dir: string } & Ports } = {}): Box {
+  if (o.browser && process.platform === 'darwin') return { cmd, done: () => undefined };
   const can = sandboxWorks();
   if (!can.ok && o.openWhereNoBox && process.platform !== 'darwin') return { cmd, done: () => undefined };
   if (!can.ok) throw new HarnessError('did-not-run', `The command was not run: ${can.why}, and code written by a model never runs without the box.`);
+  if (o.browser) return browserBox(cmd, spec, o.relay);
   return process.platform === 'linux' ? linuxBox(cmd, spec, o.relay) : { cmd: [BOX, '-p', sandboxProfile(spec), ...cmd], done: () => undefined };
 }

@@ -48,7 +48,7 @@ export async function openApp(page: Page, running: RunningApp, path = ''): Promi
 /** Server side first, then the phone side. */
 export async function loadState(page: Page, running: RunningApp, state: StartingState): Promise<void> {
   const answer = await fetch(`${running.url}/__test/load`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state), signal: AbortSignal.timeout(20_000),
+    method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state), signal: AbortSignal.timeout(20_000),
   });
   if (!answer.ok) throw new Error(`the starting state was refused: ${short(await answer.text())}`);
   await page.evaluate((s) => (window as unknown as { __mde: Switches }).__mde.load(s), state);
@@ -115,5 +115,5 @@ async function rowsOf(running: RunningApp, thing: string): Promise<Record<string
 }
 
 export async function readJson(url: string): Promise<unknown> {
-  return fetch(url, { signal: AbortSignal.timeout(10_000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return fetch(url, { signal: AbortSignal.timeout(10_000), redirect: 'error' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 }

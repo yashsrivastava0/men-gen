@@ -42,7 +42,9 @@ export async function runCall(c: CallContext, r: CallRequest): Promise<CallAnswe
     c.calls.push({ n: (c.calls.at(-1)?.n ?? 0) + 1, at, user: r.user, screen: r.info.screen, element: r.info.element, request: r.info.req, call: spec.name, values: blank(r.values), result: lost ? 'no_answer' : answer.ok ? 'ok' : answer.code, ms, by: r.by });
     if (c.calls.length > 5000) c.calls.shift();
     const wait = c.mode === 'production' ? 0 : c.faults.delayOf(spec.name);
-    if (wait) await c.clock.sleep(wait);
+    // Parked by a test: on a held clock only the test ends this, so waiting for it is no work. Counted, the test could
+    // never be idle, and moving the clock asks for idle first.
+    if (wait) { c.busy.count--; await c.clock.sleep(wait).finally(() => { c.busy.count++; }); }
     const data = await c.store.read((tx) => tx.get('_meta', 'meta'));
     const envelope: Envelope = { ok: answer.ok, code: answer.ok ? '' : answer.code, value: answer.value ?? null, requestId: r.info.req, now: c.clock.now(), data: String(data?.data ?? '') };
     return { status, envelope, lost };

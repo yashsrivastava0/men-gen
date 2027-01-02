@@ -12,6 +12,7 @@ import re
 from collections.abc import Iterable
 
 from .book import Book
+from .builder_names import PUSH_ADDRESS
 from .checks_screens import source_problem
 from .screens import Action, ScreenWorks, Send
 from .spelling import values_of
@@ -19,10 +20,12 @@ from .works import Operation, Value
 
 Mended = list[tuple[str, str]]  # (the record, what code did)
 
-# what the phone says about itself: no person types it and no screen shows it
-OF_THE_PHONE = frozenset(
-    {"device_token", "push_token", "time_zone", "platform", "app_version", "device_language"}
-)
+# what the phone says about itself, and the source it has in the app: no person types it and no screen shows it
+OF_THE_PHONE = {
+    "device_token": PUSH_ADDRESS,
+    "push_token": PUSH_ADDRESS,
+    **{n: f"phone.{n}" for n in ("time_zone", "platform", "app_version", "device_language")},
+}
 # a moment, a state or a count of the server's own record: the app never knows it better than the server
 _SERVERS_OWN = re.compile(
     r"(?:^|_)(?:until|at|state|status|tries_left|attempts|created|updated|expires|expiry)$"
@@ -35,7 +38,7 @@ def _source(book: Book, works: ScreenWorks, name: str) -> str:
     for source in (f"typed.{name}", f"route.{name}"):
         if not source_problem(book, works, source):
             return source
-    return f"phone.{name}" if name in OF_THE_PHONE else ""
+    return OF_THE_PHONE.get(name, "")
 
 
 def source_here(book: Book, works: ScreenWorks, name: str) -> str:
@@ -178,7 +181,7 @@ def _thing_sources(book: Book) -> Mended:
             thing, _, field = source.partition(".")
             if not field or book.thing(thing) is None or not source_problem(book, works, source):
                 return source
-            new = f"phone.{field}" if field in OF_THE_PHONE else _of_a_call(book, works, thing, field)  # fmt: skip
+            new = OF_THE_PHONE.get(field) or _of_a_call(book, works, thing, field)
             if new:
                 out.append((at, f"{source} is a record, no source. It now comes from {new}."))
             return new or source

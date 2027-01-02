@@ -1,8 +1,7 @@
 /** Vitest for tests/rules, tests/calls and tests/generated: the same result form as the browser tests. */
-import { mkdir, readFile, rm } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { HARNESS_ROOT, exists, listFiles, newId } from '../core/index.ts';
-import { clean, short, testsRoot } from './common.ts';
+import { HARNESS_ROOT, exists, freshBoxFolder, listFiles, newId, noCallIn, readBoxFile, removeBoxPath } from '../core/index.ts';
+import { appOfTests, clean, short, testsRoot } from './common.ts';
 import type { TrialDeps } from './common.ts';
 import { broken, facts, named, summarise } from './report.ts';
 import type { TestResult } from './report.ts';
@@ -11,21 +10,29 @@ import type { TestRun } from './types.ts';
 interface VitestReport { testResults?: { name: string; message?: string; assertionResults?: { title: string; fullName: string; status: string; duration?: number; failureMessages?: string[] }[] }[] }
 const LIMIT_MS = 300_000;
 
+/** The first message is the failure; that the test never acted on the app (vitest-setup.ts) is said before it. */
+function failure(messages: string[]): ReturnType<typeof facts> {
+  const first = facts(messages[0] ?? '');
+  const noCall = noCallIn(messages);
+  return noCall ? { ...first, message: short(`${noCall} It said: ${first.message}`, 600) } : first;
+}
+
 export function createRunUnits(deps: TrialDeps) {
   /** `from`: filled with the file of each result, so that only the failing files are run again */
   async function once(o: { appDir: string; root: string; files: string[]; from?: Map<TestResult, string>; signal?: AbortSignal }): Promise<TestResult[] | string> {
     const own = join(o.appDir, 'node_modules', '.bin', 'vitest');
     const vitest = (await exists(own)) ? own : join(HARNESS_ROOT, 'node_modules', '.bin', 'vitest');
-    const dir = join(o.appDir, '.out', 'units', newId('pub').slice(4));
-    await mkdir(dir, { recursive: true });
+    const folder = `.out/units/${newId('pub').slice(4)}`;
+    const dir = join(o.appDir, folder);
+    await freshBoxFolder(o.appDir, folder);
     try {
       const report = join(dir, 'report.json');
       const result = await deps.processes.run([vitest, 'run', '--reporter=json', `--outputFile=${report}`, ...o.files], {
-        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [dir], env: { TMPDIR: dir, FORCE_COLOR: '0' },
+        cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', reads: [appOfTests(o.root)], writable: [dir], env: { TMPDIR: dir, FORCE_COLOR: '0' },
         ...(o.signal ? { signal: o.signal } : {}),
       });
       o.signal?.throwIfAborted();
-      const text = await readFile(report, 'utf8').catch(() => null);
+      const text = await readBoxFile(o.appDir, `${folder}/report.json`).catch(() => null);
       if (text === null) return result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir).trim(), 600)}`;
       return (JSON.parse(text) as VitestReport).testResults?.flatMap((file) => {
         if (!file.assertionResults?.length) return [broken(relative(o.root, file.name), null, `the file cannot be loaded: ${short(clean(file.message ?? '', o.appDir), 400)}`)];
@@ -33,13 +40,13 @@ export function createRunUnits(deps: TrialDeps) {
           const base = { ...named(a.fullName, a.title, '', null), ms: Math.round(a.duration ?? 0) };
           const result: TestResult = a.status === 'passed' ? base
             : a.status !== 'failed' ? { ...base, verdict: 'did-not-run', message: 'the test was skipped' }
-            : { ...base, verdict: 'fail', ...facts(clean(a.failureMessages?.[0] ?? '', o.appDir)) };
+            : { ...base, verdict: 'fail', ...failure((a.failureMessages ?? []).map((m) => clean(m, o.appDir))) };
           o.from?.set(result, file.name);
           return result;
         });
       }) ?? [];
     } finally {
-      await rm(dir, { recursive: true, force: true });
+      await removeBoxPath(o.appDir, folder);
     }
   }
 

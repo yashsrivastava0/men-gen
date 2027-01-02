@@ -248,7 +248,7 @@ async function moveSavedData(d: JoinDeps, dataDir: string): Promise<Verdict> {
 
 async function ask<T>(app: RunningApp, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   const answer = await fetch(`${app.url}${path}`, {
-    method, signal: AbortSignal.timeout(30_000), ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    method, redirect: 'error', signal: AbortSignal.timeout(30_000), ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
   if (!answer.ok) throw new HarnessError('not_run', `${method} ${path} answered ${answer.status}.`);
   return (await answer.json()) as T;

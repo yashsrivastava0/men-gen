@@ -1,7 +1,7 @@
 /** What there is to check, one row for each thing of the book (design 7.11), and where each row stands. */
 import type { AppModel, CheckService, CoverageState, ScreenModel, VerificationRecord } from '../contracts/index.ts';
 import { fullId } from './deps.ts';
-import { showsSaved } from './typed/index.ts';
+import { onlyByTouch, showsSaved } from './typed/index.ts';
 
 export type ChecklistRow = ReturnType<CheckService['checklist']>[number];
 
@@ -79,10 +79,12 @@ export function testsFor(model: AppModel, screenId: string): { tests: { id: stri
     if (!named.has(id) && tags.length) tests.push({ id, why: tags.join(', ') });
   }
   if (!tests.length && lines.length) tests.push({ id: fullId(s.id, lines[0]![0]), why: 'the screen has no other' });
+  const byTouch = new Set(Object.keys(s.modes).filter((mode) => onlyByTouch(model, screenId, mode)));
+  for (const mode of [...byTouch].sort()) tests.push({ id: `${s.id}.mode.${mode}`, why: `only a touch brings this mode, so no starting state of its own: ${s.modes[mode]!.when}` });
   const worlds = new Map<string, string>();
   if (s.needs.some((n) => n.required)) worlds.set('typical', `the everyday world, with ${s.needs.map((n) => n.name).join(', ')} under route.values`);
   else if (tests.length) worlds.set('typical', 'the everyday world, which the tests above load');
-  for (const [mode, m] of Object.entries(s.modes).sort()) worlds.set(mode, `the mode: ${m.when}`);
+  for (const [mode, m] of Object.entries(s.modes).sort()) if (!byTouch.has(mode)) worlds.set(mode, `the mode: ${m.when}`);
   for (const b of seldomButtons(s)) if (!worlds.has(b.key)) worlds.set(b.key, `"${b.label}" stands on the screen: ${b.when}`);
   if (showsSaved(model, screenId)) worlds.set('second', 'other or changed rows, so that the screen shows something else');
   if (!worlds.size) worlds.set('typical', 'the everyday world');

@@ -6,7 +6,7 @@ import { createServer, type Server } from 'node:http';
 import { cp, lstat, mkdir, readlink, readdir, rename, rm, symlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { AppModel, BuiltApp, Problem, PublicationRecord, RunningApp } from '../contracts/index.ts';
-import { HarnessError, exists, readJson, writeAtomic } from '../core/index.ts';
+import { HarnessError, copyFromBox, exists, hasBoxFile, readBoxFile, writeBoxFile } from '../core/index.ts';
 import { copyApp } from './app-copy.ts';
 import { openFaults } from './faults.ts';
 import { startScreens } from './steps/build-batch.ts';
@@ -33,20 +33,19 @@ export class Preview {
   /** Puts the finished build in its own folder, before live moves. After a crash it is built again from live. */
   async prepare(commit: string, from?: { appDir: string; app: BuiltApp }): Promise<BuiltApp> {
     const dir = this.folder(commit);
-    const card = join(dir, '.out', 'build.json');
-    if (await exists(card)) return { ...(await readJson<BuiltApp>(card)), dir, webDir: join(dir, '.out', 'web') }; // the folder may have been renamed
+    const card = '.out/build.json';
+    if (await hasBoxFile(dir, card)) return { key: (JSON.parse(await readBoxFile(dir, card)) as BuiltApp).key, dir, webDir: join(dir, '.out', 'web') }; // the folder may have been renamed
     await copyApp(this.d, from?.appDir ?? this.d.paths.live, dir);
     let key = from?.app.key ?? '';
     if (from) {
-      await mkdir(join(dir, '.out'), { recursive: true });
-      await cp(from.app.webDir, join(dir, '.out', 'web'), { recursive: true });
+      await copyFromBox(from.app.dir, '.out/web', join(dir, '.out', 'web'));
     } else {
       const built = await this.d.trials.buildWeb(dir, { mode: 'preview' });
       if (!built.ok) throw new HarnessError('preview', `The published app could not be built again: ${built.problems[0]?.message ?? 'no reason'}`);
       key = built.app.key;
     }
     const app: BuiltApp = { dir, webDir: join(dir, '.out', 'web'), key };
-    await writeAtomic(card, JSON.stringify(app));
+    await writeBoxFile(dir, card, JSON.stringify(app));
     return app;
   }
 
@@ -202,6 +201,6 @@ export class Preview {
   private async health(): Promise<Health | null> {
     if (!this.running) return null;
     if (this.d.health) return this.d.health(this.running.url);
-    return fetch(`${this.running.url}/_health`, { signal: AbortSignal.timeout(10_000) }).then((r) => r.json() as Promise<Health>, () => null);
+    return fetch(`${this.running.url}/_health`, { signal: AbortSignal.timeout(10_000), redirect: 'error' }).then((r) => r.json() as Promise<Health>, () => null);
   }
 }

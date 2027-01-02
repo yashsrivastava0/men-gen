@@ -23,7 +23,7 @@ export function createServe(deps: TrialDeps) {
     await mkdir(o.dataDir, { recursive: true });
     if (o.logFile) await mkdir(dirname(o.logFile), { recursive: true });
     const lines: string[] = [];
-    let port = o.port || (await freePort()); // chosen here: a boxed server's port must be known before it starts
+    const port = o.port || (await freePort()); // chosen here: a boxed server's port must be known before it starts
     let current: RunningProcess | null = null;
     let stopping = false;
     let writing: Promise<unknown> = Promise.resolve();
@@ -41,7 +41,7 @@ export function createServe(deps: TrialDeps) {
 
     async function start(): Promise<RunningProcess> {
       const child = await processes.start(`app-server-${o.mode}`, [tsx, 'runtime/server/main.ts'], {
-        cwd: app.dir, sandbox: 'model-code', writable: [o.dataDir], serves: port,
+        cwd: app.dir, sandbox: 'model-code', readOnly: true, writable: [o.dataDir], serves: port,
         env: {
           MDE_MODE: o.mode, MDE_STORE: o.store ?? 'memory', MDE_PORT: String(port), MDE_DATA: o.dataDir, MDE_WEB: app.webDir,
           MDE_VERSION: state.build().app_version, MDE_BUILD: app.key,
@@ -69,8 +69,9 @@ export function createServe(deps: TrialDeps) {
           const refused = lines.map((l) => /^error (?!bad_setting|in_use|bad_file)[a-z_]+: (.+)$/.exec(l)?.[1]).find(Boolean);
           throw new HarnessError(refused ? 'app_data' : 'not_run', refused ?? `The app server did not start: ${answer}. ${lines.slice(-6).join(' | ')}`);
         }
-        port = answer;
-        const health = await fetch(`http://127.0.0.1:${port}/_health`, { signal: AbortSignal.timeout(10_000) });
+        // the line is printed by the app's own code: another number would send the harness, and its tests, to another program
+        if (answer !== port) throw new HarnessError('not_run', `The app server did not start: it says port ${answer}, and it was given ${port}.`);
+        const health = await fetch(`http://127.0.0.1:${port}/_health`, { signal: AbortSignal.timeout(10_000), redirect: 'error' });
         if (!health.ok) throw new HarnessError('not_run', `The app server is not healthy (${health.status}). ${lines.slice(-6).join(' | ')}`);
         return child;
       } catch (error) {

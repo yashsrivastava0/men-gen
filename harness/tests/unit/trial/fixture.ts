@@ -63,7 +63,8 @@ export const testProcesses: Processes = {
     child.on('close', (code) => done({ code, stdout, stderr, timedOut: false, ms: performance.now() - from }));
   }),
   start: async (name, cmd, o) => {
-    const child = spawn(cmd[0]!, cmd.slice(1), { cwd: o.cwd, env: envOf(o), stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(cmd[0]!, cmd.slice(1), { cwd: o.cwd, env: envOf(o), stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdin.end(o.stdin ?? '');
     const listeners: ((l: string) => void)[] = [];
     let all = '';
     const take = (d: Buffer) => { all += d.toString(); for (const l of d.toString().split('\n').filter(Boolean)) listeners.forEach((fn) => fn(l)); };
@@ -91,7 +92,7 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
   await put(join(app, '.out', 'expo-runs'), '');
   await put(join(app, 'runtime/server/main.ts'), SERVER);
   await put(join(app, 'node_modules/.bin/expo'), EXPO, true);
-  await put(join(app, 'node_modules/.bin/tsx'), `#!/bin/sh\ncp "$1" .out/main.cjs && exec node .out/main.cjs\n`, true);
+  await put(join(app, 'node_modules/.bin/tsx'), `#!/bin/sh\ncp "$1" "$MDE_DATA/main.cjs" && exec node "$MDE_DATA/main.cjs"\n`, true);
   await symlink(join(HARNESS_ROOT, 'node_modules/playwright'), join(app, 'node_modules/playwright'));
   const events: unknown[] = [];
   const faults: { check: string }[] = [];

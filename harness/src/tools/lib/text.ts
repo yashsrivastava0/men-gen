@@ -1,7 +1,6 @@
 /** Makes results short and equal for equal input: no colours, ports or machine paths; long output keeps its two ends (design 5.3). */
 import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { HARNESS_ROOT, redact, sha256, writeAtomic } from '../../core/index.ts';
+import { HARNESS_ROOT, inBoxFolder, redact, sha256, writeBoxFile } from '../../core/index.ts';
 import type { Session } from './types.ts';
 
 export const MAX_LINES = 600;
@@ -31,10 +30,10 @@ export async function cap(s: Session, text: string, maxBytes = MAX_BYTES, maxLin
   const hash = sha256(text);
   let n = seen.get(hash);
   if (n === undefined) {
-    const used = (await readdir(join(s.copy, '.out/tool')).catch(() => [])).map((f) => Number.parseInt(f, 10)).filter(Number.isFinite);
+    const used = (await inBoxFolder(s.copy, '.out/tool', (at) => readdir(at)).catch(() => [])).map((f) => Number.parseInt(f, 10)).filter(Number.isFinite);
     n = Math.max(0, ...used, ...seen.values()) + 1;
     seen.set(hash, n);
-    await writeAtomic(join(s.copy, `.out/tool/${n}.txt`), redact(text));
+    await writeBoxFile(s.copy, `.out/tool/${n}.txt`, redact(text)); // a command may have put a link there
   }
   const half = Math.floor(maxBytes / 2);
   const head = lines.slice(0, Math.floor(maxLines / 2)).join('\n').slice(0, half);

@@ -40,6 +40,7 @@ export function keyOf(item: RequestItem): string {
 
 /** The path a need would touch; used to see whether another task holds it. */
 export function targetOf(item: RequestItem): string {
+  if (item.detail?.demo === true) return 'shared/demo/';
   const name = nameOf(item).replace(/[^\w-]/g, '');
   if (item.kind === 'component') return `frontend/kit/${name}.tsx`;
   if (item.kind === 'call') return `shared/calls/${text(item.detail?.area) || name}/`;
