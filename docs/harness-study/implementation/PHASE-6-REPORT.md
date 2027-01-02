@@ -13,8 +13,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 - **Clean runs 1 to 4** were stopped by me at a fault of ours (see the money table). **Clean run 5** (began 00:53) has 6 of 6
   screens and all journeys, and is in phase 5 (review and repair of the look). It was paused and resumed on a corrected
   builder three times, so it is **not** the clean run of item 19.
-- Next: clean run 5 to its end and its backend, the wishes on live build 1, then **clean run 6** from a green commit that
-  nobody touches (at least USD 2.50 left), the walk of item 20 on it, and the laundry book with what is left.
+- **Clean run 6** runs since 02:04 from `8e0af6c` in the folder `clean6`; nobody touches it. Next: the walk of item 20 on it,
+  the wishes on live build 1, and the laundry book with what is left.
 - **Idea to book**: Compass and Spec have both run live (see the money table). The Ready book:
   `agents/spec/.runtime/runs/run_01MB9Y21FW6DA9RJ828KJ5JAMW/book` (not in git; the harness guesses USD 4.84 for it).
 - Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
@@ -42,6 +42,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:53 to 01:04 | live build 1: Pickup published, so **6 of 6 screens stand**; phase 5 (whole app) reached for the first time; its four journeys were written and passed, and were refused for a fault in another folder (`73a1d08`); paused | 0.7991 | 3.9191 |
 | 2027-01-02 00:53 to 01:16 | **clean run 5** up to Menu: calls, rules, demo data, kit, kit review and the tests of all six screens went through at the first or second try; paused at two false faults of our checks and one dead end (`c67769a`, `8259f85`), then resumed | 0.6643 | 4.5834 |
 | 2027-01-02 01:19 to 01:44 | clean run 5 goes on: **6 of 6 screens published, no placeholder** (Order without written tests), and **all four journeys written, tried and published at the first try** for USD 0.015 together; two stops for harness faults (`0e1e48a`, `6ccfaa9`); in phase 5 the whole check finds the lost coloured top by itself and repairs it | 0.3814 | 4.9648 |
+| 2027-01-02 01:44 to 02:04 | clean run 5 to its end: look of the parts and of Menu improved from the reviewer's notes, **first preview offered (01:52, 59 minutes after the start, with my stops in it)**, tables written and **all screens with tests pass on the real database**; two more holes of ours closed (`74f2af2`, `8e0af6c`) | 0.2088 | 5.1736 |
+| 2027-01-02 02:04 | **clean run 6** starts from `8e0af6c`, default settings, at most USD 2.50; nobody touches it | | |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -118,6 +120,9 @@ So three quarters of the money goes to the strong model: kit, reviewer, and a te
 | Clean run 5: a right test of Order was called wrong, by three writers in turn | its line in the book carried "no server call" for one of two buttons | `9ce3f7c` |
 | Clean run 5: then the build waited for a person | the tests without the one left out were asked for it again, and were looked up in the published app | `c67769a` |
 | Clean run 5: Menu's list and its line of chips were failed | the checks took a name in a row for a button, and a chip one moves into view for cut off | `8259f85` |
+| Clean run 5: the first preview was offered with two open faults | a check of code names a file and no screen, and a fault without a screen was nobody's to repair | `74f2af2` |
+| Clean run 5: the tables waited for a person | Order had no written tests, and the backend's check counted that as "did not run" | `8e0af6c` |
+| Clean run 5: the loading state was called blank | the bones come after 300 ms of a clock that stands still in a trial | `71fa9fc` |
 | Clean run 5: Order was finished and blocked | with one refused test all its tests and starting states were thrown away, and no check can open a screen without those | `0e1e48a` |
 | Clean run 5: the green top was gone from every main place | the contrast check measured the hidden copy of the title, the worker of Menu took the top off, the others copied Menu | `6ccfaa9` |
 | Clean run 5: fourteen refused writes | `try` told a screen's worker to write starting states, which only a test writer may | `87e0b86` |
