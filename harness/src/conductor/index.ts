@@ -162,5 +162,7 @@ export function createConductor(d: ConductorDeps): Conductor {
       });
     },
     snapshot: () => takeSnapshot(p),
+    onlyChecks: () => d.state.build().status === 'paused' && !d.state.tasks().some((t) => t.status === 'running' || t.status === 'waiting')
+      && !['requests', 'changes'].some((key) => p.memory.jobs.has(key)) && ['recorded', 'rolled_back', undefined].includes(d.state.publications().at(-1)?.state),
   };
 }

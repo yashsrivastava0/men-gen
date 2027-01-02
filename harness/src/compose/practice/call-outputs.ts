@@ -161,8 +161,18 @@ function listOf(a: Around, node: Node, row: string | null, from: string | null):
   const thing = target?.thing ?? first ?? null;
   if (!thing) return '[]';
   const each = children.length ? objectOf(a, children, 'one', thing, null) : target?.field === 'id' ? 'one.id' : target ? dot('one', target.field) : 'one.id';
-  const source = thing === a.thing && a.rows ? a.rows : `(await tx.list(${q(thing)}, ${whereOf(a, thing, row, from)})).rows`;
+  const source = rowsOf(a, thing, row, from);
   return each.includes('await ') ? `await Promise.all(${source}.map(async (one) => (${each})))` : `${source}.map((one) => (${each}))`;
+}
+
+const rowsOf = (a: Around, thing: string, row: string | null, from: string | null): string => (thing === a.thing && a.rows ? a.rows : `(await tx.list(${q(thing)}, ${whereOf(a, thing, row, from)})).rows`);
+
+/** `count` beside the one list of an answer: how many rows that list has. */
+function countOfList(a: Around, nodes: Node[], node: Node): string | null {
+  const lists = nodes.filter((n) => n.field.many);
+  if (a.rows || a.row || node.field.type !== 'whole_number' || node.field.ref || !/^(count|number_of_\w+|\w+_count)$/.test(node.name) || lists.length !== 1) return null;
+  const thing = refOf(a.model, lists[0]!.field.ref)?.thing ?? lists[0]!.children.map((c) => refOf(a.model, c.field.ref)?.thing).find(Boolean);
+  return thing ? `${rowsOf(a, thing, null, a.thing)}.length` : null;
 }
 
 /** Which rows of a thing one may see here: those of the row in hand, else those of the person or their group. */
@@ -188,7 +198,7 @@ export function objectOf(a: Around, nodes: Node[], row: string | null, from: str
 export function answerOf(a: Around): string {
   const nodes = outputTree(a.call);
   if (!nodes.length) return '{}';
-  return `{\n${nodes.map((node) => `    ${key(node.name)}: ${valueOf(a, node, a.row, a.thing, a.rows)},`).join('\n')}\n  }`;
+  return `{\n${nodes.map((node) => `    ${key(node.name)}: ${countOfList(a, nodes, node) ?? valueOf(a, node, a.row, a.thing, a.rows)},`).join('\n')}\n  }`;
 }
 
 /** The person's group: Parent.move -> Move. */

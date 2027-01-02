@@ -395,6 +395,8 @@ export interface Conductor {
   start(): Promise<void>; // recovers, then goes on; resolves when the build stops or waits for a person with nothing running
   act(a: UserAction): Promise<{ ok: boolean; say: string }>;
   snapshot(): BuildSnapshot;
+  /** the build is paused, and all that still runs are checks made by code: they cost nothing and are made again after `resume` */
+  onlyChecks(): boolean;
 }
 
 export interface BuildSnapshot {

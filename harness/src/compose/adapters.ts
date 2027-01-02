@@ -133,6 +133,7 @@ export function endable(conductor: Conductor, state: Pick<StateStore, 'hasBuild'
       return conductor.act(action);
     },
     snapshot: () => conductor.snapshot(),
+    onlyChecks: () => conductor.onlyChecks(),
     async end() {
       if (!holdsLock() || !(runs.size || works())) return;
       await conductor.act({ do: 'stop' });

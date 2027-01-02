@@ -30,6 +30,12 @@ it('the staff who pack orders see those of every customer, and a customer only t
   expect(code('getOrder')).toContain('row.owner !== mine?.id');
 });
 
+it('a button sends the value the book fixes for it, and the cart counts its rows', () => {
+  const screen = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: 'SCR-010' })).files[0]!.content;
+  expect(screen).toMatch(/startPacking\.run\(\{ order_id: item\.order_id \?\? '', to: String\('packing'\)/);
+  expect(handlerOf(model, 'getCart', model.calls['getCart']!).content).toMatch(/count: \(await tx\.list\('CartLine', .*\)\)\.rows\.length,/);
+});
+
 it('the second look at a page about a plant of the shop opens another plant', () => {
   const at = (file: string): string => (JSON.parse(written('SCR-004')[file]!) as { route: { values: { plant_id: string } } }).route.values.plant_id;
   expect(at('second.json')).not.toBe(at('ready.json'));
