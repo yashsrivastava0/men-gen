@@ -33,7 +33,7 @@ Without `--answers yes` it asks you twice: a look at the first three screens, an
 server and the database. Ctrl+C once pauses, and this goes on:
 
 ```bash
-LLM_MODE=live node src/cli/main.ts resume kadak-coffee
+LLM_MODE=live node src/cli/main.ts resume kadak-coffee --allow-unverified-hash
 ```
 
 Then say a change in the page, or here (a look or a new row cost well under a cent; a new field had cost 4 cents when I stopped it, so it has **not** been seen finished):
@@ -115,7 +115,7 @@ a third try 0.07. Nine tenths of what both models read came from the cache.
 | 11 | No double work, steps log their time | **Done**; slowest left: the very first web bundle, 48 to 80 s |
 | 12 | A fresh helper walks the first build | **Done**: list below |
 | 13 | Stop, pause, resume | **Done**, seen many times; a stopped task frees its files. Found last, on the real app: a **change** under way died at every restart; fixed (`2c81087`, `d1bb705`) and seen to go on |
-| 14 | Errors in plain words | **Mostly**: one question ("stopped: Writing demo data") still does not say why |
+| 14 | Errors in plain words | **Done**, as far as seen: the last one, a stop that repeated the worker's own "it is done" as its reason, is fixed (`728d2dd`), tested offline |
 | 15 | Premium look | **Partly**: one clear own look, a drawn top, icons and states in light and dark. Still plain on the pages without a top, and without real photos |
 | 16 | Prompts for a small model | **Done** |
 | 17 | Proof book | **Done**: coffee pre-order, `check` says Ready, practice build 6 of 6 |
@@ -242,7 +242,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | The kit was judged half hidden by an open dialog, and on its normal state only | the gallery | `ec15276`, `40bb0be` |
 | Every screen asked for the words "Try again" and waited 40 s | the worked example uses words no book gives | `6490375` |
 | `--move-over` said "nothing has changed" though the template was repaired | it looked at three files only | `58d9d7e` |
-| Pickup: 33 of 34 tests passed, the last one was wrong (it found an equal order in the demo data), and the finished screen was thrown away for a placeholder | a test searched all rows; `cannot` with `--answers yes` took the placeholder | the test half `23f9bc9` (`world.added`); the conductor half in work |
+| Pickup: 33 of 34 tests passed, the last one was wrong (it found an equal order in the demo data), and the finished screen was thrown away for a placeholder | a test searched all rows; `cannot` with `--answers yes` took the placeholder | the test half `23f9bc9` (`world.added`), the conductor half `c8d0e5c` |
 | Order: six checks waited for a button that stands there only while the order is ready | no starting state had such an order, and the failure said only "Timeout" | `de2d24d` |
 | Screens correct but plain beside the reference pictures | nothing in the look decided the top of a page or the bar | `5ec0e8d` (coloured top with pattern and drawing, floating bar) |
 | "Cups" and "Ready in" were bare text fields, the cafés plain radio dots | the old check typed into a stepper, so the worker took it out | `8e1308d`, `fcb9171` |
@@ -279,7 +279,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | Without `LLM_MODE=live` the practice model would have written made-up work into a paid app | `a570a85` |
 | The journey test that held clean run 6 open looked for a name no sheet has; `check` did not see it | `28f53e7` |
 | Server tests compared a row with an ID, a count was typed as an ID, and helpers were not awaited (laundry app) | `1840c21` |
-| Finished work that a check held up asked its question with the worker's own "it is done" text as the reason | `decide` and the gate name the real reason |
+| Finished work that a check held up asked its question with the worker's own "it is done" text as the reason | `728d2dd` |
 | Website: after a reload "Build my app" did nothing | `d1bb705` |
 
 ## Blunders found on the path of a first build, and fixed
