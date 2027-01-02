@@ -23,7 +23,7 @@ How it should look
 - One thing leads: what the person came for, in role="display" or "title". Around it body, and note with tone="quiet". Three sizes, not more.
 - gap={2} or more between groups, gap={0.5} inside a group. One left edge. Figures that are compared end on one right edge.
 - Parts of the kit first. At most one filled button, in foot when the sheet places it low. Other actions are quieter.
-- Rows of a list are parted by space or a line, not each in a card. One level of cards.
+- Rows of a list are parted by space or a line, not each in a card (a Choice in rows draws its own). One level of cards.
 - Depth is <Column tone="card" corner pad={1}> on the ground. One GradientSurface, GlassSurface or MeshSurface at most, for the header or the card that matters.
 - The title and the way back are the header of Screen. Draw none of your own.
 - The longest value of the sheet fits; nothing that holds text has a fixed height.

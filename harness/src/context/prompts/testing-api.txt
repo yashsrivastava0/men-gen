@@ -13,7 +13,7 @@ A whole state file, tests/SCR-005/states/loading.json; leave out what you do not
 const phone = await world.phone()   the state's user; world.phone('MEM-002') another one; world.phone(null) signed out
 phone.open('class_details', { class_id: 'CLS-01' })    by route name, with the route's values
 phone.id('SCR-003.book')            a locator in the front screen; one row of a list: phone.id('SCR-005.row:BKG-001')
-phone.type('SCR-003.note', 'text')  phone.back()  phone.link(url)  phone.message('MSG-001', values)  phone.openAgain()  phone.idle()
+phone.type('SCR-003.note', 'text'), for a Stepper the number: phone.type('SCR-003.cups', '2')  phone.back()  phone.link(url)  phone.message('MSG-001', values)  phone.openAgain()  phone.idle()
 (await phone.screen()).screen       the screen in front, such as 'SCR-004'; also .route and .values
 phone.internet('on' | 'off' | 'server_down')
 

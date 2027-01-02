@@ -23,4 +23,4 @@ const wrong = touched ? whyNotTitle(title) : null;   // from @rules
 - A draft, if the sheet has one, is a shared value: write it while typing, empty it after a clear yes. It keeps its mark, so a repeated send is one send.
 - Leaving with changes: useLeaveGuard(dirty, () => ask('task_write.asks')).
 - The right keyboard, capitals and suggestions for each field. The return key goes to the next field, at the last one it saves.
-- Ask for as little as the sheet allows, one column, the most important first. Choices with up to five options stand open; more go into a Picker.
+- Ask for as little as the sheet allows, one column, the most important first. Choices with up to five options stand open; more go into a Picker. A small whole number (1 to 6) is a Stepper, never a field; NumberField is for an amount with many values.

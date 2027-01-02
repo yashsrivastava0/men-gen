@@ -89,6 +89,9 @@ Finding in a list
 - A field that searches is Search of base, never a field with a label above.
 - Kinds above a list: Choice with as='chips' and oneLine, showLabel={false}. In a form the chips wrap and keep their label: give the part a prop for it.
 
+A small number (cups, guests, minutes)
+- Wrap Stepper and pass on testID, label, value, onChange, min, max and step: without step a screen that goes in fives cannot use the part. lessLabel and moreLabel have words already.
+
 Props
 - Name what it holds: title, amount, person, due. Not big, blue or variant2. No text, state or children from the stand-in.
 - At most one choice of size or tone. If a screen wants more, the screen or the look is wrong.
