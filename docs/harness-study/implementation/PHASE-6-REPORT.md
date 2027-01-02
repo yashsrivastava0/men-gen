@@ -41,6 +41,7 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:40 to 00:51 | **clean run 4**, stopped by me in phase 2b: two tests of calls that nothing could pass (`4091649`); look, rules, demo data and half of the kit done | 0.5659 | 3.1200 |
 | 2027-01-02 00:53 to 01:04 | live build 1: Pickup published, so **6 of 6 screens stand**; phase 5 (whole app) reached for the first time; its four journeys were written and passed, and were refused for a fault in another folder (`73a1d08`); paused | 0.7991 | 3.9191 |
 | 2027-01-02 00:53 to 01:16 | **clean run 5** up to Menu: calls, rules, demo data, kit, kit review and the tests of all six screens went through at the first or second try; paused at two false faults of our checks and one dead end (`c67769a`, `8259f85`), then resumed | 0.6643 | 4.5834 |
+| 2027-01-02 01:19 to 01:44 | clean run 5 goes on: **6 of 6 screens published, no placeholder** (Order without written tests), and **all four journeys written, tried and published at the first try** for USD 0.015 together; two stops for harness faults (`0e1e48a`, `6ccfaa9`); in phase 5 the whole check finds the lost coloured top by itself and repairs it | 0.3814 | 4.9648 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -96,6 +97,9 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Clean run 5: a right test of Order was called wrong, by three writers in turn | its line in the book carried "no server call" for one of two buttons | `9ce3f7c` |
 | Clean run 5: then the build waited for a person | the tests without the one left out were asked for it again, and were looked up in the published app | `c67769a` |
 | Clean run 5: Menu's list and its line of chips were failed | the checks took a name in a row for a button, and a chip one moves into view for cut off | `8259f85` |
+| Clean run 5: Order was finished and blocked | with one refused test all its tests and starting states were thrown away, and no check can open a screen without those | `0e1e48a` |
+| Clean run 5: the green top was gone from every main place | the contrast check measured the hidden copy of the title, the worker of Menu took the top off, the others copied Menu | `6ccfaa9` |
+| Clean run 5: fourteen refused writes | `try` told a screen's worker to write starting states, which only a test writer may | `87e0b86` |
 | Clean run 5: two right tests of Drink could not run | they typed "Large" into a group of chips, which has no field | `523c6fa` |
 | Clean run 5: Orders and Favourites stood still for three minutes | the tests of Order, tried again, had become work of the phase before | `67e2a4d` |
 | Clean run 5: three cafés in chips of three widths | options with a whole sentence below them were chips | `af624b9` |
