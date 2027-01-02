@@ -10,8 +10,9 @@ import { loadPart } from './load.ts';
 // `trace <app> | head` closes the pipe early: that is not a fault
 process.stdout.on('error', (error: NodeJS.ErrnoException) => {
   if (error.code === 'EPIPE') process.exit(0);
-  throw error;
+  if (error.code !== 'EIO') throw error; // the window was closed: what runs is still stopped and saved
 });
+process.stderr.on('error', () => {}); // nobody is left to read it
 
 const ctx: CliContext = {
   out: (line) => console.log(line),
@@ -38,9 +39,14 @@ const ctx: CliContext = {
   onInterrupt: (fn) => {
     process.on('SIGINT', fn);
     process.on('SIGTERM', fn);
+    // A closed terminal window is Ctrl+C twice: what the build started has its own process groups and would run on. Without
+    // a terminal (nohup, a log file) the signal is left alone: such a build is meant to go on.
+    const gone = () => { fn(); fn(); };
+    if (process.stdout.isTTY) process.on('SIGHUP', gone);
     return () => {
       process.off('SIGINT', fn);
       process.off('SIGTERM', fn);
+      process.off('SIGHUP', gone);
     };
   },
   exitNow: (code) => process.exit(code),

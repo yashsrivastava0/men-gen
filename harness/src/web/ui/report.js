@@ -1,10 +1,10 @@
 /** The honest report: what works, what does not, what nobody has checked. */
 import { byId, draw, el } from './dom.js';
-import { act, get } from './state.js';
+import { act, read } from './state.js';
 
 export async function drawReport() {
-  const r = await get('/api/report');
-  if (!r.tests) return;
+  const r = await read('/api/report');
+  if (!r?.tests) return;
   /** @param {string} title @param {any[]} items @param {(x: any) => Node | string} [row] */
   const list = (title, items, row = (x) => x) => (items.length ? el('section', {}, el('h3', {}, title), el('ul', { class: 'rows' }, ...items.map((x) => el('li', {}, row(x))))) : null);
   draw(byId('view-report'), r, () => [

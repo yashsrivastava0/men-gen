@@ -4,9 +4,10 @@ import { itemId, subId } from '../../../template/frontend/base/ids.ts';
 import { longDay, monthOf, moveMonth, weekdayNames, weeksOf } from '../../../template/frontend/base/input/calendar.ts';
 import { asNumber, cutTo, heardFromAbove, typedNumber } from '../../../template/frontend/base/input/typed.ts';
 import { stillLeaving, withLeaving } from '../../../template/frontend/base/list/held.ts';
+import { likeIt, pascal } from '../../../template/frontend/base/media/icon-names.ts';
 import { cx } from '../../../template/frontend/theme/cx.ts';
 import { fontRole, lettersOf } from '../../../template/frontend/theme/letters.ts';
-import { coloursOf, tonesOf } from '../../../template/frontend/theme/tones.ts';
+import { coloursOf, isDark, tonesOf } from '../../../template/frontend/theme/tones.ts';
 
 describe('test IDs (design 7.12)', () => {
   it('keeps the entity at the end when a part is added', () => {
@@ -119,5 +120,38 @@ describe('the theme takes every look as it is', () => {
   });
   it('joins class names without what is not set', () => {
     expect(cx('a', false, null, ['b', { c: true, d: 0 }])).toBe('a b c');
+  });
+});
+
+describe('what stands for a mistake can be read', () => {
+  const look = (error: string, letters: string) => tonesOf({ ground: '#FBF2DC', text: '#26190F', card: '#FFFEF7', error, text_on_error: letters });
+  it('takes the red surface for the words where its letters are white, and the letters where the surface is pale', () => {
+    expect(look('#B3261E', '#FFFFFF').wrong).toBe('#B3261E');
+    expect(look('#FBE3E0', '#8C1D16').wrong).toBe('#8C1D16');
+  });
+  it('takes the main letters when neither can be read on the ground', () => {
+    expect(look('#FFD9D4', '#FFFFFF').wrong).toBe('#26190F');
+  });
+});
+
+describe('an icon nobody knows is named, not left out in silence', () => {
+  it('with names near it', () => {
+    expect(likeIt('circle-warning', ['CircleAlert', 'CircleAlertIcon', 'LucideCircleAlert', 'House', 'Circle', 'createLucideIcon'])).toEqual(['circle', 'circle-alert']);
+    expect(pascal('trash-2')).toBe('Trash2');
+  });
+});
+
+describe('the coloured top of a page', () => {
+  const look = { text: { light: '#2A211B', dark: '#F7EFDD' }, ground: { light: '#FAF0DA', dark: '#14261E' }, main: { light: '#1F5A3D', dark: '#7BD6A0' }, on_main: { light: '#FFFFFF', dark: '#0B2A1B' } };
+  const tones = (side: 'light' | 'dark') => tonesOf(coloursOf({ colours: look } as unknown as Parameters<typeof coloursOf>[0], side));
+  it('is the strong colour by day and a deep form of it in the dark, where the strong colour would glare', () => {
+    expect([tones('light').band, tones('light').onBand]).toEqual(['#1F5A3D', '#FFFFFF']);
+    const dark = tones('dark');
+    expect(dark.onBand).toBe('#F7EFDD');
+    expect(dark.band).not.toBe(dark.main);
+    expect(isDark(dark.band)).toBe(true);
+  });
+  it('a colour written in another way stays the ground', () => {
+    expect(tonesOf({ ...coloursOf({ colours: look } as unknown as Parameters<typeof coloursOf>[0], 'dark'), main: 'rgb(1,2,3)' }).band).toBe('#14261E');
   });
 });

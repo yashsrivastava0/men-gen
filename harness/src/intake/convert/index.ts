@@ -2,7 +2,7 @@
 import type { AppModel, AssetRecord } from '../../contracts/index.ts';
 import type { Book } from '../book-schema.ts';
 import { appFacts, roles } from './app-facts.ts';
-import { components, demo, everywhere, journeys, messages, phone, rules, words } from './app-wide.ts';
+import { addSentences, components, demo, everywhere, journeys, messages, phone, rules, words } from './app-wide.ts';
 import { calls } from './calls.ts';
 import { examples, groups, hardScreen } from './groups.ts';
 import { look } from './look.ts';
@@ -32,8 +32,21 @@ export function convertBook(book: Book, o: {
     everywhere: everywhere(scope), words: words(scope), look: look(scope), components: components(scope), demo: demo(scope),
     assets: o.assets, screens: pages, examples: picked, hard_screen: hardScreen(pages, picked), removed: [],
   };
+  addSentences(model);
+  addTopArt(model);
   // the owner's taste rules hold for the look, beside what the person of the book asked for (design 2.1, who wins)
   model.look.character.must_hold = [...model.look.character.must_hold, ...(o.taste?.always ?? [])];
   model.look.character.must_not = [...model.look.character.must_not, ...(o.taste?.never ?? [])];
   return { model, guessed: scope.guessed, notBuilt: scope.notBuilt };
+}
+
+/** Every app with main places draws a large sign for the top of each, so that no two apps and no two places look alike. */
+function addTopArt(model: AppModel): void {
+  const main = [...new Set(Object.values(model.look.navigation.places).flat())].filter((id) => model.screens[id]).sort();
+  if (!main.length || model.components['TopArt']) return;
+  model.components['TopArt'] = {
+    id: 'TopArt', used_on: main, states: main.map((id) => model.screens[id]!.name), reader: '', by: 'harness',
+    job: 'The large drawing in the coloured top of a main place: a thing of this app, in the style of the look. Decoration, never pressed.',
+    holds: `place: the name of the main place, one of ${main.map((id) => `${model.screens[id]!.name} (${model.screens[id]!.title})`).join(', ')}. A drawing of its own for each, 150 points wide, its lower edge cut by the top.`,
+  };
 }

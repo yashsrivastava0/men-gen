@@ -60,6 +60,9 @@ describe('the kit as a screen worker uses it', () => {
       '/** A card. */', 'export function Card({ tone }: CardProps) { return null; }',
     ].join('\n'));
     expect(lines).toEqual(["<Card  title: string  tone?: 'calm' | 'loud'  onPress?: () => void  testID?: string>   A card.", '   title: already formatted']);
+    // a list of things to hand in: without their fields each screen opened the file
+    expect(kitLines('Chips.tsx', ['export interface Chip { value: string; hint?: string }', 'export interface ChipsProps { options?: readonly Chip[] }',
+      'export function Chips({ options }: ChipsProps) { return null; }'].join('\n'))).toEqual(['<Chips  options?: readonly Chip[]>', '   Chip: { value: string; hint?: string }']);
     expect(kitLines('Card.tsx', 'export const isStub = true;\nexport function Card() { return null; }')).toEqual([]);
   });
 });

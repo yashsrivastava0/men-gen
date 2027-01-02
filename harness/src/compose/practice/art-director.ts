@@ -18,12 +18,14 @@ export function artDirector(model: AppModel, task?: TaskRecord): PracticeAnswer 
     colours[problem.front] = { ...colours[problem.front]!, [problem.mode]: readable(colours[problem.front]![problem.mode], colours, problem.front, problem.mode) };
   }
   const roles = [...new Set([...changed].map((c) => c.split('/')[0]!))].filter((role) => JSON.stringify(colours[role]) !== JSON.stringify(model.look.colours[role])).sort();
+  // the coloured top and the free bar are not the book's: a practice build shows them, so that every test runs on them too
+  const ours = model.look.navigation.kind !== 'none' && !model.look.top ? { top: { style: 'band' as const, pattern: 'tiles' as const, strength: 0.12 }, bar: { form: 'floating' as const, mark: 'pill' as const } } : {};
   const fixes: ModelOp[] = roles.length
-    ? [{ op: 'look.set', why: 'these letters could not be read on their ground', colours: Object.fromEntries(roles.map((role) => [role, { light: colours[role]!.light, dark: colours[role]!.dark }])) }]
+    ? [{ op: 'look.set', why: 'these letters could not be read on their ground', ...ours, colours: Object.fromEntries(roles.map((role) => [role, { light: colours[role]!.light, dark: colours[role]!.dark }])) }]
     : [];
   // an art director must set the look (`done` refuses otherwise): where nothing needs a repair, that it is kept is written into it
   const how = model.look.patterns[KEPT]?.how === KEPT_TEXTS[0] ? KEPT_TEXTS[1] : KEPT_TEXTS[0];
-  const keep: ModelOp = { op: 'look.set', why: 'a practice run keeps the look of the book', patterns: { [KEPT]: { topic: 'look', name: 'kept', how } } };
+  const keep: ModelOp = { op: 'look.set', why: 'a practice run keeps the look of the book', ...ours, patterns: { [KEPT]: { topic: 'look', name: 'kept', how } } };
   const modelOps: ModelOp[] = task?.model_ops.length ? [] : fixes.length ? fixes : [keep];
   const left = lookProblems({ colours }).map((p) => p.message);
   return answer([], roles.length ? `The look of the book stays; ${roles.join(', ')} can be read now.` : 'The look of the book stays as it is.', {

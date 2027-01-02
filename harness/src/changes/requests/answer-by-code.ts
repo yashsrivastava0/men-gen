@@ -43,9 +43,9 @@ export function answerByCode(model: AppModel, item: RequestItem): CodeAnswer {
   const main = model.app.languages[0] ?? 'en';
   if (!key) return { kind: 'refused', say: 'A text needs a key. Ask again with detail.key and detail.words.' };
   const there = model.words[main]?.[key];
-  if (there) return { kind: 'already', say: `The text ${key} already exists: "${there.text}". Use t('${key}').` };
+  if (there) return { kind: 'already', say: `The text ${key} already exists: "${there.text}". Use say('${key}').` };
   const words = d.words && typeof d.words === 'object' && !Array.isArray(d.words) ? (d.words as Record<string, unknown>) : { [main]: text(d.words ?? d.text) || list(d.words)[0] || item.what };
-  return { kind: 'ops', use: `t('${key}')`, ops: [{ op: 'word.add', key, text: words, why: item.why }] };
+  return { kind: 'ops', use: `say('${key}')`, ops: [{ op: 'word.add', key, text: words, why: item.why }] };
 }
 
 /** The signature of a new call, decided by code; the behaviour fixer writes its handler. Null: too little was given. */

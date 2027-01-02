@@ -23,7 +23,7 @@ export function drawTurn(s, intake, show) {
     el('div', { class: 'asks' },
       ...blocked.map((/** @type {any} */ b) => el('div', { class: 'ask' }, el('p', {}, b.say), b.do && el('p', { class: 'quiet' }, b.do))),
       ...open.map((/** @type {any} */ q) => question(q, s, show)),
-      ...stuck.map((/** @type {any} */ t) => el('div', { class: 'ask' }, el('p', {}, `${t.title} is stuck.`), el('p', { class: 'actions' },
+      ...stuck.map((/** @type {any} */ t) => el('div', { class: 'ask' }, el('p', {}, `${t.title} is stuck.`), t.why && el('p', { class: 'quiet' }, t.why), el('p', { class: 'actions' },
         button('Try again', { do: 'retry', task: t.id }, true), button('Leave as placeholder', { do: 'placeholder', task: t.id }))))),
   ]);
   return any;

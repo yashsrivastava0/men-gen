@@ -84,6 +84,16 @@ export async function openFaults(p: Parts, problems: Problem[], screen: string |
   return opened;
 }
 
+/** The gate passed this screen on what it depends on today, and nothing failed on it since. */
+async function standing(p: Parts, model: AppModel, screen: string): Promise<boolean> {
+  const { state, checks, paths } = p.d;
+  const today = await checks.fingerprint(paths.live, model, screen);
+  const known = state.verifications().filter((v) => v.screen === screen && v.fingerprint === today && !v.unsteady);
+  const passed = known.findLastIndex((v) => v.check === GATE_SCREEN && v.verdict === 'pass');
+  return passed >= 0 && !known.slice(passed).some((v) => v.verdict === 'fail');
+}
+const GATE_SCREEN = 'gate.screen'; // the row that the gate writes for a screen as a whole (gate/results.ts)
+
 /** The marker with the job's key is written last. Without it the job runs again; a check that did not run writes none. */
 export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   const { d, tasks } = p;
@@ -97,6 +107,13 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
     await d.state.addVerifications([...rows, mark(job.key, null, verdict)]);
     return { ok: true, ran: true, say: verdict };
   };
+
+  // a shared change that reaches nothing a screen depends on leaves its result standing (design 7.15)
+  const stands = new Set<string>();
+  for (const screen of job.whole ? [] : job.screens ?? []) if (await standing(p, model, screen)) stands.add(screen);
+  if (stands.size) job = { ...job, screens: job.screens!.filter((s) => !stands.has(s)) };
+  const kept = [...stands].map((s) => mark(`${job.key}:${s}`, s, 'pass', { message: 'nothing it depends on has changed since it passed' }));
+  if (stands.size && !job.screens!.length && !job.journeys?.length) return finish('pass', kept);
 
   if (job.whole) {
     const whole = await d.checks.whole(live, model);
@@ -131,7 +148,7 @@ export async function runVerify(p: Parts, job: JobSpec): Promise<JobResult> {
   // run that broke, and trying again would change nothing. Same rule as the gate's.
   const broke = run.results.some((r) => r.verdict === 'did-not-run' && !/^waiting|skipped/i.test(r.message ?? '')) || !run.results.some((r) => r.verdict !== 'did-not-run');
   if (run.verdict === 'did-not-run' && !nothing && broke) return { ok: false, ran: false, say: 'The tests of the app could not run.' };
-  const rows: VerificationRecord[] = [];
+  const rows: VerificationRecord[] = [...kept];
   for (const r of run.results) {
     const guards = r.guards.length > 0;
     if (r.verdict === 'fail' && (!r.unsteady || guards)) {

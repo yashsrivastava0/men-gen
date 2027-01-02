@@ -2,7 +2,7 @@
 name: build-the-kit
 description: "How a kit component is written from the base, with all its states, and what makes a family."
 roles: [kit, shared-fixer, editor]
-version: 2
+version: 3
 source: ours
 ---
 A kit component is a face on ready behaviour. Base gives pressing, busy, focus and spoken labels.
@@ -76,9 +76,18 @@ Views for a whole screen
 - Error: what did not work, what the person can do now, a button to try again. No code numbers.
 
 The bar of the main places (PlaceBar, TabBar, BottomBar or NavigationBar)
-- The app gives it places and onGo. Draw one button for every place: testID={place.testID}, the label, role tab, the one that is active marked by more than colour, onGo(place.route) on a touch.
-- Its stub is a whole bar already. Give it the look of this app and keep the props and the line with drawsPlaces = true. Without that line the app shows the ready bar, and with it the test demands every button.
-- It keeps clear of the lower edge of the phone (the ready Bar of base does), and with very large text five words do not stand side by side.
+- Its stub is a whole bar already. Give each place its sign and let the ready Bar draw it: it has the form the look chose (strip or floating pill), keeps clear of the lower edge and holds large text.
+  `return <Bar places={places.map((place) => ({ ...place, icon: SIGNS[place.route] }))} onGo={onGo} label={label} />;`
+- Keep the props and the line with drawsPlaces = true. Without that line the app shows the ready bar without your signs, and with it the test demands every button.
+
+TopArt, the large drawing of each main place
+- <Drawing field={[96, 96]} width={150}>: a filled round or the look's own shape in the second colour, radius 44, and on it one thing of this app in the card colour with an outline of 2. Its lower fifth is cut off by the band: keep what matters above it.
+- A thing, not a sign: a cup, a slip with lines on it, a key with its tag. The signs are in the bar already.
+- The same hand draws every picture of the app: same outline, same ground, same corners.
+
+Finding in a list
+- A field that searches is Search of base, never a field with a label above.
+- Kinds above a list: Choice with as='chips' and oneLine, showLabel={false}. In a form the chips wrap and keep their label: give the part a prop for it.
 
 Props
 - Name what it holds: title, amount, person, due. Not big, blue or variant2. No text, state or children from the stand-in.

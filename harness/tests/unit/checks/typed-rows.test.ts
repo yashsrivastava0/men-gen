@@ -41,3 +41,10 @@ it('a button of the page on a list screen is pressed by its ID alone, whatever i
   expect(text).toContain('phone.id("SCR-002.add_mine").first().click()');
   expect(text).toContain('phone.id("SCR-002.open_class:?").first().click()');
 });
+
+it('the buttons inside a field of the sheet are no foreign buttons, and a foreign one is named', () => {
+  const field = Object.keys(model.screens['SCR-002']!.inputs)[0]!;
+  const text = typedSpec(model, 'SCR-002');
+  expect(text).toMatch(new RegExp(`const inside = \\[[^\\]]*"${field.replace('.', '\\.')}\\."`));
+  expect(text).toContain('can be pressed, but no button of the sheet');
+});

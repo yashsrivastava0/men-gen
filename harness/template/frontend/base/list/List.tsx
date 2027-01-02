@@ -4,9 +4,10 @@
  */
 import { FlashList } from '@shopify/flash-list';
 import { useRef, type ReactElement, type ReactNode } from 'react';
-import { FlatList, Platform, RefreshControl, View, type StyleProp, type ViewStyle } from 'react-native';
+import { FlatList, Platform, RefreshControl, View, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@theme';
 import { itemId } from '../ids';
+import { usePageScroll } from '../layout/page';
 import { useHeldRows, type HeldRow } from './held-rows';
 import { RowMotion } from './RowMotion';
 
@@ -44,6 +45,7 @@ export interface ListProps<T> {
 export function List<T>({ testID, items, keyOf, row, rowID, head, foot, empty, onEnd, onRefresh, refreshing = false, gap = 0, extra, holdMs, inScreen, label, className, style, contentStyle }: ListProps<T>) {
   const theme = useTheme();
   const { rows, touched } = useHeldRows(items, keyOf, holdMs);
+  const pageScroll = usePageScroll();
   const askedAt = useRef(-1);
   const space = theme.space(gap);
   // Keys already drawn: a row arrives once, not again each time the list draws it anew while scrolling.
@@ -85,6 +87,10 @@ export function List<T>({ testID, items, keyOf, row, rowID, head, foot, empty, o
     onEndReached: atEnd, onEndReachedThreshold: 0.5, keyboardShouldPersistTaps: 'handled' as const,
     refreshControl: onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.tone.onGround} /> : undefined,
     contentContainerStyle: contentStyle,
+    ...(pageScroll ? {
+      scrollEventThrottle: 16,
+      onScroll: ({ nativeEvent: at }: NativeSyntheticEvent<NativeScrollEvent>) => pageScroll(at.contentOffset.y, at.contentSize.height - at.layoutMeasurement.height),
+    } : {}),
   };
   return (
     <View role="list" aria-label={label} className={className} style={[{ flex: 1 }, style]}>

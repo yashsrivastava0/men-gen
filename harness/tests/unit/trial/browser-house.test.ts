@@ -85,7 +85,7 @@ test.skipIf(process.platform !== 'linux' || !sandboxWorks().ok)('who holds the b
   const { b, house, close } = await open();
   const [app, other] = [await listening('<title>the app</title>'), await listening('<title>another program</title>')];
   await put(b.paths.root, { 'state/token.txt': 'SECRET', 'live/tests/a.spec.ts': 'SECRET' });
-  const lent = await house.lend(app.url);
+  const lent = await house.lend([app.url]);
   const browser = await chromium.connect(lent.endpoint); // as the test runner does
   try {
     const visit = async (to: string, proxy?: string): Promise<string> => {

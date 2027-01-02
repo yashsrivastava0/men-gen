@@ -2,6 +2,7 @@
 import type { ReactNode, Ref } from 'react';
 import { ScrollView, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme, type Level, type Tones } from '@theme';
+import { Letters, SideRoom, lettersOn, useSideRoom } from './on';
 
 type Place = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 type Spread = 'start' | 'center' | 'end' | 'between' | 'around';
@@ -52,9 +53,15 @@ function useBox(p: BoxProps): ViewStyle {
   return p.raised ? Object.assign(box, theme.elevation(p.raised)) : box;
 }
 
+/** Words and signs in a coloured box take the letters of its colour, unless they name a tone themselves. */
+const On = ({ box, children }: { box: BoxProps; children: ReactNode }) => {
+  const surface = box.tone ?? (box.raised ? 'card' : undefined);
+  return surface ? <Letters.Provider value={lettersOn(surface)}><SideRoom.Provider value={0}>{children}</SideRoom.Provider></Letters.Provider> : children;
+};
+
 export function Column(props: BoxProps) {
   const box = useBox(props);
-  return <View testID={props.testID} aria-label={props.label} className={props.className} style={[box, props.style]}>{props.children}</View>;
+  return <View testID={props.testID} aria-label={props.label} className={props.className} style={[box, props.style]}><On box={props}>{props.children}</On></View>;
 }
 
 export interface RowProps extends BoxProps {
@@ -68,7 +75,7 @@ export function Row({ wrap, stack = true, ...props }: RowProps) {
   const box = useBox(props);
   const below = stack && theme.largeText;
   const way: ViewStyle = below ? { flexDirection: 'column', alignItems: 'stretch' } : { flexDirection: 'row', alignItems: box.alignItems ?? 'center', flexWrap: wrap ? 'wrap' : 'nowrap' };
-  return <View testID={props.testID} aria-label={props.label} className={props.className} style={[box, way, props.style]}>{props.children}</View>;
+  return <View testID={props.testID} aria-label={props.label} className={props.className} style={[box, way, props.style]}><On box={props}>{props.children}</On></View>;
 }
 
 /** Empty room: `size` steps, or all that is left when no size is given. */
@@ -90,9 +97,12 @@ export const Divider = Rule;
 export interface ScrollProps { children: ReactNode; sideways?: boolean; testID?: string; className?: string; style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>; ref?: Ref<ScrollViewInstance> }
 
 export function Scroll({ children, sideways, testID, className, style, contentStyle, ref }: ScrollProps) {
+  const room = useSideRoom();
+  // a line that goes sideways runs to the edges of the page, and its first thing stands where the text stands
+  const edge: [ViewStyle, ViewStyle] | null = sideways && room ? [{ marginHorizontal: -room }, { paddingHorizontal: room }] : null;
   return (
     <ScrollView ref={ref} testID={testID} className={className} horizontal={sideways} showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled" style={[sideways ? { flexGrow: 0 } : null, style]} contentContainerStyle={contentStyle}>
+      keyboardShouldPersistTaps="handled" style={[sideways ? { flexGrow: 0 } : null, edge?.[0], style]} contentContainerStyle={[edge?.[1], contentStyle]}>
       {children}
     </ScrollView>
   );

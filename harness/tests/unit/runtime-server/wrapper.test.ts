@@ -74,6 +74,10 @@ it('a starting state: rows, story dates, clock; an impossible one is refused and
   expect((await ask('GET', '/__test/data?thing=Task&id=t1')).json).toMatchObject({ due_on: '2027-01-04', at: '2026-12-31T18:40:00Z' });
   expect((await ask('POST', '/__test/load', { base: 'empty', rows: { Task: [{ title: 'x', owner: 'nobody' }] } })).status).toBe(422);
   expect(await count(ask, 'Person')).toBe(3);
+  // what came since then, told apart from an equal row that was there before
+  expect((await ask('POST', '/api/tasks', { title: 'Mine', save_key: 'n' })).json).toMatchObject({ ok: true });
+  expect((await ask('GET', '/__test/data?thing=Task&added=1')).json).toMatchObject([{ title: 'Mine' }]);
+  expect(await count(ask)).toBe(2);
 });
 it('a job runs at its own time when the clock moves', async () => {
   const { ask } = await tinyServer();

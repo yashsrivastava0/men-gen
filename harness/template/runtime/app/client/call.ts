@@ -105,7 +105,13 @@ export function addressOf(spec: CallSpec, values: Values): { path: string; body?
 
 export function createCaller(ports: ClientPorts) {
   const flagged = Object.values(ports.calls).some((c) => c.signsIn !== undefined);
-  const delayed = new Set<string>(); // calls a test parks on the held clock: they do not count as busy
+  // Calls a test parks on the held clock do not count as busy. The first screen may have sent one before the test said so.
+  const parked = new Set<string>();
+  const counted = new Set<{ name: string; end: () => void }>();
+  const delayed = {
+    add(name: string): void { parked.add(name); for (const one of counted) if (one.name === name) one.end(); },
+    clear: (): void => parked.clear(),
+  };
 
   const once = (spec: CallSpec, values: Values, meta: Meta, request: string): Promise<{ result: AnyResult; late: boolean }> => {
     const { path, body } = addressOf(spec, values);
@@ -155,7 +161,8 @@ export function createCaller(ports: ClientPorts) {
     const spec = ports.calls[name];
     const began = ports.clock.ms();
     const request = newId('req');
-    const end = delayed.has(name) ? () => {} : ports.idle.begin(`call ${name}`);
+    const busy = { name, end: parked.has(name) ? () => {} : ports.idle.begin(`call ${name}`) };
+    counted.add(busy);
     try {
       if (!spec) throw new Error(`there is no call "${name}"`);
       const count = ports.session.count();
@@ -188,7 +195,8 @@ export function createCaller(ports: ClientPorts) {
       ports.log({ level: 'error', kind: 'call', call: name, request, text: 'the call broke inside the app', error: e instanceof Error ? e.message : String(e) });
       return failed();
     } finally {
-      end();
+      busy.end();
+      counted.delete(busy);
     }
   };
   return { send, delayed };

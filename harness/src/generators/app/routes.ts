@@ -86,6 +86,14 @@ export function navigationOf(model: AppModel): NavigationSpec {
 
 const VALUE_TYPES: Partial<Record<FieldType, string>> = { whole_number: 'number', number: 'number', yes_no: 'boolean', money: 'unknown', place: 'unknown', record: 'unknown' };
 
+/** A choice handed from page to page is one of the values its call takes: as plain text every page had to turn it back. */
+function valueType(model: AppModel, screen: ScreenModel, need: Need): string {
+  if (need.type !== 'choice') return VALUE_TYPES[need.type] ?? 'string';
+  const choices = Object.values(screen.actions).flatMap((a) => Object.entries(a.sends)
+    .filter(([, from]) => from === `route.${need.name}` || from === need.name).flatMap(([field]) => model.calls[a.call]?.in[field]?.choices ?? []));
+  return choices.length ? union([...new Set(choices)]) : 'string';
+}
+
 /** The word for the sentence the book quotes in `when_missing`; only a page that needs a value can miss one. */
 function missingWord(model: AppModel, place: Place): string | undefined {
   if (!needsOf(place).some((need) => need.required)) return undefined;
@@ -127,7 +135,7 @@ export function routesFile(model: AppModel): string {
     };
   }
   const values = places.map((place) => {
-    const fields = needsOf(place).map((need) => `${property(need.name)}${need.required ? '' : '?'}: ${VALUE_TYPES[need.type] ?? 'string'}`);
+    const fields = needsOf(place).map((need) => `${property(need.name)}${need.required ? '' : '?'}: ${valueType(model, place.screen, need)}`);
     return `  ${ident(place.route)}: ${fields.length ? `{ ${fields.join('; ')} }` : 'Record<never, never>'};`;
   });
   return file([

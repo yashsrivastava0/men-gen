@@ -47,7 +47,7 @@ export class BrowserHouse {
   private records: Promise<boolean> | null = null;
   constructor(processes: Pick<Processes, 'start'>) { this.processes = processes; }
 
-  private async serve(app: number): Promise<Served> {
+  private async serve(apps: number[]): Promise<Served> {
     let child: RunningProcess | null = null;
     try {
       const wanted = chromium.executablePath();
@@ -58,7 +58,7 @@ export class BrowserHouse {
       const port = await freePort();
       const path = `/${randomBytes(16).toString('hex')}`; // chosen here: nothing the box prints is trusted
       child = await this.processes.start('test-browser', [process.execPath, INSIDE], {
-        cwd: '/', sandbox: 'browser', serves: port, ...(app ? { reach: [app] } : {}),
+        cwd: '/', sandbox: 'browser', serves: port, ...(apps.length ? { reach: apps } : {}),
         reads: [...new Set([INSIDE, ownerOf(program), registry])].filter(existsSync),
         env: { PLAYWRIGHT_BROWSERS_PATH: registry }, stdin: JSON.stringify({ port, path, program, args: CLOSED }),
       });
@@ -85,7 +85,7 @@ export class BrowserHouse {
   }
 
   private async start(app: number): Promise<Opened> {
-    const served = await this.serve(app);
+    const served = await this.serve(app ? [app] : []);
     try {
       const browser = await chromium.connect(served.endpoint);
       return { browser, stop: async () => { await browser.close().catch(() => undefined); await served.stop(); } };
@@ -112,9 +112,9 @@ export class BrowserHouse {
     return (await one).browser;
   }
 
-  /** A browser for one test run, which the caller stops. */
-  async lend(url: string): Promise<Served> {
-    const served = await this.serve(portOf(url));
+  /** A browser for one test run, which the caller stops. It reaches the servers of that run. */
+  async lend(urls: string[]): Promise<Served> {
+    const served = await this.serve(urls.map(portOf));
     const mine: Served = { endpoint: served.endpoint, stop: async () => { this.lent.delete(mine); await served.stop(); } };
     this.lent.add(mine);
     return mine;

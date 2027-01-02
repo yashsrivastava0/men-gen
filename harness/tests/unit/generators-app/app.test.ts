@@ -98,6 +98,11 @@ describe('words, IDs, look', () => {
     expect(css.match(/--color-shelf: #123456;/g)).toHaveLength(1);
   });
 
+  it('carries the top of the main places and the bar into the theme, and is plain where the look says nothing', () => {
+    const values = (look: Partial<AppModel['look']>) => text(appOutputs({ ...small(), look: { ...small().look, ...look } }), 'frontend/theme/values.ts').replace(/\s+/g, ' ');
+    expect(values({})).toContain('top: { band: false, pattern: null, strength: 0.12, round: false }');
+    expect(values({ top: { style: 'band', pattern: 'waves', strength: 0.1, round: true }, bar: { form: 'floating', mark: 'pill' } })).toMatch(/top: \{ band: true, pattern: ["']waves["'], strength: 0.1, round: true, \}|top: \{ band: true, pattern: ["']waves["'], strength: 0.1, round: true \}/);
+  });
   it('lists the pairs that cannot be read, and only those', () => {
     const app = small();
     expect(lookProblems(app.look)).toEqual([]);

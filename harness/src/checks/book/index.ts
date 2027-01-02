@@ -1,6 +1,7 @@
 /** Step 6, the book: does the code carry what the sheet lists? A code walk; the browser proves it later (design 7.3). */
 import ts from 'typescript';
 import type { AppModel, Problem, ScreenModel } from '../../contracts/index.ts';
+import { screensNamed } from '../../core/index.ts';
 import { fullId, kindOf, problem } from '../deps.ts';
 import { idsIn, serverCall } from '../house/acting.ts';
 import { isStringy, dotted, walk, type SourceView } from '../source.ts';
@@ -18,7 +19,7 @@ export function callsOfScreen(model: AppModel, s: ScreenModel): Set<string> {
 export function jumpsOfScreen(model: AppModel, s: ScreenModel): Set<string> {
   const ids = Object.values(s.actions).flatMap((a) => [a.leads_to, ...a.other_ways.map((w) => w.leads_to), ...Object.values(a.failures).map((f) => f.leads_to)]);
   ids.push(...Object.values(s.moments).map((m) => m.leads_to));
-  return new Set(ids.flatMap((id) => (model.screens[id] ? [model.screens[id].name] : [])));
+  return new Set([...ids.flatMap((id) => (model.screens[id] ? [model.screens[id].name] : [])), ...screensNamed(model.screens, s.when_missing).map((to) => to.name)]);
 }
 
 export function checkScreen(model: AppModel, screen: ScreenModel, files: SourceView[]): Problem[] {

@@ -141,7 +141,7 @@ done.busy; done.outcome
 1. The lock is a plain flag set in the same tick as the press. React state is too slow: two taps in one frame both pass. One lock for each button and item, so task A does not lock task B.
 2. `newMark()` stays the same for the same try. A new one is made after a clear answer or when the values change. A draft stores its mark, so it survives a restart.
 3. Reloads, empties, shared writes and a jump the book wants happen even if the user has left the screen. Messages show only if it is still there.
-4. **Every message carries its book ID as `testID`:** the button ID plus `.done`, `.<failure code>`, `.answer_lost`, `.no_internet` or `.not_1` (why it is grey), for example `SCR-007.book.changed_meanwhile`. A sentence carried to another screen keeps the ID.
+4. **Every message carries its book ID as `testID`:** the button ID plus `.done`, `.<failure code>`, `.answer_lost`, `.no_internet` or `.not_1` (why it is grey), for example `SCR-007.book.changed_meanwhile`. A sentence carried to another screen keeps the ID. Where the book gives such a sentence only beside its button, intake makes it a word; for a lost answer and a crash there is a ready one.
 5. `atNextStart(job)` stores data (call, values, mark), not a function. It belongs to one user, is dropped at sign-out and removed after a clear answer.
 6. What to ask after a lost answer is screen behaviour (42 of 88 buttons in the sample say).
 
@@ -494,7 +494,8 @@ Input: the approved frontend and `shared/`, app model included; the book only wh
    As built: code writes the tables at the join, after the workers, so a worker does not have them (a repair of the join does). Only `backend/<area>/indexes.json` is loaded; there is no folder for real services yet.
 2. A fault in those found here goes through the normal gate as a fix, is logged, and the screens it touches are checked again (§12).
 3. Typical faults: a missing lock, reliance on an order memory happened to give, missing against `null`, a shifted date, polls queueing behind writes.
-4. If the join still fails after its tries, the preview stays on the memory store and says so. Switching back does not bring database writes with it, so it asks first.
+4. A journey without a test, or over a placeholder, does not stop the join: it is recorded as not run, and the chat says which are not proven on the database. Every other proof must still pass, and a journey that has a test must run.
+5. If the join still fails after its tries, the preview stays on the memory store and says so. Switching back does not bring database writes with it, so it asks first.
 
 **"No bigger than needed":** one table for each thing, one route for each book call, an index only where a handler filters or sorts. No new calls, admin panel, queue, cache, sockets, sign-in company, search engine or Docker.
 

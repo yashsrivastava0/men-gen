@@ -539,4 +539,6 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-536 Cloud browser: `MDE_CHROMIUM` names another Chromium; recordings use the system ffmpeg, 2027-01-01
 - D-537 Phase 6 is a new cloud session on `mem-gen2`, not the moved Phase 5 one: Meta only, at most USD 10 (owner's budget 15), pushed to `main`; replaces D-511, 2027-01-02
 - D-538 Harness: Meta's Muse models stand first in the default tiers; with one vendor a busy or refusing model falls back to another model of it, 2027-01-01
-- D-539 Harness on Linux: the test browser has a bubblewrap box of its own for each app and test run, and a command sees of the build only its copy and what its caller names, 2027-01-01
+- D-539 Harness: the look also decides the top of a page (coloured band, pattern, drawing) and the bar (strip or floating); main places get them by themselves, 2027-01-01
+- D-540 Harness: a whole number with at most 24 steps in the book is set with two buttons, never typed (HR-33); a choice in rows is drawn as cards, 2027-01-01
+- D-541 Harness on Linux: the test browser has a bubblewrap box of its own for each app and test run, and a command sees of the build only its copy and what its caller names, 2027-01-01

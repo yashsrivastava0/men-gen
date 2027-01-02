@@ -1,6 +1,6 @@
 /** The owner's drawer: the last lines of the logs, filtered. Loaded only while it is open. */
 import { byId, el } from './dom.js';
-import { get } from './state.js';
+import { read } from './state.js';
 
 export function buildLogs() {
   const drawer = /** @type {HTMLDetailsElement} */ (byId('logs'));
@@ -12,7 +12,8 @@ export function buildLogs() {
   let timer = 0;
   async function load() {
     const q = new URLSearchParams([...new FormData(/** @type {HTMLFormElement} */ (form))].map(([k, v]) => [k, String(v)]).filter(([, v]) => v));
-    const { rows: found } = await get(`/api/logs?${q}`);
+    const found = (await read(`/api/logs?${q}`))?.rows;
+    if (!found) return;
     rows.textContent = found.length ? found.map((/** @type {any} */ { ts, kind, result, build, phase, seq, ...rest }) => `${String(ts ?? '').slice(11, 19)} ${kind ?? ''} ${result ?? ''} ${JSON.stringify(rest)}`).join('\n') : 'No lines.';
     rows.scrollTop = rows.scrollHeight;
   }

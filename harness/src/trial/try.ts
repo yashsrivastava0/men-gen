@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { AppModel } from '../contracts/index.ts';
 import type { StartTest } from './index.ts';
 import type { RunTestsOptions } from './run-tests.ts';
+import type { Tried } from './tried.ts';
 import { problemLines } from './session.ts';
 import type { Trials } from './session.ts';
 import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
@@ -11,7 +12,7 @@ import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
 /** One rerun is enough to call a test unsteady while a worker waits; the gate uses the full number of the settings. */
 const RERUNS = 1;
 
-export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>, isStub: (source: string) => boolean = () => false): TrialService['try'] {
+export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>, isStub: (source: string) => boolean = () => false, tried?: Tried): TrialService['try'] {
   return (o) => trials.withApp<{ verdict: Verdict; run: TestRun | null; text: string }>('try', o, async (running, app) => {
     const screens = [...new Set([...(o.task.screen ? [o.task.screen] : []), ...o.task.screens])];
     const gallery = o.task.kind === 'kit' || o.task.area === 'look' ? ['/__kit'] : [];
@@ -21,12 +22,14 @@ export function createTry(trials: Trials, startTest: StartTest, runTests: (r: Ru
     // a worker on shared parts has no screen of its own: the finished ones are its proof. The tests of a stand-in fail whatever it does, and slowly
     const proof = screens.length || journeys || o.tests === 'none' ? screens : await finished(app.dir, o.model, isStub);
     const nothing = o.tests !== 'none' && !proof.length && !journeys;
+    const keep = o.tests === 'none' || !screens.length || o.only?.length ? undefined : await tried?.watch(app, o.testsDir, screens);
     const run = o.tests === 'none' || nothing ? null : await runTests(running, {
       appDir: app.dir, testsDir: o.testsDir, typed: !journeys, model: o.model, reruns: RERUNS,
       // with every screen finished all tests run, the journeys too
       ...(journeys ? { screens: [], journeys } : screens.length || proof.length < Object.keys(o.model.screens).length - o.model.removed.length ? { screens: proof } : {}),
       ...(o.only?.length ? { only: o.only } : {}), ...(o.signal ? { signal: o.signal } : {}),
     });
+    if (run && !opened.length) await keep?.(run);
     const silent = opened.some((p) => p.message.startsWith('did-not-run'));
     const failed = opened.some((p) => !p.message.startsWith('did-not-run')) || run?.verdict === 'fail';
     const verdict: Verdict = failed ? 'fail' : silent || run?.verdict === 'did-not-run' ? 'did-not-run' : 'pass';
@@ -49,10 +52,18 @@ export function textOf(verdict: Verdict, opened: string[], run: TestRun | null, 
   const order = (a: { id: string; title: string }, b: { id: string; title: string }) => `${a.id} ${a.title}`.localeCompare(`${b.id} ${b.title}`, 'en', { numeric: true });
   const parts = [`${count('pass')} passed`, `${count('fail')} failed`, ...(unsteady.length ? [`${unsteady.length} unsteady`] : []), ...(count('did-not-run') ? [`${count('did-not-run')} did not run`] : [])];
   const lines = [`try: ${verdict}  build ok, ${run ? `${results.length} tests: ${parts.join(', ')}` : none}`, ...opened.map((l) => `OPEN ${l}`)];
-  for (const r of results.filter((x) => x.verdict !== 'pass').sort(order).slice(0, 40)) {
-    lines.push(`${r.unsteady ? 'UNSTEADY' : r.verdict === 'fail' ? 'FAIL' : 'DID-NOT-RUN'} ${r.id} "${r.title}"${r.book_lines.length ? ` (${r.book_lines.join(', ')})` : ''}`);
-    if (r.expected ?? r.got) lines.push(`  expected ${r.expected ?? 'something else'}, got ${r.got ?? 'nothing'}`);
-    if (r.message) lines.push(`  ${r.message}`);
+  // one cause is said once, with every test that met it: thirty lines on a page that is not there read as thirty faults
+  const causes = new Map<string, typeof results>();
+  for (const r of results.filter((x) => x.verdict !== 'pass').sort(order)) {
+    const said = [...(r.expected ?? r.got ? [`  expected ${r.expected ?? 'something else'}, got ${r.got ?? 'nothing'}`] : []), ...(r.message ? [`  ${r.message}`] : [])].join('\n');
+    const key = `${r.unsteady ? 'UNSTEADY' : r.verdict === 'fail' ? 'FAIL' : 'DID-NOT-RUN'}\n${said || r.id}`;
+    causes.set(key, [...(causes.get(key) ?? []), r]);
+  }
+  for (const [key, met] of [...causes].slice(0, 40)) {
+    const [word, ...said] = key.split('\n');
+    lines.push(...met.map((r) => `${word} ${r.id} "${r.title}"${r.book_lines.length ? ` (${r.book_lines.join(', ')})` : ''}`));
+    if (met.length > 1) lines.push(`  all ${met.length} for the same reason:`);
+    lines.push(...said.filter((l) => l.startsWith('  ')));
   }
   lines.push(...(run?.console.length ? run.console.slice(0, 10).map((c) => `console: ${c}`) : ['console: none']));
   return lines.join('\n');

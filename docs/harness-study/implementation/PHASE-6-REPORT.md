@@ -20,7 +20,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-01 22:18 | Spark: the same without effort (8 calls) | 0.0541 | 0.0597 |
 | 2027-01-01 22:24 | both: reading a real screenshot, from a user message and from a tool | 0.0102 | 0.0699 |
 | 2027-01-01 22:17 | a live start that was blocked (the start check's picture was too small for Spark, a port was taken) | 0.0120 | 0.0819 |
-| 2027-01-01 22:19 | live build 1 of the coffee app, still running: look, rules, demo data, calls and their tests, most of the kit | 0.6315 | 0.7134 |
+| 2027-01-01 22:19 to 23:49 | live build 1 of the coffee app, **paused**: look, rules, data, calls, kit, tests; Menu, Drink and Favourites published, Pickup 33 of 34 tests (then wrongly replaced by a placeholder), Order 34 of 43 | 0.8947 | 0.9766 |
+| 2027-01-01 22:57 | one call without `NODE_USE_ENV_PROXY`: the proxy is found by itself | 0.0001 | 0.9767 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -50,12 +51,22 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 
 | Seen | Cause | State |
 | --- | --- | --- |
-| 7 of the art director's 16 calls refused | `look.set` told the shape of a value only by refusing | given to helper 2 |
-| Writers of tests read 20 files before the first line | their task lacked the demo rows, the call types and the test API | `e6ed49f` for screens; the rest given to helper 2 |
-| Every first `check` failed on the same slips: titles without the book line, `server` never answered, words in the kit's code, `delay` as an object | prompt or check did not show the form | given to helper 2 |
-| A worker that came back after `resume --move-over` began its reading again (USD 0.09 in 15 s on Spark) | the handover was dropped | given to helper 3 |
-| One check of the kit: 83 to 107 s | 17 Jest files, each loading React Native again | given to helper 3 |
+| 7 of the art director's 16 calls refused | `look.set` told the shape of a value only by refusing | `70a2867` |
+| Writers of tests read 20 files before the first line | their task lacked the demo rows, the call types and the test API | `e6ed49f` for screens; the rest `7eb1425` |
+| Every first `check` failed on the same slips: titles without the book line, `server` never answered, words in the kit's code, `delay` as an object | prompt or check did not show the form | `4a1048d`, `1431ef5` |
+| A worker that came back after `resume --move-over` began its reading again (USD 0.09 in 15 s on Spark) | the handover was dropped | `7856c7a` |
+| One check of the kit: 83 to 107 s | 17 Jest files, each loading React Native again | `b62474a`: one file, 6 s |
 | A batch in the gate: 43 to 176 s | the same work done twice, bundling after checking | `17fe5c8`, `25b73d5` |
+| The kit's repair tried itself on the tests of every screen nobody had built: over 4 minutes, each failure twice | `try` of a worker without a screen ran all tests | `f8ce2dc` (now 7 s), `27b146b` |
+| Three tests of the loading view failed on "not idle" though the screen was right | an app without a sign-in asks for its first list before the test can park that call | `f93fff5` |
+| White error words on cream; two icons drawn as nothing | the template took the letters of a red surface; Lucide had renamed the icons | `1743bb6` |
+| The kit was judged half hidden by an open dialog, and on its normal state only | the gallery | `ec15276`, `40bb0be` |
+| Every screen asked for the words "Try again" and waited 40 s | the worked example uses words no book gives | `6490375` |
+| `--move-over` said "nothing has changed" though the template was repaired | it looked at three files only | `58d9d7e` |
+| Pickup: 33 of 34 tests passed, the last one was wrong (it found an equal order in the demo data), and the finished screen was thrown away for a placeholder | a test searched all rows; `cannot` with `--answers yes` took the placeholder | the test half `23f9bc9` (`world.added`); the conductor half in work |
+| Order: six checks waited for a button that stands there only while the order is ready | no starting state had such an order, and the failure said only "Timeout" | `de2d24d` |
+| Screens correct but plain beside the reference pictures | nothing in the look decided the top of a page or the bar | `5ec0e8d` (coloured top with pattern and drawing, floating bar) |
+| "Cups" and "Ready in" were bare text fields, the cafés plain radio dots | the old check typed into a stepper, so the worker took it out | `8e1308d`, `fcb9171` |
 
 ## Blunders found on the path of a first build, and fixed
 

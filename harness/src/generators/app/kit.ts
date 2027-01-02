@@ -11,6 +11,9 @@ import { block, file, fileName, ident, note, quote, sortedKeys } from '../shared
 /** A part of one of these names is the bar of the main places: the shell gives it `places` and `onGo`. The same list is template/runtime/shell/bar-parts.ts. */
 export const BAR_NAMES: readonly string[] = ['PlaceBar', 'PlacesBar', 'TabBar', 'BottomBar', 'NavigationBar', 'Bar'];
 
+/** The part code adds to every app with main places: the shell puts it into the coloured top of each (screenRoute.tsx). */
+export const TOP_ART = 'TopArt';
+
 export function kitFiles(model: AppModel): Map<string, string> {
   const out = new Map<string, string>();
   const names = sortedKeys(model.components).map(ident);
@@ -26,7 +29,7 @@ export function kitFiles(model: AppModel): Map<string, string> {
 export function kitStubs(model: AppModel): Map<string, string> {
   return new Map(sortedKeys(model.components).map((name) => [
     `frontend/kit/${fileName(ident(name))}.tsx`,
-    BAR_NAMES.includes(name) ? barStub(model, name, model.components[name]!) : kitStub(name, model.components[name]!),
+    BAR_NAMES.includes(name) ? barStub(model, name, model.components[name]!) : name === TOP_ART ? topArtStub(model.components[name]!) : kitStub(name, model.components[name]!),
   ]));
 }
 
@@ -145,6 +148,32 @@ function barStub(model: AppModel, name: string, component: ComponentRecord): str
     `${name}.isStub = isStub;`,
     '/** Keep this line: only a part that carries it is used as the bar of the app; without it the ready bar stands. */',
     `${name}.drawsPlaces = true;`,
+  ], null);
+}
+
+/** One drawing for each main place; its states are the names of their routes. */
+function topArtStub(component: ComponentRecord): string {
+  const places = statesOf(component);
+  return file([
+    `// ${TOP_ART}: a stub made by code. Draw the real ones here, then take both lines with isStub out.`,
+    ...note('Job', component.job),
+    ...note('Holds', component.holds, 1200),
+    imports('* as base', '../base'),
+    '',
+    'export const isStub = true;',
+    '',
+    `export interface ${TOP_ART}Props { place: ${places.map((place) => quote(place)).join(' | ')} }`,
+    '',
+    `export const examples: Record<string, ${TOP_ART}Props | undefined> = {`,
+    ...places.map((place) => `  ${quote(place)}: { place: ${quote(place)} },`),
+    '};',
+    '',
+    `export function ${TOP_ART}({ place }: ${TOP_ART}Props) {`,
+    "  return <base.Drawing field={[96, 96]} width={150} testID={`top-art.${place}`}><base.Circle cx={48} cy={48} r={44} fill=\"none\" /></base.Drawing>;",
+    '}',
+    '',
+    '/** The shell knows by this that the part is not built yet. Take it out together with the other isStub line. */',
+    `${TOP_ART}.isStub = isStub;`,
   ], null);
 }
 

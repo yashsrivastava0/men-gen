@@ -35,3 +35,13 @@ Keep `frontend/base/api.txt` true: workers learn the parts from it. Every new pa
 ## With a real model
 
 When items 1 to 6 stand, spend your USD 1.50 on one thing: does a real model **use** the new parts? Let it write the kit and two example screens of the gym app (Haiku, stop there), look at the result, and fix the skills and parts it got wrong.
+
+## The top of a page and the bar (phase 6, D-539)
+
+Seen on the first live app: every screen was correct and plain. The reference pictures have a strong coloured top, one drawing that leads, and a floating bar. A small model does not invent that on each screen, so the ready parts do it:
+
+- The look has `top` (`band` or `plain`, a pattern, its strength, round or not) and `bar` (`strip` or `floating`, the chosen place marked by a `line` or a `pill`). The art director sets both.
+- Main places get the band and the kit's `TopArt` drawing (one per main place, added to the kit at intake) by themselves. A page about one thing passes its own drawing: `band={{ art: <LeafDrawing /> }}`. Forms and steps stay plain.
+- The band scrolls away with the page. Over a list, or when something stays below it, it folds down to the small bar.
+- `band`/`onBand` is a tone of its own: the strong colour by day, its deep form in the dark. Words and signs inside a coloured surface take its letters by themselves, also where a worker named a tone made for the ground (`quiet`, `main`).
+- Code: `harness/template/frontend/base/layout/Band.tsx`, `effects/PatternSurface.tsx`, `layout/on.ts`, `theme/tones.ts`, `theme/top.ts`.

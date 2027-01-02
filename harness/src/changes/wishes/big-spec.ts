@@ -18,7 +18,7 @@ Rules:
 - Only add and correct; never rename or remove what is there. Every operation has "why".
 - At most ${NEW_SCREENS} new screens. Give each one an id SCR-H01, SCR-H02 … so that later operations of the same list can name it.
 - A new screen gets its parts, inputs and buttons, their words (languages: ${languages.join(', ')}), who may see it, and a button on a screen that exists which opens it.
-- New data gets thing.add and one call for each thing done with it.
+- New data gets thing.add, one call for each thing done with it, and three example entries (demo.set_row, set typical), or its page opens empty.
 - Keep it small: what the wish asks for, nothing extra.
 The operations:
 ${help}`;

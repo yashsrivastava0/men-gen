@@ -82,7 +82,7 @@ function readYaml(file: string): Record<string, unknown> {
   try {
     value = parse(readFileSync(file, 'utf8'), { merge: true });
   } catch (error) {
-    throw refused(file, [messageOf(error)]);
+    throw refused(file, [(error as { code?: unknown }).code === 'ENOENT' ? 'there is no such file' : messageOf(error)]);
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw refused(file, ['the file holds no settings']);
   return value as Record<string, unknown>;

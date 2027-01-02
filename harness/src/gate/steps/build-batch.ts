@@ -52,8 +52,10 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
   return { kind: 'did-not-run', why };
 }
 
-/** Each main place and every screen the batch changes. */
+/** Each main place, or where each person begins when the app has no main places, and every screen the batch changes. */
 export function startScreens(model: AppModel, tasks: TaskRecord[]): string[] {
   const main = Object.values(model.screens).filter((s) => s.main).map((s) => s.id);
-  return [...new Set([...main, ...tasks.flatMap(ownScreens)])].filter((s) => s in model.screens);
+  const begins = Object.values(model.roles).map((r) => r.first_screen ?? '').filter((s) => s in model.screens);
+  const always = main.length ? main : begins.length ? begins : Object.keys(model.screens).sort().slice(0, 1);
+  return [...new Set([...always, ...tasks.flatMap(ownScreens)])].filter((s) => s in model.screens);
 }

@@ -28,17 +28,19 @@ export const phase3: PhaseDefinition = {
     const plan = empty();
     const ids = examplesOf(v);
     plan.tasks = exampleTests(v);
+    // the first example finds how a screen of this app looks; the others read its file, and wait for nothing more of each other than any two screens (decide/lanes.ts)
     ids.forEach((id, i) => plan.tasks.push({
       key: `screen:${id}`, kind: 'example', role: 'example', phase: '3', title: titleOf(v, id), screen: id, group: groupOf(v, id), place: 100 + i,
-      after: [`tests:${id}`, ...(i ? [`screen:${ids[i - 1]}`] : [])],
+      after: [`tests:${id}`, ...(i ? [`screen:${ids[0]}`] : [])],
     }));
+    // tests do not depend on the look: those of the other screens are written while the examples are made and the user looks
+    if (ids.every((id) => FINAL.has(byKey(v, `tests:${id}`)?.status ?? 'pending'))) plan.tasks.push(...restTests(v));
     // a new look asks for the art director and the kit again, then for a new yes (design 8.3)
     const looks = v.tasks.filter((t) => t.kind === 'art-direction').length;
     const reviewed = !byKey(v, 'review:kit') || galleryReview(v, plan); // the new kit's gallery, before the new card
     const built = ['art', 'kit'].every((k) => passed(v, k)) && ids.every((id) => passed(v, `screen:${id}`)) && reviewed;
     const yes = v.build.approvals.examples !== null || !v.settings.preview.wait_for_examples || ids.length === 0;
     if (built && !yes) {
-      plan.tasks.push(...restTests(v)); // tests do not depend on the look, so they run while the user looks
       plan.asks.push({ id: looks > 1 ? `examples:${looks}` : 'examples', text: 'Your turn: do you like this look?', options: ['Yes, build the rest', 'Change the look'] });
     }
     plan.done = built && yes;
