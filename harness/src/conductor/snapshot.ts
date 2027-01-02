@@ -89,6 +89,10 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const open = openTests(ofApp, state.verifications());
   const named = new Set(open.flatMap((o) => o.faults));
   const followed = new Set(tasks.map((t) => t.retry_of));
+  // the tables are made anew under the same key, without a word about the earlier try; IDs rise with time
+  const newest = new Map<unknown, string>();
+  for (const t of tasks) if (t.brief.key && t.id > (newest.get(t.brief.key) ?? '')) newest.set(t.brief.key, t.id);
+  for (const t of tasks) if (t.brief.key && newest.get(t.brief.key) !== t.id) followed.add(t.id);
   return {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),

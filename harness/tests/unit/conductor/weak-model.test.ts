@@ -65,6 +65,11 @@ describe('a build with a weak model', () => {
     const l = await build({ gate: (key) => key !== 'rules' });
     expect(l.disk.tasks.filter((t) => String(t.brief.key).split('~')[0] === 'rules').map((t) => t.status === 'done')).toEqual([false, true]);
     expect(statusLines(l.conductor.snapshot()).filter((line) => line.startsWith('Stuck'))).toEqual([]);
+    // the tables of the database are made again under the same key, with no word about the earlier try
+    const [first] = l.disk.tasks;
+    const same = { ...first!, retry_of: null, kind: 'backend' as const, screen: null, screens: [], brief: { key: 'backend-tables' } };
+    l.disk.tasks.push({ ...same, id: 'tsk_y', status: 'failed', title: 'Tables' }, { ...same, id: 'tsk_z', status: 'done', title: 'Tables' });
+    expect(statusLines(l.conductor.snapshot()).filter((line) => line.startsWith('Stuck'))).toEqual([]);
   });
 
   it('starts a new conversation over the same files when one of them breaks the builder, and not for ever', async () => {
