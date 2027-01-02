@@ -152,7 +152,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       if (!old.question && question) return await ask(change.id, { ...p, covered: serious }, question.text, question.options);
       const open = without(serious, old.covered);
       if (open.rules.length || open.screens.length) return await hold(change.id, `${questionFor(model, open, null)!.text.replace(' Shall I do it?', '')} I had asked you something else, so I did not do this on my own.`);
-      const supersedes = await reversed(change.id, ops);
+      const supersedes = await reversed(change.id, ops, model);
       const live = await workspace.head(paths.live);
       const copy = await workspace.makeCopy(copyTask(change.id));
       if (ops.length && applied.ok) {
@@ -181,10 +181,18 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
   }
 
   const isBig = (before: AppModel, impact: NonNullable<Plan['impact']>, after: AppModel) => impact.big || impact.added.filter((id) => after.screens[id]).length > 1 || Object.keys(after.roles).length > Object.keys(before.roles).length;
-  async function reversed(id: string, ops: ModelOp[]): Promise<string[]> {
-    const mine = new Set(ops.flatMap(targetsOf));
+  /** Versions of earlier changes that set what this one sets to something else. What a restore undid already is not reversed again. */
+  async function reversed(id: string, ops: ModelOp[], now: AppModel): Promise<string[]> {
+    const mine = new Set(ops.flatMap((o) => targetsOf(o, now.look)));
     const out: string[] = [];
-    for (const c of state.changes()) if (c.id !== id && c.status === 'done' && c.after_version && (await loadPlan(deps, c.id)).reading?.operations.some((o) => targetsOf(o).some((t) => mine.has(t)))) out.push(c.after_version);
+    for (const c of state.changes()) {
+      if (c.id === id || c.status !== 'done' || !c.after_version) continue;
+      const plan = await loadPlan(deps, c.id);
+      if (plan.undone_by || !plan.reading) continue;
+      const kept = plan.live_commit ? await workspace.showFile(paths.live, plan.live_commit, 'shared/model/app.json') : null;
+      const before = kept ? (JSON.parse(kept) as AppModel).look : undefined;
+      if (plan.reading.operations.some((o) => targetsOf(o, before).some((t) => mine.has(t)))) out.push(c.after_version);
+    }
     return out;
   }
 

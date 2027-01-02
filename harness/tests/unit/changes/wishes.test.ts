@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
+import { loadPlan } from '../../../src/changes/wishes/plan-file.ts';
 import { createChanges } from '../../../src/changes/index.ts';
 import { aboutLook, parse, vague } from '../../../src/changes/wishes/read-wish.ts';
 import { smallModel, world } from './fakes.ts';
@@ -214,6 +215,23 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
       await service.idle();
     }
     expect(roles).toEqual(['editor:shape']);
+  });
+  it.each([['only wrote the menu again', 'bottom-bar', false], ['changed the menu', 'hub', true]])('an earlier look that %s', async (_what, menuBefore, says) => {
+    const w = await world();
+    const model = await w.deps.models.load(w.paths.live);
+    const look = { corner: 16, navigation: { kind: 'bottom-bar', places: {}, bar_on: [] } } as unknown as typeof model.look;
+    w.setModel({ ...model, look });
+    w.history['c0:shared/model/app.json'] = JSON.stringify({ ...model, look: { ...look, corner: 2, navigation: { ...look.navigation, kind: menuBefore } } });
+    const service = createChanges(w.deps);
+    const { id } = await service.wish('undo');
+    await drive(w, service);
+    await w.state.saveChange({ ...only(w), id, wish: 'Make it nicer', status: 'done', after_version: 'v8' } as never);
+    const operations = [{ op: 'look.set', corner: 16, navigation: { kind: 'bottom-bar' }, why: 'nicer' }];
+    await w.put(w.paths.state, `change-plans/${id}.json`, JSON.stringify({ ...await loadPlan(w.deps, id), live_commit: 'c0', reading: { kind: 'look', operations } }));
+    await service.wish('Use a side menu');
+    await drive(w, service);
+    expect(w.says.some((m) => m.text.includes('reverses your change in v8'))).toBe(says);
+    expect(w.says.some((m) => m.text.includes('menu that comes in from the side'))).toBe(true);
   });
   it('tests only for the screens that show something new', async () => {
     const w = await world({ impact: { screens: [{ id: 'SCR-001', why: ['its parts changed: SCR-001.note'] }, { id: 'SCR-002', why: ['the call addTask carries changed data'] }] } });

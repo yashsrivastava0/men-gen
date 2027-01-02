@@ -18,3 +18,10 @@ it.each([
   ['the same words', { op: 'word.set_text', key: 'a.b', text: 'One' }, { op: 'word.set_text', key: 'a.b', text: 'Two' }, true],
   ['two layouts of a screen', { op: 'layout.set', screen: 'SCR-1', choose: 'A' }, { op: 'layout.set', screen: 'SCR-1', choose: 'B' }, true],
 ])('%s', (_what, a, b, same) => expect(meets(a, b)).toBe(same));
+
+it('a value of the look that was only written again is no change', () => {
+  const before = { corner: 14, navigation: { kind: 'bottom-bar', places: [] }, colours: { main: { light: '#111111', dark: '#EEEEEE' } } };
+  const whole = { op: 'look.set', corner: 20, navigation: { kind: 'bottom-bar' }, colours: { main: { light: '#111111' }, line: { light: '#222222' } }, why: 'nicer' } as unknown as ModelOp;
+  expect(targetsOf(whole, before)).toEqual(['look corner', 'look colours.line']);
+  expect(targetsOf(whole)).toContain('look navigation.kind'); // the look of before is not known
+});
