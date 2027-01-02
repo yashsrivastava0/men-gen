@@ -38,9 +38,15 @@ function yesTo(s: BuildSnapshot, app: string, what: Card | null): Choice {
   return card === 'preview1' ? { do: 'build-backend' } : { do: 'approve', what: card };
 }
 
+/** With several questions open, an answer in the words of an option belongs to the one question that offers it. A number does not, nor while a question takes any text. */
+function onlyOneWith(open: QuestionRecord[], text: string): QuestionRecord | undefined {
+  const fits = open.filter((q) => q.options.some((o) => o.toLowerCase() === text.toLowerCase()));
+  return fits.length === 1 && open.every((q) => q.options.length) ? fits[0] : undefined;
+}
+
 function answerTo(s: BuildSnapshot, app: string, text: string, named: string | null): Choice {
   const open = waiting(s);
-  const q = named ? open.findLast((x) => x.id === named || cardOf(x.id) === named) : open.length === 1 ? open[0] : undefined;
+  const q = named ? open.findLast((x) => x.id === named || cardOf(x.id) === named) : open.length === 1 ? open[0] : onlyOneWith(open, text);
   if (!q) {
     if (!open.length) return { refuse: 'No question is open.' };
     const why = named ? `No open question is named "${plain(named)}".` : 'More than one question is open.';
