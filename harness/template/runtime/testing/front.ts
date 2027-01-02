@@ -18,7 +18,7 @@ export function useFrontLookup(): Promise<void> {
       // The route and the screen's own frame may both carry the screen's ID: the outer one is the screen.
       const front = roots.find((el) => el.getAttribute('data-testid') === name && el.contains(last)) ?? null;
       if (id === name) return front ? [front] : [];
-      return marked.filter((el) => {
+      const found = marked.filter((el) => {
         const own = el.getAttribute('data-testid') ?? '';
         // `SCR-002.open:*` finds every repeated item of that part; `SCR-002.open:?` the part itself too.
         const bare = id.slice(0, -2);
@@ -26,6 +26,8 @@ export function useFrontLookup(): Promise<void> {
         const home = roots.find((root) => root.contains(el));
         return home ? !!front?.contains(el) : !el.closest('[aria-hidden="true"], [inert]');
       });
+      // a row names its parts after itself (`SCR-002.open:tea.name`): they are in the row, and no rows of their own
+      return /:[*?]$/.test(id) ? found.filter((el) => !found.some((row) => row !== el && row.contains(el) && el.getAttribute('data-testid')!.startsWith(`${row.getAttribute('data-testid')}.`))) : found;
     };
     return { query: (_root: Element, id: string) => all(id)[0] ?? null, queryAll: (_root: Element, id: string) => all(id) };
   });
