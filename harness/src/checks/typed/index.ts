@@ -102,7 +102,11 @@ export function typedSpec(model: AppModel, screenId: string): string {
     const always = (p: (typeof parts)[number]['p']): boolean => !p.missing && !p.in_place_of && !NOTHING_READ.test(mode) && !(NOTHING_THERE.test(mode) && p.sources.length > 0);
     const here = parts.filter(({ p }) => (p.modes.length ? p.modes.includes(mode) : always(p))).map((x) => x.at);
     const gone = parts.filter(({ p }) => p.modes.length > 0 && !p.modes.includes(mode)).map((x) => x.at);
-    if (here.length + gone.length) test('TC-02', item, 'shows the parts of this mode and not the others', [mode], [`await everyPartDrawn(phone, ${q(here)}, ${q(gone)});`]);
+    // a question or a second step opens by a touch, whatever the data: its world shows the page before it. Nothing is sent on the way there
+    const own = parts.find(({ p }) => p.modes.includes(mode) && p.modes.length === 1);
+    const touches = NOTHING_READ.test(mode) || NOTHING_THERE.test(mode) ? [] : actions.filter((x) => !x.call && x.a.leads_to === s.id).map((x) => [x.at, []]);
+    const opened = own && touches.length ? [`await ready(phone, ${q(own.at)}, [], ${q(touches)});`] : [];
+    if (here.length + gone.length) test('TC-02', item, 'shows the parts of this mode and not the others', [mode], [...opened, `await everyPartDrawn(phone, ${q(here)}, ${q(gone)});`]);
     test('TC-16', item, 'shows no left-over of the code', [mode], ['await noBrokenText(phone);']);
   }
   const inputs = new Map(Object.entries(s.inputs).map(([k, i]) => [fullId(s.id, k), i]));
