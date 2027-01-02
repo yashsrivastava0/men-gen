@@ -288,6 +288,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | The check of a staff call told its writer to look for "the caller's own row", where the book says "any open order": obeyed, the staff could pack nothing (golden plant shop, read, not seen live) | `efbd776` |
 | An app server killed and started again at once could say its data folder is in use (GitHub's checks found it) | `06b3955` |
 | **The worst one**: the whole-app check could start twice, in one data folder; each wiped the other's files, and four healthy screens were repaired 26 times in 100 minutes until the time was up (plant shop, practice). A live build would have paid for every round up to its `--max-usd`. The paid builds were looked at: none had it | `6eb89f2` |
+| A test run was cut off after 25 minutes whatever the size of the app. 20 screens need 10 minutes on 4 cores; 40 on a slower machine would have been cut off as "did not run" and started again three times | `e3bc13a` |
 
 ## Blunders found on the path of a first build, and fixed
 
