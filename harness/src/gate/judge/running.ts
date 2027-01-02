@@ -5,7 +5,7 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Baseline } from '../baseline.ts';
 import { isPlaceholder, isSharedChange, ownScreens } from '../kinds.ts';
-import { brokeOff, screenResult } from '../results.ts';
+import { brokeOff, screenResult, unwritten } from '../results.ts';
 import type { BuiltBatch, GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 import { judgeTests } from './red-first.ts';
@@ -96,7 +96,9 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
       }));
       const run = await d.trials.runTests(pg, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
       const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail' && fresh(r.screen, r.id)).map((r) => problem(r.id, `on the pg store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
-      if (brokeOff(run)) out.push(didNotRun('The tests did not run on the pg store.'));
+      const silent = await Promise.all(screens.map((screen) => unwritten(d.paths.staging, screen, run)));
+      const results = run.results.filter((r) => !screens.some((screen, i) => silent[i] && r.screen === screen));
+      if (results.length && brokeOff({ ...run, results })) out.push(didNotRun('The tests did not run on the pg store.'));
       if (bad.length) out.push({ ...failWith(bad), log: run.console.slice(-20) });
     }
     return together([await judgeUnits(d, live, task), ...out]);

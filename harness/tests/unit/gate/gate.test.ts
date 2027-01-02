@@ -240,6 +240,17 @@ describe('a batch (design 4.12)', () => {
     message = 'the browser was closed';
     expect(await tables()).toMatchObject({ verdict: 'did-not-run', text: expect.stringContaining('did not run on the pg store') });
   });
+  test('a screen nobody could write a test for does not keep the tables out', async () => {
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    w.mem.tasks[0]!.status = 'done';
+    const real = w.deps.trials.runTests;
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, verdict: 'did-not-run', results: run.results.map((x) => ({ ...x, verdict: 'did-not-run', message: 'did-not-run: no starting state typical for SCR-1.' })) };
+    };
+    const tables = async (text: string) => (await all(w, [await w.task(null, { 'backend/generated/schema.ts': text }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] })]))[0]!;
+    expect((await tables('one')).verdict).toBe('pass');
+  });
   describe('a screen whose own tests are all that fails', () => {
     const many = (passes: () => number, total = 10) => {
       const real = w.deps.trials.runTests;
