@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
@@ -147,4 +147,11 @@ it('a call parked by a test on the held clock is no work: the server is idle, an
   await sent;
   expect(answer).toMatchObject({ task: { id: 't1' } });
   expect(await idle()).toEqual({ idle: true, waitingFor: [] });
+});
+it('a test server that cannot save says why, for the clock as for a starting state', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'mde-gone-')), { ask } = await tinyServer('test', {}, folder);
+  rmSync(folder, { recursive: true });
+  for (const [path, body] of [['/__test/clock', { advance: 1000 }], ['/__test/load', { base: 'typical' }]] as const) {
+    expect(await ask('POST', path, body), path).toMatchObject({ status: 422, json: { code: 'bad_request', say: expect.stringMatching(/ENOENT.*store\.tmp/) } });
+  }
 });

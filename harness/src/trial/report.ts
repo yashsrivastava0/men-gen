@@ -7,8 +7,8 @@ type Guard = TestResult['guards'][number];
 const GUARDS: readonly Guard[] = ['money', 'permission', 'saved-data', 'duplicate'];
 export const GUARDED = new RegExp(`@(?:${GUARDS.join('|')})(?![\\w-])`);
 const LINE_ID = /\b(?:T-\d+|TC-\d+|SCR-[A-Z]?\d+(?:\.[\w-]+)+|FLW-[A-Z]?\d+(?:\.[\w-]+)*|RUL-[A-Z]?\d+|OP-[A-Z]?\d+)\b/g;
-/** A missing world or a browser that was closed on us is not a failure of the app (design 7.5). */
-const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|[Bb]rowser (?:has been )?closed|ECONNREFUSED/i;
+/** A missing world, a browser that was closed on us or a test server that cannot save is not a failure of the app (design 7.5). */
+const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|[Bb]rowser (?:has been )?closed|ECONNREFUSED|\b(?:ENOENT|ENOSPC|EDQUOT|EIO|EROFS|EMFILE|EACCES)\b[^\n]*\bstore\.(?:tmp|json|prev)/i;
 
 export function broken(id: string, screen: string | null, message: string): TestResult {
   return { id, title: id, screen, verdict: 'did-not-run', unsteady: false, ms: 0, message, book_lines: [], guards: [] };
@@ -83,7 +83,7 @@ function readTest(spec: PwSpec, test: PwTest, above: string[], screen: string | 
   }
   if (!last || last.status === 'skipped') return { ...result, verdict: 'did-not-run', message: notes.find((n) => n.type === 'skip')?.description ?? 'the test was skipped' };
   if (test.status === 'expected') return { ...result, verdict: 'pass' };
-  if (test.status === 'flaky') return { ...result, verdict: 'fail', unsteady: true, ...facts(text) };
+  if (test.status === 'flaky') return NOT_RUN.test(text) ? { ...result, verdict: 'pass' } : { ...result, verdict: 'fail', unsteady: true, ...facts(text) };
   if (last.status === 'interrupted' || NOT_RUN.test(text)) return { ...result, verdict: 'did-not-run', ...facts(text) };
   return { ...result, verdict: 'fail', ...facts(text) };
 }

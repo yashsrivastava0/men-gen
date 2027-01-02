@@ -137,6 +137,24 @@ describe('tries and repair', () => {
   it('a fault group out of attempts is closed as unfixed', () => {
     expect(repair(view({ faults: [fault('1', { attempts: 5, screen: 'SCR-001' })] }))).toEqual([{ do: 'close-faults', faults: ['1'], status: 'unfixed' }]);
   });
+  const repaired = (key: string, faults: string[]) => task(key, { kind: 'fix', role: 'fixer', phase: '5', status: 'done', brief: { key, faults } });
+  const gone = (id: string, o: Partial<FaultRecord> = {}) => fault(id, { screen: 'SCR-002', attempts: 0, ...o });
+  const inPhase5 = (faults: FaultRecord[], tasks: TaskRecord[]) => repair(view({ build: { ...newDisk().build, phase: '5' }, faults, tasks }));
+  it('a fault that is found again under a new id after every repair is given up too', () => {
+    const limit = settings().repairs.per_group;
+    const before = Array.from({ length: limit }, (_, i) => gone(`f${i}`, { key: 'same', status: 'fixed' }));
+    const now = gone('again', { key: 'same' });
+    const rounds = before.map((f, i) => repaired(`fix:other#${i + 1}`, [f.id]));
+    expect(inPhase5([...before, now], rounds)).toEqual([{ do: 'close-faults', faults: ['again'], status: 'unfixed' }]);
+    expect(inPhase5([...before, now], rounds.slice(1))).toMatchObject([{ do: 'create', task: { kind: 'fix', screen: 'SCR-002' } }]);
+  });
+  it('a screen that fails on something else after every repair is given up before the first preview, and only there', () => {
+    const rounds = Array.from({ length: settings().repairs.per_screen }, (_, i) => repaired(`fix:SCR-002#${i + 1}`, [`old${i}`]));
+    expect(inPhase5([gone('new')], rounds)).toEqual([{ do: 'close-faults', faults: ['new'], status: 'unfixed' }]);
+    expect(inPhase5([gone('new', { screen: 'SCR-004' })], rounds)).toMatchObject([{ do: 'create', task: { screen: 'SCR-004' } }]);
+    const later = rounds.map((t) => ({ ...t, phase: '6' as const }));
+    expect(repair(view({ build: { ...newDisk().build, phase: '6' }, faults: [gone('new')], tasks: later }))).toMatchObject([{ do: 'create', task: { screen: 'SCR-002' } }]);
+  });
   it('a screen that passes and fails twice freezes the shared part for one strong fixer', () => {
     const row = (verdict: 'pass' | 'fail') => ({ item: 'x', check: 'recheck', screen: 'SCR-001', verdict, unsteady: false, fingerprint: '', commit: '', at: '' });
     const v = view({ verifications: [row('pass'), row('fail'), row('pass'), row('fail')], faults: [fault('1', { file: 'shared/rules/a.ts', screen: 'SCR-001' })] });
@@ -171,6 +189,21 @@ describe('the build as a whole', () => {
       .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));
     expect(offered(null)).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
     expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
+  });
+});
+
+describe('the check of the published app', () => {
+  const journeys = Object.keys(pretendModel().journeys).map((id) => task(`journey:${id}`, { kind: 'journey-tests', phase: '5', status: 'done' }));
+  const checks = (run: Partial<View['run']>) => decide(view({ build: { ...newDisk().build, phase: '5' }, tasks: journeys, run: { head: 'c2', ...run } }), NOW).flatMap((a) => (a.do === 'job' ? [a.job.key] : []));
+  it('waits until the gate has written down the new commit, or the old one would be checked for nothing', () => {
+    expect(checks({})).toEqual(['whole:c2']);
+    expect(checks({ gateIdle: false })).toEqual([]);
+    expect(checks({ submitted: ['journey:FLW-001'] })).toEqual([]);
+  });
+  it('runs alone: two of them would wipe each other\'s data', () => {
+    expect(checks({ jobs: ['whole:c1'] })).toEqual([]);
+    expect(checks({ jobs: ['recheck:3'] })).toEqual([]);
+    expect(checks({ jobs: ['requests'] })).toEqual(['whole:c2']);
   });
 });
 

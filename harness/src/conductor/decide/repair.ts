@@ -1,8 +1,9 @@
 /** Open faults become fix tasks: shared faults first, then one fixer for each screen (design 4.13). Pure. */
 import type { FaultRecord, TaskRecord } from '../../contracts/index.ts';
 import { overlap } from './start.ts';
-import { byKey, FINAL, type Action, type View } from './view.ts';
+import { byKey, FINAL, keyOf, type Action, type View } from './view.ts';
 
+const UNSEEN = new Set(['2b', '3', '4', '5']);
 const SHARED = /^(shared|frontend\/(kit|theme))\//;
 export const areaOfFile = (file: string): 'look' | 'behaviour' => (file.startsWith('frontend/') ? 'look' : 'behaviour');
 /** A broken kit part of the gallery names its place, not a file. */
@@ -57,11 +58,15 @@ export function repair(v: View): Action[] {
   const attempts = new Map<string, number>();
   for (const f of v.faults) attempts.set(f.group, (attempts.get(f.group) ?? 0) + f.attempts);
   // A repair that passed and did not help counts too: the preview finds such a fault again, without a failed `done`.
-  const names = (t: TaskRecord, id: string): boolean => (t.brief.faults as string[] | undefined)?.includes(id) === true;
-  const repairs = (id: string): number => v.tasks.filter((t) => t.phase === phase && (t.status === 'done' || t.status === 'failed') && names(t, id)).length;
+  // Found again after it was closed as fixed it has a new id: the key says that it is the same one.
+  const keys = new Map(v.faults.map((f) => [f.id, f.key]));
+  const names = (t: TaskRecord, f: FaultRecord): boolean => (t.brief.faults as string[] | undefined)?.some((id) => id === f.id || keys.get(id) === f.key) === true;
+  const repairs = (f: FaultRecord): number => v.tasks.filter((t) => t.phase === phase && (t.status === 'done' || t.status === 'failed') && names(t, f)).length;
+  // Before the first preview nobody looks on: a screen that fails on something else after each repair stops costing money too.
+  const rounds = (f: FaultRecord): number => (!f.screen || !UNSEEN.has(phase) || isShared(f, open) ? 0 : v.tasks.filter((t) => t.phase === phase && (t.status === 'done' || t.status === 'failed') && keyOf(t).startsWith(`fix:${f.screen}#`)).length);
   const limit = v.settings.repairs.per_group;
   const spent = open.filter((f) => ((attempts.get(f.group) ?? 0) >= limit && !busy.some((t) => t.tries[f.id] !== undefined))
-    || (repairs(f.id) >= limit && !busy.some((t) => names(t, f.id))));
+    || ((repairs(f) >= limit || rounds(f) >= v.settings.repairs.per_screen) && !busy.some((t) => names(t, f))));
   if (spent.length) actions.push({ do: 'close-faults', faults: spent.map((f) => f.id), status: 'unfixed' });
 
   const settling = new Set(busy.map(settles));

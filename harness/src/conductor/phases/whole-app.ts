@@ -30,7 +30,9 @@ export const phase5: PhaseDefinition = {
     const fixing = v.tasks.some((t) => ['fix', 'shared-fix'].includes(t.kind) && !FINAL.has(t.status));
     const item = `whole:${v.run.head}`;
     const checked = verified(v, item);
-    if (journeysReady && !fixing && !checked) plan.jobs.push({ key: item, kind: 'verify', whole: true, screens, journeys: journeys.map(([id]) => id) });
+    // the gate ends a task before it writes down the new commit: in between `head` is still the old one, and a check of it is for nothing
+    const published = v.run.gateIdle && v.run.gateQueue === 0 && v.run.submitted.length === 0;
+    if (journeysReady && !fixing && !checked && published) plan.jobs.push({ key: item, kind: 'verify', whole: true, screens, journeys: journeys.map(([id]) => id) });
 
     const everChecked = v.verifications.some((r) => r.item.startsWith('whole:'));
     const groups = Object.entries(v.model?.groups ?? {});

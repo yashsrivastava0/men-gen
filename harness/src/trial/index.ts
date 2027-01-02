@@ -12,7 +12,7 @@ import { createServe } from './serve.ts';
 import type { ServeOptions } from './serve.ts';
 import { createWithApp } from './session.ts';
 import type { Trials } from './session.ts';
-import { listFiles, seatsFor } from '../core/index.ts';
+import { HarnessError, listFiles, seatsFor } from '../core/index.ts';
 import { testsRoot } from './common.ts';
 import { Slots } from './slots.ts';
 import { createStartTest } from './start-test.ts';
@@ -45,14 +45,22 @@ export function createTrials(deps: TrialDeps): TrialServiceMore {
   const buildWeb = createBuildWeb(deps, () => undefined);
   const start = createServe(deps);
   const twins = new WeakMap<RunningApp, () => Promise<RunningApp>>();
+  const inUse = new Set<string>();
+  /** In a box the lock of the store cannot see a server of another box, so two test servers in one folder are refused here. */
+  const own = (folder: string): (() => void) => {
+    if (inUse.has(folder)) throw new HarnessError('not_run', `Another test server of this build already works in ${folder}.`);
+    inUse.add(folder);
+    return () => void inUse.delete(folder);
+  };
   const serve = async (app: BuiltApp, o: ServeOptions): Promise<RunningApp> => {
-    const made = await start(app, o);
+    const free = o.mode === 'test' ? own(o.dataDir) : () => undefined;
+    const made = await start(app, o).catch((error: unknown) => { free(); throw error; });
     const spares: Promise<RunningApp>[] = [];
     const mine: RunningApp = { ...made, stop: async () => {
       running.delete(mine);
       await Promise.all(spares.map((s) => s.then((x) => x.stop(), () => undefined)));
       await browsers.leave(made.url);
-      await made.stop();
+      await made.stop().finally(free);
     } };
     // a test loads its own data into the server it talks to, so test runs side by side need a server each (S4)
     if (o.mode === 'test') {

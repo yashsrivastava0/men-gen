@@ -28,11 +28,13 @@ export function testRoutes(s: Server): void {
   s.hono.post('/__test/clock', async (c) => {
     const o = await body<{ set?: string; advance?: number; hold?: boolean; release?: boolean }>(c);
     if (o.set !== undefined && Number.isNaN(Date.parse(o.set))) return bad(c, 'set takes a moment like 2027-01-05T18:40:00Z');
-    if (o.hold) s.clock.hold();
-    if (o.set) { s.clock.set(o.set); await s.jobs.tick(); }
-    if (o.advance) await s.jobs.advance(o.advance);
-    if (o.release) s.clock.release();
-    await s.store.write((tx) => tx.change('_meta', 'meta', { clock_offset_ms: Math.round(s.clock.offset()) }));
+    try {
+      if (o.hold) s.clock.hold();
+      if (o.set) { s.clock.set(o.set); await s.jobs.tick(); }
+      if (o.advance) await s.jobs.advance(o.advance);
+      if (o.release) s.clock.release();
+      await s.store.write((tx) => tx.change('_meta', 'meta', { clock_offset_ms: Math.round(s.clock.offset()) }));
+    } catch (error) { return bad(c, error); }
     return c.json({ now: s.clock.now() });
   });
   s.hono.post('/__test/fail', async (c) => {

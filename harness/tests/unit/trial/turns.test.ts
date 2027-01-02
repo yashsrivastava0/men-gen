@@ -74,6 +74,8 @@ test('a server the trials started gets a twin with its own data, so its runs go 
   const built = await trials.buildWeb(f.app);
   if (!built.ok) throw new Error('no build');
   const app = await trials.serve(built.app, { mode: 'test', dataDir: join(f.paths.trial, 'side', 'data') });
+  const same = { mode: 'test', dataDir: join(f.paths.trial, 'side', 'data') } as const;
+  await expect(trials.serve(built.app, same)).rejects.toThrow('Another test server of this build already works in'); // in a box the lock of the store does not see the other one
   const model = { screens: { 'SCR-001': {}, 'SCR-002': {} }, removed: [], journeys: {} } as unknown as AppModel;
   const run = (screens?: string[]) => trials.runTests(app, { appDir: f.app, testsDir: join(f.app, 'tests'), ...(screens ? { screens } : {}), typed: false, model });
   await Promise.all([run(['SCR-001']), run(['SCR-002']), run(['SCR-001'])]);
@@ -84,6 +86,7 @@ test('a server the trials started gets a twin with its own data, so its runs go 
   expect([all.verdict, all.results.length]).toEqual(['did-not-run', 2]); // the fake runner writes no report: one line for each part
   await app.stop();
   for (const url of servers) await expect(fetch(`${url}/_health`)).rejects.toThrow();
+  await (await trials.serve(built.app, same)).stop(); // free again
 }, 90_000);
 
 test('when the twin does not start, every run that waited for it takes its turn on the app itself', async () => {

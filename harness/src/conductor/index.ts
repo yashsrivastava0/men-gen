@@ -85,9 +85,10 @@ export function createConductor(d: ConductorDeps): Conductor {
   async function run(): Promise<void> {
     for (;;) {
       for (let h = p.inbox.next(); h; h = p.inbox.next()) await apply(h);
+      const wasBusy = busy(); // what ended while the plan was made may have been what it waited for: it is made once more
       await settle();
       if (!p.inbox.empty) continue;
-      if (!busy() && !waitsForTime()) return rest();
+      if (!wasBusy && !busy() && !waitsForTime()) return rest();
       const timer = new AbortController();
       const came = p.inbox.arrival();
       await Promise.race([came.promise, d.clock.sleep(TICK_MS, timer.signal).catch(() => {})]);

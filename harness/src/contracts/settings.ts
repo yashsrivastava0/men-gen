@@ -47,7 +47,7 @@ export interface Settings {
   rate: { calm_s: number };
   outage: { max_min: number };
   tries: { per_fault: number; per_task: number };
-  repairs: { per_group: number };
+  repairs: { per_group: number; per_screen: number };
   repair: { placeholders_max: number };
   tests: { ahead: number; per_screen_max: number | null; reruns: number; min_pass_share: number | null };
   review: { rounds: number };

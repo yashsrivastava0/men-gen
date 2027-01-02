@@ -44,7 +44,7 @@ export function decide(v: View, now: number): Action[] {
 
   const recheck = recheckJob(v);
   const jobs = [...plan.jobs, ...(recheck ? [recheck] : []), ...(v.requests.some((r) => r.status === 'open') ? [{ key: 'requests', kind: 'requests' as const }] : [])];
-  for (const job of jobs) if (jobMayRun(v, job.key, now)) actions.push({ do: 'job', job });
+  for (const job of jobs) if (jobMayRun(v, job.key, now) && !(job.kind === 'verify' && v.run.jobs.some(checksLive))) actions.push({ do: 'job', job });
 
   const hold = plan.holdScreens !== null || tooManyPlaceholders(v).some((a) => answerOf(v, a.id) === null);
   const starts = startTasks(v, now, hold);
@@ -132,6 +132,9 @@ function failedJobs(v: View): { id: string; text: string; options: string[] }[] 
   return Object.entries(v.run.jobFailures).filter(([, f]) => f.times % JOB_TRIES === 0 || f.ran)
     .map(([key, f]) => ({ id: `job:${key}:${f.times}`, text: f.say, options: ['Try again', 'Stop'] }));
 }
+
+/** Two checks of the published app would load their data into one folder. The later one waits. */
+const checksLive = (key: string): boolean => /^(whole|recheck):/.test(key);
 
 function jobMayRun(v: View, key: string, now: number): boolean {
   if (v.run.jobs.includes(key)) return false;

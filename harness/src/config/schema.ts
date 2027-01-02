@@ -49,7 +49,7 @@ export const settingsSchema: z.ZodType<FileSettings> = z.strictObject({
   rate: z.strictObject({ calm_s: some }),
   outage: z.strictObject({ max_min: some }),
   tries: z.strictObject({ per_fault: z.number().int().min(1).max(20), per_task: z.number().int().min(1).max(100) }),
-  repairs: z.strictObject({ per_group: z.number().int().min(1).max(100) }),
+  repairs: z.strictObject({ per_group: z.number().int().min(1).max(100), per_screen: z.number().int().min(1).max(100) }),
   repair: z.strictObject({ placeholders_max: count }),
   tests: z.strictObject({ ahead: count, per_screen_max: some.nullable(), reruns: z.number().int().min(0).max(20), min_pass_share: share.nullable() }),
   review: z.strictObject({ rounds: z.number().int().min(0).max(10) }),

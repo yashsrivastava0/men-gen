@@ -49,7 +49,7 @@ fanout:   {stagger_s: 3, warm_timeout_s: 90}
 rate:     {calm_s: 120}
 outage:   {max_min: 10}
 tries:    {per_fault: 3, per_task: 6}
-repairs:  {per_group: 5}
+repairs:  {per_group: 5, per_screen: 6}   # of one fault; of one screen in one phase before the first preview
 repair:   {placeholders_max: 3}
 tests:    {ahead: 2, per_screen_max: null, reruns: 1, min_pass_share: null}   # reruns of a failed test, to tell unsteady from broken. null: not decided
 review:   {rounds: 2}
