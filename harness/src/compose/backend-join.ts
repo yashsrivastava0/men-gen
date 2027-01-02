@@ -37,6 +37,19 @@ function failedTests(proof: string, run: TestRun): Problem[] {
   return each.length ? each : [found(proof, run.console.slice(-10).join(' | ') || 'The tests failed and named none.')];
 }
 
+/**
+ * A journey that fails in the same way on the memory store is a fault of the app, named since phase 5. It is no reason to
+ * keep the app off the database, and the repair of the join could not help it. It never counts as passed: it is left out
+ * of the proof, and said.
+ */
+function withoutSame(memory: TestRun, pg: TestRun): { run: TestRun; same: TestRun['results'] } {
+  const same = pg.results.filter((r) => r.verdict === 'fail' && memory.results.some((m) => m.verdict === 'fail' && m.id === r.id && m.title === r.title && m.message === r.message));
+  if (!same.length) return { run: pg, same };
+  const results = pg.results.filter((r) => !same.includes(r));
+  const has = (verdict: Verdict): boolean => results.some((r) => r.verdict === verdict);
+  return { run: { ...pg, results, verdict: has('fail') ? 'fail' : has('pass') ? 'pass' : 'did-not-run' }, same };
+}
+
 export function backendPart(d: JoinDeps): BackendPart {
   const { paths, backend } = d;
   return {
@@ -185,6 +198,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
     return app;
   };
   let calls: ReplayCall[] = [];
+  let broken: string | null = null;
   try {
     const units = await trials.runUnits({ appDir: paths.live, testsDir: paths.live, folders: ['calls'] });
     evidence.calls_memory = units.verdict;
@@ -195,10 +209,14 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
     const journeys = Object.keys(model.journeys).filter((id) => !left.some((x) => x.journey === id));
     const run = (app: RunningApp) => trials.runTests(app, { appDir: paths.live, testsDir: paths.live, journeys, typed: false, model });
     if (journeys.length) {
-      await run(memory);
-      const onPg = await run(pg);
+      const { run: onPg, same } = withoutSame(await run(memory), await run(pg));
       evidence.journeys_pg = onPg.verdict;
       problems.push(...failedTests('journeys_pg', onPg));
+      if (same.length) {
+        const names = [...new Set(same.map((r) => model.journeys[r.id.split('.')[0]!]?.name ?? r.title))].map((name) => `“${name}”`);
+        broken = `${names.join(', ')} ${names.length === 1 ? 'fails' : 'fail'} in the app itself, with the database as without it.`;
+        if (!onPg.results.length) excused.push('journeys_pg');
+      }
     } else excused.push('journeys_pg'); // none can be walked: said as not proven, and no reason to keep the app off the database
     calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
     const both = [memory, pg];
@@ -222,7 +240,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
   // a rehearsal of the move into a folder of its own; the real one comes only when every proof passed
   evidence.data_moved = await moveSavedData(d, join(folder, 'moved')).catch((error: unknown): Verdict => (note('moving the saved data', error), 'did-not-run'));
   if (evidence.data_moved === 'fail') problems.push(found('data_moved', 'What the user entered in the preview does not move into the database unchanged.'));
-  return { evidence, problems, excused, left, unwalked };
+  return { evidence, problems, excused, left, unwalked: [unwalked, broken].filter(Boolean).join(' ') || null };
 }
 
 /** Every read that needs no input, asked by one demo person of each role where it takes a signed-in one. */
