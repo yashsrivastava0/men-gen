@@ -83,6 +83,9 @@ export function Check({ mark, ...props }: MarkProps) {
 
 export interface Option<V extends string = string> { value: V; label: string; hint?: string; blocked?: string | null }
 
+/** More letters than this in an option's second line, and the option is a row, not a chip. */
+const LONG_HINT = 24;
+
 export interface ChoiceProps<V extends string = string> {
   testID: string;
   label: string;
@@ -107,7 +110,8 @@ export interface ChoiceProps<V extends string = string> {
 /** One or many of a few. Each option has the test ID `<testID>:<value>`. */
 export function Choice<V extends string>({ testID, label, showLabel = true, options, value, onChange, many = false, as = 'rows', oneLine = false, error, errorCode = 'error', option: draw, optionClassName, optionStyle }: ChoiceProps<V>) {
   const theme = useTheme();
-  const chips = as === 'chips';
+  // a second line that is a sentence (an address, opening hours) makes chips of uneven width: those stand below each other
+  const chips = as === 'chips' && (oneLine || !options.some((one) => (one.hint?.length ?? 0) > LONG_HINT));
   const line = chips && oneLine && !theme.largeText;
   const pick = (one: V) => {
     if (!many) onChange([one]);
