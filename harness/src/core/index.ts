@@ -16,6 +16,7 @@ export * from './awake.ts';
 export * from './fault-files.ts';
 export * from './person.ts';
 export * from './fonts.ts';
+export * from './letter-pairs.ts';
 export * from './named-screens.ts';
 export * from './number-range.ts';
 export * from './signs.ts';

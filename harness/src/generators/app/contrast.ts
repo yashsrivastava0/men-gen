@@ -1,5 +1,6 @@
 /** Which colours of a look cannot be read on each other (design 7.13: 4.5 to 1). Pure; used by checks and the art director. */
 import type { LookRecord } from '../../contracts/index.ts';
+import { letterPairs } from '../../core/index.ts';
 import { sortedKeys } from '../shared/text.ts';
 
 export interface LookProblem {
@@ -14,8 +15,6 @@ export interface LookProblem {
 
 export const COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const TEXT = 4.5;
-const LETTERS = ['text', 'letters', 'ink', 'quiet_text', 'quiet', 'quiet_letters', 'muted', 'text_quiet'];
-const GROUNDS = ['ground', 'background', 'paper', 'base', 'card', 'surface', 'raised', 'sheet'];
 
 export function lookProblems(look: Pick<LookRecord, 'colours'>): LookProblem[] {
   const problems: LookProblem[] = [];
@@ -27,10 +26,10 @@ export function lookProblems(look: Pick<LookRecord, 'colours'>): LookProblem[] {
       if (!COLOUR.test(value)) problems.push({ code: 'not_a_colour', front: role, back: '', mode, ratio: null, needed: null, message: `The ${mode} colour of "${role}" is not written as #RRGGBB.` });
     }
   }
-  for (const [name, others] of [['ground', GROUNDS.slice(0, 4)], ['text', LETTERS.slice(0, 3)], ['main', ['main', 'primary', 'accent']]] as const) {
+  for (const [name, others] of [['ground', ['ground', 'background', 'paper', 'base']], ['text', ['text', 'letters', 'ink']], ['main', ['main', 'primary', 'accent']]] as const) {
     if (!others.some(has)) problems.push({ code: 'missing_role', front: name, back: '', mode: '', ratio: null, needed: null, message: `The look has no colour for "${name}". Every screen needs one.` });
   }
-  for (const [front, back] of colourPairs(sortedKeys(colours))) {
+  for (const [front, back] of letterPairs(sortedKeys(colours))) {
     for (const mode of ['light', 'dark'] as const) {
       const ratio = contrast(colours[front]![mode], colours[back]![mode]);
       if (ratio === null || ratio >= TEXT) continue;
@@ -39,17 +38,6 @@ export function lookProblems(look: Pick<LookRecord, 'colours'>): LookProblem[] {
     }
   }
   return problems;
-}
-
-/** [letters, ground]: the plain letters on every ground, and each `text_on_x` or `on_x` on its own `x`. */
-function colourPairs(roles: string[]): [string, string][] {
-  const has = new Set(roles);
-  const pairs = LETTERS.filter((role) => has.has(role)).flatMap((front) => GROUNDS.filter((role) => has.has(role)).map((back): [string, string] => [front, back]));
-  for (const front of roles) {
-    const back = /^(?:text_on_|letters_on_|on_)(.+)$/.exec(front)?.[1] ?? /^(.+)_(?:text|letters)$/.exec(front)?.[1];
-    if (back && has.has(back)) pairs.push([front, back]);
-  }
-  return pairs;
 }
 
 export function rgb(colour: string): [number, number, number] | null {

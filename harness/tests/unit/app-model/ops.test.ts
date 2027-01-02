@@ -71,6 +71,16 @@ describe('operations', () => {
   it('refuses a colour that cannot be read', () => {
     expect(store.apply(small, [{ op: 'look.set', why, colours: { on_main: { light: '#226644' } } }], { ...wish, actor: 'art-director' })).toMatchObject({ ok: false, code: 'contrast' });
   });
+  it('names every pair the gate would refuse, and takes two names for the same quiet letters', () => {
+    const director = { ...building, actor: 'art-director' as const };
+    const two = (light: string, dark: string) => ({ light, dark });
+    const colours = { ground: two('#FAF1DC', '#13271E'), card: two('#FFFDF6', '#1D3529'), text: two('#24170F', '#F6ECD6') };
+    const same = { quiet_text: two('#66564A', '#C9BBA5'), quiet: two('#66564A', '#C9BBA5') };
+    expect(ok(small, [{ op: 'look.set', why, colours: { ...colours, ...same } }], director).look.colours['quiet']).toMatchObject(same.quiet);
+    const no = store.apply(small, [{ op: 'look.set', why, colours: { ...colours, ...same, quiet: two('#EEE1BE', '#1A2A22') } }], director);
+    expect(no).toMatchObject({ ok: false, code: 'contrast' });
+    if (!no.ok) expect(no.why).toMatch(/quiet #EEE1BE on ground.*quiet #1A2A22 on card.*names of letters/s);
+  });
   it('refuses a font family the app cannot draw, with the list, and keeps the right spelling of one it can', () => {
     const director = { ...wish, actor: 'art-director' as const };
     const fonts = (family: string) => [{ op: 'look.set' as const, why, fonts: [{ role: 'body', family, points: 17, weight: 400, line_height: 1.4, note: '' }] }];

@@ -1,6 +1,6 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
-import { fontCatalogue, signNames, signShapes } from '../../core/index.ts';
+import { fontCatalogue, letterPairs, signNames, signShapes } from '../../core/index.ts';
 import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
@@ -85,15 +85,15 @@ export const lookOps: Operation[] = [
       }
       if (drop.length && d.ctx.add_only) refuse('add_only', 'No colour is removed while screens are built side by side.');
       drop.forEach((role) => { delete look.colours[role]; });
-      for (const role of Object.keys(look.colours)) {
-        const ground = role.startsWith('on_') ? role.slice(3) : ['letters', 'text', 'ink'].includes(role) ? 'ground' : '';
-        const [front, back] = [look.colours[role]!, look.colours[ground]];
-        if (!back || (!(role in colours) && !(ground in colours))) continue;
-        for (const mode of ['light', 'dark'] as const) {
-          if (!HEX.test(front[mode]) || !HEX.test(back[mode])) continue;
-          const ratio = contrast(front[mode], back[mode]);
-          if (ratio < LEAST) refuse('contrast', `${role} ${front[mode]} on ${ground} ${back[mode]} (${mode}) has a contrast of ${ratio.toFixed(1)}; letters need ${LEAST}. The nearest that can be read: ${nearestReadable(front[mode], back[mode])}.`);
-        }
+      const dim = letterPairs(Object.keys(look.colours)).filter(([front, back]) => front in colours || back in colours).flatMap(([front, back]) => (['light', 'dark'] as const).flatMap((mode) => {
+        const [a, b] = [look.colours[front]![mode], look.colours[back]![mode]];
+        const ratio = HEX.test(a) && HEX.test(b) ? contrast(a, b) : LEAST;
+        return ratio < LEAST ? [{ front, back, mode, a, b, ratio }] : [];
+      }));
+      if (dim.length) {
+        const words = dim.slice(0, 6).map((p) => `${p.front} ${p.a} on ${p.back} ${p.b} (${p.mode}) has a contrast of ${p.ratio.toFixed(1)}. The nearest that can be read: ${nearestReadable(p.a, p.b)}.`);
+        const names = dim.some((p) => p.front in colours && ['quiet', 'muted'].includes(p.front)) ? ' `quiet` and `muted` are names of letters; a quiet surface needs another name, such as soft.' : '';
+        refuse('contrast', `letters need ${LEAST}. ${words.join(' ')}${names} Give grounds and letters that go together in one call.`);
       }
       for (const style of motion) {
         const i = look.motion.findIndex((m) => m.name === style.name);
