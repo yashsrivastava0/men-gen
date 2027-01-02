@@ -10,8 +10,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
   `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
 - **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published; Order passed all 43 tests at
   00:33 after the check of its question was mended (`12a2503`); Pickup is being built again since 00:34.
-- **Clean runs 1 to 3** were stopped by me at a fault of ours (see the money table). **Clean run 4** began 00:40 from
-  `2a98b34`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
+- **Clean runs 1 to 4** were stopped by me at a fault of ours (see the money table). **Clean run 5** began 00:53 from
+  `4091649`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
   USD 2.50. Nobody touches it.
 - **Idea to book**: Compass and Spec have both run live (see the money table). The book lies in
   `agents/spec/.runtime/runs/run_01MB9W4P2CDRCBZEYXCT4SXW5Y/book`; a helper mends what makes `check` refuse it.
@@ -37,6 +37,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:33 to 00:36 | **agent 1 (Compass) live on the cheap model**, a short talk: 3 questions, then "Decide the rest for me"; Brief approved, 7 features, 13 screens, 26 calls, no fallback, 3.8 minutes | 0.0825 | 1.7530 |
 | 2027-01-02 00:36 to 00:39 | **clean run 3**, stopped by me in its first minutes: the checks would have typed 2 into "10 to 60" (`2a98b34`) | 0.0461 | 1.7991 |
 | 2027-01-02 00:17 to 00:42 | **agents 3 and 4 (Spec and Verify) live on the cheap model**: the saved laundry idea, six of its screens, no research: 122 calls, one repeat, book approved; the harness's `check` still blocks it (names of rules that are not in the book, 4 other places) | 0.4543 | 2.2534 |
+| 2027-01-02 00:36 to 00:51 | live build 1 goes on: Pickup tried again by itself; its own written test was wrong (the check of test files now names that slip), the judge was asked twice | 0.3007 | 2.5541 |
+| 2027-01-02 00:40 to 00:51 | **clean run 4**, stopped by me in phase 2b: two tests of calls that nothing could pass (`4091649`); look, rules, demo data and half of the kit done | 0.5659 | 3.1200 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -86,6 +88,9 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Order: 42 of 43, and the last could not pass | the check of the question "Cancel this order?" wanted it open without a touch | `12a2503` |
 | Pickup: 7 of 34 failed at a grey button; the worker widened the range of the field to please them | the checks made by code typed "2" into "10 to 60, in steps of 5" | `2a98b34` |
 | Clean run 1: the look refused three times | the gate laid two names of the same quiet letters on each other; `look.set` did not say so | `0547469` |
+| Clean run 4: the favourites test wanted `value: true`, and the judge called it right (USD 0.05) | the line of a call read `-> favourite: ..`, and no example showed a good answer | `4091649` |
+| Clean run 4: "6 orders, next number 215" was wrong a minute later | the demo worker adds rows while the tests of the calls are written | `4091649`: tests of calls get the rows of the book only |
+| Live build 1: the last test of Pickup found an equal order of the demo data; the judge called it right, twice | the judge never saw what the test had received | `4091649` and the commit before it |
 | Clean run 2: the drinks calls could not pass | a test without `await`; the judge was sent to another folder | `d2cf03c` |
 
 ## Blunders found on the path of a first build, and fixed
