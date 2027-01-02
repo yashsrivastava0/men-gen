@@ -6,7 +6,7 @@ export type TestResult = TestRun['results'][number];
 type Guard = TestResult['guards'][number];
 const GUARDS: readonly Guard[] = ['money', 'permission', 'saved-data', 'duplicate'];
 export const GUARDED = new RegExp(`@(?:${GUARDS.join('|')})(?![\\w-])`);
-const LINE_ID = /\b(?:T-\d+|TC-\d+|SCR-\d+(?:\.[\w-]+)+|FLW-\d+(?:\.[\w-]+)*|RUL-\d+|OP-\d+)\b/g;
+const LINE_ID = /\b(?:T-\d+|TC-\d+|SCR-[A-Z]?\d+(?:\.[\w-]+)+|FLW-[A-Z]?\d+(?:\.[\w-]+)*|RUL-[A-Z]?\d+|OP-[A-Z]?\d+)\b/g;
 /** A missing world or a browser that was closed on us is not a failure of the app (design 7.5). */
 const NOT_RUN = /did-not-run|error (?:no_state|bad_state|bad_state_name|no_server|no_address)\b|(?:no|missing|unknown) (?:starting )?state|starting state .*(?:does not exist|not found|refused)|Executable doesn't exist|[Bb]rowser (?:has been )?closed|ECONNREFUSED/i;
 
@@ -92,7 +92,7 @@ function readTest(spec: PwSpec, test: PwTest, above: string[], screen: string | 
 export function named(whole: string, title: string, tags: string, screen: string | null): TestResult {
   const ids = [...new Set([...(title.match(LINE_ID) ?? []), ...(whole.match(LINE_ID) ?? []), ...(tags.match(LINE_ID) ?? [])])];
   return {
-    id: ids[0] ?? title, title: title.replace(/\s*@[\w-]+/g, '').trim(), screen: screen ?? ids.map((i) => /^SCR-\d+/.exec(i)?.[0]).find(Boolean) ?? null,
+    id: ids[0] ?? title, title: title.replace(/\s*@[\w-]+/g, '').trim(), screen: screen ?? ids.map((i) => /^SCR-[A-Z]?\d+/.exec(i)?.[0]).find(Boolean) ?? null,
     verdict: 'pass', unsteady: false, ms: 0, book_lines: ids.filter((i) => !i.startsWith('TC-')),
     guards: GUARDS.filter((g) => new RegExp(`(?:^|[\\s@,])${g}(?![\\w-])`).test(`${tags} ${(title.match(/@[\w-]+/g) ?? []).join(' ')}`)),
   };

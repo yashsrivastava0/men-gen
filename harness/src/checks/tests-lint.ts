@@ -13,7 +13,7 @@ import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
 import { showsSaved } from './typed/index.ts';
 
-const LINE = /\b((?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-\d+)/g;
+const LINE = /\b((?:SCR|FLW)-[A-Z]?\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-[A-Z]?\d+)/g;
 
 function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
   const lines = new Set<string>([...Object.keys(model.rules), ...Object.keys(model.everywhere), ...Object.keys(model.messages), ...Object.values(model.calls).map((c) => c.id)]);
