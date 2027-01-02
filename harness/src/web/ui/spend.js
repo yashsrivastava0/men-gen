@@ -5,15 +5,18 @@ import { money } from './words.js';
 
 /** @param {any} s */
 export function drawSpend(s) {
-  draw(byId('spend'), [s.spent_micro_usd, s.budget_micro_usd], () => {
+  // `--max-usd` of the command in the terminal comes first; it is raised there, with a new amount
+  const ofCommand = s.run_stops_at_micro_usd !== undefined;
+  const limit = s.run_stops_at_micro_usd ?? s.budget_micro_usd;
+  draw(byId('spend'), [s.spent_micro_usd, limit], () => {
     const form = el('form', { class: 'raise', hidden: true, onsubmit: async (/** @type {any} */ e) => {
       e.preventDefault();
       const usd = Number(new FormData(e.currentTarget).get('usd'));
       if (usd > 0 && await act({ do: 'raise-budget', build: Math.round(usd * 1e6) })) form.hidden = true;
     } }, el('label', {}, 'New limit in USD ', el('input', { name: 'usd', type: 'number', min: '1', max: '10000', step: '1', value: Math.ceil(s.budget_micro_usd / 1e6) + 10 })), el('button', { class: 'main', type: 'submit' }, 'Raise'));
-    return [el('span', {}, `${money(s.spent_micro_usd)} of ${money(s.budget_micro_usd)}`),
-      el('progress', { max: s.budget_micro_usd, value: s.spent_micro_usd, 'aria-label': 'Money spent of the limit' }),
-      el('button', { class: 'plain', onclick: () => { form.hidden = !form.hidden; form.querySelector('input')?.focus(); } }, 'Raise limit'), form];
+    return [el('span', {}, `${money(s.spent_micro_usd)} of ${money(limit)}`),
+      el('progress', { max: limit, value: s.spent_micro_usd, 'aria-label': 'Money spent of the limit' }),
+      !ofCommand && el('button', { class: 'plain', onclick: () => { form.hidden = !form.hidden; form.querySelector('input')?.focus(); } }, 'Raise limit'), form].filter(Boolean);
   });
 }
 /** @param {any} s */
