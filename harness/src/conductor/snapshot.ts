@@ -89,11 +89,12 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const ofApp = ofTheApp(p);
   const open = openTests(ofApp, state.verifications());
   const named = new Set(open.flatMap((o) => o.faults));
+  const followed = new Set(tasks.map((t) => t.retry_of));
   return {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd, ...stopped(t) })),
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd, ...stopped(t), ...(followed.has(t.id) ? { again: true as const } : {}) })),
     questions: current(state.questions()),
     changes: state.changes(),
     versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),

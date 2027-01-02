@@ -397,7 +397,7 @@ export interface BuildSnapshot {
   build: BuildRecord;
   tiles: { screen: string; title: string; group: string; state: 'waiting' | 'writing tests' | 'building' | 'checking' | 'publishing' | 'done' | 'placeholder' | 'needs you' | 'blocked'; shot: string | null }[];
   phases: { phase: Phase; name: string; state: 'done' | 'running' | 'waiting' }[];
-  tasks: { id: string; title: string; role: RoleName; status: TaskStatus; step: string; cost_micro_usd: number; /** of one that stands still: what stopped it */ why?: string }[];
+  tasks: { id: string; title: string; role: RoleName; status: TaskStatus; step: string; cost_micro_usd: number; /** of one that stands still: what stopped it */ why?: string; /** it was tried again: the newer one counts */ again?: true }[];
   questions: QuestionRecord[];
   changes: ChangeRecord[];
   versions: { version: string; at: string; what: string }[];
