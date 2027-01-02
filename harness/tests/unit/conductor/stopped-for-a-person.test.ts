@@ -58,6 +58,15 @@ describe('a task that stops with a question (B1)', () => {
     expect(f.task()).toMatchObject({ status: 'needs_user', holds_lease: false, brief: { let_go: true } });
   });
 
+  it('leaves the holder of a running change alone: with it the change would lose its working copy', async () => {
+    for (const [status, left] of [['building', 'waiting'], ['held', 'cancelled']] as const) {
+      const f = fake(record({ status: 'waiting', change: 'chg_1', brief: { by_code: true, publish: true } }), { cleanLeftovers: async () => {} });
+      Object.assign(f.p.d.state, { build: () => ({ status: 'paused', approvals: {} }), saveBuild: async () => {}, changes: () => [{ id: 'chg_1', task: 't', status }] });
+      await recover(f.p, true);
+      expect(f.task().status).toBe(left);
+    }
+  });
+
   const copies = (changed: string[]) => {
     const did: string[] = [];
     return { did, workspace: {

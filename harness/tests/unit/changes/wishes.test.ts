@@ -51,6 +51,17 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     expect(w.submitted).toHaveLength(1);
     expect(only(w).status).toBe('done');
   });
+  it('a change whose working copy is gone is given back with a word, instead of standing still', async () => {
+    const w = await world();
+    const service = createChanges(w.deps);
+    await service.wish('show how long each task takes');
+    for (let i = 0; i < 3; i += 1) { for (const t of await service.tick()) await w.add(t); await w.settleDown(); await service.idle(); }
+    const holder = w.state.tasks().find((t) => t.brief.by_code)!;
+    await w.state.saveTask({ ...holder, status: 'cancelled' });
+    await service.tick();
+    expect(only(w)).toMatchObject({ status: 'held' });
+    expect(only(w).say).toContain('Say it once more.');
+  });
   it('a screen that was never built is left as it is and named; a wish about it does build it', async () => {
     const run = async (wish: string) => {
       const w = await world({ impact: { screens: ['SCR-001', 'SCR-004'].map((id) => ({ id, why: ['the text x'] })) } });

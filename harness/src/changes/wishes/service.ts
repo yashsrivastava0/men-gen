@@ -265,6 +265,10 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     let p = await loadPlan(deps, change.id);
     const holder = state.tasks().find((t) => t.id === p.publish_task);
     if (holder?.status === 'pending') await state.saveTask({ ...holder, status: 'waiting' }); // a restart put it back
+    if (holder?.status === 'cancelled') { // its working copy went with it: nobody can go on, and the build would stand still without a word
+      await hold(change.id, 'Its working copy is gone. Say it once more.');
+      return [];
+    }
     const mine = tasksOf(change.id);
     const bad = mine.find((t) => ['failed', 'blocked', 'cancelled', 'placeholder'].includes(t.status) && !mine.some((n) => n.retry_of === t.id));
     if (bad && !Array.isArray(bad.brief.requests)) {

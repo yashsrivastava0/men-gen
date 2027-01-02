@@ -14,6 +14,7 @@ export async function recover(p: Parts, wanted: boolean): Promise<void> {
   if (d.state.publications().length > 0) await d.gate.recover(); // live goes back to its recorded commit before anything else looks at it
   for (const t of d.state.tasks()) {
     if (t.status !== 'running' && t.status !== 'waiting') continue;
+    if (d.state.changes().some((c) => c.task === t.id && !['done', 'held', 'cancelled'].includes(c.status))) continue; // it holds the working copy of a change that goes on
     if (t.brief.by_code) { // the code job makes it again
       await tasks.patch(t.id, { status: 'cancelled', step: 'cancelled', holds_lease: false });
       continue;
