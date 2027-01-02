@@ -174,6 +174,10 @@ describe('the port in practice mode', () => {
     const items = await make(() => ({})).port.probe(['screen']);
     expect(items.map((i) => [i.id, i.verdict])).toEqual([['R1', 'pass'], ['R2', 'did-not-run']]);
   });
+  it('a start that asks twice gets the first answer again: the command asks, then phase 0', async () => {
+    const { port } = make(() => ({}));
+    expect(await port.probe(['screen', 'rules'])).toBe(await port.probe(['rules', 'screen']));
+  });
 });
 
 describe('cache marks on the real Claude payload (6.2, 6.5)', () => {

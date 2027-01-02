@@ -36,6 +36,12 @@ describe('the model check when a vendor is busy', () => {
     expect(failed[0]!.say).toContain('a backup model');
     expect(calls[backup]).toBe(1);
   });
+  it('asks the models side by side, and says what it found in their order', async () => {
+    const order: string[] = [];
+    const { items, main, backup } = await probe((id) => (order.push(id), GOOD));
+    expect(new Set(order.slice(0, 2))).toEqual(new Set([main, backup]));
+    expect(items.filter((i) => i.id === 'R2').map((i) => i.say)).toEqual([`${main} answers.`, `${backup} answers.`]);
+  });
   it('a model that is busy once at the tool test is asked again', async () => {
     const { failed } = await probe((_id, call) => (call === 3 ? BUSY : GOOD));
     expect(failed.filter((i) => i.level === 'block')).toEqual([]);
