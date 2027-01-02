@@ -49,6 +49,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 ## Agent 5, the coding harness (all of it in one folder)
 
 - [START-HERE](harness-study/implementation/START-HERE.md): **the next work, phase by phase** (D-453): the proof of each phase, cloud machines, the message that starts a session
+- [PHASE-7](harness-study/implementation/PHASE-7.md): **proposed, waits for the owner's yes**: why the generated apps look plain, and the plan and prompt for apps that look designed
 - [harness-study/README.md](harness-study/README.md): **start here for anything about agent 5** (gathered 2026-12-27, D-447): where things stand, reading order, the folder
 - [the plan of the code](harness-study/implementation/PLAN.md) (module map, fixed folder tree, gaps settled) and [the rules its builders followed](harness-study/implementation/BUILDER-RULES.md); the code is in `harness/` (its `README.md` says how to run it), its state is in `harness-study/implementation/STATUS.md`
 - [what happened in the chat](harness-study/chat/what-happened.md), [requirements](harness-study/requirements/OWNER-REQUIREMENTS.md), [design, fourth version](harness-study/design/README.md), [study of Pi, Cline and the OpenHands SDK](harness-study/analysis/README.md), [outside reviews](harness-study/reviews/reviews.md), [subagent reports](harness-study/agents/README.md), [sources](harness-study/sources/README.md)
