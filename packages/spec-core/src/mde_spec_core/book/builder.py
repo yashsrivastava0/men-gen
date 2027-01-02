@@ -15,6 +15,7 @@ import yaml
 
 from .base import Line, Rec
 from .book import Book
+from .builder_calls import fill_known
 from .builder_refs import mend_names, mend_writes, one_call_each
 from .checks_screens import source_problem
 from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
@@ -473,6 +474,7 @@ def fit_for_builder(book: Book) -> None:
         book.app.append(Line(id=PLATFORM_LINE, topic="platform", text=PLATFORM_TEXT, origin="usual", reason="added: the package says nothing about the platform"))  # fmt: skip
     _plain_sources(book)
     one_call_each(book)
+    fill_known(book)
     _one_id_each(book)
     mend_names(book)
     _value_names(book)

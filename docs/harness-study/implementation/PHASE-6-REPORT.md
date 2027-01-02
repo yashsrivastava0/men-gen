@@ -6,9 +6,15 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 
 ## Pick up here
 
-- Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved).
-- Setup done: `uv sync --all-packages`, `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
-- Four helpers work side by side: the Linux box and the models; prompts, context and tools; conductor and gate; the proof book.
+- Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved). Setup: `uv sync --all-packages`,
+  `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
+- **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published by 2027-01-02 00:16; Order is being
+  finished, Pickup comes back once Order stands.
+- **Clean run 1** began 2027-01-02 00:15 from commit `11c9e35`, GitHub green at `5a6091f`, default settings, the book in
+  `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most USD 2.50. Nobody touches it.
+- Then: the walk on the clean app (light, dark, journeys, three wishes, restore, backend, second preview, restart, eval),
+  the never-seen features on copies of it, idea to book to app.
+- Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
 
 ## Money (Meta, USD; at most 10.00)
 

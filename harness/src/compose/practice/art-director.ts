@@ -1,11 +1,18 @@
 /** The art director: keeps the book's look and makes letters readable where the contrast is too low (design 7.13). */
 import type { AppModel, ModelOp, TaskRecord } from '../../contracts/index.ts';
+import { signName, signShapes } from '../../core/index.ts';
 import { lookProblems, rgb } from '../../generators/app/contrast.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
 const STEPS = 40;
 const KEPT = 'PRACTICE.kept';
 const KEPT_TEXTS = ['The look of the book is kept as it is.', 'The look of the book is kept as it is, once more.'] as const;
+
+/** The first thing of the app that the icon library has a sign for. */
+function iconFor(model: AppModel): string {
+  const words = [model.app.name, ...Object.keys(model.things)].flatMap((name) => signName(name).split('-'));
+  return words.find((word) => signShapes(word)) ?? 'star';
+}
 
 export function artDirector(model: AppModel, task?: TaskRecord): PracticeAnswer {
   const colours = structuredClone(model.look.colours);
@@ -19,7 +26,7 @@ export function artDirector(model: AppModel, task?: TaskRecord): PracticeAnswer 
   }
   const roles = [...new Set([...changed].map((c) => c.split('/')[0]!))].filter((role) => JSON.stringify(colours[role]) !== JSON.stringify(model.look.colours[role])).sort();
   // the coloured top and the free bar are not the book's: a practice build shows them, so that every test runs on them too
-  const ours = model.look.navigation.kind !== 'none' && !model.look.top ? { top: { style: 'band' as const, pattern: 'tiles' as const, strength: 0.12 }, bar: { form: 'floating' as const, mark: 'pill' as const } } : {};
+  const ours = model.look.navigation.kind !== 'none' && !model.look.top ? { top: { style: 'band' as const, pattern: 'tiles' as const, strength: 0.12 }, bar: { form: 'floating' as const, mark: 'pill' as const }, app_icon: iconFor(model) } : {};
   const fixes: ModelOp[] = roles.length
     ? [{ op: 'look.set', why: 'these letters could not be read on their ground', ...ours, colours: Object.fromEntries(roles.map((role) => [role, { light: colours[role]!.light, dark: colours[role]!.dark }])) }]
     : [];

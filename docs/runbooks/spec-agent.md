@@ -139,6 +139,12 @@ uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-
 LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-moving.json
 ```
 
+What the builder would refuse and the one repair left open, code settles where the book leaves one answer
+(`packages/spec-core/src/mde_spec_core/book/builder_calls.py`), and flags it in the book as `mended`: a button with two
+writes gets one server call that does both or nothing; a value only the phone knows (`device_token`) comes from `phone.`;
+a time or state of the server's own (`locked_until`) is given back by the call, never sent to it; a value the call does
+not take is not sent. Everything else stays a hole, and the builder's `check` stops at it.
+
 Useful additions: `--research <book.json>` (the research book of agent 2), `--only SCR-001,SCR-003` (the backbone and the looks of the whole app, but only these screens), `--from-run <run_id>` (start from an earlier run: only what changed is written again).
 
 ```

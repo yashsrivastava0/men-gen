@@ -45,3 +45,6 @@ Seen on the first live app: every screen was correct and plain. The reference pi
 - The band scrolls away with the page. Over a list, or when something stays below it, it folds down to the small bar.
 - `band`/`onBand` is a tone of its own: the strong colour by day, its deep form in the dark. Words and signs inside a coloured surface take its letters by themselves, also where a worker named a tone made for the ground (`quiet`, `main`).
 - Code: `harness/template/frontend/base/layout/Band.tsx`, `effects/PatternSurface.tsx`, `layout/on.ts`, `theme/tones.ts`, `theme/top.ts`.
+
+**Icon and splash.** `look.app_icon` names one sign of the icon library (coffee, leaf, dumbbell); the generator draws it large on the
+main colour with the pattern of the top (`src/generators/app/sign.ts`). Without it the initials stay; the owner's logo wins over both.

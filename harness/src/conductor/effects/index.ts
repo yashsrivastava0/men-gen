@@ -2,6 +2,7 @@
 import { messageOf } from '../../core/index.ts';
 import { FINAL, type Action, type View } from '../decide/view.ts';
 import type { Parts } from '../parts.ts';
+import { afterJudge } from '../own-tests.ts';
 import { submitPlaceholder } from '../placeholder.ts';
 import { ask } from '../questions.ts';
 import { notProven } from '../snapshot.ts';
@@ -21,16 +22,21 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
     case 'resume': flights.release(a.task); return true;
     case 'submit':
       memory.submitted.add(a.task);
-      void submit(p, a.task).catch(async (e: unknown) => {
-        memory.submitted.delete(a.task);
-        await end(p, a.task, 'blocked', `The gate broke: ${messageOf(e)}`);
-      }).then(() => p.inbox.push({ is: 'tick' }), (e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'gate result not saved', why: messageOf(e) }));
+      // on the list until its answer is worked in: with nothing else at work the build would come to rest in between
+      void submit(p, a.task).catch((e: unknown) => end(p, a.task, 'blocked', `The gate broke: ${messageOf(e)}`)).finally(() => memory.submitted.delete(a.task)).then(() => p.inbox.push({ is: 'tick' }), (e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'gate result not saved', why: messageOf(e) }));
       return true;
     case 'placeholder':
       await submitPlaceholder(p, a.task, a.say);
       return d.state.task(a.task).status === 'publishing';
     case 'end': await end(p, a.task, a.status, a.say, a.status === 'blocked' ? 'dependency' : undefined); return true;
     case 'tidy': await finish(p, a.task); return true;
+    case 'judged': return afterJudge(p, a.task);
+    case 'again': {
+      const next = await tasks.again(a.task);
+      await tasks.patch(next.id, {}, { neighbour: a.because });
+      d.state.log({ kind: 'decision', result: 'ok', what: 'a placeholder is tried again: a screen it leads to is there now', task: next.id, screen: next.screen, because: a.because });
+      return true;
+    }
     case 'halt':
       if (flights.stoppedBy(a.task)) return false;
       await flights.stop(a.task, 'stop');
@@ -44,7 +50,7 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
       }
       return true;
     case 'unblock': await tasks.patch(a.task, { status: 'pending', step: 'waiting' }); return true;
-    case 'again':
+    case 'judge-again':
       await tasks.again(a.task);
       await d.state.leases.release(a.task);
       return true;

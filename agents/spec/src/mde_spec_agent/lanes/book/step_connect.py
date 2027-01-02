@@ -21,6 +21,7 @@ from mde_spec_agent.lanes.book.screen_write import LAST
 from mde_spec_agent.lanes.book.sorting import apply_changes, check_size, fill_from_package
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.builder import fit_for_builder
+from mde_spec_core.book.builder_calls import mend_last
 from mde_spec_core.book.builder_refs import rename_reserved
 from mde_spec_core.book.checks import numbers, run_checks
 from mde_spec_core.book.checks_intake import intake_problems
@@ -111,6 +112,10 @@ async def check_step(run: BookRun) -> None:
     connect(run.book)
     fit_for_builder(run.book)  # a repaired part is written for the builder again
     await _what_the_builder_refuses(run)
+    # what the writers left open and the builder would stop at
+    for where, what in mend_last(run.book):
+        run.flag("mended", where, what)
+    connect(run.book)
     flag_holes(run, checked(run))
 
 

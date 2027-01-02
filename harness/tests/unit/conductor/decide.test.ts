@@ -28,9 +28,9 @@ const started = (v: View): string[] => startTasks(v, NOW, false).flatMap((a) => 
 
 describe('tests whose judging did not run', () => {
   const blocked = (o: Partial<TaskRecord> = {}) => task('call-tests:a', { kind: 'tests', role: 'test-writer', status: 'blocked', ...o, brief: { not_run: true, ...o.brief } });
-  const does = (t: TaskRecord, run = {}) => decide(view({ tasks: [t], run }), NOW).flatMap((a) => (a.do === 'again' || a.do === 'halt' ? [a.do] : []));
+  const does = (t: TaskRecord, run = {}) => decide(view({ tasks: [t], run }), NOW).flatMap((a) => (a.do === 'judge-again' || a.do === 'halt' ? [a.do] : []));
   it('go once more by themselves, and only once', () => {
-    expect(does(blocked())).toEqual(['again']);
+    expect(does(blocked())).toEqual(['judge-again']);
     expect(does(blocked(), { flights: [flight('call-tests:a')] })).toEqual(['halt']); // its worker stops first
     expect(does(blocked({ retry_of: 'older' }))).toEqual([]);
     expect(does(blocked({ brief: { not_run: false } }))).toEqual([]);
@@ -163,24 +163,7 @@ describe('the build as a whole', () => {
     const offered = (outcome: TaskRecord['outcome']) => decide(view({ build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { kind: 'screen', screen: 'SCR-001', group: 'G1', status: 'needs_user', outcome })] }), NOW)
       .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));
     expect(offered(null)).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
-    expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Leave a placeholder', 'Try again', 'Stop']]);
-  });
-});
-
-describe('a screen people come in by', () => {
-  it('is tried once more before a placeholder is the recommended way out', () => {
-    const model = (o: object) => ({ ...pretendModel(), ...o }) as unknown as View['model'];
-    const first = (m: View['model'], retry_of: string | null) => decide(view({ model: m, build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { screen: 'SCR-001', group: 'G1', status: 'needs_user', retry_of, outcome: { kind: 'cannot', say: 'No.', notes: null, commit: null } })] }), NOW)
-      .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options[0]] : []));
-    const role = model({ roles: { 'ROL-001': { name: 'member', first_screen: 'SCR-001' } } });
-    expect([first(role, null), first(role, 'old')]).toEqual([['Try again'], ['Leave a placeholder']]);
-    const signIn = model({
-      things: { Member: {} }, roles: { 'ROL-001': { name: 'member', first_screen: null } },
-      calls: { signIn: { area: 'me', sign_in: false, writes: true, in: {}, out: { member_id: { type: 'id', ref: 'Member.id', of: '', many: false } } } },
-      screens: { ...pretendModel().screens, 'SCR-001': { id: 'SCR-001', title: 'Welcome', group: 'G1', actions: { come_in: { call: 'signIn', leads_to: '' } } } },
-    });
-    expect(first(signIn, null)).toEqual(['Try again']);
-    expect(first(model({ roles: { 'ROL-001': { name: 'member', first_screen: 'SCR-004' } } }), null)).toEqual(['Leave a placeholder']);
+    expect(offered({ kind: 'cannot', say: 'No.', notes: null, commit: null })).toEqual([['Try again', 'Leave a placeholder', 'Stop']]);
   });
 });
 

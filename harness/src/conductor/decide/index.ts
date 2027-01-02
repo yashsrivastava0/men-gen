@@ -1,8 +1,8 @@
 /** `decide`: state and time in, actions out. No file, no clock, no random number (design 4.1, 4.5). */
 import type { TaskRecord } from '../../contracts/index.ts';
-import { signsIn } from '../../core/index.ts';
 import { nextPhase, phaseOf } from '../phases/index.ts';
 import { placeholders, type PhasePlan } from '../phases/plan.ts';
+import { atTheJudge, ownOf } from '../own-tests.ts';
 import { dependencies } from './priority.ts';
 import { repair } from './repair.ts';
 import { startTasks } from './start.ts';
@@ -27,15 +27,16 @@ export function decide(v: View, now: number): Action[] {
     if (t.status === 'publishing' && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id)) actions.push({ do: 'submit', task: t.id });
     if (t.status === 'blocked' && v.run.flights.some((f) => f.task === t.id)) actions.push({ do: 'halt', task: t.id });
     if (t.status === 'pending' && typeof t.brief.give_up === 'string') actions.push({ do: 'placeholder', task: t.id, say: t.brief.give_up });
+    if (atTheJudge(t) && !v.requests.some((r) => r.id === ownOf(t).judge && (r.status === 'open' || r.status === 'working'))) actions.push({ do: 'judged', task: t.id });
     const holders = t.status === 'pending' ? stopFirst(v, t) : [];
     if (holders.length) actions.push({ do: 'stop-first', tasks: holders });
   }
 
   const again = v.tasks.filter((t) => goesAgain(t) && !v.run.flights.some((f) => f.task === t.id) && !v.run.submitted.includes(t.id));
-  if (again.length) return [...actions, ...again.map((t): Action => ({ do: 'again', task: t.id }))];
+  if (again.length) return [...actions, ...again.map((t): Action => ({ do: 'judge-again', task: t.id }))];
 
   const plan = phaseOf(v.build.phase).plan(v);
-  const changes: Action[] = [...missingTasks(v, plan), ...(REPAIR_PHASES.has(v.build.phase) ? repair(v) : []), ...dependants(v)];
+  const changes: Action[] = [...missingTasks(v, plan), ...(REPAIR_PHASES.has(v.build.phase) ? repair(v) : []), ...dependants(v), ...neighbourStands(v)];
   if (changes.length) return [...actions, ...changes]; // look again with the new tasks in place
 
   const asks = [...plan.asks, ...tooManyPlaceholders(v), ...stoppedTasks(v), ...failedJobs(v)].filter((a) => !asked(v, a.id));
@@ -87,6 +88,18 @@ function dependants(v: View): Action[] {
   return actions;
 }
 
+/** A screen may have failed for want of the one it leads to. Once that one is there it gets one more try, and only one. */
+function neighbourStands(v: View): Action[] {
+  if (!['3', '4', '5'].includes(v.build.phase)) return [];
+  const main = v.tasks.filter((t) => t.screen && ['screen', 'example'].includes(t.kind) && byKey(v, keyOf(t).split('~')[0]!) === t);
+  return main.filter((t) => t.status === 'placeholder' && t.change === null && !t.brief.neighbour).flatMap((t): Action[] => {
+    const leads = Object.values(v.model?.screens[t.screen!]?.actions ?? {}).flatMap((a) => [a.leads_to, ...a.other_ways.map((o) => o.leads_to)]);
+    const seen = Number(t.brief.started_at ?? Date.parse(t.updated)); // its last worker saw the app as it was then
+    const now = main.find((o) => o.id !== t.id && o.status === 'done' && leads.includes(o.screen!) && Date.parse(o.updated) > seen);
+    return now ? [{ do: 'again', task: t.id, because: now.screen! }] : [];
+  });
+}
+
 function tooManyPlaceholders(v: View): { id: string; text: string; options: string[] }[] {
   const list = placeholders(v, v.build.phase);
   if (list.length <= v.settings.repair.placeholders_max) return [];
@@ -102,22 +115,14 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
       id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
-      options: offered(v, t),
+      options: offered(t),
     }));
 }
 
-/** The sign-in, or the first screen of a role. */
-function isWayIn({ model }: View, screen: string): boolean {
-  if (!model) return false;
-  return Object.values(model.roles ?? {}).some((r) => r.first_screen === screen)
-    || Object.values(model.screens[screen]?.actions ?? {}).some((a) => !!model.calls[a.call] && signsIn(model, a.call));
-}
-
-/** The first one is the recommended one. A worker that said it cannot would say it again, so there the placeholder comes first.
- * Not at once for a screen people come in by: behind a placeholder there nobody reaches the rest of the app. */
-function offered(v: View, t: View['tasks'][number]): string[] {
+/** The first one is the recommended one. `--answers yes` takes it once; the second time it leaves the placeholder (cli/drive.ts). */
+function offered(t: View['tasks'][number]): string[] {
   if (!t.screen || !['screen', 'example'].includes(t.kind)) return ['Try again', 'Stop'];
-  return t.outcome?.kind === 'cannot' && !(t.retry_of === null && isWayIn(v, t.screen)) ? ['Leave a placeholder', 'Try again', 'Stop'] : ['Try again', 'Leave a placeholder', 'Stop'];
+  return ['Try again', 'Leave a placeholder', 'Stop'];
 }
 
 function failedJobs(v: View): { id: string; text: string; options: string[] }[] {

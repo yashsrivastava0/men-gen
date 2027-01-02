@@ -10,6 +10,7 @@ export async function drawReport() {
   draw(byId('view-report'), r, () => [
     el('h2', {}, `What is true about ${r.version}`),
     r.unproven?.length && el('p', { class: 'note' }, `Not proven by tests: ${r.unproven.join(', ')}.`),
+    ...(r.failing ?? []).map((/** @type {string} */ text) => el('p', { class: 'note' }, `Not right yet: ${text}.`)),
     r.practice && el('p', { class: 'note' }, 'Made by the practice model: no real AI, no cost. It shows how a build runs, not how good an app is.'),
     r.stand_in && el('p', { class: 'note' }, 'The book is a stand-in, not one you approved.'),
     r.minimum.reached === false && el('p', { class: 'note' }, `Fewer checks passed than your minimum of ${Math.round(r.minimum.share * 100)}%.`),

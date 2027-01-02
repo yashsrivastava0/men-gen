@@ -15,6 +15,7 @@ Where it opens
 | picks one of a few actions on one item | Menu; SwipeRow for a row |
 | says yes to what cannot be undone | ask({ title, yes, no, danger: true }) |
 | picks one of up to five | Choice, open on the page; more go into a Picker |
+| sets a small number: cups, guests, minutes | Stepper, never a field |
 
 - Dialog is for one short answer. A form or a long list goes into a Sheet or a screen.
 - The phone's Sheet has a grabber and is pulled away. Add no X of your own. `held` only when a pull would lose work and a button inside closes it.
@@ -32,7 +33,7 @@ const add = useAction(server.addNote, { id: 'SCR-004.add', onDone: () => setOpen
 ```
 
 The way back
-- A screen opened from another has header={{ title, back }}. `large: true` for a main place only.
+- A screen opened from another has header={{ title, back }}. `large: true` for a main place, and for a page about one thing (skill layout); a form or a step keeps the small header.
 - header `side`: one or two IconButtons, never a row of words.
 - After a thing is made or a step is over, Back must not return to the spent form: go.note_show({ note_id }, { replace: true }). After first start or signing out: { first: true }.
 - Unsaved words: useLeaveGuard(dirty, () => ask('note_write.asks')).

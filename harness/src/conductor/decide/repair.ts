@@ -105,7 +105,7 @@ export function repair(v: View): Action[] {
   // A waiting repair whose faults are all gone is not needed any more.
   for (const t of v.tasks) {
     const mine = t.brief.faults as string[] | undefined;
-    if (t.kind === 'fix' && t.status === 'pending' && mine?.length && !mine.some((id) => open.some((f) => f.id === id))) {
+    if (t.kind === 'fix' && t.status === 'pending' && mine?.length && !mine.some((id) => open.some((f) => f.id === id) || (t.brief.left_open && v.faults.some((f) => f.id === id && f.status === 'unfixed')))) {
       actions.push({ do: 'end', task: t.id, status: 'cancelled', say: 'The fault went away with a shared repair.' });
     }
   }

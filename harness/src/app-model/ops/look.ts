@@ -1,6 +1,6 @@
 /** look.set: colours, fonts, corner, spacing, motion, component looks, navigation, chosen assets. */
 import { z } from 'zod';
-import { fontCatalogue } from '../../core/index.ts';
+import { fontCatalogue, letterPairs, signNames, signShapes } from '../../core/index.ts';
 import { placesAtMost } from '../check.ts';
 import { colourPair, lookRecord, motionStyle } from '../schema-records.ts';
 import { list, operation, refuse, same, type Operation } from './draft.ts';
@@ -59,7 +59,7 @@ export const lookOps: Operation[] = [
         { role: 'body', family: 'Commissioner', points: 16, weight: 400, line_height: 1.45, note: 'Sentences and fields' },
       ],
       corner: 12, button_corner: 999, spacing: 8, elevation: 'line', page_motion: 'slide',
-      top: { style: 'band', pattern: 'tiles', strength: 0.12, round: false }, bar: { form: 'floating', mark: 'pill' },
+      top: { style: 'band', pattern: 'tiles', strength: 0.12, round: false }, bar: { form: 'floating', mark: 'pill' }, app_icon: 'coffee',
       motion: [{ name: 'press', what: 'The touched thing darkens', why: 'Answers the touch', how_fast: 'very quick', duration_ms: 100, easing: 'ease-out', without_motion: 'The colour changes at once' }],
       character: { in_short: 'A quiet counter with one bright sign.', must_hold: ['One strong colour, used rarely'], must_not: ['Shadows'] },
       parts: { ItemRow: { looks: 'Paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },
@@ -72,6 +72,11 @@ export const lookOps: Operation[] = [
       if (rest.fonts && (d.ctx.actor === 'art-director' || d.ctx.actor === 'editor')) {
         checkFamilies(rest.fonts, Object.values(d.model.assets).filter((asset) => asset.kind === 'font').map((asset) => asset.title.replace(/ w[1-9]00$/i, '')));
       }
+      if (rest.app_icon && !signShapes(rest.app_icon)) {
+        const words = rest.app_icon.split('-');
+        const like = signNames().filter((name) => name.split('-').some((word) => words.includes(word))).slice(0, 8);
+        if (signNames().length) refuse('bad_args', `The icon library has no "${rest.app_icon}". ${like.length ? `Like it: ${like.join(', ')}.` : 'Take a plain word for a thing, such as coffee, leaf, dumbbell, book-open, key-round.'}`);
+      }
       for (const [role, pair] of Object.entries(colours)) {
         const now = look.colours[role];
         if (!now && (!pair.light || !pair.dark)) refuse('bad_args', `The new colour ${role} needs \`light\` and \`dark\`.`);
@@ -80,15 +85,15 @@ export const lookOps: Operation[] = [
       }
       if (drop.length && d.ctx.add_only) refuse('add_only', 'No colour is removed while screens are built side by side.');
       drop.forEach((role) => { delete look.colours[role]; });
-      for (const role of Object.keys(look.colours)) {
-        const ground = role.startsWith('on_') ? role.slice(3) : ['letters', 'text', 'ink'].includes(role) ? 'ground' : '';
-        const [front, back] = [look.colours[role]!, look.colours[ground]];
-        if (!back || (!(role in colours) && !(ground in colours))) continue;
-        for (const mode of ['light', 'dark'] as const) {
-          if (!HEX.test(front[mode]) || !HEX.test(back[mode])) continue;
-          const ratio = contrast(front[mode], back[mode]);
-          if (ratio < LEAST) refuse('contrast', `${role} ${front[mode]} on ${ground} ${back[mode]} (${mode}) has a contrast of ${ratio.toFixed(1)}; letters need ${LEAST}. The nearest that can be read: ${nearestReadable(front[mode], back[mode])}.`);
-        }
+      const dim = letterPairs(Object.keys(look.colours)).filter(([front, back]) => front in colours || back in colours).flatMap(([front, back]) => (['light', 'dark'] as const).flatMap((mode) => {
+        const [a, b] = [look.colours[front]![mode], look.colours[back]![mode]];
+        const ratio = HEX.test(a) && HEX.test(b) ? contrast(a, b) : LEAST;
+        return ratio < LEAST ? [{ front, back, mode, a, b, ratio }] : [];
+      }));
+      if (dim.length) {
+        const words = dim.slice(0, 6).map((p) => `${p.front} ${p.a} on ${p.back} ${p.b} (${p.mode}) has a contrast of ${p.ratio.toFixed(1)}. The nearest that can be read: ${nearestReadable(p.a, p.b)}.`);
+        const names = dim.some((p) => p.front in colours && ['quiet', 'muted'].includes(p.front)) ? ' `quiet` and `muted` are names of letters; a quiet surface needs another name, such as soft.' : '';
+        refuse('contrast', `letters need ${LEAST}. ${words.join(' ')}${names} Give grounds and letters that go together in one call.`);
       }
       for (const style of motion) {
         const i = look.motion.findIndex((m) => m.name === style.name);

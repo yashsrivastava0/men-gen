@@ -76,7 +76,9 @@ export type Action =
   | { do: 'stop-first'; tasks: string[] } // they hold what a settling task needs: stopped, copies kept
   | { do: 'end'; task: string; status: 'failed' | 'blocked' | 'cancelled'; say: string }
   | { do: 'unblock'; task: string }
-  | { do: 'again'; task: string } // its checks did not run: once more over its files, by itself
+  | { do: 'judge-again'; task: string } // its checks did not run: once more over its files, by itself
+  | { do: 'judged'; task: string } // the judge of its tests has answered
+  | { do: 'again'; task: string; because: string } // a placeholder whose neighbour stands now
   | { do: 'tidy'; task: string } // final, but its copy is still there: a crash or the gate's own recovery ended it
   | { do: 'join-faults'; task: string; faults: string[] }
   | { do: 'close-faults'; faults: string[]; status: 'unfixed' | 'dropped' }

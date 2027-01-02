@@ -19,7 +19,7 @@ Which base component
 | things under or beside each other | Column, Row, Spacer |
 | any text | Txt, with role and tone |
 | something to touch | ButtonBase, IconButton, LinkText, Press |
-| typing and choosing | Field, NumberField, LongField, Search, Choice, Switch, Check, Picker, DateField, TimeField |
+| typing and choosing | Field, NumberField, LongField, Search, Stepper for a small number, Choice, Switch, Check, Picker, DateField, TimeField |
 | loading, empty, failed, old data | Loading with Bone, Empty, CouldNotLoad, Stale, NoInternetLine |
 | what a touch brought | Outcome |
 | something on top | Sheet, Dialog, Menu; a yes or no question with ask from the runtime |

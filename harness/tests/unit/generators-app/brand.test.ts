@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { brandFiles } from '../../../src/generators/app/brand.ts';
+import { signName, signShapes } from '../../../src/core/index.ts';
 import { createGenerators } from '../../../src/generators/index.ts';
 import { small } from './model.ts';
 
@@ -47,6 +48,33 @@ describe('the drawn mark', () => {
   it('draws something for a name with no letter it keeps', async () => {
     const { info } = await pixels(iconOf('Кофе'));
     expect([info.width, info.height, info.channels]).toEqual([1024, 1024, 3]);
+  });
+});
+
+describe('the sign the look chose', () => {
+  it('stands on the main colour and in the middle of the splash, and the app verifies', async () => {
+    const appDir = await mkdtemp(join(tmpdir(), 'brand-sign-'));
+    const app = small();
+    app.look.colours.main = { light: '#1F5A3D', dark: '#1F5A3D', used_for: '' };
+    app.look.colours.on_main = { light: '#FFF8E7', dark: '#FFF8E7', used_for: '' };
+    app.look.colours.ground = { light: '#F0F0F0', dark: '#101010', used_for: '' };
+    app.look.app_icon = 'coffee';
+    const generators = createGenerators();
+    await generators.generate(app, appDir);
+    const read = async (name: string) => (await pixels(await readFile(join(appDir, 'shared/generated/brand', `${name}.png`)))).data;
+    const [icon, splash] = [await read('icon'), await read('splash')];
+    expect(pixel(splash, 4, 4)).toEqual([240, 240, 240]);
+    expect(pixel(icon, 20, 1000)[1]).toBeGreaterThan(pixel(icon, 20, 1000)[0]!); // green to the edge
+    const light = (data: Buffer, from: number, to: number) => { let n = 0; for (let y = from; y < to; y += 4) for (let x = from; x < to; x += 4) if (pixel(data, x, y)[0]! > 245) n += 1; return n; };
+    expect(light(icon, 210, 814)).toBeGreaterThan(1000);
+    expect(light(icon, 0, 200)).toBe(0);
+    expect(await generators.verify(app, appDir)).toEqual({ same: true, different: [] });
+  });
+  it('knows the names of the library as people write them', () => {
+    expect([signName('BookOpen'), signName('cup soda'), signName('key_round')]).toEqual(['book-open', 'cup-soda', 'key-round']);
+    expect(signShapes('coffee')).toHaveLength(4);
+    expect(signShapes('no-such-thing')).toBeNull();
+    expect(signShapes('../index')).toBeNull();
   });
 });
 

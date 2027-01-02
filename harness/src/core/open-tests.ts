@@ -1,0 +1,40 @@
+/**
+ * A screen that opens and passes most of its own tests is published as it is: a real screen serves a person better than a
+ * placeholder. What still fails stays open: it is named everywhere and taken up again in phase 5, and it never counts as
+ * passed. The results decide, not the record: a test that passes later is off the list by itself.
+ */
+import type { OwnTests, RecordedFile, TaskRecord, VerificationRecord } from '../contracts/index.ts';
+import { sha256 } from './hash.ts';
+
+export interface OpenTests extends OwnTests { screen: string; title: string; faults: string[] }
+/** `brief.open_tests`, written by the gate when it publishes such a screen. */
+export interface LeftOpen extends OwnTests { faults: string[] }
+export const leftOpen = (t: TaskRecord): LeftOpen | undefined => t.brief.open_tests as LeftOpen | undefined;
+
+/** What a task has written, in one word: has the gate judged exactly this? */
+export const workKey = (t: Pick<TaskRecord, 'files' | 'model_ops'>): string =>
+  sha256(JSON.stringify([[...t.files].sort((a: RecordedFile, b: RecordedFile) => a.path.localeCompare(b.path)).map((f) => [f.path, f.action, f.sha256]), t.model_ops]));
+
+export function openTests(tasks: TaskRecord[], results: VerificationRecord[]): OpenTests[] {
+  const newest = new Map<string, TaskRecord>();
+  for (const t of tasks) if (t.screen && ['screen', 'example'].includes(t.kind) && t.change === null && t.status === 'done' && !t.brief.past) newest.set(t.screen, t);
+  return [...newest].flatMap(([screen, t]) => {
+    const left = leftOpen(t);
+    if (!left) return [];
+    const mine = results.filter((v) => v.screen === screen);
+    if (mine.findLast((v) => v.check === 'gate.screen')?.verdict === 'pass') return [];
+    const failed = left.failed.filter((f) => mine.findLast((v) => v.check === f.id || v.item === f.id)?.verdict !== 'pass');
+    return failed.length ? [{ ...left, failed, screen, title: t.title }] : [];
+  });
+}
+
+/** "Pickup works, but 1 of its 34 tests fails: …" */
+export function openWords(o: Pick<OpenTests, 'title' | 'total' | 'failed'>): string {
+  const n = o.failed.length;
+  const short = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
+  const names = o.failed.slice(0, 3).map((f) => {
+    const why = f.expected || f.got ? `expected ${short(f.expected || 'something else', 80)}, got ${short(f.got || 'nothing', 80)}` : short(f.message.split('\n')[0]!, 120);
+    return `“${short(f.title, 120)}”${why ? ` (${why})` : ''}`;
+  });
+  return `${o.title} works, but ${n} of its ${o.total} tests ${n === 1 ? 'fails' : 'fail'}: ${names.join('; ')}${n > 3 ? `; and ${n - 3} more` : ''}`;
+}

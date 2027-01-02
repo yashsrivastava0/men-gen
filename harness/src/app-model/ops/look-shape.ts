@@ -4,6 +4,7 @@
  * `ms` for `duration_ms`, a sentence for `character`. What is missing comes from the look that stands, then from the job's usual value.
  */
 import type { AppModel } from '../../contracts/index.ts';
+import { signName } from '../../core/index.ts';
 
 type Row = Record<string, unknown>;
 type Look = AppModel['look'];
@@ -69,6 +70,7 @@ export function lookShape(given: Row, look: Look): Row {
   else if (isRow(character)) out['character'] = { ...look.character, ...character };
   if (typeof out['top'] === 'string') out['top'] = /plain|none/.test(out['top']) ? { style: 'plain' } : { style: 'band', pattern: PATTERNS.find((one) => String(given['top']).includes(one)) ?? 'none' };
   else if (isRow(out['top'])) out['top'] = { style: 'band', ...look.top, ...out['top'] };
+  if (typeof out['app_icon'] === 'string') out['app_icon'] = signName(out['app_icon']);
   if (typeof out['bar'] === 'string') out['bar'] = { form: /float|pill|free/.test(out['bar']) ? 'floating' : 'strip', mark: /pill/.test(out['bar']) ? 'pill' : 'line' };
   else if (isRow(out['bar'])) out['bar'] = { form: 'strip', mark: 'line', ...look.bar, ...out['bar'] };
   if (typeof navigation === 'string') out['navigation'] = { kind: navigation };

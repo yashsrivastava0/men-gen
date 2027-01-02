@@ -2,7 +2,7 @@
 name: layout
 description: "Turn the sheet's layout into a frame, zones and places; three shapes to choose from when the book has none."
 roles: [kit, example, screen, reviewer, editor]
-version: 3
+version: 4
 source: ours
 ---
 The sheet's LAYOUT is the one chosen of the book's two or three. Build that one: what leads, the zones from top to bottom, what stays, where the main action and the thumb are. If it cannot hold on the small phone or with large text, keep its idea, move one thing, and say which in done.
@@ -44,6 +44,16 @@ The top of a page
 ```
 
 - One figure or state a page is opened for (a price, a time, what is left) stands in `display` or `title` letters, alone on its line. Never in the size of the text around it.
+- Facts that belong together (where, when, what, how much) share one card, each with its sign or its name on the left and the value strong. Lines of text one under the other on the bare ground look like a draft. Two or three groups, two or three cards; a page that ends in its upper half has room for larger letters and more air.
+
+```tsx
+<Column tone="card" corner pad={1.5} gap={1}>
+  <Row gap={1} align="start"><Icon name="map-pin" /><Column grow><Txt testID="SCR-004.place" role="label">{order.place}</Txt><Txt testID="SCR-004.address" role="note" tone="quiet">{order.address}</Txt></Column></Row>
+  <Rule />
+  <Row spread="between" align="center"><Txt testID="SCR-004.what">{order.what}</Txt><Txt testID="SCR-004.total" role="title">{format.money(order.total)}</Txt></Row>
+</Column>
+```
+
 - Above a list: search, then the kinds as chips in one line, then the rows. No label above either: the words stand in them.
 
 Position

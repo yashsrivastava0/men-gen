@@ -32,7 +32,7 @@ beforeAll(async () => {
   host = createPlugins({
     plugins: {
       browser: {
-        command: [process.execPath, join(HARNESS_ROOT, 'node_modules/playwright/cli.js'), 'mcp', '--headless', '--isolated', ...(browser ? ['--executable-path', browser] : ['--browser', 'chromium']), '--output-dir', out],
+        command: [process.execPath, join(HARNESS_ROOT, 'node_modules/playwright/cli.js'), 'mcp', '--headless', '--isolated', ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), ...(browser ? ['--executable-path', browser] : ['--browser', 'chromium']), '--output-dir', out],
         jobs: ['fixer'], tools: ['browser_navigate', 'browser_snapshot', 'browser_take_screenshot'], timeout_s: 90,
       },
     },

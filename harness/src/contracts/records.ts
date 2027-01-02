@@ -100,6 +100,13 @@ export interface FaultRecord {
   last_seen: string;
 }
 
+/** How a screen's own tests went in the gate; `failed` with what each of them saw. */
+export interface OwnTests {
+  passed: number;
+  total: number; // without those left out on purpose
+  failed: { id: string; title: string; message: string; expected?: string; got?: string }[];
+}
+
 export interface RequestRecord {
   id: string; // req_…
   task: string;

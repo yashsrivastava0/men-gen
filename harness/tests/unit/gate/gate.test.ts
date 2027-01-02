@@ -1,7 +1,7 @@
 import { readFile, readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
-import { exists } from '../../../src/core/index.ts';
+import { exists, openTests } from '../../../src/core/index.ts';
 import { formBatch } from '../../../src/gate/batch.ts';
 import { createGate, type CrashPoint } from '../../../src/gate/index.ts';
 import { SCREENS, all, git, put, world, type World } from './world.ts';
@@ -226,6 +226,71 @@ describe('a batch (design 4.12)', () => {
     expect((await tables()).verdict).toBe('pass');
     message = 'the browser was closed';
     expect(await tables()).toMatchObject({ verdict: 'did-not-run', text: expect.stringContaining('did not run on the pg store') });
+  });
+  describe('a screen whose own tests are all that fails', () => {
+    const many = (passes: () => number, total = 10) => {
+      const real = w.deps.trials.runTests;
+      w.deps.trials.runTests = async (r, o) => {
+        const run = await real(r, o);
+        const results = run.results.flatMap((x) => (x.screen !== 'SCR-1' ? [x] : Array.from({ length: total }, (_, i) => ({ ...x, id: `SCR-1.test.${i}`, title: `test ${i}`, book_lines: [], verdict: i < passes() ? 'pass' as const : 'fail' as const, message: i < passes() ? undefined : 'wrong', got: 'nothing' }) as typeof x)));
+        return { ...run, verdict: results.some((x) => x.verdict === 'fail') ? 'fail' as const : 'pass' as const, results };
+      };
+    };
+    const FILE = 'frontend/screens/SCR-1/Screen.tsx';
+
+    test('the best try is kept with its files, and a check that fails later does not replace it', async () => {
+      let passes = 9;
+      many(() => passes);
+      const t = await w.screenTask('SCR-1', 'good one');
+      for (const [text, n] of [['good two', 9], ['worse', 4], ['TYPEBAD', 9]] as const) {
+        passes = n;
+        await put(t.copy!, FILE, text);
+        w.mem.tasks[0]!.status = 'publishing';
+        expect((await all(w, [t]))[0]!.verdict).toBe('fail');
+      }
+      const kept = w.mem.tasks[0]!.brief.kept as { passed: number; total: number; dir: string; failed: unknown[] };
+      expect([kept.passed, kept.total, await readFile(`${kept.dir}/${FILE}`, 'utf8')]).toEqual([9, 10, 'good two']);
+      expect(kept.failed).toEqual([{ id: 'SCR-1.test.9', title: 'test 9', message: 'wrong', got: 'nothing' }]);
+      expect(w.mem.tasks[0]!.brief.last_tests).toBeUndefined(); // the newest work did not even pass the check
+    });
+
+    test('goes in as it is only when the conductor says so and more than half pass; what fails is no pass anywhere', async () => {
+      let passes = 9;
+      many(() => passes);
+      const t = await w.screenTask('SCR-1', 'good');
+      t.kind = 'screen';
+      expect((await all(w, [t]))[0]!.verdict).toBe('fail');
+      const again = async (text: string) => {
+        await put(t.copy!, FILE, text);
+        Object.assign(w.mem.tasks[0]!, { status: 'publishing', brief: { ...w.mem.tasks[0]!.brief, as_is: true } });
+        return (await all(w, [t]))[0]!.verdict;
+      };
+      passes = 5;
+      expect(await again('good, half')).toBe('fail');
+      passes = 9;
+      expect(await again('good, nine')).toBe('pass');
+      expect(await w.live(FILE)).toBe('good, nine');
+      const done = w.mem.tasks[0]!;
+      expect([done.status, done.outcome!.say]).toEqual(['done', 'Work SCR-1 works, but 1 of its 10 tests fails: “test 9” (expected something else, got nothing).']);
+      expect(w.mem.seen.findLast((v) => v.check === 'gate.screen')!.verdict).toBe('fail');
+      // not open, or a repair would start at once; not fixed either
+      expect(w.mem.faults.filter((f) => f.check === 'SCR-1.test.9').map((f) => f.status)).toEqual(['unfixed']);
+      expect(openTests(w.mem.tasks, w.mem.seen).map((o) => o.failed.map((f) => f.id))).toEqual([['SCR-1.test.9']]);
+
+      // the tables are no reason to fail for what was known before
+      const tables = await w.task(null, { 'backend/generated/schema.ts': 'x' }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] });
+      expect((await all(w, [tables]))[0]!.verdict).toBe('pass');
+      passes = 8;
+      const worse = await w.task(null, { 'backend/generated/schema.ts': 'y' }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] });
+      expect((await all(w, [worse]))[0]).toMatchObject({ verdict: 'fail', text: expect.stringContaining('SCR-1.test.8') });
+
+      // a repair that makes them all pass takes them off every list
+      passes = 10;
+      const fix = await w.task('SCR-1', { [FILE]: 'repaired' }, { role: 'fixer' });
+      expect((await all(w, [fix]))[0]!.verdict).toBe('pass');
+      expect(openTests(w.mem.tasks, w.mem.seen)).toEqual([]);
+      expect(w.mem.faults.find((f) => f.check === 'SCR-1.test.9')!.status).toBe('fixed');
+    });
   });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });

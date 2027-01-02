@@ -5,9 +5,11 @@ website walk (steps 1 to 7) and `check`; the rest of the table is filled in as t
 
 ## The short way, when you already have a book
 
-A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Meta key in
-the `.env` at the top of the repository as `META_API_KEY=...`. Meta's models are the default; `node src/cli/main.ts models`
-shows which model each job would use, and another key (`ANTHROPIC_API_KEY`) works by settings.
+A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and a key in the `.env` at the
+top of the repository: `META_API_KEY=...`. Nothing else has to be set: with that key every job runs on a Meta model, the
+cheap one for most work and the strong one for the look, the kit and the review. An Anthropic key
+(`ANTHROPIC_API_KEY=...`) works too and costs more; with both, Meta is used first.
+`node src/cli/main.ts models` shows which model each job would use.
 
 Once:
 
@@ -18,11 +20,13 @@ cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwri
 Then, from `harness/`:
 
 ```bash
-LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR
+LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR --max-usd 2.50
 ```
 
 It prints what the build will likely cost and what is left of the money limit, builds, and opens its page in the
-browser. Use your own country and currency codes.
+browser. Use your own country and currency codes. `--max-usd` is the most this build may spend; when it is reached the
+build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and add `--answers yes`
+if nobody will be there to answer its questions.
 
 ## From an idea to a book (agents 1 to 3)
 
@@ -51,7 +55,28 @@ browser. Use your own country and currency codes.
 7. Pick one of the looks, then press **Approve the plan**. The page then says the builder is not connected: the website
    ends here, and the next steps are the commands below.
 
-## On Meta, from the terminal, without Compass
+### From a saved Compass export, without the website
+
+Seen working in practice mode (2027-01-02: book approved, the builder's `check` says Ready). With a real
+model it ran once, on another vendor's cheap one (2027-01-01: about USD 2, over an hour, stopped for money before the last
+five screens); **on Meta's models not yet**. From the repository root:
+
+```bash
+uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
+```
+
+It prints the run folder; the book is `<run folder>/book`. The command approves the book and takes the recommended look by
+itself, as a test. For real models leave out `--offline` and put the switch, the model and **Spec's own limits** in front:
+
+```bash
+LLM_MODE=live MODEL_ROUTES=<model> SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.75 uv run python -m mde_spec_agent bench run --input <export> --no-research
+```
+
+`LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.
+A run that stopped goes on with `--from-run <run id>` and pays only for the rest.
+`--only SCR-001,SCR-002` writes only these screens: cheaper, and the builder builds such a part of a book too.
+
+### The same on Meta, with research: what it costs
 
 From a saved package (12 screens) to a checked book. Every command costs money unless it says free; write the spend down
 after each. `META_API_KEY=dummy` is right in the cloud session only: its proxy adds the real key. The sums are the agents' own

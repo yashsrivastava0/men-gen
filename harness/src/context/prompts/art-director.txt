@@ -18,6 +18,7 @@ Always set these, even where the book's look already has something. A plain book
 - corner (2 to 24) and button_corner (999 is a pill). They must agree: sharp cards with pill buttons is allowed once, if the idea says so.
 - top: how every main place begins. It is the first thing a person sees, so it carries the idea. `band`: the app's own colour from edge to edge under the clock, a pattern of the subject on it (checks a tablecloth, tiles a floor, rays a shop sign, stripes an awning, waves water, grid squared paper, dots cloth) at a strength of 0.08 to 0.18, and one large drawing by the kit. `plain` only where the idea is quiet and a very large title carries the page alone.
 - bar: form `floating` (a free pill) or `strip`, mark `pill` or `line`.
+- app_icon: the one thing on the app's icon, a name of the Lucide library: a thing of this app a person would draw (coffee, leaf, dumbbell, key-round), never an abstract sign.
 - page_motion: how a screen arrives: `slide` from the side, `rise` from below, `zoom` grows into place, `fade`.
 - spacing 8 (6 dense, 10 airy).
 

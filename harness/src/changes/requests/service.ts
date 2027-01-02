@@ -36,6 +36,8 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
   const get = (id: string) => state.requests().find((r) => r.id === id);
   const isOpen = (r: RequestRecord) => r.status === 'open' || r.status === 'working';
   const isFollowUp = (r: RequestRecord) => r.items.some((i) => i.detail?.follow_up === true);
+  /** nobody is waiting in a conversation for this one, so it has no time limit */
+  const byBuilder = (r: RequestRecord) => r.items.some((i) => i.detail?.by_builder === true);
   const age = (r: RequestRecord) => clock.now().getTime() - Date.parse(r.made);
 
   async function finish(r: RequestRecord, status: Status, answer: string, revision: number | null = null): Promise<void> {
@@ -48,7 +50,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
   }
 
   async function markDegraded(r: RequestRecord, why: string): Promise<void> {
-    if (isFollowUp(r)) return;
+    if (isFollowUp(r) || byBuilder(r)) return;
     const task = state.tasks().find((t) => t.id === r.task);
     if (!task) return;
     const line = `${r.items.map(nameOf).join(', ')}: ${why}`;
@@ -289,7 +291,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const item: RequestItem = {
       kind: 'rule_wrong', what: `Demo rows are missing in shared/demo/: ${rows}`, book_ref: lines[0]!,
       why: `The test of ${lines.join(', ')} is right and looks for rows that no demo set holds. Add those rows only; change no rule and no handler for it.`,
-      detail: { name: `demo data for ${lines.join(', ')}`, demo: true },
+      detail: { name: `demo data for ${lines.join(', ')}`, demo: true, ...(byBuilder(r) ? { by_builder: true } : {}) },
     };
     handedOut.delete(r.id);
     await state.saveRequest({ ...r, area: 'behaviour', status: 'open', items: [item] });
@@ -301,7 +303,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const lease = await disputedFolders(r);
     return {
       kind: 'tests', role: 'test-writer', screen: r.screen, area: r.screen ? null : lease[0]!.replace(/^tests\/|\/$/g, ''), priority: 0,
-      lease, title: `Is the test for ${nameOf(item)} right?`,
+      lease, title: r.items.length > 1 ? `Are ${r.items.length} tests of ${r.screen ?? 'the journeys'} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
         requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen },
         goal: 'Judge the test against the book line only. Wrong: change it, same line number, and it must still fail on the placeholder. Its starting data belongs to the test: one that looks for rows nobody wrote is wrong, and gets rows of its own. Right: leave it and say why in done.summary.',
@@ -330,7 +332,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
       }
     }
     for (const r of state.requests().filter(isOpen)) {
-      if (!isFollowUp(r) && age(r) > limitMs) {
+      if (!isFollowUp(r) && !byBuilder(r) && age(r) > limitMs) {
         await finish(r, 'timeout', `It took longer than ${config.settings.request.timeout_min} minutes. ${useInstead(r.items.map(nameOf).join(', '))}`);
         continue;
       }
@@ -422,6 +424,7 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
 
   return {
     make, tick, settle,
+    dispute: (task, items) => save(task, 'dispute', items.map((i) => ({ ...i, kind: 'test_wrong' as const, detail: { ...i.detail, by_builder: true } }))),
     open: (area: SharedArea) => state.requests().filter((r) => isOpen(r) && areasOf(r).includes(area)),
     exceptions: () => state.requests().filter((r) => r.status === 'answered' && !isFollowUp(r)).flatMap((r) => r.items.filter((i) => i.kind === 'exception').map((i) => ({
       rule: nameOf(i), place: String(i.detail?.place ?? ''), why: i.why, screen: r.screen, request_id: r.id,

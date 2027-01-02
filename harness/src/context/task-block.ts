@@ -20,6 +20,7 @@ const BRIEF_ROOM = 8000;
 const OURS = new Set([
   'paths', 'not_run', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
   'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup', 'calls_area',
+  'own', 'kept', 'last_tests', 'gate_saw', 'as_is', 'open_tests', 'left_open', 'neighbour',
 ]);
 
 /** Names only: what is in a state stays with the test writer (PLAN gap 9). */
@@ -61,7 +62,7 @@ function wrong(task: TaskRecord, faults: FaultRecord[], findings: Finding[], app
         `- ${f.id}: ${[f.check, f.screen && `on ${f.screen}`, f.file, f.symbol].filter(Boolean).join(', ')}`,
         ...line('problem', f.message, '    '), ...line('expected', f.expected ?? '', '    '), ...line('got', f.got ?? '', '    '),
         ...line('book lines', f.book_lines.join(', '), '    '), ...line('sorted as', f.sorted_as === 'unsorted' ? '' : f.sorted_as, '    '),
-        ...line('tries of this task on it', String(task.tries[f.id] ?? ''), '    '), ...line('no longer open', f.status === 'open' ? '' : f.status, '    '),
+        ...line('tries of this task on it', String(task.tries[f.id] ?? ''), '    '), ...line('no longer open', f.status === 'open' || task.brief.left_open ? '' : f.status, '    '),
         ...(reports.get(f.id) ?? []).map((l) => `    ${l}`),
       ])),
       ...part('What the review found', 'findings', seen.flatMap((f) => [
