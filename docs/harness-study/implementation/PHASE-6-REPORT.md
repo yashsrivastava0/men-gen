@@ -279,6 +279,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | Without `LLM_MODE=live` the practice model would have written made-up work into a paid app | `a570a85` |
 | The journey test that held clean run 6 open looked for a name no sheet has; `check` did not see it | `28f53e7` |
 | Server tests compared a row with an ID, a count was typed as an ID, and helpers were not awaited (laundry app) | `1840c21` |
+| Finished work that a check held up asked its question with the worker's own "it is done" text as the reason | `decide` and the gate name the real reason |
 | Website: after a reload "Build my app" did nothing | `d1bb705` |
 
 ## Blunders found on the path of a first build, and fixed

@@ -111,10 +111,13 @@ function stoppedTasks(v: View): { id: string; text: string; options: string[]; t
       || (t.status === 'failed' && !goesWithout(t) && !['fix', 'shared-fix', 'change'].includes(t.kind) && t.change === null)
       || (t.status === 'cancelled' && !['fix', 'shared-fix', 'review', 'change'].includes(t.kind) && t.change === null))
     .map((t) => ({
-      id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${t.outcome?.say ?? String(t.brief.why ?? '')}`.trim(),
+      id: `task:${t.id}`, task: t.id, text: t.status === 'failed' ? `I could not finish "${t.title}". ${t.outcome?.say ?? ''}`.trim() : `"${t.title}" stopped. ${whyStopped(t)}`.trim(),
       options: offered(t),
     }));
 }
+
+/** Work that was finished and then held up still carries its worker's own "done": that is no reason for a stop. */
+const whyStopped = (t: TaskRecord): string => (t.status === 'blocked' && typeof t.brief.why === 'string' ? t.brief.why : t.outcome?.say ?? String(t.brief.why ?? ''));
 
 /** The first one is the recommended one. `--answers yes` takes it once; the second time it leaves the placeholder (cli/drive.ts). */
 function offered(t: View['tasks'][number]): string[] {
