@@ -2,20 +2,20 @@
 
 **This page is replaced, never added to.** When the state of the work changes, rewrite the part that is no longer true, in the same commit. No banners, no history: that is in the commit messages, and the old banners are in [archive/CURRENT_STATE-to-2027-01.md](archive/CURRENT_STATE-to-2027-01.md).
 
-Last rewritten: 2027-01-01. `git log --oneline -20` shows what came after.
+Last rewritten: 2027-01-02. `git log --oneline -20` shows what came after.
 
 ## What the product is today
 
 | Part | State |
 | --- | --- |
 | Compass (1), Research (2), Spec (3), Verify (4): `agents/` | built and tested offline. Live, one at a time on a cheap model: Compass reaches approval; Research wrote one book; Spec and Verify wrote a six-screen book whose last check did not finish. **No live book has gone all the way through to the harness** |
-| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **No app has been built by a real model yet**, and none has run on a phone |
+| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **Meta's models built the 8-screen gym app on Linux** (2027-01-02; [report](../harness-study/implementation/PHASE-5-REPORT.md) has what was seen and the faults left); the whole-app phase and change wishes are not proven live, and no app has run on a phone |
 | The website: `apps/web/app` | the whole flow from the idea to the approved plan, with the real agents. Its build step is an example, its sign-in too, and it is not online |
 | The first version of the pipeline | removed on 2027-01-01 (commit `a3f1933d`). `BRIEF.md`, the product spec and older pages still describe it; where they differ from the code, the code is right |
 
 ## What is being worked on
 
-**Agent 5, phase 6: the first real app, on Meta's models.** The brief: [PHASE-6.md](../harness-study/implementation/PHASE-6.md). It runs as a new session on the cloud machine `mem-gen2`, with live calls allowed there and at most USD 10 (D-537), and takes over what phase 5 left. What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
+**Agent 5, phase 6: the first real app beyond the gym book** (the coffee app, agents 1 to 4), in its own cloud session on `mem-gen2`: [PHASE-6.md](../harness-study/implementation/PHASE-6.md), at most USD 10 of Meta (D-537), nearly used. Phase 5 is closed with its open items in the report. What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
 
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 

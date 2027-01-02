@@ -4,30 +4,32 @@ The brief: [PHASE-5.md](PHASE-5.md). Kept current while the work runs, so a new 
 
 ## Verdict
 
-**Not finished, and stopped: Phase 6 took over what is left.** Nothing below counts as done until it says what was seen.
+**The main goal is seen: Meta's models built the gym app on Linux, and it was opened and used.** 2027-01-02, code
+`3880756`, default settings except `--max-usd`, build `gym-meta3`: 8 of 8 screens, no placeholder, build USD 2.33.
+It was paused in phase 5 (whole app) for the money cap, so that phase is **not** finished and no change wish was
+tried with a real model. Phase 6 has taken the coffee app and agents 1 to 4.
 
-## Pick up here (handed over, 2027-01-02)
+### Seen in a browser, on the built app (light theme)
 
-**Do not carry on from this page, and do not move this session to the cloud.** Phase 6 runs as a new cloud session
-started with the owner's own message; the brief is [PHASE-6.md](PHASE-6.md). Money: at most USD 10 of Meta (D-537
-replaces D-511). What follows are the notes of the Phase 5 session, kept for what they record.
+Sign in by code (a stranger's address is refused), the week's classes, class details, booking and its confirmation, My
+bookings, booking details, cancelling, profile, settings and saving; no page errors. A booking survived a restart of the
+app. Backend on a real database, change wishes, going back, dark theme and large text: **not seen** on this build.
 
-### First, in this order
+### Faults seen in that app
 
-1. Check that the machine is `mem-gen2`. Then `bash scripts/cloud-setup.sh`, `uv sync --all-packages`, and start every
-   command with `export PATH=/opt/node24/bin:$PATH`.
-2. `git fetch origin && git merge origin/claude/agent-5-progress-3a2db3 && git merge origin/main`, then read the brief.
-   Another session was updating it for the cloud.
-3. **The box.** The harness refuses to run a real model's code on Linux: its box is macOS `sandbox-exec`
-   (`harness/src/workspace/sandbox.ts`, `harness/src/compose/parts.ts`). [START-HERE](START-HERE.md) left "build one,
-   or keep real builds on the Mac?" open. Build a Linux one first (`bubblewrap` or `unshare`; neither tried) and prove
-   by test that a boxed command cannot reach the network, read what is secret or write outside its folders. If it cannot
-   be made to work there, do no live build on that machine: do the rest and say so. Never run a real model's code
-   without a box unless the owner says yes.
-4. One tiny live call from the harness before anything bigger. Node's `fetch` ignores a proxy unless
-   `NODE_USE_ENV_PROXY=1` is set (likely needed; not checked). Only the Python gateway has been tried on the cloud.
+| Fault | Cause | Now |
+| --- | --- | --- |
+| Settings shows "Saved." before anything is pressed | a code-made check demanded it | fixed (D-544), not seen in a new live build |
+| The week's list always shows the week of one fixed Monday | the writer read the book's `fixed.monday` as a constant date | prompt says to work dates out from today; not seen live |
+| A grey button is captioned "Hidden. …" | the stand-in book writes an instruction where the user's words go | open: agent 3 should not, or the screen should hide it |
+| The Kind filter is an empty text box | the book gives the choices only as a sentence | open |
+| A class already booked still offers "Book this class" | the book has no such state | open (the server refuses it) |
 
-### Money on the cloud
+### Other checks on the final code
+
+Practice walk of the gym app, build to database: 6 of 6 steps (2027-01-02).
+
+## Money on the cloud
 
 - **The harness reads neither `MODEL_ROUTES` nor `LLM_BUDGET_USD`.** Its limits are `budget.vendor_total.meta` and
   `--max-usd`, and a new machine's record starts at zero. Use a settings file that is not committed:
@@ -136,13 +138,13 @@ builds off the Mac. Real-model builds refuse on Linux until the harness has a Li
 | | Wanted | Now |
 | --- | --- | --- |
 | D1 | The owner's way on one page, each command tried | page written; not every command tried |
-| D2 | A build needs only `ANTHROPIC_API_KEY` | unit tests; not seen in a real build |
-| D3 | Gym app by Claude, all screens, all journeys | **not done** |
+| D2 | A build needs only `ANTHROPIC_API_KEY` | with only `META_API_KEY`, default settings: **seen** (gym-meta3). Anthropic only: unit tests |
+| D3 | Gym app by Claude, all screens, all journeys | by Meta, not Claude: 8 of 8 screens, walked by hand; whole-app phase not finished |
 | D4 | Five wishes, going back, backend, restart | **not done** with Claude; practice walk passed |
 | D5 | 4+ screens at once, first preview a third faster | **shown** (33.7 min against more than 53.9) |
 | D6 | A real agent 3 book passes `check` | **not met**: needs a new agent 3 run (below, H) |
 | D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; not built |
-| D8 | Every item done or written down | open |
+| D8 | Every item done or written down | open items are in the tables here |
 
 ## Items
 

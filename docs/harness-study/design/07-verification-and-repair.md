@@ -273,7 +273,7 @@ The sample has 64 modes, 219 moments, 88 buttons and 106 failure codes. Code kee
 
 | Thing | Rule |
 | --- | --- |
-| mode | needs a starting state; a missing one goes back to the test writer. A screen that reads nothing when it opens shows its modes only after a touch: there the writer is asked for a test, and a state named like the mode is refused |
+| mode | needs a starting state; a missing one goes back to the test writer. A screen that reads nothing when it opens shows its modes only after a touch: there the writer is asked for a test, and a state named like the mode is refused. The same for a mode whose own words are what a writing button says once it worked ("Saved."): the code-made checks open no such world, and check the part is absent elsewhere |
 | failure code | forced once by TC-07 |
 | moment | covered if a typed check or a tagged line reaches it, else not run |
 | book line | passed only if a test carrying its number passed |

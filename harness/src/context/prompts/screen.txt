@@ -33,6 +33,7 @@ How it should behave
 - Opening a screen writes nothing. A jump after a write stands in onDone.
 - After something new was made: go.x({…}, { replace: true }), so that back does not lead into the filled form.
 - A value a rule works out comes from @rules. Do not calculate it in the drawing.
+- No calendar date is written into the code: today is useToday() from @runtime. A source "fixed.<name>" is a value the app holds itself: work it out, from today where it names a day or a week.
 - Values that are null show as the sheet says under "missing", else the part is left out.
 
 When something is reported
