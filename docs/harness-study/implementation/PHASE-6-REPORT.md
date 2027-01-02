@@ -8,15 +8,15 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 
 - Machine: cloud, environment `mem-gen2` (the session was started on "mem gen" and moved). Setup: `uv sync --all-packages`,
   `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
-- **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published; Order passed all 43 tests at
-  00:33 after the check of its question was mended (`12a2503`); Pickup is being built again since 00:34.
-- **Clean runs 1 to 4** were stopped by me at a fault of ours (see the money table). **Clean run 5** began 00:53 from
-  `4091649`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
-  USD 2.50. Nobody touches it.
-- **Idea to book**: Compass and Spec have both run live (see the money table). The book lies in
-  `agents/spec/.runtime/runs/run_01MB9W4P2CDRCBZEYXCT4SXW5Y/book`; a helper mends what makes `check` refuse it.
-- Then: the walk on the clean app (light, dark, journeys, three wishes, restore, backend, second preview, restart, eval),
-  the never-seen features on copies of it, idea to book to app.
+- **Live build 1** (the build that was repaired while it ran): 6 of 6 screens, journeys written; paused. It is the test bed
+  for wishes and the features never seen with a real model.
+- **Clean runs 1 to 4** were stopped by me at a fault of ours (see the money table). **Clean run 5** (began 00:53) has 6 of 6
+  screens and all journeys, and is in phase 5 (review and repair of the look). It was paused and resumed on a corrected
+  builder three times, so it is **not** the clean run of item 19.
+- Next: clean run 5 to its end and its backend, the wishes on live build 1, then **clean run 6** from a green commit that
+  nobody touches (at least USD 2.50 left), the walk of item 20 on it, and the laundry book with what is left.
+- **Idea to book**: Compass and Spec have both run live (see the money table). The Ready book:
+  `agents/spec/.runtime/runs/run_01MB9Y21FW6DA9RJ828KJ5JAMW/book` (not in git; the harness guesses USD 4.84 for it).
 - Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
 
 ## Money (Meta, USD; at most 10.00)
