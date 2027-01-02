@@ -67,6 +67,19 @@ describe('a batch (design 4.12)', () => {
     const [v] = await all(w, [t]);
     expect([v!.verdict, v!.text.startsWith('did-not-run'), t.done_failures, t.status, w.calls.moves]).toEqual(['did-not-run', true, 0, 'blocked', 0]);
   });
+  test('a screen nobody could write a test for is published as not proven; one whose tests could not run is not', async () => {
+    const real = w.deps.trials.runTests;
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, results: run.results.map((x) => ({ ...x, message: 'did-not-run: no starting state typical for SCR-1.' })) };
+    };
+    const [v] = await all(w, [await w.screenTask('SCR-1', 'SKIP')]);
+    expect([v!.verdict, v!.text]).toEqual(['pass', expect.stringContaining('not proven by tests: nobody could write one for SCR-1')]);
+    // the files of its tests are there, so that they did not run is a fault of the machine
+    const tests = await w.task('SCR-2', { 'tests/SCR-2/screen.spec.ts': 'x' }, { role: 'test-writer', lease: ['tests/SCR-2/'] });
+    const both = await all(w, [tests, await w.screenTask('SCR-2', 'SKIP')]);
+    expect(both[1]!.verdict).toBe('did-not-run');
+  });
   describe('a machine fault while publishing', () => {
     test('once: the same tasks go again and pass, without a try', async () => {
       const move = w.deps.workspace.moveLive;

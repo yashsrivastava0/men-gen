@@ -1,7 +1,8 @@
 /**
  * The last resort of a test writer whose tries are used up: one test it cannot get right must not cost the screen the tests
- * that are right. The refused ones are taken out and the rest goes to the gate, which judges it like any other: a test that
- * may not be left out (money, permission) is still missed there. What was left out is recorded as not run.
+ * that are right. The refused ones are taken out and the rest goes to the gate, which judges it like any other. When no test
+ * would be left, or nothing tells which one is wrong, the starting states go in alone: without them the checks made by code
+ * cannot open the screen, and a finished screen waited for a person. What was left out is recorded as not run.
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,12 +40,18 @@ export function withoutTests(path: string, text: string, lines: string[]): { tex
   return { text: kept ? cuts.reduceRight((t, [from, to]) => t.slice(0, from) + t.slice(to), text) : null, left: [...left] };
 }
 
+/** The book lines the titles of a file name; the file itself when they name none. */
+const allNamed = (text: string, path: string): string[] => {
+  const ids = [...text.matchAll(/^\s*(?:test|it)\(\s*[`'"]([^\n]*)/gm)].flatMap((m) => m[1]!.split(/[\s,:()`'"]+/).filter((w) => LINE.test(w)));
+  return ids.length ? [...new Set(ids)] : [path];
+};
+
 /** True when a shorter version went to the gate. */
 export async function shortenTests(p: Parts, id: string): Promise<boolean> {
   const { d, tasks } = p;
   const task = d.state.task(id);
   // one that judges a dispute may simply leave the tests as they are
-  if (task.kind !== 'tests' || !task.screen || task.change || !task.copy || task.brief.dispute || task.brief.answers || task.brief.left_out) return false;
+  if (task.kind !== 'tests' || !task.screen || task.change || !task.copy || task.brief.dispute || task.brief.answers) return false;
   const open = d.state.faults().filter((f) => f.status === 'open' && task.tries[f.id] !== undefined);
   const newest = open.reduce((max, f) => (f.last_seen > max ? f.last_seen : max), '');
   const last = open.filter((f) => f.last_seen === newest); // what the last try was refused for
@@ -58,7 +65,7 @@ export async function shortenTests(p: Parts, id: string): Promise<boolean> {
     if (file.action !== 'write' || (!spec && !whole.has(file.path))) { files.push(file); continue; }
     const full = join(task.copy, file.path);
     const old = await readFile(full, 'utf8');
-    const now = whole.has(file.path) ? { text: null, left: [file.path] } : withoutTests(file.path, old, lines);
+    const now = whole.has(file.path) ? { text: null, left: spec ? allNamed(old, file.path) : [file.path] } : withoutTests(file.path, old, lines);
     now.left.forEach((x) => left.add(x));
     if (now.text === old) { files.push(file); continue; }
     changed = true;
@@ -67,10 +74,15 @@ export async function shortenTests(p: Parts, id: string): Promise<boolean> {
       files.push({ ...file, sha256: sha256(now.text) });
     } else if (task.base_commit && await d.workspace.showFile(d.paths.live, task.base_commit, file.path).catch(() => null) !== null) files.push({ path: file.path, action: 'delete', sha256: null });
   }
-  // nothing could be told apart, or no test would be left: then it has failed
-  if (!changed || !files.some((f) => f.action === 'write' && SPEC.test(f.path))) return false;
+  if (!changed) { // nothing tells which test is wrong: all of them stay out, once
+    const specs = files.filter((f) => f.action === 'write' && SPEC.test(f.path));
+    if (!specs.length) return false;
+    for (const f of specs) allNamed(await readFile(join(task.copy, f.path), 'utf8'), f.path).forEach((x) => left.add(x));
+    files.splice(0, files.length, ...files.filter((f) => !specs.includes(f)));
+  }
+  if (!files.some((f) => f.action === 'write')) return false; // nothing at all would go in
   for (const f of open) await d.state.saveFault({ ...f, status: 'dropped' });
-  const names = [...left];
+  const names = [...new Set([...(task.brief.left_out as string[] | undefined ?? []), ...left])];
   const say = `The test writer could not get these right, so they are not there: ${names.join(', ')}.`;
   await d.state.addVerifications([...left].map((item) => ({
     // no screen: with one, all it has passed before would count as old

@@ -75,8 +75,8 @@ describe('a build with a weak model', () => {
 });
 
 describe('a task blocked through no fault of its own', () => {
-  const again = async (status: TaskRecord['status'], now = '4') => {
-    const tasks = new Map([['old', { id: 'old', kind: 'screen', role: 'screen', status, title: 'Building it', phase: '4', screen: 'SCR-2', screens: ['SCR-2'], copy: '/work/old', base_commit: 'c1', lease: ['frontend/screens/SCR-2/'], change: null, depends_on: [], files: [{ path: 'frontend/screens/SCR-2/Screen.tsx', action: 'write', sha256: 'x' }], model_ops: [], tries: {}, done_failures: 1, brief: { key: 'screen:SCR-2' } } as unknown as TaskRecord]]);
+  const again = async (status: TaskRecord['status'], now = '4', more: Partial<TaskRecord> = {}) => {
+    const tasks = new Map([['old', { id: 'old', kind: 'screen', role: 'screen', status, title: 'Building it', phase: '4', screen: 'SCR-2', screens: ['SCR-2'], copy: '/work/old', base_commit: 'c1', lease: ['frontend/screens/SCR-2/'], change: null, depends_on: [], files: [{ path: 'frontend/screens/SCR-2/Screen.tsx', action: 'write', sha256: 'x' }], model_ops: [], tries: {}, done_failures: 1, brief: { key: 'screen:SCR-2' }, ...more } as unknown as TaskRecord]]);
     const state = { build: () => ({ id: 'b', phase: now }), tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as unknown as StateStore;
     return { next: await new Tasks(state, new FakeClock(), () => ({}) as never).again('old'), old: () => tasks.get('old')! };
   };
@@ -90,6 +90,12 @@ describe('a task blocked through no fault of its own', () => {
 
   it('stays in the later phase it was begun ahead for: two finished screens waited for one file of tests', async () => {
     expect([(await again('blocked', '3')).next.phase, (await again('blocked', '5')).next.phase]).toEqual(['4', '5']);
+  });
+
+  it('goes to the gate again before a model is asked anything, when it was done and only a check could not run', async () => {
+    const done = { brief: { key: 'screen:SCR-2', not_run: true }, outcome: { kind: 'done', say: 'Built.', notes: null, commit: null } } as unknown as Partial<TaskRecord>;
+    expect((await again('blocked', '4', done)).next.brief.hand_in).toBe(true);
+    expect((await again('blocked', '4', { ...done, outcome: null })).next.brief.hand_in).toBeUndefined();
   });
 
   it('starts from nothing when it had failed itself', async () => {
@@ -142,8 +148,24 @@ describe('the last try of a test writer', () => {
     expect(g.faults[0]!.status).toBe('dropped');
   });
 
-  it('fails when no test would be left, when it was shortened before, and in a dispute', async () => {
-    for (const g of [await given('TL'), await given('SCR-1.t1', { left_out: ['x'] }), await given('SCR-1.t1', { dispute: 'why' })]) {
+  it('sends the starting states alone when no test can be told apart or none would be left: the checks made by code need them', async () => {
+    for (const check of ['TL', 'SCR-1.t1']) {
+      const g = await given(check, check === 'TL' ? {} : { left_out: ['SCR-1.t9'] });
+      const state = { path: 'tests/SCR-1/states/typical.json', action: 'write', sha256: 's' };
+      g.task().files.push(state as never);
+      expect(await shortenTests(g.p, 't')).toBe(true);
+      expect(g.task().status).toBe('publishing');
+      if (check === 'TL') {
+        expect(g.task().files).toEqual([state]);
+        expect(g.task().brief.left_out).toEqual(['SCR-1.t1', 'SCR-1.t10']);
+        g.faults.splice(0, 1, { ...g.faults[0]!, status: 'open' });
+        expect(await shortenTests(g.p, 't')).toBe(false); // and not for ever
+      } else expect(g.task().brief.left_out).toEqual(['SCR-1.t9', 'SCR-1.t1']); // shortened a second time
+    }
+  });
+
+  it('fails when nothing at all would go in, and in a dispute', async () => {
+    for (const g of [await given('TL'), await given('SCR-1.t1', { dispute: 'why' })]) {
       expect(await shortenTests(g.p, 't')).toBe(false);
       expect(g.faults[0]!.status).toBe('open');
     }

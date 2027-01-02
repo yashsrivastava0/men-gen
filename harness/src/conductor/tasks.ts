@@ -70,7 +70,7 @@ export class Tasks {
       kind: old.kind, role: old.role, phase: later(old.phase, this.state.build().phase), title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
       place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id,
       ...(goesOn ? { copy: old.copy, base_commit: old.base_commit, files: old.files, model_ops: old.model_ops, tries: old.tries, done_failures: old.done_failures } : {}),
-      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
+      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON, ...(old.brief.not_run && old.outcome?.kind === 'done' ? { hand_in: true } : {}) } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
     });
   }
 }

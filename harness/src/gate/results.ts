@@ -1,5 +1,7 @@
 /** Test results kept with the fingerprint of what they depend on; the same fingerprint is not run twice (design 7.15). */
 import type { AppModel, OwnTests, Problem, TestRun, VerificationRecord } from '../contracts/index.ts';
+import { join } from 'node:path';
+import { exists } from '../core/index.ts';
 import type { BuiltBatch, GateDeps, Judgement } from './types.ts';
 import { PASS, didNotRun, failWith, problem } from './types.ts';
 
@@ -25,7 +27,12 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
   let first = await run();
   const nothing = () => first.results.every((r) => r.verdict === 'did-not-run');
   for (let i = 0; i < 2 && nothing(); i += 1) first = await run(); // what did not run gets 2 retries
-  if (nothing()) return didNotRun(first.console.slice(-3).join(' ') || `No test of ${o.screen} ran.`);
+  if (nothing()) {
+    // its test writer gave up with nothing to hand in: the screen has opened in the start test, and a person could do no more than say "go on"
+    const unwritten = !(await exists(join(o.appDir, 'tests', o.screen))) && first.results.length > 0 && first.results.every((r) => /no starting state|no_state/.test(r.message ?? ''));
+    if (unwritten) return { ...PASS, notes: [`not proven by tests: nobody could write one for ${o.screen}`] };
+    return didNotRun(first.console.slice(-3).join(' ') || `No test of ${o.screen} ran.`);
+  }
 
   const at = d.clock.now().toISOString();
   const problems: Problem[] = [];

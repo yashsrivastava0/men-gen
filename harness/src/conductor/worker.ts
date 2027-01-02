@@ -83,7 +83,10 @@ async function work(p: Parts, id: string, job: JobName, conversation: string, sa
     const base = await d.workspace.syncCopy(task, from);
     task = await tasks.patch(id, { base_commit: base, seen_revision: seen() });
   }
-  if (task.brief.let_go) task = await tasks.patch(id, {}, { let_go: false });
+  const finished = task.brief.hand_in === true && task.files.length + task.model_ops.length > 0;
+  if (task.brief.let_go) task = await tasks.patch(id, {}, { let_go: false, hand_in: false });
+  // its work was done and only a check could not run: the gate looks at it again before a model is asked anything
+  if (finished) return { kind: 'capped', why: 'handed in again as it stood', used: task.used, lastResults: [] };
   const model = await d.models.load(from);
   // whoever takes up begun work (after a move to a newer builder, a lost worker) hears how it stands; this conversation is the last in the list
   const begun = !saved && typeof task.brief.handover !== 'string' && task.files.length + task.model_ops.length > 0 ? task.conversations.at(-2) : undefined;
