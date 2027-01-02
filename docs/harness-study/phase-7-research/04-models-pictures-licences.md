@@ -99,6 +99,18 @@ A real, very young gateway. It works, but it saves nothing on models we already 
 - Whether an account with bought credits and no subscription counts as "free" is not said. Ask founders@experientiallabs.ai.
 - The owner can list models and prices without any key. Not tried here, since this machine may not reach that host: `curl -s https://api.experientiallabs.ai/api/models -o explabs-models.json`
 
+### Checked again after the owner's message (2027-01-02)
+
+The owner wants GPT-6 Luna through this gateway, free only. Read on [free models](https://docs.experientiallabs.ai/kb/free-models), the [Luna page](https://platform.experientiallabs.ai/models/gpt-6-luna), [credits](https://docs.experientiallabs.ai/kb/credits-and-billing) and the terms:
+
+- **Limits:** 10 requests a minute, 250,000 input tokens a minute, 1,000,000 tokens a day in and out, shared by the free core models (Luna, DeepSeek V4.1 Flash, Clef). New day at 00:00 UTC, 5:30 in India. Whether cached input counts is not said.
+- **It reads pictures**, uses tools and gives structured answers. The thinking level cannot be set.
+- **The name `gpt-6-luna:free` is not on these pages.** They call the model `gpt-6-luna` and keep the ending `:free` for promotions; `GET /v1/models` lists the spellings an account may use. A `:free` name is "refused with free_limit_reached after, never charged". The plain name may go on to credits if the switch "Keep going on credits" is on.
+- **Cost stands in the answer** as `usage.cost`, in dollars.
+- **Could cost by accident:** "Keep going on credits", auto-recharge, the gateway's web search (USD 0.007 a search).
+- **The price of free:** storage is on by default, and the terms (7.4) take a "worldwide, royalty-free, perpetual, irrevocable, transferable, and sublicensable license" to what is sent, with the right to sell it without names. It cannot be switched off on the free plan. So only pictures of our own test apps and a short question go there, never our prompts, blocks or a user's idea.
+- Unsplash's free level is 1,000 requests an hour ([developers](https://unsplash.com/developers)). Its [terms](https://unsplash.com/api-terms) (6) still demand that pictures load from its addresses, and call anything else "a material breach".
+
 ## How good are Meta's models, and what does USD 8 buy?
 
 ### Takeaway

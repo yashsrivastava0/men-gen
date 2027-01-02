@@ -17,6 +17,8 @@ Last rewritten: 2027-01-02. `git log --oneline -20` shows what came after.
 
 **Agent 5: phase 6, the first real app on Meta's models, is over.** What works, what does not, the cost and the owner's commands: [PHASE-6-REPORT.md](../harness-study/implementation/PHASE-6-REPORT.md). Its USD 10 are used up, so a further live run needs the owner's word. What needs one: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
 
+**Next: phase 7, apps that look designed.** Decided, not started: [PHASE-7.md](../harness-study/implementation/PHASE-7.md). It waits for the owner's word and runs on the Mac.
+
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
 ## Branches

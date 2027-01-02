@@ -1,208 +1,290 @@
 # Phase 7: apps that look designed
 
-Written 2027-01-02. **A proposal: it starts only on the owner's word.** This page is the brief for the session that builds it. The start message is at the end.
+Decided 2027-01-02, after the research in [phase-7-research/](../phase-7-research/). It replaces the first proposal of the same day (commit `a767754`). **Nothing of it is built yet.** The work starts on the owner's computer, on the owner's word, with the start message at the end.
 
 ![Today's coffee app beside the target](shots/phase7/today-and-target.jpg)
 
-The two screens on the left were built by the harness. The four on the right are **drawn by hand in HTML** to show the aim: fonts the harness already ships, and only shadows, gradients, patterns and vector drawings, no photos. The drinks' names and prices are the book's; some words, and most of the gym and plant text, are made up. They prove that the look is possible with what is installed. They do not prove that the harness can make it yet.
+*Left: two screens the harness built. Right: four drawn by hand in HTML as a direction. They are not the look to copy: the dark one with a glow and the one with soft cards on a gradient stand close to what AI tools always make.*
 
-## The goal
+## The plan in short
 
-Any book, of any category, becomes an app that looks as if a designer made it: one clear idea, composed screens, depth, real pictures or drawings, motion that explains. It holds on screen 50 as on screen 1, and with cheap models writing the screens.
+1. **The book brings the idea. The harness brings the craft.** Colours, shapes and compositions come from the app's own subject. Light, spacing, type, motion and every state come ready-made from the harness, once, for all apps.
+2. **First find out where the plainness comes from,** with one cheap live build of a book that has a design in it.
+3. **Then build in four layers:** a finish for every part, a shared frame for every page, 12 blocks, and 2 to 4 parts each app draws for itself.
+4. **Models stay a separate part.** Which model does which job is a few lines in one file. No block, prompt or check names a model.
+5. **Money:** at most USD 8 on Meta, 7.40 planned. No Anthropic. Two free judges from other makers.
 
-**The principle: move the taste out of the model and into the harness.** A cheap model is good at filling a well-made composition with the right data. It is bad at inventing one.
+## What we know now
 
-## Why the apps look plain
+**The coffee app was built from a book without a design.** It is the only app a real model has drawn so far. All its screens say "One column", "Nothing is kept". The gym and plant books are the same. The pictures of the gym, the bakery and Box by Box in `shots/` are practice stand-ins, not designs.
 
-Read in the code and the books on 2027-01-02. The libraries for effects and motion are installed already, so a missing library is not the main cause.
+**A full book of agent 3 is different.** Two exist, and no real model has ever built one:
 
-| # | Cause | Where |
+| Book | What it gives the harness |
+| --- | --- |
+| Morning Bread, 7 screens | 16 compositions, 17 movements, 77 moments. "The loaf as large as if it lay in front of one." Two loaves on white paper say "two" before the number is read |
+| Box by Box, 20 screens | 41 compositions, 39 movements, 157 moments. "One box is open, and all others lie shut behind it on one path" |
+
+So part of the plain look is the book's. The rest is ours:
+
+| # | Cause in the harness | Where |
 | --- | --- | --- |
-| 1 | **The instructions ask for plain.** "Motion: none of your own", one gradient or glass part a screen, three text sizes, "hairlines instead of boxes", an effect "is not worth it as decoration" | `src/context/prompts/screen.txt:23-30`, `kit.txt:25`, `skills/depth`, `skills/motion`, `skills/skia-and-effects`, `skills/no-slop`, `inputs/taste.txt` |
-| 2 | **Every screen worker copies a plain example.** Two finished screens of a tool-lending app stand in its context: a title and white boxes | `skills/build-a-screen`; picture: `shots/reference-app/SCR-002-shelf.png` |
-| 3 | **The test books are plain.** Coffee, gym and plant shop come from a script that gives every screen the layout "One column", with no moments and no movement. Coffee also says "Thin lines, no shadows" and "No photos". The layout skill says "Build that one". The Box by Box book has 19 different layouts, 75 moments and 17 movements for its 20 screens | `make_book.py` of each book, `screen_looks` in `records.json` |
-| 4 | **The ready parts are small.** Buttons, fields, rings, charts. No composed piece: no hero, no product stage, no timeline, no ticket. So each app's kit is drawn from zero | `template/frontend/base/api.txt` |
-| 5 | **The screens that set the bar are written by the cheapest model.** All later screens then copy them | `example: {model: builder}` in `config/settings.yaml` |
-| 6 | **No pictures.** Without a Pexels key nearly every drink gets the same cup | `src/tools/pictures.ts` |
-| 7 | **Nobody asks "is it good?"** The reviewer looks for faults, and "a clean screen gets no finding" | `src/context/prompts/reviewer.txt:29` |
+| 1 | The instructions ask for plain: "Motion: none of your own", one rich part a screen, three text sizes | `src/context/prompts/screen.txt`, `kit.txt`, skills `depth`, `motion`, `skia-and-effects`, `no-slop` |
+| 2 | Every screen worker copies two plain screens of a tool-lending app | `skills/build-a-screen` |
+| 3 | The ready parts are small (buttons, fields, rings). Nothing composed: no stage for an object, no large figure, no timeline, no ticket | `template/frontend/base/api.txt` |
+| 4 | The screens that set the bar are written by the cheapest model | `example` in `config/settings.yaml` |
+| 5 | No pictures without a key; nearly every drink gets the same cup | `src/tools/pictures.ts` |
+| 6 | Nobody asks "is it good?": "A clean screen gets no finding" | `src/context/prompts/reviewer.txt` |
+| 7 | The check for variety can be passed with new paint: fonts, colours and motion names are three of its seven points | `src/checks/look-variety.ts` |
 
-**A better model alone does not fix this.** In the coffee app the strong model already made the look and the kit. Outside evidence agrees: a test of 15 models, the strongest included, found them over 90% appropriate but far less varied than human designers (range 0.58 against 0.90) ([Design Creativity Bench](https://arxiv.org/abs/2610.11539); web pages, not phone apps).
+## What the five reference apps teach
 
-## What to build
+They are a measure of quality. Nothing of their look is copied. All 22 rules with their evidence: [01-reference-apps.md](../phase-7-research/01-reference-apps.md).
 
-### 1. Blocks: composed pieces, made once, very well
+| App | What carries over to any app | Where we put it |
+| --- | --- | --- |
+| Airbnb | **one thing leads and takes about 40% of the first view**; it runs off the edge and a sheet lies over it; rows cut off so that one sees there is more | blocks `ObjectStage`, `CutRow` |
+| Not Boring Camera | **one light for the whole app**: shadow, rim, drawing and pressed state agree; one control gets the full treatment, the others are ordinary | the finish; one signature part |
+| Apple Music | glass only on what floats, never on content; colour taken from the content; the next view grows out of what was touched | bar, tool discs, `Travel` |
+| Flighty | four styles of text carry eight facts; colour only means status; **bad news is the best designed screen**: what, how much, why, what next | `RichList`, `BadNews` |
+| Duolingo | one big moment for each main journey, the rarer the bigger; lists, settings and forms stay quiet | `Moment` with `rarity` |
 
-A new layer `template/frontend/blocks/` between `base` and the app's kit. A block is a finished **composition** with slots, its motion and its states inside. About 30, in six groups:
+**How one app becomes premium and serious and another playful:** not by its category. Four questions decide, and the answers stand in the book or are given once by the art director: What leads (a photo, an object, a figure, a map, words)? Is a row a choice (card) or a record (line)? How often is the act done and what does a mistake cost (how much motion)? Does the app bring good pictures? A trading app gets an exact figure, hairlines and status colours. A children's app gets an object, thick edges and stages.
+
+## The four layers
+
+### A. The finish: every part gets better at once
+
+In `template/frontend/theme` and `base`. No model writes any of it, and every app has it.
+
+| What | How (all of it runs on iPhone, Android and in the browser) |
+| --- | --- |
+| **Light and depth** | layered shadow with a light edge on top; two to four surface levels; soft linear and radial light behind; a soft ellipse under an object; paper grain where the look wants it. The dark look has levels of its own |
+| **Type** | the contrast follows what leads: a photo needs a title of 1.4 to 1.8 times the body, a figure 4 to 9 times. Digits of equal width; the unit lighter than the number. One or two new font families made for figures |
+| **Touch** | no overshoot after a tap (today every spring has it, `base/motion/motion.ts`), a little after a throw; a tick in the finger for real acts |
+| **Motion of a whole screen** | one clock: what leads, then title, then the rest, 40 ms apart, 320 ms in all, only on the first opening. Buttons work at once. Three characters as data: calm, precise, playful |
+| **Values** | figures roll, rings and bars grow from the old value, a chosen mark slides to its new place |
+| **From screen to screen** | one part, `Travel`: the touched picture grows into the next screen. Going back is a soft change at first |
+
+`Screen` must hand out its scroll position first, and `screenRoute.tsx` must stop drawing an empty view before the screen; both stand in the way today. Details and traps: [02-effects-and-motion.md](../phase-7-research/02-effects-and-motion.md).
+
+### B. The frame: what keeps 60 screens one app
+
+When a model writes 20 screens, the colours hold and the frame drifts. So the frame is made once and only filled in: top of the page, section title, form group, settings rows, the question before something is deleted, loading in the shape of the content, `Empty`, and `BadNews`. Settings, forms, empty pages and errors then cost nothing and look as cared for as the home screen.
+
+### C. Blocks: twelve, not thirty
+
+`template/frontend/blocks/`, between `base` and the app's own kit.
 
 | Group | Blocks |
 | --- | --- |
-| Tops | object hero, figure hero, editorial title, photo that collapses, map top |
-| Collections | feature carousel, media rows, poster grid, mixed-size grid, agenda by time, comparison tiles, board |
-| One thing | object stage with a sheet over it, fact tiles, picture pager, choice tiles with a drawing each |
-| Figures | big number with its change, ring, chart to drag along, week bars, heat calendar, progress track, ranking |
-| Actions | action bar with a live total, floating bar, swipe to confirm, message composer |
-| Moments | empty scene, success scene, ticket or receipt, error scene, first-start scene, loading in the block's own shape |
+| What leads | `ObjectStage` (object or photo, sheet over it, shrinks on scroll), `FigureLead` (label, number, unit, comparison), `WordLead` (very large words on a sign, a label, a sheet of paper) |
+| Collections | `RichList` (picture, name, line, value; as card, line or with the time at the left), `CutRow`, `Path` (steps or days on one way) |
+| Choosing and acting | `ChoiceTiles` (the chosen one differs in form, not only in colour), `ActionBar` (live total, or swipe to confirm) |
+| Figures | `Progress` (ring, bar, route, week of dots), `DragChart` |
+| Moments | `Moment`, `Ticket` (receipt, booking, label) |
 
-Rules:
+- **A block fixes the craft and leaves the idea open.** Inside: spacing, light, states, motion, large text, dark, less motion, screen reader, test IDs. Outside, as slots: the object, the picture, proportion, order, any content.
+- Each has two or three forms that differ in **structure**. Colour, corner, depth and light come from the look.
+- Code hands a worker only the 3 to 6 blocks its screen needs, not a catalogue.
+- **Nobody must use a block.** The book's composition wins. Where no block fits, the worker composes freely from `base`, and says so. That list decides which block is built next.
 
-- At least three variants each, different in **structure**, not in colour. The style family (2) decides which fit.
-- All colour, type, corner, depth and light come from the theme.
-- Every state is drawn: loading, empty, error, pressed, chosen, busy, off, long text, missing picture. Light, dark, text at 200%, less motion, slow phone, browser preview.
-- Each keeps test IDs, screen-reader labels and 44-point targets, as `base` does.
-- Only blocks may import the effect libraries. House rules HR-04, HR-23, HR-24 and HR-32 stay as they are for screens and kit.
+### D. Signature parts: what only this app has
 
-**Against sameness,** the danger of any parts list: each app also draws two to four **signature parts** of its own (its hero object, its main figure, its row). The kit worker's job changes from "draw 17 parts" to "choose and dress blocks, then draw the signature parts".
+Two to four parts for each app, drawn by the strong model from the book's idea: the loaves on white paper, the open box on its path. They may draw and move freely with the look's own values. The kit worker's job changes from "draw 17 parts" to "dress the frame and the blocks, then make the signature parts as well as you can".
 
-### 2. Style families: a whole visual world as data
+**This is the answer to "will everything look alike?"** The craft is shared. What leads, the composition, the signature parts, the palette and the pictures are not.
 
-`harness/styles/<name>.yaml`, eight to start: editorial, painted sign, night glow, soft daylight, precise instrument, playful, crafted material, photo-led. Each file sets, for light and dark separately:
+## What happens when, in a build
 
-- four surface levels (ground, sunken, raised, floating), a light and gradient recipe, a texture;
-- type scale and contrast, a font for figures;
-- depth, corners, density, icon style, how pictures are treated;
-- a motion character, the block variants that suit it, and what would spoil it.
-
-The art director starts from one, may mix in a second, and bends it to the idea of this app. Category gives **weights** in a data file (fintech leans to precise, meditation to soft daylight), never a fixed answer: two coffee apps must be able to look nothing alike. `look.set` gets the new fields, all optional, so old books still work. The variety check also compares family, hero form and row form.
-
-### 3. A screen plan before any screen is written
-
-Recipes as data, `harness/recipes/<family>.yaml`: two to four compositions for each kind of screen (start and sign-in, home, search, list, detail, form, wizard, checkout, tracking, dashboard, calendar, map, chat, activity, profile, settings, receipt). Each says what leads, which blocks in which order, what moves, and when not to use it.
-
-Code gives **every** screen a composition before the first worker starts, and the art director may change it:
-
-- The book's own layout wins when it says something. "One column", no moments and no movement counts as "no layout".
-- Two screens that follow each other in a journey do not share a composition unless they are the same kind.
-- A screen worker gets its recipe, the chosen blocks in full, and one finished example **of that recipe**. The tool-lending screens leave `build-a-screen`; what they teach about data, failures and test IDs stays, as a short code pattern.
-
-### 4. Motion inside the parts
-
-Workers do not write motion. They get it:
-
-| Moment | What happens |
-| --- | --- |
-| Touch | the thing gives, the phone ticks, the chosen mark slides to its new place |
-| A value changes | figures roll, bars and rings grow from the old value |
-| A list | rows arrive in turn once; a removed row closes its gap |
-| List to detail | the picture travels into the next screen |
-| Scrolling | the hero shrinks into the bar; pictures move a little slower |
-| Waiting | the block's own shape, then a soft change to the content |
-| Done | one success scene for each main journey |
-
-Ordinary motion stays under 250 ms, can be interrupted, and has a still form. **Limits to know:** the travelling picture works on iPhone and Android only. Reanimated has it from 4.8; the template's 4.7.1 has an experimental version behind a flag. The browser preview shows a plain change, so say so in the preview page.
-
-### 5. Pictures, one for each thing
-
-In this order: the owner's own files, photo search, a drawing of that very thing.
-
-- **Pexels** stays. It has **paused new keys**, so the owner's existing key matters.
-- **Pixabay** as a second source: free key, photos, illustrations and vectors. It asks that files be downloaded, which is how the harness works.
-- **Not Unsplash:** its API requires loading pictures from its own addresses, with a credit each time.
-- **A drawing job** (strong model, once an app): layered vector drawings with light and shadow, one for each thing or kind, in the family's style.
-- One treatment for all pictures of an app: crop, light, tint. Never one picture for more than a third of the rows.
-
-Made-to-order AI pictures are a later choice of the owner: they cost money for each picture.
-
-### 6. A judge of beauty, besides the judge of faults
-
-1. **Code measures the running page,** free: how full the first view is, largest against body text, surface levels, share of outlined boxes, repeated pictures, and the page's skeleton in grey against its neighbours. Does something move after a touch?
-2. **The reviewer compares pairs:** this screen beside the app's approved example and the owner's references. Which looks more finished, and what one change would close the gap? It must name a block, a variant or a value.
-3. **One round of improvement, and the best version is kept,** not the last. A version that breaks a test never wins.
-4. **The whole app on one sheet,** every ten screens and at the end: does screen 40 still belong, and is it made with the same care?
-
-Calibrate first: today's six coffee screens must fail the measures and the target picture must pass. AI judges are weak at taste (in [one study](https://arxiv.org/html/2603.14724) different judges hardly agreed), so the owner ranks 20 pairs once, and the judge counts only as far as it agrees.
-
-### 7. Books that carry design
-
-- Give the three test books real layouts, moments, movement and picture wishes, in each `make_book.py`.
-- `check` warns when every screen has the same layout or nothing moves.
-- Agent 3 is not changed in this phase. Write down what it should deliver.
-
-## Rules to loosen
-
-| Today | Becomes |
-| --- | --- |
-| One gradient, glass or mesh part a screen | One **rich surface** a screen is expected on main places and detail pages; lists and forms stay calm |
-| "Motion: none of your own" | Motion comes with the blocks; the screen names the moment |
-| Three sizes, not more | The family's scale, with one size clearly above the rest |
-| "One strong colour, used rarely" | One leading colour **and** its tones on surfaces; the main action still stands out |
-| "Hairlines instead of boxes", rows never in cards | The family decides the row form |
-| `no-slop`: a list of don'ts | Each "don't" gets a "do": the block or recipe to take instead |
-
-`inputs/taste.txt` is the owner's page: propose the new wording, change it after a yes.
-
-**Not loosened:** readable contrast, 44-point targets, large text, less motion, one main action, no colours or sizes typed into a screen, the limits on context size (`tests/unit/context/size.test.ts`).
-
-## Libraries
-
-| | Decision | Why |
+| Step of a build | Today | New |
 | --- | --- | --- |
-| Reanimated, gesture handler, SVG, blur, glass, gradient, mesh, haptics, Lottie | use fully, inside blocks | installed already |
-| [Reacticx](https://github.com/rit3zh/reacticx) (MIT, 163 parts) | copy and restyle single parts, with the licence notice | its source is meant to be copied; browser support is not stated, so test each |
-| Skia | only if a block cannot be made without it | its browser version is an extra download of about 2.9 MB |
-| [HeroUI Native](https://github.com/heroui-inc/heroui-native) (Apache 2.0) | no | turned down in phase 3: it brings its own palette and provider (decision B11) |
-| [enzomanuelmangano/demos](https://github.com/enzomanuelmangano/demos) | look, never copy | its licence forbids reuse |
-| 3D, heavy shaders | later | few apps need them; cheap Android phones suffer |
+| **Before: the book** | taken as it is | `check` says how much design the book has: full, or thin |
+| **0 and 1, code only** | skeleton | **the screen plan**: for each screen what leads, its blocks, its row form. Two screens that follow each other do not get the same build unless they are the same kind. From a full book it is read; for a thin one code draws two or three allowed plans for each screen and leaves out what the last apps used |
+| **2a, the look** | colours, fonts, shapes | the art director answers the four questions, picks one of the plans for each screen of a thin book, names the signature parts and lists the pictures |
+| **2b, shared parts** | the kit is drawn from zero | the frame and blocks are dressed, the signature parts drawn, all pictures fetched or made in one go, so that they match |
+| **3, the examples** | the cheapest model writes them | the strong model writes **three first drafts of the main screen with three different builds**; the best goes on. It also writes the first draft of the other examples; the cheap model finishes them. Then the owner's yes, as today |
+| **4, the screens** | one plain example to copy | each worker gets its plan, its blocks, **two** finished screens of this app that differ in build, and their picture. Code measures each screen |
+| **5, the whole app** | a reviewer looks for faults | the same, plus: sheets of six screens side by side, the judge, one round of improvement, the better version is kept |
+| **Previews** | the app in a phone frame | the same, and a page that shows light, dark, large text and the plain form for slow phones |
+| **6, wishes** | change a colour or a text | the same dials by chat: "calmer", "more depth", "other top" |
+| **7, the server** | | nothing changes |
+
+**Large apps, 20 to 60 screens:** the frame is shared (B), the plan is made for all screens at once, the two examples travel with every worker, and a sheet is looked at after every six screens, not at the end. No published method has been shown to hold over more than about 20 screens, so this must be seen, not believed.
+
+## Pictures
+
+One way for one kind of thing in an app; photos and drawings never mix in one list.
+
+1. **The owner's own files.**
+2. **Photos:** Pexels (ready), then Pixabay (small adapter). For real things: food, places, rooms.
+3. **Made pictures:** Meta's Muse Image 2, USD 0.01 each, at most 20 an app. For a set that must share one light, such as all drinks of a menu. First test with one picture whether it can leave the ground transparent.
+4. **Drawings:** the strong model draws the whole set in one go, with the look's light.
+5. **No picture** is better than a wrong one or the same one on every row.
+
+Each app gets a small page "Picture credits". **Unsplash stays out:** its rules demand that the picture loads from its own servers each time, with a credit beside each one, and an app we hand over cannot promise that. The other two are enough.
+
+## Who judges beauty
+
+AI judges see large differences (about 90% right) and guess on small ones (a little over 50%). Designers among themselves agree in 62% of cases. So:
+
+1. **Code measures first,** free: what leads and how large it is, too much empty space, cut or overlapping text, too many surface levels, the same picture again and again, two filled buttons, totals that do not match. These are limits, never points to collect.
+2. **Variety in grey:** the page's skeleton without colour is compared with earlier apps and with its neighbours. New paint no longer passes.
+3. **Two free judges from other makers than the builder** compare pairs: one Gemini account and GPT-6 Luna. First they answer what can be checked (what leads, can the main act be found, is the text readable, does the picture show the thing), then which one is more finished. Both orders; if they disagree, it is a tie. They only decide between very different drafts and reject clear losers.
+4. **Traps against decoration:** the same screen with added glow and badges goes in. A judge that prefers it is not used.
+5. **The owner** ranks 60 pairs once, about a quarter of an hour. Ten of them come twice. Then we know how far each judge may be trusted.
+
+## Models, keys and money
+
+**Switching models is easy today, and stays so.** Tried on 2027-01-02 in practice mode: a file of a few lines put Claude Sonnet on the look and the parts, Meta on the rest and Gemini on the review, with no change in the code. This phase adds:
+
+- ready mixes in `harness/config/mixes/`, used with `--settings`: `meta-free-judges.yaml` for this phase; `meta-sonnet.yaml` and `luna-sonnet.yaml` for later, when the owner wants them;
+- one row for Experiential Labs in `src/models/vendors.ts` and its record in `config/models.yaml`;
+- a model record may carry limits: requests a minute, requests a day, tokens a day;
+- a test that no block, recipe, prompt or check names a model.
+
+| Job | First | If it fails |
+| --- | --- | --- |
+| The layers A to C | the coding session, by hand, once | |
+| Look, kit, signature parts, drawings, first drafts | Muse Spark 1.3 | Muse Ember 1.1 |
+| Finishing screens, tests, data, repairs | Muse Ember 1.1 | Muse Spark 1.3 |
+| Judging pairs and sheets | Gemini 3.8 Flash and GPT-6 Luna, both free | no judge; code and the owner decide. **Never a paid model by itself** |
+| Made pictures | Muse Image 2 | a drawing |
+
+**Gemini: one account, no rotation.** The four keys work, but Google's terms say "You agree to, and will not attempt to circumvent, such limitations" ([2(d)](https://developers.google.com/terms)), and limits count "per project, not per API key". Switching to the next account when one is used up is just that, and Google may close access without notice. We do not need it: a judge takes one request for a pair. On 2027-01-01 a free account gave 20 requests a day for each of the larger models, and a six-screen app needs about 14 by my count. Only the owner's 60 pairs need more, 120 requests in both orders: Luna does them in a day, Gemini spread over some days. If it gets tight, paid use of one account costs about USD 0.10 to 0.20 an app (estimate), and then nobody at Google reads along.
+
+**GPT-6 Luna, free only,** by the owner's rules:
+
+- Ask `GET /v1/models` first. Use only the name `gpt-6-luna:free`. Their pages do not show that name for Luna; if it is not in the list, stop and say so, and do not take the plain name.
+- At most 10 requests a minute and 1,000,000 tokens a day. That is about 200 pairs, but only a twelfth of one build (clean run 6 read 12 million tokens). So Luna judges; it cannot build for free. No thinking level is sent. No web search of theirs.
+- If an answer's `usage.cost` is above zero, the model is switched off at once. At `free_limit_reached` it stops until 5:30 in the morning, Indian time.
+- On their website "Keep going on credits" and auto-recharge must be off. Only the owner can see that.
+- **The price of free:** their terms take a permanent right to store and sell what is sent, without names, and it cannot be switched off on the free plan. So Luna sees two pictures of our own test apps and a short question. Never our prompts, our blocks or a user's idea. For free Gemini the same: Google's people may read it.
+
+**Not used for building:** Groq and OpenRouter free (their limits stop a build after a screen or two), Anthropic (the owner's word; one line brings it back).
+
+**Meta, at most USD 8.** Estimates: the harness's own formula (coffee 1.34, Morning Bread 1.68, Box by Box 2.89 for a whole build), corrected by what the two coffee runs really cost (1.03 and 1.30; 0.65 and 0.97 until all screens stood).
+
+| Live run | USD |
+| --- | --- |
+| 0. Morning Bread with today's harness, until all screens stand: the "before" | 1.30 |
+| 1. Drawing test: the same 12 objects by Spark and Ember, and six made pictures | 0.15 |
+| 2. Four coffee screens under three settings: today's rules, loosened rules, with blocks. The owner ranks them without knowing which is which | 0.20 |
+| 3. Morning Bread with the new harness: the "after" | 1.40 |
+| 4. The thin coffee book twice, only the look and the main screen: do the two look related? | 0.30 |
+| 5. An app of an unfamiliar kind, with sign-in, from the idea to the database, and three changes by chat. It also closes what phase 6 left unseen | 2.15 |
+| 6. Box by Box, 20 screens, until all screens stand | 1.90 |
+| **Planned** | **7.40** |
+| Left for a second try | 0.60 |
+
+That is tight, so a run starts only when the one before was good. If it must be 7, run 5 ends at its first preview, without the database (0.40 less). Each build gets `--max-usd`. The harness stops Meta at USD 5 over all builds of one computer (`budget.vendor_total`): raise it to what `data/harness/spend.jsonl` shows for Meta plus 8.
+
+**What an app may cost afterwards:** six screens at most USD 1.60 on Meta, against 1.03 today.
 
 ## Order of work
 
-Each step ends with pictures in `shots/phase7/` and a commit. Practice mode is free; nothing live before step 5.
+Everything is free except what the table above names. A step is done when it was seen. Each ends with pictures in `shots/phase7/`, a commit and a push to `main`.
 
-1. **Proof by hand.** In the real template: 8 blocks, 3 families, and four screens each of coffee, gym and plants. Record the motion. **Stop: the owner looks at it and says yes or no.** If these do not look premium, nothing after them will.
-2. **The cheap fixes:** the three books, the loosened rules, the first example screen on the strong model, `anchor_picture: true` (each screen worker then sees the approved example as a picture).
-3. **The rest of the blocks and families,** recipes and the screen plan.
-4. **Pictures, the measures, the pair review.**
-5. **Live:** coffee, gym and plants with the default models. Then the same coffee book in three families, and a 20-screen book in practice.
+| Step | What | Done when |
+| --- | --- | --- |
+| **0. Before** | live run 0, no change in the code | 7 screens stand; one sheet beside the book's own descriptions; a list: what the book asked for and did not get, and why |
+| **1. By hand** | layer A, the frame, `ObjectStage`, `FigureLead`, `RichList`, `ChoiceTiles`, `ActionBar`, `Moment`, `Travel`. With them 12 screens in the real template: coffee (before and after), gym, and **a household money app that has no pretty picture to lean on**. For each: the main page, one thing, a form, and settings or an error | the owner sees them in the browser, light and dark, with recordings and "before and after", and hears what still looks weak. **Stop for the owner's yes** |
+| **2. Into the harness** | the screen plan, the new fields of the look, blocks in the worker's task, two examples, three drafts, the loosened rules, `check` for thin books, the variety check in grey | practice builds of coffee, Morning Bread and the plant shop run to the end; every earlier test passes; the limits on context size hold |
+| **3. The other blocks, pictures, judge** | live runs 1 and 2 first: if the blocks do not win, stop and tell the owner. Then the remaining six blocks, Pixabay, made pictures, the measures, the judge, the page with 60 pairs, the mixes and limits | the owner has ranked; the judges are measured against the owner |
+| **4. Live** | runs 3 to 6, in this order; what is weak is repaired in the harness, never in the app | the table "Done means" |
+| **5. Write it down** | what worked, what each part cost, what was dropped | the report |
+
+If step 0 shows that a full book already gives a beautiful app, step 1 shrinks and the books of agent 3 become the main lever. That is why it comes first.
+
+## Rules that change
+
+| Today | Becomes |
+| --- | --- |
+| "Motion: none of your own" | motion comes with the parts; the screen only names the moment |
+| One gradient, glass or mesh part a screen | one clear subject leads; a rich surface is right where it carries that subject; lists and forms stay calm |
+| Three sizes, not more | the scale follows what leads |
+| "Hairlines instead of boxes", rows never in cards | a choice is a card, a record is a line |
+| `no-slop`, a list of don'ts | for each "not this" a "but this" |
+| Two plain screens of another app to copy | two screens of this app; what the old ones teach about data and failures stays as short code |
+
+`inputs/taste.txt` is the owner's page: new wording is proposed and changed after a yes.
+
+**Not loosened:** readable contrast, 44-point targets, large text, less motion, one main action, no colour or size typed into a screen, the limits on context size.
 
 ## Done means
 
-Each line must be **seen**.
-
 | # | Done when |
 | --- | --- |
-| D1 | The owner calls the three live apps premium, on a phone, beside their reference pictures |
-| D2 | One book in three families gives three apps that do not look related, also in grey |
-| D3 | Three apps of one category do not look like one template |
-| D4 | In a 20-screen app, no screen falls below the measures, settings and errors included |
-| D5 | Every state of every block is seen in light, dark, large text and with less motion |
-| D6 | Scrolling and transitions stay smooth on a cheap Android phone |
-| D7 | All earlier tests pass; a six-screen app costs at most twice today's USD 1.03 |
+| D1 | The owner calls Morning Bread, the unfamiliar app and the 20-screen app premium, on a screen beside the "before", and for at least one of them on a phone |
+| D2 | The same thin book started twice gives two looks and two main screens that do not look related, also in grey (live run 4) |
+| D3 | In the 20-screen app no screen falls below the limits, and the owner does not find settings, forms or errors worse than the home page |
+| D4 | Every state of every block was seen: loading, empty, error, pressed, chosen, off, long text, no picture; light, dark, large text, less motion |
+| D5 | The unfamiliar kind of app, chosen after the blocks are finished, is as good as the others |
+| D6 | It is smooth on a cheap Android phone. Without such a phone this line says "not run" |
+| D7 | All earlier tests pass; six screens cost at most USD 1.60 on Meta |
+| D8 | Another mix of models is one file, and a test proves that nothing else knows their names |
 
-## Money and models
+## What I took from the two proposals, and what not
 
-- Steps 1 to 4 need no harness money. Step 5: about USD 4.50 on Meta for the three apps once, estimated from the coffee run (1.03) and the harness's own formula for the other two. **Ask for USD 8** to leave room for a second try. The shipped Meta limit is USD 5 in all.
-- The first example screen on the strong model: about USD 0.30 to 0.50 more an app (estimate), against 0.02 now. It is the best place for a better model, because every later screen copies it. The drawing job is second, the pair review third.
+| Idea | Decision | Why |
+| --- | --- | --- |
+| About 30 blocks, three variants each | **12 blocks and a frame** | 90 choices confuse a cheap model and take long to make well. More come when a real book needs them |
+| Eight style families | **no** | a family named by its effect ("night glow") becomes a template. The four questions and the app's own subject do the work |
+| A style for each category | **no** | two coffee shops must be able to differ, and no kind of app is locked in |
+| Recipes for each kind of screen | **yes, as roles** | what leads and what follows, not a fixed order of blocks |
+| Motion and depth made once, free for cheap models | **yes, the core** | layers A and C |
+| Pair comparison, one round, best kept | **yes** | the best supported part of the research |
+| 20 pairs from the owner | **60** | with 20, a judge that is right 70% of the time fails the test more often than it passes |
+| Twelve hand-made screens in light and dark with recordings | **yes, other apps** | with settings and errors among them, and one app without a pretty picture |
+| An unfamiliar category in the live test | **yes** | chosen last, so that nobody builds for it |
+| No Mobbin, no costly pictures | **yes** | |
+| Copying parts of Reacticx | **hardly** | it is built on Skia |
 
-## For the owner
+**Later, not now:** Skia (2.9 MB more in the browser), Rive (a clean file needs a paid plan), 3D and shaders, blur on Android, newer shared transitions on the phone (needs Reanimated 4.8.1 and a phone to test), changes to agent 3.
 
-1. **Yes or no to this phase,** and to the budget for step 5.
-2. **10 to 20 screenshots of apps you find premium,** from different categories, and a few screen recordings. None are in the repository. This is the only way the harness can learn your taste.
-3. **Your Pexels key,** if you have one, in `.env` on the Mac as `PEXELS_API_KEY`; or a free Pixabay key.
+## What may go wrong
 
-## From the outside design review
+- **Nobody has shown that blocks make cheap models' apps more beautiful;** only that more of them work (3% to 70% in one test). Live run 2 tests just that for USD 0.20, before the other six blocks are built.
+- **Nothing here was seen on a phone.** The browser preview always shows full effects, a cheap Android phone does not.
+- **The contrast check goes blind** where a parent has a background picture or gradient (`src/trial/measure.ts:100`). Light lies on a layer of its own, behind the content.
+- **The strong model is not very original** (11th of 15 in one test). If its looks resemble each other, try Gemini 3.8 Flash as art director: one line.
 
-The owner sent a review by another AI, made from screenshots (overall 4.5 of 10). It matches the causes above. Taken from it: whole-app consistency over 20 to 60 screens, every state designed, the test in grey, category as a leaning and not a rule, dark mode as its own design. Confirmed in the code: its suspicion that a parts list and earlier screens anchor the model. Not taken: its scores as a goal (they are one opinion), and 3D or shaders now.
+## What needs the owner
+
+1. Yes or no to this plan, and whether the USD 8 for Meta are new money. Phase 6 spent 10.16.
+2. After step 1: look, and say yes or no. After step 3: 60 pairs, a quarter of an hour.
+3. On the page of Experiential Labs: "Keep going on credits" and auto-recharge off.
+4. If there is time: 10 screenshots of apps you find premium, and short recordings on your phone of the five reference apps in motion. Nobody here could see them move.
 
 ## Start message
 
-Paste this into a new session:
+Paste this into a new session on the Mac:
 
 ```text
-Read docs/harness-study/implementation/PHASE-7.md: it is your brief. I said yes to it.
+Read docs/harness-study/implementation/PHASE-7.md: it is your brief, and I said yes to it. Read the notes in
+docs/harness-study/phase-7-research/ only where a step needs them.
 
-Goal: every app the harness builds, of any category, must look as if a designer made it: a clear idea of its own,
-composed screens, depth, real pictures or good drawings, and motion that explains. Put the taste into the harness
-(blocks, style families, screen recipes, a judge of beauty), so that cheap models get it for free.
+Do steps 0 and 1, then stop and show me.
 
-Do step 1 only, then stop and show me: 8 blocks, 3 style families, and four screens each of the coffee, gym and plant
-apps, by hand, in the real template, running in the browser. Take pictures in light and dark and record the motion.
-Aim at least as high as shots/phase7/today-and-target.jpg. Use my reference pictures if I gave any: take the quality,
-never the design.
+Step 0 is live: Morning Bread with today's harness, with no change in the code, at most USD 1.70, until all screens stand:
+press Ctrl+C once when it says "Phase 5". Before it, set budget.vendor_total for Meta to what data/harness/spend.jsonl already shows plus 8 dollars. Show me one
+sheet of the 7 screens beside what the book asked for, and say what was lost and why.
 
-Before you show me, compare your screens with the target side by side, name the three weakest things, and fix them.
-Tell me honestly what still looks generic. No live model calls, no changes to agents 1 to 4. Work on main, in small
-commits. Keep every existing check green; where a house rule stands in the way, follow the table "Rules to loosen".
+Step 1 is by hand and free: the finish, the frame, six blocks and Travel in the real template, and twelve screens with
+them (coffee, gym, a household money app). Light and dark, recordings of the motion, before and after. Compare them
+with the rules in 01-reference-apps.md, name the three weakest things, and fix them before you show me. Say honestly what
+still looks generic and which parts a cheap model can only fill in.
+
+Only Meta's models, no Anthropic. One Gemini account. Never print a key. Repair the harness, never a generated app.
+Work on main in small commits and keep every check green.
 ```
 
-## Sources
+The commands for step 0, from `harness/`:
 
-[Zoom transition in Expo](https://docs.expo.dev/router/advanced/zoom-transition/) (iOS 18 and later only) · [shared elements in Reanimated](https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview) · [Pexels API](https://www.pexels.com/api/) · [Pixabay API](https://pixabay.com/api/docs/) · [Unsplash API terms](https://unsplash.com/api-terms) · [Skia in Expo](https://docs.expo.dev/versions/v58.0.0/sdk/skia/) · [Anthropic's frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design) · [Design Theater](https://arxiv.org/abs/2607.22928): about a quarter of what AI design tools said about their design was not in the result, so judge the picture, never the description
+```bash
+node src/cli/main.ts check ../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJ73DC7FVQ8MSTWVDV9C6Y/book --country DE --currency EUR --allow-unverified-hash
+```
+
+```bash
+LLM_MODE=live node src/cli/main.ts build ../docs/spec-agent/outputs/stand-in-2026-12-25/run_01MAPJ73DC7FVQ8MSTWVDV9C6Y/book --country DE --currency EUR --allow-unverified-hash --max-usd 1.70 --answers yes
+```
