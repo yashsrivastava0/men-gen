@@ -6,7 +6,7 @@ import { DEVICES, contextOptions } from './browser.ts';
 import type { WebDevice } from './browser.ts';
 import { problem } from './common.ts';
 import type { TrialDeps } from './common.ts';
-import { shootElement } from './element.ts';
+import { NOT_THE_APP, shootElement } from './element.ts';
 import { front, go, idle, listen, loadState, openApp, rootOf, usersFor, valuesFor } from './drive.ts';
 import type { Ears } from './drive.ts';
 import { measureScreen } from './measure.ts';
@@ -76,7 +76,7 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       if (!o.words_only) {
         const gallery = o.screen === GALLERY;
         if (o.full_page || gallery) await growToContent(page, rootIdOf(o.screen), DEVICES[device].width, gallery ? GALLERY_TALLEST : TALLEST);
-        const shotOf = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
+        const shotOf = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled', style: NOT_THE_APP });
         const raw = gallery ? await inColumns(shotOf) : shotOf;
         const side = deps.config.settings.pictures.max_side_px;
         const png = await sharp(raw).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).png().toBuffer();
