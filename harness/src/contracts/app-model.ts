@@ -83,6 +83,7 @@ export interface FieldRecord {
   seen_by: string;
   formula: string;
   example: string;
+  fill?: unknown; // what rows saved before this field get; only of a field that was added later
   by: By;
 }
 

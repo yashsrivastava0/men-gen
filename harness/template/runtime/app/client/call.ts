@@ -62,6 +62,8 @@ export function signedInUser(spec: CallSpec, value: unknown, flagged = false): s
   if (value === null || typeof value !== 'object') return null;
   if (flagged ? !spec.signsIn : spec.signIn || !spec.writes) return null;
   const v = value as Values;
+  const said = spec.personIn?.split('.').reduce<unknown>((at, name) => (at as Values | null | undefined)?.[name], v);
+  if (typeof said === 'string' && said) return said;
   if (typeof v.user_id === 'string' && v.user_id) return v.user_id;
   for (const name of ['me', 'user']) {
     const id = (v[name] as Values | null | undefined)?.id;

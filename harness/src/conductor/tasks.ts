@@ -1,7 +1,11 @@
 /** Makes task records and changes them. A change is always read, patched and saved without a wait in between. */
 import type { Clock, RoleDefinition, RoleName, StateStore, TaskRecord } from '../contracts/index.ts';
+import { PHASES } from '../contracts/names.ts';
 import { newId } from '../core/index.ts';
 import { byKey, type NewTask, type View } from './decide/view.ts';
+
+/** Work begun ahead of its phase (the tests of the other screens) stays in its own: the phase of today would wait for it. */
+const later = (a: TaskRecord['phase'], b: TaskRecord['phase']): TaskRecord['phase'] => (PHASES.indexOf(a) > PHASES.indexOf(b) ? a : b);
 
 const HANDED_ON = 'An earlier worker wrote the files in your folders and was stopped by something that was not its fault. Look at them, finish what is missing and call done. Do not start anew.';
 
@@ -63,10 +67,10 @@ export class Tasks {
     if (!['done', 'placeholder', 'failed', 'cancelled'].includes(old.status)) await this.patch(id, { status: 'cancelled', holds_lease: false, ...(goesOn ? { copy: null } : {}) });
     const { started_at: _s, strong: _t, blocked_by: _b, by_user: _u, unrun: _r, handovers: _h, give_up: _g, used_before: _ub, placeholder: _p, handover: _ho, backup: _bk, try3: _t3, replay: _rp, own: _o, kept: _k, last_tests: _lt, gate_saw: _gs, as_is: _ai, open_tests: _ot, not_run: _n, ...brief } = old.brief;
     return this.fromPartial({
-      kind: old.kind, role: old.role, phase: this.state.build().phase === old.phase ? old.phase : this.state.build().phase, title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
+      kind: old.kind, role: old.role, phase: later(old.phase, this.state.build().phase), title: old.title, screen: old.screen, screens: old.screens, group: old.group, area: old.area,
       place: old.place, depends_on: old.depends_on, lease: old.lease, change: old.change, retry_of: old.id,
       ...(goesOn ? { copy: old.copy, base_commit: old.base_commit, files: old.files, model_ops: old.model_ops, tries: old.tries, done_failures: old.done_failures } : {}),
-      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
+      brief: { ...brief, key: `${base}~${n}`, ...(goesOn ? { let_go: true, handover: HANDED_ON, ...(old.brief.not_run && old.outcome?.kind === 'done' ? { hand_in: true } : {}) } : {}) }, // `let_go`: first it is looked up whether others wrote the same files since
     });
   }
 }

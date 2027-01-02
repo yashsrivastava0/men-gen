@@ -27,6 +27,9 @@ export interface RequestServiceMore extends RequestService {
   frozen(): Promise<Frozen[]>;
 }
 
+/** Not an answer: the request stays open, and the same words find it again (`again` in make). */
+const PAUSED = 'The build was paused while you waited. This is still being made: make the same request again.';
+
 export function createRequests(deps: ChangesDeps): RequestServiceMore {
   const { state, clock, config } = deps;
   const waiters = new Map<string, (r: RequestRecord) => void>();
@@ -197,14 +200,22 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const stop = new AbortController();
     const both = AbortSignal.any([signal, stop.signal]);
     const reply = new Promise<RequestRecord>((resolve) => waiters.set(r.id, resolve));
+    // a worker that waits is in the middle of a turn: without this a paused build only ended when the time was up
+    let quit = (): void => {};
+    const paused = new Promise<RequestRecord>((resolve) => {
+      const look = (): void => { if (state.build().status === 'paused') resolve({ ...(get(r.id) ?? r), status: 'timeout', answer: PAUSED, revision: null }); };
+      quit = state.subscribe(look);
+      look();
+    });
     const late = clock.sleep(Math.max(0, limitMs - age(r)), both).then(async () => {
       const last = get(r.id) ?? r;
       if (isOpen(last)) await finish(last, 'timeout', `It took longer than ${config.settings.request.timeout_min} minutes. ${useInstead(r.items.map(nameOf).join(', '))}`);
       return get(r.id) ?? last;
     });
     try {
-      return await Promise.race([reply, late]);
+      return await Promise.race([reply, late, paused]);
     } finally {
+      quit();
       waiters.delete(r.id);
       stop.abort();
       late.catch(() => undefined); // the timer was stopped on purpose

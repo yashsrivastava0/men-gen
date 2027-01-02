@@ -27,13 +27,24 @@ export function testFoldersFor(files: string[]): string[] {
   return [...out].sort();
 }
 
-/** Call areas with a handler that is still the empty start: what their tests ask for is not built yet (design 7.3). */
-async function unwrittenAreas(appDir: string, isStub: (source: string) => boolean): Promise<Set<string>> {
-  const out = new Set<string>();
+/** Calls whose handler is still the empty start, by area: what their tests ask for is not built yet (design 7.3). */
+async function unwrittenCalls(appDir: string, isStub: (source: string) => boolean): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
   for (const f of await listFiles(join(appDir, 'shared/calls'))) {
-    if (f.endsWith('.ts') && isStub(await readFile(join(appDir, 'shared/calls', f), 'utf8'))) out.add(f.split('/')[0]!);
+    if (f.endsWith('.ts') && isStub(await readFile(join(appDir, 'shared/calls', f), 'utf8'))) out.set(f.split('/').at(-1)!.replace(/\.ts$/, ''), f.split('/')[0]!);
   }
   return out;
+}
+/**
+ * Is a failed test of a call waiting? When its own area has an unwritten handler, and when its file also uses a call of
+ * another area that has one: it signs in or books through that call, and who writes this area may not write that one.
+ */
+async function waitsFor(appDir: string, path: string, unwritten: ReadonlyMap<string, string>): Promise<boolean> {
+  const area = callArea(path);
+  if (!area || !unwritten.size) return false;
+  if ([...unwritten.values()].includes(area)) return true;
+  const source = await readFile(join(appDir, path), 'utf8').catch(() => '');
+  return [...unwritten.keys()].some((name) => new RegExp(`['"]${name}['"]`).test(source));
 }
 const callArea = (test: string): string => /^tests\/(?:generated\/)?calls\/([^/]+)\//.exec(test)?.[1] ?? '';
 
@@ -129,16 +140,17 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   }
   const problems: Problem[] = [];
   let waiting = 0; let ran = 0;
-  const unwritten = await unwrittenAreas(o.appDir, o.isStub);
+  const unwritten = await unwrittenCalls(o.appDir, o.isStub);
   for (const file of answer.testResults) {
     const path = relative(o.appDir, file.name).split(sep).join('/');
+    const waits = await waitsFor(o.appDir, path, unwritten);
     if (!file.assertionResults.length && file.status === 'failed') problems.push(problem('unit', path, null, `The test file did not start: ${plain(file.message ?? '')}`));
     for (const t of file.assertionResults) {
       if (parts.length && !ofParts(parts).test(t.fullName)) continue; // another part, which nobody asked about
       const noCall = noCallIn(t.failureMessages ?? []);
       const message = `${noCall ? `${noCall} It said: ` : ''}${plain(t.failureMessages?.[0] ?? '')}`;
       // a test asserts on what the call answers, not on why: an unwritten handler is known from its file
-      if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && (unwritten.has(callArea(path)) || /not[ _]built/i.test(message)))) { waiting += 1; continue; }
+      if (/^(pending|todo|skipped|disabled)$/.test(t.status) || (t.status === 'failed' && (waits || /not[ _]built/i.test(message)))) { waiting += 1; continue; }
       ran += 1;
       if (t.status === 'failed') problems.push(problem('unit', path, null, `${t.fullName}: ${message}`, { symbol: t.fullName }));
     }

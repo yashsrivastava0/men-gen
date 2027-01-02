@@ -24,7 +24,7 @@ export const USAGE: Record<string, string> = {
 };
 const SAYS: Record<string, string> = {
   check: 'reads the book and this computer, builds nothing',
-  build: 'builds the app and opens its page',
+  build: 'builds the app and gives the address of its page',
   resume: 'goes on with a paused or stopped build',
   status: 'where a build is',
   approve: 'says yes to what is asked: the example screens or a preview (the first one builds the backend)',

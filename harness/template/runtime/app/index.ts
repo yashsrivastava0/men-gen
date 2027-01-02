@@ -10,7 +10,7 @@ export type { Outcome } from './client/action';
 export { newMark } from './client/marks';
 export { shared, useShared } from './state/shared';
 export { session, signInEnded, atNextStart } from './state/session';
-export { clock, trackMotion } from './time/clock';
+export { clock, partTimer, trackMotion } from './time/clock';
 export { useInternet, useToday, awaySince } from './time/hooks';
 export { log } from './log/log';
 

@@ -147,9 +147,24 @@ function ownLooks(file: SourceView, ctx: RuleContext): Problem[] {
   return out;
 }
 
+/** The groups of a page closer than one step run into each other: a form whose cards, stepper and fields stood 4 points apart. */
+function crowded(file: SourceView): Problem[] {
+  const out: Problem[] = [];
+  walk(file.sf, (n) => {
+    if (!(ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) || !ts.isIdentifier(n.tagName) || n.tagName.text !== 'Screen') return;
+    for (const a of n.attributes.properties) {
+      if (!ts.isJsxAttribute(a) || keyOf(a.name) !== 'gap' || !a.initializer || !ts.isJsxExpression(a.initializer) || !a.initializer.expression) continue;
+      const gap = a.initializer.expression;
+      if (ts.isNumericLiteral(gap) && Number(gap.text) < 1) out.push(at(file, 'HR-36', a, `gap={${gap.text}} sets the groups of the page on top of each other. Give Screen gap={2}, or gap={1} above a list, and put what belongs together into a Column with gap={0.5}.`));
+    }
+  });
+  return out;
+}
+
 const OWN_BAR = /^(App|Screen|Top|Page|Custom|My)?(Header|HeaderBar|AppBar|NavBar|NavigationBar|TopBar|TabBar|BottomBar|BottomTabs|Navigator)$/;
 
 export const lookRules: HouseRule[] = [
+  { id: 'HR-36', covers: ['screen'], what: 'groups of a page that stand on top of each other', find: crowded },
   { id: 'HR-04', covers: DRAWN, what: 'a raw colour, size, font, radius or shadow', find: rawLook },
   { id: 'HR-05', covers: DRAWN, what: 'a class name the theme has not', find: (f, c) => classNames(f, c.classes) },
   {
@@ -176,6 +191,44 @@ export const lookRules: HouseRule[] = [
     },
   },
   { id: 'HR-32', covers: ['screen'], what: 'a part with a second look', find: ownLooks },
+  {
+    // one worker took the coloured top off its main place, and every screen after it copied that
+    id: 'HR-34', covers: ['screen'], what: 'a main place without the top of the look',
+    find: (f, c) => {
+      const main = Object.values(c.model.roles).some((r) => r.main_places.includes(c.screen?.id ?? ''));
+      if (!main || c.model.look.top?.style !== 'band') return [];
+      const out: Problem[] = [];
+      walk(f.sf, (n) => {
+        if (!ts.isJsxAttribute(n) || !n.initializer || !ts.isJsxExpression(n.initializer) || !n.initializer.expression) return;
+        const given = n.initializer.expression;
+        const of = n.parent.parent;
+        if (!(ts.isJsxOpeningElement(of) || ts.isJsxSelfClosingElement(of)) || !ts.isIdentifier(of.tagName) || of.tagName.text !== 'Screen') return;
+        if (keyOf(n.name) === 'band' && given.kind === ts.SyntaxKind.FalseKeyword) out.push(at(f, 'HR-34', n, 'Every main place has the coloured top of the look, so the places belong together. Remove band={false}: the top, its drawing and its pattern stand there by themselves.'));
+        if (keyOf(n.name) === 'header' && ts.isObjectLiteralExpression(given) && !given.properties.some((x) => ts.isSpreadAssignment(x) || (x.name && keyOf(x.name) === 'large'))) out.push(at(f, 'HR-34', n, 'This is a main place, and its title stands in the coloured top of the look like that of the others: add large: true to header.'));
+      });
+      return out;
+    },
+  },
+  {
+    id: 'HR-35', covers: ['kit'], what: 'a part that does not carry its test ID',
+    find: (f) => {
+      if (!f.path.startsWith('frontend/kit/')) return [];
+      const out: Problem[] = [];
+      walk(f.sf, (n) => {
+        if (!ts.isFunctionDeclaration(n) || !n.name || !n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
+        const given = n.parameters[0]?.name;
+        if (!given || !ts.isObjectBindingPattern(given)) return;
+        const own = given.elements.find((e) => ts.isIdentifier(e.name) && e.name.text === 'testID');
+        if (!own) return;
+        let carried = false; // on an element as it is, or handed on (to a function, in an object, with a name of its own)
+        walk(n, (x) => {
+          if (ts.isIdentifier(x) && x.text === 'testID' && x.parent !== own && !ts.isTemplateSpan(x.parent) && !(ts.isJsxAttribute(x.parent) && x.parent.name === x) && !ts.isPropertySignature(x.parent)) carried = true;
+        });
+        if (!carried) out.push(at(f, 'HR-35', own, `${n.name.text} takes a testID and puts it on nothing, so no test finds the part. Give the outermost element testID={testID}; its inner parts keep names like \`\${testID}.text\`.`));
+      });
+      return out;
+    },
+  },
   {
     id: 'HR-23', covers: DRAWN, what: 'motion outside the app\'s motion styles',
     find: (f) => {

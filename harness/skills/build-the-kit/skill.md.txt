@@ -72,8 +72,9 @@ States, each drawn on purpose
 
 Views for a whole screen
 - Loading: the shape of the content in quiet tone, no spinner in an empty page. Show it only when nothing is known yet.
-- Empty: one line about what this place will hold, one button to begin. A small drawing in the app's style, if the look has one.
+- Empty: one line about what this place will hold, one button to begin, and a drawing in the app's own hand.
 - Error: what did not work, what the person can do now, a button to try again. No code numbers.
+- Both stand ready in base: <Empty testID text action drawing={…} /> and <CouldNotLoad testID text again drawing={…} />. Wrap them and give them this app's drawing (the cup, the slip); do not build them anew out of a Column and a line of text.
 
 The bar of the main places (PlaceBar, TabBar, BottomBar or NavigationBar)
 - Its stub is a whole bar already. Give each place its sign and let the ready Bar draw it: it has the form the look chose (strip or floating pill), keeps clear of the lower edge and holds large text.

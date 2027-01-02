@@ -69,7 +69,7 @@ const CHECKS: readonly [codes: string, when: RegExp | null, words: string][] = [
   ["V-05", /names action/, "A step of a journey needs a button that its screen does not have yet"],
   ["V-05 V-44", null, "A journey is not written to its end yet"],
   ["V-04", null, "No way leads to this screen yet"],
-  ["V-03 V-06 V-07 V-27 V-30", null, "A part of this leads to something that is not in the plan"],
+  ["V-03 V-06 V-07 V-27 V-30 B-24", null, "A part of this leads to something that is not in the plan"],
   ["V-08", null, "It is not settled yet who may see or do this"],
   ["V-09 V-10 V-11", null, "What the app keeps about this is not complete"],
   ["V-13", null, "It is not said yet what this screen shows when it is empty or something fails"],

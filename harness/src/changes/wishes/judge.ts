@@ -44,6 +44,9 @@ async function countFaults(deps: ChangesDeps, task: TaskRecord, problems: Proble
   return ids;
 }
 
+/** The first words of what went wrong, for whoever reads that something could not be run. */
+const why = (problems: Problem[]): string => (problems[0] ? `: ${problems[0].message.slice(0, 200)}` : '');
+
 /** Builds a folder, starts it and runs the tests of these screens on it. */
 export async function runOn(deps: ChangesDeps, appDir: string, testsDir: string, screens: string[], name: string, typed = true): Promise<{ problems: Problem[]; run: TestRun | null }> {
   const model = await deps.models.load(appDir);
@@ -99,7 +102,7 @@ export async function judgeInChange(deps: ChangesDeps, id: string): Promise<Gate
     // a new test must fail on the version before the change (design 8.5, Tests); a screen the change adds was not there
     if (!task.screen || (await deps.models.load(deps.paths.live)).screens[task.screen]) {
       const before = await runOn(deps, deps.paths.live, copy, task.screen ? [task.screen] : [], `${task.id}-before`, false);
-      if (!before.run || before.run.verdict === 'did-not-run') return notRun('the version before the change could not be tested');
+      if (!before.run || before.run.verdict === 'did-not-run') return notRun(`the version before the change could not be tested${why(before.problems)}`);
       if (task.files.length && !before.run.results.some((r) => r.verdict === 'fail')) {
         return fail([{ check: 'tests-before', file: task.files[0]!.path, line: null, symbol: task.screen, message: 'The new tests pass on the version before the change, so they prove nothing.' }], 'error refused: every new test already passes on the version before this change. Make at least one test check what the wish changes.');
       }
@@ -108,7 +111,7 @@ export async function judgeInChange(deps: ChangesDeps, id: string): Promise<Gate
     const screens = task.screen ? [task.screen] : task.screens.filter((s) => model.screens[s]);
     const { problems, run } = await runOn(deps, copy, changeCopy, screens, task.id);
     if (problems.length) return fail(problems, problems.map((p) => p.message).join('\n'));
-    if (!run || run.verdict === 'did-not-run') return notRun('the tests could not be run');
+    if (!run || run.verdict === 'did-not-run') return notRun(`the tests could not be run${why(run ? [] : problems)}`);
     // while the shared parts are made first, tests for the new behaviour are still waiting for the screens
     if (run.verdict === 'fail' && task.brief.stage !== 'shape') {
       const bad = run.results.filter((r) => r.verdict === 'fail');

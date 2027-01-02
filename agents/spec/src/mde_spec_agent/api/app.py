@@ -478,7 +478,12 @@ def _make_router() -> APIRouter:
     async def view_g2(run_id: str, request: Request) -> Any:
         if is_book(request, run_id):
             rec, book = book_of(request, run_id)
-            return book_old.g2(book, run_id, rec.get("content_hash") or "")
+            blocked = _svc(request).blocking_checks(run_id)
+            return {
+                **book_old.g2(book, run_id, rec.get("content_hash") or ""),
+                "blocking_checks": blocked[:20],
+                "blocking_checks_total": len(blocked),
+            }
         m = await loaded(request, run_id, need_pack=True)
         rec = _svc(request).get_record(run_id)
         out = view_call(

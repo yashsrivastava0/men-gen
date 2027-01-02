@@ -100,5 +100,7 @@ export function createScopes(clock: Pick<Clock, 'after' | 'every'>) {
     },
     after: (ms: number, fn: () => void) => own((done) => clock.after(ms, () => { done(); fn(); })),
     every: (ms: number, fn: () => void) => own(() => clock.every(ms, fn)),
+    /** For a ready part, which calls it off itself when it goes: a list lives on under another page, whose end is not its own. */
+    lasting: (ms: number, fn: () => void): Stop => clock.after(ms, fn),
   };
 }

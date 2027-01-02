@@ -1,6 +1,6 @@
 /** The small data files: app, shared values, links and messages, phone texts, assets, and who uses what (design 2.7, 2.8, 2.6). */
 import type { AppModel, SharedRecord, UsesIndex } from '../../contracts/index.ts';
-import { canonicalJson } from '../../core/index.ts';
+import { canonicalJson, personThing } from '../../core/index.ts';
 import { block, compare, constant, doc, file, fileName, ident, ordered, property, sortedEntries, sortedKeys, union, importLine } from '../shared/text.ts';
 import { typeOf } from './fields.ts';
 import { reloadFacts } from './reload.ts';
@@ -11,7 +11,7 @@ export function factOutputs(model: AppModel, out: Out): void {
   const { name, slug, scheme, languages, currency, country, story_day: storyDay } = model.app;
   out.set('shared/generated/app.ts', file([
     importLine('{ AppSpec }', '../../runtime/contract', true), '',
-    constant('app', 'AppSpec', { name, slug, scheme, languages, currency, country, storyDay, modelVersion: model.model_version, standIn: /stand.?in/i.test(model.source.label) }),
+    constant('app', 'AppSpec', { name, slug, scheme, languages, currency, country, storyDay, modelVersion: model.model_version, standIn: /stand.?in/i.test(model.source.label), person: personThing(model) ?? undefined }),
   ]));
   out.set('shared/generated/shared-values.ts', sharedFile(model));
   out.set('shared/generated/links.ts', linksFile(model));

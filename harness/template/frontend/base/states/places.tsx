@@ -23,8 +23,8 @@ export interface PlaceProps {
 function Place({ testID, title, text, drawing, children, className, style, alert }: PlaceProps & { children?: ReactNode; alert?: boolean }) {
   const theme = useTheme();
   return (
-    <View testID={testID} role={alert ? 'alert' : undefined} className={className} style={[{ gap: theme.space(0.75), paddingVertical: theme.space(3) }, style]}>
-      {drawing === undefined ? <EmptyArt failed={alert} /> : drawing}
+    <View testID={testID} role={alert ? 'alert' : undefined} className={className} style={[{ gap: theme.space(0.75), paddingVertical: theme.space(5) }, style]}>
+      {drawing === undefined ? <EmptyArt failed={alert} /> : drawing ? <View style={{ alignItems: 'center' }}>{drawing}</View> : null}
       {title ? <Txt role="heading" heading={2} align="center">{title}</Txt> : null}
       <Txt align="center" tone={title ? 'quiet' : undefined}>{text}</Txt>
       {children ? <View style={{ marginTop: theme.space(0.75) }}>{children}</View> : null}

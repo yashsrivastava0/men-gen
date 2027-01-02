@@ -47,4 +47,5 @@ export const doneText = (understanding: string, version: string, proven: string,
     : `${proven === 'test' ? 'Tests prove it.' : 'No test proves this one, so please have a look.'} You can undo it.`;
   return `${version} is ready. ${understanding.replace(/([^.!?])$/, '$1.')} ${how}`;
 };
+export const stillEmpty = (names: string[]) => ` ${join(names)} ${names.length > 1 ? 'are' : 'is'} not built yet, so this change does not show there.`;
 export const heldText = (why: string) => `This change is on hold and your app is as it was. ${why} You can try again or drop it.`;

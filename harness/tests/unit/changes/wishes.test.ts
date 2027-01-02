@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
+import { loadPlan } from '../../../src/changes/wishes/plan-file.ts';
 import { createChanges } from '../../../src/changes/index.ts';
 import { aboutLook, parse, vague } from '../../../src/changes/wishes/read-wish.ts';
 import { smallModel, world } from './fakes.ts';
@@ -49,6 +50,36 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
     expect(seen.every((t) => t.change === only(w).id && t.brief!.change_copy)).toBe(true);
     expect(w.submitted).toHaveLength(1);
     expect(only(w).status).toBe('done');
+  });
+  it('a change whose working copy is gone is given back with a word, instead of standing still', async () => {
+    const w = await world();
+    const service = createChanges(w.deps);
+    await service.wish('show how long each task takes');
+    for (let i = 0; i < 3; i += 1) { for (const t of await service.tick()) await w.add(t); await w.settleDown(); await service.idle(); }
+    const holder = w.state.tasks().find((t) => t.brief.by_code)!;
+    await w.state.saveTask({ ...holder, status: 'cancelled' });
+    await service.tick();
+    expect(only(w)).toMatchObject({ status: 'held' });
+    expect(only(w).say).toContain('Say it once more.');
+  });
+  it('a screen that was never built is left as it is and named; a wish about it does build it', async () => {
+    const run = async (wish: string) => {
+      const w = await world({ impact: { screens: ['SCR-001', 'SCR-004'].map((id) => ({ id, why: ['the text x'] })) } });
+      await w.add({ id: 'tsk_old', kind: 'screen', screen: 'SCR-004', status: 'placeholder', change: null, files: [], brief: {} } as never);
+      const service = createChanges(w.deps);
+      await service.wish(wish);
+      const screens = (await drive(w, service)).filter((t) => t.brief!.stage !== 'shape').flatMap((t) => t.screen ?? t.screens!);
+      return [screens, only(w).say] as const;
+    };
+    const [other, say] = await run('show how long each task takes');
+    expect(other).not.toContain('SCR-004');
+    expect(say).toContain('Four page is not built yet, so this change does not show there.');
+    const [own, done] = await run('show on the Four page how long each task takes');
+    expect(own).toContain('SCR-004');
+    expect(done).not.toContain('not built yet');
+    const [, look] = await run('Use a side menu'); // a stand-in shows the look and the menu like every page
+    expect(look).toContain('is ready');
+    expect(look).not.toContain('not built yet');
   });
   it('more screens than the editor takes go to screen workers, one of a group at a time', async () => {
     const w = await world({ impact: { screens: ['SCR-001', 'SCR-002', 'SCR-004'].map((id) => ({ id, why: ['x'] })) } });
@@ -195,6 +226,23 @@ describe('wishes', { timeout: 60_000 }, () => { // many small files; slow on a b
       await service.idle();
     }
     expect(roles).toEqual(['editor:shape']);
+  });
+  it.each([['only wrote the menu again', 'bottom-bar', false], ['changed the menu', 'hub', true]])('an earlier look that %s', async (_what, menuBefore, says) => {
+    const w = await world();
+    const model = await w.deps.models.load(w.paths.live);
+    const look = { corner: 16, navigation: { kind: 'bottom-bar', places: {}, bar_on: [] } } as unknown as typeof model.look;
+    w.setModel({ ...model, look });
+    w.history['c0:shared/model/app.json'] = JSON.stringify({ ...model, look: { ...look, corner: 2, navigation: { ...look.navigation, kind: menuBefore } } });
+    const service = createChanges(w.deps);
+    const { id } = await service.wish('undo');
+    await drive(w, service);
+    await w.state.saveChange({ ...only(w), id, wish: 'Make it nicer', status: 'done', after_version: 'v8' } as never);
+    const operations = [{ op: 'look.set', corner: 16, navigation: { kind: 'bottom-bar' }, why: 'nicer' }];
+    await w.put(w.paths.state, `change-plans/${id}.json`, JSON.stringify({ ...await loadPlan(w.deps, id), live_commit: 'c0', reading: { kind: 'look', operations } }));
+    await service.wish('Use a side menu');
+    await drive(w, service);
+    expect(w.says.some((m) => m.text.includes('reverses your change in v8'))).toBe(says);
+    expect(w.says.some((m) => m.text.includes('menu that comes in from the side'))).toBe(true);
   });
   it('tests only for the screens that show something new', async () => {
     const w = await world({ impact: { screens: [{ id: 'SCR-001', why: ['its parts changed: SCR-001.note'] }, { id: 'SCR-002', why: ['the call addTask carries changed data'] }] } });

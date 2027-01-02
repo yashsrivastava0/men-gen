@@ -84,6 +84,16 @@ describe('operations on the real app model', () => {
     const bad = { ...look, operations: [{ op: 'colour.change' }] };
     expect(await reader(bad, bad).read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: [] });
   });
+  it('wish: what the editor can look up with a tool of a plug-in is said, and is not guessed', async () => {
+    const asked: string[] = [];
+    const deps = { config: { live: true }, state: { build: () => ({ id: 'bld_1', phase: 'preview1' }), log: () => undefined }, models: store, modelPort: { ask: async (_j: string, _w: object, p: { system: string }) => { asked.push(p.system); return { text: '{"kind":"words","understanding":"The notice stands on the page.","operations":[]}', cost_micro_usd: 1 }; } } };
+    const wish = { id: 'chg_1', wish: "Show today's notice from the notice board on the first page", at_screen: null, at_element: null } as ChangeRecord;
+    const tools = { toolsFor: (role: string) => (role === 'editor' ? [{ name: 'notices__read_notice', description: 'The notice of today.' }] : []) };
+    await readWish({ ...deps, plugins: tools } as unknown as ChangesDeps, wish, model, null, new AbortController().signal);
+    await readWish(deps as unknown as ChangesDeps, wish, model, null, new AbortController().signal);
+    expect(asked[0]).toContain('- notices__read_notice: The notice of today.');
+    expect(asked[1]).not.toContain('look things up');
+  });
   it('wish: the plan of a big new piece says what is added, in the words of the app', () => {
     const planned = store.apply(model, [{ op: 'thing.add', thing: { name: 'Gift', label: 'gift card', means: 'a card', fields: [{ name: 'for_whom', type: 'text', required: true }] }, why: 'w' }], { actor: 'code', by: 'chg_1', add_only: true, user_change: true });
     if (!planned.ok) throw new Error(planned.why);

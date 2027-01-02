@@ -9,9 +9,8 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createBackend } from '../../../src/backend/index.ts';
 import { backendPart, type JoinDeps } from '../../../src/compose/backend-join.ts';
-import { placeholderScreens } from '../../../src/conductor/effects/verify.ts';
 import type { BuildRecord, ChangeRecord, TaskRecord, Verdict } from '../../../src/contracts/index.ts';
-import { buildPaths } from '../../../src/core/index.ts';
+import { buildPaths, placeholderScreens } from '../../../src/core/index.ts';
 
 /** An app server that only remembers what a journey asked of it, and has two demo people of one role. */
 let server: Server;

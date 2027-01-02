@@ -3,7 +3,7 @@
  * An app with its own bar (a kit component named PlaceBar or Bar) replaces it with the same props.
  */
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, type Tones } from '@theme';
 import { lettersOn } from './layout/on';
@@ -29,9 +29,12 @@ export function Bar({ places, onGo, label, floating: floats, tone, mark: marked,
   const floating = floats ?? theme.bar.floating;
   const mark = marked ?? theme.bar.mark;
   const insets = useSafeAreaInsets();
+  const { width, fontScale } = useWindowDimensions();
   if (places.length === 0) return null;
-  // With very large letters five words do not fit side by side: they stand two by two.
-  const two = theme.largeText && places.length > 2;
+  // With very large letters five words do not fit side by side: they stand two by two, and only then.
+  const letter = (theme.letters('note').fontSize ?? 12) * (fontScale || 1) * 0.56;
+  const room = (width - 8 - (floating ? 2 * theme.space(2) : 0)) / places.length;
+  const two = theme.largeText && places.length > 2 && Math.max(...places.map((p) => p.label.length)) * letter + 12 > room;
   const surface = tone ?? (floating ? 'card' : 'ground');
   const own = className?.includes('bg-');
   const plain = surface === 'ground' || surface === 'card';

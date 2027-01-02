@@ -33,6 +33,14 @@ describe('operations', () => {
       expect(store.check(made)).toEqual([]);
     }
   });
+  it('a `set` with several mistakes hears all of them at once, with an example of that kind', () => {
+    const r = store.apply(small, [{ op: 'element.add', why, screen: 'SCR-H01', kind: 'part', name: 'cups', set: { sources: 'getNote.cups', does: 'Shows the cups' } } as ModelOp], wish);
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.why).toContain('sources: ');
+    expect(r.why).toContain('"does"');
+    expect(r.why).toContain('"sources":["getOrder.cups"]');
+  });
   it('applies all or none', () => {
     const r = store.apply(small, [{ op: 'rule.add', why, text: 'Two.' }, { op: 'field.add', why, thing: 'Nope', field: { name: 'a', type: 'text' } }], wish);
     expect(r).toMatchObject({ ok: false, at: 1, code: 'not_found' });

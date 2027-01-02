@@ -7,7 +7,7 @@ import type { GateDeps, Judgement, Staged } from '../types.ts';
 import { PASS, didNotRun, failWith, problem } from '../types.ts';
 
 const COMPARED = ['money', 'permission', 'saved data'];
-const NAMED = /\b(?:(?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+)/g;
+const NAMED = /\b(?:(?:SCR|FLW)-[A-Z]?\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+)/g;
 
 const SYSTEM = `You check tests of an app against its book. You get book lines and the test files that name them.
 For each book line decide whether the test that names it expects what the line says: amounts, dates, who may and may not, what is saved and what stays. Do not judge style, element names or how the test gets there.
@@ -34,7 +34,8 @@ export async function compareWithBook(d: GateDeps, task: TaskRecord, staged: Sta
   if (!named.size) return PASS;
   const lines = d.checks.checklist(staged.model)
     .filter((r) => named.has(r.item) && r.tags.some((t) => COMPARED.includes(t)))
-    .map((r) => ({ id: r.item, text: `- ${r.item} (${r.tags.join(', ')}): ${r.text}` }));
+    // only what it has to compare: "no server call" stands on a line for one of its buttons, and was read as said of all
+    .map((r) => ({ id: r.item, text: `- ${r.item} (${r.tags.filter((t) => COMPARED.includes(t)).join(', ')}): ${r.text}` }));
   for (const [id, rule] of Object.entries(staged.model.rules)) {
     if (named.has(id)) lines.push({ id, text: `- ${id} (rule): ${[rule.text, rule.exceptions, rule.example_text].filter(Boolean).join(' ')}` });
   }

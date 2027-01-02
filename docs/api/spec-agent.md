@@ -113,7 +113,7 @@ all periods. A call must fit both. `remaining_micros` of a change is the smaller
 ## Headless (Claude Code)
 `uv run python -m mde_spec_agent bench auto --size deep` prints the proposed pair; `bench run --input <path> [--research <path>] [--offline]`
 runs end to end and prints the run folder, gate results and the pack hash. For a build book: `[--from-run <run>] [--only SCR-001,SCR-002]`, and
-`book show|why|trace <run> ...` reads the trail and `book take-back <run>` takes an unfinished change back ([runbook](../runbooks/spec-agent.md)). Both use the same auto-select function as the UI.
+`book show|why|trace <run> ...` reads the trail and `book take-back <run>` takes an unfinished change back; `book mend <run>` makes a copy the builder can read, without a model ([runbook](../runbooks/spec-agent.md)). Both use the same auto-select function as the UI.
 `bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|auto] [--allow-skip] [--no-index]` copies a finished run
 (found under the Spec data folder, or given as a run folder path) into `docs/spec-agent/outputs/<mode>-<date>/<run_id>/`: the manifest-listed pack files,
 the evidence, graph and run record, `report.json`, `summary.json` and a plain-words README. Before anything is written it scans every file with the

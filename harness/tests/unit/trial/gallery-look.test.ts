@@ -35,3 +35,20 @@ test('the gallery is opened at /__kit, with no starting state and no check of th
     await f.trials.closeAll();
   }
 });
+
+test("the harness's own Demo button is in no picture: the same screen with and without it looks the same", { timeout: 50_000 }, async () => {
+  const f = await fixture();
+  const page = await readFile(join(f.app, 'page.html'), 'utf8');
+  const shot = async (html: string) => {
+    await f.put(join(f.app, 'page.html'), html);
+    const seen = await f.trials.look({ task: f.task, model: f.model, testsDir: f.tests, screen: '__kit', device: 'web-small' });
+    await f.trials.closeAll();
+    return seen.picture!.base64;
+  };
+  const plain = page.replace("go('home');", GALLERY);
+  const button = '<button data-testid="demo.open" style="position:fixed;top:60px;right:8px;width:70px;height:44px">Demo</button></body>';
+  expect(plain).toContain('</body>');
+  const without = await shot(plain);
+  expect(await shot(plain.replace('</body>', button))).toBe(without);
+  expect(await shot(plain.replace('</body>', button.replace('demo.open', 'other')))).not.toBe(without);
+});

@@ -159,6 +159,13 @@ describe('the build as a whole', () => {
     const next = { ...v, tasks: [v.tasks[0]!, { ...v.tasks[1]!, status: 'blocked' as const, brief: { key: 'rules', blocked_by: 'dependency' } }] };
     expect(decide(next, NOW)).toMatchObject([{ do: 'ask', ask: { id: 'task:art', options: ['Try again', 'Stop'] } }]);
   });
+  it('finished work that is held up asks with the reason, not with what its worker said about the finished work', () => {
+    const outcome = { kind: 'done' as const, say: 'Built the order page.', notes: null, commit: null };
+    const stopped = task('s', { kind: 'screen', screen: 'SCR-001', group: 'G1', status: 'blocked', outcome, brief: { key: 's', blocked_by: 'task', why: 'A check could not run.' } });
+    const asks = decide(view({ build: { ...newDisk().build, phase: 'preview1' }, tasks: [stopped] }), NOW).flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.text] : []));
+    expect(asks).toHaveLength(1);
+    expect(asks[0]).toMatch(/stopped\. A check could not run\.$/);
+  });
   it('the recommended way out of a screen: again, but a placeholder when the worker said it cannot', () => {
     const offered = (outcome: TaskRecord['outcome']) => decide(view({ build: { ...newDisk().build, phase: 'preview1' }, tasks: [task('s', { kind: 'screen', screen: 'SCR-001', group: 'G1', status: 'needs_user', outcome })] }), NOW)
       .flatMap((a) => (a.do === 'ask' && a.ask.id === 'task:s' ? [a.ask.options] : []));

@@ -1,5 +1,5 @@
 /** A test writer may not leave out a money, permission, no-call-button or rule-value line (design 7.6): `done` and the gate refuse. */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -57,6 +57,10 @@ describe('necessary tests (design 7.6)', () => {
     expect(testsFor(list, 'SCR-002')).toMatchObject({ worlds: expect.arrayContaining([expect.objectContaining({ name: 'typical' })]), rows: ['SCR-002.open'] });
     put('tests/SCR-002/screen.spec.ts', "test('SCR-002.open opens', async ({ phone }) => { await phone.id('SCR-002.row:tool-1').click(); });\n");
     expect((await checks.lintTests(dir, list, 'SCR-002')).map((p) => p.message)).toContain('"SCR-002.row:tool-1" is not an ID of a sheet. A row is named by what is pressed in it: SCR-002.open:<id of the item>.');
+    // the same slip with the ID put in, as the journeys of an app are written
+    put('tests/SCR-002/screen.spec.ts', ["test('SCR-002.open opens', async ({ phone }) => {", '  await phone.id(`SCR-002.row:${tool.id}`).click();', "  await phone.id('SCR-002.line:' + tool.id).click();", '  await phone.id(`SCR-002.open:${tool.id}`).click();', '  await phone.id(`${row}`).click();', '});', ''].join('\n'));
+    const named = (await checks.lintTests(dir, list, 'SCR-002')).filter((p) => p.message.includes('not an ID of a sheet'));
+    expect(named.map((p) => [p.line, p.symbol])).toEqual([[2, 'SCR-002.row:'], [3, 'SCR-002.line:']]);
   });
   it('asks for the world of a button that stands there only while the saved data is so', async () => {
     const seldom = structuredClone(model);
@@ -87,6 +91,16 @@ describe('necessary tests (design 7.6)', () => {
   });
 });
 
+describe('the tests of somebody else', () => {
+  it('are not named to the writer of a journey', async () => {
+    put('tests/journeys/J-1/walk.spec.ts', "test('J-1 walks', async () => { await sleep(5); });\n");
+    put('tests/SCR-003/screen.spec.ts', "test('T-006 RUL-002 T-010 x', async () => { await sleep(5); });\n");
+    const task = { id: 'tsk_1', role: 'test-writer', screen: null, screens: ['SCR-003'], area: 'journeys/J-1', change: null, lease: ['tests/journeys/J-1/'], files: [{ path: 'tests/journeys/J-1/walk.spec.ts', action: 'write', sha256: null }] } as unknown as TaskRecord;
+    const book = (await checks.check({ appDir: dir, task, model })).steps.find((s) => s.name === 'book')!;
+    expect(book.problems.filter((p) => p.message.includes('waits a fixed time')).map((p) => p.file)).toEqual(['tests/journeys/J-1/walk.spec.ts']);
+  });
+});
+
 describe('the gate', () => {
   let w: Awaited<ReturnType<typeof world>>;
   afterEach(async () => { await w.clean(); });
@@ -101,6 +115,22 @@ describe('the gate', () => {
     expect(verdict.text).toContain('No test names T-010');
   });
 
+  it('does not ask again for a test that was left out, and judges new files although live has none of them', async () => {
+    w = await world();
+    const real = make(w.paths.root);
+    const elsewhere = { check: 'X', file: 'shared/calls/other.ts', line: 1, symbol: null, code: 'X', message: 'a fault elsewhere' };
+    const check = async (o: { appDir: string; paths?: string[] }) => {
+      if (o.paths?.every((p) => !existsSync(join(o.appDir, p)))) throw new Error('None of these files is there'); // as the real check says
+      return { verdict: 'fail', steps: [{ name: 'types', verdict: 'fail', problems: [elsewhere] }], text: '' };
+    };
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: real.lintTests, check: check as never }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task('SCR-003', { 'tests/SCR-003/screen.spec.ts': "test('T-006 RUL-002 borrows', async () => {});\n" }, { role: 'test-writer', lease: ['tests/SCR-003/'], brief: { left_out: ['T-010'] } });
+    const verdict = await gate.submit(t.id);
+    expect(verdict.verdict).toBe('fail'); // not 'did-not-run', which waits for a person
+    expect(verdict.text).toContain('a fault elsewhere');
+    expect(verdict.text).not.toContain('No test names T-010');
+  });
+
   it('does not ask a journey writer for the tests of the screens it walks through', async () => {
     w = await world();
     const real = make(w.paths.root);
@@ -108,6 +138,15 @@ describe('the gate', () => {
     const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('SCR-003.title is reached', async () => {});\n" },
       { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
     expect((await gate.submit(t.id)).text).not.toContain('No test names');
+  });
+
+  it('does not hold up a journey writer for a fault in the tests of a screen', async () => {
+    w = await world();
+    const fault = (file: string): Problem => ({ check: 'TL', file, line: 1, symbol: null, code: 'TL', message: `a fault in ${file}` }) as unknown as Problem;
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: async () => [fault('tests/SCR-003/screen.spec.ts'), fault('tests/journeys/J-1/walk.spec.ts')] }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('J-1 walks', async () => {});\n" }, { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
+    const said = (await gate.submit(t.id)).text;
+    expect([said.includes('a fault in tests/journeys/J-1/'), said.includes('a fault in tests/SCR-003/')]).toEqual([true, false]);
   });
 });
 

@@ -2,8 +2,8 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel, Problem, TaskRecord } from '../../contracts/index.ts';
-import { messageOf } from '../../core/index.ts';
-import type { BuiltBatch, GateDeps } from '../types.ts';
+import { HarnessError, messageOf } from '../../core/index.ts';
+import { problem, type BuiltBatch, type GateDeps } from '../types.ts';
 import { ownScreens } from '../kinds.ts';
 import { tookOf } from '../text.ts';
 
@@ -21,8 +21,11 @@ export function webAhead(d: GateDeps, appDir: string): WebAhead {
   return { result, stop: async () => { abort.abort(); await result.catch(() => undefined); } };
 }
 
-/** `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. */
-export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked = true, ahead?: WebAhead): Promise<BatchBuild> {
+/**
+ * `checked`: false for an app that only has to run, such as the empty screens that tests are tried on. 'as-it-was' for an
+ * older version: it has to hold together and start, but a house rule that is younger than the version may not keep a person from it.
+ */
+export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel, slot: string, screens: string[], checked: boolean | 'as-it-was' = true, ahead?: WebAhead): Promise<BatchBuild> {
   let why = '';
   for (let attempt = 0; attempt < 3; attempt += 1) { // a step that did not run gets 2 retries
     const building = (attempt === 0 && ahead) || webAhead(d, appDir);
@@ -38,13 +41,15 @@ export async function buildAndStart(d: GateDeps, appDir: string, model: AppModel
       const running = await d.trials.serve(web.app, { mode: 'test', dataDir });
       try {
         const start = await d.trials.startTest(running, model, screens);
-        return { kind: 'ok', built: { app: web.app, running }, problems: [...whole.steps.flatMap((s) => s.problems), ...start] };
+        return { kind: 'ok', built: { app: web.app, running }, problems: [...whole.steps.filter((s) => checked !== 'as-it-was' || s.name === 'parse' || s.name === 'types').flatMap((s) => s.problems), ...start] };
       } catch (error) {
         await running.stop();
         throw error;
       }
     } catch (error) {
       why = messageOf(error);
+      // the same rows would stop the server again: this is a fault of the app, and its writer hears it
+      if (error instanceof HarnessError && error.code === 'app_data') return { kind: 'fail', problems: [problem('start', `The app cannot start with its demo rows: ${why}. Correct them in shared/demo/index.ts.`, { file: 'shared/demo/index.ts' })] };
     } finally {
       await building.stop(); // nothing may still write here when the next batch is staged
     }

@@ -25,6 +25,12 @@ export class Money {
     this.ran += cost;
   }
 
+  /** what the build will have cost when `--max-usd` stops this command; null without one, or when the build's own limit comes first */
+  get stopsAt(): number | null {
+    const at = this.state.ledger.spent() - this.ran + this.maxRun;
+    return at < this.budget.build ? at : null;
+  }
+
   /** nothing is in flight, so waiting cannot make room */
   get settled(): boolean {
     return this.held === 0;

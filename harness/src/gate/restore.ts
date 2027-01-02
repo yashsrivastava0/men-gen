@@ -40,7 +40,7 @@ export async function restoreVersion(d: GateDeps, preview: Preview, version: str
   const commit = await d.workspace.commitAll(staging, `Go back to ${version}`, { Restores: version, Data: data });
 
   const model = await d.models.load(staging);
-  const built = await buildAndStart(d, staging, model, 'gate', startScreens(model, []));
+  const built = await buildAndStart(d, staging, model, 'gate', startScreens(model, []), 'as-it-was');
   if (built.kind === 'did-not-run') throw new HarnessError('not_run', `Going back was not tried: ${built.why}`);
   if (built.kind === 'ok') await built.built.running.stop();
   if (built.problems.length || built.kind === 'fail') throw new HarnessError('restore_failed', `${version} does not start any more, so nothing was changed: ${built.problems[0]?.message ?? ''}`);

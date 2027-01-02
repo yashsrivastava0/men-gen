@@ -94,6 +94,12 @@ describe('the clock', () => {
     const leave = rt.scopes.enter(); rt.scopes.every(1000, () => { n += 1; }); await rt.clock.advance(2000); leave(); await rt.clock.advance(5000);
     expect(n).toBe(2);
   });
+  it('a timer of a ready part lives on when the page in front ends: a list under it still lets a removed row go', async () => {
+    const { rt } = fake({ start: '2027-06-13T08:00:00Z' }); const seen: string[] = [];
+    const leave = rt.scopes.enter(); rt.scopes.after(1000, () => seen.push('page')); rt.scopes.lasting(1000, () => seen.push('part'));
+    const off = rt.scopes.lasting(1000, () => seen.push('called off')); leave(); off();
+    await rt.clock.advance(2000); expect(seen).toEqual(['part']);
+  });
   it('awaySince: the longest span out of sight, endless when the app was closed', async () => {
     const { rt } = fake(); const from = rt.clock.now(); rt.hide(); await rt.clock.advance(90_000); rt.show();
     expect(rt.away.since(from)).toBe(90); expect(rt.away.since('2027-04-19T08:00:00Z')).toBe(Infinity);

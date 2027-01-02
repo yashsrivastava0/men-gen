@@ -48,6 +48,22 @@ function judging(ask: ModelPort['ask'] | undefined, spec = SPEC) {
 }
 const text = (r: PracticeRequest): string => JSON.stringify(r.messages);
 
+describe('a line for two buttons, of which one calls no server', () => {
+  test('is not told to the second model as a line without a server call', async () => {
+    const two = { ...model, screens: { ...model.screens, 'SCR-1': screen('SCR-1', {
+      actions: { ask: { label: 'Cancel order', does: 'Opens the question.', call: '', failures: {}, other_ways: [] }, yes: { label: 'Yes', does: 'Cancels the order.', call: 'cancelOrder', failures: {}, other_ways: [] } } as unknown as ScreenModel['actions'],
+      tests: { t1: line('a box costs 12', '“Cancel order” and then “Yes” are pressed', 'the fee of 12 is charged') },
+    }) } } as AppModel;
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, checklist: () => checklist(two) }, models: { ...w.deps.models, load: async () => two }, ask: second('yes') } as GateDeps);
+    w.mem.build.id = 'bld_1';
+    const t = await w.task('SCR-1', { 'tests/SCR-1/screen.spec.ts': SPEC }, { role: 'test-writer', lease: ['tests/SCR-1/'] });
+    expect(checklist(two).find((r) => r.item === 'SCR-1.t1')!.tags).toContain('no server call'); // it must be tested all the same
+    await gate.submit(t.id);
+    expect(text(asked[0]!)).toContain('SCR-1.t1 (money');
+    expect(text(asked[0]!)).not.toContain('no server call');
+  });
+});
+
 describe('a test writer’s money test', () => {
   test('that expects another amount than the book is sent back with the difference', async () => {
     const { t, verdict } = await judging(second('WRONG SCR-1.t1: the test expects 21, the book says 12'))();

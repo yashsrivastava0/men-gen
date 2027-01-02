@@ -91,7 +91,9 @@ export function repair(v: View): Action[] {
       if (holder.kind === 'fix' && fresh.length) actions.push({ do: 'join-faults', task: holder.id, faults: fresh });
       continue;
     }
-    if (byKey(v, `screen:${screen}`)?.status === 'placeholder') {
+    // a screen that stood only in the copy of a change that was given up, or that a change took out: nothing to repair
+    const gone = v.model !== null && screen.startsWith('SCR-') && !v.model.screens[screen];
+    if (gone || byKey(v, `screen:${screen}`)?.status === 'placeholder') {
       actions.push({ do: 'close-faults', faults: faults.map((f) => f.id), status: 'dropped' });
       continue;
     }

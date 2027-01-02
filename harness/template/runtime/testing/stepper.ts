@@ -14,3 +14,17 @@ export async function pressTo(phone: Pick<Phone, 'id'>, testID: string, wanted: 
     now = next;
   }
 }
+
+/** One of several (chips, a segmented control, a list of choices): the option that says the words is touched, as a person does. */
+export async function pickIn(phone: Pick<Phone, 'id'>, testID: string, words: string): Promise<void> {
+  const plain = (text: string) => text.trim().toLowerCase();
+  const said: string[] = [];
+  for (const option of await phone.id(`${testID}:*`).all()) {
+    // the words stand on the first line (a price may stand below), and the option may be asked for by its value too
+    const value = ((await option.getAttribute('data-testid')) ?? '').slice(testID.length + 1);
+    const text = ((await option.innerText()).split('\n')[0] ?? '').trim();
+    if ([text, value].some((one) => plain(one) === plain(words))) { await option.click(); return; }
+    said.push(text || value);
+  }
+  throw new Error(`${testID} offers ${said.join(', ')}, and not "${words}"`);
+}

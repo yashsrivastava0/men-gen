@@ -2,7 +2,7 @@
  * What every build together has spent with each vendor, in one file that no build owns. The limits come from
  * `budget.vendor_total`. This is a money limit and has no say in whether a run is live: it only refuses a call that would cost too much.
  */
-import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import type { HarnessConfig } from '../contracts/index.ts';
 import { HARNESS_ROOT } from '../core/index.ts';
@@ -21,6 +21,11 @@ export function totalSetting(config: Pick<HarnessConfig, 'settings' | 'settings_
 }
 
 export interface Spent { ts: string; build: string; vendor: string; model: string; cost_micro_usd: number }
+
+/** Real calls are written down with their build, practice calls are not: so a build that stands there was made by real models. */
+export function builtByRealModels(file: string, build: string): boolean {
+  return build.startsWith('bld_') && existsSync(file) && readFileSync(file, 'utf8').includes(`"build":"${build}"`);
+}
 
 export class VendorTotals {
   private readonly file: string;

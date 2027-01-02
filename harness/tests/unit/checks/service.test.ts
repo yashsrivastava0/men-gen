@@ -110,6 +110,10 @@ describe('faults (design 7.17)', () => {
     expect(new Set(two.map((f) => f.group)).size).toBe(1);
     expect(two.map((f) => f.sorted_as)).toEqual(['shared', 'shared']);
   });
+  it('gives a fault in the file of a screen to that screen, whoever found it', () => {
+    const found = checks.faultsOf([{ check: 'HR-34', file: 'frontend/screens/SCR-005/Screen.tsx', message: 'x' } as Problem, { check: 'HR-35', file: 'frontend/kit/Card.tsx', message: 'x' } as Problem], null);
+    expect(Object.fromEntries(found.map((f) => [f.check, f.screen]))).toEqual({ 'HR-34': 'SCR-005', 'HR-35': null });
+  });
   it('writes the report in the form of the design', () => {
     const fault = { ...checks.faultsOf([{ ...p(3, 'SCR-001'), expected: 'a', got: 'b' }], null)[0]!, id: 'flt_1', attempts: 2 } as FaultRecord;
     const text = checks.report(fault, { task: null, tries: 2, triesMax: 3, log: ['line'], diff: '+1 -1', earlier: ['one'] });

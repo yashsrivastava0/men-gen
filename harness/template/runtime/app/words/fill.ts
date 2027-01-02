@@ -20,7 +20,7 @@ export function findWord(all: Record<string, Record<string, string>>, key: strin
 /** An element ID as a key of the words: `SCR-006.cancel.class_started` is written `<route name>.cancel.class_started`. */
 export function keyOfId(all: Record<string, Record<string, string>>, key: string, names: Record<string, string>, language: string, main: string): string {
   if (findWord(all, key, language, main) !== null) return key;
-  const named = key.replace(/^SCR-\d+(?=\.)/, (id) => names[id] ?? id);
+  const named = key.replace(/^SCR-[A-Z]?\d+(?=\.)/, (id) => names[id] ?? id);
   return named !== key && findWord(all, named, language, main) !== null ? named : key;
 }
 

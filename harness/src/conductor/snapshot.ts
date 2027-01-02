@@ -1,8 +1,7 @@
 /** What the page shows (design 8.2) with the honest list of design 7.22. Code writes it from records; no model does. */
 import type { BuildSnapshot, QuestionRecord, TaskRecord } from '../contracts/index.ts';
-import { openTests, openWords } from '../core/index.ts';
+import { openTests, openWords, placeholderScreens } from '../core/index.ts';
 import { FINAL, goesWithout, isOpen, keyOf, type Ask } from './decide/view.ts';
-import { placeholderScreens } from './effects/verify.ts';
 import type { Parts } from './parts.ts';
 import { PHASE_LIST } from './phases/index.ts';
 
@@ -69,6 +68,12 @@ function current(all: QuestionRecord[]): QuestionRecord[] {
   return all.filter((q) => q.answer !== null || !['examples', 'preview1', 'preview2'].includes(card(q)) || newest.get(card(q)) === q.id);
 }
 
+/** The newest picture of a screen as most people see it: light, normal text, its usual content. Any picture is better than none. */
+function everyday(all: Record<string, unknown>[]): string | null {
+  const usual = all.findLast((x) => x.state === 'typical' && !/-dark|-large-text/.test(String(x.path)));
+  return ((usual ?? all.at(-1))?.path as string | undefined) ?? null;
+}
+
 /** The first line only: a tool's whole answer is for the worker, and for the log. */
 function stopped(t: TaskRecord): { why?: string } {
   if (!['blocked', 'needs_user', 'failed'].includes(t.status)) return {};
@@ -90,9 +95,14 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const open = openTests(ofApp, state.verifications());
   const named = new Set(open.flatMap((o) => o.faults));
   const followed = new Set(tasks.map((t) => t.retry_of));
+  // the tables are made anew under the same key, without a word about the earlier try; IDs rise with time
+  const newest = new Map<unknown, string>();
+  for (const t of tasks) if (t.brief.key && t.id > (newest.get(t.brief.key) ?? '')) newest.set(t.brief.key, t.id);
+  for (const t of tasks) if (t.brief.key && newest.get(t.brief.key) !== t.id) followed.add(t.id);
+  const stopsAt = p.d.modelPort.stopsAt?.() ?? null;
   return {
     build,
-    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
+    tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: everyday(shots.filter((e) => e.screen === s.id).map((e) => e.data)) })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
     tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd, ...stopped(t), ...(followed.has(t.id) ? { again: true as const } : {}) })),
     questions: current(state.questions()),
@@ -100,6 +110,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
     versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),
     spent_micro_usd: state.ledger.spent(),
     budget_micro_usd: config.settings.budget.build,
+    ...(stopsAt === null ? {} : { run_stops_at_micro_usd: stopsAt }),
     preview: { url: p.memory.previewUrl, version: build.app_version },
     honest: {
       not_run: [...latest.values()].filter((r) => r.verdict === 'did-not-run').length,

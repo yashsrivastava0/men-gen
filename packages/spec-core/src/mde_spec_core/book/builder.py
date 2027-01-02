@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,8 @@ import yaml
 from .base import Line, Rec
 from .book import Book
 from .builder_calls import fill_known
-from .builder_refs import mend_names, mend_writes, one_call_each
+from .builder_names import Said, mend_names, mend_writes, one_call_each
+from .builder_refs import plain_names
 from .checks_screens import source_problem
 from .looks import BUTTON_ROLES, COLOUR_ROLES, Look, LookMotion, OwnColour
 from .screens import Motion, ScreenWorks
@@ -200,25 +201,36 @@ def _sentence(book: Book, m: Message) -> str:
     return f"[{m.id}: sends a {m.channel} message to {receiver(book, m)}, {when}: “{text}”]"
 
 
-def _next_rule(book: Book) -> str:
-    used = [int(r.id[4:]) for r in book.rules if re.fullmatch(r"RUL-\d+", r.id)]
-    return f"RUL-{max(used, default=0) + 1:03d}"
+def added_rule(rule: Rule) -> bool:
+    """A rule :func:`fit_for_builder` wrote itself. No step that writes rules may take it for its own."""
+    return rule.reason in (_ADDED_MESSAGE, _ADDED_STATES)
 
 
-def _add_rule(book: Book, text: str, screens: Iterable[str], reason: str) -> None:
+def _subject(rule: Rule) -> str:
+    """What an added rule is about, whatever it says by now: "MSG-001", "What each state of Order means"."""
+    return rule.text.partition(":")[0]
+
+
+def _add_rule(book: Book, text: str, screens: Iterable[str], reason: str, before: Mapping[str, str]) -> None:  # fmt: skip
     here = [s for s in dict.fromkeys(screens) if s]
-    rule = Rule(id=_next_rule(book), text=text, screens=here, origin="decided", reason=reason)
+    rule = Rule(id="", text=text, screens=here, origin="decided", reason=reason)
+    used = [int(n[4:]) for n in (*(r.id for r in book.rules), *before.values()) if re.fullmatch(r"RUL-\d+", n)]  # fmt: skip
+    rule.id = before.get(_subject(rule)) or f"RUL-{max(used, default=0) + 1:03d}"
     book.rules.append(rule)
     for works in book.works:
         if works.id in here:
             works.rules.append(rule.id)
 
 
-def _take_back_added_rules(book: Book) -> None:
-    mine = {r.id for r in book.rules if r.reason in (_ADDED_MESSAGE, _ADDED_STATES)}
-    book.rules = [r for r in book.rules if r.id not in mine]
+def _take_back_added_rules(book: Book) -> dict[str, str]:
+    """Takes them out, and says which number each had: written again it keeps it, because sheets written in between may
+    name it."""
+    mine = {_subject(r): r.id for r in book.rules if added_rule(r)}
+    gone = set(mine.values())
+    book.rules = [r for r in book.rules if r.id not in gone]
     for works in book.works:
-        works.rules = [r for r in works.rules if r not in mine]
+        works.rules = [r for r in works.rules if r not in gone]
+    return mine
 
 
 def _screens_of_message(book: Book, m: Message) -> list[str]:
@@ -231,7 +243,7 @@ def _screens_of_message(book: Book, m: Message) -> list[str]:
     return first or [p.first_screen for p in book.people[:1] if p.first_screen]
 
 
-def _messages(book: Book) -> None:
+def _messages(book: Book, before: Mapping[str, str]) -> None:
     for o in book.operations:
         o.does = _SENDS.sub("", o.does)
     book.decisions = [d for d in book.decisions if d.reason != _ADDED_TIME]
@@ -247,15 +259,17 @@ def _messages(book: Book) -> None:
         for o in calls:
             o.does = f"{o.does.rstrip()} {sentence}"
         if not calls:
-            _add_rule(book, sentence.strip("[]"), _screens_of_message(book, m), _ADDED_MESSAGE)
+            _add_rule(
+                book, sentence.strip("[]"), _screens_of_message(book, m), _ADDED_MESSAGE, before
+            )
 
 
 # ------------------------------------------------------------------------------------- what the builder would not read
-def _states_and_worries(book: Book) -> None:
+def _states_and_worries(book: Book, before: Mapping[str, str]) -> None:
     for thing in book.things:
         meanings = "; ".join(f"{s.name} = {s.means.rstrip('.')}" for s in thing.states if s.means.strip())  # fmt: skip
         if meanings:
-            _add_rule(book, f"What each state of {thing.name} means: {meanings}.", thing.screens, _ADDED_STATES)  # fmt: skip
+            _add_rule(book, f"What each state of {thing.name} means: {meanings}.", thing.screens, _ADDED_STATES, before)  # fmt: skip
     for path in book.paths:
         for step in path.steps:
             step.does = _WORRY.sub("", step.does)
@@ -467,21 +481,23 @@ def _move_words(book: Book, old: str, new: str, *, said: bool) -> None:
             book.words[i] = word.model_copy(update={"key": f"{route}.{was}{dot}{tail}"})
 
 
-def fit_for_builder(book: Book) -> None:
-    """Every rule of the builder that code can keep without a writer."""
+def fit_for_builder(book: Book) -> Said:
+    """Every rule of the builder that code can keep without a writer. Gives back what was taken out because it led nowhere."""
     if not any(_PLATFORM.search(x.text) for x in book.app if x.id != PLATFORM_LINE):
         book.app = [x for x in book.app if x.id != PLATFORM_LINE]
         book.app.append(Line(id=PLATFORM_LINE, topic="platform", text=PLATFORM_TEXT, origin="usual", reason="added: the package says nothing about the platform"))  # fmt: skip
     _plain_sources(book)
+    plain_names(book)
     one_call_each(book)
     fill_known(book)
     _one_id_each(book)
-    mend_names(book)
+    said = mend_names(book)
     _value_names(book)
-    _take_back_added_rules(book)
-    _messages(book)
-    _states_and_worries(book)
+    before = _take_back_added_rules(book)
+    _messages(book, before)
+    _states_and_worries(book, before)
     _look(book)
     _motion(book)
     _choices(book)
     mend_writes(book)
+    return said

@@ -11,7 +11,7 @@ export function nextSteps(s: BuildSnapshot, config: Pick<HarnessConfig, 'live' |
   const why = s.build.paused_because ?? '';
   const type = (command: string): string => `${config.live ? 'LLM_MODE=live ' : ''}node src/cli/main.ts ${command}`;
   // a stand-in book is read again on the way: without the flag it would be refused
-  const resume = `resume ${app}${config.settings.intake.allow_unverified_hash ? ' --allow-unverified-hash' : ''}`;
+  const resume = `resume ${app}${config.settings.intake.allow_unverified_hash || s.honest.stand_in ? ' --allow-unverified-hash' : ''}`;
   if (status === 'finished') return [`See your app again: ${type(`open ${app}`)}`];
   if (status === 'paused' && why.startsWith('The budget is used up')) {
     // one reason for three limits: the build's, the phase's and that of this run

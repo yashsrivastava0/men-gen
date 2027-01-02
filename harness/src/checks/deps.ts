@@ -28,7 +28,7 @@ export const screenOfPath = (path: string): string | null => /^(?:frontend\/scre
 export const isCode = (path: string): boolean => /\.(ts|tsx|js|jsx)$/.test(path) && !path.endsWith('.d.ts');
 
 /** Model records may be keyed by the full ID or by its last part; tests and messages always use the full one. */
-export const fullId = (owner: string, key: string): string => (key.startsWith(`${owner}.`) || key === owner || /^[A-Z]{1,4}-\d+/.test(key) ? key : `${owner}.${key}`);
+export const fullId = (owner: string, key: string): string => (key.startsWith(`${owner}.`) || key === owner || /^[A-Z]{1,4}-[A-Z]?\d+/.test(key) ? key : `${owner}.${key}`);
 
 export function problem(check: string, file: string | null, line: number | null, message: string, more: Partial<Problem> = {}): Problem {
   return { check, file, line, symbol: null, message, ...more };

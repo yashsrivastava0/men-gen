@@ -18,6 +18,7 @@ export interface AppSpec {
   storyDay: string; // YYYY-MM-DD, "today" of the demo rows
   modelVersion: number;
   standIn: boolean;
+  person?: string; // the thing a signed-in person is a row of: User, or Phone in an app that knows phones, not people
 }
 
 /** @generated/calls -> `calls: Record<CallName, CallSpec>`, `type CallName`, `interface CallTypes` */
@@ -30,6 +31,7 @@ export interface CallSpec {
   area: string;
   signIn: boolean;
   signsIn?: boolean; // this call is how a person signs in; its answer names the user
+  personIn?: string; // under this name its answer carries the ID of the signed-in person: phone_id, member.id
   roles: string[]; // role names; empty: every signed-in user
   writes: boolean;
   repeat: 'none' | 'key' | 'state' | 'delete';

@@ -3,7 +3,7 @@ import { readdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { BuildPaths, Processes, StateStore, TaskRecord } from '../contracts/index.ts';
 import { listFiles } from '../core/index.ts';
-import { removeFolder } from './copies.ts';
+import { linkLibraries, removeFolder } from './copies.ts';
 import { hasGit, headOf, type GitRun } from './git.ts';
 import { restoreLive } from './live.ts';
 import { resetStaging } from './staging.ts';
@@ -17,7 +17,11 @@ export async function cleanLeftovers(git: GitRun, o: { paths: BuildPaths; state:
   // 2. git's own lock files: only this harness runs git here, and it holds the build lock
   for (const dir of [paths.live, paths.staging]) await removeGitLocks(join(dir, '.git'));
   // 3. live back to its recorded commit, before anything reads it
-  if (await hasGit(paths.live)) await restoreRecorded(git, paths.live, state);
+  if (await hasGit(paths.live)) {
+    await restoreRecorded(git, paths.live, state);
+    // the harness was moved, or runs from another checkout: the box shows model code only the libraries of this one
+    await linkLibraries(paths.live, paths.libraries);
+  }
   // 4. copies and trials nobody needs
   const kept = new Set(o.openTasks.flatMap((t) => [t.id, ...(t.copy ? [basename(t.copy)] : [])]));
   for (const name of await readdir(paths.work).catch(() => [] as string[])) {
@@ -25,6 +29,7 @@ export async function cleanLeftovers(git: GitRun, o: { paths: BuildPaths; state:
     if (!kept.has(name) || !(await hasGit(dir))) await removeFolder(dir);
     else {
       await removeGitLocks(join(dir, '.git'));
+      await linkLibraries(dir, paths.libraries);
       for (const file of await listFiles(dir)) if (TEMP_FILE.test(file)) await rm(join(dir, file), { force: true });
     }
   }

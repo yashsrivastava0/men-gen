@@ -20,6 +20,8 @@ What good looks like
 - Loading has the shape of what will come. Empty says what this place is for and offers the first step. Error says what to do now.
 - Text grows without being cut: no fixed height on anything that holds text.
 - Every component passes testID down and takes the spoken label where it shows only an icon.
+- A row of a list brings its own room: padY={1} inside it, and its own hairline. The screen then gives its List gap={0}, and no row sticks to the next.
+- A line that joins two things (the steps of an order) is drawn, a Rule or a View at the middle of the dots. Never a dash or dots typed as text.
 - Details that cost little and show care: numbers that line up, hairlines instead of boxes, an icon on the optical centre.
 
 Do not add components for later. If two components differ only in a colour, make one.

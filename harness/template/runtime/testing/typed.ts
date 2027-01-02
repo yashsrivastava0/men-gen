@@ -81,13 +81,17 @@ export async function noSidewaysScroll(phone: Phone): Promise<void> {
   expect(wide.page, `the page is ${wide.page} wide on a screen of ${wide.screen}`).toBeLessThanOrEqual(wide.screen + 1);
 }
 
-/** 7.13 "cut text": no text is wider or taller than its box, and none leaves the screen sideways. */
+/** 7.13 "cut text": no text is wider or taller than its box, and none leaves the screen sideways, except in a line that is moved sideways by hand. */
 export async function nothingCutOff(phone: Phone): Promise<void> {
   await phone.idle();
   const cut = await phone.page.evaluate(() => {
     const faults: string[] = [];
     const screen = window.__mde!.screen().screen;
     const root = [...document.querySelectorAll(`[data-testid="${screen}"]`)].filter((el) => el.getClientRects().length > 0).pop() ?? document.body;
+    const inLine = (el: Element | null): boolean => {
+      for (let at = el; at && at !== root; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth + 1) return true;
+      return false;
+    };
     for (const el of root.querySelectorAll<HTMLElement>('*')) {
       const own = [...el.childNodes].some((node) => node.nodeType === 3 && (node.textContent ?? '').trim() !== '');
       if (!own || el.getClientRects().length === 0 || el.closest('[aria-hidden="true"]')) continue;
@@ -99,7 +103,7 @@ export async function nothingCutOff(phone: Phone): Promise<void> {
       const hides = style.overflow !== 'visible' || style.overflowX !== 'visible';
       if (hides && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) faults.push(`${name}: "${words}" is wider than its box`);
       if (hides && el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0 && !/auto|scroll/.test(style.overflowY)) faults.push(`${name}: "${words}" is taller than its box`);
-      if (box.right > innerWidth + 1 || box.left < -1) faults.push(`${name}: "${words}" leaves the screen sideways`);
+      if ((box.right > innerWidth + 1 || box.left < -1) && !inLine(el)) faults.push(`${name}: "${words}" leaves the screen sideways`);
     }
     return faults;
   });
@@ -220,6 +224,10 @@ export async function enoughContrast(phone: Phone, least = 4.5, leastLarge = 3):
     for (const el of root.querySelectorAll<HTMLElement>('*')) {
       const own = [...el.childNodes].some((node) => node.nodeType === 3 && (node.textContent ?? '').trim() !== '');
       if (!own || el.getClientRects().length === 0) continue;
+      // nobody sees it: the small copy of a large title waits at opacity 0 until the page is moved
+      let there = 1;
+      for (let at: Element | null = el; at; at = at.parentElement) there *= Number(getComputedStyle(at).opacity);
+      if (there < 0.05) continue;
       const style = getComputedStyle(el);
       const name = `${el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'}: "${(el.textContent ?? '').trim().slice(0, 30)}"`;
       let behind: { r: number; g: number; b: number; a: number } | null = null;

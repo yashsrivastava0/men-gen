@@ -21,7 +21,7 @@ from mde_spec_core.book.builder import (
     runtime,
     send_time,
 )
-from mde_spec_core.book.builder_refs import rename_reserved
+from mde_spec_core.book.builder_names import rename_reserved
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.looks import LookMotion
 from mde_spec_core.book.screens import Input, Part, ScreenBrief, Send

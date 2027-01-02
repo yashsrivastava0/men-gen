@@ -48,6 +48,14 @@ function namesPerson(model: AppModel, name: string): boolean {
 /** A write open to everybody that names the person and gets the phone in. */
 export const signsIn = (model: AppModel, name: string): boolean => letsIn(model, name) && namesPerson(model, name);
 
+/** Where the answer of a sign-in names the person, when one name of it clearly does: 'phone_id', 'member.id'. */
+export function personIn(model: AppModel, name: string): string | null {
+  if (!signsIn(model, name)) return null;
+  const person = personThing(model);
+  const own = answered(model, name).filter((row) => row.thing === person);
+  return own.length === 1 ? own[0]!.as : null;
+}
+
 /** No new sign-in; a practice handler still answers it with a person, as it does a sign-in. */
 export function renewsSignIn(model: AppModel, name: string): boolean {
   const call = model.calls[name]!;

@@ -1675,6 +1675,9 @@ async def _run_to_end(
             # the terminal helper is a test harness, not a person: it approves, and when some checks failed as blockers
             # it acknowledges them OUT LOUD (recorded in the gate record and said in the gates it prints)
             failed = service.blocking_checks(rid)
+            if failed and rec.get("book"):  # the builder refuses it: a yes would only hide that
+                gates["g2"] = f"not approved, the builder would refuse it: {failed[0]['why']}"
+                break
             said = service.approve_g2(
                 rid,
                 str(rec.get("content_hash")),

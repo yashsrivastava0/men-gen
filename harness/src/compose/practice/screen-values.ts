@@ -5,7 +5,7 @@ import { needsOf } from '../../generators/app/routes.ts';
 import { placesOf } from './once.ts';
 import { outputTree } from './call-outputs.ts';
 import { pathNames } from './sense.ts';
-import { wholeRow } from '../../generators/data/fields.ts';
+import { wholeRow } from '../../core/index.ts';
 import { camel, dot, last, q, sorted, tail } from './text.ts';
 
 export interface Found { code: string; type: FieldType; many: boolean }

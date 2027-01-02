@@ -203,7 +203,7 @@ function whole(model: AppModel, s: ScreenModel, scope: ScreenScope, words: Words
   const moment = (test: RegExp): { id: string; word: string | null } | null => {
     const found = Object.entries(s.moments).sort(([a], [b]) => (a < b ? -1 : 1)).find(([k, m]) => test.test(k) || test.test(m.question));
     if (!found) return null;
-    const full = /^SCR-\d+\./.test(found[0]) ? found[0] : `${s.id}.m.${found[0].replace(/^m\./, '')}`;
+    const full = /^SCR-[A-Z]?\d+\./.test(found[0]) ? found[0] : `${s.id}.m.${found[0].replace(/^m\./, '')}`;
     return { id: full, word: words.key('', full, found[1].says) };
   };
   const line = (when: string, m: { id: string; word: string | null } | null, fallback: string | null, more = ''): string | null => {

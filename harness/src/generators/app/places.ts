@@ -103,5 +103,5 @@ export function jumpsOf(model: AppModel, screen: ScreenModel): string[] {
 
 /** The screens a sentence of the book names, in the order it names them. */
 export function namedScreens(model: AppModel, text: string): ScreenModel[] {
-  return [...text.matchAll(/SCR-\d+/g)].flatMap(([id]) => (Object.hasOwn(model.screens, id) ? [model.screens[id]!] : []));
+  return [...text.matchAll(/SCR-[A-Z]?\d+/g)].flatMap(([id]) => (Object.hasOwn(model.screens, id) ? [model.screens[id]!] : []));
 }
