@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import type { MdeSwitches, StartingState } from '../contract';
 import { sourceStack } from '../source-map';
 import { frontLocator } from './front';
-import { pressTo } from './stepper';
+import { pickIn, pressTo } from './stepper';
 
 declare global { interface Window { __mde?: MdeSwitches } }
 
@@ -97,6 +97,8 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
     async type(testID, text) {
       const more = typeof testID === 'string' ? phone.id(`${testID}.more`) : null;
       if (more && await more.count()) await pressTo(phone, testID as string, Number(text));
+      // a group of choices has no field to write in: its options are `<ID>:<value>`
+      else if (typeof testID === 'string' && await phone.id(testID).getAttribute('role', { timeout: 5_000 }).catch(() => null) === 'radiogroup') await pickIn(phone, testID, text);
       else await (typeof testID === 'string' ? phone.id(testID) : testID).fill(text);
     },
     async back() { await phone.idle(); await phone.page.goBack(); await phone.idle(); },
