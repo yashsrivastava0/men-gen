@@ -167,6 +167,19 @@ describe('requests', { timeout: 60_000 }, () => {
     const answer = await createRequests(w.deps).make(await w.add({}), [{ kind: 'library', what: 'charts-lib', why: 'x' }], go());
     expect(answer).toMatchObject({ status: 'refused', text: expect.stringContaining('operator') });
   });
+  it('a pause ends the wait, and the same words afterwards find the open request again', async () => {
+    const { w, service, a, answers, fixer } = await twoAskers(stepper, stepper);
+    Object.assign(w.state.build(), { status: 'paused' });
+    await w.state.saveTask(w.state.task(a.id)); // any event of the build is heard
+    for (const x of await Promise.all(answers)) expect(x).toMatchObject({ status: 'timeout', text: expect.stringContaining('paused while you waited') });
+    Object.assign(w.state.build(), { status: 'running' });
+    const asked = w.state.requests().length;
+    const later = service.make(w.state.task(a.id), [stepper], go());
+    await w.settleDown();
+    expect(w.state.requests()).toHaveLength(asked);
+    await service.settle(fixer, 'done', notes(['component:stepper: use <Stepper />']), 2);
+    expect(await later).toMatchObject({ status: 'answered', text: expect.stringContaining('<Stepper />') });
+  });
   it('after a restart an open request is asked again on the same clock, and lost work is handed out again', async () => {
     const { w, a } = await twoAskers(stepper, chart);
     await w.clock.advance(5 * 60_000);
