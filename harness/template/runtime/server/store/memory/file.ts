@@ -51,7 +51,7 @@ export function lockFolder(folder: string): () => void {
     try { writeFileSync(path, `${process.pid} ${bornAt(process.pid)}`.trim(), { flag: 'wx' }); return () => rmSync(path, { force: true }); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
     const [pid = 0, born = 0] = readFileSync(path, 'utf8').split(' ').map(Number);
-    if (isAlive(pid) && !isAnother(pid, born)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
+    if (!gone(pid, born)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
     rmSync(path, { force: true });
   }
   throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
@@ -65,6 +65,18 @@ function bornAt(pid: number): number {
   try { return Number(readFileSync(`/proc/${pid}/stat`, 'utf8').split(')').at(-1)!.trim().split(' ')[19]) || 0; } catch { return 0; }
 }
 const isAnother = (pid: number, born: number): boolean => born > 0 && bornAt(pid) > 0 && bornAt(pid) !== born;
+/**
+ * Whether the holder is gone, asked for up to a second: a process just killed closes its pipes before it has ended, so
+ * whoever starts the server again at once can still find it there.
+ */
+function gone(pid: number, born: number): boolean {
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  for (let left = 20; ; left--) {
+    if (!isAlive(pid) || isAnother(pid, born)) return true;
+    if (left <= 0 || pid === process.pid) return false;
+    Atomics.wait(pause, 0, 0, 50);
+  }
+}
 function isAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0 || isZombie(pid)) return false;
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }
