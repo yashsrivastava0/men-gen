@@ -120,6 +120,18 @@ in live build 1 or clean run 5: read, grep, glob, write, edit, look, tap, check,
 
 So three quarters of the money goes to the strong model: kit, reviewer, and a test that two cheap tries could not settle.
 
+## Seen with a real model for the first time (items 17 to 20 and G)
+
+All on clean run 5, the coffee app that the cheap model built (finished 02:15, backend and database in it).
+
+| What | Result |
+| --- | --- |
+| The walk in a browser, 390 by 844 | 25 of 25 screens and states right in light and dark; 8 of 8 journeys, 45 of 45 steps tapped; no error in the browser. Order too, which had no written tests |
+| Build backend | tables, two areas and the join published; every screen with tests passes on the database as in memory; 20 minutes, USD 0.005 |
+| A vague wish, "Make it nicer" | one question with four answers; "How it looks" gave rounder corners, pill buttons, more room and lighter cream, in the app's own colours (v8), USD 0.0014 |
+| A new row, "Add a hot coffee called Cortado ... for 170 rupees" | in the demo data and the preview (v9) |
+| "Use a side menu instead of the bar at the bottom" | published (v10), no question asked |
+
 ## Live build 1: what the workers needed (kept as the list of causes)
 
 | Seen | Cause | State |
