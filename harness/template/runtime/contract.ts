@@ -129,6 +129,7 @@ export interface CallLogRow {
 export interface StartingState {
   about?: string;
   base: DemoSetName;
+  of_book?: true; // only the rows of the book, without those of shared/demo: the world of tests/calls
   now?: string; // moment of the app clock
   user?: string | null; // demo user ID; null: signed out
   rows?: Record<string, Record<string, unknown>[]>; // thing -> rows added or changed by id

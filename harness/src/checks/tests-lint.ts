@@ -73,6 +73,23 @@ function fitting(model: AppModel, made: ts.CallExpression, title: string, screen
 const LATER = /^(data|call|screen|now|innerText|textContent|inputValue|count|isVisible|isHidden|isEnabled|isDisabled|isChecked|getAttribute|allInnerTexts|allTextContents|evaluate)$/;
 const answersLater = (e: ts.Expression): boolean => ts.isCallExpression(e) && ts.isPropertyAccessExpression(e.expression) && LATER.test(e.expression.name.text);
 
+/** `{ ok: true, value: true }`: the one value written where the answer stands. */
+function bareAnswer(e: ts.Expression): string | null {
+  if (!ts.isObjectLiteralExpression(e)) return null;
+  const at = (name: string) => e.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && p.name.getText() === name)?.initializer;
+  const value = at('value');
+  return at('ok')?.kind === ts.SyntaxKind.TrueKeyword && value && (ts.isLiteralExpression(value) || /^(true|false)$/.test(value.getText())) ? value.getText() : null;
+}
+
+/** `after.find((o) => o.total === 68000)` over all saved rows: the thing searched, when nothing in it names one row. */
+function searchedByFields(n: ts.CallExpression): string | null {
+  if (!ts.isPropertyAccessExpression(n.expression) || n.expression.name.text !== 'find' || !n.arguments[0] || /\bid\b/.test(n.arguments[0].getText())) return null;
+  const from = n.expression.expression.getText();
+  // the list itself, or the name it was given in this file's text before the search
+  const given = /^\w+$/.test(from) ? n.getSourceFile().text.slice(0, n.pos).split(new RegExp(`\\b(?:const|let)\\s+${from}\\b`)).at(-1)!.split(/[;\n]/)[0]! : from;
+  return /world\.data\(\s*['"](\w+)['"]\s*\)/.exec(given)?.[1] ?? null;
+}
+
 /** A row has no ID of its own: it is named by the button in it. */
 function rowHint(model: AppModel, id: string): string {
   const screen = model.screens[id.split(':')[0]!.split('.')[0]!];
@@ -118,6 +135,9 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
       const last = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : name;
       const arg = n.arguments[0];
       if (name === 'expect' && arg && answersLater(arg) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
+      if (/^(toMatchObject|toEqual|toStrictEqual)$/.test(last) && arg && bareAnswer(arg)) say(path, file.line(n), `The value of an answer is an object with the names the call gives back: value: { <name>: ${bareAnswer(arg)} }.`);
+      const searched = searchedByFields(n);
+      if (searched) say(path, file.line(n), `This may find a row that was there before. Take the new one from world.added('${searched}'), and a known one by its ID: world.data('${searched}', '<id>').`);
       if (/^(test|it|describe|test\.describe)\.(only|skip|fixme|todo|fail)$/.test(name)) say(path, file.line(n), `${name} is not allowed. Every test runs.`);
       if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);

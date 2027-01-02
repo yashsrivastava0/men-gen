@@ -303,12 +303,15 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const lease = await disputedFolders(r);
     const area = r.screen ? null : lease[0]!.replace(/^tests\/|\/$/g, '');
     const of = r.screen ?? (area!.startsWith('calls/') ? `the ${area!.slice(6)} calls` : `the ${area}`);
+    // what the test was given in its last run: without it the judge reads only what the test means to do
+    const text = JSON.stringify(r.items);
+    const seen = state.faults().filter((f) => f.status === 'open' && f.screen === r.screen && f.check && text.includes(f.check)).map((f) => ({ test: f.check, expected: f.expected, got: f.got, message: f.message }));
     return {
       kind: 'tests', role: 'test-writer', screen: r.screen, area, priority: 0,
       lease, title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
-        requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen },
-        goal: 'Judge the test against the book line only. Wrong: change it, same line number, and it must still fail on the placeholder. Its starting data belongs to the test: one that looks for rows nobody wrote is wrong, and gets rows of its own. Right: leave it and say why in done.summary.',
+        requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen, ...(seen.length ? { last_run: seen } : {}) },
+        goal: 'Judge the test against the book line only, and whether its last run could ever pass: a test that means the right thing and looks at the wrong row is wrong. Its starting data belongs to the test: one that looks for rows nobody wrote is wrong, and gets rows of its own. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
       },
     };
   }
@@ -389,7 +392,8 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     const built = task.change ? null : (revision ?? state.publications().findLast((p) => p.tasks.includes(task.id) && p.revision !== null)?.revision ?? state.build().shared_revision);
     if (task.role === 'test-writer') {
       const changed = task.files.length > 0;
-      const rows = changed ? undefined : (notes?.decisions ?? []).map((l) => MISSING_ROWS.exec(l)?.[1]).find(Boolean);
+      // tests of calls get the rows of the book and their own, never those of shared/demo: more of these would not help them
+      const rows = changed || task.area?.startsWith('calls/') ? undefined : (notes?.decisions ?? []).map((l) => MISSING_ROWS.exec(l)?.[1]).find(Boolean);
       for (const r of mine) {
         if (r.area !== 'dispute') continue; // handed on already: whoever writes the demo data answers it
         if (rows) await askForData(r, rows);

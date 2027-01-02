@@ -10,11 +10,11 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
   `bash scripts/cloud-setup.sh`, `apt-get install bubblewrap`.
 - **Live build 1** (the build that is repaired while it runs): 5 of 6 screens published; Order passed all 43 tests at
   00:33 after the check of its question was mended (`12a2503`); Pickup is being built again since 00:34.
-- **Clean runs 1 and 2** were stopped by me at a fault of ours (see the money table). **Clean run 3** began 00:36 from
-  `d2cf03c`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
+- **Clean runs 1 to 3** were stopped by me at a fault of ours (see the money table). **Clean run 4** began 00:40 from
+  `2a98b34`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
   USD 2.50. Nobody touches it.
-- **Idea to book**: the saved laundry idea, six screens, agents 3 and 4 on the cheap Meta model, running since 00:17, at
-  most USD 1.40 (`uv run python -m mde_spec_agent bench run`, the command is in the runbook).
+- **Idea to book**: Compass and Spec have both run live (see the money table). The book lies in
+  `agents/spec/.runtime/runs/run_01MB9W4P2CDRCBZEYXCT4SXW5Y/book`; a helper mends what makes `check` refuse it.
 - Then: the walk on the clean app (light, dark, journeys, three wishes, restore, backend, second preview, restart, eval),
   the never-seen features on copies of it, idea to book to app.
 - Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
@@ -35,6 +35,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:15 to 00:22 | **clean run 1**, stopped by me: the gate refused the look three times over a colour its own check had passed (`0547469`) | 0.1940 | 1.2452 |
 | 2027-01-02 00:25 to 00:34 | **clean run 2**, stopped by me: look, rules, data and call tests published; the drinks calls could not pass a test without `await`, and the judge might not change that test (`d2cf03c`) | 0.4253 | 1.6705 |
 | 2027-01-02 00:33 to 00:36 | **agent 1 (Compass) live on the cheap model**, a short talk: 3 questions, then "Decide the rest for me"; Brief approved, 7 features, 13 screens, 26 calls, no fallback, 3.8 minutes | 0.0825 | 1.7530 |
+| 2027-01-02 00:36 to 00:39 | **clean run 3**, stopped by me in its first minutes: the checks would have typed 2 into "10 to 60" (`2a98b34`) | 0.0461 | 1.7991 |
+| 2027-01-02 00:17 to 00:42 | **agents 3 and 4 (Spec and Verify) live on the cheap model**: the saved laundry idea, six of its screens, no research: 122 calls, one repeat, book approved; the harness's `check` still blocks it (names of rules that are not in the book, 4 other places) | 0.4543 | 2.2534 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -80,6 +82,11 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Order: six checks waited for a button that stands there only while the order is ready | no starting state had such an order, and the failure said only "Timeout" | `de2d24d` |
 | Screens correct but plain beside the reference pictures | nothing in the look decided the top of a page or the bar | `5ec0e8d` (coloured top with pattern and drawing, floating bar) |
 | "Cups" and "Ready in" were bare text fields, the cafés plain radio dots | the old check typed into a stepper, so the worker took it out | `8e1308d`, `fcb9171` |
+| The build said "Nothing can go on by itself" while Order was being repaired | work sent in by code left the list of open work before the gate's answer was worked in | `6fa8ed1` |
+| Order: 42 of 43, and the last could not pass | the check of the question "Cancel this order?" wanted it open without a touch | `12a2503` |
+| Pickup: 7 of 34 failed at a grey button; the worker widened the range of the field to please them | the checks made by code typed "2" into "10 to 60, in steps of 5" | `2a98b34` |
+| Clean run 1: the look refused three times | the gate laid two names of the same quiet letters on each other; `look.set` did not say so | `0547469` |
+| Clean run 2: the drinks calls could not pass | a test without `await`; the judge was sent to another folder | `d2cf03c` |
 
 ## Blunders found on the path of a first build, and fixed
 

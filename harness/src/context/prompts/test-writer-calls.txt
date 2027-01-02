@@ -24,6 +24,7 @@ world.added('Tool')                       -> only the rows made since load: cons
 world.advance(ms)                         moves the clock; what the server does later by itself happens then
 world.set(moment)  world.now()  world.messages()  -> [{ to, text }]
 Money is a whole number of the smallest unit. A moment is '2027-04-20T08:00:00Z', a day '2027-04-20'.
+value is an object with the names the call gives back, also when it gives only one: { ok: true, value: { tool: {..} } }.
 value is not typed: const { order_id } = made.value as { order_id: string };
 
 # A finished file of another app (a tool library): write yours like this
@@ -40,8 +41,8 @@ afterAll(async () => { await world?.end(); });
 const borrow = (user: string, tool_id: string, days: number, send_key = 'k-1') => world.as(user).call('borrowTool', { tool_id, days, note: '', send_key });
 
 test('OP-06 borrowTool lends the tool to who asks, until today plus the days', async () => {
-  expect(await borrow('person-ada', 'tool-drill', 3)).toMatchObject({ ok: true });
   // 20 April plus 3 days
+  expect(await borrow('person-ada', 'tool-drill', 3)).toMatchObject({ ok: true, value: { tool: { back_on: '2027-04-23' } } });
   expect(await world.data('Tool', 'tool-drill')).toMatchObject({ state: 'lent', lent_to: 'person-ada', back_on: '2027-04-23' });
 });
 

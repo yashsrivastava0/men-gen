@@ -3,6 +3,7 @@ import { mkdtemp, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { statusLines } from '../../../src/cli/commands/status.ts';
 import type { Parts } from '../../../src/conductor/parts.ts';
 import { shortenTests, withoutTests } from '../../../src/conductor/shorten-tests.ts';
 import { Tasks } from '../../../src/conductor/tasks.ts';
@@ -58,6 +59,12 @@ describe('a build with a weak model', () => {
     expect(byCode()).toBe(1);
     expect(log).not.toContain('nothing can start');
     expect(l.disk.build.status).toBe('finished');
+  });
+
+  it('does not call work stuck that was tried again and is done', async () => {
+    const l = await build({ gate: (key) => key !== 'rules' });
+    expect(l.disk.tasks.filter((t) => String(t.brief.key).split('~')[0] === 'rules').map((t) => t.status === 'done')).toEqual([false, true]);
+    expect(statusLines(l.conductor.snapshot()).filter((line) => line.startsWith('Stuck'))).toEqual([]);
   });
 
   it('starts a new conversation over the same files when one of them breaks the builder, and not for ever', async () => {

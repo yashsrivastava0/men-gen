@@ -112,7 +112,7 @@ describe('requests', { timeout: 60_000 }, () => {
   it('a right test whose demo rows are missing becomes work on the demo data, and the asker waits for that', async () => {
     const w = await world();
     const service = createRequests(w.deps);
-    const answer = service.make(await w.add({ screen: null, role: 'calls', area: 'bookings', lease: ['shared/calls/bookings/'], holds_lease: true }), [disputed], go());
+    const answer = service.make(await w.add({ screen: 'SCR-001' }), [{ ...disputed, book_ref: 'SCR-001.t3' }], go());
     await w.settleDown();
     const [partial] = await service.tick();
     const judge = await w.add({ ...partial, status: 'running' });
@@ -128,6 +128,16 @@ describe('requests', { timeout: 60_000 }, () => {
     const done = await w.add({ ...fixer, status: 'done' });
     await service.settle(done, 'done', notes([]), 2);
     expect(await answer).toMatchObject({ status: 'answered', revision: 2 });
+  });
+  it('a test of calls never sees shared/demo, so nobody is asked for more rows there', async () => {
+    const w = await world();
+    const service = createRequests(w.deps);
+    const answer = service.make(await w.add({ screen: null, role: 'calls', area: 'bookings' }), [disputed], go());
+    await w.settleDown();
+    const [judge] = await service.tick();
+    await service.settle(await w.add({ ...judge, files: [] }), 'done', notes(['starting data missing: one booked Booking']), null);
+    expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
+    expect(await service.tick()).toEqual([]);
   });
   it('the builder asks the judge by itself: several tests in one task, no time limit, and it costs the worker no dispute', async () => {
     const w = await world();
@@ -150,10 +160,11 @@ describe('requests', { timeout: 60_000 }, () => {
     const service = createRequests(w.deps);
     const task = await w.add({ screen: 'SCR-001' });
     const item: RequestItem = { kind: 'test_wrong', what: 'T-1 is wrong', why: 'the book says 3', book_ref: 'SCR-001.t1' };
+    await w.state.saveFault({ id: 'flt_1', key: 'k', group: 'g', screen: 'SCR-001', check: 'T-1', file: null, symbol: null, code: 'assert.values', message: 'not equal', expected: 'ord-214', got: 'order_9', book_lines: [], sorted_as: 'unsorted', status: 'open', attempts: 1, first_seen: '2027-01-01T00:00:00Z', last_seen: '2027-01-01T00:00:00Z' } as never);
     const answer = service.make(task, [item], go());
     await w.settleDown();
     const [judge] = await service.tick();
-    expect(judge).toMatchObject({ role: 'test-writer', lease: ['tests/SCR-001/'], brief: { strong: true, not_by: task.id } });
+    expect(judge).toMatchObject({ role: 'test-writer', lease: ['tests/SCR-001/'], brief: { strong: true, not_by: task.id, dispute: { last_run: [{ test: 'T-1', expected: 'ord-214', got: 'order_9' }] } } });
     await service.settle(await w.add({ ...judge }), 'done', notes([]), null);
     expect(await answer).toMatchObject({ status: 'answered', text: expect.stringContaining('The test stands') });
     expect((await service.make(task, [item], go())).status).toBe('refused');

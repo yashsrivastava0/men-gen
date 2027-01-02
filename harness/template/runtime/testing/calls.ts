@@ -54,10 +54,11 @@ export async function startCalls(first: StartingState = { base: 'typical' }, opt
   }).catch(async (error: unknown) => { await end(); throw error; });
 
   const { clock, url: _url, ...link } = serverLink(`http://127.0.0.1:${port}`);
+  // the rows the test was written for: more demo data, made at the same time or later, must not change a count or a highest number
   // a world loaded again on the same server is a new one too: most files start one server and load before each test
   const load = async (state: StartingState) => {
     try {
-      const id = await link.load(state);
+      const id = await link.load({ ...state, of_book: true });
       await clock(state.now ? { set: state.now, hold: true } : { hold: true });
       acted.worlds += 1;
       return id;

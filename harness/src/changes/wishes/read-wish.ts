@@ -66,7 +66,7 @@ Ask only when the answer changes data, money, who may see what, many screens, or
 not_possible: real sign-in, codes by SMS, real payment, store publishing, downloading the code, an admin website, a new library.
 big: two or more new screens, a new kind of data with its own calls, or a new kind of user.
 Another layout of a screen, from those listed: kind look, operations [{"op":"layout.set","screen":"SCR-…","choose":"SCR-….layout.B","why":"…"}].
-A text: word.set_text with the key from the list. A colour, a font, corners: look.set, a colour always with its light and its dark value, readable on the ground.
+A text: word.set_text with the key from the list. A colour, a font, corners: look.set, a colour always with its light and its dark value, readable on the ground. Letters that stand on that colour (on_x, text_on_x) go into the same call when they would no longer be readable on it.
 More or other example entries: kind data, one demo.set_row with the set typical for each row, its \`id\` new and every required field filled.
 A new field needs all of it in one list: field.add with \`fill\`, a value for the entries that exist, call.change (\`in\` of the call that saves it, \`out\` of the calls whose screens show it), element.add kind input on the form, element.add kind part where it is shown.
 The operations, with an example of each (the names in the examples are not of this app):

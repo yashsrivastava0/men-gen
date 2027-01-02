@@ -16,13 +16,16 @@ function fields(order: string[], records: Record<string, CallField>, parent = ''
   }).join(', ');
 }
 
+/** An answer is an object, also with one name in it: without the braces a writer of tests took the one value for the answer. */
+const answer = (names: string): string => (names ? `{ ${names} }` : 'nothing');
+
 /** For the overview: names only, so that every call of the app fits. Types stand in the sheets and in shared/generated. */
 export function shortSignature(model: AppModel, name: string): string {
   const call = model.calls[name]!;
   const top = (order: string[], records: Record<string, CallField>) => order.filter((n) => records[n]?.of === '')
     .map((n) => n + (records[n]!.required ? '' : '?') + (records[n]!.many ? '[]' : '')).join(', ');
   const errors = Object.keys(call.errors).sort().join(', ');
-  return `${name}(${top(call.in_order, call.in)}) -> ${top(call.out_order, call.out) || 'nothing'}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
+  return `${name}(${top(call.in_order, call.in)}) -> ${answer(top(call.out_order, call.out))}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
 }
 
 /** Failure codes that mean the same in three or more calls: said once in the app text, not at every call. */
@@ -39,12 +42,12 @@ export function commonErrors(model: AppModel): Record<string, string> {
   return out;
 }
 
-/** `markTaskDone(task_id: Task.id) -> task: Task | signed_out, not_found` */
+/** `markTaskDone(task_id: Task.id) -> { task: Task } | signed_out, not_found` */
 export function signature(model: AppModel, name: string): string {
   const call = model.calls[name]!;
   const input = fields(call.in_order, call.in);
   const errors = Object.keys(call.errors).sort().join(', ');
-  return `${name}(${input}) -> ${fields(call.out_order, call.out) || 'nothing'}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
+  return `${name}(${input}) -> ${answer(fields(call.out_order, call.out))}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
 }
 
 /** Names instead of ROL-… */

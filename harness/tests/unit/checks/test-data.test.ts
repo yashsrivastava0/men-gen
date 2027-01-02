@@ -40,6 +40,23 @@ describe('the worlds of the checks made by code', () => {
     expect(named).toEqual([[2, "expect(await world.data('Drink'))."], [6, "expect(await phone.id('a').innerText())."]]);
   });
 
+  it('names an answer written as one bare value', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put('tests/calls/tasks/tasks.test.ts', [
+      "test('OP-01 sets it', async () => {", "  expect(await add('a')).toMatchObject({ ok: true, value: true });", "  expect(await add('a')).toMatchObject({ ok: true, value: { favourite: true } });",
+      "  expect(await add('b')).toMatchObject({ ok: false, code: 'not_found' });", '});', ''].join('\n'));
+    expect((await lintTests(dir, model, null, null)).filter((p) => p.message.includes('value: { <name>: true }')).map((p) => p.line)).toEqual([2]);
+  });
+
+  it('names a search for a new row among all rows, which finds an equal one of the demo data', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put('tests/SCR-003/screen.spec.ts', [
+      "test('SCR-003.t1', async ({ world }) => {", "  const after = (await world.data('Order')) as Array<Record<string, unknown>>;",
+      "  const placed = after.find((order) => order.total === 68000);", "  const known = after.find((order) => order.id === 'ord-1');",
+      "  const made = (await world.added('Order')).find((order) => order.total === 68000);", '});', ''].join('\n'));
+    expect((await lintTests(dir, model, SCREEN, null)).filter((p) => p.message.includes('was there before')).map((p) => p.line)).toEqual([3]);
+  });
+
   it('a screen that shows saved data needs the other world too', async () => {
     dir = mkdtempSync(join(tmpdir(), 'lint-'));
     const id = Object.keys(model.screens).find((s) => showsSaved(model, s))!;

@@ -40,7 +40,9 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
     items.push({ id: 'R2', level: 'block', verdict: 'fail', say: 'No AI key is set for any model of this build, so no model can be asked.', do: noKeyHelp(config.models, config.choices) });
     return items;
   }
-  for (const { model, looks, main } of models.values()) {
+  // the models side by side: one after the other a start waited half a minute for them (seen live 2027-01-02)
+  const each = await Promise.all([...models.values()].map(async ({ model, looks, main }): Promise<IntakeItem[]> => {
+    const items: IntakeItem[] = [];
     const { record } = model;
     const small = { ...model, output: Math.min(model.output, 4000) };
     const who: CallIdentity = { build, phase: '0', job: model.job, role: null, task: null, conversation: `probe-${record.id}`, group: null, priority: 0 };
@@ -64,7 +66,7 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
     const first = await tried(looks ? { system, user: 'Which colour is the square in the picture? One word.', pictures: [redSquare()] } : { system, user: 'Say yes.' });
     if (first.stopReason === 'error') {
       items.push(silent('R2', first));
-      continue;
+      return items;
     }
     items.push({ id: 'R2', level, verdict: 'pass', say: `${record.id} answers.` });
     if (looks) {
@@ -78,12 +80,13 @@ export async function probeModels(port: Pick<ModelPort, 'resolve' | 'streamFor' 
     const third = await tried({ system, user: 'Call the tool `answer` with word "ready".' }, [ANSWER]);
     if (third.stopReason === 'error') {
       items.push(silent('R3', third));
-      continue;
+      return items;
     }
     const called = third.content.some((c) => c.type === 'toolCall' && c.name === 'answer' && typeof c.arguments['word'] === 'string');
     items.push({ id: 'R3', level, verdict: called ? 'pass' : 'fail', say: called ? `${record.id} calls tools.` : `${name} did not call the test tool as its schema says.` });
-  }
-  return items;
+    return items;
+  }));
+  return [...items, ...each.flat()];
 }
 
 const SIDE = 256; // at 32 a model that reads screenshots well called it white (seen live 2027-01-02)

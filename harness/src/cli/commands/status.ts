@@ -21,7 +21,7 @@ export function statusLines(s: BuildSnapshot): string[] {
   const done = s.tiles.filter((t) => t.state === 'done').length;
   const phase = s.phases.find((p) => p.phase === s.build.phase);
   const working = s.tasks.filter((t) => t.status === 'running' || t.status === 'publishing');
-  const stuck = s.tasks.filter((t) => t.status === 'blocked' || t.status === 'needs_user' || t.status === 'failed');
+  const stuck = s.tasks.filter((t) => !t.again && (t.status === 'blocked' || t.status === 'needs_user' || t.status === 'failed'));
   const open = s.questions.filter((q) => q.answer === null);
   return [
     `${plain(s.build.name)}  ${s.build.app_version}  ${s.build.status.replace('_', ' ')}${s.build.paused_because ? `: ${plain(s.build.paused_because)}` : ''}`,

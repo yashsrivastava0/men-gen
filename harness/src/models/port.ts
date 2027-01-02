@@ -1,5 +1,5 @@
 /** createModelPort: every model call of the harness goes through here. `config.live` is the only switch for real calls. */
-import type { CallIdentity, Clock, HarnessConfig, JobName, ModelPort, ResolvedModel, StateStore } from '../contracts/index.ts';
+import type { CallIdentity, Clock, HarnessConfig, IntakeItem, JobName, ModelPort, ResolvedModel, StateStore } from '../contracts/index.ts';
 import { useProxy } from '../core/index.ts';
 import { ask } from './ask.ts';
 import { Breaker } from './breaker.ts';
@@ -47,6 +47,7 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
     limiter: (m) => keep(limiters, `${m.record.vendor}|${m.record.id}`, () => new Limiter({ clock, max: settings.workers.max, calmMs: settings.rate.calm_s * 1000, ageMs: settings.queue.age_step_min * 60_000 })),
     breaker: (m) => keep(breakers, `${m.record.vendor}|${m.record.id}`, () => new Breaker(clock, settings.outage.max_min * 60_000)),
   };
+  const answered = new Map<string, IntakeItem[]>(); // of this process only: the next start asks again
   const spent = (job: JobName, who: Omit<CallIdentity, 'job'>) => () => state.ledger.spent(who.task ? { task: who.task } : { job });
   const port: ModelPortWithSearch = {
     resolve: (job, o) => resolveModel(config, job, o?.backup),
@@ -61,7 +62,15 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
       const answer = await ask(port, clock, spent(job, who), job, who, prompt, { search: { ...o, done: (found) => (searches = found) } });
       return { ...answer, searches };
     },
-    probe: (jobs) => probeModels(port, clock, config, state.hasBuild() ? state.build().id : 'probe', jobs),
+    probe: async (jobs) => {
+      // the command asks before it starts and phase 0 asks again: what answered a moment ago is not paid twice
+      const key = [...jobs].sort().join();
+      const known = answered.get(key);
+      if (known) return known;
+      const items = await probeModels(port, clock, config, state.hasBuild() ? state.build().id : 'probe', jobs);
+      if (!items.some((i) => i.level === 'block' && i.verdict !== 'pass')) answered.set(key, items);
+      return items;
+    },
     room: (job) => parts.limiter(resolveModel(config, job)).admits(),
     warmed: (job, key) => parts.warm.has(resolveModel(config, job).record, job, key),
   };

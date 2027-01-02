@@ -39,7 +39,7 @@ export function contentOf(g: Generated, state: StartingState, now: string): Dump
     if (at >= 0) rows[at] = { ...rows[at]!, ...real } as Row;
     else rows.push(fill(spec, { ...real, id: real.id ?? newId(thing.toLowerCase()) }, rows[0], today));
   };
-  const base: DemoRow[] = [...(g.demoSets[state.base] ?? []), ...(g.extra?.[state.base] ?? [])];
+  const base: DemoRow[] = [...(g.demoSets[state.base] ?? []), ...(state.of_book ? [] : g.extra?.[state.base] ?? [])];
   for (const row of base) put(row.thing, row.values);
   for (const [thing, rows] of Object.entries(state.rows ?? {})) for (const row of rows) put(thing, row);
   for (const [thing, ids] of Object.entries(state.remove ?? {})) { known(thing); out[thing] = out[thing]!.filter((r) => !ids.includes(r.id)); }
