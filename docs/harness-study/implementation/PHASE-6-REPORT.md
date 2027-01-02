@@ -13,8 +13,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 - **Clean runs 1 to 3** were stopped by me at a fault of ours (see the money table). **Clean run 4** began 00:40 from
   `2a98b34`, default settings, the book in `docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book`, at most
   USD 2.50. Nobody touches it.
-- **Idea to book**: the saved laundry idea, six screens, agents 3 and 4 on the cheap Meta model, running since 00:17, at
-  most USD 1.40 (`uv run python -m mde_spec_agent bench run`, the command is in the runbook).
+- **Idea to book**: Compass and Spec have both run live (see the money table). The book lies in
+  `agents/spec/.runtime/runs/run_01MB9W4P2CDRCBZEYXCT4SXW5Y/book`; a helper mends what makes `check` refuse it.
 - Then: the walk on the clean app (light, dark, journeys, three wishes, restore, backend, second preview, restart, eval),
   the never-seen features on copies of it, idea to book to app.
 - Helpers: one on the Linux box, libraries and plug-ins; one on conductor and gate; one on the books and agents 1 to 4.
@@ -36,6 +36,7 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:25 to 00:34 | **clean run 2**, stopped by me: look, rules, data and call tests published; the drinks calls could not pass a test without `await`, and the judge might not change that test (`d2cf03c`) | 0.4253 | 1.6705 |
 | 2027-01-02 00:33 to 00:36 | **agent 1 (Compass) live on the cheap model**, a short talk: 3 questions, then "Decide the rest for me"; Brief approved, 7 features, 13 screens, 26 calls, no fallback, 3.8 minutes | 0.0825 | 1.7530 |
 | 2027-01-02 00:36 to 00:39 | **clean run 3**, stopped by me in its first minutes: the checks would have typed 2 into "10 to 60" (`2a98b34`) | 0.0461 | 1.7991 |
+| 2027-01-02 00:17 to 00:42 | **agents 3 and 4 (Spec and Verify) live on the cheap model**: the saved laundry idea, six of its screens, no research: 122 calls, one repeat, book approved; the harness's `check` still blocks it (names of rules that are not in the book, 4 other places) | 0.4543 | 2.2534 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
