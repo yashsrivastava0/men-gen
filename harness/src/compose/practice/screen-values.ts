@@ -37,7 +37,9 @@ export class ScreenScope {
       for (const node of outputTree(model.calls[call]!)) {
         if (!node.field.many || !node.children.length) continue;
         const id = node.children.find((c) => c.name === 'id') ?? node.children.find((c) => c.field.type === 'id' || c.field.type === 'reference');
-        this.lists.push({ call, list: node.name, thing: node.field.ref.split('.')[0] ?? '', key: id?.name ?? null });
+        // a book may say what a row is at its ID alone: `lines.line_id` is the ID of a CartLine
+        const thing = (node.field.ref || (id?.field.type === 'id' ? id.field.ref : '')).split('.')[0] ?? '';
+        this.lists.push({ call, list: node.name, thing, key: id?.name ?? null });
       }
     }
   }

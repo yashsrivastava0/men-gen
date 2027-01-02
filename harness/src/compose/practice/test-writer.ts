@@ -130,7 +130,10 @@ function screenTests(model: AppModel, s: ScreenModel): PracticeFile[] {
   // for the check that other data changes what is shown: another demo person, else another record, else more rows
   const other = stage(model, s, on.user ?? '');
   // one who has nothing to hand to a page that needs something is no second look at it: more rows are, then
-  const another = on.user !== null && other.user !== null && other.user !== on.user && needsOfScreen(model, s.id).every((n) => !n.required || !!other.values[n.name]);
+  const needs = needsOfScreen(model, s.id).filter((n) => n.required);
+  // a page about a record that everybody sees (a plant of the shop) is the same for both: another record is opened then
+  const same = needs.length > 0 && needs.every((n) => other.values[n.name] === on.values[n.name]) && otherRecords(model, s, on.values) !== null;
+  const another = on.user !== null && other.user !== null && other.user !== on.user && !same && needs.every((n) => !!other.values[n.name]);
   // an app with one demo person: what is only theirs (a profile) does not change with more rows, so their name does
   const person = personThing(model) ?? '';
   const renamed = !another && on.user !== null && model.things[person]?.fields['name'] ? { [person]: [...(on.rows?.[person] ?? []).filter((r) => r['id'] !== on.user), { ...on.rows?.[person]?.find((r) => r['id'] === on.user), id: on.user, name: 'Robin Other' }] } : undefined;

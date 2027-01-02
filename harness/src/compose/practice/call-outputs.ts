@@ -1,7 +1,7 @@
 /** The answer of one call as source text: every output from the row it points at, or from what can be counted. */
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
 import { dot, key, last, pascal, q, wordsOf } from './text.ts';
-import { isId, personThing, plainValue, refOf, scopeOf, stateField, type Scope } from './sense.ts';
+import { isId, personThing, plainValue, refOf, scopeOf, seesAll, stateField, type Scope } from './sense.ts';
 import { wholeRow } from '../../core/index.ts';
 
 export interface Around {
@@ -170,7 +170,7 @@ export function whereOf(a: Around, thing: string, row: string | null, from: stri
   const record = a.model.things[thing]!;
   const parts: string[] = [];
   const link = from && row ? Object.values(record.fields).find((f) => f.type === 'reference' && !f.many && f.refers_to === from) : undefined;
-  const scope = scopeOf(a.model, thing);
+  const scope = seesAll(a.model, thing, a.call.who) ? null : scopeOf(a.model, thing);
   if (link && row) parts.push(`${key(link.name)}: ${row}.id`);
   else if (scope) parts.push(`${key(scope.field)}: ${scope.mine ? `${dot('mine?', scope.mine)} ?? ''` : "mine?.id ?? ''"}`);
   const state = stateField(record);

@@ -58,11 +58,11 @@ export function screenFile(model: AppModel, s: ScreenModel): { content: string; 
     const draw = (to: string[], element: string): number => to.push(part.modes.length
       ? `{!standInMode || ${part.modes.length === 1 ? `standInMode === ${q(part.modes[0]!)}` : `[${part.modes.map(q).join(', ')}].includes(standInMode)`} ? ${element} : null}`
       : element);
-    // an empty line is not drawn, and a mode names its parts whether or not there is a value to show
-    const filled = (inner: string): string => (part.modes.length ? `String((${inner}) ?? '') || '—'` : inner);
+    // an empty line is not drawn; a picture that no row has is a dash, as it would be a stand-in, and a mode names its parts whether or not there is a value to show
+    const filled = (inner: string, always = part.modes.length > 0): string => (always ? `String((${inner}) ?? '') || '—'` : inner);
     const found = part.sources.map((x) => scope.value(x, here)).find((v) => v && !['yes_no', 'record', 'place', 'other'].includes(v.type) && !v.many);
     if (word) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(speak(word, here, part.sources))}}</Txt>`);
-    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(shown(found))}}</Txt>`);
+    else if (found) draw(target, `<Txt testID=${testId(id(name), here)}>{${filled(shown(found), part.modes.length > 0 || found.type === 'picture')}}</Txt>`);
     else {
       draw(target, part.modes.length ? `<Txt testID=${testId(id(name), here)}>{'—'}</Txt>` : `<Column testID=${testId(id(name), here)} />`);
       out.left.push(`${id(name)} is an empty place: the model has no word and no value for it that this screen can read.`);
