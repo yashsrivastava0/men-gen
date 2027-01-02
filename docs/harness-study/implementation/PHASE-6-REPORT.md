@@ -39,6 +39,8 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | 2027-01-02 00:17 to 00:42 | **agents 3 and 4 (Spec and Verify) live on the cheap model**: the saved laundry idea, six of its screens, no research: 122 calls, one repeat, book approved; the harness's `check` still blocks it (names of rules that are not in the book, 4 other places) | 0.4543 | 2.2534 |
 | 2027-01-02 00:36 to 00:51 | live build 1 goes on: Pickup tried again by itself; its own written test was wrong (the check of test files now names that slip), the judge was asked twice | 0.3007 | 2.5541 |
 | 2027-01-02 00:40 to 00:51 | **clean run 4**, stopped by me in phase 2b: two tests of calls that nothing could pass (`4091649`); look, rules, demo data and half of the kit done | 0.5659 | 3.1200 |
+| 2027-01-02 00:53 to 01:04 | live build 1: Pickup published, so **6 of 6 screens stand**; phase 5 (whole app) reached for the first time; its four journeys were written and passed, and were refused for a fault in another folder (`73a1d08`); paused | 0.7991 | 3.9191 |
+| 2027-01-02 00:53 to 01:16 | **clean run 5** up to Menu: calls, rules, demo data, kit, kit review and the tests of all six screens went through at the first or second try; paused at two false faults of our checks and one dead end (`c67769a`, `8259f85`), then resumed | 0.6643 | 4.5834 |
 
 **A second session spends from the same USD 10.** "Agent 5 harness phase 5" also works on Phase 6 (the owner told it to go on at 22:00 UTC). It said at 22:14: about 0.03 spent, one gym build running with a cap of 1.00, no further paid run until the owner says; its own total cap is 3.00. It is counted here as 3.00 until it says what it spent.
 
@@ -91,6 +93,11 @@ The brief: [PHASE-6.md](PHASE-6.md). The owner's start message wins where it dif
 | Clean run 4: the favourites test wanted `value: true`, and the judge called it right (USD 0.05) | the line of a call read `-> favourite: ..`, and no example showed a good answer | `4091649` |
 | Clean run 4: "6 orders, next number 215" was wrong a minute later | the demo worker adds rows while the tests of the calls are written | `4091649`: tests of calls get the rows of the book only |
 | Live build 1: the last test of Pickup found an equal order of the demo data; the judge called it right, twice | the judge never saw what the test had received | `4091649` and the commit before it |
+| Clean run 5: a right test of Order was called wrong, by three writers in turn | its line in the book carried "no server call" for one of two buttons | `9ce3f7c` |
+| Clean run 5: then the build waited for a person | the tests without the one left out were asked for it again, and were looked up in the published app | `c67769a` |
+| Clean run 5: Menu's list and its line of chips were failed | the checks took a name in a row for a button, and a chip one moves into view for cut off | `8259f85` |
+| Menu waited two minutes in the gate | the tests of three other screens were tried on two empty apps one after the other, and again | `c70faa7` |
+| Live build 1: four journeys written, passed and given up | `check` named a fault in the tests of a screen, which their writers may not change | `73a1d08` |
 | Clean run 2: the drinks calls could not pass | a test without `await`; the judge was sent to another folder | `d2cf03c` |
 
 ## Blunders found on the path of a first build, and fixed
