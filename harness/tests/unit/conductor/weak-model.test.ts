@@ -75,9 +75,9 @@ describe('a build with a weak model', () => {
 });
 
 describe('a task blocked through no fault of its own', () => {
-  const again = async (status: TaskRecord['status']) => {
+  const again = async (status: TaskRecord['status'], now = '4') => {
     const tasks = new Map([['old', { id: 'old', kind: 'screen', role: 'screen', status, title: 'Building it', phase: '4', screen: 'SCR-2', screens: ['SCR-2'], copy: '/work/old', base_commit: 'c1', lease: ['frontend/screens/SCR-2/'], change: null, depends_on: [], files: [{ path: 'frontend/screens/SCR-2/Screen.tsx', action: 'write', sha256: 'x' }], model_ops: [], tries: {}, done_failures: 1, brief: { key: 'screen:SCR-2' } } as unknown as TaskRecord]]);
-    const state = { build: () => ({ id: 'b', phase: '4' }), tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as unknown as StateStore;
+    const state = { build: () => ({ id: 'b', phase: now }), tasks: () => [...tasks.values()], task: (id: string) => tasks.get(id)!, saveTask: async (t: TaskRecord) => void tasks.set(t.id, t) } as unknown as StateStore;
     return { next: await new Tasks(state, new FakeClock(), () => ({}) as never).again('old'), old: () => tasks.get('old')! };
   };
 
@@ -86,6 +86,10 @@ describe('a task blocked through no fault of its own', () => {
     expect(next).toMatchObject({ status: 'pending', retry_of: 'old', copy: '/work/old', base_commit: 'c1', done_failures: 1, brief: { key: 'screen:SCR-2~2', let_go: true } });
     expect(next.files).toHaveLength(1);
     expect(old()).toMatchObject({ status: 'cancelled', copy: null });
+  });
+
+  it('stays in the later phase it was begun ahead for: two finished screens waited for one file of tests', async () => {
+    expect([(await again('blocked', '3')).next.phase, (await again('blocked', '5')).next.phase]).toEqual(['4', '5']);
   });
 
   it('starts from nothing when it had failed itself', async () => {
