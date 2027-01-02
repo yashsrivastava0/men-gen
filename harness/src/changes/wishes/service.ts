@@ -8,6 +8,7 @@ import { fullTask } from '../deps.ts';
 import { judgeInChange } from './judge.ts';
 import { proveLook } from './look-proof.ts';
 import type { Plan } from './plan-file.ts';
+import { targetsOf } from './targets.ts';
 import { loadPlan, savePlan } from './plan-file.ts';
 import { aboutLook, readWish } from './read-wish.ts';
 import { join, NOTHING, questionFor, seriousIn, without } from './must-ask.ts';
@@ -180,11 +181,10 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
   }
 
   const isBig = (before: AppModel, impact: NonNullable<Plan['impact']>, after: AppModel) => impact.big || impact.added.filter((id) => after.screens[id]).length > 1 || Object.keys(after.roles).length > Object.keys(before.roles).length;
-  const target = (o: ModelOp) => canonicalJson(Object.fromEntries(Object.entries(o).filter(([k]) => ['op', 'key', 'path', 'role', 'thing', 'screen', 'id', 'name', 'rule'].includes(k))));
   async function reversed(id: string, ops: ModelOp[]): Promise<string[]> {
-    const mine = new Set(ops.map(target));
+    const mine = new Set(ops.flatMap(targetsOf));
     const out: string[] = [];
-    for (const c of state.changes()) if (c.id !== id && c.status === 'done' && c.after_version && (await loadPlan(deps, c.id)).reading?.operations.some((o) => mine.has(target(o)))) out.push(c.after_version);
+    for (const c of state.changes()) if (c.id !== id && c.status === 'done' && c.after_version && (await loadPlan(deps, c.id)).reading?.operations.some((o) => targetsOf(o).some((t) => mine.has(t)))) out.push(c.after_version);
     return out;
   }
 
