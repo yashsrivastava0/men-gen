@@ -5,8 +5,10 @@ website walk (steps 1 to 7) and `check`; the rest of the table is filled in as t
 
 ## The short way, when you already have a book
 
-A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and a key in the `.env` at the
-top of the repository: `META_API_KEY=...`. Nothing else has to be set: with that key every job runs on a Meta model, the
+A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24.3 or later and pnpm, and for agents 1
+to 4 also uv: `node --version`, `pnpm --version` and `uv --version` must each print a number. For real models you need a
+key in the `.env` at the top of the repository. If there is no such file yet, `cp -n .env.example .env` makes one; write
+your key behind `META_API_KEY=`. Nothing else has to be set: with that key every job runs on a Meta model, the
 cheap one for most work and the strong one for the look, the kit and the review. An Anthropic key
 (`ANTHROPIC_API_KEY=...`) works too and costs more; with both, Meta is used first.
 
@@ -16,20 +18,41 @@ Once:
 cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwright install chromium
 ```
 
-Then, from `harness/`:
+You are in `harness/` now; stay there for the rest of this part. If pnpm ends with "Packages awaiting approval", there is
+nothing to do.
+
+First ask whether the book and this computer are ready. This is free and takes up to a minute. A try with the coffee book
+that comes with the project:
+
+```bash
+node src/cli/main.ts check ../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book --country IN --currency INR --allow-unverified-hash
+```
+
+It must say **Ready: this book can be built**. Near the end stands a guess of the money and the time (for the coffee book on
+Meta: USD 1.34 and 67 minutes). "Blocked" comes with a list of what to solve first, and what to do about it.
+
+Then build:
 
 ```bash
 LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR --max-usd 2.50
 ```
 
-It prints what the build will likely cost and what is left of the money limit, builds, and opens its page in the
-browser. Use your own country and currency codes. `--max-usd` is the most this build may spend; when it is reached the
-build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and add `--answers yes`
-if nobody will be there to answer its questions.
+It prints what the build will likely cost and what is left of the money limit, prints a line `Page:
+http://127.0.0.1:...`, and builds. **Open that address yourself**: the browser does not open by itself. Use your own
+country and currency codes (two and three letters, such as `IN` and `INR`). `--max-usd` is the most this build may spend;
+when it is reached the build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and
+add `--answers yes` if nobody will be there to answer its questions. Leave the terminal open: Ctrl+C once pauses and saves.
 
 ## From an idea to a book (agents 1 to 3)
 
-1. Start the website and the three agents. Free practice (the research is made up):
+1. Once, from the repository root (`cd ..` if you are still in `harness/`), the packages of the website:
+
+   ```bash
+   (cd apps/web/app && pnpm install)
+   ```
+
+   Then start the website and the three agents. The first start also fetches the Python packages by itself. Wait for the
+   line **All up**; Ctrl+C in that terminal stops everything. Free practice (the research is made up):
 
    ```bash
    uv run python scripts/flow.py
@@ -49,14 +72,17 @@ if nobody will be there to answer its questions.
    Without those two `SPEC_` settings a live Spec run is refused today: its record already holds USD 4.84 of 5.00.
 
 2. Open <http://127.0.0.1:5180/>. Type your idea (name the city and country) and press **Build my app**. A sign-in box
-   opens: it is an example, no account is made, any address like `test@example.com` passes it. (If the first page load
-   stays empty, reload it once: the dev server was still warming up.)
+   opens: it is an example, no account is made, any address like `test@example.com` passes it. (The very
+   first page load can stay empty, or load itself again while you type: the dev server is still warming up. If your text
+   is in the box but **Build my app** does nothing, type one more letter and press it again.)
 3. Answer Compass's cards (about 7), or press **Decide the rest for me**, then **Yes, decide the rest**.
 4. Read the Brief and press **Approve the Brief**.
 5. Research runs. When it ends, press **Write my plan**.
 6. In live mode it first says what the plan will cost; press **Yes, write it**.
 7. Pick one of the looks, then press **Approve the plan**. The page then shows the folder of the book and the command that
-   builds the app, each with a button to copy it. The website ends here; the rest happens in the terminal.
+   builds the app, each with a button to copy it. The website ends here; the rest happens in a second terminal, in the top
+   folder of the repository. Add your country and currency to the end of the command (`--country IN --currency INR`), or the
+   build asks for them. After a practice walk the command has no `LLM_MODE=live`, and the texts in the plan are made up.
 
 ### The questions without the website
 
@@ -111,8 +137,16 @@ that code cannot settle, it says so and approves nothing.
 ls -td agents/spec/.runtime/runs/*/book | head -1
 ```
 
-A practice run writes to `data/practice/spec/runs/<run>/book` instead (`ls -td data/practice/spec/runs/*/book | head -1`).
-The newest folder is not always the one you approved: check with `uv run python -m mde_spec_agent book show <run id>`.
+A practice walk on the website writes to another place:
+
+```bash
+ls -td data/practice/spec/runs/*/book | head -1
+```
+
+"No matches found" means that there is no book of that kind yet. The newest folder is not always the one you
+approved: check with `uv run python -m mde_spec_agent book show <run id>`. For a practice walk on the website give the
+folder in place of the ID, here and in `book mend`: `book show data/practice/spec/runs/<run id>`. With the ID alone they
+answer "no such run or folder".
 
 ## Check, build, look, change
 
@@ -135,12 +169,21 @@ From `harness/`.
 | What happened and what it cost | `node src/cli/main.ts trace <app>` and `eval <app>` |
 | On a phone in the same Wi-Fi | `node src/cli/main.ts phone <app>` |
 
-Without `LLM_MODE=live` a scripted practice model does the work: free, and no real AI. A phone app of its own is
-described in [the phone design](../harness-study/design/10-phone-preview.md).
+`<app>` is the name in the first line of `build` (`Build kadak-coffee in ...`). A name that does not exist is answered with
+the names that do. One build at a time: a second one says that this computer already builds an app, and its `resume` command
+starts it later. Is a port in use, the next free one is taken; the `Page:` line says which.
+
+Without `LLM_MODE=live` a scripted practice model does the work: free, and no real AI. **For an app that real models build,
+put `LLM_MODE=live` in front of `approve`, `answer`, `open` and `restore` too**: when the build is not running in another
+terminal, these go on with the work themselves, and without the switch the practice model would do it. Near the top they say
+`Live:` or `Practice model:`. In practice `status`, `trace` and `eval` still show an amount of money: it is pretend, nothing was spent.
+
+A phone app of its own is described in [the phone design](../harness-study/design/10-phone-preview.md).
 
 ## When it stops
 
 - **For money:** the message names the settings file and the line to raise. The limit over all builds is
   `budget.vendor_total` in `harness/config/settings.yaml`.
 - **For a question or a stuck screen:** `status <app>` shows it; answer with `answer`.
+- **"The builder was updated"** (after a `git pull`): `resume <app> --move-over`.
 - **A screen with a placeholder:** `trace <app> <screen ID>` shows what was tried.
