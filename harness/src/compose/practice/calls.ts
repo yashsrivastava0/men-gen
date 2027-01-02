@@ -106,6 +106,8 @@ function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave')
   const deleted = gone(record);
   if (state && deleted) tests.push(`${dot('row', state)} === ${q(deleted)}`);
   if (a.scope && sense.idInput && by === 'id') tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
+  // who may change every person's rows is still somebody the app knows
+  else if (!a.scope && a.person && thing !== a.person && a.call.sign_in && a.call.writes && by === 'id' && scopeOf(a.model, thing)) tests.push('!mine');
   a.row = 'row';
   if (lost === 'leave') s.lines.push(`  const there = !(${tests.join(' || ')});`);
   else if (!sense.idInput && !code(a.call, /^not_found$/, 404)) a.row = 'row?'.slice(0, 3);

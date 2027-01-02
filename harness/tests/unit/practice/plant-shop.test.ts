@@ -2,11 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { checkCall, checkKit, checkScreen } from '../../../src/checks/book/index.ts';
+import { openSource } from '../../../src/checks/source.ts';
 import { handlerOf } from '../../../src/compose/practice/calls.ts';
 import { practiceAnswers } from '../../../src/compose/practice/index.ts';
 import { bookSchema } from '../../../src/intake/book-schema.ts';
 import { convertBook } from '../../../src/intake/convert/index.ts';
-import { task } from './models.ts';
+import { task, tasksOf } from './models.ts';
 
 const BOOK = join(import.meta.dirname, '../../../../docs/spec-agent/outputs/golden-2027-01-01/plant-shop/book/records.json');
 const model = convertBook(bookSchema.parse(JSON.parse(readFileSync(BOOK, 'utf8'))), { bookHash: 'x', answers: { country: 'IN', currency: 'INR' }, assets: {} }).model;
@@ -24,7 +26,7 @@ it('the staff who pack orders see those of every customer, and a customer only t
   expect(written('SCR-010')['screen.spec.ts']).toMatch(/SCR-010\.start_packing:ord-\d+/);
   const code = (name: string): string => handlerOf(model, name, model.calls[name]!).content;
   expect(code('listOpenOrders')).toContain("tx.list('Order', {})");
-  expect(code('moveOrder')).not.toContain('row.owner');
+  expect(code('moveOrder')).toContain("if (!row || !mine) return fail('order_not_found')");
   expect(code('getOrder')).toContain('row.owner !== mine?.id');
 });
 
@@ -45,4 +47,12 @@ it('a deleted account takes its rows along, the lowest first: the store refuses 
 it('a picture that no row has is still drawn', () => {
   const screen = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: 'SCR-004' })).files.find((f) => f.path.endsWith('Screen.tsx'))!;
   expect(screen.content).toMatch(/testID="SCR-004\.picture">\{String\(\(.*picture\) \?\? ''\) \|\| '—'\}/);
+});
+
+it('the check against the book finds nothing in any call, part or screen: a practice build would stop there', () => {
+  const files = tasksOf(model).filter((t) => ['calls', 'kit', 'screen'].includes(t.role)).flatMap((t) => practiceAnswers(model, t).files.map((f) => ({ screen: t.screen, view: openSource(f.path, f.content) })));
+  const found = files.flatMap(({ screen, view }) => (view.path.startsWith('shared/calls/') ? checkCall(model, view) : screen ? [] : checkKit(model, view)));
+  for (const s of Object.values(model.screens)) found.push(...checkScreen(model, s, files.filter((f) => f.screen === s.id && /\.tsx?$/.test(f.view.path)).map((f) => f.view)));
+  expect(files.length).toBeGreaterThan(20);
+  expect(found.map((p) => `${p.check} ${p.file}: ${p.message}`)).toEqual([]);
 });
