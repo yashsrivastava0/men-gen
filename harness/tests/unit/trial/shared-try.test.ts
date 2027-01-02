@@ -26,3 +26,16 @@ test('a worker on shared parts is tested by the finished screens, and by none wh
     await f.trials.closeAll();
   }
 });
+
+test('the worker of a screen nobody wrote a test for is not told to write one', { timeout: 50_000 }, async () => {
+  const f = await fixture();
+  const own = { ...f.task, kind: 'screen', role: 'screen', screen: 'SCR-002', screens: ['SCR-002'] } as unknown as TaskRecord;
+  await f.put(join(f.app, 'frontend/screens/SCR-002/Screen.tsx'), 'export default function Screen() { return null; }');
+  try {
+    const answer = await f.trials.try({ task: own, testsDir: join(f.tests, 'nowhere'), model: f.model, tests: 'all' });
+    expect([answer.verdict, answer.run]).toEqual(['pass', null]);
+    expect(answer.text).toContain('no test of this screen was written, and none is yours to write');
+  } finally {
+    await f.trials.closeAll();
+  }
+});

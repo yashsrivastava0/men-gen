@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { AppModel } from '../contracts/index.ts';
+import { exists } from '../core/index.ts';
 import type { StartTest } from './index.ts';
 import type { RunTestsOptions } from './run-tests.ts';
 import type { Tried } from './tried.ts';
@@ -12,6 +13,8 @@ import type { RunningApp, TestRun, TrialService, Verdict } from './types.ts';
 /** One rerun is enough to call a test unsteady while a worker waits; the gate uses the full number of the settings. */
 const RERUNS = 1;
 
+const UNTESTED = 'no test of this screen was written, and none is yours to write. See it with look, light, dark and with large text, and call done once check passes';
+
 export function createTry(trials: Trials, startTest: StartTest, runTests: (r: RunningApp, o: RunTestsOptions) => Promise<TestRun>, isStub: (source: string) => boolean = () => false, tried?: Tried): TrialService['try'] {
   return (o) => trials.withApp<{ verdict: Verdict; run: TestRun | null; text: string }>('try', o, async (running, app) => {
     const screens = [...new Set([...(o.task.screen ? [o.task.screen] : []), ...o.task.screens])];
@@ -21,7 +24,9 @@ export function createTry(trials: Trials, startTest: StartTest, runTests: (r: Ru
     const journeys = o.task.kind === 'journey-tests' ? (Array.isArray(names) ? names.map(String) : Object.keys(o.model.journeys)) : undefined;
     // a worker on shared parts has no screen of its own: the finished ones are its proof. The tests of a stand-in fail whatever it does, and slowly
     const proof = screens.length || journeys || o.tests === 'none' ? screens : await finished(app.dir, o.model, isStub);
-    const nothing = o.tests !== 'none' && !proof.length && !journeys;
+    // nobody could write its tests and starting states: a worker told to write them may not, and tried fourteen times
+    const untested = ['screen', 'example'].includes(o.task.role) && !!o.task.screen && !(await exists(join(o.testsDir, 'tests', o.task.screen)));
+    const nothing = o.tests !== 'none' && ((!proof.length && !journeys) || untested);
     const keep = o.tests === 'none' || !screens.length || o.only?.length ? undefined : await tried?.watch(app, o.testsDir, screens);
     const run = o.tests === 'none' || nothing ? null : await runTests(running, {
       appDir: app.dir, testsDir: o.testsDir, typed: !journeys, model: o.model, reruns: RERUNS,
@@ -34,7 +39,7 @@ export function createTry(trials: Trials, startTest: StartTest, runTests: (r: Ru
     const failed = opened.some((p) => !p.message.startsWith('did-not-run')) || run?.verdict === 'fail';
     const verdict: Verdict = failed ? 'fail' : silent || run?.verdict === 'did-not-run' ? 'did-not-run' : 'pass';
     trials.logs.add(o.task.id, 'console', [...problemLines(opened), ...(run?.console ?? [])]);
-    return { verdict, run, text: textOf(verdict, problemLines(opened), run, nothing ? 'no screen is finished yet, so there are no tests to run' : undefined) };
+    return { verdict, run, text: textOf(verdict, problemLines(opened), run, untested ? UNTESTED : nothing ? 'no screen is finished yet, so there are no tests to run' : undefined) };
   }, (text) => ({ verdict: text.startsWith('try: fail') ? 'fail' : 'did-not-run', run: null, text }));
 }
 
