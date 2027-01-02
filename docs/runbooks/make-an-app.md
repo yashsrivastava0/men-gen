@@ -2,8 +2,8 @@
 
 Written 2027-01-01. Every command runs from the repository root unless it says otherwise. Walked line by line
 in a new clone on Linux on 2027-01-02, in practice mode: the set-up, `check`, the website from the idea to the book, and a
-build up to its first preview and a changed text. Not tried there: a Mac, `phone`, `approve`, `--inputs`, and a practice
-build to its very end (it was stopped while the database was being added).
+build up to its first preview and a changed text. A practice build of the coffee book ran to its very end, second preview
+included, in 21 minutes. Not tried: a Mac, `phone`, `approve` and `--inputs`.
 
 ## The short way, when you already have a book
 
@@ -49,8 +49,8 @@ pauses: the running step is finished first, which can take minutes; Ctrl+C again
 
 How long: a live build of 6 screens on 2027-01-02 had all six after 33 minutes, for about USD 1.03, and its first preview
 after about an hour. In practice mode the first preview came after 11 minutes on a busy machine. A practice app looks crude
-on purpose: it shows texts such as "Loading" and "did not load" all at once. The page and `status` show the limit of the
-build (USD 60.00), not your `--max-usd`.
+on purpose: it shows texts such as "Loading" and "did not load" all at once. The page shows your `--max-usd`; `status` in a
+second terminal shows the limit of the build (USD 60.00) instead.
 
 ## From an idea to a book (agents 1 to 3)
 
