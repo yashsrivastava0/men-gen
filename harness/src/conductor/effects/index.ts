@@ -22,10 +22,8 @@ export async function perform(p: Parts, v: View, a: Action): Promise<boolean> {
     case 'resume': flights.release(a.task); return true;
     case 'submit':
       memory.submitted.add(a.task);
-      void submit(p, a.task).catch(async (e: unknown) => {
-        memory.submitted.delete(a.task);
-        await end(p, a.task, 'blocked', `The gate broke: ${messageOf(e)}`);
-      }).then(() => p.inbox.push({ is: 'tick' }), (e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'gate result not saved', why: messageOf(e) }));
+      // on the list until its answer is worked in: with nothing else at work the build would come to rest in between
+      void submit(p, a.task).catch((e: unknown) => end(p, a.task, 'blocked', `The gate broke: ${messageOf(e)}`)).finally(() => memory.submitted.delete(a.task)).then(() => p.inbox.push({ is: 'tick' }), (e: unknown) => d.state.log({ kind: 'error', result: 'fail', what: 'gate result not saved', why: messageOf(e) }));
       return true;
     case 'placeholder':
       await submitPlaceholder(p, a.task, a.say);

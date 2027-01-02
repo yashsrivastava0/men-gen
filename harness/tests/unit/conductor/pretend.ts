@@ -52,6 +52,8 @@ export interface Script {
   judge?: 'changes' | 'stands';
   /** what the worker says when it ends with `cannot` */
   says?: string;
+  /** how long it takes to write down where a worker stood */
+  handoverMs?: number;
   settings?: (s: Settings) => void;
   cost?: number;
   /** what the build log got, and what a stopped worker says why */
@@ -221,7 +223,7 @@ export function live(disk: Disk, script: Script = {}, killAfter = Infinity): Lif
     generators: { generate: async () => ({ files: {} }), seed: async () => [], verify: async () => ({ same: true, different: [] }), placeholder: () => 'placeholder', isStub: () => false },
     intake: async () => ({ report: { result: 'ready', blockers: [], questions: [], warnings: [], info: [], not_built: [], guessed: [], estimate: { cost_micro_usd: 0, minutes: 0, note: '' } }, model, bookHash: 'h' }),
     modelPort: { resolve: (job: string, o?: { backup?: boolean }) => ({ record: { vendor: o?.backup ? 'v' : 'v', price: { input: 0, output: 0 } }, output: 0, job }), room: () => true, warmed: () => true, probe: async () => [] },
-    context: { build: async () => ({ system: [], group: null, task: '', hash: 'h', tokens: 1, pictures: [] }), noteText: () => 'note', faultNote: async () => 'fault note', handover: async () => 'handover' },
+    context: { build: async () => ({ system: [], group: null, task: '', hash: 'h', tokens: 1, pictures: [] }), noteText: () => 'note', faultNote: async () => 'fault note', handover: async () => { if (script.handoverMs) await clock.sleep(script.handoverMs); return 'handover'; } },
     roleOf: (name: string) => ({ name, tools: [], lease: LEASES[name] ?? (() => []), noRead: () => [], mayReadInputs: false, copyHasTests: false, skills: [] }), toolbox: { toolsFor: () => [] },
     runner: { run: (spec: WorkerSpec) => {
       let stop: (r: WorkerResult) => void = () => {};

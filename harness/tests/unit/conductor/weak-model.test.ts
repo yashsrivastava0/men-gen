@@ -47,6 +47,19 @@ describe('a build with a weak model', () => {
     expect(l.disk.questions.filter((q) => q.task)).toEqual([]);
   });
 
+  it('does not come to rest while it works in the answer of the gate to a piece that code finished at a limit', async () => {
+    const log: unknown[] = [];
+    const byCode = () => log.filter((what) => what === 'finished by code at a limit').length;
+    const l = await build({
+      handoverMs: 600_000, log: (line) => log.push(line.what), // everything else has ended long before
+      worker: (spec, key) => (key === 'screen:SCR-002' && spec.task.files.length > 0 && !byCode() ? 'capped' : null),
+      gate: (key) => key !== 'screen:SCR-002' || false,
+    });
+    expect(byCode()).toBe(1);
+    expect(log).not.toContain('nothing can start');
+    expect(l.disk.build.status).toBe('finished');
+  });
+
   it('starts a new conversation over the same files when one of them breaks the builder, and not for ever', async () => {
     let n = 0;
     const once = await build({ worker: (_, key) => (key === 'screen:SCR-002' && (n += 1) === 1 ? 'harness_fault' : null) });

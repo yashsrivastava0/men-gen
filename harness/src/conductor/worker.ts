@@ -430,9 +430,8 @@ export async function finish(p: Parts, id: string): Promise<void> {
 
 /** The conductor's own way into the gate: work finished at a limit, placeholders, and what a crash left there. */
 export async function submit(p: Parts, id: string): Promise<void> {
-  const { d, tasks, memory } = p;
+  const { d, tasks } = p;
   const verdict = await d.gate.submit(id);
-  memory.submitted.delete(id);
   const task = d.state.task(id);
   if (verdict.verdict === 'pass') {
     const status = task.brief.placeholder ? 'placeholder' as const : 'done' as const;
