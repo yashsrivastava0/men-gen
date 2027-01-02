@@ -86,9 +86,16 @@ export function checkCall(model: AppModel, file: SourceView): Problem[] {
   }
   if (firstWrite && !call.writes) out.push(problem('BK-write', file.path, file.line(firstWrite), `${name} only reads, but this writes. Remove it.`, { symbol: name }));
   if (firstWrite && call.writes && call.sign_in && (call.whose || !call.who.length) && !usesMe(file)) // the wrapper checks the role; whose row it is, only the handler knows
-    out.push(problem('BK-permission', file.path, file.line(firstWrite), `${name} writes without asking who calls. Check with \`me\` that the row belongs to the caller first.`, { symbol: name }));
+    out.push(problem('BK-permission', file.path, file.line(firstWrite), `${name} writes without asking who calls. ${whoseRow(model, call)}`, { symbol: name }));
   else if (firstWrite && firstLook && Object.keys(call.errors).some((c) => /not_allowed|not_found|not_in/.test(c)) && (firstWrite as ts.Node).pos < (firstLook as ts.Node).pos) out.push(problem('BK-permission', file.path, file.line(firstWrite), `${name} writes before its first check. Check first, then write.`, { symbol: name }));
   return out;
+}
+/** In the words of the book: "any open order" of the staff is not "the caller's own", and a handler that asked for its own would lock the staff out. */
+function whoseRow(model: AppModel, call: AppModel['calls'][string]): string {
+  const own = 'Check with `me` that the row belongs to the caller first.';
+  if (!call.whose || !call.who.length) return own;
+  const roles = call.who.map((id) => model.roles[id]?.name ?? id);
+  return `The book says whose rows it may touch: "${call.whose}". Check that with \`me\` first. If this is every row, and not the caller's own, check only \`me.role\` (${roles.join(' or ')}).`;
 }
 const usesMe = (file: SourceView): boolean => { let used = false; walk(file.sf, (n) => { if (ts.isIdentifier(n) && n.text === 'me') used = true; }); return used; };
 

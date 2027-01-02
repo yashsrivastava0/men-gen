@@ -64,6 +64,14 @@ it('the check against the book finds nothing in any call, part or screen: a prac
   expect(found.map((p) => `${p.check} ${p.file}: ${p.message}`)).toEqual([]);
 });
 
+it('a staff call that writes is told the words of the book, and not to look for a row of its own', () => {
+  const code = "import { handle } from '@server';\nexport default handle('moveOrder', async ({ input, tx }) => {\n  await tx.change('Order', input.order_id, {});\n  return { ok: true };\n});\n";
+  const said = (text: string): string => checkCall(model, openSource('shared/calls/orders/moveOrder.ts', text)).filter((p) => p.check === 'BK-permission').map((p) => p.message).join('');
+  expect(said(code)).toMatch(/whose rows it may touch: "any open order"\. .* check only `me\.role` \(\w[\w ]*\)/);
+  expect(said(code)).not.toContain('belongs to the caller');
+  expect(said(code.replace('input, tx', 'input, me, tx').replace('  await', "  if (me.role !== 'Staff') return fail('not_allowed');\n  await"))).toBe('');
+});
+
 it('a mode no starting state can show has a test that touches, and proves it by what was sent', () => {
   const modes = Object.keys(model.screens['SCR-002']!.modes);
   expect(modes.length).toBe(3);
