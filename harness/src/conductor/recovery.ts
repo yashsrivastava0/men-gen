@@ -27,6 +27,9 @@ export async function recover(p: Parts, wanted: boolean): Promise<void> {
   // a worker that waited for a person is gone now: its folders are free until the answer (B1)
   for (const t of d.state.tasks()) if (t.status === 'needs_user' && t.holds_lease) await letGo(p, t.id, {});
   await finishAnswers(p);
+  // a change that is over has no work left: what still stands there would only keep its files from the next one
+  const over = new Set(d.state.changes().filter((c) => ['done', 'held', 'cancelled'].includes(c.status)).map((c) => c.id));
+  for (const t of d.state.tasks()) if (t.change && over.has(t.change) && !FINAL.has(t.status)) await tasks.patch(t.id, { status: 'cancelled', step: 'cancelled', holds_lease: false });
   for (const t of d.state.tasks()) {
     if (['done', 'placeholder', 'failed', 'cancelled', 'blocked'].includes(t.status) && t.holds_lease) await tasks.patch(t.id, { holds_lease: false });
   }

@@ -112,6 +112,15 @@ test("sending the idea signed out opens sign-in over the homepage and keeps the 
   await expect(field(page)).toHaveValue("Let members book yoga classes");
 });
 
+test("an idea that came back after a reload is sent without typing again", async ({ page }) => {
+  await page.goto(HOME);
+  await field(page).fill("Let members book yoga classes");
+  await page.reload();
+  await expect(field(page)).toHaveValue("Let members book yoga classes");
+  await page.getByRole("button", { name: /Build my app/ }).click();
+  await expect(page.getByRole("dialog", { name: "Sign in to build your app" })).toBeVisible();
+});
+
 test("signing in from the dialog goes on to the new workspace", async ({ page }) => {
   await page.goto(HOME);
   await field(page).fill("Let members book yoga classes");

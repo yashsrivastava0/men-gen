@@ -67,6 +67,20 @@ describe('a task that stops with a question (B1)', () => {
     }
   });
 
+  it('a task left open by a change that is over is ended at the next start: it would keep its files from the next change', async () => {
+    const f = fake(record({ status: 'pending', change: 'chg_1' }), { cleanLeftovers: async () => {} });
+    Object.assign(f.p.d.state, { build: () => ({ status: 'paused', approvals: {} }), saveBuild: async () => {}, changes: () => [{ id: 'chg_1', task: 'other', status: 'held' }] });
+    await recover(f.p, true);
+    expect(f.task()).toMatchObject({ status: 'cancelled', holds_lease: false });
+  });
+
+  it('a worker that cannot start does not open a task again that was cancelled meanwhile', async () => {
+    const f = fake(record({ status: 'pending', change: 'chg_1' }), { syncCopy: async () => { await f.p.tasks.patch('t', { status: 'cancelled', holds_lease: false }); throw new Error('no git folder of its own'); }, head: async () => 'c1' });
+    await startWorker(f.p, 't', 'editor');
+    await settle();
+    expect(f.task()).toMatchObject({ status: 'cancelled', holds_lease: false, restarts: 0 });
+  });
+
   const copies = (changed: string[]) => {
     const did: string[] = [];
     return { did, workspace: {

@@ -262,6 +262,8 @@ async function restart(p: Parts, id: string, why: string, most = RESTARTS_MAX): 
   const task = p.d.state.task(id);
   const restarts = task.restarts + 1;
   p.d.state.log({ kind: 'error', result: 'fail', what: 'worker lost', task: id, ...screensOf(task), why });
+  // its change was given up while it was starting: open again it would keep its files from every later change
+  if (['done', 'placeholder', 'failed', 'cancelled'].includes(task.status)) return;
   if (restarts >= most) return end(p, id, 'blocked', `It stopped ${restarts} times without progress: ${why}`);
   const { handover: _old, replay: _bad, ...brief } = task.brief; // a new conversation, told anew how the work stands
   await p.tasks.patch(id, { status: 'pending', step: 'waiting', restarts, brief });
