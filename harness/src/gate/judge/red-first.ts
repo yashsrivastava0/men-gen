@@ -2,7 +2,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
-import { listFiles } from '../../core/index.ts';
+import { listFiles, workKey } from '../../core/index.ts';
 import { testedScreens } from '../kinds.ts';
 import { buildAndStart } from '../steps/build-batch.ts';
 import type { GateDeps, Judgement, Staged } from '../types.ts';
@@ -15,8 +15,20 @@ import { callTestsMustFail } from './units.ts';
 const journeyNames = (task: TaskRecord): string[] =>
   [...new Set(task.files.flatMap((f) => (f.path.startsWith('tests/journeys/') ? [f.path.split('/')[2]!.split('.')[0]!] : [])))];
 
+const passed = new WeakMap<GateDeps, Map<string, Judgement>>();
+
 /** A test task passes when its tests fail where nothing works (step 6) and expect what the book says (step 7). */
 export async function judgeTests(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
+  // a batch that loses one of its tasks is judged again: the same tests on the same app had their answer a minute ago
+  const key = `${task.id} ${workKey(task)} ${await d.workspace.head(d.paths.live)}`;
+  const known = passed.get(d)?.get(key);
+  if (known) return known;
+  const answer = await judged(d, task, staged);
+  if (answer.verdict === 'pass') passed.set(d, (passed.get(d) ?? new Map<string, Judgement>()).set(key, answer));
+  return answer;
+}
+
+async function judged(d: GateDeps, task: TaskRecord, staged: Staged): Promise<Judgement> {
   const red = await testsMustFail(d, task, staged);
   if (red.verdict !== 'pass') return red; // the second model costs money: it is asked only about tests that can stay
   const compared = await compareWithBook(d, task, staged);
@@ -37,8 +49,9 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
   const written = await Promise.all(mine.map(async (s) => (await listFiles(join(d.paths.staging, 'tests', s)).catch(() => [])).some((f) => !f.startsWith('states/') && f !== 'typed.spec.ts')));
   const tried = mine.filter((_, i) => written[i]);
   if (!tried.length && !journeys.length) return { ...PASS, notes: [`not run: no written test for ${screens.join(', ')}; the checks made by code cover them`] };
-  const problems: Problem[] = [];
-  for (const kind of EMPTY_KINDS) {
+  // side by side: a test that fails here mostly waits for something that never comes, and that costs no machine
+  const answers = await Promise.all(EMPTY_KINDS.map(async (kind): Promise<Judgement> => {
+    const problems: Problem[] = [];
     const slot = join(`gate-${kind}`, task.id); // the test writers of a batch are judged side by side
     const dir = join(d.paths.trial, slot, 'app');
     await layEmptyApp(d, { from: d.paths.staging, to: dir, model: staged.model, kind, tested: screens });
@@ -57,6 +70,8 @@ async function testsMustFail(d: GateDeps, task: TaskRecord, staged: Staged): Pro
       await app.built.running.stop();
       await rm(join(d.paths.trial, slot), { recursive: true, force: true });
     }
-  }
-  return problems.length ? failWith(problems) : PASS;
+    return problems.length ? failWith(problems) : PASS;
+  }));
+  const unsure = answers.find((a) => a.verdict === 'did-not-run');
+  return unsure ?? (answers.some((a) => a.verdict === 'fail') ? failWith(answers.flatMap((a) => a.problems)) : PASS);
 }
