@@ -549,3 +549,4 @@ From D-524 on: `git log --grep D-524`. Numbers that are missing from the list we
 - D-546 Harness: a call test brings its own rows; one that fails before any call is refused, and a dispute goes to who may change that test, or for missing demo rows to the shared fixer, 2027-01-01
 - D-547 Harness: a mode that only says what a button says after saving has no starting state, and app code writes no calendar date as a constant (prompt), 2027-01-02
 - D-548 Harness: a journey that fails word for word the same without the database does not keep the app off it; it is never counted as passed, and every summary names it, 2027-01-02
+- D-549 Harness: a screen gets at most 6 repairs in a phase before the first preview (`repairs.per_screen`); what still fails is named in every summary, never counted as passed, 2027-01-02
