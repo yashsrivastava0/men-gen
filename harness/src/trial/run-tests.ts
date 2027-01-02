@@ -7,7 +7,7 @@ import { appOfTests, clean, short, testsRoot } from './common.ts';
 import { motionFiles } from './motion.ts';
 import type { TrialDeps } from './common.ts';
 import { GUARDED, broken, failures, joinReruns, readReport, summarise, type PwReport } from './report.ts';
-import { LIMIT_MS, WAITS, configText, type RunConfig } from './test-config.ts';
+import { WAITS, configText, limitFor, type RunConfig } from './test-config.ts';
 import type { AppModel, RunningApp, TestRun } from './types.ts';
 
 export interface RunTestsOptions { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; signal?: AbortSignal; only?: string[]; reruns?: number;
@@ -171,7 +171,9 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
     const folder = `.out/tests/${run}`;
     const dir = join(o.appDir, folder);
     await freshBoxFolder(o.appDir, `${folder}/tmp`);
-    const second = !o.only?.length && (await howMany(files.map((f) => f.path))) >= LONG_RUN ? await more() : null;
+    const count = await howMany(files.map((f) => f.path));
+    const limitMs = limitFor(count);
+    const second = !o.only?.length && count >= LONG_RUN ? await more() : null;
     const servers = second ? [running, second] : [running];
     const before = servers.map((s) => s.errors().length);
     // one journey of each group runs with motion on; its video is kept when the app under test is the live one (design 7.10)
@@ -182,20 +184,20 @@ export function createRunTests(deps: TrialDeps, browsers: BrowserHouse, twins: T
       lent = await browsers.lend(servers.map((s) => s.url));
       const { endpoint } = lent;
       const reruns = o.reruns ?? config.settings.tests.reruns;
-      const setup: RunConfig = { files: files.map((f) => f.path), moving, report: join(dir, 'report.json'), out: join(dir, 'results'), only: o.only ?? [], retries: 0, quick: o.quick ?? false, endpoint, urls: servers.map((s) => s.url), waits: o.quick ? null : join(dir, 'waits') };
+      const setup: RunConfig = { files: files.map((f) => f.path), moving, report: join(dir, 'report.json'), out: join(dir, 'results'), only: o.only ?? [], retries: 0, quick: o.quick ?? false, endpoint, urls: servers.map((s) => s.url), waits: o.quick ? null : join(dir, 'waits'), limitMs };
       await writeBoxFile(o.appDir, `${folder}/waits.mjs`, WAITS);
       const play = async (c: RunConfig, ...args: string[]): Promise<PwReport | string> => {
         const configFile = join(dir, 'playwright.config.mjs');
         await writeBoxFile(o.appDir, `${folder}/playwright.config.mjs`, configText(c));
         const result = await processes.run([process.execPath, cli, 'test', '--config', configFile, ...args], {
-          cwd: o.appDir, timeoutMs: LIMIT_MS, sandbox: 'model-code', reads: [home, appOfTests(root)], writable: [dir], reach: [endpoint, ...c.urls].map((u) => Number(new URL(u).port)),
+          cwd: o.appDir, timeoutMs: limitMs, sandbox: 'model-code', reads: [home, appOfTests(root)], writable: [dir], reach: [endpoint, ...c.urls].map((u) => Number(new URL(u).port)),
           env: { MDE_URL: running.url, MDE_TESTS_DIR: root, TMPDIR: join(dir, 'tmp'), PWTEST_CACHE_DIR: join(dir, 'tmp', 'cache'), FORCE_COLOR: '0', ...(videos ? { MDE_VIDEO_DIR: videos } : {}) },
           ...(o.signal ? { signal: o.signal } : {}),
         });
         o.signal?.throwIfAborted();
         const text = await readBoxFile(o.appDir, `${folder}/${basename(c.report)}`).catch(() => null);
         if (text !== null) return JSON.parse(text) as PwReport;
-        return result.timedOut ? `the tests took longer than ${LIMIT_MS / 60_000} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir, root).trim(), 600)}`;
+        return result.timedOut ? `the tests took longer than ${Math.round(limitMs / 60_000)} minutes` : `the test runner ended with code ${result.code}: ${short(clean(result.stderr || result.stdout, o.appDir, root).trim(), 600)}`;
       };
       const first = await play(setup);
       if (videos) await keepRecordings(o.appDir, `${folder}/video`);
