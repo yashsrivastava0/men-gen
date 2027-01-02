@@ -109,9 +109,13 @@ describe('--max-usd', () => {
     expect(small.sent).toEqual([]);
 
     const run = await call({ job: 'screen', file: newFile(), answer: claudeAnswer, maxRun: 200_000, change: (c) => (c.settings.budget.vendor_total = {}) });
+    expect(run.port.stopsAt?.()).toBe(200_000); // the page names this limit, not the far higher one of the whole build
     expect((await run.one()).stopReason).toBe('stop'); // worst case about USD 0.16
     expect((await run.one()).errorMessage).toMatch(/^error budget/); // 0.07 spent + 0.16 passes 0.20
     expect(run.sent).toHaveLength(1);
+    expect(run.port.stopsAt?.()).toBe(200_000); // what was spent since does not move it
+    const without = await call({ job: 'screen', file: newFile() });
+    expect(without.port.stopsAt?.()).toBeNull();
   });
 });
 

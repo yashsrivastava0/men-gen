@@ -133,7 +133,7 @@ a third try 0.07. Nine tenths of what both models read came from the cache.
 - An app with a sign-in: two faults of ours were found in the laundry build and fixed, tried on the code the models had written (4, then 44 of its 123 server tests pass; the rest are calls nobody had finished), not in a new live build.
 - A new field by chat was held twice, by two faults of ours, both fixed (`e655145` and before it; `2c81087`). Not seen finished since.
 - After a `git pull` that changes the builder, an app must be moved over (`resume <app> --move-over`) before it takes a wish or goes back a version. It says so.
-- The page and `status` show the money as "of USD 60.00", the limit of a whole build, not your `--max-usd`.
+- `status` from a second terminal shows the money as "of USD 60.00", the limit of a whole build. The page shows your `--max-usd`.
 - `look` sometimes calls a page's title an overlap of the page itself; workers ignore it.
 - Small things in the pictures: "Sold out" can wrap, a drink that is not found offers "Try again", the order's facts stand without a card, the groups on the pickup page stand too close and the line between the order's steps was typed as dashes (a check and the prompt now stop both, `4976821`; not seen in a new build).
 

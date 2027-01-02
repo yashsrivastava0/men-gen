@@ -93,6 +93,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
   const newest = new Map<unknown, string>();
   for (const t of tasks) if (t.brief.key && t.id > (newest.get(t.brief.key) ?? '')) newest.set(t.brief.key, t.id);
   for (const t of tasks) if (t.brief.key && newest.get(t.brief.key) !== t.id) followed.add(t.id);
+  const stopsAt = p.d.modelPort.stopsAt?.() ?? null;
   return {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
@@ -103,6 +104,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
     versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),
     spent_micro_usd: state.ledger.spent(),
     budget_micro_usd: config.settings.budget.build,
+    ...(stopsAt === null ? {} : { run_stops_at_micro_usd: stopsAt }),
     preview: { url: p.memory.previewUrl, version: build.app_version },
     honest: {
       not_run: [...latest.values()].filter((r) => r.verdict === 'did-not-run').length,

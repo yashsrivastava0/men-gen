@@ -57,6 +57,7 @@ export function createModelPort(deps: ModelPortDeps): ModelPortWithSearch {
     sort: sortProblem,
     otherModelHelps,
     plainWords,
+    stopsAt: () => parts.money.stopsAt,
     waitBeforeRetry: (problem, attempt, message = '') => waitMs(problem, attempt, message, settings.retry, random()),
     ask: (job, who, prompt) => ask(port, clock, spent(job, who), job, who, prompt),
     search: async (job, who, prompt, o) => {

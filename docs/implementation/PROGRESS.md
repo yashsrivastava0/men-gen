@@ -12,7 +12,6 @@ Phase 6 is over: [what was built and what was not seen](../harness-study/impleme
 - [ ] Live, never seen finished: a text, a colour and a new field by chat; an app with a sign-in; a big feature; a plug-in tool
 - [ ] The golden plant shop: 10 of 10 live
 - [ ] Looks: real photos (a Pexels key and its hosts), and pages without a coloured top are still plain
-- [ ] The page and `status` show the limit of a whole build, not `--max-usd`
 - [ ] The app on a real phone
 
 ## Agents 1 to 4
