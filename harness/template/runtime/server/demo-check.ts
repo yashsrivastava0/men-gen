@@ -6,6 +6,6 @@ import { extra } from '../../shared/demo';
 import { demoProblems } from './demo-rows';
 import type { Generated } from './types';
 
-const problems = await demoProblems({ app, tables, shapeVersion, demoSets, extra } as unknown as Generated, new Date().toISOString())
-  .catch((error: unknown) => [error instanceof Error ? error.message : String(error)]);
-console.log(JSON.stringify({ problems }));
+demoProblems({ app, tables, shapeVersion, demoSets, extra } as unknown as Generated, new Date().toISOString())
+  .catch((error: unknown) => [error instanceof Error ? error.message : String(error)])
+  .then((problems) => console.log(JSON.stringify({ problems })));
