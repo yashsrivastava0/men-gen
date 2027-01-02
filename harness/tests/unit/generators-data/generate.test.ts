@@ -178,6 +178,21 @@ describe.each(models)('%s', (name, load) => {
     expect(saved[thing]![0]).toMatchObject({ id: 'a', kept: 1, ...(optional ? { [optional.name]: null } : {}) });
   });
 
+  test('a required field a wish adds gets its value in the rows people saved before it', { timeout: 60_000 }, async () => {
+    const before = await referenceModel();
+    const thing = Object.keys(before.things)[0]!;
+    const add = (fill: unknown, type = 'whole_number') => createAppModelStore().apply(before, [{ op: 'field.add', why: 'asked', thing, field: { name: 'sugars', type, required: true }, fill }] as ModelOp[], { actor: 'editor', by: 'chg_1', add_only: false, user_change: true });
+    const made = add(1);
+    if (!made.ok) throw new Error(made.why);
+    const dir = await writeData(made.model);
+    expect(typeProblems(dir, (await listFiles(dir)).filter((path) => path.endsWith('.ts'))).slice(0, 10)).toEqual([]);
+    const { upgrades } = await compiled(dir, '../upgrades/index.mjs');
+    const saved = { [thing]: [{ id: 'old' }, { id: 'newer', sugars: 3 }] };
+    for (const step of upgrades) step.up(saved);
+    expect(saved[thing]).toMatchObject([{ id: 'old', sugars: 1 }, { id: 'newer', sugars: 3 }]);
+    expect(add('@day+1', 'date')).toMatchObject({ ok: false, why: expect.stringContaining('a plain value, such as 2027-01-02') });
+  });
+
   test('the file of an asset is copied by its hash, and a changed or missing file is refused', { timeout: 60_000 }, async () => {
     const model = await load();
     const build = await folder();
