@@ -23,6 +23,7 @@ import { clearShell } from './clear';
 import { ErrorFence } from './ErrorPage';
 import { loadFonts } from './fonts';
 import { listenForMessages, touchedOnPhone } from './inbox';
+import { useTop } from '../../frontend/theme';
 import { MainBar } from './MainPlaces';
 import { connect, me, mode, RuntimeProvider, startRuntime } from './seam';
 import { usePageOptions } from '../../frontend/base/motion/pages';
@@ -71,7 +72,8 @@ export function AppRoot() {
 
 function Inside() {
   const { dark, colour } = useLook();
-  const { route } = front.useValue();
+  const { route, screen } = front.useValue();
+  const under = useTop(screen) ?? (dark ? 'dark' : 'light'); // the clock lies on the screen's band, or on the ground
   const person = useSyncExternalStore(me.subscribe, me.get, me.get);
   const pages = usePageOptions();
   const mounted = Boolean(useRootNavigationState()?.key);
@@ -106,7 +108,7 @@ function Inside() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colour.ground ?? '#fff' }}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
+      <StatusBar style={under === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colour.ground ?? '#fff' }, ...pages }} />
       {nav.barOn.includes(route) ? <MainBar /> : null}
       <AskHost />

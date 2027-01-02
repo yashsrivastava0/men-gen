@@ -100,8 +100,10 @@ export interface RunOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   env?: Record<string, string>; // added to a short clean list; the harness's own environment is never passed on
-  sandbox?: 'model-code' | 'none'; // model-code: no write outside cwd and the extra folders, no outside network
+  sandbox?: 'model-code' | 'browser' | 'none'; // model-code: no write outside cwd and the extra folders, no outside network; browser: nothing of the build is there
   writable?: string[];
+  reads?: string[]; // folders beside cwd a boxed command needs; on Linux nothing else of the build is there
+  readOnly?: boolean; // on Linux: a boxed command that does not write cwd itself
   reach?: number[]; // loopback ports of this machine a boxed command may call; it can call no other
   serves?: number; // the loopback port a boxed command listens on, which the harness then reaches
   stdin?: string;
@@ -312,7 +314,8 @@ export interface TrialService {
   /** opens every route (or the named ones) and reads the console: the start test */
   startTest(running: RunningApp, model: AppModel, screens?: string[]): Promise<Problem[]>;
   /** runs spec files against a running app; testsDir is where tests/ comes from (live or the change copy) */
-  runTests(running: RunningApp, o: { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; only?: string[]; reruns?: number; quick?: boolean; signal?: AbortSignal }): Promise<TestRun>;
+  runTests(running: RunningApp, o: { appDir: string; testsDir: string; screens?: string[]; journeys?: string[]; typed: boolean; model: AppModel; only?: string[]; reruns?: number; quick?: boolean; signal?: AbortSignal;
+    /** the checks made by code that `try` has just passed on the very same content are not run again */ tried?: boolean }): Promise<TestRun>;
   /** tests without a browser: tests/rules, tests/calls, tests/generated/rules. A skipped test counts as waiting, never as a pass */
   runUnits(o: { appDir: string; testsDir: string; folders?: string[]; signal?: AbortSignal }): Promise<TestRun>;
   try(o: { task: TaskRecord; testsDir: string; model: AppModel; tests: 'all' | 'none'; only?: string[]; signal?: AbortSignal }): Promise<{ verdict: Verdict; run: TestRun | null; text: string }>;
@@ -394,7 +397,7 @@ export interface BuildSnapshot {
   build: BuildRecord;
   tiles: { screen: string; title: string; group: string; state: 'waiting' | 'writing tests' | 'building' | 'checking' | 'publishing' | 'done' | 'placeholder' | 'needs you' | 'blocked'; shot: string | null }[];
   phases: { phase: Phase; name: string; state: 'done' | 'running' | 'waiting' }[];
-  tasks: { id: string; title: string; role: RoleName; status: TaskStatus; step: string; cost_micro_usd: number }[];
+  tasks: { id: string; title: string; role: RoleName; status: TaskStatus; step: string; cost_micro_usd: number; /** of one that stands still: what stopped it */ why?: string }[];
   questions: QuestionRecord[];
   changes: ChangeRecord[];
   versions: { version: string; at: string; what: string }[];

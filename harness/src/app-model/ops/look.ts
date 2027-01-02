@@ -59,6 +59,7 @@ export const lookOps: Operation[] = [
         { role: 'body', family: 'Commissioner', points: 16, weight: 400, line_height: 1.45, note: 'Sentences and fields' },
       ],
       corner: 12, button_corner: 999, spacing: 8, elevation: 'line', page_motion: 'slide',
+      top: { style: 'band', pattern: 'tiles', strength: 0.12, round: false }, bar: { form: 'floating', mark: 'pill' },
       motion: [{ name: 'press', what: 'The touched thing darkens', why: 'Answers the touch', how_fast: 'very quick', duration_ms: 100, easing: 'ease-out', without_motion: 'The colour changes at once' }],
       character: { in_short: 'A quiet counter with one bright sign.', must_hold: ['One strong colour, used rarely'], must_not: ['Shadows'] },
       parts: { ItemRow: { looks: 'Paper, a thin line below, the price on the right', states: 'pressed: a little darker; off: half as strong' } },

@@ -84,6 +84,11 @@ export const lookRecord = z.strictObject({
   elevation: z.enum(['flat', 'line', 'soft', 'lifted', 'hard', 'glow']).optional(),
   button_corner: z.number().int().min(0).max(999).optional(),
   page_motion: z.enum(['slide', 'rise', 'fade', 'zoom']).optional(),
+  top: z.strictObject({
+    style: z.enum(['band', 'plain']), pattern: z.enum(['none', 'checks', 'stripes', 'tiles', 'dots', 'grid', 'waves', 'rays']).optional(),
+    strength: z.number().min(0).max(0.4).optional(), round: z.boolean().optional(),
+  }).optional(),
+  bar: z.strictObject({ form: z.enum(['strip', 'floating']), mark: z.enum(['line', 'pill']) }).optional(),
 });
 export const componentRecord = z.strictObject({ id: s, job: s, holds: s, states: list, used_on: list, reader: s, by });
 export const demoSet = z.enum(['typical', 'full', 'broken']);

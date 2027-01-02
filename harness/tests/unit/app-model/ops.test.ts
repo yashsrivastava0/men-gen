@@ -101,4 +101,13 @@ describe('operations', () => {
     expect(ok(small, first.applied, director).look).toEqual(look);
     expect(store.apply(small, [{ op: 'look.set', why, fonts: 'something nice' }], director)).toMatchObject({ ok: false, code: 'bad_args' });
   });
+  it('takes the top of a main place and the bar as words or as values, and keeps what was not named', () => {
+    const director = { ...building, actor: 'art-director' as const };
+    const said = ok(small, [{ op: 'look.set', why, top: 'a band with checks', bar: 'a floating pill' } as unknown as ModelOp], director).look;
+    expect([said.top, said.bar]).toEqual([{ style: 'band', pattern: 'checks' }, { form: 'floating', mark: 'pill' }]);
+    const more = ok(ok(small, [{ op: 'look.set', why, top: { style: 'band', pattern: 'rays', strength: 0.1 } }], director), [{ op: 'look.set', why, top: { strength: 0.2 } } as unknown as ModelOp], director).look;
+    expect(more.top).toEqual({ style: 'band', pattern: 'rays', strength: 0.2 });
+    expect(ok(small, [{ op: 'look.set', why, top: 'plain' } as unknown as ModelOp], director).look.top).toEqual({ style: 'plain' });
+    expect(store.apply(small, [{ op: 'look.set', why, top: { style: 'band', strength: 3 } }], director)).toMatchObject({ ok: false, code: 'bad_args' });
+  });
 });

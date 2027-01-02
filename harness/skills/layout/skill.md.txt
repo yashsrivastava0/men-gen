@@ -2,7 +2,7 @@
 name: layout
 description: "Turn the sheet's layout into a frame, zones and places; three shapes to choose from when the book has none."
 roles: [kit, example, screen, reviewer, editor]
-version: 2
+version: 3
 source: ours
 ---
 The sheet's LAYOUT is the one chosen of the book's two or three. Build that one: what leads, the zones from top to bottom, what stays, where the main action and the thumb are. If it cannot hold on the small phone or with large text, keep its idea, move one thing, and say which in done.
@@ -31,6 +31,20 @@ No layout in the book: say two of these in one line each, then take the one that
 - List first: search or filter on top, the rows, one way to add in foot. For finding one among many.
 - One step: one column, one question, its fields, the button in foot. For giving something.
 A picture leads only when the person chooses by looking: a dish, a place, a product.
+
+The top of a page
+- A main place: header with large. The look's coloured top and its drawing come by themselves; pass no band.
+- A page about one thing (a dish, a person, an order): large too, with back, and that thing's drawing or picture as art. Then do not draw it again below. (LeafDrawing is a part of that app's kit.)
+- A form or a step: the small header, no band. Here the question leads.
+
+```tsx
+<Screen testID="SCR-004" gap={2}
+  header={{ title: plant.name, testID: 'SCR-004.name', large: true, line: say('plant.about', { about: plant.about }), lineTestID: 'SCR-004.about', back: { testID: 'SCR-004.back', label: say('common.back') } }}
+  band={{ art: <LeafDrawing kind={plant.kind} large /> }}>
+```
+
+- One figure or state a page is opened for (a price, a time, what is left) stands in `display` or `title` letters, alone on its line. Never in the size of the text around it.
+- Above a list: search, then the kinds as chips in one line, then the rows. No label above either: the words stand in them.
 
 Position
 - One left edge for the whole screen. Figures end on one right edge.

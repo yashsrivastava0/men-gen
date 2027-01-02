@@ -1,5 +1,6 @@
 /** The fixed part of a screen file, worked out from the sheet: imports, loads, buttons with what they send and where they lead. */
 import type { ActionRecord, AppModel, CallField, ScreenModel } from '../contracts/index.ts';
+import { mainJourneys, momentScreen, screensNamed, shortRange, specialStyle } from '../core/index.ts';
 import { oneLine } from './text.ts';
 import { callsOf } from './used.ts';
 
@@ -83,6 +84,35 @@ const START: Record<string, [type: string, empty: string]> = {
   date: ['string | null', 'null'], time: ['string | null', 'null'], picture: ['string | null', 'null'], file: ['string | null', 'null'],
 };
 
+/** The fixed pieces round the content, with their words: the way back, and what shows while and when a load did not come. */
+function around(model: AppModel, s: ScreenModel, loads: string[]): string[] {
+  const words = model.words[model.app.languages[0]!] ?? {};
+  const has = (word: string) => word in words;
+  const part = (kind: RegExp) => Object.entries(s.parts).filter(([k, p]) => p.word && (p.modes.some((m) => kind.test(m)) || kind.test(k))).map(([k, p]) => ({ id: k.startsWith(`${s.id}.`) ? k : `${s.id}.${k}`, word: p.word }))[0];
+  const title = Object.entries(s.parts).find(([k, p]) => p.word && /(^|\.)title$/.test(k))?.[1].word;
+  const ownBack = Object.entries(s.actions).find(([k]) => /(^|\.)(go_)?back$/.test(k));
+  const filling = loads.filter((c) => Object.values(s.parts).some((p) => p.sources.some((x) => x.startsWith(`${c}.`))) || Object.values(s.inputs).some((i) => new RegExp(`\\b${c}\\b`).test(i.what)));
+  const again = filling.length ? filling : loads.slice(0, 1); // the loads that fill the page
+  const waiting = part(/(^|[._])loading$/);
+  const failed = part(/(^|[._])(error|failed|load_failed|could_not_load)$/);
+  const out: string[] = [];
+  if (ownBack) out.push(`- the way back belongs in header={{ … back: { testID, label, onPress } }} of <Screen>: ${ownBack[0].startsWith(`${s.id}.`) ? '' : `${s.id}.`}${ownBack[0]}`);
+  else if (!Object.values(model.roles).some((r) => r.main_places.includes(s.id)) && has('common.back')) out.push(`- the way back: header={{ ${title ? `title: say('${title}'), testID: '${s.id}.title', ` : ''}back: { testID: '${s.id}.back', label: say('common.back') } }} of <Screen>`);
+  if (loads.length && waiting) out.push(`- while it loads: <Loading testID="${waiting.id}" label={say('${waiting.word}')} />`);
+  if (loads.length && has('common.try_again')) out.push(`- when a load did not come: <CouldNotLoad ${failed ? `testID="${failed.id}" text={say('${failed.word}')}` : "text={say('<the sheet names it>')}"} again={{ testID: '${s.id}.try_again', label: say('common.try_again'), onPress: ${again.length > 1 ? `() => { ${again.map((c) => `void ${c}.again();`).join(' ')} }` : `${again[0]}.again`} }} />`);
+  // the book sends the person on when the thing of this page is gone
+  const [to] = screensNamed(model.screens, s.when_missing).filter((x) => x.id !== s.id && !x.needs.some((n) => n.required));
+  const gone = loads.flatMap((c) => Object.entries(model.calls[c]!.errors).filter(([, e]) => e.status === 404 && s.needs.some((n) => model.calls[c]!.in[n.name])).map(([error]) => `${c}.code === '${error}'`));
+  if (to && gone.length) out.push(`- when it is not there any more (the book: ${oneLine(s.when_missing)}): const gone = ${gone.join(' || ')}; useEffect(() => { if (gone) go.${to.name}(); }, [gone]);`);
+  return out.length ? ['Around it, with the words that exist:', ...out] : [];
+}
+
+/** Where a main journey comes true something moves in the special style; check asks for it (checks/moments.ts). */
+function moment(model: AppModel, s: ScreenModel): string[] {
+  const here = mainJourneys(model).filter(([, j]) => momentScreen(model, j) === s.id).map(([, j]) => j);
+  return here.slice(0, 1).map((j) => `The special moment of the app stands here, once: the journey "${j.name}" comes true (${oneLine(j.done_when.map((d) => d.text).join(' '))}). Put the one thing that shows it in <Appear motion="${specialStyle(model)}">…</Appear> from @kit.`);
+}
+
 export function wiring(model: AppModel, id: string): string {
   const s = model.screens[id];
   if (!s) return '';
@@ -95,16 +125,24 @@ export function wiring(model: AppModel, id: string): string {
     const i = s.inputs[k]!;
     const name = k.split('.').at(-1)!;
     const choices = actions.flatMap(({ a }) => Object.entries(a.sends).filter(([, from]) => from === `typed.${name}`).flatMap(([field]) => model.calls[a.call]?.in[field]?.choices ?? []));
-    const [type, empty] = choices.length ? [[...new Set(choices)].map((c) => `'${c}'`).join(' | ') + ' | null', 'null'] : START[i.type.replace(/[ -]/g, '_').toLowerCase()] ?? ['string', "''"];
-    return { name, type, empty, from: /^(empty|nothing|none|blank|-|)\.?$/i.test(oneLine(i.starts_as)) ? '' : oneLine(i.starts_as) };
+    const range = shortRange(i.type, i.limits); // stepped, so it is never empty
+    const [type, empty] = range ? ['number', String(range.min)] : choices.length ? [[...new Set(choices)].map((c) => `'${c}'`).join(' | ') + ' | null', 'null'] : START[i.type.replace(/[ -]/g, '_').toLowerCase()] ?? ['string', "''"];
+    return { name, type, empty, range, id: k.startsWith(`${s.id}.`) ? k : `${s.id}.${k}`, word: i.word, from: /^(empty|nothing|none|blank|-|)\.?$/i.test(oneLine(i.starts_as)) ? '' : oneLine(i.starts_as) };
   });
   // a field that starts with something keeps apart what the person changed, so that new data never overwrites it
   const startsFilled = inputs.some((i) => i.from);
   const at: Scope = { model, s, shared: new Set(), used: new Set(['say', 'tid']), reads, typed: startsFilled ? 'form' : 'typed' };
   const loads = reads.map((c) => { at.used.add('useCall').add('server'); return `  const ${c} = useCall(server.${c}${asks(at, c)});`; });
+  const first = (i: (typeof inputs)[number]): string => {
+    // a plain value of the book stands as it is; a number the person emptied stays empty
+    if (i.type === 'number | null' && /^\d+(\.\d+)?$/.test(i.from)) return `${key(i.name)}: typed.${i.name} === undefined ? ${i.from} : typed.${i.name}`;
+    if (i.type === 'number' && /^\d+$/.test(i.from)) return `${key(i.name)}: typed.${i.name} ?? ${i.from}`;
+    if (i.type.includes(`'${i.from}'`) && i.from) return `${key(i.name)}: typed.${i.name} ?? '${i.from}'`;
+    return `${key(i.name)}: typed.${i.name} ?? ${i.empty}${i.from ? ` /* starts as: ${i.from.replaceAll('*/', '')} */` : ''}`;
+  };
   const form = !inputs.length ? [] : startsFilled ? [
     `  const [typed, setTyped] = useState<{ ${inputs.map((i) => `${key(i.name)}?: ${i.type}`).join('; ')} }>({}); // only what the person changed`,
-    `  const form = { ${inputs.map((i) => `${key(i.name)}: typed.${i.name} ?? ${i.empty}${i.from ? ` /* starts as: ${i.from.replaceAll('*/', '')} */` : ''}`).join(', ')} };`,
+    `  const form = { ${inputs.map((i) => first(i)).join(', ')} };`,
   ] : [`  const [typed, setTyped] = useState<{ ${inputs.map((i) => `${key(i.name)}: ${i.type}`).join('; ')} }>({ ${inputs.map((i) => `${key(i.name)}: ${i.empty}`).join(', ')} });`];
   // the fields stand before the loads that are asked with them, and after the loads they start from
   const askedWith = loads.some((l) => /\b(typed|form)\./.test(l));
@@ -127,7 +165,16 @@ export function wiring(model: AppModel, id: string): string {
     const hook = `const ${name} = useAction(server.${a.call}, { id: '${button}'${row ? ', about: item.id' : ''}${then ? `, onDone: (${then.includes('answer.') ? 'answer' : ''}) => ${then}` : ''} });`;
     if (row) touches.push(`- ${button}, inside the component of one row: ${hook}`); else hooks.push(`  ${hook}`);
     touches.push(`- ${button}: ${name}.run(${filled(at, a.sends, '', call.in)}), busy={${name}.busy}, and <Outcome of={${name}} /> beside it`);
+    // a jump after a failure, without an effect that watches the outcome: that one fails the lint rules
+    const leaves = Object.values(a.failures).flatMap((f) => { const to = model.screens[f.leads_to]; return f.code && to && to.id !== s.id && !to.needs.some((n) => n.required) ? [`if (end?.code === '${f.code}') go.${to.name}();`] : []; });
+    if (leaves.length) { at.used.add('go'); touches.push(`    after a failure the book leads on: onPress={() => ${name}.run(…).then((end) => { ${leaves.join(' ')} })}`); }
   }
+  // a button in a row is told apart by its item, in its ID and for a screen reader
+  const named = actions.filter(({ a }) => a.word).map(({ id: button, a }) => {
+    const row = /\b(each|every) (row|card|line|item)\b/i.test(a.stands) || [...Object.values(a.sends), ...Object.values(a.hands_over)].some((x) => code(at, '', x)?.startsWith('item.'));
+    return `- ${row ? `testID={tid('${button}', item.id)}` : button}: say('${a.word}')${row ? ', followed by the name of the item' : ''}`;
+  });
+  const stepped = inputs.flatMap((i) => (i.range ? [`- ${i.id}: set with two buttons, never typed: the kit's part for a small number, else <Stepper testID="${i.id}" label={${i.word ? `say('${i.word}')` : '…'}} min={${i.range.min}} max={${i.range.max}}${i.range.step === 1 ? '' : ` step={${i.range.step}}`} … />`] : []));
   const today = at.used.has('useToday') ? ['  const today = useToday();'] : [];
   const shared = [...at.shared].sort().map((n) => { at.used.add('useShared'); return `  const ${camel(n)} = useShared('${n}');`; });
   const values = s.needs.length ? `{ ${s.needs.map((n) => n.name).join(', ')} }: RouteValues['${s.name}']` : '';
@@ -141,5 +188,9 @@ export function wiring(model: AppModel, id: string): string {
     ...today, ...shared, ...(askedWith ? [...form, ...loads] : [...loads, ...form]), ...hooks,
     '```',
     ...(touches.length ? ['What each touch does:', ...touches] : []),
+    ...(stepped.length ? ['Small numbers:', ...stepped] : []),
+    ...(named.length ? ['The words of each button, in its label or in what it shows; check looks for them:', ...named] : []),
+    ...around(model, s, reads),
+    ...moment(model, s),
   ].join('\n');
 }

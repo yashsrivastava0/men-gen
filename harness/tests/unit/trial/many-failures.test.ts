@@ -13,7 +13,7 @@ import { createRunTests } from '../../../src/trial/run-tests.ts';
 import { textOf } from '../../../src/trial/try.ts';
 import { testProcesses } from './fixture.ts';
 
-const browsers = new BrowserHouse();
+const browsers = new BrowserHouse(testProcesses);
 const ends: (() => void)[] = [];
 afterAll(async () => { ends.forEach((end) => end()); await browsers.close(); });
 

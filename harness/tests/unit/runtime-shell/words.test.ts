@@ -39,6 +39,9 @@ describe('formats', () => {
     expect(plain(at('en').money({ amount: 1250, currency: 'EUR' }))).toBe('€12.50');
     expect(plain(at('en').money({ amount: 1250, currency: 'JPY' }))).toBe('¥1,250');
     expect(plain(at('de').money(1250))).toBe('12,50 €');
+    // price leaves out the zeros of a whole amount, and only those
+    expect([16000, 1250, 0].map((amount) => plain(at('en').price({ amount, currency: 'INR' })))).toEqual(['₹160', '₹12.50', '₹0']);
+    expect(plain(at('en').price({ amount: 1250, currency: 'JPY' }))).toBe('¥1,250');
   });
   it('a plain date never slips a day, in any zone', () => {
     for (const zone of ['Pacific/Pago_Pago', 'Pacific/Kiritimati']) expect(at('en', zone).day('2027-06-14')).toBe('Monday, June 14');

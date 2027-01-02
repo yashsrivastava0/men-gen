@@ -60,7 +60,10 @@ export function kitLines(name: string, text: string): string[] {
     if (!found || (props && !props.type)) return;
     done.add(tag);
     const doc = docOf(node);
-    out.push(`<${[tag, ...found.shown].join('  ')}>${doc ? `   ${doc}` : ''}`, ...found.docs.map((d) => `   ${d}`));
+    // what stands in a list a prop takes (`options: readonly Option[]`): without its fields each screen opened the file
+    const inside = [...types].filter(([name, type]) => ts.isInterfaceDeclaration(type) && found.shown.some((line) => new RegExp(`: .*\\b${name}\\b`).test(line)))
+      .flatMap(([name, type]) => { const fields = propsOf(type); return fields ? [`   ${name}: { ${fields.shown.join('; ')} }`] : []; });
+    out.push(`<${[tag, ...found.shown].join('  ')}>${doc ? `   ${doc}` : ''}`, ...inside, ...found.docs.map((d) => `   ${d}`));
   };
   for (const node of source.statements) {
     const exported = ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);

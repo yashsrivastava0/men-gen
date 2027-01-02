@@ -41,6 +41,16 @@ export function createFormat(s: FormatSettings) {
       if (!code) return format.number(amount);
       return new Intl.NumberFormat(locale(), { style: 'currency', currency: code }).format(amount / 10 ** decimals(code));
     },
+    /** like `money`, without the zeros of a whole amount: 16000 is 160, 1250 is 12.50 */
+    price(value: Money | number | null | undefined, currency?: string): string {
+      if (value === null || value === undefined) return '';
+      const amount = typeof value === 'number' ? value : value.amount;
+      const code = (typeof value === 'number' ? currency : value.currency) ?? s.currency;
+      if (!code) return format.number(amount);
+      const unit = 10 ** decimals(code);
+      if (amount % unit !== 0) return format.money(value, currency);
+      return new Intl.NumberFormat(locale(), { style: 'currency', currency: code, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount / unit);
+    },
     number(value: number | null | undefined, digits?: number): string {
       if (value === null || value === undefined) return '';
       const o = digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits };

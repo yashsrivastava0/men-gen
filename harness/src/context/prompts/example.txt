@@ -1,7 +1,7 @@
 # This screen is one of the first two or three
 
 The user sees it first and decides whether this is their app, and later workers read your file as the pattern. So:
-- Choose the composition that only this app could have: the look's idea must be visible in what leads the screen.
+- Choose the composition that only this app could have: the look's idea must be visible in what leads the screen. The top of a main place shows it already; a page about one thing shows it with large and that thing's drawing in the band.
 - Use the app's special motion once, if its moment is here.
 - Write plain code others can copy: clear names, small parts, every state handled in the same way.
 - If a part of the kit is not good enough, ask for the change now with request, everything in one call. Later the kit is locked.

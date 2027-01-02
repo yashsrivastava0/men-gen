@@ -5,9 +5,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { IntakeInput } from '../../../src/contracts/index.ts';
+import type { AppModel } from '../../../src/contracts/index.ts';
 import { createAppModelStore } from '../../../src/app-model/index.ts';
+import { actions } from '../../../src/context/sheet/behaviour.ts';
 import { buildPaths, canonicalJson, sha256 } from '../../../src/core/index.ts';
 import { hashOf, runIntake, selfCheck, type Book, type Machine } from '../../../src/intake/index.ts';
+import { addSentences } from '../../../src/intake/convert/app-wide.ts';
 import { wrongExample } from '../../../src/intake/checks/calculator.ts';
 import { config, machine } from './fakes.ts';
 
@@ -49,7 +52,7 @@ describe('the sample books', () => {
     const words = Object.entries(model!.words['en']!);
     expect(words.filter(([, w]) => w.by === 'book')).toHaveLength(880);
     // the way back and the second try, which every screen needs and this book does not give
-    expect(words.filter(([, w]) => w.by === 'code').map(([key, w]) => [key, w.text])).toEqual([['common.back', 'Back'], ['common.try_again', 'Try again']]);
+    expect(words.filter(([, w]) => w.by === 'code').map(([key, w]) => [key, w.text])).toEqual([['common.back', 'Back'], ['common.less', 'Less'], ['common.more', 'More'], ['common.try_again', 'Try again']]);
     const buttons = Object.values(model!.screens).flatMap((s) => Object.keys(s.actions));
     expect(buttons.sort()).toEqual(book.works.flatMap((w) => w.actions.map((a) => a.id)).sort());
     expect(model!.app).toMatchObject({ slug: 'box-by-box', scheme: 'boxbybox', story_day: '2027-01-12' });
@@ -81,6 +84,36 @@ describe('the sample books', () => {
     const { model, report } = await runIntake({ bookDir, paths: buildPaths(temp, 'app'), config, answers: { country: 'DE', currency: 'EUR' }, allowUnverifiedHash: true }, machine, check);
     expect(report.blockers).toEqual([]);
     expect(check(model!)).toEqual([]);
+  });
+
+  it('the reason a button is grey is a word, and the sheet names its key', async () => {
+    const { model } = await run(GYM, { answers: { country: 'DE', currency: 'EUR' } });
+    const book = model!.screens['SCR-003']!.actions['SCR-003.book']!;
+    const key = 'class_details.book.not_1';
+    expect(model!.words['en']![key]).toMatchObject({ text: book.works_when[0]!.says_otherwise, at: 'SCR-003.book', by: 'code' });
+    expect(actions(model!, model!.screens['SCR-003']!).join('\n')).toContain(`else say('${key}') "`);
+  });
+
+  it('each end of a button that saves has its sentence, the book’s own or a ready one', async () => {
+    const { model } = await run(GYM, { answers: { country: 'DE', currency: 'EUR' } });
+    const silent = structuredClone(model!);
+    const words = silent.words['en']!;
+    const book = silent.screens['SCR-003']!.actions['SCR-003.book']!;
+    for (const key of Object.keys(words)) if (key.startsWith('class_details.book.')) delete words[key];
+    Object.assign(book, { says: 'Booked.', no_internet: 'Says: “No internet.”', answer_lost: '' });
+    silent.calls[book.call]!.errors['server'] = { ...Object.values(silent.calls[book.call]!.errors)[0]!, status: 500 };
+    addSentences(silent);
+    const text = (end: string) => words[`class_details.book.${end}`]?.text;
+    expect([text('done'), text('no_internet'), text('answer_lost'), text('server')]).toEqual([
+      'Booked.', 'No internet.', 'We do not know yet whether this was saved. Look before you try again.', 'Something went wrong. Nothing was saved. Try again.']);
+
+    // what happens is not what is said; and the book's sentences are of one language only
+    for (const key of Object.keys(words)) if (key.startsWith('class_details.book.')) delete words[key];
+    book.no_internet = 'Grey. Nothing is sent later.';
+    silent.words['de'] = structuredClone(words);
+    addSentences(silent);
+    expect([text('done'), text('no_internet')]).toEqual([undefined, undefined]);
+    expect(silent.words['de']['class_details.book.answer_lost']!.text).toContain('Wir wissen noch nicht');
   });
 
   it('lists the fields of a row where the book types an answer as a whole thing', async () => {
@@ -240,5 +273,12 @@ describe('the owner’s files', () => {
     const { model, report } = await run(BOX, { inputsDir: dir, paths: buildPaths(temp, 'one-asset') });
     expect(Object.keys(model!.assets)).toEqual(['ast_01']);
     expect(report.warnings.find((w) => w.id === 'assets')?.places).toEqual(['ast_02 tick: may_ship is unknown']);
+  });
+
+  it('gives every app with main places a drawing for the top of each, named by their routes', async () => {
+    const { model } = (await run(BOX)) as { model: AppModel };
+    const main = [...new Set(Object.values(model.look.navigation.places).flat())].sort();
+    expect(main.length).toBeGreaterThan(1);
+    expect(model.components['TopArt']).toMatchObject({ used_on: main, states: main.map((id) => model.screens[id]!.name), by: 'harness' });
   });
 });

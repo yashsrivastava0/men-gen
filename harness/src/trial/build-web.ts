@@ -1,9 +1,12 @@
 /** One web export of an app folder (design 7.14). The key is the hash of its sources, so an unchanged app is not built again. */
 import { constants } from 'node:fs';
-import { cp, mkdir, readFile, readdir, readlink, realpath, rename, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, readlink, realpath, rename, rm, stat, symlink, utimes } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
-import { HarnessError, SerialQueue, exists, isSmallMachine, listFiles, placesOf, seatsFor, sha256, sha256File, waitForPlace, writeAtomic } from '../core/index.ts';
+import {
+  HarnessError, SerialQueue, copyFromBox, exists, hasBoxFile, inBoxFolder, isSmallMachine, listFiles, moveIntoBox, newId, placesOf, readBoxBytes, readBoxFile, removeBoxPath, seatsFor, sha256,
+  sha256File, waitForPlace, writeBoxFile,
+} from '../core/index.ts';
 import { parseBuildErrors } from './build-errors.ts';
 import { clean, problem } from './common.ts';
 import type { TrialDeps } from './common.ts';
@@ -15,6 +18,7 @@ export type BuildResult = { ok: true; app: BuiltApp } | { ok: false; problems: P
 
 const KEEP = 32; // about 8 MB each; the copies of one gate batch must not push out what the next one asks for
 const KEEP_METRO = 6; // one for each bench and each name the app has had
+const MARK = '.out/web.key'; // the sources .out/web was made from
 const LIMIT_MS = 600_000;
 /** For the whole computer: a cold bundle takes 2.5 GB and more, a warm one a tenth of a minute, so they take turns. */
 const BUNDLERS = isSmallMachine() ? 1 : 2;
@@ -56,16 +60,14 @@ async function lay(appDir: string, bench: string, mode: BuildMode): Promise<void
   await mkdir(bench, { recursive: true });
   const files = (await listFiles(appDir, SKIP)).filter((f) => !NOT_IN_THE_BUNDLE.test(f));
   const wanted = new Set(files);
-  for (const old of await listFiles(bench, SKIP)) if (!wanted.has(old)) await rm(join(bench, old), { force: true });
+  for (const old of await listFiles(bench, SKIP)) if (!wanted.has(old)) await removeBoxPath(bench, old);
   await Promise.all(files.map(async (f) => {
-    let data = await readFile(join(appDir, f));
+    let data = await readBoxBytes(appDir, f).catch((error: NodeJS.ErrnoException) => { if (error.code === 'ELOOP' || error.code === 'ENOTDIR') return null; throw error; });
+    if (!data) return removeBoxPath(bench, f); // a link: what it leads to may be closed to the app
     // the line says the mode, so that what was kept for the other mode does not fit
     if (/\.[jt]sx?$/.test(f) && data.includes(MODE)) data = Buffer.concat([data, Buffer.from(`\n// bundled for: ${mode}\n`)]);
-    const to = join(bench, f);
-    const old = await readFile(to).catch(() => null);
-    if (old?.equals(data)) return;
-    await mkdir(dirname(to), { recursive: true });
-    await writeFile(to, data);
+    const old = await readBoxBytes(bench, f).catch(() => null);
+    if (!old?.equals(data)) await writeBoxFile(bench, f, data);
   }));
   const libraries = await realpath(join(appDir, 'node_modules'));
   const link = join(bench, 'node_modules');
@@ -83,7 +85,7 @@ export async function keepSeed(cache: string, seed: string): Promise<void> {
   const half = `${seed}.${process.pid}.half`;
   await rm(half, { recursive: true, force: true });
   await mkdir(dirname(seed), { recursive: true });
-  await copy(cache, half);
+  await copyFromBox(cache, '', half);
   for (const file of await listFiles(half, [])) {
     if ((await readFile(join(half, file))).includes('"contextParams":{')) await rm(join(half, file));
   }
@@ -131,19 +133,18 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
   }
 
   async function make(app: BuiltApp, key: string, mode: BuildMode, o: BuildOptions): Promise<BuildResult> {
-    const { dir: appDir, webDir } = app;
-    const out = join(appDir, '.out');
-    const mark = join(out, 'web.key');
-    const here = await readFile(mark, 'utf8').catch(() => '');
-    if (here === key && (await exists(join(webDir, 'index.html')))) return { ok: true, app };
-    await rm(mark, { force: true });
-    await rm(webDir, { recursive: true, force: true });
-    await mkdir(out, { recursive: true });
+    const { dir: appDir } = app;
+    // the app's own code writes .out from inside its box: no link there is followed (core/box-files.ts)
+    const isBuilt = (): Promise<boolean> => hasBoxFile(appDir, '.out/web/index.html');
+    const here = await readBoxFile(appDir, MARK).catch(() => '');
+    if (here === key && (await isBuilt())) return { ok: true, app };
+    await removeBoxPath(appDir, MARK);
+    await removeBoxPath(appDir, '.out/web');
+    await inBoxFolder(appDir, '.out', async () => undefined, { make: true });
     const kept = join(cache, key);
     if (await exists(join(kept, 'index.html'))) {
-      await copy(kept, webDir);
       await utimes(kept, new Date(), new Date());
-      await writeAtomic(mark, key);
+      await give(kept, appDir, key);
       return { ok: true, app };
     }
 
@@ -163,37 +164,42 @@ export function createBuildWeb(deps: TrialDeps, onOutput: (appDir: string, text:
       await mkdir(metro, { recursive: true });
       await utimes(metro, new Date(), new Date());
       await prune(caches, KEEP_METRO);
-      const made = join(bench, '.out', 'web');
-      await rm(made, { recursive: true, force: true });
-      await mkdir(dirname(made), { recursive: true });
+      await inBoxFolder(bench, '.out', (at) => rm(join(at, 'web'), { recursive: true, force: true }), { make: true });
       // CI is set for every child process by default; Metro must not see it (design 3.10)
       // each bundler gets a share of the cores (design 4.5): with one per core, builds side by side took 3 GB each
       const workers = Math.max(2, Math.ceil(availableParallelism() / (seatsFor(config.settings.trials.max, 2) + 1)));
       const result = await processes.run([join(bench, 'node_modules', '.bin', 'expo'), 'export', '--platform', 'web', '--output-dir', '.out/web', '--source-maps', '--max-workers', String(workers)], {
-        cwd: bench, timeoutMs: LIMIT_MS, sandbox: 'model-code', writable: [metro],
+        cwd: bench, timeoutMs: LIMIT_MS, sandbox: 'model-code', reads: [await realpath(join(bench, 'node_modules'))], writable: [metro],
         env: { CI: 'false', EXPO_NO_TELEMETRY: '1', EXPO_OFFLINE: '1', [MODE]: mode, MDE_METRO_CACHE: metro },
         ...(o.signal ? { signal: o.signal } : {}), ...(o.lowPriority ? { lowPriority: true } : {}),
       });
       o.signal?.throwIfAborted();
       const output = clean(`${result.stdout}\n${result.stderr}`, bench, appDir, paths.root);
       onOutput(appDir, output);
-      await writeAtomic(join(out, 'build.txt'), output);
-      const good = result.code === 0 && (await exists(join(made, 'index.html')));
+      await writeBoxFile(appDir, '.out/build.txt', output);
+      const good = result.code === 0 && (await hasBoxFile(bench, '.out/web/index.html'));
       state.log({ kind: 'trial', result: good ? 'ok' : 'fail', step: 'web build', key, ms: Math.round(result.ms) });
       if (result.timedOut) return { ok: false, problems: [problem('build', `did-not-run: the web build took longer than ${LIMIT_MS / 60_000} minutes`)] };
       if (!good) return { ok: false, problems: parseBuildErrors(output, appDir) };
-      await copy(made, webDir);
-      await writeAtomic(mark, key);
-      await keep(webDir, kept);
+      await keep(bench, kept);
+      await give(kept, appDir, key);
       if (BUNDLERS > 1) await keepSeed(metro, seed).then(() => prune(dirname(seed), KEEP_METRO)).catch(() => undefined); // a speed-up only
       return { ok: true, app };
     });
   }
 
-  async function keep(webDir: string, kept: string): Promise<void> {
+  /** A kept export becomes the app's own, and the mark says of which sources it is. */
+  async function give(kept: string, appDir: string, key: string): Promise<void> {
+    const aside = `${kept}.${newId('pub').slice(4)}.out`;
+    await copy(kept, aside);
+    await moveIntoBox(aside, appDir, '.out/web');
+    await writeBoxFile(appDir, MARK, key);
+  }
+
+  async function keep(bench: string, kept: string): Promise<void> {
     await mkdir(cache, { recursive: true });
     const half = `${kept}.${process.pid}.half`;
-    await copy(webDir, half);
+    await copyFromBox(bench, '.out/web', half);
     await rename(half, kept).catch(() => rm(half, { recursive: true, force: true })); // another build with the same key was first
     await prune(cache, KEEP);
   }

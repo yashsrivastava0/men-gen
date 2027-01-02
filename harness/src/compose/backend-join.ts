@@ -59,7 +59,7 @@ export function backendPart(d: JoinDeps): BackendPart {
       const { evidence, problems, excused, left, unwalked } = await gather(d, model);
       const decide = () => backend.switchStore({ to: 'pg', evidence, excused, gate: published.gate });
       const decided = backend.ready({ evidence, excused, gate: published.gate }).ready ? await takeDataAndSwitch(d, decide) : await decide();
-      const answer = unwalked ? { ...decided, say: `${decided.say} ${unwalked}` } : decided;
+      const answer = unwalked ? { ...decided, say: `${decided.say} Not proven on the database: ${unwalked[0]!.toLowerCase()}${unwalked.slice(1)}` } : decided;
       d.state.log({ kind: 'decision', result: answer.ok ? 'pass' : 'did-not-run', what: 'switch to the database', evidence, excused, not_run: left, say: answer.say });
       // the log is for us: the job's sentence is dropped when all went well, so the person is told in the chat
       if (answer.ok) await d.state.say({ from: 'harness', text: answer.say });
@@ -169,7 +169,7 @@ async function gather(d: JoinDeps, model: AppModel): Promise<{ evidence: JoinEvi
       const onPg = await run(pg);
       evidence.journeys_pg = onPg.verdict;
       problems.push(...failedTests('journeys_pg', onPg));
-    } else if (!unwalked) excused.push('journeys_pg'); // none can be walked: not passed, and no reason to keep the app off the database
+    } else excused.push('journeys_pg'); // none can be walked: said as not proven, and no reason to keep the app off the database
     calls = callsFromLog(await ask<Parameters<typeof callsFromLog>[0]>(memory, 'GET', '/__test/calls'));
     const both = [memory, pg];
     await Promise.all(both.map((app) => ask(app, 'POST', '/__test/load', { base: 'typical' })));
@@ -218,7 +218,7 @@ async function moveSavedData(d: JoinDeps, dataDir: string): Promise<Verdict> {
 
 async function ask<T>(app: RunningApp, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   const answer = await fetch(`${app.url}${path}`, {
-    method, signal: AbortSignal.timeout(30_000), ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    method, redirect: 'error', signal: AbortSignal.timeout(30_000), ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
   if (!answer.ok) throw new HarnessError('not_run', `${method} ${path} answered ${answer.status}.`);
   return (await answer.json()) as T;

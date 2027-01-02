@@ -36,6 +36,9 @@ export interface Theme {
   elevation(level?: Level): ViewStyle;
   /** how a screen and its content arrive */
   transition: PageMotion;
+  /** the top of a main place and the bar, as the look chose them: Screen and Bar follow by themselves */
+  top: AppLook['top'];
+  bar: AppLook['bar'];
   motion: AppLook['motion'];
   /** what the switch adds to the text size; the phone's own text size comes on top of it by itself */
   textScale: number;
@@ -62,7 +65,7 @@ export function useTheme(): Theme {
       space: (steps = 1) => Math.round(values.spacing * steps * 100) / 100,
       corner: values.corner, radius: radiiOf(values.corner), buttonCorner: values.buttonCorner,
       depth: values.elevation, elevation: (level = 1) => elevationOf(values.elevation, level, tonesOf(colour), dark),
-      transition: values.transition, motion: values.motion,
+      transition: values.transition, motion: values.motion, top: values.top, bar: values.bar,
       textScale, largeText: textScale * (fontScale || 1) >= 1.3, reducedMotion, effects,
     };
   }, [dark, textScale, fontScale, reducedMotion, effects]);
@@ -72,5 +75,6 @@ export { cx, type ClassPart } from './cx';
 export { getLookSettings, motionIsReduced, setLookSettings, useLookSettings, type EffectsLevel, type LookSettings } from './settings';
 export { fontRole, type LetterStyle } from './letters';
 export { alpha, type Level, type Radii } from './depth';
-export type { AppLook, Elevation, PageMotion } from './kinds';
-export { type Tones } from './tones';
+export type { AppLook, Elevation, PageMotion, PatternKind } from './kinds';
+export { isDark, laidOver, type Tones } from './tones';
+export { sayTop, useTop } from './top';

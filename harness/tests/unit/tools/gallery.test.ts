@@ -2,6 +2,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import type { LookInput } from '../../../src/contracts/index.ts';
+import { look } from '../../../src/tools/look.ts';
 import { bench } from './bench.ts';
 
 const png = async (red: number): Promise<string> => (await sharp({ create: { width: 30, height: 30, channels: 3, background: { r: red, g: 0, b: 0 } } }).png().toBuffer()).toString('base64');
@@ -49,6 +50,13 @@ describe('the gallery, screen "__kit"', () => {
     expect(await said({ part: 'Button' })).toContain('\nelements: kit.Button "Button normal Save"; kit.Button:normal "normal Save"; primary button "Save"\nconsole');
     expect(await said({ dark: true })).toContain('elements: the same as in your last look');
     expect(await said({ words_only: true })).toContain(LIST);
+  });
+
+  it('a phone is not offered; asked for all the same, it is the small browser', async () => {
+    const { b, asked } = await reviewer();
+    await b.run('look', { screen: '__kit', device: 'phone' });
+    expect(asked[0]!.device).toBe('web-small');
+    expect(JSON.stringify(look.parameters)).not.toContain('"phone"');
   });
 
   it('report saves a finding about it', async () => {

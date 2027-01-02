@@ -30,7 +30,7 @@ export const look: ToolSpec = {
     properties: {
       screen: { type: 'string', description: 'Screen ID, for example SCR-006; your own screen if left out' },
       state: { type: 'string', description: 'Name of a starting state' },
-      device: { type: 'string', enum: ['web-small', 'web-large', 'phone'] },
+      device: { type: 'string', enum: ['web-small', 'web-large'], description: 'web-small is the size of a phone' },
       dark: { type: 'boolean' },
       large_text: { type: 'boolean' },
       full_page: { type: 'boolean' },
@@ -38,6 +38,8 @@ export const look: ToolSpec = {
       words_only: { type: 'boolean', description: 'true: no picture, only the elements and measures' },
     },
   },
+  // no phone can be attached to a build yet; a worker who asks for one gets the browser of that size, and the answer says so
+  prepare: (input) => (input.device === 'phone' ? { ...input, device: 'web-small' } : input),
   mode: 'sequential',
   timeoutMs: null,
   async run(input, call, s) {
@@ -46,7 +48,7 @@ export const look: ToolSpec = {
     const { max, max_side_px } = s.deps.config.settings.pictures;
     const full = s.pictures >= max;
     const words = input.words_only === true || full;
-    const device = (str(input.device) || 'web-small') as 'web-small' | 'web-large' | 'phone';
+    const device = (str(input.device) || 'web-small') as 'web-small' | 'web-large';
     const state = screen === GALLERY ? '' : str(input.state);
     const part = screen === GALLERY ? str(input.part) : '';
     const seen = await within(900_000, call.signal, (signal) => s.deps.trials.look({

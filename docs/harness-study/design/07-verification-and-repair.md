@@ -102,6 +102,8 @@ Each rule has an id, so a fault can name it. Each message says how to fix it. **
 | HR-29 | a screen that handles the sign-in itself | lint on `shared.me` writes |
 | HR-30 | a call handler that touches storage other than through the store contract | lint on imports |
 | HR-31 | a rule that is not pure (storage, own clock, random) | lint, AST walk |
+| HR-32 | a screen that restyles a ready part with a look of its own, or uses the bare touch, past the kit | lint |
+| HR-33 | a whole number with at most 24 steps that has to be typed: it is set with two buttons | lint, with the sheet's limits |
 
 The rules ship with the template. A changed rule is a new template version, so old results turn stale.
 
@@ -125,7 +127,7 @@ Code makes browser checks **only from the structured fields** of the sheet's rec
 | TC-12 | opening the screen sends no writing call |
 | TC-13 | signed out, or not allowed, lands where the route says |
 | TC-14 | changed demo data and a second id change what is shown |
-| TC-15 | every pressable on the screen belongs to the sheet and has a visible effect |
+| TC-15 | every pressable on the screen belongs to the sheet (or stands inside a field of it, as a stepper's two buttons do) and has a visible effect |
 | TC-16 | no shown text holds `{`, `undefined`, `null`, `NaN` or `Invalid Date` |
 | TC-17 | the layout checks of section 7.13 |
 

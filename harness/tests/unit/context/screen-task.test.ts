@@ -4,10 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
-import { HARNESS_ROOT } from '../../../src/core/index.ts';
+import { HARNESS_ROOT, mainJourneys, momentScreen, specialStyle } from '../../../src/core/index.ts';
 import { forFixer, forScreen } from '../../../src/context/screen-task.ts';
 import { wiring } from '../../../src/context/wiring.ts';
+import { jumpsOfScreen } from '../../../src/checks/book/index.ts';
+import { routesFile } from '../../../src/generators/app/routes.ts';
 import { createSkills } from '../../../src/skills/index.ts';
+import { referenceModel } from '../checks/model.ts';
 import { sampleModel } from '../intake/samples.ts';
 
 const deps = { skills: createSkills(join(HARNESS_ROOT, 'skills')) } as never;
@@ -35,6 +38,63 @@ describe('the wiring of a screen', () => {
   });
   it('what the sheet gives no source for is marked, never invented', async () => {
     expect(wiring(await sampleModel('box-by-box'), 'SCR-007')).toContain('booked: TODO /* the book: fixed */');
+  });
+  it('names the words of the buttons, the way back and what shows when a load did not come', () => {
+    const model = structuredClone(referenceModel());
+    const lang = model.app.languages[0]!;
+    for (const word of ['common.back', 'common.try_again']) delete model.words[lang]![word];
+    Object.values(model.roles)[0]!.main_places = ['SCR-002'];
+    expect(wiring(model, 'SCR-003')).not.toContain('say(\'common.'); // an app made before these words
+    Object.assign(model.words[lang]!, { 'common.back': 'Back', 'common.try_again': 'Try again' });
+    model.screens['SCR-002']!.actions['SCR-002.open']!.word = 'tool_list.sign_out';
+    const page = wiring(model, 'SCR-003');
+    expect(page).toContain("back: { testID: 'SCR-003.back', label: say('common.back') }");
+    expect(page).toMatch(/<CouldNotLoad .*label: say\('common.try_again'\), onPress: getTool\.again/); // not getMe, which no part shows
+    expect(wiring(model, 'SCR-002')).not.toContain('common.back');
+    expect(wiring(model, 'SCR-002')).toMatch(/testID=\{tid\('SCR-002\.open', item\.id\)\}: say\('[\w.]+'\), followed by the name of the item/);
+  });
+  it('asks every load again, and sends the person on when the thing is gone', () => {
+    const model = structuredClone(referenceModel());
+    const page = model.screens['SCR-003']!;
+    model.words[model.app.languages[0]!]!['common.try_again'] = { text: 'Try again', at: '', placeholders: [], by: 'code' };
+    const [load] = Object.keys(model.calls).filter((c) => !model.calls[c]!.writes && page.needs.some((n) => model.calls[c]!.in[n.name]));
+    model.calls[load!]!.errors['not_there'] = { status: 404, when: 'it is gone' };
+    page.when_missing = `Opens the ${model.screens['SCR-002']!.title}.`;
+    expect(wiring(model, 'SCR-003')).toContain(`${load}.code === 'not_there'`);
+    expect(wiring(model, 'SCR-003')).toContain(`go.${model.screens['SCR-002']!.name}()`);
+    expect(jumpsOfScreen(model, page)).toContain(model.screens['SCR-002']!.name);
+    page.when_missing = 'It says that the tool is gone.';
+    expect(wiring(model, 'SCR-003')).not.toContain('const gone');
+  });
+  it('says where the special moment stands, and where a failure leads', () => {
+    const model = structuredClone(referenceModel());
+    const [, journey] = mainJourneys(model)[0]!;
+    const where = momentScreen(model, journey)!;
+    expect(wiring(model, where)).toContain(`<Appear motion="${specialStyle(model)}">`);
+    for (const id of Object.keys(model.screens)) if (!mainJourneys(model).some(([, j]) => momentScreen(model, j) === id)) expect(wiring(model, id), id).not.toContain('<Appear');
+
+    const [id, button] = Object.entries(model.screens['SCR-003']!.actions).find(([, a]) => model.calls[a.call]?.writes)!;
+    button.failures = { [`${id}.gone`]: { code: 'gone', mode: '', kept: '', says: 'It is gone.', next: '', leads_to: 'SCR-002' } };
+    expect(wiring(model, 'SCR-003')).toContain(`.then((end) => { if (end?.code === 'gone') go.${model.screens['SCR-002']!.name}(); })`);
+  });
+  it('a plain start value of the book stands in the form', () => {
+    const model = structuredClone(referenceModel());
+    const page = model.screens['SCR-003']!;
+    const input = { ...Object.values(Object.values(model.screens).find((s) => Object.keys(s.inputs).length)!.inputs)[0]!, type: 'whole_number', starts_as: '10' };
+    page.inputs = { 'SCR-003.minutes': input };
+    page.order.inputs = ['SCR-003.minutes'];
+    expect(wiring(model, 'SCR-003')).toContain('minutes: typed.minutes === undefined ? 10 : typed.minutes');
+  });
+  it('a choice handed from page to page is typed as the values its call takes', () => {
+    const model = structuredClone(referenceModel());
+    const page = model.screens['SCR-003']!;
+    const [, action] = Object.entries(page.actions).find(([, a]) => model.calls[a.call])!;
+    page.needs.push({ ...page.needs[0]!, name: 'size', type: 'choice' });
+    expect(routesFile(model)).toContain('size: string');
+    action.sends['size'] = 'route.size';
+    const fields = model.calls[action.call]!.in;
+    fields['size'] = { ...Object.values(fields)[0]!, type: 'choice', choices: ['small', 'large'] };
+    expect(routesFile(model)).toContain('size: "small" | "large"');
   });
   it('every screen of every sample has one', async () => {
     for (const name of ['box-by-box', 'morning-bread'] as const) {

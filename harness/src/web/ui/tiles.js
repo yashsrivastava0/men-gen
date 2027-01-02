@@ -1,6 +1,6 @@
 /** The wall: one frame for each screen, by group, with its live state and latest picture. */
 import { byId, draw, el } from './dom.js';
-import { act, get } from './state.js';
+import { act, read } from './state.js';
 
 /** @param {any} s */
 export function drawTiles(s) {
@@ -35,8 +35,8 @@ function drawTile(place, t) {
 /** @param {string} id */
 export async function openScreen(id) {
   const dialog = /** @type {HTMLDialogElement} */ (byId('detail'));
-  const d = await get(`/api/screen/${encodeURIComponent(id)}`);
-  if (!d.screen) return;
+  const d = await read(`/api/screen/${encodeURIComponent(id)}`);
+  if (!d?.screen) return;
   /** @param {string} title @param {any[]} items @param {(x: any) => Node} row */
   const list = (title, items, row) => (items?.length ? el('section', {}, el('h3', {}, title), el('ul', { class: 'rows' }, ...items.map(row))) : null);
   const stuck = d.task && ['blocked', 'failed', 'placeholder', 'needs_user'].includes(d.task.status);

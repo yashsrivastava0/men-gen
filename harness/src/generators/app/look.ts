@@ -63,7 +63,12 @@ function appLook(model: AppModel) {
     return [role, { ...font, ...(tracking === undefined ? {} : { tracking }), ...(caps ? { caps } : {}) }];
   }));
   const pill = /pill|capsule|fully rounded|stadium/i.test(look.shapes);
-  return { ...spec, fonts, elevation: elevationOf(look), buttonCorner: look.button_corner ?? (pill ? 999 : look.corner), transition: pageMotionOf(look) };
+  const { top, bar } = look;
+  return {
+    ...spec, fonts, elevation: elevationOf(look), buttonCorner: look.button_corner ?? (pill ? 999 : look.corner), transition: pageMotionOf(look),
+    top: { band: top?.style === 'band', pattern: top?.pattern && top.pattern !== 'none' ? top.pattern : null, strength: top?.strength ?? 0.12, round: top?.round ?? false },
+    bar: { floating: bar?.form === 'floating', mark: bar?.mark ?? 'line' },
+  };
 }
 
 function colour(role: string, value: string): string {

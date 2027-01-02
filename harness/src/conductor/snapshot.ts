@@ -68,6 +68,13 @@ function current(all: QuestionRecord[]): QuestionRecord[] {
   return all.filter((q) => q.answer !== null || !['examples', 'preview1', 'preview2'].includes(card(q)) || newest.get(card(q)) === q.id);
 }
 
+/** The first line only: a tool's whole answer is for the worker, and for the log. */
+function stopped(t: TaskRecord): { why?: string } {
+  if (!['blocked', 'needs_user', 'failed'].includes(t.status)) return {};
+  const why = (typeof t.brief.why === 'string' ? t.brief.why : t.outcome?.say ?? '').trim().split('\n')[0]!;
+  return why ? { why: why.length > 240 ? `${why.slice(0, 239)}…` : why } : {};
+}
+
 export function takeSnapshot(p: Parts): BuildSnapshot {
   const { state, config } = p.d;
   const build = state.build();
@@ -83,7 +90,7 @@ export function takeSnapshot(p: Parts): BuildSnapshot {
     build,
     tiles: Object.values(model?.screens ?? {}).map((s) => ({ screen: s.id, title: s.title, group: s.group, state: tileState(ofApp, s.id, empty), shot: (shots.findLast((e) => e.screen === s.id)?.data.path as string | undefined) ?? null })),
     phases: PHASE_LIST.map((x, i) => ({ phase: x.phase, name: x.name, state: i < at || build.status === 'finished' ? 'done' : i === at ? 'running' : 'waiting' })),
-    tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd })),
+    tasks: tasks.map((t) => ({ id: t.id, title: t.title, role: t.role, status: t.status, step: t.step, cost_micro_usd: t.used.cost_micro_usd, ...stopped(t) })),
     questions: current(state.questions()),
     changes: state.changes(),
     versions: state.publications().filter((x) => x.state === 'recorded' && x.app_version).map((x) => ({ version: x.app_version!, at: x.at, what: x.tasks.map((id) => tasks.find((t) => t.id === id)?.title ?? id).join(', ') })),

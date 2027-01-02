@@ -12,7 +12,9 @@ const R = 'shared/rules/dates.ts';
 const write = Object.entries(model.calls).find(([, c]) => c.writes)![0];
 const read = Object.entries(model.calls).find(([, c]) => !c.writes)![0];
 const word = Object.keys(model.words[model.app.languages[0]!]!).sort()[0]!;
-const ctx = { model, screen: model.screens['SCR-003']!, classes: new Set(['color-main', 'text-title']), spoken: new Set(['Cordless drill']) };
+const anInput = Object.values(model.screens).flatMap((x) => Object.values(x.inputs))[0]!;
+const asked = { ...model.screens['SCR-003']!, inputs: { ...model.screens['SCR-003']!.inputs, 'SCR-003.cups': { ...anInput, type: 'whole_number', limits: '1 to 6' } } };
+const ctx = { model, screen: asked, classes: new Set(['color-main', 'text-title']), spoken: new Set(['Cordless drill']) };
 const RT = "import { server, go, say, shared, useAction, tid } from '@runtime';\n";
 const ids = (path: string, code: string) => [...new Set(runHouseRules(openSource(path, code), ctx).map((p) => p.check))];
 
@@ -47,6 +49,7 @@ const CASES: [rule: string, path: string, bad: string, good: string][] = [
   ['HR-30', C, "import { readFileSync } from 'node:fs';", "import { handle } from '@server';"],
   ['HR-31', R, 'let last = 0;\nexport const a = () => last;', "import type { Me } from '@runtime';\nexport function a(n: number) { let x = n; x += 1; return x; }"],
   ['HR-32', S, "import { ButtonBase } from '@kit';\nconst b = <ButtonBase testID=\"SCR-003.title\" fill=\"card\" />;", "import { ButtonBase, Column, Txt } from '@kit';\nconst b = <Column style={{ flex: 1 }}><Txt style={{ flexShrink: 1 }}>a</Txt><ButtonBase testID=\"SCR-003.title\" label=\"a\" busy={false} /></Column>;"],
+  ['HR-33', S, 'const a = <NumberField testID="SCR-003.cups" />;', 'const a = <Stepper testID="SCR-003.cups" label="a" />;'],
 ];
 
 describe('about belongs to a row (HR-22)', () => {
@@ -69,6 +72,14 @@ describe('one look in an app (HR-32)', () => {
   it('leaves the parts of the app’s own kit alone', () => {
     expect(ids(S, `import { ${part} } from '@kit';\nconst b = <${part} style={s} />;`)).not.toContain('HR-32');
     expect(ids(K, "import { Press } from '../base';\nconst b = <Press style={s} />;")).not.toContain('HR-32');
+  });
+});
+
+describe('a small number is stepped, not typed (HR-33)', () => {
+  it('names the range and the part to use; a wide range is typed', () => {
+    const found = (screen: typeof asked) => runHouseRules(openSource(S, '<NumberField testID="SCR-003.cups" />;'), { ...ctx, screen }).filter((p) => p.check === 'HR-33').map((p) => p.message);
+    expect(found(asked)).toEqual([expect.stringContaining('min={1} max={6}')]);
+    expect(found({ ...asked, inputs: { 'SCR-003.cups': { ...asked.inputs['SCR-003.cups']!, limits: '1 to 500' } } })).toEqual([]);
   });
 });
 

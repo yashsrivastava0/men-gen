@@ -66,8 +66,23 @@ Good for the cloud: code changes, tests, reviews, docs, long practice builds. Ke
 
 ## The box around model-written code
 
-macOS uses `sandbox-exec`. Linux uses bubblewrap (`harness/src/workspace/sandbox-linux.ts`, installed by `cloud-setup.sh`): inside there are only the system's programs (read only), the app's libraries, the app's copies and its own folders; the home folder, the rest of the repository, other builds, the harness's settings, its state and every `.env` are not there at all. It has its own process list and no capabilities, and ends with the harness. It is stricter on the network than macOS: the box has only its own loopback, and reaches this machine only on ports the harness names (the test browser, the app's server), carried over socket files. Without bubblewrap a real model is still refused.
+Without a working box a real model is refused. macOS uses `sandbox-exec`, Linux bubblewrap (`harness/src/workspace/sandbox-linux.ts`, installed by `cloud-setup.sh`).
 
-Not covered, on both systems: the test runner drives a browser that runs outside the box. That browser gets no key and no proxy, and looks up no name outside this machine.
+**Covered on Linux.** A command gets a machine that holds only what is named:
+
+- Files: the system's programs and the app's libraries (read only), its own copy, a temp folder, and the folders its caller names (the app the tests stand in, a data folder, a bundler's cache). Not there at all: the home folder, the rest of the repository, other builds, the harness's settings and state, and of the same build `live`, `staging`, the inputs and every other copy with its tests. Every `.env` and the git history of what is mounted are covered. An app server cannot write the folder it runs in.
+- Links: a folder that is a link, or lies behind one, is not mounted; the command is refused. The harness itself opens what a box left without following a link, and plain files only (`core/box-files.ts`).
+- Network: its own loopback, and the ports of this machine the harness names, carried over socket files. An app server is believed only on the port it was given, and may not redirect the harness.
+- The test browser has a box too: the browser's files and an empty `/tmp`, nothing of the build, and only the port of its app (in a test run, of each server of that run). It cannot ask the kernel for its networks: it would tell every app that it is offline. Each test run gets a browser of its own, apart from the one the harness takes pictures with.
+- Its own process list, no capabilities; everything in it ends with the command or the harness. The memory limit counts the whole tree, also what left the process group.
+
+**Not covered on Linux:**
+
+- The temp and home folder of the boxes is one for each build: a command can leave a file (a cache of Jest, for example) that a later command of the same build reads. The bundler's cache is carried on in the same way.
+- Files in `/tmp` and `/dev/shm` inside a box (at most 512 MB each) are memory the limit does not count. There is no limit on the number of processes or on the disk.
+- The boxes share the kernel of this machine; no system call is filtered. Test code may use Chromium as it likes inside its box.
+- A program of this machine outside the boxes can call the loopback ports of an app server.
+
+**Not covered on macOS:** the test browser runs outside the box (no key, no proxy, no name outside this machine, but it can open local files and ports); a box reaches every loopback port; a worker's shell can read `live`, `staging` and the other copies.
 
 The browser for the checks is found by itself: Playwright's own build, else another one it installed, else the system's Chromium or Chrome. `MDE_CHROMIUM` names a certain one.

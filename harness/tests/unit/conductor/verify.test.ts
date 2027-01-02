@@ -3,11 +3,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runVerify } from '../../../src/conductor/effects/verify.ts';
+import type { JobSpec } from '../../../src/conductor/decide/view.ts';
 import type { Parts } from '../../../src/conductor/parts.ts';
 import type { VerificationRecord } from '../../../src/contracts/index.ts';
 
 /** Live with two screens, of which `placeholders` stand empty, and two journeys, those in `written` with a test. */
-async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], later: Record<string, string>[] = [], results: unknown[] = []) {
+async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], later: Record<string, string>[] = [], results: unknown[] = [], asks?: JobSpec) {
   const live = await mkdtemp(join(tmpdir(), 'walk-'));
   for (const id of written) {
     const file = join(live, 'tests', 'journeys', id, 'journey.spec.ts');
@@ -35,7 +36,7 @@ async function world(placeholders: string[], written = ['FLW-001', 'FLW-002'], l
       },
     },
   } as unknown as Parts;
-  const job = { key: 'whole:c1', kind: 'verify' as const, whole: true, screens: ['SCR-001', 'SCR-002'], journeys: ['FLW-001', 'FLW-002'] };
+  const job: JobSpec = asks ?? { key: 'whole:c1', kind: 'verify', whole: true, screens: ['SCR-001', 'SCR-002'], journeys: ['FLW-001', 'FLW-002'] };
   return { run: () => runVerify(p, job), rows, asked, notRun: () => rows.filter((r) => r.verdict === 'did-not-run').map((r) => r.item) };
 }
 
@@ -85,5 +86,27 @@ describe('a test skipped on purpose (a book gap, a world no state can make)', ()
   it('a test that should have run and did not still stops it, and so does a run where nothing ran', async () => {
     expect(await (await world([], undefined, [], [passed, { ...skipped, message: 'did-not-run: no starting state' }])).run()).toMatchObject({ ran: false });
     expect(await (await world([], undefined, [], [skipped])).run()).toMatchObject({ ran: false });
+  });
+});
+
+describe('a look again after a shared change', () => {
+  const row = (screen: string, verdict: 'pass' | 'fail', fingerprint = '', check = 'gate.screen') => ({ item: screen, check, screen, verdict, unsteady: false, fingerprint, commit: 'c0', at: '' });
+  const again = { key: 'recheck:6', kind: 'verify' as const, screens: ['SCR-001', 'SCR-002'] };
+
+  it('tries only the screens that depend on something new, and names the others as standing', async () => {
+    const w = await world([], [], [], [{ id: 'T-1', title: 'opens', screen: 'SCR-002', verdict: 'pass', unsteady: false, book_lines: [], guards: [] }], again);
+    w.rows.push(row('SCR-001', 'pass'), row('SCR-002', 'pass', 'what it was'));
+    await w.run();
+    expect(w.asked.map((o) => o.screens)).toEqual([['SCR-002']]);
+    expect(w.rows.filter((r) => r.item.startsWith('recheck:6')).map((r) => [r.item, r.verdict])).toContainEqual(['recheck:6:SCR-001', 'pass']);
+  });
+  it('builds nothing when nothing changed for any of them, and a later failure makes a pass worth nothing', async () => {
+    const w = await world([], [], [], [], again);
+    w.rows.push(row('SCR-001', 'pass'), row('SCR-002', 'pass'));
+    expect(await w.run()).toMatchObject({ ran: true, say: 'pass' });
+    expect(w.asked).toEqual([]);
+    w.rows.push(row('SCR-002', 'fail', '', 'recheck'));
+    await w.run();
+    expect(w.asked.map((o) => o.screens)).toEqual([['SCR-002']]);
   });
 });

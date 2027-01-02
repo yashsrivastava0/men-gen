@@ -22,14 +22,25 @@ export const time = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour:
 /** @param {any} s */
 export function sentence(s) {
   const b = s.build;
-  const why = b.paused_because ? ` ${b.paused_because}` : '';
-  if (b.status === 'paused') return `Paused.${why}`;
+  const reason = b.paused_because ?? '';
+  const why = reason && !/^(Paused|Stopped)\.$/.test(reason) ? ` ${reason}` : '';
+  // the page cannot do what the reason asks for: that is a command
+  if (b.status === 'paused') return `Paused.${why}${/resume|--move-over/i.test(reason) ? '' : reason.startsWith('The budget is used up') ? ' Everything is saved. Raise the limit at the top, then press Resume.' : ' Press Resume to go on.'}`;
   if (b.status === 'stopping') return 'Stopping.';
-  if (b.status === 'stopped') return `Stopped. What is published stays.${why}`;
-  if (b.status === 'failed') return `The builder broke. Your app is safe.${why}`;
+  if (b.status === 'stopped') return `Stopped. What is published stays.${why} Press Resume to go on.`;
+  if (b.status === 'failed') return `The builder broke. Your app is safe.${why} Press Resume to try again; the log at the bottom says what happened.`;
   if (b.status === 'needs_user' && b.phase !== 'preview1' && b.phase !== 'preview2') return b.paused_because || 'Waiting for you.';
   const open = s.honest?.unproven ?? [];
   if (b.status === 'finished') return `Finished.${open.length ? ` Not proven by tests: ${open.join(', ')}.` : ''} You can still ask for changes.`;
   if (b.phase === '4') return `Building your screens: ${s.tiles.filter((/** @type {any} */ t) => t.state === 'done').length} of ${s.tiles.length} done.`;
   return PHASES[b.phase]?.[1] ?? '';
+}
+
+/** The page lives longer than the command that serves it. After a few tries it is not a hiccup: then a person needs the command.
+ * @param {number} tries @param {any} state the last state the page saw */
+export function offline(tries, state) {
+  const b = state?.snapshot.build;
+  if (tries < 3 || !b) return 'The connection is gone. Trying again.';
+  const command = `${state.practice ? '' : 'LLM_MODE=live '}node src/cli/main.ts ${b.status === 'finished' ? 'open' : 'resume'} ${b.app}`;
+  return `The builder is not running any more. Everything it saved is safe. To go on, type this in a terminal, in the harness folder: ${command}`;
 }

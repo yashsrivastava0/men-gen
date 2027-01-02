@@ -260,7 +260,7 @@ By kind of task:
 
 ### Seeing and using the app
 
-**`look`** `{ screen, state?, device?: "web-small" | "web-large" | "phone", dark?, large_text?, full_page?, words_only? }`. Rebuilds the trial if files changed, opens the route in a named starting state (a worker names it; a screen worker cannot read it), waits for motion to settle, returns picture plus element list. Playwright for the web; agent-device for the phone ([research](../analysis/research/look-and-tap.md)).
+**`look`** `{ screen, state?, device?: "web-small" | "web-large", dark?, large_text?, full_page?, words_only? }`. Rebuilds the trial if files changed, opens the route in a named starting state (a worker names it; a screen worker cannot read it), waits for motion to settle, returns picture plus element list. Playwright for the web; agent-device for the phone ([research](../analysis/research/look-and-tap.md)).
 
 ```text
 look: SCR-006, state typical, web-small (browser picture, not a phone)

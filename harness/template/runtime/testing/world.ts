@@ -6,7 +6,7 @@ import { openPhone, type OwnPhone, type Phone } from './phone';
 import { serverLink, type ServerLink } from './server-link';
 import { readState } from './states';
 
-export interface World extends Pick<ServerLink, 'as' | 'calls' | 'allCalls' | 'data' | 'messages' | 'delay' | 'session'> {
+export interface World extends Pick<ServerLink, 'as' | 'calls' | 'allCalls' | 'data' | 'added' | 'messages' | 'delay' | 'session'> {
   load(state: string | StartingState): Promise<void>;
   phone(user?: string | null): Promise<Phone>;
   fail(call: string, code: string, times?: number): Promise<void>;
@@ -46,7 +46,7 @@ export function createWorld(browser: Browser, url: string, testFile: string, run
   const endPhones = async () => { for (const phone of phones) await phone.end(); phones = []; };
 
   const world: OwnWorld = {
-    as: link.as, calls: link.calls, allCalls: link.allCalls, data: link.data, messages: link.messages,
+    as: link.as, calls: link.calls, allCalls: link.allCalls, data: link.data, added: link.added, messages: link.messages,
     delay: link.delay, session: link.session,
     async load(given) {
       await endPhones();

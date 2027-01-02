@@ -3,31 +3,10 @@
  * style. A main journey is the first one of a role, since a book marks none. Only asked in prompts until now.
  */
 import { join } from 'node:path';
-import type { AppModel, JourneyRecord, Problem } from '../contracts/index.ts';
-import { listFiles } from '../core/index.ts';
+import type { AppModel, Problem } from '../contracts/index.ts';
+import { listFiles, mainJourneys, momentScreen, specialStyle } from '../core/index.ts';
 
-/** The styles every app has; the one beside them is the special one. */
-const EVERYDAY = ['enter', 'press', 'confirm', 'swap'];
-
-export const specialStyle = (model: AppModel): string => model.look.motion.find((style) => !EVERYDAY.includes(style.name))?.name ?? 'special';
-
-export function mainJourneys(model: AppModel): [string, JourneyRecord][] {
-  const taken = new Set<string>();
-  return Object.entries(model.journeys).sort(([a], [b]) => a.localeCompare(b)).filter(([, journey]) => {
-    const fresh = journey.who.filter((role) => !taken.has(role));
-    fresh.forEach((role) => taken.add(role));
-    return fresh.length > 0;
-  });
-}
-
-/** The screen where "done when" comes true: where the last step leads, else the screen of the last step. */
-export function momentScreen(model: AppModel, journey: JourneyRecord): string | null {
-  const last = journey.steps.at(-1);
-  if (!last) return null;
-  const to = model.screens[last.screen]?.actions[last.action]?.leads_to;
-  const screen = to && model.screens[to] ? to : last.screen;
-  return model.screens[screen] ? screen : null;
-}
+export { mainJourneys, momentScreen, specialStyle };
 
 type Read = (path: string) => Promise<string | null>;
 

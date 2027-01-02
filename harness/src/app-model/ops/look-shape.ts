@@ -13,6 +13,7 @@ const TYPE: Record<string, [points: number, weight: number, lineHeight: number]>
   display: [34, 600, 1.15], title: [24, 600, 1.25], body: [16, 400, 1.45], label: [14, 600, 1.3], note: [13, 400, 1.35],
 };
 const TIMES: Record<string, number> = { press: 100, confirm: 180, enter: 240 };
+const PATTERNS = ['checks', 'stripes', 'tiles', 'dots', 'grid', 'waves', 'rays'];
 const EASINGS = ['ease-in-out', 'ease-out', 'spring', 'linear'];
 
 /** { body: {…} } and { body: 'Inter' } as [{ role: 'body', … }] */
@@ -66,6 +67,10 @@ export function lookShape(given: Row, look: Look): Row {
   const { character, navigation, parts, patterns } = out;
   if (typeof character === 'string') out['character'] = { ...look.character, in_short: character };
   else if (isRow(character)) out['character'] = { ...look.character, ...character };
+  if (typeof out['top'] === 'string') out['top'] = /plain|none/.test(out['top']) ? { style: 'plain' } : { style: 'band', pattern: PATTERNS.find((one) => String(given['top']).includes(one)) ?? 'none' };
+  else if (isRow(out['top'])) out['top'] = { style: 'band', ...look.top, ...out['top'] };
+  if (typeof out['bar'] === 'string') out['bar'] = { form: /float|pill|free/.test(out['bar']) ? 'floating' : 'strip', mark: /pill/.test(out['bar']) ? 'pill' : 'line' };
+  else if (isRow(out['bar'])) out['bar'] = { form: 'strip', mark: 'line', ...look.bar, ...out['bar'] };
   if (typeof navigation === 'string') out['navigation'] = { kind: navigation };
   if (isRow(parts)) {
     out['parts'] = Object.fromEntries(Object.entries(parts).map(([key, one]) => {

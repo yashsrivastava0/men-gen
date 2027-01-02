@@ -62,7 +62,8 @@ export const testProcesses: Processes = {
     child.on('close', (code) => done({ code, stdout, stderr, timedOut: false, ms: performance.now() - from }));
   }),
   start: async (name, cmd, o) => {
-    const child = spawn(cmd[0]!, cmd.slice(1), { cwd: o.cwd, env: envOf(o), stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(cmd[0]!, cmd.slice(1), { cwd: o.cwd, env: envOf(o), stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdin.end(o.stdin ?? '');
     const listeners: ((l: string) => void)[] = [];
     let all = '';
     const take = (d: Buffer) => { all += d.toString(); for (const l of d.toString().split('\n').filter(Boolean)) listeners.forEach((fn) => fn(l)); };
@@ -90,14 +91,15 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
   await put(join(app, '.out', 'expo-runs'), '');
   await put(join(app, 'runtime/server/main.ts'), SERVER);
   await put(join(app, 'node_modules/.bin/expo'), EXPO, true);
-  await put(join(app, 'node_modules/.bin/tsx'), `#!/bin/sh\ncp "$1" .out/main.cjs && exec node .out/main.cjs\n`, true);
+  await put(join(app, 'node_modules/.bin/tsx'), `#!/bin/sh\ncp "$1" "$MDE_DATA/main.cjs" && exec node "$MDE_DATA/main.cjs"\n`, true);
   await symlink(join(HARNESS_ROOT, 'node_modules/playwright'), join(app, 'node_modules/playwright'));
   const events: unknown[] = [];
   const faults: { check: string }[] = [];
+  const logged: Record<string, unknown>[] = [];
   const trials = createTrials({
     paths, processes: real ? createProcesses(paths, { openWhereNoBox: true }) : testProcesses, clock: systemClock, workspace: { linkLibraries: async () => undefined }, checks: { typedSpec: () => typed }, isStub: (source) => source.includes('isStub = true'),
     config: { settings: { trials: { max: 1 }, tests: { reruns: 2 }, pictures: { max_side_px: 700 } } } as never,
-    state: { emit: (type, data) => void events.push({ type, data }), log: () => undefined, build: () => ({ app_version: 'v1' }) as never, saveFault: async (f) => void faults.push(f) },
+    state: { emit: (type, data) => void events.push({ type, data }), log: (row) => void logged.push(row as never), build: () => ({ app_version: 'v1' }) as never, saveFault: async (f) => void faults.push(f) },
   });
   const screen = (id: string, name: string, needs: unknown[] = []) => [id, { id, name, needs, who: [], sign_in: 'needed' }];
   const model = {
@@ -106,5 +108,5 @@ export async function fixture(typed = '', real = process.env['REAL_PROCESSES'] =
     screens: Object.fromEntries([screen('SCR-001', 'home'), screen('SCR-002', 'task', [{ name: 'task_id' }]), screen('SCR-003', 'noisy'), screen('SCR-004', 'blank'), screen('SCR-005', 'circle')]),
   } as unknown as AppModel;
   const task = { id: 'tsk_1', copy: app, screen: 'SCR-001', screens: [], kind: 'screen', brief: {} } as unknown as TaskRecord;
-  return { trials, paths, app, model, task, events, faults, tests: join(paths.live, 'tests'), put };
+  return { trials, paths, app, model, task, events, faults, logged, tests: join(paths.live, 'tests'), put };
 }

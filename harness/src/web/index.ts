@@ -149,7 +149,7 @@ export async function createWeb(deps: WebDeps): Promise<WebServer> {
   app.notFound((c) => c.json({ ok: false, say: 'Not found.' }, 404));
   app.onError((error, c) => {
     state.log({ kind: 'error', result: 'fail', where: 'web', message: String(error) });
-    return c.json({ ok: false, say: 'The page server had a fault. The build is not touched.' }, 500);
+    return c.json({ ok: false, say: 'The page had a fault; your build is not touched. Load the page again. The log at the bottom says what happened.' }, 500);
   });
 
   const server = await new Promise<ServerType>((resolve, reject) => {

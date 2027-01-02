@@ -153,6 +153,26 @@ describe('a batch (design 4.12)', () => {
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass', 'pass']);
     expect([...new Set(apps)].sort()).toEqual(both); // the same content, so build-web makes each once
   });
+  test('the head start of the empty apps gives way to other work and to a pause', async () => {
+    const { buildWeb } = w.deps.trials;
+    let [begun, left] = [0, 0];
+    w.deps.trials.buildWeb = async (dir, o) => {
+      if (!dir.includes('gate-ahead')) return buildWeb(dir, o);
+      begun += 1;
+      await new Promise((_, stopped) => o!.signal!.addEventListener('abort', () => { left += 1; stopped(new Error('stopped')); }));
+      return buildWeb(dir, o);
+    };
+    const lines = w.mem.tasks;
+    lines.push({ ...(await w.task('SCR-4', {}, { role: 'test-writer', lease: ['tests/SCR-4/'] })), id: 'tsk_later', status: 'running' });
+    w.gate.tick();
+    await expect.poll(() => begun, { timeout: 8000 }).toBe(1);
+    const [v] = await all(w, [await w.screenTask('SCR-5', 'good')]);
+    expect([v!.verdict, left]).toEqual(['pass', 1]);
+    w.gate.tick();
+    await expect.poll(() => begun, { timeout: 8000 }).toBe(2);
+    await w.gate.stopPreview();
+    expect([begun, left]).toEqual([2, 2]); // and the second of the two is not begun
+  });
   test('a test writer that only wrote starting states is not tried on an empty screen (C1)', async () => {
     const before = w.calls.tests;
     const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);
@@ -174,7 +194,7 @@ describe('a batch (design 4.12)', () => {
     expect(verdicts.map((v) => v.verdict)).toEqual(['pass', 'pass']);
     expect(found).toEqual([[], []]);
   });
-  test('a backend task re-tests the screens that call its area, on both stores; other backend work re-tests all (S11)', async () => {
+  test('a backend task re-tests the screens that call its area; other backend work re-tests all (S11); in memory only what changed', async () => {
     const screens = await Promise.all(['SCR-1', 'SCR-2'].map((s) => w.screenTask(s, 'good')));
     await all(w, screens);
     for (const t of screens) w.mem.tasks.find((x) => x.id === t.id)!.status = 'done';
@@ -187,8 +207,25 @@ describe('a batch (design 4.12)', () => {
       expect((await all(w, [t]))[0]!.verdict).toBe('pass');
       return w.calls.asked.map((o) => [...o.screens].sort().join(' '));
     };
+    expect(await run('a')).toEqual(['SCR-2']); // the database: in memory these very screens have passed
+    expect(await run('tables')).toEqual(['SCR-1 SCR-2']);
+    w.deps.checks.fingerprint = async (_d, _m, s) => `new ${s}`; // something they depend on is different now
     expect(await run('a')).toEqual(['SCR-2', 'SCR-2']); // memory, then the database
-    expect(await run('tables')).toEqual(['SCR-1 SCR-2', 'SCR-1 SCR-2']);
+  });
+  test('a test left out on purpose does not keep the tables out; one that broke off does', async () => {
+    const [one] = await all(w, [await w.screenTask('SCR-1', 'good')]);
+    expect(one!.verdict).toBe('pass');
+    w.mem.tasks[0]!.status = 'done';
+    const real = w.deps.trials.runTests;
+    let message = 'skipped, did-not-run: no starting state empty for SCR-1.';
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, verdict: 'did-not-run', results: [...run.results, { ...run.results[0]!, id: 'TC-01', verdict: 'did-not-run', message }] };
+    };
+    const tables = async () => (await all(w, [await w.task(null, { 'backend/generated/schema.ts': message }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] })]))[0]!;
+    expect((await tables()).verdict).toBe('pass');
+    message = 'the browser was closed';
+    expect(await tables()).toMatchObject({ verdict: 'did-not-run', text: expect.stringContaining('did not run on the pg store') });
   });
   test('a shared change goes with its note in the same commit', async () => {
     const t = await w.task(null, { 'shared/calls/a/x.ts': 'x' }, { role: 'shared-fixer', lease: ['shared/calls/'] });

@@ -41,7 +41,8 @@ The ready components have their own list: frontend/base/api.txt. Names not in th
      Keys and values are checked by types. A missing value shows nothing, never "{name}".
      With a number `count`, the keys <key>.one and <key>.other are used when they exist.
   tid(id, entityId?): string                       tid('SCR-006.done', task.id) -> 'SCR-006.done:task-1'
-  format.money({ amount, currency } | amount)      whole number of the smallest unit: 1250 -> 12.50
+  format.money({ amount, currency } | amount)      whole number of the smallest unit: 1250 -> 12.50, 16000 -> 160.00
+  format.price(the same)                           without the zeros of a whole amount: 16000 -> 160. One of the two for the whole app, as the book writes money
   format.number(n, digits?)   format.list(names, 'and' | 'or')   format.length(text)
   format.day('2027-06-14', 'long' | 'short')       format.relativeDay(day)   today, tomorrow, yesterday, else the date
   format.time(clock time or moment)                format.moment(moment)

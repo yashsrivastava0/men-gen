@@ -7,6 +7,7 @@ import { useId, useState, type ReactNode, type Ref } from 'react';
 import { Platform, TextInput, View, type KeyboardTypeOptions, type StyleProp, type TextInputInstance, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useTheme } from '@theme';
 import { subId } from '../ids';
+import { OnGround } from '../layout/on';
 import { Txt } from '../layout/Txt';
 import { useFocusRing } from '../press/focus';
 import { cutTo, heardFromAbove } from './typed';
@@ -90,11 +91,11 @@ export function Field(props: FieldProps) {
         className={className}
         style={[
           { flexDirection: 'row', alignItems: long ? 'flex-start' : 'center', gap: theme.space(0.5), minHeight: 48, paddingHorizontal: theme.space(1.5), borderRadius: theme.radius.m, borderWidth: error ? 2 : 1, borderColor: error ? theme.tone.wrong : theme.tone.quiet },
-          className?.includes('bg-') ? null : { backgroundColor: locked ? theme.tone.disabled : theme.tone.ground },
+          className?.includes('bg-') ? null : { backgroundColor: locked ? theme.tone.disabled : theme.tone.card },
           boxStyle, focus.ring,
         ]}
       >
-        {before}
+        <OnGround>{before}</OnGround>
         <TextInput
           ref={ref}
           testID={testID}
@@ -122,7 +123,7 @@ export function Field(props: FieldProps) {
             Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as unknown as TextStyle) : null, textStyle,
           ]}
         />
-        {after}
+        <OnGround>{after}</OnGround>
       </View>
       {showLeft ? <Txt role="note" tone="quiet" align="end" live>{leftWords(left)}</Txt> : null}
       {error ? <Txt role="note" tone="wrong" testID={subId(testID, errorCode)} nativeID={errorId} live>{error}</Txt> : null}

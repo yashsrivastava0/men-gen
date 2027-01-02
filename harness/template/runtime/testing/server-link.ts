@@ -14,6 +14,8 @@ export interface ServerLink {
   as(user: string | null): { call(name: string, values?: Record<string, unknown>): Promise<Envelope> };
   data(thing: string): Promise<Record<string, unknown>[]>;
   data(thing: string, id: string): Promise<Record<string, unknown> | null>;
+  /** The rows that came since the starting state was loaded: what a touch or a call has made. */
+  added(thing: string): Promise<Record<string, unknown>[]>;
   calls(name?: string, user?: string): Promise<CallLogRow[]>;
   allCalls(name?: string, user?: string): Promise<CallLogRow[]>;
   messages(): Promise<SentMessage[]>;
@@ -101,6 +103,7 @@ export function serverLink(url: string): ServerLink {
       },
     }),
     data,
+    async added(thing) { return listIn<Record<string, unknown>>(await ask('GET', `/__test/data?${new URLSearchParams({ thing, added: '1' })}`), ['rows', 'data'], thing); },
     allCalls,
     /** Without refreshes and the runtime's own calls: what a person did (design 3.3). */
     async calls(name, user) { return (await allCalls(name, user)).filter((row) => row.by === 'press'); },

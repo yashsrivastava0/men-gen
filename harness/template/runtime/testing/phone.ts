@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import type { MdeSwitches, StartingState } from '../contract';
 import { sourceStack } from '../source-map';
 import { frontLocator } from './front';
+import { pressTo } from './stepper';
 
 declare global { interface Window { __mde?: MdeSwitches } }
 
@@ -93,7 +94,11 @@ export async function openPhone(setup: PhoneSetup): Promise<OwnPhone> {
       await phone.idle();
     },
     id: (testID) => frontLocator(phone.page, testID, () => phone.idle()),
-    async type(testID, text) { await (typeof testID === 'string' ? phone.id(testID) : testID).fill(text); },
+    async type(testID, text) {
+      const more = typeof testID === 'string' ? phone.id(`${testID}.more`) : null;
+      if (more && await more.count()) await pressTo(phone, testID as string, Number(text));
+      else await (typeof testID === 'string' ? phone.id(testID) : testID).fill(text);
+    },
     async back() { await phone.idle(); await phone.page.goBack(); await phone.idle(); },
     async link(address) {
       const asked = new URL(address, `${setup.url}/`);

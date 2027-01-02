@@ -50,11 +50,25 @@ export function neededTests(model: AppModel, screen: ScreenModel): { id: string;
   return out;
 }
 
+/** The buttons that stand in every row of a list: their ID goes with the ID of the item. */
+export const rowButtons = (screen: ScreenModel): string[] => Object.entries(screen.actions).filter(([, a]) => /\b(each|every) (row|card|line|item)\b/i.test(a.stands)).map(([k]) => fullId(screen.id, k));
+
+/**
+ * The buttons that send something and stand on the screen only while the saved data is so (an order that is ready): the
+ * checks of them find them in no other world, so each needs its own. The file has the button's name.
+ */
+export function seldomButtons(screen: ScreenModel): { key: string; label: string; when: string }[] {
+  return Object.entries(screen.actions).flatMap(([k, a]) => {
+    const when = a.works_when.filter((w) => !w.says_otherwise).map((w) => w.condition).join('; ');
+    return a.call && when && /\bonly (while|when|if|for|after|until|before)\b/i.test(a.stands) ? [{ key: fullId(screen.id, k).slice(screen.id.length + 1), label: a.label, when }] : [];
+  });
+}
+
 /**
  * What the test writer of a screen is asked to write, and no more: the lines it may not leave out, every other tagged
  * line (design 7.6), and the starting states the checks made by code open by name (checks/typed).
  */
-export function testsFor(model: AppModel, screenId: string): { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[] } {
+export function testsFor(model: AppModel, screenId: string): { tests: { id: string; why: string }[]; worlds: { name: string; why: string }[]; rows: string[] } {
   const s = model.screens[screenId]!;
   const tests = neededTests(model, s);
   const named = new Set(tests.map((t) => t.id));
@@ -65,15 +79,16 @@ export function testsFor(model: AppModel, screenId: string): { tests: { id: stri
     if (!named.has(id) && tags.length) tests.push({ id, why: tags.join(', ') });
   }
   if (!tests.length && lines.length) tests.push({ id: fullId(s.id, lines[0]![0]), why: 'the screen has no other' });
+  const byTouch = new Set(Object.keys(s.modes).filter((mode) => onlyByTouch(model, screenId, mode)));
+  for (const mode of [...byTouch].sort()) tests.push({ id: `${s.id}.mode.${mode}`, why: `only a touch brings this mode, so no starting state of its own: ${s.modes[mode]!.when}` });
   const worlds = new Map<string, string>();
   if (s.needs.some((n) => n.required)) worlds.set('typical', `the everyday world, with ${s.needs.map((n) => n.name).join(', ')} under route.values`);
-  for (const [mode, m] of Object.entries(s.modes).sort()) {
-    if (onlyByTouch(model, screenId, mode)) tests.push({ id: `${s.id}.mode.${mode}`, why: `only a touch brings this mode, so no starting state of its own: ${m.when}` });
-    else worlds.set(mode, `the mode: ${m.when}`);
-  }
+  else if (tests.length) worlds.set('typical', 'the everyday world, which the tests above load');
+  for (const [mode, m] of Object.entries(s.modes).sort()) if (!byTouch.has(mode)) worlds.set(mode, `the mode: ${m.when}`);
+  for (const b of seldomButtons(s)) if (!worlds.has(b.key)) worlds.set(b.key, `"${b.label}" stands on the screen: ${b.when}`);
   if (showsSaved(model, screenId)) worlds.set('second', 'other or changed rows, so that the screen shows something else');
-  if (!tests.length && !worlds.size) worlds.set('typical', 'the everyday world');
-  return { tests, worlds: [...worlds].map(([name, why]) => ({ name, why })) };
+  if (!worlds.size) worlds.set('typical', 'the everyday world');
+  return { tests, worlds: [...worlds].map(([name, why]) => ({ name, why })), rows: rowButtons(s) };
 }
 
 export function checklist(model: AppModel): ChecklistRow[] {

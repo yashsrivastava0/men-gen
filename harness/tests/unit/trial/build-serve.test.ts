@@ -1,4 +1,6 @@
-import { cp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { parseBuildErrors } from '../../../src/trial/build-errors.ts';
@@ -81,6 +83,31 @@ test('the server answers after READY, and a preview that dies is started again o
   await expect(fetch(`${app.url}/_health`)).rejects.toThrow();
 });
 
+test('a server that names another port than its own is not believed', async () => {
+  const f = await fixture();
+  const other = createServer((_, res) => res.end('{"ok":true}'));
+  await new Promise<void>((done) => other.listen(0, '127.0.0.1', done));
+  const { port } = other.address() as AddressInfo;
+  const main = join(f.app, 'runtime/server/main.ts');
+  await writeFile(main, (await readFile(main, 'utf8')).replace("'READY ' + s.address().port", `'READY ${port}'`));
+  const built = await f.trials.buildWeb(f.app);
+  if (!built.ok) throw new Error('no build');
+  await expect(f.trials.serve(built.app, { mode: 'test', dataDir: join(f.paths.data, 'q') })).rejects.toThrow(`it says port ${port}, and it was given`);
+  other.close();
+});
+
+test('a build follows no link the app left in .out: nothing of the state is taken or removed', { timeout: 45_000 }, async () => {
+  const f = await fixture();
+  await f.put(join(f.paths.state, 'web/index.html'), 'STATE');
+  await f.put(join(f.paths.state, 'expo-runs'), '');
+  await rm(join(f.app, '.out'), { recursive: true });
+  await symlink('../../state', join(f.app, '.out'));
+  await symlink(join(f.paths.state, 'web/index.html'), join(f.app, 'stolen.html')); // and no source that is a link
+  expect((await f.trials.buildWeb(f.app)).ok).toBe(true);
+  expect(await readFile(join(f.paths.state, 'web/index.html'), 'utf8')).toBe('STATE');
+  expect(await readFile(join(f.app, '.out/web/index.html'), 'utf8')).toContain('<html');
+});
+
 test('a server that cannot start is did-not-run, never a pass', async () => {
   const f = await fixture();
   await writeFile(join(f.app, 'bad-server'), '');
@@ -97,4 +124,9 @@ test('an unsteady test blocks only when it guards something, and nothing found i
   expect(summarise([], []).verdict).toBe('did-not-run');
   expect(named('SCR-006.t4 tip @money', 'SCR-006.t4 tip @money', '@money', null)).toMatchObject({ id: 'SCR-006.t4', screen: 'SCR-006', guards: ['money'], title: 'SCR-006.t4 tip' });
   expect(facts('Error: x\nExpected string: "23.50"\nReceived string: "22.00"')).toMatchObject({ expected: '"23.50"', got: '"22.00"' });
+  // a list: what the runner prints is a comparison line by line, and its first line alone says nothing
+  const list = '\n\n- Expected  - 1\n+ Received  + 4\n\n- Array []\n+ Array [\n+   "SCR-002.cup",\n+   "no ID",\n+ ]';
+  expect(facts(`Error: expect(received).toEqual(expected) // deep equality${list}`)).toMatchObject({ expected: 'Array []', got: 'Array [ "SCR-002.cup", "no ID", ]' });
+  const said = facts(`Error: can be pressed, but no button of the sheet: SCR-002.cup, no ID\n\nexpect(received).toEqual(expected) // deep equality${list}`);
+  expect(said.message).toBe('Error: can be pressed, but no button of the sheet: SCR-002.cup, no ID');
 });

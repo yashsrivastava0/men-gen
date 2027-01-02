@@ -13,12 +13,15 @@ async function body<T>(c: Context): Promise<T> { return (await c.req.json().catc
 
 export function testRoutes(s: Server): void {
   s.hono.use('/__test/*', onlyLocal);
+  /** `Thing/id` of every row the starting state had: what came since is what the test has made */
+  let before = new Set<string>();
   s.hono.post('/__test/load', async (c) => {
     const state = await body<StartingState>(c);
     if (!SETS.includes(state.base)) return bad(c, `base is one of ${SETS.join(', ')}`);
     try {
       const data = await s.load(state);
       if (state.user && !(await s.store.read((tx) => s.people.find(tx, state.user!)))) return bad(c, `the user ${state.user} is not in the data`);
+      before = new Set((await s.store.read((tx) => tx.list('_marks'))).rows.map((m) => m.id));
       return c.json({ ok: true, data, now: s.clock.now() });
     } catch (error) { return bad(c, error); }
   });
@@ -48,7 +51,13 @@ export function testRoutes(s: Server): void {
   s.hono.post('/__test/session', async (c) => { const o = await body<{ user: string; ended: boolean }>(c); if (o.ended) s.ended.add(o.user); else s.ended.delete(o.user); return c.json({ ok: true }); });
   s.hono.get('/__test/data', async (c) => {
     const thing = c.req.query('thing') ?? '', id = c.req.query('id');
-    try { return c.json(await s.store.read<unknown>(async (tx) => (id ? tx.get(thing, id) : (await tx.list(thing)).rows))); } catch (error) { return bad(c, error); }
+    try {
+      return c.json(await s.store.read<unknown>(async (tx) => {
+        if (id) return tx.get(thing, id);
+        const { rows } = await tx.list(thing);
+        return c.req.query('added') ? rows.filter((r) => !before.has(`${thing}/${r.id}`)) : rows;
+      }));
+    } catch (error) { return bad(c, error); }
   });
   s.hono.get('/__test/calls', (c) => c.json(s.calls.filter((r) => (!c.req.query('call') || r.call === c.req.query('call')) && (!c.req.query('user') || r.user === c.req.query('user')))));
   s.hono.get('/__test/messages', async (c) => c.json(await messages(s, c.req.query('user'))));

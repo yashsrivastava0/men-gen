@@ -11,7 +11,7 @@ import type { HarnessConfig, IntakeReport } from '../../../src/contracts/index.t
 import { exists } from '../../../src/core/index.ts';
 import { demoBuild } from '../../../scripts/demo-build.ts';
 
-const config = { live: false, settings: { preview: { port: 5290 }, tests: { min_pass_share: null } } } as unknown as HarnessConfig;
+const config = { live: false, settings: { preview: { port: 5290 }, tests: { min_pass_share: null }, intake: { allow_unverified_hash: false } } } as unknown as HarnessConfig;
 let dir = '';
 let lines: string[] = [];
 let demo: Awaited<ReturnType<typeof demoBuild>>;

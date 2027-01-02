@@ -4,6 +4,7 @@ import { View, type LayoutRectangle, type StyleProp, type ViewStyle } from 'reac
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { alpha, useTheme } from '@theme';
 import { itemId } from '../ids';
+import { OnGround } from '../layout/on';
 import { Txt } from '../layout/Txt';
 import { useMotion } from '../motion/motion';
 import { Press } from '../press/Press';
@@ -56,7 +57,7 @@ export function Segmented<V extends string>({ testID, label, options, value, onC
     <View testID={testID} role="radiogroup" aria-label={label} className={className} style={[{ gap: theme.space(0.5) }, style]}>
       {showLabel ? <Txt role="label">{label}</Txt> : null}
       <View style={{ padding: INSET, borderRadius: outer, backgroundColor: well(theme), opacity: blocked ? 0.6 : 1 }}>
-        <View style={{ flexDirection: stacked ? 'column' : 'row' }}>
+        <OnGround><View style={{ flexDirection: stacked ? 'column' : 'row' }}>
           {at ? <Animated.View testID={`${testID}.piece`} aria-hidden style={[{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }, piece, slid]} /> : null}
           {options.map((one) => {
             const on = one.value === value;
@@ -71,7 +72,7 @@ export function Segmented<V extends string>({ testID, label, options, value, onC
               </View>
             );
           })}
-        </View>
+        </View></OnGround>
       </View>
       <Reason testID={testID} blocked={blocked} />
     </View>

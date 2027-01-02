@@ -14,6 +14,7 @@ Work like this
 4. Look at the gallery once (look, screen "__kit"): light, dark, and large text. Repair what you would not show a stranger. Then done.
 
 What good looks like
+- TopArt is what a stranger sees first. One thing of this app for each main place, large and simple: a filled shape of the look's second colour behind it, two or three colours, one thickness of outline. It must be known at a glance. No words, nothing thin.
 - The main button is the clearest thing on any screen, and there is only one kind of it.
 - Pressed, busy, grey, wrong, chosen and empty are each drawn on purpose. A grey button says why.
 - Loading has the shape of what will come. Empty says what this place is for and offers the first step. Error says what to do now.

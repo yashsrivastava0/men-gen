@@ -17,21 +17,33 @@ process.once('exit', () => { for (const pid of alive) signalGroup(pid, 'SIGKILL'
 /** Half the machine, never under 2 GB and never over 8 GB, for one child and everything it started. */
 const DEFAULT_MEMORY_MB = Math.min(8_192, Math.max(2_048, Math.round(totalmem() / 2 ** 21)));
 const SAMPLE_MS = 500;
-/** macOS has no solid memory limit per process (design 5.6), so the process groups are watched and killed. */
+/** macOS has no solid memory limit per process (design 5.6), so what each child and its descendants hold is watched. */
 const watched = new Map<number, { limitMb: number; over(): void }>();
 let sampling = false;
 
-/** What every process group holds now, in KiB (`ps` counts the same way on macOS and Linux). */
+/**
+ * What every watched child holds now, in KiB (`ps` counts the same way on macOS and Linux): its process group, and all
+ * that descends from it. A program can leave the group (setsid), never the tree: in a Linux box what loses its parent
+ * falls to the box's first process.
+ */
 function sample(): void {
-  execFile('/bin/ps', ['-axo', 'pgid=,rss='], { env: {}, maxBuffer: 20_000_000 }, (_error, stdout) => {
-    const held = new Map<number, number>();
+  execFile('/bin/ps', ['-axo', 'pid=,ppid=,pgid=,rss='], { env: {}, maxBuffer: 20_000_000 }, (_error, stdout) => {
+    const groups = new Map<number, number[]>();
+    const children = new Map<number, number[]>();
+    const size = new Map<number, number>();
+    const add = (to: Map<number, number[]>, key: number, pid: number): void => void (to.get(key)?.push(pid) ?? to.set(key, [pid]));
     for (const line of stdout.split('\n')) {
-      const [group, kib] = line.trim().split(/\s+/).map(Number);
-      if (group && kib) held.set(group, (held.get(group) ?? 0) + kib);
+      const [pid, parent, group, kib] = line.trim().split(/\s+/).map(Number);
+      if (!pid) continue;
+      size.set(pid, kib ?? 0);
+      add(children, parent!, pid);
+      add(groups, group!, pid);
     }
-    for (const [group, one] of watched) {
-      if ((held.get(group) ?? 0) <= one.limitMb * 1024) continue;
-      watched.delete(group);
+    for (const [root, one] of watched) {
+      const all = new Set([root, ...(groups.get(root) ?? [])]);
+      for (const pid of all) for (const child of children.get(pid) ?? []) all.add(child); // a set also walks what is added meanwhile
+      if ([...all].reduce((sum, pid) => sum + (size.get(pid) ?? 0), 0) <= one.limitMb * 1024) continue;
+      watched.delete(root);
       one.over();
     }
     sampling = watched.size > 0;
@@ -129,8 +141,10 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
   async function launch(name: string, cmd: string[], o: RunOptions, onChunk: (from: 'out' | 'err', chunk: Buffer) => void, onStopped: (why: string) => void = () => undefined) {
     o.signal?.throwIfAborted();
     const folders = privateFolders(paths.root);
-    const env = cleanEnv(folders, o.env);
-    const inLinuxBox = o.sandbox === 'model-code' && process.platform === 'linux' && sandboxWorks().ok;
+    const isBoxed = o.sandbox === 'model-code' || o.sandbox === 'browser';
+    const browser = o.sandbox === 'browser';
+    const inLinuxBox = isBoxed && process.platform === 'linux' && sandboxWorks().ok;
+    const env = cleanEnv(browser && inLinuxBox ? { home: '/tmp', temp: '/tmp' } : folders, o.env); // the box's own /tmp, gone with it
     // only the Linux box has a network of its own, so only there do the named ports need carrying
     const carry = inLinuxBox && (o.reach?.length || o.serves);
     const ports = { ...(o.reach ? { reach: o.reach } : {}), ...(o.serves ? { serves: o.serves } : {}) };
@@ -138,7 +152,7 @@ export function createProcesses(paths: BuildPaths, options: { openWhereNoBox?: b
     let box = { cmd, done: (): void => undefined };
     const release = (): void => { box.done(); relay?.close(); };
     const start = (): ChildProcess => {
-      if (o.sandbox === 'model-code') box = boxed(cmd, { paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base, own: folders.own }, { ...options, ...(relay ? { relay: { dir: relay.dir, ...ports } } : {}) });
+      if (isBoxed) box = boxed(cmd, { paths, cwd: o.cwd, writable: o.writable ?? [], temp: folders.base, own: folders.own, ...(o.reads ? { reads: o.reads } : {}), ...(o.readOnly ? { readOnly: true } : {}) }, { ...options, browser, ...(relay ? { relay: { dir: relay.dir, ...ports } } : {}) });
       // bubblewrap starts the command at once: a priority set on it afterwards would come too late for the command
       const full = inLinuxBox && o.lowPriority ? ['/usr/bin/nice', '-n', '10', ...box.cmd] : box.cmd;
       return spawn(full[0]!, full.slice(1), { cwd: o.cwd, env, detached: true, stdio: [o.stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });

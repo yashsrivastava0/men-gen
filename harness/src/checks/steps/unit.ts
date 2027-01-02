@@ -2,7 +2,7 @@
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import type { Problem, Processes } from '../../contracts/index.ts';
-import { exists, listFiles, messageOf, noCallIn, readJson, sha256, sha256File } from '../../core/index.ts';
+import { exists, inBoxFolder, listFiles, messageOf, noCallIn, readBoxFile, sha256, sha256File } from '../../core/index.ts';
 import { kindOf, problem } from '../deps.ts';
 
 /** Tests that passed, by what they ran against (design 7.15 does the same for screens). Component tests take 20 s a run, the first one 60. */
@@ -113,9 +113,9 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   const program = join(o.appDir, 'node_modules/.bin', tool);
   if (!(await exists(program))) return { why: `${tool} is not in the libraries of the copy` };
   // The answer goes to a file: Vitest 5 writes its JSON report to a file, not to the output.
-  const report = join(o.appDir, '.out', `unit-${tool}.json`);
-  await mkdir(dirname(report), { recursive: true });
-  await rm(report, { force: true }); // the answer of an earlier run is never read as this one's
+  const answers = `.out/unit-${tool}.json`;
+  const report = join(o.appDir, answers);
+  await inBoxFolder(o.appDir, '.out', (at) => rm(join(at, `unit-${tool}.json`), { recursive: true, force: true }), { make: true }); // the answer of an earlier run is never read as this one's
   const cmd = tool === 'jest' ? [program, '--config', join(o.appDir, 'jest.config.js'), '--json', `--outputFile=${report}`, '--silent', '--forceExit', ...(parts.length ? ['--testNamePattern', ofParts(parts).source] : []), '--runTestsByPath', ...here]
     : [program, 'run', '--config', join(o.appDir, 'vitest.config.ts'), '--reporter=json', `--outputFile=${report}`, ...here];
   let run;
@@ -124,7 +124,7 @@ async function runSet(o: { appDir: string; isStub(source: string): boolean; proc
   } catch (e) { return { why: `${tool} did not start: ${messageOf(e)}` }; }
   if (run.timedOut) return { why: `the unit tests in ${tool} took longer than ${LIMIT_MS / 1000} seconds` };
   let answer: JestAnswer;
-  try { answer = await readJson<JestAnswer>(report); } catch {
+  try { answer = JSON.parse(await readBoxFile(o.appDir, answers)) as JestAnswer; } catch {
     return { why: `${tool} ended without an answer (code ${run.code}${run.code === null ? `: ${run.stderr.split('\n')[0]}` : ''})` };
   }
   const problems: Problem[] = [];

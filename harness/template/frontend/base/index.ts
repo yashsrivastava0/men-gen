@@ -4,6 +4,7 @@
  */
 export { Screen, type ScreenProps } from './layout/Screen';
 export { type ScreenHeader } from './layout/Header';
+export { type ScreenBand } from './layout/Band';
 export { Column, Divider, Row, Rule, Scroll, Spacer, type BoxProps, type RowProps, type RuleProps, type ScrollProps } from './layout/pieces';
 export { Txt, type TxtProps } from './layout/Txt';
 
@@ -45,6 +46,7 @@ export { MapView, type MapPin, type MapViewProps } from './map/MapView';
 export { GradientSurface, type GradientSurfaceProps } from './effects/GradientSurface';
 export { GlassSurface, type GlassSurfaceProps } from './effects/GlassSurface';
 export { MeshSurface, type MeshSurfaceProps } from './effects/MeshSurface';
+export { PatternSurface, type PatternSurfaceProps } from './effects/PatternSurface';
 
 export { Appear, type AppearProps } from './motion/Appear';
 export { Swap, type SwapProps } from './motion/Swap';

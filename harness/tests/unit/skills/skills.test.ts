@@ -47,7 +47,7 @@ describe('names in the samples', () => {
     for (const { name } of await skills.index()) {
       const { text } = await skills.load(name);
       for (const [, tag] of text.matchAll(/<([A-Z]\w+)[ >]/g)) {
-        if (!text.includes(`function ${tag}`) && !new Set(['TaskRow', 'FeeLine', 'ToolRow']).has(tag!)) // parts of the samples' own kits
+        if (!text.includes(`function ${tag}`) && !new Set(['TaskRow', 'LeafDrawing', 'FeeLine', 'ToolRow']).has(tag!)) // parts of the samples' own kits
           expect(source, `${name}: <${tag}>`).toMatch(new RegExp(`export (function|const) ${tag}\\b`));
       }
     }
