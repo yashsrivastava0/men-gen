@@ -131,9 +131,11 @@ export class ScreenScope {
 
   /** The value of one source of the book, or null when this place does not have it. */
   value(source: string, here: Here): Found | null {
-    // the book may give the value itself: 3, true
-    const plain = /^(-?\d+(?:\.\d+)?|true|false)$/.exec(source.trim())?.[1];
+    // the book may give the value itself: 3, true, fixed.3, fixed.cancelled
+    const fixed = /^fixed\.(.+)$/.exec(source.trim())?.[1];
+    const plain = /^(-?\d+(?:\.\d+)?|true|false)$/.exec(fixed ?? source.trim())?.[1];
     if (plain) return { code: /\d/.test(plain) ? `Number(${plain})` : `Boolean(${plain})`, type: /\d/.test(plain) ? 'number' : 'yes_no', many: false };
+    if (fixed) return { code: `String(${q(fixed)})`, type: 'text', many: false };
     const [head = '', ...path] = source.trim().replace(/[^\w.]+.*$/, '').split('.');
     if (!path.length) return this.byName(head, here);
     if (here.answered === head) return this.inAnswer(head, path, 'value');
