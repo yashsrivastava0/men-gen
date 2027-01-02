@@ -19,7 +19,7 @@ export async function judgeStill(d: GateDeps, live: Baseline, task: TaskRecord, 
   if (task.role === 'test-writer') {
     // a journey writer names the screens it walks through; their own tests are not its to write or to answer for
     const screens = testedScreens(task).filter((s) => d.state.leases.covers(task.lease, `tests/${s}/screen.spec.ts`));
-    for (const s of screens.length ? screens : [null]) problems.push(...(await d.checks.lintTests(appDir, staged.model, s)));
+    for (const s of screens.length ? screens : [null]) problems.push(...(await d.checks.lintTests(appDir, staged.model, s)).filter((p) => !p.file || d.state.leases.covers(task.lease, p.file)));
   }
   const input = { appDir, task, model: staged.model, paths: task.files.map((f) => f.path) };
   const report = await d.checks.check(input);

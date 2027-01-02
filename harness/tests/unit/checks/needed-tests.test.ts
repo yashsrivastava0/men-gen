@@ -87,6 +87,16 @@ describe('necessary tests (design 7.6)', () => {
   });
 });
 
+describe('the tests of somebody else', () => {
+  it('are not named to the writer of a journey', async () => {
+    put('tests/journeys/J-1/walk.spec.ts', "test('J-1 walks', async () => { await sleep(5); });\n");
+    put('tests/SCR-003/screen.spec.ts', "test('T-006 RUL-002 T-010 x', async () => { await sleep(5); });\n");
+    const task = { id: 'tsk_1', role: 'test-writer', screen: null, screens: ['SCR-003'], area: 'journeys/J-1', change: null, lease: ['tests/journeys/J-1/'], files: [{ path: 'tests/journeys/J-1/walk.spec.ts', action: 'write', sha256: null }] } as unknown as TaskRecord;
+    const book = (await checks.check({ appDir: dir, task, model })).steps.find((s) => s.name === 'book')!;
+    expect(book.problems.filter((p) => p.message.includes('waits a fixed time')).map((p) => p.file)).toEqual(['tests/journeys/J-1/walk.spec.ts']);
+  });
+});
+
 describe('the gate', () => {
   let w: Awaited<ReturnType<typeof world>>;
   afterEach(async () => { await w.clean(); });
@@ -108,6 +118,15 @@ describe('the gate', () => {
     const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('SCR-003.title is reached', async () => {});\n" },
       { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
     expect((await gate.submit(t.id)).text).not.toContain('No test names');
+  });
+
+  it('does not hold up a journey writer for a fault in the tests of a screen', async () => {
+    w = await world();
+    const fault = (file: string): Problem => ({ check: 'TL', file, line: 1, symbol: null, code: 'TL', message: `a fault in ${file}` }) as unknown as Problem;
+    const gate = createGate({ ...w.deps, checks: { ...w.deps.checks, lintTests: async () => [fault('tests/SCR-003/screen.spec.ts'), fault('tests/journeys/J-1/walk.spec.ts')] }, models: { ...w.deps.models, load: async () => model } });
+    const t = await w.task(null, { 'tests/journeys/J-1/walk.spec.ts': "test('J-1 walks', async () => {});\n" }, { role: 'test-writer', screens: ['SCR-003'], area: 'journeys/J-1', lease: ['tests/journeys/J-1/'] });
+    const said = (await gate.submit(t.id)).text;
+    expect([said.includes('a fault in tests/journeys/J-1/'), said.includes('a fault in tests/SCR-003/')]).toEqual([true, false]);
   });
 });
 

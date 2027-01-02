@@ -138,7 +138,8 @@ export function createChecks(deps: ChecksDeps): CheckService {
       return { problems, ...(elsewhere ? { note: `${elsewhere} type problems elsewhere are not from this task` } : {}) };
     });
     await step('lint', broken, () => lintFiles({ appDir: s.appDir, template: deps.paths.template, files: s.files, processes, ...(s.signal ? { signal: s.signal } : {}) }));
-    await step('book', broken, async () => ({ problems: [...(await book(s)), ...(s.task?.role === 'test-writer' ? await lintTests(s.appDir, s.model, s.task.screen, deps.config.settings.tests.per_screen_max) : [])] }));
+    // the writer of a journey does not answer for the tests of a screen: they are not its to change
+    await step('book', broken, async () => ({ problems: [...(await book(s)), ...(s.task?.role === 'test-writer' ? (await lintTests(s.appDir, s.model, s.task.screen, deps.config.settings.tests.per_screen_max)).filter((p) => !p.file || s.task!.lease.some((l) => contains(l, p.file!))) : [])] }));
     await step('unit', broken ?? (typed ? null : 'the types are not right yet'), async () => {
       const r = await unitTests({ appDir: s.appDir, live: s.whole ? s.appDir : deps.paths.live, files: s.files, writesTests: s.task?.role === 'test-writer' || Boolean(s.task?.change), isStub: (text) => deps.generators.isStub(text), processes, ...(s.signal ? { signal: s.signal } : {}) });
       return 'why' in r ? r : { problems: r.problems, ...(r.waiting ? { note: `unit: ${r.waiting} tests are waiting for something not built yet` } : {}) };
