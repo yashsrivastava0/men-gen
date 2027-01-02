@@ -31,9 +31,9 @@ Practice walk of the gym app, build to database: 6 of 6 steps (2027-01-02).
 The golden plant shop builds 10 of 10 screens in practice mode (2027-01-02); practice tests show that calls are sent
 and failures told, not the book's test lines.
 
-Open, needs a decision: `BK-permission` (`harness/src/checks/book/index.ts`) rejects a signed-in write that never uses
-`me` when the book says whose rows it touches. For the shop's `moveOrder` the book says "any open order", and a real
-model that obeys the check would lock staff out. Changing it loosens a check, so it was left.
+`BK-permission` (`harness/src/checks/book/index.ts`) told the writer of the shop's `moveOrder` to check that the row
+belongs to the caller, although the book says "any open order": a real model that obeyed would have locked the staff out.
+Settled in phase 6: the check is as strict as before, and its message quotes the book and names `me.role` for such a call.
 
 ## Money on the cloud
 

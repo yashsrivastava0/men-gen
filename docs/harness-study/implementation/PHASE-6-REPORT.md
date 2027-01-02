@@ -285,6 +285,7 @@ All on clean run 5, the coffee app that the cheap model built (finished 02:15, b
 | A screen let in with a known open test kept the database out for ever, when another test on the same book line had passed (plant shop, practice) | `3219c4f` |
 | A journey that failed from phase 5 on was named only in one message: "Build finished" spoke of two screens and not of it. Now every summary names it | `876a273` |
 | The same journey fault, a fault of one screen, kept the app off the database although the database was right (D-548) | `f13f522` |
+| The check of a staff call told its writer to look for "the caller's own row", where the book says "any open order": obeyed, the staff could pack nothing (golden plant shop, read, not seen live) | `efbd776` |
 | An app server killed and started again at once could say its data folder is in use (GitHub's checks found it) | `06b3955` |
 
 ## Blunders found on the path of a first build, and fixed
