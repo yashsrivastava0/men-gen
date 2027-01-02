@@ -63,6 +63,12 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
     return c;
   }
 
+  /** What was found wrong in the copy of a change that is given up is not wrong in the app: no repair may start for it. */
+  async function forgetFaults(id: string, more: TaskRecord['tries'] = {}): Promise<void> {
+    const found = new Set([...Object.keys(more), ...tasksOf(id).flatMap((t) => Object.keys(t.tries))]);
+    for (const f of state.faults()) if (f.status === 'open' && found.has(f.id) && f.first_seen >= get(id).created) await state.saveFault({ ...f, status: 'dropped' });
+  }
+
   async function end(id: string, status: 'done' | 'held' | 'cancelled', say: string, more: Partial<ChangeRecord> = {}): Promise<void> {
     if (status !== 'done') for (const t of tasksOf(id)) {
       if (['done', 'cancelled', 'failed', 'placeholder'].includes(t.status)) continue;
@@ -75,6 +81,7 @@ export function createChanges(deps: ChangesDeps & { additions?: Additions }): Ch
       await state.saveTask({ ...holder, status: 'cancelled', holds_lease: false, outcome: { kind: 'cancelled', say, notes: null, commit: null } });
       await state.leases.release(holder.id);
     }
+    if (status !== 'done') await forgetFaults(id, holder?.tries);
     if (plan.copy) await workspace.removeCopy(copyTask(id, plan.copy));
     await update(id, { status, say, ...more });
     // a change on hold asks: the pages and the command line draw a question, and the conductor acts on its answer

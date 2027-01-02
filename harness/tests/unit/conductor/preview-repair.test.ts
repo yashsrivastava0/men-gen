@@ -56,6 +56,9 @@ async function until(l: Life, done: () => boolean): Promise<void> {
 }
 
 describe('faults of the running preview', () => {
+  it('a fault of a screen the app does not have is dropped, not repaired', () => {
+    expect(decide(view('preview1', { faults: [fault('1', { screen: 'SCR-H02', check: 'TL' })] }), NOW)).toEqual([{ do: 'close-faults', faults: ['1'], status: 'dropped' }]);
+  });
   it.each(['preview1', '6', 'preview2'] as const)('become a repair in phase %s', (phase) => {
     expect(decide(view(phase, { faults: [fault('1')] }), NOW)).toMatchObject([{ do: 'create', task: { kind: 'fix', role: 'fixer', phase, screen: 'SCR-002' } }]);
   });
