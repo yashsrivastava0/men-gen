@@ -200,6 +200,9 @@ test('the whole join: every proof is run, the user\'s data goes along and the pr
   await gate.stopPreview();
 }, 600_000);
 
+/** It lists the tools, so a backend task of their area is tried on it. */
+const SCREEN = 'SCR-001';
+
 /** The backend step in the conductor's order, with the real gate, workspace, checks and app server. Stand-ins: the browser parts. */
 test('the backend step through the real gate: the database has its tables before a backend task is judged', async () => {
   const folder = await realpath(await mkdtemp(join(tmpdir(), 'mde-step-')));
@@ -243,21 +246,26 @@ test('the backend step through the real gate: the database has its tables before
       const person = (await rows(running.url, 'Person'))[0]!.id;
       const tool = (await rows(running.url, 'Tool')).find((t) => t.state === 'free')!.id;
       const made = await post(running.url, '/__test/as', { user: person, call: 'borrowTool', values: { tool_id: tool, days: 1, note: null, send_key: `journey-${tool}` } });
-      return { verdict: made.ok ? 'pass' : 'fail', results: [], console: [] };
+      const verdict = made.ok ? 'pass' : 'fail';
+      return { verdict, results: [{ id: 'TC-01', title: 'borrows a tool', screen: SCREEN, verdict, unsteady: false, ms: 1, message: made.code, book_lines: [], guards: [] }], console: [] };
     },
   } as unknown as GateDeps['trials'];
   const workspace = createWorkspace(own, state, own_processes);
   const checks = createChecks({ paths: own, config, clock: systemClock, processes: own_processes, state, generators, models });
   const gate = createGate({ paths: own, config, clock: systemClock, state, workspace, processes: own_processes, models, generators, checks, trials });
   const tasks = new Tasks(state, systemClock, roleOf);
+  // the frontend step has finished this screen: with none the gate has nothing to try on the two stores
+  await tasks.fromPartial({ kind: 'screen', role: 'screen', phase: '4', title: 'Building the list of tools', screen: SCREEN, screens: [SCREEN], status: 'done' });
   const part = backendPart({
     paths: own, state, workspace, models, trials: trials as never, gate,
     backend: createBackend({ processes: own_processes, state }), newTask: (p) => tasks.fromPartial(p),
   });
   try {
     await gate.startPreview();
+    served.clear();
     const ready = await part.ready();
     expect(ready, ready.say).toMatchObject({ ok: true });
+    expect([...served].sort()).toEqual(['memory', 'pg']); // the tables are judged on both stores
 
     const planned = await part.plan(model);
     const made = (area: string, key: string): Promise<TaskRecord> => {
@@ -269,7 +277,7 @@ test('the backend step through the real gate: the database has its tables before
     for (const t of nothing) await state.saveTask({ ...t, status: 'publishing', step: 'publishing' });
     served.clear();
     for (const v of await Promise.all(nothing.map((t) => gate.submit(t.id)))) expect(v.verdict, v.text).toBe('pass');
-    expect([...served].sort()).toEqual(['memory', 'pg']); // the database half ran
+    expect([...served]).toEqual(['pg']); // the database half ran; in memory nothing this screen depends on has changed since it passed
 
     // one that wrote an index, as its worker leaves it, waiting for the gate
     const task = await made('tools', 'backend:tools-index');
@@ -285,14 +293,14 @@ test('the backend step through the real gate: the database has its tables before
     served.clear();
     const verdict = await gate.submit(task.id);
     expect(verdict.verdict, verdict.text).toBe('pass');
-    expect([...served].sort()).toEqual(['memory', 'pg']);
+    expect([...served]).toEqual(['pg']); // and again on the new index
 
     // and the step ends: the index becomes the second migration, every proof runs, the app moves to the database
     const joined = await part.join();
     expect(joined, joined.say).toMatchObject({ ok: true });
     expect(state.build().store).toBe('pg');
     expect((await readdir(join(own.live, 'backend/migrations'))).sort()).toEqual(['0001_first.sql', '0002_model_1.sql', 'shape.json']);
-    expect(state.tasks().map((t) => t.status)).toEqual(Array(5).fill('done'));
+    expect(state.tasks().map((t) => t.status)).toEqual(Array(6).fill('done'));
   } finally {
     await gate.stopPreview();
     await own_processes.killAll();

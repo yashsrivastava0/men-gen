@@ -1,5 +1,6 @@
 /** The half of judging that needs the built app: screens, everything a shared change can reach, tests that must fail. */
 import type { Problem, TaskRecord } from '../../contracts/index.ts';
+import { openTests } from '../../core/index.ts';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Baseline } from '../baseline.ts';
@@ -23,7 +24,17 @@ export async function judgeRunning(d: GateDeps, live: Baseline, task: TaskRecord
   const reach = isSharedChange(task) || task.role === 'editor' ? reachable(d, task, staged).filter((s) => !own.includes(s)) : [];
   const one = (screen: string) => screenResult(d, { screen, appDir: d.paths.staging, model: staged.model, commit: staged.commit, app: async () => built });
   const [mine, others] = await Promise.all([Promise.all(own.map(one)), Promise.all(reach.map(async (s) => withoutLive(live, s, await one(s))))]);
-  return together([...units, ...mine, ...others]);
+  const all = together([...units, ...mine, ...others]);
+  return ownTestsOnly(task) && !units.length && !others.length && mine[0]?.tests ? asItIs(task, { ...all, tests: mine[0].tests }) : all;
+}
+
+/** A screen task outside a change: what stands in its way may be its own tests alone. */
+const ownTestsOnly = (t: TaskRecord): boolean => ['screen', 'example'].includes(t.role) && t.change === null;
+
+/** The last resort of a screen (conductor/own-tests.ts): it opens, and more than half of its own tests pass. The others stay open. */
+function asItIs(task: TaskRecord, j: Judgement): Judgement {
+  if (!task.brief.as_is || j.verdict !== 'fail' || !j.tests || j.tests.passed * 2 <= j.tests.total) return j;
+  return { ...PASS, tests: j.tests, notes: [...j.notes, ...j.tests.failed.map((f) => `still open, not counted as passed: ${f.id} ${f.title}`)] };
 }
 
 /** Built screens the change can reach through the uses index; every built screen when the index does not know the file. */
@@ -74,11 +85,18 @@ async function bothStores(d: GateDeps, live: Baseline, task: TaskRecord, staged:
     const screens = reTested(d, task, staged);
     const out: Judgement[] = [];
     // with no screen to try, the database server has still started, so the tables and handlers load
+    if (screens && !screens.length) out.push({ ...PASS, notes: ['not run: no screen is finished yet, so none was tried on the database'] });
     if (screens?.length) {
+      // what failed when the screen was published with it is no fault of the database, and is known
+      const open = new Set(openTests(d.state.tasks(), d.state.verifications()).flatMap((o) => o.failed.map((f) => `${o.screen} ${f.id}`)));
+      const fresh = (screen: string | null | undefined, id: string) => !open.has(`${screen ?? ''} ${id}`);
       const memory = await Promise.all(screens.map((screen) => screenResult(d, { screen, appDir: d.paths.staging, model: staged.model, commit: staged.commit, app: async () => built })));
-      out.push(...memory.map((j) => ({ ...j, problems: j.problems.map((p) => ({ ...p, message: `on the memory store: ${p.message}` })) })));
+      out.push(...memory.map((j, i) => {
+        const problems = j.problems.filter((p) => fresh(screens[i], p.check)).map((p) => ({ ...p, message: `on the memory store: ${p.message}` }));
+        return j.verdict === 'fail' && !problems.length ? { ...PASS, notes: j.notes } : { ...j, problems };
+      }));
       const run = await d.trials.runTests(pg, { appDir: d.paths.staging, testsDir: d.paths.staging, screens, typed: true, model: staged.model });
-      const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail').map((r) => problem(r.id, `on the pg store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
+      const bad: Problem[] = run.results.filter((r) => r.verdict === 'fail' && fresh(r.screen, r.id)).map((r) => problem(r.id, `on the pg store: ${r.title}: ${r.message ?? 'failed'}`, r.screen ? { screen: r.screen } : {}));
       if (brokeOff(run)) out.push(didNotRun('The tests did not run on the pg store.'));
       if (bad.length) out.push({ ...failWith(bad), log: run.console.slice(-20) });
     }
