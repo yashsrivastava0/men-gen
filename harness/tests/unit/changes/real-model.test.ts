@@ -70,12 +70,16 @@ describe('operations on the real app model', () => {
   });
   it('wish: the model reads what the operations take and what the look is now, and is told once why they were refused', async () => {
     const look = { kind: 'look', understanding: 'The main colour is a deep blue.' };
-    const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' } }, why: 'asked' }];
+    const good = [{ op: 'look.set', colours: { main: { light: '#1E3A8A', dark: '#A9C1FF' }, text_on_main: { light: '#FFFFFF', dark: '#0B1733' } }, why: 'asked' }];
     const r = reader({ ...look, operations: [{ op: 'colour.change', to: 'blue' }] }, { ...look, operations: good });
     expect(await r.read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: good });
     expect(r.asked[0]!.system).toContain('look.set(');
     expect(r.asked[0]!.user).toContain(`colour main: light ${model.look!.colours['main']!.light}`);
     expect(r.asked[1]!.user).toContain('There is no operation "colour.change"');
+    // white letters on the light blue of the dark look: said with the pair, and the second answer brings the letters too
+    const alone = reader({ ...look, operations: [{ ...good[0], colours: { main: good[0]!.colours.main } }] }, { ...look, operations: good });
+    expect(await alone.read('Make the main colour a deep blue')).toMatchObject({ operations: good });
+    expect(alone.asked[1]!.user).toContain('text_on_main #FFFFFF on main #A9C1FF (dark)');
     // refused twice: the editor makes it with its tools, from the wish as typed
     const bad = { ...look, operations: [{ op: 'colour.change' }] };
     expect(await reader(bad, bad).read('Make the main colour a deep blue')).toMatchObject({ kind: 'look', operations: [] });
