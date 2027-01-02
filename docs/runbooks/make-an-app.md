@@ -56,8 +56,9 @@ if nobody will be there to answer its questions.
 
 ### From a saved Compass export, without the website
 
-Seen working in practice mode (2027-01-02: book approved, the builder's `check` says Ready); **not yet run with a real
-model**. From the repository root:
+Seen working in practice mode (2027-01-02: book approved, the builder's `check` says Ready). With a real
+model it ran once, on another vendor's cheap one (2027-01-01: about USD 2, over an hour, stopped for money before the last
+five screens); **on Meta's models not yet**. From the repository root:
 
 ```bash
 uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
@@ -71,6 +72,7 @@ LLM_MODE=live MODEL_ROUTES=<model> SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1
 ```
 
 `LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.
+A run that stopped goes on with `--from-run <run id>` and pays only for the rest.
 `--only SCR-001,SCR-002` writes only these screens: cheaper, and the builder builds such a part of a book too.
 
 ### Find the book
