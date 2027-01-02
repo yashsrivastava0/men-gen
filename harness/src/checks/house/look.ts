@@ -177,6 +177,44 @@ export const lookRules: HouseRule[] = [
   },
   { id: 'HR-32', covers: ['screen'], what: 'a part with a second look', find: ownLooks },
   {
+    // one worker took the coloured top off its main place, and every screen after it copied that
+    id: 'HR-34', covers: ['screen'], what: 'a main place without the top of the look',
+    find: (f, c) => {
+      const main = Object.values(c.model.roles).some((r) => r.main_places.includes(c.screen?.id ?? ''));
+      if (!main || c.model.look.top?.style !== 'band') return [];
+      const out: Problem[] = [];
+      walk(f.sf, (n) => {
+        if (!ts.isJsxAttribute(n) || !n.initializer || !ts.isJsxExpression(n.initializer) || !n.initializer.expression) return;
+        const given = n.initializer.expression;
+        const of = n.parent.parent;
+        if (!(ts.isJsxOpeningElement(of) || ts.isJsxSelfClosingElement(of)) || !ts.isIdentifier(of.tagName) || of.tagName.text !== 'Screen') return;
+        if (keyOf(n.name) === 'band' && given.kind === ts.SyntaxKind.FalseKeyword) out.push(at(f, 'HR-34', n, 'Every main place has the coloured top of the look, so the places belong together. Remove band={false}: the top, its drawing and its pattern stand there by themselves.'));
+        if (keyOf(n.name) === 'header' && ts.isObjectLiteralExpression(given) && !given.properties.some((x) => ts.isSpreadAssignment(x) || (x.name && keyOf(x.name) === 'large'))) out.push(at(f, 'HR-34', n, 'This is a main place, and its title stands in the coloured top of the look like that of the others: add large: true to header.'));
+      });
+      return out;
+    },
+  },
+  {
+    id: 'HR-35', covers: ['kit'], what: 'a part that does not carry its test ID',
+    find: (f) => {
+      if (!f.path.startsWith('frontend/kit/')) return [];
+      const out: Problem[] = [];
+      walk(f.sf, (n) => {
+        if (!ts.isFunctionDeclaration(n) || !n.name || !n.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
+        const given = n.parameters[0]?.name;
+        if (!given || !ts.isObjectBindingPattern(given)) return;
+        const own = given.elements.find((e) => ts.isIdentifier(e.name) && e.name.text === 'testID');
+        if (!own) return;
+        let carried = false; // on an element as it is, or handed on (to a function, in an object, with a name of its own)
+        walk(n, (x) => {
+          if (ts.isIdentifier(x) && x.text === 'testID' && x.parent !== own && !ts.isTemplateSpan(x.parent) && !(ts.isJsxAttribute(x.parent) && x.parent.name === x) && !ts.isPropertySignature(x.parent)) carried = true;
+        });
+        if (!carried) out.push(at(f, 'HR-35', own, `${n.name.text} takes a testID and puts it on nothing, so no test finds the part. Give the outermost element testID={testID}; its inner parts keep names like \`\${testID}.text\`.`));
+      });
+      return out;
+    },
+  },
+  {
     id: 'HR-23', covers: DRAWN, what: 'motion outside the app\'s motion styles',
     find: (f) => {
       const screen = f.path.startsWith('frontend/screens/');

@@ -3,9 +3,13 @@ export interface Measured { elements: { id: string; kind: string; text: string }
 
 export function measureScreen([rootId, minTarget]: readonly [string, number]): Measured {
   const seen = (e: Element) => {
+    // opacity holds for all that lies inside: the small copy of a large title is there and nobody sees it
+    let there = 1;
+    for (let at: Element | null = e; at; at = at.parentElement) there *= Number(getComputedStyle(at).opacity);
+    if (there <= 0.05) return false;
     const b = e.getBoundingClientRect();
     const s = getComputedStyle(e);
-    return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05;
+    return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
   const roots = [...document.querySelectorAll(`[data-testid="${CSS.escape(rootId)}"]`)].filter(seen);
   const root = (roots.at(-1) ?? document.body) as HTMLElement;

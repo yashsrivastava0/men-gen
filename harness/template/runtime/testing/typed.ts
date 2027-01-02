@@ -224,6 +224,10 @@ export async function enoughContrast(phone: Phone, least = 4.5, leastLarge = 3):
     for (const el of root.querySelectorAll<HTMLElement>('*')) {
       const own = [...el.childNodes].some((node) => node.nodeType === 3 && (node.textContent ?? '').trim() !== '');
       if (!own || el.getClientRects().length === 0) continue;
+      // nobody sees it: the small copy of a large title waits at opacity 0 until the page is moved
+      let there = 1;
+      for (let at: Element | null = el; at; at = at.parentElement) there *= Number(getComputedStyle(at).opacity);
+      if (there < 0.05) continue;
       const style = getComputedStyle(el);
       const name = `${el.closest('[data-testid]')?.getAttribute('data-testid') ?? 'no ID'}: "${(el.textContent ?? '').trim().slice(0, 30)}"`;
       let behind: { r: number; g: number; b: number; a: number } | null = null;

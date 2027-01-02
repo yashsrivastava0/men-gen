@@ -14,7 +14,10 @@ const read = Object.entries(model.calls).find(([, c]) => !c.writes)![0];
 const word = Object.keys(model.words[model.app.languages[0]!]!).sort()[0]!;
 const anInput = Object.values(model.screens).flatMap((x) => Object.values(x.inputs))[0]!;
 const asked = { ...model.screens['SCR-003']!, inputs: { ...model.screens['SCR-003']!.inputs, 'SCR-003.cups': { ...anInput, type: 'whole_number', limits: '1 to 6' } } };
-const ctx = { model, screen: asked, classes: new Set(['color-main', 'text-title']), spoken: new Set(['Cordless drill']) };
+// SCR-003 is a main place here, with the coloured top of the look
+const [role, who] = Object.entries(model.roles)[0]!;
+const topped = { ...model, look: { ...model.look, top: { style: 'band' as const } }, roles: { ...model.roles, [role]: { ...who, main_places: [...who.main_places, 'SCR-003'] } } };
+const ctx = { model: topped, screen: asked, classes: new Set(['color-main', 'text-title']), spoken: new Set(['Cordless drill']) };
 const RT = "import { server, go, say, shared, useAction, tid } from '@runtime';\n";
 const ids = (path: string, code: string) => [...new Set(runHouseRules(openSource(path, code), ctx).map((p) => p.check))];
 
@@ -50,6 +53,8 @@ const CASES: [rule: string, path: string, bad: string, good: string][] = [
   ['HR-31', R, 'let last = 0;\nexport const a = () => last;', "import type { Me } from '@runtime';\nexport function a(n: number) { let x = n; x += 1; return x; }"],
   ['HR-32', S, "import { ButtonBase } from '@kit';\nconst b = <ButtonBase testID=\"SCR-003.title\" fill=\"card\" />;", "import { ButtonBase, Column, Txt } from '@kit';\nconst b = <Column style={{ flex: 1 }}><Txt style={{ flexShrink: 1 }}>a</Txt><ButtonBase testID=\"SCR-003.title\" label=\"a\" busy={false} /></Column>;"],
   ['HR-33', S, 'const a = <NumberField testID="SCR-003.cups" />;', 'const a = <Stepper testID="SCR-003.cups" label="a" />;'],
+  ['HR-34', S, 'const a = <Screen testID="SCR-003" band={false} />;', 'const a = <Screen testID="SCR-003" header={{ title, large: true }} band={{ tone: "main" }} />;'],
+  ['HR-35', K, 'export function Note({ testID, text }: P) { return <Column><Txt testID={`${testID}.text`}>{text}</Txt></Column>; }', 'export function Note({ testID, text }: P) { return <Column testID={testID}><Txt testID={`${testID}.text`}>{text}</Txt></Column>; }'],
 ];
 
 describe('about belongs to a row (HR-22)', () => {
@@ -96,5 +101,20 @@ describe('house rules (design 7.4)', () => {
   it.each(CASES)('%s catches the bad example and not the good one', (rule, path, bad, good) => {
     expect(ids(path, bad)).toContain(rule);
     expect(ids(path, good)).not.toContain(rule);
+  });
+});
+
+describe('the top of the look (HR-34) and the test ID of a part (HR-35)', () => {
+  it('leaves a page that is no main place alone, and a look with a plain top', () => {
+    const plain = '<Screen testID="SCR-003" band={false} />;';
+    expect(ids(S, '<Screen testID="SCR-003" header={{ title }} />;')).toContain('HR-34');
+    const found = (m: typeof model) => runHouseRules(openSource(S, plain), { ...ctx, model: m }).map((p) => p.check);
+    expect(found(model)).not.toContain('HR-34');
+    expect(found({ ...topped, look: { ...topped.look, top: { style: 'plain' } } })).not.toContain('HR-34');
+  });
+  it('takes a part that hands its ID on by a function or an object', () => {
+    for (const body of ['<Txt testID={subId(testID, "a")} />', '<Base {...{ testID }} />', '<Base id={testID} />']) {
+      expect(ids(K, `export function Note({ testID }: P) { return ${body}; }`)).not.toContain('HR-35');
+    }
   });
 });
