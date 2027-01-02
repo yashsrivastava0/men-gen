@@ -59,17 +59,17 @@ function callStub(model: AppModel, name: string, call: CallRecord): string {
 }
 
 /**
- * One step for each shape after the first. A new optional field or list gets its empty value; the store leaves fields it
- * does not know alone, so a removed field needs nothing. A changed type or a new required field is the editor's line.
+ * One step for each shape after the first. A new optional field or list gets its empty value, any other the `fill` it was added with; the store leaves fields it
+ * does not know alone, so a removed field needs nothing. A changed type is the editor's line.
  */
 function upgradeSeeds(model: AppModel, out: Map<string, string>): void {
   out.set('shared/upgrades/index.ts', file(['// The app server reads its steps here; the list itself is made by code.', "export { upgrades } from '../generated/upgrades';"], null));
   const empty = Object.fromEntries(sortedEntries(model.things).map(([thing, record]) => [thing,
-    Object.fromEntries(sortedEntries(record.fields).filter(([, field]) => field.many || !field.required).map(([name, field]) => [name, field.many ? [] : null]))]));
+    Object.fromEntries(sortedEntries(record.fields).filter(([, field]) => field.many || !field.required || field.fill !== undefined).map(([name, field]) => [name, field.fill ?? (field.many ? [] : null)]))]));
   for (let to = 2; to <= shapeVersion(model); to++) {
     out.set(`shared/upgrades/${to}.ts`, file([
       `// Turns the saved data of shape ${to - 1} into shape ${to}. It only adds: what is there stays.`,
-      '// By hand: a value for a new required field, and the new form of a field whose type changed.',
+      '// By hand: the new form of a field whose type changed.',
       '// Rows of a thing that was removed or renamed are meant to stay behind: say leaves: [\'Thing\'] beside `to`.',
       'type Rows = Record<string, Record<string, unknown>[]>;',
       `const empty: Record<string, Record<string, unknown>> = ${block(empty)};`, '',

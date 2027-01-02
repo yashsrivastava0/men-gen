@@ -185,7 +185,7 @@ export function ByHand({ folder, command, saved }: { folder: string; command: st
       <p className="t-body mt-2 text-ink-soft">
         {saved && "Your plan is approved and saved. "}
         Open a terminal in the folder of Mobigen and run this command. It says what the build will cost,
-        builds your app and opens it in the browser.
+        builds your app and gives the address where you see it.
       </p>
       <Copyable label="The command" text={command} />
       <Copyable label="The folder of your plan" text={folder} />

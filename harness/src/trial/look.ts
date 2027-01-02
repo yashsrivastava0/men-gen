@@ -6,7 +6,7 @@ import { DEVICES, contextOptions } from './browser.ts';
 import type { WebDevice } from './browser.ts';
 import { problem } from './common.ts';
 import type { TrialDeps } from './common.ts';
-import { shootElement } from './element.ts';
+import { NOT_THE_APP, shootElement } from './element.ts';
 import { front, go, idle, listen, loadState, openApp, rootOf, usersFor, valuesFor } from './drive.ts';
 import type { Ears } from './drive.ts';
 import { measureScreen } from './measure.ts';
@@ -45,6 +45,9 @@ export async function openAt(page: Page, running: RunningApp, o: { model: AppMod
 /** Known before the browser context is made: a zone cannot be changed afterwards. */
 export const zoneFor = async (o: { testsDir: string; screen: string; state?: string }): Promise<string> => (o.screen === GALLERY ? 'UTC' : zoneOf((await findState(o.testsDir, o.screen, o.state)).state));
 
+/** A little longer than Loading of the template waits before it shows itself. */
+const STAND_IN_MS = 350;
+
 export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'] {
   return async (o: LookInput) => {
     type Answer = Awaited<ReturnType<TrialService['look']>>;
@@ -57,7 +60,10 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       const ears: Ears = listen(page, deps.paths.root);
       const state = await openAt(page, running, o);
       if (o.dark || o.large_text) await page.evaluate((l) => (window as unknown as { __mde: Switches }).__mde.look(l), { dark: Boolean(o.dark), largeText: Boolean(o.large_text) });
-      const rest = await idle(page);
+      const before = await idle(page);
+      // the clock of the app stands still in a trial, and what stands in while something loads comes after 300 ms: without this the picture is empty
+      if (before.idle) await page.evaluate((ms) => (window as unknown as { __mde: Switches }).__mde.clock?.advance(ms), STAND_IN_MS);
+      const rest = before.idle ? await idle(page) : before;
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
       const shown = o.screen === GALLERY ? null : await front(page).catch(() => null); // no screen is in front of the gallery
       const measured = await page.evaluate(measureScreen, [rootIdOf(o.screen), MIN_TARGET] as const);
@@ -76,7 +82,7 @@ export function createLook(deps: TrialDeps, trials: Trials): TrialService['look'
       if (!o.words_only) {
         const gallery = o.screen === GALLERY;
         if (o.full_page || gallery) await growToContent(page, rootIdOf(o.screen), DEVICES[device].width, gallery ? GALLERY_TALLEST : TALLEST);
-        const shotOf = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled' });
+        const shotOf = await page.screenshot({ type: 'png', caret: 'hide', animations: 'disabled', style: NOT_THE_APP });
         const raw = gallery ? await inColumns(shotOf) : shotOf;
         const side = deps.config.settings.pictures.max_side_px;
         const png = await sharp(raw).resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true }).png().toBuffer();

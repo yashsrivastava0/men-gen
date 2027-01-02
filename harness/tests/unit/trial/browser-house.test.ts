@@ -169,3 +169,15 @@ test('the harness looks at an app through its own browser: a picture, a recordin
     app.close();
   }
 });
+
+test('the browser leaves Ctrl+C to the build: it does not end the process before the build has paused', { timeout: 60_000 }, async () => {
+  const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
+  const before = signals.map((s) => process.listenerCount(s));
+  const { house, close } = await open();
+  try {
+    await house.open(null);
+    expect(signals.map((s) => process.listenerCount(s))).toEqual(before);
+  } finally {
+    await close();
+  }
+});

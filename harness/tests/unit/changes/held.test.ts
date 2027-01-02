@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { createChanges } from '../../../src/changes/index.ts';
 import { act } from '../../../src/conductor/actions.ts';
 import type { Parts } from '../../../src/conductor/parts.ts';
-import type { QuestionRecord, UserAction } from '../../../src/contracts/index.ts';
+import type { QuestionRecord, TaskRecord, UserAction } from '../../../src/contracts/index.ts';
 import { world } from './fakes.ts';
 
-async function heldChange() {
+async function heldChange(atGate: (w: Awaited<ReturnType<typeof world>>, task: TaskRecord) => Promise<void> = async () => undefined) {
   let ok = false;
-  const w = await world({ gate: () => ({ verdict: ok ? 'pass' : 'fail' }) });
+  const w = await world({ gate: async (task) => { await atGate(w, task); return { verdict: ok ? 'pass' : 'fail' }; } });
   const build = w.state.build() as unknown as Record<string, unknown>;
   Object.assign(w.state, { saveBuild: async (more: object) => void Object.assign(build, more) });
   const service = createChanges(w.deps);
@@ -47,6 +47,15 @@ describe('a change on hold', { timeout: 60_000 }, () => {
     expect([h.status(), h.build['status'], h.open().length]).toEqual(['queued', 'running', 0]);
     await h.drive();
     expect([h.status(), h.build['app_version']]).toEqual(['done', 'v2']);
+  });
+
+  it('takes the faults of its copy with it: the app does not have them, so nothing is repaired', async () => {
+    const h = await heldChange(async (w, task) => {
+      for (const [id, first_seen] of [['flt_old', '2000-01-01T00:00:00Z'], ['flt_new', w.deps.clock.now().toISOString()]]) await w.state.saveFault({ id, status: 'open', first_seen } as never);
+      Object.assign(task.tries, { flt_old: 1, flt_new: 1 }); // as gate/faults counts them
+    });
+    expect(h.status()).toBe('held');
+    expect((h.w.state.faults() as unknown as { id: string; status: string }[]).map((f) => [f.id, f.status])).toEqual([['flt_old', 'open'], ['flt_new', 'dropped']]);
   });
 
   it('held a second time, it asks again; "Drop it" ends it', async () => {

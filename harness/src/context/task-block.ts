@@ -19,7 +19,7 @@ const BRIEF_ROOM = 8000;
 /** Keys of the brief that steer the harness and say nothing to a worker, or that stand elsewhere (`handover`). */
 const OURS = new Set([
   'paths', 'not_run', 'try3', 'strong', 'stop_first', 'replay', 'handover', 'looked', 'untold', 'key', 'started_at', 'used_before', 'handovers',
-  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'stage', 'unrun', 'backup', 'calls_area',
+  'not_by', 'areas', 'blocked_by', 'give_up', 'placeholder', 'by_user', 'by_code', 'let_go', 'hand_in', 'stage', 'unrun', 'backup', 'calls_area',
   'own', 'kept', 'last_tests', 'gate_saw', 'as_is', 'open_tests', 'left_open', 'neighbour',
 ]);
 

@@ -36,7 +36,7 @@ describe('the lock and the end of a build', () => {
     const conductor: Conductor = {
       start: () => { said.push('start'); return current === 'running' ? new Promise<void>((resolve) => { finish = () => resolve(); }) : Promise.resolve(); },
       act: async (a) => { said.push(a.do); if (a.do === 'stop') { set('stopping'); setTimeout(() => { set('stopped'); finish(); }, 5); } return { ok: true, say: '' }; },
-      snapshot: () => ({}) as BuildSnapshot,
+      snapshot: () => ({}) as BuildSnapshot, onlyChecks: () => false,
     };
     return { state, conductor, said, status: () => current };
   }

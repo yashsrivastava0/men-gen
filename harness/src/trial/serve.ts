@@ -64,7 +64,11 @@ export function createServe(deps: TrialDeps) {
           child.exited.then((code) => `it ended with code ${code}`),
           clock.sleep(START_MS, timer.signal).then(() => `no answer after ${START_MS / 1000} s`, () => 'stopped'),
         ]);
-        if (typeof answer === 'string') throw new HarnessError('not_run', `The app server did not start: ${answer}. ${lines.slice(-6).join(' | ')}`);
+        if (typeof answer === 'string') {
+          // what the store says about the app's rows is the app's fault, not the machine's: whoever wrote them is told
+          const refused = lines.map((l) => /^error (?!bad_setting|in_use|bad_file)[a-z_]+: (.+)$/.exec(l)?.[1]).find(Boolean);
+          throw new HarnessError(refused ? 'app_data' : 'not_run', refused ?? `The app server did not start: ${answer}. ${lines.slice(-6).join(' | ')}`);
+        }
         // the line is printed by the app's own code: another number would send the harness, and its tests, to another program
         if (answer !== port) throw new HarnessError('not_run', `The app server did not start: it says port ${answer}, and it was given ${port}.`);
         const health = await fetch(`http://127.0.0.1:${port}/_health`, { signal: AbortSignal.timeout(10_000), redirect: 'error' });

@@ -1,6 +1,7 @@
 /** Plain live's own results: a failure it has too is never charged to a task (design 4.12, decision A1). Kept for one commit. */
 import { join } from 'node:path';
 import type { TaskRecord, TestRun } from '../contracts/index.ts';
+import { exists } from '../core/index.ts';
 import { copyApp } from './app-copy.ts';
 import { screenResult } from './results.ts';
 import { buildAndStart, type BatchBuild } from './steps/build-batch.ts';
@@ -57,7 +58,10 @@ export class Baseline {
   async check(task: TaskRecord): Promise<Set<string>> {
     await this.copy();
     const model = await this.d.models.load(this.dir);
-    const report = await this.d.checks.check({ appDir: this.dir, task, model, paths: task.files.map((f) => f.path) });
+    const paths: string[] = [];
+    for (const f of task.files) if (await exists(join(this.dir, f.path))) paths.push(f.path);
+    if (!paths.length) return new Set(); // all new: plain live has nothing of it, so nothing of it can be wrong there
+    const report = await this.d.checks.check({ appDir: this.dir, task, model, paths });
     return new Set(report.steps.flatMap((s) => s.problems).map(problemKey));
   }
   async drop(): Promise<void> {

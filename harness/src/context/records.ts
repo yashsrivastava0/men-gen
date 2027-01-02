@@ -1,18 +1,21 @@
 /** One call, rule, shared value or thing as text. Used by the sheet, the group message and the app text. */
 import type { AppModel, CallField } from '../contracts/index.ts';
+import { wholeRow } from '../core/index.ts';
 import { line, oneLine } from './text.ts';
 
-function field(name: string, f: CallField): string {
-  const kind = f.choices.length ? f.choices.join('|') : f.ref || f.type;
+function field(name: string, f: CallField, answers = false): string {
+  // the handler's type says the whole row here; a test that was told `Flat.id` compared it with the ID
+  const row = answers ? wholeRow(f, name) : '';
+  const kind = f.choices.length ? f.choices.join('|') : row ? `${row} row` : f.ref || f.type;
   return `${name}${f.required ? '' : '?'}: ${kind}${f.many ? '[]' : ''}`;
 }
 
 /** Nested fields stand in braces behind their parent, without its name in front. */
-function fields(order: string[], records: Record<string, CallField>, parent = ''): string {
+function fields(order: string[], records: Record<string, CallField>, answers = false, parent = ''): string {
   return order.filter((n) => (records[n]?.of ?? null) === parent).map((n) => {
     const own = parent && n.startsWith(`${parent}.`) ? n.slice(parent.length + 1) : n;
-    const below = fields(order, records, n);
-    return field(own, records[n]!) + (below ? ` {${below}}` : '');
+    const below = fields(order, records, answers, n);
+    return field(own, records[n]!, answers && !parent) + (below ? ` {${below}}` : '');
   }).join(', ');
 }
 
@@ -47,7 +50,7 @@ export function signature(model: AppModel, name: string): string {
   const call = model.calls[name]!;
   const input = fields(call.in_order, call.in);
   const errors = Object.keys(call.errors).sort().join(', ');
-  return `${name}(${input}) -> ${answer(fields(call.out_order, call.out))}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
+  return `${name}(${input}) -> ${answer(fields(call.out_order, call.out, true))}${errors ? ` | ${errors}` : ''}${call.live ? '  live' : ''}${call.writes ? '  writes' : ''}`;
 }
 
 /** Names instead of ROL-… */

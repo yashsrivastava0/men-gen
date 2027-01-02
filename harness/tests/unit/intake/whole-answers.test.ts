@@ -25,3 +25,17 @@ it('keeps the fields of two thing-typed answers apart', async () => {
   expect(Object.keys(out).filter((k) => k.startsWith('parent.move.'))).toEqual([]);
   expect(Object.keys(out).filter((k) => k.startsWith('move.'))).toEqual(move.fields.map((f) => `move.${f.name}`));
 });
+
+it('a number of things is a number, though the book types it as the ID of what it counts', async () => {
+  const read = await readBook(BOOK, 20_000_000);
+  const book = structuredClone(read.book!);
+  const call = book.operations[0]!;
+  const out = (name: string) => ({ name, type: 'id', many: false, required: true, ref: 'Parent.id', means: 'm', of: '', with_error: '' });
+  call.outs = [out('closed_parent_count'), out('parent_id'), out('discount')];
+
+  const made = convertBook(book, { bookHash: read.bookHash, answers: { country: null, currency: null }, assets: {} }).model.calls[call.name]!.out;
+
+  expect(made['closed_parent_count']).toMatchObject({ type: 'whole_number', ref: '' });
+  expect(made['parent_id']).toMatchObject({ type: 'id', ref: 'Parent.id' });
+  expect(made['discount']).toMatchObject({ type: 'id', ref: 'Parent.id' });
+});

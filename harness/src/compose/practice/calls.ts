@@ -2,8 +2,8 @@
 import type { AppModel, CallRecord, TaskRecord, ThingRecord } from '../../contracts/index.ts';
 import { renewsSignIn, signsIn } from '../../core/index.ts';
 import { answerOf, groupOf, whereOf, type Around } from './call-outputs.ts';
-import { byName, movesOf, personThing, plainValue, refOf, scopeFor, scopeOf, senseOf, stateField, targetState, type CallSense } from './sense.ts';
-import { camel, dot, file, key, mostOf, q, safe, sorted, wordsOf } from './text.ts';
+import { byName, movesOf, personThing, plainValue, refOf, scopeOf, seesAll, senseOf, stateField, targetState, type CallSense } from './sense.ts';
+import { dot, file, key, mostOf, q, safe, sorted, wordsOf } from './text.ts';
 import { answer, type PracticeAnswer } from './types.ts';
 
 export function calls(model: AppModel, task: TaskRecord): PracticeAnswer {
@@ -25,7 +25,7 @@ export function handlerOf(model: AppModel, name: string, call: CallRecord): { ar
   // what a signed-in person does to the own row, whatever else the fields point at: leaving, or "adding" who is there already
   const own = !!person && call.sign_in && call.writes && (leaves(name) || (read.kind === 'add' && read.thing === person));
   const sense: CallSense = own ? { kind: 'change', thing: person, idInput: null } : read;
-  const scope = sense.thing ? scopeFor(model, sense.thing, call.who) : null;
+  const scope = sense.thing && !seesAll(model, sense.thing, call.who) ? scopeOf(model, sense.thing) : null;
   const a: Around = { model, call, thing: sense.thing, row: null, rows: null, person, scope, group: group?.thing ?? null, groupField: group?.field ?? '' };
   const steps: Steps = { lines: [], sent: new Set() };
 
@@ -106,8 +106,8 @@ function rowSteps(a: Around, sense: CallSense, s: Steps, lost: 'fail' | 'leave')
   const deleted = gone(record);
   if (state && deleted) tests.push(`${dot('row', state)} === ${q(deleted)}`);
   if (a.scope && sense.idInput && by === 'id') tests.push(a.scope.mine ? `${dot('row', a.scope.field)} !== ${dot('mine?', a.scope.mine)}` : `${dot('row', a.scope.field)} !== mine?.id`);
-  // for the staff, who may reach the rows of everybody: still only for somebody the app knows
-  if (!a.scope && a.person && a.call.sign_in && thing !== a.person && scopeOf(a.model, thing)) tests.push('!mine');
+  // who may change every person's rows is still somebody the app knows
+  else if (!a.scope && a.person && thing !== a.person && a.call.sign_in && a.call.writes && by === 'id' && scopeOf(a.model, thing)) tests.push('!mine');
   a.row = 'row';
   if (lost === 'leave') s.lines.push(`  const there = !(${tests.join(' || ')});`);
   else if (!sense.idInput && !code(a.call, /^not_found$/, 404)) a.row = 'row?'.slice(0, 3);
@@ -313,6 +313,20 @@ function holderSteps(a: Around, record: ThingRecord, target: string, s: Steps): 
   else if (day && days) s.lines.push(`  ${dot('patch', day.name)} = addDays(now.slice(0, 10), ${dot('input', days)});`);
 }
 
+/** What must go before a row whose thing has no rule for it: the rows that cannot be without it, the lowest first. */
+function below(model: AppModel, thing: string, id: string, above: string[] = []): string[] {
+  const seen = [...above, thing];
+  return sorted(model.things).flatMap(([other, record]) => (seen.includes(other) ? [] : byName(record)
+    .filter((f) => f.type === 'reference' && !f.many && f.required && f.refers_to === thing)
+    .flatMap((f) => {
+      const row = `${other[0]!.toLowerCase()}${other.slice(1)}${seen.length}`;
+      const under = below(model, other, `${row}.id`, seen);
+      // where the store's own rule takes them along, and nothing below them is left over, there is nothing to do
+      if (!under.length && model.things[thing]!.on_delete !== 'unknown') return [];
+      return [`for (const ${row} of (await tx.list(${q(other)}, { where: { ${key(f.name)}: ${id} } })).rows) { ${[...under, `await tx.remove(${q(other)}, ${row}.id);`].join(' ')} }`];
+    })));
+}
+
 function removeSteps(a: Around, sense: CallSense, s: Steps): void {
   const thing = a.thing;
   if (!thing) return;
@@ -322,26 +336,12 @@ function removeSteps(a: Around, sense: CallSense, s: Steps): void {
   if (lost && a.call.repeat !== 'delete') s.lines.push(`  if (!there) ${refuse(s, lost, 'gone')}`);
   const state = stateField(record);
   const deleted = gone(record);
+  const under = below(a.model, thing, 'row.id');
+  const drop = `await tx.remove(${q(thing)}, row.id);`;
   s.lines.push(state && deleted
     ? `  if (there && row) await tx.change(${q(thing)}, row.id, { ${key(state)}: ${q(deleted)} } as never); // already gone: also a yes`
-    : `  if (there && row) await tx.remove(${q(thing)}, row.id); // already gone: also a yes`);
-  // a person who leaves takes along what is theirs: where the book does not say so the store refuses to leave such rows
-  if (thing === a.person && !(state && deleted) && record.on_delete === 'unknown') {
-    const before = pointing(a.model, thing, 'row', [thing]);
-    if (before.length) s.lines.splice(-1, 0, '  if (there && row) {', ...before.map((line) => `    ${line}`), '  }');
-  }
+    : under.length ? `  if (there && row) { ${[...under, drop].join(' ')} } // already gone: also a yes` : `  if (there && row) ${drop} // already gone: also a yes`);
   a.row = null;
-}
-
-/** Takes away what cannot be without this row, and what cannot be without that; a pointer that may be empty is emptied. */
-function pointing(model: AppModel, thing: string, row: string, path: string[]): string[] {
-  return sorted(model.things).flatMap(([other, record]) => byName(record).flatMap((f) => {
-    if (f.type !== 'reference' || f.refers_to !== thing || f.many || path.includes(other)) return [];
-    const one = `${camel(other)}${path.length}`;
-    const rows = `for (const ${one} of (await tx.list(${q(other)}, { where: { ${key(f.name)}: ${row}.id } })).rows)`;
-    if (!f.required) return [`${rows} await tx.change(${q(other)}, ${one}.id, { ${key(f.name)}: null } as never);`];
-    return [`${rows} {`, ...pointing(model, other, one, [...path, other]).map((line) => `  ${line}`), `  await tx.remove(${q(other)}, ${one}.id);`, '}'];
-  }));
 }
 
 const leaves = (name: string): boolean => /^(leave|quit)/.test(wordsOf(name)[0] ?? '');

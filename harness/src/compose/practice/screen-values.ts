@@ -5,7 +5,7 @@ import { needsOf } from '../../generators/app/routes.ts';
 import { placesOf } from './once.ts';
 import { outputTree } from './call-outputs.ts';
 import { pathNames } from './sense.ts';
-import { wholeRow } from '../../generators/data/fields.ts';
+import { wholeRow } from '../../core/index.ts';
 import { camel, dot, last, q, sorted, tail } from './text.ts';
 
 export interface Found { code: string; type: FieldType; many: boolean }
@@ -37,8 +37,8 @@ export class ScreenScope {
       for (const node of outputTree(model.calls[call]!)) {
         if (!node.field.many || !node.children.length) continue;
         const id = node.children.find((c) => c.name === 'id') ?? node.children.find((c) => c.field.type === 'id' || c.field.type === 'reference');
-        // a list the book calls only "records" is of the thing its rows carry the ID of, else the first thing they show
-        const thing = [node.field.ref, id?.field.ref ?? '', ...node.children.map((c) => c.field.ref)].map((ref) => ref.split('.')[0]!).find(Boolean) ?? '';
+        // a book may say what a row is at its ID alone: `lines.line_id` is the ID of a CartLine
+        const thing = (node.field.ref || (id?.field.type === 'id' ? id.field.ref : '')).split('.')[0] ?? '';
         this.lists.push({ call, list: node.name, thing, key: id?.name ?? null });
       }
     }
@@ -129,18 +129,13 @@ export class ScreenScope {
     return thing && Object.hasOwn(this.model.things, thing) ? thing : null;
   }
 
-  /** `fixed.packing`, `fixed.0`: what a button always sends. */
-  fixed(source: string): Found | null {
-    const given = /^fixed\.(.+)$/.exec(source.trim())?.[1];
-    if (given === undefined) return null;
-    return /^(-?\d+(?:\.\d+)?|true|false)$/.test(given) ? this.value(given, {}) : { code: `String(${q(given)})`, type: 'text', many: false };
-  }
-
   /** The value of one source of the book, or null when this place does not have it. */
   value(source: string, here: Here): Found | null {
-    // the book may give the value itself: 3, true
-    const plain = /^(-?\d+(?:\.\d+)?|true|false)$/.exec(source.trim())?.[1];
+    // the book may give the value itself: 3, true, fixed.3, fixed.cancelled
+    const fixed = /^fixed\.(.+)$/.exec(source.trim())?.[1];
+    const plain = /^(-?\d+(?:\.\d+)?|true|false)$/.exec(fixed ?? source.trim())?.[1];
     if (plain) return { code: /\d/.test(plain) ? `Number(${plain})` : `Boolean(${plain})`, type: /\d/.test(plain) ? 'number' : 'yes_no', many: false };
+    if (fixed) return { code: `String(${q(fixed)})`, type: 'text', many: false };
     const [head = '', ...path] = source.trim().replace(/[^\w.]+.*$/, '').split('.');
     if (!path.length) return this.byName(head, here);
     if (here.answered === head) return this.inAnswer(head, path, 'value');

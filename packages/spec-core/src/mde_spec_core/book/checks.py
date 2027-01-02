@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable
 
 from . import (
+    builder_refs,
     checks_base,
     checks_builder,
     checks_files,
@@ -39,6 +40,7 @@ NAMES: dict[int, str] = {
     21: "the builder reads what is written",
     22: "one can sign in and out, the platform is said, lists and forms have their states",
     23: "every journey is whole; no said sentence set aside without a record that carries it",
+    24: "the builder can follow every name",
 }
 CHECKS: dict[int, Check] = {
     **checks_base.CHECKS,
@@ -48,6 +50,7 @@ CHECKS: dict[int, Check] = {
     **checks_words.CHECKS,
     **checks_files.CHECKS,
     **checks_builder.CHECKS,
+    **builder_refs.CHECKS,
 }
 ON_FILES = (19,)  # need the printed book and the plan
 STRUCTURE = (2, 3, 4, 5, 6, 7, 9, 10, 11, 17)  # what step 6 turns into orders for the deepening

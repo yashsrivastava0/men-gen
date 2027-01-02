@@ -237,3 +237,49 @@ def test_an_old_run_has_no_looks_and_no_changes(client: TestClient) -> None:
     assert client.get(f"{api}/views/why?number=RUL-001").status_code == 409
     assert client.post(f"{api}/changes", json={"content_hash": "x"}).status_code == 409
     assert client.get(f"{api}/views/graph").json()["nodes"]
+
+
+def test_a_plan_the_builder_refuses_gets_no_yes_until_it_is_mended(
+    client: TestClient, small
+) -> None:
+    """The first book of a cheap model was approved with names that lead nowhere, and the builder would not start."""
+    run_id, _ = start(client, small)
+    service = client.app.state.service  # type: ignore[attr-defined]
+    path = service.store.run_dir(run_id) / "book" / "records.json"
+    records = json.loads(path.read_text(encoding="utf-8"))
+    records["briefs"][0]["rules"].append("RUL-977")
+    path.write_text(json.dumps(records), encoding="utf-8")
+    row = {"code": "B-24", "severity": "blocker", "where": "SCR-001", "why": "No rule RUL-977.", "fix": ""}  # fmt: skip
+    service.store.write_text(run_id, "evidence/self-check.json", json.dumps({"errors": [row]}))
+    content_hash = service.get_record(run_id)["content_hash"]
+    assert client.get(f"/api/runs/{run_id}/views/g2").json()["blocking_checks_total"] == 1
+    said = client.post(f"/api/runs/{run_id}/g2", json={"content_hash": content_hash})
+    assert said.status_code == 409 and "RUL-977" in said.text
+    assert service.get_record(run_id)["status"] == "awaiting_g2"
+
+    text = bookcli.mend(service.store.run_dir(run_id), yes=True)
+    copy = text.split()[1]
+    assert "(approved)" in text.splitlines()[0] and "RUL-977" in text
+    assert service.blocking_checks(copy) == []
+    assert service.get_record(copy)["gates"]["g2"]["approved_by"] == "test approval"
+    assert service.get_record(run_id)["status"] == "awaiting_g2"  # the source stays as it is
+
+
+def test_a_new_run_mends_by_itself_before_the_yes(client: TestClient, small, monkeypatch) -> None:
+    words = lane.STEPS["book_words"]
+
+    async def words_and_a_lost_name(ctx: Any) -> None:
+        from mde_spec_agent.lanes.book.engine import open_run
+
+        await words(ctx)
+        run = open_run(ctx)
+        run.book.works[0].parts[0].rules.append("RUL-977")
+        run.save()
+
+    monkeypatch.setitem(lane.STEPS, "book_words", words_and_a_lost_name)
+    run_id, _ = start(client, small)
+    service = client.app.state.service  # type: ignore[attr-defined]
+    book = load_book(service.store, run_id)
+    assert book is not None and "RUL-977" not in book.works[0].parts[0].rules
+    assert [f.where for f in book.flags if "RUL-977" in f.text and f.code == "mended"]
+    assert service.blocking_checks(run_id) == []

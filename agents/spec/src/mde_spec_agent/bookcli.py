@@ -1,6 +1,7 @@
 """``python -m mde_spec_agent book show|why|trace <run>``: read a build book from a terminal. The API gives the same
 texts (``views/why``, ``views/trace``). ``book take-back <run>`` takes back a change that ended without a new book.
-``book verify <run>`` runs agent 4 alone on a copy of a finished book.
+``book verify <run>`` runs agent 4 alone on a copy of a finished book. ``book mend <run>`` puts right on a copy, by code
+alone and free of charge, what the builder refuses in a finished book.
 
 ``<run>`` is a run id, a run folder, a book folder or a ``records.json``."""
 
@@ -128,6 +129,25 @@ def verify(folder: Path, *, offline: bool) -> str:
     return "\n".join([*head, *got["said"]])
 
 
+def mend(folder: Path, *, yes: bool) -> str:
+    from mde_spec_agent.service import SpecServiceError, build_service
+    from mde_spec_agent.verify_run import NotFinished, mend_copy
+
+    if folder.parent.name != "runs" or not (folder / "run.json").is_file():
+        raise NoBook(f"{folder} is no run of the app")
+    try:
+        service = build_service(data=folder.parents[1])
+        got = asyncio.run(mend_copy(service, folder.name, test_yes=yes))
+    except NotFinished as exc:
+        raise NoBook(str(exc)) from exc
+    except SpecServiceError as exc:
+        raise NoBook(f"{exc.message} {exc.fix}".rstrip()) from exc
+    said = [f"mended: {where}: {what}" for where, what in got["done"]]
+    said += [f"still open, the builder refuses it: {x}" for x in got["left"]]
+    head = f"run {got['run_id']} ({got['status']}{', ' + got['reason'] if got['reason'] else ''})"
+    return "\n".join([head, f"{got['run_dir']}/{FOLDER}", *(said or ["nothing to mend"])])
+
+
 def _run(args: argparse.Namespace) -> int:
     try:
         folder = folder_of(args.run)
@@ -139,6 +159,8 @@ def _run(args: argparse.Namespace) -> int:
             text = take_back(folder.resolve())
         elif args.book_command == "verify":
             text = verify(folder.resolve(), offline=args.offline)
+        elif args.book_command == "mend":
+            text = mend(folder.resolve(), yes=args.yes)
         else:
             text = show(folder, args.number or "")
     except NoBook as exc:
@@ -149,7 +171,7 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:  # pyright: ignore[reportPrivateUsage]
-    book = sub.add_parser("book", help="a build book: show, why, trace, take-back, verify")
+    book = sub.add_parser("book", help="a build book: show, why, trace, take-back, verify, mend")
     bsub = book.add_subparsers(dest="book_command", required=True)
     s = bsub.add_parser("show", help="the book in short, or one sheet or record")
     s.add_argument("run")
@@ -164,5 +186,10 @@ def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None
     v = bsub.add_parser("verify", help="agent 4 alone, on a copy of a finished book")
     v.add_argument("run")
     v.add_argument("--offline", action="store_true", help="no model call: deterministic stand-ins")
-    for p in (s, w, t, b, v):
+    m = bsub.add_parser(
+        "mend", help="a copy the builder can read, made by code alone: no model call"
+    )
+    m.add_argument("run")
+    m.add_argument("--yes", action="store_true", help="approve the copy too, as a test approval")
+    for p in (s, w, t, b, v, m):
         p.set_defaults(func=_run)

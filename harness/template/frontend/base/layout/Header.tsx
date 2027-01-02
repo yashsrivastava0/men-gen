@@ -63,7 +63,7 @@ export function HeaderBar({ header, scrolled, on = 'ground', above = 0 }: { head
       {header.back ? (
         <IconButton testID={header.back.testID} label={header.back.label} onPress={header.back.onPress ?? goBack}
           icon={<Icon name={Platform.OS === 'ios' ? 'chevron-left' : 'arrow-left'} size={24} />} />
-      ) : <View style={{ width: centred && header.side ? 44 : theme.space(1.5) }} />}
+      ) : <View style={{ width: centred && header.side ? 44 : theme.space(1) }} />}
       {/* The small copy of a large title is for the eye only: the large one is the heading. */}
       <Animated.View style={[{ flex: 1 }, fade]} aria-hidden={header.large ? true : undefined}>{title}</Animated.View>
       {header.side ? <View style={{ flexDirection: 'row', alignItems: 'center' }}>{header.side}</View> : <View style={{ width: centred && header.back ? 44 : theme.space(1.5) }} />}

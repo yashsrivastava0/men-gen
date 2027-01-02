@@ -1,13 +1,13 @@
 /**
  * The one place where the ready parts touch the runtime. If the runtime names something differently, fix it here only.
  */
-import { announce, clock, go, phone, say, serverAddress, trackMotion, useAskRequest, useInternet, useShownMessages, useToasts } from '@runtime';
+import { announce, go, partTimer, phone, say, serverAddress, trackMotion, useAskRequest, useInternet, useShownMessages, useToasts } from '@runtime';
 import type { AskRequest, ShownMessage } from '@runtime';
 
 export type { AskRequest, ShownMessage };
 
-/** Runs `job` after `ms` of the app clock; returns how to call it off. */
-export const later = (ms: number, job: () => void): (() => void) => clock.after(ms, job);
+/** Runs `job` after `ms` of the app clock; returns how to call it off. Not `clock.after`: that ends with the page in front, and a list under another page would keep a row for ever that is gone. */
+export const later = (ms: number, job: () => void): (() => void) => partTimer(ms, job);
 /** One page back, or to the page this one falls back to. */
 export const goBack = (): void => { (go as unknown as { back(): void }).back(); };
 /** Says a change to a screen reader. */

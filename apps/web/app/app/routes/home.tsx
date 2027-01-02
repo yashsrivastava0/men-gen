@@ -132,7 +132,8 @@ export default function Home() {
         <Below onStart={focusPrompt} />
       </main>
       <SiteFooter />
-      {typed && (
+      {/* also without a typed word: an idea saved by an earlier visit is sent as it stands */}
+      {(typed || signingIn) && (
         <Suspense fallback={null}>
           <SignInDialog
             open={signingIn}

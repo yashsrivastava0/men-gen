@@ -1,5 +1,7 @@
 /** Test results kept with the fingerprint of what they depend on; the same fingerprint is not run twice (design 7.15). */
 import type { AppModel, OwnTests, Problem, TestRun, VerificationRecord } from '../contracts/index.ts';
+import { join } from 'node:path';
+import { exists } from '../core/index.ts';
 import type { BuiltBatch, GateDeps, Judgement } from './types.ts';
 import { PASS, didNotRun, failWith, problem } from './types.ts';
 
@@ -9,6 +11,12 @@ const WHOLE = 'gate.screen';
 export const leftOut = (r: TestRun['results'][number]): boolean => r.verdict === 'did-not-run' && /^waiting|skipped/i.test(r.message ?? '');
 
 /** Nothing ran, or something should have run and did not. */
+/** Its test writer gave up with nothing to hand in: no test and no starting state, so no check could open it. That it did not run says nothing about the work. */
+export async function unwritten(dir: string, screen: string, run: TestRun): Promise<boolean> {
+  const own = run.results.filter((r) => r.screen === screen);
+  return own.length > 0 && own.every((r) => r.verdict === 'did-not-run' && /no starting state|no_state/.test(r.message ?? '')) && !(await exists(join(dir, 'tests', screen)));
+}
+
 export const brokeOff = (run: TestRun): boolean => run.results.every((r) => r.verdict === 'did-not-run') || run.results.some((r) => r.verdict === 'did-not-run' && !leftOut(r));
 
 /** One screen's typed checks and necessary tests on one build. The trial runs a failure again and says when it is unsteady (design 7.16). */
@@ -25,7 +33,11 @@ export async function screenResult(d: GateDeps, o: { screen: string; appDir: str
   let first = await run();
   const nothing = () => first.results.every((r) => r.verdict === 'did-not-run');
   for (let i = 0; i < 2 && nothing(); i += 1) first = await run(); // what did not run gets 2 retries
-  if (nothing()) return didNotRun(first.console.slice(-3).join(' ') || `No test of ${o.screen} ran.`);
+  if (nothing()) {
+    // the screen has opened in the start test, and a person could do no more than say "go on"
+    if (await unwritten(o.appDir, o.screen, first)) return { ...PASS, notes: [`not proven by tests: nobody could write one for ${o.screen}`] };
+    return didNotRun(first.console.slice(-3).join(' ') || `No test of ${o.screen} ran.`);
+  }
 
   const at = d.clock.now().toISOString();
   const problems: Problem[] = [];

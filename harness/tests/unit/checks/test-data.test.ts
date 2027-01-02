@@ -40,6 +40,16 @@ describe('the worlds of the checks made by code', () => {
     expect(named).toEqual([[2, "expect(await world.data('Drink'))."], [6, "expect(await phone.id('a').innerText())."]]);
   });
 
+  it('knows the helpers a test file makes for itself, which answer later too', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put('tests/calls/machines/machines.test.ts', [
+      "const works = async (user: string) => world.as(user).call('itWorks', {});", "const block = (user: string) => world.as(user).call('block', {});", "const next = () => 'send-1';",
+      "test('OP-1', async () => {", "  await expect(works('a')).toMatchObject({ ok: true });", "  expect(block('a')).toMatchObject({ ok: true });",
+      "  expect(await works('a')).toMatchObject({ ok: true });", "  await expect(works('a')).resolves.toMatchObject({ ok: true });", "  expect(next()).toBe('send-1');", '});', ''].join('\n'));
+    const named = (await lintTests(dir, model, null, null)).filter((p) => p.message.includes('a promise'));
+    expect(named.map((p) => p.line)).toEqual([5, 6]);
+  });
+
   it('names an answer written as one bare value', async () => {
     dir = mkdtempSync(join(tmpdir(), 'lint-'));
     put('tests/calls/tasks/tasks.test.ts', [

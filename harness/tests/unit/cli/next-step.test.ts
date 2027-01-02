@@ -5,7 +5,7 @@ import { nextSteps, plainFault } from '../../../src/cli/next-step.ts';
 import { settings } from '../conductor/pretend.ts';
 
 const at = (status: BuildSnapshot['build']['status'], because: string | null = null, questions: object[] = []): BuildSnapshot =>
-  ({ build: { app: 'cafe', status, paused_because: because }, questions, spent_micro_usd: 2_400_000, budget_micro_usd: 60_000_000 }) as unknown as BuildSnapshot;
+  ({ build: { app: 'cafe', status, paused_because: because }, questions, spent_micro_usd: 2_400_000, budget_micro_usd: 60_000_000, honest: { stand_in: false } }) as unknown as BuildSnapshot;
 const config = (live: boolean, standIn = false) => {
   const s = settings();
   return { live, settings: { ...s, intake: { ...s.intake, allow_unverified_hash: standIn } } };
@@ -21,6 +21,9 @@ describe('what to do next', () => {
 
   it('a stand-in book keeps the flag without which resume would refuse it', () => {
     expect(nextSteps(at('stopped'), config(false, true))[0]).toContain('resume cafe --allow-unverified-hash');
+    // `restore` and `wish` know no such flag: the app itself says that its book is a stand-in
+    const s = at('stopped');
+    expect(nextSteps({ ...s, honest: { ...s.honest, stand_in: true } }, config(false))[0]).toContain('resume cafe --allow-unverified-hash');
   });
 
   it('a spent budget names what was spent and how to go on', () => {

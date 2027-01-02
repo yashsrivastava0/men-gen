@@ -8,14 +8,14 @@ Last rewritten: 2027-01-02. `git log --oneline -20` shows what came after.
 
 | Part | State |
 | --- | --- |
-| Compass (1), Research (2), Spec (3), Verify (4): `agents/` | built and tested offline. Live, one at a time on a cheap model: Compass reaches approval; Research wrote one book; Spec and Verify wrote a six-screen book whose last check did not finish. **No live book has gone all the way through to the harness** |
-| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **Meta's models built the 8-screen gym app on Linux** (2027-01-02; [report](../harness-study/implementation/PHASE-5-REPORT.md) has what was seen and the faults left); the whole-app phase and change wishes are not proven live, and no app has run on a phone |
+| Compass (1), Research (2), Spec (3), Verify (4): `agents/` | built and tested offline. Live on Meta's cheap model: Compass reaches approval (USD 0.08), Spec and Verify wrote an approved six-screen book (USD 0.45) that the harness takes after `book mend`. Research has not run on Meta |
+| The harness (5): `harness/` | builds whole apps in practice mode, from the book to the preview, changes by chat, backend and database. **With Meta's models it built a six-screen app untouched in 33 minutes (USD 0.63; 1.03 with its review), every screen and journey right in a browser**; another went on to the preview and the database. Before it they built the 8-screen gym app on Linux ([report](../harness-study/implementation/PHASE-5-REPORT.md)). Not seen: one untouched run to the very end, an app with a sign-in, a phone |
 | The website: `apps/web/app` | the whole flow from the idea to the approved plan, with the real agents. Its build step is an example, its sign-in too, and it is not online |
 | The first version of the pipeline | removed on 2027-01-01 (commit `a3f1933d`). `BRIEF.md`, the product spec and older pages still describe it; where they differ from the code, the code is right |
 
 ## What is being worked on
 
-**Agent 5, phase 6: the first real app beyond the gym book** (the coffee app, agents 1 to 4), in its own cloud session on `mem-gen2`: [PHASE-6.md](../harness-study/implementation/PHASE-6.md), at most USD 10 of Meta (D-537), nearly used. Phase 5 is closed with its open items in the report. What else needs a real model: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
+**Agent 5: phase 6, the first real app on Meta's models, is over.** What works, what does not, the cost and the owner's commands: [PHASE-6-REPORT.md](../harness-study/implementation/PHASE-6-REPORT.md). Its USD 10 are used up, so a further live run needs the owner's word. What needs one: [NEEDS-A-REAL-MODEL.md](NEEDS-A-REAL-MODEL.md).
 
 Everything that is open, all parts: [PROGRESS.md](PROGRESS.md). For agents 1 to 4, the owner's wishes item by item: [AGENTS-CHECKLIST.md](AGENTS-CHECKLIST.md).
 
@@ -42,7 +42,7 @@ From an idea to an app, step by step: [make-an-app.md](../runbooks/make-an-app.m
 
 ## Money
 
-The records are on the owner's Mac, not in git (`just budget`, `uv run python scripts/spec_spend_check.py`, `data/harness/spend.jsonl`). On 2027-01-01 they held USD 9.64 for agents 1 to 4 together (the owner had allowed 10 for that work, D-497), 4.84 of Spec's own 5.00, and 3.41 for the harness with Anthropic of a shipped total of 5.00. So a live run of agents 1 to 4 needs the owner's word first, and a harness build may stop at its total.
+The records are on the owner's Mac, not in git (`just budget`, `uv run python scripts/spec_spend_check.py`, `data/harness/spend.jsonl`). On 2027-01-01 they held USD 9.64 for agents 1 to 4 together (the owner had allowed 10 for that work, D-497), 4.84 of Spec's own 5.00, and 3.41 for the harness with Anthropic of a shipped total of 5.00. Meta on the cloud machine, 2027-01-02: USD 10.16 in two sessions, of 10 allowed. A live run of agents 1 to 4 needs the owner's word first. The harness stops at USD 5 for each vendor over all builds of one machine.
 
 ## Machines
 

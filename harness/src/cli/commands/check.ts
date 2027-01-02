@@ -19,6 +19,7 @@ export async function check(ctx: CliContext, o: { book: string; country: string 
       ctx.out(modeLine(harness.config));
       const { report } = await harness.intake({ bookDir, answers: { country: o.country, currency: o.currency }, allowUnverifiedHash: o.allowUnverifiedHash });
       for (const line of intakeLines(report)) ctx.out(line);
+      if (report.result === 'ready') ctx.out('\nTo build it: the same command with "build" in place of "check".');
       return report.result === 'ready' ? EXIT.ok : EXIT.blocked;
     } finally {
       await harness.close();

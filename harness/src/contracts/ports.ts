@@ -175,6 +175,8 @@ export interface ModelPort {
   probe(jobs: JobName[]): Promise<IntakeItem[]>; // R1 to R6
   room(job: JobName): boolean; // does the limiter admit one more?
   warmed(job: JobName, key: string): boolean;
+  /** `--max-usd`: what the build will have cost when this command stops; null: only the build's own limit counts */
+  stopsAt?(): number | null;
 }
 export interface PiStream { model: unknown; streamFn: unknown; sessionId: string; thinkingLevel: string } // handed to Pi's Agent as is
 export interface Picture { mime: 'image/png' | 'image/jpeg'; base64: string }
@@ -393,6 +395,8 @@ export interface Conductor {
   start(): Promise<void>; // recovers, then goes on; resolves when the build stops or waits for a person with nothing running
   act(a: UserAction): Promise<{ ok: boolean; say: string }>;
   snapshot(): BuildSnapshot;
+  /** the build is paused, and all that still runs are checks made by code: they cost nothing and are made again after `resume` */
+  onlyChecks(): boolean;
 }
 
 export interface BuildSnapshot {
@@ -405,6 +409,7 @@ export interface BuildSnapshot {
   versions: { version: string; at: string; what: string }[];
   spent_micro_usd: number;
   budget_micro_usd: number;
+  /** `--max-usd` stops the running command before the build's own limit */ run_stops_at_micro_usd?: number;
   preview: { url: string | null; version: string };
   honest: { not_run: number; placeholders: string[]; degraded: string[]; never_on_a_phone: boolean; stand_in: boolean; gaps: string[];
     /** screens, calls and journeys that no written test proves: said first, everywhere */ unproven: string[];

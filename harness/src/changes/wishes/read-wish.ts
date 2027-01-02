@@ -20,7 +20,7 @@ export async function readWish(deps: ChangesDeps, change: ChangeRecord, model: A
   let refused = '';
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const reply = await deps.modelPort.ask('editor', { build: build.id, phase: build.phase, role: 'editor', task: null, conversation: newId('cnv'), group: null, priority: 0 }, {
-      system: systemFor(deps.models.help?.('editor') ?? ''),
+      system: systemFor(deps.models.help?.('editor') ?? '') + lookedUp(deps),
       user: `<wish>${change.wish}</wish>\n<pointed_at screen="${change.at_screen ?? ''}" element="${change.at_element ?? ''}"/>\n${answer ? `<answer>${answer}</answer>\nThe one question was asked. Do not ask again.\n` : ''}<app>\n${indexOf(model)}\n</app>${refused ? `\nYour last operations were refused: ${refused}\nWrite the whole JSON object again, corrected; leave "operations" empty if you are not sure.` : ''}`,
     });
     signal.throwIfAborted();
@@ -71,6 +71,12 @@ More or other example entries: kind data, one demo.set_row with the set typical 
 A new field needs all of it in one list: field.add with \`fill\`, a value for the entries that exist, call.change (\`in\` of the call that saves it, \`out\` of the calls whose screens show it), element.add kind input on the form, element.add kind part where it is shown.
 The operations, with an example of each (the names in the examples are not of this app):
 ${help}`;
+
+/** What only a tool can tell is never guessed here: the wish goes on to the editor, who has the tool. */
+function lookedUp(deps: ChangesDeps): string {
+  const tools = deps.plugins?.toolsFor('editor') ?? [];
+  return tools.length ? `\nThe worker who makes the change can look things up with these tools, and you cannot. When the wish needs what one of them tells: no question, operations [], the right kind, and the screens it is about.\n${tools.map((t) => `- ${t.name}: ${t.description}`).join('\n')}` : '';
+}
 
 export function indexOf(model: AppModel): string {
   const rows = [

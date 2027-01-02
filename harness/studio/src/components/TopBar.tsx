@@ -43,7 +43,7 @@ function Phases({ s }: { s: BuildSnapshot }) {
 function Money({ s }: { s: BuildSnapshot }) {
   const [open, setOpen] = useState(false);
   const [usd, setUsd] = useState('');
-  const limit = s.budget_micro_usd;
+  const limit = s.run_stops_at_micro_usd ?? s.budget_micro_usd;
   const share = limit > 0 ? Math.min(1, s.spent_micro_usd / limit) : 0;
   return (
     <div className="flex shrink-0 items-center gap-2">
@@ -55,7 +55,8 @@ function Money({ s }: { s: BuildSnapshot }) {
           <span className={cn('block h-full rounded-full', share > 0.85 ? 'bg-warn' : 'bg-sky')} style={{ width: `${share * 100}%` }} />
         </span>
       </div>
-      <Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) setUsd(String(Math.ceil(limit / 1e6) + 10)); }}>
+      {/* the limit of the command in the terminal is raised there, with a new --max-usd */}
+      {s.run_stops_at_micro_usd === undefined && <Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) setUsd(String(Math.ceil(limit / 1e6) + 10)); }}>
         <Popover.Trigger className={buttonClass('quiet', 'sm', 'h-7 px-2.5 text-[12px]')}>Raise limit</Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner sideOffset={8} align="end" className="z-50">
@@ -79,7 +80,7 @@ function Money({ s }: { s: BuildSnapshot }) {
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
-      </Popover.Root>
+      </Popover.Root>}
     </div>
   );
 }

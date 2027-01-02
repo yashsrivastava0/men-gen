@@ -13,7 +13,8 @@ import { referenceModel } from '../checks/model.ts';
 import { typeProblems } from '../generators-app/type-check.ts';
 
 const COFFEE = join(import.meta.dirname, '../../../../docs/spec-agent/outputs/stand-in-2027-01-02/coffee-preorder/book/records.json');
-const coffee = (): AppModel => convertBook(bookSchema.parse(JSON.parse(readFileSync(COFFEE, 'utf8'))), { bookHash: 'x', answers: { country: 'IN', currency: 'INR' }, assets: {} }).model;
+const PLANTS = join(import.meta.dirname, '../../../../docs/spec-agent/outputs/golden-2027-01-01/plant-shop/book/records.json');
+const converted = (book: string): AppModel => convertBook(bookSchema.parse(JSON.parse(readFileSync(book, 'utf8'))), { bookHash: 'x', answers: { country: 'IN', currency: 'INR' }, assets: {} }).model;
 
 const loose = (names: string[]): string => names.map((n) => `export declare const ${n}: any;`).join('\n');
 const AROUND = {
@@ -62,9 +63,10 @@ function handed(required: boolean): AppModel {
 }
 
 describe('the practice screens under the type checker', () => {
-  it('the reference app and the six coffee screens have no mistake in them', () => {
+  it('the reference app, the six coffee screens and the ten of the plant shop have no mistake in them', () => {
     expect(problems(referenceModel())).toEqual([]);
-    expect(problems(coffee())).toEqual([]);
+    expect(problems(converted(COFFEE))).toEqual([]);
+    expect(problems(converted(PLANTS))).toEqual([]);
   });
 
   it.each([true, false])('a choice goes from page to page with its own values (needed: %s)', (required) => {

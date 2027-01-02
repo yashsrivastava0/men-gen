@@ -26,7 +26,7 @@ export const journeyRecord = z.strictObject({
 });
 export const fieldRecord = z.strictObject({
   name: s, type: fieldType, book_type: s, required: z.boolean(), many: z.boolean(), choices: list, refers_to: s, unit: s,
-  limits: s, means: s, written_by: s, seen_by: s, formula: s, example: s, by,
+  limits: s, means: s, written_by: s, seen_by: s, formula: s, example: s, fill: z.unknown().optional(), by,
 });
 export const thingState = z.strictObject({ name: s, label: s, means: s, start: z.boolean(), final: z.boolean() });
 export const thingMove = z.strictObject({ id: s, from: s, to: s, who: s, by: s, others_see: s, message: s });

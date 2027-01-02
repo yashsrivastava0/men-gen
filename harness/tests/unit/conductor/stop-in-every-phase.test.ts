@@ -22,7 +22,7 @@ async function until(l: Life, phase: string): Promise<boolean> {
 
 describe('a build that is ended in the middle of a phase', () => {
   for (const phase of ['2a', '2b', '3', '4', '5', '7']) {
-    it.each(['pause', 'stop', 'kill'] as const)(`phase ${phase}: %s, then resume`, async (how) => {
+    it.each(['pause', 'cut', 'stop', 'twice', 'kill'] as const)(`phase ${phase}: %s, then resume`, async (how) => {
       const whole = live(newDisk());
       await play(whole);
       const disk = newDisk();
@@ -32,7 +32,21 @@ describe('a build that is ended in the middle of a phase', () => {
       expect(await until(first, phase), 'somebody works in this phase').toBe(true);
       expect(disk.build.paused_because, 'an answered question is no reason any more').toBeNull();
       if (how === 'kill') first.die();
-      else {
+      else if (how === 'cut') { // Ctrl+C once: what workers do is waited for, the checks that code makes are not
+        await drive(first, first.conductor.act({ do: 'pause' }));
+        let over = false;
+        void first.conductor.start().then(() => { over = true; });
+        for (let i = 0; i < 4000 && !over && !first.conductor.onlyChecks(); i += 1) { await new Promise((r) => setImmediate(r)); await first.clock.advance(500); }
+        expect(over || first.conductor.onlyChecks()).toBe(true);
+        expect(disk.build.status).toBe('paused');
+        first.die();
+      }
+      else if (how === 'twice') { // Ctrl+C twice: the command ends as soon as the stop is said, not when it is done
+        await drive(first, first.conductor.act({ do: 'pause' }));
+        await drive(first, first.conductor.act({ do: 'stop' }));
+        disk.build.status = 'stopping';
+        first.die();
+      } else {
         await drive(first, first.conductor.act({ do: how }));
         await drive(first, first.conductor.start());
         expect(disk.build.status).toBe(how === 'stop' ? 'stopped' : 'paused');

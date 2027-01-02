@@ -1,5 +1,16 @@
 # Status of the coding harness
 
+## Phase 6: the first real app, 2027-01-02 (cloud, Meta's models)
+
+**App generation works up to a tapped and working app of 6 screens.** The whole account, item by item, with the cost and the owner's commands: [PHASE-6-REPORT.md](PHASE-6-REPORT.md).
+
+| | Seen with a real model |
+| --- | --- |
+| Book to screens, nobody helping | 6 of 6, no placeholder, 33 minutes, USD 0.63; with review and journeys 57 minutes, USD 1.03 |
+| The app in a browser | 25 of 25 screens and states, light and dark; 8 of 8 journeys |
+| Preview, database, restart, going back a version, three wishes | on the run before it, which was repaired while it ran |
+| **Not seen** | one untouched run to the very end; a text, a colour and a new field by chat; an app with a sign-in; more than 8 screens; a phone |
+
 ## Phase 1 of five: context, 2027-01-01 (Mac, Claude)
 
 No model call was made. 1107 unit tests passed, 31 skipped, 1 failed (a gate test that waits 8 seconds, on a busy machine; passed 3 of 3 alone). Types and layers clean.

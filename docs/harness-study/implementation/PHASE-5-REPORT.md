@@ -19,7 +19,7 @@ app. Backend on a real database, change wishes, going back, dark theme and large
 
 | Fault | Cause | Now |
 | --- | --- | --- |
-| Settings shows "Saved." before anything is pressed | a code-made check demanded it | fixed (D-544), not seen in a new live build |
+| Settings shows "Saved." before anything is pressed | a code-made check demanded it | fixed (D-547), not seen in a new live build |
 | The week's list always shows the week of one fixed Monday | the writer read the book's `fixed.monday` as a constant date | prompt says to work dates out from today; not seen live |
 | A grey button is captioned "Hidden. …" | the stand-in book writes an instruction where the user's words go | open: agent 3 should not, or the screen should hide it |
 | The Kind filter is an empty text box | the book gives the choices only as a sentence | open |
@@ -202,7 +202,7 @@ Committed, offline tests only; no real model has run them.
 - H, partly: every fault found in the real books was in how agent 3 printed them, and the printing is fixed. **No real
   book on disk passes yet.** Left: one button does two writes (`SCR-004.reminder_yes`); nothing gives
   `Phone.device_token` or `Phone.locked_until`. That needs a new agent 3 run, which this phase did not do.
-  (Phase 6: all three are now mended on agent 3's side, offline, D-542. A live book still has to show it:
+  (Phase 6: all three are now mended on agent 3's side, offline, D-545. A live book still has to show it:
   [make-an-app](../../runbooks/make-an-app.md), "On Meta".)
 - O4, done: a 10-screen plant shop in `docs/spec-agent/outputs/golden-2027-01-01/plant-shop/`, with its pass list.
   `check` says Ready. Not built yet. Its plant photos need `PEXELS_API_KEY`; without it every plant shows a stand-in.

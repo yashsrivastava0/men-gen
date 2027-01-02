@@ -6,4 +6,6 @@ export const clock = { now: c.now, serverNow: c.serverNow, today: c.today, ms: c
 export const enterScreen = (): (() => void) => scopes.enter();
 /** For the shell: the screen was left for good; shared values the book empties then are emptied. */
 export const screenLeft = (sharedNames: string[]): void => runtime.shared.happened('screen_left', { names: sharedNames });
+/** For the ready parts: a timer that does not end with the page that happens to be in front. */
+export const partTimer = scopes.lasting;
 export const trackMotion = runtime.idle.trackMotion;

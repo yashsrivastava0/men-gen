@@ -4,7 +4,7 @@ import type { FieldRecord } from '../../contracts/index.ts';
 import { fieldRecord } from '../schema-records.ts';
 import { ASKERS, close, EDITORS, find, operation, refuse, same, text, type Operation } from './draft.ts';
 
-const values = fieldRecord.omit({ by: true, name: true }).partial().strict();
+const values = fieldRecord.omit({ by: true, name: true, fill: true }).partial().strict();
 export const newField = values.extend({ name: text.min(1), type: fieldRecord.shape.type }).strict();
 export function fullField(f: z.infer<typeof newField>, by: string): FieldRecord {
   return { book_type: f.type, required: false, many: false, choices: [], refers_to: '', unit: '', limits: '', means: '', written_by: '', seen_by: '', formula: '', example: '', ...f, by };
@@ -28,7 +28,9 @@ export const fieldOps: Operation[] = [
       }
       if (record.required && fill === undefined) refuse('bad_args', `${thing}.${field.name} is required, but rows that exist have no value for it. Make it optional, or give \`fill\`.`);
       if (record.type === 'choice' && !record.choices.length) refuse('bad_args', `${thing}.${field.name} is a choice: list its \`choices\`.`);
-      t.fields[field.name] = record;
+      const relative = typeof fill === 'string' && /^@(day|moment)/.test(fill);
+      if (relative) refuse('bad_args', `\`fill\` goes into rows people saved too, so it is a plain value, such as ${field.type === 'moment' ? '2027-01-02T09:00:00Z' : '2027-01-02'}, not "${String(fill)}".`);
+      t.fields[field.name] = fill === undefined ? record : { ...record, fill }; // the step for saved rows writes it (generators/data/seeds)
       t.field_order.push(field.name);
       if (fill !== undefined) for (const row of d.model.demo.rows) if (row.thing === thing) row.values[field.name] ??= fill;
       d.touch(`${thing}.${field.name}`);

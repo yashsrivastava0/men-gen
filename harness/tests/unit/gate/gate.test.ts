@@ -1,7 +1,7 @@
 import { readFile, readdir, readlink } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TaskRecord } from '../../../src/contracts/index.ts';
-import { exists, openTests } from '../../../src/core/index.ts';
+import { HarnessError, exists, openTests } from '../../../src/core/index.ts';
 import { formBatch } from '../../../src/gate/batch.ts';
 import { createGate, type CrashPoint } from '../../../src/gate/index.ts';
 import { SCREENS, all, git, put, world, type World } from './world.ts';
@@ -66,6 +66,19 @@ describe('a batch (design 4.12)', () => {
     const t = await w.screenTask('SCR-1', 'SKIP');
     const [v] = await all(w, [t]);
     expect([v!.verdict, v!.text.startsWith('did-not-run'), t.done_failures, t.status, w.calls.moves]).toEqual(['did-not-run', true, 0, 'blocked', 0]);
+  });
+  test('a screen nobody could write a test for is published as not proven; one whose tests could not run is not', async () => {
+    const real = w.deps.trials.runTests;
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, results: run.results.map((x) => ({ ...x, message: 'did-not-run: no starting state typical for SCR-1.' })) };
+    };
+    const [v] = await all(w, [await w.screenTask('SCR-1', 'SKIP')]);
+    expect([v!.verdict, v!.text]).toEqual(['pass', expect.stringContaining('not proven by tests: nobody could write one for SCR-1')]);
+    // the files of its tests are there, so that they did not run is a fault of the machine
+    const tests = await w.task('SCR-2', { 'tests/SCR-2/screen.spec.ts': 'x' }, { role: 'test-writer', lease: ['tests/SCR-2/'] });
+    const both = await all(w, [tests, await w.screenTask('SCR-2', 'SKIP')]);
+    expect(both[1]!.verdict).toBe('did-not-run');
   });
   describe('a machine fault while publishing', () => {
     test('once: the same tasks go again and pass, without a try', async () => {
@@ -178,6 +191,16 @@ describe('a batch (design 4.12)', () => {
     const [only] = await all(w, [await w.task('SCR-1', { 'tests/SCR-1/states/typical.json': '{"base":"typical"}' }, { role: 'test-writer', lease: ['tests/SCR-1/'] })]);
     expect([only!.verdict, w.calls.tests - before]).toEqual(['pass', 0]);
   });
+  test('demo rows the app cannot start with go back to their writer with the reason; they are no fault of the machine', async () => {
+    const serve = w.deps.trials.serve;
+    w.deps.trials.serve = async (app, o) => {
+      if (app.dir === w.paths.staging) throw new HarnessError('app_data', 'Booking b-11 points with "flat" at Flat flat-6, which does not exist');
+      return serve(app, o);
+    };
+    const [verdict] = await all(w, [await w.task(null, { 'shared/demo/index.ts': 'export const extra = {};' }, { role: 'data', lease: ['shared/demo/'] })]);
+    expect(verdict!.verdict).toBe('fail');
+    expect(verdict!.text).toContain('points with "flat" at Flat flat-6, which does not exist');
+  });
   test('backend tasks are judged one at a time, each on a new database', async () => {
     const serve = w.deps.trials.serve;
     const open = new Set<string>(), found: string[][] = [];
@@ -226,6 +249,17 @@ describe('a batch (design 4.12)', () => {
     expect((await tables()).verdict).toBe('pass');
     message = 'the browser was closed';
     expect(await tables()).toMatchObject({ verdict: 'did-not-run', text: expect.stringContaining('did not run on the pg store') });
+  });
+  test('a screen nobody could write a test for does not keep the tables out', async () => {
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    w.mem.tasks[0]!.status = 'done';
+    const real = w.deps.trials.runTests;
+    w.deps.trials.runTests = async (r, o) => {
+      const run = await real(r, o);
+      return { ...run, verdict: 'did-not-run', results: run.results.map((x) => ({ ...x, verdict: 'did-not-run', message: 'did-not-run: no starting state typical for SCR-1.' })) };
+    };
+    const tables = async (text: string) => (await all(w, [await w.task(null, { 'backend/generated/schema.ts': text }, { role: 'backend', area: 'tables', lease: ['backend/generated/'] })]))[0]!;
+    expect((await tables('one')).verdict).toBe('pass');
   });
   describe('a screen whose own tests are all that fails', () => {
     const many = (passes: () => number, total = 10) => {
@@ -421,4 +455,18 @@ describe('publication and recovery (design 4.14)', () => {
       expect(await git(w.paths.live, 'tag')).toBe('v1\nv2\nv3');
     });
   }
+  test('a house rule that is younger than a version does not keep a person from it, a type error does', async () => {
+    w.mem.build.phase = 'preview1';
+    await w.gate.startPreview();
+    await all(w, [await w.screenTask('SCR-1', 'good')]);
+    const found = (name: 'house' | 'types', check: string) => async () => ({
+      verdict: 'fail' as const, text: '', steps: [{ name, verdict: 'fail' as const, ms: 1, problems: [{ check, file: 'frontend/screens/SCR-1/Screen.tsx', line: 1, symbol: null, message: 'not so' }] }],
+    });
+    w.deps.checks.whole = found('types', 'TS2322');
+    await expect(w.gate.restore('v1', 'keep')).rejects.toThrow('v1 does not start any more, so nothing was changed: not so');
+    expect(w.mem.build.app_version).toBe('v2');
+    w.deps.checks.whole = found('house', 'HR-34');
+    expect((await w.gate.restore('v1', 'keep')).app_version).toBe('v3');
+    expect(await w.live('frontend/screens/SCR-1/Screen.tsx')).toBe('empty');
+  });
 });

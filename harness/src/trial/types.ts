@@ -21,4 +21,6 @@ export interface Switches {
   go(route: string, values?: Record<string, unknown>): void;
   signInAs(user: string | null): Promise<void>;
   look(o: { dark?: boolean; largeText?: boolean; reducedMotion?: boolean; effects?: boolean }): void;
+  /** the clock of the app; not there in an app of an older template */
+  clock?: { advance(ms: number): Promise<void> };
 }

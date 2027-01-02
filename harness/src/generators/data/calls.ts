@@ -1,8 +1,8 @@
 /** Calls: the call table, their types and Zod schemas, and the server's registry (design 2.7, 3.2, 3.5). */
 import type { AppModel, CallField, CallRecord } from '../../contracts/index.ts';
-import { signsIn } from '../../core/index.ts';
+import { personIn, signsIn, wholeRow } from '../../core/index.ts';
 import { block, compare, doc, file, fileName, ident, ordered, property, quote, sortedEntries, union, importLine } from '../shared/text.ts';
-import { thingBehind, typeOf, wholeRow, zodOf, type Shape } from './fields.ts';
+import { thingBehind, typeOf, zodOf, type Shape } from './fields.ts';
 
 type Fields = Record<string, CallField>;
 interface Node { name: string; field: CallField; children: Node[] }
@@ -102,7 +102,7 @@ export function callOutputs(model: AppModel, out: Map<string, string | Uint8Arra
 
 function callFile(model: AppModel, rows: [string, CallRecord][]): string {
   const specs = Object.fromEntries(rows.map(([name, call]) => [name, {
-    name, id: call.id, method: call.method, path: call.path, pathFields: pathFields(call.path), area: call.area, signIn: call.sign_in, signsIn: signsIn(model, name) || undefined,
+    name, id: call.id, method: call.method, path: call.path, pathFields: pathFields(call.path), area: call.area, signIn: call.sign_in, signsIn: signsIn(model, name) || undefined, personIn: personIn(model, name) ?? undefined,
     roles: call.who.map((who) => model.roles[who]?.name ?? who), writes: call.writes, repeat: call.repeat, keyField: call.repeat === 'key' ? call.key_field : '',
     timeLimitMs: call.time_limit_ms, live: call.live, refreshMs: call.refresh_ms, reloads: call.reloads,
     errors: Object.fromEntries(sortedEntries(call.errors).map(([code, error]) => [code, error.status])),

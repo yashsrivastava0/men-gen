@@ -28,6 +28,9 @@ export function calls(scope: Scope): Record<string, CallRecord> {
   });
 }
 
+/** Names of a number of things. */
+const COUNT = /(^|_)(count|number_of_\w+|how_many\w*)$/;
+
 /**
  * Key of a field: its whole path ("tasks.title"); `of` is the key of its parent. The name is the last piece.
  * `answer`: a value typed as a thing ("bookings: Booking, many") is whole rows of it, so its fields are listed under it
@@ -44,9 +47,11 @@ function fields(scope: Scope, values: BookCall['ins'], answer = false): { record
     const key = of ? `${of}.${v.name}` : v.name;
     const spelled = values.some((x) => x.of === v.name);
     const thing = answer && !spelled ? scope.book.things.find((t) => t.name === v.type) : undefined;
+    // `closed_report_count: id of Report`: the book points at what is counted, and the value is a number
+    const counts = v.type === 'id' && !v.many && !spelled && COUNT.test(v.name);
     record[key] = {
-      type: spelled || thing ? 'record' : fieldType(v.type), book_type: v.type, required: v.required,
-      many: v.many || v.type === 'list', ref: v.ref, of, means: v.means, with_error: v.with_error, choices: choicesOf(scope, v.ref),
+      type: spelled || thing ? 'record' : counts ? 'whole_number' : fieldType(v.type), book_type: v.type, required: v.required,
+      many: v.many || v.type === 'list', ref: counts ? '' : v.ref, of, means: v.means, with_error: v.with_error, choices: choicesOf(scope, v.ref),
     };
     // straight under this value's own key: a field of the thing may have the name of another value
     for (const f of thing?.fields ?? []) {

@@ -6,7 +6,7 @@ import { screensInOrder } from './places.ts';
 
 /** `SCR-006.done` whether the model's key is `done` or already the full ID. */
 export function fullId(owner: string, key: string): string {
-  return key === owner || key.startsWith(`${owner}.`) || /^SCR-\d+\./.test(key) ? key : `${owner}.${key}`;
+  return key === owner || key.startsWith(`${owner}.`) || /^SCR-[A-Z]?\d+\./.test(key) ? key : `${owner}.${key}`;
 }
 
 export interface ScreenIds { root: string; parts: string[]; inputs: string[]; actions: string[]; messages: string[]; moments: string[] }
@@ -20,7 +20,7 @@ export function idsOf(screen: ScreenModel): ScreenIds {
     inputs: full(ordered(screen.inputs, screen.order.inputs)),
     actions: full(actions),
     messages: [...new Set([...full(ordered(screen.inputs, screen.order.inputs)).map((input) => `${input}.error`), ...actions.flatMap((key) => messagesOf(screen, key))])],
-    moments: sortedKeys(screen.moments).map((key) => (/^SCR-\d+\./.test(key) ? key : `${screen.id}.m.${key.replace(/^m\./, '')}`)),
+    moments: sortedKeys(screen.moments).map((key) => (/^SCR-[A-Z]?\d+\./.test(key) ? key : `${screen.id}.m.${key.replace(/^m\./, '')}`)),
   };
 }
 

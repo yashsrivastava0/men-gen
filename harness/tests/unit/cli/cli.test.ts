@@ -45,6 +45,14 @@ describe('exit numbers', () => {
       expect(await run(argv, ctx), argv.join(' ')).toBe(5);
     }
   });
+  it('a country or currency that does not exist is refused, before it gets into an app', async () => {
+    result = 'ready';
+    for (const [option, value, say] of [['--country', 'XX', 'no country with the code XX'], ['--country', 'uk', 'no country with the code UK'], ['--currency', 'INX', 'no currency with the code INX']] as const) {
+      expect(await run(['check', join(dir, 'book'), option, value], ctx)).toBe(5);
+      expect(lines.join('\n')).toContain(say);
+    }
+    expect(await run(['check', join(dir, 'book'), '--country', 'gb', '--currency', 'gbp'], ctx)).toBe(0);
+  });
   it('help gives 0, a waiting build 3, a paused one 4', async () => {
     expect(await run([], ctx)).toBe(0);
     demo.snapshot.build.status = 'needs_user';

@@ -113,7 +113,7 @@ export async function makeParts(o: PartsInput): Promise<Parts> {
     return additionModels({ book: join(paths.live, 'spec'), additions: folders, bookHash, answers, paths, config });
   });
   // on the database a change of the data needs its next migration, or it is held and never published
-  const changes = createChanges({ ...forChanges, additions, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
+  const changes = createChanges({ ...forChanges, additions, plugins: { toolsFor: (role) => plugins.toolsFor(role) }, migrate: (model, dir, more) => tables.migrate(model, dir, more) });
   const doneGate = routeDone(gate, changes, state); // a task inside a user's change is judged on the change copy (design 4.10)
   const pictures = createPictures({ paths, config, clock, state, env });
   // MCP servers of the settings; started from the harness folder, so a path in `command` is read from there

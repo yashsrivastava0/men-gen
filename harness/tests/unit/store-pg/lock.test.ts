@@ -34,3 +34,15 @@ it('the lock of a killed process that was not collected yet is taken over; the l
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+it('the lock of a process that is just ending is taken over a moment later', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'mde-lock-'));
+  const holder = spawn('sleep', ['0.3'], { stdio: 'ignore' });
+  try {
+    writeFileSync(join(folder, 'store.lock'), String(holder.pid));
+    lockFolder(folder)();
+  } finally {
+    holder.kill('SIGKILL');
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

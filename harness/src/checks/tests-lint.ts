@@ -13,7 +13,7 @@ import { dotted, isStringy, openSource, walk } from './source.ts';
 import { stateProblems } from './state-shape.ts';
 import { onlyByTouch, showsSaved } from './typed/index.ts';
 
-const LINE = /\b((?:SCR|FLW)-\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-\d+)/g;
+const LINE = /\b((?:SCR|FLW)-[A-Z]?\d+(?:\.\w+)*|(?:RUL|T|MSG)-\w+|EVW\.\w+|OP-[A-Z]?\d+)/g;
 
 function bookLines(model: AppModel): { lines: Set<string>; ids: Set<string> } {
   const lines = new Set<string>([...Object.keys(model.rules), ...Object.keys(model.everywhere), ...Object.keys(model.messages), ...Object.values(model.calls).map((c) => c.id)]);
@@ -71,7 +71,20 @@ function fitting(model: AppModel, made: ts.CallExpression, title: string, screen
 
 // what a world, its calls, a phone and a part on it answer later
 const LATER = /^(data|call|screen|now|innerText|textContent|inputValue|count|isVisible|isHidden|isEnabled|isDisabled|isChecked|getAttribute|allInnerTexts|allTextContents|evaluate)$/;
-const answersLater = (e: ts.Expression): boolean => ts.isCallExpression(e) && ts.isPropertyAccessExpression(e.expression) && LATER.test(e.expression.name.text);
+/** `helpers`: the async functions this file declares itself, such as `const blocked = async (user) => world.as(user).call(..)`. */
+const answersLater = (e: ts.Expression, helpers: ReadonlySet<string>): boolean => ts.isCallExpression(e)
+  && (ts.isPropertyAccessExpression(e.expression) ? LATER.test(e.expression.name.text) : ts.isIdentifier(e.expression) && helpers.has(e.expression.text));
+function asyncHelpers(source: ts.SourceFile): Set<string> {
+  const out = new Set<string>();
+  const late = (n: ts.Node): boolean => (ts.canHaveModifiers(n) ? ts.getModifiers(n) ?? [] : []).some((m) => m.kind === ts.SyntaxKind.AsyncKeyword);
+  const see = (n: ts.Node): void => {
+    if (ts.isFunctionDeclaration(n) && n.name && late(n)) out.add(n.name.text);
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && ts.isArrowFunction(n.initializer) && (late(n.initializer) || (!ts.isBlock(n.initializer.body) && answersLater(n.initializer.body, out)))) out.add(n.name.text);
+    ts.forEachChild(n, see);
+  };
+  see(source);
+  return out;
+}
 
 /** `{ ok: true, value: true }`: the one value written where the answer stands. */
 function bareAnswer(e: ts.Expression): string | null {
@@ -91,6 +104,13 @@ function searchedByFields(n: ts.CallExpression): string | null {
 }
 
 /** A row has no ID of its own: it is named by the button in it. */
+/** The ID a test asks for, also when the end is put in: `SCR-005.row:${order.id}` and 'SCR-005.row:' + order.id. Only what stands before the colon is the book's. */
+function idText(arg: ts.Expression): string {
+  if (isStringy(arg)) return arg.text;
+  const start = ts.isTemplateExpression(arg) ? arg.head.text : ts.isBinaryExpression(arg) && isStringy(arg.left) ? arg.left.text : '';
+  return start.includes(':') ? start : '';
+}
+
 function rowHint(model: AppModel, id: string): string {
   const screen = model.screens[id.split(':')[0]!.split('.')[0]!];
   const buttons = screen && id.includes(':') ? rowButtons(screen) : [];
@@ -128,21 +148,23 @@ export async function lintTests(appDir: string, model: AppModel, screen: string 
     const loads: { line: number; at: string; name: string; pos: number }[] = [];
     const moves: number[] = [];
     const tests: { from: number; to: number }[] = [];
+    const helpers = asyncHelpers(file.sf);
     walk(file.sf, (n) => {
       if (ts.isStringLiteral(n) && ts.isImportDeclaration(n.parent) && /(^|\/)(frontend|app|shared\/(calls|rules))\//.test(n.text) && /^tests\/(SCR|journeys)/.test(path)) say(path, file.line(n), "A screen test may not reach into the app's code. Use world and phone.");
       if (!ts.isCallExpression(n)) return;
       const name = dotted(n.expression);
       const last = ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : name;
       const arg = n.arguments[0];
-      if (name === 'expect' && arg && answersLater(arg) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
+      if (name === 'expect' && arg && answersLater(arg, helpers) && !(ts.isPropertyAccessExpression(n.parent) && /^(resolves|rejects)$/.test(n.parent.name.text))) say(path, file.line(n), `expect looks at a promise here, so it can never pass: write expect(await ${arg.getText().slice(0, 60)}).`);
       if (/^(toMatchObject|toEqual|toStrictEqual)$/.test(last) && arg && bareAnswer(arg)) say(path, file.line(n), `The value of an answer is an object with the names the call gives back: value: { <name>: ${bareAnswer(arg)} }.`);
       const searched = searchedByFields(n);
       if (searched) say(path, file.line(n), `This may find a row that was there before. Take the new one from world.added('${searched}'), and a known one by its ID: world.data('${searched}', '<id>').`);
       if (/^(test|it|describe|test\.describe)\.(only|skip|fixme|todo|fail)$/.test(name)) say(path, file.line(n), `${name} is not allowed. Every test runs.`);
       if (/^(waitForTimeout|setTimeout|sleep)$/.test(last)) say(path, file.line(n), `${last} waits a fixed time. Wait for a thing with expect, or use world.idle() or world.clock.advance().`);
       if (/^(toHaveClass|toHaveCSS|toHaveScreenshot|toMatchSnapshot|toMatchInlineSnapshot)$/.test(last)) say(path, file.line(n), `${last} judges the look, not what the book says. Check a text, an ID or a value.`);
+      const id = last === 'id' && arg ? idText(arg) : '';
+      if (/^SCR-/.test(id) && !ids.has(id.split(':')[0]!)) say(path, file.line(n), `"${id}" is not an ID of a sheet.${rowHint(model, id)}`, id);
       if (arg && isStringy(arg)) {
-        if (last === 'id' && /^SCR-/.test(arg.text) && !ids.has(arg.text.split(':')[0]!)) say(path, file.line(n), `"${arg.text}" is not an ID of a sheet.${rowHint(model, arg.text)}`, arg.text);
         // a screen's tests run while it is built: a part of a screen built later is never there
         const at = arg.text.split(':')[0]!;
         const other = at.split('.')[0]!;

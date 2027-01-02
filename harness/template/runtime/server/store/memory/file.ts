@@ -51,7 +51,7 @@ export function lockFolder(folder: string): () => void {
     try { writeFileSync(path, `${process.pid} ${bornAt(process.pid)}`.trim(), { flag: 'wx' }); return () => rmSync(path, { force: true }); }
     catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error; }
     const [pid = 0, born = 0] = readFileSync(path, 'utf8').split(' ').map(Number);
-    if (isAlive(pid) && !isAnother(pid, born)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
+    if (isHeld(pid, born)) throw new StoreError('in_use', `process ${pid} already uses ${folder}. Stop it, or give another folder`);
     rmSync(path, { force: true });
   }
   throw new StoreError('in_use', `${folder} was taken by another process at the same moment`);
@@ -65,6 +65,13 @@ function bornAt(pid: number): number {
   try { return Number(readFileSync(`/proc/${pid}/stat`, 'utf8').split(')').at(-1)!.trim().split(' ')[19]) || 0; } catch { return 0; }
 }
 const isAnother = (pid: number, born: number): boolean => born > 0 && bornAt(pid) > 0 && bornAt(pid) !== born;
+const ENDS_WITHIN_MS = 1000;
+/** A process that was just killed lives on for a moment: an app that is killed and started again at once waits for that. */
+function isHeld(pid: number, born: number): boolean {
+  const holds = (): boolean => isAlive(pid) && !isAnother(pid, born);
+  for (const since = Date.now(); pid !== process.pid && holds() && Date.now() - since < ENDS_WITHIN_MS;) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  return holds();
+}
 function isAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0 || isZombie(pid)) return false;
   try { process.kill(pid, 0); return true; } catch (error) { return (error as NodeJS.ErrnoException).code === 'EPERM'; }

@@ -131,7 +131,13 @@ function maxUsdOf(value: string | undefined): number | null {
 function code(value: string | undefined, length: number, name: string): string | null {
   if (value === undefined) return null;
   if (!new RegExp(`^[A-Za-z]{${length}}$`).test(value)) throw new UsageError(`--${name} is a code of ${length} letters.`);
-  return value.toUpperCase();
+  const upper = value.toUpperCase();
+  // a mistyped code would go into every price and phone number of the app; "UK" is not the code of a country, "GB" is
+  const known = name === 'country'
+    ? new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' }).of(upper) !== undefined && new Intl.Locale(`en-${upper}`).region === upper
+    : Intl.supportedValuesOf('currency').includes(upper);
+  if (!known) throw new UsageError(`There is no ${name} with the code ${upper}. For India it is ${name === 'country' ? 'IN' : 'INR'}, for Germany ${name === 'country' ? 'DE' : 'EUR'}.`);
+  return upper;
 }
 function portOf(value: string | undefined): number | null {
   if (value === undefined) return null;

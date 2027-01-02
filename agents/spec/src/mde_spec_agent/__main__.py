@@ -234,7 +234,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
         _err(f"the run failed: {exc.__class__.__name__}: {exc}")
         return EXIT_FAILED
     _print_summary(result)
-    return EXIT_OK
+    status = result.get("status") if isinstance(result, dict) else getattr(result, "status", None)
+    return EXIT_FAILED if status == "awaiting_g2" else EXIT_OK  # the builder would refuse it
 
 
 async def _await(awaitable: Any) -> Any:

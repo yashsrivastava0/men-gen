@@ -27,6 +27,7 @@ test('look, tap and logs on one slot', { timeout: 50_000 }, async () => {
     const seen = await f.trials.look({ ...at, screen: 'SCR-001', device: 'web-small' });
     expect(seen.text).toMatch(/^look: SCR-001, state typical, web-small/);
     expect(seen.text).toContain('SCR-001.title "Hello"');
+    expect(seen.text).toContain('SCR-001.late "Getting the list"'); // what stands in after 300 ms is in the picture, although the clock stands still
     expect(seen.text).toContain('SCR-001.add button "Add"'); // the words on it: a button's `value` is empty
     expect(seen.text).toContain('word broken over two lines in SCR-001.narrow: "Collected" has too little room');
     expect(seen.text).toContain('SCR-001.row "A row"'); // a list item's `value` is a number
