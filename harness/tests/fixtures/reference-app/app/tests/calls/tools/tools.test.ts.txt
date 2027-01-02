@@ -10,8 +10,8 @@ afterAll(async () => { await world?.end(); });
 const borrow = (user: string, tool_id: string, days: number, send_key = 'k-1') => world.as(user).call('borrowTool', { tool_id, days, note: '', send_key });
 
 test('OP-06 borrowTool lends the tool to who asks, until today plus the days', async () => {
-  expect(await borrow('person-ada', 'tool-drill', 3)).toMatchObject({ ok: true });
   // 20 April plus 3 days
+  expect(await borrow('person-ada', 'tool-drill', 3)).toMatchObject({ ok: true, value: { tool: { back_on: '2027-04-23' } } });
   expect(await world.data('Tool', 'tool-drill')).toMatchObject({ state: 'lent', lent_to: 'person-ada', back_on: '2027-04-23' });
 });
 

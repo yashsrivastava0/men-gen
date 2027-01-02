@@ -136,8 +136,9 @@ function judging(task: TaskRecord): string {
   return [
     '# Judging a test that exists',
     'Read the book line, then the test and its starting state. If both are right, change nothing and call done: say in summary why, with the book line. That is a full answer.',
+    folder.startsWith('tests/calls/') ? 'The form of an answer is not open: it stands in the line of the call and is made by code. `-> { favourite }` answers { ok: true, value: { favourite: true } }. A test that expects another form can never pass: it is wrong, change it.' : '',
     `A check named TC-.. is made by code (${folder}/typed.spec.ts) and nobody edits it. What you can change is what it reads: the starting states in ${folder}/states/ (typical.json, <button>.json, <mode>.json, data-*.json). If the states are right and the check still asks for something the book does not say, say exactly that in summary.`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 /** The files of the job's folders as they stand, when together they are small. */

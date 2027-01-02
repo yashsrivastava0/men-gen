@@ -49,8 +49,9 @@ export async function startCalls(first: StartingState = { base: 'typical' }, opt
   }).catch(async (error: unknown) => { await end(); throw error; });
 
   const { clock, url: _url, ...link } = serverLink(`http://127.0.0.1:${port}`);
+  // the rows the test was written for: more demo data, made at the same time or later, must not change a count or a highest number
   const load = async (state: StartingState) => {
-    const id = await link.load(state);
+    const id = await link.load({ ...state, of_book: true });
     await clock(state.now ? { set: state.now, hold: true } : { hold: true });
     return id;
   };

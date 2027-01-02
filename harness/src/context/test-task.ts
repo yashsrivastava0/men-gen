@@ -44,7 +44,7 @@ function thingsOf(model: AppModel, calls: string[]): string[] {
 }
 
 /** The everyday rows, one line each: a test needs their IDs and figures. */
-function rows(model: AppModel, calls: string[]): string {
+function rows(model: AppModel, calls: string[], ofCalls: boolean): string {
   let room = ROWS_ROOM;
   const lines = thingsOf(model, calls).flatMap((thing) => {
     const all = model.demo.rows.filter((r) => r.thing === thing && r.set === 'typical');
@@ -59,7 +59,7 @@ function rows(model: AppModel, calls: string[]): string {
     return out.length ? [`${thing}:`, ...out] : [];
   });
   if (!lines.length) return '';
-  return `# The rows of the base "typical" (day+0 is the day of \`now\`)\n${fence('the build book', 'demo rows', lines.join('\n'))}`;
+  return `# The rows of the base "typical" (day+0 is the day of \`now\`)\n${ofCalls ? 'These are all: tests/calls is given no others.' : 'More may stand beside them (shared/demo/index.ts): never write down how many rows there are or which number is the highest, work it out from world.data.'}\n${fence('the build book', 'demo rows', lines.join('\n'))}`;
 }
 
 export function forTests(task: TaskRecord, model: AppModel): string[] {
@@ -70,6 +70,6 @@ export function forTests(task: TaskRecord, model: AppModel): string[] {
   const shown = calls.length ? calls : [...new Set(screens.flatMap((id) => callsOf(model, model.screens[id]!)))].sort();
   return [
     rules.length ? `# The rules these calls keep\n${fence('the build book', 'rules', rules.flatMap((id) => ruleText(model, id)).join('\n'))}` : '',
-    rows(model, shown),
+    rows(model, shown, calls.length > 0),
   ].filter(Boolean);
 }

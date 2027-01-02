@@ -262,12 +262,15 @@ export function createRequests(deps: ChangesDeps): RequestServiceMore {
     // who writes calls or rules disputes the tests of these, and the judge has to be able to change them
     const area = r.screen ? null : asker?.role === 'calls' && asker.area ? `calls/${asker.area}` : asker?.role === 'rules' ? 'rules' : 'journeys';
     const of = r.screen ?? (area === 'journeys' ? 'the journeys' : area === 'rules' ? 'the rules' : `the ${asker!.area} calls`);
+    // what the test was given in its last run: without it the judge reads only what the test means to do
+    const text = JSON.stringify(r.items);
+    const seen = state.faults().filter((f) => f.status === 'open' && f.screen === r.screen && f.check && text.includes(f.check)).map((f) => ({ test: f.check, expected: f.expected, got: f.got, message: f.message }));
     return {
       kind: 'tests', role: 'test-writer', screen: r.screen, area, priority: 0,
       lease: [`tests/${r.screen ?? area}/`], title: r.items.length > 1 ? `Are ${r.items.length} tests of ${of} right?` : `Is the test for ${nameOf(item)} right?`,
       brief: {
-        requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen },
-        goal: 'Judge the test against the book line only. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
+        requests: [r.id], strong: true, not_by: r.task, areas: [], dispute: { items: r.items, screen: r.screen, ...(seen.length ? { last_run: seen } : {}) },
+        goal: 'Judge the test against the book line only, and whether its last run could ever pass: a test that means the right thing and looks at the wrong row is wrong. Wrong: change it, same line number, and it must still fail on the placeholder. Right: leave it and say why in done.summary.',
       },
     };
   }

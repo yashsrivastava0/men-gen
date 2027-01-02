@@ -39,6 +39,14 @@ describe('the worlds of the checks made by code', () => {
     expect(named).toEqual([[2, "expect(await world.data('Drink'))."], [6, "expect(await phone.id('a').innerText())."]]);
   });
 
+  it('names an answer written as one bare value', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'lint-'));
+    put('tests/calls/tasks/tasks.test.ts', [
+      "test('OP-01 sets it', async () => {", "  expect(await add('a')).toMatchObject({ ok: true, value: true });", "  expect(await add('a')).toMatchObject({ ok: true, value: { favourite: true } });",
+      "  expect(await add('b')).toMatchObject({ ok: false, code: 'not_found' });", '});', ''].join('\n'));
+    expect((await lintTests(dir, model, null, null)).filter((p) => p.message.includes('value: { <name>: true }')).map((p) => p.line)).toEqual([2]);
+  });
+
   it('names a search for a new row among all rows, which finds an equal one of the demo data', async () => {
     dir = mkdtempSync(join(tmpdir(), 'lint-'));
     put('tests/SCR-003/screen.spec.ts', [
