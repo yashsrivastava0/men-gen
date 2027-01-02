@@ -1,4 +1,4 @@
-/** A question on the page (“Cancel this order?”) opens by a touch: the check of that mode presses first, and sends nothing on the way. */
+/** What the checks made by code do on the coffee app: a question on a page is opened by a touch first, and a number is set to one its field takes. */
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -28,4 +28,9 @@ it('presses what opens the question, never a button that sends something', () =>
 it('a page that loads or failed is looked at as it is', () => {
   expect(shown('loading')).not.toContain('await ready(');
   expect(shown('error')).not.toContain('await ready(');
+});
+
+it('sets a number to one the field takes', () => {
+  expect(typedSpec(model, 'SCR-003')).toContain('["SCR-003.pickup_in","15"]'); // 10 to 60, in steps of 5
+  expect(typedSpec(model, 'SCR-003')).not.toContain('["SCR-003.pickup_in","2"]');
 });

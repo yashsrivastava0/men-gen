@@ -3,7 +3,7 @@
  * A check whose starting state is missing skips itself with "did-not-run: …": it is never a pass.
  */
 import type { AppModel, InputRecord } from '../../contracts/index.ts';
-import { HarnessError, personThing } from '../../core/index.ts';
+import { HarnessError, personThing, rangeOf } from '../../core/index.ts';
 import { fullId } from '../deps.ts';
 import { knownIds } from '../house/acting.ts';
 import { typedHead } from './head.ts';
@@ -36,7 +36,10 @@ function sample(i: InputRecord): string | null {
   if (/\bdigits?\b/i.test(i.limits)) return '1234567890'.slice(0, Number(/(\d+)\D{0,12}digits?/i.exec(i.limits)?.[1] ?? 6));
   if (/^email$/i.test(i.type)) return '@email';
   if (/^phone/i.test(i.type)) return '+4915112345678';
-  if (/^(number|whole[_ ]number|money)$/i.test(i.type)) return '2';
+  if (/^(number|whole[_ ]number|money)$/i.test(i.type)) {
+    const range = rangeOf(i.limits); // the second value there is: the first may already stand in the field
+    return String(range && (range.min > 2 || range.max < 2 || range.step > 1) ? range.min + range.step : 2);
+  }
   return /^(text|long[_ ]text)$/i.test(i.type) ? 'Abc' : null;
 }
 

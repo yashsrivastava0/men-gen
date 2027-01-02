@@ -3,11 +3,15 @@ const MOST_STEPS = 24;
 
 export interface NumberRange { min: number; max: number; step: number }
 
-export function shortRange(type: string, limits: string): NumberRange | null {
-  if (!/^whole[ _-]?number$/i.test(type)) return null;
-  const ends = /(?:^|[^\d.,])(\d{1,4})\s*(?:to|-|–|—|up to)\s*(\d{1,4})(?![\d.,]*\d)/i.exec(limits);
+/** The ends and the step that the words of a limit name: "10 to 60, in steps of 5". */
+export function rangeOf(limits: string): NumberRange | null {
+  const ends = /(?:^|[^\d.,])(\d{1,7})\s*(?:to|-|–|—|up to)\s*(\d{1,7})(?![\d.,]*\d)/i.exec(limits);
   if (!ends) return null;
   const [min, max] = [Number(ends[1]), Number(ends[2])];
-  const step = Number(/steps? of (\d{1,3})/i.exec(limits)?.[1] ?? 1) || 1;
-  return max > min && (max - min) / step <= MOST_STEPS ? { min, max, step } : null;
+  return max > min ? { min, max, step: Number(/steps? of (\d{1,3})/i.exec(limits)?.[1] ?? 1) || 1 } : null;
+}
+
+export function shortRange(type: string, limits: string): NumberRange | null {
+  const range = /^whole[ _-]?number$/i.test(type) ? rangeOf(limits) : null;
+  return range && (range.max - range.min) / range.step <= MOST_STEPS ? range : null;
 }
