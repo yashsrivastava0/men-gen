@@ -3,7 +3,7 @@ import type { AppModel, ScreenModel } from '../../contracts/index.ts';
 import { needsOf } from '../../generators/app/routes.ts';
 import { placesOf } from './once.ts';
 import { demoSets } from './once.ts';
-import { personThing, scopeOf, stateField } from './sense.ts';
+import { personThing, scopeOf, seesAll, stateField } from './sense.ts';
 
 export interface Row { thing: string; values: Record<string, unknown> }
 export type Pick = (thing: string, not?: string | null) => Row | undefined;
@@ -33,7 +33,7 @@ export function demoPerson(model: AppModel, who: string[], not = '', alone = fal
   const visible = (thing: string, not: string | null = null): Row[] => {
     const record = model.things[thing];
     if (!record) return [];
-    const scope = scopeOf(model, thing);
+    const scope = seesAll(model, thing, who) ? null : scopeOf(model, thing);
     const state = stateField(record);
     return rows.filter((r) => r.thing === thing && (!scope || !found || r.values[scope.field] === (scope.mine ? found.values[scope.mine] : found.values['id']))
       && (!state || !/^(deleted|removed|gone)$/.test(String(r.values[state]))) && (!state || !not || r.values[state] !== not));

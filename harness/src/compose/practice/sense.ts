@@ -38,6 +38,16 @@ export function scopeOf(model: AppModel, thing: string): Scope | null {
   return null;
 }
 
+/** Whether callers of these roles see every person's rows: none of them can make one of their own (the staff who pack the orders). */
+export function seesAll(model: AppModel, thing: string, who: string[]): boolean {
+  if (!who.length || scopeOf(model, thing)?.mine !== '') return false;
+  const makers = new Set(Object.values(model.calls).filter((c) => c.writes && c.sign_in && c.who.length && !c.who.every((r) => who.includes(r))).filter((c) => {
+    const sense = senseOf(model, c);
+    return sense.kind === 'add' && sense.thing === thing;
+  }).flatMap((c) => c.who));
+  return makers.size > 0 && who.every((role) => !makers.has(role));
+}
+
 const isOwnerName = (field: string, person: string): boolean => ['owner', 'user', 'account', person.toLowerCase()].includes(field.replace(/_id$/, ''));
 
 export const isId = (type: FieldType): boolean => type === 'id' || type === 'reference';

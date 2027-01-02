@@ -1,0 +1,48 @@
+/** The golden plant shop in practice mode: what a whole practice build of it stumbled over. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { handlerOf } from '../../../src/compose/practice/calls.ts';
+import { practiceAnswers } from '../../../src/compose/practice/index.ts';
+import { bookSchema } from '../../../src/intake/book-schema.ts';
+import { convertBook } from '../../../src/intake/convert/index.ts';
+import { task } from './models.ts';
+
+const BOOK = join(import.meta.dirname, '../../../../docs/spec-agent/outputs/golden-2027-01-01/plant-shop/book/records.json');
+const model = convertBook(bookSchema.parse(JSON.parse(readFileSync(BOOK, 'utf8'))), { bookHash: 'x', answers: { country: 'IN', currency: 'INR' }, assets: {} }).model;
+
+const written = (screen: string): Record<string, string> =>
+  Object.fromEntries(practiceAnswers(model, task({ role: 'test-writer', kind: 'tests', screen })).files.map((f) => [f.path.split('/').at(-1)!, f.content]));
+
+it('a button in a row is pressed on a row that is there, also where only the ID says what the row is', () => {
+  expect(written('SCR-005')['screen.spec.ts']).toContain("phone.id('SCR-005.more:cl-1')");
+  expect(written('SCR-008')['screen.spec.ts']).toMatch(/phone\.id\('SCR-008\.water:my-\w+'\)/);
+  for (const id of Object.keys(model.screens)) expect(written(id)['screen.spec.ts'], id).not.toMatch(/phone\.id\('[^']*:'\)/);
+});
+
+it('the staff who pack orders see those of every customer, and a customer only the own ones', () => {
+  expect(written('SCR-010')['screen.spec.ts']).toMatch(/SCR-010\.start_packing:ord-\d+/);
+  const code = (name: string): string => handlerOf(model, name, model.calls[name]!).content;
+  expect(code('listOpenOrders')).toContain("tx.list('Order', {})");
+  expect(code('moveOrder')).not.toContain('row.owner');
+  expect(code('getOrder')).toContain('row.owner !== mine?.id');
+});
+
+it('the second look at a page about a plant of the shop opens another plant', () => {
+  const at = (file: string): string => (JSON.parse(written('SCR-004')[file]!) as { route: { values: { plant_id: string } } }).route.values.plant_id;
+  expect(at('second.json')).not.toBe(at('ready.json'));
+});
+
+it('a deleted account takes its rows along, the lowest first: the store refuses a row that points at nothing', () => {
+  const { content } = handlerOf(model, 'deleteAccount', model.calls['deleteAccount']!);
+  const order = ['Watering', 'MyPlant', 'OrderLine', 'Order', 'Person'].map((thing) => content.indexOf(`tx.remove('${thing}'`));
+  expect(order.every((at) => at > 0)).toBe(true);
+  expect(order[0]).toBeLessThan(order[1]!);
+  expect(order[2]).toBeLessThan(order[3]!);
+  expect(Math.max(...order)).toBe(order[4]);
+});
+
+it('a picture that no row has is still drawn', () => {
+  const screen = practiceAnswers(model, task({ role: 'screen', kind: 'screen', screen: 'SCR-004' })).files.find((f) => f.path.endsWith('Screen.tsx'))!;
+  expect(screen.content).toMatch(/testID="SCR-004\.picture">\{String\(\(.*picture\) \?\? ''\) \|\| '—'\}/);
+});
