@@ -5,6 +5,7 @@ import type { ToolResult } from '../contracts/index.ts';
 import { HarnessError, sha256 } from '../core/index.ts';
 import { list } from './lib/args.ts';
 import { errorResult, fail, ToolFail } from './lib/errors.ts';
+import { sameName } from './lib/find-files.ts';
 import { safeRead, namesBeside } from './lib/guard.ts';
 import { READ_BYTES, WHOLE_BOOK_BYTES } from './lib/text.ts';
 import type { Args, Session, ToolSpec } from './lib/types.ts';
@@ -75,7 +76,12 @@ async function readOne(s: Session, input: Args): Promise<ToolResult> {
   const skill = /^\s*skill:(.*)$/i.exec(String(input.path))?.[1];
   if (skill !== undefined) return { text: await readSkill(s, skill) };
   const file = await safeRead(s, input.path);
-  if (!file.exists) fail('not_found', `there is no file ${file.path}`, `${await namesBeside(s, file.path)}`);
+  if (!file.exists) {
+    const same = await sameName(s, file.path);
+    if (!same) return fail('not_found', `there is no file ${file.path}`, `${await namesBeside(s, file.path)}`);
+    const found = await readOne(s, { ...input, path: same.path });
+    return { ...found, text: `(there is no ${file.path}; this is the one file of that name)\n${found.text}` };
+  }
   const bytes = await readFile(file.full).catch(async (error: NodeJS.ErrnoException) => {
     if (error.code !== 'EISDIR') throw error;
     const names = (await readdir(file.full)).sort().slice(0, 40).join(', ');

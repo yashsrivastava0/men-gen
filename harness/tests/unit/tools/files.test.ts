@@ -47,6 +47,13 @@ describe('read, grep, glob', () => {
     expect((await b.run('read', { path: 'frontend/kit/b.bin' })).error).toBe('binary');
     expect((await b.run('read', { path: 'frontend/kit/.env' })).error).toBe('secret_path');
   });
+  it('finds the one file of a name that was asked for in the wrong folder, and says so', async () => {
+    const b = await bench({ files: { 'frontend/base/press/Chip.tsx': 'export const Chip = 1;\n', 'frontend/base/a/Two.tsx': 'a', 'frontend/base/b/Two.tsx': 'b' } });
+    const got = await b.run('read', { path: 'frontend/kit/Chip.tsx' });
+    expect(got.text).toMatch(/there is no frontend\/kit\/Chip\.tsx.*\nfrontend\/base\/press\/Chip\.tsx.*\nexport const Chip/);
+    expect((await b.run('grep', { pattern: 'Chip', path: 'frontend/base/Chip.tsx' })).text).toContain('frontend/base/press/Chip.tsx:1:');
+    expect((await b.run('read', { path: 'frontend/kit/Two.tsx' })).error).toBe('not_found');
+  });
   it('gives a long file in parts, and the whole book only in a small one, saying why', async () => {
     const long = Array.from({ length: 3000 }, (_, n) => `line ${n} ${'x'.repeat(40)}`).join('\n');
     const b = await bench({ files: { 'shared/kit.ts': long, 'spec/records.json': long } });

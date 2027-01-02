@@ -5,8 +5,10 @@ website walk (steps 1 to 7) and `check`; the rest of the table is filled in as t
 
 ## The short way, when you already have a book
 
-A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and one Anthropic key in
-the `.env` at the top of the repository as `ANTHROPIC_API_KEY=...`.
+A "book" is the folder agent 3 writes (it holds `records.json`). You need Node 24, pnpm, and a key in the `.env` at the
+top of the repository: `META_API_KEY=...`. Nothing else has to be set: with that key every job runs on a Meta model, the
+cheap one for most work and the strong one for the look, the kit and the review. An Anthropic key
+(`ANTHROPIC_API_KEY=...`) works too and costs more; with both, Meta is used first.
 
 Once:
 
@@ -17,11 +19,13 @@ cd harness && pnpm install && (cd template && pnpm install) && pnpm exec playwri
 Then, from `harness/`:
 
 ```bash
-LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR
+LLM_MODE=live node src/cli/main.ts build "<book folder>" --country IN --currency INR --max-usd 2.50
 ```
 
 It prints what the build will likely cost and what is left of the money limit, builds, and opens its page in the
-browser. Use your own country and currency codes.
+browser. Use your own country and currency codes. `--max-usd` is the most this build may spend; when it is reached the
+build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and add `--answers yes`
+if nobody will be there to answer its questions.
 
 ## From an idea to a book (agents 1 to 3)
 
