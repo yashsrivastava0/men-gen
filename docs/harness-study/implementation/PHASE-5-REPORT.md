@@ -143,7 +143,7 @@ builds off the Mac. Real-model builds refuse on Linux until the harness has a Li
 | D4 | Five wishes, going back, backend, restart | **not done** with Claude; practice walk passed |
 | D5 | 4+ screens at once, first preview a third faster | **shown** (33.7 min against more than 53.9) |
 | D6 | A real agent 3 book passes `check` | **not met**: needs a new agent 3 run (below, H) |
-| D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; not built |
+| D7 | Golden app: Ready, practice 10 of 10, live | `check` says Ready; practice build: **10 of 10 screens, no fault** (about 20 minutes, up to the whole-app phase); not built live |
 | D8 | Every item done or written down | open items are in the tables here |
 
 ## Items
