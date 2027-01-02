@@ -28,6 +28,8 @@ export interface DriveOptions {
 /** The app can be used now: what nobody proved is said with it. */
 const atAnEnd = (s: BuildSnapshot): boolean => s.build.status === 'finished' || s.build.phase.startsWith('preview');
 
+const CUT_AFTER_MS = 3000; // a short check may end by itself
+
 const SAME_ANSWER_MAX = 2; // "try again" may not go round for ever without a person
 
 /**
@@ -87,12 +89,25 @@ async function follow(ctx: CliContext, harness: Harness, o: DriveOptions): Promi
   let halt = false;
   let waiting = false;
   let wake = () => {};
+  let ended = false;
+  /** After Ctrl+C nobody waits minutes for the tests of the whole app: they are made again after `resume`. What workers do is waited for. */
+  const cutChecks = async (): Promise<void> => {
+    for (let since = Date.now(); !ended; await new Promise((resolve) => setTimeout(resolve, 250))) {
+      if (!conductor.onlyChecks()) since = Date.now();
+      else if (Date.now() - since >= CUT_AFTER_MS) {
+        await state.flush();
+        for (const line of nextSteps(conductor.snapshot(), harness.config)) ctx.out(line);
+        return ctx.exitNow(EXIT.paused); // and not `close`: what fails because its app server went away would be written down as a fault
+      }
+    }
+  };
   const offInterrupt = ctx.onInterrupt(createInterrupt({
     say: ctx.err,
     pause: async () => {
       halt = true;
       if (!waiting) await conductor.act({ do: 'pause' }); // while it waits for a person there is nothing to pause
       wake();
+      if (!waiting) await cutChecks();
     },
     stopNow: () => {
       const end = () => ctx.exitNow(EXIT.stopped);
@@ -196,6 +211,7 @@ async function follow(ctx: CliContext, harness: Harness, o: DriveOptions): Promi
     ctx.err(`The harness stopped: ${plainFault(error)}`);
     return EXIT.broke;
   } finally {
+    ended = true;
     stopLines();
     offInterrupt();
     await forget();

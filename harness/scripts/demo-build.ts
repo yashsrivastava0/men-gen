@@ -50,6 +50,7 @@ export async function demoBuild(buildsDir: string, o: { config?: HarnessConfig; 
   const conductor: Conductor = {
     start: async () => {},
     snapshot: () => structuredClone(s),
+    onlyChecks: () => false,
     act: async (a) => {
       acts.push(a);
       if (a.do === 'pause') s.build.status = 'paused';
