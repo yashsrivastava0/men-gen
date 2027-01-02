@@ -1,7 +1,9 @@
 # Make an app: from an idea to a running app
 
-Written 2027-01-01. Every command runs from the repository root unless it says otherwise. Tried so far: the free
-website walk (steps 1 to 7) and `check`; the rest of the table is filled in as the proofs run.
+Written 2027-01-01. Every command runs from the repository root unless it says otherwise. Walked line by line
+in a new clone on Linux on 2027-01-02, in practice mode: the set-up, `check`, the website from the idea to the book, and a
+build up to its first preview and a changed text. Not tried there: a Mac, `phone`, `approve`, `--inputs`, and a practice
+build to its very end (it was stopped while the database was being added).
 
 ## The short way, when you already have a book
 
@@ -41,7 +43,13 @@ It prints what the build will likely cost and what is left of the money limit, p
 http://127.0.0.1:...`, and builds. **Open that address yourself**: the browser does not open by itself. Use your own
 country and currency codes (two and three letters, such as `IN` and `INR`). `--max-usd` is the most this build may spend;
 when it is reached the build pauses and nothing is lost. For a stand-in book from `docs/` add `--allow-unverified-hash`, and
-add `--answers yes` if nobody will be there to answer its questions. Leave the terminal open: Ctrl+C once pauses and saves.
+add `--answers yes` if nobody will be there to answer its questions. Leave the terminal open. Ctrl+C once
+pauses: the running step is finished first, which can take minutes; Ctrl+C again stops at once, and what is published stays.
+
+How long: a live build of 6 screens on 2027-01-02 had all six after 33 minutes, for about USD 1.03, and its first preview
+after about an hour. In practice mode the first preview came after 11 minutes on a busy machine. A practice app looks crude
+on purpose: it shows texts such as "Loading" and "did not load" all at once. The page and `status` show the limit of the
+build (USD 60.00), not your `--max-usd`.
 
 ## From an idea to a book (agents 1 to 3)
 
@@ -162,8 +170,8 @@ From `harness/`.
 | Open its page and preview again | `node src/cli/main.ts open <app>` |
 | Say yes to what it asks | `node src/cli/main.ts approve <app>` or `answer <app> "<your answer>"` |
 | Go on after a pause | `LLM_MODE=live node src/cli/main.ts resume <app>` |
-| Change something | `LLM_MODE=live node src/cli/main.ts wish <app> "make the buttons round"` |
-| Go back to a version | `node src/cli/main.ts restore <app> v1` |
+| Change something (while it builds too: it is done after the first preview) | `LLM_MODE=live node src/cli/main.ts wish <app> "make the buttons round"` |
+| Go back to a version (it is saved as a new one; "Try again in a moment" means just that) | `node src/cli/main.ts restore <app> v1` |
 | Add the server and database | `LLM_MODE=live node src/cli/main.ts backend <app>` |
 | What works and what does not | `node src/cli/main.ts report <app>` |
 | What happened and what it cost | `node src/cli/main.ts trace <app>` and `eval <app>` |
@@ -186,4 +194,5 @@ A phone app of its own is described in [the phone design](../harness-study/desig
   `budget.vendor_total` in `harness/config/settings.yaml`.
 - **For a question or a stuck screen:** `status <app>` shows it; answer with `answer`.
 - **"The builder was updated"** (after a `git pull`): `resume <app> --move-over`.
-- **A screen with a placeholder:** `trace <app> <screen ID>` shows what was tried.
+- **A screen with a placeholder:** `trace <app> <screen ID>` lists the tasks of that screen; `trace <app> <task ID>` shows what
+  was tried.
