@@ -54,6 +54,25 @@ if nobody will be there to answer its questions.
 7. Pick one of the looks, then press **Approve the plan**. The page then says the builder is not connected: the website
    ends here, and the next steps are the commands below.
 
+### From a saved Compass export, without the website
+
+Seen working in practice mode (2027-01-02: book approved, the builder's `check` says Ready); **not yet run with a real
+model**. From the repository root:
+
+```bash
+uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
+```
+
+It prints the run folder; the book is `<run folder>/book`. The command approves the book and takes the recommended look by
+itself, as a test. For real models leave out `--offline` and put the switch, the model and **Spec's own limits** in front:
+
+```bash
+LLM_MODE=live MODEL_ROUTES=<model> SPEC_LIVE_BUDGET_USD=1.85 SPEC_TRIPWIRE_USD=1.75 uv run python -m mde_spec_agent bench run --input <export> --no-research
+```
+
+`LLM_BUDGET_USD` does not limit Spec. Spec does not start when its highest estimate is above what its limit leaves.
+`--only SCR-001,SCR-002` writes only these screens: cheaper, and the builder builds such a part of a book too.
+
 ### Find the book
 
 ```bash
